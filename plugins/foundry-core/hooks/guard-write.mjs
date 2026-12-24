@@ -15,13 +15,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
+  readGateInput, addContext, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
-import { isKnown, sessionDirName } from '../lib/read-ledger.mjs';
+import { isKnownAnywhere, ledgerFile, sessionDirName } from '../lib/read-ledger.mjs';
+import { refusedWrites } from '../lib/safe-write.mjs';
+import { secondFolder, secondFolderReason } from '../lib/state-folder-rules.mjs';
+import { stateName } from '../lib/state-folders.mjs';
 import {
-  SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
+  isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason,
 } from '../lib/write-rules.mjs';
+import { hardLinkedSettings } from '../lib/settings-link.mjs';
 
 failClosedOnCrash('guard-write');
 const { input, problem } = await readGateInput();
@@ -86,19 +90,26 @@ const { rel, names } = where;
 
 // `.example`, `.sample` and `.template` files hold placeholders: secretExempt() skips them, and
 // nothing else (no directory is exempt, issue #180).
-if (cfg.secretScan && content && !secretExempt(where)) {
-  const secret = findSecret(content);
+if (content && !secretExempt(where)) {
+  const secret = secretIn(cfg, content);
   if (secret) {
     recordMetric(root, { kind: 'gate_blocked', gate: `secret:${secret.id}`, file: rel });
     decide('PreToolUse', 'deny', secretReason(secret));
   }
 }
 
+// A second state folder beside the project's own (lib/state-folder-rules.mjs).
+const second = secondFolder(where.target);
+if (second) {
+  recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', file: rel });
+  decide('PreToolUse', 'deny', secondFolderReason(second));
+}
+
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
-if (names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
+if (names.some(isSwitchboardFile) || isSwitchboardFile(file) || hardLinkedSettings(where.target, stateRoot)) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: rel });
   decide('PreToolUse', 'ask', switchboardReason(rel));
 }
@@ -114,11 +125,23 @@ if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {
   const target = path.resolve(sessionCwd, file);
   let exists = false;
   try { exists = fs.statSync(target).isFile(); } catch { /* a new file is never gated */ }
-  if (exists && !isKnown(stateRoot, input.session_id, target) && !policyOverride(policy, 'read-before-write')) {
+  if (exists && !isKnownAnywhere(stateRoot, input.session_id, target) && !policyOverride(policy, 'read-before-write')) {
+    // M100: an Edit replaces only an exact `old_string` the agent supplied, so content it never
+    // saw cannot be overwritten by it; the question is worth asking only for a whole-file Write.
+    // Such an Edit is a warning in the model's context, recorded as `gate_warned`, never an `ask`.
+    // `replace_all` also changes places the agent did not see, and an empty `old_string` names no
+    // text at all, so those two are asked about like a Write (third review F8).
+    const namesItsText = (e) => typeof e?.old_string === 'string' && e.old_string !== '' && (e.replace_all === undefined || e.replace_all === false);
+    if (tool === 'Edit' && (editEntries ?? [ti]).every(namesItsText)) {
+      recordMetric(root, { kind: 'gate_warned', gate: 'read-before-write', file: rel });
+      addContext('PreToolUse', `Foundry gate \`read-before-write\`: \`${rel}\` was not read in this session. This Edit replaces only the exact text it names, so it proceeds; read the file first if you are unsure of its content.`);
+    }
     recordMetric(root, { kind: 'gate_escalated', gate: 'read-before-write', file: rel });
+    // A linked ledger folder is never written, so reading the file would not help: say so.
+    const [refused] = refusedWrites(stateRoot, [ledgerFile(stateRoot, input.session_id)]);
     decide('PreToolUse', 'ask',
       `\`${rel}\` already exists and has not been read in this session, so this write would replace content that was never seen.\n` +
-      `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in .foundry/overrides.json.`);
+      `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in ${stateName(root)}/overrides.json.${refused ? `\nFoundry cannot record what this session reads: ${refused}` : ''}`);
   }
 }
 noOpinion();

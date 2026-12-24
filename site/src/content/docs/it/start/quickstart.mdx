@@ -136,7 +136,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    ```
    {/* /gen:prompt */}
 
-   I parametri dell'hook sono fissi nel codice. Salta i prompt sotto i 12 caratteri, inietta al massimo `min(5, memoryRetrieval.maxFacts)` fatti e tiene solo quelli con punteggio 3 o superiore. `memoryRetrieval.minScore` in `config.json` **non** cambia questo hook: lo legge il tool `memory_search`, l'hook lo ignora. Il recupero è per parole chiave, non per embedding.
+   L'hook salta i prompt sotto i 12 caratteri, inietta al massimo `min(5, memoryRetrieval.maxFacts)` fatti e tiene solo quelli che raggiungono `memoryRetrieval.promptMinScore` (predefinito 3). `memoryRetrieval.minScore` in `config.json` **non** cambia questo hook: lo legge il tool `memory_search`, l'hook lo ignora. Il recupero è per parole chiave, non per embedding.
 
    La ricerca da shell usa una soglia più bassa (punteggio 1), quindi restituisce corrispondenze più deboli di quelle che l'hook inietta:
 
@@ -213,14 +213,14 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
      runbooks, retrieved on demand  ~0 tokens [estimated]
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-     plugin surface (upper bound)    ~20945 tokens — 81 agent and 86 skill descriptions across all 13 plugins in the tree [estimated]
+     plugin surface (upper bound)    ~21362 tokens — 82 agent and 94 skill descriptions across all 14 plugins in the tree [estimated]
                                     no settings file names an enabled plugin, so this is a ceiling, not a measurement
 
      eager loading would cost       ~61 tokens per session [estimated]
      index-first costs              ~76 tokens per session [estimated]
      saving                         ~0 tokens per session (-25%) [estimated]
 
-     The saving above is about memory only. Foundry would add at most ~20945 tokens [estimated]
+     The saving above is about memory only. Foundry would add at most ~21362 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -246,7 +246,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    $ foundry doctor
      ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
             <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-     ok   .foundry state directory exists
+     ok   project state directory exists
             /home/me/acme-api/.foundry
      ok   config.json present and parses as JSON
      ok   every setting in config.json has the right type
@@ -259,6 +259,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
             declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (or a whole stack under "verify": { "stacks": [...] })
     note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
      ok   adversarial-verification: opus/xhigh; no scale override can change it
+     ok   nothing under .foundry is a link Foundry would have to write through
      ok   1 active facts (0 expired or superseded)
      ok   index within budget (~76/4000 tokens)
      ok   no duplicate fact titles
@@ -266,7 +267,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   0 runbooks, all mutating ones document rollback
      ok   no expired gate overrides still in the file
      ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-     ok   hook integrity: match (foundry-core: 72 files, 19 entries)
+     ok   hook integrity: match (foundry-core: 62 files, 18 entries)
      ok   MCP server "foundry" answers: 9 tools
             memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
      ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

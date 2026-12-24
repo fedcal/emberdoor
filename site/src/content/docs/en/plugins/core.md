@@ -59,6 +59,8 @@ deliberately rather than installing `full`.
 | `runbook-author` | Use immediately after finishing a task that was error-prone or that someone will have to repeat, and whenever an existing runbook proved wrong or incomplete. Put the commands actually run, their output and the failed attempts into the dispatch prompt; this agent cannot see the session. | `.foundry/runbooks/<slug>.md` |
 <!-- gen:agents:end -->
 
+All four can search and fetch the web (`WebSearch`, `WebFetch`) and cite what they use, as every Foundry agent can; the validator fails an agent that lacks either tool.
+
 ## Skills
 
 <!-- gen:skills:start -->
@@ -66,6 +68,7 @@ deliberately rather than installing `full`.
 |---|---|---|
 | `audit-agent-surface` | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/foundry-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | `/foundry-core:contracts validate adr.v1 .foundry/blackboard/w1/solution-architect.json` |
+| `diagnose-session` | `/foundry-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/foundry-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
 | `foundry-init` | `/foundry-core:foundry-init [profile]` | `/foundry-core:foundry-init angular-spring-enterprise` |
 | `handoff` | `/foundry-core:handoff` (no arguments) | `/foundry-core:handoff` |
 | `memory` | `/foundry-core:memory capture \| recall <query> \| prune \| index` | `/foundry-core:memory recall retry policy` |
@@ -77,6 +80,7 @@ deliberately rather than installing `full`.
 |---|---|---|
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
+| `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `foundry-init` | Use when a project has no .foundry directory yet, when `foundry doctor` reports missing state, or when the user asks to set up Foundry here. | project -> .foundry state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
 | `memory` | Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget. | session -> fact.v1 |
@@ -88,6 +92,7 @@ deliberately rather than installing `full`.
 |---|---|---|---|---|---|---|
 | `audit-agent-surface` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `contracts` | `haiku` | `low` | you or Claude | all tools |  | no |
+| `diagnose-session` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `foundry-init` | inherited | inherited | you only | all tools |  | no |
 | `handoff` | `haiku` | `low` | you or Claude | all tools |  | no |
 | `memory` | inherited | inherited | you or Claude | all tools |  | no |
@@ -107,7 +112,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 |---|---|---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | 15 s |  | Injects the memory index, the runbook list, the count of pending correction candidates, the active model overrides and the branch, dirty-file count and last commit. Runs the compatibility preflight first: when a protection that is on is not active or not measured on the running Claude Code version, or the version cannot be read, it says so to the user once per session and to Claude on every start; it never blocks. |
 | `UserPromptSubmit` | (every occurrence) | `prompt-context.mjs` | 20 s |  | Retrieves only the facts that match the prompt and flags a runbook whose trigger matches; keyword-based and offline. |
-| `PreToolUse` | `Bash` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
+| `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` | Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read. |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` | Asks before an MCP tool that `data/outward-tools.json` classifies as `outward` or `irreversible`; a tool name the table does not know counts as outward. |
@@ -124,15 +129,16 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | 20 s |  | Steers the compaction summariser to keep what the session learned; does not block. |
 | `SessionEnd` | (every occurrence) | `session-end.mjs` | 5 s |  | Records one telemetry line locally; no network. |
 | `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | 5 s |  | Records one `model_switch` metric; never blocks and never prints. |
+| `PermissionDenied` | (every occurrence) | `permission-denied.mjs` | 10 s |  | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
 <!-- gen:hooks:end -->
 
 ## What else it ships
 
 ### Contracts
 
-Sixteen JSON Schema 2020-12 files in `plugins/foundry-core/schemas/`: `adr.v1`, `check-result.v1`,
+Twenty JSON Schema 2020-12 files in `plugins/foundry-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1` and `tracker-item.v1`. The
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2` and `receipt.v1`. The
 `context-broker` and `foundry-orchestrator` agents return `handoff.v2`; the other core agents
 write `fact.v1` entries or a runbook file. Field lists are in [Contracts](/foundry/en/reference/contracts/).
 
@@ -147,6 +153,15 @@ protocol `2025-06-18`, zero dependencies. Nine tools and a resource list. See
 `bin/foundry.mjs`. Claude Code puts the plugin's `bin/` directory on PATH but creates no shim, so
 the command is `foundry.mjs`, not `foundry` — call it as
 `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs"`. See [CLI](/foundry/en/reference/cli/).
+
+### Support dates
+
+`foundry eol check|query|list` says whether a version is still supported, and until when. Its table,
+`data/stack-lifecycle.json`, has 23 entries: runtimes, frameworks, build tools and store minimums. Every entry
+names the vendor's own page and the day it was read, and expires after 90 days. It lives in the kernel so that
+every plugin asks the same table. It adds about 112 KB to the plugin, 45 KB of it the table, and nothing to a
+session's context: no hook or skill loads it. See
+[how to check a project](/foundry/en/how-to/check-runtime-support/).
 
 ### Workflows
 
@@ -213,8 +228,7 @@ kept but reported as `unknown setting`. The table is generated from `readConfig(
 | `lateral` | { "enabled": boolean } | `{"enabled":false}` | Opt in to the "Scan wide, strike narrow" card injected into pilot subagents. |
 | `lateralStrike` | "off" \| "warn" \| "block" | `"off"` | What `strike-check` does when a pilot agent's reply lacks the `STRIKE:` line. |
 | `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | What happens when the running Claude Code version does not run a protection this project has switched on (the [compatibility preflight](/foundry/en/reference/compatibility/#the-preflight)). `warn`, the default, tells you once per session and in `foundry doctor`. `block` also denies every Bash, PowerShell, file-write and MCP call until Claude Code is upgraded or a person records a dated override for `runtime-unsupported`; it also denies when the version cannot be read. `enforcement: "warn"` does not soften it; `enforcement: "off"` switches it off with every other gate. Across governing `.foundry/` directories one `block` wins. |
-| `verify` | object { gate, profiles, stacks, claims, unrecognised, refuse, subagents } | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","subagents":true}` | The completion gate. `gate`: `receipt` (default) asks for a verification receipt rebuilt by the hook; `phrase` selects the phrase-matching gate it replaced, kept so both can be measured. What counts as a verification command is decided in this order: `profiles`, the commands the project declares (`test`, `build`, `lint`, `typecheck`, each a list) — for any stack, and a kind named here replaces anything detected; then a recognised stack, one of `stacks` first and one of the shipped list after; then, with neither, the commands the project's CI workflows run; with none of the three the gate warns and records could-not-measure instead of blocking (`foundry doctor` prints the state as `verify profile`). `stacks`: stacks the project adds without touching a plugin file, each `{ "id", "markers": [files], "profile": { kind: command }, "recognise": { kind: [commands] } }`; one with the id of a shipped stack replaces it. `claims`: which command kinds back which claim kind (`test`, `build`, `lint`, `typecheck`, `done`); by default each claim needs its own kind and `done` needs `test`. `unrecognised`: `claim` (default) treats a turn that edited a file other than documentation as a completion claim whatever its wording; `silent` checks only wording the gate recognises. `refuse`: which unbacked claims are refused; every other one ends as `not-verified` with a warning. `phrases` (default): only the stops the gate of 0.3.4 refused. `claims`: also a message that says tests, a build or checks passed when the record contradicts it or holds nothing. `edits`: also a turn that edited code and started no check, whatever it says. [Limits](/foundry/en/start/limits/#what-the-completion-gate-refuses) gives the measurement behind the default. `subagents`: `false` leaves `SubagentStop` uncovered. |
-| `tdd` | object { level, failFirst } | `{"level":"warn","failFirst":true}` | Test-order evidence read from the transcript. `level`: `warn` (default) records in the receipt and as a `tdd_order_warning` metric when source was written before any failing test run; `off` records the verdict only. It never blocks: `gate` is refused. `failFirst`: `true` (default) looks, on a bug fix, for a test that failed before the fix and a run that passed after it, and records `no fail-first proof` when there is none. |
+| `hookTiming` | boolean | `true` | Write one hook_timing event per hook run (hook name, tool name, exit code and duration only; no command, no path). On by default after foundry init. |
 | `scale` | scale id | — | The scale axis (`solo`, `sme`, `enterprise`; see `profiles/scales.json`). No default: an unset scale is reported by `foundry doctor`, never invented. |
 | `connectors` | { gate, toolClasses } | `{}` | `gate: false` switches the connector gate off; `toolClasses` maps `local`, `read`, `outward` and `irreversible` to regular expressions over full `mcp__` tool names. |
 <!-- gen:config:end -->

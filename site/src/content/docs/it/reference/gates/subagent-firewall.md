@@ -2,7 +2,7 @@
 title: subagent-firewall
 description: "Rimanda indietro un subagente il cui messaggio finale supera tre volte handoffSummaryTokenBudget."
 sidebar:
-  order: 19
+  order: 20
 last_reviewed: "2026-12-24"
 ---
 
@@ -14,7 +14,7 @@ Rimanda indietro un subagente il cui messaggio finale supera tre volte `handoffS
 |---|---|
 | Script dell'hook | `subagent-firewall.mjs` |
 | Registrato su | `SubagentStop` (matcher `-`, 15 s) |
-| Decisione | block (strike-check: aggiunge contesto con `warn`) |
+| Decisione | block con `gate` e con `warn` |
 | Id di override | nessuno |
 | Chiave di configurazione | `enforcement: "off"` |
 

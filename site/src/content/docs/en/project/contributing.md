@@ -3,7 +3,7 @@ title: Contributing
 description: The quality bar for a Foundry asset and the three checks to run locally before opening a pull request.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Contributions are welcome. Two documents govern them:
@@ -13,6 +13,8 @@ Contributions are welcome. Two documents govern them:
   [Authoring assets](/foundry/en/reference/authoring/).
 - [`CONTRIBUTING.md`](https://github.com/fedcal/foundry/blob/main/CONTRIBUTING.md) — the process:
   branches, commits, pull requests, review.
+
+Who has contributed, and how a contribution is recognised, is on [Contributors](/foundry/en/project/contributors/).
 
 ## The three local checks
 
@@ -34,6 +36,18 @@ cd site && npm ci && npm run build                  # the documentation site
 
 Only the third needs `npm`. The first two use the Node.js standard library, because Foundry itself
 has zero runtime dependencies and the tooling holds itself to the same rule.
+
+## What GitHub does with your pull request
+
+- If you are not a maintainer of the repository, the workflows on your pull request do not start
+  until a maintainer approves them. Expect no check results before that.
+- `main` accepts changes only through a pull request with green checks, the unit tests on every
+  operating system and Node line included. A macOS job can end as `cancelled` when GitHub has no
+  runner free. A maintainer re-runs it; you do not need to push again.
+- Only actions owned by GitHub may run in a workflow, each pinned by full commit SHA with the version
+  in a trailing comment. A third-party action is refused.
+- GitHub deletes the branch in this repository when the pull request is merged. A branch in your fork
+  is yours to delete.
 
 ## The quality bar
 
@@ -80,14 +94,11 @@ identical filenames and `sidebar.order`; only the content is translated.
 
 ## Issue templates
 
-The repository ships four intake paths under `.github/ISSUE_TEMPLATE/`: a bug report, an asset
-proposal, a jurisdiction pack proposal, and a config that routes anything else.
+The repository ships seven files under `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (an asset proposal), `jurisdiction.yml` (a jurisdiction pack proposal), `docs-wrong.yml` and `docs-missing.yml` (documentation), `tester-feedback.yml` (feedback from someone trying Foundry) and `config.yml`, which routes anything else.
 
 Use the jurisdiction template for a compliance pack: it asks, per control, whether the citation was
 confirmed against an official text — which is the question that decides whether
 `unverifiedCitation` stays `true`.
-
-The repository ships five files under `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (an asset proposal), `jurisdiction.yml` (a jurisdiction pack proposal), `tester-feedback.yml` (feedback from someone trying Foundry) and `config.yml`, which routes anything else.
 
 Expected exit codes of the three local checks: `node scripts/validate-assets.mjs` exits `0` when clean (warnings, including Italian markers, still exit `0`; only `--strict` fails on them) and non-zero on an error; `node --test` exits `0` when every test passes and `1` otherwise; `npm run build` exits `0` and prints `Complete`. `npm run gen:check` and `npm run check:links` exit `1` on drift or a broken link.
 

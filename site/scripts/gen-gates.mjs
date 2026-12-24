@@ -7,7 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GATES, BASH_HEREDOC } from './gates-prose.mjs';
 import { HEREDOC_SAFE_COMMANDS, HEREDOC_MESSAGE_COMMANDS, HEREDOC_MESSAGE_TOOLS } from '../../plugins/foundry-core/lib/heredoc-data.mjs';
-import { reviewDate } from './lib/gen-util.mjs';
+import { secondFolderReason } from '../../plugins/foundry-core/lib/state-folder-rules.mjs';
+import { reviewDate, yamlString } from './lib/gen-util.mjs';
+import { codeCell } from './lib/table-cell.mjs';
 import { DECISION, SWITCH, limitsRegion, fillRegion } from './lib/gates-table.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -67,6 +69,7 @@ const OUT = {
   secrets: { exit: 2, ch: 'stderr', text: 'Foundry blocked this write: it contains what looks like an AWS access key id.\nMove the value to an environment variable or a secret manager and reference it by name.\nIf this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .example file.' },
   'protected-path': { exit: 0, ch: 'stdout', text: '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"`.github/workflows/ci.yml` matches the protected pattern `.github/workflows/**`.\\nChanges here affect CI, dependency integrity, applied migrations or the checks that judge the code (lint, format, coverage thresholds). Confirm this is intended."}}' },
   'read-before-write': { exit: 0, ch: 'stdout', text: '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"`src/app.js` already exists and has not been read in this session, so this write would replace content that was never seen.\\nRead the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate `read-before-write` in .foundry/overrides.json."}}' },
+  'second-state-folder': { exit: 2, ch: 'stderr', text: secondFolderReason({ own: '<its folder>', other: '<the other name>' }) },
   'foundry-config': { exit: 0, ch: 'stdout', text: '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"`.foundry/config.json` is part of Foundry\'s own configuration, which decides whether every Foundry gate is on and what it lets through, so a change to it is always confirmed by a person.\\nConfirm only if you asked for this change."}}' },
   'verify-before-claiming': { exit: 0, ch: 'stdout', text: '{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no verification receipt backs it — claim \\"test\\": no test command ran in this turn; claim \\"done\\": no test command ran in this turn.\\nRun `npm test` now, after your last edit, and report its real output — including failures.\\nIf the work is not verified, say so plainly instead of claiming it: state what was not run and why."}' },
   'subagent-firewall': { exit: 0, ch: 'stdout', text: '{"decision":"block","reason":"Foundry context firewall: this subagent returned ~925 tokens, over the 900-token hard limit (target: 300).\\n\\nWrite the full output to the blackboard with the `blackboard_write` tool of the `foundry` MCP server, then reply with only:\\n- the artifact path\\n- a summary of at most 300 tokens\\n- any blocking question\\n\\nDo not paste file contents, diffs or long listings into your reply."}' },
@@ -83,7 +86,6 @@ const HEREDOC_SAFE = HEREDOC_SAFE_COMMANDS.map((c) => `\`${c}\``).join(', ');
 const HEREDOC_MESSAGE = HEREDOC_MESSAGE_COMMANDS.map((c) => `\`${c}\``).join(', ');
 const HEREDOC_TOOLS = Object.entries(HEREDOC_MESSAGE_TOOLS).map(([tool, subs]) => `\`${tool} ${subs.join('|')}\``);
 const scriptsOf = (g) => g.script.split(',').map((x) => x.trim().replace(/ \(.*/, ''));
-const q = (s) => `"${s.replace(/"/g, '\\"')}"`;
 const firstSentence = (s) => s.split(/(?<=\.)\s/)[0];
 
 function page(id, g, loc) {
@@ -91,7 +93,7 @@ function page(id, g, loc) {
   // Every script of the gate, each registration once: a gate two hooks apply is registered on both.
   const regs = scriptsOf(g).flatMap(registered)
     .filter((r, i, all) => all.findIndex((o) => o.event === r.event && o.matcher === r.matcher) === i);
-  const regLine = regs.length ? regs.map((r) => `\`${r.event}\` (${t.matcher} \`${r.matcher.replace(/\|/g, '\\|')}\`, ${r.timeout} s)`).join('; ') : '-';
+  const regLine = regs.length ? regs.map((r) => `\`${r.event}\` (${t.matcher} ${codeCell(r.matcher)}, ${r.timeout} s)`).join('; ') : '-';
   const ov = g.override ? (g.override.includes(' ') ? g.override : t.ovNote(g.override)) : t.none;
   const o = OUT[id];
   const rows = [
@@ -101,11 +103,11 @@ function page(id, g, loc) {
     [t.override, ov],
     ...(SWITCH[id] ? [[t.sw, SWITCH[id]]] : []),
   ];
-  let body = `---\ntitle: ${id}\ndescription: ${q(firstSentence(p.summary).replace(/`/g, ''))}\nsidebar:\n  order: ${Object.keys(GATES).indexOf(id) + 2}\nlast_reviewed: "${REVIEWED}"\n---\n\n${p.summary}\n\n`;
+  let body = `---\ntitle: ${id}\ndescription: ${yamlString(firstSentence(p.summary).replace(/`/g, ''))}\nsidebar:\n  order: ${Object.keys(GATES).indexOf(id) + 2}\nlast_reviewed: "${REVIEWED}"\n---\n\n${p.summary}\n\n`;
   body += `## ${t.summary}\n\n| | |\n|---|---|\n${rows.map(([a, b]) => `| ${a} | ${b} |`).join('\n')}\n\n`;
   body += `## ${t.fires}\n\n${p.fires}\n\n`;
   if (g.kind === 'secrets') {
-    body += `### ${t.det}\n\n| ${t.id} | ${t.pat} |\n|---|---|\n${secrets.map((s) => `| \`${s.id}\` (${s.label}) | \`${s.re.replace(/\|/g, '\\|')}\` |`).join('\n')}\n\n`;
+    body += `### ${t.det}\n\n| ${t.id} | ${t.pat} |\n|---|---|\n${secrets.map((s) => `| \`${s.id}\` (${s.label}) | ${codeCell(s.re)} |`).join('\n')}\n\n`;
   }
   body += `## ${t.example}\n\n${t.input}:\n\n\`\`\`text\n${g.input}\n\`\`\`\n\n${t.output} (${t.exit} ${o.exit}, ${o.ch}):\n\n\`\`\`text\n${o.text}\n\`\`\`\n\n`;
   body += `## ${t.miss}\n\n${p.miss}\n`;
@@ -117,7 +119,7 @@ function page(id, g, loc) {
 function index(loc) {
   const t = L[loc];
   const rows = Object.entries(GATES).map(([id, g]) => `| [\`${id}\`](/foundry/${loc}/reference/gates/${id}/) | ${scriptsOf(g).map((x) => `\`${x}\``).join(', ')} | ${DECISION[g.kind][loc]} |`);
-  return `---\ntitle: ${t.idx}\ndescription: ${q(t.idxDesc)}\nsidebar:\n  order: 1\nlast_reviewed: "${REVIEWED}"\n---\n\n${t.idxIntro}\n\n| ${t.gate} | ${t.kind} | ${t.decision} |\n|---|---|---|\n${rows.join('\n')}\n`;
+  return `---\ntitle: ${t.idx}\ndescription: ${yamlString(t.idxDesc)}\nsidebar:\n  order: 1\nlast_reviewed: "${REVIEWED}"\n---\n\n${t.idxIntro}\n\n| ${t.gate} | ${t.kind} | ${t.decision} |\n|---|---|---|\n${rows.join('\n')}\n`;
 }
 
 let stale = 0;

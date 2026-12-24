@@ -55,18 +55,39 @@ foundry — Foundry for Claude Code
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
+  foundry bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
+  foundry bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
+  foundry bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
+  foundry gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
+  foundry gates report --labels <file> [--labels <file2>]
+                                precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry transcript stats <file>     measure a session transcript before reading it: counts and line numbers, <= 2000 characters
+  foundry transcript slice <file> <from> [<to>]
+                                print the text of up to 50 records, redacted (some credentials may
+                                still print) and bounded by diagnose.maxFieldChars
+  foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+                                cited diagnosis of one session (review.v1 with --json), local only: no transcript
+                                text unless --excerpts, where some credentials may still print;
+                                --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry eol check             is each version this project declares still supported, and until when
+                                [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
+  foundry eol query <p> <v>     the same for one product and version, for example: node 22
+  foundry eol list              the products it knows, their source and the day it was read
+                                (exit 0 supported, 1 out of support, 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
+  foundry migrate [--apply]     bring deny and ask rules and local install entries written under a former name
+                                or checkout path to the present one, and list the rest (preview unless --apply)
 
 Project root: /home/me/project
 ```
@@ -98,24 +119,50 @@ Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
 
 On a project that already had `.foundry/`, the first word is `Repaired` instead of `Initialised`.
 
+## Links in a project
+
+A project can arrive with symbolic links in it, so Foundry does not write through them.
+
+- `.foundry/` itself, or a folder of the project outside it, may be a link to another place **inside**
+  the project. One that leads outside is refused.
+- A folder below `.foundry/`, such as `.foundry/memory/`, is refused whenever it is a link: one that
+  leads back into the project could turn a write to the blackboard into a change to the settings.
+- The file itself, such as `INDEX.md`, `config.json` or `.gitignore`, is refused whenever it is a
+  link, wherever it leads.
+- A command names the path and exits `1`. A hook does not stop: the gates decide as before, and
+  the metric or the action-ledger row is lost. The session start and `foundry doctor` say so.
+- When the session's own folder under `.foundry/scratch/` cannot be written, the read-before-write
+  gate asks before every write to an existing file, and says why.
+
+Reading follows a link only inside the project. A fact, a runbook, an artifact or the index whose real
+place is outside is left out, as if it were not there. The settings are the exception: `config.json`,
+`overrides.json` and `approvals.json` are read through a link, because the gates need them.
+
+**If you linked `.foundry/` or a folder in it on purpose** (a memory shared between projects, or a
+git worktree that points at the main checkout), put a real folder in place of the link and copy the
+files into it. Until then their facts and runbooks do not reach your sessions. To share memory, commit `.foundry/memory/`: every clone and worktree then has it.
+There is no setting that allows the link, because a project could carry that setting too.
+
 ## `foundry doctor`
 
-No arguments.
+No arguments. It reads and reports: no file or folder of the project is created or changed.
 
 Runs the state checks (directory, `config.json`, setting types, enforcement level, facts, index budget, duplicate titles, reasoning, runbook rollback, expired overrides, blackboard artifacts), then the checks that look outside `.foundry`: the `node` runtime on PATH (printed first), hook integrity, MCP server health, connector tiers, hook coexistence, rule files, the scale lines and the model-class lines. It prints one line per check. Each line is prefixed `  ok  `, ` FAIL `, ` CNM  ` (could not measure) or ` note `. A failing check adds an indented second line with the detail. The exact set and wording are in the captured run below; the number of lines depends on how many MCP servers and model overrides the installation declares.
 
 | Check | Fails when |
 |---|---|
-| `.foundry` state directory exists | the directory is missing |
+| project state directory exists | the directory is missing |
 | `config.json` present and parses as JSON | the file is missing, or is not valid JSON — in which case every setting in it is being ignored |
 | every setting in `config.json` has the right type | a setting parses but has the wrong type, e.g. `"protectedPaths": "**/*.lock"` where an array is expected |
 | enforcement level is valid | `enforcement` is not `gate`, `warn` or `off` |
+| links under `.foundry/` | Foundry would have to write through one. See [Links in a project](#links-in-a-project) |
 | active fact count | never — informational |
+| memory index | never fails: a `note` when `INDEX.md` is missing or old; `foundry memory index` rebuilds it |
 | index within budget | facts had to be dropped to fit `indexTokenBudget` |
 | no duplicate fact titles | two active facts share a title, case-insensitively |
 | every decision and risk records its reasoning | a `decision` or `risk` fact has no `**Why:**` line |
 | runbooks document rollback | a runbook mentioning deploy, migrate, release, delete or drop has no `## Rollback` section |
-| no expired gate overrides still in the file | an override in `.foundry/overrides.json` has an `expires` date in the past |
+| no expired gate overrides still in the file | an override in `.foundry/overrides.json` has an `expires` date in the past, or none in the form `YYYY-MM-DD` |
 | every blackboard artifact validates against its contract | an artifact is unparseable, has an unknown or missing `schema`, or fails validation |
 | hook integrity | a hook script, `hooks.json` entry or library file it imports differs from the SHA-256 in the plugin's `hooks/integrity.json` (`node scripts/hook-integrity.mjs --write` regenerates it after a reviewed change); `CNM` when no manifest can be read |
 | MCP server health | a declared MCP server starts but does not answer `tools/list` (`FAIL`); `CNM` when it cannot be probed at all |
@@ -131,7 +178,7 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 $ foundry doctor
   ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
          <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-  ok   .foundry state directory exists
+  ok   project state directory exists
          /home/me/project/.foundry
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
@@ -144,6 +191,7 @@ $ foundry doctor
          declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (or a whole stack under "verify": { "stacks": [...] })
  note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
+  ok   nothing under .foundry is a link Foundry would have to write through
   ok   0 active facts (0 expired or superseded)
   ok   index within budget (~49/4000 tokens)
   ok   no duplicate fact titles
@@ -151,7 +199,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 72 files, 19 entries)
+  ok   hook integrity: match (foundry-core: 62 files, 18 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -329,6 +377,9 @@ other                        1          1              0
 total                        4          2              1
 
 gate events: 7
+warned: 1
+  read-before-write: 1
+auto-mode classifier denied: 1, approved: 0, timeout: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
 ```
@@ -339,12 +390,14 @@ The output is built from an allow-list; it is not the log with fields removed.
 | Part of the output | Where it comes from |
 |---|---|
 | a row per gate | the event's `gate`, only when it is one of Foundry's built-in gate ids: the `guard-bash` rule ids and `command-too-long`, `secret:<id>` for each credential shape of the write gate, `foundry-config`, `protected-path`, `read-before-write`, `connector`, `connector-approver`, `verify-before-claiming`, `unreadable-input` and `growth-claim-substantiation`. A gate that never fired has no row |
-| `blocked`, `escalated`, `override-used` | the event's `kind`: `gate_blocked`, `gate_escalated`, `gate_override_used`. No other kind is read |
+| `blocked`, `escalated`, `override-used` | the event's `kind`: `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `other` | gate events whose `gate` is anything else: a rule name Foundry does not ship, a value that is not an id at all. They are counted; the value is never printed |
 | `total`, `gate events` | sums of the rows |
+| `warned` | `gate_warned` events: a gate that warned and let the call through, one line per built-in gate id. Not part of `gate events` |
+| `auto-mode classifier` | `gate_decision` events, by their `decision`: `denied`, `approved` or `timeout`. The decision was Claude Code's, not a gate's |
 | `malformed lines` | lines that are not a JSON object. They are counted and never printed |
 
-**What it never prints.** Those two fields are the only ones the command reads from an event, so
+**What it never prints.** Those fields (`kind`, `gate`, `decision`) are the only ones the command reads from an event, so
 nothing else an event carries can reach the output: not the file path (`file`), the tool or MCP
 server name (`tool`), the override reason (`reason`), the skill, agent or search query (`skill`,
 `agent`, `query`), the command text, or the timestamp (`ts`). The report has no date and no time,
@@ -366,7 +419,13 @@ reach your terminal, because no text from the log is ever echoed.
   "other": { "blocked": 0, "escalated": 0, "overrideUsed": 0 },
   "totals": { "blocked": 2, "escalated": 0, "overrideUsed": 1 },
   "gateEvents": 3,
-  "malformedLines": 0
+  "malformedLines": 0,
+  "warned": {
+    "total": 1,
+    "rules": [{ "id": "read-before-write", "warned": 1 }],
+    "other": 0
+  },
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
 }
 ```
 
@@ -384,6 +443,61 @@ fired, not what it fired on. The log is local to one project and one machine, an
 `.foundry/metrics/` is gitignored by `foundry init`. Read the output before you paste it; it is
 short enough to check by eye.
 
+## `foundry transcript`
+
+```
+foundry transcript stats <file>
+foundry transcript slice <file> <from> [<to>]
+foundry transcript diagnose <file> [--excerpts] [--json] [--out <file>]
+```
+
+Reads one local Claude Code transcript. The command transmits nothing; text that Claude reads with `slice` or
+`--excerpts` enters its context and goes to the model.
+
+**`stats` and `diagnose` print no text of the transcript.** They print line references, names from
+closed lists, and numbers:
+
+```
+2. [high] first-failing-step: The first failing tool call is Bash running cd, npm (call at line 1, result at line 2). Computed from the result: error class test-failure, exit code 1, 3 lines, 29 characters, 4.0 s after the call.
+   cite: transcript.jsonl:1, transcript.jsonl:2
+```
+
+| Printed | Where it comes from |
+|---|---|
+| file name | the name, when it is the UUID Claude Code gives a transcript; otherwise `transcript.jsonl` |
+| tool | a built-in Claude Code tool; `other (MCP)` for a tool of an MCP server; `other` for anything else |
+| program | the first word of each part of a shell command, when it is in a closed list; otherwise `other`. Never an argument |
+| error class | one of a closed list, chosen by keywords. A hint, not a judgement |
+| exit code, sizes, seconds, tokens, counts, compactions | numbers |
+| guard rule | a built-in gate id |
+
+When a call reads as refused or interrupted, or its failure matches no known class, the recovery step never
+proposes to run it again. **Not verified:** the wordings of a refusal come from the public documentation, a bug
+report and, for some, only from knowledge of the product. They were not checked against captured sessions; the
+`diagnose-session` skill lists which is which. How close a session came to the context window is listed as not
+measured, because a transcript does not say how large the window is.
+
+**`slice` and `diagnose --excerpts` print text.** It is redacted, and **redacted does not mean safe**: a
+redactor finds the shapes it knows.
+
+| Made-up credentials | Still printed with `--excerpts` |
+|---|---|
+| Never used to test or tune it, chosen by its author | 7 of 52 |
+| Never used to test or tune it, chosen by an independent reviewer | 10 of 24 |
+| Used to build it: a reviewer's cases | 1 of 136 |
+
+Both commands start with a warning, and `--json` carries it in `summary` and `metrics.excerpts`, before the findings. Read the output before
+you share it. What still prints includes a value with no name beside it, a plain word after "the password
+is", and a name in another language.
+
+`--out` writes a file only when `diagnose.export` is `true` in the configuration, and never replaces one. The file is readable by its owner only (not enforced on Windows).
+
+| Exit | Meaning |
+|---|---|
+| `0` | produced |
+| `1` | usage error |
+| `2` | could not measure: unreadable or over-size file, no JSON line, export off, or the finished output still matched a credential check |
+
 ## `foundry packs`
 
 Reads packs through the kernel loader (`lib/packs.mjs`), over the `packs/` directory of every
@@ -398,6 +512,21 @@ enabled plugin. This is how `compliance-engine` reads packs.
 `<ref>` is `kind/id`, or `id` when only one kind has it. `--plugins-dir <dir>` reads a different
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
 measure (no pack, an unknown ref, an unreadable profile, a check that could not measure).
+
+## `foundry eol`
+
+Compares versions with the dated support table in `data/stack-lifecycle.json`. It uses no network.
+[How to check a project](/foundry/en/how-to/check-runtime-support/) explains the answers.
+
+| Command | What it does |
+|---|---|
+| `foundry eol check [--root <dir>]` | every version the project declares; `--root` replaces the project root |
+| `foundry eol query <product> <version>` | one version or range, without reading a project |
+| `foundry eol list` | the products it knows, their source, the day it was read and the day it expires |
+
+`check` and `query` accept `--on <YYYY-MM-DD>` (the day to judge for), `--soon <days>` and `--snapshot <file>`;
+`check` also accepts `--only <a,b>` and `--exclude <dir,dir>`. All three accept `--json`. Exit codes: `0` supported, `1` a
+version is out of support or below a store minimum, `2` could not measure. `2` wins over `1`.
 
 ## `foundry validate <schema-id> <path-to-json>`
 
@@ -483,6 +612,46 @@ the settings entries.
 
 ---
 
+## `foundry migrate`
+
+Brings what a project keeps under an earlier name of the plugin, or under the path of a checkout that
+moved, to the present one. It is a preview unless you pass `--apply`.
+
+```
+foundry migrate [--dry-run | --apply]
+```
+
+Written with `--apply`, never through a link:
+
+- each `deny` and `ask` rule on one of our tools, skills, agents or commands gets one equal rule under
+  the present name, in the same settings file: the project's `settings.json` and
+  `settings.local.json`, and your own `settings.json`. The old rule stays;
+- a list there that refuses our server by name, such as `disabledMcpjsonServers`, gets the present name.
+  While such a list is in a file the command does not write, or a settings file cannot be read, the
+  server in `.mcp.json` keeps its former name;
+- hook, MCP and `CLAUDE.md` entries of a local install point at this checkout.
+
+The former content of each changed file is kept where git does not show it, and the command prints
+where. With no such place, the file is not changed.
+
+`allow` rules are only printed, as JSON under the present name: nothing is allowed until you add it
+yourself.
+
+Listed first, with file and line, for you to change: `deny` and `ask` rules that cannot be translated,
+rules in the settings of folders inside the project, and hooks and agents of yours that name one of
+our tools under its former name.
+
+Only listed: the memory folders of our agents with both names, never copied; managed settings, names in `config.json`, `overrides.json` and `approvals.json`, and the
+state folder, which keeps working under its name.
+
+| Exit | Meaning |
+|---|---|
+| `0` | nothing left to do |
+| `1` | something to do, or something left undone |
+| `2` | wrong usage |
+
+---
+
 ## `foundry profile [name]`
 
 With no argument, lists the profiles found in `profiles/` with the id padded to 26 characters:
@@ -491,7 +660,7 @@ With no argument, lists the profiles found in `profiles/` with the id padded to 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All thirteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
+  full                       All fourteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.
@@ -553,7 +722,7 @@ reached through a symlink, a variable, a glob or an escape, and the CLI does not
 | `oss-library` | core, oss, research, quality, dev | `gate` |
 | `pa-italia` | core, legal, dev, quality, pmo, oss, economics | `gate` |
 | `startup-mvp` | core, dev, economics, research | `warn` |
-| `full` | all thirteen | `gate`, with `indexTokenBudget: 6000` |
+| `full` | all fourteen | `gate`, with `indexTokenBudget: 6000` |
 
 ## Captured output
 
@@ -643,7 +812,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ foundry validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, receipt.v1, requirement.v1, review.v1, risk.v1, strike.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tracker-item.v1
 [exit 1]
 
 $ foundry validate strike.v1

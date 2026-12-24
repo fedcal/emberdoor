@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readHookInput, projectRoot, foundryInitialised, noOpinion } from '../lib/foundry.mjs';
-import { markKnown, sessionDirName } from '../lib/read-ledger.mjs';
+import { markKnown, sessionDirName, fileRoots } from '../lib/read-ledger.mjs';
 
 const input = await readHookInput();
 const tool = String(input.tool_name || '');
@@ -36,5 +36,11 @@ else if (tool === 'Grep' && typeof ti.path === 'string' && ti.path) {
   } catch { /* a path that does not exist was not read */ }
 }
 
-if (typeof target === 'string' && target) markKnown(root, input.session_id, path.resolve(base, target));
+if (typeof target === 'string' && target) {
+  // M100 (REQ-BENCH-E-005): the file is also credited in the ledger of the project root it lives
+  // in, which differs from the session's when the agent works in a sibling worktree or a subagent
+  // changes directory. guard-write looks in both.
+  const abs = path.resolve(base, target);
+  for (const r of fileRoots(root, abs)) markKnown(r, input.session_id, abs);
+}
 noOpinion();

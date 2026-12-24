@@ -95,6 +95,12 @@
       "independentClass": "adversarial-verification",
       "borderline": "Adversarial code review: arguably adversarial-verification (opus/xhigh) or implementation review (sonnet/medium). Gated class, so a change needs an llm-evaluator eval (M68)."
     },
+    "code-reviewer": {
+      "class": "implementation",
+      "independentClass": "implementation",
+      "blind": false,
+      "note": "Added 2026-12-24 (M93). independentClass was set with the declaration visible, so it is not a blind label."
+    },
     "database-architect": {
       "class": "architecture",
       "independentClass": "architecture"

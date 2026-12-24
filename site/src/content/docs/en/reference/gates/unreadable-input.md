@@ -13,7 +13,7 @@ Denies a tool call whose hook payload cannot be read.
 | | |
 |---|---|
 | Hook script | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` |
-| Registered on | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s); `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `mcp__.*`, 15 s) |
+| Registered on | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s); `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `mcp__.*`, 15 s) |
 | Decision | deny at `gate` and at `warn` |
 | Override id | none |
 | Config switch | `enforcement: "off"` |

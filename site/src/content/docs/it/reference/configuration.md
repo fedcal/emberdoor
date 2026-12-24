@@ -29,14 +29,16 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | ogni hook bloccante |
 | `protectedPaths` | `string[]` | 41 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
-| `secretScan` | `boolean` | `true` | true or false | hook guard-write (scansione dei segreti nel testo scritto). Non letta da guard-bash |
-| `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify e receipt-relay |
+| `hookTiming` | `boolean` | `true` | true or false | ogni hook (evento hook_timing, lib/foundry.mjs) |
+| `secretScan` | `boolean` | `true` | true or false | hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali) |
+| `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | hook session-end (solo avviso) |
 | `scale` | `string` | non impostata (si risolve in `solo`) | a scale id such as "solo", "sme" or "enterprise" | hook connector-gate; `foundry doctor`, `foundry profile --scale` |
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | hook lateral-inject e strike-check |
 | `lateralStrike` | `string` | `"off"` | one of "off", "warn", "block" | hook strike-check |
 | `connectors` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } } | hook connector-gate |
+| `diagnose` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000) | `foundry transcript slice` e `foundry transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`) |
 | `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `foundry doctor` |
 | `verify` | `object` | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","subagents":true}` | an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims"|"edits", "subagents": true|false } | hook stop-verify (`gate`, `claims`, `unrecognised`, `refuse`, `subagents`) e hook receipt-relay; `foundry doctor` (`profiles`, la riga `verify profile`) |
 | `tdd` | `object` | `{"level":"warn","failFirst":true}` | an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks) | hook stop-verify, tramite `lib/receipt-build.mjs` (registrato nella ricevuta; non blocca mai) |
@@ -129,7 +131,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 `protectedPaths` sostituisce questo elenco quando lo imposti, quindi copia le voci da mantenere. I tre file
 `.foundry/` richiedono conferma a prescindere dall'elenco. I glob supportano `*` (dentro un segmento),
 `**` (attraverso i segmenti) e `?`. Non c'è espansione delle graffe: scrivi un glob per riga. Su macOS e
-Windows il confronto ignora le maiuscole.
+Windows il confronto ignora le maiuscole, e legge come lettere semplici i caratteri simili che macOS tratta così.
 
 <!-- gen:protected -->
 ```
@@ -175,6 +177,8 @@ db/migrations/**
 **/vitest.config.*
 **/karma.conf.*
 ```
+
+I tre file della cartella di stato sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.
 <!-- /gen:protected -->
 
 ## Cosa scrive `foundry init`
@@ -230,6 +234,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `enforcement` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "enforcement" must be one of "gate", "warn", "off", got null — using the built-in default instead` |
 | `protectedPaths` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "protectedPaths" must be an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock"), got null — using the built-in default instead` |
 | `readBeforeWrite` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "readBeforeWrite" must be true or false, got null — using the built-in default instead` |
+| `hookTiming` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "hookTiming" must be true or false, got null — using the built-in default instead` |
 | `secretScan` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
 | `memoryRetrieval` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "memoryRetrieval" must be an object, got null — using the built-in default instead` |
@@ -237,6 +242,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `lateral` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateral" must be an object of the form { "enabled": true } or { "enabled": false }, got null — using the built-in default instead` |
 | `lateralStrike` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateralStrike" must be one of "off", "warn", "block", got null — using the built-in default instead` |
 | `connectors` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "connectors" must be an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }, got null — using the built-in default instead` |
+| `diagnose` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "diagnose" must be an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000), got null — using the built-in default instead` |
 | `runtime` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "runtime" must be an object of the form { "unsupported": "warn" } or { "unsupported": "block" }, got null — using the built-in default instead` |
 | `verify` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verify" must be an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims"|"edits", "subagents": true|false }, got null — using the built-in default instead` |
 | `tdd` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "tdd" must be an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks), got null — using the built-in default instead` |

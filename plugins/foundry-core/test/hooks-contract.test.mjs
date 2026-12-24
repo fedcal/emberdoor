@@ -490,6 +490,16 @@ describe('session-end', () => {
     assert.ok(events.some((e) => e.kind === 'session_end' && e.reason === 'clear' && e.session === 'sess-1'));
   });
 
+  test('N5: a reason outside the documented list is stored as "other", never as text', () => {
+    for (const reason of ['CANARY free text /Users/x', 7, { a: 'CANARY' }]) {
+      const root = initRoot();
+      assert.equal(spawnHook('session-end.mjs', JSON.stringify({ cwd: root, reason }), root).status, 0);
+      const log = fs.readFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), 'utf8');
+      assert.ok(!log.includes('CANARY'));
+      assert.ok(log.trim().split('\n').map((l) => JSON.parse(l)).some((e) => e.kind === 'session_end' && e.reason === 'other'));
+    }
+  });
+
   test('defaults reason to "other" when end_reason is missing, without crashing', () => {
     const root = initRoot();
     const { stderr, status } = spawnHook('session-end.mjs', JSON.stringify({ cwd: root }), root);

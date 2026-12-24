@@ -45,6 +45,7 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { paths, validate, loadSchema } from './foundry.mjs';
+import { safeWrite } from './safe-write.mjs';
 import { IN_PROCESS_KINDS, specProblem, runInProcess, confineTarget } from './check-kinds.mjs';
 
 export const RUNNER_NAME = 'foundry-core/lib/checks.mjs';
@@ -282,7 +283,6 @@ export function writeCheckResult(root, result, { wave = DEFAULT_WAVE } = {}) {
   const loaded = loadSchema(SCHEMA_ID, path.join(HERE, '..', 'schemas'));
   const problems = [...validate(loaded.schema, result, { schemaDir: loaded.dir }), ...checkResultProblems(result)];
   if (problems.length) throw new Error(`refusing to write an invalid ${SCHEMA_ID}: ${problems.join('; ')}`);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
+  safeWrite(root, file, `${JSON.stringify(result, null, 2)}\n`);
   return file;
 }

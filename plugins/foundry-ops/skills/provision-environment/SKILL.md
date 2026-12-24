@@ -150,7 +150,8 @@ Two distinct identities. Do not merge them.
 detail in `references/oidc-github-cloud.tf`. The subject condition is the control:
 
 - deploy role: `repo:<ORG>/<REPO>:environment:<ENV>` — strongest, because the GitHub environment
-  can also require reviewers;
+  can also require reviewers (on Free, Pro and Team only in public repositories; elsewhere the
+  claim names the environment but nothing approves it);
 - plan-only role (pull requests): read-only permissions, `repo:<ORG>/<REPO>:pull_request`;
 - **`repo:<ORG>/<REPO>:*` is a finding, not a configuration.**
 

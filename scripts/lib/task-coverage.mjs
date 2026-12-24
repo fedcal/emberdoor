@@ -17,6 +17,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 
 export const CATALOGUE_REL = 'references/tasks.json';
 export const ASSET_TYPES = Object.freeze(['check', 'skill', 'hook', 'agent']);
@@ -131,7 +132,7 @@ export function taskCoverage({ root, plugins = [] } = {}) {
     return { results: [{ plugin: '(all)', status: 'could-not-measure', reason: `${pluginsDir} does not exist`, errors: [] }], exitCode: 2 };
   }
   const named = plugins.length > 0;
-  const names = named ? plugins : fs.readdirSync(pluginsDir).filter((d) => fs.statSync(path.join(pluginsDir, d)).isDirectory()).sort();
+  const names = named ? plugins : pluginFolders(pluginsDir);
   const results = names.map((n) => assessPlugin(pluginsDir, n));
   const unmeasured = results.some((r) => r.status === 'could-not-measure' || (named && r.status === 'no-catalogue'));
   const nothing = !results.some((r) => r.status === 'measured');

@@ -13,11 +13,12 @@ import { fileURLToPath } from 'node:url';
 import { readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { checkoutInfo, highestFactNumber } from '../lib/worktrees.mjs';
 import {
-  resolveProjectRoot, projectRoot, paths, ensureDirs, config,
+  resolveProjectRoot, projectRoot, paths, config,
   searchFacts, writeFact, buildIndex, activeFacts,
-  listRunbooks, recordMetric, validate, loadSchema, estimateTokens,
+  listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret,
 } from '../lib/foundry.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
+import { safeWrite, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
@@ -102,7 +103,7 @@ const TOOLS = [
   {
     name: 'contract_validate',
     description:
-      'Validate a JSON artifact against a Foundry contract schema (finding.v1, adr.v1, plan.v1, requirement.v1, risk.v1, estimate.v1, compliance-check.v1, review.v1, handoff.v2 (supersedes handoff.v1, which stays valid), handoff.v1, fact.v1, tracker-item.v1, check-result.v1, pack.v2, strike.v1). Returns the list of violations. To dry-run the artifact you are about to hand to blackboard_write, pass `agent` as well: the envelope fields blackboard_write injects for you (`schema`, `producedBy`) are then injected here too, so the dry run and the real write agree.',
+      'Validate a JSON artifact against a Foundry contract schema (finding.v1, adr.v1, plan.v1, requirement.v1, risk.v1, estimate.v1, compliance-check.v1, review.v1, handoff.v2 (supersedes handoff.v1, which stays valid), handoff.v1, fact.v1, tracker-item.v1, check-result.v1, pack.v2, strike.v1, design.v1, plan.v2, debug.v1, review.v2). Returns the list of violations. To dry-run the artifact you are about to hand to blackboard_write, pass `agent` as well: the envelope fields blackboard_write injects for you (`schema`, `producedBy`) are then injected here too, so the dry run and the real write agree.',
     annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
@@ -206,7 +207,14 @@ const handlers = {
       source: args.source || 'conversation',
       expires: args.expires ?? null,
     }, null, null, { idFloor });
-    const idx = buildIndex(ROOT);
+    // The fact is stored by now: a refused index must not read as a refused fact.
+    let idx;
+    let notIndexed = '';
+    try { idx = buildIndex(ROOT); } catch (err) {
+      if (err.code !== REFUSED) throw err;
+      idx = buildIndex(ROOT, { write: false });
+      notIndexed = `INDEX.md was not written: ${err.message}\n`;
+    }
     recordMetric(ROOT, { kind: 'memory_write', action: res.action, id: res.id });
     const fmt = (n) => `fact-${String(n).padStart(4, '0')}`;
     const where = [
@@ -225,7 +233,7 @@ const handlers = {
     }
     return text(
       `${res.action}: ${res.id}${res.supersedes ? ` (supersedes ${res.supersedes})` : ''}\n` +
-        `Index: ${idx.listed}/${idx.facts} facts listed, ~${idx.tokens} tokens${idx.dropped ? `, ${idx.dropped} omitted over budget` : ''}.\n` +
+        `Index: ${idx.listed}/${idx.facts} facts listed, ~${idx.tokens} tokens${idx.dropped ? `, ${idx.dropped} omitted over budget` : ''}.\n${notIndexed}` +
         where.join('\n'),
     );
   },
@@ -253,9 +261,11 @@ const handlers = {
 
   runbook_get({ slug }) {
     const file = insideDir(P.runbooks, `${sanitize(slug)}.md`);
-    if (!file) return text(`Invalid runbook slug "${brief(slug)}".`, true);
-    if (!fs.existsSync(file)) return text(`No runbook "${brief(slug)}". Available: ${runbooks().map((b) => b.slug).join(', ') || 'none'}`, true);
-    return text(fs.readFileSync(file, 'utf8'));
+    if (!file) return text(`Invalid runbook slug "${brief(slug)}", or it leads outside the project.`, true);
+    const book = readInside(ROOT, file);
+    return book === null
+      ? text(`No runbook "${brief(slug)}". Available: ${runbooks().map((b) => b.slug).join(', ') || 'none'}`, true)
+      : text(book);
   },
 
   contract_validate({ schema, data, agent, path: filePath }) {
@@ -268,7 +278,7 @@ const handlers = {
       if (!abs) return text('Refused: `path` must stay inside the project.', true);
       if (!fs.existsSync(abs)) return text(`File not found: ${brief(filePath)}`, true);
       try {
-        payload = JSON.parse(fs.readFileSync(abs, 'utf8'));
+        payload = JSON.parse(readInside(ROOT, abs) ?? '');
       } catch {
         // Never echo the parse error: Node embeds a slice of the file in it.
         return text(`File is not valid JSON: ${brief(filePath)}`, true);
@@ -305,30 +315,27 @@ const handlers = {
     // Authoritative fields last: a data.schema in the caller's payload otherwise
     // overwrote the id the artifact was actually validated against.
     const payload = envelope(data, schema, agent);
+    refuseSecret(ROOT, 'blackboard_write', 'this artifact', payload); // before the contract, whose errors quote values
     const errors = validateArtifact(loaded, payload);
     if (errors.length) {
       return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);
     }
-    ensureDirs(ROOT);
-    const dir = insideDir(P.blackboard, sanitize(wave));
-    if (!dir) return text(`Invalid wave "${brief(wave)}".`, true);
-    fs.mkdirSync(dir, { recursive: true });
-    const file = insideDir(dir, `${sanitize(agent)}.json`);
-    if (!file) return text(`Invalid agent "${brief(agent)}".`, true);
+    // sanitize() keeps the name in the blackboard; safeWrite refuses any link on the way.
+    const file = path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`);
     const body = JSON.stringify(payload, null, 2);
-    fs.writeFileSync(file, body + '\n');
+    safeWrite(ROOT, file, body + '\n');
     const cfg = config(ROOT);
     const items = Array.isArray(payload) ? payload.length : 1;
     recordMetric(ROOT, { kind: 'blackboard_write', wave: brief(wave), agent: brief(agent), schema, items, bytes: body.length });
     return text(
-      `Wrote ${path.relative(ROOT_REAL, file)} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
+      `Wrote ${path.relative(ROOT, file)} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
         `Return to your caller ONLY this path and a summary of at most ${cfg.handoffSummaryTokenBudget} tokens.`,
     );
   },
 
   blackboard_read({ wave, agent, full }) {
     const dir = insideDir(P.blackboard, sanitize(wave));
-    if (!dir) return text(`Invalid wave "${brief(wave)}".`, true);
+    if (!dir) return text(`Invalid wave "${brief(wave)}", or its folder leads outside the project.`, true);
     if (!fs.existsSync(dir)) return text(`No artifacts for wave "${brief(wave)}".`, true);
     const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && (!agent || f === `${sanitize(agent)}.json`));
     if (!files.length) return text(`No artifacts for wave "${brief(wave)}"${agent ? ` and agent "${brief(agent)}"` : ''}.`, true);
@@ -339,7 +346,7 @@ const handlers = {
       if (!target) return `- **${f}** · skipped: it resolves outside the blackboard directory.`;
       let raw;
       try {
-        raw = fs.readFileSync(target, 'utf8');
+        raw = readInside(ROOT, target);
       } catch {
         // Guarding only JSON.parse left the same fail-hard open one step earlier: a
         // directory named "*.json", or a file the session cannot read, threw EISDIR/EACCES
@@ -347,6 +354,7 @@ const handlers = {
         // is not echoed — it carries the absolute path.
         return `- **${f}** · unreadable (not a readable file)`;
       }
+      if (raw === null) return `- **${f}** · unreadable (not a readable file)`;
       if (full) return `## ${f}\n\`\`\`json\n${raw}\`\`\``;
       return summarizeArtifact(f, raw);
     });
@@ -354,7 +362,7 @@ const handlers = {
   },
 
   token_report() {
-    const idx = fs.existsSync(P.index) ? fs.readFileSync(P.index, 'utf8') : '';
+    const idx = readInside(ROOT, P.index) ?? '';
     const facts = activeFacts(ROOT);
     const factBytes = facts.reduce((n, f) => n + estimateTokens(`${f.title}${f.body}`), 0);
     const bbBytes = dirTokens(P.blackboard);
@@ -392,8 +400,7 @@ function resourceList() {
 
 function resourceRead(uri) {
   if (uri === 'foundry://memory/index') {
-    if (!fs.existsSync(P.index)) buildIndex(ROOT);
-    return fs.readFileSync(P.index, 'utf8');
+    return indexText(ROOT);
   }
   if (uri === 'foundry://contracts') {
     return `# Foundry contracts\n\n${availableSchemas().map((s) => `- ${s}`).join('\n')}\n`;
@@ -401,7 +408,8 @@ function resourceRead(uri) {
   const m = /^foundry:\/\/runbooks\/(.+)$/.exec(uri);
   if (m) {
     const file = insideDir(P.runbooks, `${sanitize(m[1])}.md`);
-    if (file && fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
+    const book = file && readInside(ROOT, file);
+    if (typeof book === 'string') return book;
   }
   throw new Error(`Unknown resource: ${uri}`);
 }
@@ -498,10 +506,12 @@ function realpath(p) {
  * check said yes to any in-project symlink pointing out of the project, so `path` could
  * name a file outside the root and contract_validate would read it while claiming
  * "must stay inside the project". Resolving the base too keeps a project that itself
- * lives behind a symlink (macOS /var → /private/var) from refusing everything.
+ * lives behind a symlink (macOS /var → /private/var) from refusing everything; the base itself
+ * must be inside the project, because `.foundry/runbooks` can be a link as well.
  */
 function insideDir(base, candidate) {
   const baseResolved = realpath(base);
+  if (baseResolved !== ROOT_REAL && !baseResolved.startsWith(ROOT_REAL + path.sep)) return null;
   const target = realpath(path.resolve(path.resolve(base), String(candidate ?? '')));
   return target === baseResolved || target.startsWith(baseResolved + path.sep) ? target : null;
 }
@@ -539,10 +549,8 @@ function measuredLines() {
 }
 
 function countEvents() {
-  const file = path.join(P.metrics, 'events.jsonl');
-  if (!fs.existsSync(file)) return {};
   const counts = {};
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+  for (const line of (readInside(ROOT, path.join(P.metrics, 'events.jsonl')) ?? '').split('\n')) {
     if (!line.trim()) continue;
     try {
       const { kind } = JSON.parse(line);

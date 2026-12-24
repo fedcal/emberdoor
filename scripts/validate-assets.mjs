@@ -25,6 +25,7 @@ import { HOOK_EVENTS } from './lib/hook-events.mjs';
 import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
 import { loadPluginConfigKeys } from '../plugins/foundry-core/lib/plugin-config.mjs';
 import { KERNEL_CONFIG_KEYS } from '../plugins/foundry-core/lib/foundry.mjs';
+import { pluginFolders } from '../plugins/foundry-core/lib/plugins.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
 import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/foundry-core/lib/integrity.mjs';
@@ -230,7 +231,7 @@ function checkMcpReachable(file, data, body) {
  * skill in one plugin may legitimately route to an agent in another.
  */
 const AGENT_IDS = new Set();
-for (const plug of fs.readdirSync(PLUGINS).filter((d) => fs.statSync(path.join(PLUGINS, d)).isDirectory())) {
+for (const plug of pluginFolders(PLUGINS)) {
   const agentsDir = path.join(PLUGINS, plug, 'agents');
   if (!fs.existsSync(agentsDir)) continue;
   for (const f of fs.readdirSync(agentsDir).filter((x) => x.endsWith('.md'))) {
@@ -238,7 +239,7 @@ for (const plug of fs.readdirSync(PLUGINS).filter((d) => fs.statSync(path.join(P
   }
 }
 
-for (const name of fs.readdirSync(PLUGINS).filter((d) => fs.statSync(path.join(PLUGINS, d)).isDirectory())) {
+for (const name of pluginFolders(PLUGINS)) {
   const dir = path.join(PLUGINS, name);
   currentPlugin = name;
   perPlugin[name] = { hookScripts: 0, plugins: 1, agents: 0, skills: 0, hooks: 0, workflows: 0, schemas: 0, outputStyles: 0 };

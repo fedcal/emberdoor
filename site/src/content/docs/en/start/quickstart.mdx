@@ -3,7 +3,7 @@ title: Quickstart
 description: Initialise state, seed memory, hit that memory from a prompt, watch a gate fire and read the token report, on a real project. Command timings measured on macOS.
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -133,7 +133,7 @@ commands run in well under a second, so the time you spend here is reading and c
    ```
    {/* /gen:prompt */}
 
-   The hook has fixed parameters in code. It skips prompts shorter than 12 characters, injects at most `min(5, memoryRetrieval.maxFacts)` facts and keeps only facts that score 3 or more. `memoryRetrieval.minScore` in `config.json` does **not** change this hook; the `memory_search` tool reads it, the hook ignores it. Retrieval is keyword scoring, not embeddings.
+   The hook skips prompts shorter than 12 characters, injects at most `min(5, memoryRetrieval.maxFacts)` facts and keeps only facts that reach `memoryRetrieval.promptMinScore` (default 3). `memoryRetrieval.minScore` in `config.json` does **not** change this hook; the `memory_search` tool reads it, the hook ignores it. Retrieval is keyword scoring, not embeddings.
 
    The shell search uses a lower threshold (a score of 1), so it returns weaker matches than the hook injects:
 
@@ -209,14 +209,14 @@ commands run in well under a second, so the time you spend here is reading and c
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
      runbooks, retrieved on demand  ~0 tokens [estimated]
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-     plugin surface (upper bound)    ~20945 tokens — 81 agent and 86 skill descriptions across all 13 plugins in the tree [estimated]
+     plugin surface (upper bound)    ~21362 tokens — 82 agent and 94 skill descriptions across all 14 plugins in the tree [estimated]
                                     no settings file names an enabled plugin, so this is a ceiling, not a measurement
 
      eager loading would cost       ~61 tokens per session [estimated]
      index-first costs              ~76 tokens per session [estimated]
      saving                         ~0 tokens per session (-25%) [estimated]
 
-     The saving above is about memory only. Foundry would add at most ~20945 tokens [estimated]
+     The saving above is about memory only. Foundry would add at most ~21362 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -242,7 +242,7 @@ commands run in well under a second, so the time you spend here is reading and c
    $ foundry doctor
      ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
             <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-     ok   .foundry state directory exists
+     ok   project state directory exists
             /home/me/acme-api/.foundry
      ok   config.json present and parses as JSON
      ok   every setting in config.json has the right type
@@ -255,6 +255,7 @@ commands run in well under a second, so the time you spend here is reading and c
             declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .foundry/config.json (or a whole stack under "verify": { "stacks": [...] })
     note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
      ok   adversarial-verification: opus/xhigh; no scale override can change it
+     ok   nothing under .foundry is a link Foundry would have to write through
      ok   1 active facts (0 expired or superseded)
      ok   index within budget (~76/4000 tokens)
      ok   no duplicate fact titles
@@ -262,7 +263,7 @@ commands run in well under a second, so the time you spend here is reading and c
      ok   0 runbooks, all mutating ones document rollback
      ok   no expired gate overrides still in the file
      ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-     ok   hook integrity: match (foundry-core: 72 files, 19 entries)
+     ok   hook integrity: match (foundry-core: 62 files, 18 entries)
      ok   MCP server "foundry" answers: 9 tools
             memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
      ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

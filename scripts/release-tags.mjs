@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { onlyStubs, pluginFolders } from '../plugins/foundry-core/lib/plugins.mjs';
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const MARKETPLACE = '.claude-plugin/marketplace.json';
@@ -81,11 +82,17 @@ export function fsSource(root) {
     },
     listPluginDirs: () => {
       try {
-        return fs.readdirSync(path.join(root, 'plugins'), { withFileTypes: true })
-          .filter((d) => d.isDirectory()).map((d) => `plugins/${d.name}`).sort();
+        return pluginFolders(path.join(root, 'plugins')).map((d) => `plugins/${d}`);
       } catch (e) { throw new MeasureError(`plugins: cannot list (${e.code ?? e.message})`); }
     },
   };
+}
+
+/** Is `dir` at this commit made only of stubs at old paths? A folder with a manifest never is. */
+function stubsInCommit(root, sha, dir) {
+  const files = git(root, ['ls-tree', '-r', '-z', '--name-only', sha, `${dir}/`]).split('\0').filter(Boolean);
+  if (files.includes(`${dir}/.claude-plugin/plugin.json`)) return false;
+  return onlyStubs(path.posix.basename(dir), files.map((f) => git(root, ['show', `${sha}:${f}`])));
 }
 
 /** Read one commit's tree, so a tag is derived from what is tagged and not from a dirty checkout. */
@@ -99,7 +106,7 @@ export function gitSource(root, sha) {
     listPluginDirs: () => {
       try {
         return git(root, ['ls-tree', '-d', '--name-only', sha, 'plugins/'])
-          .split('\n').filter(Boolean).map((p) => p.replace(/\/$/, '')).sort();
+          .split('\n').filter(Boolean).map((p) => p.replace(/\/$/, '')).filter((dir) => !stubsInCommit(root, sha, dir)).sort();
       } catch (e) { throw new MeasureError(`plugins: cannot list at ${sha.slice(0, 12)}`); }
     },
   };

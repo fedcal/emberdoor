@@ -6,14 +6,14 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-Costruire la cosa è la parte che Foundry copriva già. `foundry-growth` copre il resto: decidere per
+Costruire il prodotto è la parte che Foundry copriva già. `foundry-growth` copre il resto: decidere per
 chi è il progetto e che cosa afferma, lanciarlo senza fingere, tenere un pubblico, chiedere denaro
 al tipo giusto di finanziatore, essere trovabile dalle persone che contano e trovare quelle con cui
 lavorare.
 
-È il verticale con la tentazione più forte di inventare, quindi è quello tenuto più stretto.
-Nessun agente qui può asserire le regole correnti di una piattaforma, una soglia di follower, il
-taglio di assegno di un fondo, la scadenza di un accelleratore, un benchmark di conversione o il
+È la verticale con la tentazione più forte di inventare, quindi è quella con i vincoli più stretti.
+Nessun agente qui può affermare le regole correnti di una piattaforma, una soglia di follower, l'importo
+tipico investito da un fondo, la scadenza di un acceleratore, un benchmark di conversione o il
 «momento migliore per pubblicare»: sono tutte cose che scadono e nessuna è verificabile dal tuo
 repository. Ogni fatto del genere viene recuperato a runtime dalla sua fonte e marcato con la data
 del controllo, oppure non compare.
@@ -57,7 +57,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
   pubblicità, disclosure delle sponsorizzazioni, contratti e cessione di proprietà intellettuale
   vanno tutti a `foundry-legal`.
 - Non ti aiuterà a fingere nulla. Testimonianze inventate, loghi di chi non è un utente, conteggi
-  di utenti mai contati, scarsità fabbricata e liste di contatti raschiate sono rifiutati per nome,
+  di utenti mai contati, scarsità fabbricata e liste di contatti raccolte con scraping sono rifiutati per nome,
   non riscritti in una forma più presentabile.
 
 ## Agenti
@@ -125,14 +125,14 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## Il gate sulle affermazioni
 
-`hooks/guard-claims.mjs` (id del gate `growth-claim-substantiation`) gira su `PreToolUse` per `Write` e
-`Edit`. Un riscontro sul *contenuto* del testo è sempre un `ask`, mai un diniego: una percentuale, un
+`hooks/guard-claims.mjs` (id del gate `growth-claim-substantiation`) viene eseguito su `PreToolUse` per `Write` e
+`Edit`. Un riscontro sul *contenuto* del testo è sempre un `ask`, mai un blocco: una percentuale, un
 multiplo, una cifra in denaro o un numero di utenti senza fonte accanto; un superlativo non
 qualificato; credibilità presa in prestito (`trusted by`, `as seen in`, un blocco di testimonianze);
 urgenza fabbricata; o una previsione scritta con la grammatica di un fatto. Il prompt cita i
 frammenti esatti e dice cosa li renderebbe pubblicabili.
 
-**Nega in un solo caso**: quando non riesce a leggere il proprio input (stdin vuoto o non
+**Blocca in un solo caso**: quando non riesce a leggere il proprio input (stdin vuoto o non
 interpretabile, un payload senza `tool_name`, `tool_input` o `file_path`, o una scrittura il cui nuovo
 testo manca) oppure quando va in errore. Esce allora con `2` e il motivo su stderr, così un harness
 che invia un payload inatteso non passa senza controllo.
@@ -162,7 +162,7 @@ documentazione, CONTRIBUTING e ADR non corrispondono mai.
 
 Il gate tace finché `foundry init` non ha creato `.foundry/`.
 
-**Cosa non intercetta.** È un tripwire lessicale su cinque pattern di superficie, non un
+**Cosa non intercetta.** È un filtro lessicale su cinque pattern di superficie, non un
 fact-checker: non distingue un "40% più veloce" vero da uno falso, solo che accanto non c'è la fonte
 del numero. Non controlla l'aritmetica (è `foundry-economics`), non dà pareri legali (è
 `foundry-legal`), non può verificare il consenso di un elenco di contatti e non distingue

@@ -121,9 +121,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 <!-- gen:hooks:start -->
 | Event | Matcher | Script | Timeout | On failure | What it does |
 |---|---|---|---|---|---|
-| `PostToolUse` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUse` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUse` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
-| `PostToolUseFailure` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUseFailure` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUseFailure` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PreSkillShellCommand` | `Bash\|PowerShell` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 <!-- gen:hooks:end -->
@@ -134,6 +134,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 failures. It appends one line to `.foundry/audit/actions.jsonl` for each outward or irreversible
 call. Routine calls are not recorded, because a ledger that records everything is a log nobody
 reads.
+
+It also runs on `PreSkillShellCommand`, so an outward or irreversible command that a skill runs while
+loading gets a row, with `source: "skill-injection"` and `outcome: "pending"`.
 
 Since M17 it also runs after MCP connector calls (`mcp__.*`, its own matcher group). A connector
 call is classified by its tool name alone, with a byte-identical copy of `foundry-core`'s
@@ -210,7 +213,7 @@ this is not a gate.
 
 Each row has these keys, in this order: `ts`, `agent`, `agentId`, `sessionId`, `class`, `tool`,
 `action`, `target`, `permissionMode`, `outcome`, `authorisedBy`. `action` and `target` are capped
-at 300 characters, and credentials are removed on a best-effort basis.
+at 300 characters. Credentials are masked, as [below](#credentials-in-the-ledger).
 
 - `agent` and `agentId` are the payload's `agent_type` and `agent_id`, or `"main"` and `null`.
   They are never guessed from anything else.
@@ -239,13 +242,14 @@ uncaught exception is also reported as 2.
 
 ### fleet-lint
 
-Usage: `node scripts/fleet-lint.mjs [<dir>...] [--json] [--roster <file>]`. With no directory it
+Usage: `node scripts/fleet-lint.mjs [<dir>...] [--json] [--roster <file>] [--strict-descriptions]`. With no directory it
 reads `.claude/agents`. It checks these classes, each named by its id in the output:
 
 1. `name-frontmatter`: `name:` is missing, is not kebab-case, or differs from the filename.
 2. `name-duplicate`: the same name is declared in two scanned files.
-3. `description`: it is shorter than 40 characters, or has no "when to use" clause, which is the
-   routing key.
+3. `description`: it is missing or shorter than 40 characters. A separate id, `description-when`,
+   flags a description with no "when to use" clause; it is a warning unless you pass
+   `--strict-descriptions`.
 4. `dormancy-mismatch`: the body's `## Status: dormant` section and the description's
    `DORMANT until:` prefix must both be present or both absent.
 5. `trigger-unverifiable`: a dormancy trigger must carry a `verify:` clause that names a command or
@@ -264,14 +268,17 @@ roster generator should read.
 Usage: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [--fail-undated]
 [--pending-days <n>]`. It reads four places:
 
-- `.foundry/blackboard`: artifacts whose top-level `status` is `blocked` or `partial`, with a date
-  in `reviewOn`, `review_on`, `reviewDate`, `dueOn`, `due` or `expires`.
+- `.foundry/blackboard`: artifacts whose top-level `status` is `blocked`, `partial`, `awaiting-reply`
+  or `in-progress`, with a date in `reviewBy`, `reviewOn`, `review_on`, `reviewDate`, `dueOn`, `due` or
+  `expires`, at the top level or in `meta`. Without a date the first three are listed as undated and
+  `in-progress` is skipped.
 - `docs/adr`: a `reviewOn:` or `expires:` line in the first 60 lines. ADRs whose status is
   `superseded`, `rejected`, `deprecated`, `closed` or `withdrawn` are skipped.
 - `.foundry/memory/facts`: the same, skipping facts that another fact supersedes.
 - `.foundry/audit/actions.jsonl`: rows whose `outcome` is `pending` and that no later row
   supersedes. A row carries no promise, so it is overdue once it is older than `--pending-days`,
-  which is one day by default. That default is an assumption, not a measurement.
+  which is one day by default. That default is an assumption, not a measurement. A row's own
+  `reviewOn` wins over it.
 
 An item is overdue when its date is strictly before `--on`, so a review due today is not yet late.
 Parked items with no usable date are listed as undated. They are not overdue, and they change the
@@ -313,6 +320,28 @@ repository refers to it. Its only reader is `review-due.mjs`, which treats pendi
 chase. Read it as a record of what happened, and as input for a person or a sweep. Do not read it
 as a memory an agent can rely on.
 
+### Credentials in the ledger
+
+The hook masks the value in the usual shapes: a variable or an option named like a credential
+(`DB_PASSWORD=…`, `--token …`), `curl -u`, `mysql -p`, `gh secret set --body`, headers, cookies and web
+addresses. When a command may hold a credential in a shape it cannot mask, such as a pipe into
+`docker login`, the row keeps the names of the programs and says that the arguments were not recorded.
+
+A value with nothing beside it that says what it is, such as `login <value>`, a variable with a neutral
+name (`export A=<value>`) or a header with a name of your own, is still recorded.
+
+**Rows written by versions before this one may hold a credential.** They are not rewritten. To check:
+
+1. In your own terminal, not through Claude, because the output shows the values, run
+   `grep -nEi '(token|secret|passw|api.?key|-u |-p|--body)' .foundry/audit/actions.jsonl`.
+2. If a row holds a real credential, revoke it and create a new one. Do this first: removing the text
+   does not make the old value safe.
+3. `git log --oneline -- .foundry/audit/actions.jsonl` says whether the file was ever committed. If the
+   commit left your computer, treat the value as public.
+4. To stop committing the ledger, add `.foundry/audit/` to `.gitignore` and run
+   `git rm --cached -r .foundry/audit`. Whether to edit the old rows is your decision: the ledger is a
+   trail, so say what you removed and when.
+
 ## Limits
 
 - The hook reads the command text, not its effect. `./deploy.sh` is routine until you add it to
@@ -322,10 +351,7 @@ as a memory an agent can rely on.
   `local` or `read` connector call is not recorded.
 - `foundry init` adds `.foundry/scratch/`, `.foundry/metrics/` and `.foundry/blackboard/` to
   `.gitignore`, but not `.foundry/audit/`. The ledger is therefore committed unless you ignore
-  it. Redaction is best-effort. Keep secrets off command lines, and decide about the ledger before
-  the first outward action.
-- `review-due.mjs` reads `blocked` and `partial` artifacts. It does not read the `awaiting-reply`
-  status or the `reviewBy` date of `handoff.v2`, so a parked handoff is not swept.
+  it. Keep secrets off command lines, and decide about the ledger before the first outward action.
 - The one-day pending default, the 90-day and 30-day decision horizons used by `decision-steward`,
   and the 15% dormant-text threshold used by `fleet-architect` are working defaults. The sources
   label them as assumptions or working thresholds, not as measurements.

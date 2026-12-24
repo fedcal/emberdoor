@@ -32,7 +32,7 @@ which makes the history — and therefore cycle time — wrong rather than merel
 **Category, not name.** After creating each status:
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/status" 
+: "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/status" 
 ```
 
 Confirm `statusCategory.key`. A "Blocked" status in the `done` category reports blocked work as

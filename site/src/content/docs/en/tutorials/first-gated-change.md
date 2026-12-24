@@ -3,7 +3,7 @@ title: Make your first gated change
 description: "Install core, dev and quality, record a decision, watch the stop-verify gate refuse an unproven \"all tests pass\", then pass it by running the tests."
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 By the end of this tutorial you will have a project where Foundry refused a completion claim, accepted
@@ -216,6 +216,8 @@ other                         0          0              0
 total                         1          0              0
 
 gate events: 1
+warned: 0
+auto-mode classifier denied: 0, approved: 0, timeout: 0
 malformed lines: 0
 other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
 ```

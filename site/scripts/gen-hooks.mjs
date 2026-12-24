@@ -10,7 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { CORE, REPO, run, table } from './lib/b3.mjs';
+import { CORE, REPO, code, run, table } from './lib/b3.mjs';
 import { SECRETS, DOCUMENTED_EXAMPLES } from '../../plugins/foundry-core/lib/secrets.mjs';
 
 const hooksJson = JSON.parse(fs.readFileSync(path.join(CORE, 'hooks', 'hooks.json'), 'utf8'));
@@ -31,13 +31,13 @@ const blocking = [...new Set(rows.filter((r) => r.onFailure === 'block').map((r)
 const T = {
   en: {
     h: ['Event', 'Matcher', 'Script', 'Timeout', '`onFailure`'],
-    none: 'all', sec: 's', summary: `\`foundry-core\` registers ${scripts.length} hook scripts on ${events.length} events in \`plugins/foundry-core/hooks/hooks.json\`, in ${rows.length} entries (\`guard-bash.mjs\` is registered four times: \`Bash\` and \`PowerShell\`, each on \`PreToolUse\` and \`PreSkillShellCommand\`). Every entry that sets \`onFailure: "block"\` is a gate: ${blocking.map((b) => `\`${b}\``).join(', ')}.`,
+    none: 'all', sec: 's', summary: `\`foundry-core\` registers ${scripts.length} hook scripts on ${events.length} events in \`plugins/foundry-core/hooks/hooks.json\`, in ${rows.length} entries (\`guard-bash.mjs\` is registered four times: \`Bash\` and \`PowerShell\`, each on \`PreToolUse\` and \`PreSkillShellCommand\`; on \`PreToolUse\` the first also covers the \`Monitor\` tool). Every entry that sets \`onFailure: "block"\` is a gate: ${blocking.map((b) => `\`${b}\``).join(', ')}.`,
     r: ['Rule id', 'Reason shown to the model', 'Gate page'], s: ['Detector id', 'Detects', 'Pattern'],
     ex: (l) => `Values allowed by exact match at any path (\`DOCUMENTED_EXAMPLES\`): ${l}.`, page: 'gate page',
   },
   it: {
     h: ['Evento', 'Matcher', 'Script', 'Timeout', '`onFailure`'],
-    none: 'tutti', sec: 's', summary: `\`foundry-core\` registra ${scripts.length} script di hook su ${events.length} eventi in \`plugins/foundry-core/hooks/hooks.json\`, in ${rows.length} voci (\`guard-bash.mjs\` è registrato quattro volte: \`Bash\` e \`PowerShell\`, ciascuno su \`PreToolUse\` e \`PreSkillShellCommand\`). Ogni voce che imposta \`onFailure: "block"\` è un gate: ${blocking.map((b) => `\`${b}\``).join(', ')}.`,
+    none: 'tutti', sec: 's', summary: `\`foundry-core\` registra ${scripts.length} script di hook su ${events.length} eventi in \`plugins/foundry-core/hooks/hooks.json\`, in ${rows.length} voci (\`guard-bash.mjs\` è registrato quattro volte: \`Bash\` e \`PowerShell\`, ciascuno su \`PreToolUse\` e \`PreSkillShellCommand\`; su \`PreToolUse\` il primo copre anche lo strumento \`Monitor\`). Ogni voce che imposta \`onFailure: "block"\` è un gate: ${blocking.map((b) => `\`${b}\``).join(', ')}.`,
     r: ['Id regola', 'Motivo mostrato al modello', 'Pagina del gate'], s: ['Id rilevatore', 'Rileva', 'Pattern'],
     ex: (l) => `Valori ammessi per corrispondenza esatta in qualunque percorso (\`DOCUMENTED_EXAMPLES\`): ${l}.`, page: 'pagina del gate',
   },
@@ -53,17 +53,15 @@ function ruleList() {
   return out;
 }
 
-const regexText = (re) => `\`${re.source.replace(/\|/g, '\\|')}\``;
-
 run({
   'reference/hooks.md': (lang) => {
     const t = T[lang];
     const base = `/foundry/${lang}/reference/gates`;
     return {
       summary: t.summary,
-      events: table(t.h, rows.map((r) => [`\`${r.event}\``, r.matcher ? `\`${r.matcher.replace(/\|/g, '\\|')}\`` : t.none, `\`${r.script}\``, `${r.timeout} ${t.sec}`, r.onFailure ? `\`${r.onFailure}\`` : '—'])),
+      events: table(t.h, rows.map((r) => [`\`${r.event}\``, r.matcher ? code(r.matcher) : t.none, `\`${r.script}\``, `${r.timeout} ${t.sec}`, r.onFailure ? `\`${r.onFailure}\`` : '—'])),
       rules: table(t.r, ruleList().map((r) => [`\`${r.id}\``, r.why, `[${t.page}](${base}/${r.id}/)`])),
-      secrets: `${table(t.s, SECRETS.map((s) => [`\`${s.id}\``, s.label, regexText(s.re)]))}\n\n${t.ex(DOCUMENTED_EXAMPLES.map((e) => `\`${e}\``).join(', '))}`,
+      secrets: `${table(t.s, SECRETS.map((s) => [`\`${s.id}\``, s.label, code(s.re.source)]))}\n\n${t.ex(DOCUMENTED_EXAMPLES.map((e) => `\`${e}\``).join(', '))}`,
     };
   },
 });

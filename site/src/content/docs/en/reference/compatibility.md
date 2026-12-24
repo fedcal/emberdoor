@@ -3,7 +3,7 @@ title: Compatibility
 description: Which Claude Code version Foundry targets, which plugin schema fields it depends on, and how to check your setup.
 sidebar:
   order: 6
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 ## Requirements
@@ -91,7 +91,7 @@ could-not-measure.
 | `24` | Krypton | maintenance LTS | 2028-04-30 |
 | `26` | Lithium | active LTS | 2029-04-30 |
 
-Foundry's floor is Node 22, the oldest line listed. Source: `scripts/data/node-lts.json`, retrieved 2026-11-30 from the Node.js release schedule (commit `6065a83`). The file expires 2027-04-22: Node 27 enters Current on 2027-04-22 and Node 22 reaches end of life on 2027-04-30; re-read the schedule before either date. CI runs every line in the table. Lines up to and including 26 follow the older schedule. From Node 27, From Node 27 onwards a new release line is branched from main once a year, in October, and receives Alpha releases for six months.
+Foundry's floor is Node 22, the oldest line listed. Source: `scripts/data/node-lts.json`, retrieved 2026-11-30 from the Node.js release schedule (commit `6065a83`). The file expires 2027-04-22: Node 27 enters Current on 2027-04-22 and Node 22 reaches end of life on 2027-04-30; re-read the schedule before either date. CI runs every line in the table. Lines up to and including 26 follow the older schedule. From Node 27 onwards a new release line is branched from main once a year, in October, and receives Alpha releases for six months.
 <!-- /gen:node -->
 
 ### Versions that were checked
@@ -232,8 +232,9 @@ silently take its default branch.
 
 - **A background command can look like a finished one.** When Claude Code moves a command to the
   background, the result carries no error, and from 2.1.349 a `PostToolUse` hook can see an empty
-  success (changelog, not captured here). The `stop-verify.mjs` hook then accepts a test run that has not finished,
-  and the action ledger of `foundry-business` records the command as `ok`. See [Limits](/foundry/en/start/limits/).
+  success (changelog, not captured here). The `stop-verify.mjs` hook then accepts a test run that has not finished.
+  The action ledger of `foundry-business` records such a command as `pending`, not `ok`. See
+  [Limits](/foundry/en/start/limits/).
 - Foundry's hook contract was re-verified against the 2.1.332 binary on 2026-11-30 (first verified
   against 2.1.250 on 2026-08-28). A newer Claude Code that changes hook payload field names — `last_assistant_message`, `transcript_path`, `worktree_path`,
   `reason`, `agent_type` — would degrade the gates that read them. A gate whose input is unreadable now denies the call (fail closed) in an initialised project and says the input was unreadable; the context and ledger hooks return no opinion.

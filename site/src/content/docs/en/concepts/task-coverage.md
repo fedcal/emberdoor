@@ -1,7 +1,7 @@
 ---
 title: How task coverage is measured
 description: Why Foundry counts the share of real, recurring tasks a department covers instead of counting assets, what "covered" means, and the current figures.
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry measures progress as the share of a department's real, recurring tasks that are covered, not as a count of agents and skills (ROADMAP §2.2). A plugin with forty assets and no tested check for the tasks people actually repeat has covered nothing.
@@ -60,6 +60,7 @@ Real-task coverage (ROADMAP §2.2)
   foundry-pmo        no catalogue
   foundry-quality    no catalogue
   foundry-research   no catalogue
+  foundry-workflow   no catalogue
 ```
 
 <!-- gen:task-coverage:end -->

@@ -126,6 +126,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals, validConnectors } from './outward-tools.mjs';
+import { safeAppend, readPlain } from './safe-write.mjs';
+import { maskText, recordable } from './command-redaction.mjs';
+import { hasState, stateBase, stateFiles } from './state-folders.mjs';
 
 // The connector table this plugin ships: a byte-identical copy of foundry-core's (M17), so the
 // ledger classifies an mcp__ name exactly as the connector gate does, with no sibling installed.
@@ -160,10 +163,10 @@ async function readStdin() {
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const nonEmptyString = (v) => typeof v === 'string' && v.trim() !== '';
 
-/** Same file as the kernel: `.foundry/config.json`. Anything but an object reads as empty. */
-function readConfig(root) {
+/** Same file as the kernel: `config.json` in a state folder. Anything but an object reads as empty. */
+function readConfig(base) {
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'config.json'), 'utf8'));
+    const raw = JSON.parse(readPlain(path.join(base, 'config.json')));
     return isObject(raw) ? raw : {};
   } catch {
     return {};
@@ -175,7 +178,7 @@ function projectRoot(cwd) {
   const start = nonEmptyString(cwd) ? cwd : (process.env.CLAUDE_PROJECT_DIR || process.cwd());
   let dir = path.resolve(start);
   for (;;) {
-    if (fs.existsSync(path.join(dir, '.foundry')) || fs.existsSync(path.join(dir, '.git'))) return dir;
+    if (hasState(dir) || fs.existsSync(path.join(dir, '.git'))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) return path.resolve(start);
     dir = parent;
@@ -537,6 +540,7 @@ function configured(table, tool, text) {
   return hit;
 }
 
+const SHELL_TOOLS = new Set(['Bash', 'PowerShell', 'Monitor']);
 const SKILL_EVENT = 'PreSkillShellCommand';
 const SKILL_NAME_MAX = 80;
 const skillName = (raw) => String(raw ?? '').replace(/[^\w:.-]/g, '').slice(0, SKILL_NAME_MAX) || 'unnamed';
@@ -556,8 +560,8 @@ function classifyConnector(tool, cfg) {
 }
 
 function classifyCall(tool, ti, table, root) {
-  // External programs (git, gh, npm, curl) read the same under PowerShell as under Bash.
-  if (tool === 'Bash' || tool === 'PowerShell') {
+  // External programs (git, gh, npm, curl) read the same under PowerShell as under Bash; Monitor runs a Bash command.
+  if (SHELL_TOOLS.has(tool)) {
     const command = typeof ti.command === 'string' ? ti.command.slice(0, MAX_CLASSIFY) : '';
     if (!command.trim()) return null;
     let best = { cls: 'routine', target: null };
@@ -568,7 +572,7 @@ function classifyCall(tool, ti, table, root) {
       if (forced) found.target = classifyArgv(words(seg), 0).target;
       best = more(best, found);
     }
-    return { ...best, action: command };
+    return { ...best, action: command, shell: true };
   }
   if (tool === 'WebFetch') {
     const url = typeof ti.url === 'string' ? ti.url : '';
@@ -589,15 +593,11 @@ function classifyCall(tool, ti, table, root) {
 
 /* -------------------------------------------------------------------- the row */
 
-/** Best-effort removal of credentials from a command line before it is written to disk. */
-function redact(text) {
-  return text
-    .replace(/(:\/\/)[^\s/:@]+:[^\s/@]+@/g, '$1[redacted]@')
-    .replace(/\b(authorization|proxy-authorization|x-api-key|x-auth-token)(\s*[:=]\s*)(?:bearer\s+|basic\s+|token\s+)?[^\s"']+/gi, '$1$2[redacted]')
-    .replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [redacted]')
-    .replace(/\b((?:api[_-]?key|access[_-]?key|secret|token|passw(?:or)?d|passwd|pwd)[A-Za-z0-9_-]*)(\s*[=:]\s*)[^\s"'&]+/gi, '$1$2[redacted]')
-    .replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|npm_[A-Za-z0-9]{20,})\b/g, '[redacted]');
-}
+/** The only program names a row keeps when a command may hold a credential in an unknown shape. */
+const NAMED_PROGRAMS = new Set([...SHELLS, ...DB_CLIENTS, ...HTTP_CLIENTS, ...Object.keys(DEPLOY_VERBS),
+  'git', 'gh', 'npm', 'pnpm', 'yarn', 'bun', 'cargo', 'twine', 'docker', 'podman', 'scp', 'sftp', 'rsync', 'ssh', 'sendmail', 'mail',
+  'mutt', 'msmtp', 'rm', 'find', 'dd', 'dropdb', 'dropuser', 'prisma', 'gcloud', 'az', 'aws', 'doctl', 'oci', 'stripe', 'gsutil', 'rclone',
+  'vault', 'echo', 'printf', 'cat']);
 
 const short = (v) => (nonEmptyString(v) ? v.trim().slice(0, MAX_FIELD) : null);
 
@@ -626,10 +626,29 @@ function authorisation(cfg, cls) {
   return null;
 }
 
-/** The approver an active `.foundry/approvals.json` attestation names for this tool, else null. */
+/**
+ * The approver an active `.foundry/approvals.json` attestation names for this tool, else null.
+ * With several state folders every one must hold an active one, as the gate requires.
+ */
 function approverOf(root, tool) {
-  const ap = findApproval(readApprovals(path.join(root, '.foundry', 'approvals.json')), tool, new Date().toISOString().slice(0, 10));
-  return ap.state === 'active' ? short(String(ap.entry.approver)) : null;
+  const today = new Date().toISOString().slice(0, 10);
+  const found = stateFiles(root, 'approvals.json').map((file) => findApproval(readApprovals(file), tool, today));
+  return found.every((ap) => ap.state === 'active') ? short(String(found[0].entry.approver)) : null;
+}
+
+/** True when a configuration switches the ledger off: by its own flag, or with every gate. */
+const silences = (cfg) => cfg.enforcement === 'off'
+  // Only the ledger's own flag may switch it off beyond this point. `enforcement: "warn"`
+  // softens Bash rules and nothing else (fact-0009), so it is deliberately not read here.
+  || (isObject(cfg.business) && cfg.business.actionLedger === false);
+
+/** The verdict under each configuration that governs the project, the most severe one winning. */
+function strictestVerdict(cfgs, input, root) {
+  const tool = input.tool_name;
+  return cfgs
+    .map((cfg) => (tool.startsWith('mcp__') ? classifyConnector(tool, cfg) : classifyCall(tool, input.tool_input, compileTable(cfg), root)))
+    .filter(Boolean)
+    .reduce((a, b) => (a && SEVERITY[a.cls] >= SEVERITY[b.cls] ? a : b), null);
 }
 
 /* ----------------------------------------------------------------------- main */
@@ -643,17 +662,14 @@ async function main() {
   if (!nonEmptyString(input.tool_name) || !isObject(input.tool_input)) return;
 
   const root = projectRoot(input.cwd);
-  if (!fs.existsSync(path.join(root, '.foundry'))) return;
-  const cfg = readConfig(root);
-  if (cfg.enforcement === 'off') return;
-  // Only the ledger's own flag may switch it off beyond this point. `enforcement: "warn"`
-  // softens Bash rules and nothing else (fact-0009), so it is deliberately not read again here.
-  if (isObject(cfg.business) && cfg.business.actionLedger === false) return;
+  if (!hasState(root)) return;
+  // One configuration per state folder, the one that holds the ledger first (state-folders.mjs).
+  const cfgs = stateFiles(root).map(readConfig);
+  if (cfgs.every(silences)) return;
+  const [cfg] = cfgs;
 
   const tool = input.tool_name;
-  const verdict = tool.startsWith('mcp__')
-    ? classifyConnector(tool, cfg)
-    : classifyCall(tool, input.tool_input, compileTable(cfg), root);
+  const verdict = strictestVerdict(cfgs, input, root);
   if (!verdict || verdict.cls === 'routine') return;
 
   const row = {
@@ -663,20 +679,23 @@ async function main() {
     sessionId: short(input.session_id),
     class: verdict.cls,
     tool: tool.slice(0, MAX_FIELD),
-    action: redact(verdict.action).slice(0, MAX_ACTION),
-    target: verdict.target ? redact(String(verdict.target)).slice(0, MAX_ACTION) : null,
+    action: (verdict.shell ? recordable(verdict.action, NAMED_PROGRAMS) : maskText(verdict.action)).slice(0, MAX_ACTION),
+    target: verdict.target ? maskText(verdict.target).slice(0, MAX_ACTION) : null,
     permissionMode: short(input.permission_mode),
-    outcome: outcomeOf(input.hook_event_name, input.tool_response),
+    // Monitor answers while its command still runs: how that ends is not known here.
+    outcome: tool === 'Monitor' && input.hook_event_name === 'PostToolUse' ? 'pending' : outcomeOf(input.hook_event_name, input.tool_response),
     authorisedBy: authorisation(cfg, verdict.cls),
     ...(input.hook_event_name === SKILL_EVENT && { phase: 'pre', source: 'skill-injection', skill: skillName(input.command_name) }),
     ...(verdict.connector && { source: 'connector', approvedBy: approverOf(root, tool) }),
   };
 
-  const dir = path.join(root, '.foundry', 'audit');
+  const dir = path.join(stateBase(root), 'audit');
   fs.mkdirSync(dir, { recursive: true });
   // One write call per row on an append-mode descriptor: rows from concurrent subagents
   // interleave by whole line, never by byte.
-  fs.appendFileSync(path.join(dir, 'actions.jsonl'), `${JSON.stringify(row)}\n`, { flag: 'a' });
+  // Never through a link (safe-write.mjs). This hook is silent, so foundry-core's session start and
+  // `foundry doctor` name a link at .foundry/audit.
+  safeAppend(root, path.join(dir, 'actions.jsonl'), `${JSON.stringify(row)}\n`);
 }
 
 try {

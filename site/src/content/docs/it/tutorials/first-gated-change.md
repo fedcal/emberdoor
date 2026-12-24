@@ -3,7 +3,7 @@ title: Fai la tua prima modifica sotto gate
 description: "Installa core, dev e quality, registra una decisione, guarda il gate stop-verify rifiutare un \"all tests pass\" non dimostrato, poi superalo eseguendo i test."
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Alla fine di questo tutorial avrai un progetto in cui Foundry ha rifiutato una dichiarazione di completamento, ha
@@ -33,7 +33,7 @@ usi dopo la prima modifica (`/foundry-quality:test-plan`); nulla di ciò che seg
 
 ## 2. Crea il progetto e inizializza Foundry
 
-Sul PATH non esiste un comando `foundry` nudo (vedi [Installare Foundry](/foundry/it/start/installation/)). In una shell,
+Sul PATH non esiste un comando `foundry` da usare direttamente (vedi [Installare Foundry](/foundry/it/start/installation/)). In una shell,
 punta un alias allo script, poi crea un progetto con un test:
 
 ```bash
@@ -71,7 +71,7 @@ test('the ADR states a decision outcome starting with "We will"', () => {
 });
 ```
 
-Il test è la fitness function dell'ADR: fallisce quando il record della decisione è incompleto.
+Il test è la fitness function dell'ADR: fallisce quando la registrazione della decisione è incompleta.
 
 ## 3. Fai la modifica con una skill dev (richiede una sessione Claude)
 
@@ -214,6 +214,8 @@ other                         0          0              0
 total                         1          0              0
 
 gate events: 1
+warned: 0
+auto-mode classifier denied: 0, approved: 0, timeout: 0
 malformed lines: 0
 other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
 ```

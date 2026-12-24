@@ -4,11 +4,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { stateFiles } from './state-folders.mjs';
 
 export class ConfigError extends Error {}
 
 export const CHECKS = ['broken-link', 'broken-anchor', 'orphan', 'duplicate-id', 'stale-range', 'retired-term'];
-const CONFIG_PATH = path.join('.foundry', 'doc-consistency.json');
+const CONFIG_FILE = 'doc-consistency.json';
 const SEVERITIES = ['error', 'warning', 'off'];
 const DEFINED_BY = ['file-name', 'heading', 'table-row'];
 
@@ -115,8 +116,8 @@ function parseConfig(raw) {
 /** The nearest configuration at or above `start`, or null. */
 function findConfig(start) {
   for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
-    const candidate = path.join(dir, CONFIG_PATH);
-    if (fs.existsSync(candidate)) return candidate;
+    const candidate = stateFiles(dir, CONFIG_FILE).find((file) => fs.existsSync(file));
+    if (candidate) return candidate;
     if (path.dirname(dir) === dir) return null;
   }
 }

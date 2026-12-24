@@ -18,8 +18,8 @@ privato che qui non viene nominato. Le cifre, ciascuna con il proprio metodo, st
 
 - 47 ruoli su 121 risultavano dichiarati dormienti. Contenevano il 37,4% di tutto il testo dei
   ruoli (circa 11.500 righe su 30.716).
-- Almeno 25 ruoli su 121 hanno lasciato una traccia nell'archivio dei messaggi. È un pavimento per
-  quella singola traccia, non un conteggio dell'uso e non un tetto: le tracce sono ammutolite tra il
+- Almeno 25 ruoli su 121 hanno lasciato una traccia nell'archivio dei messaggi. È un limite inferiore per
+  quella singola traccia, non un conteggio dell'uso né un limite superiore: le tracce si sono interrotte tra il
   2026-09-25 e il 2026-10-09, quindi quanti ruoli siano stati avviati davvero resta ignoto.
 - Il validatore della flotta ha trovato 621 violazioni alla prima esecuzione. Nessun processo lo ha
   mai rieseguito.
@@ -27,7 +27,7 @@ privato che qui non viene nominato. Le cifre, ciascuna con il proprio metodo, st
   stato chiuso.
 - 17 record di decisione su 272 hanno registrato il risultato reale. Solo 5 contenevano una lezione.
 
-Le regole di quella flotta erano buone. La conformità è scesa quasi a zero in pochi giorni, perché
+Le regole di quella flotta erano buone. Il rispetto delle regole è sceso quasi a zero in pochi giorni, perché
 nessuno le controllava. Ogni parte di questo plugin risponde a quel dato. Un ruolo esiste solo se
 produce un artefatto. La dormienza è un'affermazione che un comando può smentire. La traccia delle
 azioni la scrive un hook, non l'agente a cui era stato chiesto di ricordarsene. Ogni controllo ha
@@ -69,7 +69,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 - Non scrive file di ruolo, decisioni o la prima versione di un ADR. Gli ADR li scrive
   `foundry-dev:write-adr`.
 - Non dà consulenza legale (`foundry-legal`), non modella il denaro (`foundry-economics`) e non
-  sostanzia i testi destinati all'esterno (`guard-claims.mjs` in `foundry-growth`).
+  verifica le prove dei testi destinati all'esterno (`guard-claims.mjs` in `foundry-growth`).
 - Non assume persone e non organizza un'ondata. I ruoli di consegna stanno in `foundry-pmo`, e le
   ondate le esegue `foundry-core:foundry-orchestrator`.
 - Non misura se l'output di un ruolo sia buono. Nessuna skill di questo plugin lo misura.
@@ -122,21 +122,25 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 <!-- gen:hooks:start -->
 | Evento | Matcher | Script | Timeout | In caso di errore | Cosa fa |
 |---|---|---|---|---|---|
-| `PostToolUse` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
+| `PostToolUse` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
 | `PostToolUse` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
-| `PostToolUseFailure` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
+| `PostToolUseFailure` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
 | `PostToolUseFailure` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
 | `PreSkillShellCommand` | `Bash\|PowerShell` | `action-ledger.mjs` | 10 s |  | Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa. |
 <!-- gen:hooks:end -->
 
 ## Il registro delle azioni
 
-`hooks/action-ledger.mjs` gira dopo le chiamate a `Bash`, `Write`, `Edit` e `WebFetch`, e dopo i
+`hooks/action-ledger.mjs` viene eseguito dopo le chiamate a `Bash`, `Write`, `Edit` e `WebFetch`, e dopo i
 loro fallimenti. Aggiunge una riga a `.foundry/audit/actions.jsonl` per ogni chiamata verso
 l'esterno o irreversibile. Le chiamate di routine non vengono registrate, perché un registro che
 registra tutto è un log che nessuno legge.
 
-Da M17 gira anche dopo le chiamate ai connettori MCP (`mcp__.*`, con un gruppo matcher proprio).
+Viene eseguito anche su `PreSkillShellCommand`: un comando verso l'esterno o irreversibile che una
+skill esegue mentre viene caricata ottiene una riga con `source: "skill-injection"` e
+`outcome: "pending"`.
+
+Da M17 viene eseguito anche dopo le chiamate ai connettori MCP (`mcp__.*`, con un gruppo matcher proprio).
 Una chiamata tramite connettore è classificata solo dal nome dello strumento, con una copia identica
 byte per byte di `data/outward-tools.json` di `foundry-core` e con `connectors.toolClasses` del
 progetto, esattamente come la classifica il gate `connector-gate.mjs`. La sua riga ha `action`
@@ -214,7 +218,7 @@ questo non è un gate.
 
 Ogni riga ha queste chiavi, in quest'ordine: `ts`, `agent`, `agentId`, `sessionId`, `class`, `tool`,
 `action`, `target`, `permissionMode`, `outcome`, `authorisedBy`. `action` e `target` sono limitati a
-300 caratteri, e le credenziali vengono rimosse in modo best-effort.
+300 caratteri. Le credenziali vengono mascherate, come spiegato [sotto](#credenziali-nel-registro).
 
 - `agent` e `agentId` sono `agent_type` e `agent_id` del payload, oppure `"main"` e `null`. Non
   vengono mai dedotti da nient'altro.
@@ -244,13 +248,13 @@ con 2.
 
 ### fleet-lint
 
-Uso: `node scripts/fleet-lint.mjs [<dir>...] [--json] [--roster <file>]`. Senza directory legge
+Uso: `node scripts/fleet-lint.mjs [<dir>...] [--json] [--roster <file>] [--strict-descriptions]`. Senza directory legge
 `.claude/agents`. Controlla queste classi, ciascuna indicata con il proprio id nell'output:
 
 1. `name-frontmatter`: `name:` manca, non è in kebab-case, oppure differisce dal nome del file.
 2. `name-duplicate`: lo stesso nome è dichiarato in due file scansionati.
-3. `description`: è più corta di 40 caratteri, oppure non ha una clausola "quando usare", che è la
-   chiave di instradamento.
+3. `description`: manca o è più corta di 40 caratteri. Un id separato, `description-when`, segnala
+   una description senza clausola "quando usare"; è un avviso, salvo `--strict-descriptions`.
 4. `dormancy-mismatch`: la sezione `## Status: dormant` nel corpo e il prefisso `DORMANT until:`
    nella description devono essere presenti entrambi, oppure assenti entrambi.
 5. `trigger-unverifiable`: un trigger di dormienza deve contenere una clausola `verify:` che nomini
@@ -269,15 +273,17 @@ l'input che dovrebbe leggere un generatore di roster.
 Uso: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [--fail-undated]
 [--pending-days <n>]`. Legge quattro posti:
 
-- `.foundry/blackboard`: artefatti il cui `status` di primo livello è `blocked` o `partial`, con una
-  data in `reviewOn`, `review_on`, `reviewDate`, `dueOn`, `due` o `expires`.
+- `.foundry/blackboard`: artefatti il cui `status` di primo livello è `blocked`, `partial`,
+  `awaiting-reply` o `in-progress`, con una data in `reviewBy`, `reviewOn`, `review_on`, `reviewDate`,
+  `dueOn`, `due` o `expires`, al primo livello o in `meta`. Senza data, i primi tre stati risultano
+  senza data e `in-progress` viene saltato.
 - `docs/adr`: una riga `reviewOn:` o `expires:` nelle prime 60 righe. Gli ADR il cui stato è
   `superseded`, `rejected`, `deprecated`, `closed` o `withdrawn` vengono saltati.
 - `.foundry/memory/facts`: lo stesso, saltando i fatti che un altro fatto sostituisce.
 - `.foundry/audit/actions.jsonl`: righe con `outcome` uguale a `pending` che nessuna riga successiva
   sostituisce. Una riga non porta alcuna promessa, quindi risulta scaduta quando è più vecchia di
   `--pending-days` giorni, che per impostazione predefinita sono uno. Quel valore predefinito è
-  un'ipotesi, non una misura.
+  un'ipotesi, non una misura. Il `reviewOn` di una riga, se c'è, prevale.
 
 Un elemento è scaduto quando la sua data è strettamente precedente a `--on`: una revisione prevista
 oggi non è ancora in ritardo. Gli elementi parcheggiati senza una data utilizzabile vengono
@@ -321,6 +327,30 @@ righe in sospeso come lavoro da sollecitare. Va letto come registro di ciò che 
 input per una persona o per una verifica. Non va letto come una memoria su cui un agente possa
 contare.
 
+### Credenziali nel registro
+
+L'hook maschera il valore nelle forme usuali: una variabile o un'opzione con il nome di una credenziale
+(`DB_PASSWORD=…`, `--token …`), `curl -u`, `mysql -p`, `gh secret set --body`, intestazioni, cookie e
+indirizzi web. Quando un comando può contenere una credenziale in una forma che non sa mascherare, come una
+pipe verso `docker login`, la riga conserva i nomi dei programmi e dice che gli argomenti non sono stati
+registrati.
+
+Un valore senza nulla accanto che dica che cos'è, come `login <valore>`, una variabile con un nome neutro
+(`export A=<valore>`) o un'intestazione con un nome scelto da te, viene ancora registrato.
+
+**Le righe scritte dalle versioni precedenti a questa possono contenere una credenziale.** Non vengono
+riscritte. Per controllare:
+
+1. Nel tuo terminale, non tramite Claude, perché l'output mostra i valori, esegui
+   `grep -nEi '(token|secret|passw|api.?key|-u |-p|--body)' .foundry/audit/actions.jsonl`.
+2. Se una riga contiene una credenziale vera, revocala e creane una nuova. Fallo per prima cosa: togliere
+   il testo non rende sicuro il vecchio valore.
+3. `git log --oneline -- .foundry/audit/actions.jsonl` dice se il file è mai stato versionato. Se il commit
+   ha lasciato il tuo computer, considera il valore pubblico.
+4. Per non versionare più il registro, aggiungi `.foundry/audit/` a `.gitignore` ed esegui
+   `git rm --cached -r .foundry/audit`. Decidi tu se modificare le vecchie righe: il registro è una
+   traccia, quindi scrivi che cosa hai tolto e quando.
+
 ## Limiti
 
 - L'hook legge il testo del comando, non il suo effetto. `./deploy.sh` è di routine finché non lo
@@ -331,15 +361,13 @@ contare.
   outward; una chiamata a un connettore `local` o `read` non viene registrata.
 - `foundry init` aggiunge `.foundry/scratch/`, `.foundry/metrics/` e `.foundry/blackboard/` a
   `.gitignore`, ma non `.foundry/audit/`. Il registro quindi viene versionato, a meno che tu non lo
-  escluda. La redazione è best-effort. Tieni i segreti fuori dalle righe di comando, e decidi del
+  escluda. Tieni i segreti fuori dalle righe di comando, e decidi del
   registro prima della prima azione verso l'esterno.
-- `review-due.mjs` legge gli artefatti `blocked` e `partial`. Non legge lo stato `awaiting-reply` né
-  la data `reviewBy` di `handoff.v2`, quindi un handoff parcheggiato non viene sollecitato.
 - Il valore predefinito di un giorno per le righe in sospeso, gli orizzonti di 90 e 30 giorni usati
   da `decision-steward` e la soglia del 15% di testo dormiente usata da `fleet-architect` sono
   valori di lavoro. Le fonti li dichiarano ipotesi o soglie di lavoro, non misure.
 - Le evidenze hanno una data. L'audit non ha potuto vedere tracce successive a circa il 2026-09-25,
-  quindi "almeno 25 su 121" è un pavimento sul periodo che copre e non dice nulla sul periodo dopo.
+  quindi "almeno 25 su 121" è un limite inferiore sul periodo che copre e non dice nulla sul periodo dopo.
 - `evidence-grader` valuta l'evidenza, non l'affermazione. Un voto A significa che l'osservazione
   può essere ripetuta da chiunque con il riferimento fornito. Non significa che l'inferenza tratta
   da essa sia corretta.

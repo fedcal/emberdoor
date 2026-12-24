@@ -23,8 +23,18 @@ import { resolveMacros } from './lib/macros.mjs';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../plugins/foundry-core/lib/profile-guard.mjs';
 import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/foundry-core/lib/foundry.mjs';
 import {
-  STATE_VERSION, STATE_REL, readState, sha256, toPosix, confined,
+  STATE_VERSION, recordRel, readState, sha256, toPosix, confined, inspectFile, pruneEmptyDirs,
+  mkdirConfined,
 } from '../plugins/foundry-core/lib/install-record.mjs';
+import { safeWrite, safeMkdir, checkWritable, REFUSED } from '../plugins/foundry-core/lib/safe-write.mjs';
+import { MARKETPLACE_ID, ownPlugin, pluginNamed, profileConfig } from '../plugins/foundry-core/lib/names.mjs';
+import { installHeldBy } from '../plugins/foundry-core/lib/migrate.mjs';
+import { withRejections } from '../plugins/foundry-core/lib/rule-twins.mjs';
+import { hasState, stateBase, stateName } from '../plugins/foundry-core/lib/state-folders.mjs';
+import {
+  currentProduct, hookKey, hookLocator, instructionsBlock, ownHook, presentPluginKeys, recordedPathNamed,
+  repointHooks, repointRecord, repointServers, rewireInstructions,
+} from '../plugins/foundry-core/lib/own-entries.mjs';
 
 // Set by runFoundry when a step fails, so the installer cannot end on "Done." after an error.
 let failed = false;
@@ -46,9 +56,14 @@ if (path.resolve(target) === REPO) usage(1, 'refusing to install Foundry into th
   if (unsafe) usage(1, `refusing to install: ${unsafe}. Nothing was written`);
 }
 // Initialised means any governing .foundry/, as in the CLI, decided before this run creates one.
-const initialised = fs.existsSync(path.join(target, '.foundry')) || gatePolicy(target) !== null;
+const initialised = hasState(target) || gatePolicy(target) !== null;
 
-const previous = readState(target).state || null;
+// The name this checkout ships under, and where each hook script of ours is now. An earlier run may
+// have written another checkout's path or another name of ours (lib/own-entries.mjs).
+const PRODUCT = currentProduct();
+const locateHook = hookLocator(path.join(REPO, 'plugins'), PRODUCT);
+const recorded = readState(target).state || null;
+const previous = recorded ? repointRecord(recorded, { product: PRODUCT, locate: locateHook }) : null;
 // What this run added to files it does not own, kept for `foundry uninstall` (M06).
 const merged = {
   settings: { created: false, enabledPlugins: [], marketplace: false, hooks: [], permissions: [] },
@@ -56,9 +71,13 @@ const merged = {
   claudeMd: false,
 };
 const recordedFiles = new Map();
+/** Recorded paths of a former name whose file is gone, dropped from the record. */
+const retired = new Set();
 
 const profile = args.profile ? readProfile(args.profile) : null;
-const plugins = (args.plugins ? String(args.plugins).split(',') : profile?.plugins || ['foundry-core']).map((p) => p.trim());
+// A plugin of ours may be asked for by a former name; it is installed under the present one.
+const presentPlugin = (name) => (ownPlugin(name) === null ? name : pluginNamed(PRODUCT, ownPlugin(name)));
+const plugins = unique((args.plugins ? String(args.plugins).split(',') : profile?.plugins || ['foundry-core']).map((p) => presentPlugin(p.trim())));
 
 for (const p of plugins) {
   if (!fs.existsSync(path.join(REPO, 'plugins', p))) usage(1, `unknown plugin "${p}"`);
@@ -76,8 +95,15 @@ if (args['dry-run']) {
 }
 
 const claudeDir = path.join(target, '.claude');
-fs.mkdirSync(claudeDir, { recursive: true });
 const settingsPath = path.join(claudeDir, 'settings.json');
+// Before the first write, so a link in the target leaves nothing half installed.
+for (const f of [settingsPath, path.join(target, '.mcp.json'), path.join(stateBase(target), 'config.json')]) {
+  try { checkWritable(target, f); } catch (err) {
+    if (err.code !== REFUSED) throw err;
+    console.error(`refusing to install: ${err.message} Nothing was written.`);
+    process.exit(1);
+  }
+}
 merged.settings.created = !fs.existsSync(settingsPath);
 const settings = readJson(settingsPath) || {};
 
@@ -87,14 +113,12 @@ if (mode === 'marketplace') {
     ...(settings.extraKnownMarketplaces || {}),
     foundry: { source: { source: 'github', repo: 'fedcal/foundry' } },
   };
-  // Same record-vs-array mismatch as the CLI: read either shape, write the record.
-  const alreadyEnabled = Array.isArray(settings.enabledPlugins)
-    ? settings.enabledPlugins
-    : Object.entries(settings.enabledPlugins || {}).filter(([, on]) => on).map(([k]) => k);
-  merged.settings.enabledPlugins = plugins.map((p) => `${p}@foundry`).filter((k) => !alreadyEnabled.includes(k));
-  settings.enabledPlugins = Object.fromEntries(
-    unique([...alreadyEnabled, ...plugins.map((p) => `${p}@foundry`)]).map((k) => [k, true]),
-  );
+  // Same record-vs-array mismatch as the CLI: read either shape, write the record. A plugin the
+  // project switched off stays off, unless this run was asked to install it.
+  const enabled = presentPluginKeys(settings.enabledPlugins, PRODUCT);
+  const wanted = plugins.map((p) => `${p}@${MARKETPLACE_ID}`);
+  merged.settings.enabledPlugins = wanted.filter((k) => !enabled[k]);
+  settings.enabledPlugins = { ...enabled, ...Object.fromEntries(wanted.map((k) => [k, true])) };
 } else {
   installLocally();
 }
@@ -114,12 +138,13 @@ console.log(`  wrote ${path.relative(target, settingsPath)}`);
 
 // Foundry project state
 runFoundry(['init']);
-if (profile?.foundryConfig) {
-  const cfgPath = path.join(target, '.foundry', 'config.json');
+const profileCfg = profileConfig(profile);
+if (profileCfg) {
+  const cfgPath = path.join(stateBase(target), 'config.json');
   const currentCfg = readJson(cfgPath) || {};
-  const gc = guardConfig(currentCfg, profile.foundryConfig, { protectedDefault: DEFAULT_PROTECTED_PATHS });
+  const gc = guardConfig(currentCfg, profileCfg, { protectedDefault: DEFAULT_PROTECTED_PATHS });
   withheld.push(...gc.withheld);
-  edits = withheldEdits({ applied: gc.config, wanted: profile.foundryConfig, current: currentCfg, perms: profile.permissions, currentPerms: settings.permissions });
+  edits = withheldEdits({ applied: gc.config, wanted: profileCfg,current: currentCfg, perms: profile.permissions, currentPerms: settings.permissions });
   writeJson(cfgPath, gc.config);
   console.log(`  wrote ${path.relative(target, cfgPath)}`);
 }
@@ -132,7 +157,7 @@ if (withheld.length) {
     console.log(`  To apply them, set these top-level keys in ${file} yourself, in your editor:`);
     for (const line of JSON.stringify(obj, null, 2).split('\n')) console.log(`    ${line}`);
   };
-  if (edits) { show('.foundry/config.json', edits.config); show('.claude/settings.json', edits.settings); }
+  if (edits) { show(`${stateName(target)}/config.json`, edits.config); show('.claude/settings.json', edits.settings); }
   else console.log('  Make those changes yourself in .claude/settings.json, in your editor.');
 }
 wireClaudeMd();
@@ -162,8 +187,6 @@ if (profile?.notes?.length) {
 function installLocally() {
   const agentsDir = path.join(claudeDir, 'agents');
   const skillsDir = path.join(claudeDir, 'skills');
-  fs.mkdirSync(agentsDir, { recursive: true });
-  fs.mkdirSync(skillsDir, { recursive: true });
 
   let agents = 0;
   let skills = 0;
@@ -196,7 +219,7 @@ function installLocally() {
     if (fs.existsSync(hooksFile)) {
       const parsed = resolveMacros(JSON.parse(fs.readFileSync(hooksFile, 'utf8')), {
         CLAUDE_PLUGIN_ROOT: root,
-        CLAUDE_PLUGIN_DATA: path.join(target, '.foundry', 'plugin-data', plugin),
+        CLAUDE_PLUGIN_DATA: path.join(stateBase(target), 'plugin-data', plugin),
       });
       for (const [event, entries] of Object.entries(parsed.hooks || {})) {
         hooks[event] = [...(hooks[event] || []), ...entries];
@@ -208,8 +231,8 @@ function installLocally() {
       // ${CLAUDE_PLUGIN_DATA} is only provided to installed plugins, so in local mode it
       // is redirected to a project-local directory rather than left as an unresolved literal.
       const raw = fs.readFileSync(mcpFile, 'utf8');
-      const dataDir = path.join(target, '.foundry', 'plugin-data', plugin);
-      if (raw.includes('${CLAUDE_PLUGIN_DATA}')) fs.mkdirSync(dataDir, { recursive: true });
+      const dataDir = path.join(stateBase(target), 'plugin-data', plugin);
+      if (raw.includes('${CLAUDE_PLUGIN_DATA}')) safeMkdir(target, dataDir);
       const parsed = resolveMacros(JSON.parse(raw), { CLAUDE_PLUGIN_ROOT: root, CLAUDE_PLUGIN_DATA: dataDir });
       Object.assign(mcpServers, parsed.mcpServers || {});
     }
@@ -220,10 +243,31 @@ function installLocally() {
     const mcpPath = path.join(target, '.mcp.json');
     merged.mcp.created = !fs.existsSync(mcpPath);
     const existing = readJson(mcpPath) || {};
-    merged.mcp.servers = Object.keys(mcpServers).filter((name) => !(name in (existing.mcpServers || {})));
-    writeJson(mcpPath, { ...existing, mcpServers: { ...(existing.mcpServers || {}), ...mcpServers } });
-    console.log(`  wrote ${path.relative(target, mcpPath)}`);
+    const { servers, added, renamed, conflicts } = repointServers(existing.mcpServers, mcpServers);
+    // A server a person refused under its former name must not come back under the present one.
+    const appears = renamed.length > 0 || added.includes(PRODUCT);
+    const held = appears ? installHeldBy(target, settingsPath) : null;
+    if (held) {
+      merged.mcp.servers = renamed.map(([from]) => from);
+      merged.mcp.created = false;
+      const outcome = renamed.length ? `our server keeps the name "${renamed[0][0]}"` : 'our server was not added';
+      console.error(`  ✗ .mcp.json was left as it is: ${outcome}, because ${held}.`);
+      console.error(`    Write the same refusal for "${PRODUCT}" there, or remove it, or repair a file that cannot be read. Then run this again.`);
+      failed = true;
+    } else {
+      merged.mcp.servers = [...added, ...renamed.map(([, to]) => to)];
+      writeJson(mcpPath, { ...existing, mcpServers: servers });
+      console.log(`  wrote ${path.relative(target, mcpPath)}`);
+      for (const [from, to] of renamed) console.log(`  MCP server "${from}" of an earlier install is now "${to}"`);
+      if (appears) Object.assign(settings, withRejections(settings, PRODUCT));
+    }
+    for (const name of conflicts) {
+      console.error(`  ✗ .mcp.json already has a server named "${name}" that is not ours: it was left as it is, and ours was not added.`);
+      console.error('    Rename that server, then run this again.');
+      failed = true;
+    }
   }
+  retireFormerCopies();
 
   console.log(`  copied ${agents} agents and ${skills} skills into ${path.relative(target, claudeDir)}`);
   console.log('  note: local mode pins this copy. Re-run the installer to update.');
@@ -237,21 +281,30 @@ function installLocally() {
  * array with Foundry's. A project that had its own audit, lint or secret-scanning hook on a shared
  * event lost it silently — the exact class of thing this repository exists to protect.
  *
- * Entries are deduped on the (command, args) pair so re-running the installer stays idempotent.
+ * Entries are deduped on event, matcher, command and args, so re-running the installer stays
+ * idempotent and a script registered for two matchers keeps both.
+ *
+ * Our own entries of an earlier run are first pointed at this checkout, so a moved checkout or a
+ * changed name replaces them instead of adding a second set beside; they also gain the fields
+ * shipped since, while a value the person changed is kept.
  */
 function mergeHooks(settings, incoming) {
-  const existingHooks = settings.hooks || {};
+  const entryId = (matcher, hook) => JSON.stringify([matcher ?? '', hookKey(hook)]);
+  const { hooks: existingHooks, changes, dropped, stale } = repointHooks(settings.hooks, locateHook);
   const out = { ...existingHooks };
   const kept = [];
-  const addedRecords = [];
+  const addedRecords = changes.map((c) => ({ event: c.event, key: c.to }));
   for (const [event, entries] of Object.entries(incoming)) {
-    const before = Array.isArray(existingHooks[event]) ? existingHooks[event] : [];
-    const seen = new Set(before.flatMap((e) => (e.hooks || []).map(hookKey)));
+    const shipped = new Map(entries.flatMap((e) => (e.hooks || []).map((h) => [entryId(e.matcher, h), h])));
+    const before = (Array.isArray(existingHooks[event]) ? existingHooks[event] : []).map((e) => (Array.isArray(e?.hooks)
+      ? { ...e, hooks: e.hooks.map((h) => (ownHook(h) ? { ...shipped.get(entryId(e.matcher, h)), ...h } : h)) }
+      : e));
+    const seen = new Set(before.flatMap((e) => (e?.hooks || []).map((h) => entryId(e.matcher, h))));
     const added = [];
     for (const entry of entries) {
-      const fresh = (entry.hooks || []).filter((h) => !seen.has(hookKey(h)));
+      const fresh = (entry.hooks || []).filter((h) => !seen.has(entryId(entry.matcher, h)));
       if (!fresh.length && (entry.hooks || []).length) continue; // already installed
-      for (const h of fresh) { seen.add(hookKey(h)); addedRecords.push({ event, key: hookKey(h) }); }
+      for (const h of fresh) { seen.add(entryId(entry.matcher, h)); addedRecords.push({ event, key: hookKey(h) }); }
       added.push((entry.hooks || []).length ? { ...entry, hooks: fresh } : entry);
     }
     out[event] = [...before, ...added];
@@ -259,43 +312,67 @@ function mergeHooks(settings, incoming) {
   }
   settings.hooks = out;
   merged.settings.hooks = addedRecords;
+  if (changes.length) console.log(`  ${changes.length} hook(s) of an earlier install now start the scripts in ${REPO}`);
+  for (const d of dropped) console.log(`  removed a second ${d.event} entry for ${path.basename(d.hook.args[0])}: the one that stays covers every call it did`);
+  if (stale.length) {
+    console.log(`  ${stale.length} hook(s) of an earlier install start a script this checkout does not have, left as they are:`);
+    for (const s of stale) console.log(`    - ${s.event}: ${s.hook.args[0]}`);
+  }
   if (kept.length) {
     console.log(`  hooks merged into events that already had entries (${kept.length}):`);
     for (const line of kept) console.log(`    + ${line}`);
   }
 }
 
-function hookKey(hook) {
-  return JSON.stringify([hook.type, hook.command, hook.args || []]);
+/**
+ * Remove an agent or skill file an earlier run copied under a former name of ours, once the same
+ * file has been copied under the present one. Only a recorded file with its recorded bytes goes; a
+ * changed one stays and is named, because the change is the person's.
+ */
+function retireFormerCopies() {
+  for (const entry of previous?.files || []) {
+    const now = recordedPathNamed(PRODUCT, entry.path);
+    if (now === entry.path || !recordedFiles.has(now)) continue;
+    const { status, full } = entry.preexisting ? { status: 'preexisting' } : inspectFile(target, entry);
+    if (status === 'ok') {
+      fs.rmSync(full, { force: true });
+      pruneEmptyDirs(path.dirname(full), claudeDir);
+      console.log(`  removed ${entry.path}: it is ${now} now`);
+    } else if (status !== 'missing') {
+      console.log(`  kept ${entry.path} beside ${now}: it was changed or was there before the install. Delete it when you no longer need it`);
+      continue;
+    }
+    retired.add(entry.path);
+  }
 }
 
 function wireClaudeMd() {
   const file = path.join(target, 'CLAUDE.md');
-  const block = [
-    '## Foundry',
-    '',
-    // No @import: the SessionStart hook already injects the index, so an import here
-    // made every session pay for the same file twice.
-    'Project memory index: `.foundry/memory/INDEX.md` (injected automatically at session start).',
-    '',
-    'Retrieve full facts with the `foundry` MCP tool `memory_search`. Do not read `.foundry/memory/facts/` directly.',
-    'Before any recurring or error-prone task, check `runbook_list` and follow the runbook if one applies.',
-    'Hand work between agents with `blackboard_write`, returning only the artifact path and a short summary.',
-  ].join('\n');
-
+  const block = instructionsBlock(PRODUCT, stateName(target));
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  if (current.includes('## Foundry')) {
-    console.log('  CLAUDE.md already references Foundry, left unchanged');
+  const wired = rewireInstructions(current, PRODUCT, stateName(target));
+  if (wired.state === 'replaced') {
+    fs.writeFileSync(file, wired.text);
+    console.log(`  updated the section of an earlier install in ${path.relative(target, file)}`);
     return;
   }
-  fs.writeFileSync(file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`);
+  if (wired.state !== 'absent') {
+    console.log(`  CLAUDE.md already references Foundry, left unchanged${wired.state === 'edited' ? ' (the section was edited: check that the names in it are the present ones)' : ''}`);
+    return;
+  }
+  try { safeWrite(target, file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`); } catch (err) {
+    if (err.code !== REFUSED) throw err;
+    // A CLAUDE.md linked to another file is common and theirs: the rest of the install stands.
+    console.log(`  CLAUDE.md not changed: ${err.message}\n  To add the section yourself, append:\n\n${block}\n`);
+    return;
+  }
   merged.claudeMd = true;
   console.log(`  ${current ? 'updated' : 'created'} ${path.relative(target, file)}`);
 }
 
 function runFoundry(cliArgs) {
   try {
-    const out = execFileSync('node', [path.join(REPO, 'plugins', 'foundry-core', 'bin', 'foundry.mjs'), ...cliArgs], {
+    const out = execFileSync(process.execPath, [path.join(REPO, 'plugins', 'foundry-core', 'bin', 'foundry.mjs'), ...cliArgs], {
       cwd: target,
       encoding: 'utf8',
       env: { ...process.env, CLAUDE_PROJECT_DIR: target },
@@ -311,7 +388,6 @@ function runFoundry(cliArgs) {
 }
 
 function copyTree(from, to, plugin, rel) {
-  fs.mkdirSync(to, { recursive: true });
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     const src = path.join(from, entry.name);
     const dst = path.join(to, entry.name);
@@ -336,6 +412,7 @@ function copyRecorded(src, dst, plugin, rel) {
   }
   const before = previous?.files?.find((f) => f.path === recordedPath);
   const preexisting = before ? Boolean(before.preexisting) : fs.existsSync(dst);
+  mkdirConfined(target, path.dirname(dst));
   fs.copyFileSync(src, dst);
   recordedFiles.set(recordedPath, {
     path: recordedPath,
@@ -353,7 +430,7 @@ function writeInstallState() {
     return [...seen.values()];
   };
   const pm = previous?.merged || {};
-  const kept = (previous?.files || []).filter((f) => !recordedFiles.has(f.path));
+  const kept = (previous?.files || []).filter((f) => !recordedFiles.has(f.path) && !retired.has(f.path));
   const state = {
     version: STATE_VERSION,
     installedAt: new Date().toISOString(),
@@ -377,15 +454,16 @@ function writeInstallState() {
       claudeMd: Boolean(pm.claudeMd) || merged.claudeMd,
     },
   };
-  const stateFile = path.join(target, STATE_REL);
+  const rel = recordRel(target);
+  const stateFile = path.join(target, rel);
   const safe = confined(target, stateFile);
   if (!safe.ok) {
-    console.error(`  ✗ refused ${toPosix(STATE_REL)}: ${safe.reason}`);
+    console.error(`  ✗ refused ${rel}: ${safe.reason}`);
     failed = true;
     return;
   }
   writeJson(stateFile, state);
-  console.log(`  wrote ${toPosix(STATE_REL)} (${state.files.length} files recorded)`);
+  console.log(`  wrote ${rel} (${state.files.length} files recorded)`);
 }
 
 /** Context profile ids. profiles/scales.json is the scale axis (M16), not a profile. */
@@ -440,8 +518,7 @@ function mergePermissions(current, add) {
 function unique(list) { return [...new Set(list)]; }
 function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
 function writeJson(file, data) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+  safeWrite(target, file, JSON.stringify(data, null, 2) + '\n');
 }
 function parseArgs(argv) {
   const out = {};
