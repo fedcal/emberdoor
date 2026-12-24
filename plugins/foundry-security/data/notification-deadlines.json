@@ -27,7 +27,7 @@
       "id": "sec",
       "name": "SEC Form 8-K, Item 1.05",
       "about": "companies that report to the United States Securities and Exchange Commission, a material incident",
-      "note": "The hour at which the filing system closes was not read.",
+      "note": "The period shown ends with the last minute of the day. The hour at which the filing system closes was not read and can be earlier: do not wait for the end of that day.",
       "source": {
         "title": "Form 8-K, General Instruction B.1 and Item 1.05, U.S. Securities and Exchange Commission",
         "url": "https://www.sec.gov/files/form8-k.pdf",
