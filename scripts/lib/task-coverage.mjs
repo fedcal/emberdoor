@@ -12,12 +12,12 @@
  *
  * Statuses per plugin: 'measured' (errors[] may be non-empty), 'no-catalogue', 'could-not-measure'.
  * Exit code: 2 when anything named could not be measured (or nothing at all was measured), else 1
- * when any catalogue has an error, else 0. 2 wins over 1, as in every Foundry check (§2.3).
+ * when any catalogue has an error, else 0. 2 wins over 1, as in every Emberdoor check (§2.3).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
+import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 
 export const CATALOGUE_REL = 'references/tasks.json';
 export const ASSET_TYPES = Object.freeze(['check', 'skill', 'hook', 'agent']);

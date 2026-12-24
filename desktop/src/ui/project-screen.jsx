@@ -9,8 +9,8 @@ const CARD = { flexGrow: 1, flexShrink: 1, flexBasis: 256, width: 'auto' };
 
 function Program({ name, found, children }) {
   const { t } = useInterface();
-  const off = name === 'foundry' && found.state === 'found' && !found.enabled;
-  const help = found.state === 'found' ? off && t('project.foundry.disabled') : t(`project.${name}.${found.state}`);
+  const off = name === 'emberdoor' && found.state === 'found' && !found.enabled;
+  const help = found.state === 'found' ? off && t('project.emberdoor.disabled') : t(`project.${name}.${found.state}`);
   return (
     <Frame role="listitem" raised space="tight" style={CARD} data={{ program: name, state: found.state }}>
       <Heading level={3}>{t(`project.${name}`)}</Heading>
@@ -30,7 +30,7 @@ function Programs() {
         <Program name="claude" found={programs.claude}>
           {programs.claude.state === 'found' && <Button id="start-claude" onPress={session.openClaude}>{t('project.claude.start')}</Button>}
         </Program>
-        <Program name="foundry" found={programs.foundry} />
+        <Program name="emberdoor" found={programs.emberdoor} />
         <Program name="node" found={programs.node} />
       </Stack>
       <Button id="look-again" onPress={session.look}>{t('project.look')}</Button>

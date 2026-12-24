@@ -9,16 +9,16 @@ last_reviewed: "2026-12-24"
 
 Decide which events deserve a Slack message, design it and post it with your own Slack app.
 
-## What Foundry can do
+## What Emberdoor can do
 
-- Design channels, rules for what gets posted, and message layouts (`/foundry-pmo:slack-workflow`).
+- Design channels, rules for what gets posted, and message layouts (`/emberdoor-pmo:slack-workflow`).
 - Post a message to a channel you name.
 - Measure how noisy a channel is, if you grant history access for that audit only.
 
 ## What it cannot do
 
 - Run on its own, without a Claude Code session, or react to events on the platform.
-- Receive commands or button clicks from Slack: there is no Slack app code in Foundry.
+- Receive commands or button clicks from Slack: there is no Slack app code in Emberdoor.
 
 ## How it connects
 
@@ -27,11 +27,11 @@ Decide which events deserve a Slack message, design it and post it with your own
 
 ## Before you start
 
-- Foundry added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Foundry to an existing project](/foundry/en/integrations/add-to-existing-project/).
+- Emberdoor added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Emberdoor to an existing project](/en/integrations/add-to-existing-project/).
 
   ```text title="Claude Code prompt"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
   /reload-plugins
   ```
 
@@ -53,7 +53,7 @@ Decide which events deserve a Slack message, design it and post it with your own
 | `channels:read` | Find a public channel by name. |
 | `channels:history` | Only for a time-limited noise audit: it reads what people wrote. Remove it afterwards. |
 
-Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before you create one.
+Read [where a token goes](/en/integrations/#where-a-token-goes) before you create one.
 
 ## Steps
 
@@ -65,7 +65,7 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
 
 4. Add the app to each channel it must post in: in the channel, send /invite @ followed by the name of your app, for example `/invite @YourApp`. A message confirms it was added. Source: [Slack: create and configure an app](https://docs.slack.dev/app-management/quickstart-app-settings/).
 
-5. Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.
+5. Open a terminal and go to your project folder: a new terminal opens elsewhere, where Emberdoor is not set up and its gates stay silent. Do the steps that follow in this same window.
 
    ```bash title="Terminal"
    cd "/path/to/your/project"
@@ -100,7 +100,7 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
    ```
 
    ```text title="Claude Code prompt"
-   /foundry-pmo:slack-workflow --design --dry-run
+   /emberdoor-pmo:slack-workflow --design --dry-run
    ```
 
 ## Disconnect and revoke
@@ -152,4 +152,4 @@ The free plan limits the number of apps you can add and how far back messages ca
 - [Claude Code: environment variables](https://code.claude.com/docs/en/env-vars), read on 2026-12-24
 - [PowerShell: Invoke-RestMethod](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod), read on 2026-12-24
 
-Foundry is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/foundry-core/data/integrations.json`; do not edit it by hand.
+Emberdoor is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/emberdoor-core/data/integrations.json`; do not edit it by hand.

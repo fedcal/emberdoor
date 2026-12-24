@@ -1,24 +1,24 @@
 ---
-title: foundry-workflow
+title: emberdoor-workflow
 description: Abitudini di ingegneria per qualsiasi stack, dall'accordo sul design alla chiusura del branch, in sette skill e un agente revisore.
 sidebar:
   order: 3.5
 last_reviewed: "2026-12-24"
 ---
 
-`foundry-workflow` accompagna una modifica dall'idea al branch unito: concordare che cosa costruire, pianificarlo, scrivere prima il test, trovare la causa di un errore, ottenere una revisione e chiudere il branch. Funziona con qualsiasi linguaggio ed è adatto anche a chi sviluppa da solo. Contiene 1 agente e 7 skill ed è in incubazione (`incubating`).
+`emberdoor-workflow` accompagna una modifica dall'idea al branch unito: concordare che cosa costruire, pianificarlo, scrivere prima il test, trovare la causa di un errore, ottenere una revisione e chiudere il branch. Funziona con qualsiasi linguaggio ed è adatto anche a chi sviluppa da solo. Contiene 1 agente e 7 skill ed è in incubazione (`incubating`).
 
 Queste skill sono consigli. Il plugin non registra alcun hook, quindi nessuna di esse blocca una chiamata a uno strumento.
 
 ## Abilitarlo
 
 <!-- gen:enable:start -->
-Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-workflow@foundry
-/plugin enable foundry-workflow@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-workflow@emberdoor
+/plugin enable emberdoor-workflow@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -74,7 +74,7 @@ Un'approvazione registra chi, quando, il branch o il commit se noti, e `contentH
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |
+| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.emberdoor/blackboard/<wave>/code-reviewer.json` |
 <!-- gen:agents:end -->
 
 ## Skill e sottocomandi
@@ -82,13 +82,13 @@ Un'approvazione registra chi, quando, il branch o il commit se noti, e `contentH
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `debug-root-cause` | `/foundry-workflow:debug-root-cause [failing command or symptom]` | `/foundry-workflow:debug-root-cause "npm test -- auth fails with a 500"` |
-| `finish-branch` | `/foundry-workflow:finish-branch [base-branch]` | `/foundry-workflow:finish-branch main` |
-| `receive-review` | `/foundry-workflow:receive-review [review.v2 file or pull request]` | `/foundry-workflow:receive-review .foundry/blackboard/feat-csv-1a2b3c4/code-reviewer.json` |
-| `request-review` | `/foundry-workflow:request-review [base-ref]` | `/foundry-workflow:request-review main` |
-| `shape-change` | `/foundry-workflow:shape-change [what you want to change]` | `/foundry-workflow:shape-change "export a report as CSV"` |
-| `test-first` | `/foundry-workflow:test-first [behaviour to implement]` | `/foundry-workflow:test-first "quote a field that holds a comma"` |
-| `write-plan` | `/foundry-workflow:write-plan [design record or requirement]` | `/foundry-workflow:write-plan .foundry/blackboard/feat-csv/shape-change.json` |
+| `debug-root-cause` | `/emberdoor-workflow:debug-root-cause [failing command or symptom]` | `/emberdoor-workflow:debug-root-cause "npm test -- auth fails with a 500"` |
+| `finish-branch` | `/emberdoor-workflow:finish-branch [base-branch]` | `/emberdoor-workflow:finish-branch main` |
+| `receive-review` | `/emberdoor-workflow:receive-review [review.v2 file or pull request]` | `/emberdoor-workflow:receive-review .emberdoor/blackboard/feat-csv-1a2b3c4/code-reviewer.json` |
+| `request-review` | `/emberdoor-workflow:request-review [base-ref]` | `/emberdoor-workflow:request-review main` |
+| `shape-change` | `/emberdoor-workflow:shape-change [what you want to change]` | `/emberdoor-workflow:shape-change "export a report as CSV"` |
+| `test-first` | `/emberdoor-workflow:test-first [behaviour to implement]` | `/emberdoor-workflow:test-first "quote a field that holds a comma"` |
+| `write-plan` | `/emberdoor-workflow:write-plan [design record or requirement]` | `/emberdoor-workflow:write-plan .emberdoor/blackboard/feat-csv/shape-change.json` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|

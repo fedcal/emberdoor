@@ -1,4 +1,4 @@
-# Threat model: Foundry Desktop, walking skeleton (2026-12-24)
+# Threat model: Emberdoor Desktop, walking skeleton (2026-12-24)
 
 What is protected: the person's decision on a promotion, their credentials, their files, and their
 access to Claude. Out of scope: an attacker who already has administrator rights.

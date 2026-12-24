@@ -1,13 +1,13 @@
 # Privacy review of the M87 validation instruments
 
-Reviewer: `privacy-engineer` agent (foundry-legal). Date: 2026-12-07. Reviewed: branch `feat/m87-kit` at `6c18c98`.
+Reviewer: `privacy-engineer` agent (emberdoor-legal). Date: 2026-12-07. Reviewed: branch `feat/m87-kit` at `6c18c98`.
 **Technical review, not legal advice; have a DPO or lawyer confirm anything consequential.**
 `[brackets]` are for the maintainer to fill. Line numbers refer to the files at `6c18c98`.
 
 ## Blockers (before the pilot)
 
 **B1. No controller, no stable contact.** `docs/validation/interview-kit.md:37-49` never says who is responsible, and withdrawal goes through "the channel you used to book this call" (:47). Purpose and voluntariness are otherwise adequate. Insert after the first paragraph:
-> **Who I am.** I am [full name], the maintainer of Foundry, an individual developer in Italy. I alone am responsible for what I collect. Contact: [email]. Taking part is voluntary; saying no changes nothing between us.
+> **Who I am.** I am [full name], the maintainer of Emberdoor, an individual developer in Italy. I alone am responsible for what I collect. Contact: [email]. Taking part is voluntary; saying no changes nothing between us.
 
 **B2. Recording, sharing and retention.**
 - :35 says "the recording"; :43 says notes only.
@@ -56,8 +56,8 @@ Add to `tester-kit.md` before "Install":
 - `.github/ISSUE_TEMPLATE/tester-feedback.yml:57` "keep everything else verbatim" invites user names, home directories and host names inside error text. Use: "The step and the error text. Replace your user name, home directory, host name, repository and organisation names with `<redacted>`."
 - Add to the warning (:8): "This issue is public and tied to your GitHub handle; edits stay in its history. To answer privately, write to [email]."
 
-**S4. `foundry gates report`, requirements for the implementer.** The log holds more than the M87 exit test names ("file paths and command text", `ROADMAP.md:5054`):
-- `file` (`plugins/foundry-core/hooks/guard-write.mjs:98-135`)
+**S4. `emberdoor gates report`, requirements for the implementer.** The log holds more than the M87 exit test names ("file paths and command text", `ROADMAP.md:5054`):
+- `file` (`plugins/emberdoor-core/hooks/guard-write.mjs:98-135`)
 - `tool`, MCP tool names up to 200 characters, which can name an employer's server (`hooks/connector-gate.mjs:124-134`)
 - `reason`, free text (`hooks/guard-bash.mjs:258`)
 - `skill` (:262)
