@@ -114,10 +114,9 @@ describe('a project without the file', () => {
     const written = JSON.parse(await readFile(await fileOf(s), 'utf8'));
     assert.deepEqual([written.tenant, written.forge.repository, written.environments[0].role], ['payments', 'acme/payments', 'production']);
     assert.match((await s.asked()).detail, /delivery\.json/);
-    await s.page.locator('#view-project').click();
-    assert.equal(await s.page.locator('#run-doctor').getAttribute('aria-busy'), 'true', 'the checks were going on all the time');
     await goOn();
-    await s.page.locator('#view-config').click();
+    await status(s, /^Written\..*checks/);
+    assert.equal((await s.page.locator('#status').innerText()).split('\n').filter(Boolean).length, 2, 'the result of the checks stands under it, not in its place');
     const said = s.page.locator('main [data-check]');
     await said.waitFor({ timeout: 70_000 });
     assert.equal(await said.getAttribute('data-check'), 'not-checked', 'the plugin of these tests has no such check');

@@ -53,12 +53,15 @@ function Foot() {
   );
 }
 
-/** Always there, and empty when there is nothing to say: a reader announces a change, not a new element. It stays until it is closed. */
+/**
+ * Always there, and empty when there is nothing to say: a reader announces a change, not a new element. It stays until
+ * it is closed. A reader says all of it at each change, so what was done is heard again with what ended after it.
+ */
 function Notice() {
   const { t, session, state: { status }, styles } = useInterface();
   return (
     <View style={[styles.notice, status && styles.noticeShown]}>
-      <View role="status" id="status" aria-live="polite" style={styles.noticeWords}>{status && <Words free>{t(status.key, status.values)}</Words>}</View>
+      <View role="status" id="status" aria-live="polite" style={styles.noticeWords}>{status && [status.beside, status].filter(Boolean).map(({ key, values }) => <Words key={key} free>{t(key, values)}</Words>)}</View>
       {status && !status.waiting && <Button id="close-notice" onPress={() => session.closeNotice()}>{t('app.close')}</Button>}
     </View>
   );

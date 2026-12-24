@@ -29,7 +29,8 @@ export default definePart({
     askFor: (id, decision) => kit.act('cycle.ask', { id, decision }, async ({ outcome, reason }) => {
       await load(kit);
       kit.moveTo(`title-${id}`);
-      kit.say(SAID[outcome] ?? `approvals.refused.${reason}`);
+      if (outcome === 'decided') kit.confirm(SAID.decided);
+      else kit.say(SAID[outcome] ?? `approvals.refused.${reason}`);
     }),
     openPlatform: (id) => kit.act('cycle.openPlatform', { id }, () => kit.say('approvals.opened')),
   }),

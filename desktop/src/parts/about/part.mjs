@@ -19,7 +19,7 @@ export default definePart({
   onShow: loadLog,
   actions: (kit) => ({
     toggleNotices: () => kit.change({ openNotices: !kit.get().openNotices }),
-    clearLog: () => kit.act('log.clear', undefined, async () => { await loadLog(kit); kit.moveTo('log'); kit.say('log.cleared'); }),
+    clearLog: () => kit.act('log.clear', undefined, async () => { await loadLog(kit); kit.moveTo('log'); kit.confirm('log.cleared'); }),
     openAddress: (id) => kit.act('about.open', { id }),
   }),
 });

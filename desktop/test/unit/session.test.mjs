@@ -30,7 +30,7 @@ function setup(answers = {}, parts = PARTS) {
     return data?.error ? { ok: false, error: data.error } : { ok: true, data };
   } });
   // Whatever is said has a text, and everything that the text names.
-  session.subscribe(() => { const { status } = session.getState(); if (status) strictTranslator('it')(status.key, status.values); });
+  session.subscribe(() => { const { status } = session.getState(); for (const one of [status?.beside, status]) if (one) strictTranslator('it')(one.key, one.values); });
   return { session, asked, heard, state: session.getState };
 }
 
@@ -94,9 +94,9 @@ test('the language can be changed while a check is running', async () => {
 test('a problem is said, and an answer that never comes back is a problem too', async () => {
   const { session, state } = setup({ 'project.doctor': { error: 'no-project' }, 'project.startClaude': () => { throw new Error('gone'); } });
   await session.runDoctor();
-  assert.deepEqual(state().status, { key: 'error.no-project' });
+  assert.equal(state().status.key, 'error.no-project');
   await session.openClaude();
-  assert.deepEqual([state().status, state().busy], [{ key: 'error.unexpected' }, false]);
+  assert.deepEqual([state().status.key, state().busy], ['error.unexpected', false]);
 });
 
 test('a decision is read back from the cycle, never assumed', async () => {
@@ -133,6 +133,35 @@ test('operations go on side by side: a save during the checks saves, and neither
   finish({ verdict: 'passed' });
   await checks;
   assert.deepEqual([state().status.key, state().busy], ['doctor.passed', false]);
+});
+
+test('that the file was written stays in sight beside the result of checks that end just after it', async () => {
+  let finish;
+  const { session, state } = setup({ 'project.doctor': () => new Promise((resolve) => { finish = resolve; }) });
+  await session.start();
+  await session.chooseProject();
+  const write = async () => {
+    const checks = session.runDoctor();
+    session.setFormField('tenant', 'payments');
+    await session.reviewForm();
+    await session.writeForm();
+    return async (answer) => { finish(answer); await checks; return [state().status?.beside?.key, state().status?.key]; };
+  };
+  assert.deepEqual(await (await write())({ verdict: 'passed' }), ['form.written', 'doctor.passed']);
+  await session.look();
+  assert.equal(state().status, null, 'the person started something else');
+  assert.deepEqual(await (await write())({ error: 'unexpected' }), ['form.written', 'error.unexpected'], 'a check that broke is no doubt about the file');
+  session.closeNotice();
+  await session.checkForm();
+  assert.equal(state().status.beside, undefined, 'closed is closed');
+  const typing = await write();
+  session.addFormItem('components');
+  session.removeFormItem('components', 0);
+  assert.deepEqual([state().status.beside, state().status.key], [undefined, 'form.removed'], 'what is on the page is not the file any more');
+  await typing({ verdict: 'passed' });
+  const leaving = await write();
+  session.show('project');
+  assert.deepEqual(await leaving({ verdict: 'passed' }), [undefined, 'doctor.passed']);
 });
 
 test('an answer about a project that is no longer open is dropped, and the new one is looked at', async () => {

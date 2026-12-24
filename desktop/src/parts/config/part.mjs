@@ -1,4 +1,5 @@
 import { definePart, joinOnce } from '../../core/part.mjs';
+import { readDeliveryOnShow } from '../../core/project-files.mjs';
 import checkWords from './check-words.mjs';
 import formWords from './form-words.mjs';
 import { formActions, loadForm } from './form.mjs';
@@ -15,4 +16,5 @@ export default definePart({
   quiet: ['config.open', 'config.review'],
   perProject: { unsaved: false, form: null },
   onProject: loadForm,
+  onShow: readDeliveryOnShow,
 });

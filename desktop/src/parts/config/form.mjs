@@ -7,6 +7,7 @@ import { replaceAt, valueAt } from '../../core/at.mjs';
 import { checkSummary, notChecked } from '../../core/delivery-check.mjs';
 import { listOf } from '../../core/delivery-fields.mjs';
 import { addItem, closedForm, moveItem, removeItem } from '../../core/delivery-form.mjs';
+import { readDeliveryOnShow } from '../../core/project-files.mjs';
 import { isWorking } from '../../core/session.mjs';
 
 /** Besides what was read: whether something was typed, the difference, whether the file is another one by now, and what the command line says of it. */
@@ -22,11 +23,12 @@ export async function loadForm(kit, project = kit.get().project, still = () => k
 
 /** What a person does to the form. Nothing of it leaves the window. */
 function editing(kit) {
-  const { get, change, moveTo, say } = kit;
+  const { get, change, moveTo, say, goOn } = kit;
   /** Every change makes the difference an old one. While the file is being written nothing can be typed: it is read again after. */
   function edit(next, more = {}) {
     if (!get().form?.draft) return false;
     if (isWorking(get(), 'config.write')) { say('error.busy'); return false; }
+    goOn();
     // A check is about the file, and what is on the page is not the file any more.
     put(kit, { draft: next(get().form.draft), review: null, check: null, unsaved: true, ...more });
     change({ unsaved: true, leaving: false });
@@ -65,11 +67,11 @@ async function checkWritten(kit) {
 }
 
 export function formActions(kit) {
-  const { get, change, moveTo, say, act } = kit;
+  const { get, change, moveTo, say, confirm, act } = kit;
   return {
     ...editing(kit),
     /** Reads the file again. What was typed and not written is lost. */
-    async loadForm() { await loadForm(kit); change({ unsaved: false }); moveTo('title'); },
+    async loadForm() { await Promise.all([loadForm(kit), readDeliveryOnShow(kit)]); change({ unsaved: false }); moveTo('title'); },
     async reviewForm() {
       const draft = get().form?.draft;
       // Something may be typed meanwhile: then the answer is about another draft.
@@ -84,7 +86,7 @@ export function formActions(kit) {
         if (answer.outcome === 'changed') { show(kit, answer); return; }
         written = answer.outcome === 'written';
         if (written) { change({ form: fresh(answer.form), delivery: answer.delivery, unsaved: false }); moveTo('title'); }
-        say(`form.${answer.outcome}`);
+        (written ? confirm : say)(`form.${answer.outcome}`);
       });
       if (written) await checkWritten(kit);
     },

@@ -18,6 +18,12 @@ function NoForm({ form: { state, problem } }) {
   );
 }
 
+/** The folder is not there, so there is nothing to fill in. */
+function FolderGone() {
+  const { t } = useInterface();
+  return <Section id="no-form" lead title={t('form.none-shown')}><Message tone="warning">{t('delivery.gone')}</Message><ReadAgain primary /></Section>;
+}
+
 /** Comments and loose commas: the command line reads neither. */
 function Comments({ comments, strict, draft }) {
   const { t, session } = useInterface();
@@ -49,7 +55,8 @@ function targetIn(draft) {
   };
 }
 
-function Form({ form }) {
+/** `gone`: the folder went away while something was typed, which stays in sight to be copied. */
+function Form({ form, gone }) {
   const { t, session } = useInterface();
   const { state, draft, kept, changed, unsaved } = form;
   const errors = standing(form.errors, draft);
@@ -58,7 +65,8 @@ function Form({ form }) {
       <Panel as="main">
         <Stack>
           <Words>{t('form.explain')}</Words>
-          {state === 'absent' && <Message tone="info">{t('form.absent')}</Message>}
+          {gone && <Message tone="warning">{t('delivery.gone')}</Message>}
+          {state === 'absent' && !gone && <Message tone="info">{t('form.absent')}</Message>}
           {changed ? <Changed /> : errors.length > 0 && <ErrorSummary errors={errors} shows={targetIn(draft)} />}
           <Comments {...form} />
         </Stack>
@@ -67,7 +75,7 @@ function Form({ form }) {
           <Section bare id="finish" title={t('form.finish')}>
             <Words quiet>{t(unsaved ? 'form.unsaved' : 'form.finish.explain')}</Words>
             {kept.length > 0 && <Words quiet>{t('form.kept', { names: kept.join(', ') })}</Words>}
-            <Button id="review-form" primary starts="config.review" disabled={changed} onPress={session.reviewForm}>{t('form.review')}</Button>
+            <Button id="review-form" primary starts="config.review" disabled={changed || gone} onPress={session.reviewForm}>{t('form.review')}</Button>
           </Section>
         </Stack>
       </Panel>
@@ -77,9 +85,11 @@ function Form({ form }) {
 }
 
 export default function ConfigScreen() {
-  const { t, state: { project, form } } = useInterface();
+  const { t, state: { project, form, delivery } } = useInterface();
+  const gone = delivery?.state === 'gone';
   if (!project) return <OpenProject />;
   if (!form) return <Words quiet>{t('app.working')}</Words>;
+  if (gone && !form.unsaved) return <FolderGone />;
   if (!form.draft) return <NoForm form={form} />;
-  return form.review ? <Review /> : <Form form={form} />;
+  return form.review ? <Review /> : <Form form={form} gone={gone} />;
 }

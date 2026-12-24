@@ -282,6 +282,28 @@ test('what could not be read is said, and nothing goes on working for ever', asy
   assert.doesNotMatch(await page('approvals'), /could not be read/);
 });
 
+test('a folder that is gone has no form to fill, and what was typed before stays in sight', async () => {
+  let there = false;
+  const answer = async (command) => ({ ok: true, data: command === 'delivery.read' && !there ? { ...readDelivery(null), state: 'gone' } : command === 'config.open' ? openForm(null) : ANSWERS[command] });
+  const session = createSession({ ask: answer, parts: PARTS });
+  await session.start();
+  await session.chooseProject();
+  const page = async () => { await session.show('config'); return drawing.draw(session, answer); };
+  const gone = await page();
+  assert.match(gone, /folder of this project cannot be reached[\s\S]*id="load-form"/);
+  assert.doesNotMatch(gone, /id="review-form"|does not have the file yet/);
+  there = true;
+  await session.loadForm();
+  assert.match(drawing.draw(session, answer), /does not have the file yet[\s\S]*id="review-form"/);
+  session.setFormField('tenant', 'payments');
+  there = false;
+  const typed = await page();
+  assert.match(typed, /folder of this project cannot be reached/);
+  assert.match(typed, /id="tenant"[\s\S]*What you changed here is not in the file yet/);
+  assert.equal(session.getState().form.draft.tenant, 'payments');
+  assert.doesNotMatch(typed, /does not have the file yet/);
+});
+
 test('every page can be drawn at every width, theme, density and look, with a wait and with none', async () => {
   const session = createSession({ ask, parts: PARTS });
   await session.start();
