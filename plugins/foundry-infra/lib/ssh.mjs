@@ -56,18 +56,19 @@ export function readSsh(exported, kernel) {
   if (output === null) return { installed: false };
 
   let values;
+  let places = null;
   if (output) values = fromOutput(output);
   else {
     const effective = kernel.effectiveSshd(entries.filter((e) => e.match === null));
     if (!effective.ok) throw new NotMeasured(`the SSH settings cannot be computed: ${effective.detail ?? effective.reason}`);
     values = new Map(Object.entries({ ...DEFAULTS, ...Object.fromEntries(Object.entries(effective.value).map(([k, v]) => [k, v.args])) }));
-    basis += Object.hasOwn(effective.value, 'passwordauthentication')
-      ? ` (${effective.value.passwordauthentication.file}, line ${effective.value.passwordauthentication.line})` : '';
+    places = new Map(Object.entries(effective.value).map(([k, v]) => [k, `${v.file}, line ${v.line}`]));
   }
   const scoped = entries.filter((e) => e.match !== null && e.keyword !== 'match');
   return {
     installed: true,
-    basis,
+    /** Where a value comes from: the command, or the file and line, or the default nobody changed. */
+    from: (k) => (places ? `${basis} (${places.get(k) ?? 'no file sets it, so the default of OpenSSH counts'})` : basis),
     ports: portsOf(values),
     is: (k) => (values.get(k)?.[0] ?? '').toLowerCase(),
     keyAlways: !unread && asksForKey(values.get('authenticationmethods')) && !scoped.some((e) => e.keyword === 'authenticationmethods'),

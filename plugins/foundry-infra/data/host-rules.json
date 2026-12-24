@@ -1,5 +1,5 @@
 {
-  "_comment": "What check-host.mjs asks of a host. Each rule rests on a page somebody read on checkedOn. The evaluator of each id is in lib/host-rules.mjs, and how to fix it is under the same id in skills/audit-linux-host/references/fixes.md.",
+  "_comment": "What check-host.mjs asks of a host. Each rule rests on a page somebody read on checkedOn. The evaluator of each id is in lib/host-rules.mjs, and how to fix it is under the same id in skills/audit-linux-host/references/fixes.md. The order is the order to fix them in: the way in first.",
   "rules": [
     {
       "id": "ssh-password-login",
@@ -20,10 +20,10 @@
       "source": { "title": "OpenBSD manual, sshd_config, PermitEmptyPasswords", "url": "https://man.openbsd.org/sshd_config", "checkedOn": "2026-12-24" }
     },
     {
-      "id": "firewall-on",
-      "title": "The firewall is on",
-      "why": "On Ubuntu ufw is installed and off until somebody turns it on.",
-      "source": { "title": "Ubuntu Server documentation, Firewall", "url": "https://ubuntu.com/server/docs/how-to/security/firewalls/", "checkedOn": "2026-12-24" }
+      "id": "firewall-lets-ssh-in",
+      "title": "The firewall lets in the port SSH really uses",
+      "why": "Fix this before any other firewall rule. The first ufw rule that matches wins. If none lets the SSH port in, the next login fails, or fails as soon as the firewall is turned on.",
+      "source": { "title": "Ubuntu manual, ufw(8), rule order and REMOTE MANAGEMENT", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html", "checkedOn": "2026-12-24" }
     },
     {
       "id": "firewall-closed-by-default",
@@ -32,10 +32,10 @@
       "source": { "title": "Ubuntu manual, ufw(8)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html", "checkedOn": "2026-12-24" }
     },
     {
-      "id": "firewall-lets-ssh-in",
-      "title": "The firewall lets in the port SSH really uses",
-      "why": "The first ufw rule that matches wins. If none lets the SSH port in, the next login fails, or fails as soon as the firewall is turned on.",
-      "source": { "title": "Ubuntu manual, ufw(8), rule order and REMOTE MANAGEMENT", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html", "checkedOn": "2026-12-24" }
+      "id": "firewall-on",
+      "title": "The firewall is on",
+      "why": "On Ubuntu ufw is installed and off until somebody turns it on.",
+      "source": { "title": "Ubuntu Server documentation, Firewall", "url": "https://ubuntu.com/server/docs/how-to/security/firewalls/", "checkedOn": "2026-12-24" }
     },
     {
       "id": "docker-behind-the-firewall",

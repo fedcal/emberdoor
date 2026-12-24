@@ -68,7 +68,8 @@ describe('SSH', () => {
   });
 
   test('settings nobody wrote take the default of OpenSSH, which allows passwords', async () => {
-    await finds({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'X11Forwarding no\n' }, 'ssh-password-login');
+    const out = await finds({ 'sshd-effective.txt': null, 'etc-ssh/sshd_config': 'X11Forwarding no\n' }, 'ssh-password-login');
+    assert.match(messages(out, 'ssh-password-login'), /no file sets it, so the default of OpenSSH counts/);
   });
 
   test('keyboard-interactive login asks for a password too, also under its old name', async () => {
@@ -109,13 +110,14 @@ describe('the firewall', () => {
   const off = (...added) => ({ 'ufw-status.txt': saved('Status: inactive'), 'ufw-added.txt': saved(ufwAdded(...added)) });
 
   test('off with no SSH rule waiting: turning it on would lock the person out', async () => {
-    const out = await finds(off(), 'firewall-on', 'firewall-closed-by-default', 'firewall-lets-ssh-in');
+    // In this order: somebody who works from the top lets SSH in before turning the firewall on.
+    const out = await finds(off(), 'firewall-lets-ssh-in', 'firewall-closed-by-default', 'firewall-on');
     assert.match(messages(out, 'firewall-lets-ssh-in'), /would lock you out/);
   });
 
   test('off with the rule waiting, in each way ufw writes it', async () => {
     for (const rule of ['ufw allow 22/tcp', 'ufw limit 22', 'ufw allow OpenSSH', 'ufw allow ssh', 'ufw allow proto tcp from 203.0.113.7 to any port 22', "ufw allow in on eth0 to any port 22 comment 'my door'", 'ufw allow from 203.0.113.7']) {
-      await finds(off(rule), 'firewall-on', 'firewall-closed-by-default');
+      await finds(off(rule), 'firewall-closed-by-default', 'firewall-on');
     }
   });
 
@@ -139,8 +141,9 @@ describe('the firewall', () => {
 
   test('a rule that cannot be read, no ufw at all, and another output are each not measured', async () => {
     await unmeasured({ 'ufw-status.txt': saved(ufwStatus(['My App                     ALLOW IN    Anywhere'])) }, 'firewall-lets-ssh-in');
-    await unmeasured({ 'ufw-status.txt': saved('absent') }, 'firewall-on', 'firewall-closed-by-default', 'firewall-lets-ssh-in');
-    await unmeasured({ 'ufw-status.txt': saved('ERROR: you need to be root') }, 'firewall-on', 'firewall-closed-by-default', 'firewall-lets-ssh-in');
+    const ALL = ['firewall-lets-ssh-in', 'firewall-closed-by-default', 'firewall-on'];
+    await unmeasured({ 'ufw-status.txt': saved('absent') }, ...ALL);
+    await unmeasured({ 'ufw-status.txt': saved('ERROR: you need to be root') }, ...ALL);
   });
 });
 

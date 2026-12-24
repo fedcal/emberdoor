@@ -33,7 +33,7 @@ function firewall(exported) {
 function yesNo(ssh, keywords, label) {
   if (!ssh.installed) return kept(NO_SSH);
   const everywhere = keywords.filter((k) => ssh.is(k) === 'yes');
-  if (everywhere.length) return finding(`${label}: ${everywhere.join(' and ')} is yes, from ${ssh.basis}`);
+  if (everywhere.length) return finding(`${label}: ${everywhere.join(' and ')} is yes, from ${ssh.from(everywhere[0])}`);
   const some = keywords.flatMap((k) => ssh.yesInMatch(k));
   return some.length ? finding(`${label} for some connections: a Match block says yes in ${some.join(', ')}`) : null;
 }
@@ -44,10 +44,10 @@ const EVALUATORS = {
     if (s.installed && s.keyAlways) return kept('every login needs a key');
     // Without PAM the keyboard-interactive method has nothing that asks for a password.
     const keywords = s.installed && s.is('usepam') === 'no' ? ['passwordauthentication'] : ['passwordauthentication', 'kbdinteractiveauthentication'];
-    return yesNo(s, keywords, 'a password opens SSH') ?? kept(`passwords are refused, from ${s.basis}`);
+    return yesNo(s, keywords, 'a password opens SSH') ?? kept(`passwords are refused, from ${s.from('passwordauthentication')}`);
   },
   'ssh-root-login': ({ ssh }) => yesNo(ssh(), ['permitrootlogin'], 'root may log in with anything SSH accepts')
-    ?? kept(`permitrootlogin is ${ssh().is('permitrootlogin')}, from ${ssh().basis}`),
+    ?? kept(`permitrootlogin is ${ssh().is('permitrootlogin')}, from ${ssh().from('permitrootlogin')}`),
   'ssh-empty-passwords': ({ ssh }) => yesNo(ssh(), ['permitemptypasswords'], 'an account without a password may log in')
     ?? kept('empty passwords are refused'),
 
