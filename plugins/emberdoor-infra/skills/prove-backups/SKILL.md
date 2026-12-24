@@ -1,6 +1,6 @@
 ---
 name: prove-backups
-description: Keep a register of backups in which only a restore somebody really tried counts, together with a copy an intruder cannot delete and a failure alert that reached a person. Use when someone says "we have backups", before a risky migration or upgrade, when a customer or an auditor asks for restore evidence, or when the last restore is old. A job log that says it succeeded is never accepted as proof. It runs no backup and no restore. Not for recovery objectives of a whole business (emberdoor-risk plan-continuity).
+description: Keep a register of backups in which only a restore somebody really tried counts, together with a copy an intruder cannot delete and a failure alert that reached a person. Use when someone says "we have backups", before a risky migration or upgrade, when a customer or an auditor asks for restore evidence, or when the last restore is old. The log of the backup job, named in jobRecord, is never accepted as proof. It runs no backup and no restore. Not for recovery objectives of a whole business (emberdoor-risk plan-continuity).
 allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[system]"
@@ -35,16 +35,16 @@ license: Apache-2.0
    [at least once a year](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-devise-a-plan)
    (read on 2026-12-24).
 
-## Choose how old a restore may be
+## Choose how old a restore and a copy may be
 
-The check needs `infra.backups.maxRestoreAgeDays` in `.emberdoor/config.json`. It has no default. Ask the person for the
-number, and let them write it in their own editor:
+The check needs `infra.backups.maxRestoreAgeDays` and `infra.backups.maxCopyAgeDays` in `.emberdoor/config.json`. Neither has a
+default. Ask the person for the numbers, and let them write them in their own editor:
 
 ```json
-{ "infra": { "backups": { "maxRestoreAgeDays": 90 } } }
+{ "infra": { "backups": { "maxRestoreAgeDays": 90, "maxCopyAgeDays": 7 } } }
 ```
 
-90 only shows the shape. It is not advice.
+90 and 7 only show the shape. They are not advice.
 
 ## Check
 

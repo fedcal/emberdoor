@@ -106,7 +106,31 @@ function pathProblems(v, ctx, rule, file = false) {
   if (ctx.files === false) return [];
   const at = locate(v, ctx.root);
   if (at.problem) return [{ rule, message: `${clean(v)} ${at.problem}` }];
-  return file && !fs.statSync(at.file).isFile() ? [{ rule, message: `${clean(v)} is not a file` }] : [];
+  return file ? fileProblems(v, at.file, rule) : [];
+}
+
+/** A field that asks for a file asks for one somebody can read and that holds something. */
+function fileProblems(v, file, rule) {
+  const stat = fs.statSync(file);
+  if (!stat.isFile()) return [{ rule, message: `${clean(v)} is not a file` }];
+  if (!stat.size) return [{ rule, message: `${clean(v)} is empty` }];
+  try { fs.accessSync(file, fs.constants.R_OK); } catch (e) {
+    return [{ rule, message: `${clean(v)} cannot be read (${why(e)})`, unmeasured: true }];
+  }
+  return [];
+}
+
+/**
+ * Do two project paths lead to the same thing? However they are written, through a link, or as a copy
+ * with the same bytes: a report given twice under two names is one report.
+ */
+export function samePath(a, b, root) {
+  const written = (raw) => confineTarget(raw) ?? raw;
+  if (written(a) === written(b)) return true;
+  const [x, y] = root ? [a, b].map((raw) => locate(raw, root).file) : [];
+  if (!x || !y) return false;
+  if (x === y) return true;
+  try { return readBytes(x).equals(readBytes(y)); } catch { return false; }
 }
 
 function evidenceProblems(v, ctx) {

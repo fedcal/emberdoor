@@ -292,14 +292,14 @@ describe('as a person runs it', () => {
 describe('collect-host.sh', { skip: process.platform === 'win32' }, () => {
   const COLLECT = path.join(PLUGIN, 'scripts', 'collect-host.sh');
   /** Stand-ins for the programs of a host, so nothing of this machine is read. */
-  function collect({ ufw = `cat <<'E'\n${ufwStatus()}\nE`, args } = {}) {
+  function collect({ ufw = `cat <<'E'\n${ufwStatus()}\nE`, apt = '', args } = {}) {
     const root = folder();
     const bin = path.join(root, 'bin');
     const programs = {
       sshd: `cat <<'E'\n${sshdOutput()}\nE`,
       ufw: `if [ "$1" = show ]; then echo "Added user rules (see 'ufw status' for running firewall):"; echo 'ufw allow 22/tcp'; exit 0; fi\n${ufw}`,
       docker: "echo 'web|127.0.0.1:8080->80/tcp'",
-      'apt-config': `cat <<'E'\nAPT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\nUnattended-Upgrade::Allowed-Origins:: "Ubuntu:noble-security";\nE`,
+      'apt-config': `cat <<'E'\n${apt}\nAPT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\nUnattended-Upgrade::Allowed-Origins:: "Ubuntu:noble-security";\nE`,
       'dpkg-query': 'echo installed',
     };
     fs.mkdirSync(path.join(root, 'etc', 'ssh', 'sshd_config.d'), { recursive: true });
@@ -326,6 +326,20 @@ describe('collect-host.sh', { skip: process.platform === 'win32' }, () => {
   test('a command that fails on the host is 2, not clean', async () => {
     const { out } = collect({ ufw: "echo 'ERROR: You need to be root to run this script' >&2; exit 1" });
     assert.equal((await check([out])).code, 2);
+  });
+
+  test('a proxy password of the apt configuration stays on the host, and the check still reads the rest', async () => {
+    const { r, out } = collect({ apt: 'Acquire::http::Proxy "http://ann:dummy-pass@proxy.example:3128";' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.doesNotMatch(fs.readFileSync(path.join(out, 'apt-config.txt'), 'utf8'), /dummy-pass/);
+    assert.equal((await check([out])).code, 0);
+  });
+
+  test('it says which command failed, and to keep passwords and the folder out', () => {
+    const { r } = collect({ ufw: 'exit 1' });
+    assert.match(r.stderr, /NOT SAVED: .*ufw-status\.txt/);
+    assert.match(r.stdout, /password/);
+    assert.match(r.stdout, /host-export\/ to your ignore file/);
   });
 
   test('it writes into a new folder only', () => {

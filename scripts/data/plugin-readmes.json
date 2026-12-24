@@ -565,7 +565,7 @@
       "You want to change SSH or the firewall of a remote server without locking yourself out."
     ],
     "notFor": [
-      "Connecting to a host. It has no way to do it: a person runs the commands and brings back the output.",
+      "Connecting to a host. Its scripts have no way to do it, and its skill is told never to: a person runs the commands and brings back the output.",
       "Running backups or restores.",
       "Windows Server, Kubernetes, or environments built with Terraform. `emberdoor-ops:provision-environment` does the last."
     ],
@@ -583,7 +583,7 @@
       "keys": [
         "infra.backups"
       ],
-      "note": "Inside it: `maxRestoreAgeDays`, after how many days a restore must be tried again. It has no default."
+      "note": "Inside it: `maxRestoreAgeDays`, after how many days a restore must be tried again, and `maxCopyAgeDays`, how old the newest copy may be. Neither has a default."
     }
   },
   "emberdoor-service": {
