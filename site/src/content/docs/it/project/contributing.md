@@ -14,6 +14,8 @@ I contributi sono benvenuti. Due documenti li governano:
 - [`CONTRIBUTING.md`](https://github.com/fedcal/foundry/blob/main/CONTRIBUTING.md) — il processo:
   branch, commit, pull request, revisione.
 
+Chi ha contribuito, e come viene riconosciuto un contributo, è in [Collaboratori](/foundry/it/project/contributors/).
+
 ## I tre controlli in locale
 
 Eseguili tutti e tre prima di aprire una pull request. Sono gli stessi controlli che esegue la CI. La CI esegue i test unitari su ogni linea LTS di Node supportata (elencate in `scripts/data/node-lts.json`) su Linux, macOS e Windows. La linea più vecchia è il minimo, quindi usa la 22 o successiva.

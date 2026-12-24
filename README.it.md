@@ -125,7 +125,7 @@ ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 86 skills
 ls plugins/foundry-core/schemas | wc -l # 15 schemas
-node --test 'plugins/*/test/*.test.mjs' # 2910 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 2921 tests, 0 failures
 ```
 
 Il conteggio dei test è stato misurato il 2026-12-24 (macOS, Node v26.13.1, 53 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
@@ -149,7 +149,7 @@ Il conteggio dei test è stato misurato il 2026-12-24 (macOS, Node v26.13.1, 53 
 
 ## Contribuire
 
-Leggi prima [AUTHORING.md](./AUTHORING.md): è normativo e la CI lo fa rispettare. Poi [CONTRIBUTING.md](./CONTRIBUTING.md). Prima di un commit devono passare tutti e tre:
+Segnalazioni e traduzioni contano quanto il codice: in [Collaboratori](https://fedcal.github.io/foundry/it/project/contributors/) trovi l'elenco e come dare il primo contributo. Leggi prima [AUTHORING.md](./AUTHORING.md): è normativo e la CI lo fa rispettare. Poi [CONTRIBUTING.md](./CONTRIBUTING.md). Prima di un commit devono passare tutti e tre:
 
 ```bash
 node scripts/validate-assets.mjs
@@ -160,5 +160,7 @@ cd site && npm ci && npm run build
 ## Stato, licenza e supporto
 
 Pre-1.0 e mantenuto da una persona; le interfacce possono ancora cambiare fra una release e l'altra. Tutti i plugin escono in lockstep con un solo tag `vX.Y.Z`. Domande e bug vanno nelle [issue di GitHub](https://github.com/fedcal/foundry/issues), con il massimo impegno e nessuna promessa sui tempi di risposta. Licenza: [Apache-2.0](./LICENSE); vedi [NOTICE](./NOTICE).
+
+Creato da [federicocalo.dev](https://federicocalo.dev).
 
 Foundry è un progetto open source indipendente. Non è affiliato, approvato né sponsorizzato da Anthropic.
