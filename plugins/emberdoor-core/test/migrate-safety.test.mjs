@@ -310,7 +310,9 @@ describe('a write cut short leaves the old file whole', () => {
     const s = setup({ project: { deny: many } });
     const before = fs.readFileSync(s.files.project, 'utf8');
     const { CLAUDECODE, ...rest } = process.env;
-    const env = { ...rest, HOME: s.home, ...Object.fromEntries(envNames('PROJECT_DIR').map((n) => [n, s.root])) };
+    // Coverage off in the child: the limit below would cut its coverage file and spoil the whole report.
+    // Empty, not removed: Node passes the variable on to a child when it is missing from `env`.
+    const env = { ...rest, NODE_V8_COVERAGE: '', HOME: s.home, ...Object.fromEntries(envNames('PROJECT_DIR').map((n) => [n, s.root])) };
     // Room for a copy of the old file, not for the new one, which is twice as long. A shell counts in
     // blocks of 512 or of 1024 bytes: ask it.
     const probe = path.join(s.home, 'probe');
