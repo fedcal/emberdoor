@@ -2,7 +2,7 @@
 
 Status: a proposal for the maintainer, with a clickable prototype. It does not say that a screen exists:
 the screen map does. Colours are in [desktop-palette.md](desktop-palette.md), values in
-`desktop/src/ui/palette.mjs` and `desktop/src/ui/look.mjs`. Nobody outside the project has tried it yet.
+`desktop/src/ui/palette.mjs`, `look.mjs` and `aspect.mjs` beside it. Nobody outside the project has tried it yet.
 
 ## Who it is for
 
@@ -16,7 +16,8 @@ Words are written for the first. The second finds the technical detail one step 
 ## Tasks
 
 Every screen is judged against these. Steps are presses, with typing counted once, measured by a script in
-the prototype with a window of 1440x900, starting from Home.
+the prototype with a window of 1440x900, starting from Home. Tasks 5 and 6 need screens that come after the
+preview.
 
 | # | The person wants to | Steps |
 |---|---|---|
@@ -54,14 +55,18 @@ is not ready.
 | About, Contributors | repository, federicocalo.dev, people, documentation, licence, privacy, report a problem | yes | in progress |
 | Settings | look, language, updates | yes | partly |
 | Checks | what is wrong, its effect, what to do | later | `foundry doctor` runs; M168 |
-| Environments | what runs where, who approves, how to go back | later | addresses only; M168, M169 |
+| Environments, inside Cycle | what runs where, who approves, how to go back | yes | addresses only; M168, M169 |
 | Updates | what changes, restart now or at closing | later | M170 |
 | Costs | what is known and from where; "not known" otherwise | later | no milestone: needs a decision |
 | Office | who works on what, who waits for whom | later | M171, and the study on `work/desktop-agents` |
 | Conversation, command line | talk to the session or to one agent | later | the study on `work/desktop-agents` |
 
-A screen on demo data says so in the footer, always. A later screen is left out of the preview's
-navigation, not shown empty. Search (Ctrl/Cmd+K) reaches every page and release; nothing paid starts there.
+The preview's navigation has six places: Home, Approvals, Cycle, Connections, Settings, About. Environments
+is the second view of Cycle. A later screen is not shown empty: its place, its links, its counts, its search
+results and the sentences that name it are all absent until it exists. Home then shows what runs where in
+place of problems and spending.
+
+A screen on demo data says so in the footer, always. Search (Ctrl/Cmd+K) reaches every page and release; nothing paid starts there.
 
 ## States
 
@@ -96,12 +101,40 @@ command for an agent is not approving a release: the two have different words an
 The solid version also serves less transparency, more contrast, and any platform where blur is missing or
 slow. A native blur would need a dependency, to choose when a native target starts; the design does not.
 
+### Calm or bold
+
+The prototype has both, for the maintainer to choose. Only one goes in the app. Structure, words, order and
+keyboard are the same; the values change.
+
+| | Calm: `look.mjs` | Bold: `aspect.mjs` on top of it |
+|---|---|---|
+| Behind everything | one flat colour | `FIELD`: a blue light always, a copper light only while something waits for the person |
+| Cards, navigation, footer | solid | `SHEET`: translucent, with a lit upper edge (`shine`) and a soft shadow |
+| Top bar and menus | solid menu, glass bar | `BOLD_GLASS`: both glass, and the light passes behind them |
+| Cycle line | thin, white | `PATH`: what is done is lit, the last stretch turns copper towards the person, what has not begun is an unlit track |
+| Titles | 28, 600 | `BOLD_TYPE`: larger and lighter; the text people read keeps its size |
+| Space | `SPACE` | the same by `AIR`; controls and rows are not changed |
+| Motion | three pulses, then still | also `ENTRANCE`: sheets rise once, the light comes up, the path fills. Then nothing moves by itself |
+
+- **A sheet is translucent but not blurred.** Only the field passes behind it, and the field is already soft.
+  So the rule of two blurred layers holds with any number of cards.
+- **Text on a sheet is measured where the light is strongest**, for each light alone and for both together.
+  `text-muted`, `text-link` and the edges are stronger there: take them from `ON_FIELD`.
+- On the thin glass of the bar only `text-default` may be written.
+- Less transparency: `SOLID_SHEET`, no field, no blur. More contrast: the same, and no glow. Forced colours:
+  the system's own edges.
+- The bold look costs more to draw: two or three large gradients, and up to two blurs. The cost has not been
+  measured. A slow machine can use `SOLID_SHEET` and keep the rest.
+- React Native: gradients need `experimental_backgroundImage` or a picture of the field; on the web, CSS. A
+  picture is the choice that depends on nothing.
+
 ## Tokens
 
 | Group | Holds |
 |---|---|
 | `PALETTE`, `CUES` | colour by role in four themes; the sign and shape of each state |
 | `GLASS`, `ON_GLASS`, `LIGHT`, `MOST_BLURRED_LAYERS` | floating surfaces and what may stand on them |
+| `FIELD`, `SHEET`, `SOLID_SHEET`, `ON_FIELD`, `BOLD_GLASS`, `PATH`, `BOLD_TYPE`, `AIR`, `ENTRANCE` | the bold look; not needed if the calm one is chosen |
 | `ELEVATION`, `RADIUS`, `SPACE`, `TYPE` | height, corners, spaces, text |
 | `DENSITY`, `TARGET` | comfortable (44) and compact (32) controls; never under 24 |
 | `CONTROL`, `MENU`, `TINT`, `FEEDBACK` | buttons and fields, dropdown menus, where you are in a list, times of an answer |
@@ -123,7 +156,7 @@ Steps, environments, platforms, rooms and menu items are lists of any length wit
 | Field | one answer: `label`, `help`, `error`, `optional`, `value` | rest, focus, wrong, read only | Tab | a placeholder as label; clearing text after an error |
 | Environment form | an ordered list: `names`, `approver` | named, nameless, just removed (undo) | as Field and Button | removing the last one, the customers' |
 | State tag | a state in a word: `tone`, `text` | seven tones | none | colour without word and sign |
-| Environment tag | where: `place`, `count`, `name` | first, middle, last | none | red for production |
+| Environment tag | where: `place`, `count`, `name` | first, middle (outlined), last (solid ink) | none | a hue; the name without its bars |
 | Cycle line | the steps of a release: `steps`, `onOpen` | done, running, waits for you, stopped, not measured, not started | each step is a button | a fixed number of steps |
 | Four answers | `now`, `whose`, `nothing`, `back` | none | none | leaving one out |
 | Evidence | what proves a step: `result`, `plain`, `technical` | passed, failed, not measured, not run | Enter opens the detail | technical words first |
