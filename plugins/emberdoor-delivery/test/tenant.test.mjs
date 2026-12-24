@@ -2,10 +2,13 @@
 // Every case runs `emberdoor delivery check` as a real process.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 import { EXAMPLE, EMBERDOOR, MARKER_AWS, MARKER_TOKEN, cleanEnv, cleanTemps, emberdoor, emberdoorJson, project, tenant } from './fixtures/project.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
+import { TENANT_FILE } from '../lib/tenant.mjs';
 
 after(cleanTemps);
 
@@ -169,4 +172,16 @@ describe('platforms are data, and environments are the project\'s', () => {
     assert.equal(r.status, 0, r.all);
     for (const id of ['environment:collaudo', 'environment:demo', 'approval:load', 'approval:live-eu']) assert.ok(cap(r, id), id);
   });
+});
+
+test('a project set up under an earlier name keeps its folder, and the file is read there', () => {
+  for (const name of STATE_DIRS) {
+    const dir = project(tenant());
+    if (name !== path.dirname(TENANT_FILE)) fs.renameSync(path.join(dir, path.dirname(TENANT_FILE)), path.join(dir, name));
+    const { data } = emberdoorJson(dir, ['check']);
+    assert.equal(data.file, `${name}/delivery.json`);
+    assert.deepEqual(data.problems, [], name);
+    // The runbook the example names moves with the folder in this trial, so only the file is judged here.
+    assert.equal(data.tenant, tenant().tenant, name);
+  }
 });

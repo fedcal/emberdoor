@@ -1,6 +1,8 @@
 /**
- * The delivery file, `.emberdoor/delivery.json` (REQ-DELIV-001, -003, -005). Node standard library only.
+ * The delivery file, `delivery.json` in the project's state folder (REQ-DELIV-001, -003, -005). Node
+ * standard library only.
  *
+ *   tenantFile(root)               where that file is, from the root of the project
  *   readTenant(root, kernel)       { tenant, problems, unreadable }  the file of the working tree
  *   parseTenant(text, kernel)      the same for a text read elsewhere
  *
@@ -12,13 +14,23 @@
  * two fields are here, because the kernel's validator has no conditionals. So are the values a field may
  * have (data/known-values.json): a new one must not need a new format.
  */
+import fs from 'node:fs';
 import path from 'node:path';
 import { loadKnownValues, loadPlatforms } from './data.mjs';
 import { say } from './messages.mjs';
 import { readSmall } from './small-file.mjs';
+import { NEW_STATE_DIR, stateFiles } from './state-folders.mjs';
 import { clean } from './text.mjs';
 
-export const TENANT_FILE = '.emberdoor/delivery.json';
+const TENANT_NAME = 'delivery.json';
+/** Where the file of a new project goes. */
+export const TENANT_FILE = `${NEW_STATE_DIR}/${TENANT_NAME}`;
+
+/** A project keeps the state folder it has, so the file is looked for in each one it holds. */
+export function tenantFile(root) {
+  const places = stateFiles(root, TENANT_NAME);
+  return path.relative(root, places.find((p) => fs.existsSync(p)) ?? places[0]).split(path.sep).join('/');
+}
 /** What a tracker's own state may be mapped to. */
 export const ITEM_STATES = Object.freeze(['planned', 'ready', 'in-progress', 'blocked', 'cancelled', 'done', 'accepted', 'rejected']);
 
@@ -159,11 +171,11 @@ function schemaProblems(data, kernel, { at, nameOf }) {
 }
 
 /** Parse and check one delivery file. The parser's own message is never used: it echoes its input. */
-export function parseTenant(text, kernel) {
+export function parseTenant(text, kernel, file = TENANT_FILE) {
   const refuse = (problems) => ({ tenant: null, problems, unreadable: false });
   let data;
   try { data = JSON.parse(String(text).replace(/^\ufeff/, '')); } catch {
-    return refuse([{ path: '', ...say('not-json', { file: TENANT_FILE }) }]);
+    return refuse([{ path: '', ...say('not-json', { file }) }]);
   }
   if (tooDeep(data)) return refuse([{ path: '', ...say('too-deep', { levels: MAX_LEVELS }) }]);
 
@@ -178,9 +190,9 @@ export function parseTenant(text, kernel) {
 }
 
 export function readTenant(root, kernel) {
-  const { text, problem } = readSmall(path.join(root, ...TENANT_FILE.split('/')), MAX_BYTES);
-  if (problem === undefined) return parseTenant(text, kernel);
-  const file = TENANT_FILE;
+  const file = tenantFile(root);
+  const { text, problem } = readSmall(path.join(root, ...file.split('/')), MAX_BYTES);
+  if (problem === undefined) return parseTenant(text, kernel, file);
   const code = { missing: 'file-missing', 'too-large': 'file-too-large' }[problem] ?? 'file-unreadable';
   const values = { 'file-too-large': { file, bytes: MAX_BYTES }, 'file-unreadable': { file, error: problem } }[code] ?? { file };
   return { tenant: null, unreadable: true, problems: [{ path: '', ...say(code, values) }] };

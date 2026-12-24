@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { makeRoot, overrideFor, runShell, runWrite, outcome, metricEvents } from './shell-corpus.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 
 const FILE = ['.emberdoor', 'delivery.json'].join('/');
 const roots = [];
@@ -102,4 +103,17 @@ describe('what is not a write passes', () => {
     assert.equal(outcome(await runWrite(dir, FILE)).decision, 'none');
     assert.equal(outcome(await runShell(dir, SHELL_WRITES[0][1])).decision, 'none');
   });
+});
+
+describe('a project that keeps its state folder under an earlier name', () => {
+  for (const name of STATE_DIRS) {
+    test(`its tenant file in ${name}/ is asked, override or not`, async () => {
+      const file = `${name}/delivery.json`;
+      const dir = root({ overrides: [overrideFor('protected-path')], config: { protectedPaths: [] } });
+      // Its only state folder: beside another one, the write is refused as a second folder.
+      if (name !== path.dirname(FILE)) fs.renameSync(path.join(dir, path.dirname(FILE)), path.join(dir, name));
+      ask(outcome(await runWrite(dir, file)), `Write ${file}`);
+      ask(outcome(await runShell(dir, `echo '{}' > ${file}`)), `shell ${file}`);
+    });
+  }
 });

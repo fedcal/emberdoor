@@ -20,7 +20,7 @@ export const USAGE = `emberdoor delivery: check the way to production that your 
         --plans adds what the vendors' plans offer
 
   Exit: 0 the file is complete, 1 something to fix, 2 could not measure
-  The file is .emberdoor/delivery.json (contract tenant.v1). Nothing is written.`;
+  The file is delivery.json (contract tenant.v1) in the project's state folder. Nothing is written.`;
 
 const COMMANDS = { check: { flags: ['online', 'plans', 'json'], run: check, render: renderCheck } };
 

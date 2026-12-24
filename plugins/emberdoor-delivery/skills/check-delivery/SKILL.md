@@ -19,7 +19,8 @@ one file and reports what is missing. It deploys nothing, approves nothing and c
 
 ## Inputs
 
-- `.emberdoor/delivery.json`, if it exists. The contract is `tenant.v1`; each environment is `environment.v1`.
+- `.emberdoor/delivery.json`, if it exists. A project set up under the earlier product name keeps its state
+  folder under that name: the file is there, and no second folder is created. The contract is `tenant.v1`; each environment is `environment.v1`.
 - The repository: build files, workflow files, existing deploy scripts.
 - The user, for every fact that is not in the repository.
 
@@ -33,7 +34,7 @@ one file and reports what is missing. It deploys nothing, approves nothing and c
    its states, the chat channel, which environments the project does without and why (`notUsed`). Leave a
    key out when there is no answer. The check then lists it as missing, which is right; an invented value
    would be reported as configured.
-3. **Write the file**, starting from `${CLAUDE_PLUGIN_ROOT}/examples/spring-boot-angular/delivery.json`.
+3. **Write the file** in the state folder the project already has, starting from `${CLAUDE_PLUGIN_ROOT}/examples/spring-boot-angular/delivery.json`.
    Use the Write or Edit tool: Emberdoor then asks the user to confirm, and no override removes the question.
    Do not write the file from a script. If the user refuses, stop.
 4. **Never write a credential.** `credentials` holds the NAME of a variable. If the user pastes a
