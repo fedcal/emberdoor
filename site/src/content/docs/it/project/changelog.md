@@ -37,6 +37,12 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- **A command that only stores, searches or files text may name Foundry's configuration** (#272). It used to
+  be refused by `foundry-config-write` when a page, a list of test data, an issue text or a search pattern in it
+  held such a name beside a variable or an escaped quote. It passes when every part of the command is
+  accounted for and every file it writes is a text file elsewhere, with its path spelled out. A script given to
+  `python3`, `node` or a shell is code and is still refused; the message now says to write the file with the
+  Write tool.
 - **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
   silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
   private repository can attest, and without it provenance is reported as NOT PROVEN; where no

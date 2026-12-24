@@ -108,7 +108,7 @@ older versions injected commands run ungated. Commands from the `Bash` tool and 
 <!-- gen:rules -->
 | Rule id | Reason shown to the model | Gate page |
 |---|---|---|
-| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. | [gate page](/foundry/en/reference/gates/foundry-config-write/) |
+| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that only names these files can be refused too: to create a file whose text only mentions one, use the Write tool, which judges the real path. A script given to python3, node or a shell is code, and the gate cannot tell what it writes. | [gate page](/foundry/en/reference/gates/foundry-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [gate page](/foundry/en/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [gate page](/foundry/en/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [gate page](/foundry/en/reference/gates/git-reset-hard-remote/) |

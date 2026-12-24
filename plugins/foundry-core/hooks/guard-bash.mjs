@@ -48,6 +48,7 @@ import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
+import { onlyStoresText } from '../lib/stored-text.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -170,8 +171,9 @@ const RULES = [
   {
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
-    test: (c) => writesSwitchboard(c, sessionCwd),
-    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.',
+    // A call that is proven to only store, search or file text passes (issue #272).
+    test: (c) => writesSwitchboard(c, sessionCwd) && !(tool !== POWERSHELL && onlyStoresText(command, sessionCwd)),
+    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that only names these files can be refused too: to create a file whose text only mentions one, use the Write tool, which judges the real path. A script given to python3, node or a shell is code, and the gate cannot tell what it writes.',
   },
   {
     id: 'rm-recursive-force',
