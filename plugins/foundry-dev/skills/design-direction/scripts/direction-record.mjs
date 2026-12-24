@@ -3,6 +3,7 @@
 
 import { readFileSync, statSync } from 'node:fs';
 import { readLowering } from '../../design-tokens/scripts/check-token-contrast.mjs';
+import { without } from './read-sources.mjs';
 
 export const FIELDS = ['audience', 'action', 'specific', 'avoid', 'memorable'];
 const MAX_BYTES = 200 * 1024;
@@ -42,19 +43,6 @@ function sectionsOf(text) {
     if (marker) out.at(-1).marker = marker[1]; else out.at(-1).lines.push(line);
   }
   return out;
-}
-
-/** Removes what stands between two marks, in one pass. An opening with no closing is left as it is. */
-function without(text, open, close) {
-  let out = '';
-  let i = 0;
-  for (;;) {
-    const a = text.indexOf(open, i);
-    const b = a === -1 ? -1 : text.indexOf(close, a + open.length);
-    if (b === -1) return out + text.slice(i);
-    out += text.slice(i, a);
-    i = b + close.length;
-  }
 }
 
 /**

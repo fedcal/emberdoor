@@ -55,7 +55,7 @@ body{font-family:Georgia,serif;font-size:16px;line-height:1.5} h1{font-family:Br
 p{max-width:104ch}` });
     assert.equal(r.code, 1);
     for (const tag of ['FAMILIES', 'SCALE', 'LINE LENGTH', 'LICENCE']) assert.equal(lines(r, tag).length, 1, `${tag}\n${r.all}`);
-    assert.match(lines(r, 'LINE LENGTH')[0], /at least 120 characters/);
+    assert.match(lines(r, 'LINE LENGTH')[0], /at least 120 characters a line, about 132/);
   });
 });
 
@@ -202,6 +202,47 @@ describe('limits are house rules a project can change', () => {
   test('a limit that is not a number, or has an unknown name, exits 2', () => {
     assert.equal(good(GOOD, { ...FONTS, limits: { lineLength: 'long' } }).code, 2);
     assert.equal(good(GOOD, { ...FONTS, limits: { length: 90 } }).code, 2);
+  });
+});
+
+describe('found on real pages, 2026-12-24', () => {
+  test('a face with descriptors in any order, twice, does not stop the run', () => {
+    const r = good(GOOD.replace('@font-face{', '@font-face{font-display:swap;font-weight:400;').replace('@font-face', '@font-face{font-style:italic;src:url(i.woff2);font-family:Literata}\n@font-face'));
+    assert.equal(r.code, 0, r.all);
+  });
+  test('a hint to connect to a font host is not a font', () => {
+    const r = check({ 's.css': GOOD, 'type.manifest.json': FONTS, 'index.html': '<link rel="preconnect" href="https://fonts.example.com"><p>x</p>' });
+    assert.equal(r.code, 0, r.all);
+  });
+  test('a step of exactly the limit passes: 12px and 13.2px', () => {
+    const r = check({ 's.css': 'a{font-size:12px}b{font-size:13.2px}i{font-size:32px}' });
+    assert.doesNotMatch(r.all, /too close/);
+  });
+  test('code inside text, and a title whose class says article, are not reading text or steps', () => {
+    assert.equal(good(`${GOOD}\ncode{font-size:17px}\n.article-title{line-height:1.1;max-width:90ch}`).code, 0);
+  });
+  test('the paragraph before a heading gives it space too, as margins collapse', () => {
+    const only = GOOD.replace('margin:2.5rem 0 .75rem', 'margin:0 0 1rem');
+    assert.equal(lines(good(`${only}\np{margin:0 0 2rem}`), 'HEADING SPACE').length, 0);
+    assert.equal(lines(good(`${only}\np{margin:0 0 1rem}`), 'HEADING SPACE').length, 1);
+  });
+  test('padding above a heading is space above it', () => {
+    assert.equal(good(`${GOOD.replace('margin:2.5rem 0 .75rem', 'margin:0 0 1rem;padding-top:20px')}`).code, 0);
+  });
+  test('selectors wrapped in :where() and :not() are read', () => {
+    const r = good(`${GOOD}\n.prose :where(h2):not(:where([class~="not-prose"],.x *)){margin-top:.25rem;margin-bottom:3rem}`);
+    assert.match(lines(r, 'HEADING SPACE')[0], /\.prose h2/);
+  });
+  test('a token that refers to itself is not a family, and a monospaced font is not a text family', () => {
+    const r = good(`${GOOD}\n:root{--m:var(--m)}\n.t{font-family:var(--m)}\n.u{font-family:plexMono}`);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /NOT MEASURED {2}the family of \.t/);
+    assert.doesNotMatch(r.all, /FAMILIES/);
+  });
+  test('many close sizes are one finding', () => {
+    const r = good(`${GOOD}${[19, 20, 21, 23, 24, 25, 26, 27, 29].map((n) => `.a${n}{font-size:${n}px}`).join('')}`);
+    assert.equal(lines(r, 'SCALE').length, 1);
+    assert.match(r.all, /more pairs/);
   });
 });
 

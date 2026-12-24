@@ -134,3 +134,16 @@ export function splitList(value) {
   }
   return out.map((s) => s.trim()).filter(Boolean);
 }
+
+/** Removes what stands between two marks, in one pass. An opening with no closing is left as it is. */
+export function without(text, open, close) {
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const a = text.indexOf(open, i);
+    const b = a === -1 ? -1 : text.indexOf(close, a + open.length);
+    if (b === -1) return out + text.slice(i);
+    out += text.slice(i, a);
+    i = b + close.length;
+  }
+}
