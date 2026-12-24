@@ -527,7 +527,7 @@ enabled plugin. This is how `compliance-engine` reads packs.
 
 `<ref>` is `kind/id`, or `id` when only one kind has it. `--plugins-dir <dir>` reads a different
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
-measure (no pack, an unknown ref, an unreadable profile, a check that could not measure).
+measure (no pack, with the reason on standard error, an unknown ref, an unreadable profile, a check that could not measure).
 
 ## `emberdoor eol`
 
@@ -603,10 +603,15 @@ Each action prints one line, `  <verb> <path>`:
 | `remove` | (`uninstall`) recorded, unchanged since install: deleted with `--apply` |
 | `keep` | (`uninstall`) the file existed before the install, so it is never deleted |
 | `missing` | (`uninstall`) already gone |
-| `restore` | (`repair`) deleted since install: copied back from the plugin tree the running `emberdoor` CLI belongs to (the record's `repo` field is ignored), only if the source still has the recorded hash |
+| `restore` | (`repair`) deleted since install: copied back from the release the running `emberdoor` CLI belongs to (the record's `repo` field is ignored), only if the source still has the recorded hash |
 | `unrestorable` | (`repair`) deleted, but the source is gone or has changed: re-run the installer |
 | `drift` | modified since install. **Never deleted and never overwritten.** Review it yourself |
-| `unsafe` | the record names a path outside the project or reached through a symlink, or `.claude/settings.json` / `.mcp.json` is a symlink: left untouched |
+| `unsafe` | the record names a path outside the project or reached through a symlink, or `.claude/settings.json` / `.mcp.json` is a symlink: left untouched. Also a file that the running release of our plugins does not ship |
+
+Both commands also work from an installed plugin. They then use the plugins of the same marketplace
+and the same version, and no other copy in the cache. If the project holds files of a plugin that is
+not installed in that version, they are `unsafe` and the line says so: install that plugin, or run
+the command from the clone the project was set up with.
 
 `uninstall --apply` also reverts exactly what the installer added to `.claude/settings.json` (its
 `enabledPlugins` keys, the `emberdoor` marketplace, its hook entries) and `.mcp.json` (its servers),
