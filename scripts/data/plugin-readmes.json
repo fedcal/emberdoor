@@ -300,6 +300,6 @@
       "Search results are personalised and time-varying. A recorded crowding count is a dated observation, not a repeatable measurement.",
       "`foundry doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
-    "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once." }
+    "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate (`enforcement` follows every configuration layer, as in `foundry-core`); a time-boxed entry in `.foundry/overrides.json` overrides it once." }
   }
 }

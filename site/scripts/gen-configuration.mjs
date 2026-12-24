@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { CORE, code, fence, run, table } from './lib/b3.mjs';
-import { readConfig, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } from '../../plugins/foundry-core/lib/foundry.mjs';
+import { readConfig, initialConfig, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } from '../../plugins/foundry-core/lib/foundry.mjs';
 import { loadPluginConfigKeys } from '../../plugins/foundry-core/lib/plugin-config.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(CORE, rel), 'utf8');
@@ -204,14 +204,9 @@ function protectedBlock() {
   return fence(DEFAULT_PROTECTED_PATHS.join('\n'));
 }
 
-/** `foundry init` writes this file; capture it by reading the literal from bin/foundry.mjs behaviour. */
+/** The file `foundry init` writes, with the long list of globs left to the table below it. */
 function initBlock() {
-  const m = /fs\.writeFileSync\(P\.config, JSON\.stringify\(\{([\s\S]*?)\}, null, 2\)/.exec(binSrc);
-  if (!m) throw new Error('gen-configuration: init config literal not found');
-  const keys = [...m[1].matchAll(/^\s+(\w+):/gm)].map((x) => x[1]);
-  const obj = {};
-  for (const k of keys) obj[k] = k === 'protectedPaths' ? ['<the globs listed below>'] : defaults[k];
-  return fence(JSON.stringify(obj, null, 2), 'json');
+  return fence(JSON.stringify({ ...initialConfig(), protectedPaths: ['<the globs listed below>'] }, null, 2), 'json');
 }
 
 run({
