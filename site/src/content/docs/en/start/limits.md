@@ -136,6 +136,9 @@ virtual machine.
 - **Not a sandbox.** See the bypass classes above.
 - **Not a measurement of better work.** The outcome evaluation is designed and has not been run.
   This site makes no claim that Foundry produces better, faster or safer results.
+- **Not measured: whether the right skill loads.** Nobody has measured how often a request in plain
+  words loads the Foundry skill or agent it should. If one stays silent, call it by its full name. The
+  [runner](https://github.com/fedcal/foundry/blob/main/evals/activation/README.md) is ready and has not been run.
 - **Not multi-harness.** It targets Claude Code only. For Cursor, Codex or Gemini CLI, use a tool built for them.
 - **Not a prompt library.** For a large catalogue to copy from, ECC is larger.
 - **Not a replacement** for Anthropic's plugins or your `CLAUDE.md`. It composes with them.

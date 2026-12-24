@@ -237,3 +237,42 @@ export function ruleFileAgents({ home, projectRoot, pluginRoots }) {
   }
   return { dirs, files, missing };
 }
+
+/* --------------------------------------------------------- shared names */
+
+const readName = (file, fallback) => {
+  const head = fs.readFileSync(file, 'utf8').split(/\r?\n/, 40).join('\n');
+  return (/^name:\s*["']?([^"'\r\n]+)/m.exec(head)?.[1] ?? fallback).trim();
+};
+
+/** The skills, commands and agents under one directory: [{ kind, name, file }]. */
+export function assetsIn(dir) {
+  const skillsDir = path.join(dir, 'skills');
+  const skills = !fs.existsSync(skillsDir) ? [] : fs.readdirSync(skillsDir)
+    .map((name) => ({ kind: 'skill', name, file: path.join(skillsDir, name, 'SKILL.md') }))
+    .filter((s) => fs.existsSync(s.file)).map((s) => ({ ...s, name: readName(s.file, s.name) }));
+  const flat = (sub, kind) => markdownFiles(path.join(dir, sub))
+    .map((file) => ({ kind, name: readName(file, path.basename(file, '.md')), file }));
+  return [...skills, ...flat('commands', 'command'), ...flat('agents', 'agent')];
+}
+
+/**
+ * Names a Foundry skill or agent shares with one installed from somewhere else (ROADMAP M103,
+ * REQ-ECCS-001). A report, never a gate: another author's asset is allowed to have the same name.
+ * Commands built into Claude Code are not compared, because no file on disk lists them.
+ * @returns {{ name: string, foundry: string[], others: string[] }[]} one entry per shared name
+ */
+export function nameCollisions({ home, projectRoot, foundryRoots, otherPlugins }) {
+  const ours = new Map();
+  for (const { name: plugin, root } of foundryRoots) {
+    for (const a of assetsIn(root)) ours.set(a.name, [...(ours.get(a.name) ?? []), `${plugin}:${a.name} (${a.kind})`]);
+  }
+  const theirs = [
+    ...assetsIn(path.join(home, '.claude')).map((a) => ({ ...a, from: `your own ${a.kind} ${a.file}` })),
+    ...(same(home, projectRoot) ? [] : assetsIn(path.join(projectRoot, '.claude')).map((a) => ({ ...a, from: `this project's ${a.kind} ${a.file}` }))),
+    ...otherPlugins.flatMap(({ name, root }) => assetsIn(root).map((a) => ({ ...a, from: `${name}:${a.name} (${a.kind})` }))),
+  ];
+  return [...ours].map(([name, foundry]) => ({
+    name, foundry: [...new Set(foundry)], others: [...new Set(theirs.filter((t) => t.name === name).map((t) => t.from))],
+  })).filter((c) => c.others.length).sort((a, b) => a.name.localeCompare(b.name));
+}

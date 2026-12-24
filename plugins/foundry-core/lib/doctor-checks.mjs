@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkIntegrity } from './integrity.mjs';
 import { declaredServers, probeServer } from './mcp-probe.mjs';
-import { installedPlugins, hookOverlaps, ruleFileAgents } from './coexistence.mjs';
+import { installedPlugins, hookOverlaps, ruleFileAgents, nameCollisions } from './coexistence.mjs';
 import { connectorTierCheck, defaultFiles } from './connector-tiers.mjs';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -89,6 +89,20 @@ function ruleCheck(ctx) {
   return { status: 'ok', label: n === 1 ? '1 rule file loads beside Foundry; every agent it names is installed' : `${n} rule files load beside Foundry; every agent they name is installed` };
 }
 
+/** One `name-collision` line per name (M103): two assets with one name, and the user picks blind. */
+function nameChecks(ctx) {
+  let found;
+  try { found = nameCollisions(ctx); } catch (e) {
+    return [{ status: 'cnm', label: `name-collision: could-not-measure — ${e.message}` }];
+  }
+  if (!found.length) return [{ status: 'ok', label: 'no other installed skill, command or agent has the name of a Foundry one (built-in commands are not compared)' }];
+  return found.map((c) => ({
+    status: 'note',
+    label: `name-collision: "${c.name}" is ${c.foundry.join(' and ')} and also ${c.others.length === 1 ? 'something else' : `${c.others.length} other things`}`,
+    detail: [...c.others, `Use the full name, ${c.foundry[0].split(' ')[0]}, when you want Foundry's.`].join('\n'),
+  }));
+}
+
 /**
  * @param {{pluginRoot: string, projectRoot: string, home: string, enabled: Set<string>|null}} opts
  */
@@ -114,5 +128,6 @@ export async function coexistenceChecks({ pluginRoot, projectRoot, home, enabled
     connectorTierCheck({ results: probed, cfg, ...defaultFiles(pluginRoot) }),
     coexistenceCheck({ pluginRoot, foundryName, inventory, home, projectRoot }),
     ruleCheck({ home, projectRoot, pluginRoots }),
+    ...nameChecks({ home, projectRoot, foundryRoots, otherPlugins: inventory.plugins.filter((p) => !/^foundry-/.test(p.name) && fs.existsSync(p.root)) }),
   ];
 }

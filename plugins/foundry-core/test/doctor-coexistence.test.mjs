@@ -254,3 +254,36 @@ describe('rule files beside Foundry', () => {
     assert.match(r.stdout, /ok\s+no rule files found/);
   });
 });
+
+describe('shared names (M103, REQ-ECCS-001)', () => {
+  const skill = (name) => `---\nname: ${name}\ndescription: x\n---\n`;
+  const lines = (r) => r.stdout.split('\n').filter((l) => l.includes('name-collision'));
+
+  test('a user skill named like a Foundry skill is one name-collision line, and doctor still exits 0', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'skills', 'token-budget', 'SKILL.md'), skill('token-budget'));
+    const r = doctor(ctx);
+    assert.equal(r.status, 0, r.stdout);
+    assert.equal(lines(r).length, 1, r.stdout);
+    assert.match(lines(r)[0], /^ note\s+name-collision: "token-budget" is foundry-core:token-budget \(skill\) and also something else/);
+    assert.match(r.stdout, /your own skill .*token-budget.*SKILL\.md/);
+    assert.match(r.stdout, /Use the full name, foundry-core:token-budget/);
+  });
+  test('a command, a project agent and another plugin sharing one name are still one line', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'commands', 'memory.md'), 'Do it.');
+    write(path.join(ctx.project, '.claude', 'agents', 'm.md'), skill('memory'));
+    installFixture(ctx.home, 'other@market', {}, { 'skills/memory/SKILL.md': skill('memory') });
+    const r = doctor(ctx);
+    assert.equal(lines(r).length, 1, r.stdout);
+    assert.match(lines(r)[0], /3 other things/);
+    assert.match(r.stdout, /other:memory \(skill\)/);
+  });
+  test('with nothing in common the line is ok and says what was not compared', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'skills', 'my-own', 'SKILL.md'), skill('my-own'));
+    const r = doctor(ctx);
+    assert.equal(lines(r).length, 0);
+    assert.match(r.stdout, /ok\s+no other installed skill, command or agent has the name of a Foundry one \(built-in commands are not compared\)/);
+  });
+});

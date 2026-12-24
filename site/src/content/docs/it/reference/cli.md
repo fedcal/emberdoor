@@ -110,6 +110,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 | salute dei server MCP | un server MCP dichiarato parte ma non risponde a `tools/list` (`FAIL`); `CNM` quando non si riesce a interrogarlo |
 | coesistenza degli hook | non fallisce mai: una `note` elenca gli eventi che anche un altro plugin o livello di impostazioni gestisce. Ognuno viene eseguito; la nota è l'elenco |
 | file di regole | non fallisce mai: una `note` elenca gli agenti citati in `~/.claude/rules/` o `.claude/rules/` che non sono installati |
+| `name-collision` | non fallisce mai: una `note` per ogni skill o agente di Foundry il cui nome appartiene anche a un'altra skill, comando o agente installato, con il nome completo che sceglie quello di Foundry. I comandi integrati in Claude Code non vengono confrontati |
 | scala (M16) | `scale` non nomina alcuna scala di `profiles/scales.json` (è allora trattata come la più severa). Una scala non impostata è una `note`; una impostata è `ok` ed elenca le otto dimensioni che governa |
 | registro delle azioni (M16) | solo sotto una scala che rende obbligatorio il registro: `business.actionLedger` è `false`, `enforcement` è `off`, oppure `foundry-business` non è abilitato |
 | classe avversariale (M68) | mai: mostra sempre modello ed effort della classe da `agent-classes.json` |

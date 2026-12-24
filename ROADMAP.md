@@ -7604,15 +7604,17 @@ ledger (the usage ledger is withdrawn by D52, revision 2i: no usage is measured)
 
 **Exit criteria:**
 
-- [ ] The activation runner's dry run prints runs, the interval width it can reach and a cost
-      envelope from `pricing.json` (or `UNPRICED`), and spawns nothing without `--execute`.
+- [x] The activation runner's dry run prints runs, the interval width it can reach and a cost
+      envelope from `pricing.json` (or `UNPRICED`), and spawns nothing without `--execute`
+      (`evals/activation/run.mjs`; `plugins/foundry-core/test/activation-eval.test.mjs`).
 - [ ] A run file under `evals/runs/` holds, per showcase asset, the activation rate with a Wilson
       interval, the Claude Code version and the date, and the register page is generated from it.
 - [ ] `node scripts/validate-assets.mjs` exits 1 on a fixture with two Foundry skills sharing the
       configured number of trigger phrases, naming both files and the phrases, and on a
       description whose only "when" clause is a generic phrase.
-- [ ] `foundry doctor` reports a fixture user skill named like a Foundry skill as one
-      `name-collision` line and still exits 0 (a report, not a gate, for third-party assets).
+- [x] `foundry doctor` reports a fixture user skill named like a Foundry skill as one
+      `name-collision` line and still exits 0 (a report, not a gate, for third-party assets)
+      (`plugins/foundry-core/test/doctor-coexistence.test.mjs`).
 - [ ] A fixture asset with a `lastVerified` past the configured age fails or warns per the setting,
       and a suppression past its expiry is ignored.
 - [ ] `validate-assets` rejects a fixture with a bidirectional-override character, a personal

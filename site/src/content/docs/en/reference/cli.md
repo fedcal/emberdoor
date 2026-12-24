@@ -121,6 +121,7 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 | MCP server health | a declared MCP server starts but does not answer `tools/list` (`FAIL`); `CNM` when it cannot be probed at all |
 | hook coexistence | never fails: a `note` lists hook events that another installed plugin or settings layer also handles. Each runs; the note is the list |
 | rule files | never fails: a `note` lists agents named in `~/.claude/rules/` or `.claude/rules/` that are not installed |
+| `name-collision` | never fails: one `note` for each Foundry skill or agent whose name another installed skill, command or agent also has, with the full name that picks Foundry's. Commands built into Claude Code are not compared |
 | scale (M16) | `scale` names no scale in `profiles/scales.json` (it is then treated as the strictest). An unset scale is a `note`; a set one is `ok` and lists the eight dimensions it drives |
 | action ledger (M16) | only under a scale that makes the ledger mandatory: `business.actionLedger` is `false`, `enforcement` is `off`, or `foundry-business` is not enabled |
 | adversarial class (M68) | never changes: always shows the class's model and effort from `agent-classes.json` |
