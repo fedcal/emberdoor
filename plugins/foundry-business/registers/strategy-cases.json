@@ -1,0 +1,34 @@
+{
+  "format": "register.1",
+  "id": "strategy-cases",
+  "title": "Strategy cases",
+  "purpose": "Which choices are open, who decides each one, by when, and how will we know it worked?",
+  "boundary": "A clean check says each case has a named person, options on file and a review date. It does not say the choice is right.",
+  "requirements": ["REQ-CONS-STRAT-021", "REQ-CONS-STRAT-010"],
+  "fields": {
+    "question": { "type": "text", "about": "The choice, as one question that can be answered with one of the options.", "required": true },
+    "decisionOwner": { "type": "person", "about": "The person who decides and answers for it. Never an agent or a team.", "required": true },
+    "decideBy": { "type": "date", "about": "The last day the choice is still useful.", "required": true },
+    "state": { "type": "choice", "about": "Where the case stands.", "required": true, "values": ["open", "decided", "reviewed", "set-aside"] },
+    "chosen": { "type": "ref", "to": "strategy-options", "about": "The id of the option the person chose." },
+    "decidedOn": { "type": "date", "about": "The day the person chose.", "notFuture": true },
+    "why": { "type": "text", "about": "The reason, in the words of the person who decided or set the case aside." },
+    "expectedResult": { "type": "text", "about": "What must become true if the choice was right, with a number and a unit." },
+    "measuredBy": { "type": "text", "about": "The command or the named source that will show that number." },
+    "reviewOn": { "type": "date", "about": "The day you will read that number." },
+    "actualOutcome": { "type": "text", "about": "What the measurement showed on the day of the review." },
+    "record": { "type": "path", "about": "The decision record in the project, when there is one." }
+  },
+  "rules": [
+    { "id": "decision-overdue", "kind": "due", "field": "decideBy", "when": { "state": "open" }, "why": "The day you set for this choice has passed and nobody has chosen." },
+    { "id": "decided-without-choice", "kind": "need", "when": { "state": ["decided", "reviewed"] }, "fields": ["chosen", "decidedOn", "why"], "why": "A decided case names the option, the day and the reason." },
+    { "id": "no-review-date", "kind": "need", "when": { "state": ["decided", "reviewed"] }, "fields": ["expectedResult", "measuredBy", "reviewOn"], "why": "Without a result to expect and a day to read it, nobody can tell whether the choice worked." },
+    { "id": "review-overdue", "kind": "due", "field": "reviewOn", "when": { "state": "decided" }, "why": "The day you set to look at the result has passed." },
+    { "id": "reviewed-without-outcome", "kind": "need", "when": { "state": "reviewed" }, "fields": ["actualOutcome"], "why": "A review leaves behind what it found." },
+    { "id": "set-aside-without-reason", "kind": "need", "when": { "state": "set-aside" }, "fields": ["why"], "why": "A case dropped with no reason comes back as a new one." },
+    { "id": "choice-not-recorded", "kind": "covered", "register": "strategy-options", "when": { "outcome": "chosen" }, "field": "chosen", "why": "An option is marked as chosen, and no case says that a person chose it." }
+  ],
+  "example": [
+    { "id": "first-market", "question": "Which customers do we build the first paid version for?", "decisionOwner": "Ada Example", "decideBy": "2099-02-28", "state": "open" }
+  ]
+}

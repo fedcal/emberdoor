@@ -1,0 +1,39 @@
+{
+  "format": "register.1",
+  "id": "process-steps",
+  "title": "Steps of a process",
+  "purpose": "Who does what, what does each step leave behind, and where is time lost?",
+  "boundary": "A clean check says each step has an output, a labelled time and a named waste where work waits. It does not say the times are right: an estimate stays an estimate.",
+  "requirements": ["REQ-CONS-STRAT-033", "REQ-CONS-STRAT-014"],
+  "fields": {
+    "process": { "type": "ref", "to": "processes", "about": "The id of the process.", "required": true },
+    "position": { "type": "number", "about": "1 for the first step, then 2, and so on.", "required": true, "min": 1, "whole": true },
+    "step": { "type": "text", "about": "What is done, starting with a verb.", "required": true },
+    "actor": { "type": "text", "about": "The role, agent or tool that does it. A role is enough: a personal name is not needed.", "required": true },
+    "tool": { "type": "text", "about": "Where it is done." },
+    "input": { "type": "text", "about": "What the step needs before it can start." },
+    "output": { "type": "text", "about": "What the step leaves behind for the next one." },
+    "handsTo": { "type": "ref", "to": "process-steps", "about": "The id of the step that comes next. Leave out on the last one." },
+    "touchMinutes": { "type": "number", "about": "Minutes of work.", "required": true, "min": 0 },
+    "waitMinutes": { "type": "number", "about": "Minutes the work lies still before this step starts.", "required": true, "min": 0 },
+    "timeBasis": { "type": "choice", "about": "Measured from a record, or estimated by the person who does it.", "required": true, "values": ["measured", "estimated"] },
+    "timeEvidence": { "type": "evidence", "about": "The record the times come from, when they were measured." },
+    "waste": { "type": "choice", "about": "What is lost here. Use needed-wait when the wait has a purpose, such as a legal term.", "required": true, "values": ["none", "waiting", "needed-wait", "rework", "typed-twice", "needless-step", "needless-hand-off"] },
+    "wasteNote": { "type": "text", "about": "What you see that shows it, in one sentence." },
+    "automation": { "type": "choice", "about": "Whether a tool could take the step over.", "values": ["no", "candidate", "in-place"] },
+    "estimate": { "type": "evidence", "about": "What the automation would cost, as a file of the project." }
+  },
+  "rules": [
+    { "id": "step-without-output", "kind": "need", "when": { "process": { "filled": true } }, "fields": ["output"], "why": "A step that leaves nothing behind can be dropped, or nobody has looked at it yet." },
+    { "id": "wait-without-waste", "kind": "compare", "field": "waitMinutes", "is": "=", "than": 0, "when": { "waste": "none" }, "why": "The work lies still here and nobody has said why." },
+    { "id": "waste-not-described", "kind": "need", "when": { "waste": { "not": "none" } }, "fields": ["wasteNote"], "why": "A waste nobody describes cannot be removed." },
+    { "id": "measured-without-record", "kind": "need", "when": { "timeBasis": "measured" }, "fields": ["timeEvidence"], "why": "A measured time has a record to show. Otherwise it is an estimate." },
+    { "id": "automation-uncosted", "kind": "need", "when": { "automation": "candidate" }, "fields": ["estimate"], "why": "A step is worth automating only against what the automation costs." },
+    { "id": "same-position-twice", "kind": "unique", "fields": ["process", "position"], "why": "Two steps cannot be the third one." },
+    { "id": "process-without-steps", "kind": "covered", "register": "processes", "field": "process", "why": "This process is named and nobody has written how it goes." }
+  ],
+  "example": [
+    { "id": "invoices-hours", "process": "monthly-invoices", "position": 1, "step": "Collect the hours worked", "actor": "Project lead", "tool": "Spreadsheet", "output": "One list of hours per customer", "handsTo": "invoices-write", "touchMinutes": 30, "waitMinutes": 0, "timeBasis": "estimated", "waste": "typed-twice", "wasteNote": "The hours are already in the calendar and are typed again." },
+    { "id": "invoices-write", "process": "monthly-invoices", "position": 2, "step": "Write the invoices", "actor": "Bookkeeper", "tool": "Invoicing service", "input": "One list of hours per customer", "output": "The invoices, sent", "touchMinutes": 45, "waitMinutes": 2880, "timeBasis": "estimated", "waste": "waiting", "wasteNote": "The list waits two days because the bookkeeper works on Wednesdays." }
+  ]
+}
