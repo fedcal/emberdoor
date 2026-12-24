@@ -63,12 +63,18 @@ FINDING  vague-text  bad-form.html:13  button: "Submit" does not say what happen
 | 1 | at least one finding |
 | 2 | no finding, but something could not be checked; treat it as a failure in CI |
 
-If the script does not recognise your main button, name it: `--main '.my-button'`. If a control is right as it
-is, excuse it with a reason: `--allow '#language=the value shown already says that it is a language'`.
+If the script does not recognise your main button, name it: `--main '.my-button'`.
 
 Some things cannot be decided from the source, because they depend on the layout or on the meaning: two main
 buttons in separate parts of a page, or a label that the styles hide only at some widths. They are reported as
-`NOT CHECKED` with the reason. Look at the page, then correct it or answer with `--allow`.
+`NOT CHECKED` with the reason. Look at the page, then correct it, or answer that one line with its rule, its file,
+the element and your reason:
+
+```bash
+node check-controls.mjs dist/post.html --allow 'no-visible-label::dist/post.html::#comment=the button says it'
+```
+
+A finding cannot be excused. An answer that fits no line is reported, so that an old one does not stay unnoticed.
 
 ## Limits
 
@@ -76,6 +82,9 @@ buttons in separate parts of a page, or a label that the styles hide only at som
 - A menu that a script draws later is not seen. Neither is a clickable element that has no role.
 - Without the page check of Foundry and a Chromium browser, sizes come from the styles. A size they do not
   settle is reported as `NOT CHECKED`.
+- The common ways to hide a label are recognised in the styles, not all of them.
+- The same verb on the items of a list counts as one action. "OK" passes in a dialog that asks something without a
+  question mark.
 - The lists of vague words cover English, Italian, French, German, Spanish and Portuguese, and are Foundry's
   judgement. You can add yours with `--words`.
 - A clean result is not a statement of accessibility. For that, use `/foundry-dev:audit-accessibility`.

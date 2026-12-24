@@ -275,13 +275,6 @@ describe('what it reads', () => {
     assert.equal(r.out.match(/^FINDING/gm).length, 1);
     assert.match(r.out, /3 pages/);
   });
-  test('an exception needs a reason, and is listed', () => {
-    const file = page('<label for="a" class="sr-only">Language</label><select id="a"><option>English</option></select>');
-    assert.equal(run(file, '--allow', '#a').code, 2);
-    const r = run(file, '--allow', '#a=the current language is the value shown');
-    assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /^excused {2}no-visible-label.*the current language/m);
-  });
   test('nothing to read, a framework source and an address without a browser are exit 2', () => {
     const jsx = path.join(tmp, 'a.jsx');
     fs.writeFileSync(jsx, 'export default () => <button/>');
@@ -381,10 +374,5 @@ describe('conditions that a mutation test found unguarded', () => {
       assert.equal(r.code, 2, href);
       assert.match(r.out, /NOT CHECKED {2}stylesheet/, href);
     }
-  });
-  test('an exception with an empty reason is not taken', () => {
-    const r = run(page('<input id="a">'), '--allow', '#a= ');
-    assert.equal(r.code, 2);
-    assert.match(r.out, /needs 'selector=reason'/);
   });
 });

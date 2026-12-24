@@ -64,13 +64,19 @@ FINDING  vague-text  bad-form.html:13  button: "Submit" does not say what happen
 | 1 | almeno un problema |
 | 2 | nessun problema, ma qualcosa non è stato controllato; in CI trattalo come un fallimento |
 
-Se lo script non riconosce il tuo pulsante principale, indicalo: `--main '.mio-pulsante'`. Se un elemento va
-bene così com'è, escludilo con un motivo: `--allow '#language=il valore mostrato dice già che è una lingua'`.
+Se lo script non riconosce il tuo pulsante principale, indicalo: `--main '.mio-pulsante'`.
 
 Alcune cose non si possono decidere dal sorgente, perché dipendono dalla disposizione o dal significato: due
 pulsanti principali in parti separate di una pagina, o un'etichetta che gli stili nascondono solo a certe
-larghezze. Sono segnalate come `NOT CHECKED`, con il motivo. Guarda la pagina, poi correggila o rispondi con
-`--allow`.
+larghezze. Sono segnalate come `NOT CHECKED`, con il motivo. Guarda la pagina, poi correggila, oppure
+rispondi a quella sola riga con la regola, il file, l'elemento e il tuo motivo:
+
+```bash
+node check-controls.mjs dist/post.html --allow 'no-visible-label::dist/post.html::#comment=lo dice il pulsante'
+```
+
+Un problema trovato non si può escludere. Una risposta che non corrisponde a nessuna riga viene segnalata, così una
+risposta vecchia non passa inosservata.
 
 ## Limiti
 
@@ -78,6 +84,9 @@ larghezze. Sono segnalate come `NOT CHECKED`, con il motivo. Guarda la pagina, p
 - Un menu che uno script disegna più tardi non viene visto, e nemmeno un elemento cliccabile senza ruolo.
 - Senza il controllo di pagina di Foundry e un browser Chromium, le misure vengono dagli stili. Una misura che
   gli stili non stabiliscono è segnalata come `NOT CHECKED`.
+- Negli stili sono riconosciuti i modi più comuni di nascondere un'etichetta, non tutti.
+- Lo stesso verbo sugli elementi di un elenco conta come una sola azione. "OK" passa in una finestra di dialogo che
+  chiede qualcosa senza punto interrogativo.
 - Gli elenchi di parole vaghe coprono inglese, italiano, francese, tedesco, spagnolo e portoghese, e sono un
   giudizio di Foundry. Puoi aggiungere i tuoi con `--words`.
 - Un risultato pulito non è una dichiarazione di accessibilità. Per quella usa

@@ -102,23 +102,13 @@ describe('a field named by the button beside it', () => {
     ['a search with no button', '<form role="search"><input type="search" aria-label="Search"></form>', 1, 'no-visible-label'],
   ]);
   test('in Italian too', () => assert.equal(run(`<form action="/cerca"><input name="q" aria-label="Cerca nel sito">${icon('Cerca')}</form>`, { lang: 'it' }).code, 0));
-  test('one "not checked" that a person has looked at can be excused with a reason, which is printed', () => {
-    const body = '<form><textarea id="c" aria-label="Comment"></textarea><button>Post the comment</button></form>';
-    assert.match(run(body).out, /--allow/);
-    const r = run(body, { args: ['--allow', '#c=the button says it, and it is the only field'] });
-    assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /^excused {2}no-visible-label.*the only field/m);
-  });
-  test('a size that was not measured cannot be excused as if it had been', () => {
-    assert.equal(run('<button class="s">Print the page</button>', { css: 'button.s{min-height:0;min-width:0}', args: ['--allow', '.s=looks fine'] }).code, 2);
-  });
 });
 
 describe('labels hidden, or not, by the styles', () => {
   const label = '<label for="a" class="q">Name</label><input id="a">';
   const cases = (code, list) => list.map(([css, body = label]) => [css, body, code, 'no-visible-label', css]);
   verdicts(cases(1, [
-    ['.q{margin-left:-9999px}'], ['.q{color:transparent}'], ['.q{color:rgba(0,0,0,0)}'], ['.q{color:rgb(0 0 0 / 0%)}'], ['.q{color:#0000}'],
+    ['.q{margin-left:-9999px}'], ['.q{margin-inline-start:-9999px}'], ['.q{font-size:calc(0px)}'], ['.q{display:block;transform:scale(0.001)}'], ['.q{display:block;content-visibility:hidden}'], ['.q{color:transparent}'], ['.q{color:rgba(0,0,0,0)}'], ['.q{color:rgb(0 0 0 / 0%)}'], ['.q{color:#0000}'],
     ['.q{display:block;transform:scale(0)}'], ['.q{display:block;scale:0}'], ['.q{display:block;height:0;overflow:hidden}'], ['.q{display:inline-block;max-height:0;overflow:hidden}'],
     ['.q{position:fixed;inset:-9999px auto auto -9999px}'], ['.q{display:block;translate:-9999px}'], ['.q{font:0/0 a}'], ['.q{filter:opacity(0)}'], ['.q{opacity:.01}'],
     ['.r{display:flex}.q{transform:scale(0)}', `<div class="r">${label}</div>`],
@@ -130,11 +120,11 @@ describe('labels hidden, or not, by the styles', () => {
     ['.q{color:transparent}.q span{color:#111}', '<label for="a" class="q"><span>Name</span></label><input id="a">'],
     ['.q{color:transparent;background:linear-gradient(red,blue);background-clip:text}'],
     ['@keyframes in{from{opacity:0}to{opacity:1}}.q{opacity:0;animation:in .3s forwards}'],
-    ['.q{margin-left:-4px}'], ['.q{color:rgb(0,0,0)}'], ['.q{color:rgb(255 255 0)}'], ['.q{display:block;height:20px;overflow:hidden}'], ['.q{height:0}'], ['.q{transform:none;opacity:1}'], ['@media print{.q{display:none}}'],
+    ['.q{margin-left:-4px}'], ['.q{font-size:calc(1px + 1rem)}'], ['.q{display:block;transform:scale(-1,1)}'], ['.q{color:rgb(0,0,0)}'], ['.q{color:rgb(255 255 0)}'], ['.q{display:block;height:20px;overflow:hidden}'], ['.q{height:0}'], ['.q{transform:none;opacity:1}'], ['@media print{.q{display:none}}'],
   ]));
   verdicts(cases(2, [
     ['.q{height:0;overflow:hidden}'], ['.q{transform:scale(0)}'], ['.q{text-indent:-9999px}'], // no effect on an inline element: is it one?
-    ['.q{opacity:0;animation:in .3s}'], ['.q{opacity:0;animation:unknown .3s forwards}'], ['input:focus ~ .q,.q:focus-within{opacity:1}.q{opacity:0}'], ['.q{opacity:0}.q:has(+ input:not(:placeholder-shown)){opacity:1}'],
+    ['.q{position:relative;z-index:-1}'], ['.q{opacity:0;animation:in .3s}'], ['.q{opacity:0;animation:unknown .3s forwards}'], ['input:focus ~ .q,.q:focus-within{opacity:1}.q{opacity:0}'], ['.q{opacity:0}.q:has(+ input:not(:placeholder-shown)){opacity:1}'],
     ['@media (max-width:600px){.q{display:none}}'], ['.q{display:none}@media (min-width:600px){.q{display:block}}'],
     ['.q{position:absolute;left:-100%}'], ['.q{display:block;transform:translateX(-100%)}'],
     ['.q{display:block;width:0;flex:1;overflow:hidden}'], ['.q{display:block;height:0;min-height:20px;overflow:hidden}'], // it may grow

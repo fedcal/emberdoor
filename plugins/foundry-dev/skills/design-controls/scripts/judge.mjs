@@ -59,7 +59,7 @@ function labelledByButton(f, n, words) {
   return acting.some((b) => (search ? face(b) : need.every((w) => plain(f.faceOf(b)).split(' ').includes(w)))) ? null : false;
 }
 
-const WAYS = "look at it, and if it is right say so with --allow 'selector=reason'";
+const WAYS = "look at it, and if it is right say so with --allow 'rule::file::selector=reason'";
 function labels(f, words) {
   return f.fields.flatMap((n) => {
     const sights = f.labelsOf(n).map((l) => f.labelSight(l, n));

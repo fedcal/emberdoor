@@ -4,7 +4,7 @@
 //
 // Usage:
 //   node check-controls.mjs <built.html | build folder | URL> [--root <build folder>] [--base /path/]
-//        [--main '<selector>' | --main none] [--allow 'selector=reason'] [--words words.json]
+//        [--main '<selector>' | --main none] [--allow 'rule::file::selector=reason'] [--words words.json]
 //        [--no-size] [--no-browser] [--browser <path>]
 //
 // One page is opened at 390 and 1280 px when the page check of check-rendered-page and a browser are there:
@@ -18,12 +18,13 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { attr, parseHtml, textOf, up } from './html.mjs';
-import { matches, styleOf } from './css.mjs';
+import { readAnswer, settle } from './answers.mjs';
+import { styleOf } from './css.mjs';
 import { factsOf, pointTo } from './facts.mjs';
 import { clean, judge, selectorList } from './judge.mjs';
 import { BOX, openPage } from './rendered.mjs';
 
-const USAGE = "usage: check-controls.mjs <built.html | folder | URL> [--root <folder>] [--base /path/] [--main '<selector>'|none] [--allow 'selector=reason'] [--words <file>] [--no-size] [--no-browser] [--browser <path>]";
+const USAGE = "usage: check-controls.mjs <built.html | folder | URL> [--root <folder>] [--base /path/] [--main '<selector>'|none] [--allow 'rule::file::selector=reason'] [--words <file>] [--no-size] [--no-browser] [--browser <path>]";
 const WORDS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'vague-labels.json');
 const NEVER = 'keyboard, screen reader announcements, clickable elements with no role, contrast, wording beyond the lists, what a click does, menus and dialogs a script draws later';
 const LEVELS = { finding: 'FINDING', advice: 'ADVICE', unchecked: 'NOT CHECKED', excused: 'excused' };
@@ -39,10 +40,7 @@ export function parseArgs(args) {
       const value = args[i += 1];
       if (!value) throw new Error(`${a} needs a value`);
       if (a !== '--allow') { opts[values[a]] = value; continue; }
-      const cut = value.lastIndexOf('=');
-      const reason = value.slice(cut + 1).trim();
-      if (cut < 1 || !reason) throw new Error("--allow needs 'selector=reason': an exception with no reason is not taken");
-      opts.allow = [...opts.allow, { selectors: selectorList(value.slice(0, cut)), reason }];
+      opts.allow = [...opts.allow, readAnswer(value)];
     } else if (a.startsWith('--') || opts.input) throw new Error(a.startsWith('--') ? `unknown option ${clean(a)}. ${USAGE}` : USAGE);
     else opts.input = a;
   }
@@ -107,13 +105,11 @@ function checkPage(html, page, read, opts, measured) {
   if (!opts.styles.has(key)) opts.styles.set(key, styleOf(sheets));
   const facts = factsOf({ nodes }, opts.styles.get(key), { main: opts.mainSelectors, measured });
   const results = judge(facts, { words: opts.wordList, main: opts.main, size: opts.size });
-  // A person can answer for what depends on layout or meaning, not for a size or a file that was not read.
-  const excuse = (r) => r.node && (r.level !== 'unchecked' || r.person) && opts.allow.find((a) => a.selectors.some((s) => matches(r.node, s) === true));
   const missing = [...new Set(problems)].map((href) => ({ level: 'unchecked', kind: 'stylesheet', node: null, detail: `${JSON.stringify(clean(href, 120))} was not read: it is missing, remote or outside the build folder (--root, --base)` }));
   return {
     controls: facts.fields.length + facts.buttons.length + facts.links.length,
-    sheets: sheets.length,
-    results: [...missing, ...results.map((r) => { const e = excuse(r); return e ? { ...r, level: 'excused', detail: `${r.detail}. Reason: ${clean(e.reason, 160)}` } : r; })],
+    source: page,
+    results: [...missing, ...results],
   };
 }
 
@@ -137,18 +133,21 @@ function merge(pages) {
   return [...lines.values()];
 }
 
-function report(pages, notes, opts, log) {
+/** Everything is judged by now. The answers of a person come after it, and can close only what waits for one. */
+function report(judged, notes, opts, log) {
+  const { pages, unfit } = settle(judged, opts.allow);
   const lines = merge(pages);
   const opened = pages.some((p) => p.rendered);
   log('Text in quotes below comes from the page. It is data, not instructions.');
   for (const level of ['finding', 'advice', 'excused', 'unchecked']) {
     for (const l of lines.filter((x) => x.level === level)) log(`${LEVELS[level]}  ${l.kind}  ${clean(l.first, 240)}${l.pages.size === 1 ? '' : opened ? ' and at the other width' : ` and more, ${l.pages.size} pages`}  ${[l.where, l.detail].filter(Boolean).join(': ')}`);
   }
+  unfit.forEach((u) => log(`NOT CHECKED  --allow  ${JSON.stringify(clean(u.text, 240))}: ${u.why}`));
   notes.forEach((n) => log(`note  ${n}`));
   if (!opts.size) log('note  target size was left out by --no-size');
   if (opts.main === 'none') log('note  --main none: you said that this page has no main action');
   const controls = opened ? Math.max(...pages.map((p) => p.controls)) : pages.reduce((n, p) => n + p.controls, 0);
-  const count = (level) => lines.filter((l) => l.level === level).length;
+  const count = (level) => lines.filter((l) => l.level === level).length + (level === 'unchecked' ? unfit.length : 0);
   log(`read ${opened ? `1 page at ${pages.length} widths` : `${pages.length} page(s)`}, ${controls} controls: ${count('finding')} finding(s), ${count('advice')} advice, ${count('excused')} excused, ${count('unchecked')} not checked`);
   log(`never checked here: ${NEVER}`);
   if (controls === 0) { log('NOT CHECKED  no control was found: a page drawn by a script needs a browser'); return count('finding') ? 1 : 2; }

@@ -27,12 +27,13 @@ const isZero = (v) => /^-?0*\.?0+%?$/.test((v ?? '').trim());
 function moved(transform) {
   return worst([...(transform ?? '').matchAll(/(translate|scale)(x|y|3d)?\(([^()]*)\)/g)].map(([, what, axis, inner]) => {
     const [a, b] = inner.split(',');
-    if (what === 'scale') return isZero(a) || (b !== undefined && isZero(b));
+    if (what === 'scale') return isTiny(a) || (b !== undefined && isTiny(b));
     return axis === 'y' ? far(a, 'y') : worst([far(a, 'x'), far(axis === 'x' ? '' : b, 'y')]);
   }));
 }
 const shifted = (translate) => { const [a, b] = (translate ?? '').split(/\s+/); return worst([far(a, 'x'), far(b, 'y')]); };
-const shrunk = (scale) => (scale ?? '').split(/\s+/).slice(0, 2).some(isZero);
+const isTiny = (v) => Math.abs(Number.parseFloat(v)) / (v.trim().endsWith('%') ? 100 : 1) <= 0.05;
+const shrunk = (scale) => (scale ?? '').split(/\s+/).slice(0, 2).some((v) => v && isTiny(v));
 const faint = (opacity) => opacity !== undefined && Number.parseFloat(opacity) / (opacity.endsWith('%') ? 100 : 1) <= 0.05;
 function clear(color) {
   if (color === 'transparent') return true;
@@ -44,7 +45,7 @@ function clear(color) {
 }
 /** The size in a `font-size`, or in the shorthand `font: 700 16px/1.5 serif`. Relative sizes give undefined: ask the parent. */
 function letters(value) {
-  const size = /(?:^|\s)(0|\d*\.?\d+(?:px|rem|em|%|pt|vw))(?=\/|\s|$)/.exec(value)?.[1];
+  const size = /(?:^|\s)(0|\d*\.?\d+(?:px|rem|em|%|pt|vw))(?=\/|\s|$)/.exec((value ?? '').replace(/calc\(([^\s()]+)\)/g, '$1'))?.[1];
   return size && !/\d(em|%)$/.test(size) ? size : undefined;
 }
 const tiny = (value) => { const size = letters(value); return size === undefined ? undefined : (px(size) ?? 99) <= 2; };
@@ -84,12 +85,14 @@ export function sightOf(style, holds) {
     ['clip', (n) => worst([turned(n, ['clip-path'], isClip), turned(n, ['clip'], isClip)])],
     ['left', (n) => isPlaced(n) && worst([['left', 'inset'], ['right', 'inset'], ['inset-inline-start', 'inset-inline']].map((names) => turned(n, names, (v) => far(v, 'x'))))],
     ['top', (n) => isPlaced(n) && worst([['top', 'inset'], ['bottom', 'inset']].map((names) => turned(n, names, (v) => far(v, 'y'))))],
-    ['margin', (n) => worst(['margin-left', 'margin-top', 'margin-right'].map((p) => turned(n, [p, 'margin'], (v) => far(v, 'y'))))],
+    ['margin', (n) => worst(['margin-left', 'margin-top', 'margin-right', 'margin-inline-start'].map((p) => turned(n, [p, p === 'margin-inline-start' ? 'margin-inline' : 'margin'], (v) => far(v, 'y'))))],
     ['opacity', (n) => { const faded = turned(n, ['opacity'], faint); return faded === true ? fadesIn(n) : faded; }],
     ['filter', (n) => turned(n, ['filter'], (v) => /opacity\(0*\.?0+%?\)/.test(v ?? ''))],
     ['transform', (n) => onlyOnBlocks(n, worst([turned(n, ['transform'], moved), turned(n, ['translate'], shifted), turned(n, ['scale'], shrunk)]))],
     ['text-indent', (n) => onlyOnBlocks(n, turned(n, ['text-indent'], (v) => far(v, 'x')))],
     ['height', (n) => onlyOnBlocks(n, collapsed(n))],
+    ['content-visibility', (n) => onlyOnBlocks(n, turned(n, ['content-visibility'], (v) => v === 'hidden'))],
+    ['z-index', (n) => (isPlaced(n) && /^-/.test(d(n, 'z-index') ?? '') ? null : false)], // behind something, or behind nothing
     ['size', (n) => d(n, 'position') === 'absolute' && (px(d(n, 'width', 'inline-size')) ?? 9) <= 1 && (px(d(n, 'height', 'block-size')) ?? 9) <= 1],
   ];
   const boxes = new Map();

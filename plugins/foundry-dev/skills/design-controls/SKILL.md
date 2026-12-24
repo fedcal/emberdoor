@@ -97,8 +97,11 @@ Exit 0: nothing found. 1: findings. 2: something could not be checked. **2 is no
 
 - `--main '<selector>'` names the main button when its class is not one the script knows. `--main none` says
   that the view has none, and is printed.
-- `--allow 'selector=reason'` excuses a control. A reason is required and is printed. It does not excuse a file
-  or a size that was not read.
+- `--allow 'rule::file::selector=reason'` answers one `NOT CHECKED` line that layout or meaning decides, for example
+  `--allow 'no-visible-label::dist/post.html::#comment=the button says it'`. The reason is printed. A finding is never
+  excused, nor a file or a size that was not read. An answer that fits no line, or two, is `NOT CHECKED` itself.
+- Not seen without a browser: every other way to hide a label. The same verb on the items of a list ("Delete the
+  draft", "Delete the account") counts as one action, and "OK" passes in a dialog that asks without a question mark.
 - `--words file.json` adds words or a language. The lists for English, Italian, French, German, Spanish and
   Portuguese are in `data/vague-labels.json`, and are Foundry's judgement.
 
@@ -118,7 +121,7 @@ Say which of these were done. Those that were not are open, not passed.
 ## Exit criteria
 
 1. Every text of Step 3 exists, in each language of the product.
-2. `check-controls.mjs` exits 0 on each page touched, or each line left has a written reason.
+2. `check-controls.mjs` exits 0 on each page touched, or each line left is named as open.
 3. The four points of Step 6 were done, or are named as not done.
 4. Each rule of the sections read is met, or the reason for not meeting it is written.
 
