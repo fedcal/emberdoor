@@ -46,7 +46,7 @@ foundry.mjs register check tax-positions
 The result is **0** when the rows keep every rule, **1** when there is something to look at, **2** when it could
 not measure.
 
-The calendar `obligations` ships with `foundry-business`: enable that plugin as well.
+The calendar `obligations` ships with `foundry-core`, which the install already brought in.
 
 ## Agents
 

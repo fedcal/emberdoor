@@ -19,7 +19,7 @@ license: Apache-2.0
 > a rule applies, and whether the control is enough, is for a person who can answer for it.
 
 This map has no due dates. A rule with a date also gets a row in the one calendar, `obligations`
-(described by `foundry-business`). Name the row here in its `notes`.
+(described by the kernel). Name the row here in its `notes`.
 
 ## Fill it
 

@@ -119,7 +119,7 @@ pubblicato. `--packs` prende id di pack (`eu,it,global-baseline`), `--profile` u
 
 Skill `/foundry-legal:entity-register`, elenco `legal-entities` in `.foundry/registers/`. Una riga per ogni
 società o ente: forma, numero di registrazione, cariche, indirizzo, fine dell'esercizio e la visura da cui vengono.
-Ognuna rimanda alle sue righe nell'unico calendario degli obblighi, descritto da `foundry-business`: abilita anche quel plugin.
+Ognuna rimanda alle sue righe nell'unico calendario degli obblighi, che arriva con `foundry-core`.
 
 ```bash
 foundry register check legal-entities

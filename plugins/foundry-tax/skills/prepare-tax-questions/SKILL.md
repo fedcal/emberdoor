@@ -50,8 +50,7 @@ foundry register check obligations
   `open`, or into `does-not-apply` with a name and a reason.
 - When a due date falls on a holiday, copy what the page says. Do not move it yourself.
 
-If `foundry register list` does not show `obligations`, say that `foundry-business` is not enabled and give the rows in
-your answer.
+The calendar ships with the kernel, `foundry-core`, so no other plugin has to be enabled for it.
 
 ## 3. The positions
 

@@ -17,7 +17,7 @@ const { descriptionProblems } = await core('register-description.mjs');
 const { actIds, findClaims, loadActs } = await core('reserved-acts.mjs');
 const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const positions = json(path.join(HERE, '..', 'registers', 'tax-positions.json'));
-const calendar = json(path.join(repo, 'plugins', 'foundry-business', 'registers', 'obligations.json'));
+const calendar = json(path.join(repo, 'plugins', 'foundry-core', 'registers', 'obligations.json'));
 const ON = '2026-12-24';
 const source = { title: 'Example authority, calendar', url: 'https://example.com/calendar', checkedOn: ON };
 const row = { ...positions.example[0], facts: ['https://example.com/contract'] };

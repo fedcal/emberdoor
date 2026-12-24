@@ -45,7 +45,7 @@ foundry.mjs register check tax-positions
 Il risultato è **0** quando le righe rispettano ogni regola, **1** quando c'è qualcosa da guardare, **2** quando
 non si è potuto misurare.
 
-Il calendario `obligations` arriva con `foundry-business`: abilita anche quel plugin.
+Il calendario `obligations` arriva con `foundry-core`, che l'installazione ha già portato con sé.
 
 ## Agenti
 

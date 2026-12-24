@@ -33,7 +33,7 @@ it, and a risk accepted by nobody. If nobody can defend a figure in euros, the c
 Skill `/foundry-risk:map-obligations`, list `obligation-controls`. Each row ties one rule to its source, its
 owner, the control and what shows that the control runs. A rule with no control is a finding, and so is a
 control with nothing to show. Whether a rule applies is answered by a person, by name. Due dates stay in
-the one obligations calendar of [foundry-business](/foundry/en/plugins/business/).
+the one obligations calendar, which [foundry-core](/foundry/en/plugins/core/) ships.
 
 This is not legal advice, and a clean check never means that you comply.
 

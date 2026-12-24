@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { description, project } from './helpers.mjs';
 
 const [entity] = description('legal-entities').example;
-const [date] = description('obligations', 'foundry-business').example;
+const [date] = description('obligations', 'foundry-core').example;
 const accounts = { ...date, id: 'accounts-2026', obligation: 'Example S.r.l.: deposit the yearly accounts', department: 'foundry-legal' };
 const books = (over = {}, due = {}) => project({ rows: { 'legal-entities': [{ ...entity, statutoryDates: ['accounts-2026'], ...over }], obligations: [{ ...accounts, ...due }] } });
 

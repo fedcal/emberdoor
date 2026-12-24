@@ -118,7 +118,7 @@ NOTICE output. The exact argument hints are in the Skills table above.
 
 Skill `/foundry-legal:entity-register`, list `legal-entities` in `.foundry/registers/`. One row for each legal
 entity: form, registration number, officers, address, year end, and the extract they come from. Each entity
-points at its rows in the one obligations calendar, which `foundry-business` describes, so enable that plugin too.
+points at its rows in the one obligations calendar, which `foundry-core` ships.
 
 ```bash
 foundry register check legal-entities

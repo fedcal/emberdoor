@@ -19,8 +19,7 @@ license: Apache-2.0
 > lawyer to confirm. It does not decide what the law requires of anyone.
 
 Two registers work together: `legal-entities` (who we are) and `obligations` (what falls due, one calendar
-for every department, described by `foundry-business`). If `foundry register show obligations` answers 2,
-tell the person to enable `foundry-business`. Do not start a second calendar.
+for every department, described by the kernel). Do not start a second calendar.
 
 ## The entity
 

@@ -33,7 +33,7 @@ difendere una cifra in euro, il costo si scrive in giorni.
 Skill `/foundry-risk:map-obligations`, elenco `obligation-controls`. Ogni riga lega una regola alla sua fonte, al
 responsabile, al controllo e a ciò che mostra che il controllo funziona. Una regola senza controllo viene
 segnalata, e così un controllo che non ha nulla da mostrare. Se una regola vale per te lo dice una persona, per nome.
-Le scadenze restano nell'unico calendario degli obblighi di [foundry-business](/foundry/it/plugins/business/).
+Le scadenze restano nell'unico calendario degli obblighi, che arriva con [foundry-core](/foundry/it/plugins/core/).
 
 Non è consulenza legale, e un controllo senza segnalazioni non significa mai che sei in regola.
 
