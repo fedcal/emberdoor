@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-graph",
+  "displayName": "Foundry Graph",
+  "version": "0.3.4",
+  "description": "A graph of the project's files: what imports what, with the line it was read from, and no answer when stale.",
+  "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "foundry", "project-graph", "dependencies", "orientation"],
+  "metadata": {
+    "foundry.vertical": "graph",
+    "foundry.contracts": "v1",
+    "foundry": { "status": "incubating" }
+  },
+  "dependencies": [{ "name": "foundry-core", "version": "^0.3.0" }],
+  "defaultEnabled": false
+}

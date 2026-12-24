@@ -192,6 +192,17 @@
         "triage",
         "semver"
       ]
+    },
+    {
+      "name": "foundry-graph",
+      "source": "./plugins/foundry-graph",
+      "description": "[incubating] A graph of the project's files: what imports what, with the line it was read from. It answers nothing when the tree has changed since the build.",
+      "category": "development",
+      "tags": [
+        "project-graph",
+        "dependencies",
+        "orientation"
+      ]
     }
   ]
 }
