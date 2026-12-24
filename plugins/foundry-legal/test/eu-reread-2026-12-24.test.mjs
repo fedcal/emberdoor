@@ -53,14 +53,15 @@ test('EN 301 549 is voluntary, and its presumption is tied to the directive and 
   assert.match(c.requirement, /voluntary.*not using it is not by itself a gap.*Web Accessibility Directive.*presum.*V3\.2\.1/);
 });
 
-test('reading by software is no legal review: the flags and the empty review date stay', () => {
+test('the flag stays only on the control whose cited text was not opened', () => {
+  assert.deepEqual(controls.filter((c) => c.unverifiedCitation).map((c) => c.controlId), ['eu-en301549-conformance']);
+  assert.match(reread.find((s) => /02018D2048/.test(s.url)).note, /clauses of the standard were not read/);
+});
+
+test('the pack claims a reading by software and nothing more', () => {
   assert.equal(pack.lastReviewed, null);
-  for (const id of [...HIGH_RISK, ...Object.keys(CONDITIONS), 'eu-en301549-conformance']) {
-    if (id === 'eu-wad-public-sector') continue; // never flagged
-    assert.equal(controls.find((c) => c.controlId === id).unverifiedCitation, true, id);
-  }
   for (const s of reread) assert.match(s.note, /^Read by software for /);
-  assert.match(pack.verificationRequired, /which is not a legal review/);
+  assert.match(pack.verificationRequired, /Not legal advice\..*None of this is legal advice\./);
   assert.doesNotMatch(JSON.stringify([pack, controls]), /(reviewed|confirmed|approved|checked) by a (qualified )?(lawyer|DPO)/i);
 });
 
