@@ -10,7 +10,9 @@ export const BOX = 'data-foundry-box';
 /** Sent to the page as its own source text: it may use nothing outside itself. */
 export function collectControls({ box }) {
   const TARGETS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="combobox"], [role="option"]';
-  const place = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height }; };
+  // A browser lays out in fractions: 23.98 is a 24 px target. One decimal is what the report prints, so it is what is judged.
+  const near = (n) => Math.round(n * 10) / 10;
+  const place = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: near(r.width), h: near(r.height) }; };
   const shown = [...document.querySelectorAll(TARGETS)].map((el) => ({ el, ...place(el) })).filter((t) => t.w > 0 && t.h > 0 && getComputedStyle(t.el).visibility === 'visible');
   const small = (t) => t.w < 24 || t.h < 24;
   // SC 2.5.8, spacing: a circle of 24 px on the middle of a small target meets no other target and no other such circle.

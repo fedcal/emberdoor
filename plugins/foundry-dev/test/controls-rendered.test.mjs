@@ -41,6 +41,11 @@ describe('sizes measured in a browser', { skip }, () => {
     assert.match(near.out, /target-size .*16 x 16/);
     assert.equal(run(`<div style="padding:40px">${small}</div>`).code, 0);
   });
+  test('a fraction of a pixel lost by the browser is not a finding, and a finding at both widths says so', () => {
+    const at = (w) => `<button style="width:${w}px;height:24px;padding:0" aria-label="Close"></button>`;
+    assert.equal(run(at(23.98) + at(23.98)).code, 0);
+    assert.match(run(at(23.5) + at(23.5)).out, /at 390 px and at the other width .*23\.5 x 24/);
+  });
   test('a page drawn by a script is checked as it is drawn', () => {
     const r = run('<div id="root"></div><script>document.querySelector("#root").innerHTML = "<input placeholder=Name style=height:44px>"</script>');
     assert.equal(r.code, 1, r.out);
