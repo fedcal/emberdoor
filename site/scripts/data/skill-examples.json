@@ -103,8 +103,11 @@
   "foundry-research:docs-site": "--audit --path docs/",
   "foundry-research:evaluate-technology": "\"message queue for order events\" --candidates kafka,rabbitmq,sqs",
   "foundry-research:research-domain": "\"freight invoicing\" --jurisdiction IT",
+  "foundry-research:report-survey": "study.json",
   "foundry-research:write-readme": "README.md --audit",
+  "foundry-sales:check-promotions": "exports/products.csv",
   "foundry-security:triage-alerts": "",
   "foundry-service:transition-to-run": "",
-  "foundry-platforms:record-platform": ""
+  "foundry-platforms:record-platform": "",
+  "foundry-support:report-experience": "study.json"
 }

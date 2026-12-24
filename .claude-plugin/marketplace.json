@@ -238,6 +238,28 @@
       ]
     },
     {
+      "name": "foundry-sales",
+      "source": "./plugins/foundry-sales",
+      "description": "[incubating] Checks a price list, its promotions and a shop's product export against the floor you set. It sets no price, states no legality and contacts nobody.",
+      "category": "sales",
+      "tags": [
+        "pricing",
+        "promotions",
+        "catalogue"
+      ]
+    },
+    {
+      "name": "foundry-support",
+      "source": "./plugins/foundry-support",
+      "description": "[incubating] Satisfaction figures computed from raw answers, each with its number of answers, period and response rate, and withheld below the minimum you set. It speaks to no customer.",
+      "category": "support",
+      "tags": [
+        "customer-experience",
+        "satisfaction",
+        "support"
+      ]
+    },
+    {
       "name": "foundry-marketing",
       "source": "./plugins/foundry-marketing",
       "description": "[incubating] Checks for what leaves a project to be looked at: a post package, an image set, a finished video. Publishes nothing.",

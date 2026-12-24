@@ -1,0 +1,7 @@
+{
+  "_comment": "The .foundry/config.json keys this plugin reads. No value has a default: without it the check answers 2.",
+  "namespace": "support",
+  "keys": {
+    "experience": { "type": "object", "readBy": ["scripts/experience-metrics.mjs"], "description": "{ \"minResponses\": 30 }: below this number of answers a figure is not printed." }
+  }
+}
