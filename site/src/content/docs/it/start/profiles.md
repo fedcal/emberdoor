@@ -26,7 +26,7 @@ silenzio:
 - `oss-library`: `LICENSE` e `NOTICE`, perché modificarli ha conseguenze legali a valle.
 - `pa-italia`: una traccia di audit; dichiarazioni di accessibilità e ADR sono protette.
 - `startup-mvp`: velocità, chiedendo `enforcement: "warn"`; segreti trapelati e storia distrutta fermano comunque.
-- `full`: tutti e quindici i plugin, per esplorare Emberdoor. Un profilo più stretto rende l'instradamento più economico.
+- `full`: ogni plugin stabile e `emberdoor-workflow`, per esplorare Emberdoor; gli altri in incubazione si abilitano uno alla volta. Un profilo più stretto rende l'instradamento più economico.
 
 I `protectedPaths` non negano una scrittura: la passano a te per conferma. La lista predefinita
 integrata ha circa 40 glob: workflow, lockfile, `db/migrations/**`, i file

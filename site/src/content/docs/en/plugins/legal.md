@@ -76,6 +76,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|
 | `accessibility-statement` | `/emberdoor-legal:accessibility-statement [--instrument en301549\|section508\|wcag] [--scope path-or-url-pattern] [--audit-existing]` | `/emberdoor-legal:accessibility-statement --instrument en301549 --scope https://example.com/app/*` |
 | `compliance-scan` | `/emberdoor-legal:compliance-scan [--packs eu,it,global-baseline] [--profile path] [--theme privacy\|ai\|accessibility\|licensing] [--dry-run]` | `/emberdoor-legal:compliance-scan --packs eu,it,global-baseline --theme privacy` |
+| `entity-register` | `/emberdoor-legal:entity-register [entity name]` | `/emberdoor-legal:entity-register "Example S.r.l."` |
 | `licence-audit` | `/emberdoor-legal:licence-audit [--conveyance saas\|binary\|container\|onprem\|library] [--notice-only] [--fail-on copyleft\|unknown]` | `/emberdoor-legal:licence-audit --conveyance saas --fail-on copyleft` |
 | `privacy-review` | `/emberdoor-legal:privacy-review [path] [--flow entry\|storage\|logs\|deletion\|rights\|transfers] [--store-inventory-only]` | `/emberdoor-legal:privacy-review src --flow deletion` |
 
@@ -83,6 +84,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|
 | `accessibility-statement` | Use before publishing or refreshing a statement, before a tender accessibility section, or after an accessibility complaint. Not legal advice. | audit evidence -> conformance claim + accessibility statement draft |
 | `compliance-scan` | Use when asked whether a project is compliant with GDPR, the EU AI Act, SOC 2, WCAG or any packaged framework, before a tender or a security questionnaire, or after a material architecture change. Not legal advice. | project + packs/*.json -> compliance-check.v1[] + gap report |
+| `entity-register` | Use when someone asks "what does my company have to file", "when are the accounts due", after a company is formed, moved or closed, or when a new country is added. It files and signs nothing. Not for contracts, for tax returns or for checking code against a law (compliance-scan). Not legal advice. | register extracts + official pages read today -> legal-entities.json and rows of obligations.json, checked |
 | `licence-audit` | Use before a release, before funding or acquisition diligence, when adding a dependency with an unfamiliar licence, or when a customer asks for a licence report. Not legal advice. | lockfiles + artefact -> SBOM + licence inventory + conflicts + NOTICE draft |
 | `privacy-review` | Use before launching a feature that touches personal data, when writing or updating a DPIA, when a data subject request cannot be fulfilled, or when preparing a record of processing activities. Not legal advice. | codebase -> store inventory + data flow map + compliance-check.v1[] |
 
@@ -90,6 +92,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 |---|---|---|---|---|---|---|
 | `accessibility-statement` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:accessibility-compliance-analyst` | yes |
 | `compliance-scan` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:compliance-engine` | yes |
+| `entity-register` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
 | `licence-audit` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:licence-analyst` | yes |
 | `privacy-review` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:privacy-engineer` | yes |
 
@@ -111,6 +114,22 @@ pack references that is not in the published vocabulary. `--packs` takes pack id
 already exists instead of drafting one; `licence-audit --notice-only` produces only the attribution and
 NOTICE output. The exact argument hints are in the Skills table above.
 
+## Entities and their statutory dates
+
+Skill `/emberdoor-legal:entity-register`, list `legal-entities` in `.emberdoor/registers/`. One row for each legal
+entity: form, registration number, officers, address, year end, and the extract they come from. Each entity
+points at its rows in the one obligations calendar, which `emberdoor-core` ships.
+
+```bash
+emberdoor.mjs register check legal-entities
+emberdoor.mjs register check obligations
+```
+
+**0** every rule holds, **1** something is missing or a date has passed, **2** it could not be measured, for
+example because there is no calendar. The check does not notice a country that no pack covers: the skill tells
+you. Emberdoor ships no filing dates. Each date comes from an official page read that day and waits for the officer or an
+adviser to confirm it. Nothing is filed or signed.
+
 ## Jurisdiction packs
 
 Five packs ship, 147 controls in total. The list, each pack's scope, its control count and every
@@ -125,7 +144,7 @@ contratti pubblici (D.Lgs. 36/2023) and the Italian NIS2 transposition supervise
 
 ### Pack format
 
-Packs are read by the kernel loader in `emberdoor-core` (`emberdoor packs`), so any enabled plugin can
+Packs are read by the kernel loader in `emberdoor-core` (`emberdoor.mjs packs`), so any enabled plugin can
 ship them. Two formats load side by side (ADR-0003): `pack.v1`, the format of a pack file with no `schema` marker (there is no
 `pack.v1` JSON Schema file; the loader and `packs/PACK-FORMAT.md` define it), and `pack.v2`
 (`packs/PACK-FORMAT.v2.md`), which adds `kind` (`jurisdiction`, `tax`, `standard`), a `parent` chain,

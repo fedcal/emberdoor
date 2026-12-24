@@ -89,10 +89,10 @@ and `emberdoor doctor` does not run it.
 
 **Emberdoor's own hooks carry a manifest.** Each Emberdoor plugin that wires hooks ships
 `hooks/integrity.json`: a sha256 (CRLF normalised to LF) for every hook script, every file those
-scripts import, and every `hooks.json` entry. Read it through `emberdoor doctor` rather than by hand:
+scripts import, and every `hooks.json` entry. Read it through `emberdoor.mjs doctor` rather than by hand:
 
 ```bash
-emberdoor doctor    # exit 0 ok, 1 a check failed, 2 a check could not measure
+emberdoor.mjs doctor    # exit 0 ok, 1 a check failed, 2 a check could not measure
 ```
 
 | `doctor` line | Finding |

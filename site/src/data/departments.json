@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data"]
+      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "service", "platforms", "games"]
     },
     {
       "id": "economic",
@@ -25,7 +25,7 @@
         "en": "Cost, plan and govern the work.",
         "it": "Calcolano i costi, pianificano e governano il lavoro."
       },
-      "plugins": ["economics", "pmo", "business"]
+      "plugins": ["economics", "tax", "deals", "pmo", "business", "people"]
     },
     {
       "id": "social",
@@ -34,7 +34,7 @@
         "en": "Position the project and run it with other people.",
         "it": "Posizionano il progetto e lo gestiscono insieme ad altre persone."
       },
-      "plugins": ["growth", "oss"]
+      "plugins": ["growth", "sales", "support", "marketing", "oss"]
     },
     {
       "id": "knowledge",
@@ -43,10 +43,12 @@
         "en": "Establish what is true and what is allowed.",
         "it": "Stabiliscono che cosa è vero e che cosa è consentito."
       },
-      "plugins": ["research", "legal"]
+      "plugins": ["research", "legal", "assurance", "risk"]
     }
   ],
   "plugins": {
+    "sales": {"en": "Checks prices and offers against the floor you set. Incubating: it sets no price.", "it": "Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo."},
+    "support": {"en": "Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer.", "it": "Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente."},
     "core": {
       "en": "The kernel: the gates, the contracts between agents, governed memory and the `emberdoor` command.",
       "it": "Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `emberdoor`."
@@ -54,6 +56,18 @@
     "dev": {
       "en": "Engineering: architecture, API design, security, integrations, UX and accessibility.",
       "it": "Ingegneria: architettura, progettazione delle API, sicurezza, integrazioni, UX e accessibilità."
+    },
+    "security": {
+      "en": "Defensive security operations: the alert queue and its escalations.",
+      "it": "Sicurezza operativa difensiva: la coda degli allarmi e le escalation."
+    },
+    "service": {
+      "en": "Service management: service definitions and the readiness review.",
+      "it": "Gestione dei servizi: definizioni di servizio e revisione di prontezza."
+    },
+    "platforms": {
+      "en": "Vendor platforms: platform profile and customisation register.",
+      "it": "Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni."
     },
     "quality": {
       "en": "Test strategy, contract and end-to-end testing, performance, observability and reliability.",
@@ -75,9 +89,21 @@
       "en": "Data science and classical machine learning: analysis, training, evaluation and MLOps.",
       "it": "Data science e machine learning classico: analisi, addestramento, valutazione e MLOps."
     },
+    "games": {
+      "en": "Checks for a Godot game: a run that can be believed and a licence for every asset.",
+      "it": "Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa."
+    },
     "economics": {
-      "en": "Cost engineering, business cases, AI spend and funding.",
-      "it": "Ingegneria dei costi, business case, spesa per l'AI e finanziamenti."
+      "en": "Cash forecast, cost engineering, business cases, AI spend and funding.",
+      "it": "Previsione di cassa, ingegneria dei costi, business case, spesa per l'AI e finanziamenti."
+    },
+    "tax": {
+      "en": "Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice.",
+      "it": "Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali."
+    },
+    "deals": {
+      "en": "Prepare a sale, a purchase or a funding round: the data room, with every document answered for.",
+      "it": "Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento."
     },
     "pmo": {
       "en": "Project management: roadmap, backlog, requirements, risk, flow metrics and reporting.",
@@ -91,9 +117,17 @@
       "en": "Incubating. A check of the delivery the user's own platforms run: what is missing, not enforced or paid.",
       "it": "In incubazione. Un controllo della consegna sulle piattaforme dell'utente: che cosa manca, non è imposto o si paga."
     },
+    "people": {
+      "en": "Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person.",
+      "it": "Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona."
+    },
     "growth": {
       "en": "Positioning, launch, audience and fundraising for the project around the code.",
       "it": "Posizionamento, lancio, pubblico e raccolta fondi per il progetto attorno al codice."
+    },
+    "marketing": {
+      "en": "Checks for posts, images and videos before a person publishes them.",
+      "it": "Controlli su post, immagini e video prima che una persona li pubblichi."
     },
     "oss": {
       "en": "Open source governance: contribution workflow, RFCs, issue triage, versioning, security advisories.",
@@ -106,6 +140,8 @@
     "legal": {
       "en": "Compliance engine with jurisdiction packs.",
       "it": "Motore di conformità con pack di giurisdizione."
-    }
+    },
+    "assurance": { "en": "The file for an examination: requests, control tests, audit plan.", "it": "Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit." },
+    "risk": { "en": "Risks, obligations and continuity of the whole business.", "it": "Rischi, obblighi e continuità dell'intera attività." }
   }
 }

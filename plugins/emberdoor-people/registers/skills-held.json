@@ -1,0 +1,22 @@
+{
+  "format": "register.1",
+  "id": "skills-held",
+  "title": "Needs that are met",
+  "purpose": "Who meets each need of the plan, and what shows it?",
+  "boundary": "A clean check says each need has at least one holder with something to show. It does not say how good anybody is.",
+  "requirements": ["REQ-CONS-STRAT-031", "REQ-CONS-STRAT-013"],
+  "fields": {
+    "need": { "type": "ref", "to": "skill-needs", "about": "The id of the need. Do not list skills the plan does not ask for.", "required": true },
+    "holder": { "type": "ref", "to": "skill-holders", "about": "The id of the person or agent who says they can meet it, at the level it asks.", "required": true },
+    "evidence": { "type": "evidence", "about": "Work that shows it: a file, a commit page, or a command and its output." },
+    "statedOn": { "type": "date", "about": "The day the holder said so.", "required": true, "notFuture": true }
+  },
+  "rules": [
+    { "id": "nothing-to-show", "kind": "need", "when": { "need": { "filled": true } }, "fields": ["evidence"], "why": "Until there is something to show, this need does not count as met." },
+    { "id": "skill-gap", "kind": "covered", "register": "skill-needs", "field": "need", "why": "The plan needs this and nobody holds it." },
+    { "id": "held-twice", "kind": "unique", "fields": ["need", "holder"], "why": "One holder meets a need once." }
+  ],
+  "example": [
+    { "id": "ae-postgres", "need": "postgres-m3", "holder": "ae", "evidence": "https://example.com/work/slow-orders-query", "statedOn": "2026-12-01" }
+  ]
+}

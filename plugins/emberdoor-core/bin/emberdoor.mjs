@@ -41,6 +41,10 @@ import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLi
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
+import { registerCommand } from '../lib/registers-cli.mjs';
+import { noticeCommand } from '../lib/notice-cli.mjs';
+import { decideCommand, decisionsCommand, signoffCommand } from '../lib/decisions-cli.mjs';
+import { departmentsCommand } from '../lib/departments.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
@@ -90,6 +94,13 @@ const commands = {
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   eol: (args) => { process.exitCode = eolCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
+  register: (args) => { process.exitCode = registerCommand(args, { root: ROOT }); },
+  departments: (args) => { process.exitCode = departmentsCommand(args, { root: ROOT }); },
+  decisions: (args) => { process.exitCode = decisionsCommand(args, { root: ROOT }); },
+  signoff: (args) => { process.exitCode = signoffCommand(args, { root: ROOT }); },
+  decide: async (args) => { process.exitCode = await decideCommand(args, { root: ROOT }); },
+  notice: (args) => { process.exitCode = noticeCommand(args, { root: process.cwd() }); },
+  document: async (args) => { process.exitCode = await (await import('../lib/documents/cli.mjs')).documentCommand(args, { root: ROOT }); },
   transcript: (args) => { process.exitCode = transcriptCommand(args, { root: ROOT }); },
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
@@ -1134,6 +1145,19 @@ function help() {
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  emberdoor register list        every register the enabled plugins describe, and which this project keeps
+  emberdoor register show|example <id>   its fields and rules, or a starting file [--csv]
+  emberdoor register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
+                                2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  emberdoor notice check <file>   find phrases only a professional may write, and missing notices
+                                [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
+  emberdoor decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
+  emberdoor decide <id>           record your own answer; refused where there is no terminal
+                                --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
+  emberdoor signoff check [file]  was each document put forward signed by a person, as it is now?
+  emberdoor departments           the departments, and which are on in this project [--json]
+  emberdoor document check <file> what a Word, Excel or PowerPoint file leaves behind for its reader
+                                (exit 0 nothing found, review it; 1 found; 2 could-not-measure)
   emberdoor eol check            is each version this project declares still supported, and until when
                                 [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22

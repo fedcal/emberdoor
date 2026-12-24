@@ -103,8 +103,14 @@ export function specProblem(spec) {
   return null;
 }
 
-/** Files under root matching the glob. { files, overflow, rootMissing }. */
-function matchFiles(root, glob) {
+/** A link is not followed; one that leads to a folder may hide files the glob was meant to find. */
+const leadsToFolder = (f) => { try { return fs.statSync(f).isDirectory(); } catch { return false; } };
+
+/**
+ * Files under root matching the glob. { files, unread, overflow, rootMissing }. `unread` names what a
+ * match may hide behind: a folder that cannot be opened, or a link, which is not followed.
+ */
+export function matchFiles(root, glob, { max = MAX_WALK } = {}) {
   try { if (!fs.statSync(root).isDirectory()) return { files: [], rootMissing: true }; } catch { return { files: [], rootMissing: true }; }
   if (!WILDCARD.test(glob)) {
     try { return { files: fs.lstatSync(path.join(root, ...glob.split('/'))).isFile() ? [glob] : [] }; } catch { return { files: [] }; }
@@ -113,21 +119,24 @@ function matchFiles(root, glob) {
   const fixed = segments.slice(0, segments.findIndex((s) => WILDCARD.test(s))).join('/');
   const re = globToRegExp(glob);
   const files = [];
+  const unread = [];
+  const below = (r) => glob.includes('**') || segments.length > r.split('/').length;
   const stack = [fixed];
   let seen = 0;
   while (stack.length) {
     const rel = stack.pop();
     let entries = [];
-    try { entries = fs.readdirSync(path.join(root, ...rel.split('/').filter(Boolean)), { withFileTypes: true }); } catch { continue; }
+    try { entries = fs.readdirSync(path.join(root, ...rel.split('/').filter(Boolean)), { withFileTypes: true }); } catch (e) { if (e.code !== 'ENOENT') unread.push(rel); continue; }
     for (const e of entries) {
       seen += 1;
-      if (seen > MAX_WALK) return { files, overflow: true };
+      if (seen > max) return { files, unread, overflow: true };
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (e.isDirectory() && !SKIP_DIRS.has(e.name)) stack.push(r);
       else if (e.isFile() && re.test(r)) files.push(r);
+      else if (e.isSymbolicLink() && !SKIP_DIRS.has(e.name) && (re.test(r) || (below(r) && leadsToFolder(path.join(root, r))))) unread.push(r);
     }
   }
-  return { files: files.sort() };
+  return { files: files.sort(), unread: unread.sort() };
 }
 
 const verdict = (found, expect) => {

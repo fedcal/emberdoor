@@ -17,9 +17,10 @@
 // A review without a comment on a line, and design work, are not visible here: add them by hand.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { KINDS, LOGIN, validate } from './lib/contributors.mjs';
+import { startedDirectly } from './lib/entry.mjs';
 import { readGitHub } from './lib/contributors-github.mjs';
 import { gh as runGh } from './github-roadmap-sync.mjs';
 
@@ -128,6 +129,6 @@ export async function run(argv, { gh = runGh, log = console.log, today = () => n
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (startedDirectly(import.meta.url)) {
   process.exitCode = await run(process.argv.slice(2));
 }

@@ -78,6 +78,19 @@ emberdoor — Emberdoor for Claude Code
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  emberdoor register list        every register the enabled plugins describe, and which this project keeps
+  emberdoor register show|example <id>   its fields and rules, or a starting file [--csv]
+  emberdoor register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
+                                2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  emberdoor notice check <file>   find phrases only a professional may write, and missing notices
+                                [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
+  emberdoor decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
+  emberdoor decide <id>           record your own answer; refused where there is no terminal
+                                --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
+  emberdoor signoff check [file]  was each document put forward signed by a person, as it is now?
+  emberdoor departments           the departments, and which are on in this project [--json]
+  emberdoor document check <file> what a Word, Excel or PowerPoint file leaves behind for its reader
+                                (exit 0 nothing found, review it; 1 found; 2 could-not-measure)
   emberdoor eol check            is each version this project declares still supported, and until when
                                 [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
@@ -203,7 +216,7 @@ $ emberdoor doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (emberdoor-core: 62 files, 18 entries)
+  ok   hook integrity: match (emberdoor-core: 65 files, 18 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -542,6 +555,56 @@ enabled plugin. This is how `compliance-engine` reads packs.
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
 measure (no pack, with the reason on standard error, an unknown ref, an unreadable profile, a check that could not measure).
 
+## `emberdoor register`
+
+Checks the lists a project keeps. The format, the fields and the rules are on
+[Registers](/en/reference/registers/).
+
+| Command | What it does |
+|---|---|
+| `emberdoor register [list]` | every register the enabled plugins describe, and which of them this project keeps |
+| `emberdoor register show <id>` | its fields and rules in plain words |
+| `emberdoor register example <id> [--csv]` | a starting file, or the header of a spreadsheet |
+| `emberdoor register check [<id>] [--file <path>] [--on YYYY-MM-DD] [--json]` | checks one register, or every register this project keeps |
+
+Exit codes: `0` clean, `1` findings, `2` could not measure. An empty or missing register is `2`.
+
+## `emberdoor decisions`, `emberdoor decide` and `emberdoor signoff`
+
+What waits for a person, the person's own answer, and the documents they signed. The steps are on
+[Answer what waits for you](/en/how-to/answer-what-waits/).
+
+| Command | Exit codes |
+|---|---|
+| `emberdoor decisions [--json]` | `0` nothing waits, `1` something waits, `2` something could not be read, and it is named |
+| `emberdoor decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]` | `0` recorded, `1` not confirmed, `2` refused: an unknown id, a missing answer, the name of an agent, no terminal, or a shell opened by Claude Code |
+| `emberdoor signoff check [<file>]` | `0` every document is signed as it is now, `1` one is not, `2` nothing was put forward or a record could not be read |
+
+## `emberdoor notice`
+
+Finds sentences that claim an act reserved to a profession, and stamps the notice that such work carries.
+
+| Command | What it does |
+|---|---|
+| `emberdoor notice [list] [--json]` | the reserved acts, who may perform them, and the notice for each |
+| `emberdoor notice check <file> [--acts <id,...>] [--json]` | `1` when a listed phrase is found or a notice is missing |
+| `emberdoor notice stamp <file> --acts <id,...>` | adds the notices, once |
+
+Exit code `0` of `check` means that no listed phrase was found. It is not a review.
+
+## `emberdoor departments`
+
+Prints the departments by line of work, each with its owner and whether its plugin is on, installed or
+planned. `--json` prints it for a program; `--plugins-dir <dir>` checks a source tree instead. A project
+adds its own in `.emberdoor/departments.json`:
+
+```json
+{ "departments": [{ "id": "night-shift", "owner": "Ada Example", "line": "people" }] }
+```
+
+Exit codes: `0` clean, `1` a problem, such as a row that redefines one of Emberdoor's departments, `2` an
+unreadable file.
+
 ## `emberdoor eol`
 
 Compares versions with the dated support table in `data/stack-lifecycle.json`. It uses no network.
@@ -694,7 +757,7 @@ With no argument, lists the profiles found in `profiles/` with the id padded to 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All fifteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
+  full                       Every stable plugin and emberdoor-workflow; the other incubating ones are enabled one by one. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.

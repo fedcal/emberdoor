@@ -1,0 +1,41 @@
+{
+  "_": "What is known about Godot's output, as data. Every entry was read in source or documentation on the day given; none was observed from a running engine. A version that changes these messages changes this file.",
+  "version": 1,
+  "supportedMajor": 4,
+  "sources": [
+    { "what": "error line format '<TYPE>: <text>' then '   at: ...'", "url": "https://raw.githubusercontent.com/godotengine/godot/4.8-stable/core/io/logger.cpp", "readOn": "2026-12-24" },
+    { "what": "error types ERROR, WARNING, SCRIPT ERROR, SHADER ERROR", "url": "https://raw.githubusercontent.com/godotengine/godot/4.8-stable/core/io/logger.h", "readOn": "2026-12-24" },
+    { "what": "--version output and --quit-after", "url": "https://raw.githubusercontent.com/godotengine/godot/4.8-stable/main/main.cpp", "readOn": "2026-12-24" },
+    { "what": "--headless, --path, --import, --fixed-fps", "url": "https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html", "readOn": "2026-12-24" },
+    { "what": "gdUnit4 summary line, 'No test cases found', --ignoreHeadlessMode", "url": "https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd", "readOn": "2026-12-24" },
+    { "what": "gdUnit4 exit codes: 100 failure, 101 warning (orphan nodes)", "url": "https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/src/core/runners/GdUnitTestSessionRunner.gd", "readOn": "2026-12-24" },
+    { "what": "gdUnit4 console summary", "url": "https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/src/reporters/console/GdUnitConsoleTestReporter.gd", "readOn": "2026-12-24" },
+    { "what": "gdUnit4 invocation", "url": "https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/runtest.sh", "readOn": "2026-12-24" },
+    { "what": "GUT totals block and 'Nothing was run.'", "url": "https://raw.githubusercontent.com/bitwes/Gut/v9.7.1/addons/gut/summary.gd", "readOn": "2026-12-24" },
+    { "what": "GUT command line", "url": "https://gut.readthedocs.io/en/latest/Command-Line.html", "readOn": "2026-12-24" }
+  ],
+  "errorLine": "^\\s*(?:SCRIPT ERROR|SHADER ERROR|ERROR):",
+  "scriptErrorLine": "^\\s*(?:SCRIPT ERROR|SHADER ERROR):",
+  "versionLine": "^(\\d+)\\.(\\d+)(?:\\.\\d+)?\\.[a-z]",
+  "runners": {
+    "gdunit4": {
+      "marker": "addons/gdUnit4/bin/GdUnitCmdTool.gd",
+      "args": ["-s", "-d", "--remote-debug", "tcp://127.0.0.1:0", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd", "--ignoreHeadlessMode", "-a", "{dir}"],
+      "summary": "^\\s*Overall Summary:\\s*(?<total>\\d{1,9}) test cases \\| (?<errors>\\d{1,9}) errors \\| (?<failed>\\d{1,9}) failures \\| \\d{1,9} flaky \\| (?<skipped>\\d{1,9}) skipped",
+      "noTests": ["No test cases found, abort test run!"],
+      "broken": ["Script errors were detected during test discovery!"],
+      "warningExit": 101
+    },
+    "gut": {
+      "marker": "addons/gut/gut_cmdln.gd",
+      "args": ["-s", "res://addons/gut/gut_cmdln.gd", "-gdir={dir}", "-ginclude_subdirs", "-gexit"],
+      "ran": "^Tests\\s+(\\d{1,9}|none)\\s*$",
+      "passed": "^Passing Tests\\s+(\\d{1,9}|none)\\s*$",
+      "failed": "^Failing Tests\\s+(\\d{1,9})\\s*$",
+      "failedAsserts": "^Asserts\\s+(\\d{1,9})/(\\d{1,9})\\s*$",
+      "errors": "^Errors\\s+(\\d{1,9})\\s*$",
+      "noTests": ["Nothing was run."],
+      "broken": []
+    }
+  }
+}

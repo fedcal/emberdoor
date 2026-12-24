@@ -111,7 +111,7 @@ older versions injected commands run ungated. Commands from the `Bash` tool and 
 <!-- gen:rules -->
 | Rule id | Reason shown to the model | Gate page |
 |---|---|---|
-| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [gate page](/en/reference/gates/emberdoor-config-write/) |
+| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [gate page](/en/reference/gates/emberdoor-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [gate page](/en/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [gate page](/en/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [gate page](/en/reference/gates/git-reset-hard-remote/) |
@@ -191,9 +191,9 @@ a `.example` file; if it is real, it should not be in a tracked file at all.
 
 ### Protected paths — escalate
 
-Paths matching `config.protectedPaths` escalate to the user rather than denying. The defaults are the full list in [Configuration](/en/reference/configuration/#default-protected-paths): CI workflows, lockfiles, applied migrations, lint, formatter and coverage-threshold configs, and Emberdoor's own switchboard. Those three Emberdoor files are always
+Paths matching `config.protectedPaths` escalate to the user rather than denying. The defaults are the full list in [Configuration](/en/reference/configuration/#default-protected-paths): CI workflows, lockfiles, applied migrations, lint, formatter and coverage-threshold configs, and Emberdoor's own switchboard. Writes to `.emberdoor/config.json`, `overrides.json`, `approvals.json` and `decisions.jsonl` are always
 asked, even when a project's own `protectedPaths` leaves them out or a `protected-path` override is
-active: they decide whether every gate is on and what it lets through.
+active: the first three decide whether every gate is on and what it lets through, and the last holds your own decisions.
 
 ```
 `.github/workflows/ci.yml` matches the protected pattern `.github/workflows/**`.
@@ -201,6 +201,12 @@ Changes here affect CI, dependency integrity or applied migrations. Confirm this
 ```
 
 Overridable with the gate id `protected-path`.
+
+### A person's decision — escalate
+
+A shell command that runs `emberdoor decide` records your decision, so you are asked first, with the question
+and the chosen answer. In headless mode the ask is a denial. No override and no `enforcement: "warn"` softens
+it. See the [gate page](/en/reference/gates/person-decision/).
 
 ## Gate: connector actions (Tier 2)
 

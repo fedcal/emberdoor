@@ -31,13 +31,13 @@ import { STATE_DIRS, SUBST, expandBraces, isSwitchboardPath, namesSwitchboard, t
 /* ------------------------------------------------------------------ naming it */
 
 // A pattern for the folder with a file after it: not `.*` alone, which is in half of all search patterns.
-const DOT_PATTERN = /(?:^|\/)\.[*?[][^/]*\/[^/]*(?:config|overrides|approvals|\.json)/i;
+const DOT_PATTERN = /(?:^|\/)\.[*?[][^/]*\/[^/]*(?:config|overrides|approvals|decisions|\.json)/i;
 const DIR = `(?:${STATE_DIRS.map((d) => `\\${d}`).join('|')})`;
 const PIECES = /[\s'"`,;()=+<>|&:{}]+/;
 /** A character of a `$'…'` string given by its number. */
 const ENCODED = /(?:\\(?:x[0-9a-f]{1,2}|u[0-9a-f]{1,4}|U[0-9a-f]{1,8}|[0-7]{1,3}))+/gi;
 /** From a folder below `.emberdoor`, the way back to it: `cd .emberdoor/scratch; … ../config.json`. */
-const WAY_BACK = /\.\.\/(?:config|overrides|approvals)\./;
+const WAY_BACK = /\.\.\/(?:(?:config|overrides|approvals)\.|decisions\.jsonl)/;
 function comesBack(text) {
   const from = STATE_DIRS.map((d) => text.indexOf(d)).filter((i) => i !== -1);
   return from.length > 0 && WAY_BACK.test(text.slice(Math.min(...from)));
@@ -49,7 +49,7 @@ const JOINED = new RegExp(`[\\w-](?=${DIR}/)`, 'gi');
 const PROPERTY = new RegExp(`(?<=[)\\]]\\??)${DIR}(?![\\w/])`, 'gi');
 const LONGEST_NAME = 256;
 /** A folder the shell fills in, with the name of a settings file after it: `$D/config.json`. */
-const NAMED_FILE = /\/[^/]*(?:config|overrides|approvals)[^/]*$/i;
+const NAMED_FILE = /\/[^/]*(?:config|overrides|approvals|decisions\.jsonl)[^/]*$/i;
 const inSomeFolder = (text) => [text, text.replace(/\$\([^()]*\)|`[^`]*`/g, '$X')].flatMap((t) => t.split(/[\s;|&<>()`=,:]+/)).some((w) => w.includes('$') && NAMED_FILE.test(w) && isSwitchboardPath(path.posix.normalize(withSubst(w))));
 
 /**
@@ -257,7 +257,7 @@ function withKnownPaths(commands) {
 
 const targetReads = (word) => !/^!|\$\(\)/.test(word.text) && !word.glob && !isSwitchboardPath(path.posix.normalize(withSubst(word.text))) && withSubst(word.text) !== SUBST;
 
-const SETTINGS_WORD = /config|overrides|approvals/i;
+const SETTINGS_WORD = /config|overrides|approvals|decisions\.jsonl/i;
 /** Would the relative path be one of the files, from the folder itself or from any folder below it? */
 const landsOnIt = (text) => !text.startsWith('/')
   && STATE_DIRS.some((d) => isSwitchboardPath(`${d}/${path.posix.normalize(withSubst(text)).replace(/^(?:\.\.\/)+/, '')}`));
@@ -345,11 +345,11 @@ const bodyNames = (c) => {
 };
 /** Words of a program that writes, moves, removes or starts something. */
 const ACTS = /write|append|open\s*\(|rename|copy|\bcp|\brm|unlink|\bmv|move|remove|truncate|exec|spawn|system|popen|fork|subprocess|child_process|eval|import\s*\(|link|save|dump|shutil|chmod|extract/i;
-const SETTINGS_FILE = /(?:config|overrides|approvals)\.(?:\w+\.)?json/i;
+const SETTINGS_FILE = /(?:config|overrides|approvals|decisions)\.(?:\w+\.)?json/i;
 /** One of the files spelled out, whatever stands before it: `-o.emberdoor/config.json`. */
 const WHOLE_NAME = new RegExp(`${DIR}[\\\\/]+${SETTINGS_FILE.source}`, 'i');
 /** `path.join(root, '.emberdoor', 'memory')`: the folder, and the name of something else in it. */
-const ELSEWHERE = new RegExp(`(['"\`])${DIR}\\1\\s*,\\s*(['"\`])(?!config|overrides|approvals)[\\w-]+(?:[./][\\w./-]+)?\\2`, 'gi');
+const ELSEWHERE = new RegExp(`(['"\`])${DIR}\\1\\s*,\\s*(['"\`])(?!config|overrides|approvals|decisions\\.jsonl)[\\w-]+(?:[./][\\w./-]+)?\\2`, 'gi');
 /**
  * Does a program's text name the files? Not when it only names the folder on the way to something else in it, nor
  * when it has the folder alone and no word that acts. With the name of a settings file it does.
