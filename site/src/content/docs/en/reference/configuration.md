@@ -133,9 +133,9 @@ match ignores case.
 **/*.lock
 package-lock.json
 db/migrations/**
-**/.emberdoor/config.json
-**/.emberdoor/overrides.json
-**/.emberdoor/approvals.json
+**/.foundry/config.json
+**/.foundry/overrides.json
+**/.foundry/approvals.json
 **/.emberdoor/config.json
 **/.emberdoor/overrides.json
 **/.emberdoor/approvals.json
