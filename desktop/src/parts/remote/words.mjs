@@ -1,0 +1,33 @@
+/** Only what the part itself says. The words of the pages come with their drawing. */
+export default {
+  en: {
+    'remote.asking': 'Reading from the platform…',
+    'remote.opened': 'The page is open in your browser.',
+    'remote.state.read': 'Read from the platform.',
+    'remote.state.no-repository': 'The delivery file of this project names no repository on GitHub.',
+    'remote.state.no-program': 'The GitHub program, gh, was not found on this computer.',
+    'remote.state.signed-out': 'The GitHub program is not signed in. Sign in with it in a terminal, then read again.',
+    'remote.state.no-access': 'GitHub does not show this repository to you, or it does not exist.',
+    'remote.state.offline': 'GitHub gave no answer.',
+    'remote.state.limit': 'GitHub takes no more questions from you for now.',
+    'remote.state.unfinished': 'The reading did not finish. Try again.',
+    'remote.state.unreadable': 'GitHub answered in a way that this app does not understand.',
+    'log.remote.ask': 'Read the project on GitHub',
+    'log.remote.open': 'Open a page of the project on GitHub',
+  },
+  it: {
+    'remote.asking': 'Lettura dalla piattaforma…',
+    'remote.opened': 'La pagina è aperta nel browser.',
+    'remote.state.read': 'Letto dalla piattaforma.',
+    'remote.state.no-repository': 'Il file di consegna di questo progetto non nomina un repository su GitHub.',
+    'remote.state.no-program': 'Il programma di GitHub, gh, non è stato trovato su questo computer.',
+    'remote.state.signed-out': 'Il programma di GitHub non ha un accesso attivo. Accedi da un terminale, poi leggi di nuovo.',
+    'remote.state.no-access': 'GitHub non ti mostra questo repository, oppure non esiste.',
+    'remote.state.offline': 'GitHub non ha dato risposta.',
+    'remote.state.limit': 'Per ora GitHub non accetta altre domande da te.',
+    'remote.state.unfinished': 'La lettura non è finita. Riprova.',
+    'remote.state.unreadable': 'GitHub ha risposto in un modo che questa app non capisce.',
+    'log.remote.ask': 'Leggere il progetto su GitHub',
+    'log.remote.open': 'Aprire una pagina del progetto su GitHub',
+  },
+};
