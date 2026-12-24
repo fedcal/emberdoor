@@ -488,7 +488,7 @@ Senza argomento elenca i profili trovati in `profiles/` con l'id allineato a 26 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All thirteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
+  full                       All fourteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.

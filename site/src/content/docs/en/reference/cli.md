@@ -489,7 +489,7 @@ With no argument, lists the profiles found in `profiles/` with the id padded to 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All thirteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
+  full                       All fourteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.
@@ -551,7 +551,7 @@ reached through a symlink, a variable, a glob or an escape, and the CLI does not
 | `oss-library` | core, oss, research, quality, dev | `gate` |
 | `pa-italia` | core, legal, dev, quality, pmo, oss, economics | `gate` |
 | `startup-mvp` | core, dev, economics, research | `warn` |
-| `full` | all thirteen | `gate`, with `indexTokenBudget: 6000` |
+| `full` | all fourteen | `gate`, with `indexTokenBudget: 6000` |
 
 ## Captured output
 

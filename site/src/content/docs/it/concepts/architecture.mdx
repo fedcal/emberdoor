@@ -1,6 +1,6 @@
 ---
 title: Architettura
-description: Un kernel e dodici verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
+description: Un kernel e tredici verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-08"
@@ -8,20 +8,20 @@ last_reviewed: "2026-12-08"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Foundry è un solo marketplace con tredici plugin. Uno di essi, `foundry-core`, possiede tutto lo stato
-e tutto il meccanismo. Gli altri dodici possiedono agenti e skill, e nessuno stato.
+Foundry è un solo marketplace con quattordici plugin. Uno di essi, `foundry-core`, possiede tutto lo stato
+e tutto il meccanismo. Gli altri tredici possiedono agenti e skill, e nessuno stato.
 
 ## Kernel e verticali
 
 La separazione non è ordine organizzativo. Esiste perché un verticale possa essere scritto da chi
-non ha mai letto il kernel e interoperare comunque con gli altri dodici: il verticale produce JSON che
+non ha mai letto il kernel e interoperare comunque con gli altri tredici: il verticale produce JSON che
 soddisfa uno schema del kernel, lo scrive dove il kernel se lo aspetta ed è soggetto ai gate del
 kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
 | Kernel | `foundry-core` | Lo stato `.foundry/`, i diciannove schemi di contratto, il server MCP, la CLI, tutti i quattordici hook, tre workflow, tre output style |
-| Verticale | gli altri dodici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `foundry-growth` e `foundry-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
+| Verticale | gli altri tredici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `foundry-growth` e `foundry-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `foundry-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
 
@@ -57,6 +57,7 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 | `foundry-data` | 4 | 4 | Analisi esplorativa che arriva a un verdetto, baseline prima dei modelli, valutazione oltre l'accuratezza, MLOps dal notebook alla produzione |
 | `foundry-dev` | 19 | 17 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API |
 | `foundry-quality` | 6 | 5 | Strategia di test, contract ed E2E testing, performance, observability, pratica SRE |
+| `foundry-workflow` | 1 | 7 | Design prima del codice, piani con passi di test, test-first, debug fino alla causa, revisione con disposizioni, chiusura del branch |
 | `foundry-ops` | 6 | 5 | GitHub Actions, container, Kubernetes, Terraform, target cloud e PaaS, release engineering |
 | `foundry-pmo` | 10 | 12 | Roadmap, backlog, requisiti, rischi, operazioni su GitHub, rendicontazione della delivery |
 | `foundry-business` | 3 | 4 | Progetto dei ruoli con dormienza falsificabile, registro scritto dalla macchina delle azioni verso l'esterno e irreversibili, decisioni portate al loro esito misurato, gradazione A-E delle evidenze |
@@ -121,7 +122,7 @@ sottoinsieme di parole chiave che i dieci contratti usano davvero.
 <FileTree>
 
 - .claude-plugin/
-  - marketplace.json Le tredici voci di plugin; ogni `source` porta il percorso completo
+  - marketplace.json Le quattordici voci di plugin; ogni `source` porta il percorso completo
 - plugins/ Una directory per plugin
 - profiles/ angular-spring-enterprise, oss-library, pa-italia, startup-mvp, full
 - scripts/
@@ -131,7 +132,7 @@ sottoinsieme di parole chiave che i dieci contratti usano davvero.
 
 </FileTree>
 
-`AUTHORING.md` è il pezzo che fa comportare tredici plugin come un unico sistema. Fissa il frontmatter
+`AUTHORING.md` è il pezzo che fa comportare quattordici plugin come un unico sistema. Fissa il frontmatter
 di agenti e skill, la tabella di routing di modello ed effort, l'elenco dei livelli di memoria, la
 dichiarazione dei contratti di I/O che ogni agente deve riportare alla lettera e la regola per cui
 uno schema `vN` pubblicato non si modifica mai. `scripts/validate-assets.mjs` gira in CI, quindi un

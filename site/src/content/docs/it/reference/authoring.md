@@ -3,7 +3,7 @@ title: Scrivere gli asset
 description: "Il contratto di authoring per intero, generato da AUTHORING.md, con i controlli che scripts/validate-assets.mjs applica e le regole che non applica."
 sidebar:
   order: 5
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Questa pagina è generata da `site/scripts/gen-authoring.mjs`. La sezione [Il contratto](#il-contratto) è `AUTHORING.md` parola per parola, in inglese: il file è normativo e la pagina non può divergere. Esegui i controlli con `node scripts/validate-assets.mjs` (exit 0 pulito, exit 1 con qualsiasi errore; `--strict` fallisce anche sugli avvisi).
@@ -107,7 +107,7 @@ Lo script ha 61 controlli di errore e 15 di avviso. I numeri di riga si riferisc
 
 
 **This file is normative.** Every agent, skill, hook, workflow and command in this repository
-MUST comply with it. It is the single source of truth that keeps thirteen plugins written by
+MUST comply with it. It is the single source of truth that keeps fourteen plugins written by
 different authors behaving like one system.
 
 Read this file if you write or change an asset: an agent, a skill, a hook, a workflow or a

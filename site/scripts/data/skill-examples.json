@@ -84,5 +84,12 @@
   "foundry-research:docs-site": "--audit --path docs/",
   "foundry-research:evaluate-technology": "\"message queue for order events\" --candidates kafka,rabbitmq,sqs",
   "foundry-research:research-domain": "\"freight invoicing\" --jurisdiction IT",
-  "foundry-research:write-readme": "README.md --audit"
+  "foundry-research:write-readme": "README.md --audit",
+  "foundry-workflow:debug-root-cause": "\"npm test -- auth fails with a 500\"",
+  "foundry-workflow:finish-branch": "main",
+  "foundry-workflow:receive-review": ".foundry/blackboard/feat-csv/code-reviewer.json",
+  "foundry-workflow:request-review": "main",
+  "foundry-workflow:shape-change": "\"export a report as CSV\"",
+  "foundry-workflow:test-first": "\"quote a field that holds a comma\"",
+  "foundry-workflow:write-plan": ".foundry/blackboard/feat-csv/shape-change.json"
 }

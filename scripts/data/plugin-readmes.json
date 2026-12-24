@@ -301,5 +301,33 @@
       "`foundry doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
     "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once." }
+  },
+  "foundry-workflow": {
+    "summary": "foundry-workflow is a plugin with engineering habits for any stack: shaping a change, planning, test-first work, root-cause debugging, code review and finishing a branch.",
+    "forWho": [
+      "A solo developer wants an agent that agrees what to build before writing it.",
+      "A team wants review findings recorded with what happened to each one.",
+      "A branch needs a verdict that rests on commands run now."
+    ],
+    "notFor": [
+      "Blocking tool calls. The skills are advice and this plugin registers no hook.",
+      "Sequencing milestones or sprints, which `foundry-pmo` covers.",
+      "Security audits, which `foundry-dev` covers."
+    ],
+    "example": {
+      "skill": "foundry-workflow:shape-change",
+      "text": "Shape a CSV export before any code. The skill reads what exists, asks why, offers at least two approaches, records a `design.v1` and waits for a yes."
+    },
+    "limits": [
+      "No skill here has been behaviour-tested with a model: the scenarios in `evals/assets/` have never been run.",
+      "No hook reads the discipline artifacts, routes a prompt to a skill or counts failed fixes.",
+      "Level settings for these disciplines are not implemented; to stop using them, disable the plugin."
+    ],
+    "config": {
+      "keys": [
+        "scale"
+      ],
+      "note": "The skills read `scale` as advice: at `solo`, a small change may skip the written plan and the human approval steps."
+    }
   }
 }

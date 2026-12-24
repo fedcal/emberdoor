@@ -24,10 +24,10 @@ Version 0.3.4, pre-1.0, one maintainer. Foundry is not [foundry-rs](https://gith
 
 ## The departments
 
-Each plugin is a department with its own agents and skills; all share the kernel, `foundry-core`. Every plugin is stable in its manifest, which describes the interface, not a measured outcome: the outcome evaluation (milestone M84) has not run. The [plugins page](https://fedcal.github.io/foundry/en/plugins/) states the status of each.
+Each plugin is a department with its own agents and skills; all share the kernel, `foundry-core`. Every plugin but `foundry-workflow` is stable in its manifest, which describes the interface, not a measured outcome: the outcome evaluation (milestone M84) has not run. The [plugins page](https://fedcal.github.io/foundry/en/plugins/) states the status of each.
 
 - **Kernel:** `foundry-core`, the gates, the contracts between agents, governed memory and the `foundry` command.
-- **Technical:** `foundry-dev` (engineering), `foundry-quality` (testing, performance, reliability), `foundry-ops` (pipelines, containers, cloud, releases), `foundry-ai` (LLM systems), `foundry-data` (data science).
+- **Technical:** `foundry-dev` (engineering), `foundry-quality` (testing, performance, reliability), `foundry-workflow` (design to finished branch; incubating), `foundry-ops` (pipelines, containers, cloud, releases), `foundry-ai` (LLM systems), `foundry-data` (data science).
 - **Economic and management:** `foundry-economics` (costs, business cases, funding), `foundry-pmo` (roadmap, backlog, risk, reporting), `foundry-business` (an agent fleet run as a business).
 - **Social and community:** `foundry-growth` (positioning, launch, audience), `foundry-oss` (governance, RFCs, triage, advisories).
 - **Knowledge and compliance:** `foundry-research` (domain research, documentation), `foundry-legal` (compliance packs).
@@ -116,19 +116,19 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-Thirteen plugins, 81 agents, 86 skills and nineteen contract schemas. The showcase is `foundry-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `foundry-dev` and `foundry-quality`. Every other plugin is an extension, listed on the [Extensions page](https://fedcal.github.io/foundry/en/plugins/extensions/). Every plugin declares `dependencies: [foundry-core]`.
+Fourteen plugins, 82 agents, 93 skills and nineteen contract schemas. The showcase is `foundry-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `foundry-dev` and `foundry-quality`. Every other plugin is an extension, listed on the [Extensions page](https://fedcal.github.io/foundry/en/plugins/extensions/). Every plugin declares `dependencies: [foundry-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
-ls plugins | wc -l                      # 13 plugins
-ls -d plugins/*/agents/* | wc -l        # 81 agents
-ls -d plugins/*/skills/* | wc -l        # 86 skills
+ls plugins | wc -l                      # 14 plugins
+ls -d plugins/*/agents/* | wc -l        # 82 agents
+ls -d plugins/*/skills/* | wc -l        # 93 skills
 ls plugins/foundry-core/schemas | wc -l # 19 schemas
-node --test 'plugins/*/test/*.test.mjs' # 2906 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 2938 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-17 (macOS, Node v26.13.1, 31 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 77 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 

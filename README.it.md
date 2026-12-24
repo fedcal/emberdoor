@@ -24,10 +24,10 @@ Versione 0.3.4, pre-1.0, un solo maintainer. Foundry non è [foundry-rs](https:/
 
 ## I reparti
 
-Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `foundry-core`. Ogni plugin è stabile nel suo manifest, che descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://fedcal.github.io/foundry/it/plugins/) indica lo stato di ciascuno.
+Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condividono il kernel, `foundry-core`. Ogni plugin tranne `foundry-workflow` è stabile nel suo manifest, che descrive l'interfaccia, non un risultato misurato: la valutazione dei risultati (milestone M84) non è stata eseguita. La [pagina dei plugin](https://fedcal.github.io/foundry/it/plugins/) indica lo stato di ciascuno.
 
 - **Kernel:** `foundry-core`, i gate, i contratti tra agenti, la memoria governata e il comando `foundry`.
-- **Tecnici:** `foundry-dev` (ingegneria), `foundry-quality` (test, prestazioni, affidabilità), `foundry-ops` (pipeline, container, cloud, rilasci), `foundry-ai` (sistemi LLM), `foundry-data` (data science).
+- **Tecnici:** `foundry-dev` (ingegneria), `foundry-quality` (test, prestazioni, affidabilità), `foundry-workflow` (dal design al branch chiuso; in incubazione), `foundry-ops` (pipeline, container, cloud, rilasci), `foundry-ai` (sistemi LLM), `foundry-data` (data science).
 - **Economici e di gestione:** `foundry-economics` (costi, business case, finanziamenti), `foundry-pmo` (roadmap, backlog, rischi, reportistica), `foundry-business` (una flotta di agenti gestita come attività).
 - **Sociali e di comunità:** `foundry-growth` (posizionamento, lancio, pubblico), `foundry-oss` (governance, RFC, triage, avvisi).
 - **Conoscenza e conformità:** `foundry-research` (ricerca di dominio, documentazione), `foundry-legal` (pack di conformità).
@@ -116,19 +116,19 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Tredici plugin, 81 agenti, 86 skill e diciannove schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
+Quattordici plugin, 82 agenti, 93 skill e diciannove schemi di contratto. La vetrina è `foundry-core` (kernel: gate, contratti, memoria governata, server MCP, CLI), `foundry-dev` e `foundry-quality`. Ogni altro plugin è un'estensione, elencata nella [pagina Estensioni](https://fedcal.github.io/foundry/it/plugins/extensions/). Ogni plugin dichiara `dependencies: [foundry-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
 ```bash
-ls plugins | wc -l                      # 13 plugins
-ls -d plugins/*/agents/* | wc -l        # 81 agents
-ls -d plugins/*/skills/* | wc -l        # 86 skills
+ls plugins | wc -l                      # 14 plugins
+ls -d plugins/*/agents/* | wc -l        # 82 agents
+ls -d plugins/*/skills/* | wc -l        # 93 skills
 ls plugins/foundry-core/schemas | wc -l # 19 schemas
-node --test 'plugins/*/test/*.test.mjs' # 2906 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 2938 tests, 0 failures
 ```
 
-Il conteggio dei test è stato misurato il 2026-12-17 (macOS, Node v26.13.1, 31 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+Il conteggio dei test è stato misurato il 2026-12-24 (macOS, Node v26.13.1, 77 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
 ## Requisiti
 
