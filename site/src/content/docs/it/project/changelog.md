@@ -37,6 +37,9 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- Documentation site: the header no longer cuts the title and the links at tablet width. Below 80rem the
+  links have a row of their own, and the home page menu closes when focus leaves it. The footer no
+  longer joins words and links. `site/scripts/check-header.mjs` pins the rules in the build (#308).
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).
