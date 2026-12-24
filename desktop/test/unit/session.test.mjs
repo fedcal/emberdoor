@@ -257,3 +257,17 @@ test('news that comes while the same thing is being read is read after it, not r
   await new Promise(setImmediate);
   assert.equal(session.getState().count, 2);
 });
+
+test('the window is what the computer says: after a request, and after news of a change made elsewhere', async () => {
+  let now = { zoom: 125, zooms: [100, 125, 150], fullScreen: false };
+  const { session, heard, state } = setup({ 'display.read': () => now, 'display.change': ({ zoom }) => (zoom === 'in' ? { ...now, zoom: 150 } : { error: 'unexpected' }) });
+  await session.start();
+  assert.equal(state().display.zoom, 125);
+  await session.changeDisplay({ zoom: 'in' });
+  assert.equal(state().display.zoom, 150);
+  await session.changeDisplay({ zoom: 7 });
+  assert.equal(state().display.zoom, 150, 'a refusal changes nothing');
+  now = { ...now, fullScreen: true };
+  await heard.get('display')(1);
+  assert.deepEqual(state().display, now);
+});

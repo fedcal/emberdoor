@@ -15,6 +15,8 @@ const nativePlatform = (ask) => ({
   Select: ({ id, options, onChange }) => <View id={id} role="group">{options.map((o) => <Pressable key={o.value} role="button" onPress={() => onChange(o.value)}><Text>{o.text}</Text></Pressable>)}</View>,
   describe() {},
   useMoreContrast: () => true,
+  useWindowState: () => ({ zoom: 100, zooms: [100], fullScreen: false }),
+  changeWindow() {},
   monospace: 'monospace',
 });
 

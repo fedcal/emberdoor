@@ -118,10 +118,14 @@ test('the link to Claude Code carries a folder and no prompt', () => {
   assert.equal(claudeLink('\\\\server\\share', 'win32'), null);
 });
 
-test('zoom is in the menu on every system, and a package has no developer tools', () => {
+test('the menu has the zoom and full screen on every system, and a package has no developer tools', () => {
   for (const platform of ['darwin', 'win32', 'linux']) {
-    const text = JSON.stringify(menuTemplate(translator('it'), { platform, developerTools: false }));
-    assert.match(text, /"zoomIn"/);
-    assert.doesNotMatch(text, /toggleDevTools|"menu\./);
+    const asked = [];
+    const template = menuTemplate(translator('it'), { platform, developerTools: false, zoom: (request) => asked.push(request) });
+    const items = template.flatMap(({ submenu = [] }) => submenu);
+    for (const item of items.filter(({ id }) => id?.startsWith('zoom-'))) { item.click(item, null, {}); item.click(item, null, { triggeredByAccelerator: true }); }
+    assert.deepEqual(asked, ['reset', 'in', 'out'], 'once each: the keys are read elsewhere');
+    assert.equal(items.find(({ role }) => role === 'togglefullscreen').accelerator, platform === 'darwin' ? 'Ctrl+Cmd+F' : 'F11');
+    assert.doesNotMatch(JSON.stringify(template), /toggleDevTools|"menu\.|"(?:zoomIn|zoomOut|resetZoom)"/);
   }
 });

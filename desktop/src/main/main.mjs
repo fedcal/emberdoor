@@ -20,14 +20,16 @@ import { PARTS } from '../parts/index.mjs';
 import { createLog } from '../services/log.mjs';
 import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
+import { createWindowMemory } from '../services/window-memory.mjs';
 import { createAskPerson } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
+import { createWindowControl } from './window.mjs';
 import { assemble, connect, createNews } from './wiring.mjs';
 
-const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } = electron;
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, screen, session, shell } = electron;
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOW = path.join(SOURCE, '..', 'build', 'window');
 const REFUSED = 3;
@@ -43,12 +45,13 @@ function chooseDataDirectory() {
   if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
 }
 
-function createWindow() {
+function createWindow(control) {
   const window = new BrowserWindow({
-    width: 1100, height: 760, minWidth: 320, minHeight: 400, show: false, title: app.getName(),
+    ...control.opening(), show: false, title: app.getName(),
     webPreferences: windowPreferences(path.join(SOURCE, 'preload', 'preload.cjs'), { developerTools, commands: commandsOf(PARTS), news: newsOf(PARTS) }),
   });
-  if (!checking) window.once('ready-to-show', () => window.show());
+  control.attach(window);
+  if (!checking) window.once('ready-to-show', () => { window.show(); control.restore(); });
   return window;
 }
 
@@ -99,9 +102,15 @@ async function start() {
   await settings.load();
   const translate = () => translator(settings.get().language);
   let window = null;
+  const tell = createNews((name, count) => { if (window && !window.isDestroyed()) window.webContents.send('news', name, count); });
+  const onQuit = createLeaving();
+  const memory = createWindowMemory(store, { onProblem: (error) => console.error(`window: ${error.name}: ${error.code ?? 'no code'}`) });
+  await memory.load();
+  onQuit(memory.flush);
+  const appWindow = createWindowControl({ screen, memory, platform: process.platform, tell: () => tell('display') });
   const applySettings = () => {
     nativeTheme.themeSource = settings.get().theme;
-    Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools })));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools, zoom: (request) => appWindow.change({ zoom: request }) })));
   };
   applySettings();
 
@@ -109,8 +118,7 @@ async function start() {
   const person = os.userInfo().username;
   const commands = await assemble({
     // For a part that needs more than the services below: the system, a place for data, and the ways to the window.
-    electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit: createLeaving(),
-    tell: createNews((name, count) => { if (window && !window.isDestroyed()) window.webContents.send('news', name, count); }),
+    electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit, tell, appWindow,
     isWorking: (except) => [...running].some((name) => name !== except),
     cycle: createDemoCycle(),
     person,
@@ -142,7 +150,7 @@ async function start() {
   });
 
   const open = async () => {
-    window = createWindow();
+    window = createWindow(appWindow);
     window.on('closed', () => { window = null; });
     await window.loadURL(START_PAGE);
   };

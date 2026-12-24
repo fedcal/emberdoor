@@ -24,6 +24,8 @@
     "licences": "npm run -s window && node scripts/licences.mjs --check",
     "data": "node scripts/bundle-guides.mjs && node scripts/bundle-contributors.mjs",
     "prestart": "npm run -s data && npm run -s window",
+    "test:shown": "node --test --test-concurrency=1 \"test/shown/*.test.mjs\"",
+    "pretest:shown": "npm run -s data && npm run -s window",
     "pretest:e2e": "npm run -s data && npm run -s window",
     "prepackage": "npm run -s data && npm run -s window",
     "preprove": "npm run -s package",

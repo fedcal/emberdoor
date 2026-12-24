@@ -134,3 +134,9 @@ test('what the cycle says reaches the window cleaned', async () => {
   const commands = await createCommands([part], testHost({ cycle: { read: async () => ({ source: 'forge', tasks: [], promotions: [{ to: 'live\u202Eeu' }] }) }, approvals: {} }));
   assert.equal((await commands['cycle.read']()).promotions[0].to, 'live\uFFFDeu');
 });
+
+test('the window is changed only to what its control accepts', async () => {
+  const commands = await createCommands(PARTS, testHost({ cycle: { read() {} }, approvals: {} }));
+  assert.deepEqual(await answer(commands['display.change'], { zoom: 125 }, () => {}), { ok: true, data: { zoom: 125 } });
+  assert.deepEqual(await answer(commands['display.change'], { zoom: 1000 }, () => {}), { ok: false, error: 'unexpected' });
+});
