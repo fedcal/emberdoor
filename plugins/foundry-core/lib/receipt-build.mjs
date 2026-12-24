@@ -10,7 +10,8 @@
  * is its own, and its output does not contradict the pass; or its runner's complete summary says so.
  * When no such command started, or one failed and the message claims that kind, the stop is blocked.
  * When one started and its result cannot be read, or one failed and only the edit claims the work is
- * done, the stop goes through as `not-verified` and the person is told (lib/gate-decision.mjs). A step of the CI whose kind nothing
+ * done, the stop goes through as `not-verified` and the person is told (lib/gate-decision.mjs), unless
+ * the gate of 0.3.4 refused that stop (lib/earlier-refusals.mjs). A step of the CI whose kind nothing
  * names (`check`) is recorded and never verifies: what it proves is not known. An edit of
  * documentation after a passing run does not make the run stale.
  *
@@ -30,6 +31,7 @@ import { MAX_BLOCKS } from './receipt.mjs';
 import { detectDisclaimer, detectOfferedAnswer, detectReportedFailure, detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
 import { passed, endedWell, standingFailure, isNarrow } from './run-verdict.mjs';
 import { decideClaim, unread } from './gate-decision.mjs';
+import { refusedBefore } from './earlier-refusals.mjs';
 import { withoutSecrets } from './shown-command.mjs';
 import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
 
@@ -127,19 +129,15 @@ function whereOf(claim, decision, events, data) {
   return { checkout, others: [...new Set(edited)].filter((c) => c !== checkout) };
 }
 
-/**
- * @param {{input: object, root: string, cfg: object, now?: Date, git?: boolean}} args
- * @returns {{outcome: 'silent'|'could-not-measure'|'degraded'|'verified'|'completed'|'blocked', receipt: object|null,
- *            reason: string|null, advice: string|null, tdd: 'allow'|'warn'|'deny'}}
- */
+/** The decision with every refusal turned into a warning, for one reason. */
+const opened = ({ verdicts, blocking, open }, doubt) => ({ verdicts: Object.fromEntries(Object.entries(verdicts).map(([k, v]) => [k, blocking.includes(k) ? { ...v, verdict: 'unread', doubt } : v])), blocking: [], open: [...open, ...blocking] });
+
 /**
  * How often the gate already refused this stop in this turn. The runtime writes every refusal into
  * the transcript as hook feedback, which no agent can write; the stored receipt keeps the count
  * too, and counts only for the same turn (its `turnStart`). Only a forced continuation
  * (`stop_hook_active`) carries a count: a first stop starts at zero.
  */
-const opened = ({ verdicts, blocking, open }, doubt) => ({ verdicts: Object.fromEntries(Object.entries(verdicts).map(([k, v]) => [k, blocking.includes(k) ? { ...v, verdict: 'unread', doubt } : v])), blocking: [], open: [...open, ...blocking] });
-
 function refusalsSoFar(input, turn, previous, priorBlocks) {
   if (previous === undefined) return priorBlocks;
   if (input.stop_hook_active !== true) return 0;
@@ -148,6 +146,11 @@ function refusalsSoFar(input, turn, previous, priorBlocks) {
   return Math.max(turn.refusals ?? 0, stored);
 }
 
+/**
+ * @param {{input: object, root: string, cfg: object, now?: Date, git?: boolean}} args
+ * @returns {{outcome: 'silent'|'could-not-measure'|'degraded'|'verified'|'completed'|'blocked', receipt: object|null,
+ *            reason: string|null, advice: string|null, tdd: 'allow'|'warn'|'deny'}}
+ */
 export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLevel = null, priorBlocks = 0, previous = undefined }) {
   const event = input.hook_event_name === 'SubagentStop' ? 'SubagentStop' : input.hook_event_name === 'replay' ? 'replay' : 'Stop';
   let message = String(input.last_assistant_message || '');
@@ -243,6 +246,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   if (complete && !judged.editedCode && asked.length && asked.every((r) => r.maskedBy === 'elsewhere')) return quiet('could-not-measure');
   // A claim whose run may lie before the window read, in a window with no edit: nothing here can say (review finding M4).
   if (!complete && unbacked.length && !events.some((e) => e.type === 'edit') && !runs.length) return quiet('could-not-measure');
+  // Nothing proves the claim, and the gate refused this stop before M94: it still does.
+  if (decision.open.length && refusedBefore(input, tail.lines)) decision = { ...decision, blocking: [...decision.blocking, ...decision.open], open: [] };
   const requires = KINDS.filter((k) => claim.kinds.some((c) => requiresOf[c].includes(k)));
 
   const level = tddLevel ?? cfg.tdd?.level ?? 'warn';

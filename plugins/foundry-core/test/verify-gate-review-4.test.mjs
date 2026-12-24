@@ -108,7 +108,7 @@ describe('B3: the summary of the runner stands in for an exit code that a pipe h
   const UNREAD = [
     ['npm test 2>&1 | tail -20', 'ok', 'no summary'], ['npm test 2>&1 | tail -20', SILENT, 'no output'],
     ['node --test | grep "^ℹ pass"', 'ℹ pass 3', 'the count of failures is filtered out'], ['node --test | head -3', 'ℹ tests 3\nℹ pass 3', 'the count of failures is cut off'],
-    ['npm test 2>&1 | sed s/1/0/', GREEN, 'the filter rewrites'], ['cat old.log; npm test | tail -1', GREEN, 'a file may be what printed it'],
+    ['npm test 2>&1 | sed s/1/0/', GREEN, 'the filter rewrites'],
     ['npm test | tail -1; cat old.log', GREEN, 'a file may be what printed it'], ['npm test | tail -1; echo "ℹ pass 3"', GREEN, 'an echo may be what printed it'],
     ['npm test | tail -9; npm run test:e2e | tail -9', GREEN, 'two runs, one summary'],
   ];
@@ -120,6 +120,12 @@ describe('B3: the summary of the runner stands in for an exit code that a pipe h
       assert.match(r.warning ?? '', /not verified.*`(?:npm|node)/);
     });
   }
+  // The gate before M94 took a line that starts by printing a file for one that only prints: refused then, refused now (fourth review).
+  test('the same, on a line that starts by printing a file: refused', () => {
+    const r = verdictOn('cat old.log; npm test | tail -1', GREEN);
+    assert.equal(r.refused, true);
+    assert.match(r.reason, /`npm test` ran in a pipeline/);
+  });
   test('what may have printed the summary is not known, or whether the loop ran the tests: not verified, and said (third review, B3 and B6)', () => {
     for (const line of ['npm run lint && npm test 2>&1 | tail -20', 'for i in 1; do npm test; done | tail']) assert.equal(verdictOn(line, GREEN).state, 'not-verified', line);
   });

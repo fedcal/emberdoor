@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { commandEvents, ignoredTarget, failedTestIds } from './stacks.mjs';
 import { outputVerdict, NO_OUTPUT, summaryIn } from './run-output.mjs';
-import { showsNoTest, speaksOfFailure } from './test-reach.mjs';
+import { showsNoTest, speaksAgainst, speaksOfFailure } from './test-reach.mjs';
 import { hiddenVerdict, showsFailure, printedCode } from './hidden-exit.mjs';
 import { hasStarted } from './shell-flow.mjs';
 import { projectPlaces } from './project-paths.mjs';
@@ -87,8 +87,13 @@ const BACKGROUND = /^Command (?:running in background|was manually backgrounded|
 /** An error result of a call that ran and was cut short: by the user, or by its time limit. */
 const CUT_SHORT = /^\s*(?:\[Request interrupted by user|Command timed out after )/;
 const MAX_OUTPUT = 256 * 1024;
-/** Tools that hand the work to another agent. */
-const SUBAGENT = /^(?:Agent|Task)$/;
+
+/** Tools that hand work to another agent, whose edits are not in this transcript. */
+const HANDS_OVER = new Set(['Agent', 'Task', 'SendMessage', 'Workflow']);
+/** A skill is read into this turn, unless its result says that it ran on its own. */
+const handsOver = (name, result) => HANDS_OVER.has(name) || (name === 'Skill' && !/^\s*Launching skill\b/.test(textOf(result?.block?.content)));
+/** Did the call return while that agent was still at work? */
+const stillWorks = (input, result) => input?.run_in_background === true || /\b(?:async agent launched|(?:launched|started|running|resumed)\b[^\n]{0,60}\bbackground)/i.test(textOf(result?.block?.content).slice(0, 500));
 
 /**
  * How a tool call ended, from its tool_result block and the entry's structured result.
@@ -120,18 +125,30 @@ function outcome(result, structured, input, ended) {
 /** Reasons of the line under which the command still ran, so how the call ended is the better reason. */
 const CAN_RUN = new Set(['list', 'construct', 'unplaced']);
 
+/** The text of a notice the runtime wrote itself: an attachment in the middle of a turn, or a user entry; null for any other entry. */
+function noticeOf(entry) {
+  const a = entry.type === 'attachment' ? entry.attachment : null;
+  if ((a ?? entry).origin?.kind !== 'task-notification') return null;
+  return a ? textOf(a.prompt) : textOf(entry.message?.content ?? '');
+}
+
+const CALL_ID = /<tool-use-id>([\w-]{1,100})<\/tool-use-id>/;
+
 /**
  * How a background command ended, from the notice the runtime writes when it does: an attachment in
  * the middle of a turn, or the user entry that opens the next one. Only an entry the runtime marks
  * as its own notification is read, and it names the call it is about.
  */
-function backgroundEnd(entry) {
-  const a = entry.type === 'attachment' ? entry.attachment : null;
-  if ((a ?? entry).origin?.kind !== 'task-notification') return null;
-  const text = a ? textOf(a.prompt) : textOf(entry.message?.content ?? '');
-  const id = /<tool-use-id>([\w-]{1,100})<\/tool-use-id>/.exec(text)?.[1];
+function backgroundEnd(text) {
+  const id = CALL_ID.exec(text)?.[1];
   const code = /<status>(?:completed|failed)<\/status>\s*<summary>Background command [^\n]*(?:completed \(exit code |failed with exit code )(\d{1,3})\b[^"\n]*<\/summary>/.exec(text.slice(0, 20000))?.[1];
   return id && code !== undefined ? { id, exitCode: Number(code) } : null;
+}
+
+/** The call of an agent or a workflow that a notice says is over; null when the notice is about something else. */
+function agentEnd(text) {
+  const head = text.slice(0, 20000);
+  return /<status>(?:completed|failed|killed|stopped)<\/status>/.test(head) && !/<summary>\s*(?:Background command|Monitor)\b/.test(head) ? CALL_ID.exec(head)?.[1] ?? null : null;
 }
 
 /** Hook feedback of this gate, written by the runtime (not by the agent) when it refused a stop. */
@@ -139,6 +156,48 @@ const OWN_REFUSAL = /^Stop hook feedback:[\s\S]{0,400}?Foundry gate `verify-befo
 const isNotification = (entry, content) => entry.origin?.kind === 'task-notification' || (typeof content === 'string' && /^\s*<task-notification>/.test(content));
 /** Did the entry end a turn (the assistant stopped and waited)? */
 const endsTurn = (entry) => (entry?.message?.role ?? entry?.role) === 'assistant' && entry?.message?.stop_reason === 'end_turn';
+
+/** What one verification command of a line amounts to, with how its call ended (the comments say what outranks what). */
+function runEvent(line, end, at, data) {
+  const part = end.unseen ? { ...line, ownOutput: false, shown: null } : line;
+  // The exit code of the line is not the test run's, but the summary its runner printed is (review of 2026-12-24, B3).
+  // `… | grep x` as the last command ends with 1 when nothing matched: that status is about the filter.
+  const noMatch = part.masked && part.endsInMatch && (end.exitCode === 1 || end.unproved === 'nonzero');
+  const cutShort = noMatch && end.unproved === 'nonzero' ? null : end.unproved;
+  const exitCode = noMatch ? 0 : end.exitCode;
+  const ended = end.ran === true && !cutShort;
+  // An exit code the line printed outranks what its output looks like, and the exit code of the runtime outranks
+  // a printed 0: a line that was killed never reached its `echo`, and the 0 is of the program (fourth review, B5).
+  const code = part.maskedBy === 'list' && ended && part.codes?.length ? printedCode(part.codes, end.output) : null;
+  const mine = (code === 0 && exitCode === 0) || (code > 0 && part.onlyOne) ? code : null;
+  const hidden = part.shown && part.maskedBy === 'list' && ended && code === null ? hiddenVerdict(part, end.output, exitCode, data) : null;
+  const verdict = hidden ? { tests: hidden.tests, problem: null } : mine === 0 ? outputVerdict({ ...part, ownOutput: true }, end.output, data) : part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
+  // A failure shown anywhere in the output outranks a count and an exit code of 0 (fourth review, B1).
+  const against = part.kind === 'test' && ended && exitCode === 0 ? speaksAgainst(part, end.output, data) : null;
+  const proved = hidden?.verdict === 'passed' && against === null;
+  // How the call ended speaks before how the line hides it: a run in the background has no result yet, filter or not.
+  const byLine = mine !== 0 && part.masked && !(cutShort && CAN_RUN.has(part.maskedBy)) ? part.maskedBy : null;
+  const unproved = proved ? null : byLine ?? cutShort ?? (verdict.problem || against ? 'contradicted' : null);
+  // Exit code 0, and nothing says that a test ran: `npm test` runs whatever the script is.
+  const unshown = part.kind === 'test' && unproved === null && !hidden && exitCode === 0 && showsNoTest(part, end.output, data);
+  const reason = unshown ? 'unshown' : unproved;
+  const failedOutput = mine || hidden?.verdict === 'failed' || verdict.counts?.failed > 0 || unproved === 'failure' || (unproved === 'contradicted' && against?.failed);
+  return {
+    type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: reason !== null, maskedBy: reason, at,
+    exitCode: part.masked || end.unproved || verdict.unknown ? null : end.exitCode,
+    contradiction: verdict.problem ?? against?.problem ?? null,
+    ...(proved || (mine === 0 && reason === null) ? { provedBy: 'output' } : {}),
+    ...(mine ? { printedCode: mine } : {}),
+    ...(failedOutput ? { failedOutput: true } : {}),
+    ...(part.masked && ended ? { started: hidden?.seen === true || code !== null || (part.kind === 'test' && summaryIn(end.output, data)) || hasStarted(part.started, noMatch ? 1 : end.exitCode), showsFailure: (Number.isInteger(code) && code !== 0) || against?.failed === true || showsFailure(end.output, exitCode, part.alone === true, data) } : {}),
+    ...(unshown ? { started: true, showsFailure: false, failureWord: speaksOfFailure(end.output) } : {}),
+    dir: part.dir ?? '',
+    checkout: part.checkout === undefined ? '' : part.checkout,
+    env: part.env ?? [],
+    tests: part.runner ? verdict.tests ?? null : null,
+    failed: failedTestIds(part.runner, end.output, data),
+  };
+}
 
 /**
  * The events of the turn that is ending, oldest first.
@@ -148,7 +207,8 @@ const endsTurn = (entry) => (entry?.message?.role ?? entry?.role) === 'assistant
  *
  * @returns {{events: Array, reachedTurnStart: boolean, userText: string, finalText: string, parsed: number}}
  * finalText: the last assistant text of the turn, or the `message` of its SubagentHandback call.
- * events: `{type:'edit', tool, file, at}` and
+ * events: `{type:'edit', tool, file, at}`, `{type:'change', command, at}` (what may have changed files that
+ *         are not named; command null: another agent) and
  *         `{type:'run', kind, runner, command, exitCode, masked, at, tests, failed}`.
  */
 export function turnEvents(lines, { data, profiles = null, checks = null, root = null, cwd = null } = {}) {
@@ -175,8 +235,11 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     const entry = entryAt(i);
     if (entry === null) continue;
     parsed += 1;
-    const ended = backgroundEnd(entry);
+    const notice = noticeOf(entry);
+    const ended = notice === null ? null : backgroundEnd(notice);
     if (ended && !ends.has(ended.id)) ends.set(ended.id, ended.exitCode);
+    const over = notice === null ? null : agentEnd(notice);
+    if (over) calls.push({ over, at: typeof entry.timestamp === 'string' ? entry.timestamp : null });
     // A transcript also holds records that wrap a message without being a turn of the
     // conversation (`api-request-blob` carries role "user" and the same tool results; observed in
     // Claude Code 2.1.339). Only user and assistant entries are read; one with no type is, too.
@@ -215,8 +278,10 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
     }
   }
   const events = [];
+  const working = new Map(); // agents that were still at work when their call returned
   let outside = 0;
-  for (const { call, at, cwd: dir, result } of calls.reverse()) {
+  for (const { call, over, at, cwd: dir, result } of calls.reverse()) {
+    if (over) { events.push({ type: 'change', command: null, at, checkout: null }); working.delete(over); continue; } // it may have written until here
     const end = outcome(result?.block, result?.structured, call.input, ends.get(call.id));
     if (isEditTool(call.name, call.input)) {
       // A rejected or failed edit changed nothing. One with no recorded result is counted: the
@@ -232,8 +297,12 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
       events.push({ type: 'edit', tool: call.name, file: typeof file === 'string' ? fileName(file) : null, at, checkout: where?.checkout ?? '', rel: where?.rel ?? null });
       continue;
     }
+    if (handsOver(call.name, result) && result?.block?.is_error !== true) {
+      events.push({ type: 'change', command: null, at, checkout: null });
+      if (stillWorks(call.input, result)) working.set(call.id, at);
+      continue;
+    }
     // A call refused before it ran wrote nothing; one that was interrupted or timed out may have.
-    if (SUBAGENT.test(call.name) && result?.block?.is_error !== true) { events.push({ type: 'change', command: null, at, checkout: null }); continue; } // what it edits is not in this transcript
     if (!SHELL_TOOLS.has(call.name) || end.ran === false) continue;
     const parts = commandEvents(call.input?.command ?? '', { data, profiles, checks, root, places, cwd: dir, shell: call.name === 'PowerShell' ? 'powershell' : 'bash' });
     // A shell call that neither verifies nor writes is still a fact the gate can use without
@@ -242,43 +311,13 @@ export function turnEvents(lines, { data, profiles = null, checks = null, root =
       const writes = parts.filter((p) => p.type === 'write');
       if (!writes.length) events.push({ type: 'shell', exitCode: end.exitCode, at });
     }
-    for (const line of parts) {
-      if (line.type === 'change') { events.push({ type: 'change', command: line.command, at, checkout: line.checkout }); continue; }
-      const part = end.unseen && line.type === 'verify' ? { ...line, ownOutput: false, shown: null } : line;
-      if (part.type === 'write') { events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, checkout: part.checkout ?? null, rel: part.rel ?? null, ...(part.soft ? { soft: true } : {}), ...(part.placeless ? { placeless: true } : {}) }); continue; }
-      // The exit code of the line is not the test run's, but the summary its runner printed is (review of 2026-12-24, B3).
-      // `… | grep x` as the last command ends with 1 when nothing matched: that status is about the filter.
-      const noMatch = part.masked && part.endsInMatch && (end.exitCode === 1 || end.unproved === 'nonzero');
-      const cutShort = noMatch && end.unproved === 'nonzero' ? null : end.unproved;
-      const exitCode = noMatch ? 0 : end.exitCode;
-      const ended = end.ran === true && !cutShort;
-      // An exit code the line printed is the run's own, and outranks what its output looks like.
-      const code = part.maskedBy === 'list' && ended && part.codes?.length ? printedCode(part.codes, end.output) : null;
-      const mine = code === 0 || (Number.isInteger(code) && part.onlyOne) ? code : null;
-      const hidden = part.shown && part.maskedBy === 'list' && ended && code === null ? hiddenVerdict(part, end.output, exitCode, data) : null;
-      const verdict = hidden ? { tests: hidden.tests, problem: null } : mine === 0 ? outputVerdict({ ...part, ownOutput: true }, end.output, data) : part.masked || end.exitCode !== 0 ? { tests: null, problem: null } : outputVerdict(part, end.output, data);
-      // How the call ended speaks before how the line hides it: a run in the background has no result yet, filter or not.
-      const byLine = mine !== 0 && part.masked && !(cutShort && CAN_RUN.has(part.maskedBy)) ? part.maskedBy : null;
-      const unproved = hidden?.verdict === 'passed' ? null : byLine ?? cutShort ?? (verdict.problem ? 'contradicted' : null);
-      // Exit code 0, and nothing says that a test ran: `npm test` runs whatever the script is.
-      const unshown = part.kind === 'test' && unproved === null && !hidden && exitCode === 0 && showsNoTest(part, end.output, { positive: verdict.positive === true, unseen: end.unseen === true }, data);
-      const reason = unshown ? 'unshown' : unproved;
-      events.push({
-        type: 'run', kind: part.kind, runner: part.runner, command: part.command, masked: reason !== null, maskedBy: reason, at,
-        exitCode: part.masked || end.unproved || verdict.unknown ? null : end.exitCode,
-        contradiction: verdict.problem,
-        ...(hidden?.verdict === 'passed' || (mine === 0 && reason === null) ? { provedBy: 'output' } : {}),
-        ...(mine ? { printedCode: mine } : {}),
-        ...(mine || hidden?.verdict === 'failed' || verdict.counts?.failed > 0 || unproved === 'failure' ? { failedOutput: true } : {}),
-        ...(part.masked && ended ? { started: hidden?.seen === true || code !== null || (part.kind === 'test' && summaryIn(end.output, data)) || hasStarted(part.started, noMatch ? 1 : end.exitCode), showsFailure: (Number.isInteger(code) && code !== 0) || showsFailure(end.output, exitCode, part.alone === true, data) } : {}),
-        ...(unshown ? { started: true, showsFailure: false, failureWord: speaksOfFailure(end.output) } : {}),
-        dir: part.dir ?? '',
-        checkout: part.checkout === undefined ? '' : part.checkout,
-        env: part.env ?? [],
-        tests: part.runner ? verdict.tests ?? null : null,
-        failed: failedTestIds(part.runner, end.output, data),
-      });
+    for (const part of parts) {
+      if (part.type === 'change') events.push({ type: 'change', command: part.command, at, checkout: part.checkout });
+      else if (part.type === 'write') events.push({ type: 'edit', tool: call.name, file: part.file === null ? null : fileName(part.file), at, checkout: part.checkout ?? null, rel: part.rel ?? null, ...(part.soft ? { soft: true } : {}), ...(part.placeless ? { placeless: true } : {}) });
+      else events.push(runEvent(part, end, at, data));
     }
   }
+  // Nobody saw these end: they may be writing now, so they come after every run.
+  for (const at of working.values()) events.push({ type: 'change', command: null, at, checkout: null });
   return { events, reachedTurnStart, userText, finalText: finalText ?? '', parsed, refusals, turnKey, outside };
 }

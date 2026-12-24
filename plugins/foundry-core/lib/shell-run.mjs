@@ -22,6 +22,7 @@ import { classify, headOf, COMPOUND, environmentFlaw, toolName, optionFlaw } fro
 import { isNonCode, ignoredTarget, opaqueWrite, withoutDir, powershellTarget, hasExtension, NOT_FILES, REMOVERS, UNKNOWN_FILE, UNKNOWN_HERE, INTERPRETERS, scriptTargets } from './shell-edits.mjs';
 import { plainLine, GROUP } from './shell-line.mjs';
 import { mayChange } from './tree-change.mjs';
+import { countsATest, scriptOf } from './test-reach.mjs';
 import { projectPlaces, expandPath } from './project-paths.mjs';
 import { shownCommand } from './shown-command.mjs';
 import { shownOutput, mostLines, canPrint, echoed } from './hidden-exit.mjs';
@@ -207,10 +208,13 @@ function writesOf(seg, state, data, known) {
   }
   // `awk -i inplace '…' file`, `npm pkg set`, `npm version`: they rewrite files they do not name as targets.
   if ((seg.name === 'awk' || seg.name === 'gawk') && seg.args.some((a, i) => (a === '-i' || a === '--include') && seg.args[i + 1] === 'inplace')) files = [...files, ...seg.operands.slice(1)];
-  if (seg.name === 'npm' && (seg.operands[0] === 'version' || (seg.operands[0] === 'pkg' && ['set', 'delete', 'fix'].includes(seg.operands[1])))) files = [...files, 'package.json'];
+  if (seg.name === 'npm' && (seg.operands[0] === 'version' || setsManifest(seg))) files = [...files, 'package.json'];
   if (INTERPRETERS.has(seg.name)) files = [...files, ...inlineScript(seg, known(seg.args))];
   return { files: soft && !files.length ? [UNKNOWN_HERE] : files, soft };
 }
+
+/** `npm pkg set scripts.test=…`: it writes the manifest and prints nothing. */
+const setsManifest = (seg) => seg.name === 'npm' && seg.operands[0] === 'pkg' && ['set', 'delete', 'fix'].includes(seg.operands[1]);
 
 /** The files the script in the arguments of an interpreter writes (`python3 -c "…"`). */
 function inlineScript(seg, args) {
@@ -242,6 +246,8 @@ function outputFile(ws) {
 const IN_UNKNOWN_DIR = /^\$(?:\w+|\{\w+\})[\\/]|^\uFFFE[\\/]/;
 /** `> $F`: a file whose name and directory are not on the line. */
 const NAME_ONLY = /^\$(?:\w+|\{\w+\})$/;
+/** A name the shell completes: a pattern, a set of names, a variable, a substitution. */
+const COMPLETED = /[$*?{}\uE000-\uF8FF\uFFF0-\uFFFF]/;
 /** The project root, as the runtime names it for its hooks and commands. */
 const PROJECT_DIR = /^\$(?:CLAUDE_PROJECT_DIR|\{CLAUDE_PROJECT_DIR\})(?=\/|$)/;
 /** The end of a loop, a condition or a block, where a command starts. */
@@ -249,6 +255,8 @@ const BLOCK_END = /(?:^|[;\n&|])[ \t]{0,200}(?:done|fi|esac|\})(?=$|[\s;&|<>])/g
 const isDirectory = (dir) => { try { return fs.statSync(dir).isDirectory(); } catch { return false; } };
 /** The exit code of an earlier command, kept in a variable: `rc=$?`. */
 const KEEPS_CODE = /^(?:\$\?|\$\{?(?:PIPESTATUS|pipestatus)\S{0,20}|\d{1,3})$/;
+/** `sed -i`, `perl -pi`: it writes its files and prints nothing. */
+const editsInPlace = (seg) => IN_PLACE.has(seg.name) && seg.args.some((a) => /^-[a-z]{0,3}i/.test(a));
 
 /**
  * What a shell line ran, in order.
@@ -264,6 +272,8 @@ const KEEPS_CODE = /^(?:\$\?|\$\{?(?:PIPESTATUS|pipestatus)\S{0,20}|\d{1,3})$/;
  * `checkout`: the checkout of the project it ran in, or null when it is not known. A write has one
  * too, with `rel`, its path in the project; `placeless`: the line does not say which file it is.
  * `codes`: patterns of the lines that print this run's own exit code; `echoes`: of all its echoes.
+ * `neighbour`: null, or `{until?}` when another command of the line may print a count of tests. With
+ * `until` one comes after this run: the npm or pnpm script it starts, or null when it starts none.
  * `started`: is it certain that it ran (lib/shell-flow.mjs)? `shown`: how much of its output the
  * line shows (lib/hidden-exit.mjs). `dir`: where in the project it ran. The array carries
  * `prints`: can a command of the line that is no test print a summary? A write in the same pipeline as a verification command comes
@@ -332,12 +342,27 @@ export function commandEvents(line, ctx = {}) {
   const within = new Map(); // segment -> what the line inside it (a group, `bash -c`) says of itself
   const about = new Map(); // segment -> the script it was fed, and the directory it ran in
   const codes = new Set(); // variables that hold an exit code
-  /** Writes with the directory each was made in; an event of an inner line is already placed. */
   /** `for f in src/*.js`: the name is of files here. */
   const loops = (w) => new RegExp(`\\bfor\\s+${w.replace(/\W/g, '')}\\s`).test(plain.text);
+  /** Does this name, or pattern of names, say that it is code, in a directory of the project the line gives (`src/*.js`)? */
+  const placedCode = (w, cwd) => {
+    if (!places || w.startsWith('$') || !hasExtension(w) || isNonCode(w, data)) return false;
+    const fixed = toPosix(w).split(COMPLETED)[0];
+    const dir = fixed.slice(0, fixed.lastIndexOf('/') + 1);
+    if (cwd === null && !isAbsolute(dir)) return false;
+    const at = places.place(dir || '.', cwd, { directory: true });
+    return at.inside && !at.foundry;
+  };
+  /** The code a loop hands to `$f`, as the words of `for f in …` name it. */
+  const loopedCode = (w, cwd) => (new RegExp(`\\bfor\\s+${w.replace(/\W/g, '')}\\s+in\\s+([^;\\n]{1,2000})`).exec(plain.text)?.[1] ?? '').split(/\s+/).filter((word) => word && placedCode(word, cwd));
+  /** Writes with the directory each was made in; an event of an inner line is already placed. */
   const pushWrites = (writes, soft) => {
     const seen = new Set();
-    for (const { file: raw, cwd, event } of writes) {
+    const named = writes.flatMap((x) => {
+      const looped = !x.event && typeof x.file === 'string' && NAME_ONLY.test(x.file) ? loopedCode(x.file, x.cwd) : [];
+      return looped.length ? looped.map((file) => ({ file, cwd: x.cwd })) : [x];
+    });
+    for (const { file: raw, cwd, event } of named) {
       if (event) { events.push(event); continue; }
       const w = typeof raw === 'string' ? expandPath(root ? raw.replace(PROJECT_DIR, () => toPosix(root)) : raw, { cwd, home }) ?? raw : raw;
       const unknown = w === UNKNOWN_FILE || w === UNKNOWN_HERE;
@@ -357,7 +382,8 @@ export function commandEvents(line, ctx = {}) {
       seen.add(key);
       // In a directory that is not known, as for a run there: it says nothing of this project, and no pass stands on it.
       const unplaced = !unknown && !isNonCode(w, data) && (IN_UNKNOWN_DIR.test(w) || (NAME_ONLY.test(w) && !loops(w)) || (cwd === null && !isAbsolute(toPosix(w))));
-      const placeless = w === UNKNOWN_FILE || (typeof w === 'string' && /[$*?{}\uE000-\uF8FF\uFFF0-\uFFFF]/.test(w));
+      // `src/*.js` names no one file, and still says that code of this project was edited.
+      const placeless = w === UNKNOWN_FILE || (typeof w === 'string' && COMPLETED.test(w) && !placedCode(w, cwd));
       const where = placeless || unplaced ? { checkout: null } : w === UNKNOWN_HERE ? { checkout: checkoutOf(cwd), rel: `${relative(cwd)}/` } : { checkout: at?.checkout ?? '', rel };
       events.push({ type: 'write', file, ...where, ...(soft || unplaced ? { soft: true } : {}), ...(placeless ? { placeless: true } : {}) });
     }
@@ -468,7 +494,10 @@ export function commandEvents(line, ctx = {}) {
         softWrite = softWrite || w.soft;
         const at = seg.name === 'git' && seg.args[0] === '-C' && seg.args[1] ? changeTo({ name: 'cd', args: known([seg.args[1]]) }, state.cwd, home) : state.cwd;
         for (const f of w.files) write([f], seg.found.includes(f) ? state.cwd : at);
-        const changed = mayChange({ ...seg, raw: head.raw }, { data, places, cwd: at, expand: (words) => known(words).map((t) => expandPath(t, { cwd: at, home }) ?? t) });
+        const changed = mayChange({ ...seg, raw: head.raw }, {
+          data, places, cwd: at, expand: (words) => known(words).map((t) => expandPath(t, { cwd: at, home }) ?? t),
+          piped: k !== pipeline.segs[0], fed: ws.some((x) => /^<(?!<)/.test(x)), script: about.get(k).script,
+        });
         if (changed !== undefined) write([{ type: 'change', command: shownCommand(ws), checkout: changed }]);
       }
       if (!verifies.length) { pushWrites(written, softWrite); continue; }
@@ -502,7 +531,18 @@ export function commandEvents(line, ctx = {}) {
     // `eslint .` and `tsc` print no summary; a build may run the tests, and what a script of the project runs is not known.
     if (kinds.get(k) === 'test') return true;
     if (['lint', 'typecheck'].includes(kinds.get(k)) && !(PACKAGE_TOOLS.has(segs[k].name) || INTERPRETERS.has(segs[k].name) || segs[k].name === 'make')) return false;
+    if (editsInPlace(segs[k]) || setsManifest(segs[k]) || (SETTERS.has(segs[k].name) && segs[k].args.some((a) => a.includes('=')))) return false;
+    if (/^(?:echo|printf)$/.test(segs[k].name) && countsATest(segs[k].args.join(' ').replace(/\\n/g, '\n'), data)) return true;
     return canPrint(segs[k], { first, script: about.get(k)?.script ?? null, codes, data });
+  };
+  const startsPipeline = new Set(lists.flatMap((list) => list.pipelines.map((x) => x.segs[0])));
+  /** The script npm or pnpm starts here, whose name they print before it runs; null for any other command. */
+  const announced = (k) => (['npm', 'pnpm'].includes(segs[k].name) && !segs[k].args.some((a) => /^(?:-s|--silent|--loglevel.*|--reporter.*)$/.test(a)) && (kinds.has(k) || /^run/.test(segs[k].operands[0] ?? '')) ? scriptOf(segs[k].args) : null);
+  /** The commands beside the run that may have printed a count of tests; null when there is none. A lint or type check, a script of the project too, counts none. */
+  const neighbourOf = (at) => {
+    const loud = segs.map((_, k) => k).filter((k) => k !== at && !['lint', 'typecheck'].includes(kinds.get(k)) && prints(k, startsPipeline.has(k)));
+    const next = loud.find((k) => k > at);
+    return !loud.length ? null : next === undefined ? {} : { until: announced(next) };
   };
   // `… | grep fail` ends with 1 when nothing matched: that status is about the filter, not about a failure.
   const endsInMatch = MATCHERS.has(segs.at(-1).name);
@@ -550,6 +590,8 @@ export function commandEvents(line, ctx = {}) {
     event.shown = shown === null || (inner && event.shown === null) ? null : shown.shown === 'part' || event.shown === 'part' ? 'part' : 'end';
     // Lines at the ends of the output that another command may have printed; inside a group, its own neighbours count too.
     if (event.shown !== null) event.beside = { before: shown.before + (inner ? event.beside?.before ?? 0 : 0), after: shown.after + (inner ? event.beside?.after ?? 0 : 0) };
+    const near = [inner ? event.neighbour ?? null : null, neighbourOf(at)].filter(Boolean);
+    event.neighbour = near.find((x) => x.until !== undefined) ?? near[0] ?? null;
   }
   // A substitution runs before its command; where that falls among the checks is not read, so its writes come last.
   // A check in one ran, and its result went into a word: `out=$(npm test 2>&1)`.

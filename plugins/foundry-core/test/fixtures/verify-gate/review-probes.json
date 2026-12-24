@@ -44,8 +44,7 @@
   {
    "finding": "H2",
    "command": "echo $(npm test)",
-   "then": "unread",
-   "why": "the tests ran in a substitution; echo hides how they ended"
+   "why": "the tests ran in a substitution and echo hides how they ended; a line that starts with echo was refused by the gate before M94, and still is (fourth review)"
   },
   {
    "finding": "H2",

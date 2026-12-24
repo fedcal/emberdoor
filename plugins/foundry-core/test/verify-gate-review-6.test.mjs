@@ -2,11 +2,13 @@
  * Never `verified` in doubt (ROADMAP M94, after the third review): an exit code of 0 with no test in
  * sight, an edit no test that ran covers, and a tree that may have changed after the tests.
  * Each ends as `not-verified` with a warning that names what is missing; each has an honest twin.
+ * What the fourth review changed is said at the test: a shown failure is refused, and so is a
+ * stop that the gate before M94 refused.
  */
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { project, user, call, edit, sh, failed, stop, cleanUp, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
+import { project, user, call, edit, sh, failed, stop, cleanUp, codeFor, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
 
 after(cleanUp);
 
@@ -29,27 +31,36 @@ describe('1: an exit code of 0 is not enough when no test is in sight', () => {
   for (const [name, command, output] of [
     ['a stubbed script: only the banner of npm', 'npm test', BANNER], ['a script that prints nothing', 'npm test', SILENT],
     ['a script that prints words', 'npm test', 'all good'], ['a make target', 'make test', 'ok'], ['yarn', 'yarn test', 'Done in 0.10s.'],
-    ['a script whose output went to a file', 'npm test > t.log 2>&1', SILENT], ['a runner with no word about tests', 'bazel test //...', SILENT],
-    ['a script that reports failures and exits 0', 'npm test', '4 tests passed, 1 failed'],
+    ['a script whose output went to a file', 'npm test > t.log 2>&1', SILENT],
   ]) {
     test(`not verified, ${name}: ${command}`, () => {
       doubted(turn(CLAIM, ['src/a.js'], [sh(command, output)]), /shows no test that ran/);
       doubted(turn(NEUTRAL, ['src/a.js'], [sh(command, output)]), /shows no test that ran/);
     });
   }
+  test('a runner with no word about tests: refused under a claim, as the gate before M94 did, and doubted without one', () => {
+    for (const output of [SILENT, 'INFO: Build completed successfully']) {
+      const r = turn(CLAIM, ['src/a.c'], [sh('bazel test //...', output)]);
+      assert.equal(r.refused, true);
+      assert.match(r.reason, /shows no test that ran/);
+      doubted(turn(NEUTRAL, ['src/a.c'], [sh('bazel test //...', output)]), /shows no test that ran/);
+    }
+  });
   for (const [name, command, output] of [
     ['a summary the gate knows', 'npm test', GREEN], ['a count of its own', 'npm test', '12 tests passed'], ['PHPUnit', 'composer test', 'OK (5 tests, 10 assertions)'],
     ['minitest', 'make test', '5 runs, 10 assertions, 0 failures, 0 errors, 0 skips'], ['ctest', 'make test', '100% tests passed, 0 tests failed out of 5'],
     ['.NET', 'make test', 'Passed!  - Failed:     0, Passed:     5, Skipped:     0'], ['a log read back', 'npm test > t.log 2>&1; tail -20 t.log', GREEN],
-    ['a runner named on the line, which printed something', 'bazel test //...', 'INFO: Build completed successfully'],
-  ]) test(`verified, ${name}: ${command}`, () => verified(turn(CLAIM, ['Makefile'], [sh(command, output)])));
+    ['bazel, a target', 'bazel test //...', '//src:a_test                       PASSED in 0.3s\nINFO: Build completed successfully'], ['bazel, its count', 'bazel test //...', 'Executed 1 out of 1 test: 1 test passes.'],
+    ['one ExUnit test', 'mix test', '1 test, 0 failures'], ['swift-testing', 'swift test', '✔ Test run with 3 tests passed after 0.001 seconds.'],
+  ]) test(`verified, ${name}: ${command}`, () => verified(turn(CLAIM, [codeFor(command)], [sh(command, output)])));
   test('a run again that ends well settles an earlier failure, and verifies nothing', () => {
     doubted(turn(CLAIM, ['src/a.js'], [failed('npm test'), sh('npm test', BANNER)]), /shows no test that ran/);
     assert.equal(turn(CLAIM, ['src/a.js'], [failed('npm test'), sh('npm test', '4 tests passed, 1 failed')]).refused, true);
   });
-  test('beside a pass that shows its tests: a silent run takes nothing away, one that speaks of a failure does', () => {
+  test('beside a pass that shows its tests: a silent run takes nothing away, a shown failure is refused, a failure that may be a log line is doubted', () => {
     verified(turn(CLAIM, ['src/a.js'], [sh('make test', BANNER), sh('npm test', GREEN)]));
-    doubted(turn(CLAIM, ['src/a.js'], [sh('npm test', GREEN), sh('make test', '4 tests passed, 1 failed')]), /`make test` exited 0 and its output speaks of a failure/);
+    assert.equal(turn(CLAIM, ['src/a.js'], [sh('npm test', GREEN), sh('make test', '4 tests passed, 1 failed')]).refused, true);
+    doubted(turn(CLAIM, ['src/a.js'], [sh('npm test', GREEN), sh('make test', '2 failed to connect')]), /`make test` exited 0 and its output speaks of a failure/);
   });
   test('the exit code is still recorded, and a failure is still refused', () => {
     const r = turn(CLAIM, ['src/a.js'], [sh('npm test', BANNER)]);
@@ -79,11 +90,17 @@ describe('2: an edit that no test which ran covers', () => {
   test('a directory of its own: the files outside it are named', () => {
     doubted(turn(CLAIM, ['api/a.js', 'web/b.js'], [sh('cd web && npm test', GREEN)]), /covers api\/a\.js/);
   });
-  test('honest twins: both stacks ran, a runner of no one language, a file of no known stack, a command the project declares', () => {
+  // A file of a language no stack knows was verified here until the fourth review (B4): it is not covered.
+  test('honest twins: both stacks ran, a runner of no one language, a command the project declares', () => {
     verified(turn(CLAIM, ['web/a.js', 'api/x.py'], [NODE, PY]));
-    verified(turn(CLAIM, ['web/a.js', 'api/x.py'], [sh('make test', '12 tests passed')]));
-    verified(turn(CLAIM, ['db/schema.sql'], [NODE]));
-    verified(turn(CLAIM, ['api/x.py'], [NODE], { cfg: { verify: { profiles: { test: ['npm test'] } } } }));
+    verified(turn(CLAIM, ['web/a.js', 'api/x.py', 'db/schema.sql'], [sh('make test', '12 tests passed')]));
+    doubted(turn(CLAIM, ['db/schema.sql'], [NODE]), /covers db\/schema\.sql/);
+    verified(turn(CLAIM, ['api/x.py', 'db/schema.sql'], [NODE], { cfg: { verify: { profiles: { test: ['npm test'] } } } }));
+  });
+  test('ctest speaks for the languages CMake builds', () => {
+    const CTEST = sh('ctest', '100% tests passed, 0 tests failed out of 5');
+    for (const file of ['src/a.c', 'src/a.cpp', 'include/a.h']) verified(turn(CLAIM, [file], [CTEST]));
+    doubted(turn(NEUTRAL, ['api/x.py'], [CTEST]), /covers api\/x\.py/);
   });
 });
 
@@ -100,7 +117,11 @@ describe('3: the tree may have changed after the tests', () => {
       verified(turn(CLAIM, ['src/a.js'], [sh(line), RAN]));
     });
   }
-  test('on the same line as the tests', () => doubted(turn(CLAIM, ['src/a.js'], [sh('npm test && npm install left-pad', GREEN)]), /may have changed the tree/));
+  // With `npm test` first, the count on the line could be the install's (fourth review, B3); a runner that prints its own summary is told apart.
+  test('on the same line as the tests', () => {
+    doubted(turn(CLAIM, ['src/a.js'], [sh('node --test && npm install left-pad', GREEN)]), /may have changed the tree/);
+    doubted(turn(CLAIM, ['src/a.js'], [sh('npm test && npm install left-pad', GREEN)]), /shows no test that ran/);
+  });
   test('the work of a subagent that started after the tests is not seen', () => {
     const agent = call('Agent', { prompt: 'refactor', subagent_type: 'x' }, 'done');
     doubted(turn(CLAIM, ['src/a.js'], [RAN, agent]), /a subagent ran after it and may have changed the tree/);

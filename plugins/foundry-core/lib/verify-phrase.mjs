@@ -4,7 +4,8 @@
  * the rate of the gate that replaced it (ROADMAP 5.14.2, Q30). The two expressions and the walk
  * are the ones hooks/stop-verify.mjs shipped up to 0.3.0, unchanged: this is a measured
  * instrument, so its known holes are left open here on purpose. It still reads the whole
- * transcript to keep 400 lines of it (performance defect D6, fixed only in the receipt gate).
+ * transcript to keep 400 lines of it (performance defect D6, fixed only in the receipt gate,
+ * which asks this one what it refused and hands it the lines it read: lib/earlier-refusals.mjs).
  */
 import fs from 'node:fs';
 
@@ -19,15 +20,16 @@ const VERIFY = /\b(?:npm|pnpm|yarn|mvn|gradle|cargo|make)\b[^\n]{0,200}?\b(?:tes
 const MENTIONS_ONLY = /^\s*(?:sudo\s+)?(?:echo|printf|grep|rg|ag|cat|less|more|head|tail|sed|awk|ls|find|git\s+(?:commit|tag|grep|log|show|add|diff|status))\b/;
 
 /**
+ * @param {{message: string, transcriptPath?: string, lines?: string[]}} args  lines: the transcript, when the caller has read it
  * @returns {'no-claim'|'verified'|'unverified'|'unreadable'}
  * unreadable: the transcript could not be read; the old gate never blocked on that.
  */
-export function phraseGate({ message, transcriptPath }) {
+export function phraseGate({ message, transcriptPath, lines: given = null }) {
   if (!CLAIM.test(String(message || ''))) return 'no-claim';
   try {
     // Walk backwards and stop at the user message that opened this turn. Only a real Bash
     // tool_use counts, and a result with is_error:true (a failed run, a rejected call) does not.
-    const lines = fs.readFileSync(transcriptPath, 'utf8').split('\n').slice(-400);
+    const lines = (given ?? fs.readFileSync(transcriptPath, 'utf8').split('\n')).slice(-400);
     const results = new Map();
     for (let i = lines.length - 1; i >= 0; i -= 1) {
       const line = lines[i];

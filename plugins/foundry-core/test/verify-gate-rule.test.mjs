@@ -5,6 +5,7 @@
 //   3. no command of the kind started                  -> blocked, whatever the wording
 //   4. one started, shows no failure, cannot be read   -> not verified, with a warning
 //   5. a standing failure, and only the edit claims    -> not verified, a warning names the run
+// What the gate before M94 refused stays refused in case 4 (fourth review, lib/earlier-refusals.mjs).
 // Every test here failed on 542247c. Where a condition has two sides, one test holds both.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -110,10 +111,14 @@ describe('case 4 needs a command that started and shows no failure', () => {
 });
 
 describe('a runner started directly is a started test command', () => {
-  for (const command of ['jest', 'vitest run', 'playwright test', 'pnpm vitest', 'yarn jest', 'npx jest', 'pnpm exec playwright test', 'yarn playwright test']) {
+  // `knownBefore`: the gate before M94 read the command as a test. The others it refused, and a result nobody can read does not change that.
+  for (const [command, knownBefore] of [['jest', false], ['vitest run', false], ['playwright test', false], ['pnpm vitest', false], ['yarn jest', false], ['npx jest', true], ['pnpm exec playwright test', true], ['yarn playwright test', true]]) {
     test(command, () => {
-      assert.equal(turn(CLAIM, sh(command, 'ok')).state, 'verified', 'its own exit code');
-      warned(turn(CLAIM, sh(`${command} | tail -3`, 'ok')), command);
+      assert.equal(turn(CLAIM, sh(command)).state, 'verified', 'its own exit code, and a count of tests');
+      assert.notEqual(turn(CLAIM, sh(command, SILENT)).state, 'verified', 'no word of a test');
+      warned(turn(NEUTRAL, sh(`${command} | tail -3`, 'ok')), command);
+      if (knownBefore) warned(turn(CLAIM, sh(`${command} | tail -3`, 'ok')), command);
+      else assert.equal(turn(CLAIM, sh(`${command} | tail -3`, 'ok')).refused, true);
       const r = turn(CLAIM, failed(command));
       assert.equal(r.refused, true);
       assert.ok(r.reason.includes(`\`${command}\` exited 1`), r.reason);
@@ -239,11 +244,16 @@ describe('case 1: a complete summary is the result, unless something else on the
     ['a script whose lines are pushed down', 'npm test 2>&1 | tail -20; node scripts/check.mjs 2>&1 | tail -1; git status --short'],
     ['a log it only appended to', 'npm test >> /tmp/t.log 2>&1; tail -20 /tmp/t.log'], ['a log whose name changed meaning', 'npm test > $S/t.log 2>&1; S=/old; tail -20 $S/t.log'],
     ['a loop after it', 'npm test | tail -1; for f in a b; do cat $f; done'],
-    ['a file', 'cat old.log; npm test | tail -1'], ['another log', 'npm test > /tmp/t.log 2>&1; tail -20 /tmp/other.log'], ['a variable', 'npm test | tail -1; echo "$OLD"'],
+    ['another log', 'npm test > /tmp/t.log 2>&1; tail -20 /tmp/other.log'], ['a variable', 'npm test | tail -1; echo "$OLD"'],
     ['a text that is a summary', 'npm test | tail -1; echo "ℹ pass 3"'], ['a script that prints a file', "npm test | tail -1; python3 -c \"print(open('old.log').read())\""],
     ['a second test run', 'npm test | tail -9; npm run test:e2e | tail -9'], ['a filter that rewrites', 'npm test 2>&1 | sed s/1/0/'],
   ];
   for (const [name, line] of PRINTS) test(`not verified, ${name} can print it: ${line}`, () => warned(turn(CLAIM, sh(line, GREEN)), 'npm'));
+  test('a file printed before it can print it too: doubted, and refused under a claim as before M94', () => {
+    const line = 'cat old.log; npm test | tail -1';
+    warned(turn(NEUTRAL, sh(line, GREEN)), 'npm');
+    assert.equal(turn(CLAIM, sh(line, GREEN)).refused, true);
+  });
   for (const [name, after_] of [
     ['yarn', 'error Command failed with exit code 1.'], ['a linter in the same script', '/p/src/a.js\n  1:1  error  no-undef\n\n✖ 1 problem (1 error, 0 warnings)'],
     ['a compiler', "src/a.ts(1,1): error TS2304: Cannot find name 'x'."], ['a second suite', RED],
@@ -324,7 +334,7 @@ describe('what a script writes, and where', () => {
     }
     for (const dir of ['$PWD', '${PWD}', '$CLAUDE_PROJECT_DIR', '"$CLAUDE_PROJECT_DIR"']) assert.equal(only(sh(`echo 1 > ${dir}/src/a.js`, SILENT)).refused, true, dir);
     assert.equal(only(sh('echo 1 > $HOME/a.js', SILENT)).state, null, 'outside the project');
-    assert.equal(only(sh('for f in src/*.js; do sed -i "" s/a/b/ $f; done', SILENT)).state, 'not-verified', 'a file by a name is an edit, and which one is not known');
+    assert.equal(only(sh('for f in src/*.js; do sed -i "" s/a/b/ $f; done', SILENT)).refused, true, 'the pattern says which code it is, and nothing was run (fourth review, M1)');
   });
   test('a run made before the last edit is named as such, whatever hid its result', () => {
     const r = turn(CLAIM, sh('npm test; true', 'ok'), sh('git merge topic', SILENT));

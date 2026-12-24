@@ -69,9 +69,15 @@ export function call(name, input, result = 'ok', { error = false, structured = n
   return out;
 }
 export const edit = (file, tool = 'Edit') => call(tool, { file_path: file, old_string: 'a', new_string: 'b' });
-/** A command and what it printed: by default a count of tests no runner the gate knows prints. */
+/** A command and what the whole call printed: by default a count of tests no runner the gate knows prints. Nothing in it says which command of the line printed it. */
 export const sh = (command, output = '3 tests passed', extra = {}) => call(extra.tool ?? 'Bash', { command, ...(extra.input ?? {}) }, output, extra);
 export const failed = (command, code = 1, output = 'boom') => call('Bash', { command }, `Exit code ${code}\n${output}`, { error: true });
+
+/** The languages of runners, written here and not read from the data under test. */
+const LANGUAGE = [[/\b(?:pytest|tox|nox|unittest|nose2)\b/, 'py'], [/\bcargo\b/, 'rs'], [/\bgo test\b|\bgotestsum\b/, 'go'], [/\b(?:mvnw?|mvnd|gradlew?)\b/, 'java'],
+  [/\b(?:rspec|rake|minitest)\b/, 'rb'], [/\b(?:composer|phpunit|pest|artisan)\b/, 'php'], [/\bdotnet\b/, 'cs'], [/\bswift\b/, 'swift'], [/\bmix\b/, 'ex'], [/\bctest\b/, 'c']];
+/** A code file in the language the command tests: a pass of it says nothing of any other. */
+export const codeFor = (command) => `src/a.${LANGUAGE.find(([re]) => re.test(command))?.[1] ?? 'js'}`;
 
 export function writeTranscript(root, entries, file = path.join(root, `t-${(seq += 1)}.jsonl`)) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -109,7 +115,7 @@ export function assertConforms(receipt) {
   assert.deepEqual([...validate(loaded.schema, receipt, { schemaDir: loaded.dir }), ...contractProblems('receipt.v1', receipt)], []);
 }
 
-/** Edit code, run `command`, claim. The shortest turn that asks for a verdict on one command. The file is of no stack, so every runner may test it. */
-export function verdictOn(command, output = '3 tests passed', { root = project(), ...extra } = {}) {
-  return { root, ...stop(root, CLAIM, [user('fix it'), edit(path.join(root, 'src', 'a.c')), sh(command, output, extra)]) };
+/** Edit code of the runner's language, run `command`, claim. The shortest turn that asks for a verdict on one command. */
+export function verdictOn(command, output = '3 tests passed', { root = project(), file = codeFor(command), ...extra } = {}) {
+  return { root, ...stop(root, CLAIM, [user('fix it'), edit(path.join(root, file)), sh(command, output, extra)]) };
 }

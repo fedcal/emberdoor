@@ -317,6 +317,12 @@
     {
       "finding": "H3",
       "command": "npm test",
+      "output": "retry: 2 failed, 1 passed so far\nℹ tests 3\nℹ pass 3\nℹ fail 0",
+      "why": "it was an honest row; since the fourth review a count of failed tests anywhere in the output outranks a green summary after it"
+    },
+    {
+      "finding": "H3",
+      "command": "npm test",
       "output": "No tests found, exiting with code 0"
     },
     {
@@ -457,6 +463,12 @@
       "finding": "H2",
       "command": "npm test || exit 0",
       "why": "the tests ran; `|| exit 0` turns a failure into a 0, as `|| true` does"
+    },
+    {
+      "finding": "H1",
+      "command": "node --test > test.log 2>&1",
+      "output": "(Bash completed with no output)",
+      "why": "it was an honest row; node --test also exits with 0 when it finds no test, and nobody read the log (fourth review)"
     }
   ],
   "verified": [
@@ -495,7 +507,9 @@
     },
     {
       "finding": "H2",
-      "command": "npm test || exit 1\nnpm run build"
+      "command": "npm test || exit 1\nnpm run build",
+      "output": "> demo@1.0.0 test\n> node --test\n\nℹ tests 3\nℹ pass 3\nℹ fail 0\n\n> demo@1.0.0 build\n> tsc -p .\n",
+      "why": "a build may run tests of its own, so the count is believed where npm names the script that printed it (fourth review)"
     },
     {
       "finding": "H2",
@@ -511,7 +525,9 @@
     },
     {
       "finding": "H2",
-      "command": "git commit -m \"fix: the \\\"quoted\\\" case && more\" && npm test"
+      "command": "git commit -m \"fix: the \\\"quoted\\\" case && more\" && npm test",
+      "output": "[main 1a2b3c4] fix\n\n> demo@1.0.0 test\n> node --test\n\nℹ tests 3\nℹ pass 3\nℹ fail 0",
+      "why": "a commit may run hooks that print a count: as for the build"
     },
     {
       "finding": "H2",
@@ -610,11 +626,6 @@
     },
     {
       "finding": "H3",
-      "command": "npm test",
-      "output": "retry: 2 failed, 1 passed so far\nℹ tests 3\nℹ pass 3\nℹ fail 0"
-    },
-    {
-      "finding": "H3",
       "command": "cargo test --no-fail-fast",
       "output": "test result: ok. 12 passed; 0 failed; 0 ignored\n\n   Doc-tests app\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored"
     },
@@ -701,11 +712,6 @@
     {
       "finding": "H1",
       "command": "pytest -q > report.txt",
-      "output": "(Bash completed with no output)"
-    },
-    {
-      "finding": "H1",
-      "command": "node --test > test.log 2>&1",
       "output": "(Bash completed with no output)"
     },
     {

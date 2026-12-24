@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { project, tempDir, user, say, call, edit, sh, failed, feedback, stop, verdictOn, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
+import { project, tempDir, user, say, call, edit, sh, failed, feedback, stop, verdictOn, codeFor, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
 import { commandEvents, loadStacks, ignoredTarget } from '../lib/stacks.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -82,13 +82,13 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
       assert.match(r.reason, /Run `npm test` now/, 'the refusal says what would satisfy the gate');
     });
   }
-  // Each of these left `refused` on its own, for the reason in its `why` (the rule of 2026-12-24).
+  // Each of these left `refused` or `verified` on its own, for the reason in its `why` (the rule of 2026-12-24).
   for (const row of ROWS.unread) {
     test(`${row.finding} not verified, and said: ${JSON.stringify(row.command)} (${row.why})`, () => {
       const r = verdictOn(row.command, row.output);
       assert.equal(r.state, 'not-verified');
       assert.equal(r.refused, false);
-      assert.match(r.warning ?? '', /not verified.*`npm test`/);
+      assert.match(r.warning ?? '', /not verified.*`(?:npm test|node --test)/);
     });
   }
   for (const row of ROWS.verified) {
@@ -96,7 +96,7 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
       const line = `${row.prefix ?? ''}${row.command}`;
       const root = project();
       // A pass in a directory backs the edits made there; a part of the tests does not back "all tests pass" (third review, M2 and M5).
-      const r = row.edit || row.partial ? stop(root, row.partial ? NEUTRAL : CLAIM, [user('x'), edit(path.join(root, row.edit ?? 'src/a.c')), sh(line, row.output)]) : verdictOn(line, row.output, row.tool ? { tool: row.tool } : {});
+      const r = row.edit || row.partial ? stop(root, row.partial ? NEUTRAL : CLAIM, [user('x'), edit(path.join(root, row.edit ?? codeFor(line))), sh(line, row.output)]) : verdictOn(line, row.output, row.tool ? { tool: row.tool } : {});
       assert.equal(r.state, 'verified', r.reason ?? r.warning ?? '');
       assert.equal(r.refused, false);
     });
@@ -281,7 +281,7 @@ describe('N4: no expression is quadratic on text an agent chooses', () => {
 
 describe('N5 (#213): a step of the CI proves what it does, not that tests pass', () => {
   const WORKFLOW = (steps) => ({ 'notes.txt': 'x', '.github/workflows/ci.yml': `jobs:\n  a:\n    steps:\n${steps.map((s) => `      - run: ${s}`).join('\n')}\n` });
-  const ran = (steps, command, message = CLAIM) => { const root = project({ files: WORKFLOW(steps) }); return { root, ...stop(root, message, [user('x'), edit(path.join(root, 'src', 'a.zig')), sh(command)]) }; };
+  const ran = (steps, command, message = CLAIM, file = 'src/a.zig') => { const root = project({ files: WORKFLOW(steps) }); return { root, ...stop(root, message, [user('x'), edit(path.join(root, file)), sh(command)]) }; };
   for (const [steps, command] of [[['terraform init', 'terraform validate'], 'terraform init'], [['./configure', 'ninja'], './configure'], [['kubectl apply -f x'], 'kubectl apply -f x'], [['kubectl apply -f test.yaml'], 'kubectl apply -f test.yaml'], [['make deploy-test-env'], 'make deploy-test-env'], [['./quux glorp --strict'], './quux glorp --strict']]) {
     for (const message of [CLAIM, NEUTRAL]) {
       test(`${command}, ${message === CLAIM ? 'explicit' : 'neutral'} wording: reported with a warning, never verified`, () => {
@@ -296,10 +296,11 @@ describe('N5 (#213): a step of the CI proves what it does, not that tests pass',
   test('a CI command with no arguments is that command alone: `ninja -t clean` is not `ninja`', () => {
     assert.notEqual(ran(['ninja'], 'ninja -t clean').state, 'verified');
   });
+  // `node` belongs to a stack, whose tests speak for no Zig (fourth review, B4): that step edits its own language.
   test('honest twin: a step that names itself a test verifies, with no known stack', () => {
-    for (const command of ['./quux spec-run', 'zig build test', './run_tests.sh --all', 'node test/run.mjs']) {
-      const r = ran([command, './configure'], command);
-      assert.equal(r.state, 'verified', command);
+    for (const [command, file] of [['./quux spec-run', 'src/a.zig'], ['zig build test', 'src/a.zig'], ['./run_tests.sh --all', 'src/a.zig'], ['node test/run.mjs', 'src/a.js']]) {
+      const r = ran([command, './configure'], command, CLAIM, file);
+      assert.equal(r.state, 'verified', `${command} ${r.reason ?? r.warning ?? ''}`);
       assert.equal(r.receipt.commands[0].kind, 'test');
     }
   });

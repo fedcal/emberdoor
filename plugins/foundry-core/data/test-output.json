@@ -1,0 +1,48 @@
+{
+  "_": "What the output of a test run says in the words of any tool (ROADMAP M94, fourth review). data/stacks.json holds the summaries of the runners the gate knows by name; this file holds what is read whatever the runner is. failures: a line that says a test or a step failed; it outranks any count and an exit code of 0. Lines that name a passing test are left out first. A pattern must not match an ordinary log line: `2 failed to connect` is not a failed test. failuresAsWritten: the same, in capital letters only. noTestRan: a sentence by which a tool says it ran none; only a known summary that counts passed tests outranks it. unchanged: tests that passed earlier and were not run on this tree. testsRan: more lines that count tests that passed, beside those of data/stacks.json. passingLine: a line that names one passing test. mustShow: runners that exit with 0 when they find no test, so their output has to show one. failsWithoutTests: runners that exit with an error when they find none, so 0 says that tests ran even where their output went to a file. languages: the file extensions a runner speaks for when its stack names none. neutralFormats and neutralNames: settings and data, which are of no language, so any test of the project may speak for them. A file of any other kind that no stack lists is not covered by the tests of a stack that has its own languages. Patterns are read line by line (flag m); failures, noTestRan and unchanged in any letter case (flag i).",
+  "version": 1,
+  "passingLine": "^[ \\t]*(?:[✔✓√▶]|ok \\d{1,9}\\b|PASS\\b|test \\S{1,300} \\.\\.\\. ok\\b).*$",
+  "failures": [
+    "^[ \\t]*not ok \\d{1,9}\\b(?![^\\n]{0,400}# (?:TODO|SKIP))",
+    "^[ \\t]*FAILED \\(",
+    "^[ \\t]*--- FAIL:",
+    "\\b(?:failed|failures?|failing|errors)[ \\t]{0,4}[:=][ \\t]{0,8}[1-9]",
+    "\\bError [1-9]\\d{0,3} \\(ignored\\)",
+    "^make(?:\\[\\d{1,3}\\])?: \\*\\*\\*",
+    "^npm (?:ERR!|error)",
+    "\\bELIFECYCLE\\b",
+    "\\b[1-9]\\d{0,8} tests? (?:did not|could not|timed out|crashed|aborted)\\b",
+    "^[ \\t]*(?:Test Suites|Test Files|Tests|Snapshots):?[ \\t][^\\n]{0,120}\\b[1-9]\\d{0,8} (?:failed|broken)",
+    "(?<![\\w.:-])[1-9]\\d{0,8} (?:(?:tests?|specs?|examples?|scenarios?|suites?|assertions?|files?|steps?) )?(?:failed|failing|failures?|errors?|broken)[ \\t]{0,4}(?=[,;.)\\]]|$|in [\\d.]{1,12} ?m?s)",
+    "^[^\\n]{0,40}\\bBUILD FAIL"
+  ],
+  "failuresAsWritten": [
+    "^[ \\t]*(?:FAIL|FAILED)\\b(?! to\\b)"
+  ],
+  "noTestRan": [
+    "\\bNo tests to run\\b",
+    "\\[no test files\\][ \\t]*$",
+    "^No tests (?:were )?(?:found|ran|run|executed)\\b",
+    "^There (?:are|were) no tests\\b",
+    "^[ \\t]*No tasks were executed\\b",
+    "^[ \\t]*0 tests? (?:found|ran|run|executed)\\b",
+    "^No test is available\\b",
+    "^No test matches\\b",
+    "^1\\.\\.0\\b",
+    "(?<![\\s\\S])(?![\\s\\S]*^> Task \\S{0,200}test(?: UP-TO-DATE| FROM-CACHE)?$)[\\s\\S]*^> Task \\S{0,200}test NO-SOURCE"
+  ],
+  "unchanged": [
+    "(?<![\\s\\S])(?![\\s\\S]*^> Task \\S{0,200}test$)[\\s\\S]*^> Task \\S{0,200}test (?:UP-TO-DATE|FROM-CACHE)$"
+  ],
+  "testsRan": [
+    "^[1-9]\\d{0,8} (?:run|test|example|scenario|doctests?|propert(?:y|ies)), [^\\n]{0,80}\\b0 failures",
+    "^//\\S{1,300}[ \\t]{1,200}(?:\\(cached\\) )?PASSED\\b",
+    "^Executed \\d{1,9} out of [1-9]\\d{0,8} tests?: [1-9]\\d{0,8} tests? pass(?:es)?\\b",
+    "\\bsucceeded: [1-9]\\d{0,8}\\b"
+  ],
+  "mustShow": ["bazel", "bazelisk", "ctest", "mix", "swift", "dotnet"],
+  "failsWithoutTests": ["pytest", "jest", "vitest"],
+  "languages": { "ctest": ["c", "cc", "cpp", "cxx", "c++", "h", "hh", "hpp", "hxx", "inl", "ipp", "cu", "m", "mm", "s", "f", "f90", "cmake"] },
+  "neutralFormats": ["json", "json5", "jsonc", "yaml", "yml", "toml", "xml", "ini", "cfg", "conf", "env", "properties", "plist", "lock", "txt", "snap", "map", "mod", "sum", "gemspec", "gradle", "csproj", "fsproj", "vbproj", "sln", "props", "targets"],
+  "neutralNames": ["gemfile", "rakefile", "podfile", "pipfile"]
+}

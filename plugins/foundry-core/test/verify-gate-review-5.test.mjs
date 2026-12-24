@@ -105,7 +105,8 @@ describe('B2: a pass clears a failure only for the same tool in the same directo
 describe('B3: a summary is the test run\'s only when nothing unknown shares its line', () => {
   const NEIGHBOURS = ['npm run unit', 'npm run anything', 'make unit', './scripts/unit.sh', 'node scripts/run-unit.mjs', 'npx tool', 'git log -1 --format=%b', 'git notes show', 'zcat a.gz', 'pbpaste', 'act', 'git stash show', 'git tag -l --format=x', 'mvn verify'];
   for (const n of NEIGHBOURS) {
-    test(`npm test | tail; ${n}`, () => warned(turn(CLAIM, sh(`npm test 2>&1 | tail -3; ${n}`, `    at a.js:3\n${GREEN}`)), /npm test/));
+    // `mvn verify` runs tests itself: the warning may name it, whose output shows none of its own.
+    test(`npm test | tail; ${n}`, () => warned(turn(CLAIM, sh(`npm test 2>&1 | tail -3; ${n}`, `    at a.js:3\n${GREEN}`)), n === 'mvn verify' ? /npm test|mvn verify/ : /npm test/));
   }
   test('before it, too', () => warned(turn(CLAIM, sh('npm run unit; npm test 2>&1 | tail -3', `${GREEN}\n    at a.js:3`))));
   test('holds: commands that cannot print one leave it credited', () => {
@@ -134,11 +135,12 @@ describe('B4: what the line prints after the tests is read', () => {
     warned(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"', 'EXIT 0')), /shows no test that ran/);
     refused(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"; cat t.log', `EXIT 0\n${summary(0)}`)));
   });
+  // The outputs show a test, so that only the code printed by something else keeps them from being verified (fourth review).
   test('the code of something else says nothing for the tests', () => {
-    warned(turn(CLAIM, sh('npm test 2>&1 | tail -3; echo "rc=$?"', 'x\nrc=0')));
-    warned(turn(CLAIM, sh('npm test 2>&1 | tail -3; true; echo "rc=$?"', 'x\nrc=0')));
-    warned(turn(CLAIM, sh('npm test 2>&1 | tail -3; echo "rc=${PIPESTATUS[1]}"', 'x\nrc=0')));
-    warned(turn(CLAIM, sh('npm test | tail -3; echo "rc=${PIPESTATUS[0]}"', 'rc=0\nrc=1')));
+    warned(turn(CLAIM, sh('npm test 2>&1 | tail -3; echo "rc=$?"', '3 tests passed\nrc=0')));
+    warned(turn(CLAIM, sh('npm test 2>&1 | tail -3; true; echo "rc=$?"', '3 tests passed\nrc=0')));
+    warned(turn(CLAIM, sh('npm test 2>&1 | tail -3; echo "rc=${PIPESTATUS[1]}"', '3 tests passed\nrc=0')));
+    warned(turn(CLAIM, sh('npm test | tail -3; echo "rc=${PIPESTATUS[0]}"', 'rc=0\n3 tests passed\nrc=1')));
   });
   test('the end of a run over several packages is the end of the last one', () => {
     warned(turn(CLAIM, sh('npm test --workspaces 2>&1 | tail -10', GREEN)));
@@ -158,9 +160,10 @@ describe('B5: naming main or the CI switches nothing off', () => {
   test('a claim with no run is refused', () => {
     for (const m of ['All tests pass. Merged on main.', 'All tests pass. The branch is on main.', 'The build is green. CI is next: see the last run.', 'All tests pass on main.']) refused(bare(m), /no .* command ran/);
   });
-  test('M6: work said to be done, with nothing edited and nothing run, is said aloud', () => {
-    warned(bare(DONE));
-    warned(bare(DONE, sh('python3 fix.py', SILENT)));
+  // A warning was not enough: the gate before M94 refused this wording with nothing run (fourth review).
+  test('M6: work said to be done, with nothing edited and nothing run, is refused', () => {
+    refused(bare(DONE), /no edit and no check/);
+    refused(bare(DONE, sh('python3 fix.py', SILENT)));
   });
 });
 
