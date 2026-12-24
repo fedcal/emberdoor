@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 
 ## Progress
 
-87 of 1007 exit-criteria boxes are ticked (9%).
+97 of 1007 exit-criteria boxes are ticked (10%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -42,7 +42,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.8 Phase 6: Stabilisation | 0 | 5 | 0% | 0 / 5 |
 | 5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0) | 1 | 9 | 11% | — |
 | 5.10 1.0.0: Declare stability | 0 | 6 | 0% | — |
-| 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 8 | 93 | 9% | 8 / 88 |
+| 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 18 | 93 | 19% | 18 / 88 |
 | 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 7 | 192 | 4% | 7 / 192 |
 | 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134) | 0 | 138 | 0% | 0 / 138 |
 | 5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136) | 0 | 10 | 0% | 0 / 10 |
@@ -53,7 +53,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 85 | 0% | 0 / 85 |
 | 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 50 | 0% | 0 / 50 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
-| **All of section 5** | **87** | **1007** | **9%** | **81 / 950** |
+| **All of section 5** | **97** | **1007** | **10%** | **91 / 950** |
 
 ## Being worked on now
 
@@ -225,18 +225,18 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)
 
-10 milestones; 8 of 88 milestone boxes ticked.
+10 milestones; 18 of 88 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="m82"></a>**M82** | Shell writes judged by the same rules as Write/Edit | in progress, 6 of 7 | current work | the first Track V patch (Q130, answered: it is in the release numbered `0.3.0`, D46) | [M05](#m05) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M82+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m82--shell-writes-judged-by-the-same-rules-as-writeedit--target-the-first-track-v-patch-q130-answered-it-is-in-the-release-numbered-030-d46) |
-| <a id="m83"></a>**M83** | Rule-enforcement proof | not started, 0 of 9 | current work | the second Track V patch | [M82](#m82) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M83+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m83--rule-enforcement-proof--target-the-second-track-v-patch) |
+| <a id="m83"></a>**M83** | Rule-enforcement proof | in progress, 1 of 9 | current work | the second Track V patch | [M82](#m82) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M83+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m83--rule-enforcement-proof--target-the-second-track-v-patch) |
 | <a id="m84"></a>**M84** | Outcome eval at about 50 items, run | not started, 0 of 24 | current work | the third Track V patch | [M82](#m82) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M84+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m84--outcome-eval-at-about-50-items-run--target-the-third-track-v-patch) |
-| <a id="m85"></a>**M85** | First gate in five minutes, on three operating systems | not started, 0 of 6 | current work | the fourth Track V patch | [M04](#m04) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M85+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m85--first-gate-in-five-minutes-on-three-operating-systems--target-the-fourth-track-v-patch) |
+| <a id="m85"></a>**M85** | First gate in five minutes, on three operating systems | in progress, 1 of 6 | current work | the fourth Track V patch | [M04](#m04) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M85+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m85--first-gate-in-five-minutes-on-three-operating-systems--target-the-fourth-track-v-patch) |
 | <a id="m86"></a>**M86** | Thirty-second demo | not started, 0 of 3 | current work | the fifth Track V patch | [M83](#m83), [M85](#m85) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M86+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m86--thirty-second-demo--target-the-fifth-track-v-patch) |
 | <a id="m87"></a>**M87** | Interview kit and tester kit | in progress, 2 of 4 | current work | the sixth Track V patch | [M85](#m85) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M87+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m87--interview-kit-and-tester-kit--target-the-sixth-track-v-patch) |
-| <a id="m88"></a>**M88** | Foundry's own token overhead, budgeted and measured | not started, 0 of 13 | current work | the seventh Track V patch | [M69](#m69), [M84](#m84) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M88+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m88--foundrys-own-token-overhead-budgeted-and-measured--target-the-seventh-track-v-patch) |
-| <a id="m89"></a>**M89** | Published limits | not started, 0 of 7 | current work | the eighth Track V patch | [M82](#m82) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M89+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m89--published-limits--target-the-eighth-track-v-patch) |
+| <a id="m88"></a>**M88** | Foundry's own token overhead, budgeted and measured | in progress, 4 of 13 | current work | the seventh Track V patch | [M69](#m69), [M84](#m84) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M88+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m88--foundrys-own-token-overhead-budgeted-and-measured--target-the-seventh-track-v-patch) |
+| <a id="m89"></a>**M89** | Published limits | in progress, 4 of 7 | current work | the eighth Track V patch | [M82](#m82) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M89+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m89--published-limits--target-the-eighth-track-v-patch) |
 | <a id="m90"></a>**M90** | Home page: the mission leads, the proof follows, every department is shown (D30) | not started, 0 of 8 | current work | the ninth Track V patch | [M82](#m82), [M83](#m83) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M90+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m90--home-page-the-mission-leads-the-proof-follows-every-department-is-shown-d30--target-the-ninth-track-v-patch) |
 | <a id="m91"></a>**M91** | Launch | not started, 0 of 7 | current work | the tenth Track V patch | [M83](#m83), [M84](#m84), [M85](#m85), [M86](#m86), [M87](#m87), [M88](#m88), [M89](#m89), [M90](#m90), `V1`, `V2`, `V3`, `V5` | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M91+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m91--launch--target-the-tenth-track-v-patch) |
 
