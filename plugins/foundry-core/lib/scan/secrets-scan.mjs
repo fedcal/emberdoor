@@ -32,7 +32,7 @@ export function scanSecrets(ctx, text, at, { numbered = true } = {}) {
   for (const [line, offset, piece] of pieces(text)) {
     for (const s of detectors) {
       s.re.lastIndex = 0;
-      for (let m = s.re.exec(piece); m && s.seen.size < 20; m = s.re.exec(piece)) {
+      for (let m = s.re.exec(piece); m && s.seen.size < 200; m = s.re.exec(piece)) {
         const where = `${line}:${offset + m.index}`;
         if (s.seen.has(where) || DOCUMENTED_EXAMPLES.some((x) => m[0].includes(x))) continue;
         if (s.id === 'connection-string' && harmlessUrl(m[0], piece.slice(m.index + m[0].length))) continue;
@@ -65,7 +65,10 @@ export function scanParsed(ctx, value, raw, at) {
   const strings = [];
   const walk = (v, depth) => {
     if (typeof v === 'string') strings.push(v);
-    else if (v && typeof v === 'object' && depth < 12) Object.values(v).forEach((x) => walk(x, depth + 1));
+    else if (v && typeof v === 'object') {
+      if (depth >= 12) ctx.cnm(at, 'values nested too deeply to search');
+      else Object.values(v).forEach((x) => walk(x, depth + 1));
+    }
   };
   walk(value, 0);
   scanSecrets(ctx, strings.join('\n'), at, { numbered: false });

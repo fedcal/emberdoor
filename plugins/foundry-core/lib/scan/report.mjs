@@ -5,6 +5,13 @@ import { SEVERITIES } from './limits.mjs';
 const VERSION = JSON.parse(fs.readFileSync(new URL('../../.claude-plugin/plugin.json', import.meta.url), 'utf8')).version;
 const rank = (s) => SEVERITIES.indexOf(s);
 const RUNNING = new Set(['active', 'project-local', 'plugin-installed', 'plugin-manifest', 'hook-code']);
+/** Said beside a clean verdict: what no rule here looks for. */
+export const NOT_COVERED = Object.freeze([
+  'instructions written in ordinary words, in any language',
+  'encoded or disguised commands beyond the shapes of --list-rules',
+  'persistence, destruction and weakened settings beyond the few shapes listed',
+  'what an MCP server, a package or a program does',
+]);
 const order = (a, b) => rank(a.severity) - rank(b.severity)
   || [a.ruleId, a.layer, a.path].join('\0').localeCompare([b.ruleId, b.layer, b.path].join('\0'), 'en')
   || (a.line ?? 0) - (b.line ?? 0) || a.fingerprint.localeCompare(b.fingerprint, 'en');
@@ -36,7 +43,7 @@ function statusOf(f, rule, { failOn, failOnTemplates, triage }) {
 
 const tally = (items, key) => Object.fromEntries([...new Set(items.map(key))].sort().map((k) => [k, items.filter((i) => key(i) === k).length]));
 
-export function buildReport({ o, today, preset = null, effective = null, results = null, triage = null, failOn = 'high', stopped = null }) {
+export function buildReport({ o, today, preset = null, effective = null, results = null, triage = null, failOn = 'high', ledger = null, stopped = null }) {
   const base = {
     tool: { name: 'foundry-scan', version: VERSION },
     scannedAt: new Date().toISOString(),
@@ -55,13 +62,16 @@ export function buildReport({ o, today, preset = null, effective = null, results
   const violations = findings.filter((f) => f.status === 'violation').length;
   const exitCode = violations ? 1 : results.couldNotMeasure.length ? 2 : 0;
   const open = findings.filter((f) => (f.status === 'advisory' || f.status === 'review') && f.severity !== 'info');
-  const verdict = violations ? 'fail' : exitCode === 2 ? 'could-not-measure' : open.length ? 'warn' : 'pass';
+  const inExamples = findings.some((f) => f.status === 'not-running' && rank(f.severity) <= rank('high'));
+  const verdict = violations ? 'fail' : exitCode === 2 ? 'could-not-measure' : open.length || inExamples ? 'warn' : 'no-known-pattern';
   return {
     ...base,
     layers: results.layers,
     rules: { preset, effective: [...effective.rules.keys()].sort(), disabled: effective.disabled, regraded: effective.regraded },
     findings,
     couldNotMeasure: results.couldNotMeasure,
+    ledger,
+    notCovered: NOT_COVERED,
     defences: results.defences,
     notes: results.notes,
     counts: { bySeverity: tally(findings, (f) => f.severity), byStatus: tally(findings, (f) => f.status) },

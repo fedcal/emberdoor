@@ -20,7 +20,7 @@ export const pieces = (text) => {
 };
 const MAX_DEPTH = 3;
 
-const EXT = { js: 'js', mjs: 'js', cjs: 'js', ts: 'js', py: 'py', sh: 'sh', bash: 'sh', zsh: 'sh', ps1: 'pwsh', cmd: 'pwsh', bat: 'pwsh' };
+const EXT = { js: 'js', mjs: 'js', cjs: 'js', ts: 'js', jsx: 'js', mts: 'js', cts: 'js', tsx: 'js', py: 'py', sh: 'sh', bash: 'sh', zsh: 'sh', ps1: 'pwsh', psm1: 'pwsh', cmd: 'pwsh', bat: 'pwsh' };
 
 /** 'sh' | 'pwsh' | 'js' | 'py' | 'other', from the name and the `#!` line. */
 export function languageOf(file, text) {

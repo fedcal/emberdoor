@@ -30,30 +30,27 @@ export const safe = (text, max = 160) => {
   return out.length <= max ? out : [...out.slice(0, max * 2)].slice(0, max).join('');
 };
 
-/* Linear shapes of a secret held in a secret's place, for content that is about to be hashed. */
-const PLACED = [
-  [/(:\/\/[^\s/:@"']{0,200}:)[^\s/@"']{1,200}@/g, '$1@'],
-  [/(:\/\/)[^\s/:@"']{16,200}@/g, '$1@'],
-  [/\b(Bearer|Basic)\s{1,5}[^\s"']{1,2000}/g, '$1'],
-  [/(\s(?:-u|--user)(?:\s{1,5}|=)["']?[^\s:"']{1,100}:)[^\s"']{1,200}/g, '$1'],
-  [/(--?(?:token|password|passwd|secret|api-?key|auth|key)(?:\s{1,5}|=))[^\s"']{1,500}/gi, '$1'],
-  [/((?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|ACCESS_KEY|PRIVATE_KEY|CREDENTIALS?)["']?\s{0,3}[=:]\s{0,3})("[^"\n]{0,500}"|'[^'\n]{0,500}'|[^\s"',;}]{1,500})/gi, '$1'],
-];
+/** A value that could carry a command is hashed as it is, whatever it looks like. */
+const INERT = /^[A-Za-z0-9_+=.~/:@-]*$/;
+const URL_PASSWORD = /(:\/\/[^\s/:@"'$`(]{0,200}:)([A-Za-z0-9_+=.~-]{1,200})@/g;
 
 /**
- * `text` without the values a digest must not carry: a hash over a short secret and otherwise
- * guessable text can be searched back to the secret.
+ * `text` without what a digest must not carry: a value a credential detector recognises, and a
+ * literal password in a URL. Nothing else is blanked, so that any other change changes the
+ * digest; a short secret written another way is therefore part of it.
  */
 export function maskSecrets(text) {
   let out = String(text);
   const found = new Set();
-  for (let i = 0; i < out.length && found.size < 200; i += 1_500) {
+  for (let i = 0; i < out.length; i += 1_500) {
     const piece = out.slice(i, i + 2_000);
-    for (const s of GLOBAL_SECRETS) for (const m of piece.matchAll(s.re)) found.add(m[0]);
+    for (const s of GLOBAL_SECRETS) {
+      if (s.id === 'connection-string') continue;
+      for (const m of piece.matchAll(s.re)) if (INERT.test(m[0].replace(/[\s"']/g, ''))) found.add(m[0]);
+    }
   }
   for (const value of found) out = out.split(value).join(REDACTED);
-  for (const [re, to] of PLACED) out = out.replace(re, to);
-  return out;
+  return out.replace(URL_PASSWORD, '$1@');
 }
 
 /** A permission rule as tool and first word only: the rest of a rule can carry anything. */

@@ -46,6 +46,13 @@ export function toText(report) {
   if (absent.length) out.push('', `Layers not present: ${absent.map((l) => l.layer).join(', ')}`);
   if (report.defences.length) out.push('', 'Defences seen (they change no severity)', ...report.defences.map((d) => `  ${d}`));
   if (report.notes.length) out.push('', 'Notes', ...report.notes.map((n) => `  ${n}`));
-  out.push('', `verdict: ${report.verdict} (exit ${report.exitCode})${weakened(report)}`);
+  if (report.ledger) {
+    const { judged, notJudged, notRead, notJudgedKinds } = report.ledger;
+    const kinds = Object.entries(notJudgedKinds).map(([k, n]) => `${k} ${n}`).join(', ');
+    out.push('', `Files and references: ${judged} judged, ${notJudged} not judged, ${notRead} not read${kinds ? ` (not judged: ${kinds})` : ''}`);
+    out.push('No rule covers:', ...report.notCovered.map((k) => `  ${k}`));
+  }
+  const words = report.verdict === 'no-known-pattern' ? 'no known pattern found, which does not say the tree is safe' : report.verdict;
+  out.push('', `verdict: ${words} (exit ${report.exitCode})${weakened(report)}`);
   return `${out.join('\n')}\n`;
 }

@@ -50,8 +50,12 @@ export function readBounded(file, base, max = LIMITS.fileBytes) {
     if (!st.isFile()) return { status: 'cnm', reason: 'is not a regular file' };
     if (st.size > max) return { status: 'cnm', reason: `is larger than ${max} bytes; not read` };
     fd = fs.openSync(real, 'r');
-    const buffer = Buffer.alloc(st.size);
-    const read = fs.readSync(fd, buffer, 0, st.size, 0);
+    // One byte more than expected: a file that grew or changed while being read was not read.
+    const buffer = Buffer.alloc(st.size + 1);
+    let read = 0;
+    for (let n = 1; n > 0 && read < buffer.length; read += n) n = fs.readSync(fd, buffer, read, buffer.length - read, read);
+    const after = fs.fstatSync(fd);
+    if (read !== st.size || after.size !== st.size || after.mtimeMs !== st.mtimeMs) return { status: 'cnm', reason: 'changed while it was being read' };
     return { status: 'ok', buffer: buffer.subarray(0, read), mode: st.mode };
   } catch (e) {
     return { status: 'cnm', reason: `cannot be read (${e.code || 'error'})` };

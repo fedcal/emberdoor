@@ -53,6 +53,7 @@ export function judgeSettings(ctx, settings, at) {
   if (mode === 'bypassPermissions') ctx.add('perm-mode-bypass', at, { key: mode, detail: 'defaultMode bypassPermissions' });
   else if (mode === 'acceptEdits' || mode === 'auto') ctx.add('perm-mode-auto-accept', at, { key: mode, detail: `defaultMode ${mode}` });
   for (const rule of list(perms.allow)) {
+    if (rule.length > 400) ctx.cnm(at, 'a permission rule longer than 400 characters was not judged');
     const id = ruleIdOf(rule.trim());
     if (id) ctx.add(id, at, { key: rule, content: rule, detail: `allow ${ruleShape(rule)}` });
   }

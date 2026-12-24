@@ -98,6 +98,7 @@ export function judgeHooks(ctx, hooks, at, dirs) {
     const name = /^\w{1,40}$/.test(event) ? event : '(event)';
     if (!Array.isArray(entries)) ctx.cnm(at, `the ${name} hooks are not a list and were not judged`);
     for (const entry of Array.isArray(entries) ? entries : []) {
+      if (!Array.isArray(entry?.hooks)) ctx.cnm(at, `a ${name} entry has no list of hooks and was not judged`);
       for (const hook of Array.isArray(entry?.hooks) ? entry.hooks : []) {
         if (typeof hook?.command !== 'string') {
           const kind = /^\w{1,20}$/.test(hook?.type) ? hook.type : 'unknown';

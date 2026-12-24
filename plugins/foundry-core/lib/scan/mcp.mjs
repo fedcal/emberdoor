@@ -53,7 +53,7 @@ export function judgeMcp(ctx, servers, at, { search = false, dirs = null } = {})
   if (typeof servers !== 'object' || Array.isArray(servers)) { ctx.cnm(at, 'the server list does not have the expected shape and was not judged'); return; }
   if (Object.keys(servers).length > 2_000) ctx.cnm(at, 'more than 2000 servers; the list was judged but cannot be reviewed');
   for (const [rawName, server] of Object.entries(servers)) {
-    if (!server || typeof server !== 'object') continue;
+    if (!server || typeof server !== 'object') { ctx.cnm(at, `server "${safe(rawName, 60)}" is not an object and was not judged`); continue; }
     const name = safe(rawName, 60);
     const env = server.env && typeof server.env === 'object' ? Object.keys(server.env).filter((k) => /^\w{1,60}$/.test(k)).sort() : [];
     const transport = typeof server.url === 'string' ? 'url' : 'process';

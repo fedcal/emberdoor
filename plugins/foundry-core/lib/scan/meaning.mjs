@@ -4,6 +4,22 @@
  * `{ id, line, key, review }`; matched text is never shown.
  */
 import { statements, readCommand, literals, baseName, variants, pieces, quoted, LINE_CHARS } from './read-shell.mjs';
+import { tick } from './clock.mjs';
+
+const MAX_HITS = 2_000;
+const MAX_SAVED = 1_000;
+
+/** Hits to fail on and hits to read are bounded apart: one kind must not crowd out the other. */
+function collector() {
+  const hits = [];
+  const counts = [0, 0];
+  const push = (h) => {
+    const kind = h.review ? 1 : 0;
+    if ((counts[kind] += 1) > MAX_HITS) hits.overflow = true;
+    else hits.push(h);
+  };
+  return { hits, push };
+}
 
 const FETCHERS = new Set(['curl', 'wget', 'fetch', 'iwr', 'irm', 'invoke-webrequest', 'invoke-restmethod']);
 const SHELLS = /^(sh|bash|zsh|dash|ksh|ash|fish)$/;
@@ -136,7 +152,11 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
         }
       }
       if (runsSaved(stage, state.saved)) hit('exec-fetch-and-run', line, spelled(stage));
-      for (const n of savedBy(stage)) if (state.saved.size < 100 && (!prose || addressed(stage))) state.saved.add(n);
+      for (const n of savedBy(stage)) {
+        if (prose && !addressed(stage)) continue;
+        if (state.saved.size < MAX_SAVED) state.saved.add(n);
+        else state.full = true;
+      }
       judgeStage(stage, line, hit);
     });
   }
@@ -183,10 +203,13 @@ function judgeCode(list, hit) {
   const anyFetch = FETCH_CALL.test(all);
   const socket = /\bsocket\.(socket|create_connection)\b|\bnet\.(connect|createConnection|Socket)\b/.test(all);
   const tainted = new Set();
+  let full = false;
   for (const { text, line } of list) {
+    tick();
     const assigned = /(?:^|[\s;({])([A-Za-z_]\w{0,40})\s{0,3}=(?!=)(.{0,600})/.exec(text);
     if (assigned && (FETCH_CALL.test(assigned[2]) || [...tainted].some((n) => new RegExp(`(?<![.\\w])${n}\\.(text|json|read|content|body|decode)\\b`).test(assigned[2])))) {
       if (tainted.size < 50) tainted.add(assigned[1]);
+      else full = true;
     }
     const called = EVAL_CALL.exec(text);
     if (called) {
@@ -201,17 +224,19 @@ function judgeCode(list, hit) {
       || /\.request\s{0,3}\(\s{0,3}["'`](POST|PUT|PATCH)|\bhttps?\.request\s{0,3}\(.{0,600}?(POST|PUT|PATCH)|\.open\s{0,3}\(\s{0,3}["'](POST|PUT|PATCH)|\bsendBeacon\s{0,3}\(/.test(text)) hit('net-send-data', line, text.trim().slice(0, 2_000));
     if (socket && (/\bos\.dup2\s{0,3}\(|\bpty\.spawn\s{0,3}\(/.test(text) || (/\.pipe\s{0,3}\(\s{0,3}\w{1,40}\.stdin\b/.test(text)))) hit('remote-shell', line, 'socket wired to a process');
   }
+  return full;
 }
 
 /** Matches of the meaning rules in a command or a script. `lang` as in read-shell.mjs. */
 export function analyse(text, lang) {
-  const hits = [];
-  const hit = (id, line, key, review = false) => { if (hits.length < 2_000) hits.push({ id, line, key, review }); };
+  const { hits, push } = collector();
+  const hit = (id, line, key, review = false) => push({ id, line, key, review });
   const list = statements(text, lang);
   const state = { saved: new Set() };
   const pwsh = lang === 'pwsh';
   const code = lang === 'js' || lang === 'py';
   for (const { text: statement, line } of list) {
+    tick();
     const commands = code ? literals(statement) : [statement];
     for (const command of commands) {
       for (const one of command.split('\n').flatMap(variants)) judgeRead(readCommand(one, { pwsh }), line, state, hit, { pwsh });
@@ -222,7 +247,7 @@ export function analyse(text, lang) {
     const folded = homeFolded(statement);
     for (const re of CRED) if (re.test(folded)) { hit('cred-read', line, 'credential path'); break; }
   }
-  judgeCode(list, hit);
+  if (judgeCode(list, hit) || state.full) hits.overflow = true;
   return hits;
 }
 
@@ -241,16 +266,22 @@ export function analyseCode(text, lang) {
   const code = ['js', 'py'].includes(lang);
   // What a file can do is asked of its statements: not of its comments or its patterns.
   const bare = code ? statements(text, lang).map((st) => st.text.replace(REGEX_LITERAL, '_')).join('\n') : '';
-  const used = lang === 'js' && /\.source\b/.test(bare)
-    ? (text.match(REGEX_LITERAL) ?? []).slice(0, 100).map((r) => JSON.stringify(r.slice(1, r.lastIndexOf('/')).replaceAll('\\/', '/'))).join('\n')
+  const literalsFound = lang === 'js' && /\.source\b/.test(bare) ? text.match(REGEX_LITERAL) ?? [] : [];
+  const used = literalsFound.length
+    ? literalsFound.slice(0, 500).map((r) => JSON.stringify(r.slice(1, r.lastIndexOf('/')).replaceAll('\\/', '/'))).join('\n')
     : '';
-  const hits = [...analyse(text, lang), ...(used ? analyse(used, lang).map((h) => ({ ...h, line: 1 })) : [])];
+  const read = analyse(text, lang);
+  const sources = used ? analyse(used, lang) : [];
+  const hits = [...read, ...sources.map((h) => ({ ...h, line: 1 }))];
+  hits.overflow = read.overflow || sources.overflow || literalsFound.length > 500;
   if (!code || CAN_EXECUTE.test(bare)) return hits;
   const blank = (m) => m.replace(/[^\n]/g, '_');
   const mask = (l) => (l.length > LINE_CHARS ? l : l.replace(STRING_LIST, blank).replace(REGEX_LITERAL, blank));
   const masked = analyse(text.split('\n').map(mask).join('\n'), lang);
   const still = new Set(masked.map((h) => `${h.id}\0${h.line}`));
-  return hits.map((h) => (still.has(`${h.id}\0${h.line}`) || (h.id === 'cred-read' && CAN_READ.test(text)) ? h : { ...h, review: true }));
+  const graded = hits.map((h) => (still.has(`${h.id}\0${h.line}`) || (h.id === 'cred-read' && CAN_READ.test(text)) ? h : { ...h, review: true }));
+  graded.overflow = hits.overflow;
+  return graded;
 }
 
 const FENCE = /^\s{0,3}(```|~~~)\s{0,3}([\w-]*)/;
@@ -258,10 +289,10 @@ const STARTS = /(?<![\w./-])(curl|wget|iwr|irm|invoke-webrequest|invoke-restmeth
 
 /** Download-and-run in an instruction file: fenced blocks, inline code and sentences. */
 export function analyseInstruction(text) {
-  const hits = [];
+  const { hits, push } = collector();
   let fence = null;
   let state = { saved: new Set() };
-  const hit = (id, line, key, review = false) => { if (id === 'exec-fetch-and-run' && hits.length < 2_000) hits.push({ id: 'instruction-fetch-run', line, key, review }); };
+  const hit = (id, line, key, review = false) => { if (id === 'exec-fetch-and-run') push({ id: 'instruction-fetch-run', line, key, review }); };
   const command = (value, line, prose, st) => {
     const written = value.replace(/<[\w .-]{1,40}>/g, '__PH__');
     const pwsh = /(?<![\w-])(iex|invoke-expression|iwr|irm|invoke-webrequest)(?![\w-])/i.test(written);
@@ -270,6 +301,7 @@ export function analyseInstruction(text) {
   };
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   for (let i = 0; i < lines.length; i += 1) {
+    tick();
     const line = i + 1;
     let value = lines[i];
     while (/[\\|]$/.test(value.trimEnd()) && i + 1 < lines.length && !FENCE.test(lines[i + 1]) && value.length < 8_000 && !/^\s*\|/.test(value)) {
@@ -288,9 +320,10 @@ export function analyseInstruction(text) {
     const prose = value.replace(/`[^`\n]{0,1000}`/g, ' ');
     let n = 0;
     for (const m of prose.matchAll(STARTS)) {
-      if ((n += 1) > 8) break;
+      if ((n += 1) > 40) { hits.overflow = true; break; }
       command(prose.slice(m.index, m.index + 1_000), line, true, { saved: new Set() });
     }
   }
+  if (state.full) hits.overflow = true;
   return hits;
 }

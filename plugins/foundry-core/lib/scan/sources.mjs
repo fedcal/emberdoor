@@ -9,10 +9,15 @@ import { judgeMarketplaces } from './marketplaces.mjs';
 import { judgeInstruction } from './instructions.mjs';
 import { scanSecrets, scanParsed } from './secrets-scan.mjs';
 import { LIMITS } from './limits.mjs';
+import { followReferences } from './refs.mjs';
+import { LFS } from './scripts.mjs';
+import { TimeUp } from './clock.mjs';
+
+const MAX_IMPORTS = 500;
 
 /** A file whose shape breaks a rule is could-not-measure, never a crash or a pass. */
 export function guarded(ctx, at, judge) {
-  try { return judge(); } catch { ctx.cnm(at, 'could not be analysed'); return null; }
+  try { return judge(); } catch (e) { if (e instanceof TimeUp) throw e; ctx.cnm(at, 'could not be analysed'); return null; }
 }
 
 /** Text of a file, or null after recording why it is not there. */
@@ -20,6 +25,14 @@ export function readText(ctx, file, base, at, max = LIMITS.fileBytes) {
   const r = readBounded(file, base, max);
   if (r.status === 'ok') {
     const text = decode(r.buffer);
+    ctx.bytes += r.buffer.length;
+    if (ctx.bytes > LIMITS.totalBytes) {
+      ctx.ledger.notRead(file, at, 'lies beyond the byte limit');
+      ctx.cnm({ layer: at.layer, path: '.' }, `more than ${LIMITS.totalBytes} bytes to read; the rest was not analysed`);
+      return null;
+    }
+    if (text.startsWith(LFS)) ctx.ledger.notRead(file, at, 'is a Git LFS pointer; what it stands for was not scanned');
+    ctx.ledger.judged(file, at);
     if (!text.includes('\0')) { ctx.layer(at.layer, at.path, 'read'); return text; }
     ctx.cnm(at, 'holds NUL bytes; it was read without them');
     return text.replaceAll('\0', '');
@@ -27,6 +40,7 @@ export function readText(ctx, file, base, at, max = LIMITS.fileBytes) {
   if (r.status === 'absent') return null;
   if (r.status === 'escapes') ctx.add('link-escapes-tree', at, { key: at.path });
   ctx.layer(at.layer, at.path, 'could-not-measure');
+  ctx.ledger.notRead(file, at, r.reason);
   ctx.cnm(at, r.reason);
   return null;
 }
@@ -72,13 +86,19 @@ export function mcpFile(ctx, file, base, at, dirs) {
 
 /** Paths after `@` in a memory file: the harness loads them with it. */
 function importsOf(text) {
-  const outside = text.replace(/^\s{0,3}(```|~~~)[\s\S]*?^\s{0,3}\1/gm, '').replace(/`[^`\n]{0,500}`/g, '');
-  const found = [...outside.matchAll(/(?<![\w`@.-])@((?:~\/|\.{1,2}\/|\/)?[\w.-]+(?:\/[\w.-]+)*)/g)].map((m) => m[1].replace(/\.$/, ''));
-  return [...new Set(found)].filter((p) => p.includes('/') || /\.(md|txt|json|ya?ml)$/i.test(p)).slice(0, 50);
+  let fenced = false;
+  const outside = text.split('\n').map((line) => {
+    if (/^ {0,3}(```|~~~)/.test(line)) { fenced = !fenced; return ''; }
+    return fenced ? '' : line.replace(/`[^`\n]{0,500}`/g, '');
+  }).join('\n');
+  const found = [...outside.matchAll(/(?<![\p{L}\p{N}_`@.-])@((?:~\/|\.{1,2}\/|\/)?[\p{L}\p{M}\p{N}_.-]{1,200}(?:\/[\p{L}\p{M}\p{N}_.-]{1,200}){0,20})/gu)].map((m) => m[1].replace(/\.$/, ''));
+  return [...new Set(found)].filter((p) => p.includes('/') || /\.(md|txt|json|ya?ml)$/i.test(p));
 }
 
 function followImports(ctx, text, file, base, at, depth) {
-  for (const spec of importsOf(text)) {
+  const specs = importsOf(text);
+  if (specs.length > MAX_IMPORTS) ctx.cnm(at, `more than ${MAX_IMPORTS} @ imports; the rest was not followed`);
+  for (const spec of specs.slice(0, MAX_IMPORTS)) {
     const fromHome = spec.startsWith('~/');
     const target = fromHome ? (ctx.home && path.join(ctx.home, spec.slice(2))) : path.resolve(path.dirname(file), spec);
     const within = target && [base, ctx.machine ? ctx.home : null].find((b) => b && inside(b, target));
@@ -103,6 +123,7 @@ export function instructionFile(ctx, file, base, at, { depth = 0, imports = /(^|
   const dirs = { base, pluginRoot: path.dirname(file), projectDir: ctx.machine ? ctx.root : base, home: ctx.machine ? ctx.home : null };
   judgeInstruction(ctx, text, at, { onHooks: (command) => judgeCommand(ctx, { command }, at, dirs, 'frontmatter hook') });
   if (imports) followImports(ctx, text, file, base, at, depth);
+  followReferences(ctx, text, file, base, at, depth);
 }
 
 export function foundryConfig(ctx, file, base, at) {

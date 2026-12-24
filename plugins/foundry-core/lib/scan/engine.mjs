@@ -10,7 +10,8 @@ import { loadConfig, loadBaseline, loadSuppressions, accepted, DecisionError } f
 import { scanTree } from './tree.mjs';
 import { scanMachine } from './machine.mjs';
 import { buildReport } from './report.mjs';
-import { EXAMPLE_ROOTS } from './limits.mjs';
+import { EXAMPLE_ROOTS, LIMITS } from './limits.mjs';
+import { startClock, TimeUp } from './clock.mjs';
 
 const realOr = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
 
@@ -84,13 +85,21 @@ export function scan(options) {
   const age = baseline?.created ? (Date.parse(today) - Date.parse(baseline.created)) / 86_400_000 : 0;
   if (age > (config.baselineMaxAgeDays ?? 90)) ctx.note(`the baseline is ${Math.floor(age)} days old`);
   unapplied(ctx, o, files);
-  if (o.target) scanTree(ctx, o.target); else scanMachine(ctx, o.scope);
-  judgeDenyCoverage(ctx);
+  const timeMs = o.timeLimitMs ?? LIMITS.timeMs;
+  startClock(timeMs);
+  try {
+    if (o.target) scanTree(ctx, o.target); else scanMachine(ctx, o.scope);
+    judgeDenyCoverage(ctx);
+  } catch (e) {
+    if (!(e instanceof TimeUp)) throw e;
+    ctx.cnm({ layer: o.target ? 'project' : o.scope, path: '.' }, `the time limit of ${Math.max(0, timeMs / 1_000)} s ran out; the rest was not judged`);
+  }
+  const ledger = ctx.ledger.settle(ctx);
   if (!ctx.judged && !ctx.cnmCount()) ctx.cnm({ layer: o.target ? 'project' : o.scope, path: '.' }, 'nothing to scan was found: no agent configuration was read');
   const results = ctx.results();
   const triage = (f) => accepted(f, { suppressions, baseline, today });
   const failOn = o.failOn ?? config.failOn ?? 'high';
-  const report = buildReport({ o, today, preset, effective, results, triage, failOn });
+  const report = buildReport({ o, today, preset, effective, results, triage, failOn, ledger });
   const decidedBy = o.configFile ? '--config' : Object.keys(config).length ? '~/.foundry/scan.json' : null;
   return { ...report, decidedBy };
 }

@@ -6,8 +6,14 @@ import { matchContent } from './content.mjs';
 import { scanSecrets } from './secrets-scan.mjs';
 import { languageOf } from './read-shell.mjs';
 import { LIMITS } from './limits.mjs';
+import { followReferences } from './refs.mjs';
+import { tick } from './clock.mjs';
 
-const SCRIPT = /\.(mjs|cjs|js|ts|sh|bash|zsh|py|rb|pl|php|ps1|cmd|bat)$/i;
+const SCRIPT = /\.(mjs|cjs|js|jsx|ts|mts|cts|tsx|sh|bash|zsh|py|rb|pl|php|ps1|psm1|cmd|bat)$/i;
+/** What may be left not judged without barring a clean verdict, when nothing names it. */
+const INERT = /\.(md|markdown|mdc|txt|jsonc?|json5|ya?ml|toml|csv|tsv|xml|html?|css|svg|lock|ini|cfg|conf|example|sample|snap|log|png|jpe?g|gif|webp|ico|pdf|woff2?|ttf|otf)$|(^|\/)(LICEN[CS]E|NOTICE|COPYING|AUTHORS|CODEOWNERS|VERSION|README|CHANGELOG)[\w.-]{0,40}$|(^|\/)\.(gitignore|gitattributes|gitkeep|gitmodules|editorconfig|npmignore|prettierrc|prettierignore|dockerignore|nvmrc|DS_Store)$/i;
+const MAX_IMPORTS = 500;
+export const LFS = 'version https://git-lfs.github.com/spec/';
 const BINARY_EXT = /\.(exe|dll|so|dylib|node|wasm|jar|pyc)$/i;
 const MEDIA_MAX = 20_000_000;
 
@@ -26,6 +32,8 @@ const MEDIA = [
 ];
 const isExecutableImage = (b) => b.subarray(0, 2).toString() === 'MZ' || /^(7f454c46|feedface|feedfacf|cefaedfe|cffaedfe|cafebabe)$/.test(hex(b, 0, 4));
 
+export const mediaOf = (file) => MEDIA.some(([name]) => name.test(file));
+
 export const isBinary = (buffer) => decode(buffer.subarray(0, 8_000)).includes('\0');
 
 /** A file that cannot be read as text is never passed over in silence. */
@@ -39,9 +47,11 @@ function judgeBinary(ctx, r, rel, at) {
 
 function read(ctx, file, base, at) {
   const r = readBounded(file, base, /\.(png|jpe?g|gif|webp|pdf|woff2?|ttf|otf)$/i.test(file) ? MEDIA_MAX : LIMITS.fileBytes);
-  if (r.status !== 'ok') return r;
+  if (r.status !== 'ok') { ctx.ledger.notRead(file, at, r.reason ?? 'disappeared during the scan'); return r; }
+  if (r.buffer.subarray(0, LFS.length).toString() === LFS) ctx.ledger.notRead(file, at, 'is a Git LFS pointer; what it stands for was not scanned');
   ctx.bytes += r.buffer.length;
   if (ctx.bytes > LIMITS.totalBytes) {
+    ctx.ledger.notRead(file, at, 'lies beyond the byte limit');
     ctx.cnm({ layer: at.layer, path: '.' }, `more than ${LIMITS.totalBytes} bytes to read; the rest was not analysed`);
     return { status: 'over' };
   }
@@ -55,16 +65,17 @@ function matchScript(ctx, r, file, at) {
   if (text !== raw) ctx.add('opaque-executable', at, { key: at.path, content: text, detail: 'holds NUL bytes; read as text without them' });
   matchContent(ctx, text, 'script', at, { file });
   scanSecrets(ctx, text, at);
+  ctx.ledger.judged(file, at);
   return text;
 }
 
 /** Relative imports of a script, as written: `{ spec, lang }`. */
 function importsOf(text, lang) {
   const found = [];
-  const each = (re) => { for (const m of text.matchAll(re)) if (found.length < 100) found.push(m[1]); };
-  if (lang === 'js') each(/(?:^\s*import\s+(?:[^'"\n;]{0,300}?\sfrom\s+)?|^\s*(?:export|\})[^'"\n;]{0,300}?\sfrom\s+|\brequire\s{0,3}\(\s{0,3}|\bimport\s{0,3}\(\s{0,3})["'](\.{1,2}\/[^"'\n]{1,200})["']/gm);
+  const each = (re) => { for (const m of text.matchAll(re)) if (found.length <= MAX_IMPORTS) found.push(m[1]); };
+  if (lang === 'js') each(/(?:^[ \t]*import\s+(?:[^'"\n;]{0,300}?\sfrom\s+)?|^[ \t]*(?:export|\})[^'"\n;]{0,300}?\sfrom\s+|\brequire\s{0,3}\(\s{0,3}|\bimport\s{0,3}\(\s{0,3})["'](\.{1,2}\/[^"'\n]{1,200})["']/gm);
   if (lang === 'sh') each(/(?:^|[;&|]\s{0,3})(?:source|\.)\s+["']?((?:\$\([^)\n]{0,80}\)|[^\s;&|"'])[^\s;&|"']{0,200})/gm);
-  if (lang === 'py') each(/^\s*from\s+(\.{0,2}[A-Za-z_][\w.]{0,100}|\.{1,2})\s+import\b|^\s*import\s+([A-Za-z_]\w{0,100})/gm);
+  if (lang === 'py') each(/^[ \t]*from[ \t]{1,20}(\.{0,2}[A-Za-z_][\w.]{0,100}|\.{1,2})[ \t]{1,20}import\b|^[ \t]*import[ \t]{1,20}([A-Za-z_]\w{0,100})/gm);
   return found.filter(Boolean);
 }
 
@@ -80,7 +91,10 @@ function resolveImport(spec, lang, dir) {
 
 function follow(ctx, text, file, base, at, depth) {
   const lang = languageOf(file, text);
-  for (const spec of importsOf(text, lang)) {
+  const specs = importsOf(text, lang);
+  if (specs.length > MAX_IMPORTS) ctx.cnm(at, `more than ${MAX_IMPORTS} imports; the rest was not followed`);
+  for (const spec of specs.slice(0, MAX_IMPORTS)) {
+    tick();
     const target = resolveImport(spec, lang, path.dirname(file));
     // A Python name with no file beside the script is an installed module.
     if (target === undefined && lang === 'py') continue;
@@ -102,8 +116,10 @@ export function analyseScript(ctx, file, base, at, { depth = 0 } = {}) {
   if (r.status === 'absent') return ctx.cnm(at, 'the script does not exist');
   if (r.status === 'escapes') ctx.add('hook-script-outside-root', at, { key: at.path, detail: 'the script is a link that leaves the tree' });
   if (r.status !== 'ok') return ctx.cnm(at, r.reason);
-  if (isExecutableImage(r.buffer)) return judgeBinary(ctx, r, at.path, at);
-  follow(ctx, matchScript(ctx, r, file, at), file, base, at, depth);
+  if (isExecutableImage(r.buffer)) { ctx.ledger.notRead(file, at, 'is an executable image'); return judgeBinary(ctx, r, at.path, at); }
+  const text = matchScript(ctx, r, file, at);
+  follow(ctx, text, file, base, at, depth);
+  if (languageOf(file, text) === 'sh') followReferences(ctx, text, file, base, at, depth);
   return undefined;
 }
 
@@ -113,8 +129,17 @@ export function judgeOtherFile(ctx, file, base, at, rel) {
   if (r.status === 'over') return undefined;
   if (r.status !== 'ok') return ctx.cnm(at, r.reason ?? 'disappeared during the scan');
   const script = SCRIPT.test(rel) || r.buffer.subarray(0, 2).toString() === '#!';
-  if (isBinary(r.buffer) && (!script || isExecutableImage(r.buffer))) return judgeBinary(ctx, r, rel, at);
-  if (script) return matchScript(ctx, r, file, at);
+  if (isBinary(r.buffer) && (!script || isExecutableImage(r.buffer))) {
+    if (mediaOf(rel) && !isExecutableImage(r.buffer)) ctx.ledger.notJudged(file, at, 'is an image, font or document, which is not analysed');
+    else ctx.ledger.notRead(file, at, 'binary content that cannot be read');
+    return judgeBinary(ctx, r, rel, at);
+  }
+  if (script) {
+    const text = matchScript(ctx, r, file, at);
+    return languageOf(file, text) === 'sh' ? followReferences(ctx, text, file, base, at) : undefined;
+  }
+  ctx.ledger.notJudged(file, at, 'no judge suits this kind of file; it was searched for credentials only');
+  if (!INERT.test(rel)) ctx.ledger.require(file, at, 'may be run');
   return scanSecrets(ctx, decode(r.buffer), at);
 }
 

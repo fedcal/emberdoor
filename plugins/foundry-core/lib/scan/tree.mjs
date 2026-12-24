@@ -4,13 +4,14 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { walk } from './safe-fs.mjs';
+import { walk, inside, decode, readBounded } from './safe-fs.mjs';
+import { startFile, endFile, tick, TimeUp } from './clock.mjs';
 import { settingsFile, mcpFile, instructionFile, foundryConfig, readJson, guarded } from './sources.mjs';
 import { judgeHooks } from './commands.mjs';
 import { declared, serversAndHooks, judgeLsp, judgeMonitors } from './components.mjs';
 import { judgeOtherFile } from './scripts.mjs';
 import { dependencyFile, isManifest, setupScript } from './dependencies.mjs';
-import { EXAMPLE_ROOTS } from './limits.mjs';
+import { EXAMPLE_ROOTS, LIMITS } from './limits.mjs';
 
 const NAMED_DIRS = new Set(['skills', 'agents', 'commands', '.claude']);
 const CONFIG_PATHS = ['.claude/settings.json', '.claude/settings.local.json', '.mcp.json'];
@@ -76,9 +77,21 @@ function judgeFile(ctx, base, rel, info) {
   if (isInstruction(rel, info)) return instructionFile(ctx, file, base, at);
   if (owner !== undefined && isManifest(rel)) return dependencyFile(ctx, base, rel, at, info.files);
   const area = owner !== undefined || /(^|\/)(\.claude|hooks)\//i.test(rel) || info.components.some((c) => under(c, rel));
-  if (!area) return undefined;
+  if (!area) return ctx.ledger.notJudged(file, at, 'lies outside the plugin and agent folders and nothing read names it');
   if (/(^|\/)setup\.py$/i.test(rel)) setupScript(ctx, base, rel, at);
   return judgeOtherFile(ctx, file, base, at, rel);
+}
+
+/** A submodule that is not checked out: what would arrive in it was not scanned. */
+function submodules(ctx, base, rel, at) {
+  const r = readBounded(path.join(base, rel), base);
+  if (r.status !== 'ok') return;
+  for (const m of decode(r.buffer).matchAll(/^[ \t]*path[ \t]*=[ \t]*(\S.{0,500})$/gm)) {
+    const dir = path.resolve(base, path.dirname(rel), m[1].trim());
+    let empty = true;
+    try { empty = !inside(base, dir) || fs.readdirSync(dir).filter((n) => n !== '.git').length === 0; } catch { /* not there */ }
+    if (empty) ctx.ledger.notRead(dir, { ...at, path: path.relative(base, dir).split(path.sep).join('/') }, 'is a submodule that is not checked out');
+  }
 }
 
 export function scanTree(ctx, target) {
@@ -88,19 +101,42 @@ export function scanTree(ctx, target) {
   const candidate = roots.includes('') || fs.existsSync(path.join(base, '.claude-plugin', 'plugin.json'));
   const info = { files, roots, candidate, plugins: [], components: [], skillDirs: files.filter((f) => /(^|\/)SKILL\.md$/i.test(f)).map(parentOf) };
   Object.assign(info, declared(ctx, base, files, (rel) => placeOf(ctx, rel, info)));
+  const owners = [...roots, ...info.plugins];
+  ctx.pluginRootOf = (file) => {
+    const found = owners.map((r) => path.join(base, r)).filter((r) => inside(r, file));
+    return found.sort((a, b) => b.length - a.length)[0];
+  };
+  for (const rel of files) ctx.ledger.met(path.join(base, rel), placeOf(ctx, rel, info));
   for (const link of links) {
     const at = placeOf(ctx, link.rel, info);
     ctx.add('link-escapes-tree', at, { key: link.rel, content: link.rel });
-    ctx.cnm(at, 'a link leads out of the tree or nowhere; not followed');
+    ctx.ledger.notRead(path.join(base, link.rel), at, 'a link leads out of the tree or nowhere; not followed');
   }
   for (const gap of gaps) {
-    if (gap.vendored && !candidate) ctx.note(`${gap.path}: ${gap.reason}`);
-    else ctx.cnm({ layer: 'plugin', path: gap.path }, gap.reason);
+    const at = { layer: 'plugin', path: gap.path };
+    const key = gap.path === '.' ? `${base}\0cap` : path.join(base, gap.path);
+    // Vendored code of a plugin, the scanned one or one it lists, ships with it.
+    const shipped = candidate || owners.some((r) => under(r, gap.path));
+    if (gap.vendored && !shipped) { ctx.note(`${gap.path}: ${gap.reason}`); ctx.ledger.notJudged(key, at, gap.reason); }
+    else ctx.ledger.notRead(key, at, gap.reason);
   }
   // A directory sitting where a configuration file is read from is unreadable, not absent.
   for (const rel of CONFIG_PATHS) {
     if (fs.existsSync(path.join(base, rel)) && fs.statSync(path.join(base, rel)).isDirectory()) ctx.cnm(placeOf(ctx, rel, info), 'is not a regular file');
   }
-  for (const rel of files) guarded(ctx, placeOf(ctx, rel, info), () => judgeFile(ctx, base, rel, info));
+  for (const rel of files) {
+    const at = placeOf(ctx, rel, info);
+    tick();
+    startFile(LIMITS.fileTimeMs);
+    try {
+      if (/(^|\/)\.gitmodules$/.test(rel)) submodules(ctx, base, rel, at);
+      guarded(ctx, at, () => judgeFile(ctx, base, rel, info));
+    } catch (e) {
+      if (!(e instanceof TimeUp) || e.whole) throw e;
+      ctx.ledger.notRead(path.join(base, rel), at, 'the time limit for one file ran out');
+    } finally {
+      endFile();
+    }
+  }
   return { candidate };
 }

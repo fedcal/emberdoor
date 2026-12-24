@@ -4,6 +4,7 @@
  */
 import crypto from 'node:crypto';
 import { safe, redact, maskSecrets } from './safe-text.mjs';
+import { createLedger } from './ledger.mjs';
 import { LIMITS, SEVERITIES } from './limits.mjs';
 
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -14,7 +15,26 @@ export function fingerprint(ruleId, layer, file, evidence, content = '') {
   return sha([ruleId, layer, file, normalised, content].join('\0')).slice(0, 32);
 }
 
+/**
+ * Blank lines, trailing space and line endings change nothing that runs, so they keep an
+ * acceptance, except beside a line continuation, where they do.
+ */
+export function normalised(raw) {
+  const out = [];
+  let continued = false;
+  for (const line of raw.split('\n')) {
+    const bare = line.endsWith('\r') ? line.slice(0, -1) : line;
+    const trimmed = bare.trimEnd();
+    const continues = trimmed.endsWith('\\');
+    if (continues || continued) out.push(bare);
+    else if (trimmed) out.push(trimmed);
+    continued = continues;
+  }
+  return out.join('\n');
+}
+
 export function createContext(options) {
+  const said = new Set();
   const found = new Map();
   const counts = new Map();
   const cnm = new Map();
@@ -23,9 +43,7 @@ export function createContext(options) {
   const layers = [];
   const digests = new Map();
   const digest = (content) => {
-    const raw = typeof content === 'string' ? content : JSON.stringify(content) ?? '';
-    // Blank lines and trailing space change nothing that runs, so they keep an acceptance.
-    const text = raw.replace(/[ \t\r]+$/gm, '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, '');
+    const text = normalised(typeof content === 'string' ? content : JSON.stringify(content) ?? '');
     if (!digests.has(text)) digests.set(text, sha(maskSecrets(text)));
     return digests.get(text);
   };
@@ -34,6 +52,8 @@ export function createContext(options) {
     /** Configuration files read and judged; none means there was nothing to scan. */
     judged: 0,
     bytes: 0,
+    ledger: createLedger(),
+    saidOf: (at) => said.has(safe(at.path, 300)),
     seen: new Set(),
     /**
      * `at`: { layer, path, sourceKind }; `key` identifies the evidence, `content` is what an
@@ -59,6 +79,7 @@ export function createContext(options) {
     },
     cnm(at, reason, ruleId = null) {
       const entry = { layer: safe(at.layer), path: safe(at.path, 300), reason: safe(reason, 200), ...(ruleId ? { ruleId } : {}) };
+      said.add(entry.path);
       cnm.set(JSON.stringify(entry), entry);
     },
     cnmCount: () => cnm.size,

@@ -39,7 +39,7 @@ export function toSarif(report) {
     runs: [{
       tool: { driver: { name: report.tool.name, version: report.tool.version, informationUri: 'https://fedcal.github.io/foundry', rules } },
       automationDetails: { id: 'foundry/agent-surface/' },
-      invocations: [{ executionSuccessful: report.verdict !== 'could-not-measure', toolExecutionNotifications: report.couldNotMeasure.map((c) => ({ level: 'warning', message: { text: `could not measure ${c.path}: ${c.reason}` } })) }],
+      invocations: [{ executionSuccessful: !report.couldNotMeasure.length, toolExecutionNotifications: report.couldNotMeasure.map((c) => ({ level: 'warning', message: { text: `could not measure ${c.path}: ${c.reason}` } })) }],
       results,
       ...(report.findings.length > kept.length ? { properties: { truncated: report.findings.length - kept.length } } : {}),
     }],

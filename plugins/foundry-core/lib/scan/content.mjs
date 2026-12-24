@@ -5,6 +5,7 @@
  */
 import { analyseCode, analyseInstruction } from './meaning.mjs';
 import { statements, languageOf, LINE_CHARS } from './read-shell.mjs';
+import { tick } from './clock.mjs';
 
 const compiled = new WeakMap();
 
@@ -26,6 +27,7 @@ function patternHits(ctx, units, kind) {
     if (!rule.patterns || !rule.appliesTo.includes(kind)) continue;
     let n = 0;
     for (const unit of units) {
+      tick();
       for (const re of patternsOf(rule)) {
         re.lastIndex = 0;
         for (let m = re.exec(unit.text); m && n < 40; m = re.exec(unit.text)) {
@@ -45,9 +47,10 @@ function patternHits(ctx, units, kind) {
 export function matchContent(ctx, text, kind, at, { offset = 0, label = '', numbered = true, file = '', content = text } = {}) {
   const lang = kind === 'command' ? 'sh' : languageOf(file, text);
   if (text.split('\n').some((l) => l.length > LINE_CHARS)) ctx.cnm(at, `lines longer than ${LINE_CHARS} characters were matched in pieces, not read whole`);
-  const hits = kind === 'instruction'
-    ? [...analyseInstruction(text), ...patternHits(ctx, [{ text }], kind)]
-    : [...analyseCode(text, lang), ...patternHits(ctx, statements(text, lang), kind)];
+  const read = kind === 'instruction' ? analyseInstruction(text) : analyseCode(text, lang);
+  const hits = [...read, ...patternHits(ctx, kind === 'instruction' ? [{ text }] : statements(text, lang), kind)];
+  hits.overflow = read.overflow;
+  if (hits.overflow) ctx.cnm(at, 'more matches than the scanner follows; the rest was not judged');
   for (const h of hits) {
     const line = numbered ? h.line + offset : null;
     ctx.add(h.id, at, { line, key: `${h.key} ${numbered ? '' : label}`.trim(), content, detail: label, review: h.review });

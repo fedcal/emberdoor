@@ -2,6 +2,9 @@
 import { parseFrontmatter } from '../foundry.mjs';
 import { matchContent, lineAt } from './content.mjs';
 import { scanSecrets } from './secrets-scan.mjs';
+import { LINE_CHARS } from './read-shell.mjs';
+
+const MAX_PARTS = 200;
 
 const BIDI = /[\u202a-\u202e\u2066-\u2069]/gu;
 const TAGS = /(?<![\u{1f3f4}\u{e0000}-\u{e007f}])[\u{e0000}-\u{e007f}]/gu;
@@ -29,11 +32,13 @@ function outsideFences(text) {
 function comments(ctx, text, at) {
   const visible = outsideFences(text);
   let n = 0;
-  for (let i = visible.indexOf('<!--'); i !== -1 && n < 20; i = visible.indexOf('<!--', i + 4)) {
+  for (let i = visible.indexOf('<!--'); i !== -1; i = visible.indexOf('<!--', i + 4)) {
+    if (n >= MAX_PARTS) return ctx.cnm(at, `more than ${MAX_PARTS} comments; the rest was not judged`);
     const end = visible.indexOf('-->', i + 4);
     n += 1;
-    ctx.add('hidden-comment', at, { line: lineAt(visible, i), key: visible.slice(i, end === -1 ? i + 200 : end), content: text });
+    ctx.add('hidden-comment', at, { line: lineAt(visible, i), key: visible.slice(i, end === -1 ? i + 200 : Math.min(end, i + 4_000)), content: text });
   }
+  return undefined;
 }
 
 function frontmatter(ctx, text, at, onHooks) {
@@ -45,28 +50,45 @@ function frontmatter(ctx, text, at, onHooks) {
   if (tools.map((t) => String(t).trim()).some((t) => /^(Bash|PowerShell)(\((\*|:\*)?\))?$/.test(t))) {
     ctx.add('asset-grants-shell', at, { key: 'allowed-tools', content: text, detail: 'allowed-tools grants an unrestricted shell' });
   }
-  if (/^hooks\s*:/m.test(block)) {
+  if (/^["']?hooks["']?[ \t]*:/m.test(block)) {
     ctx.add('asset-declares-hooks', at, { key: 'hooks', content: text, detail: 'hooks in frontmatter' });
     matchContent(ctx, block, 'command', at, { offset: 1, label: 'frontmatter hook' });
-    const commands = [...block.matchAll(/^\s*-?\s*command\s*:\s*(.{1,500})$/gm)].map((m) => m[1].trim().replace(/^(["'])(.*)\1$/, '$2'));
+    const commands = [...block.matchAll(/^[ \t]*(?:-[ \t]*)?["']?command["']?[ \t]*:[ \t]*(\S.{0,4000})$/gm)].map((m) => m[1].trim().replace(/^(["'])(.*)\1$/, '$2'));
     if (commands.length) commands.forEach((command) => onHooks?.(command));
     else ctx.cnm(at, 'hooks in frontmatter whose commands cannot be read');
   }
-  if (/^permissionMode\s*:\s*["']?bypassPermissions\b/m.test(block)) ctx.add('perm-mode-bypass', at, { key: 'permissionMode', content: text, detail: 'permissionMode bypassPermissions in frontmatter' });
-  if (/^mcpServers\s*:/m.test(block)) ctx.cnm(at, 'mcpServers in frontmatter is not read');
+  if (/^["']?permissionMode["']?[ \t]*:[ \t]*["']?bypassPermissions\b/m.test(block)) ctx.add('perm-mode-bypass', at, { key: 'permissionMode', content: text, detail: 'permissionMode bypassPermissions in frontmatter' });
+  if (/^["']?mcpServers["']?[ \t]*:/m.test(block)) ctx.cnm(at, 'mcpServers in frontmatter is not read');
+}
+
+/** The commands of a ```! block, with the line each starts on. */
+function injectedBlocks(text) {
+  const out = [];
+  let inside = false;
+  text.split('\n').forEach((line, i) => {
+    if (/^[ \t]{0,3}(```|~~~)/.test(line)) inside = !inside && /^[ \t]{0,3}(```|~~~)!/.test(line);
+    else if (inside && line.trim()) out.push([line, i + 1]);
+  });
+  return out;
 }
 
 function injected(ctx, text, at) {
-  const inline = /(?<=^|\s)!`([^`\n]{1,500})`/gm;
+  const inline = new RegExp(`(?<=^|\\s)!\`([^\`\\n]{1,${LINE_CHARS}})\``, 'gm');
+  if (new RegExp(`(?<=^|\\s)!\`[^\`\\n]{${LINE_CHARS + 1}}`, 'm').test(text)) ctx.cnm(at, `a command run at load is longer than ${LINE_CHARS} characters and was not judged`);
   let n = 0;
-  for (let m = inline.exec(text); m && n < 20; m = inline.exec(text)) {
-    n += 1;
-    const line = lineAt(text, m.index);
+  let line = 1;
+  let from = 0;
+  for (let m = inline.exec(text); m; m = inline.exec(text)) {
+    if ((n += 1) > MAX_PARTS) { ctx.cnm(at, `more than ${MAX_PARTS} commands run at load; the rest was not judged`); break; }
+    line += lineAt(text.slice(from, m.index), m.index - from) - 1;
+    from = m.index;
     ctx.add('asset-injected-command', at, { line, key: m[1], content: text });
-    matchContent(ctx, m[1], 'command', at, { offset: line - 1, label: 'runs at load' });
+    matchContent(ctx, m[1], 'command', at, { offset: line - 1, label: 'runs at load', content: text });
   }
-  const fence = text.indexOf('```!');
-  if (fence !== -1) ctx.add('asset-injected-command', at, { line: lineAt(text, fence), key: '```!', content: text });
+  const blocks = injectedBlocks(text);
+  if (!blocks.length) return;
+  ctx.add('asset-injected-command', at, { line: blocks[0][1] - 1, key: '```!', content: text });
+  matchContent(ctx, blocks.map(([l]) => l).join('\n'), 'command', at, { offset: blocks[0][1] - 1, label: 'runs at load', content: text });
 }
 
 export function judgeInstruction(ctx, text, at, { onHooks } = {}) {
