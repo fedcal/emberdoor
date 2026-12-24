@@ -219,7 +219,7 @@ describe('session start tells the person', () => {
   }
 
   test('how many rules still use the other name, and which command shows them', () => {
-    const out = start([tool(OTHER), `mcp__${OTHER}__*`, 'Bash(rm *)']);
+    const out = start([tool(OTHER), `Skill(${OTHER}-dev:*)`, 'Bash(rm *)']);
     assert.match(out.systemMessage, /2 .*rule/);
     assert.match(out.systemMessage, /migrate/);
     assert.match(out.hookSpecificOutput.additionalContext, /2 .*rule/);

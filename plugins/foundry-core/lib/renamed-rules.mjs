@@ -68,13 +68,13 @@ export function matchRenamedRule(tool, input, rules) {
 }
 
 /** The deny and ask rules that name something of ours under another name and have no present twin. */
-export function rulesToRename(rules, product) {
-  return ['deny', 'ask'].flatMap((kind) => rules[kind].filter((r) => !rules[kind].includes(ruleNamed(product, r))));
+export function rulesToRename(rules, product, { server = false } = {}) {
+  return ['deny', 'ask'].flatMap((kind) => rules[kind].filter((r) => !rules[kind].includes(ruleNamed(product, r, { server }))));
 }
 
-/** What to tell the person about those rules at the start of a session, or null. */
-export function renamedRulesMessage(rules, product) {
-  const n = rulesToRename(rules, product).length;
+/** What to tell the person about those rules at the start of a session, or null. `server`: names.mjs, ruleNamed(). */
+export function renamedRulesMessage(rules, product, { server = false } = {}) {
+  const n = rulesToRename(rules, product, { server }).length;
   if (!n) return null;
   return `${n} of your deny or ask rules ${n === 1 ? 'names' : 'name'} a tool, agent or skill of this plugin under another name it had. `
     + 'For MCP tools the plugin still applies them; Claude Code itself does not.\n'

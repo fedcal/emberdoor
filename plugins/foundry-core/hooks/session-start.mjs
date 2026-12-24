@@ -13,6 +13,7 @@ import { sessionOverrideLine } from '../lib/model-routing.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
 import { runGit } from '../lib/safe-git.mjs';
 import { currentProduct } from '../lib/plugins.mjs';
+import { projectServerIsOurs } from '../lib/own-entries.mjs';
 import { folderNote } from '../lib/state-folder-rules.mjs';
 import { stateBases, stateName } from '../lib/state-folders.mjs';
 import { permissionRules, renamedRulesMessage, settingsFiles } from '../lib/renamed-rules.mjs';
@@ -75,7 +76,7 @@ try {
 let rulesText = null;
 try {
   const files = settingsFiles({ cwd: input.cwd || root, projectDir: process.env.CLAUDE_PROJECT_DIR || null });
-  rulesText = renamedRulesMessage(permissionRules(files), currentProduct());
+  rulesText = renamedRulesMessage(permissionRules(files), currentProduct(), { server: projectServerIsOurs(root) });
 } catch { /* the connector gate reads the same rules on every call and asks when it cannot */ }
 // A second state folder tightens the project without anybody having asked for it: say so.
 const folders = stateBases(root).map((base) => `\`${path.basename(base)}/\``);

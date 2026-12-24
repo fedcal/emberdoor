@@ -28,6 +28,11 @@ export const STATE_DIRS = Object.freeze(PRODUCT_NAMES.map((n) => `.${n}`));
 /** The marketplace id this release is published under. */
 export const MARKETPLACE_ID = 'foundry';
 
+/** Every plugin of ours, by the part after the product name. The only ones a rule is carried over for. */
+export const OWN_PLUGINS = Object.freeze([
+  'ai', 'business', 'core', 'data', 'dev', 'economics', 'growth', 'legal', 'ops', 'oss', 'pmo', 'quality', 'research', 'workflow',
+]);
+
 const ANY = PRODUCT_NAMES.join('|');
 const PLUGIN = new RegExp(`^(?:${ANY})(?:-([a-z0-9]+(?:-[a-z0-9]+)*))?$`);
 const PLUGIN_TOOL = new RegExp(`^mcp__plugin_(${ANY})-core_\\1__(.+)$`, 's');
@@ -115,19 +120,31 @@ export function memoryFolderNamed(product, folder) {
   return m ? `${product}-${m[2]}-${m[3].replace(new RegExp(`^(?:${ANY})(?=-|$)`), product)}` : null;
 }
 
+const OWN = OWN_PLUGINS.join('|');
+// Our name must end where the pattern says: `<name>-prod`, `<name>.sh` and `<name>-casting` are not ours.
+const PLUGIN_SERVER = new RegExp(`^mcp__plugin_(${ANY})(?:-core(?:_\\1(?=__|\\*|$)|(?=_?\\*|$))|(?=-?\\*|$))`);
+const PROJECT_SERVER = new RegExp(`^mcp__(${ANY})(?=__|\\*|$)`);
+const COMMAND = new RegExp(`^((?:Bash|PowerShell)\\()(?:${ANY})(?=[\\s:*)]|$)`);
+const ITEM = new RegExp(`^((?:Skill|Agent|Task)\\()(?=(?:${ANY})(?:-(?:${OWN})(?=[:*\\s)]|$)|(?=-?\\*)))(.*)$`, 's');
+
 /**
- * A permission rule with our own names in it written as `product`; the rule itself when there is
- * nothing to change. Covers MCP tools of ours, `Skill(...)`, `Agent(...)`, `Task(...)` and a shell
- * command that starts with our command's name; a path rule is never changed.
+ * A permission rule on something of ours written under `product`; the rule itself when it is not
+ * about us, or is a pattern that cannot be written so in full. Ours are: the MCP server of our core
+ * plugin, `Skill(...)`, `Agent(...)` and `Task(...)` of one of OWN_PLUGINS, and a shell command that
+ * starts our command. A server the project declares under the bare name is ours only when the caller
+ * looked at it and says so (`server`): a person may run a server of their own with that name.
  */
-export function ruleNamed(product, rule) {
+export function ruleNamed(product, rule, { server = false } = {}) {
   const text = String(rule);
   if (/^mcp__/.test(text)) {
-    return text
-      .replace(new RegExp(`^mcp__plugin_(${ANY})(?![A-Za-z0-9])(-core)?(?:(_)\\1(?![A-Za-z0-9]))?`), (all, n, core = '', sep) => `mcp__plugin_${product}${core}${sep ? `_${product}` : ''}`)
-      .replace(new RegExp(`^mcp__(?:${ANY})(?![A-Za-z0-9])`), `mcp__${product}`);
+    const m = PLUGIN_SERVER.exec(text) ?? (server ? PROJECT_SERVER.exec(text) : null);
+    const named = m ? m[0].replaceAll(m[1], product) + text.slice(m[0].length) : text;
+    return others(product).some((n) => named.toLowerCase().includes(n)) ? text : named;
   }
-  if (/^(?:Bash|PowerShell)\(/.test(text)) return text.replace(new RegExp(`\\((?:${ANY})(?![\\w-])`), `(${product}`);
-  const named = /^((?:Skill|Agent|Task)\()(.*)$/s.exec(text);
-  return named ? named[1] + idNamed(product, named[2]) : text;
+  if (COMMAND.test(text)) return text.replace(COMMAND, `$1${product}`);
+  const item = ITEM.exec(text);
+  return item ? item[1] + idNamed(product, item[2]) : text;
 }
+
+/** Does `text` hold `name` as a word of its own, or as the first part of the name of a plugin of ours? */
+export const spellsOwnName = (text, name) => new RegExp(`(?<![\\w-])${name}(?:-(?:${OWN}))?(?![\\w-])`, 'i').test(String(text));
