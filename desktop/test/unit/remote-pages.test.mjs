@@ -116,7 +116,7 @@ test('a deployment that was replaced, one not found and one not read are three d
   assert.match((await pages(withProduction({ last: { ...last, inactive: true } }))).cycle, /It was then replaced or taken down/);
   assert.match((await pages(withProduction({ more: true }))).cycle, /a later one may have succeeded/);
   assert.match((await pages(withProduction({ more: true, last: null, checks: null }))).cycle, /Not found among the deployments that were read/);
-  for (const state of ['no-access', 'unreadable', 'unfinished']) assert.match((await pages(withProduction({ state, last: null, checks: null }))).cycle, /does not show this to your account|could not be read|did not answer this question/);
+  for (const state of ['no-access', 'unreadable', 'unfinished']) assert.match((await pages(withProduction({ state, last: null, checks: null }))).cycle, /does not show this to your account|could not be read|there was too much to ask, or it took too long/);
   assert.match((await pages(withProduction({ later: { ...last, state: 'a_new_word' } }))).cycle, /a_new_word/, 'a word the app does not know is shown as it is');
 });
 
