@@ -295,7 +295,7 @@ La ricevuta dice `verified` solo se, per ogni tipo dichiarato, un comando di un 
 - non ha opzioni che saltano i test, li filtrano fino a nessuno o ignorano i fallimenti;
 - il suo output non contraddice il successo: nessun numero di fallimenti sopra 0, almeno un test eseguito e non saltato.
 
-Un successo che è una parte dei controlli, o di meno test di quanti ne conta il messaggio, è `partly`. Tutto il resto è `not-verified`, e la ricevuta nomina il comando e dice perché non conta. Con le impostazioni predefinite non viene mostrato nulla: `verify.warnings` lo mostra, e `verify.refuse: "claims"` rifiuta di più.
+Un successo che è una parte dei controlli, o di meno test di un conteggio che riconosce nel messaggio, è `partly`. Tutto il resto è `not-verified`, e la ricevuta nomina il comando e dice perché non conta. Con le impostazioni predefinite non viene mostrato nulla: `verify.warnings` lo mostra, e `verify.refuse: "claims"` rifiuta di più.
 
 Se il trascritto non è leggibile, l'hook non esprime parere e registra `gate_could_not_measure`.
 

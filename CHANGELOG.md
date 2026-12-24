@@ -82,8 +82,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **The completion gate also writes a verification receipt** (M94). `stop-verify` rebuilds a `receipt.v1` from the
   transcript and git on `Stop` and `SubagentStop`, for every stop it does not refuse. `verified` means only that a
   command that checks the claimed kind ran and passed after the last edit it saw, edits made through the shell or an
-  MCP tool included; where it may have been a part of the checks, or ran fewer tests than the message counts, the
-  word is `partly`. A turn that edits code claims completion whatever its wording. `verify.gate: "phrase"` writes no receipt.
+  MCP tool included; where it may have been a part of the checks, or ran fewer tests than a count it reads in the
+  message, the word is `partly`. A turn that edits code claims completion whatever its wording. `verify.gate: "phrase"` writes no receipt.
 - **Only positive evidence counts.** The command must be one the gate reads in full (one simple command, or a
   list whose exit status is the check's), run in the project, finished, with no option that skips tests,
   filters them to nothing or ignores failures. Output that contradicts a pass (a failed count above 0, no test
@@ -98,7 +98,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **As shipped the gate refuses exactly what 0.3.5 refused** (M94): one of a short list of English phrases, such as
   "all tests pass", when no test, build or lint command it knows ended without an error in the turn. The same code
   decides, before anything else, and nothing the new reading finds cancels it. So a real pass of a tool 0.3.5 did not
-  know, such as `tox`, is still refused once beside such a phrase. `verify.refuse: "claims"` also refuses a message
+  know, such as `tox`, is still refused once beside such a phrase. The gate refuses the same in a nested repository
+  without settings of its own, inside a project that has Emberdoor, where 0.3.5 said nothing. `verify.refuse: "claims"` also refuses a message
   that says in other words, or in a subagent's reply, that tests, a build or checks passed when the record
   contradicts it or holds nothing. On 628 recorded stops that rule made 6 refusals, of which 1 was right, so it
   is not the default.

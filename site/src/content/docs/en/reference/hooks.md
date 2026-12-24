@@ -287,7 +287,7 @@ The receipt says `verified` only when, for each kind claimed, a command of a req
 - it has no option that skips tests, filters them to nothing or ignores failures;
 - its output does not contradict a pass: no failed count above 0, a run of at least one test that was not skipped.
 
-A pass that is a part of the checks, or fewer tests than the message counts, is `partly`. Anything else is `not-verified`, and the receipt names the command and says why it does not count. With the shipped settings none of this is shown: `verify.warnings` shows it, and `verify.refuse: "claims"` refuses more.
+A pass that is a part of the checks, or fewer tests than a count it reads in the message, is `partly`. Anything else is `not-verified`, and the receipt names the command and says why it does not count. With the shipped settings none of this is shown: `verify.warnings` shows it, and `verify.refuse: "claims"` refuses more.
 
 If the transcript cannot be read, the hook gives no opinion and records `gate_could_not_measure`.
 
