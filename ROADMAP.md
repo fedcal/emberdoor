@@ -3543,7 +3543,7 @@ Also in scope:
 
 **Agents:** `positioning-strategist` (overlap), `privacy-engineer` (read-only), `audience-builder`.
 
-**Depends on:** M11 and M15. Its scaffold may be made earlier by M181 (D142, Q208); the checks here keep their own order.
+**Depends on:** M11 and M15. Its scaffold may be made earlier (by M181; D142, Q208); the checks here keep their own order.
 
 **Added by revision 2e** (current work since D39, revision 2f; until then it waited for the Track V gate). Its boxes are in the exit criteria above.
 
@@ -10881,7 +10881,7 @@ update that installs itself (M170), the approval inside the cycle (M169), costs,
 - [ ] *Script, `npm --prefix desktop run package -- --distribute`.* The build exits 1 if any invented project, person, guide or result is in it outside the example project. The example is opened by the person, works with nothing else installed, and says that it is an example on every page.
 - [ ] *Script, `npm --prefix desktop run prove`.* With the network off, the guides of the shared file open in both languages, and one page has the links to the repository, to federicocalo.dev, to the contributors, to the documentation, to the licences and to the privacy notice.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* A newer version is announced and never downloaded. A list of versions with a wrong signature, or older than the last one seen, is ignored. The person can turn the search off. No identifier of the person or the computer is sent.
-- [ ] *Script, the release workflow, run dry.* It refuses to publish a macOS file that is not signed and notarised, and any Windows file that is not signed. The Linux package has its checksum and its attestation. The release is marked as a pre-release and never as the repository's latest.
+- [ ] *Script, the release workflow, run dry.* It refuses to publish a macOS file that is not signed and notarised, and any Windows file that is not signed. The Linux package has its checksum and its attestation. An Electron out of its support window, or a component missing from the notices, exits 1. The release is marked as a pre-release and never as the repository's latest.
 - [ ] *Account.* On each system offered, the published file is installed and opened on a computer that never had it, with no warning passed over. The versions of the systems are written down.
 - [ ] *Person.* Before the file is built, the maintainer has answered Q194 (Electron), Q195 (Apple), Q197 (name and identifier) and Q200 (logo). For Q196 (the legal questions) there is an answer or a waiver, with name and date.
 - [ ] *Person.* The maintainer has made the two keys that sign the list of versions. Without them the preview may still go out, and its notes say what that costs: the copies already installed will never be told of a newer version.
@@ -11018,7 +11018,7 @@ notice, the build for a store.
 
 **Agents:** `release-engineer`, `technical-writer`, `licence-analyst`, `privacy-engineer`.
 
-**Depends on:** M175. It does not wait for M170 as a whole (the store may be the way M170 reaches Windows, Q195).
+**Depends on:** M175. It does not wait for the stable version (M170: the store may be the way it reaches Windows, Q195).
 
 **Carries:** new requirements, to be written; the study of the stores.
 
@@ -13524,7 +13524,7 @@ hours. It writes no memory fact: the decisions go through the memory tooling.
 ### Revision 2p, 2026-12-24: a first preview of the application, and the first slices of new sectors
 
 **What caused it.** Statements of the maintainer on 2026-12-24, relayed by the coordinator (D137 to D147). No re-planning trigger of
-§8 fired. It is written on top of revision 2o, whose text was not yet on `main`.
+§8 fired. It is written on top of revision 2o, merged the same day (#317).
 
 **Counts, taken by command.**
 
