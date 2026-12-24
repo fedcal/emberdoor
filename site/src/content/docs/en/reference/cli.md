@@ -75,11 +75,14 @@ foundry — Foundry for Claude Code
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
-  foundry eol check             is each version this project declares still supported, and until when
+  foundry eol check            is each version this project declares still supported, and until when
                                 [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
   foundry eol query <p> <v>     the same for one product and version, for example: node 22
   foundry eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  foundry scan                 what the agent configuration lets code do, read offline; --path <dir> for a
+                                repository or plugin not yet installed (exit 0 no known pattern found,
+                                1 findings, 2 could-not-measure)
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -186,6 +189,21 @@ Captured on a freshly initialised project with an empty home directory. The Node
 Exit code is `1` when any check failed, `2` when nothing failed but at least one check could not
 measure (`CNM`), and `0` otherwise, in which case the final line is `All checks passed.` A `note`
 never changes the exit code.
+
+## `foundry scan`
+
+Reports what the agent configuration lets code do, offline and read-only. `--path <dir>` reads a
+repository or plugin that is not installed. Options: `--scope user|project|all`, `--format text|json|sarif`,
+`--json`, `--fail-on <severity>`, `--fail-on-templates`, `--rules baseline|strict|minimal`, `--config`,
+`--baseline`, `--no-baseline`, `--write-baseline`, `--suppressions`, `--out`, `--review` (writes
+`review.v1`), `--check-result` (writes `check-result.v1`) and `--list-rules`. Each entry of `findings` wraps
+a `finding.v1` with its rule id, fingerprint, layer and source kind.
+
+Exit 0 says no known pattern was found and nothing met was left unread, not that the tree is safe; 1 is a finding at or above the threshold, 2 could not measure: something was skipped or
+unreadable, nothing to scan was found, or the command could not run, a usage error included. Decision
+files of the scanned project apply only when named with `--config`, `--baseline` or `--suppressions`.
+The scanner is a first slice (M96): no `doctor --security`, no tested SARIF schema validation, no run on
+Windows, and its exit-code box awaits an independent review. See [Scan your agent configuration](/foundry/en/how-to/scan-agent-surface/).
 
 ## `foundry memory`
 

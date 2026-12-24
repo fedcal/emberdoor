@@ -17,6 +17,23 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Added
 
+- **`foundry scan`** (M96, first slice): an offline, read-only scanner that reports what a coding-agent
+  configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
+  run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
+  or instruction-shaped content. `--path <dir>` reads a repository or plugin before it is installed.
+  Exit 0 says no known pattern was found, 1 is a finding at or above `--fail-on`, 2 could not measure. Rules are data
+  (`--list-rules`), accepted findings are owned, reasoned and expiring, and output comes as text, JSON
+  or SARIF 2.1.0. It runs nothing it reads and prints no credential or environment value.
+  Exit 0 says that no known pattern was found and nothing met was left unread, not that the tree is
+  safe. Every file and reference ends judged, not judged or not read, and the report counts them; what
+  was not read is named and exits 2, as does a target with no agent configuration. An acceptance is bound
+  to the content accepted; a credential only to one value in a test or example folder, for at most 90
+  days. The scanned project's decision files apply only when named.
+  Limits: see the how-to and the Limits page. Not done in this slice (M96): the exit-code box awaits an
+  independent review, SARIF is not validated against a committed schema, the self-scan in CI is
+  non-blocking, nothing has run on Windows, and there is no `foundry doctor --security`.
+- The `audit-agent-surface` skill now runs the scanner and interprets its report.
+- A how-to page, "Scan your agent configuration", in English and Italian.
 - `foundry-dev`: the `check-rendered-page` skill. A built file or a URL is opened at phone, tablet and
   desktop widths in a Chromium-family browser already on the machine, and hidden, covered or cut text,
   broken images, script errors, failed requests and sideways scroll are named with their element. One

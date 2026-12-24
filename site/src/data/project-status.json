@@ -3,12 +3,12 @@
   "releaseDate": "2026-12-18",
   "preRelease": true,
   "roadmap": {
-    "ticked": 95,
+    "ticked": 100,
     "total": 1106,
     "revised": "2026-12-24"
   },
   "tests": {
-    "passed": 4711,
+    "passed": 4914,
     "failed": 0,
     "date": "2026-12-24",
     "platform": "macOS",
