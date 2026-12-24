@@ -11,12 +11,13 @@ risk: high
 `scripts/rename/map.json` is the one source of the change of name: what changes, what stays and why.
 `rename.mjs` reads it to preview, to rewrite and to check. ADR 0012 has the decision.
 
-**Status.** Run twice on a throwaway branch. Not run yet on the release branch.
+**Status.** The tree was carried across with 0.3.5 on 2026-12-24. What is left is the open branches: use
+`cross.sh`, below.
 
 ## When to use
 
 - Once, on the release branch that carries the rename.
-- On every branch opened before the rename, before it is merged with the renamed `main`.
+- On every branch opened before the rename, before it is merged with the renamed `main`: `cross.sh`.
 - When `rename.mjs --check` is red in CI.
 
 ## When not to use
@@ -45,13 +46,36 @@ risk: high
 7. All local checks of `publish-release`, from a clean tree.
 8. Merge with a merge commit. Never squash: git then sees the moves.
 
-For an open branch: merge the last `main` before the rename into it, run steps 2 to 5, then merge the
-renamed `main`.
+## An open branch
+
+Do not run the steps above by hand on a branch. From the repository:
+
+1. `scripts/rename/cross.sh <branch>` makes a worktree and a local branch `x/<branch>`. The original branch
+   is only read, and nothing is pushed. `origin/<branch>` works too.
+2. Exit 3 is a list for a person. Solve it in that worktree, `git add` each file, then
+   `scripts/rename/cross.sh --continue <branch>`.
+3. When it lists hook code, read that diff first, then continue with `--hooks-read`.
+4. Read the lines under `READ:`. They name the state folder or a variable by the new name only, so they
+   miss a project that has the old one. Ask `lib/names.mjs` or `lib/state-folders.mjs` instead. Look in
+   skills and agents too: the script reads code only.
+5. Run the full checks of `publish-release`, and measure the test count again.
+
+It merges the last `main` under the old name first, then records the renamed tree as a merge of the rename
+commit, so the rename itself never conflicts. It generates files once, at the end.
+
+- **Branches built one on another**: cross only the top one.
+- **The branch moved after the crossing**: remove the x worktree and the x branch, and start again. git fills
+  in the answers given before. Read them.
+- **History that must stay out of `main`**: `-m "<subject>"` leaves one commit.
+- **A branch built on work that `main` received squashed**: once, `git update-ref refs/cross/squashed <last
+  original commit>`, whose tree must equal that of the last old `main`. The script then uses that history
+  for the merge and asks for `-m`. The reference is local; do not push it.
 
 ## The new address of the site, on the day of the release
 
 From GitHub's documentation, read 2026-12-24: "Managing a custom domain for your GitHub Pages site" and
-the REST reference of Pages. None of these steps has been run yet. The site is published by a workflow,
+the REST reference of Pages. Done for 0.3.5 on 2026-12-24, with the repository renamed before the merge and
+not after it; the table is kept for the next change of address. The site is published by a workflow,
 so a `CNAME` file is ignored and there is none: the domain lives in the repository's settings.
 
 `REPO` is the repository under the name it has at that moment: `REPO=$(gh repo view --json nameWithOwner
@@ -88,6 +112,11 @@ the map reversed; never move a published tag.
 
 ## Known traps
 
+- **git moves a branch's changelog lines into a released section without a conflict**, because the lines
+  around them moved there. It happened on all four branches crossed first. `cross.sh` stops and
+  writes a proposal.
+- **Main's rules stay in the protection code.** A conflict in `write-rules.mjs`, `switchboard-write.mjs` or a
+  guard needs a second reader.
 - **An address escaped in a regular expression** (`fedcal\.github\.io\/…`) is not the plain address.
   44 tests failed on it in the first trial; the map has a rule of its own.
 - **A test that runs a hook inside the checkout** reads the checkout's own state folder. Run it with a
@@ -107,4 +136,5 @@ the map reversed; never move a published tag.
 
 ## Changelog
 
+- 2026-12-24: `cross.sh` for open branches, after four crossings; status after 0.3.5.
 - 2026-12-24: written after the second trial.
