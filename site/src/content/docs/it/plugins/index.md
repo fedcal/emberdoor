@@ -3,10 +3,10 @@ title: "Plugin"
 description: "Ogni plugin di Foundry presentato come il reparto che è, raggruppato per tipo, con stato, abilitazione predefinita e gli agenti e le skill che include."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
-Foundry include 13 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
+Foundry include 14 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
 
 ## Kernel
 
@@ -36,7 +36,8 @@ Calcolano i costi, pianificano e governano il lavoro.
 |---|---|---|---|---|---|
 | [`foundry-economics`](/foundry/it/plugins/economics/) | Ingegneria dei costi, business case, spesa per l'AI e finanziamenti. | stabile | no | 5 | 5 |
 | [`foundry-pmo`](/foundry/it/plugins/pmo/) | Gestione dei progetti: roadmap, backlog, requisiti, rischio, metriche di flusso e reportistica. | stabile | no | 10 | 12 |
-| [`foundry-business`](/foundry/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 3 | 4 |
+| [`foundry-business`](/foundry/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 3 | 6 |
+| [`foundry-people`](/foundry/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. | in incubazione | no | 0 | 1 |
 
 ## Reparti sociali e di comunità
 

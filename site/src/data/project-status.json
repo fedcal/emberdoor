@@ -16,7 +16,7 @@
     "seconds": 37
   },
   "gates": 20,
-  "pluginCount": 13,
+  "pluginCount": 14,
   "plugins": [
     {
       "id": "foundry-ai",
@@ -34,7 +34,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 3,
-      "skills": 4
+      "skills": 6
     },
     {
       "id": "foundry-core",
@@ -107,6 +107,15 @@
       "defaultEnabled": false,
       "agents": 4,
       "skills": 5
+    },
+    {
+      "id": "foundry-people",
+      "slug": "people",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
     },
     {
       "id": "foundry-pmo",

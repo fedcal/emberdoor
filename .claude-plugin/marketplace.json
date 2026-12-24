@@ -181,6 +181,17 @@
       ]
     },
     {
+      "name": "foundry-people",
+      "source": "./plugins/foundry-people",
+      "description": "[incubating] Which skills a plan needs, who holds them and what is missing. It never rates a person or advises on hiring.",
+      "category": "management",
+      "tags": [
+        "people",
+        "skills-gap",
+        "capacity"
+      ]
+    },
+    {
       "name": "foundry-oss",
       "source": "./plugins/foundry-oss",
       "description": "Open source governance: contribution workflow, RFC process, issue triage, security policy, semantic versioning and release communication.",

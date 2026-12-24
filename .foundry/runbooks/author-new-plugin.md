@@ -166,6 +166,10 @@ Order matters: removing the directory first leaves the marketplace listing a mis
 7. **A wrong dependency range is invisible to every automated check.** Symptom: none. All twelve existing verticals carried `^0.1.0` against a `0.2.0` kernel and `claude plugin validate` passed them, because it checks manifest shape and not dependency resolution. A caret on a `0.x` version pins the minor, so `^0.1.0` excludes a `0.2.0` kernel. Fix: read `plugins/foundry-core/.claude-plugin/plugin.json` and match its minor in the new plugin. What the runtime does with an out-of-range relative-path dependency is **unverified**: do not claim it breaks or works.
 8. **`claude plugin validate` reports `ICON_MISSING` for every plugin here.** Verbatim from the validator, the icon "may become the listing icon only once: the first time the plugin is saved or submitted in the developer portal"; it wants a square PNG or JPEG, 512 to 2048 px, under 2 MB (SVG and WebP are refused). Fix: this cannot be corrected after submission, so decide the icon before a plugin is ever submitted, not after.
 
+9. **Three data files are not in the list of trap 5, and two of them stop a generator.** Found on 2026-12-24 while adding `foundry-people`: `site/src/data/departments.json` (the group and the one-line description, or `gen-plugins-index` exits 1), `scripts/data/plugin-readmes.json` (the hand-written part of the README), and `site/scripts/data/skill-examples.json` (one example per skill). The page `en|it/plugins/<name>.md` needs the empty `gen:enable`, `gen:agents`, `gen:skills` and `gen:hooks` regions before `run-gen.mjs` runs.
+10. **Two kernel tests pin a total.** `plugin-readmes.test.mjs` holds the number of plugins, and `task-coverage.test.mjs` holds `covered/total` of `foundry-business`. Until every count is right, `validate-assets` is red, and so are the tests that run it on a copy of the tree (`integrity`, `workflow-syntax`).
+11. **A task in `references/tasks.json` is covered only when a listed test mentions the asset by name.** For a register, list `registers/<id>.json` as a `check` and load it by that file name in the test.
+
 ## Definition of done
 
 - Every item in Gates holds.
@@ -176,4 +180,5 @@ Order matters: removing the directory first leaves the marketplace listing a mis
 
 ## Changelog
 
+- 2026-12-24 — Traps 9 to 11, from adding `foundry-people`. The totals of trap 5 were left to the merge of several parallel streams, so the full gate list was not run to green.
 - 2026-10-29 — Written after adding `foundry-business` (the thirteenth plugin), from the record of the order, commands, outputs and eight traps of that run, then marked `lastVerified: 2026-10-29` once every gate had been executed and had passed on that same run. Still unverified and labelled so in place: the rollback sequence (derived, never executed) and trap 7's runtime consequence (the declaration was fixed; what the loader does with an out-of-range dependency was never observed).

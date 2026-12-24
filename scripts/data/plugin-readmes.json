@@ -191,7 +191,8 @@
     "forWho": [
       "Agents push, publish, deploy or post on your behalf and afterwards you cannot say which of those actions happened.",
       "The fleet has grown past what anyone launches and nobody can say which role files are still true.",
-      "Decisions carry an expected result but are never reviewed against it."
+      "Decisions carry an expected result but are never reviewed against it.",
+      "A choice between directions is about to be made on a feeling, or recurring work stalls and nobody can say where."
     ],
     "notFor": [
       "Blocking commands. That is the `guard-bash` hook of `foundry-core`; the ledger only records afterwards.",
@@ -207,7 +208,7 @@
       "The ledger under `.foundry/audit/` is not gitignored by `foundry init`, so it is committed unless you ignore it. Redaction is best-effort.",
       "`evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right."
     ],
-    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation"], "note": "`business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
+    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation", "business.strategyMinOptions", "business.processRunbookAbove"], "note": "`business.strategyMinOptions` and `business.processRunbookAbove` have no default: the checks that read them answer 2 until you choose. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
   },
   "foundry-economics": {
     "summary": "foundry-economics is a plugin that adds cost-estimation, TCO, business-case, FinOps, AI-spend and funding agents for teams that need a number behind a decision.",
@@ -254,6 +255,29 @@
       "Obligations discharged outside the repository (a signed DPA, a completed DPIA) appear as `undetermined` unless you point the profile at them."
     ],
     "config": { "keys": [], "note": "Packs are JSON files under the plugin; the project profile chooses which apply." }
+  },
+  "foundry-people": {
+    "summary": "foundry-people is a plugin that compares the skills and hours a plan needs with what people and agents can show, and names what is missing.",
+    "forWho": [
+      "A milestone is about to be promised and nobody has asked who can do each part of it.",
+      "One person or one agent holds a skill the whole plan leans on.",
+      "The plan asks for more hours in a period than the project has."
+    ],
+    "notFor": [
+      "Rating, ranking or comparing people, or any advice on hiring, pay, promotion or dismissal. No field exists for it.",
+      "Finding the person who closes a gap. `find-collaborators` in `foundry-growth` does that.",
+      "Payroll, contracts and staff files."
+    ],
+    "example": {
+      "skill": "foundry-people:plan-capacity",
+      "text": "Compare the milestones of a plan with what the people and agents of the project can show. The answer names each skill nobody holds, each one that a single holder carries, and each period with more hours asked than there are."
+    },
+    "limits": [
+      "It does not compare the level a need asks for with the work shown as evidence. A person judges that.",
+      "A skill held by one holder only is counted by the skill, not reported by the check.",
+      "There is no learning plan yet, and no check on job ads, onboarding or offboarding."
+    ],
+    "config": { "keys": ["people.maxPeople", "people.hoursPerWeek"], "note": "Neither has a default: the checks that read them answer 2 until you choose." }
   },
   "foundry-oss": {
     "summary": "foundry-oss is a plugin that adds governance, issue triage, release communication and community agents for maintainers of open-source projects hosted on GitHub.",
