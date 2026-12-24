@@ -278,7 +278,7 @@ As a person with an unusual installation, I want to say where Claude Code or Nod
 
 ### REQ-DESK-027 · The tenant file is the one of the command line
 
-Priority: must · Slice: DA-3 · State: planned
+Priority: must · Slice: DA-3 · State: planned. The app reads the file and proposes its environments; it does not write it yet
 
 As a team, we want one configuration, in the repository.
 
@@ -287,7 +287,7 @@ As a team, we want one configuration, in the repository.
 
 ### REQ-DESK-028 · The cycle shown is the real one
 
-Priority: must · Slice: DA-4 · State: planned
+Priority: must · Slice: DA-4 · State: planned. The app shows the environments of the project and says what it cannot show; invented data is shown only on request
 
 As a project lead, I want to see tasks, evidence and releases.
 
