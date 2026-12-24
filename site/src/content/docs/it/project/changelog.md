@@ -19,6 +19,14 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Fixed
+
+- `emberdoor repair` and `emberdoor uninstall` work on a project set up in local mode also when they run from
+  a plugin installed from the marketplace; they refused every recorded file. They use only the plugins of
+  the same marketplace and version, and say so when one is not installed (#384).
+- `emberdoor packs list` says why there is no pack, and which plugin to enable or install. It printed
+  nothing (#385).
+
 ## [0.3.5] — 2026-12-24
 
 ### Changed

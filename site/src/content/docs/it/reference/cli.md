@@ -508,7 +508,7 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 
 `<ref>` è `kind/id`, oppure `id` quando un solo tipo lo usa. `--plugins-dir <dir>` legge un'altra
 cartella di plugin. Codici di uscita: `0` pulito, `1` un pacchetto non caricato o un controllo
-fallito, `2` impossibile misurare (nessun pacchetto, riferimento sconosciuto, profilo illeggibile,
+fallito, `2` impossibile misurare (nessun pacchetto, con il motivo sullo standard error, riferimento sconosciuto, profilo illeggibile,
 un controllo che non ha potuto misurare).
 
 ## `emberdoor eol`
@@ -588,10 +588,15 @@ Ogni azione stampa una riga, `  <verbo> <percorso>`:
 | `remove` | (`uninstall`) registrato e invariato dall'installazione: con `--apply` viene eliminato |
 | `keep` | (`uninstall`) il file esisteva prima dell'installazione, quindi non viene mai eliminato |
 | `missing` | (`uninstall`) già assente |
-| `restore` | (`repair`) eliminato dopo l'installazione: viene ricopiato dall'albero del plugin a cui appartiene la CLI `emberdoor` in esecuzione (il campo `repo` del registro è ignorato), solo se l'origine ha ancora l'hash registrato |
+| `restore` | (`repair`) eliminato dopo l'installazione: viene ricopiato dalla release a cui appartiene la CLI `emberdoor` in esecuzione (il campo `repo` del registro è ignorato), solo se l'origine ha ancora l'hash registrato |
 | `unrestorable` | (`repair`) eliminato, ma l'origine non c'è più o è cambiata: riesegui l'installer |
 | `drift` | modificato dopo l'installazione. **Non viene mai eliminato né sovrascritto.** Controllalo tu |
-| `unsafe` | il registro indica un percorso fuori dal progetto o raggiunto tramite symlink, oppure `.claude/settings.json` / `.mcp.json` è un symlink: lasciato intatto |
+| `unsafe` | il registro indica un percorso fuori dal progetto o raggiunto tramite symlink, oppure `.claude/settings.json` / `.mcp.json` è un symlink: lasciato intatto. Anche un file che la release in esecuzione dei nostri plugin non distribuisce |
+
+I due comandi funzionano anche da un plugin installato. In quel caso usano i plugin dello stesso
+marketplace e della stessa versione, e nessun'altra copia nella cache. Se il progetto contiene file di
+un plugin non installato in quella versione, sono `unsafe` e la riga lo dice: installa quel plugin,
+oppure esegui il comando dal clone con cui il progetto è stato configurato.
 
 `uninstall --apply` annulla anche esattamente ciò che l'installer ha aggiunto a
 `.claude/settings.json` (le sue chiavi in `enabledPlugins`, il marketplace `emberdoor`, le sue voci di
