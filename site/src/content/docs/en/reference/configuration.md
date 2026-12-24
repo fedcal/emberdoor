@@ -27,7 +27,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `indexTokenBudget` | `number` | `4000` | a positive number | session-start hook (index size); `foundry doctor`, `foundry tokens`; `token_report` |
 | `handoffSummaryTokenBudget` | `number` | `300` | a positive number | subagent-firewall hook (hard cap); `blackboard_write` reply text |
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | every blocking hook |
-| `protectedPaths` | `string[]` | 41 globs, [listed below](#default-protected-paths) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | guard-write hook (protected-path gate) |
+| `protectedPaths` | `string[]` | 44 globs, [listed below](#default-protected-paths) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | guard-write hook (protected-path gate) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | guard-write hook (read-before-write gate) |
 | `secretScan` | `boolean` | `true` | true or false | guard-write hook (secret scan of written text). Not read by guard-bash |
 | `verifyOnStop` | `boolean` | `true` | true or false | stop-verify hook |
@@ -169,6 +169,8 @@ db/migrations/**
 **/vitest.config.*
 **/karma.conf.*
 ```
+
+Another 3 globs protect the same files in a state folder that carries another name of the plugin.
 <!-- /gen:protected -->
 
 ## What `foundry init` writes

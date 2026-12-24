@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { CORE, code, fence, run, table } from './lib/b3.mjs';
 import { readConfig, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } from '../../plugins/foundry-core/lib/foundry.mjs';
+import { MARKETPLACE_ID, STATE_DIRS } from '../../plugins/foundry-core/lib/names.mjs';
 import { loadPluginConfigKeys } from '../../plugins/foundry-core/lib/plugin-config.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(CORE, rel), 'utf8');
@@ -200,8 +201,15 @@ function pluginKeysBlock(lang) {
     : ['Key', 'Type', 'Declared by', 'Read by', 'Message for a wrong type (probe value: `null`)'], rows);
 }
 
-function protectedBlock() {
-  return fence(DEFAULT_PROTECTED_PATHS.join('\n'));
+/** The globs of the present folder name; those of every other name follow in one sentence. */
+function protectedBlock(lang) {
+  const others = STATE_DIRS.filter((dir) => dir !== `.${MARKETPLACE_ID}`);
+  const shown = DEFAULT_PROTECTED_PATHS.filter((glob) => !others.some((dir) => glob.includes(`/${dir}/`)));
+  if (shown.length === DEFAULT_PROTECTED_PATHS.length) throw new Error('gen-configuration: the state folders under other names are no longer protected');
+  const n = DEFAULT_PROTECTED_PATHS.length - shown.length;
+  return `${fence(shown.join('\n'))}\n\n${lang === 'it'
+    ? `Altri ${n} glob proteggono gli stessi file in una cartella di stato che porta un altro nome del plugin.`
+    : `Another ${n} globs protect the same files in a state folder that carries another name of the plugin.`}`;
 }
 
 /** `foundry init` writes this file; capture it by reading the literal from bin/foundry.mjs behaviour. */
@@ -219,7 +227,7 @@ run({
     keys: keysBlock(lang),
     messages: messagesBlock(lang),
     pluginKeys: pluginKeysBlock(lang),
-    protected: protectedBlock(),
+    protected: protectedBlock(lang),
     init: initBlock(),
   }),
 });
