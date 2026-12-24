@@ -15,6 +15,7 @@ import { createDeliveryWriter } from '../computer/delivery-writer.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
+import { createRemote } from '../computer/remote.mjs';
 import { run } from '../computer/run.mjs';
 import { readUpdateConfig } from '../computer/update/assemble.mjs';
 import { dataDirectory } from '../computer/update/system.mjs';
@@ -114,6 +115,9 @@ async function start() {
   await settings.load();
   const translate = () => translator(settings.get().language);
   let window = null;
+  /** What stops when nobody looks any more: the window closed, and on macOS the app goes on without one, or its page ended. */
+  const closing = [];
+  const leave = () => { for (const act of closing) act(); };
   const tell = createNews((name, count) => { if (window && !window.isDestroyed()) window.webContents.send('news', name, count); });
   const onQuit = createLeaving();
   const memory = createWindowMemory(store, { onProblem: (error) => console.error(`window: ${error.name}: ${error.code ?? 'no code'}`) });
@@ -136,7 +140,7 @@ async function start() {
   const workbench = createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run });
   const commands = await assemble({
     // For a part that needs more than the services below: the system, a place for data, and the ways to the window.
-    electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit, tell, appWindow,
+    electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit, onClosed: (act) => { closing.push(act); }, tell, appWindow,
     isWorking: (except) => [...running].some((name) => name !== except),
     cycle: createDemoCycle(),
     person,
@@ -151,6 +155,7 @@ async function start() {
     log,
     workbench,
     connections: createConnections({ describe: workbench.describe, env: process.env }),
+    remote: createRemote({ describe: workbench.describe, env: process.env }),
     openClaude,
     guides: await loadOwn(readGuidesHere, 'data/guides.json'),
     contributors: await loadOwn((text) => readContributors(JSON.parse(text)), 'data/contributors.json', 'data/contributors.fixture.json'),
@@ -173,9 +178,10 @@ async function start() {
 
   const open = async () => {
     window = createWindow(appWindow);
-    window.on('closed', () => { window = null; });
+    window.on('closed', () => { window = null; leave(); });
     window.webContents.on('render-process-gone', (_event, details) => {
       console.error(`page: ended: ${details.reason}`);
+      leave();
       if (!checking) recovery.ended(details);
     });
     await window.loadURL(START_PAGE);

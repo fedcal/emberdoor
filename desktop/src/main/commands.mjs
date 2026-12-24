@@ -15,11 +15,16 @@ import { NewerFormat } from '../services/records.mjs';
 const MAX_REQUEST = 64 * 1024;
 
 /** The project that is open. Only a dialog of the system can change it. */
-function createProject(chooseFolder) {
+function createProject(chooseFolder, onClosed = () => {}) {
   let folder = null;
+  let shown = new AbortController();
   const describe = () => (folder ? { name: path.basename(folder), path: folder } : null);
+  const leave = () => { shown.abort(); shown = new AbortController(); };
+  onClosed(leave);
   return Object.freeze({
     folder: () => folder,
+    /** Raised when another project is opened or the window closes: long work about this one is for nobody then. */
+    left: () => shown.signal,
     need() { if (!folder) throw new CommandError('no-project'); return folder; },
     /**
      * The folder, when it is the one that the page shows and names in `request.project`. The page hears of another
@@ -31,7 +36,11 @@ function createProject(chooseFolder) {
       return folder;
     },
     describe,
-    async choose() { folder = (await chooseFolder()) ?? folder; return describe(); },
+    async choose() {
+      const next = (await chooseFolder()) ?? folder;
+      if (next !== folder) { folder = next; leave(); }
+      return describe();
+    },
   });
 }
 
@@ -48,7 +57,7 @@ export async function createCommands(parts, host, load = loadComputer) {
     openClaude: limited(host.openClaude),
     showFile: limited(host.showFile),
     askToWrite: limited(host.askToWrite),
-    project: createProject(limited(host.chooseFolder)),
+    project: createProject(limited(host.chooseFolder), host.onClosed),
     /** Opens a page that is on a list of ours; the window sent only its name on that list. */
     async openListed(page) { if (!page) throw new CommandError('unexpected'); await openPage(page); },
   });

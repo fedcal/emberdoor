@@ -82,6 +82,14 @@ test('an environment can be added, moved and removed, and what goes with it is n
   assert.deepEqual(openForm(removed.next).draft.environments.map(({ id }) => id), ['dev']);
 });
 
+test('only a list with an order of its own can be moved, and never past its ends', () => {
+  const { draft } = openForm(HAND);
+  const two = replaceAt(draft, 'components', [draft.components[0], { ...draft.components[0], id: 'second' }]);
+  assert.equal(moveItem(two, 'components', 1), two, 'the place of a component means nothing, and is not written');
+  for (const index of [0, -1, 2]) assert.equal(moveItem(two, 'environments', index), two, String(index));
+  assert.notEqual(moveItem(two, 'environments', 1), two);
+});
+
 test('a project with no file starts empty, with nothing invented, and gets a whole one', () => {
   const { state, draft, errors } = openForm(null);
   assert.equal(state, 'absent');

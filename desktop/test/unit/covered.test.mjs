@@ -103,3 +103,10 @@ test('what the computer answers to the window has none of it', async () => {
   assert.equal(review.outcome, 'shown');
   assert.doesNotMatch(JSON.stringify([form, review, await commands['delivery.read']()]), /hunter2/i);
 });
+
+test('what the platform is asked about never holds a credential', () => {
+  const asked = readDelivery(inFile((file) => { file.forge.repository = `acme/${TOKEN}`; file.environments[0].forgeEnvironment = `live ${TOKEN}`; file.environments[1].forgeEnvironment = 'password=hunter2'; }));
+  assert.equal(asked.repository, null);
+  assert.equal(asked.environments.filter(({ remoteName }) => remoteName === null).length, 2);
+  assert.ok(!JSON.stringify(asked).includes(TOKEN));
+});

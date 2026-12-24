@@ -8,7 +8,7 @@ import { createMemoryStore } from './memory-store.mjs';
  */
 export const testHost = (more = {}) => ({
   electron: {}, dataStore: createMemoryStore().store, source: '/app', checking: false, translate: () => (key) => key,
-  window: () => null, tell: () => {}, onQuit: () => {}, isWorking: () => false,
+  window: () => null, tell: () => {}, onQuit: () => {}, onClosed: () => {}, isWorking: () => false,
   about: { version: '0.0.0', person: 'maria' }, recovery: { takeNews: () => false }, guides: null, contributors: null, notices: null,
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
   appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
@@ -16,6 +16,7 @@ export const testHost = (more = {}) => ({
   writer: { read: async () => ({ text: null, problem: null, folder: PRODUCT.folder, other: null }), write: async () => 'changed' }, askToWrite: async () => false,
   workbench: { inspect: async (p) => p, doctor: async (p) => p, checkDelivery: async () => ({ verdict: 'not-checked', reason: 'no-check', count: 0 }) },
   connections: { check: async () => null },
+  remote: { read: async () => ({ state: 'no-program' }) },
   log: { read: async () => [], clear: async () => {} },
   openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, showFile: () => {}, chooseFolder: async () => null,
   ...more,

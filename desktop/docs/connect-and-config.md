@@ -1,7 +1,6 @@
 # What the parts `connect` and `config` give to their screens
 
 The screens draw; these two parts say what is true. A screen reads `state`, and calls an action by its name.
-Nothing is taken away from an old screen until the new one is in: the old names are listed at the end.
 
 ## Connect
 
@@ -30,7 +29,7 @@ not. A screen uses only this.
   being shown.
 - The app never looks into a place for credentials, not even to see whether a name is there: there is no such answer.
 
-## Configuration: a form on `.foundry/delivery.json`
+## Configuration: a form on `delivery.json`
 
 There is one configuration: the project's own file, the one the command line reads. `state.form` is null while it is read.
 
@@ -47,6 +46,24 @@ There is one configuration: the project's own file, the one the command line rea
 | `review` | null, or the difference to show before writing |
 | `check` | null, or what the command line says of the file on the disk: `{ verdict, reason, count }`, `verdict` is `ready`, `findings` or `not-checked`. The sentence is `checkSummary(check)` (`src/core/delivery-check.mjs`), as `[key, values]`. Typing takes it away |
 | `changed` | true when the file is another one by now: `loadForm()` beside it, and the text `form.again.loses` |
+
+### The folder of the project
+
+The file is in the folder that keeps the state of the project. That folder has the present name, `.emberdoor`, or the earlier
+one, `.foundry`: a project keeps the one it was made with. The app never renames it and never makes a second one. The rule is
+that of the command line (`src/computer/state-folder.mjs`):
+
+| What the project has | The folder that counts |
+|---|---|
+| neither | the present name; it is made when the file is first written |
+| one of them | that one |
+| both, and one has a `config.json` | the one that has it |
+| both, and both have a `config.json` | the present name |
+| both, and neither has a `config.json` | the earlier name, so that a folder made by accident never takes over |
+
+`state.delivery` and `form` give its name in `folder`. `other` is the second folder when it has a delivery file too, else null: the
+app names that file and never reads or writes it. When another folder counts by the time of the writing, nothing is written and
+the answer is `changed`.
 
 ### The fields
 
@@ -106,11 +123,3 @@ after a write, without a notice. A plugin that does not have it yet gives `not-c
   have. Of what a page shows in part, the rest is counted: names that no field shows (50), environments (50), errors (50), what is lost
   (200), lines of the difference (2,000), names in the question of the system (10).
 - The question of the system names the places that change, so it can be read without trusting the page behind it.
-
-## What goes away when both screens use the above
-
-`draft`, `saved`, `errors`, `limits`; the actions `loadConfig`, `setField`, `setStore`, `addItem`, `removeItem`, `moveEarlier`,
-`useProjectEnvironments`, `save`, `openLimitPage`; the commands `config.load`, `config.save`, `limits.read`, `limits.open`; the texts
-`limit.*` and most of `config.*`; `src/core/{config,platform-limits,platforms,credential-stores,setup}.mjs`; `src/services/projects.mjs`.
-`unsaved` stays: closing the window asks when it is true. The first format of the app's own copy was never released, so nothing is
-carried over from it.

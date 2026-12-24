@@ -8,10 +8,12 @@
  *
  * Who reads it from the disk adds `folder`, the name of that folder, and `other` (computer/state-folder.mjs).
  *
- * An environment is { id, name, role, approval, url, covered, opens, unusual }: `approval` is null when the file names none,
- * `covered` is true when its address says more than where it goes, which may be a credential: then `url` is only the site.
- * `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
- * like others. `url` is then in the form that programs use, `xn--`. `pages` are those of the project on its platform.
+ * An environment is { id, name, remoteName, role, approval, url, covered, opens, unusual }: `approval` is null when the file
+ * names none, `covered` is true when its address says more than where it goes, which may be a credential: then `url` is only
+ * the site. `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
+ * like others. `url` is then in the form that programs use, `xn--`. `remoteName` is what its platform calls it: the file can
+ * say it, else it is the id, and it is null when what the file says is not a name, or may be a credential. `pages` are those
+ * of the project on its platform, and `repository` its name there, or null.
  */
 import { PRODUCT } from './identity.mjs';
 import { firstOf } from './first-of.mjs';
@@ -28,7 +30,10 @@ export const APPROVALS = Object.freeze(['platform', 'manual', 'ticket']);
 const FORMAT = 'tenant.v1';
 const MAX_ENVIRONMENTS = 50;
 const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
-const REPOSITORY = /^[A-Za-z0-9_-][\w.-]{0,99}\/[A-Za-z0-9_-][\w.-]{0,99}$/;
+/** Of an environment on its platform, as environment.v1 has it. */
+const LONGEST_NAME = 255;
+/** `owner/name`: neither begins with a dot, so no part of an address can be `..`. */
+export const REPOSITORY = /^[A-Za-z0-9_-][\w.-]{0,99}\/[A-Za-z0-9_-][\w.-]{0,99}$/;
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 /** Pages of a project on a platform, by the name that the file gives to the platform. */
 const PLATFORM_PAGES = {
@@ -36,7 +41,7 @@ const PLATFORM_PAGES = {
 };
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const nothing = (state) => ({ state, tenant: '', platform: null, environments: [], total: 0, pages: [] });
+const nothing = (state) => ({ state, tenant: '', platform: null, repository: null, environments: [], total: 0, pages: [] });
 
 /** An https page, or one on this computer; no user, no query, and nothing in it that is not seen. */
 function mayOpen(address) {
@@ -64,17 +69,26 @@ const shownOr = (value, other) => { const text = textOr(value, other); return te
 
 const orderOf = ({ order }) => (Number.isInteger(order) ? order : 0);
 
-function readEnvironment({ id, label, role, approval, url }) {
+/** What the platform calls an environment. It is sent there and shown, so what may be a credential is no name. */
+function remoteNameOf(id, written) {
+  if (written === undefined) return id;
+  return typeof written === 'string' && written !== '' && written.length <= LONGEST_NAME && !looksLikeSecret(written) ? written : null;
+}
+
+function readEnvironment({ id, label, role, approval, url, forgeEnvironment }) {
   const address = trueAddress(url);
-  return { id, name: shownOr(label, id), role: shownOr(role, 'other'), approval: shownOr(approval, null), ...address, opens: !address.covered && mayOpen(url) };
+  return {
+    id, name: shownOr(label, id), remoteName: remoteNameOf(id, forgeEnvironment), role: shownOr(role, 'other'), approval: shownOr(approval, null),
+    ...address, opens: !address.covered && mayOpen(url),
+  };
 }
 
 function pagesOf(forge) {
   const platform = isRecord(forge) && Object.hasOwn(PLATFORM_PAGES, forge.provider) ? PLATFORM_PAGES[forge.provider] : null;
-  if (!platform) return { platform: null, pages: [] };
+  if (!platform) return { platform: null, repository: null, pages: [] };
   const { site = platform.site, repository } = forge;
-  if (![platform.site, `${platform.site}/`].includes(site) || typeof repository !== 'string' || !REPOSITORY.test(repository) || looksLikeToken(repository)) return { platform: platform.name, pages: [] };
-  return { platform: platform.name, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${repository}${page}` })) };
+  if (![platform.site, `${platform.site}/`].includes(site) || typeof repository !== 'string' || !REPOSITORY.test(repository) || looksLikeToken(repository)) return { platform: platform.name, repository: null, pages: [] };
+  return { platform: platform.name, repository, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${repository}${page}` })) };
 }
 
 /** When the folder of the project itself is not there: this says nothing about its file. */
