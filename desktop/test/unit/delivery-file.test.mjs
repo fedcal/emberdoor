@@ -105,7 +105,7 @@ test('a new configuration starts from the names of the project, and a saved one 
   const load = async (store, facts) => {
     const commands = await createCommands(PARTS, testHost({ cycle: { read() {} }, approvals: {}, delivery: { read: async () => facts }, store: { load: async () => store }, chooseFolder: async () => '/p' }));
     await commands['project.choose']();
-    return commands['config.load']();
+    return commands['config.load']({ project: '/p' });
   };
   const fresh = { state: 'new', config: emptyConfig() };
   const { state, config } = await load(fresh, readDelivery(text));
@@ -119,7 +119,7 @@ test('a delivery file that cannot be read never takes the saved configuration aw
   const saved = { state: 'saved', config: emptyConfig() };
   const commands = await createCommands(PARTS, testHost({ cycle: { read() {} }, approvals: {}, delivery: { read: async () => { throw new Error('disk'); } }, store: { load: async () => saved }, chooseFolder: async () => '/p' }));
   await commands['project.choose']();
-  assert.deepEqual(await commands['config.load'](), saved);
+  assert.deepEqual(await commands['config.load']({ project: '/p' }), saved);
 });
 
 test('taking the names of the project keeps what was written about an environment with the same name', () => {

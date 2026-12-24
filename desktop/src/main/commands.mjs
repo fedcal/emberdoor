@@ -21,6 +21,15 @@ function createProject(chooseFolder) {
   return Object.freeze({
     folder: () => folder,
     need() { if (!folder) throw new CommandError('no-project'); return folder; },
+    /**
+     * The folder, when it is the one that the page shows and names in `request.project`. The page hears of another
+     * folder a moment after it was chosen: what it asks for until then is about the one before.
+     */
+    seen(request) {
+      if (!folder) throw new CommandError('no-project');
+      if (request?.project !== folder) throw new CommandError('other-project');
+      return folder;
+    },
     describe,
     async choose() { folder = (await chooseFolder()) ?? folder; return describe(); },
   });

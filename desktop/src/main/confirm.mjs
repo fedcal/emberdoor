@@ -12,6 +12,28 @@ export function createMayLeave({ dialog, translate }) {
   };
 }
 
+/**
+ * Asked before the delivery file of a project is written: drawn by the operating system, with Cancel as the default.
+ * It says by itself what would happen, whatever the page behind it shows.
+ */
+export function createAskToWrite({ dialog, window, translate }) {
+  return async function askToWrite({ name, file, creates, added, removed, lost }) {
+    const t = translate();
+    const title = t(creates ? 'form.confirm.new' : 'form.confirm', plainAll({ name }));
+    const { response } = await dialog.showMessageBox(window(), {
+      type: 'warning',
+      title,
+      message: title,
+      detail: [plainAll(file), t('form.confirm.size', { added, removed }), lost.length > 0 && t('form.confirm.lost', { names: lost.map((one) => plainAll(one.name)).join('\n') })].filter(Boolean).join('\n\n'),
+      buttons: [t('confirm.cancel'), t(creates ? 'form.confirm.create' : 'form.confirm.write')],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    });
+    return response === 1;
+  };
+}
+
 /** The dialog that takes a decision: drawn by the operating system, with Cancel as the default. */
 export function createAskPerson({ dialog, window, translate }) {
   return async function askPerson({ promotion, decision, person, demo }) {

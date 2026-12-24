@@ -132,7 +132,8 @@ export function hiddenSecrets({ root, comments }, text) {
   return [...found, ...comments.filter((comment) => looksLikeToken(comment.text)).map(({ line }) => ({ field: '', code: 'hidden-secret', line }))];
 }
 
-const unusable = (state, problem) => ({ state, problem, draft: null, errors: [], kept: [], comments: 0, strict: true });
+/** What a page knows of a file that has no form. */
+export const closedForm = (state, problem = null) => ({ state, problem, draft: null, errors: [], kept: [], comments: 0, strict: true });
 
 /** The line of a dotted place, or of the last part of it that is there. */
 function lineAt(text, root, field) {
@@ -164,8 +165,8 @@ export function readForm(text) {
 
 export function openForm(text) {
   const { state, problem, file, read } = readForm(text);
-  if (state === 'absent') return { ...unusable(state, null), draft: draftOf({}) };
-  if (problem) return unusable(state, problem);
+  if (state === 'absent') return { ...closedForm(state), draft: draftOf({}) };
+  if (problem) return closedForm(state, problem);
   const draft = draftOf(file);
   return {
     state, problem: null, draft, errors: [...checkForm(draft, file), ...hiddenSecrets(read, text)],

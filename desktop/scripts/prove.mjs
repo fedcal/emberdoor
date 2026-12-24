@@ -114,7 +114,7 @@ function screens(s, watched) {
       await field('tools.repository.credential.name').fill('GITHUB_TOKEN');
       await page.locator('#save').click();
       await page.locator('#config-errors').waitFor({ state: 'detached' });
-      assert.equal((await s.script("window.foundry.ask('config.load')")).data.state, 'saved');
+      assert.equal((await s.configuration()).data.state, 'saved');
     }],
     ['approvals', async () => {
       await view('approvals');

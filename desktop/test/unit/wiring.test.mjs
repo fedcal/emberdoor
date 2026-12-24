@@ -62,7 +62,7 @@ test('every operation is noted with how it ended, and nothing of what was typed 
   const { ask, noted } = await setup({ save: async () => ({ errors: [{ field: 'tenant.name', code: 'required' }] }), inspect: async () => { throw new Error('/home/maria/secret'); }, doctor: async () => ({ verdict: 'not-run', reason: 'too-old', checks: [] }) });
   await ask('project.doctor');
   await ask('project.choose');
-  await ask('config.save', { tenant: { name: 'A private customer' } });
+  await ask('config.save', { project: '/p', config: { tenant: { name: 'A private customer' } } });
   await ask('project.inspect');
   await ask('project.doctor');
   await ask('cycle.ask', { id: 'promo-3', decision: 'approve' });
