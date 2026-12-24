@@ -1,6 +1,7 @@
 /** The rule catalogue (data/scan-rules.json) and the set in force after scan.json. */
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { safe } from './safe-text.mjs';
 
 export const RULES_FILE = fileURLToPath(new URL('../../data/scan-rules.json', import.meta.url));
 
@@ -28,10 +29,14 @@ export function effectiveRules(preset, config, today) {
   }
   const rules = new Map();
   for (const rule of loadCatalogue().filter(inPreset[preset])) {
-    if (off.has(rule.id)) { disabled.push(off.get(rule.id)); continue; }
+    if (off.has(rule.id)) {
+      const { reason, expires } = off.get(rule.id);
+      disabled.push({ rule: rule.id, reason: safe(reason), expires });
+      continue;
+    }
     const change = config.severity?.[rule.id];
     const severity = typeof change === 'string' ? change : change?.level;
-    if (severity && severity !== rule.severity) regraded.push({ rule: rule.id, from: rule.severity, to: severity, reason: change?.reason ?? null });
+    if (severity && severity !== rule.severity) regraded.push({ rule: rule.id, from: rule.severity, to: severity, reason: change?.reason ? safe(change.reason) : null });
     rules.set(rule.id, severity ? { ...rule, severity } : rule);
   }
   return { rules, disabled, regraded, notes };

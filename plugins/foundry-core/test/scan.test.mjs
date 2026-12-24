@@ -299,6 +299,11 @@ describe('baseline, suppressions and scan.json', () => {
     assert.equal(report.rules.disabled[0].rule, 'perm-allow-unbounded');
     assert.equal(report.rules.regraded[0].rule, 'perm-deny-missing');
   });
+  test('a reason copied from scan.json is inert too', () => {
+    const report = setup({ '.foundry/scan.json': { disable: [{ rule: 'perm-allow-unbounded', reason: `x\u202e ${FAKE.GH}`, expires: '2027-03-01', extra: '\u001b' }] } }).run1();
+    const out = JSON.stringify(report.rules);
+    assert.ok(!out.includes(FAKE.GH) && !out.includes('\u202e') && !out.includes('extra'));
+  });
   test('the scanned candidate cannot silence itself', () => {
     const fp = fingerprint();
     const report = engine({ ...BAD, '.foundry/scan.json': { disable: [{ rule: 'perm-allow-unbounded', reason: 'x', expires: '2027-03-01' }] }, '.foundry/scan-baseline.json': { version: 1, entries: [{ fingerprint: fp }] } });
