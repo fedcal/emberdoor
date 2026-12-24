@@ -185,7 +185,7 @@ test('a withdrawal with no fingerprint withdraws every row of that file', async 
   assert.equal((await check({ auths: [gone('docs/other.pdf'), auth()], files: { 'docs/other.pdf': 'x' } })).code, 0);
   assert.equal((await check({ auths: [gone({ path: DOC, sha256: sha('the version before') }), auth()] })).code, 0);
   // A withdrawal that names no file could be of any of them.
-  for (const document of [{ command: 'x', output: 'y', on: '2026-12-20' }, 'https://example.com/authorisation.pdf']) await unsure('withdrawal-not-clear', { auths: [gone(document), auth()] });
+  for (const document of [{ command: 'x', output: 'y', on: '2026-12-20' }, 'https://example.com/authorisation.pdf', '../elsewhere/authorisation.pdf']) await unsure('withdrawal-not-clear', { auths: [gone(document), auth()] });
   // Work that simply ended is no withdrawal: an old row with only a link must not stop every later test.
   assert.equal((await check({ auths: [auth({ id: 'old', state: 'ended', document: 'https://example.com/authorisation.pdf' }), auth()] })).code, 0);
 });
@@ -365,6 +365,7 @@ test('what cannot be compared is a doubt in every direction, and the reply settl
     ['www.example.org', 'host:pay.example.com', ['www.example.org = 192.0.2.3', '192.0.2.3 = 192.0.2.4', 'pay.example.com = 192.0.2.4']],
   ];
   for (const [target, out, addresses] of through) for (const order of [addresses, [...addresses].reverse()]) assert.deepEqual(judge([target], [out], target, { addresses: order }), ['target-excluded'], `${target}, ${out}`);
+  assert.deepEqual(judge([six], ['address:198.51.100.99'], six, { addresses: ['2001:db8::3 = 198.51.100.10'] }), ['same-machine-not-known'], 'a reply about one address of the block');
   // Two names: apart by default with a note, and joined when the owner says they share an address.
   const two = (addresses) => judgeTargets({ inScope: [name], outOfScope: ['host:b.example.com'], targets: [name], addresses }, ip);
   assert.deepEqual(two([]).reasons, []);

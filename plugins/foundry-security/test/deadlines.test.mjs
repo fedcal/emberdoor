@@ -44,6 +44,9 @@ test('one moment gives one deadline, however it is written', () => {
     ['a month from an evening that is another day elsewhere', ['2027-02-28T23:30:00-01:00', '2027-03-01T00:30:00Z'], month, {}, '2027-03-29T00:30:00Z'],
     ['the same month in a known zone', ['2027-02-28T23:30:00-01:00', '2027-03-01T00:30:00Z'], month, { timeZone: 'Europe/Rome' }, '2027-03-31T23:30:00Z'],
     ['a month into summer time in a known zone', ['2027-03-15T11:00:00Z', '2027-03-15T12:00:00+01:00'], month, { timeZone: 'Europe/Rome' }, '2027-04-15T10:00:00Z'],
+    ['a month to a shorter one, early in the day', ['2027-01-31T05:00:00Z'], month, {}, '2027-02-28T05:00:00Z'],
+    ['a month to a shorter one in a known zone', ['2027-01-31T11:00:00Z'], month, { timeZone: 'Europe/Rome' }, '2027-02-28T11:00:00Z'],
+    ['a month that ends hours after the clock went back', ['2027-10-07T16:00:00Z', '2027-10-07T12:00:00-04:00'], month, { timeZone: 'America/New_York' }, '2027-11-07T17:00:00Z'],
     ['a month that ends in the hour the clock skips', ['2027-02-28T01:30:00Z'], month, { timeZone: 'Europe/Rome' }, '2027-03-28T00:30:00Z'],
     ['a month that ends in the hour the clock repeats', ['2027-10-07T05:30:00Z', '2027-10-07T01:30:00-04:00'], month, { timeZone: 'America/New_York' }, '2027-11-07T05:30:00Z'],
   ];
@@ -63,6 +66,8 @@ test('the zone and the last hour of the SEC are data with their own source, and 
     assert.ok(dataProblems({ ...DATA, regimes: DATA.regimes.map((r) => (r.id === 'sec' ? { ...r, ...change } : r)) }).length, JSON.stringify(change));
   }
   assert.ok(dataProblems({ ...DATA, plausibleDays: undefined }).length);
+  const spoiled = DATA.steps.map((s) => (s.afterHandling ? { ...s, afterHandling: { ...s.afterHandling, period: { amount: 1, unit: 'moons' } } } : s));
+  assert.match(dataProblems({ ...DATA, steps: spoiled }).join(), /nis2-final-report has a second period nobody can compute/);
 });
 
 const INCIDENT = { id: 'inc-1', detectedAt: '2026-12-29T08:00:00Z', awareAt: '2026-12-29T09:00:00Z', state: 'open' };
@@ -129,6 +134,13 @@ test('an incident over within the month owes the final report alone, and nothing
   assert.deepEqual(judge([early, row('nis2-notification'), final()], before).rules, ['deadline-missed'], 'an early warning is not the notification');
   assert.deepEqual(judge([row('nis2-early-warning'), notification, final()], before).rules, ['deadline-missed'], 'nor the other way round');
   assert.match(judge([early, notification, final()], before).text, /nis2-progress-report .*only if the incident is still being handled on 2027-01-31T10:00:00Z/);
+});
+
+test('a notification typed with the wrong year starts no other clock', () => {
+  const slip = row('nis2-notification', { sentAt: '2025-12-31T10:00:00Z' });
+  const r = judge([early, slip, final()], { ...NIS2, now: '2027-01-02T12:00:00Z' });
+  assert.match(r.unmeasured.join(), /one of the two dates is wrong/);
+  assert.match(r.text, /nis2-final-report .*starts when nis2-notification is sent/);
 });
 
 test('when nobody wrote the moment of awareness, the period is counted from the first sign', () => {
