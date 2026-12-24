@@ -19,7 +19,7 @@ const MAX_INSTALLED_MIB = 400;
 /**
  * 897 KiB measured with the Plugins page inside, and 5 percent. 557 are the window, most of it React, 74 the guides. It was 1128
  * until scripts/slim.mjs took out what was there for nobody. A limit that follows every measure protects nothing: before it
- * is raised again, find what grew and take out what is not needed. Then the coordinator of the work decides, not who is
+ * is raised again, find what grew and take out what is not needed. Then somebody else decides, not who is
  * stopped by it.
  */
 const MAX_OWN_KIB = 940;
