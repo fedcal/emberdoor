@@ -20,7 +20,7 @@ import { eagerSurface } from './eager-surface.mjs';
 import { enabledPluginNames } from './plugins.mjs';
 import { recallText } from './prompt-recall.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
-import { stateName } from './state-folders.mjs';
+import { NEW_STATE_DIR, stateName } from './state-folders.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROMPTS_FILE = path.join(CORE, 'data', 'irrelevant-prompts.json');
@@ -45,7 +45,7 @@ export function sessionStartTokens(hook = path.join(CORE, 'hooks', 'session-star
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-overhead-')));
   try {
     fs.mkdirSync(path.join(root, '.git'));
-    fs.mkdirSync(path.join(root, '.emberdoor', 'memory', 'facts'), { recursive: true });
+    fs.mkdirSync(path.join(root, NEW_STATE_DIR, 'memory', 'facts'), { recursive: true });
     const inherited = Object.entries(process.env).filter(([k]) => !OWN_VARIABLE.test(k));
     const r = spawnSync(process.execPath, [hook], {
       cwd: root, encoding: 'utf8', timeout: HOOK_TIMEOUT_MS,
@@ -106,7 +106,7 @@ function headline(name, f) {
   return `${label}~${count(f.tokens)} tokens  (budget ${count(f.budget)})  ${verdict} [${f.basis}]`;
 }
 
-export function renderOverhead(m, { stateDir = '.emberdoor' } = {}) {
+export function renderOverhead(m, { stateDir = NEW_STATE_DIR } = {}) {
   const lines = [`Emberdoor's own token overhead, ${m.date}\n`, headline('eager, once per session', m.eager)];
   if (m.eager.tokens !== null) {
     lines.push(
