@@ -43,7 +43,7 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    `node scripts/release-tags.mjs --check`. The last one fails, naming the file, when a
    `plugin.json`, the marketplace version, an entry name or the changelog heading disagree. It runs
    in the `Validate` workflow on every pull request, so a half-bumped release cannot reach `main`.
-3. **Merge to `main`** by fast-forward or merge commit (never a squash: the tag must sit on the
+3. **Merge the pull request** with a merge commit (never a squash: the tag must sit on the
    commit CI built), and wait for `Validate` to pass on `main`.
 4. **Tag** that commit, annotated, and push the tag:
 
@@ -96,12 +96,18 @@ trail. Withdraw a bad release by publishing the next patch, and say in its chang
 version is withdrawn and why. Users who already updated receive the patch the way they received the
 release.
 
-## Tag protection
+## What GitHub enforces
 
-The repository has two branch rulesets (`main-integrity`, `main-required-checks`) and **no tag
-ruleset** as of 2026-12-07. A ruleset that blocks updates and deletions of `v*` and `*--v*` tags
-would turn the "tags never move" rule from a convention into an enforced one. It is a maintainer
-decision and has not been made.
+Since 2026-12-24 the repository has these protections. A release has to pass through them.
+
+- A change reaches `main` only through a pull request with green checks, the unit test matrix
+  included. The repository admin role can bypass this rule on a pull request only, and `main` cannot
+  be force-pushed or deleted by anyone.
+- Tags matching `v*`, `*--v*` and `desktop-v*` cannot be moved or deleted, with no bypass. A tag on
+  the wrong commit stays: publish the next patch.
+- Only actions owned by GitHub may run, each pinned by full commit SHA.
+- Workflows from any outside contributor wait for a maintainer to approve them.
+- GitHub deletes a branch when its pull request is merged.
 
 ## Anthropic's directory
 

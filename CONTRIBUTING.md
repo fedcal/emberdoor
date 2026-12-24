@@ -42,6 +42,18 @@ behaviour, add a test that fails without your change.
 
 If you changed documentation, see [Contributing documentation](#contributing-documentation).
 
+## What GitHub does with your pull request
+
+- If you are not a maintainer of this repository, the workflows on your pull request do not start
+  until a maintainer approves them. Expect no check results before that.
+- `main` accepts changes only through a pull request with green checks, the unit tests on every
+  operating system and Node line included. A macOS job can end as `cancelled` when GitHub has no
+  runner free; a maintainer re-runs it, you do not need to push again.
+- Only actions owned by GitHub may run in a workflow, each pinned by full commit SHA with the version
+  in a trailing comment. A third-party action is refused.
+- GitHub deletes the branch in this repository when the pull request is merged. A branch in your fork
+  is yours to delete.
+
 ## Contributing documentation
 
 The site in `site/` is English (`site/src/content/docs/en/`) and Italian (`site/src/content/docs/it/`).

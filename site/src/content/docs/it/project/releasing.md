@@ -46,7 +46,7 @@ commit di aumento.
    `plugin.json`, la versione del marketplace, il nome di una voce o l'intestazione del changelog non
    concordano. Gira nel workflow `Validate` a ogni pull request, quindi una release aggiornata a metà
    non può arrivare su `main`.
-3. **Merge su `main`** con fast-forward o merge commit (mai squash: il tag deve stare sul commit che la
+3. **Merge della pull request** con un merge commit (mai squash: il tag deve stare sul commit che la
    CI ha costruito) e attesa che `Validate` passi su `main`.
 4. **Tag** di quel commit, annotato, e push del tag:
 
@@ -99,12 +99,18 @@ traccia di audit. Una release difettosa si ritira pubblicando la patch successiv
 voce di changelog quale versione è ritirata e perché. Chi ha già aggiornato riceve la patch nello
 stesso modo in cui ha ricevuto la release.
 
-## Protezione dei tag
+## Che cosa impone GitHub
 
-Il repository ha due ruleset sui branch (`main-integrity`, `main-required-checks`) e **nessun ruleset
-sui tag** al 2026-12-07. Un ruleset che blocchi aggiornamenti e cancellazioni dei tag `v*` e `*--v*`
-trasformerebbe la regola «i tag non si spostano» da convenzione a vincolo. È una decisione del
-maintainer e non è stata presa.
+Dal 2026-12-24 il repository ha queste protezioni, e ogni release deve rispettarle.
+
+- Una modifica arriva su `main` solo con una pull request i cui controlli sono verdi, compresi i test
+  unitari su tutta la matrice. Il ruolo di amministratore del repository può scavalcare la regola solo
+  su una pull request, e nessuno può forzare un push su `main` o cancellarlo.
+- I tag che corrispondono a `v*`, `*--v*` e `desktop-v*` non si possono spostare né cancellare, senza
+  eccezioni. Un tag sul commit sbagliato resta: pubblica la patch successiva.
+- Possono girare solo le action di proprietà di GitHub, ciascuna fissata all'intero SHA del commit.
+- I workflow di chi contribuisce dall'esterno aspettano l'approvazione di un maintainer.
+- GitHub cancella il branch quando la sua pull request viene unita.
 
 ## La directory di Anthropic
 
