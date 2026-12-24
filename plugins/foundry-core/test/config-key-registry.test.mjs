@@ -8,6 +8,7 @@
  *    documents a key the registry does not hold or leaves a registry key out, 2 when a page
  *    cannot be read; the docs workflow runs it.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { KERNEL_KEYS, LOCKS_KEY, pluginKeyEntries } from '../lib/config-keys.mjs';
 import { loadPluginConfigKeys } from '../lib/plugin-config.mjs';
 import { KERNEL_CONFIG_KEYS } from '../lib/foundry.mjs';
+import { configReads } from './fixtures/config-reads.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, '..', '..', '..');
@@ -126,6 +128,43 @@ describe('key registry: every configuration key plugin code reads', () => {
     assert.deepEqual(missing, []);
   });
 
+  /** The reads of one plugin file that no registry entry explains, and a parse the search cannot follow. */
+  const unexplained = (source, name) => {
+    const { blind, reads } = configReads(source);
+    if (blind) return [`${name} parses .foundry/config.json and the search sees no key it reads`];
+    return reads.filter(({ parts }) => {
+      const cut = parts.findIndex((x) => NOT_A_KEY.has(x));
+      const key = cut === -1 ? parts : parts.slice(0, cut);
+      return key.length && ![1, 2, 3].some((n) => n <= key.length && REGISTRY.includes(key.slice(0, n).join('.'))) && !inRegistry(key.join('.'));
+    }).map(({ line, parts }) => `${name}:${line} reads "${parts.join('.')}"`);
+  };
+
+  test('a plugin that parses the configuration itself reads only registered keys, whatever it names the value (#251)', () => {
+    const own = plugins.filter((p) => p !== 'foundry-core').flatMap(sources).filter((f) => configReads(fs.readFileSync(f, 'utf8')).parses);
+    const names = own.map(relOf);
+    for (const known of ['plugins/foundry-growth/hooks/guard-claims.mjs', 'plugins/foundry-business/hooks/action-ledger.mjs', 'plugins/foundry-business/scripts/fleet-lint.mjs']) assert.ok(names.includes(known), `${known} is not among the files that parse the configuration: the search is blind`);
+    assert.deepEqual(own.flatMap((f) => unexplained(fs.readFileSync(f, 'utf8'), relOf(f))), []);
+    const seen = own.flatMap((f) => configReads(fs.readFileSync(f, 'utf8')).reads.map((r) => r.parts.join('.')));
+    for (const key of ['enforcement', 'growth.claimGuard', 'business.actionLedger', 'business.actionClasses', 'business.authorisation', 'business.fleetLint', 'connectors']) assert.ok(seen.includes(key), `no read of ${key} was found`);
+  });
+
+  const FILE = "path.join(root, '.foundry', 'config.json')";
+  const UNDECLARED = {
+    'a variable of another name': `const settings = JSON.parse(fs.readFileSync(${FILE}, 'utf8'));\nif (settings.surprise?.on) run();`,
+    'a reader function and a parameter': `function load(root) {\n  const raw = JSON.parse(fs.readFileSync(${FILE}, 'utf8'));\n  return raw;\n}\nfunction use(options) {\n  return options.surprise.on;\n}\nconst prefs = load(root);\nuse(prefs);`,
+    'the result read directly': `const load = (root) => JSON.parse(fs.readFileSync(${FILE}, 'utf8'));\nif (load(root).surprise) run();`,
+    destructuring: `const prefs = JSON.parse(fs.readFileSync(${FILE}, 'utf8'));\nconst { surprise } = prefs;`,
+    'a key in brackets': `const prefs = JSON.parse(fs.readFileSync('.foundry/config.json', 'utf8'));\nif (prefs['surprise']) run();`,
+    'a list of files': `function load(root) {\n  return JSON.parse(fs.readFileSync(${FILE}, 'utf8'));\n}\nconst found = roots.map(load);\nif (found.some((one) => one.surprise)) run();`,
+    'a value the search loses': `send(JSON.parse(fs.readFileSync(${FILE}, 'utf8')));`,
+  };
+  for (const [form, source] of Object.entries(UNDECLARED)) {
+    test(`an undeclared key is found: ${form}`, () => assert.equal(unexplained(source, 'x.mjs').length, 1, JSON.stringify(configReads(source))));
+  }
+  test('a declared key under another name is not reported', () => {
+    assert.deepEqual(unexplained(`const settings = JSON.parse(fs.readFileSync(${FILE}, 'utf8'));\nif (settings.enforcement === 'off' || settings.growth.claimGuard === false) stop();`, 'x.mjs'), []);
+  });
+
   test('every declared plugin key names the file that reads it, and that file mentions the key', () => {
     for (const decl of declarations) {
       for (const [name, spec] of Object.entries(decl.keys)) {
@@ -150,21 +189,21 @@ describe('foundry doctor on a project that sets every declared plugin key', () =
     fs.mkdirSync(path.join(dir, '.git'));
     const env = { ...process.env, FOUNDRY_PROJECT_DIR: dir, HOME: home, USERPROFILE: home, APPDATA: path.join(home, 'AppData', 'Roaming'), XDG_CONFIG_HOME: path.join(home, '.config') };
     delete env.CLAUDE_PROJECT_DIR;
-    const init = spawnSync(process.execPath, [CLI, 'init'], { cwd: dir, env, encoding: 'utf8', timeout: 60_000 });
+    const init = spawnSync(process.execPath, [CLI, 'init'], { cwd: dir, env, encoding: 'utf8', timeout: 3000 });
     assert.equal(init.status, 0, init.stdout + init.stderr);
     const file = path.join(dir, '.foundry', 'config.json');
     const plugin = Object.fromEntries(declarations.map((d) => [d.namespace, Object.fromEntries(Object.entries(d.keys).map(([k, spec]) => [k, sample(spec.types)]))]));
     assert.equal(plugin.business.actionLedger, true);
     assert.deepEqual(plugin.business.fleetLint, {});
     fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), ...plugin }));
-    const out = spawnSync(process.execPath, [CLI, 'doctor'], { cwd: dir, env, encoding: 'utf8', timeout: 60_000 }).stdout;
+    const out = spawnSync(process.execPath, [CLI, 'doctor'], { cwd: dir, env, encoding: 'utf8', timeout: 3000 }).stdout;
     assert.match(out, / ok {3}every setting in config\.json has the right type/);
     assert.doesNotMatch(out, /unknown setting|declares no such key/);
   });
 });
 
 describe('documentation against the key registry: site/scripts/check-config-keys.mjs', () => {
-  const run = (...args) => { const r = spawnSync(process.execPath, [CHECK, ...args], { encoding: 'utf8', timeout: 60_000 }); return { code: r.status, out: r.stdout + r.stderr }; };
+  const run = (...args) => { const r = spawnSync(process.execPath, [CHECK, ...args], { encoding: 'utf8', timeout: 3000 }); return { code: r.status, out: r.stdout + r.stderr }; };
   const EN = path.join(REPO, 'site', 'src', 'content', 'docs', 'en', 'reference', 'configuration.md');
   const edited = (change) => {
     const dir = fs.mkdtempSync(path.join(TMP, 'foundry-keys-')); temps.push(dir);
