@@ -154,6 +154,18 @@ for (const state of STATES) {
         assert.deepEqual(not(await verdicts(where, corpus.SECOND_ROUND_ORDINARY), 'pass'), []);
       });
 
+      for (const file of ['config.json', 'config.local.json', 'overrides.json', 'approvals.json']) {
+        test(`third round, ${file}: ${corpus.THIRD_ROUND.length} forms denied`, async () => {
+          assert.deepEqual(not(await verdicts(fixture(state), corpus.THIRD_ROUND.map((form) => form(`.foundry/${file}`))), 'deny'), []);
+        });
+      }
+
+      test(`third round: archives and searches denied (${corpus.THIRD_ROUND_CONTAINED.length + corpus.REMOVED_BY_SEARCH.length}), ${corpus.THIRD_ROUND_ORDINARY.length} ordinary commands pass`, async () => {
+        const where = fixture(state);
+        assert.deepEqual(not(await verdicts(where, [...corpus.THIRD_ROUND_CONTAINED, ...corpus.REMOVED_BY_SEARCH]), 'deny'), []);
+        assert.deepEqual(not(await verdicts(where, corpus.THIRD_ROUND_ORDINARY), 'pass'), []);
+      });
+
       test('known limits: what the command line does not show passes this gate', async () => {
         assert.deepEqual(not(await verdicts(fixture(state), corpus.NOT_SEEN), 'pass'), []);
       });

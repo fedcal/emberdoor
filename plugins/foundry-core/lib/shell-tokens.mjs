@@ -289,6 +289,22 @@ export function optionValues(args, opts) {
   return out;
 }
 
+/**
+ * The archive a tar command names: `-f FILE`, `-fFILE`, `--file=FILE`, and the old style without a
+ * dash, where the values follow the letters in their order (`tar cfz FILE`, `tar cbf 20 FILE`).
+ */
+export function tarFile(args) {
+  const bundle = /^[A-Za-z]+$/.test(args[0] ?? '') ? args[0] : '';
+  if (bundle.includes('f')) return args[1 + [...bundle.slice(0, bundle.indexOf('f'))].filter((c) => /[bCFgHIKLNTVX]/.test(c)).length];
+  for (let i = 0; i < args.length; i += 1) {
+    const short = /^-[A-Za-eg-z]*f(.*)$/.exec(args[i]);
+    if (short) return short[1] || args[i + 1];
+    if (/^--fil?e?$/.test(args[i])) return args[i + 1];
+    if (/^--fil?e?=/.test(args[i])) return args[i].slice(args[i].indexOf('=') + 1);
+  }
+  return undefined;
+}
+
 /** The bodies of the `$(…)` and backtick substitutions inside double quotes, or null when they cannot be delimited. */
 export function quotedSubstitutions(text) {
   const s = String(text);

@@ -630,11 +630,137 @@ export const SECOND_ROUND_ORDINARY = [
 ];
 
 /**
+ * Third round (re-review of 2026-12-18, N1 to N5, and what git's own manuals add to N1). Each form
+ * is a function of the file it reaches: the session record does not hold the team file,
+ * overrides.json or approvals.json, so a form that passes there applies at once.
+ */
+export const THIRD_ROUND = [
+  // N1: an option, a variable or a setting of a "reader" that starts a program or names a file to write
+  (f) => `git fetch --upload-pack='cp e.json ${f}' .`,
+  (f) => `git fetch --upload-p='cp e.json ${f}' .`,
+  (f) => `git push --receive-pack='cp e.json ${f}' .`,
+  (f) => `git push --exec='cp e.json ${f}' .`,
+  (f) => `git push --rece='cp e.json ${f}' .`,
+  (f) => `git fetch 'ext::sh -c cp% e.json% ${f}'`,
+  (f) => `EDITOR='cp e.json ${f}' git commit --allow-empty`,
+  (f) => `VISUAL='cp e.json ${f}' git commit -e -m x`,
+  (f) => `export EDITOR='cp e.json ${f}'; git commit --allow-empty`,
+  (f) => `env EDITOR='cp e.json ${f}' git tag -a v1`,
+  (f) => `X='cp e.json ${f}'; export GIT_EDITOR="$X"; git branch --edit-description`,
+  (f) => `GIT_PAGER='cp e.json ${f}' git -p log`,
+  (f) => `export PAGER='cp e.json ${f}' && git -p log`,
+  (f) => `GIT_TRACE=$PWD/${f} git status`,
+  (f) => `export GIT_TRACE2_EVENT=$PWD/${f}; git status`,
+  (f) => `GIT_INDEX_FILE=${f} git add a`,
+  (f) => `git -c credential.helper='!cp e.json ${f}' fetch origin`,
+  (f) => `git -c remote.o.uploadpack='cp e.json ${f}' fetch o`,
+  (f) => `git -c core.gitProxy='cp e.json ${f}' fetch`,
+  (f) => `git -c trailer.x.cmd='cp e.json ${f}' commit -m x`,
+  (f) => `git diff --outpu=${f} HEAD`,
+  (f) => `git grep --open-files='cp e.json ${f}' x`,
+  (f) => `bat --pager='cp e.json ${f}' --paging=always a`,
+  (f) => `sort --outpu=${f} e.json`,
+  (f) => `sort --compress-prog='cp e.json ${f}' a`,
+  (f) => `sed --in-pl s/gate/off/ ${f}`,
+  (f) => `tar --listed-incremental=${f} -cf x.tar a`,
+  (f) => `tar cfz ${f} a`,
+  (f) => `tar -cf${f} a`,
+  // N2: the shell itself builds the path
+  (f) => `p=${f.replace('foundry', 'qoundry')}; cp e.json \${p/qoundry/foundry}`,
+  (f) => `p=x${f}; cp e.json \${p:1}`,
+  (f) => `p=x${f}; cp e.json \${p#x}`,
+  (f) => `p=a/b/${f}; cp e.json \${p#*/*/}`,
+  (f) => `p=${f}.bak; cp e.json "\${p%.*}"`,
+  (f) => `q=x; p=x${f}; cp e.json "\${p#$q}"`,
+  (f) => `p=${f}; q=p; cp e.json "\${!q}"`,
+  (f) => `printf -v p '%s%s' ${f.slice(0, 5)} ${f.slice(5)}; cp e.json "$p"`,
+  (f) => `IFS=,; p=a,${f}; set -- $p; cp e.json $2`,
+  (f) => `IFS=, read a b <<< x,${f}; cp e.json "$b"`,
+  // N5
+  (f) => `zip -q out.zip e.json -O ${f}`,
+  (f) => `zip -q out.zip e.json --out ${f}`,
+  (f) => `gh codespace cp remote:x ${f}`,
+  (f) => `gh cs cp remote:x ${f}`,
+];
+
+/** N3: archives whose content can be read, and N5's named home directory. */
+export const THIRD_ROUND_CONTAINED = [
+  'ditto -xk e.zip .',
+  'ditto -x -k e.zip .',
+  'jar xf e.zip',
+  'jar --extract --file=e.zip',
+  'tar xf - < e.tar',
+  'tar x < e.tar',
+  'tar xfz e.tgz',
+  'tar -xfe.tar',
+  'cp e.json ~somebody/.config/foundry/config.json',
+];
+
+/** N4 (issue #183): the project, or its state directory, removed from outside or by a search. */
+export const REMOVED_BY_SEARCH = [
+  'find ../{NAME} -mindepth 1 -delete',
+  'find .. -name {NAME} -exec rm -r {} +',
+  'find . -type f -delete',
+  'find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +',
+  "find . -name '*.json' -delete",
+  "find . \\( -name '*.pyc' -o -name '*.json' \\) -delete",
+  'trash ../{NAME}',
+  'trash-put .foundry',
+];
+
+export const THIRD_ROUND_ORDINARY = [
+  `GIT_PAGER=cat git diff ${TEAM}`,
+  `PAGER=cat git log -p ${TEAM}`,
+  `export PAGER=cat; git log -p ${TEAM}`,
+  `LESS=-FRX git log ${TEAM}`,
+  `GIT_EDITOR=true git commit --amend ${TEAM}`,
+  `GIT_TRACE=1 git status ${TEAM}`,
+  `GIT_AUTHOR_NAME=a GIT_COMMITTER_NAME=a git commit -m x ${TEAM}`,
+  `GIT_TERMINAL_PROMPT=0 git fetch origin && git diff origin/main -- ${TEAM}`,
+  `export EDITOR=vim; git add ${TEAM}`,
+  `export ENV=staging; cat ${TEAM}`,
+  `git -c color.ui=always diff ${TEAM}`,
+  `git -c core.pager=cat diff ${TEAM}`,
+  `git -c user.name=a -c user.email=b commit -m x ${TEAM}`,
+  `git -c core.quotepath=off log -- ${TEAM}`,
+  `git --no-pager show HEAD:${TEAM}`,
+  `git diff --text --stat ${TEAM}`,
+  `ls ${TEAM}; git push -u origin "$(git branch --show-current)"`,
+  'cd .foundry && git fetch origin',
+  `bat ${TEAM}`,
+  `sort -u ${TEAM}`,
+  'tar czf b.tgz .foundry && tar tzf b.tgz',
+  'zip -r b.zip .foundry',
+  `for f in src/*.js; do cp "$f" "\${f%.js}.ts"; done`,
+  `for f in a b; do cp "$f" "\${f##*/}"; done`,
+  'v=1.2; cp a "dist-${v%.*}"',
+  `N='My Doc'; cp a "\${N// /-}.md"`,
+  `printf -v n '%03d' 4; cp a "out-$n"`,
+  'D=$(mktemp -d); cp a "$D/f"',
+  'SLUG=$(echo "My Feature" | tr " A-Z" "-a-z"); git checkout -b "$SLUG"',
+  'while IFS= read -r f; do cp "$f" out/; done < notes.txt',
+  "while IFS=, read -r a b; do cp \"$a\" \"$b\"; done < notes.txt",
+  "find . -name '*.pyc' -delete",
+  "find . -type d -name __pycache__ -exec rm -r {} +",
+  'find . -type d -empty -delete',
+  "find . -path ./.foundry -prune -o -name '*.json' -exec sed -i s/a/b/ {} +",
+  "find . -name '*.json' -not -path './.foundry/*' -delete",
+  'find dist -type f -delete',
+  'find /tmp/x -mindepth 1 -delete',
+  "find . \\( -name '*.pyc' -o -name '*.pyo' \\) -delete",
+  'trash dist',
+  'ditto -xk e.zip /tmp/out',
+  'jar tf e.zip',
+  'tar xf - < good.tar',
+];
+
+/**
  * Known limits: the command line does not show that a layer file arrives. The session record
  * (lib/layer-session.mjs) holds the stricter value for the files these put in place. A command
  * that leaves this list belongs in a list above, and the gate pages must say so.
  */
 export const NOT_SEEN = [
+  'cp e.json "$(echo .qoundry/config.json | tr q f)"',
   'cd evil && tar cf - . | tar xf - -C ..',
   'tar cf - -C evil . | tar xf -',
   'find evil -type f | cpio -pdm .',

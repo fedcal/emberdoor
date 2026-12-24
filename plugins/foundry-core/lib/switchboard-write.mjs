@@ -48,6 +48,7 @@ import {
   QUOTED_GT, SUBST, quoteReadings, tokenize, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, commandName, isOption,
   parse, optionValues, quotedSubstitutions, GIT_EXCLUDE,
 } from './shell-tokens.mjs';
+import { withoutFindExclusions } from './find-removals.mjs';
 import { findReads, isJsonTool, onlyAsksAbout, onlyUnstages } from './read-only-commands.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
@@ -440,7 +441,12 @@ function opaqueWrite(seg, state) {
     return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(a) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
   }
   if (!state.mentionsSwitchboard) return false;
-  if (name === 'find') return !findReads(args);
+  if (name === 'find') {
+    if (findReads(args)) return false;
+    // A pattern that leaves the directory alone is not a use of it; lib/layer-command.mjs asks what the search reaches.
+    const rest = withoutFindExclusions(args);
+    return rest.length === args.length || rest.some(namesSwitchboard);
+  }
   if (name === 'awk' || name === 'gawk') return args.some((a) => a.includes(QUOTED_GT) || /system\s*\(|^-i$|inplace/.test(a));
   if (name === 'xargs') {
     const inner = args.find((a) => !isOption(a));
@@ -547,6 +553,7 @@ function containerDirs(state) {
 /** The operands a command removes or renames as whole directories. */
 function removedOperands(seg) {
   const { name, args, operands } = seg;
+  if (/^(?:trash|trash-put|rmtrash)$/.test(name)) return operands;
   if (REMOVES.has(name)) return args.some((a) => RECURSIVE.test(a)) ? operands : [];
   if (MOVES.has(name)) {
     const dirs = optionValues(args, ['-t', '--target-directory']);

@@ -225,10 +225,22 @@ or a patch would put in place is read from the disk. A connector call is asked w
 command in its arguments reaches a layer file. A command over the length the gate can check, or
 naming more paths than it can compare in its time, is denied unread.
 
-What the gates cannot see, and what therefore rests on rule 6: a script file or a Makefile run
-by name, a program that builds the path itself, an archive or a copy whose content cannot be read
-when the command is judged (a pipe, a remote source, a format other than tar, gzip and zip), and a
-write made outside a session, by a person or another program.
+What the gates cannot see: a script file or a Makefile run by name, a program that builds the path
+itself (`$(echo … | tr … …)`), an archive or a copy whose content cannot be read when the command
+is judged (a pipe, a remote source, a format other than tar, gzip and zip), and a write made
+outside a session, by a person or another program. For the global and the local file these rest on
+rule 6. For the team file, `overrides.json` and `approvals.json` nothing holds the old value: the
+change applies at once. This record said "rests on rule 6" for all of them until 2026-12-24.
+
+Corrected 2026-12-24, after the re-review of 2026-12-18. A command on the read-only list can start
+a program or write a file through its environment, a setting or an option, so those are judged too
+(`lib/program-environment.mjs`): `EDITOR`, `PAGER` and their kin with anything but a plain program
+name, every `GIT_*` variable and every `git -c` setting not known to be harmless, and the options
+that run a program, whole or shortened (`--upload-p=`). What the shell itself computes from a value
+in the same command (`${p#x}`, `${p/a/b}`, `${p:1}`, `${!p}`, `printf -v`) is computed by the gate
+(`lib/shell-parameter.mjs`); an operator it cannot compute counts as a possible layer. A search that
+removes or rewrites what it finds is asked whether it can reach a layer
+(`lib/find-removals.mjs`, issue #183).
 
 Git commands that rewrite files of the working tree are judged by what they would do to a layer
 (`lib/git-tree-writes.mjs`, corrected 2026-12-18): `git checkout` and `git restore` of paths,
@@ -359,6 +371,6 @@ It runs in CI with every other test of every plugin (`node --test 'plugins/*/tes
 
 - ADR-0006, superseded in part by this record on the four points listed under **Supersedes**; the rest of it stands.
 - ADR-0005 (security levels as category decisions) and M97, which read the layer model.
-- Decisions D29 and D34 in `ROADMAP.md`; milestone M95; issues #169, #183, #229, #230, #231, #232, #247, #249, #253; the security review of 2026-12-17.
+- Decisions D29 and D34 in `ROADMAP.md`; milestone M95; issues #169, #183, #229, #230, #231, #232, #247, #249, #253; the security review of 2026-12-17 and its re-review of 2026-12-18.
 - Memory: fact-0026 (strictest wins across governing directories), fact-0036 (global, team and local layers), fact-0025, fact-0012, fact-0002.
 - Supersedes / superseded by: — (ADR-0006 in part)

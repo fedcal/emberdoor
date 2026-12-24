@@ -39,6 +39,15 @@ corrected 2026-12-17).
   edit, and is denied when it would discard one. To keep a layer out, name the other paths or
   exclude it with `':!.foundry'`. Switching branches without force, `git pull` and `git merge`
   stay allowed.
+- **A command that only reads can no longer be made to write a layer.** An editor, pager or trace
+  variable (`EDITOR`, `PAGER`, `GIT_TRACE`), a `git -c` setting and options such as `git fetch
+  --upload-pack`, also shortened, could start a program that changed the team file, the overrides
+  or the approvals, where the change applied at once. `PAGER=cat git diff` and the like still pass.
+- **Paths the shell computes are computed by the gate:** `${p#x}`, `${p/a/b}`, `${p:1}`, `${!p}`
+  and `printf -v`. A path built by another program, `$(echo … | tr … …)`, is still not seen.
+- **A search that would remove a layer is denied** (`find . -name '*.json' -delete`,
+  `find .. -exec rm`, `trash`), and passes when its tests leave `.foundry` out (#183). `ditto -x`,
+  `jar x` and `tar x < file` are read like other archives.
 - **Moving a directory above a layer is stopped**, and a hard link to a team or local file is
   treated as the file. Windows spellings with trailing dots, spaces or `:stream` count too.
 - **Commands that rewrite the git index while a local file exists are denied:** `git read-tree`,

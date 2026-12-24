@@ -32,7 +32,10 @@ import { LOCAL_FILE, STATE_DIR, SWITCHBOARD_FILE_NAMES, comparable, hardLinkedSw
 import { archivePlaces, bulkOf, copyPlaces, patchPlaces } from './bulk-contents.mjs';
 import { BODY_MARK, splitHeredocs, withoutMessages } from './heredoc-data.mjs';
 import { rewritesLayerTree } from './git-tree-writes.mjs';
-import { onlyAsksAbout, producesNames, readsOnly } from './read-only-commands.mjs';
+import { findReaches, withoutFindExclusions } from './find-removals.mjs';
+import { riskyVariable } from './program-environment.mjs';
+import { PLAIN_READERS, onlyAsksAbout, producesNames, readsOnly } from './read-only-commands.mjs';
+import { applyOperator, printfText } from './shell-parameter.mjs';
 import {
   SUBST, QUOTED_GT, commandName, isAbsolute, isOption, parse, quoteReadings, quotedSubstitutions, toPosix, tokenize, withSubst, withoutExclusions,
 } from './shell-tokens.mjs';
@@ -47,6 +50,8 @@ const MAX_ROUNDS = 8;
 /** Words looked up on disk. A command past it is denied, like one past MAX_COMPARISONS. */
 const MAX_LOOKUPS = 4000;
 const MAX_DEPTH = 4;
+/** `${a#$b}`: how deep one parameter is read inside another. */
+const MAX_NESTED = 3;
 const UNKNOWN_DIR = SUBST;
 /** Paths compared for one command. Past it the command is denied: a hook that times out blocks nothing. */
 const MAX_COMPARISONS = 40_000;
@@ -75,7 +80,8 @@ function layerContext({ cwd, scope, governing }) {
   }
   const files = all ? SWITCHBOARD_FILE_NAMES : [LOCAL_FILE];
   const places = [...[...roots].flatMap((r) => files.map((f) => path.posix.join(r, STATE_DIR, f))), ...personal.gated.files.map((f) => toPosix(f.file))];
-  return { personal, all, files, governing, places, start, roots: [...roots], lookups: 0, comparisons: 0, seen: new Map() };
+  const kept = places.filter((p) => fs.existsSync(p));
+  return { personal, all, files, governing, places, kept, start, roots: [...roots], lookups: 0, comparisons: 0, seen: new Map() };
 }
 
 const WILD = new RegExp(`[${SUBST}*?[{]`);
@@ -153,18 +159,39 @@ function valuesOf(name, dirs, env) {
   return env.ctx.personal.values[upper] ?? [];
 }
 
+/** `${name<op>}` for one value: computed when the value and the operator can be read, else unknown. */
+function operated(value, op, dirs, env, depth) {
+  if (depth >= MAX_NESTED) return [SUBST];
+  const operators = VARIABLE.test(op) ? formsOf(op, dirs, env, depth + 1) : [op];
+  return formsOf(value, dirs, env, depth + 1).flatMap((v) => operators.map((o) => {
+    if (v.includes(SUBST) || o.includes(SUBST) || o.startsWith('[')) return SUBST;
+    const out = applyOperator(v, o);
+    // The text holds the value and an operator this gate cannot compute: it may spell anything.
+    if (out === null) env.nameFlow = true;
+    return out ?? SUBST;
+  }));
+}
+
+/** `${!q}`: the variable whose name `q` holds. */
+const indirect = (word, env) => word.replace(/\$\{!(\w+)\}/g, (_, q) => {
+  const names = [...(env.vars.get(q) ?? [])];
+  return names.length === 1 && /^\w+$/.test(names[0]) ? `\${${names[0]}}` : SUBST;
+});
+
+const HOME_WORD = /^~[\w.-]*(?=$|[\\/])/;
+
 /** Every reading of a word with variables, `~` and substitutions replaced. At most MAX_FORMS. */
-function formsOf(word, dirs, env) {
+function formsOf(word, dirs, env, depth = 0) {
   env.ctx.comparisons += 1;
   if (env.ctx.comparisons > MAX_COMPARISONS) throw new TooMuchToCheck();
-  let list = [withoutCommands(word)];
+  let list = [withoutCommands(indirect(String(word), env))];
   for (let round = 0; round < MAX_ROUNDS && list.some((s) => VARIABLE.test(s)); round += 1) {
     const next = new Set();
     for (const s of list) {
       const m = VARIABLE.exec(s);
       if (!m) { next.add(s); continue; }
       const name = m[1] ?? m[5] ?? m[6];
-      const values = valuesOf(name, dirs, env).map((v) => (m[4] ? SUBST : v));
+      const values = valuesOf(name, dirs, env).flatMap((v) => (m[4] ? operated(v, m[4], dirs, env, depth) : [v]));
       if (m[2]) values.push(m[3] ?? '');
       for (const v of values.length ? values : [SUBST]) next.add(s.slice(0, m.index) + withoutCommands(v) + s.slice(m.index + m[0].length));
       if (next.size > MAX_FORMS) return [withSubst(withoutCommands(word))];
@@ -172,7 +199,7 @@ function formsOf(word, dirs, env) {
     list = [...next];
   }
   const homes = env.ctx.personal.values.HOME;
-  return [...new Set(list.map(withSubst).flatMap((s) => (/^~(?=$|[\\/])/.test(s) ? homes.map((h) => h + s.slice(1)) : [s])))];
+  return [...new Set(list.map(withSubst).flatMap((s) => (HOME_WORD.test(s) ? homes.map((h) => s.replace(HOME_WORD, () => h)) : [s])))];
 }
 
 const spellings = (form) => [...new Set([toPosix(form), form.replace(/\\(.)/g, '$1')])];
@@ -196,7 +223,7 @@ function touches(word, dirs, env) {
   let found = null;
   for (const form of formsOf(word, dirs, env)) {
     for (const p of pathsIn(form)) {
-      const tilde = /^~(?=$|[\\/])/.test(p) ? env.ctx.personal.values.HOME.map((h) => h + p.slice(1)) : [p];
+      const tilde = HOME_WORD.test(p) ? env.ctx.personal.values.HOME.map((h) => p.replace(HOME_WORD, () => h)) : [p];
       for (const t of tilde.flatMap(spellings)) {
         if (!t || /^[a-z][a-z0-9+.-]+:\/\//i.test(t)) continue;
         for (const dir of dirs) {
@@ -276,7 +303,8 @@ function unwrap(words, pwsh) {
 }
 
 const SYSTEM_BIN = /^(?:\/(?:usr\/(?:local\/)?)?s?bin\/|\/opt\/homebrew\/bin\/)?[^/]*$/;
-const RISKY_VARIABLE = /^(?:LD_|DYLD_|BASH_ENV$|ENV$|LESSOPEN$|LESSCLOSE$|GIT_(?:EXTERNAL_DIFF|EDITOR|SEQUENCE_EDITOR|SSH|SSH_COMMAND|ASKPASS|CONFIG)|RIPGREP_CONFIG_PATH$)/;
+/** `NAME=value` in front of a command: can it make a reader run or write something else? */
+const riskyAssignment = (word) => { const m = ASSIGNMENT.exec(word); return m !== null && riskyVariable(m[1], m[2]); };
 /** A `PATH` with an entry in the project, in a temporary directory or relative finds another `cat`. */
 const riskyPath = (value, ctx) => String(value).split(':').some((e) => e && !/^\$\{?PATH\}?$/.test(e)
   && (/^\.|^\$\{?PWD/.test(e) || /^\/(?:private\/)?(?:tmp|var)\//.test(e) || (!/^[/~$]/.test(e)) || [ctx.start, ...ctx.governing].some((d) => d && comparable(e).startsWith(`${comparable(d)}/`))));
@@ -324,7 +352,7 @@ function collectVariables(segments, pwsh, text) {
     if (['export', 'local', 'declare', 'typeset', 'readonly'].includes(name)) for (const w of rest) { const m = ASSIGNMENT.exec(w); if (m) add(m[1], m[2]); }
     if ((name === 'for' || name === 'select') && rest[0]) { const at = rest.indexOf('in'); for (const w of at === -1 ? [SUBST] : rest.slice(at + 1)) add(rest[0], w); }
     if (['read', 'mapfile', 'readarray'].includes(name)) for (const w of rest) if (/^[A-Za-z_]\w*$/.test(w)) add(w, SUBST);
-    if (name === 'printf' && rest[0] === '-v' && rest[1]) add(rest[1], SUBST);
+    if (name === 'printf' && rest[0] === '-v' && rest[1]) add(rest[1], printfText(rest[2] ?? '', rest.slice(3)) ?? SUBST);
     if (name === 'set') rest.filter((w) => w !== '--').forEach((w, k) => { add(String(k + 1), w); add('@', w); add('*', w); });
   }
   return vars;
@@ -418,6 +446,9 @@ function bulkHits(seg, git, dirs, env) {
 const takesOutput = (word, env) => word.includes(SUBST) || /\$\(|`|\$\{?(?:[0-9@*_]|REPLY|MAPFILE)/.test(word)
   || [...String(word).matchAll(/\$\{?(?:env:)?([A-Za-z_]\w*)/gi)].some((m) => [...(env.vars.get(m[1]) ?? env.vars.get(m[1].toLowerCase()) ?? [])].some((v) => v.includes(SUBST) || /[$`]/.test(v)));
 
+/** Whether a program that `find -exec` runs only reads what it is given. */
+const onlyReads = (program) => PLAIN_READERS.has(commandName(program.split(' ')[0] ?? ''));
+
 /** One command of the text: `{ deny }`, and whether it hands a layer's name to the next one. */
 function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   const { ctx } = env;
@@ -433,8 +464,9 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   const git = name === 'git' ? gitParts(args, { cwd: [...here][0] }) : null;
 
   // What it writes, where that can be read.
+  if (name === 'find' && [...here].some((d) => findReaches(args, ctx.kept, (w) => formsOf(w, here, env).map((f) => under(d, toPosix(f))).filter((p) => !WILD.test(p)), onlyReads))) return { deny: true };
   if (raw.found.some((t) => touches(t, dirs, env) === 'file')) return { deny: true };
-  const opaque = (w) => takesOutput(w, env) && formsOf(w, here, env).some((f) => f.includes(SUBST));
+  const opaque = (w) => (env.cuts && w.includes('$')) || (takesOutput(w, env) || /\$\{/.test(w)) && formsOf(w, here, env).some((f) => f.includes(SUBST));
   if (env.nameFlow && raw.found.some(opaque)) return { deny: true };
   if (bulkHits(seg, git, here, env) || tampersWithIndex(seg, git, here, env)) return { deny: true };
   if (name === 'git' && [...here].some((d) => rewritesLayerTree({ git: gitParts(args, { cwd: d }), args, prefix: inner.prefix, dir: d, lone: env.lone && here.size === 1, ctx }))) return { deny: true };
@@ -444,7 +476,7 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
   }
 
   // Does it touch a layer at all?
-  const words = [...inner.prefix.map((p) => p.replace(/^[^=]*=/, '')), ...(inner.dir !== null ? [inner.dir] : []), typed, ...withoutExclusions(args), ...handed(raw.inputs, env)];
+  const words = [...inner.prefix.map((p) => p.replace(/^[^=]*=/, '')), ...(inner.dir !== null ? [inner.dir] : []), typed, ...withoutExclusions(name === 'find' ? withoutFindExclusions(args) : args), ...handed(raw.inputs, env)];
   const counted = (hit) => hit === 'file' || (hit === 'dir' && (ctx.all || !UNDERSTOOD.has(name)));
   const path1 = words.some((w) => counted(touches(w, here, env)));
   const inText = (w) => mentions(w, here, env, INTERPRETERS.has(name) ? name : null);
@@ -461,7 +493,7 @@ function judgeSegment(ws, dirs, env, { piped, pwsh, afterParen }) {
 
   // It does: every reading of it must be a known reader, found where the system keeps it.
   const trusted = readings.every((r) => commandName(r) === name && SYSTEM_BIN.test(toPosix(r).replace(/^\/(?=[^/]+$)/, ''))) && !env.defined.has(name)
-    && !env.risky && !inner.prefix.some((p) => RISKY_VARIABLE.test(p));
+    && !env.risky && !inner.prefix.some(riskyAssignment);
   if (!trusted) return { deny: true };
   const onlyAssigns = !typed;
   if (onlyAssigns) return { deny: false, flows: false };
@@ -509,6 +541,15 @@ function judge(command, dirs, ctx, { pwsh, depth, vars = null }) {
       defined: new Set([...text.matchAll(DEFINES)].map((m) => (m[1] ?? m[2] ?? m[3]).toLowerCase())),
     };
     env.risky = !pwsh && [...(env.vars.get('PATH') ?? [])].some((v) => riskyPath(v, ctx));
+    env.cuts = !pwsh && /foundry/i.test(text) && [...(env.vars.get('IFS') ?? [])].some((v) => /\S/.test(v.replace(/^\$|\\[tnr]/g, '')));
+    // An editor, a pager or a trace file set here reaches a later command that names nothing.
+    for (const [name, values] of env.vars) {
+      for (const v of values) {
+        if (!riskyVariable(name, v)) continue;
+        if (touches(v, env.visited, env) === 'file' || mentions(v, env.visited, env)) return true;
+        if (!pwsh) env.risky = true;
+      }
+    }
     const places = walkDirectories(segments, meta, dirs, env, text, pwsh);
     if (bodiesWrite(heredocs, segments, env.visited, ctx, { depth, vars: env.vars })) return true;
     const bodies = dqSubst ? quotedSubstitutions(text) ?? [] : [];
@@ -524,7 +565,7 @@ function judge(command, dirs, ctx, { pwsh, depth, vars = null }) {
       return (producesNames(commandName(words[0] ?? ''), words.slice(1)) && all.some((w) => touches(w, at, env) || mentions(w, at, env)))
         || printsNames(commandName(words[0] ?? ''), seg.inputs, at, env);
     };
-    env.nameFlow = segments.some((ws, i) => flowsOut(ws, places[i]))
+    env.nameFlow = env.cuts || segments.some((ws, i) => flowsOut(ws, places[i]))
       || bodies.some((body) => quoteReadings(body).some((r) => tokenize(body, r).segments.some((ws) => flowsOut(ws, env.visited))));
     let piped = false;
     let group = [];

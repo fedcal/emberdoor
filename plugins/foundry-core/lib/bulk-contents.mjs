@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { comparable } from './config-layers.mjs';
-import { optionValues, toPosix } from './shell-tokens.mjs';
+import { optionValues, tarFile, toPosix } from './shell-tokens.mjs';
 
 export const MAX_ARCHIVE_BYTES = 16 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 64 * 1024 * 1024;
@@ -88,17 +88,20 @@ const TARS = new Set(['tar', 'gtar', 'bsdtar']);
  * missing `dest` is the working directory.
  */
 export function bulkOf({ name, args, operands, inputs }, git) {
+  // `ditto -x` unpacks its first operand instead of copying it.
+  if (name === 'ditto' && args.some((a) => /^-[A-Za-z]*x/.test(a))) return operands.length ? { kind: 'archive', file: operands[0], dest: operands[1] } : null;
   if (COPIES.has(name)) {
     const into = optionValues(args, ['-t', '--target-directory']).concat(optionValues(args, ['-Destination', '-destination']));
     const dest = into.length ? into[into.length - 1] : operands[operands.length - 1];
     const sources = into.length ? operands.filter((o) => !into.includes(o)) : operands.slice(0, -1);
     return dest !== undefined && sources.length ? { kind: 'copy', sources, dest } : null;
   }
-  if (TARS.has(name)) {
-    const extracts = args.some((a, i) => (i === 0 && /^[A-Za-z]*x[A-Za-z]*$/.test(a)) || /^-[A-Za-z]*x[A-Za-z]*$/.test(a) || a === '--extract' || a === '--get');
+  if (TARS.has(name) || name === 'jar') {
+    const extracts = args.some((a, i) => (i === 0 && /^[A-Za-z]*x[A-Za-z]*$/.test(a)) || /^-[A-Za-eg-z]*x/.test(a) || /^--(?:extr|ge)/.test(a));
     if (!extracts) return null;
-    const at = args.findIndex((a, i) => (i === 0 || a.startsWith('-')) && /^-?[A-Za-z]*f$/.test(a));
-    const file = at !== -1 ? args[at + 1] : optionValues(args, ['--file'])[0];
+    // Without a file, or with `-`, the archive is standard input: readable when it is a file on disk.
+    const named = tarFile(args);
+    const file = named === undefined || named === '-' ? inputs[0] : named;
     return file === undefined ? null : { kind: 'archive', file, dest: optionValues(args, ['-C', '--directory']).pop() };
   }
   if (name === 'unzip') {
