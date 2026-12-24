@@ -46,7 +46,7 @@
     "lib/token-budgets.mjs": "2d3ca8874c9c953056168d1bab5b0192db759f73b5437e621c66aea01b5979fe",
     "lib/usage.mjs": "2699a77d626bb3d8d09061021666bf90f8d1c2b5dfa46b304f8cf0dc4bd4f8bb",
     "lib/user-rules-gate.mjs": "869e7d1fa0dc08942d6e7eec4ba57a1426e0af9f06aa6ad16ec1fea956299066",
-    "lib/user-rules.mjs": "b31da4d64c11b586e4aa944db627fa185fcd3cd63f9c0832511d83c7a6950ede",
+    "lib/user-rules.mjs": "02bc62df7ebb8fa8d283b4603d9c805d1248a5458562738923228bc0fff0fa22",
     "lib/write-rules.mjs": "9008bdb3ee12c58ca8deb14f22f560e838574b0b4457cc69cd3d86dacdae7699",
     "scripts/win-spawn.mjs": "a7ffc3997513da4efca99db2b7ed7a0447ac2945ec9a00ec93cfbbd56f6ad80f"
   },

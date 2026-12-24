@@ -142,8 +142,9 @@ export const rulesFileOf = (dir) => path.join(dir, '.foundry', RULES_FILE);
  * `{ rules, broken }`: `broken` holds the files that are there and cannot be applied, and those the
  * clock left no time to look at: nothing shows that they hold no rule.
  *
- * `files` is the only thing that says where rules come from. The configuration layers and rule
- * packs supply more files here; nothing below depends on where a file was.
+ * `files` is the only thing that says where rules come from. `home` is read from the place of the
+ * file, `<project>/.foundry/`: a file kept anywhere else needs its project folder given another way,
+ * or its globs start from a folder that holds none of the project's files.
  */
 export function rulesInForce(files, on = today(), clock = patternClock()) {
   const read = files.map((file) => (clock.left() > 0 ? readRulesFile(file)
