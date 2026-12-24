@@ -118,6 +118,9 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 <!-- gen:pluginKeys -->
 | Chiave | Tipo | Dichiarata da | Letta da | Messaggio per un tipo sbagliato (valore di prova: `null`) |
 |---|---|---|---|---|
+| `accounting.currency` | `string` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.currency" must be a string, got null — declared by emberdoor-accounting` |
+| `accounting.decimals` | `number` | `emberdoor-accounting` | `scripts/check-journal.mjs`, `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.decimals" must be a number, got null — declared by emberdoor-accounting` |
+| `accounting.tolerances` | `object` | `emberdoor-accounting` | `scripts/check-close.mjs`, `scripts/seal-journal.mjs` | `config.json: "accounting.tolerances" must be an object, got null — declared by emberdoor-accounting` |
 | `business.actionLedger` | `boolean` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by emberdoor-business` |
 | `business.actionClasses` | `object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by emberdoor-business` |
 | `business.authorisation` | `string or object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by emberdoor-business` |

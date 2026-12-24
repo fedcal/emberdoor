@@ -45,6 +45,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   - `emberdoor-service`: service definitions and the readiness review.
   - `emberdoor-platforms`: vendor platform profile and customisation register.
   - `emberdoor-people`: what a plan needs, who can show it, what is missing. It never rates a person.
+  - `emberdoor-accounting`: a double-entry journal checked to the last cent, final entries and closed periods that
+    show a later change, a trial balance and reconciliations that tie out. No country's rules ship yet.
   - `emberdoor-tax`: facts, dated texts, dates and questions for the adviser. It gives no tax advice.
   - `emberdoor-deals`: the data room for a sale, a purchase or a funding round.
   - `emberdoor-sales`: prices and offers checked against the floor you set. It sets no price.

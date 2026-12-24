@@ -46,6 +46,8 @@
   "emberdoor-dev:write-adr": "\"Use UUIDv7 for primary keys\" --status proposed",
   "emberdoor-dev:write-migration": "\"add orders.currency\" --table orders --phase expand",
   "emberdoor-deals:build-data-room": "sale",
+  "emberdoor-accounting:keep-journal": "invoices/2026-01",
+  "emberdoor-accounting:close-period": "2026-01",
   "emberdoor-tax:prepare-tax-questions": "2026",
   "emberdoor-economics:ai-spend-report": "--since 2026-11-01 --until 2026-11-30",
   "emberdoor-economics:budget-tracking": "review --period 2026-11",

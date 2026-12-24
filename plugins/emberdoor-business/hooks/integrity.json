@@ -5,7 +5,7 @@
     "hooks/action-ledger.mjs": "9fedcf95a8528c611594ea828ae304bfcd4599aa51c13aa5b11d3ef3e0b0d9c3",
     "hooks/command-redaction.mjs": "616e68095d4d777afeb9620f95ea8c2f0d485da7ba68d6be65879ca1a4f16e06",
     "hooks/hooks.json": "e060a5d63ea7a92a50fbc00914c9677a716aacf169960f25da3e84095173fefe",
-    "hooks/names.mjs": "649aa5f56d2bd40c42744356b6d55222c5bfd5019a1e6fa6ad60fe56f892f836",
+    "hooks/names.mjs": "6a54604ab8a3e7f46cf182469a0ca549b6156785004fadc0b97822654d344e6d",
     "hooks/outward-tools.mjs": "3591acfa20f2af8b449b811ca0a4dd8197eb5e79d223cad024bb6a707e67445c",
     "hooks/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28"

@@ -1,0 +1,126 @@
+{
+  "plugin": "emberdoor-accounting",
+  "updated": "2026-12-24",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "check-entries-balance",
+      "title": "Check that every journal entry balances to the last unit, uses accounts that exist and points to its document",
+      "driver": "R",
+      "source": "ROADMAP M18, scope: journal balances, account codes exist",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-journal.mjs" },
+        { "type": "skill", "path": "skills/keep-journal/SKILL.md" }
+      ],
+      "tests": ["test/journal.test.mjs"]
+    },
+    {
+      "id": "separate-preparer-and-approver",
+      "title": "Find manual entries, corrections, openings and closings that no second person looked at",
+      "driver": "R",
+      "source": "ROADMAP M18, scope: approver distinct from preparer",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-journal.mjs" }],
+      "tests": ["test/journal.test.mjs"]
+    },
+    {
+      "id": "lock-closed-periods",
+      "title": "Find entries added to a closed period, and final entries that were edited or deleted instead of corrected",
+      "driver": "R",
+      "source": "ROADMAP M18, scope: period lock",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/seal-journal.mjs" },
+        { "type": "check", "path": "scripts/check-journal.mjs" }
+      ],
+      "tests": ["test/journal.test.mjs", "test/close.test.mjs"]
+    },
+    {
+      "id": "tie-out-trial-balance",
+      "title": "Compare the trial balance of the accounting program with the journal, account by account",
+      "driver": "R",
+      "source": "ROADMAP M18, scope: the trial balance ties out",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-close.mjs" },
+        { "type": "skill", "path": "skills/close-period/SKILL.md" }
+      ],
+      "tests": ["test/close.test.mjs"]
+    },
+    {
+      "id": "reconcile-open-accounts",
+      "title": "Check that every balance-sheet account with entries has a dated reconciliation inside the accepted difference",
+      "driver": "R",
+      "source": "ROADMAP M18, scope: every balance-sheet account has a dated reconciliation",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-close.mjs" }],
+      "tests": ["test/close.test.mjs"]
+    },
+    {
+      "id": "check-invoice-intents",
+      "title": "Check that a planned invoice is complete and that its net amount and tax make its total",
+      "driver": "R",
+      "source": "ROADMAP M18, scope: the invoice-intent file schema, jurisdiction-free columns",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-invoice-intents.mjs" }],
+      "tests": ["test/close.test.mjs"]
+    },
+    {
+      "id": "match-bank-lines",
+      "title": "Match the lines of a bank export with journal entries and list the ones that have no partner",
+      "driver": "R",
+      "source": "REQ-CONS-FIN-018, criterion 2",
+      "covered": false,
+      "reason": "Not built. A reconciliation compares one balance and a list of open items that a person writes."
+    },
+    {
+      "id": "read-local-amounts",
+      "title": "Read an export that writes amounts as 1.234,56 without retyping them",
+      "driver": "R",
+      "source": "ROADMAP M18, scope: checks on CSV or JSON exports",
+      "covered": false,
+      "reason": "Not built. Only 1234.56 is read, and anything else is reported instead of guessed."
+    },
+    {
+      "id": "draft-statements",
+      "title": "Map a closed trial balance to a statements layout for the accountant's review",
+      "driver": "R",
+      "source": "REQ-CONS-FIN-017, criteria 2 to 4; ROADMAP M122",
+      "covered": false,
+      "reason": "Not built: it belongs to M122 and needs the workpaper contract."
+    },
+    {
+      "id": "check-eu-invoice-content",
+      "title": "Check that an invoice intent carries the content and the mentions EU law asks for",
+      "driver": "R",
+      "source": "ROADMAP M19",
+      "covered": false,
+      "reason": "No EU tax pack ships yet: the official text must be read again first."
+    },
+    {
+      "id": "check-it-invoice-intents",
+      "title": "Resolve the Italian e-invoice schema version by date and tell generated from issued",
+      "driver": "R",
+      "source": "ROADMAP M20",
+      "covered": false,
+      "reason": "No Italian tax pack ships yet: it depends on the EU pack, and the official specifications must be read again."
+    },
+    {
+      "id": "check-uk-digital-links",
+      "title": "Find manual steps in the chain from records to a UK VAT return",
+      "driver": "R",
+      "source": "ROADMAP M21",
+      "covered": false,
+      "reason": "No UK tax pack ships yet."
+    },
+    {
+      "id": "declare-us-nexus-facts",
+      "title": "Declare the facts that decide where a US seller must collect sales tax",
+      "driver": "R",
+      "source": "ROADMAP M22",
+      "covered": false,
+      "reason": "It opens with a research brief that does not exist: no state was read."
+    }
+  ]
+}
