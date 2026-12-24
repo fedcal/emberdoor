@@ -14,7 +14,7 @@ import {
   resolveProjectRoot, paths, ensureDirs, config, configIssues,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
   estimateTokens, validate, loadSchema, mergePermissions,
-  configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState, isCalendarDate,
+  configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState, isCalendarDate, printable,
 } from '../lib/foundry.mjs';
 import { safeWrite, checkWritable, REFUSED } from '../lib/safe-write.mjs';
 import { programsOnPath } from '../scripts/win-spawn.mjs';
@@ -63,6 +63,12 @@ const ROOT = canonical(resolveProjectRoot());
 const P = paths(ROOT);
 
 const [, , cmd = 'help', ...rest] = process.argv;
+
+// What is printed can hold a title or a setting of the project's.
+for (const level of ['log', 'warn', 'error']) {
+  const print = console[level].bind(console);
+  console[level] = (...args) => print(...args.map((a) => (typeof a === 'string' ? printable(a) : a)));
+}
 
 const commands = {
   init,

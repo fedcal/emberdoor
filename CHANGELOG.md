@@ -33,6 +33,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   command and the completion gate ended with an error. It is now reported like any unknown setting.
 - **A state file that is not a plain file, or is over 5 MB, is not read.** A pipe or a device in its place made
   the hooks wait until their time ran out. The gates then use the built-in settings.
+- **Text from a project can no longer send control characters to the terminal**, nor add lines of its own to
+  the question about an outward tool.
 - **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
   some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
   `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.

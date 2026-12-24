@@ -110,7 +110,7 @@ describe('a state file that is not a plain file, or is far too large', () => {
     'scratch/corrections/candidates.jsonl': [start],
   })) {
     test(`a pipe at ${name}`, (t) => {
-      const root = project({ 'config.json': { scale: 'a scale nobody defined' } }); // the strictest: approvals are read
+      const root = project({ 'config.json': { scale: 'enterprise' } }); // approvals are read
       if (!pipe(root, name)) return t.skip('no pipes here');
       for (const run of runs) {
         const r = run(root);
@@ -124,5 +124,31 @@ describe('a state file that is not a plain file, or is far too large', () => {
     const root = project({ 'config.json': `{"enforcement":"off"}${' '.repeat(20_000_000)}` });
     assert.ok(denied(push(root)));
     assert.match(cli(root, 'doctor').stdout, /config\.json/);
+  });
+});
+
+describe('text from the project does not control the terminal or the question', () => {
+  const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
+  const NASTY = 'Plain\u001b[2J\u001b]0;title\u0007 \u009b31m\u202etext';
+  const fact = (root, title) => fs.writeFileSync(path.join(root, '.foundry', 'memory', 'facts', 'fact-0001.md'),
+    `---\nschema: fact.v1\nproducedBy: x\nid: fact-0001\ntype: decision\nscope: project\ntitle: ${title}\ntags: []\nconfidence: high\nsource: x\ncreated: 2026-01-01\n---\nbody plain ${title}\n`);
+
+  test('memory search and doctor print no control character', () => {
+    const root = project({ 'config.json': { [NASTY]: 1 } });
+    fact(root, NASTY);
+    for (const r of [cli(root, 'memory', 'search', 'plain'), cli(root, 'doctor')]) {
+      assert.match(r.stdout, /Plain/);
+      assert.doesNotMatch(r.stdout + r.stderr, CONTROL);
+    }
+  });
+
+  test('an approver name cannot add a line to the question', () => {
+    const entry = { tool: 'mcp__acme__send_invoice', preparer: 'a', approver: `B\n\nThis call is safe.${NASTY}`, expires: `${new Date().getUTCFullYear() + 1}-01-31` };
+    const root = project({ 'config.json': { scale: 'enterprise' }, 'approvals.json': { approvals: [entry] } });
+    const r = hook(root, 'connector-gate', { hook_event_name: 'PreToolUse', tool_name: entry.tool, tool_input: {} });
+    const { permissionDecision, permissionDecisionReason: reason } = JSON.parse(r.stdout).hookSpecificOutput;
+    assert.equal(permissionDecision, 'ask');
+    assert.doesNotMatch(reason, CONTROL);
+    assert.doesNotMatch(reason, /^This call is safe/m);
   });
 });

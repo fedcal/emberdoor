@@ -1225,11 +1225,22 @@ export function failClosed(root, gate, problem, input) {
   decide('PreToolUse', 'deny', unreadableReason(gate, problem, input));
 }
 
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+/**
+ * `text` without the characters that move a cursor, colour, or turn the reading direction. Titles,
+ * names and settings come from the project: they may be shown, not obeyed. Lines and tabs stay.
+ */
+export const printable = (text) => String(text).replace(CONTROL, '');
+
+/** As printable, on one line: for a name placed inside a sentence of Foundry's. */
+export const oneLine = (text) => printable(text).replace(/\s+/g, ' ').trim();
+
 export function emit(payload) {
   // process.stdout to a pipe is asynchronous on macOS and process.exit() does not wait
   // for pending writes: a long permissionDecisionReason could be truncated or lost,
   // and a gate whose output never arrives fails open. writeSync cannot be cut short.
-  const out = JSON.stringify(payload);
+  const out = JSON.stringify(payload, (_key, v) => (typeof v === 'string' ? printable(v) : v));
   try {
     fs.writeSync(1, out);
   } catch {
@@ -1276,7 +1287,7 @@ const BLOCK_VIA_DECISION = new Set(['Stop', 'SubagentStop']);
  * `ask` has no exit-code form, so it stays exit 0 with hookSpecificOutput.
  */
 function denyByExit2(reason) {
-  const text = `${String(reason)}\n`;
+  const text = `${printable(reason)}\n`;
   try {
     fs.writeSync(2, text);
   } catch {

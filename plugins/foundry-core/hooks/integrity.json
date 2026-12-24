@@ -2,7 +2,7 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/connector-gate.mjs": "42f514a3a0719b2ed6c0253fda3808616978139299f24daaec53ba631f61010b",
+    "hooks/connector-gate.mjs": "784ba3a86cfc719f1b650523e4a998a25c93fced79bda057e52f5415ecf49802",
     "hooks/guard-bash.mjs": "2465d91e18de7a21dc020e0731308da359e5cae22ef8d7b2e098ee41080db219",
     "hooks/guard-write.mjs": "421e48c64a491ef778a3e0ac4c2efdcff6aae1aae0eca753d3a2627d7a7035e5",
     "hooks/hooks.json": "0bbebac2faf01f7acbc7df601f910ed8836df945b063068bdc28b3bfa55950f5",
@@ -24,7 +24,7 @@
     "lib/corrections.mjs": "259f3840ba175de7958d4e725814ac2bcd7f7ca8de66cdb4444f217fc161cfa3",
     "lib/doctor-checks.mjs": "6552cc9900df7c4510b848aa74d02054fd957b4ffe2d32b8525e2101e3f68975",
     "lib/fold-name.mjs": "003b9808e7fbe92e2d531a5bf1e3dcc9727043bbc9ef2f06a467619543da1f07",
-    "lib/foundry.mjs": "0663793bc6f6646d7f884b3cdd261df3fd452f1cad28b1712ef9e6d53ab37acc",
+    "lib/foundry.mjs": "001a9663e9e81998f97bc6a24a44e81f4331277839bf74a276ffedddf9373495",
     "lib/heredoc-data.mjs": "f3b230a08b3fd2835fb57983d6779ca72a1b01cfb694d69dd394c1345dc1600a",
     "lib/integrity.mjs": "e6f6cd4a943c95709847b447dfb0382a7c44b4bb095c518cfbc774a8b4d9008a",
     "lib/lateral.mjs": "7a51852638aa1cc49984f9f6bb3d956cac09ec519475beac1a64eee58657b456",
