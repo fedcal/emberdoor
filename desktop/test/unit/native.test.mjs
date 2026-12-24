@@ -297,7 +297,7 @@ test('the earlier name is read only for what was found under it, with how to upd
     assert.doesNotMatch(rest, EARLIER_NAME, `${language}: only as something found`);
     assert.doesNotMatch(all(await pages(language, updated, PRODUCT.folder, null)), EARLIER_NAME, `${language}: an updated plugin, still in the marketplace it was added with`);
     const both = await pages(language, updated, PRODUCT.folder, FORMER.folder);
-    for (const view of ['config', 'cycle']) assert.match(both[view], /delivery\.json (?:in|anche in) \.foundry\b[^\n]*(?:not read|Non viene letto)/, view);
+    for (const view of ['config', 'cycle']) assert.match(both[view], new RegExp(`delivery\\.json (?:in|anche in) \\${FORMER.folder}\\b[^\\n]*(?:not read|Non viene letto)`), view);
   }
   const none = { ...openForm(null), folder: PRODUCT.folder, other: FORMER.folder };
   const answer = async (command) => ({ ok: true, data: { ...ANSWERS, 'config.open': none, 'delivery.read': { ...readDelivery(null), folder: PRODUCT.folder, other: FORMER.folder } }[command] });
@@ -306,7 +306,7 @@ test('the earlier name is read only for what was found under it, with how to upd
   await session.chooseProject();
   await session.show('config');
   const page = readOut(drawing.draw(session, answer));
-  assert.match(page, /There is one in \.foundry, and nobody reads it/);
+  assert.ok(page.includes(`There is one in ${FORMER.folder}, and nobody reads it`));
   assert.doesNotMatch(page, /does not have the file yet/, 'this is no first start');
 });
 

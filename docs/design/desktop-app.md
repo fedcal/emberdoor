@@ -157,7 +157,7 @@ What counts is the width the app has **after** the zoom: a window of 960 at 200%
 | Class | From | Navigation | Page, gap, card, section | Panels |
 |---|---|---|---|---|
 | `narrow` | 0 | behind "Menu" | 12, 12, 16, 16 | one column |
-| `medium` | 640 | icons with their word below, 112 | 20, 16, 20, 20 | the main one alone, two small ones side by side |
+| `medium` | 640 | icons with their word below, 128 | 20, 16, 20, 20 | the main one alone, two small ones side by side |
 | `wide` | 1200 | full, 252 | 28, 22, 26, 28 | main 8 of 12 and side 4 |
 | `widest` | 1600 | full, 264 | 40, 28, 32, 36 | main 6, side 3, a third panel 3 |
 

@@ -74,6 +74,19 @@ describe('a project that has a delivery file', () => {
     assert.match(await s.page.locator('#foot').innerText(), /Project file read at \d/);
   });
 
+  test('at 200% every word of the menu stays whole, with its scroll bar there', async () => {
+    const size = (width, height, zoom) => s.app.evaluate(({ BrowserWindow }, [w, h, z]) => { const [one] = BrowserWindow.getAllWindows(); one.setContentSize(w, h); one.webContents.setZoomFactor(z); }, [width, height, zoom]);
+    await s.page.locator('#view-settings').click();
+    await s.page.locator('#language-it').click();
+    await size(1280, 800, 2);
+    await s.page.waitForFunction(() => innerWidth === 640, null, { timeout: 5000 });
+    const lines = await s.page.locator('[id^=view-]').evaluateAll((all) => all.map((one) => { const words = [...one.querySelectorAll('*')].findLast((e) => e.children.length === 0 && e.textContent.trim() !== '' && !/^\d+$/.test(e.textContent)); return [words.textContent, Math.round(words.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(words).lineHeight))]; }));
+    assert.deepEqual(lines.filter(([, count]) => count !== 1), []);
+    assert.equal(lines.length, 8);
+    await size(1280, 800, 1);
+    await s.page.locator('#language-en').click();
+  });
+
   test('a check starts only from its button, and its end is what the card says', { skip: process.platform === 'win32' }, async () => {
     // A stand-in, first on the PATH of the test: the real program would use the account of who runs this.
     const answers = async (code) => { await writeFile(path.join(s.home, 'bin', 'gh'), `#!/bin/sh\necho "$*" >> "$HOME/gh.txt"\nexit ${code}\n`, { mode: 0o755 }); };

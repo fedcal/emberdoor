@@ -91,7 +91,7 @@ describe('a project, from opening it to a decision', () => {
   test('invented data is marked as a demo, and a decision as not enforced', async () => {
     await s.page.locator('#view-approvals').click();
     assert.equal(await s.page.locator('article').count(), 0, 'nothing invented until it is asked for');
-    assert.match(await s.page.locator('main').innerText(), /This project has no \.foundry\/delivery\.json/);
+    assert.match(await s.page.locator('main').innerText(), /This project has no \.emberdoor\/delivery\.json/);
     await s.page.locator('#open-example').click();
     await s.page.locator('#example').waitFor();
     assert.equal(await s.page.locator('#example').evaluate((e) => e === document.activeElement), true, 'focus went to the title of the example');
