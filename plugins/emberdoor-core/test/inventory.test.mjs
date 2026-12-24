@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tmpDir, cleanup, materialise } from './scan-helpers.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'emberdoor.mjs');
 const POSIX = process.platform !== 'win32';
@@ -93,6 +94,17 @@ describe('REQ-ADOPT-001: every file is accounted for once', () => {
     const s = run(root, 'status');
     assert.equal(s.code, 2, 'an incomplete inventory is never fresh');
   });
+
+  for (const state of STATE_DIRS) {
+    test(`with no git, a project that keeps its state in ${state} does not list what this command wrote`, () => {
+      const root = materialise(tmpDir('inventory-state-'), { [`${state}/config.json`]: {}, 'a.md': 'a\n' });
+      assert.equal(run(root, 'build').code, 0);
+      assert.equal(run(root, 'build').code, 0);
+      const inv = JSON.parse(fs.readFileSync(path.join(root, state, 'inventory', 'inventory.json'), 'utf8'));
+      assert.deepEqual(inv.entries.map((e) => e.path), [`${state}/config.json`, 'a.md']);
+      assert.equal(run(root, 'status').code, 0);
+    });
+  }
 
   test('with no git the file system is walked, and what needs git is not measured', () => {
     const root = materialise(tmpDir('inventory-nogit-'), { '.emberdoor/config.json': {}, 'a.md': 'a\n', 'src/b.js': '1\n' });

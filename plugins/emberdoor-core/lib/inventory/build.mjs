@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { estimateTokens } from '../emberdoor.mjs';
 import { readBounded, decode } from '../scan/safe-fs.mjs';
 import { scanSecrets } from '../scan/secrets-scan.mjs';
-import { CouldNotMeasure, listFiles, OUTPUT } from './files.mjs';
+import { CouldNotMeasure, isOutput, listFiles } from './files.mjs';
 import { dotenv, dockerfile, yamlBlocks } from './env-declare.mjs';
 import { envReads, composeReads, workflowReads, shellCandidates } from './env-read.mjs';
 import { isReadManifest, readManifest, findModules } from './modules.mjs';
@@ -76,7 +76,7 @@ function linkFinder(root) {
 function inspect(root, { path: rel, kind }, { rules, maxFileBytes, behindLink }) {
   if (kind === 'submodule' || kind === 'nested-repository') return { reason: kind };
   if (rel.includes('\uFFFD')) return { reason: 'unusable-name' };
-  if (rel.startsWith(OUTPUT)) return { reason: 'own-output' };
+  if (isOutput(rel)) return { reason: 'own-output' };
   let stat;
   try { stat = fs.lstatSync(path.join(root, rel)); } catch (e) { return { reason: e.code === 'ENOENT' || e.code === 'ENOTDIR' ? 'absent' : 'unreadable' }; }
   if (stat.isSymbolicLink() || behindLink(rel)) return { reason: 'link', stat };
