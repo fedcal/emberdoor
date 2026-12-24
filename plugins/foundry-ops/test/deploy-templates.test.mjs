@@ -11,7 +11,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { existsSync } from 'node:fs';
+import { delimiter, dirname, join, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseYaml } from '../../foundry-core/lib/parse/yaml.mjs';
@@ -127,6 +128,19 @@ describe('deployment queue', () => {
     assert.deepEqual(silent, []);
   });
 
+  test('every paragraph about not cancelling also says queue: max', () => {
+    let seen = 0;
+    for (const f of prose()) {
+      for (const paragraph of read(f).split(/\n\s*\n|\n(?=\s*(?:[-*] |\d+\. ))/)) {
+        if (!/cancel-in-progress: false|\*\*`false`|`false` (?:with|on) /.test(paragraph)) continue;
+        if (/^`cancel-in-progress: false` protects only/.test(paragraph.trim())) continue;
+        seen += 1;
+        assert.match(paragraph, /queue: max/, `${f}: ${paragraph.slice(0, 80)}`);
+      }
+    }
+    assert.ok(seen >= 6, `only ${seen} paragraphs found`);
+  });
+
   test('the reference states what the queue does not guarantee', () => {
     const text = read(`${REFS}/pinning-and-oidc.md`);
     for (const limit of [/100 /, /not guaranteed/, /by hand/, /30 days/, /35 days/, /GitHub Enterprise Server/]) {
@@ -139,17 +153,34 @@ describe('deployment queue', () => {
 
 const shell = process.platform === 'win32' ? { skip: 'the template steps run on ubuntu-latest; bash on Windows runners is not the same shell' } : {};
 
+/** The directory of a tool the scripts need. A missing tool fails the test instead of skipping it. */
+function toolDir(name) {
+  const dir = (process.env.PATH ?? '').split(delimiter).find((d) => existsSync(join(d, name)));
+  assert.ok(dir, `${name} is not on PATH: the template scripts cannot be run`);
+  return dir;
+}
+
+/** A fake `gh api ... --jq FILTER` that runs the real filter over a response body. */
+const answers = (body) => `filter=""; while [ $# -gt 0 ]; do [ "$1" = --jq ] && filter="$2"; shift; done
+printf '%s' '${JSON.stringify(body)}' | jq -r "$filter"`;
+
 /** Run a step's script with a fake `gh`, returning what it printed, wrote and called. */
-function run(script, env, gh = 'exit 1') {
+function run(script, env, gh = 'exit 1', fakes = {}, cwdFiles = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'ops-template-'));
   try {
     writeFileSync(join(dir, 'gh'), `#!/bin/sh\necho "$*" >> "${join(dir, 'calls')}"\n${gh}\n`);
+    for (const [name, body] of Object.entries(fakes)) {
+      writeFileSync(join(dir, name), `#!/bin/sh\n${body}\n`);
+      chmodSync(join(dir, name), 0o755);
+    }
     chmodSync(join(dir, 'gh'), 0o755);
     for (const f of ['calls', 'out', 'summary']) writeFileSync(join(dir, f), '');
+    for (const [name, body] of Object.entries(cwdFiles)) writeFileSync(join(dir, name), body);
     const result = spawnSync('bash', ['-c', script], {
       encoding: 'utf8',
+      cwd: dir,
       env: {
-        PATH: `${dir}:/usr/bin:/bin`,
+        PATH: [dir, '/usr/bin', '/bin', toolDir('jq'), toolDir('sha256sum')].join(':'),
         GITHUB_OUTPUT: join(dir, 'out'),
         GITHUB_STEP_SUMMARY: join(dir, 'summary'),
         GITHUB_REPOSITORY: 'owner/repo',
@@ -182,7 +213,9 @@ describe('provenance on a repository without attestations', () => {
         const env = { PROVENANCE: 'attested', REF: 'oci://r/i@sha256:0', DIGEST: 'sha256:0' };
         const ok = run(step.run, env, 'exit 0');
         assert.equal(ok.status, 0, ok.log);
-        assert.match(ok.calls, /attestation verify/);
+        const scope = '--repo owner/repo --signer-workflow owner/repo/.github/workflows/release.yml';
+        const sbom = path === RELEASE ? `attestation verify oci://r/i@sha256:0 ${scope} --predicate-type https://cyclonedx.org/bom\n` : '';
+        assert.equal(ok.calls, `attestation verify oci://r/i@sha256:0 ${scope}\n${sbom}`);
         assert.notEqual(run(step.run, env, 'exit 1').status, 0, 'a failed verification must fail the job');
 
         const unproven = run(step.run, { ...env, PROVENANCE: 'not-proven' });
@@ -199,12 +232,112 @@ describe('provenance on a repository without attestations', () => {
     });
   }
 
-  test('no step or job label says "verify" for a run that verifies nothing', () => {
+  /** `${{ X == 'attested' && 'A' || 'B' }}`, the only label expression the templates may use. */
+  function labelFor(label, mode) {
+    const parts = /^\$\{\{ needs\.\w+\.outputs\.provenance == 'attested' && '([^']+)' \|\| '([^']+)' \}\}$/.exec(label);
+    assert.ok(parts, `not the expected label expression: ${label}`);
+    return mode === 'attested' ? parts[1] : parts[2];
+  }
+
+  test('a label says "verify" only when something is verified', () => {
     for (const path of [DEPLOY, RELEASE]) {
       const { jobs } = template(path);
-      const labels = Object.values(jobs).flatMap((job) => [job.name, ...(job.steps ?? []).map((s) => s.name)]);
-      const claims = labels.filter((label) => /verif/i.test(label ?? '') && !/NOT PROVEN/.test(label));
-      assert.deepEqual(claims, [], path);
+      const labels = Object.values(jobs).flatMap((job) => [job.name, ...(job.steps ?? []).map((s) => s.name)])
+        .filter((label) => /verif|PROVEN/i.test(label ?? ''));
+      assert.ok(labels.length > 0, `${path} labels no verification`);
+      for (const label of labels) {
+        assert.match(labelFor(label, 'attested'), /^verify/i, path);
+        assert.match(labelFor(label, 'not-proven'), /NOT PROVEN$/, path);
+      }
+    }
+  });
+
+  test('the gate scripts read the contexts they are meant to read', () => {
+    const env = (path, pick) => steps(template(path)).find(pick).env;
+    const byId = (id) => (s) => s.id === id;
+    const verifying = (s) => /gh attestation verify/.test(s.run ?? '');
+    assert.deepEqual({ ...env(DEPLOY, byId('approval')) }, {
+      GH_TOKEN: '${{ github.token }}',
+      TARGET_ENVIRONMENT: '${{ inputs.environment }}',
+      EVENT_NAME: '${{ github.event_name }}',
+      SENDER_TYPE: '${{ github.event.sender.type }}',
+      ACTOR: '${{ github.triggering_actor }}',
+      DIGEST: '${{ inputs.digest }}',
+      CONFIRM_DIGEST: '${{ inputs.confirm-digest }}',
+    });
+    for (const path of [DEPLOY, RELEASE]) {
+      assert.deepEqual({ ...env(path, byId('provenance')) }, { GH_TOKEN: '${{ github.token }}', ATTESTATIONS: '${{ vars.ATTESTATIONS }}' });
+    }
+    assert.deepEqual({ ...env(DEPLOY, verifying) }, {
+      GH_TOKEN: '${{ github.token }}',
+      PROVENANCE: '${{ needs.gate.outputs.provenance }}',
+      REF: 'oci://${{ inputs.image }}@${{ inputs.digest }}',
+      DIGEST: '${{ inputs.digest }}',
+    });
+    assert.deepEqual({ ...env(RELEASE, verifying) }, {
+      GH_TOKEN: '${{ github.token }}',
+      PROVENANCE: '${{ needs.build.outputs.provenance }}',
+      REF: 'oci://${{ needs.build.outputs.image }}@${{ needs.build.outputs.digest }}',
+      DIGEST: '${{ needs.build.outputs.digest }}',
+    });
+  });
+
+  test('no step is skipped, forced or forgiven except where listed', () => {
+    const conditions = (path) => Object.entries(template(path).jobs).flatMap(([name, job]) => [
+      ...(job.if === undefined ? [] : [[name, job.if]]),
+      ...(job.steps ?? []).filter((s) => s.if !== undefined)
+        .map((s) => [`${name}: ${s.uses?.split('@')[0] ?? s.name}`, s.if]),
+    ]);
+    assert.deepEqual(conditions(DEPLOY), [
+      ['deploy: Roll back on failure', "failure() && steps.record.outputs.previous != 'none'"],
+    ]);
+    assert.deepEqual(conditions(RELEASE), [
+      ['build: actions/attest-build-provenance', "steps.provenance.outputs.mode == 'attested'"],
+      ['scan: github/codeql-action/upload-sarif', "always() && (needs.build.outputs.visibility == 'public' || vars.CODE_SCANNING == 'enabled')"],
+      ['scan: actions/upload-artifact', "always() && needs.build.outputs.visibility != 'public' && vars.CODE_SCANNING != 'enabled'"],
+      ['sbom: actions/attest-sbom', "needs.build.outputs.provenance == 'attested'"],
+    ]);
+    for (const path of [DEPLOY, RELEASE]) assert.doesNotMatch(JSON.stringify(template(path)), /continue-on-error/);
+  });
+
+  test('every job has exactly the permissions it needs', () => {
+    const granted = (path) => Object.fromEntries(Object.entries(template(path).jobs).map(([name, job]) => [name, { ...job.permissions }]));
+    const deploy = { contents: 'read', 'id-token': 'write', packages: 'read', attestations: 'read' };
+    assert.deepEqual(granted(DEPLOY), { gate: { actions: 'read', contents: 'read' }, deploy });
+    assert.deepEqual(granted(RELEASE), {
+      build: { contents: 'read', packages: 'write', 'id-token': 'write', attestations: 'write' },
+      scan: { actions: 'read', contents: 'read', packages: 'read', 'security-events': 'write' },
+      sbom: { contents: 'read', packages: 'write', 'id-token': 'write', attestations: 'write' },
+      verify: { contents: 'read', packages: 'read', attestations: 'read' },
+      'deploy-staging': { actions: 'read', ...deploy },
+    });
+    for (const [name, job] of Object.entries(template(RELEASE).jobs)) {
+      if (job.steps?.some((s) => s.with?.['push-to-registry'])) assert.equal(job.permissions.packages, 'write', name);
+    }
+  });
+
+  test('a job logs in to the registry before it reads or writes it', () => {
+    for (const [path, names] of [[DEPLOY, ['deploy']], [RELEASE, ['build', 'scan', 'sbom', 'verify']]]) {
+      for (const name of names) {
+        const list = template(path).jobs[name].steps;
+        const login = list.findIndex((s) => /^docker\/login-action@/.test(s.uses ?? ''));
+        const first = list.findIndex((s) => /needs\.build\.outputs\.image|inputs\.image|subject-digest|build-push-action/.test(JSON.stringify(s)));
+        assert.ok(login >= 0 && login < first, `${path}: ${name} touches the registry without a login`);
+      }
+    }
+  });
+
+  test('every output that is read is declared', () => {
+    for (const path of [DEPLOY, RELEASE]) {
+      const doc = template(path);
+      for (const [, job, output] of JSON.stringify(doc).matchAll(/(?:needs|jobs)\.([\w-]+)\.outputs\.([\w-]+)/g)) {
+        assert.ok(Object.hasOwn(doc.jobs[job].outputs ?? {}, output) || doc.jobs[job].uses, `${path}: ${job} declares no output ${output}`);
+      }
+      for (const [name, job] of Object.entries(doc.jobs)) {
+        for (const [, id] of JSON.stringify(job).matchAll(/steps\.([\w-]+)\.outputs\./g)) {
+          assert.ok(job.steps.some((s) => s.id === id), `${path}: ${name} reads a step "${id}" it does not have`);
+        }
+      }
     }
   });
 
@@ -250,10 +383,21 @@ describe('provenance on a repository without attestations', () => {
 /* ---------------------------------------------------------------- approval */
 
 describe('approval that the plan cannot enforce', () => {
-  const HAND = { TARGET_ENVIRONMENT: 'production', UNATTENDED_ENVIRONMENTS: 'staging', EVENT_NAME: 'workflow_dispatch', SENDER_TYPE: 'User', ACTOR: 'alice' };
+  const DIGEST = `sha256:${'a'.repeat(64)}`;
+  const HAND = { TARGET_ENVIRONMENT: 'production', UNATTENDED_ENVIRONMENTS: 'staging', EVENT_NAME: 'workflow_dispatch', SENDER_TYPE: 'User', ACTOR: 'alice', DIGEST, CONFIRM_DIGEST: DIGEST };
+  const rules = (...types) => answers({ protection_rules: types.map((type) => ({ type })) });
 
-  test('the deploy workflow can be started by a person', () => {
-    assert.ok(Object.hasOwn(template(DEPLOY).on, 'workflow_dispatch'));
+  test('only a start of deploy.yml itself can carry the typed digest', () => {
+    const { on } = template(DEPLOY);
+    assert.ok(Object.hasOwn(on.workflow_dispatch.inputs, 'confirm-digest'));
+    assert.ok(!Object.hasOwn(on.workflow_call.inputs, 'confirm-digest'), 'a caller must not be able to pass it');
+  });
+
+  test('a value that is not a digest stops the run', shell, () => {
+    const step = stepById(DEPLOY, 'digest');
+    assert.equal(step.env.DIGEST, '${{ inputs.digest }}');
+    assert.equal(run(step.run, { DIGEST }).status, 0);
+    for (const bad of ['', 'latest', 'sha256:abc', `${DIGEST} x`]) assert.notEqual(run(step.run, { DIGEST: bad }).status, 0, bad);
   });
 
   test('nothing is applied before the gate', () => {
@@ -268,18 +412,19 @@ describe('approval that the plan cannot enforce', () => {
     assert.equal(template(DEPLOY).env.UNATTENDED_ENVIRONMENTS, 'staging');
     const gate = (env, gh) => run(step.run, { ...HAND, ...env }, gh);
 
-    for (const gh of ['echo 0', 'echo "HTTP 404" >&2; exit 1']) {
+    for (const gh of [rules(), rules('wait_timer', 'branch_policy'), 'echo "HTTP 404" >&2; exit 1']) {
       const byHand = gate({}, gh);
       assert.match(byHand.out, /approval=manual-start/);
       assert.match(byHand.summary, /NOT enforced/);
-      for (const env of [{ EVENT_NAME: 'push' }, { SENDER_TYPE: 'Bot' }, { ACTOR: 'github-actions[bot]' }, { EVENT_NAME: 'push', TARGET_ENVIRONMENT: 'Production' }]) {
+      for (const env of [{ EVENT_NAME: 'push' }, { SENDER_TYPE: 'Bot' }, { ACTOR: 'github-actions[bot]' }, { CONFIRM_DIGEST: '' }, { CONFIRM_DIGEST: `sha256:${'b'.repeat(64)}` }, { EVENT_NAME: 'push', TARGET_ENVIRONMENT: 'Production' }]) {
         const refused = gate(env, gh);
         assert.notEqual(refused.status, 0, JSON.stringify(env));
         assert.equal(refused.out, '');
+        assert.match(refused.log, /Run workflow.*deploy\.yml|deploy\.yml.*Run workflow/);
       }
-      assert.match(gate({ EVENT_NAME: 'push', TARGET_ENVIRONMENT: 'Staging' }, gh).out, /approval=not-required/);
+      assert.match(gate({ EVENT_NAME: 'push', TARGET_ENVIRONMENT: 'Staging', CONFIRM_DIGEST: '' }, gh).out, /approval=not-required/);
     }
-    const reviewed = gate({ EVENT_NAME: 'push' }, 'echo 1');
+    const reviewed = gate({ EVENT_NAME: 'push', CONFIRM_DIGEST: '' }, rules('wait_timer', 'required_reviewers'));
     assert.match(reviewed.out, /approval=required-reviewers/);
     assert.match(reviewed.calls, /repos\/owner\/repo\/environments\/production/);
   });
