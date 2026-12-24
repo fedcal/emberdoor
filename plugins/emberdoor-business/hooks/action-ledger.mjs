@@ -703,4 +703,5 @@ try {
 } catch {
   // Fail open and silent: an unwritable directory, a payload shape nobody foresaw.
 }
-process.exit(0);
+// No process.exit: it can hang on the way out (emberdoor-core lib/hook-end.mjs). Exit 0 is the
+// status of a process that runs out of work.
