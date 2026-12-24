@@ -56,9 +56,9 @@ A stack pack holds the checks for one technology. `foundry init` proposes the pa
 
 <!-- gen:stacks:start -->
 
-Generated from the `packs/` directories and from `data/known-stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist.
+Generated from the `packs/` directories, `data/known-stacks.json` and `data/stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist. "Not recognised" means that `init` does not name it either.
 
-1 of 17 known stacks has a pack. A stack that is not in this table is not recognised at all.
+1 of 19 known stacks has a pack. A stack that is not in this table is not recognised at all.
 
 | Stack | Pack | Plugin | Planned in |
 |---|---|---|---|
@@ -66,9 +66,11 @@ Generated from the `packs/` directories and from `data/known-stacks.json`. "No p
 | .NET and C# | no pack |  | M48 |
 | Android | no pack |  | M51 |
 | Angular | no pack |  | not planned |
-| C and C++ | no pack |  | M104 |
-| Dart and Flutter | no pack |  | M53 |
+| C and C++ | no pack, not recognised |  | M104 |
+| Dart and Flutter | no pack, not recognised |  | M53 |
+| Deno | no pack |  | not planned |
 | Django | no pack |  | M104 |
+| Elixir | no pack |  | not planned |
 | Go | no pack |  | M47 |
 | Java and the JVM | no pack |  | M49 |
 | PHP | no pack |  | M104 |

@@ -5,6 +5,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { spawnSync } from 'node:child_process';
+
+import { loadStacks } from '../lib/stack-data.mjs';
 import { packProblems } from '../lib/pack-rules.mjs';
 import { loadPacks } from '../lib/packs.mjs';
 import { packSources } from '../lib/plugins.mjs';
@@ -43,8 +46,9 @@ describe('the format', () => {
       [{ ...stackPack(), stack: undefined }, /needs a "stack" block/],
       [{ ...stackPack(), scale: { notes: 'x' } }, /"scale" belongs to an industry pack/],
       [stackPack({ lifecycle: ['nosuchthing'] }), /not a product of the support table/],
-      [stackPack({ detect: [{ kind: 'glob', target: '../x' }] }), /detect: target must be a relative path/],
-      [stackPack({ detect: [{ kind: 'glob', target: '{a,*/a}' }] }), /braces hold plain words/],
+      [stackPack({ detect: { stacks: ['cobol'] } }), /detect: "cobol" is not a stack of data\/stacks\.json/],
+      [stackPack({ detect: { stacks: ['node'], evidence: [{ kind: 'glob', target: '../x' }] } }), /detect: target must be a relative path/],
+      [stackPack({ detect: { stacks: ['node'], evidence: [{ kind: 'glob', target: '{a,*/a}' }] } }), /braces hold plain words/],
       [stackPack({ verify: [{ kind: 'test', command: '{pm} test' }] }), /no variable "pm"/],
       [stackPack({ checks: [CHECK, CHECK] }), /id "lock" is used twice/],
       [stackPack({ checks: [{ ...CHECK, id: 'support' }] }), /id "support" is the kernel's/],
@@ -85,6 +89,45 @@ describe('detection', () => {
     assert.deepEqual(detectStacks(root).found, []);
   });
 
+  test('a stack of the marker data that the list does not name is known; a build tool is not, and one without markers is only listed', () => {
+    const { found } = detectStacks(project({ 'mix.exs': '', Makefile: '', 'CMakeLists.txt': '' }));
+    assert.deepEqual(found.map((f) => [f.id, f.name, f.pack]), [['elixir', 'Elixir', null]]);
+    assert.ok(knownStacks().some((s) => s.id === 'cpp' && s.detect === null));
+  });
+
+  test('the list repeats no marker file', () => {
+    const markers = loadStacks().stacks.flatMap((s) => s.markers);
+    const globs = knownStacks().flatMap((s) => s.detect?.evidence ?? []).filter((e) => e.kind === 'glob').map((e) => e.target);
+    assert.deepEqual(globs.filter((g) => markers.includes(g)), []);
+  });
+
+  test('a framework is looked for in the folder of its language, and names that folder', () => {
+    const android = detectStacks(project({ 'mobile/build.gradle': '', 'mobile/app/src/main/AndroidManifest.xml': '' })).found.find((f) => f.id === 'android');
+    assert.deepEqual(android.evidence.map((e) => [e.dir, e.file]), [['mobile', 'mobile/app/src/main/AndroidManifest.xml']]);
+    assert.deepEqual(detectStacks(project({ 'a/manage.py': 'DJANGO_SETTINGS_MODULE' })).found, []);
+  });
+
+  test('git gives the list: an ignored file, a deleted one and a link are no evidence', { skip: process.platform === 'win32' }, () => {
+    const root = tree({ 'package.json': {}, 'gen/go.mod': '', 'real.toml': '', '.gitignore': 'gen/\n' });
+    const git = (...args) => assert.equal(spawnSync('git', ['-C', root, ...args]).status, 0, args.join(' '));
+    git('init', '-q');
+    git('add', 'package.json');
+    fs.rmSync(path.join(root, 'package.json'));
+    fs.symlinkSync('real.toml', path.join(root, 'Cargo.toml'));
+    assert.deepEqual(detectStacks(root).found, []);
+  });
+
+  test('without git the kernel walks; a repository git cannot list is could-not-measure', () => {
+    assert.deepEqual(detectStacks(tree({ 'web/go.mod': '', 'node_modules/x/package.json': {} })).found.map((f) => [f.id, f.evidence[0].dir]), [['go', 'web']]);
+    const broken = tree({ '.git/HEAD': '', 'deno.json': {} });
+    assert.throws(() => detectStacks(broken), /git could not list its files/);
+    const r = cli(broken, ['stacks', 'check', 'example', '--plugins-dir', pluginsWith([stackPack()])]);
+    assert.deepEqual([r.code, /could not measure/.test(r.err)], [2, true]);
+    const init = cli(broken, ['init']);
+    assert.equal(init.code, 0, init.err);
+    assert.match(init.out, /Stacks: not looked for \(/);
+  });
+
   test('a file that cannot be read is said, and is no evidence', () => {
     const { found, notes } = detectStacks(project({ 'package.json': '{ nope' }));
     assert.deepEqual(found.map((f) => f.id), ['node-typescript']);
@@ -93,7 +136,7 @@ describe('detection', () => {
 
   test('a pack of a plugin the known list has never heard of is found too', () => {
     const { packs } = load(pluginsWith([stackPack()]));
-    const { found } = detectStacks(project({ 'example.json': {} }), { packs });
+    const { found } = detectStacks(project({ 'deno.json': {} }), { packs });
     assert.deepEqual(found.map((f) => [f.id, f.pack.state]), [['example', 'ready']]);
   });
 
@@ -110,7 +153,7 @@ describe('init on three repositories', () => {
   const FIXTURES = {
     'a Node.js and TypeScript project': {
       files: { 'package.json': { name: 'a' }, 'tsconfig.json': '{}' },
-      says: [/Node\.js and TypeScript: package\.json, tsconfig\.json/, /pack node-typescript, in the plugin foundry-dev/, /stacks check node-typescript$/m],
+      says: [/Node\.js and TypeScript: package\.json$/m, /pack node-typescript, in the plugin foundry-dev/, /stacks check node-typescript$/m],
     },
     'a Go project': { files: { 'go.mod': 'module example.test/a\n\ngo 1.26\n' }, says: [/Go: go\.mod/, /no pack yet/] },
     'a repository with two projects in it': {
@@ -224,10 +267,10 @@ describe('the project\'s own tools', () => {
     const tool = { ...TOOL, args: ['{file}'], forEach: 'conf.{a,b}.json' };
     const { packs } = load(pluginsWith([stackPack({ tools: [tool] })]));
     const body = 'const f = process.argv[2]; console.log("read " + f); console.log("src/a.x:1: error E1 same"); if (f.includes(".b.")) console.log("src/a.x:2: error E2 only-b"); process.exitCode = 1;';
-    const at = project({ 'example.json': {}, 'conf.a.json': '{}', 'conf.b.json': '{}', ...npmTool('lint-x', body) });
+    const at = project({ 'deno.json': {}, 'conf.a.json': '{}', 'conf.b.json': '{}', ...npmTool('lint-x', body) });
     const r = await runPack(packs[0], { at });
     assert.deepEqual(r.findings.map((f) => f.title), ['E1: same', 'E2: only-b']);
-    const none = await runPack(packs[0], { at: project({ 'example.json': {} }) });
+    const none = await runPack(packs[0], { at: project({ 'deno.json': {} }) });
     assert.equal(none.items[0].status, 'not-applicable');
   });
 });
@@ -236,7 +279,7 @@ describe('running a pack', () => {
   const LINT = npmTool('lint-x', 'console.log("read src/a.x"); console.log("src/a.x:3: error E1 " + "long ".repeat(400)); process.exitCode = 1;');
   const SCRIPT = { ...CHECK, id: 'script', kind: 'script', target: 'scripts/c.mjs' };
   const script = (doc, code) => ({ 'scripts/c.mjs': `console.log(${JSON.stringify(JSON.stringify(doc))}); process.exitCode = ${code};` });
-  const runWith = async (stack, files, pluginFiles = {}) => runPack(load(pluginsWith([stackPack(stack)], pluginFiles)).packs[0], { at: project({ 'example.json': {}, ...files }) });
+  const runWith = async (stack, files, pluginFiles = {}) => runPack(load(pluginsWith([stackPack(stack)], pluginFiles)).packs[0], { at: project({ 'deno.json': {}, ...files }) });
 
   test('every finding is a valid finding.v1 record, long text included', async () => {
     const many = Array.from({ length: 60 }, (_, i) => ({ file: 'example.json', line: i + 1, text: 'a finding long enough to pass the excerpt limit' }));
@@ -283,7 +326,7 @@ describe('running a pack', () => {
 
   test('support dates come from the dated table', async () => {
     const { packs } = load(pluginsWith([stackPack({ lifecycle: ['node'] })]));
-    const at = (node) => runPack(packs[0], { at: project({ 'example.json': {}, 'package.json': { engines: { node } } }), today: '2026-12-24' });
+    const at = (node) => runPack(packs[0], { at: project({ 'deno.json': {}, 'package.json': { engines: { node } } }), today: '2026-12-24' });
     const old = await at('18');
     assert.deepEqual([old.exitCode, old.findings[0].location.file], [1, 'package.json']);
     assert.match(old.findings[0].title, /Node\.js 18: support ended 2025-04-30/);
@@ -293,10 +336,10 @@ describe('running a pack', () => {
   test('verify commands: the first that applies for each kind, the variables filled in', () => {
     const { stack } = stackPack({
       variables: [{ name: 'pm', default: 'npm', when: [{ value: 'pnpm', needs: [{ kind: 'glob', target: 'pnpm-lock.yaml' }] }] }],
-      verify: [{ kind: 'test', command: '{pm} test', needs: [{ kind: 'glob', target: 'example.json' }] }, { kind: 'test', command: 'other' }, { kind: 'lint', command: 'x', needs: [{ kind: 'glob', target: 'no' }] }],
+      verify: [{ kind: 'test', command: '{pm} test', needs: [{ kind: 'glob', target: 'deno.json' }] }, { kind: 'test', command: 'other' }, { kind: 'lint', command: 'x', needs: [{ kind: 'glob', target: 'no' }] }],
     });
-    assert.deepEqual(verifyCommands(stack, project({ 'example.json': {}, 'pnpm-lock.yaml': '' })), [{ kind: 'test', command: 'pnpm test' }]);
-    assert.deepEqual(verifyCommands(stack, project({ 'example.json': {} })), [{ kind: 'test', command: 'npm test' }]);
+    assert.deepEqual(verifyCommands(stack, project({ 'deno.json': {}, 'pnpm-lock.yaml': '' })), [{ kind: 'test', command: 'pnpm test' }]);
+    assert.deepEqual(verifyCommands(stack, project({ 'deno.json': {} })), [{ kind: 'test', command: 'npm test' }]);
   });
 });
 
@@ -304,7 +347,7 @@ describe('the command', () => {
   const plugins = () => pluginsWith([stackPack({ checks: [CHECK] })]);
 
   test('check runs the packs named in the configuration, and only those', () => {
-    const root = project({ 'example.json': {}, 'example.lock': '', '.foundry/config.json': { stacks: { packs: ['example'] } } });
+    const root = project({ 'deno.json': {}, 'example.lock': '', '.foundry/config.json': { stacks: { packs: ['example'] } } });
     const dir = plugins();
     assert.equal(cli(root, ['stacks', 'check', '--plugins-dir', dir]).code, 0);
     fs.rmSync(path.join(root, 'example.lock'));
@@ -315,7 +358,7 @@ describe('the command', () => {
   });
 
   test('a project further down: named when missing, and its files are named from the top', () => {
-    const root = project({ 'web/example.json': {} });
+    const root = project({ 'web/deno.json': {} });
     const dir = plugins();
     const top = cli(root, ['stacks', 'check', 'example', '--plugins-dir', dir]);
     assert.equal(top.code, 2);
@@ -327,7 +370,7 @@ describe('the command', () => {
   });
 
   test('a wrong call is could-not-measure and says why', () => {
-    const root = project({ 'example.json': {} });
+    const root = project({ 'deno.json': {} });
     const cases = [[['check', 'nope'], /no enabled plugin has a stack pack "nope"/], [['show'], /usage/], [['fly'], /usage/], [['check', 'example', '--at', '..'], /must be a directory of this project/], [['check', 'example', '--timeout', '0'], /whole number of seconds/]];
     const dir = plugins();
     for (const [args, re] of cases) {
@@ -339,7 +382,7 @@ describe('the command', () => {
 
   test('a broken pack is named with its reason, by list and by check', () => {
     const dir = pluginsWith([stackPack({ lifecycle: ['nosuchthing'] })]);
-    const root = project({ 'example.json': {} });
+    const root = project({ 'deno.json': {} });
     const listed = cli(root, ['stacks', '--plugins-dir', dir]);
     assert.equal(listed.code, 1);
     assert.match(listed.out, /pack not loaded: example\.json: lifecycle "nosuchthing"/);
@@ -347,7 +390,7 @@ describe('the command', () => {
   });
 
   test('a setting of the wrong shape is reported and chooses nothing', () => {
-    const root = project({ 'example.json': {}, '.foundry/config.json': { stacks: { packs: 'example' } } });
+    const root = project({ 'deno.json': {}, '.foundry/config.json': { stacks: { packs: 'example' } } });
     assert.match(cli(root, ['stacks', 'check', '--plugins-dir', plugins()]).err, /no pack is chosen/);
   });
 

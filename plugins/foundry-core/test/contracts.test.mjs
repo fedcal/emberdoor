@@ -129,7 +129,7 @@ const VALID = {
     pack: { id: 'example', kind: 'stack', name: 'Example', scope: 'Projects with an example.json.', lastReviewed: null },
     boundary: { never: ['says that code is correct'], notCovered: [] },
     stack: {
-      detect: [{ kind: 'glob', target: 'example.json' }],
+      detect: { stacks: ['node'], evidence: [{ kind: 'glob', target: 'example.json' }] },
       variables: [{ name: 'runner', default: 'example', when: [{ value: 'other', needs: [{ kind: 'glob', target: 'other.lock' }] }] }],
       verify: [{ kind: 'test', command: '{runner} test', needs: [{ kind: 'json-path', target: 'example.json', path: '$.test' }] }],
       lifecycle: ['node'],
@@ -324,7 +324,8 @@ const INVALID = {
     ['kind outside enum', (d) => ({ ...d, pack: { ...d.pack, kind: 'tax' } }), '#/pack/kind: must be one of'],
     ['no boundary', (d) => without(d, 'boundary'), 'missing required property "boundary"'],
     ['controls of an older format', (d) => ({ ...d, controls: [] }), 'unexpected property "controls"'],
-    ['no way to recognise the stack', (d) => ({ ...d, stack: { ...d.stack, detect: [] } }), 'detect'],
+    ['no way to recognise the stack', (d) => ({ ...d, stack: { ...d.stack, detect: { stacks: [] } } }), 'detect'],
+    ['a marker file in the pack', (d) => ({ ...d, stack: { ...d.stack, detect: { ...d.stack.detect, markers: ['package.json'] } } }), 'unexpected property "markers"'],
     ['a date of support in the pack', (d) => ({ ...d, stack: { ...d.stack, lifecycle: [{ product: 'node', end: '2027-04-30' }] } }), 'expected string'],
     ['check without a source', (d) => ({ ...d, stack: { ...d.stack, checks: [without(d.stack.checks[0], 'source')] } }), 'missing required property "source"'],
     ['source without the day it was read', (d) => ({ ...d, stack: { ...d.stack, checks: [{ ...d.stack.checks[0], source: { title: 'x', url: 'https://example.test' } }] } }), 'missing required property "checkedOn"'],
