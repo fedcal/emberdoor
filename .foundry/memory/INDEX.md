@@ -31,6 +31,7 @@ Retrieval: ask the `foundry` MCP server (`memory_search`) for the full text of a
 - **fact-0029** · convention · Remove re-added CHANGELOG bullets by hand before tagging a release `release` `changelog`
 - **fact-0030** · convention · Node subprocess tests get a 3 s budget and accept both path separators `testing` `windows` `flaky`
 - **fact-0037** · convention · GitHub issues and milestones are generated from ROADMAP.md `github` `roadmap` `sync` `pmo`
+- **fact-0049** · convention · Heavy commands go through scripts/heavy.sh: run-shell-commands runbook `runbook` `shell` `background-tasks`
 - **fact-0005** · risk · Bundled Claude Code documentation in plugin caches can be many months stale `documentation` `verification`
 - **fact-0028** · risk · User pain ranks trust first, then rules not sticking, then plugin token cost `positioning` `user-pain` `validation`
 - **fact-0031** · risk · The name "foundry" is crowded by foundry-rs in search `naming` `discoverability` `launch`
