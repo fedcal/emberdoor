@@ -29,14 +29,16 @@ export function loadMap(file = path.join(HERE, 'map.json')) {
     ...raw,
     word: new RegExp(raw.from, 'gi'),
     neverTouch: raw.neverTouch.map((s) => re(s, '')),
+    compatPaths: raw.compatPaths.map((s) => re(s, '')),
+    keepLines: raw.keepLines.map((k) => ({ path: re(k.path, ''), re: re(k.re, '') })),
+    requires: raw.requires.map((r) => ({ ...r, path: re(r.path, '') })),
     historyPaths: raw.historyPaths.map((s) => re(s, '')),
     historySections: raw.historySections.map((s) => ({ path: re(s.path, ''), from: re(s.from, 'm') })),
-    rules: raw.rules.map((r) => ({ ...r, re: re(r.re, r.flags ?? (r.id === 'state-folder' ? 'gi' : 'gm')), path: r.path ? re(r.path, '') : null })),
+    rules: raw.rules.map((r) => ({ ...r, re: re(r.re, r.flags ?? 'gm'), path: r.path ? re(r.path, '') : null })),
     keepSegments: raw.paths.keep.map((s) => re(s, '')),
     articleSkipPath: re(raw.articles.skipPath, ''),
     articleSkipLine: re(raw.articles.skipLine, ''),
     edits: raw.edits.map((e) => ({ ...e, path: re(e.path, '') })),
-    editsAllow: re(raw.editsAllow, 'g'),
     frozenPath: new RegExp(`^plugins/[a-z]+-core/schemas/(?:${published})\\.schema\\.json$`),
   };
 }
@@ -68,13 +70,16 @@ function historyStart(rel, text, map) {
 /** JSON Schema keys that change what a document must contain. */
 const inAcceptedValue = (line) => /"(?:enum|const|pattern|default)"/.test(line);
 
-/** Every match of the old name in `text`: [{ index, found, class, kind, rule }], in order. */
+/**
+ * Every match of the old name in `text`: [{ index, found, class, kind, rule }], in order. A match
+ * under a rule that replaces a whole address also has `span`, what to replace, and `with`.
+ */
 export function classify(rel, text, map) {
   const hits = [...text.matchAll(map.word)].map((m) => ({ index: m.index, found: m[0] }));
   if (!hits.length) return hits;
   const cut = historyStart(rel, text, map);
-  const allowed = [...text.matchAll(map.editsAllow)].map((m) => [m.index, m.index + m[0].length]);
   const frozen = map.frozenPath.test(rel);
+  const kept = map.keepLines.filter((k) => k.path.test(rel));
   const pending = new Map(hits.map((h) => [h.index, h]));
   const decide = (h, cls, kind, rule) => { Object.assign(h, { class: cls, kind, rule }); pending.delete(h.index); };
 
@@ -82,8 +87,9 @@ export function classify(rel, text, map) {
     const lineStart = text.lastIndexOf('\n', h.index) + 1;
     const line = text.slice(lineStart, (text.indexOf('\n', h.index) + 1 || text.length + 1) - 1);
     if (any(map.neverTouch, rel)) decide(h, 'compat', 'file the script never writes', 'never-touch');
+    else if (any(map.compatPaths, rel)) decide(h, 'compat', 'compatibility module or upgrade page', 'compat-path');
     else if (frozen) decide(h, inAcceptedValue(line) ? 'vnext' : 'frozen', 'schema file', 'published-schema');
-    else if (allowed.some(([a, b]) => h.index >= a && h.index < b)) decide(h, 'compat', 'kept by a map edit', 'edit');
+    else if (kept.some((k) => k.re.test(line))) decide(h, 'history', 'line about the old name itself', 'keep-line');
   }
   for (const rule of map.rules) {
     if (!pending.size) break;
@@ -91,7 +97,9 @@ export function classify(rel, text, map) {
     for (const m of text.matchAll(rule.re)) {
       const end = m.index + m[0].length;
       for (const h of [...pending.values()]) {
-        if (h.index >= m.index && h.index + h.found.length <= end) decide(h, rule.class, rule.kind, rule.id);
+        if (h.index < m.index || h.index + h.found.length > end) continue;
+        decide(h, rule.class, rule.kind, rule.id);
+        if (rule.with !== undefined) Object.assign(h, { span: [m.index, end], with: rule.with });
       }
     }
   }
@@ -128,10 +136,11 @@ export function rewrite(rel, text, map) {
     const lineStart = text.lastIndexOf('\n', h.index) + 1;
     const lineEnd = text.indexOf('\n', h.index);
     const line = text.slice(lineStart, lineEnd === -1 ? text.length : lineEnd);
-    out += text.slice(at, h.index);
-    if (h.kind !== 'site address') out = fixArticle(out, rel, line, map);
-    out += sameCase(h.found, map.to);
-    at = h.index + h.found.length;
+    const [from, end] = h.span ?? [h.index, h.index + h.found.length];
+    out += text.slice(at, from);
+    if (!h.span) out = fixArticle(out, rel, line, map);
+    out += h.with ?? sameCase(h.found, map.to);
+    at = end;
   }
   out += text.slice(at);
   if (any(map.neverTouch, rel)) return text;
@@ -161,11 +170,20 @@ export function trackedFiles(root, { others = false } = {}) {
     .filter(([, abs]) => { try { return fs.lstatSync(abs).isFile(); } catch { return false; } });
 }
 
-/** What the rename does to a tree: { files, matches, binary, read }. Writes nothing. */
+/** Files the new name needs and the tree lacks: [{ rel, to, text }]. */
+const missingFiles = (root, map) => map.creates
+  .filter((c) => fs.existsSync(path.join(root, c.beside)) && !fs.existsSync(path.join(root, c.path)))
+  .map((c) => ({ rel: c.path, to: c.path, text: c.text }));
+
+/**
+ * What the rename does to a tree: { files, matches, binary, blocked, read }. Writes nothing.
+ * `blocked` names the files that must read the old name from the compatibility module first.
+ */
 export function plan(root, map, options) {
-  const files = [];
+  const files = missingFiles(root, map);
   const matches = [];
   const binary = [];
+  const blocked = [];
   const tracked = trackedFiles(root, options);
   for (const [rel, abs] of tracked) {
     const to = renamePath(rel, map);
@@ -179,22 +197,27 @@ export function plan(root, map, options) {
     const text = buf.toString('utf8');
     if (!Buffer.from(text, 'utf8').equals(buf)) { binary.push(rel); continue; }
     if (isStub(text)) continue;
+    blocked.push(...map.requires.filter((r) => r.path.test(rel) && !text.includes(r.has)).map((r) => `${rel}: ${r.why}`));
     for (const h of classify(rel, text, map)) matches.push({ rel, line: text.slice(0, h.index).split('\n').length, ...h });
     const next = rewrite(rel, text, map);
     if (next !== text || to !== rel) files.push({ rel, to, text: next === text ? null : next });
   }
-  return { files, matches, binary, read: tracked.length };
+  return { files, matches, binary, blocked, read: tracked.length };
 }
 
-/** Apply a plan. Refuses the whole move when a target exists already. */
-export function apply(root, { files }) {
+/** Apply a plan. Refuses the whole move when a target exists already or a file is blocked. */
+export function apply(root, { files, blocked = [] }) {
+  if (blocked.length) throw new Error(`nothing was written:\n  ${blocked.join('\n  ')}`);
   const clash = files.filter((f) => f.to !== f.rel && fs.existsSync(path.join(root, f.to)));
   if (clash.length) throw new Error(`both names exist, nothing was written: ${clash.map((f) => f.to).join(', ')}`);
   const dirs = new Set();
   for (const f of files) {
     const from = path.join(root, f.rel);
     const to = path.join(root, f.to);
-    if (f.text !== null) fs.writeFileSync(from, f.text);
+    if (f.text !== null) {
+      fs.mkdirSync(path.dirname(from), { recursive: true });
+      fs.writeFileSync(from, f.text);
+    }
     if (to === from) continue;
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.renameSync(from, to);
@@ -239,7 +262,8 @@ function main(argv) {
     const left = p.matches.filter((m) => m.class === 'rename');
     for (const m of left.slice(0, 50)) console.error(`${m.rel}:${m.line}: old name (${m.kind})`);
     for (const f of p.files.filter((x) => x.to !== x.rel).slice(0, 50)) console.error(`${f.rel}: old name in the path`);
-    if (p.files.length || left.length) {
+    for (const b of p.blocked) console.error(b);
+    if (p.files.length || left.length || p.blocked.length) {
       console.error(`rename check: ${left.length} old names and ${p.files.length} files still to change`);
       return 1;
     }
@@ -252,7 +276,7 @@ function main(argv) {
     console.log(`preview: ${edited} files would be rewritten and ${moved} moved; nothing was written. Use --apply.`);
     return 0;
   }
-  apply(root, p);
+  try { apply(root, p); } catch (e) { console.error(e.message); return 1; }
   console.log(`rewrote ${edited} files, moved ${moved}`);
   if (p.files.length) {
     console.log('Now regenerate, in this order:');
