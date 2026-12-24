@@ -24,7 +24,7 @@ import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
+import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 import { REPO, LIB, stats, timeNode, machineInfo, freshProject, writeResult, flags, scratchRoot } from './lib.mjs';
 
 const f = flags(process.argv.slice(2));
@@ -50,8 +50,8 @@ for (let i = 0; i < 19; i += 1) {
 buildIndex(proj);
 fs.mkdirSync(path.join(proj, 'src'), { recursive: true });
 fs.writeFileSync(path.join(proj, 'src', 'existing.ts'), 'export const a = 1;\n');
-fs.mkdirSync(path.join(proj, '.foundry', 'blackboard', 'w1'), { recursive: true });
-const bbFile = path.join(proj, '.foundry', 'blackboard', 'w1', 'agent.json');
+fs.mkdirSync(path.join(proj, '.emberdoor', 'blackboard', 'w1'), { recursive: true });
+const bbFile = path.join(proj, '.emberdoor', 'blackboard', 'w1', 'agent.json');
 fs.writeFileSync(bbFile, JSON.stringify({ schema: 'finding.v1', producedBy: 'agent', id: 'F-1' }));
 const floor = path.join(proj, 'empty.mjs');
 fs.writeFileSync(floor, '');
@@ -80,42 +80,42 @@ const post = (tool, input, ev = 'PostToolUse') => ({ hook_event_name: ev, tool_n
 
 const CASES = [
   C('floor:empty-node', null, floor, 'floor', '', {}),
-  C('session-start', 'foundry-core', 'session-start.mjs', 'SessionStart', 'startup', { hook_event_name: 'SessionStart', source: 'startup', session_id: SESSION }),
-  C('prompt-context:relevant', 'foundry-core', 'prompt-context.mjs', 'UserPromptSubmit', '', { hook_event_name: 'UserPromptSubmit', prompt: 'What is our database policy for the release and cache?', session_id: SESSION }),
-  C('prompt-context:irrelevant', 'foundry-core', 'prompt-context.mjs', 'UserPromptSubmit', '', { hook_event_name: 'UserPromptSubmit', prompt: 'Please rename the variable foo to bar in the helper.', session_id: SESSION }),
-  C('guard-bash:allow-small', 'foundry-core', 'guard-bash.mjs', 'PreToolUse', 'Bash', bash('ls -la src')),
-  C('guard-bash:allow-95KB', 'foundry-core', 'guard-bash.mjs', 'PreToolUse', 'Bash', bash(bigBash)),
-  C('guard-bash:block-rm-rf', 'foundry-core', 'guard-bash.mjs', 'PreToolUse', 'Bash', bash('rm -rf ./build')),
-  C('guard-bash:block-force-push', 'foundry-core', 'guard-bash.mjs', 'PreToolUse', 'Bash', bash('git push --force origin main')),
-  C('guard-bash:pwsh-allow', 'foundry-core', 'guard-bash.mjs', 'PreToolUse', 'PowerShell', ps('Get-ChildItem src')),
-  C('guard-bash:skill-shell', 'foundry-core', 'guard-bash.mjs', 'PreSkillShellCommand', 'Bash', bash('git status', 'PreSkillShellCommand')),
-  C('guard-bash:skill-pwsh', 'foundry-core', 'guard-bash.mjs', 'PreSkillShellCommand', 'PowerShell', ps('Get-Location', 'PreSkillShellCommand')),
-  C('guard-write:allow-new-small', 'foundry-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/new.ts', 'export const x = 1;\n')),
-  C('guard-write:allow-new-1MB', 'foundry-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/big.ts', bigContent)),
-  C('guard-write:block-secret', 'foundry-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/config.ts', `const key = "${fakeKey}";`)),
-  C('guard-write:escalate-unread-existing', 'foundry-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/existing.ts', 'export const a = 2;\n')),
-  C('connector-gate:read', 'foundry-core', 'connector-gate.mjs', 'PreToolUse', 'mcp__github__get_issue', { hook_event_name: 'PreToolUse', tool_name: 'mcp__github__get_issue', tool_input: { n: 1 }, session_id: SESSION }),
-  C('connector-gate:outward', 'foundry-core', 'connector-gate.mjs', 'PreToolUse', 'mcp__slack__send_message', { hook_event_name: 'PreToolUse', tool_name: 'mcp__slack__send_message', tool_input: { text: 'hi' }, session_id: SESSION }),
-  C('validate-contract:blackboard', 'foundry-core', 'validate-contract.mjs', 'PostToolUse', 'Write', post('Write', { file_path: bbFile })),
-  C('validate-contract:other', 'foundry-core', 'validate-contract.mjs', 'PostToolUse', 'Edit', post('Edit', { file_path: path.join(proj, 'src/new.ts') })),
-  C('track-read:read', 'foundry-core', 'track-read.mjs', 'PostToolUse', 'Read', post('Read', { file_path: path.join(proj, 'src/existing.ts') })),
-  C('track-read:write', 'foundry-core', 'track-read.mjs', 'PostToolUse', 'Write', post('Write', { file_path: path.join(proj, 'src/new.ts') })),
-  C('lateral-inject', 'foundry-core', 'lateral-inject.mjs', 'SubagentStart', '', { hook_event_name: 'SubagentStart', agent_type: 'foundry-dev:solution-architect', session_id: SESSION }),
-  C('subagent-firewall', 'foundry-core', 'subagent-firewall.mjs', 'SubagentStop', '', { hook_event_name: 'SubagentStop', agent_type: 'foundry-dev:solution-architect', last_assistant_message: 'Here is the ADR.', session_id: SESSION }),
-  C('strike-check', 'foundry-core', 'strike-check.mjs', 'SubagentStop', '', { hook_event_name: 'SubagentStop', agent_type: 'foundry-dev:solution-architect', last_assistant_message: 'Here is the ADR.', session_id: SESSION }),
-  C('stop-verify:transcript-50-lines', 'foundry-core', 'stop-verify.mjs', 'Stop', '', { hook_event_name: 'Stop', last_assistant_message: 'Done - all tests pass.', transcript_path: smallT, session_id: SESSION }),
-  C('stop-verify:transcript-20MB', 'foundry-core', 'stop-verify.mjs', 'Stop', '', { hook_event_name: 'Stop', last_assistant_message: 'Done - all tests pass.', transcript_path: bigT, session_id: SESSION }),
-  C('precompact-persist', 'foundry-core', 'precompact-persist.mjs', 'PreCompact', '', { hook_event_name: 'PreCompact', trigger: 'auto', session_id: SESSION }),
-  C('session-end', 'foundry-core', 'session-end.mjs', 'SessionEnd', '', { hook_event_name: 'SessionEnd', reason: 'other', session_id: SESSION }),
-  C('model-switch', 'foundry-core', 'model-switch.mjs', 'PostModelSwitch', '', { hook_event_name: 'PostModelSwitch', session_id: SESSION }),
-  C('action-ledger:bash', 'foundry-business', 'action-ledger.mjs', 'PostToolUse', 'Bash', post('Bash', { command: 'npm test' })),
-  C('action-ledger:outward-bash', 'foundry-business', 'action-ledger.mjs', 'PostToolUse', 'Bash', post('Bash', { command: 'git push origin feature' })),
-  C('action-ledger:mcp', 'foundry-business', 'action-ledger.mjs', 'PostToolUse', 'mcp__slack__send_message', post('mcp__slack__send_message', { text: 'hi' })),
-  C('action-ledger:failure', 'foundry-business', 'action-ledger.mjs', 'PostToolUseFailure', 'Bash', { ...post('Bash', { command: 'npm test' }, 'PostToolUseFailure'), error: 'exit 1' }),
-  C('action-ledger:failure-mcp', 'foundry-business', 'action-ledger.mjs', 'PostToolUseFailure', 'mcp__github__get_issue', { ...post('mcp__github__get_issue', {}, 'PostToolUseFailure'), error: 'x' }),
-  C('action-ledger:skill-shell', 'foundry-business', 'action-ledger.mjs', 'PreSkillShellCommand', 'Bash', bash('git status', 'PreSkillShellCommand')),
-  C('guard-claims:plain', 'foundry-growth', 'guard-claims.mjs', 'PreToolUse', 'Write', write('growth/landing.md', 'Foundry is a plugin suite for Claude Code.\n')),
-  C('guard-claims:claims', 'foundry-growth', 'guard-claims.mjs', 'PreToolUse', 'Edit', { ...write('growth/landing.md', ''), tool_name: 'Edit', tool_input: { file_path: path.join(proj, 'growth/landing.md'), new_string: 'The #1 fastest, guaranteed best tool: 10x more productive, trusted by 10,000 teams.' } }),
+  C('session-start', 'emberdoor-core', 'session-start.mjs', 'SessionStart', 'startup', { hook_event_name: 'SessionStart', source: 'startup', session_id: SESSION }),
+  C('prompt-context:relevant', 'emberdoor-core', 'prompt-context.mjs', 'UserPromptSubmit', '', { hook_event_name: 'UserPromptSubmit', prompt: 'What is our database policy for the release and cache?', session_id: SESSION }),
+  C('prompt-context:irrelevant', 'emberdoor-core', 'prompt-context.mjs', 'UserPromptSubmit', '', { hook_event_name: 'UserPromptSubmit', prompt: 'Please rename the variable foo to bar in the helper.', session_id: SESSION }),
+  C('guard-bash:allow-small', 'emberdoor-core', 'guard-bash.mjs', 'PreToolUse', 'Bash', bash('ls -la src')),
+  C('guard-bash:allow-95KB', 'emberdoor-core', 'guard-bash.mjs', 'PreToolUse', 'Bash', bash(bigBash)),
+  C('guard-bash:block-rm-rf', 'emberdoor-core', 'guard-bash.mjs', 'PreToolUse', 'Bash', bash('rm -rf ./build')),
+  C('guard-bash:block-force-push', 'emberdoor-core', 'guard-bash.mjs', 'PreToolUse', 'Bash', bash('git push --force origin main')),
+  C('guard-bash:pwsh-allow', 'emberdoor-core', 'guard-bash.mjs', 'PreToolUse', 'PowerShell', ps('Get-ChildItem src')),
+  C('guard-bash:skill-shell', 'emberdoor-core', 'guard-bash.mjs', 'PreSkillShellCommand', 'Bash', bash('git status', 'PreSkillShellCommand')),
+  C('guard-bash:skill-pwsh', 'emberdoor-core', 'guard-bash.mjs', 'PreSkillShellCommand', 'PowerShell', ps('Get-Location', 'PreSkillShellCommand')),
+  C('guard-write:allow-new-small', 'emberdoor-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/new.ts', 'export const x = 1;\n')),
+  C('guard-write:allow-new-1MB', 'emberdoor-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/big.ts', bigContent)),
+  C('guard-write:block-secret', 'emberdoor-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/config.ts', `const key = "${fakeKey}";`)),
+  C('guard-write:escalate-unread-existing', 'emberdoor-core', 'guard-write.mjs', 'PreToolUse', 'Write', write('src/existing.ts', 'export const a = 2;\n')),
+  C('connector-gate:read', 'emberdoor-core', 'connector-gate.mjs', 'PreToolUse', 'mcp__github__get_issue', { hook_event_name: 'PreToolUse', tool_name: 'mcp__github__get_issue', tool_input: { n: 1 }, session_id: SESSION }),
+  C('connector-gate:outward', 'emberdoor-core', 'connector-gate.mjs', 'PreToolUse', 'mcp__slack__send_message', { hook_event_name: 'PreToolUse', tool_name: 'mcp__slack__send_message', tool_input: { text: 'hi' }, session_id: SESSION }),
+  C('validate-contract:blackboard', 'emberdoor-core', 'validate-contract.mjs', 'PostToolUse', 'Write', post('Write', { file_path: bbFile })),
+  C('validate-contract:other', 'emberdoor-core', 'validate-contract.mjs', 'PostToolUse', 'Edit', post('Edit', { file_path: path.join(proj, 'src/new.ts') })),
+  C('track-read:read', 'emberdoor-core', 'track-read.mjs', 'PostToolUse', 'Read', post('Read', { file_path: path.join(proj, 'src/existing.ts') })),
+  C('track-read:write', 'emberdoor-core', 'track-read.mjs', 'PostToolUse', 'Write', post('Write', { file_path: path.join(proj, 'src/new.ts') })),
+  C('lateral-inject', 'emberdoor-core', 'lateral-inject.mjs', 'SubagentStart', '', { hook_event_name: 'SubagentStart', agent_type: 'emberdoor-dev:solution-architect', session_id: SESSION }),
+  C('subagent-firewall', 'emberdoor-core', 'subagent-firewall.mjs', 'SubagentStop', '', { hook_event_name: 'SubagentStop', agent_type: 'emberdoor-dev:solution-architect', last_assistant_message: 'Here is the ADR.', session_id: SESSION }),
+  C('strike-check', 'emberdoor-core', 'strike-check.mjs', 'SubagentStop', '', { hook_event_name: 'SubagentStop', agent_type: 'emberdoor-dev:solution-architect', last_assistant_message: 'Here is the ADR.', session_id: SESSION }),
+  C('stop-verify:transcript-50-lines', 'emberdoor-core', 'stop-verify.mjs', 'Stop', '', { hook_event_name: 'Stop', last_assistant_message: 'Done - all tests pass.', transcript_path: smallT, session_id: SESSION }),
+  C('stop-verify:transcript-20MB', 'emberdoor-core', 'stop-verify.mjs', 'Stop', '', { hook_event_name: 'Stop', last_assistant_message: 'Done - all tests pass.', transcript_path: bigT, session_id: SESSION }),
+  C('precompact-persist', 'emberdoor-core', 'precompact-persist.mjs', 'PreCompact', '', { hook_event_name: 'PreCompact', trigger: 'auto', session_id: SESSION }),
+  C('session-end', 'emberdoor-core', 'session-end.mjs', 'SessionEnd', '', { hook_event_name: 'SessionEnd', reason: 'other', session_id: SESSION }),
+  C('model-switch', 'emberdoor-core', 'model-switch.mjs', 'PostModelSwitch', '', { hook_event_name: 'PostModelSwitch', session_id: SESSION }),
+  C('action-ledger:bash', 'emberdoor-business', 'action-ledger.mjs', 'PostToolUse', 'Bash', post('Bash', { command: 'npm test' })),
+  C('action-ledger:outward-bash', 'emberdoor-business', 'action-ledger.mjs', 'PostToolUse', 'Bash', post('Bash', { command: 'git push origin feature' })),
+  C('action-ledger:mcp', 'emberdoor-business', 'action-ledger.mjs', 'PostToolUse', 'mcp__slack__send_message', post('mcp__slack__send_message', { text: 'hi' })),
+  C('action-ledger:failure', 'emberdoor-business', 'action-ledger.mjs', 'PostToolUseFailure', 'Bash', { ...post('Bash', { command: 'npm test' }, 'PostToolUseFailure'), error: 'exit 1' }),
+  C('action-ledger:failure-mcp', 'emberdoor-business', 'action-ledger.mjs', 'PostToolUseFailure', 'mcp__github__get_issue', { ...post('mcp__github__get_issue', {}, 'PostToolUseFailure'), error: 'x' }),
+  C('action-ledger:skill-shell', 'emberdoor-business', 'action-ledger.mjs', 'PreSkillShellCommand', 'Bash', bash('git status', 'PreSkillShellCommand')),
+  C('guard-claims:plain', 'emberdoor-growth', 'guard-claims.mjs', 'PreToolUse', 'Write', write('growth/landing.md', 'Emberdoor is a plugin suite for Claude Code.\n')),
+  C('guard-claims:claims', 'emberdoor-growth', 'guard-claims.mjs', 'PreToolUse', 'Edit', { ...write('growth/landing.md', ''), tool_name: 'Edit', tool_input: { file_path: path.join(proj, 'growth/landing.md'), new_string: 'The #1 fastest, guaranteed best tool: 10x more productive, trusted by 10,000 teams.' } }),
 ];
 
 // ---------------------------------------------------------------- coverage against hooks.json
@@ -155,8 +155,8 @@ const run = (c) => timeNode([hookPath(c)], { input: inputs.get(c.id), env: envFo
 // Seed the read ledger is deliberately NOT done for src/existing.ts: the escalate case needs it unread.
 // track-read:read records src/existing.ts, so it runs last in each round to keep the escalate case stable.
 const order = [...CASES.filter((c) => c.id !== 'track-read:read'), CASES.find((c) => c.id === 'track-read:read')];
-const ledgerDir = path.join(proj, '.foundry', 'scratch');
-// lib/read-ledger.mjs keeps one `.foundry/scratch/<session>/read-ledger.txt` per session.
+const ledgerDir = path.join(proj, '.emberdoor', 'scratch');
+// lib/read-ledger.mjs keeps one `.emberdoor/scratch/<session>/read-ledger.txt` per session.
 const resetLedger = () => {
   for (const d of fs.existsSync(ledgerDir) ? fs.readdirSync(ledgerDir) : []) fs.rmSync(path.join(ledgerDir, d, 'read-ledger.txt'), { force: true });
 };
@@ -221,7 +221,7 @@ for (const [name, phases] of Object.entries(CHAINS)) {
   chains[name] = { phases, sequential: stats(seq), concurrentPerEvent: stats(par) };
 }
 
-const metricsFile = path.join(proj, '.foundry', 'metrics', 'events.jsonl');
+const metricsFile = path.join(proj, '.emberdoor', 'metrics', 'events.jsonl');
 const out = writeResult('hooks', {
   machine: machineInfo(), n: N, chainN: CHAIN_N, project: proj, registrations: registrations.length,
   loadavg1m: { min: Math.min(...loads), max: Math.max(...loads) },

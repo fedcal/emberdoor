@@ -1,6 +1,6 @@
 ---
 title: Skills
-description: "Every Foundry skill: the exact slash command with its argument hint, one example, runtime settings and input to output, generated from the skill files."
+description: "Every Emberdoor skill: the exact slash command with its argument hint, one example, runtime settings and input to output, generated from the skill files."
 sidebar:
   order: 12
 last_reviewed: "2026-12-24"
@@ -10,32 +10,32 @@ last_reviewed: "2026-12-24"
 
 A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.
 
-## foundry-core
+## emberdoor-core
 
-9 skills. [Plugin page](/foundry/en/plugins/core/)
+9 skills. [Plugin page](/en/plugins/core/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `audit-agent-surface` | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | `/foundry-core:audit-agent-surface --scope project --json` |
-| `contracts` | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | `/foundry-core:contracts validate adr.v1 .foundry/blackboard/w1/solution-architect.json` |
-| `diagnose-session` | `/foundry-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/foundry-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
-| `foundry-init` | `/foundry-core:foundry-init [profile]` | `/foundry-core:foundry-init angular-spring-enterprise` |
-| `handoff` | `/foundry-core:handoff` (no arguments) | `/foundry-core:handoff` |
-| `memory` | `/foundry-core:memory capture \| recall <query> \| prune \| index` | `/foundry-core:memory recall retry policy` |
-| `orchestrate` | `/foundry-core:orchestrate [playbook] [goal]` | `/foundry-core:orchestrate feature-delivery "add CSV export to the orders page"` |
-| `runbook` | `/foundry-core:runbook list \| get <slug> \| write <slug>` | `/foundry-core:runbook get publish-release` |
-| `token-budget` | `/foundry-core:token-budget [report \| plan \| audit]` | `/foundry-core:token-budget report` |
+| `audit-agent-surface` | `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | `/emberdoor-core:audit-agent-surface --scope project --json` |
+| `contracts` | `/emberdoor-core:contracts list \| validate <schema> <path> \| new <name>` | `/emberdoor-core:contracts validate adr.v1 .emberdoor/blackboard/w1/solution-architect.json` |
+| `diagnose-session` | `/emberdoor-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/emberdoor-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
+| `emberdoor-init` | `/emberdoor-core:emberdoor-init [profile]` | `/emberdoor-core:emberdoor-init angular-spring-enterprise` |
+| `handoff` | `/emberdoor-core:handoff` (no arguments) | `/emberdoor-core:handoff` |
+| `memory` | `/emberdoor-core:memory capture \| recall <query> \| prune \| index` | `/emberdoor-core:memory recall retry policy` |
+| `orchestrate` | `/emberdoor-core:orchestrate [playbook] [goal]` | `/emberdoor-core:orchestrate feature-delivery "add CSV export to the orders page"` |
+| `runbook` | `/emberdoor-core:runbook list \| get <slug> \| write <slug>` | `/emberdoor-core:runbook get publish-release` |
+| `token-budget` | `/emberdoor-core:token-budget [report \| plan \| audit]` | `/emberdoor-core:token-budget report` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
-| `foundry-init` | Use when a project has no .foundry directory yet, when `foundry doctor` reports missing state, or when the user asks to set up Foundry here. | project -> .foundry state |
+| `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
 | `memory` | Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget. | session -> fact.v1 |
 | `orchestrate` | Use when a task needs several specialists working in parallel with gates between stages, or when the user asks to orchestrate, fan out, or run a full cycle. | goal -> plan.v1 -> handoff.v2 per wave |
-| `runbook` | Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat. | procedure -> .foundry/runbooks/<slug>.md |
+| `runbook` | Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat. | procedure -> .emberdoor/runbooks/<slug>.md |
 | `token-budget` | Use when a session feels expensive, before starting long work, or when the user asks about cost, token usage or context pressure. | project -> token report |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
@@ -43,7 +43,7 @@ A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column,
 | `audit-agent-surface` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `contracts` | `haiku` | `low` | you or Claude | all tools |  | no |
 | `diagnose-session` | `sonnet` | `medium` | you or Claude | all tools |  | no |
-| `foundry-init` | inherited | inherited | you only | all tools |  | no |
+| `emberdoor-init` | inherited | inherited | you only | all tools |  | no |
 | `handoff` | `haiku` | `low` | you or Claude | all tools |  | no |
 | `memory` | inherited | inherited | you or Claude | all tools |  | no |
 | `orchestrate` | inherited | inherited | you or Claude | all tools |  | no |
@@ -52,17 +52,17 @@ A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column,
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-research
+## emberdoor-research
 
-5 skills. [Plugin page](/foundry/en/plugins/research/)
+5 skills. [Plugin page](/en/plugins/research/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `api-reference` | `/foundry-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | `/foundry-research:api-reference --audit --source openapi` |
-| `docs-site` | `/foundry-research:docs-site [--audit \| --bootstrap] [--path docs/]` | `/foundry-research:docs-site --audit --path docs/` |
-| `evaluate-technology` | `/foundry-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/foundry-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
-| `research-domain` | `/foundry-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/foundry-research:research-domain "freight invoicing" --jurisdiction IT` |
-| `write-readme` | `/foundry-research:write-readme [path/to/README.md] [--audit]` | `/foundry-research:write-readme README.md --audit` |
+| `api-reference` | `/emberdoor-research:api-reference [--audit \| --generate] [--source openapi\|javadoc\|typedoc\|cli]` | `/emberdoor-research:api-reference --audit --source openapi` |
+| `docs-site` | `/emberdoor-research:docs-site [--audit \| --bootstrap] [--path docs/]` | `/emberdoor-research:docs-site --audit --path docs/` |
+| `evaluate-technology` | `/emberdoor-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/emberdoor-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
+| `research-domain` | `/emberdoor-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/emberdoor-research:research-domain "freight invoicing" --jurisdiction IT` |
+| `write-readme` | `/emberdoor-research:write-readme [path/to/README.md] [--audit]` | `/emberdoor-research:write-readme README.md --audit` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -77,39 +77,39 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `api-reference` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `docs-site` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `evaluate-technology` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` |  | no |
-| `research-domain` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-research:domain-researcher` | yes |
+| `research-domain` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-research:domain-researcher` | yes |
 | `write-readme` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-dev
+## emberdoor-dev
 
-22 skills. [Plugin page](/foundry/en/plugins/dev/)
+22 skills. [Plugin page](/en/plugins/dev/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `angular-component` | `/foundry-dev:angular-component <ComponentName> [--path src/app/<feature>] [--kind presentational\|container] [--dry-run]` | `/foundry-dev:angular-component OrderCard --path src/app/orders --kind presentational` |
-| `api-deprecation` | `/foundry-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/foundry-dev:api-deprecation "GET /v1/orders" --phase announce` |
-| `apply-visual-style` | `/foundry-dev:apply-visual-style [style \| --check styles.css]` | `/foundry-dev:apply-visual-style glassmorphism` |
-| `audit-accessibility` | `/foundry-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:audit-accessibility /checkout --level AA` |
-| `check-rendered-page` | `/foundry-dev:check-rendered-page <url \| built.html> [--root dist]` | `/foundry-dev:check-rendered-page dist/index.html --root dist` |
-| `decompose-service` | `/foundry-dev:decompose-service <candidate-module> [--since 12.months]` | `/foundry-dev:decompose-service src/billing --since 12.months` |
-| `design-api-contract` | `/foundry-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/foundry-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
-| `design-direction` | `/foundry-dev:design-direction [what the site is for \| --check direction.md \| --refine page]` | `/foundry-dev:design-direction "a site for a bakery that takes orders by phone"` |
-| `design-palette` | `/foundry-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/foundry-dev:design-palette --seed '#0b5fff'` |
-| `design-tokens` | `/foundry-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/foundry-dev:design-tokens --audit --themes light,dark --src src/` |
-| `design-typography` | `/foundry-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/foundry-dev:design-typography --check src/styles` |
-| `evolve-schema` | `/foundry-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/foundry-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
-| `harden-headers` | `/foundry-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/foundry-dev:harden-headers https://staging.example.com --audit` |
-| `optimise-query` | `/foundry-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/foundry-dev:optimise-query GET /orders --target-ms 200` |
-| `python-service` | `/foundry-dev:python-service [service-name] [--review]` | `/foundry-dev:python-service invoice-api --review` |
-| `secret-hygiene` | `/foundry-dev:secret-hygiene <repo path> [--scan-history] [--incident]` | `/foundry-dev:secret-hygiene . --scan-history` |
-| `security-review` | `/foundry-dev:security-review <path\|--diff> [--base origin/main] [--wave w4] [--asvs 1\|2\|3]` | `/foundry-dev:security-review --diff --base origin/main --wave w4` |
-| `spring-endpoint` | `/foundry-dev:spring-endpoint <HTTP method> <path> [--module <name>]` | `/foundry-dev:spring-endpoint POST /orders --module orders` |
-| `threat-model` | `/foundry-dev:threat-model <path> [--wave w1] [--scope <module>] [--crown-jewel <asset>]` | `/foundry-dev:threat-model src/payments --wave w1 --crown-jewel card-tokens` |
-| `ux-review` | `/foundry-dev:ux-review <flow-name> [--routes /checkout,/checkout/payment] [--persona first-time\|expert] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:ux-review checkout --routes /checkout,/checkout/payment --persona first-time` |
-| `write-adr` | `/foundry-dev:write-adr "<decision title>" [--supersedes NNNN] [--status proposed\|accepted]` | `/foundry-dev:write-adr "Use UUIDv7 for primary keys" --status proposed` |
-| `write-migration` | `/foundry-dev:write-migration <change description> [--table <name>] [--phase expand\|migrate\|contract]` | `/foundry-dev:write-migration "add orders.currency" --table orders --phase expand` |
+| `angular-component` | `/emberdoor-dev:angular-component <ComponentName> [--path src/app/<feature>] [--kind presentational\|container] [--dry-run]` | `/emberdoor-dev:angular-component OrderCard --path src/app/orders --kind presentational` |
+| `api-deprecation` | `/emberdoor-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/emberdoor-dev:api-deprecation "GET /v1/orders" --phase announce` |
+| `apply-visual-style` | `/emberdoor-dev:apply-visual-style [style \| --check styles.css]` | `/emberdoor-dev:apply-visual-style glassmorphism` |
+| `audit-accessibility` | `/emberdoor-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .emberdoor/blackboard/<wave>]` | `/emberdoor-dev:audit-accessibility /checkout --level AA` |
+| `check-rendered-page` | `/emberdoor-dev:check-rendered-page <url \| built.html> [--root dist]` | `/emberdoor-dev:check-rendered-page dist/index.html --root dist` |
+| `decompose-service` | `/emberdoor-dev:decompose-service <candidate-module> [--since 12.months]` | `/emberdoor-dev:decompose-service src/billing --since 12.months` |
+| `design-api-contract` | `/emberdoor-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/emberdoor-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
+| `design-direction` | `/emberdoor-dev:design-direction [what the site is for \| --check direction.md \| --refine page]` | `/emberdoor-dev:design-direction "a site for a bakery that takes orders by phone"` |
+| `design-palette` | `/emberdoor-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/emberdoor-dev:design-palette --seed '#0b5fff'` |
+| `design-tokens` | `/emberdoor-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/emberdoor-dev:design-tokens --audit --themes light,dark --src src/` |
+| `design-typography` | `/emberdoor-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/emberdoor-dev:design-typography --check src/styles` |
+| `evolve-schema` | `/emberdoor-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/emberdoor-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
+| `harden-headers` | `/emberdoor-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/emberdoor-dev:harden-headers https://staging.example.com --audit` |
+| `optimise-query` | `/emberdoor-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/emberdoor-dev:optimise-query GET /orders --target-ms 200` |
+| `python-service` | `/emberdoor-dev:python-service [service-name] [--review]` | `/emberdoor-dev:python-service invoice-api --review` |
+| `secret-hygiene` | `/emberdoor-dev:secret-hygiene <repo path> [--scan-history] [--incident]` | `/emberdoor-dev:secret-hygiene . --scan-history` |
+| `security-review` | `/emberdoor-dev:security-review <path\|--diff> [--base origin/main] [--wave w4] [--asvs 1\|2\|3]` | `/emberdoor-dev:security-review --diff --base origin/main --wave w4` |
+| `spring-endpoint` | `/emberdoor-dev:spring-endpoint <HTTP method> <path> [--module <name>]` | `/emberdoor-dev:spring-endpoint POST /orders --module orders` |
+| `threat-model` | `/emberdoor-dev:threat-model <path> [--wave w1] [--scope <module>] [--crown-jewel <asset>]` | `/emberdoor-dev:threat-model src/payments --wave w1 --crown-jewel card-tokens` |
+| `ux-review` | `/emberdoor-dev:ux-review <flow-name> [--routes /checkout,/checkout/payment] [--persona first-time\|expert] [--out .emberdoor/blackboard/<wave>]` | `/emberdoor-dev:ux-review checkout --routes /checkout,/checkout/payment --persona first-time` |
+| `write-adr` | `/emberdoor-dev:write-adr "<decision title>" [--supersedes NNNN] [--status proposed\|accepted]` | `/emberdoor-dev:write-adr "Use UUIDv7 for primary keys" --status proposed` |
+| `write-migration` | `/emberdoor-dev:write-migration <change description> [--table <name>] [--phase expand\|migrate\|contract]` | `/emberdoor-dev:write-migration "add orders.currency" --table orders --phase expand` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -139,7 +139,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `angular-component` | `sonnet` | `medium` | you or Claude | all tools |  | no |
-| `api-deprecation` | `opus` | `high` | you or Claude | all tools | `foundry-dev:service-versioning-engineer` | no |
+| `api-deprecation` | `opus` | `high` | you or Claude | all tools | `emberdoor-dev:service-versioning-engineer` | no |
 | `apply-visual-style` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `audit-accessibility` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `check-rendered-page` | `sonnet` | `medium` | you or Claude | all tools |  | no |
@@ -151,35 +151,35 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `design-typography` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `evolve-schema` | inherited | inherited | you or Claude | all tools |  | no |
 | `harden-headers` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
-| `optimise-query` | `sonnet` | `medium` | you or Claude | all tools | `foundry-dev:persistence-engineer` | no |
-| `python-service` | `sonnet` | `medium` | you or Claude | all tools | `foundry-dev:fastapi-engineer` | no |
+| `optimise-query` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-dev:persistence-engineer` | no |
+| `python-service` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-dev:fastapi-engineer` | no |
 | `secret-hygiene` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
-| `security-review` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `TodoWrite` | `foundry-dev:appsec-reviewer` | yes |
-| `spring-endpoint` | `sonnet` | `medium` | you or Claude | all tools | `foundry-dev:spring-engineer` | no |
-| `threat-model` | inherited | inherited | you or Claude | all tools | `foundry-dev:security-architect` | no |
+| `security-review` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `TodoWrite` | `emberdoor-dev:appsec-reviewer` | yes |
+| `spring-endpoint` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-dev:spring-engineer` | no |
+| `threat-model` | inherited | inherited | you or Claude | all tools | `emberdoor-dev:security-architect` | no |
 | `ux-review` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `write-adr` | inherited | inherited | you or Claude | all tools |  | no |
-| `write-migration` | `sonnet` | `medium` | you or Claude | all tools | `foundry-dev:migration-engineer` | no |
+| `write-migration` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-dev:migration-engineer` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-quality
+## emberdoor-quality
 
-5 skills. [Plugin page](/foundry/en/plugins/quality/)
+5 skills. [Plugin page](/en/plugins/quality/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `define-slo` | `/foundry-quality:define-slo [journey-name] [--window 28]` | `/foundry-quality:define-slo checkout --window 28` |
-| `perf-budget` | `/foundry-quality:perf-budget [--baseline] [--gate] [--service <name>]` | `/foundry-quality:perf-budget --baseline --service orders-service` |
-| `postmortem` | `/foundry-quality:postmortem [incident-id] [--sev 1]` | `/foundry-quality:postmortem INC-142 --sev 1` |
-| `quarantine-flaky` | `/foundry-quality:quarantine-flaky [--detect] [--quarantine <spec>] [--audit]` | `/foundry-quality:quarantine-flaky --detect` |
-| `test-plan` | `/foundry-quality:test-plan [requirements-path] [--area src/billing]` | `/foundry-quality:test-plan docs/requirements.md --area src/billing` |
+| `define-slo` | `/emberdoor-quality:define-slo [journey-name] [--window 28]` | `/emberdoor-quality:define-slo checkout --window 28` |
+| `perf-budget` | `/emberdoor-quality:perf-budget [--baseline] [--gate] [--service <name>]` | `/emberdoor-quality:perf-budget --baseline --service orders-service` |
+| `postmortem` | `/emberdoor-quality:postmortem [incident-id] [--sev 1]` | `/emberdoor-quality:postmortem INC-142 --sev 1` |
+| `quarantine-flaky` | `/emberdoor-quality:quarantine-flaky [--detect] [--quarantine <spec>] [--audit]` | `/emberdoor-quality:quarantine-flaky --detect` |
+| `test-plan` | `/emberdoor-quality:test-plan [requirements-path] [--area src/billing]` | `/emberdoor-quality:test-plan docs/requirements.md --area src/billing` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `define-slo` | Use when reliability is discussed without numbers, before promising an availability figure, when alerts are noisy or ignored, or when an SLA is being drafted. Produces docs/slo/<journey>.md plus alert definitions and runbook stubs. Do not use for component-level SLOs nobody's journey depends on. | requirement.v1 -> plan.v1 + docs/slo/<journey>.md |
 | `perf-budget` | Use before a launch, after a latency regression, when performance work keeps being given back, or when someone asks "is this fast enough" without a number to answer it. Produces budgets.json, a measured noise floor, and a failing gate you can demonstrate. Do not use to profile or to design a load test. | measurements -> budgets.json + CI gate + finding.v1 |
-| `postmortem` | Use after any SEV1, any SEV2 that ran long, any incident consuming more than 20% of an error budget, or any near miss worth learning from. Do not use to assign responsibility for an outage. | incident record -> docs/postmortems/<id>.md + .foundry/runbooks/<slug>.md + finding.v1 |
+| `postmortem` | Use after any SEV1, any SEV2 that ran long, any incident consuming more than 20% of an error budget, or any near miss worth learning from. Do not use to assign responsibility for an outage. | incident record -> docs/postmortems/<id>.md + .emberdoor/runbooks/<slug>.md + finding.v1 |
 | `quarantine-flaky` | Use when CI is red for no reason, when people re-run builds to get them green, when retries are hiding instability, or before adding tests to a suite nobody trusts. Every quarantine entry gets a named owner, a 14-day deadline and one of exactly three exits. Do not use to make a build green by disabling tests. | ci history -> quarantine.json + finding.v1 |
 | `test-plan` | Use when starting a test suite, when a release needs a defensible test scope, when coverage is being argued about without data, or when the suite is large but bugs still escape. Produces the not-tested list with a compensating control for every entry. Do not use for writing individual tests or for TDD discipline. | requirement.v1 -> plan.v1 |
 
@@ -193,16 +193,16 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-ai
+## emberdoor-ai
 
-4 skills. [Plugin page](/foundry/en/plugins/ai/)
+4 skills. [Plugin page](/en/plugins/ai/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `build-eval-suite` | `/foundry-ai:build-eval-suite [suite-name] [--from-traces path]` | `/foundry-ai:build-eval-suite support-bot --from-traces .foundry/traces/support-2026-11.jsonl` |
-| `build-rag-pipeline` | `/foundry-ai:build-rag-pipeline [corpus-path] [--diagnose]` | `/foundry-ai:build-rag-pipeline docs/handbook --diagnose` |
-| `design-agent-tools` | `/foundry-ai:design-agent-tools [agent-or-module-path]` | `/foundry-ai:design-agent-tools src/agents/billing` |
-| `harden-prompt` | `/foundry-ai:harden-prompt [prompt-path-or-name]` | `/foundry-ai:harden-prompt prompts/summarise-ticket.md` |
+| `build-eval-suite` | `/emberdoor-ai:build-eval-suite [suite-name] [--from-traces path]` | `/emberdoor-ai:build-eval-suite support-bot --from-traces .emberdoor/traces/support-2026-11.jsonl` |
+| `build-rag-pipeline` | `/emberdoor-ai:build-rag-pipeline [corpus-path] [--diagnose]` | `/emberdoor-ai:build-rag-pipeline docs/handbook --diagnose` |
+| `design-agent-tools` | `/emberdoor-ai:design-agent-tools [agent-or-module-path]` | `/emberdoor-ai:design-agent-tools src/agents/billing` |
+| `harden-prompt` | `/emberdoor-ai:harden-prompt [prompt-path-or-name]` | `/emberdoor-ai:harden-prompt prompts/summarise-ticket.md` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -220,49 +220,49 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-data
+## emberdoor-data
 
-4 skills. [Plugin page](/foundry/en/plugins/data/)
+4 skills. [Plugin page](/en/plugins/data/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `evaluate-model` | `/foundry-data:evaluate-model [model-card] [--subgroup column]` | `/foundry-data:evaluate-model models/churn-v3.md --subgroup region` |
-| `explore-dataset` | `/foundry-data:explore-dataset [dataset-path] [--question "..."]` | `/foundry-data:explore-dataset data/orders.csv --question "does the refund rate differ by channel?"` |
-| `productionise-notebook` | `/foundry-data:productionise-notebook [notebook-or-script-path] [--target batch\|service\|scheduled\|jar]` | `/foundry-data:productionise-notebook notebooks/churn.ipynb --target batch` |
-| `train-model` | `/foundry-data:train-model [dataset-profile] [--task classification\|regression\|forecasting\|ranking]` | `/foundry-data:train-model data/orders.profile.md --task classification` |
+| `evaluate-model` | `/emberdoor-data:evaluate-model [model-card] [--subgroup column]` | `/emberdoor-data:evaluate-model models/churn-v3.md --subgroup region` |
+| `explore-dataset` | `/emberdoor-data:explore-dataset [dataset-path] [--question "..."]` | `/emberdoor-data:explore-dataset data/orders.csv --question "does the refund rate differ by channel?"` |
+| `productionise-notebook` | `/emberdoor-data:productionise-notebook [notebook-or-script-path] [--target batch\|service\|scheduled\|jar]` | `/emberdoor-data:productionise-notebook notebooks/churn.ipynb --target batch` |
+| `train-model` | `/emberdoor-data:train-model [dataset-profile] [--task classification\|regression\|forecasting\|ranking]` | `/emberdoor-data:train-model data/orders.profile.md --task classification` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `evaluate-model` | Use before a model is approved for production, before a stakeholder repeats an accuracy or R² number in a meeting, when a metric was picked before the problem was understood, or when subgroup or fairness performance has never been checked. Produces docs/models/<model>.evaluation.md. | plan.v1 (from train-model) -> review.v1 + docs/models/<model>.evaluation.md |
 | `explore-dataset` | Use when starting a new analysis or ML project, when someone hands over a dataset with no documentation, before any modelling pipeline is built on top of it, or when a model's suspiciously high accuracy needs an explanation. Produces docs/data/<dataset>.profile.md and a leakage checklist. | requirement.v1 -> plan.v1 + docs/data/<dataset>.profile.md |
-| `productionise-notebook` | Use when a notebook produces a result someone wants to rely on repeatedly, before a model or analysis moves from "someone's laptop" to a shared or scheduled environment, when a notebook cannot be re-run top-to-bottom and reproduce its own output, or when there is no plan for noticing when a shipped model goes stale. Produces src/<module>/, tests, a pinned environment manifest, and a monitoring checklist. | docs/models/<model>.card.md -> src/<module>/ + .foundry/runbooks/<model>-monitoring.md |
+| `productionise-notebook` | Use when a notebook produces a result someone wants to rely on repeatedly, before a model or analysis moves from "someone's laptop" to a shared or scheduled environment, when a notebook cannot be re-run top-to-bottom and reproduce its own output, or when there is no plan for noticing when a shipped model goes stale. Produces src/<module>/, tests, a pinned environment manifest, and a monitoring checklist. | docs/models/<model>.card.md -> src/<module>/ + .emberdoor/runbooks/<model>-monitoring.md |
 | `train-model` | Use when a dataset has already been explored and judged sufficient, before writing "the model achieves X%" anywhere, when someone proposes adding model complexity without a baseline comparison, or when a Java data-mining pipeline (regression trees, pattern mining) needs the same rigour as a Python one. Produces docs/models/<model>.card.md and a versioned training run. | plan.v1 (from explore-dataset) -> plan.v1 + docs/models/<model>.card.md |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `evaluate-model` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:blackboard_read` | `foundry-data:model-evaluator` | yes |
-| `explore-dataset` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `foundry-data:data-analyst` | yes |
-| `productionise-notebook` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `foundry-data:mlops-engineer` | no |
-| `train-model` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `foundry-data:ml-engineer` | no |
+| `evaluate-model` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:blackboard_read` | `emberdoor-data:model-evaluator` | yes |
+| `explore-dataset` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:data-analyst` | yes |
+| `productionise-notebook` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:mlops-engineer` | no |
+| `train-model` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:ml-engineer` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-ops
+## emberdoor-ops
 
-5 skills. [Plugin page](/foundry/en/plugins/ops/)
+5 skills. [Plugin page](/en/plugins/ops/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `containerise` | `/foundry-ops:containerise [--stack node\|angular\|java\|python] [--registry <host>] [--no-compose]` | `/foundry-ops:containerise --stack node --registry ghcr.io` |
-| `deploy-strategy` | `/foundry-ops:deploy-strategy [service] [--strategy rolling\|blue-green\|canary] [--dry-run]` | `/foundry-ops:deploy-strategy orders-service --strategy canary --dry-run` |
-| `provision-environment` | `/foundry-ops:provision-environment [env-name] [--cloud aws\|azure\|gcp] [--layer network\|data\|platform\|apps] [--plan-only]` | `/foundry-ops:provision-environment staging --cloud aws --layer network --plan-only` |
-| `release` | `/foundry-ops:release [--bump auto\|major\|minor\|patch] [--promote <env>] [--dry-run]` | `/foundry-ops:release --bump auto --promote staging --dry-run` |
-| `scaffold-pipeline` | `/foundry-ops:scaffold-pipeline [--type node\|angular\|maven\|gradle\|container] [--deploy k8s\|paas\|none] [--dry-run]` | `/foundry-ops:scaffold-pipeline --type node --deploy none --dry-run` |
+| `containerise` | `/emberdoor-ops:containerise [--stack node\|angular\|java\|python] [--registry <host>] [--no-compose]` | `/emberdoor-ops:containerise --stack node --registry ghcr.io` |
+| `deploy-strategy` | `/emberdoor-ops:deploy-strategy [service] [--strategy rolling\|blue-green\|canary] [--dry-run]` | `/emberdoor-ops:deploy-strategy orders-service --strategy canary --dry-run` |
+| `provision-environment` | `/emberdoor-ops:provision-environment [env-name] [--cloud aws\|azure\|gcp] [--layer network\|data\|platform\|apps] [--plan-only]` | `/emberdoor-ops:provision-environment staging --cloud aws --layer network --plan-only` |
+| `release` | `/emberdoor-ops:release [--bump auto\|major\|minor\|patch] [--promote <env>] [--dry-run]` | `/emberdoor-ops:release --bump auto --promote staging --dry-run` |
+| `scaffold-pipeline` | `/emberdoor-ops:scaffold-pipeline [--type node\|angular\|maven\|gradle\|container] [--deploy k8s\|paas\|none] [--dry-run]` | `/emberdoor-ops:scaffold-pipeline --type node --deploy none --dry-run` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `containerise` | Use when a project needs its first container, when an image is oversized or slow to build, when it runs as root, or when SIGTERM handling and local dev parity need fixing. | repository -> Dockerfile + .dockerignore + compose.dev.yaml + review.v1 |
-| `deploy-strategy` | Use before the first production deploy, after a bad rollout, when adopting progressive delivery, or when nobody can state how a rollback happens. | service + measurements -> manifests + .foundry/runbooks/rollback-<service>.md + adr.v1 |
+| `deploy-strategy` | Use before the first production deploy, after a bad rollout, when adopting progressive delivery, or when nobody can state how a rollback happens. | service + measurements -> manifests + .emberdoor/runbooks/rollback-<service>.md + adr.v1 |
 | `provision-environment` | Use when adding staging or production, splitting a shared account, moving from local state to remote, or replacing long-lived cloud keys with OIDC federation. | environment request -> IaC root module + backend + identity + risk.v1 |
 | `release` | Use when cutting a release, promoting a build between environments, or coordinating a multi-service release with version skew. | commit range -> version + CHANGELOG + tag + artefacts + handoff.v1 |
 | `scaffold-pipeline` | Use when a repository has no CI, when CI covers only tests, or when an existing pipeline needs OIDC, SHA-pinned actions and least-privilege permissions. | repository -> .github/workflows/*.yml + plan.v1 |
@@ -277,24 +277,24 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-pmo
+## emberdoor-pmo
 
-12 skills. [Plugin page](/foundry/en/plugins/pmo/)
+12 skills. [Plugin page](/en/plugins/pmo/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `forecast-delivery` | `/foundry-pmo:forecast-delivery [--items 45] [--periods 12] [--trials 10000] [--dora] [--diagnose]` | `/foundry-pmo:forecast-delivery --items 45 --periods 12 --dora` |
-| `github-setup` | `/foundry-pmo:github-setup [--labels] [--milestones] [--project] [--protection] [--templates] [--all] [--dry-run]` | `/foundry-pmo:github-setup --labels --milestones --dry-run` |
-| `groom-backlog` | `/foundry-pmo:groom-backlog [--milestone "M2"] [--limit 50] [--dry-run] [--close-stale]` | `/foundry-pmo:groom-backlog --milestone "M2" --limit 50 --dry-run` |
-| `jira-setup` | `/foundry-pmo:jira-setup [--project KEY] [--types] [--workflow] [--fields] [--board] [--filters] [--all] [--dry-run]` | `/foundry-pmo:jira-setup --project ACME --workflow --board --dry-run` |
-| `risk-review` | `/foundry-pmo:risk-review [--full] [--since 2026-07-27] [--escalate-only]` | `/foundry-pmo:risk-review --since 2026-11-24 --escalate-only` |
-| `roadmap` | `/foundry-pmo:roadmap [--revise] [--horizon 2q] [--plan .foundry/blackboard/<wave>/roadmap-planner.json]` | `/foundry-pmo:roadmap --revise --horizon 2q` |
-| `run-retrospective` | `/foundry-pmo:run-retrospective [--format timeline\|starfish\|5whys\|sailboat] [--check-previous] [--dry-run]` | `/foundry-pmo:run-retrospective --format starfish --check-previous` |
-| `run-sprint` | `/foundry-pmo:run-sprint [--plan \| --daily \| --review \| --close] [--sprint "S14"] [--dry-run]` | `/foundry-pmo:run-sprint --plan --sprint "S14" --dry-run` |
-| `slack-workflow` | `/foundry-pmo:slack-workflow [--design] [--audit] [--incident] [--channel "#alerts-api"] [--dry-run]` | `/foundry-pmo:slack-workflow --design --channel "#alerts-api" --dry-run` |
-| `status-report` | `/foundry-pmo:status-report [--milestone "M2"] [--since 2026-08-13] [--plan .foundry/blackboard/<wave>/roadmap-planner.json]` | `/foundry-pmo:status-report --milestone "M2" --since 2026-11-24` |
-| `sync-tracker` | `/foundry-pmo:sync-tracker [--provider github\|jira\|linear\|gitlab] [--project KEY] [--since 90d] [--no-history] [--dry-run]` | `/foundry-pmo:sync-tracker --provider github --since 90d --dry-run` |
-| `write-requirements` | `/foundry-pmo:write-requirements [--from docs/notes.md] [--kind nfr] [--check-only]` | `/foundry-pmo:write-requirements --from docs/notes.md --kind nfr` |
+| `forecast-delivery` | `/emberdoor-pmo:forecast-delivery [--items 45] [--periods 12] [--trials 10000] [--dora] [--diagnose]` | `/emberdoor-pmo:forecast-delivery --items 45 --periods 12 --dora` |
+| `github-setup` | `/emberdoor-pmo:github-setup [--labels] [--milestones] [--project] [--protection] [--templates] [--all] [--dry-run]` | `/emberdoor-pmo:github-setup --labels --milestones --dry-run` |
+| `groom-backlog` | `/emberdoor-pmo:groom-backlog [--milestone "M2"] [--limit 50] [--dry-run] [--close-stale]` | `/emberdoor-pmo:groom-backlog --milestone "M2" --limit 50 --dry-run` |
+| `jira-setup` | `/emberdoor-pmo:jira-setup [--project KEY] [--types] [--workflow] [--fields] [--board] [--filters] [--all] [--dry-run]` | `/emberdoor-pmo:jira-setup --project ACME --workflow --board --dry-run` |
+| `risk-review` | `/emberdoor-pmo:risk-review [--full] [--since 2026-07-27] [--escalate-only]` | `/emberdoor-pmo:risk-review --since 2026-11-24 --escalate-only` |
+| `roadmap` | `/emberdoor-pmo:roadmap [--revise] [--horizon 2q] [--plan .emberdoor/blackboard/<wave>/roadmap-planner.json]` | `/emberdoor-pmo:roadmap --revise --horizon 2q` |
+| `run-retrospective` | `/emberdoor-pmo:run-retrospective [--format timeline\|starfish\|5whys\|sailboat] [--check-previous] [--dry-run]` | `/emberdoor-pmo:run-retrospective --format starfish --check-previous` |
+| `run-sprint` | `/emberdoor-pmo:run-sprint [--plan \| --daily \| --review \| --close] [--sprint "S14"] [--dry-run]` | `/emberdoor-pmo:run-sprint --plan --sprint "S14" --dry-run` |
+| `slack-workflow` | `/emberdoor-pmo:slack-workflow [--design] [--audit] [--incident] [--channel "#alerts-api"] [--dry-run]` | `/emberdoor-pmo:slack-workflow --design --channel "#alerts-api" --dry-run` |
+| `status-report` | `/emberdoor-pmo:status-report [--milestone "M2"] [--since 2026-08-13] [--plan .emberdoor/blackboard/<wave>/roadmap-planner.json]` | `/emberdoor-pmo:status-report --milestone "M2" --since 2026-11-24` |
+| `sync-tracker` | `/emberdoor-pmo:sync-tracker [--provider github\|jira\|linear\|gitlab] [--project KEY] [--since 90d] [--no-history] [--dry-run]` | `/emberdoor-pmo:sync-tracker --provider github --since 90d --dry-run` |
+| `write-requirements` | `/emberdoor-pmo:write-requirements [--from docs/notes.md] [--kind nfr] [--check-only]` | `/emberdoor-pmo:write-requirements --from docs/notes.md --kind nfr` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -313,38 +313,38 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `forecast-delivery` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:flow-analyst` | no |
-| `github-setup` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:github-operator` | no |
-| `groom-backlog` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:backlog-manager` | no |
-| `jira-setup` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:tracker-operator` | no |
-| `risk-review` | `opus` | `high` | you or Claude | all tools | `foundry-pmo:risk-manager` | no |
-| `roadmap` | `opus` | `high` | you or Claude | all tools | `foundry-pmo:roadmap-planner` | no |
-| `run-retrospective` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:scrum-facilitator` | no |
-| `run-sprint` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:scrum-facilitator` | no |
-| `slack-workflow` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:slack-operator` | no |
-| `status-report` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:delivery-reporter` | yes |
-| `sync-tracker` | `sonnet` | `medium` | you or Claude | all tools | `foundry-pmo:tracker-operator` | no |
-| `write-requirements` | `opus` | `high` | you or Claude | all tools | `foundry-pmo:requirements-analyst` | no |
+| `forecast-delivery` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:flow-analyst` | no |
+| `github-setup` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:github-operator` | no |
+| `groom-backlog` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:backlog-manager` | no |
+| `jira-setup` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:tracker-operator` | no |
+| `risk-review` | `opus` | `high` | you or Claude | all tools | `emberdoor-pmo:risk-manager` | no |
+| `roadmap` | `opus` | `high` | you or Claude | all tools | `emberdoor-pmo:roadmap-planner` | no |
+| `run-retrospective` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:scrum-facilitator` | no |
+| `run-sprint` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:scrum-facilitator` | no |
+| `slack-workflow` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:slack-operator` | no |
+| `status-report` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:delivery-reporter` | yes |
+| `sync-tracker` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-pmo:tracker-operator` | no |
+| `write-requirements` | `opus` | `high` | you or Claude | all tools | `emberdoor-pmo:requirements-analyst` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-business
+## emberdoor-business
 
-4 skills. [Plugin page](/foundry/en/plugins/business/)
+4 skills. [Plugin page](/en/plugins/business/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `audit-agent-fleet` | `/foundry-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/foundry-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
-| `design-role-fleet` | `/foundry-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/foundry-business:design-role-fleet --wave w1 --functions functions.json` |
-| `grade-evidence` | `/foundry-business:grade-evidence <claims.json>` | `/foundry-business:grade-evidence claims.json` |
-| `review-decisions` | `/foundry-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/foundry-business:review-decisions --root . --on 2026-12-08` |
+| `audit-agent-fleet` | `/emberdoor-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/emberdoor-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
+| `design-role-fleet` | `/emberdoor-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/emberdoor-business:design-role-fleet --wave w1 --functions functions.json` |
+| `grade-evidence` | `/emberdoor-business:grade-evidence <claims.json>` | `/emberdoor-business:grade-evidence claims.json` |
+| `review-decisions` | `/emberdoor-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/emberdoor-business:review-decisions --root . --on 2026-12-08` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
-| `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use foundry-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
+| `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use emberdoor-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
 | `design-role-fleet` | Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet). | work inventory -> plan.v1 (roles, perimeters, dormancy) |
-| `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the foundry-growth guard-claims hook), statistical analysis (foundry-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
-| `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (foundry-dev write-adr), legal conclusions (foundry-legal) or financial verification (foundry-economics). | docs/adr + parked items -> measured outcomes and dispositions |
+| `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the emberdoor-growth guard-claims hook), statistical analysis (emberdoor-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
+| `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (emberdoor-dev write-adr), legal conclusions (emberdoor-legal) or financial verification (emberdoor-economics). | docs/adr + parked items -> measured outcomes and dispositions |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
@@ -355,17 +355,17 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-economics
+## emberdoor-economics
 
-5 skills. [Plugin page](/foundry/en/plugins/economics/)
+5 skills. [Plugin page](/en/plugins/economics/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `ai-spend-report` | `/foundry-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | `/foundry-economics:ai-spend-report --since 2026-11-01 --until 2026-11-30` |
-| `budget-tracking` | `/foundry-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | `/foundry-economics:budget-tracking review --period 2026-11` |
-| `business-plan` | `/foundry-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/foundry-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
-| `estimate-project` | `/foundry-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/foundry-economics:estimate-project docs/scope.md --class budgetary` |
-| `tco-model` | `/foundry-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/foundry-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
+| `ai-spend-report` | `/emberdoor-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | `/emberdoor-economics:ai-spend-report --since 2026-11-01 --until 2026-11-30` |
+| `budget-tracking` | `/emberdoor-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | `/emberdoor-economics:budget-tracking review --period 2026-11` |
+| `business-plan` | `/emberdoor-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/emberdoor-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
+| `estimate-project` | `/emberdoor-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/emberdoor-economics:estimate-project docs/scope.md --class budgetary` |
+| `tco-model` | `/emberdoor-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/emberdoor-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -377,24 +377,24 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `ai-spend-report` | `sonnet` | `medium` | you or Claude | all tools | `foundry-economics:ai-cost-controller` | yes |
-| `budget-tracking` | `opus` | `high` | you or Claude | all tools | `foundry-economics:cost-engineer` | no |
-| `business-plan` | `opus` | `high` | you or Claude | all tools | `foundry-economics:business-case-analyst` | no |
-| `estimate-project` | `opus` | `high` | you or Claude | all tools | `foundry-economics:cost-engineer` | no |
-| `tco-model` | `opus` | `high` | you or Claude | all tools | `foundry-economics:cost-engineer` | no |
+| `ai-spend-report` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-economics:ai-cost-controller` | yes |
+| `budget-tracking` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
+| `business-plan` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:business-case-analyst` | no |
+| `estimate-project` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
+| `tco-model` | `opus` | `high` | you or Claude | all tools | `emberdoor-economics:cost-engineer` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-legal
+## emberdoor-legal
 
-4 skills. [Plugin page](/foundry/en/plugins/legal/)
+4 skills. [Plugin page](/en/plugins/legal/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `accessibility-statement` | `/foundry-legal:accessibility-statement [--instrument en301549\|section508\|wcag] [--scope path-or-url-pattern] [--audit-existing]` | `/foundry-legal:accessibility-statement --instrument en301549 --scope https://example.com/app/*` |
-| `compliance-scan` | `/foundry-legal:compliance-scan [--packs eu,it,global-baseline] [--profile path] [--theme privacy\|ai\|accessibility\|licensing] [--dry-run]` | `/foundry-legal:compliance-scan --packs eu,it,global-baseline --theme privacy` |
-| `licence-audit` | `/foundry-legal:licence-audit [--conveyance saas\|binary\|container\|onprem\|library] [--notice-only] [--fail-on copyleft\|unknown]` | `/foundry-legal:licence-audit --conveyance saas --fail-on copyleft` |
-| `privacy-review` | `/foundry-legal:privacy-review [path] [--flow entry\|storage\|logs\|deletion\|rights\|transfers] [--store-inventory-only]` | `/foundry-legal:privacy-review src --flow deletion` |
+| `accessibility-statement` | `/emberdoor-legal:accessibility-statement [--instrument en301549\|section508\|wcag] [--scope path-or-url-pattern] [--audit-existing]` | `/emberdoor-legal:accessibility-statement --instrument en301549 --scope https://example.com/app/*` |
+| `compliance-scan` | `/emberdoor-legal:compliance-scan [--packs eu,it,global-baseline] [--profile path] [--theme privacy\|ai\|accessibility\|licensing] [--dry-run]` | `/emberdoor-legal:compliance-scan --packs eu,it,global-baseline --theme privacy` |
+| `licence-audit` | `/emberdoor-legal:licence-audit [--conveyance saas\|binary\|container\|onprem\|library] [--notice-only] [--fail-on copyleft\|unknown]` | `/emberdoor-legal:licence-audit --conveyance saas --fail-on copyleft` |
+| `privacy-review` | `/emberdoor-legal:privacy-review [path] [--flow entry\|storage\|logs\|deletion\|rights\|transfers] [--store-inventory-only]` | `/emberdoor-legal:privacy-review src --flow deletion` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -405,60 +405,60 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `accessibility-statement` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-legal:accessibility-compliance-analyst` | yes |
-| `compliance-scan` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-legal:compliance-engine` | yes |
-| `licence-audit` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-legal:licence-analyst` | yes |
-| `privacy-review` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `foundry-legal:privacy-engineer` | yes |
+| `accessibility-statement` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:accessibility-compliance-analyst` | yes |
+| `compliance-scan` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:compliance-engine` | yes |
+| `licence-audit` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:licence-analyst` | yes |
+| `privacy-review` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-legal:privacy-engineer` | yes |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-growth
+## emberdoor-growth
 
-7 skills. [Plugin page](/foundry/en/plugins/growth/)
+7 skills. [Plugin page](/en/plugins/growth/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `audit-personal-brand` | `/foundry-growth:audit-personal-brand [--for hiring\|clients\|collaborators\|speaking]` | `/foundry-growth:audit-personal-brand --for speaking` |
-| `build-audience` | `/foundry-growth:build-audience [--hours-per-week N] [--horizon 12w] [--no-list]` | `/foundry-growth:build-audience --hours-per-week 4 --horizon 12w` |
-| `check-claim-sources` | `/foundry-growth:check-claim-sources <file or folder> [--sources claims.json]` | `/foundry-growth:check-claim-sources dist --sources claims.json` |
-| `find-collaborators` | `/foundry-growth:find-collaborators [--gap skill\|capacity\|credibility\|access] [--trial]` | `/foundry-growth:find-collaborators --gap capacity --trial` |
-| `plan-launch` | `/foundry-growth:plan-launch [--date YYYY-MM-DD] [--channel <name>,<name>]` | `/foundry-growth:plan-launch --date 2027-02-10 --channel hackernews,devto` |
-| `position-project` | `/foundry-growth:position-project [--against <alternative>] [--audience <segment>]` | `/foundry-growth:position-project --against "a shell script" --audience "solo maintainers"` |
-| `prepare-fundraise` | `/foundry-growth:prepare-fundraise [--type grant\|angel\|vc\|sponsorship\|bootstrap]` | `/foundry-growth:prepare-fundraise --type grant` |
+| `audit-personal-brand` | `/emberdoor-growth:audit-personal-brand [--for hiring\|clients\|collaborators\|speaking]` | `/emberdoor-growth:audit-personal-brand --for speaking` |
+| `build-audience` | `/emberdoor-growth:build-audience [--hours-per-week N] [--horizon 12w] [--no-list]` | `/emberdoor-growth:build-audience --hours-per-week 4 --horizon 12w` |
+| `check-claim-sources` | `/emberdoor-growth:check-claim-sources <file or folder> [--sources claims.json]` | `/emberdoor-growth:check-claim-sources dist --sources claims.json` |
+| `find-collaborators` | `/emberdoor-growth:find-collaborators [--gap skill\|capacity\|credibility\|access] [--trial]` | `/emberdoor-growth:find-collaborators --gap capacity --trial` |
+| `plan-launch` | `/emberdoor-growth:plan-launch [--date YYYY-MM-DD] [--channel <name>,<name>]` | `/emberdoor-growth:plan-launch --date 2027-02-10 --channel hackernews,devto` |
+| `position-project` | `/emberdoor-growth:position-project [--against <alternative>] [--audience <segment>]` | `/emberdoor-growth:position-project --against "a shell script" --audience "solo maintainers"` |
+| `prepare-fundraise` | `/emberdoor-growth:prepare-fundraise [--type grant\|angel\|vc\|sponsorship\|bootstrap]` | `/emberdoor-growth:prepare-fundraise --type grant` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `audit-personal-brand` | Use before a job search, a funding round, a CFP submission or a collaboration approach, when what a stranger finds no longer matches what you can do, or when your best work is invisible. Produces docs/growth/personal-brand.md. | requirement.v1 -> review.v1 + docs/growth/personal-brand.md |
 | `build-audience` | Use when a project has shipped and nobody knows it exists, when publishing started and then stopped, when someone asks what to write about, or when nobody can say which number would prove the publishing is working. Produces docs/growth/audience-plan.md and plan.v1. | adr.v1 (positioning) -> plan.v1 + docs/growth/audience-plan.md |
 | `check-claim-sources` | Use before a landing page is published, when a page or template was filled with sample figures or testimonials, or when asked whether the site invents numbers or reviews. Not for judging whether a claim is true, legal advice or outbound text as it is written (the guard-claims hook). | built page or sources + claims.json -> unsourced claims with their place + empty slots for the owner |
-| `find-collaborators` | Use when a project has outgrown one person, when a needed skill is missing, when looking for a co-founder, co-maintainer, co-author or research partner, before sending any outreach, or when a previous collaboration ended badly and the next one must not. Produces docs/growth/collaborators.md. Refuses scraped lists and mass identical messages, and hands contracts, IP assignment and employment classification to foundry-legal. | requirement.v1 -> plan.v1 + docs/growth/collaborators.md |
+| `find-collaborators` | Use when a project has outgrown one person, when a needed skill is missing, when looking for a co-founder, co-maintainer, co-author or research partner, before sending any outreach, or when a previous collaboration ended badly and the next one must not. Produces docs/growth/collaborators.md. Refuses scraped lists and mass identical messages, and hands contracts, IP assignment and employment classification to emberdoor-legal. | requirement.v1 -> plan.v1 + docs/growth/collaborators.md |
 | `plan-launch` | Use when a launch date is being discussed, before anything is announced publicly, after a previous launch landed flat, or when someone asks where to post this. Produces docs/growth/launch-plan.md and plan.v1. Concludes "not ready, postpone" when the gate is red. | adr.v1 (positioning) -> plan.v1 + docs/growth/launch-plan.md |
 | `position-project` | Use before a landing page, launch, pitch or README rewrite, when the current description would fit three other projects, or when two people on the team answer "who is this for" differently. Produces docs/growth/positioning.md and an adr.v1. | repository + requirement.v1 -> adr.v1 + docs/growth/positioning.md |
 | `prepare-fundraise` | Use before approaching any funder, when a grant call or programme is being considered, when a deck exists but has never been stress-tested, or when someone asks "are we ready to raise". Produces docs/growth/fundraising/. | requirement.v1 -> review.v1 + docs/growth/fundraising/ |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `audit-personal-brand` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write` | `foundry-growth:personal-brand-strategist` | no |
-| `build-audience` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write`, `mcp:runbook_list`, `mcp:runbook_get` | `foundry-growth:audience-builder` | no |
+| `audit-personal-brand` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write` | `emberdoor-growth:personal-brand-strategist` | no |
+| `build-audience` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write`, `mcp:runbook_list`, `mcp:runbook_get` | `emberdoor-growth:audience-builder` | no |
 | `check-claim-sources` | `sonnet` | `medium` | you or Claude | all tools |  | no |
-| `find-collaborators` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:collaborator-scout` | no |
-| `plan-launch` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:launch-strategist` | no |
-| `position-project` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:positioning-strategist` | no |
-| `prepare-fundraise` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search` | `foundry-growth:fundraising-strategist` | no |
+| `find-collaborators` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-growth:collaborator-scout` | no |
+| `plan-launch` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-growth:launch-strategist` | no |
+| `position-project` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-growth:positioning-strategist` | no |
+| `prepare-fundraise` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search` | `emberdoor-growth:fundraising-strategist` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-oss
+## emberdoor-oss
 
-5 skills. [Plugin page](/foundry/en/plugins/oss/)
+5 skills. [Plugin page](/en/plugins/oss/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `bootstrap-oss` | `/foundry-oss:bootstrap-oss [repo-path] [--band B0\|B1\|B2\|B3] [--dry-run]` | `/foundry-oss:bootstrap-oss . --band B1 --dry-run` |
-| `rfc` | `/foundry-oss:rfc <new\|discuss\|decide\|record> [rfc-number-or-slug]` | `/foundry-oss:rfc new retry-budget` |
-| `security-advisory` | `/foundry-oss:security-advisory <intake\|score\|plan\|publish> [report-id]` | `/foundry-oss:security-advisory intake report-2026-014` |
-| `triage-inbox` | `/foundry-oss:triage-inbox [--limit 100] [--since 30d] [--apply\|--dry-run] [--only issues\|prs]` | `/foundry-oss:triage-inbox --limit 50 --since 30d --dry-run --only issues` |
-| `version-bump` | `/foundry-oss:version-bump [--from <tag>] [--to HEAD] [--write-changelog]` | `/foundry-oss:version-bump --from v0.2.8 --to HEAD --write-changelog` |
+| `bootstrap-oss` | `/emberdoor-oss:bootstrap-oss [repo-path] [--band B0\|B1\|B2\|B3] [--dry-run]` | `/emberdoor-oss:bootstrap-oss . --band B1 --dry-run` |
+| `rfc` | `/emberdoor-oss:rfc <new\|discuss\|decide\|record> [rfc-number-or-slug]` | `/emberdoor-oss:rfc new retry-budget` |
+| `security-advisory` | `/emberdoor-oss:security-advisory <intake\|score\|plan\|publish> [report-id]` | `/emberdoor-oss:security-advisory intake report-2026-014` |
+| `triage-inbox` | `/emberdoor-oss:triage-inbox [--limit 100] [--since 30d] [--apply\|--dry-run] [--only issues\|prs]` | `/emberdoor-oss:triage-inbox --limit 50 --since 30d --dry-run --only issues` |
+| `version-bump` | `/emberdoor-oss:version-bump [--from <tag>] [--to HEAD] [--write-changelog]` | `/emberdoor-oss:version-bump --from v0.2.8 --to HEAD --write-changelog` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -478,19 +478,19 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
-## foundry-workflow
+## emberdoor-workflow
 
-7 skills. [Plugin page](/foundry/en/plugins/workflow/)
+7 skills. [Plugin page](/en/plugins/workflow/)
 
 | Skill | Invocation | Example |
 |---|---|---|
-| `debug-root-cause` | `/foundry-workflow:debug-root-cause [failing command or symptom]` | `/foundry-workflow:debug-root-cause "npm test -- auth fails with a 500"` |
-| `finish-branch` | `/foundry-workflow:finish-branch [base-branch]` | `/foundry-workflow:finish-branch main` |
-| `receive-review` | `/foundry-workflow:receive-review [review.v2 file or pull request]` | `/foundry-workflow:receive-review .foundry/blackboard/feat-csv-1a2b3c4/code-reviewer.json` |
-| `request-review` | `/foundry-workflow:request-review [base-ref]` | `/foundry-workflow:request-review main` |
-| `shape-change` | `/foundry-workflow:shape-change [what you want to change]` | `/foundry-workflow:shape-change "export a report as CSV"` |
-| `test-first` | `/foundry-workflow:test-first [behaviour to implement]` | `/foundry-workflow:test-first "quote a field that holds a comma"` |
-| `write-plan` | `/foundry-workflow:write-plan [design record or requirement]` | `/foundry-workflow:write-plan .foundry/blackboard/feat-csv/shape-change.json` |
+| `debug-root-cause` | `/emberdoor-workflow:debug-root-cause [failing command or symptom]` | `/emberdoor-workflow:debug-root-cause "npm test -- auth fails with a 500"` |
+| `finish-branch` | `/emberdoor-workflow:finish-branch [base-branch]` | `/emberdoor-workflow:finish-branch main` |
+| `receive-review` | `/emberdoor-workflow:receive-review [review.v2 file or pull request]` | `/emberdoor-workflow:receive-review .emberdoor/blackboard/feat-csv-1a2b3c4/code-reviewer.json` |
+| `request-review` | `/emberdoor-workflow:request-review [base-ref]` | `/emberdoor-workflow:request-review main` |
+| `shape-change` | `/emberdoor-workflow:shape-change [what you want to change]` | `/emberdoor-workflow:shape-change "export a report as CSV"` |
+| `test-first` | `/emberdoor-workflow:test-first [behaviour to implement]` | `/emberdoor-workflow:test-first "quote a field that holds a comma"` |
+| `write-plan` | `/emberdoor-workflow:write-plan [design record or requirement]` | `/emberdoor-workflow:write-plan .emberdoor/blackboard/feat-csv/shape-change.json` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|

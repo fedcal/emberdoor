@@ -1,22 +1,22 @@
 ---
-title: foundry-ai
+title: emberdoor-ai
 description: "Sistemi LLM e generazione aumentata da retrieval: agenti, pipeline RAG, suite di valutazione della qualità e hardening dei prompt per la produzione."
 sidebar:
   order: 2.1
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-ai` serve a chi costruisce funzionalità LLM e deve dimostrare che funzionano: una pipeline RAG misurata su un insieme di query etichettate, un agente la cui topologia e i cui permessi sugli strumenti sono progettati prima che il modello veda un prompt, una suite di valutazione che blocca la CI, prompt conservati e versionati come codice sorgente. Contiene 4 agenti e 4 skill.
+`emberdoor-ai` serve a chi costruisce funzionalità LLM e deve dimostrare che funzionano: una pipeline RAG misurata su un insieme di query etichettate, un agente la cui topologia e i cui permessi sugli strumenti sono progettati prima che il modello veda un prompt, una suite di valutazione che blocca la CI, prompt conservati e versionati come codice sorgente. Contiene 4 agenti e 4 skill.
 
 ## Abilitarlo
 
 <!-- gen:enable:start -->
-Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-ai@foundry
-/plugin enable foundry-ai@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-ai@emberdoor
+/plugin enable emberdoor-ai@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -50,10 +50,10 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `agent-architect` | Use before building an agent, when an agent loops, stalls, burns budget or corrupts state, or when someone proposes adding a second agent to fix the first. | `adr.v1` → `.foundry/blackboard/<wave>/agent-architect.json` |
-| `llm-evaluator` | Use before claiming a model, prompt or pipeline change is an improvement, when quality is discussed anecdotally, when a judge score is about to be trusted, or when a release needs a quality gate. | `finding.v1` → `.foundry/blackboard/<wave>/llm-evaluator.json` |
-| `prompt-engineer` | Use when writing or changing a production prompt, when output parsing fails intermittently, when a prompt is embedded as a string literal in application code, or before A/B testing a prompt change. | `review.v1` → `.foundry/blackboard/<wave>/prompt-engineer.json` |
-| `rag-engineer` | Use when answers are wrong or missing from a RAG system, when designing an index, when choosing or changing an embedding model, or when someone proposes fixing retrieval quality by editing the prompt. | `review.v1` → `.foundry/blackboard/<wave>/rag-engineer.json` |
+| `agent-architect` | Use before building an agent, when an agent loops, stalls, burns budget or corrupts state, or when someone proposes adding a second agent to fix the first. | `adr.v1` → `.emberdoor/blackboard/<wave>/agent-architect.json` |
+| `llm-evaluator` | Use before claiming a model, prompt or pipeline change is an improvement, when quality is discussed anecdotally, when a judge score is about to be trusted, or when a release needs a quality gate. | `finding.v1` → `.emberdoor/blackboard/<wave>/llm-evaluator.json` |
+| `prompt-engineer` | Use when writing or changing a production prompt, when output parsing fails intermittently, when a prompt is embedded as a string literal in application code, or before A/B testing a prompt change. | `review.v1` → `.emberdoor/blackboard/<wave>/prompt-engineer.json` |
+| `rag-engineer` | Use when answers are wrong or missing from a RAG system, when designing an index, when choosing or changing an embedding model, or when someone proposes fixing retrieval quality by editing the prompt. | `review.v1` → `.emberdoor/blackboard/<wave>/rag-engineer.json` |
 <!-- gen:agents:end -->
 
 ## Skill
@@ -61,10 +61,10 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `build-eval-suite` | `/foundry-ai:build-eval-suite [suite-name] [--from-traces path]` | `/foundry-ai:build-eval-suite support-bot --from-traces .foundry/traces/support-2026-11.jsonl` |
-| `build-rag-pipeline` | `/foundry-ai:build-rag-pipeline [corpus-path] [--diagnose]` | `/foundry-ai:build-rag-pipeline docs/handbook --diagnose` |
-| `design-agent-tools` | `/foundry-ai:design-agent-tools [agent-or-module-path]` | `/foundry-ai:design-agent-tools src/agents/billing` |
-| `harden-prompt` | `/foundry-ai:harden-prompt [prompt-path-or-name]` | `/foundry-ai:harden-prompt prompts/summarise-ticket.md` |
+| `build-eval-suite` | `/emberdoor-ai:build-eval-suite [suite-name] [--from-traces path]` | `/emberdoor-ai:build-eval-suite support-bot --from-traces .emberdoor/traces/support-2026-11.jsonl` |
+| `build-rag-pipeline` | `/emberdoor-ai:build-rag-pipeline [corpus-path] [--diagnose]` | `/emberdoor-ai:build-rag-pipeline docs/handbook --diagnose` |
+| `design-agent-tools` | `/emberdoor-ai:design-agent-tools [agent-or-module-path]` | `/emberdoor-ai:design-agent-tools src/agents/billing` |
+| `harden-prompt` | `/emberdoor-ai:harden-prompt [prompt-path-or-name]` | `/emberdoor-ai:harden-prompt prompts/summarise-ticket.md` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
@@ -86,7 +86,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 ## Esempio 1: diagnosticare un sistema RAG sul manuale interno
 
 ```text title="Prompt di Claude Code"
-/foundry-ai:build-rag-pipeline docs/handbook --diagnose
+/emberdoor-ai:build-rag-pipeline docs/handbook --diagnose
 ```
 
 La skill usa gli strumenti `Read Grep Glob Bash Write Edit` con il modello `sonnet`. `--diagnose` segue il percorso per un sistema esistente che dà risposte sbagliate. Passi:
@@ -94,17 +94,17 @@ La skill usa gli strumenti `Read Grep Glob Bash Write Edit` con il modello `sonn
 1. Verificare il corpus prima di progettare qualsiasi cosa.
 2. Scrivere l'insieme di query etichettate prima dell'indice: almeno 50 query formulate come le formulano gli utenti, stratificate (fatto singolo, multi-documento, confronto, temporale, ricerca per identificatore, senza risposta), con almeno il 15% senza risposta. La verità di riferimento sono gli id dei documenti, quindi l'insieme sopravvive a un nuovo chunking.
 3. Costruire una baseline lessicale BM25 sui documenti grezzi e misurare l'insieme di query.
-4. Suddividere in chunk, poi fare embedding e indicizzare. La procedura di reindicizzazione si scrive a questo passo, in `.foundry/runbooks/<index>-reindex.md`.
+4. Suddividere in chunk, poi fare embedding e indicizzare. La procedura di reindicizzazione si scrive a questo passo, in `.emberdoor/runbooks/<index>-reindex.md`.
 5. Aggiungere fusione ibrida e reranking, misurando ogni configurazione sullo stesso insieme.
 6. Definire il contratto di generazione: ogni affermazione cita un id di chunk e gli id citati sono validati contro quelli effettivamente recuperati.
 7. Aggiungere un job CI che fallisce se `recall@10` scende sotto la baseline registrata meno la tolleranza dichiarata, se uno strato regredisce oltre la tolleranza anche quando l'aggregato migliora, se l'indice contiene più di un `embedding_model`, o se un test di leak tra tenant restituisce una riga.
 
-Output: `docs/rag/<index>.md` (verifica del corpus con date, versione dell'insieme di query, baseline, ogni configurazione provata con le sue metriche, hash della configurazione rilasciata, data di revisione entro 90 giorni) e un `plan.v1` in `.foundry/blackboard/<wave>/build-rag-pipeline.json` con `outOfScope` non vuoto. Il percorso `--diagnose` applica la disciplina di debugging di Foundry.
+Output: `docs/rag/<index>.md` (verifica del corpus con date, versione dell'insieme di query, baseline, ogni configurazione provata con le sue metriche, hash della configurazione rilasciata, data di revisione entro 90 giorni) e un `plan.v1` in `.emberdoor/blackboard/<wave>/build-rag-pipeline.json` con `outOfScope` non vuoto. Il percorso `--diagnose` applica la disciplina di debugging di Emberdoor.
 
 ## Esempio 2: una suite di valutazione dalle tracce del supporto
 
 ```text title="Prompt di Claude Code"
-/foundry-ai:build-eval-suite support-bot --from-traces .foundry/traces/support-2026-11.jsonl
+/emberdoor-ai:build-eval-suite support-bot --from-traces .emberdoor/traces/support-2026-11.jsonl
 ```
 
 La skill usa il modello `opus`. Passi:
@@ -118,7 +118,7 @@ La skill usa il modello `opus`. Passi:
 7. Collegare la CI su tre livelli: veloce a ogni pull request che tocca prompt, strumenti, retrieval o configurazione del modello; completo ogni notte e sulle release candidate; red team prima del rilascio e dopo ogni modifica a strumenti o permessi. Una regressione per strato blocca anche quando l'aggregato migliora.
 8. Riportare con l'incertezza.
 
-Output: `evals/support-bot/README.md` (che cosa la suite misura e che cosa no, tassonomia con conteggi e date, registro di calibrazione del giudice, responsabile, data di revisione) e un `plan.v1` in `.foundry/blackboard/<wave>/build-eval-suite.json`.
+Output: `evals/support-bot/README.md` (che cosa la suite misura e che cosa no, tassonomia con conteggi e date, registro di calibrazione del giudice, responsabile, data di revisione) e un `plan.v1` in `.emberdoor/blackboard/<wave>/build-eval-suite.json`.
 
 ## Hook
 
@@ -128,11 +128,11 @@ Questo plugin non registra hook.
 
 ## Hook e gate che toccano il lavoro di questo plugin
 
-Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla ogni `plan.v1` scritto in `.foundry/blackboard/`; `subagent-firewall` rifiuta una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300); `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`, per esempio un workflow CI.
+Questo plugin non registra hook. `emberdoor-core` agisce così ([riferimento hook](/it/reference/hooks/)): `validate-contract` controlla ogni `plan.v1` scritto in `.emberdoor/blackboard/`; `subagent-firewall` rifiuta una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300); `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`, per esempio un workflow CI.
 
 ## Configurazione
 
-Nessuna chiave è specifica di questo plugin. Segue le chiavi di core `enforcement`, `protectedPaths` e `handoffSummaryTokenBudget` ([riferimento configurazione](/foundry/it/reference/configuration/)).
+Nessuna chiave è specifica di questo plugin. Segue le chiavi di core `enforcement`, `protectedPaths` e `handoffSummaryTokenBudget` ([riferimento configurazione](/it/reference/configuration/)).
 
 ## Che cos'altro contiene
 
@@ -145,5 +145,5 @@ Ogni skill include `references/`: strategie di chunking per famiglia di document
 - Le metriche di retrieval valgono quanto l'insieme di query etichettate. 20 query scritte a mano su un corpus da 10 GB sono un'ipotesi; la skill ne richiede almeno 50, con formulazione reale degli utenti.
 - Una valutazione costruita solo con elementi inventati misura la tua immaginazione, non il rischio del sistema.
 - Una modifica al prompt non ripara un fallimento del retrieval; `rag-engineer` lo dice.
-- Budget di latenza e di costo appartengono a `foundry-quality:performance-engineer`.
+- Budget di latenza e di costo appartengono a `emberdoor-quality:performance-engineer`.
 - Non insegna a scrivere prompt per esempi e non classifica gli stili di istruzione.

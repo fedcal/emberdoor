@@ -1,4 +1,4 @@
-# 0009. Let the user's platforms run the delivery; Foundry keeps one record and refuses untested promotions
+# 0009. Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions
 
 <!-- adr.v1: number + title -->
 
@@ -13,31 +13,31 @@
 
 Number 0008 is taken by a record on branch `wave1/m95`, not merged when this was written. A first draft
 of this record proposed an engine that moved the board, sent messages and deployed.
-The maintainer excluded it the same day: Foundry provides the integration only (A10), and moves no task and sends no message
+The maintainer excluded it the same day: Emberdoor provides the integration only (A10), and moves no task and sends no message
 itself (A11, `ROADMAP.md` D134). It stays here as option B.
 
 ## Context
 
 <!-- adr.v1: context -->
 
-Foundry can describe almost every phase of a delivery and joins none of them. The inventory in
+Emberdoor can describe almost every phase of a delivery and joins none of them. The inventory in
 [`delivery-cycle.md`](../requirements/delivery-cycle.md) finds instructions and templates, one session
-script that ends when the session closes (`plugins/foundry-core/workflows/feature-delivery.js`), and no
+script that ends when the session closes (`plugins/emberdoor-core/workflows/feature-delivery.js`), and no
 program that knows whether the artefact going to production is the one that was tested.
 
 On 2026-12-24 the maintainer accepted an end-to-end cycle, from the tracker to production, that goes on
 with no session open. The same day two things narrowed it. The market study
 ([`delivery-system.md`](../research/delivery-system.md) §3) found that the user's platforms already start work from a ticket, move
 the board, notify the chat, hold production for an approval and queue deployments. And the maintainer
-decided that Foundry provides only the integration, at the user's own cost (A10). What is left to
-decide is what Foundry itself holds, where, and which rule it applies. The 65 requirements in force are in
+decided that Emberdoor provides only the integration, at the user's own cost (A10). What is left to
+decide is what Emberdoor itself holds, where, and which rule it applies. The 65 requirements in force are in
 `REQ-DELIV-001` to `-068`; the contracts are in [`delivery-cycle-contracts.md`](../requirements/delivery-cycle-contracts.md).
 
 Constraints treated as fixed (not decided here):
 
 - The eleven decisions A1 to A11 of the maintainer (`delivery-cycle.md`, "What was asked").
 - No runtime dependency: Node's standard library only (fact-0002).
-- Foundry never widens permissions (fact-0025). A headless session turns "ask" into a denial (fact-0021).
+- Emberdoor never widens permissions (fact-0025). A headless session turns "ask" into a denial (fact-0021).
 - Published contracts are never edited (fact-0003), and only schemas in the kernel's directory are validated (fact-0015).
 - D51 and D81: an agent stops before an outward, paid, irreversible or regulated action; a pre-authorisation covers one run.
 - Plan limits of the forges: `delivery-cycle.md`, sources S1, S5, S6, S12, S13.
@@ -49,7 +49,7 @@ Constraints treated as fixed (not decided here):
 | # | Driver (source → stimulus → response measure) | 25010 characteristic | Weight |
 |---|---|---|---|
 | D1 | All sessions are closed after a push → the release still advances: steps lost = 0, measured by a fixture cycle with no Claude process | Reliability | 25 |
-| D2 | An attacker takes the job where Foundry runs → credentials able to write to tracker, chat, registry or an environment = 0; tenants reached ≤ 1 | Security | 20 |
+| D2 | An attacker takes the job where Emberdoor runs → credentials able to write to tracker, chat, registry or an environment = 0; tenants reached ≤ 1 | Security | 20 |
 | D3 | A project uses another tracker, forge or target → files changed outside adapters and data = 0 | Flexibility | 20 |
 | D4 | A small team installs it → services to host = 0, features of its platforms duplicated = 0 | Maintainability | 15 |
 | D5 | A person must act → time until they are told ≤ 2 minutes | Performance efficiency | 10 |
@@ -83,10 +83,10 @@ A program with a queue of effects moves the item, posts messages, reminds approv
 A service with a webhook address, a queue and a database serves all tenants.
 
 - **Pros:** seconds of latency; one view over all projects.
-- **Cons:** Foundry would host and pay, and hold the credentials of every tenant: against A7 and A10.
+- **Cons:** Emberdoor would host and pay, and hold the credentials of every tenant: against A7 and A10.
 - **Cost:** build largest · run: a server, a database and on-call · reverse: migrate every tenant's history out.
 
-### Option D — Only the vendors' integrations, set up by Foundry's instructions
+### Option D — Only the vendors' integrations, set up by Emberdoor's instructions
 
 Jira automation, the GitHub apps for Jira, Slack and Teams, forge environments. No program of ours.
 
@@ -96,10 +96,10 @@ Jira automation, the GitHub apps for Jira, Slack and Teams, forge environments. 
 
 ### Option E — The vendors' integrations, plus a record and a rule (proposed)
 
-As D, and Foundry adds one step to the user's own pipeline. The step reads facts, writes them to a branch of the project's
+As D, and Emberdoor adds one step to the user's own pipeline. The step reads facts, writes them to a branch of the project's
 repository and answers one question: may these digests go to this environment? It also checks the configuration and the plans before the start.
 
-- **Pros:** the platforms do what they are good at; in CI Foundry needs only read access to everything outside the project's own repository; the refusal is the same on every platform.
+- **Pros:** the platforms do what they are good at; in CI Emberdoor needs only read access to everything outside the project's own repository; the refusal is the same on every platform.
 - **Cons:** depends on the vendors' integrations and their gaps; a git branch is not a database; the user must connect several things.
 - **Cost:** build medium · run: seconds in jobs that run anyway · reverse: delete the step and the branch.
 
@@ -142,12 +142,12 @@ Option D stays the fallback: removing the step leaves exactly that.
 
 ### 1. Who does what
 
-| Work | Done by | Foundry |
+| Work | Done by | Emberdoor |
 |---|---|---|
 | Item, priority, assignee, board column | the tracker and its automation (S25) | reads; checks that the rules exist |
 | Link between item and code | the vendor's app, through the item's key in branch and pull request (S26) | names the branch with the key |
 | Starting work | a person, or the platform's agent | `pick`: branch, worktree, brief |
-| Review, merge | the forge and a person | a required check, `foundry/delivery` |
+| Review, merge | the forge and a person | a required check, `emberdoor/delivery` |
 | Build, tests, deployment, rollback | the user's CI, running the user's commands | generates the pipeline; reads the results |
 | One deployment at a time | the forge's queue (S3) | checks that no waiting run can be dropped |
 | Approval | the forge's environment | reads it. Where there is none: `manual` |
@@ -158,9 +158,9 @@ Option D stays the fallback: removing the step leaves exactly that.
 
 ### 2. The step
 
-`foundry delivery reconcile` reads the present facts for one commit, task or release, computes the next states as a pure
+`emberdoor delivery reconcile` reads the present facts for one commit, task or release, computes the next states as a pure
 function, and pushes the new entries without force. If the push is refused it fetches and recomputes, up to 5 times, then
-exits 2. `foundry delivery promote --check <environment>` reconciles first and then answers: exit 0 allowed, 1 refused, 2 could
+exits 2. `emberdoor delivery promote --check <environment>` reconciles first and then answers: exit 0 allowed, 1 refused, 2 could
 not measure. The pipeline stops on 1 and 2.
 
 It runs inside jobs that exist anyway: after the build, after the functional tests, before and after each deployment. There is
@@ -171,13 +171,13 @@ and results. It has the right to write to this repository, and no other token. O
 check if the check is not simply the job's own result. That right reaches every branch without protection. So whoever takes this job could write to them,
 and `check` reports a main branch that is not protected. Dependencies of the project are installed and run in build and test, never in this job.
 
-**How the step gets there.** The plugin is installed by Claude Code on a person's machine, not on a CI runner. The pipeline must fetch Foundry itself, at one exact version.
+**How the step gets there.** The plugin is installed by Claude Code on a person's machine, not on a CI runner. The pipeline must fetch Emberdoor itself, at one exact version.
 
 | Way | For | Against |
 |---|---|---|
 | **A copy committed in the project**, with the commit it comes from and the hash of each file | works on every forge and with no network; an update is a pull request that shows every line | many files of ours in the user's repository; a pull request could change the copy, so it must be read from the main branch, like the tenant file (REQ-DELIV-008) |
 | **An action pinned by commit** | short; the usual way on GitHub | GitHub only, so GitLab and Azure DevOps need another; an organisation can forbid actions from outside |
-| **Fetching Foundry's public repository at one commit**, then running it with Node | the same two lines on every forge; git names a commit by the hash of its content, so another content cannot answer to that name | needs the network and the public repository at every run |
+| **Fetching Emberdoor's public repository at one commit**, then running it with Node | the same two lines on every forge; git names a commit by the hash of its content, so another content cannot answer to that name | needs the network and the public repository at every run |
 
 **Proposed: the third, with the first for a runner that cannot reach the public repository.** In both the pipeline holds the full commit, never a tag or a branch;
 what was fetched is compared with it before it runs, and a difference stops the pipeline with exit 2. The runner needs git and Node, and no Claude Code. The version changes only
@@ -292,7 +292,7 @@ A6. What is where is in the record, checked by observing.
 
 A hotfix cannot start from main when main holds work that is not accepted:
 
-1. `foundry delivery hotfix <item>` creates `hotfix/<item>` from the source commit of the digests in production;
+1. `emberdoor delivery hotfix <item>` creates `hotfix/<item>` from the source commit of the digests in production;
 2. its candidate is built there; receipt, unit and end-to-end tests are the same;
 3. it skips development and takes acceptance next. A release that was there goes back to `cut`;
 4. a person accepts and a person approves production, as always;
@@ -303,7 +303,7 @@ The production environment must accept deployments from the main branch and from
 ### 8. The receipt
 
 `receipt.v1` (branch `wave1/m94`, not merged) is a private file on one machine, with no digest and no tenant. It is not changed.
-`foundry delivery evidence` writes a reduced copy to the record under the commit's id: commit, tree, state, kinds of command with their
+`emberdoor delivery evidence` writes a reduced copy to the record under the commit's id: commit, tree, state, kinds of command with their
 results, acceptance ids. No paths, no arguments, no session id. The developer pushes it with the branch.
 
 The promotion joins four facts: receipt commit = source commit = the commit CI tested = the commit that produced the digests.
@@ -311,7 +311,7 @@ The receipt's changed files must be empty. The receipt is what a developer's mac
 a green receipt never replaces a red run. If the branch was only brought up to date with main and git can repeat that merge
 without a conflict, the receipt is carried over (REQ-DELIV-036).
 
-A pull request made without Foundry, a hotfix written by hand or one from Claude Agent for Jira or Copilot, has no receipt, and A8
+A pull request made without Emberdoor, a hotfix written by hand or one from Claude Agent for Jira or Copilot, has no receipt, and A8
 makes it unpromotable. That is a real limit on "use your own platforms": open question 4.
 
 ### 9. Writes, and the tiers of M17
@@ -319,8 +319,8 @@ makes it unpromotable. That is a real limit on "use your own platforms": open qu
 | Path | What stops an outward action |
 |---|---|
 | MCP, in a session | the M17 gate asks; headless means denied |
-| Command line, in a session | a new rule in `guard-bash` for `foundry delivery setup --apply` and the project's deploy command: asks |
-| In CI | there is nothing to allow: Foundry pushes to its own branch and sets its own check |
+| Command line, in a session | a new rule in `guard-bash` for `emberdoor delivery setup --apply` and the project's deploy command: asks |
+| In CI | there is nothing to allow: Emberdoor pushes to its own branch and sets its own check |
 | Production | the platform's approval, or a person's hands |
 
 So the engine needs no standing permission, and D81 is not touched. **A gap that stays:** a session with a provider's token in its
@@ -339,12 +339,12 @@ shell, and `pick` refuses to start (REQ-DELIV-064).
 
 `check` says this before the cycle starts, with the plan that offers the approval and what is not enforced without it. The rest of
 the cycle works. **Manual** means that the generated pipeline has no production job. A person deploys with their own means;
-Foundry answers `promote --check` before and records the observed digest after. A production workflow that a person starts by hand is also manual, and is not a fault. Nothing is presented as an approval that the
-platform did not enforce. Acceptance follows the same rule. Foundry reads the protection rules and does not guess the plan.
+Emberdoor answers `promote --check` before and records the observed digest after. A production workflow that a person starts by hand is also manual, and is not a fault. Nothing is presented as an approval that the
+platform did not enforce. Acceptance follows the same rule. Emberdoor reads the protection rules and does not guess the plan.
 
 ### 11. The record
 
-Branch `foundry/delivery`, with no common history with the code, protected against forced pushes and deletion where the plan offers rulesets (S6):
+Branch `emberdoor/delivery`, with no common history with the code, protected against forced pushes and deletion where the plan offers rulesets (S6):
 
 ```text
 tasks/<item>/<seq>.json        one step of a task
@@ -378,15 +378,15 @@ account ids and digests, never names, addresses or text (REQ-DELIV-025).
 
 ### 12. Tenant isolation
 
-A tenant is one repository: its file, its record, its CI secrets. No process loads two, and there is no shared store and no Foundry
+A tenant is one repository: its file, its record, its CI secrets. No process loads two, and there is no shared store and no Emberdoor
 service. What is shared is the provider side: a Jira token that can see every project of a company is as wide as the
 person made it. The check asks for a read-only account limited to one project and cannot prove it was done.
 
 ### 13. Costs
 
-Every account, plan, token, CI minute and model run is the user's. Foundry prints what is about to be used and waits for a yes, passes the user's limit
+Every account, plan, token, CI minute and model run is the user's. Emberdoor prints what is about to be used and waits for a yes, passes the user's limit
 to Claude Code where it starts a headless run (S29), and points to the platform's own hard budget for CI (S30). It counts nothing and
-receives nothing. What a vendor's agent spends, Foundry cannot see, and says so.
+receives nothing. What a vendor's agent spends, Emberdoor cannot see, and says so.
 
 ### 14. The desktop application
 
@@ -431,11 +431,11 @@ Exactly-once is not promised. Order is kept per task and per release, never betw
 | Operation | Strategy | Key, lifetime, collision |
 |---|---|---|
 | A step of the record | file name and non-forced push | tenant, subject, sequence; as long as the record; a second writer is refused and recomputes |
-| The check `foundry/delivery` | natural: it sets a result for a commit | commit; the last result wins |
+| The check `emberdoor/delivery` | natural: it sets a result for a commit | commit; the last result wins |
 | Deploy | natural: "this environment runs this digest" | environment, component, digest; observed before and after |
 | Create an item (in a session) | the requirement's id is stored in the item and looked up first | as long as the item; a crash before it is stored can leave a double, which the plan step shows |
 
-There is **no outbox**: Foundry changes no state together with a message. Its only writes are the record itself and a check that is recomputed.
+There is **no outbox**: Emberdoor changes no state together with a message. Its only writes are the record itself and a check that is recomputed.
 
 ### Limits, retries, dead letters
 
@@ -471,9 +471,9 @@ test, the forge's queue, and reading every fact again before the pivot.
 
 **Positive**
 
-- In CI Foundry holds no token that can write to a tracker, a chat, a registry or an environment. What it does hold can write to the project's own repository, in a job that runs no code of the pull request (§2).
+- In CI Emberdoor holds no token that can write to a tracker, a chat, a registry or an environment. What it does hold can write to the project's own repository, in a job that runs no code of the pull request (§2).
 - The digests in production are the ones that were tested, and `why <digest>` shows ticket, commit, tests, approver and environment in one place.
-- If Foundry is removed or stops being maintained, the user's delivery still works.
+- If Emberdoor is removed or stops being maintained, the user's delivery still works.
 
 **Negative**
 
@@ -486,7 +486,7 @@ test, the forge's queue, and reading every fact again before the pivot.
 
 **The strongest argument against this decision.** Option D may be enough. The platforms do almost all of the work, move faster than a volunteer project, and one of
 them may add the missing check: comparing a digest with its evidence is not hard for whoever owns the pipeline, the registry and the approval. On GitHub alone, required
-checks, attestations and environments already come close. Foundry would then be a second record that someone must trust and keep alive. No user has asked for it. The answer is
+checks, attestations and environments already come close. Emberdoor would then be a second record that someone must trust and keep alive. No user has asked for it. The answer is
 that the record is worth something only **across** vendors and across clients, and that is not proven. **So M164 runs the same
 ticket twice, first with the platforms alone. If the steps they leave are two or fewer, or are all settings
 of a platform, choose option D and release the set-up instructions only.** This test was to come before any code;
@@ -501,24 +501,24 @@ since D132 it comes before the first release, so what it can save is the upkeep,
 | A branch publishes a digest that is not from its tree | provenance check fails, or `unavailable` in the record | attestations where offered; required review on build files | supply-chain guardian |
 | A plan's limits change and the check tells an old truth | the date beside each plan fact; a monthly look at the pages | read the rule itself whenever the platform allows | integration architect |
 | Rebuilds after each merge cost the user too much | candidates voided per release, from the record | small pull requests; the user's CI budget | maintainer, at the review |
-| "Manual" is read as "approved by Foundry" | the word `approved` in a report without a platform's approval behind it: a test | fixed vocabulary: `enforced`, `stated`, `manual` | security architect |
+| "Manual" is read as "approved by Emberdoor" | the word `approved` in a report without a platform's approval behind it: a test | fixed vocabulary: `enforced`, `stated`, `manual` | security architect |
 
 ## Fitness function
 
 ```bash
-node --test plugins/foundry-delivery/test/architecture.test.mjs
+node --test plugins/emberdoor-delivery/test/architecture.test.mjs
 ```
 
 This file did not exist when the record was written: M153 writes the test for the core, the operations and the states; its rules on a generated pipeline are added in M155. It must fail when: the core names a provider, a build tool or a
-cloud; an operation has no tier; the engine writes anything but the record and its check; a capability marked "Foundry" is not in the list of REQ-DELIV-067; a generated pipeline
-calls a model, has a schedule, or deploys to production without a platform approval; an import is neither Node's nor Foundry's; or a pair of states outside the two tables is
+cloud; an operation has no tier; the engine writes anything but the record and its check; a capability marked "Emberdoor" is not in the list of REQ-DELIV-067; a generated pipeline
+calls a model, has a schedule, or deploys to production without a platform approval; an import is neither Node's nor Emberdoor's; or a pair of states outside the two tables is
 accepted. The record becomes `accepted` only with the command passing. Wired into: the repository's test job, through `plugins/*/test/*.test.mjs`.
 Failure means: give the work back to the platform, move the provider's knowledge to its adapter, or write a new record.
 
 ## Implementation notes
 
-- **Where it lives:** proposed as a new plugin, `foundry-delivery`, because not every user of the kernel needs it, and the kernel's surface is to be frozen at
-  1.0. The schemas must be in `plugins/foundry-core/schemas/` (fact-0015). The alternative is `foundry-ops` (open question 6).
+- **Where it lives:** proposed as a new plugin, `emberdoor-delivery`, because not every user of the kernel needs it, and the kernel's surface is to be frozen at
+  1.0. The schemas must be in `plugins/emberdoor-core/schemas/` (fact-0015). The alternative is `emberdoor-ops` (open question 6).
 - **What it reuses:** `lib/stacks.mjs` and `data/stacks.json` (M94), `lib/config-layers.mjs` (M95) for the guard on the file, `check-result.v1`, and `connectors.json` (M70) for
   provider and plan facts, if M70 accepts these rows.
 - **Order:** `ROADMAP.md` §5.21; the names used before are in [`delivery-cycle-milestones.md`](../requirements/delivery-cycle-milestones.md).
@@ -532,9 +532,9 @@ They are Q186 to Q191 of `ROADMAP.md` §7.2, in this order, each with what it bl
 1. M164 needs a paid Jira plan for about a month and some API use, both at the maintainer's cost. Is that approved, and with which limit?
 2. Is the pilot repository public or private? Public gives real approvals on any plan. Private below Enterprise means manual production, which most customers would have.
 3. Who accepts and who approves production in the pilot, and where does it run?
-4. A pull request made without Foundry has no receipt, so it can never be promoted (A8). Keep that, or allow a named person's acceptance, recorded as `no receipt`? Proposed: keep it in the pilot, decide after.
-5. How long may the record keep the account ids of the people who worked and approved? This needs a lawyer, not Foundry (`delivery-system.md` §7.3).
-6. A new plugin `foundry-delivery`, or part of `foundry-ops`?
+4. A pull request made without Emberdoor has no receipt, so it can never be promoted (A8). Keep that, or allow a named person's acceptance, recorded as `no receipt`? Proposed: keep it in the pilot, decide after.
+5. How long may the record keep the account ids of the people who worked and approved? This needs a lawyer, not Emberdoor (`delivery-system.md` §7.3).
+6. A new plugin `emberdoor-delivery`, or part of `emberdoor-ops`?
 
 ## Related
 

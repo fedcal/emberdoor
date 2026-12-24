@@ -1,6 +1,6 @@
 ---
 title: Eseguire un fan-out headless
-description: "Esegui un processo Claude Code per ogni voce di un elenco con plugins/foundry-core/scripts/fanout.mjs e leggi il file dei risultati e il codice di uscita."
+description: "Esegui un processo Claude Code per ogni voce di un elenco con plugins/emberdoor-core/scripts/fanout.mjs e leggi il file dei risultati e il codice di uscita."
 last_reviewed: "2026-12-24"
 ---
 
@@ -22,7 +22,7 @@ Usalo quando un elenco è troppo grande per il contesto di una sola sessione, o 
 2. Controlla i comandi senza eseguirli. `--dry-run` stampa ogni chiamata `claude` su stderr e scrive comunque il file dei risultati.
 
    ```bash test=true
-   node plugins/foundry-core/scripts/fanout.mjs --items files.json \
+   node plugins/emberdoor-core/scripts/fanout.mjs --items files.json \
      --prompt "Audit {{item}} for missing auth checks" --concurrency 2 --dry-run
    ```
 
@@ -67,5 +67,5 @@ Lo script esce con 1 se almeno una voce è fallita, altrimenti con 0. Un dry run
 ## Limiti
 
 - Le voci sono indipendenti. Non ci sono retry, timeout né stato condiviso tra processi.
-- I gate di Foundry girano in ogni processo figlio come in una sessione, ma nessuno può rispondere a un `ask`: in `claude -p` la conferma del gate dei connettori diventa un rifiuto (misurato su Claude Code 2.1.337, modalità di permesso `default` e `dontAsk`; vedi [connector](/foundry/it/reference/gates/connector/)).
+- I gate di Emberdoor girano in ogni processo figlio come in una sessione, ma nessuno può rispondere a un `ask`: in `claude -p` la conferma del gate dei connettori diventa un rifiuto (misurato su Claude Code 2.1.337, modalità di permesso `default` e `dontAsk`; vedi [connector](/it/reference/gates/connector/)).
 - Tieni minima la lista di strumenti. Quella predefinita è di sola lettura; aggiungi `Write` o `Bash` solo per voci di cui ti fidi.

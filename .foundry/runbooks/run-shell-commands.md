@@ -92,7 +92,7 @@ sleep 2 & j=$!; i=0; while kill -0 $j 2>/dev/null && [ $i -lt 60 ]; do sleep 1; 
 
 Expected: `done after 2` (or 1). Put your own job in place of `sleep 2`. Never wait on a name
 (see the traps). One watcher per thing, and one watcher for all open pull requests; to look at them:
-`gh pr list -R fedcal/foundry` and `gh run list -R fedcal/foundry --limit 3`.
+`gh pr list -R fedcal/emberdoor` and `gh run list -R fedcal/emberdoor --limit 3`.
 
 ### 4. Periodic check, one command
 

@@ -1,10 +1,10 @@
-# The firm itself: how a large consulting company is organised, and Foundry's operating model for a personal project
+# The firm itself: how a large consulting company is organised, and Emberdoor's operating model for a personal project
 
 ## 1. Header
 
 | Field | Value |
 |---|---|
-| Slice | Not a service line: the **firm as an operating model**. How departments are organised, how an engagement runs from first contact to closure, who reviews whom, how work is priced and tracked, and how all of that becomes Foundry requirements |
+| Slice | Not a service line: the **firm as an operating model**. How departments are organised, how an engagement runs from first contact to closure, who reviews whom, how work is priced and tracked, and how all of that becomes Emberdoor requirements |
 | Brief | The shared brief of the consulting research (`CONSULTING-BRIEF.md`, in the repository's gitignored scratch directory for 2026-12-08), the slice instructions of the dispatch, and the coordinator's later instruction to reconcile the directory with the five sibling analyses |
 | Requirement prefix | `REQ-CONS-ORG-NNN` |
 | Firms covered | **24** with at least one firm-published document read today (Deloitte, PwC, EY, KPMG, BDO, Grant Thornton; Accenture, Capgemini, IBM, Cognizant, DXC, CGI; TCS, Infosys, Wipro, HCLTech, NTT DATA, NRI; Bain, BCG, Booz Allen Hamilton, Oliver Wyman, L.E.K., Kearney). In part: NEC, Roland Berger, Arthur D. Little. Search snippets only, and therefore not used: McKinsey. Not retrieved: Fujitsu (§2.2) |
@@ -12,16 +12,16 @@
 | Inventory | **66** operating-model elements (§4.2), counted by command (§13.2) |
 | Verdicts over 66 rows | EXISTS **20** · PLANNED **6** · GAP **36** · OUT OF REACH **1** · NOT APPLICABLE **3** |
 | Requirements raised | **47**, `REQ-CONS-ORG-001` to `-047` (§6): `must` 22, `should` 18, `could` 4, `wont` 3. 187 acceptance criteria |
-| Department designed | One: the **engagement office**, hosted by `foundry-business`, with the machinery in `foundry-core`. **2** new role agents, **5** skills, **2** new hook scripts and **3** hooks extended, **1** new contract (`mandate.v1`), **7** data files and one new scale dimension (§6.13). No new plugin |
+| Department designed | One: the **engagement office**, hosted by `emberdoor-business`, with the machinery in `emberdoor-core`. **2** new role agents, **5** skills, **2** new hook scripts and **3** hooks extended, **1** new contract (`mandate.v1`), **7** data files and one new scale dimension (§6.13). No new plugin |
 | Directory of departments | **34** plugin rows (§7.2): 13 shipped, 12 planned, 9 proposed by the sibling analyses. **47** departments designed by those analyses are mapped to their hosts (§7.4), and the mechanisms specified twice are listed (§7.5) |
 | Scenarios | Three (§8): launching a side project (21 steps), a paid feature with tax and privacy implications (24 steps, 1 out of reach), a hardware and robotics prototype (25 steps, 3 out of reach) |
-| Foundry baseline | worktree branch `research/consulting-orgmodel`, based on `0c23f71` (2026-12-08); `ROADMAP.md` of that commit; 13 plugins, 81 agents, 84 skills, 15 contracts |
+| Emberdoor baseline | worktree branch `research/consulting-orgmodel`, based on `0c23f71` (2026-12-08); `ROADMAP.md` of that commit; 13 plugins, 81 agents, 84 skills, 15 contracts |
 | Date | 2026-12-08 |
-| Author role | `requirements-analyst` (foundry-pmo) |
+| Author role | `requirements-analyst` (emberdoor-pmo) |
 | Status | proposed, not decided. Nothing here is a commitment to a date or a version. 19 questions for the maintainer are in §12.3 |
 
 **What this document is.** §2 to §4 report how large firms are organised, from what they publish
-(§3), normalised into 66 elements with a verdict each (§4). §5 records what Foundry already has.
+(§3), normalised into 66 elements with a verdict each (§4). §5 records what Emberdoor already has.
 §6 is the proposed operating model, as requirements with acceptance criteria that a command can
 check. §7 is the directory of departments, §8 three scenarios with every handoff and its contract,
 §9 the boundaries, §10 the answer to the fleet-audit risk, §11 to §13 priorities, open questions
@@ -34,10 +34,10 @@ and traceability.
    team, inspection of finished work, root cause. Pricing, staffing mechanics and client
    steering committees are published by almost nobody (§3.9). The neutral standard says
    explicitly what a sole practitioner may drop and what not (§3.8).
-2. **Foundry already has the parts and none of them knows which request it serves** (§5.2). The
+2. **Emberdoor already has the parts and none of them knows which request it serves** (§5.2). The
    gap is one record and a set of commands that compute state from records the machine already
    writes. Nothing an agent must type.
-3. **A review chain cannot be read from 46 of Foundry's 81 agents today**, because their declared
+3. **A review chain cannot be read from 46 of Emberdoor's 81 agents today**, because their declared
    output contract carries no verdict (§5.2, K19); the name on an artifact is supplied by its
    writer (K2); and no code evaluates the eleven gate keys of the two shipped playbooks (K3). "Who
    signs off what, as contracts and gates" therefore starts with making a sign-off readable and
@@ -346,7 +346,7 @@ not present any of these as observed practice.
 
 The brief asks for one row per distinct offering. This slice has no offerings: its rows are the
 **elements of the operating model** that §3 found, one row per distinct element, with the firms
-that publish it and one verdict for Foundry.
+that publish it and one verdict for Emberdoor.
 
 ### 4.1 Verdicts
 
@@ -372,12 +372,12 @@ was not found in what was read.
 |---|---|---|---|---|---|---|
 | OM-01 | Service-line axis | A named home for each kind of work | service-line leader | KPMG [A01], PwC [A44], EY [A03], Deloitte [A02], BDO [A50], Grant Thornton [A56], IBM [B03], DXC [B05], BCG [D27], Oliver Wyman [D52] | EXISTS | the thirteen directories under `plugins/`; ROADMAP §3.1 coherence rule |
 | OM-02 | Industry axis | Practitioners who know the client's sector | industry leader | Deloitte [A21], Cognizant [B04], TCS [C04], Infosys [C05], HCLTech [C02], Wipro [C01], Bain [D05] | GAP | owned by the industries analysis, which proposes that an industry is a **pack** and not a department (`REQ-CONS-IND`); here only the directory rows P33 and P34 (005) and question Q11 |
-| OM-03 | Geography axis | Local presence and local rules | market or country leader | Accenture [B01], Capgemini [B02], CGI [B06], NTT DATA [C07], EY [A03] | EXISTS | jurisdiction packs `plugins/foundry-legal/packs/{eu,it,north-america,global-baseline}.json` |
+| OM-03 | Geography axis | Local presence and local rules | market or country leader | Accenture [B01], Capgemini [B02], CGI [B06], NTT DATA [C07], EY [A03] | EXISTS | jurisdiction packs `plugins/emberdoor-legal/packs/{eu,it,north-america,global-baseline}.json` |
 | OM-04 | The matrix: who owns the relationship, who owns the skills | One accountable owner per client with access to every capability | client-facing unit and capability unit | Accenture [B01], Capgemini [B02], CGI [B07], EY [A03], PwC UK [A41], BCG [D26] | GAP | 006 |
-| OM-05 | Delivery centres | Capacity at lower cost, under the engagement team's accountability | delivery-centre leadership | KPMG [A01] [A14] [A11], EY [A03], PwC UK [A41], Deloitte UK [A02], BDO UK [A50], Capgemini [B02], Cognizant [B04], CGI [B06], Bain [D13] | EXISTS | `plugins/foundry-core/agents/foundry-orchestrator.md` (wave fan-out in worktrees; the orchestrator validates every artifact it did not produce) |
-| OM-06 | Technology-vendor alliances | Access to vendor products inside delivery | alliance lead | Accenture [B01], Capgemini [B02], DXC [B05], IBM [B03], CGI [B06], Deloitte [A25], Bain [D23], Kearney [D61] | EXISTS | `plugins/foundry-core/hooks/connector-gate.mjs`, `data/outward-tools.json`; catalogue in M70 |
-| OM-07 | Capability and knowledge centres | Research and specialist build capacity behind the team | practice or knowledge lead | Bain [D13] [D15] [D16], BCG [D28] | EXISTS | `plugins/foundry-research/` (five agents), `plugins/foundry-core/agents/context-broker.md` |
-| OM-08 | Network or partnership governance | Who decides for the firm | global board, managing partner | KPMG [A01], Deloitte [A02], EY [A03], PwC [A45], BDO [A51], Grant Thornton [A56], BCG [D27], Bain [D65] | EXISTS | `GOVERNANCE.md`; `plugins/foundry-oss/agents/governance-architect.md` for a project's own decision rights |
+| OM-05 | Delivery centres | Capacity at lower cost, under the engagement team's accountability | delivery-centre leadership | KPMG [A01] [A14] [A11], EY [A03], PwC UK [A41], Deloitte UK [A02], BDO UK [A50], Capgemini [B02], Cognizant [B04], CGI [B06], Bain [D13] | EXISTS | `plugins/emberdoor-core/agents/emberdoor-orchestrator.md` (wave fan-out in worktrees; the orchestrator validates every artifact it did not produce) |
+| OM-06 | Technology-vendor alliances | Access to vendor products inside delivery | alliance lead | Accenture [B01], Capgemini [B02], DXC [B05], IBM [B03], CGI [B06], Deloitte [A25], Bain [D23], Kearney [D61] | EXISTS | `plugins/emberdoor-core/hooks/connector-gate.mjs`, `data/outward-tools.json`; catalogue in M70 |
+| OM-07 | Capability and knowledge centres | Research and specialist build capacity behind the team | practice or knowledge lead | Bain [D13] [D15] [D16], BCG [D28] | EXISTS | `plugins/emberdoor-research/` (five agents), `plugins/emberdoor-core/agents/context-broker.md` |
+| OM-08 | Network or partnership governance | Who decides for the firm | global board, managing partner | KPMG [A01], Deloitte [A02], EY [A03], PwC [A45], BDO [A51], Grant Thornton [A56], BCG [D27], Bain [D65] | EXISTS | `GOVERNANCE.md`; `plugins/emberdoor-oss/agents/governance-architect.md` for a project's own decision rights |
 | OM-10 | Lead qualification | A decision to pursue or not, before cost is sunk | pursuit panel | PwC UK [A41], BDO UK [A50], Grant Thornton UK [A57], Deloitte UK [A02] | GAP | 003 |
 | OM-11 | Client and engagement acceptance and continuance | A recorded decision that the firm can and should do the work | engagement partner, escalating with risk | KPMG [A01] [A04], EY [A36], PwC UK [A41], Deloitte [A02] [A23], BDO [A50] [A51], Grant Thornton [A56] [A57], BCG [D26] | GAP | 001, 002, 004 |
 | OM-12 | Independence and conflict checks between clients | Assurance that one client's work does not compromise another's | independence or ethics office | Deloitte [A24], EY [A03], PwC [A40], KPMG [A04], BCG [D26], Bain [D17] | NOT APPLICABLE | 043 (`wont`): one client |
@@ -385,9 +385,9 @@ was not found in what was read.
 | OM-14 | Bid or deal review board | A second decision on risk before the firm commits | review board above the business unit | Capgemini [B02], NTT DATA [C07], NRI [C10], NEC [C12], PwC UK [A41] | GAP | 004 (kept as a check; the board is dropped at `solo`, §6.10) |
 | OM-15 | Contracting | A binding record of what was agreed | legal, with the review board | Capgemini [B02], CGI [B06], Accenture [B01], Cognizant [B04] | GAP | 002 |
 | OM-16 | Staffing | A team with the skills and the time | service-line leadership; a talent supply function | KPMG [A01] [A04], EY [A03], TCS [C04], Infosys [C05], HCLTech [C06], NTT DATA [C03], Bain [D06] | GAP | 006 |
-| OM-17 | Mobilisation and planning | A dated plan with milestones | engagement leader | Deloitte US [A23], EY [A36], KPMG US [A11] | EXISTS | `plugins/foundry-core/schemas/plan.v1.schema.json`; `plugins/foundry-core/skills/orchestrate/` |
+| OM-17 | Mobilisation and planning | A dated plan with milestones | engagement leader | Deloitte US [A23], EY [A36], KPMG US [A11] | EXISTS | `plugins/emberdoor-core/schemas/plan.v1.schema.json`; `plugins/emberdoor-core/skills/orchestrate/` |
 | OM-18 | Steering committee, status to the client | Decisions and visibility during delivery | engagement leader with the client | not described as governing a client engagement in any source retrieved (§3.9) | GAP | 018, 019, 022 |
-| OM-19 | Stage gates | Authorisation to start the next stage | a decision body | defined by GovS 002 [E10]; named by no firm | GAP | 017 (gate keys exist in `plugins/foundry-core/playbooks/*.yaml` as text only) |
+| OM-19 | Stage gates | Authorisation to start the next stage | a decision body | defined by GovS 002 [E10]; named by no firm | GAP | 017 (gate keys exist in `plugins/emberdoor-core/playbooks/*.yaml` as text only) |
 | OM-20 | Direction, supervision and review by seniority | Work checked by someone more senior before it is relied on | each level over the one below; the partner over significant judgements | EY [A03], Deloitte US [A23], KPMG US [A04], Bain [D06], BCG [D28] | GAP | 013, 014, 046 |
 | OM-21 | Consultation and resolution of differences of opinion | A documented answer on a difficult matter | technical panel | KPMG [A01], Deloitte US [A23], EY [A03] [A36], PwC UK [A41] | PLANNED | M15 (`signal.v1`: a question for another domain's owner); M32 (isolated deliberation, REQ-K410B-003); the orchestrator's stop on material disagreement exists |
 | OM-22 | Engagement quality review | An objective evaluation of significant judgements from outside the team | a reviewer appointed above the engagement | EY [A03] [A36], Deloitte [A23] [A02], BDO UK [A50], KPMG [A01] [A04], PwC UK [A41] | GAP | 015, 016, 040 |
@@ -396,29 +396,29 @@ was not found in what was read.
 | OM-25 | Client satisfaction measurement | A measure of whether the client got what it expected | client-facing unit | Capgemini [B02], CGI [B06], Cognizant [B04], TCS [C04], NTT DATA [C03], NRI [C10], HCLTech [C02], Infosys [C05], BCG [D26] | GAP | 029 |
 | OM-26 | Closure, file assembly and archive | A durable record of what was done | engagement partner | KPMG US [A04], PwC UK [A41], Deloitte US [A23], EY [A03], Bain [D15], BCG [D26] | GAP | 027 |
 | OM-27 | Lessons learned and root-cause analysis | Causes found and acted on | quality or risk leader outside the line | Deloitte UK [A02], EY [A36], PwC UK [A41], KPMG [A01], Grant Thornton [A56] | GAP | 028, 030 |
-| OM-28 | Knowledge capture and reuse | The next team starts from what the last one learned | knowledge function | Bain [D15] [D16], BCG [D26] | EXISTS | `plugins/foundry-core/skills/memory/`, `skills/runbook/`, `agents/memory-curator.md`, `agents/runbook-author.md`; the driver at closure is 028 |
-| OM-30 | A career ladder with defined levels | Predictable seniority and rates | talent function | Bain [D06], BCG [D28], L.E.K. [D55], PwC UK [A46], KPMG [A13] [A15], Deloitte US [A23], Capgemini [B02] | EXISTS | `plugins/foundry-core/data/agent-classes.json` (four work classes mapped to model and effort); `foundry models audit` |
+| OM-28 | Knowledge capture and reuse | The next team starts from what the last one learned | knowledge function | Bain [D15] [D16], BCG [D26] | EXISTS | `plugins/emberdoor-core/skills/memory/`, `skills/runbook/`, `agents/memory-curator.md`, `agents/runbook-author.md`; the driver at closure is 028 |
+| OM-30 | A career ladder with defined levels | Predictable seniority and rates | talent function | Bain [D06], BCG [D28], L.E.K. [D55], PwC UK [A46], KPMG [A13] [A15], Deloitte US [A23], Capgemini [B02] | EXISTS | `plugins/emberdoor-core/data/agent-classes.json` (four work classes mapped to model and effort); `emberdoor models audit` |
 | OM-31 | An accountable engagement partner | One person answerable for the whole | partner | KPMG US [A04], Deloitte US [A23], PwC UK [A41], Bain [D06], BCG [D28]; ISA 220 [E03] | GAP | 002, 020 (the client holds this accountability; `accept` and `close` are human verbs) |
-| OM-32 | An engagement manager | Day-to-day control of the work and the team | manager, project leader | Bain [D06], BCG [D28], L.E.K. [D55], KPMG US [A04] | EXISTS | `plugins/foundry-core/agents/foundry-orchestrator.md` |
+| OM-32 | An engagement manager | Day-to-day control of the work and the team | manager, project leader | Bain [D06], BCG [D28], L.E.K. [D55], KPMG US [A04] | EXISTS | `plugins/emberdoor-core/agents/emberdoor-orchestrator.md` |
 | OM-33 | Specialist and expert tracks | Depth beside the generalist ladder | expert, specialist, data scientist, engineer | Bain [D10] [D14], BCG [D28], L.E.K. [D55], Kearney [D60] | EXISTS | the 81 agents under `plugins/*/agents/`, each scoped to one specialty |
 | OM-34 | Evaluation of people tied to quality | Incentive to do the work well | leadership | KPMG [A01], Deloitte UK [A02], EY [A03], PwC UK [A41] | GAP | 033 (a usage signal per role; ratings and targets are 044, `wont`) |
-| OM-35 | Apprenticeship and coaching | Skill passed from senior to junior on the job | every senior level | Bain [D12], BCG [D27], Oliver Wyman [D54], L.E.K. [D56] | PLANNED | M102 (learning inside the one memory model); correction candidates exist (`plugins/foundry-core/lib/corrections.mjs`) |
-| OM-40 | Risk and quality management function | Policies, monitoring and challenge | chief risk officer; risk management partner | KPMG US [A04], PwC UK [A41], EY [A03], Deloitte UK [A02], NRI [C10], NTT DATA [C03], Infosys [C05], Bain [D65] | EXISTS | `plugins/foundry-core/hooks/stop-verify.mjs`, `hooks/validate-contract.mjs`, `foundry doctor`; `plugins/foundry-pmo/agents/risk-manager.md` |
-| OM-41 | Legal and contracts function | Review of terms and of legal exposure | general counsel | Capgemini [B02], Bain [D17], KPMG US [A04], PwC UK [A41] | EXISTS | `plugins/foundry-legal/` (five agents, four skills, four packs) |
-| OM-42 | Finance, billing and revenue recognition | Invoices, and a truthful margin | finance; the project manager for estimates | Accenture [B01], IBM [B03], Cognizant [B04], DXC [B05], CGI [B06], TCS [C04], Wipro [C01], PwC UK [A41], Deloitte UK [A02] | GAP | 024 (per-mandate attribution; the wave-level meter exists in `plugins/foundry-core/lib/usage.mjs`) |
+| OM-35 | Apprenticeship and coaching | Skill passed from senior to junior on the job | every senior level | Bain [D12], BCG [D27], Oliver Wyman [D54], L.E.K. [D56] | PLANNED | M102 (learning inside the one memory model); correction candidates exist (`plugins/emberdoor-core/lib/corrections.mjs`) |
+| OM-40 | Risk and quality management function | Policies, monitoring and challenge | chief risk officer; risk management partner | KPMG US [A04], PwC UK [A41], EY [A03], Deloitte UK [A02], NRI [C10], NTT DATA [C03], Infosys [C05], Bain [D65] | EXISTS | `plugins/emberdoor-core/hooks/stop-verify.mjs`, `hooks/validate-contract.mjs`, `emberdoor doctor`; `plugins/emberdoor-pmo/agents/risk-manager.md` |
+| OM-41 | Legal and contracts function | Review of terms and of legal exposure | general counsel | Capgemini [B02], Bain [D17], KPMG US [A04], PwC UK [A41] | EXISTS | `plugins/emberdoor-legal/` (five agents, four skills, four packs) |
+| OM-42 | Finance, billing and revenue recognition | Invoices, and a truthful margin | finance; the project manager for estimates | Accenture [B01], IBM [B03], Cognizant [B04], DXC [B05], CGI [B06], TCS [C04], Wipro [C01], PwC UK [A41], Deloitte UK [A02] | GAP | 024 (per-mandate attribution; the wave-level meter exists in `plugins/emberdoor-core/lib/usage.mjs`) |
 | OM-43 | Resourcing function | Supply matched to demand | talent supply chain | TCS [C04], Infosys [C05], HCLTech [C06], NTT DATA [C03], Wipro [C01] | GAP | 006 |
-| OM-44 | Knowledge management function | Curated, findable knowledge | knowledge teams | Bain [D15] [D16], BCG [D28] | EXISTS | `plugins/foundry-core/agents/memory-curator.md`, `.foundry/memory/INDEX.md`, MCP `memory_search` |
+| OM-44 | Knowledge management function | Curated, findable knowledge | knowledge teams | Bain [D15] [D16], BCG [D28] | EXISTS | `plugins/emberdoor-core/agents/memory-curator.md`, `.emberdoor/memory/INDEX.md`, MCP `memory_search` |
 | OM-45 | Learning and development | Trained people, evidenced in hours | learning function | KPMG [A12], Deloitte [A21], EY [A30], PwC UK [A41], BDO [A51], Grant Thornton [A56], Accenture [B01], Capgemini [B02], TCS [C04], Infosys [C05], Wipro [C01], Bain [D12] | PLANNED | M102 |
 | OM-46 | Independence function and its tracking systems | Evidence that the reviewer and the firm are independent | independence office | Deloitte [A24] [A23], EY [A03], PwC [A40] [A41], KPMG [A04] [A01], Grant Thornton UK [A57] | GAP | 015 (reviewer eligibility, computed) |
 | OM-47 | Ethics code and speak-up channel | A route to report misconduct | ethics office; general counsel | EY [A03], KPMG US [A04], PwC UK [A41], BCG [D26], Bain [D65] | NOT APPLICABLE | one person (§9.2) |
-| OM-48 | Information security and data protection function | Client data protected; certificates held | chief information security officer | Deloitte UK [A02], PwC UK [A41], BDO UK [A50], Grant Thornton UK [A57], KPMG [A14] [A12], EY [A36], Accenture [B01], Capgemini [B02], Cognizant [B04], CGI [B07], Infosys [C05] | EXISTS | `plugins/foundry-core/hooks/guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`, `hooks/integrity.json`; skill `audit-agent-surface` |
-| OM-49 | Methodology and tools group | One method and one platform for every team | methodology owner | KPMG [A01], EY [A36], PwC UK [A41], Deloitte [A24], BDO UK [A50], Grant Thornton [A56], TCS [C04], Capgemini [B02], CGI [B06] [B07] | EXISTS | `AUTHORING.md`, `scripts/validate-assets.mjs`, `plugins/foundry-core/playbooks/`, `plugins/foundry-core/schemas/` |
+| OM-48 | Information security and data protection function | Client data protected; certificates held | chief information security officer | Deloitte UK [A02], PwC UK [A41], BDO UK [A50], Grant Thornton UK [A57], KPMG [A14] [A12], EY [A36], Accenture [B01], Capgemini [B02], Cognizant [B04], CGI [B07], Infosys [C05] | EXISTS | `plugins/emberdoor-core/hooks/guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`, `hooks/integrity.json`; skill `audit-agent-surface` |
+| OM-49 | Methodology and tools group | One method and one platform for every team | methodology owner | KPMG [A01], EY [A36], PwC UK [A41], Deloitte [A24], BDO UK [A50], Grant Thornton [A56], TCS [C04], Capgemini [B02], CGI [B06] [B07] | EXISTS | `AUTHORING.md`, `scripts/validate-assets.mjs`, `plugins/emberdoor-core/playbooks/`, `plugins/emberdoor-core/schemas/` |
 | OM-50 | Sales-to-delivery handover | What was sold reaches those who deliver it | pursuit lead to delivery lead | published by no source retrieved (§3.9) | GAP | 039 (the proposed mandate is the handover record), 001 |
-| OM-51 | Use of specialists from another line | Expertise the team lacks, inside the engagement | the engagement leader stays accountable | EY [A36], KPMG US [A11], Deloitte UK [A02], PwC [A40], BDO [A50], KPMG [A01] | EXISTS | `plugins/foundry-core/schemas/handoff.v2.schema.json` (`to`, `unit`); addressee resolution is 009 |
-| OM-52 | Split between the front team and a delivery centre | Work done elsewhere, reviewed here | the receiving team | PwC UK [A41], Deloitte UK [A02] | EXISTS | `plugins/foundry-core/agents/foundry-orchestrator.md` step 4 (validate every artifact before advancing) |
-| OM-53 | Transition from project to managed service | A running service handed to those who operate it | delivery organisation | Capgemini [B02], DXC [B05], Cognizant [B04], IBM [B03] (accounting treatment only) | EXISTS | `plugins/foundry-core/agents/runbook-author.md`; `plugins/foundry-quality/skills/define-slo/`; `plugins/foundry-ops/skills/deploy-strategy/` |
+| OM-51 | Use of specialists from another line | Expertise the team lacks, inside the engagement | the engagement leader stays accountable | EY [A36], KPMG US [A11], Deloitte UK [A02], PwC [A40], BDO [A50], KPMG [A01] | EXISTS | `plugins/emberdoor-core/schemas/handoff.v2.schema.json` (`to`, `unit`); addressee resolution is 009 |
+| OM-52 | Split between the front team and a delivery centre | Work done elsewhere, reviewed here | the receiving team | PwC UK [A41], Deloitte UK [A02] | EXISTS | `plugins/emberdoor-core/agents/emberdoor-orchestrator.md` step 4 (validate every artifact before advancing) |
+| OM-53 | Transition from project to managed service | A running service handed to those who operate it | delivery organisation | Capgemini [B02], DXC [B05], Cognizant [B04], IBM [B03] (accounting treatment only) | EXISTS | `plugins/emberdoor-core/agents/runbook-author.md`; `plugins/emberdoor-quality/skills/define-slo/`; `plugins/emberdoor-ops/skills/deploy-strategy/` |
 | OM-54 | Restrictions on what one line may do for another's client | Protection against self-review and prohibited services | audit engagement partner; ethics office | KPMG [A01], PwC [A40] [A41], BDO UK [A50], Grant Thornton UK [A57], Deloitte US [A23] | GAP | 036, 037, 038 (what a department must never claim) |
-| OM-55 | A shared method as the integration mechanism | Teams from different units can combine | methodology owner | KPMG [A01], EY [A36], PwC UK [A41], TCS [C04], CGI [B07] | EXISTS | the fifteen contracts under `plugins/foundry-core/schemas/`; MCP `blackboard_write`; constraint 008 keeps them unchanged |
+| OM-55 | A shared method as the integration mechanism | Teams from different units can combine | methodology owner | KPMG [A01], EY [A36], PwC UK [A41], TCS [C04], CGI [B07] | EXISTS | the fifteen contracts under `plugins/emberdoor-core/schemas/`; MCP `blackboard_write`; constraint 008 keeps them unchanged |
 | OM-60 | Time-and-materials pricing | The client pays for effort | commercial lead | Accenture [B01], IBM [B03], Cognizant [B04], DXC [B05], TCS [C04], Infosys [C05], Wipro [C01]; defined in [E16] [E06] | GAP | 024 (the meter is tokens, attributed per mandate) |
 | OM-61 | Fixed-price | The client pays for a result at a set amount; the firm carries the overrun | commercial lead; review board | Capgemini [B02], Cognizant [B04], CGI [B06], TCS [C04], Infosys [C05], Wipro [C01]; defined in [E16] [E06] | GAP | 025 (a token budget with a decision at the limit) |
 | OM-62 | Outcome, output or transaction-based pricing | The client pays for a measured outcome | commercial lead | Cognizant [B04], HCLTech [C02], Bain [D21], Marsh [D51]; defined in [E16] | GAP | 029 (an expected result measured after closure) |
@@ -428,9 +428,9 @@ was not found in what was read.
 | OM-66 | Delivery-risk tracking | Early sight of a project going wrong | central quality unit; risk committee | NTT DATA [C07], Capgemini [B02], Infosys [C05], TCS [C04], HCLTech [C02] | PLANNED | M101 (durable-output, turn-limit and salvage rates per wave); read per mandate by 026 |
 | OM-67 | Pipeline, bookings and backlog | What work is open and coming | sales operations | Accenture [B01], IBM [B03], Capgemini [B02], DXC [B05], CGI [B06], Wipro [C09], HCLTech [C02], Infosys [C05] | GAP | 022 (one line per open mandate) |
 | OM-68 | Time recording | The basis for billing | each member of staff | implied by the time-and-materials definition [E16]; described by no firm document read | GAP | 024 (stamped by the machine, never typed) |
-| OM-70 | A system of quality management | Reasonable assurance that work meets standards | firm leadership | KPMG [A01], EY [A03], Deloitte US [A23], PwC UK [A41]; ISQM 1 [E01] | PLANNED | M72 (integrated management system core, records in `.foundry/ims/`) |
+| OM-70 | A system of quality management | Reasonable assurance that work meets standards | firm leadership | KPMG [A01], EY [A03], Deloitte US [A23], PwC UK [A41]; ISQM 1 [E01] | PLANNED | M72 (integrated management system core, records in `.emberdoor/ims/`) |
 | OM-71 | Internal inspection of completed engagements | Evidence that the system works | monitoring function | KPMG [A01], Deloitte US [A23], EY [A36] [A34], PwC [A41] [A43], Grant Thornton [A57] [A56], BDO [A51] | GAP | 034 |
-| OM-72 | External inspection and certification | A third party's verdict | regulator; certification body | PwC UK [A41], BDO UK [A50]; certificates at Deloitte UK [A02], Capgemini [B02], CGI [B07], TCS [C04] | OUT OF REACH | an inspection result or a certificate is issued by an external body; Foundry may prepare evidence for one (M80) |
+| OM-72 | External inspection and certification | A third party's verdict | regulator; certification body | PwC UK [A41], BDO UK [A50]; certificates at Deloitte UK [A02], Capgemini [B02], CGI [B07], TCS [C04] | OUT OF REACH | an inspection result or a certificate is issued by an external body; Emberdoor may prepare evidence for one (M80) |
 | OM-73 | Remediation with tracked actions | Deficiencies closed | head of the line remediates, risk leader checks | KPMG [A01], Deloitte UK [A02], PwC UK [A41], EY [A36] | GAP | 030; nonconformity records are M72 |
 | OM-74 | Annual evaluation of the system; leadership accountability | A dated conclusion on whether the system works | the individual with ultimate responsibility | ISQM 1 [E01]; KPMG [A01], PwC [A40] | PLANNED | M72 (management review) |
 | OM-75 | Published quality indicators | Transparency to stakeholders | leadership | EY [A34], PwC [A43], Grant Thornton [A56], KPMG US [A11] | GAP | 034, 026 (local reports, each with its sample size) |
@@ -450,7 +450,7 @@ how to read them.
 3. **A row with no requirement is deliberate.** OM-12, OM-47 and OM-63 are NOT APPLICABLE and
    OM-72 is OUT OF REACH; each says why.
 
-## 5. Foundry baseline: what was read before proposing anything
+## 5. Emberdoor baseline: what was read before proposing anything
 
 Everything in this section was read in the worktree on 2026-12-08. Paths are relative to the
 repository root. A statement about behaviour cites the file that implements it.
@@ -463,19 +463,19 @@ lateral protocol clean over 81 agents. Per plugin, counted with `ls plugins/<p>/
 
 | Plugin | Agents | Skills | Task catalogue (`node scripts/task-coverage.mjs`) |
 |---|---|---|---|
-| `foundry-core` | 4 | 8 | no catalogue |
-| `foundry-dev` | 19 | 17 | no catalogue |
-| `foundry-quality` | 6 | 5 | no catalogue |
-| `foundry-ops` | 6 | 5 | no catalogue |
-| `foundry-pmo` | 10 | 12 | no catalogue |
-| `foundry-economics` | 5 | 5 | no catalogue |
-| `foundry-legal` | 5 | 4 | no catalogue |
-| `foundry-oss` | 4 | 5 | no catalogue |
-| `foundry-ai` | 4 | 4 | no catalogue |
-| `foundry-data` | 4 | 4 | no catalogue |
-| `foundry-growth` | 6 | 6 | no catalogue |
-| `foundry-research` | 5 | 5 | no catalogue |
-| `foundry-business` | 3 | 4 | 2 of 7 tasks covered (29%) |
+| `emberdoor-core` | 4 | 8 | no catalogue |
+| `emberdoor-dev` | 19 | 17 | no catalogue |
+| `emberdoor-quality` | 6 | 5 | no catalogue |
+| `emberdoor-ops` | 6 | 5 | no catalogue |
+| `emberdoor-pmo` | 10 | 12 | no catalogue |
+| `emberdoor-economics` | 5 | 5 | no catalogue |
+| `emberdoor-legal` | 5 | 4 | no catalogue |
+| `emberdoor-oss` | 4 | 5 | no catalogue |
+| `emberdoor-ai` | 4 | 4 | no catalogue |
+| `emberdoor-data` | 4 | 4 | no catalogue |
+| `emberdoor-growth` | 6 | 6 | no catalogue |
+| `emberdoor-research` | 5 | 5 | no catalogue |
+| `emberdoor-business` | 3 | 4 | 2 of 7 tasks covered (29%) |
 | **Total** | **81** | **84** | 1 of 13 plugins has a catalogue |
 
 All thirteen manifests read version `0.2.10`.
@@ -484,36 +484,36 @@ All thirteen manifests read version `0.2.10`.
 
 | # | Mechanism | Where | What it does today | What it does not do |
 |---|---|---|---|---|
-| K1 | `handoff.v2` (and `handoff.v1`, still valid) | `plugins/foundry-core/schemas/handoff.v2.schema.json` | One agent hands work to another. Seven required fields (`schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary`). Five states: `complete`, `partial`, `awaiting-reply`, `blocked`, `in-progress`. `cc`, `unit`, `inReplyTo`, `reviewBy`, `requestedAction`, `expectedOutput`, `assumptions` are optional, each with the measured fill rate from 128 real handoffs in its description | It has no notion of the piece of work the handoff belongs to beyond `wave`. `to` is a free string: nothing checks that the addressee exists |
-| K2 | Blackboard | `.foundry/blackboard/<wave>/<agent>.json`, written through the MCP tool `blackboard_write` (`plugins/foundry-core/mcp/server.mjs`) | Validates before writing; one file per (wave, agent); names pass through `sanitize()`, which keeps letters, digits, `.`, `_` and `-` | Gitignored and per worktree (stated in `agents/foundry-orchestrator.md`). A wave directory is not linked to a request, a budget or an owner. `producedBy` is the `agent` argument the caller passes (`envelope(data, schema, agent)` in the server): it is declared by the writer, not observed |
-| K3 | Orchestrator and playbooks | `plugins/foundry-core/agents/foundry-orchestrator.md`, `playbooks/feature-delivery.yaml`, `playbooks/audit.yaml`, `skills/orchestrate/`, `workflows/*.js` | Plans in `plan.v1`, dispatches a wave in one message, validates every artifact with `contract_validate`, stops with a `blocked` handoff on four named conditions | The two playbooks declare eleven gate keys, which the orchestrator reads as text. `grep -rl` for each of the eleven over `plugins/` and `scripts/` finds ten of them only in the playbook that declares them; the eleventh, `all_artifacts_valid`, also appears in `skills/orchestrate/references/playbook-format.md` and as fixture data in `test/contracts.test.mjs`. No code evaluates any of them |
+| K1 | `handoff.v2` (and `handoff.v1`, still valid) | `plugins/emberdoor-core/schemas/handoff.v2.schema.json` | One agent hands work to another. Seven required fields (`schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary`). Five states: `complete`, `partial`, `awaiting-reply`, `blocked`, `in-progress`. `cc`, `unit`, `inReplyTo`, `reviewBy`, `requestedAction`, `expectedOutput`, `assumptions` are optional, each with the measured fill rate from 128 real handoffs in its description | It has no notion of the piece of work the handoff belongs to beyond `wave`. `to` is a free string: nothing checks that the addressee exists |
+| K2 | Blackboard | `.emberdoor/blackboard/<wave>/<agent>.json`, written through the MCP tool `blackboard_write` (`plugins/emberdoor-core/mcp/server.mjs`) | Validates before writing; one file per (wave, agent); names pass through `sanitize()`, which keeps letters, digits, `.`, `_` and `-` | Gitignored and per worktree (stated in `agents/emberdoor-orchestrator.md`). A wave directory is not linked to a request, a budget or an owner. `producedBy` is the `agent` argument the caller passes (`envelope(data, schema, agent)` in the server): it is declared by the writer, not observed |
+| K3 | Orchestrator and playbooks | `plugins/emberdoor-core/agents/emberdoor-orchestrator.md`, `playbooks/feature-delivery.yaml`, `playbooks/audit.yaml`, `skills/orchestrate/`, `workflows/*.js` | Plans in `plan.v1`, dispatches a wave in one message, validates every artifact with `contract_validate`, stops with a `blocked` handoff on four named conditions | The two playbooks declare eleven gate keys, which the orchestrator reads as text. `grep -rl` for each of the eleven over `plugins/` and `scripts/` finds ten of them only in the playbook that declares them; the eleventh, `all_artifacts_valid`, also appears in `skills/orchestrate/references/playbook-format.md` and as fixture data in `test/contracts.test.mjs`. No code evaluates any of them |
 | K4 | Lateral protocol, "scan wide, strike narrow" | `references/lateral-strike.md`, `hooks/lateral-inject.mjs`, `hooks/strike-check.mjs`, `schemas/strike.v1.schema.json`, `scripts/sync-lateral-card.mjs` | Off by default (`lateral.enabled`, decision D3). One source file, propagated mechanically to every agent, checked for drift in CI | It is a working method inside one agent run. It does not route work between departments |
-| K5 | Governed memory | `plugins/foundry-core/skills/memory/`, `agents/memory-curator.md`, `fact.v1`, `.foundry/memory/INDEX.md` | Facts with type, scope, confidence, source, optional `expires`; correction candidates reported at session start (`hooks/session-start.mjs`) | Nothing ties a fact to the piece of work that produced it, and nothing asks for capture when work ends |
-| K6 | Runbooks | `.foundry/runbooks/*.md`, `agents/runbook-author.md`, MCP `runbook_list` / `runbook_get` | Four runbooks in this repository; `prompt-context.mjs` matches prompts against their triggers | Same as K5: capture is voluntary |
-| K7 | Action ledger | `plugins/foundry-business/hooks/action-ledger.mjs` → `.foundry/audit/actions.jsonl` | Machine-written row for each outward or irreversible action, actor taken from the hook input (`fact-0013`). Records only, never gates | Rows carry no reference to the piece of work that caused them |
-| K8 | Approvals | `.foundry/approvals.json`, read by `plugins/foundry-core/hooks/connector-gate.mjs` and `lib/outward-tools.mjs` | Under `scale: enterprise`, a Tier 2 connector call needs an attestation naming a preparer and a different approver. The file is a protected switchboard path (`lib/switchboard-write.mjs`) | It attests one tool call class. It is "a record, not authentication" (ROADMAP M17 progress note). It does not cover decisions that are not connector calls |
-| K9 | Scale profiles | `profiles/scales.json`, `plugins/foundry-core/lib/scales.mjs`, `foundry profile <ctx> --scale solo\|sme\|enterprise` | Eight dimensions. One is `enforced` today (`tier2Actions`); seven are `resolved` for consumer milestones not yet built. Unset resolves to `solo` | No dimension describes which coordination steps a scale runs or skips |
-| K10 | Review-due sweep | `plugins/foundry-business/scripts/review-due.mjs` | Scans the blackboard, `docs/adr`, memory facts and pending ledger rows for promised dates that have passed; exit 0, 1 or 2; lists undated parked items separately | It groups by source file, not by piece of work, and it is run by hand or by the `review-decisions` skill |
-| K11 | Fleet lint | `plugins/foundry-business/scripts/fleet-lint.mjs`, skill `audit-agent-fleet` | Measures roster drift, dormancy markers, discarded frontmatter keys, uniform tool grants | It lints role text. It does not read how often a role was dispatched |
-| K12 | Usage and budgets | `plugins/foundry-core/lib/usage.mjs`, `lib/token-budgets.mjs`, `foundry usage ingest <file> [--wave n] [--workflow n]`, `foundry tokens`, MCP `token_report`, `foundry-economics:ai-spend-report` | `usage` and `model_switch` events in `.foundry/metrics/events.jsonl`; figures labelled `estimated` or `measured`; `tokenBudgets` per wave or workflow in `warn` mode only (`stop` is rejected as unenforceable) | Budgets and reports are keyed by wave or workflow. Nothing aggregates a request that spans several waves |
-| K13 | Subagent return metric | `plugins/foundry-core/hooks/subagent-firewall.mjs` | Writes `{kind: "subagent_return", agent, tokens}` for every subagent stop | No turn count, cap or stop reason (ROADMAP M101). No reader computes per-role usage from it |
-| K14 | Model registry and classes | `plugins/foundry-core/data/models.json`, `data/agent-classes.json`, `foundry models audit` | Each agent mapped to one of four work classes; declared model and effort audited against it | Staffing a piece of work does not consult it |
-| K15 | Connector gate and outward tool classes | `plugins/foundry-core/hooks/connector-gate.mjs`, `data/outward-tools.json` | `ask` (a denial in headless mode, `fact-0021`) on every outward `mcp__` tool call; unknown names are treated as outward | — |
-| K16 | Check runner and `check-result.v1` | `plugins/foundry-core/lib/checks.mjs`, `schemas/check-result.v1.schema.json`, `foundry packs check <ref>` | A check exits 0 (clean), 1 (failed) or 2 (could not measure) and leaves a `check-result.v1` | — |
-| K17 | Role-fleet design | `plugins/foundry-business/agents/fleet-architect.md`, skill `design-role-fleet` | Derives roles from work that exists; gives each a write perimeter, an escalation target and, when dormant, a falsifiable wake-up trigger | Applies to a user's own fleet. Foundry's own 81 agents carry no usage signal |
-| K18 | Decision review | `plugins/foundry-business/agents/decision-steward.md`, skill `review-decisions` | A decision carries what must become true, the command that measures it and a review date; the sweep finds the overdue ones | It records decisions already taken. It is not a queue of decisions waiting for the human |
-| K19 | Verdict-bearing output contracts | the `## Output contract` section of each `plugins/*/agents/*.md` | Read from the whole section of each agent file, up to the next heading: 29 of 81 agents name `review.v1` (`verdict`: `pass`, `pass-with-comments`, `block`); 6 name `compliance-check.v1` and no review (the five of `foundry-legal`, plus `funding-analyst`); 10 name `finding.v1` and neither of those; 36 name only contracts that carry no verdict (`adr.v1`, `plan.v1`, `risk.v1`, `estimate.v1`, `fact.v1`, a handoff, a runbook file) | A review chain cannot be read mechanically from 46 of 81 agents today. Reviewers named by a playbook gate (`test-strategist` emits `plan.v1`, `security-architect` emits `risk.v1`) cannot state "pass" in their own contract |
+| K5 | Governed memory | `plugins/emberdoor-core/skills/memory/`, `agents/memory-curator.md`, `fact.v1`, `.emberdoor/memory/INDEX.md` | Facts with type, scope, confidence, source, optional `expires`; correction candidates reported at session start (`hooks/session-start.mjs`) | Nothing ties a fact to the piece of work that produced it, and nothing asks for capture when work ends |
+| K6 | Runbooks | `.emberdoor/runbooks/*.md`, `agents/runbook-author.md`, MCP `runbook_list` / `runbook_get` | Four runbooks in this repository; `prompt-context.mjs` matches prompts against their triggers | Same as K5: capture is voluntary |
+| K7 | Action ledger | `plugins/emberdoor-business/hooks/action-ledger.mjs` → `.emberdoor/audit/actions.jsonl` | Machine-written row for each outward or irreversible action, actor taken from the hook input (`fact-0013`). Records only, never gates | Rows carry no reference to the piece of work that caused them |
+| K8 | Approvals | `.emberdoor/approvals.json`, read by `plugins/emberdoor-core/hooks/connector-gate.mjs` and `lib/outward-tools.mjs` | Under `scale: enterprise`, a Tier 2 connector call needs an attestation naming a preparer and a different approver. The file is a protected switchboard path (`lib/switchboard-write.mjs`) | It attests one tool call class. It is "a record, not authentication" (ROADMAP M17 progress note). It does not cover decisions that are not connector calls |
+| K9 | Scale profiles | `profiles/scales.json`, `plugins/emberdoor-core/lib/scales.mjs`, `emberdoor profile <ctx> --scale solo\|sme\|enterprise` | Eight dimensions. One is `enforced` today (`tier2Actions`); seven are `resolved` for consumer milestones not yet built. Unset resolves to `solo` | No dimension describes which coordination steps a scale runs or skips |
+| K10 | Review-due sweep | `plugins/emberdoor-business/scripts/review-due.mjs` | Scans the blackboard, `docs/adr`, memory facts and pending ledger rows for promised dates that have passed; exit 0, 1 or 2; lists undated parked items separately | It groups by source file, not by piece of work, and it is run by hand or by the `review-decisions` skill |
+| K11 | Fleet lint | `plugins/emberdoor-business/scripts/fleet-lint.mjs`, skill `audit-agent-fleet` | Measures roster drift, dormancy markers, discarded frontmatter keys, uniform tool grants | It lints role text. It does not read how often a role was dispatched |
+| K12 | Usage and budgets | `plugins/emberdoor-core/lib/usage.mjs`, `lib/token-budgets.mjs`, `emberdoor usage ingest <file> [--wave n] [--workflow n]`, `emberdoor tokens`, MCP `token_report`, `emberdoor-economics:ai-spend-report` | `usage` and `model_switch` events in `.emberdoor/metrics/events.jsonl`; figures labelled `estimated` or `measured`; `tokenBudgets` per wave or workflow in `warn` mode only (`stop` is rejected as unenforceable) | Budgets and reports are keyed by wave or workflow. Nothing aggregates a request that spans several waves |
+| K13 | Subagent return metric | `plugins/emberdoor-core/hooks/subagent-firewall.mjs` | Writes `{kind: "subagent_return", agent, tokens}` for every subagent stop | No turn count, cap or stop reason (ROADMAP M101). No reader computes per-role usage from it |
+| K14 | Model registry and classes | `plugins/emberdoor-core/data/models.json`, `data/agent-classes.json`, `emberdoor models audit` | Each agent mapped to one of four work classes; declared model and effort audited against it | Staffing a piece of work does not consult it |
+| K15 | Connector gate and outward tool classes | `plugins/emberdoor-core/hooks/connector-gate.mjs`, `data/outward-tools.json` | `ask` (a denial in headless mode, `fact-0021`) on every outward `mcp__` tool call; unknown names are treated as outward | — |
+| K16 | Check runner and `check-result.v1` | `plugins/emberdoor-core/lib/checks.mjs`, `schemas/check-result.v1.schema.json`, `emberdoor packs check <ref>` | A check exits 0 (clean), 1 (failed) or 2 (could not measure) and leaves a `check-result.v1` | — |
+| K17 | Role-fleet design | `plugins/emberdoor-business/agents/fleet-architect.md`, skill `design-role-fleet` | Derives roles from work that exists; gives each a write perimeter, an escalation target and, when dormant, a falsifiable wake-up trigger | Applies to a user's own fleet. Emberdoor's own 81 agents carry no usage signal |
+| K18 | Decision review | `plugins/emberdoor-business/agents/decision-steward.md`, skill `review-decisions` | A decision carries what must become true, the command that measures it and a review date; the sweep finds the overdue ones | It records decisions already taken. It is not a queue of decisions waiting for the human |
+| K19 | Verdict-bearing output contracts | the `## Output contract` section of each `plugins/*/agents/*.md` | Read from the whole section of each agent file, up to the next heading: 29 of 81 agents name `review.v1` (`verdict`: `pass`, `pass-with-comments`, `block`); 6 name `compliance-check.v1` and no review (the five of `emberdoor-legal`, plus `funding-analyst`); 10 name `finding.v1` and neither of those; 36 name only contracts that carry no verdict (`adr.v1`, `plan.v1`, `risk.v1`, `estimate.v1`, `fact.v1`, a handoff, a runbook file) | A review chain cannot be read mechanically from 46 of 81 agents today. Reviewers named by a playbook gate (`test-strategist` emits `plan.v1`, `security-architect` emits `risk.v1`) cannot state "pass" in their own contract |
 
 ### 5.3 What the roadmap already plans in this area
 
 | Milestone | Planned mechanism | Relation to this document |
 |---|---|---|
-| M15 | `signal.v1` (a question for another domain's owner, at most 3 per run, dispositioned at wave end) and `change-impact.v1` (a manifest of the department artefacts a deliberate change must touch), with `data/change-links.json` from the ROADMAP §6 matrix | Not on this branch: `plugins/foundry-core/schemas/` holds neither schema. The operating model consumes both and adds nothing to them |
+| M15 | `signal.v1` (a question for another domain's owner, at most 3 per run, dispositioned at wave end) and `change-impact.v1` (a manifest of the department artefacts a deliberate change must touch), with `data/change-links.json` from the ROADMAP §6 matrix | Not on this branch: `plugins/emberdoor-core/schemas/` holds neither schema. The operating model consumes both and adds nothing to them |
 | M16, M17 | Scale profiles and connector tiers | Landed (K8, K9, K15) |
 | M34 | `engagement.v1`: the machine-readable Rules of Engagement for offensive security work, with a fail-closed gate | **The name is taken.** A consulting engagement record needs a different contract id (§6.2, question Q1) |
-| M66 | `foundry-office`: a record-only event stream with two renderers, one room per plugin; revision 2e adds panels for gates, tokens, memory and handoff state, and "the user is told when an agent needs them" (REQ-ECCP-020 to -026) | The engagement dashboard is specified as a panel over the same stream plus a command-line view that works with the plugin disabled (§6.7) |
+| M66 | `emberdoor-office`: a record-only event stream with two renderers, one room per plugin; revision 2e adds panels for gates, tokens, memory and handoff state, and "the user is told when an agent needs them" (REQ-ECCP-020 to -026) | The engagement dashboard is specified as a panel over the same stream plus a command-line view that works with the plugin disabled (§6.7) |
 | M69 | Measured token accounting and budgets | Landed in part (K12). Per-request aggregation is added here |
-| M72, M73 | Integrated management system records in `.foundry/ims/` (elements I1 to I9 of ROADMAP §4.14.2) and the flow register | Internal audit with a check that the auditor does not own the audited area (I7), management review (I8) and the nonconformity log as tracker items (I9) already have a planned home, for an organisation that adopts a management-system standard. This document does not create a second one: its conformance audit measures the operating model itself (REQ-CONS-ORG-034), and a recurring cause it finds is raised as an I9 nonconformity where M72 is installed (REQ-CONS-ORG-030) |
+| M72, M73 | Integrated management system records in `.emberdoor/ims/` (elements I1 to I9 of ROADMAP §4.14.2) and the flow register | Internal audit with a check that the auditor does not own the audited area (I7), management review (I8) and the nonconformity log as tracker items (I9) already have a planned home, for an organisation that adopts a management-system standard. This document does not create a second one: its conformance audit measures the operating model itself (REQ-CONS-ORG-034), and a recurring cause it finds is raised as an I9 nonconformity where M72 is installed (REQ-CONS-ORG-030) |
 | M80, M94, M95, M102 | Certification readiness; verification receipts; configuration layers with team locks (decision D29); learning inside the one memory model | Read for this document. M94 supplies one gate predicate (REQ-CONS-ORG-017); M95 is where the project files of §6 that can loosen a control belong (REQ-CONS-ORG-047); M102 is the planned home of learning (§4.2, OM-35 and OM-45); M80 is why OM-72 is out of reach and not a gap |
 | M100, M101 | Gate telemetry; stop reasons, checkpoints, salvage, `loop.v1` | Durable-output rate per wave is the delivery-risk measure reused in §6.8 |
 | M103 | Catalogue quality gates, including measured department routing (REQ-K410B-001, `routes.json`) | Department selection in §6.3 reads the same index and does not duplicate it |
@@ -536,10 +536,10 @@ question Q2.
 | `fact-0013` | Agents asked to write their own trace produced 168 rows in three days and then nothing; 0 of 1,146 commits carried the required role line | Everything that can be observed (who worked, what was produced, what it cost, who reviewed) is computed from hook events, blackboard files and the ledger. It is never typed into a record by an agent |
 | `fact-0019` | 121 role files, 47 dormant, a protocol change that needed 121 edits and got 0, a validator with 621 violations on its only run | A capability becomes a check, a contract or a hook before it becomes an agent. Two new agents are proposed in this document, each with a usage signal and a dormancy rule; every other role is reused |
 
-## 6. Foundry's operating model for a personal project
+## 6. Emberdoor's operating model for a personal project
 
 This section is the design, written as requirements. It reads §3 (what firms publish) and §4 (the
-inventory) for the *what*, and §5 (what Foundry already has) for the *how*. Every requirement
+inventory) for the *what*, and §5 (what Emberdoor already has) for the *how*. Every requirement
 names the inventory rows it answers, so that a row with no requirement is a deliberate gap (§4.3).
 
 ### 6.0 Vocabulary
@@ -551,9 +551,9 @@ document.
 | Term | Meaning here | Why this word |
 |---|---|---|
 | **client** | The person who makes the request. In a personal project the client, the person who approves and the person who pays for the tokens are the same person | Firms separate the three; §6.10 says what collapses when they are one |
-| **mandate** | One piece of work the client has asked Foundry's departments to carry out together: a request, a scope, the departments involved, an optional budget, and a lifecycle from proposed to closed or declined. Firms call this an *engagement*, a *project*, a *case* or a *study* (§3.2) | `engagement.v1` is reserved by ROADMAP §4.6 (M34) for the Rules of Engagement of offensive security work, with a fail-closed gate and a configuration key `engagementGate`. Phase 2's shared rule is that a glossary collision gets a qualified name ("general ledger", "sales pipeline", "support ticket"). The proposed contract id is `mandate.v1` (question Q1) |
-| **department** | A Foundry plugin with one recognisable owner, as ROADMAP §3.1 defines it. An agent belongs to the department of its plugin | The directory in §7 lists them |
-| **sign-off** | An artifact in a **verdict-bearing contract** (`review.v1` with `verdict` `pass` or `pass-with-comments`, or `compliance-check.v1` with `status` `compliant` or `not-applicable`), produced inside the mandate by a reviewer that is eligible (§6.5) | Firms use "review", "approval" and "sign-off" loosely; here it is something a command can read. 35 of Foundry's 81 agents declare a verdict-bearing output contract (§5.2, K19), which REQ-CONS-ORG-013 addresses |
+| **mandate** | One piece of work the client has asked Emberdoor's departments to carry out together: a request, a scope, the departments involved, an optional budget, and a lifecycle from proposed to closed or declined. Firms call this an *engagement*, a *project*, a *case* or a *study* (§3.2) | `engagement.v1` is reserved by ROADMAP §4.6 (M34) for the Rules of Engagement of offensive security work, with a fail-closed gate and a configuration key `engagementGate`. Phase 2's shared rule is that a glossary collision gets a qualified name ("general ledger", "sales pipeline", "support ticket"). The proposed contract id is `mandate.v1` (question Q1) |
+| **department** | An Emberdoor plugin with one recognisable owner, as ROADMAP §3.1 defines it. An agent belongs to the department of its plugin | The directory in §7 lists them |
+| **sign-off** | An artifact in a **verdict-bearing contract** (`review.v1` with `verdict` `pass` or `pass-with-comments`, or `compliance-check.v1` with `status` `compliant` or `not-applicable`), produced inside the mandate by a reviewer that is eligible (§6.5) | Firms use "review", "approval" and "sign-off" loosely; here it is something a command can read. 35 of Emberdoor's 81 agents declare a verdict-bearing output contract (§5.2, K19), which REQ-CONS-ORG-013 addresses |
 
 Two further words carry their ordinary meaning and are restricted on purpose. A **stage** is a
 named step of a mandate; it is also the suffix of a blackboard wave id (REQ-CONS-ORG-007). A
@@ -562,7 +562,7 @@ review); §6.10 states which ones a scale runs.
 
 ### 6.1 Story map
 
-The backbone is in the order the client experiences it, not the order Foundry would build it.
+The backbone is in the order the client experiences it, not the order Emberdoor would build it.
 
 ```
 Backbone :  Ask  →  Agree  →  Staff  →  Deliver  →  Review  →  Decide  →  Accept  →  Learn
@@ -570,16 +570,16 @@ Backbone :  Ask  →  Agree  →  Staff  →  Deliver  →  Review  →  Decide 
 
 | Activity | What the client does | Walking skeleton (thinnest slice through every activity) | Below the line (later) |
 |---|---|---|---|
-| **Ask** | States what they want | `foundry mandate open` records the request as a `mandate.v1` in state `proposed`, with any regulated class it touches (001, 002, 036) | Intake conditions evaluated on the plan (003); `engagement-lead` (039) |
-| **Agree** | Confirms scope, departments and budget, or declines | `foundry mandate accept <id>` is a human action and moves the record to `accepted` (002, 018, 020) | Acceptance check against the directory (004); token budget (025) |
+| **Ask** | States what they want | `emberdoor mandate open` records the request as a `mandate.v1` in state `proposed`, with any regulated class it touches (001, 002, 036) | Intake conditions evaluated on the plan (003); `engagement-lead` (039) |
+| **Agree** | Confirms scope, departments and budget, or declines | `emberdoor mandate accept <id>` is a human action and moves the record to `accepted` (002, 018, 020) | Acceptance check against the directory (004); token budget (025) |
 | **Staff** | Sees which departments and roles will work | The mandate lists department ids that resolve in `departments.json` (005); each role has a stated reason and a usage count (033) | Computed staffing proposal (006) |
 | **Deliver** | Watches work move between departments | Waves named `<mandateId>.<stage>`; handoffs stay `handoff.v2` with no new field (007, 008) | Addressee resolution (009); reply linkage (011); signals (012) |
-| **Review** | Sees who checked what | `foundry mandate check <id>` reports required sign-offs present, missing or blocked (013, 014); a regulated deliverable carries its notice (037) | Reviewer independence (015); independent quality review (016); executable playbook gates (017) |
-| **Decide** | Answers the questions only a human may answer | `foundry decisions` lists what waits for the client; one line at session start (018, 019) | Waivers with expiry (021) |
-| **Accept** | Accepts the result or sends it back | `foundry mandate close <id>` is a human action, refuses while a required sign-off or a client decision is open, and leaves a snapshot (027); `foundry mandate status` shows the state at any time (022) | Office panel (023); cost per mandate (024); budget (025); indicators (026) |
-| **Learn** | Finds the lesson next time without asking | Closing records what was captured, or the reason nothing was (028); `foundry mandate audit` measures whether the protocol is followed (034) | Outcome review at a date (029); recurring causes (030) |
+| **Review** | Sees who checked what | `emberdoor mandate check <id>` reports required sign-offs present, missing or blocked (013, 014); a regulated deliverable carries its notice (037) | Reviewer independence (015); independent quality review (016); executable playbook gates (017) |
+| **Decide** | Answers the questions only a human may answer | `emberdoor decisions` lists what waits for the client; one line at session start (018, 019) | Waivers with expiry (021) |
+| **Accept** | Accepts the result or sends it back | `emberdoor mandate close <id>` is a human action, refuses while a required sign-off or a client decision is open, and leaves a snapshot (027); `emberdoor mandate status` shows the state at any time (022) | Office panel (023); cost per mandate (024); budget (025); indicators (026) |
+| **Learn** | Finds the lesson next time without asking | Closing records what was captured, or the reason nothing was (028); `emberdoor mandate audit` measures whether the protocol is followed (034) | Outcome review at a date (029); recurring causes (030) |
 
-A release that completed **Deliver** in full and none of the others would be what Foundry is
+A release that completed **Deliver** in full and none of the others would be what Emberdoor is
 today (§5.2). The walking skeleton is the set of requirements marked `must` in §11.1; it also
 carries the ceremony profile (031) and the two constraints (008, 042), which belong to no single
 activity.
@@ -596,8 +596,8 @@ activity.
 - **User problem.** A wave directory on the blackboard is not linked to a request, an owner or a
   budget (K2). When a request spans four waves and three departments, nothing in the tree says
   they belong together, so nothing can report their state, cost or outstanding reviews as one.
-- **Requirement.** Foundry adds a contract `mandate.v1`
-  (`plugins/foundry-core/schemas/mandate.v1.schema.json`).
+- **Requirement.** Emberdoor adds a contract `mandate.v1`
+  (`plugins/emberdoor-core/schemas/mandate.v1.schema.json`).
   - **Required, eight fields:** `schema`, `producedBy`, `id` (pattern `^mnd-[0-9]{4,}$`), `title`
     (120 characters or fewer), `request` (the client's request in the client's words, 1,200
     characters or fewer), `status` (`proposed`, `accepted`, `on-hold`, `closed` or `declined`),
@@ -611,41 +611,41 @@ activity.
     open, which sign-offs exist, how long it took. Each of those is computed from records a hook or
     a tool already writes (REQ-CONS-ORG-022, -024). An agent is never asked to type them
     (`fact-0013`).
-  - **Storage.** `.foundry/mandates/<id>.json`, tracked by git, like `.foundry/audit/` and the
-    planned `.foundry/ims/` (decision D19). It is a record, not a fifth memory tier (`AUTHORING.md`
+  - **Storage.** `.emberdoor/mandates/<id>.json`, tracked by git, like `.emberdoor/audit/` and the
+    planned `.emberdoor/ims/` (decision D19). It is a record, not a fifth memory tier (`AUTHORING.md`
     §3): nothing injects it into context.
-  - **Cross-field rules** live in `plugins/foundry-core/lib/mandate.mjs` `mandateProblems()`,
+  - **Cross-field rules** live in `plugins/emberdoor-core/lib/mandate.mjs` `mandateProblems()`,
     because the kernel validator has no conditional keywords (ROADMAP §4.1, spike answer 3):
     `declined` and `on-hold` need `reason`; `closed` needs `closed`; `closed` is never earlier than
     `opened`.
 - **Configuration surface.** None. The record's shape is not configurable.
 - **Acceptance criteria.**
-  1. Given the fixture `plugins/foundry-core/test/fixtures/mandate/valid-required-only.json`, which
+  1. Given the fixture `plugins/emberdoor-core/test/fixtures/mandate/valid-required-only.json`, which
      holds exactly the eight required fields, when
-     `node plugins/foundry-core/bin/foundry.mjs validate mandate.v1 <file>` runs, then it exits 0.
+     `node plugins/emberdoor-core/bin/emberdoor.mjs validate mandate.v1 <file>` runs, then it exits 0.
   2. Given the same fixture with `departments` set to an empty array, when the same command runs,
      then it exits 1 and the output names `departments`.
   3. Given a fixture whose `request` is 1,200 characters, when it is validated, then it exits 0;
      given 1,201 characters, then it exits 1 and names `request`.
   4. Given a fixture with `status: "declined"` and no `reason`, when
-     `node --test plugins/foundry-core/test/mandate.test.mjs` runs, then `mandateProblems()` returns
+     `node --test plugins/emberdoor-core/test/mandate.test.mjs` runs, then `mandateProblems()` returns
      exactly one problem naming `reason`.
   5. Given the schema file, when the same test counts its `required` array, then the count is 8, and
      the test fails if a later edit raises it (REQ-CONS-ORG-008).
-- **Home.** `foundry-core`. **Depends on:** nothing. **Contract added:** `mandate.v1`, with its
+- **Home.** `emberdoor-core`. **Depends on:** nothing. **Contract added:** `mandate.v1`, with its
   row in ROADMAP §4.11 and its usage evidence (one real mandate carried to closure on an external
   project) in the same patch.
 
-#### REQ-CONS-ORG-002 · Mandate status changes only through `foundry mandate`, with the human verbs gated
+#### REQ-CONS-ORG-002 · Mandate status changes only through `emberdoor mandate`, with the human verbs gated
 
 - **Kind, priority, owner.** functional · must · the maintainer.
 - **Source rows.** OM-11, OM-15, OM-19, OM-24, OM-26; baseline K8.
 - **User story.** As a client, I want accepting, pausing, closing and declining a mandate to be
   things only I can do, so that no agent can decide on my behalf that work is agreed or finished.
 - **User problem.** In the audited fleet the decision record's "expected result" was written and
-  its outcome was not (17 of 272, `plugins/foundry-business/references/evidence.md`). A status that
+  its outcome was not (17 of 272, `plugins/emberdoor-business/references/evidence.md`). A status that
   an agent may edit freely drifts the same way.
-- **Requirement.** `foundry mandate <verb> <id>` is the only writer of `status` and `history[]`.
+- **Requirement.** `emberdoor mandate <verb> <id>` is the only writer of `status` and `history[]`.
   - **Verbs and transitions:** `open` (creates `proposed`, assigns the next id); `accept`
     (`proposed` → `accepted`); `hold` (`accepted` → `on-hold`, needs `--reason`); `resume`
     (`on-hold` → `accepted`); `close` (`accepted` or `on-hold` → `closed`); `decline`
@@ -654,79 +654,79 @@ activity.
   - **Ids.** `open` assigns `mnd-NNNN` as the highest existing number plus one. An id is never
     reused, including after a decline.
   - **What `accept` records.** The current commit, in `history[]`, so that later checks can list
-    what changed since acceptance; and the mandate id in `.foundry/mandates/.active` (not
+    what changed since acceptance; and the mandate id in `.emberdoor/mandates/.active` (not
     tracked), removed by `hold` and `close`, so that hooks can tell which mandate is being worked.
   - **Human verbs.** `accept`, `close` and `decline` are decisions of the client. When an agent
     runs one, `guard-bash` returns `ask`, with a reason that names the mandate, its departments and
     its budget; in headless mode the runtime turns `ask` into a denial (`fact-0021`), and the reason
     says how the client confirms. `open`, `hold` and `resume` are not gated.
-  - **Direct edits.** `.foundry/mandates/*.json` joins the default `protectedPaths`, so
+  - **Direct edits.** `.emberdoor/mandates/*.json` joins the default `protectedPaths`, so
     `guard-write` escalates a `Write` or `Edit` of a mandate file exactly as it does for a
     protected path today (the guard works on paths, not on fields). The optional descriptive
-    fields are changed through `foundry mandate set <id> <field> <value>`, which refuses `status`
+    fields are changed through `emberdoor mandate set <id> <field> <value>`, which refuses `status`
     and `history`.
 - **Configuration surface.** `mandate.humanVerbs` (the list of gated verbs; removing one is
-  recorded in the action ledger and reported by `foundry doctor`, following decision D1's rule that
+  recorded in the action ledger and reported by `emberdoor doctor`, following decision D1's rule that
   disabling a control is never silent).
 - **Acceptance criteria.**
-  1. Given a mandate in `proposed`, when `foundry mandate accept mnd-0001` runs from a terminal,
+  1. Given a mandate in `proposed`, when `emberdoor mandate accept mnd-0001` runs from a terminal,
      then the file reads `status: "accepted"` and `history[]` gains one row with `from: "proposed"`.
-  2. Given a mandate in `proposed`, when `foundry mandate close mnd-0001` runs, then it exits 1 and
+  2. Given a mandate in `proposed`, when `emberdoor mandate close mnd-0001` runs, then it exits 1 and
      the output contains `proposed`.
   3. Given a fixture `PreToolUse` payload whose Bash command is
-     `node plugins/foundry-core/bin/foundry.mjs mandate accept mnd-0001`, when it is piped into
-     `plugins/foundry-core/hooks/guard-bash.mjs`, then the decision is `ask` and the reason contains
+     `node plugins/emberdoor-core/bin/emberdoor.mjs mandate accept mnd-0001`, when it is piped into
+     `plugins/emberdoor-core/hooks/guard-bash.mjs`, then the decision is `ask` and the reason contains
      `mnd-0001`.
   4. Given the same payload with the verb `hold`, when it is piped into the hook, then the hook
      returns no decision.
-  5. Given mandates `mnd-0001` (declined) and `mnd-0002`, when `foundry mandate open` runs, then
+  5. Given mandates `mnd-0001` (declined) and `mnd-0002`, when `emberdoor mandate open` runs, then
      the new id is `mnd-0003`.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-001.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-001.
 - **Open point.** What `ask` does under `bypassPermissions` was not measured in the M17 spike
   (ROADMAP M17, spike notes). Question Q3.
 
 #### REQ-CONS-ORG-003 · Intake conditions decide whether a request is proposed as a mandate
 
 - **Kind, priority, owner.** functional · should · the maintainer. (Without it a mandate is
-  opened by hand with `foundry mandate open`, which is enough for the walking skeleton.)
+  opened by hand with `emberdoor mandate open`, which is enough for the walking skeleton.)
 - **Source rows.** OM-10, OM-77; baseline K3.
 - **User story.** As a client with a one-step request, I want no record, no prompt and no extra
   tokens, so that coordination is paid for only when there is something to coordinate.
-- **User problem.** `foundry-orchestrator` already says "orchestration has a real token cost, and
+- **User problem.** `emberdoor-orchestrator` already says "orchestration has a real token cost, and
   paying it for a one-step task is a defect". A mandate opened for every prompt would repeat the
   audited fleet's mistake in a new form: a ritual that is skipped within days.
 - **Requirement.** A mandate is proposed when at least one **intake condition** holds, and only
-  then. The conditions are data (`plugins/foundry-core/data/mandate-intake.json`), each one
+  then. The conditions are data (`plugins/emberdoor-core/data/mandate-intake.json`), each one
   observable:
   1. the plan for the request (`plan.v1`) names agents from two or more departments;
   2. the plan contains a task whose action class is outward or irreversible
-     (`plugins/foundry-core/data/outward-tools.json`, the action-ledger classes);
+     (`plugins/emberdoor-core/data/outward-tools.json`, the action-ledger classes);
   3. the request touches a regulated class (REQ-CONS-ORG-036);
   4. the client asks for one.
 
   The `orchestrate` skill evaluates the conditions after it has a plan and before it dispatches
-  the first wave, by running `foundry mandate needed <plan.json>` (exit 0: none holds; exit 1: at
+  the first wave, by running `emberdoor mandate needed <plan.json>` (exit 0: none holds; exit 1: at
   least one holds, each named; exit 2: the plan cannot be read). With exit 0 the skill proceeds
-  exactly as today. **The backstop is a sweep, not the skill:** `foundry mandate audit`
+  exactly as today. **The backstop is a sweep, not the skill:** `emberdoor mandate audit`
   (REQ-CONS-ORG-034) lists plans on the blackboard that meet a condition and belong to no mandate.
 - **Configuration surface.** `mandate.intake` (`off`, `suggest` or `require`; default `suggest`):
   with `off` the command is never run; with `suggest` exit 1 prints one line and continues; with
   `require` the skill stops and opens the mandate first. Per-condition switches in the data file.
 - **Acceptance criteria.**
   1. Given a fixture `plan.v1` whose tasks name `spring-engineer` only, when
-     `foundry mandate needed <plan>` runs, then it exits 0 and prints nothing.
+     `emberdoor mandate needed <plan>` runs, then it exits 0 and prints nothing.
   2. Given a fixture plan naming `spring-engineer` and `privacy-engineer`, when the command runs,
-     then it exits 1 and the output names condition 1 and the departments `foundry-dev` and
-     `foundry-legal`.
+     then it exits 1 and the output names condition 1 and the departments `emberdoor-dev` and
+     `emberdoor-legal`.
   3. Given a fixture plan whose only task is a deploy by one agent, when the command runs, then it
      exits 1 and names condition 2.
   4. Given an unreadable plan path, when the command runs, then it exits 2.
   5. Given `mandate.intake: "off"`, when the `orchestrate` skill's own test replays a
      two-department plan, then no mandate file is created and no line is printed.
-- **Home.** `foundry-core` (command and data), `skills/orchestrate` (one step). **Depends on:**
+- **Home.** `emberdoor-core` (command and data), `skills/orchestrate` (one step). **Depends on:**
   REQ-CONS-ORG-001, -005.
 
-#### REQ-CONS-ORG-004 · Acceptance is checked against what Foundry can actually do
+#### REQ-CONS-ORG-004 · Acceptance is checked against what Emberdoor can actually do
 
 - **Kind, priority, owner.** functional · should · the maintainer.
 - **Source rows.** OM-11, OM-12, OM-14.
@@ -734,9 +734,9 @@ activity.
   installed department can do, so that I do not discover the gap at delivery.
 - **User problem.** Firms run an acceptance step before committing (§3.2, step 2) that asks
   whether the firm has the competence and capacity and whether anything bars it from the work. The
-  Foundry equivalent is concrete: a department may be planned and not built, built and not enabled,
+  Emberdoor equivalent is concrete: a department may be planned and not built, built and not enabled,
   or the work may be of a kind no coding agent can perform (§9).
-- **Requirement.** `foundry mandate check <id> --stage acceptance` reports, for the mandate's
+- **Requirement.** `emberdoor mandate check <id> --stage acceptance` reports, for the mandate's
   `departments` and `boundary`:
   - each department whose directory status is `planned` or `proposed`, with its milestone;
   - each department whose plugin is installed but not enabled in this project;
@@ -745,20 +745,20 @@ activity.
 
   It writes one `check-result.v1` and exits 0 (every department shipped and enabled, or every gap
   listed in `scope.out`), 1 (a gap not listed in `scope.out`) or 2 (the directory or the mandate
-  cannot be read). `foundry mandate accept` runs it and includes its result in the `ask` reason; it
+  cannot be read). `emberdoor mandate accept` runs it and includes its result in the `ask` reason; it
   does not refuse on exit 1, because accepting a reduced scope is the client's decision.
 - **Configuration surface.** `mandate.acceptanceCheck` (`off`, `warn`, `gate`; default `warn`;
   with `gate`, `accept` exits 1 when the check exits 1).
 - **Acceptance criteria.**
-  1. Given a mandate listing `foundry-dev` and `foundry-accounting`, and a directory in which
-     `foundry-accounting` is `planned` (M18), when the check runs, then it exits 1 and the output
-     contains `foundry-accounting`, `planned` and `M18`.
-  2. Given the same mandate with a `scope.out` entry naming `foundry-accounting`, when the check
+  1. Given a mandate listing `emberdoor-dev` and `emberdoor-accounting`, and a directory in which
+     `emberdoor-accounting` is `planned` (M18), when the check runs, then it exits 1 and the output
+     contains `emberdoor-accounting`, `planned` and `M18`.
+  2. Given the same mandate with a `scope.out` entry naming `emberdoor-accounting`, when the check
      runs, then it exits 0.
   3. Given a mandate whose departments are all shipped and enabled, when the check runs, then it
      exits 0 and the `check-result.v1` has `status: "pass"`.
   4. Given a mandate file that does not parse, when the check runs, then it exits 2.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-001, -005, -036.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-001, -005, -036.
 
 ### 6.3 Departments: the directory and staffing
 
@@ -772,28 +772,28 @@ activity.
 - **User problem.** The plugin map lives in prose in ROADMAP §3. `handoff.v2.to` and
   `handoff.v2.unit` are free strings (K1). Nothing can answer "does this department exist here" by
   command.
-- **Requirement.** `plugins/foundry-core/data/departments.json` holds one row per department:
+- **Requirement.** `plugins/emberdoor-core/data/departments.json` holds one row per department:
   `id` (the plugin name), `owner` (the role label of ROADMAP §3.2 or §3.3), `line` (one of the six
   lines of §7), `status` (`shipped`, `planned` or `proposed`), `milestone` (for `planned`), `source`
   (for `proposed`: the research document that proposes it), `emits[]` and `accepts[]` (contract
-  ids), and `checkedOn`. The seed is §7.2 of this document. `foundry departments` prints it,
+  ids), and `checkedOn`. The seed is §7.2 of this document. `emberdoor departments` prints it,
   marking for the current project which shipped departments are enabled.
 - **Configuration surface.** None in the kernel file. A project may add its own departments (its
-  own `.claude/agents` fleet) in `.foundry/departments.json`, merged after the kernel rows; a
+  own `.claude/agents` fleet) in `.emberdoor/departments.json`, merged after the kernel rows; a
   project row cannot redefine a kernel id.
 - **Acceptance criteria.**
-  1. Given the repository tree, when `node --test plugins/foundry-core/test/departments.test.mjs`
+  1. Given the repository tree, when `node --test plugins/emberdoor-core/test/departments.test.mjs`
      runs, then it fails if a directory under `plugins/` has no row with `status: "shipped"`, or if
      a `shipped` row names a directory that does not exist.
   2. Given a row with `status: "planned"` and no `milestone`, when the test runs, then it fails and
      names the row.
   3. Given a row whose `emits[]` names a contract id with no file in
-     `plugins/foundry-core/schemas/` and no row in ROADMAP §4.11, when the test runs, then it fails.
-  4. Given a project file that redefines `foundry-dev`, when `foundry departments` runs, then it
+     `plugins/emberdoor-core/schemas/` and no row in ROADMAP §4.11, when the test runs, then it fails.
+  4. Given a project file that redefines `emberdoor-dev`, when `emberdoor departments` runs, then it
      exits 1 and names the collision.
-  5. Given the thirteen plugins of this commit, when `foundry departments --json` runs, then the
+  5. Given the thirteen plugins of this commit, when `emberdoor departments --json` runs, then the
      count of `shipped` rows is 13.
-- **Home.** `foundry-core`. **Depends on:** nothing.
+- **Home.** `emberdoor-core`. **Depends on:** nothing.
 
 #### REQ-CONS-ORG-006 · A staffing proposal is computed from the existing registries
 
@@ -802,10 +802,10 @@ activity.
 - **User story.** As a client, I want to see which roles would work on my mandate and why each was
   chosen, before any of them is dispatched.
 - **User problem.** A firm assigns the engagement leader from service-line leadership and draws
-  the team from a talent supply function and an internal market (§3.2, step 6). Foundry's equivalent facts are already data: which
+  the team from a talent supply function and an internal market (§3.2, step 6). Emberdoor's equivalent facts are already data: which
   agents are installed, which class each belongs to (`data/agent-classes.json`), which plugin is
   enabled. Today the orchestrator picks from its own context.
-- **Requirement.** `foundry mandate staff <id>` prints a proposal and writes nothing:
+- **Requirement.** `emberdoor mandate staff <id>` prints a proposal and writes nothing:
   - for each department of the mandate, the agents of that department installed in this project,
     each with its work class and declared model;
   - for each required sign-off (REQ-CONS-ORG-013), the reviewing department and the agents in it
@@ -815,22 +815,22 @@ activity.
     lists and the mandate does not.
 
   The `plan.v1` is still written by the orchestrator or the `orchestrate` skill, which may depart
-  from the proposal; a departure is visible because `foundry mandate check` compares the agents
+  from the proposal; a departure is visible because `emberdoor mandate check` compares the agents
   that actually produced artifacts with the directory.
 - **Configuration surface.** None beyond the directory and the sign-off matrix.
 - **Acceptance criteria.**
-  1. Given a mandate naming `foundry-legal` in a project where that plugin is disabled, when the
-     command runs, then `foundry-legal` appears under "not available" with the word `disabled`, and
+  1. Given a mandate naming `emberdoor-legal` in a project where that plugin is disabled, when the
+     command runs, then `emberdoor-legal` appears under "not available" with the word `disabled`, and
      under no other heading.
   2. Given a mandate whose sign-off matrix requires a security review, when the command runs, then
-     the proposal lists `foundry-dev` as reviewing department and names at least one eligible
+     the proposal lists `emberdoor-dev` as reviewing department and names at least one eligible
      agent.
-  3. Given a fixture manifest listing `foundry-legal` for a mandate that names only `foundry-dev`,
-     when the command runs, then it prints `foundry-legal` under "listed by the change manifest,
+  3. Given a fixture manifest listing `emberdoor-legal` for a mandate that names only `emberdoor-dev`,
+     when the command runs, then it prints `emberdoor-legal` under "listed by the change manifest,
      absent from the mandate" and exits 1.
   4. Given a project with M15 not installed, when the command runs, then the manifest section
      reads "could not measure: change-impact.v1 is not available" and the exit code is unaffected.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-005, -013; M15 for criterion 3; M103 when
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-005, -013; M15 for criterion 3; M103 when
   the routes index exists.
 
 ### 6.4 The cross-department protocol
@@ -839,28 +839,28 @@ activity.
 
 - **Kind, priority, owner.** functional · must · the maintainer.
 - **Source rows.** OM-17, OM-19, OM-50; baseline K2.
-- **User story.** As a client, I want Foundry to know which blackboard artifacts belong to my
+- **User story.** As a client, I want Emberdoor to know which blackboard artifacts belong to my
   mandate without any agent having to say so in each message.
 - **User problem.** Linking a message to its piece of work by a field the sender must fill is the
   design that failed 94.3% of the time (`fact-0016`).
 - **Requirement.** A wave that belongs to a mandate is named `<mandateId>.<stage>`, for example
   `mnd-0007.analysis`. The blackboard's `sanitize()` keeps the dot and the hyphen, so the directory
-  is `.foundry/blackboard/mnd-0007.analysis/`. Membership is derived from the prefix by every
+  is `.emberdoor/blackboard/mnd-0007.analysis/`. Membership is derived from the prefix by every
   command in this section; no artifact carries a mandate field. A `plan.v1` referenced by a
-  mandate's `plan` must use prefixed wave ids, and `foundry mandate check` reports a plan wave
+  mandate's `plan` must use prefixed wave ids, and `emberdoor mandate check` reports a plan wave
   without the prefix. A wave with no prefix belongs to no mandate and behaves exactly as today.
 - **Configuration surface.** None.
 - **Acceptance criteria.**
-  1. Given artifacts in `.foundry/blackboard/mnd-0007.analysis/` and `mnd-0007.build/`, and one in
-     `scratch-wave/`, when `foundry mandate status mnd-0007 --json` runs, then it lists the first
+  1. Given artifacts in `.emberdoor/blackboard/mnd-0007.analysis/` and `mnd-0007.build/`, and one in
+     `scratch-wave/`, when `emberdoor mandate status mnd-0007 --json` runs, then it lists the first
      two waves and not the third.
   2. Given a mandate whose `plan` contains a wave id `analysis` with no prefix, when
-     `foundry mandate check mnd-0007` runs, then it exits 1 and names the wave.
+     `emberdoor mandate check mnd-0007` runs, then it exits 1 and names the wave.
   3. Given mandates `mnd-0007` and `mnd-00070`, when status is requested for `mnd-0007`, then no
      wave of `mnd-00070` is listed (the match is on the id followed by a dot).
   4. Given no mandate at all, when the existing test suite
      (`node --test 'plugins/*/test/*.test.mjs'`) runs, then it passes unchanged.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-001.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-001.
 
 #### REQ-CONS-ORG-008 · The operating model adds no required field to any message contract
 
@@ -874,16 +874,16 @@ activity.
   (`producedBy`, `to`, `wave`, `status`, `artifacts`), from the file's location and modification
   time, or from hook events. Optional fields may be read when present and are never demanded.
 - **Acceptance criteria.**
-  1. Given the schema files, when `node --test plugins/foundry-core/test/mandate.test.mjs` runs,
+  1. Given the schema files, when `node --test plugins/emberdoor-core/test/mandate.test.mjs` runs,
      then it asserts that the `required` array of `handoff.v2` has exactly the seven members listed
      in §5.2 row K1, and fails otherwise.
   2. Given a fixture mandate whose handoffs carry none of `cc`, `unit`, `inReplyTo`, `reviewBy`,
-     `requestedAction`, `expectedOutput` and `assumptions`, when `foundry mandate status`,
-     `foundry mandate check` and `foundry mandate sweep` run, then none exits 2 and none reports a
+     `requestedAction`, `expectedOutput` and `assumptions`, when `emberdoor mandate status`,
+     `emberdoor mandate check` and `emberdoor mandate sweep` run, then none exits 2 and none reports a
      missing field as a failure.
   3. Given a fixture `handoff.v1` artifact (no `to`) inside a mandate's wave, when the three
      commands run, then the artifact is listed with addressee `unknown` and is not an error.
-- **Home.** `foundry-core`.
+- **Home.** `emberdoor-core`.
 
 #### REQ-CONS-ORG-009 · Addressees that resolve to nothing are reported
 
@@ -893,13 +893,13 @@ activity.
   here, so that it does not wait for a reader that will never come.
 - **Requirement.** For every `handoff.v2` in a mandate's waves, each entry of `to` is resolved
   against, in order: an installed agent name; a department id of the directory; the reserved names
-  `user` and `orchestrator`. `foundry mandate sweep <id>` lists each unresolved addressee with the
+  `user` and `orchestrator`. `emberdoor mandate sweep <id>` lists each unresolved addressee with the
   artifact path. The disposition follows the scale: reported and exit 0 under `solo`, exit 1 under
   `sme` and `enterprise`.
 - **Configuration surface.** `mandate.sweep.unresolvedAddressee` (`warn` or `gate`), defaulting
   from the scale as stated.
 - **Acceptance criteria.**
-  1. Given a handoff addressed to `privacy-engineer` in a project where `foundry-legal` is enabled,
+  1. Given a handoff addressed to `privacy-engineer` in a project where `emberdoor-legal` is enabled,
      when the sweep runs, then the addressee is listed as resolved.
   2. Given a handoff addressed to `tax-advisor`, which is neither an agent, a department nor a
      reserved name, when the sweep runs under `scale: sme`, then it exits 1 and prints the artifact
@@ -907,8 +907,8 @@ activity.
   3. Given the same handoff under `scale: solo`, when the sweep runs, then it prints the same line
      and exits 0.
   4. Given a handoff addressed to `user`, when the sweep runs, then it is resolved and appears in
-     `foundry decisions` (REQ-CONS-ORG-019).
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-005, -007.
+     `emberdoor decisions` (REQ-CONS-ORG-019).
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-005, -007.
 
 #### REQ-CONS-ORG-010 · Overdue parked handoffs are reported per mandate at session start
 
@@ -919,7 +919,7 @@ activity.
 - **User problem.** In the audited fleet 41 of 46 parked threads carried no review date and 1 of
   the 5 dated ones was ever closed. `review-due.mjs` exists (K10) and is run by hand.
 - **Requirement.**
-  - `foundry mandate sweep [<id>]` reads the same sources as `review-due.mjs` for the blackboard,
+  - `emberdoor mandate sweep [<id>]` reads the same sources as `review-due.mjs` for the blackboard,
     grouped by mandate: handoffs in `awaiting-reply`, `blocked` or `partial`, with the date promised
     (`reviewBy` when present) or, when undated, their age in days from the file's modification
     time.
@@ -928,15 +928,15 @@ activity.
   - Exit 0 (nothing overdue), 1 (something overdue), 2 (could not measure), with 2 winning over 1,
     as `review-due.mjs` already does.
   - **The driver.** `session-start.mjs` runs the sweep in count mode and prints at most one line,
-    `Mandates: <n> parked item(s) overdue in <m> mandate(s) — foundry mandate sweep`, and nothing
-    when the count is 0. `foundry doctor` carries the same line.
-  - `foundry mandate close` refuses while a parked item of that mandate is open (REQ-CONS-ORG-027).
+    `Mandates: <n> parked item(s) overdue in <m> mandate(s) — emberdoor mandate sweep`, and nothing
+    when the count is 0. `emberdoor doctor` carries the same line.
+  - `emberdoor mandate close` refuses while a parked item of that mandate is open (REQ-CONS-ORG-027).
 - **Configuration surface.** `mandate.sweep.undatedDays` (no default is proposed: question Q4;
   until it is set, undated items are listed and never overdue, which is the current behaviour of
   `review-due.mjs`); `mandate.sweep.atSessionStart` (default `true`).
 - **Acceptance criteria.**
   1. Given a handoff in `mnd-0007.build` with `status: "awaiting-reply"` and
-     `reviewBy: "2026-12-01"`, when `foundry mandate sweep mnd-0007 --on 2026-12-02` runs, then it
+     `reviewBy: "2026-12-01"`, when `emberdoor mandate sweep mnd-0007 --on 2026-12-02` runs, then it
      exits 1 and prints one overdue item with 1 day overdue.
   2. Given the same handoff, when the sweep runs with `--on 2026-12-01`, then it exits 0 (a review
      due today is not late).
@@ -945,9 +945,9 @@ activity.
   4. Given two overdue items in two mandates, when a fixture `SessionStart` payload is piped into
      `session-start.mjs`, then the output contains exactly one line beginning `Mandates:` with
      `2 parked item(s) overdue in 2 mandate(s)`.
-  5. Given no `.foundry/blackboard/` directory, when the sweep runs, then it exits 2.
-- **Home.** `foundry-core` (the mandate grouping needs no enabled vertical); the scanning rules
-  are shared with `plugins/foundry-business/scripts/review-due.mjs` by moving them to a kernel
+  5. Given no `.emberdoor/blackboard/` directory, when the sweep runs, then it exits 2.
+- **Home.** `emberdoor-core` (the mandate grouping needs no enabled vertical); the scanning rules
+  are shared with `plugins/emberdoor-business/scripts/review-due.mjs` by moving them to a kernel
   library that both import, so that there is one definition of "overdue".
   **Depends on:** REQ-CONS-ORG-007.
 
@@ -963,7 +963,7 @@ activity.
   present on a later artifact, it takes precedence and can mark `H` answered by a different
   producer. The sweep counts an answered handoff as closed. The rule and its limit (a later
   artifact by the same role about something else also closes `H`) are stated in the command's
-  help text, and `foundry mandate audit` reports how many closures came from each rule.
+  help text, and `emberdoor mandate audit` reports how many closures came from each rule.
 - **Acceptance criteria.**
   1. Given `H` (to `appsec-reviewer`, `awaiting-reply`) and a later `review.v1` produced by
      `appsec-reviewer` in the same mandate, when the sweep runs, then `H` is not listed as parked.
@@ -973,26 +973,26 @@ activity.
      parked.
   4. Given `H` and a later handoff by `spring-engineer` with `inReplyTo` naming `H`'s path, when
      the sweep runs, then `H` is closed and the audit attributes it to the `inReplyTo` rule.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-007, -010.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-007, -010.
 
 #### REQ-CONS-ORG-012 · Signals raised inside a mandate are dispositioned before it closes
 
 - **Kind, priority, owner.** functional · could · the maintainer.
 - **Source rows.** OM-51, OM-21.
 - **Requirement.** When M15 is installed, every `signal.v1` in a mandate's waves that the
-  orchestrator has not dispositioned is listed by `foundry mandate status` and counted by the
+  orchestrator has not dispositioned is listed by `emberdoor mandate status` and counted by the
   closure check (REQ-CONS-ORG-027). A signal with `urgency: "blocking"` is an open client decision
   when its suggested owner is a department the mandate does not include, because adding a
   department changes the agreed scope (decision point DP9, REQ-CONS-ORG-018).
 - **Acceptance criteria.**
-  1. Given a fixture mandate with one undispositioned `signal.v1`, when `foundry mandate close`
+  1. Given a fixture mandate with one undispositioned `signal.v1`, when `emberdoor mandate close`
      runs, then it exits 1 and names the signal's id.
-  2. Given a blocking signal whose `suggestedOwner` is `foundry-legal` in a mandate that lists only
-     `foundry-dev`, when `foundry decisions` runs, then the signal appears as a pending decision of
+  2. Given a blocking signal whose `suggestedOwner` is `emberdoor-legal` in a mandate that lists only
+     `emberdoor-dev`, when `emberdoor decisions` runs, then the signal appears as a pending decision of
      kind `scope-change`.
   3. Given a project without M15, when the closure check runs, then the signal line reads
      "could not measure: signal.v1 is not available" and does not fail the closure.
-- **Home.** `foundry-core`. **Depends on:** M15; REQ-CONS-ORG-018, -027.
+- **Home.** `emberdoor-core`. **Depends on:** M15; REQ-CONS-ORG-018, -027.
 
 ### 6.5 Review chains and quality gates between departments
 
@@ -1007,9 +1007,9 @@ about who may sign are REQ-CONS-ORG-015 and -016.
 - **User story.** As a client, I want to read in one file which department must review which kind
   of work, so that "was this checked by the right people" has an answer I can look up.
 - **User problem.** Firms publish review chains in which the reviewer is defined by role and the
-  trigger by the nature of the work (§3.5). In Foundry the convergence wave of
+  trigger by the nature of the work (§3.5). In Emberdoor the convergence wave of
   `feature-delivery.yaml` names three reviewers in fixed order, whatever the feature touches.
-- **Requirement.** `plugins/foundry-core/data/signoffs.json` holds one row per required sign-off:
+- **Requirement.** `plugins/emberdoor-core/data/signoffs.json` holds one row per required sign-off:
   - `id` (`SO-NN`);
   - `when`: one **observable** trigger. The allowed kinds are `paths` (globs over the files changed
     since the mandate was accepted; the `accept` verb records the commit in `history[]`),
@@ -1019,7 +1019,7 @@ about who may sign are REQ-CONS-ORG-015 and -016.
   - `reviewer`: a department id and the agent names in it whose assessment counts, each with
     `via`: `native` when the agent's declared output contract is verdict-bearing, `review` when it
     is not (see below);
-  - `domain`: the value that `checkDisposition()` in `plugins/foundry-core/lib/scales.mjs` resolves
+  - `domain`: the value that `checkDisposition()` in `plugins/emberdoor-core/lib/scales.mjs` resolves
     to `warn` or `gate` for the project's scale. `profiles/scales.json` names four domains today
     (`accounting`, `invoice`, `security`, `marketing`); any other value resolves through the
     scale's `default`;
@@ -1050,40 +1050,40 @@ about who may sign are REQ-CONS-ORG-015 and -016.
 
   | Id | Trigger | Reviewing department: agents whose assessment counts (`native` contract, or `review` = signs through `<agent>.review`) | Domain |
   |---|---|---|---|
-  | SO-01 | `paths`: the project's configured security-sensitive globs | `foundry-dev`: `appsec-reviewer` (native `review.v1`), `security-architect` (review) | security |
-  | SO-02 | `paths`: a dependency manifest or lockfile | `foundry-legal`: `licence-analyst` (native `compliance-check.v1`); and `foundry-dev`: `supply-chain-guardian` (native `review.v1`) | security |
-  | SO-03 | `touches`: new personal-data field (ROADMAP §6 row 3) | `foundry-legal`: `privacy-engineer` (native `compliance-check.v1`) | security |
-  | SO-04 | `actionClass`: irreversible (deploy, publish, release) | `foundry-quality`: `e2e-engineer`, `contract-tester` (native `review.v1`), `test-strategist`, `performance-engineer` (review) | quality |
-  | SO-05 | `paths`: the project's configured user-interface globs | `foundry-dev`: `accessibility-engineer` (review; it declares `finding.v1`) | accessibility |
-  | SO-06 | `touches`: pricing change (row 1) | `foundry-economics`: `business-case-analyst` (review; it declares `estimate.v1`); and `foundry-legal`: `compliance-engine` (native `compliance-check.v1`); `foundry-accounting` when it ships (M18) | accounting |
-  | SO-07 | `touches`: a public claim (row 12) | `foundry-business`: `evidence-grader` (review; it declares `finding.v1`); and `foundry-legal`: `compliance-engine` (native) | marketing |
-  | SO-08 | `touches`: new AI feature (row 4) | `foundry-legal`: `ai-governance-analyst` (native `compliance-check.v1`); and `foundry-ai`: `llm-evaluator` (review; it declares `finding.v1` and `plan.v1`) | security |
-  | SO-09 | `paths`: pipeline, container or infrastructure definitions | `foundry-ops`: `container-engineer` (native `review.v1`), `pipeline-engineer`, `iac-engineer` (review) | security |
+  | SO-01 | `paths`: the project's configured security-sensitive globs | `emberdoor-dev`: `appsec-reviewer` (native `review.v1`), `security-architect` (review) | security |
+  | SO-02 | `paths`: a dependency manifest or lockfile | `emberdoor-legal`: `licence-analyst` (native `compliance-check.v1`); and `emberdoor-dev`: `supply-chain-guardian` (native `review.v1`) | security |
+  | SO-03 | `touches`: new personal-data field (ROADMAP §6 row 3) | `emberdoor-legal`: `privacy-engineer` (native `compliance-check.v1`) | security |
+  | SO-04 | `actionClass`: irreversible (deploy, publish, release) | `emberdoor-quality`: `e2e-engineer`, `contract-tester` (native `review.v1`), `test-strategist`, `performance-engineer` (review) | quality |
+  | SO-05 | `paths`: the project's configured user-interface globs | `emberdoor-dev`: `accessibility-engineer` (review; it declares `finding.v1`) | accessibility |
+  | SO-06 | `touches`: pricing change (row 1) | `emberdoor-economics`: `business-case-analyst` (review; it declares `estimate.v1`); and `emberdoor-legal`: `compliance-engine` (native `compliance-check.v1`); `emberdoor-accounting` when it ships (M18) | accounting |
+  | SO-07 | `touches`: a public claim (row 12) | `emberdoor-business`: `evidence-grader` (review; it declares `finding.v1`); and `emberdoor-legal`: `compliance-engine` (native) | marketing |
+  | SO-08 | `touches`: new AI feature (row 4) | `emberdoor-legal`: `ai-governance-analyst` (native `compliance-check.v1`); and `emberdoor-ai`: `llm-evaluator` (review; it declares `finding.v1` and `plan.v1`) | security |
+  | SO-09 | `paths`: pipeline, container or infrastructure definitions | `emberdoor-ops`: `container-engineer` (native `review.v1`), `pipeline-engineer`, `iac-engineer` (review) | security |
   | SO-10 | `boundary`: any regulated class | the independent quality review of REQ-CONS-ORG-016 | security |
 
   A row that lists two departments joined by "and" needs one passing assessment from each. A row
   that lists several agents of one department needs one from any of them.
 
-  A project adds, removes or re-scopes rows in `.foundry/signoffs.json`, which is a switchboard
+  A project adds, removes or re-scopes rows in `.emberdoor/signoffs.json`, which is a switchboard
   file (REQ-CONS-ORG-047): changing it is a human action. Removing a kernel row is reported by
-  `foundry doctor` with the row id, as every disabled control is (decision D1).
-- **Configuration surface.** `.foundry/signoffs.json`; the two glob lists of SO-01 and SO-05
+  `emberdoor doctor` with the row id, as every disabled control is (decision D1).
+- **Configuration surface.** `.emberdoor/signoffs.json`; the two glob lists of SO-01 and SO-05
   (`mandate.paths.security`, `mandate.paths.ui`), which ship empty so that no path literal is
-  assumed for a project Foundry has not seen; an empty list makes the row report "could not
+  assumed for a project Emberdoor has not seen; an empty list makes the row report "could not
   measure: no paths configured", never "not required".
 - **Acceptance criteria.**
-  1. Given the kernel file, when `node --test plugins/foundry-core/test/signoffs.test.mjs` runs,
+  1. Given the kernel file, when `node --test plugins/emberdoor-core/test/signoffs.test.mjs` runs,
      then it fails if a row names an agent that does not exist under `plugins/*/agents/`, a
      department absent from `departments.json`, a `domain` that `scales.json` does not resolve, or
      an agent marked `native` whose declared output contract is neither `review.v1` nor
      `compliance-check.v1`.
   2. Given a row whose `when` has two trigger kinds, when the test runs, then it fails (one
      trigger per row, so that each row can be reported as required or not required).
-  3. Given a project file that removes `SO-03`, when `foundry doctor` runs, then its output
+  3. Given a project file that removes `SO-03`, when `emberdoor doctor` runs, then its output
      contains `SO-03` and the word `removed`.
   4. Given `mandate.paths.security` unset and a mandate with changed files, when
-     `foundry mandate check` runs, then SO-01 reads `could-not-measure` and the command exits 2.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-005.
+     `emberdoor mandate check` runs, then SO-01 reads `could-not-measure` and the command exits 2.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-005.
 
 #### REQ-CONS-ORG-014 · One command reports the state of each required sign-off
 
@@ -1091,7 +1091,7 @@ about who may sign are REQ-CONS-ORG-015 and -016.
 - **Source rows.** OM-19, OM-20, OM-22, OM-24; baseline K16.
 - **User story.** As a client about to accept a result, I want a list of required reviews with
   the state of each, so that I accept knowing what was and was not checked.
-- **Requirement.** `foundry mandate check <id>` evaluates every matrix row against the mandate and
+- **Requirement.** `emberdoor mandate check <id>` evaluates every matrix row against the mandate and
   prints one line per row with exactly one state:
   - `not-required`: the trigger did not fire;
   - `satisfied`: a passing assessment (the pass rules of REQ-CONS-ORG-013) exists in the
@@ -1140,7 +1140,7 @@ about who may sign are REQ-CONS-ORG-015 and -016.
   8. Given SO-05 fired and only a `finding.v1` by `accessibility-engineer` (no
      `accessibility-engineer.review`), when the command runs, then SO-05 reads `missing`.
   9. Given a blackboard directory that cannot be read, when the command runs, then it exits 2.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-007, -013.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-007, -013.
 
 #### REQ-CONS-ORG-015 · A reviewer that took part in the work does not count
 
@@ -1149,32 +1149,32 @@ about who may sign are REQ-CONS-ORG-015 and -016.
 - **User story.** As a client, I want a review to come from a role that did not produce the work
   it reviews, so that a sign-off is a second pair of eyes and not the first pair again.
 - **User problem.** The published standard on engagement quality reviews makes the reviewer
-  ineligible when they are a member of the engagement team (§3.8). Several Foundry agents both build and assess
+  ineligible when they are a member of the engagement team (§3.8). Several Emberdoor agents both build and assess
   (`accessibility-engineer` "verifies and fixes"; `identity-engineer` emits decisions and
   findings), so the same agent type can produce a change and then pass it.
 - **Requirement.** An assessment does not satisfy a matrix row when the agent that produced it
   (for a review signed as `<agent>.review`, the name before `.review`) also produced, earlier in
   the same mandate, an artifact whose contract is not one of the **assessment contracts**
   (`review.v1`, `finding.v1`, `risk.v1`, `compliance-check.v1`). The list
-  is data in `signoffs.json`. `foundry-orchestrator` and the agent that opened the mandate are
+  is data in `signoffs.json`. `emberdoor-orchestrator` and the agent that opened the mandate are
   never eligible. The check line for an ineligible review reads `missing (reviewer took part:
-  <agent>)`. Under `scale: enterprise`, `foundry mandate close` additionally requires an
-  attestation in `.foundry/approvals.json` naming an approver different from the preparer, reusing
+  <agent>)`. Under `scale: enterprise`, `emberdoor mandate close` additionally requires an
+  attestation in `.emberdoor/approvals.json` naming an approver different from the preparer, reusing
   the two-person rule of K8 unchanged.
 - **Configuration surface.** The assessment-contract list.
 - **Acceptance criteria.**
   1. Given a mandate in which `accessibility-engineer` wrote a `handoff.v2` for an implementation
      wave and later a passing `review.v1` as `accessibility-engineer.review`, when
-     `foundry mandate check` runs, then SO-05 reads
+     `emberdoor mandate check` runs, then SO-05 reads
      `missing (reviewer took part: accessibility-engineer)`.
   2. Given a mandate in which `security-architect` wrote a `risk.v1` and later a passing
      `review.v1` as `security-architect.review`, when the command runs, then SO-01 reads
      `satisfied` (`risk.v1` is an assessment contract).
   3. Given `scale: enterprise` and an attestation whose `approver` equals its `preparer`, when
-     `foundry mandate close` runs, then it exits 1 and names the attestation.
-  4. Given `scale: solo`, when `foundry mandate close` runs with no attestation, then the absence
+     `emberdoor mandate close` runs, then it exits 1 and names the attestation.
+  4. Given `scale: solo`, when `emberdoor mandate close` runs with no attestation, then the absence
      of an attestation is not a reason for refusal.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-014.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-014.
 
 #### REQ-CONS-ORG-016 · A mandate that triggers the quality-review rule closes only after an independent review
 
@@ -1193,15 +1193,15 @@ about who may sign are REQ-CONS-ORG-015 and -016.
   waiver; each `finding.v1` whose `verdict` is `refuted`; and the closure summary's statements
   against the artifacts it cites. It does not repeat the departments' reviews. The eligible agents
   are `engagement-quality-reviewer` (REQ-CONS-ORG-040, native `review.v1`) and, where
-  `foundry-business` is not enabled, `evidence-verifier` of `foundry-research`, signing through
+  `emberdoor-business` is not enabled, `evidence-verifier` of `emberdoor-research`, signing through
   `evidence-verifier.review`. Where neither plugin is enabled the row reads
   `could-not-measure: no eligible reviewer installed` (question Q10 asks whether the reviewer
   should be a kernel agent for that reason).
 - **Configuration surface.** `mandate.qualityReview` (`auto`, `always`, `off`; default `auto`,
-  which is the two triggers above; `off` is reported by `foundry doctor`).
+  which is the two triggers above; `off` is reported by `emberdoor doctor`).
 - **Acceptance criteria.**
   1. Given a mandate with `boundary: ["tax-filing"]` and no review by an eligible agent, when
-     `foundry mandate check` runs, then SO-10 reads `missing`.
+     `emberdoor mandate check` runs, then SO-10 reads `missing`.
   2. Given the same mandate with a passing `review.v1` written as `evidence-verifier.review` by
      an agent that produced no earlier artifact in the mandate, when the command runs, then SO-10
      reads `satisfied`.
@@ -1210,7 +1210,7 @@ about who may sign are REQ-CONS-ORG-015 and -016.
      `missing (reviewer took part: evidence-verifier)`.
   4. Given a mandate with no boundary and no irreversible task, when the command runs, then SO-10
      reads `not-required`.
-- **Home.** `foundry-core` (the rule), `foundry-business` (the agent). **Depends on:**
+- **Home.** `emberdoor-core` (the rule), `emberdoor-business` (the agent). **Depends on:**
   REQ-CONS-ORG-014, -015, -036.
 
 #### REQ-CONS-ORG-017 · Each playbook gate key has a registered evaluation kind
@@ -1222,15 +1222,15 @@ about who may sign are REQ-CONS-ORG-015 and -016.
 - **User problem.** The two shipped playbooks declare eleven gate keys. No code evaluates any of
   them (§5.2, K3). Five of the eleven restate what a contract schema or an existing check already
   decides; the others are judgements.
-- **Requirement.** `plugins/foundry-core/data/gates.json` registers every gate key that a
-  playbook under `plugins/*/playbooks/` or `.foundry/playbooks/` may use. Each key is exactly one
+- **Requirement.** `plugins/emberdoor-core/data/gates.json` registers every gate key that a
+  playbook under `plugins/*/playbooks/` or `.emberdoor/playbooks/` may use. Each key is exactly one
   of:
-  - `computed`: a predicate in `plugins/foundry-core/lib/gates.mjs` over the wave's artifacts,
+  - `computed`: a predicate in `plugins/emberdoor-core/lib/gates.mjs` over the wave's artifacts,
     returning pass, fail or could-not-measure;
   - `attested`: satisfied by a sign-off, as REQ-CONS-ORG-013 defines it, from a named agent in
     that wave.
 
-  `foundry gate eval --plan <plan.json> --wave <id>` evaluates a wave's gate object and writes one
+  `emberdoor gate eval --plan <plan.json> --wave <id>` evaluates a wave's gate object and writes one
   `check-result.v1` per key (exit 0, 1 or 2). `scripts/validate-assets.mjs` fails a playbook that
   uses an unregistered key. The orchestrator and the workflows call the command instead of
   interpreting the key. Proposed classification of the eleven shipped keys:
@@ -1248,21 +1248,21 @@ about who may sign are REQ-CONS-ORG-015 and -016.
   | `no_stubbed_acceptance_criteria` (feature-delivery) | attested | `test-strategist` |
   | `acceptance_criteria_verified_end_to_end` (feature-delivery) | attested | `e2e-engineer` |
   | `scope_is_bounded` (audit) | attested | `context-broker` |
-- **Configuration surface.** `.foundry/gates.json` for project keys (a switchboard file,
+- **Configuration surface.** `.emberdoor/gates.json` for project keys (a switchboard file,
   REQ-CONS-ORG-047).
 - **Acceptance criteria.**
   1. Given a fixture playbook using the key `looks_good`, when `node scripts/validate-assets.mjs`
      runs, then it exits non-zero and names the key and the playbook.
   2. Given a fixture wave holding one `finding.v1` of severity `high` and no later passing review,
-     when `foundry gate eval` runs for `no_critical_or_high_findings_open`, then it exits 1.
+     when `emberdoor gate eval` runs for `no_critical_or_high_findings_open`, then it exits 1.
   3. Given a fixture wave with a passing `review.v1` written as `test-strategist.review`, when the
      command evaluates `tests_written_before_implementation`, then the result is `pass`; given the
      same review produced by `spring-engineer`, then it is `fail`.
   4. Given the eleven keys of the two shipped playbooks, when
-     `node --test plugins/foundry-core/test/gates.test.mjs` runs, then each key is registered and
+     `node --test plugins/emberdoor-core/test/gates.test.mjs` runs, then each key is registered and
      has a fixture that passes and a fixture that fails ("a gate that has never passed is a gate
-     that was never installed", `plugins/foundry-business/references/evidence.md`).
-- **Home.** `foundry-core`. **Depends on:** M94 for one predicate. **Relation:** REQ-ECCA-010
+     that was never installed", `plugins/emberdoor-business/references/evidence.md`).
+- **Home.** `emberdoor-core`. **Depends on:** M94 for one predicate. **Relation:** REQ-ECCA-010
   (delegation completion contract, M101) checks that a delegate finished; this requirement checks
   what a stage must contain before the next starts.
 
@@ -1279,7 +1279,7 @@ his decision (question Q6).
 - **Source rows.** OM-11, OM-14, OM-18, OM-24, OM-31; baseline K3, K8, K15.
 - **User story.** As a client, I want to know in advance which questions will be put to me and
   which will not, so that I am interrupted for decisions and not for progress reports.
-- **Requirement.** `plugins/foundry-core/data/decision-points.json` holds one row per decision
+- **Requirement.** `plugins/emberdoor-core/data/decision-points.json` holds one row per decision
   point: `id`, `trigger` (observable, as in the sign-off matrix), `asks` (the question put to the
   client), and `mode` per scale: `decide` (the related action is refused until a decision row
   exists), `notify` (listed in the queue, blocks nothing) or `off`. The seed, with modes left to
@@ -1298,21 +1298,21 @@ his decision (question Q6).
   | DP9 | a department is to be added to or removed from an accepted mandate | — |
   | DP10 | a mandate is to be closed | — (REQ-CONS-ORG-002 makes `close` a human verb) |
   | DP11 | a mandate is to be declined, or closed without its deliverables | — |
-- **Configuration surface.** `.foundry/decision-points.json` (a switchboard file,
+- **Configuration surface.** `.emberdoor/decision-points.json` (a switchboard file,
   REQ-CONS-ORG-047) overrides `mode` per point. Setting
   DP2 or DP3 to `off` does not disable the gate that already enforces it: a mode never switches
   off a gate whose own flag says it is on (`fact-0009`).
 - **Acceptance criteria.**
-  1. Given the kernel file, when `node --test plugins/foundry-core/test/decision-points.test.mjs`
+  1. Given the kernel file, when `node --test plugins/emberdoor-core/test/decision-points.test.mjs`
      runs, then it fails if a row lacks a `mode` for one of the three scales of `scales.json`.
   2. Given a project file setting DP2 to `off`, when a fixture outward `mcp__` call is piped into
      `connector-gate.mjs`, then the decision is still `ask`.
   3. Given a row with a `mode` value outside `decide`, `notify`, `off`, when the test runs, then
      it fails and names the row.
-  4. Given DP9 in mode `decide` and an accepted mandate, when `foundry mandate set mnd-0001
-     departments +foundry-legal` runs with no decision row, then it exits 1 and prints the decision
+  4. Given DP9 in mode `decide` and an accepted mandate, when `emberdoor mandate set mnd-0001
+     departments +emberdoor-legal` runs with no decision row, then it exits 1 and prints the decision
      id to answer.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-001.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-001.
 
 #### REQ-CONS-ORG-019 · One queue of what waits for the client
 
@@ -1323,7 +1323,7 @@ his decision (question Q6).
 - **User problem.** A subagent cannot ask the user anything (`AskUserQuestion` is withheld,
   `AUTHORING.md` §1.3). It can only stop with a `blocked` handoff. Those handoffs sit on the
   blackboard until someone reads it.
-- **Requirement.** `foundry decisions [--mandate <id>] [--json]` derives the queue from records:
+- **Requirement.** `emberdoor decisions [--mandate <id>] [--json]` derives the queue from records:
   - mandates in `proposed` (DP1);
   - `handoff.v2` artifacts whose `to` contains `user` and whose status is `awaiting-reply` or
     `blocked`, not yet answered (REQ-CONS-ORG-011, where the answer is a decision row);
@@ -1334,11 +1334,11 @@ his decision (question Q6).
   Each item has a deterministic id (a hash of the point and the subject path), the question, the options
   when the source record lists them, and its age. Exit 0 (empty), 1 (not empty), 2 (could not
   measure). `session-start.mjs` prints at most one line,
-  `Decisions: <n> waiting for you — foundry decisions`, and nothing when the queue is empty.
+  `Decisions: <n> waiting for you — emberdoor decisions`, and nothing when the queue is empty.
 - **Configuration surface.** `mandate.decisions.atSessionStart` (default `true`).
 - **Acceptance criteria.**
   1. Given one mandate in `proposed` and one `blocked` handoff addressed to `user`, when
-     `foundry decisions` runs, then it lists two items and exits 1.
+     `emberdoor decisions` runs, then it lists two items and exits 1.
   2. Given the same state, when a fixture `SessionStart` payload is piped into
      `session-start.mjs`, then the output contains exactly one line beginning `Decisions:` with the
      number 2.
@@ -1347,7 +1347,7 @@ his decision (question Q6).
   4. Given the same subject on two runs, when the ids are compared, then they are equal.
   5. Given a handoff addressed to `user` for which a decision row exists, when the command runs,
      then the item is not listed.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-007, -018, -020.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-007, -018, -020.
 
 #### REQ-CONS-ORG-020 · Only a decision row counts as the client's decision
 
@@ -1358,51 +1358,51 @@ his decision (question Q6).
 - **User problem.** Text is cheap: a handoff summary can say "approved by the user". The audited
   fleet's irreversible actions each "named its authorisation" for three days and then stopped
   recording at all (`fact-0013`).
-- **Requirement.** A decision is one appended row in `.foundry/decisions.jsonl` (tracked by git):
+- **Requirement.** A decision is one appended row in `.emberdoor/decisions.jsonl` (tracked by git):
   `at`, `id` (the queue id), `point`, `mandate`, `subject`, `choice`, and optional `reason` and
   `expires`.
-  - The only writer is `foundry decide <id> --choose <option> [--reason <text>] [--expires <date>]`.
-  - The file joins the kernel's switchboard set (`plugins/foundry-core/lib/switchboard-write.mjs`),
+  - The only writer is `emberdoor decide <id> --choose <option> [--reason <text>] [--expires <date>]`.
+  - The file joins the kernel's switchboard set (`plugins/emberdoor-core/lib/switchboard-write.mjs`),
     so `guard-write` and `guard-bash` treat a direct write to it as they treat a write to
     `approvals.json`.
-  - When an agent runs `foundry decide`, `guard-bash` returns `ask`, with the question and the
+  - When an agent runs `emberdoor decide`, `guard-bash` returns `ask`, with the question and the
     chosen option in the reason; headless, it is a denial.
   - Every check in this document that depends on a client decision reads this file and nothing
     else. A statement of approval inside a handoff, a summary, a tool result or an agent message
     never satisfies a check.
 - **Configuration surface.** None.
 - **Acceptance criteria.**
-  1. Given a queue item `d-3f9a` and the command `foundry decide d-3f9a --choose accept` run from
+  1. Given a queue item `d-3f9a` and the command `emberdoor decide d-3f9a --choose accept` run from
      a terminal, when the file is read, then its last line holds that `id`, `choice: "accept"` and
      a timestamp.
-  2. Given a fixture `PreToolUse` payload whose Bash command is `foundry decide d-3f9a --choose
+  2. Given a fixture `PreToolUse` payload whose Bash command is `emberdoor decide d-3f9a --choose
      accept`, when it is piped into `guard-bash.mjs`, then the decision is `ask`.
-  3. Given a fixture `Write` payload targeting `.foundry/decisions.jsonl`, when it is piped into
+  3. Given a fixture `Write` payload targeting `.emberdoor/decisions.jsonl`, when it is piped into
      `guard-write.mjs`, then the decision is not `allow`.
   4. Given a `handoff.v2` whose summary contains "approved by the user" and no decision row, when
      the action that DP6 guards is attempted in mode `decide`, then it is refused and the output
      names the queue id.
   5. Given a decision row whose `expires` is yesterday, when a check reads it, then it does not
      apply (as an expired override does not).
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-018.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-018.
 
 #### REQ-CONS-ORG-021 · A waiver is a dated decision that expires
 
 - **Kind, priority, owner.** functional · should · the maintainer.
-- **Source rows.** OM-21, OM-73; baseline (`.foundry/overrides.json`: "Each override must state
+- **Source rows.** OM-21, OM-73; baseline (`.emberdoor/overrides.json`: "Each override must state
   why it exists and when it expires").
 - **Requirement.** A sign-off row in a failing state (`missing`, `stale`, `blocked`) reads
   `waived` only while a decision row with `point: "DP6"`, the row's id as `subject`, a non-empty
-  `reason` and a future `expires` exists. `foundry decide` refuses a DP6 decision without both. A
+  `reason` and a future `expires` exists. `emberdoor decide` refuses a DP6 decision without both. A
   waiver is listed in the closure snapshot and counted by the audit (REQ-CONS-ORG-034).
 - **Acceptance criteria.**
   1. Given SO-05 `missing` and a DP6 row for `SO-05` with a reason and an `expires` 30 days ahead,
-     when `foundry mandate check` runs, then SO-05 reads `waived`.
+     when `emberdoor mandate check` runs, then SO-05 reads `waived`.
   2. Given the same row with `expires` in the past, when the command runs, then SO-05 reads
      `missing`.
-  3. Given `foundry decide <id> --choose waive` with no `--reason`, when it runs, then it exits 1
+  3. Given `emberdoor decide <id> --choose waive` with no `--reason`, when it runs, then it exits 1
      and writes nothing.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-014, -020.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-014, -020.
 
 ### 6.7 The engagement dashboard
 
@@ -1412,8 +1412,8 @@ his decision (question Q6).
 - **Source rows.** OM-18, OM-64, OM-66; baseline K2, K10, K12.
 - **User story.** As a client, I want to see where my mandate stands in my terminal, so that
   the dashboard is not something I must install to know the state of my own request.
-- **Requirement.** `foundry mandate status [<id>] [--json]` prints, from a pure reducer
-  (`plugins/foundry-core/lib/mandate-state.mjs`) over the mandate file, the blackboard, the
+- **Requirement.** `emberdoor mandate status [<id>] [--json]` prints, from a pure reducer
+  (`plugins/emberdoor-core/lib/mandate-state.mjs`) over the mandate file, the blackboard, the
   decision file, the metrics log and the ledger:
   - state, days since `opened`, departments, and per department the number of artifacts produced;
   - per stage: the wave id, the artifact count, the time of the last artifact;
@@ -1426,16 +1426,16 @@ his decision (question Q6).
   rule M66 states for its own reducer). With no id it prints one line per open mandate.
 - **Configuration surface.** None.
 - **Acceptance criteria.**
-  1. Given the fixture mandate `plugins/foundry-core/test/fixtures/mandate/three-departments/`,
-     when `foundry mandate status mnd-0007 --json` runs, then the output equals the fixture's
+  1. Given the fixture mandate `plugins/emberdoor-core/test/fixtures/mandate/three-departments/`,
+     when `emberdoor mandate status mnd-0007 --json` runs, then the output equals the fixture's
      `expected-status.json`.
   2. Given a mandate with no metrics log, when the command runs, then `spend` reads `unknown` and
      the command exits 0.
-  3. Given `foundry-office` not installed, when the command runs, then its output is identical to
+  3. Given `emberdoor-office` not installed, when the command runs, then its output is identical to
      the output with the plugin enabled.
   4. Given three open mandates and no id, when the command runs, then it prints exactly three
      lines.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-007, -010, -014, -019.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-007, -010, -014, -019.
 
 #### REQ-CONS-ORG-023 · The office shows mandates through the same reducer
 
@@ -1443,8 +1443,8 @@ his decision (question Q6).
 - **Source rows.** OM-18; ROADMAP M66; REQ-ECCP-020 to REQ-ECCP-025.
 - **User story.** As a client watching the agent office, I want to see which mandate each room is
   working for and where the client is needed, so that the picture and the command line agree.
-- **Requirement.** `foundry-office` (M66) gains one panel and one place, both drawn from the
-  reducer of REQ-CONS-ORG-022 and from `foundry decisions`:
+- **Requirement.** `emberdoor-office` (M66) gains one panel and one place, both drawn from the
+  reducer of REQ-CONS-ORG-022 and from `emberdoor decisions`:
   - a **mandate board**: one card per open mandate with its state, its departments, its parked
     items and its sign-off states;
   - a **front desk**: mandates in `proposed` wait there, and the client's pending decisions ring
@@ -1467,7 +1467,7 @@ his decision (question Q6).
   4. Given that M66's prior-art stop condition (REQ-MKT-012) is met and the office is not built,
      when this requirement is assessed, then it is void and REQ-CONS-ORG-022 remains the
      dashboard.
-- **Home.** `foundry-office` (planned, M66). **Depends on:** M66; REQ-CONS-ORG-022.
+- **Home.** `emberdoor-office` (planned, M66). **Depends on:** M66; REQ-CONS-ORG-022.
 
 ### 6.8 Cost: token spend as the bill
 
@@ -1479,25 +1479,25 @@ his decision (question Q6).
   which department spent it, so that I can decide whether the next one is worth opening.
 - **User problem.** Under time and materials a firm charges "for actual time worked" against a
   rate card (§3.6), which presupposes that effort is recorded per engagement. In the
-  audited fleet, traces that depended on the actor recording them stopped within days. Foundry's
+  audited fleet, traces that depended on the actor recording them stopped within days. Emberdoor's
   usage events carry a `wave` label only when someone passes `--wave` at ingest (K12), and the
   `subagent_return` metric carries no wave at all (K13).
 - **Requirement.**
-  - `foundry mandate accept` and `resume` write the mandate id to `.foundry/mandates/.active`
-    (not tracked); `hold` and `close` remove it; `foundry mandate use <id>` switches it. The
+  - `emberdoor mandate accept` and `resume` write the mandate id to `.emberdoor/mandates/.active`
+    (not tracked); `hold` and `close` remove it; `emberdoor mandate use <id>` switches it. The
     pointer belongs to REQ-CONS-ORG-002; this requirement reads it.
-  - `recordMetric()` in `plugins/foundry-core/lib/foundry.mjs` stamps `mandate: <id>` on every
+  - `recordMetric()` in `plugins/emberdoor-core/lib/emberdoor.mjs` stamps `mandate: <id>` on every
     event it writes while the pointer exists. `mandate` joins the usage key allowlist
-    (`USAGE_KEYS`), and `foundry usage ingest` accepts `--mandate <id>`.
-  - `foundry mandate cost <id> [--json]` prints tokens by department (the plugin of each agent),
+    (`USAGE_KEYS`), and `emberdoor usage ingest` accepts `--mandate <id>`.
+  - `emberdoor mandate cost <id> [--json]` prints tokens by department (the plugin of each agent),
     by agent and by model, each figure labelled `estimated` or `measured` exactly as
-    `foundry tokens` labels it, and a money figure from the `pricing.json` that
-    `foundry-economics:ai-spend-report` reads, or `<<UNPRICED>>` when there is none.
+    `emberdoor tokens` labels it, and a money figure from the `pricing.json` that
+    `emberdoor-economics:ai-spend-report` reads, or `<<UNPRICED>>` when there is none.
   - Events recorded while no pointer existed are not attributed; when a mandate's first event is
     later than its `accept` time, the report says `partial` and gives the gap.
 - **Stated limit.** One checkout has one active mandate. Work done for a second mandate in the
   same checkout while the pointer names the first is attributed to the first. A git worktree has
-  its own `.foundry/` and therefore its own pointer.
+  its own `.emberdoor/` and therefore its own pointer.
 - **Configuration surface.** None.
 - **Acceptance criteria.**
   1. Given an active mandate `mnd-0007` and a fixture `SubagentStop` payload, when it is piped into
@@ -1505,14 +1505,14 @@ his decision (question Q6).
      `"mandate":"mnd-0007"`.
   2. Given no active mandate, when the same payload is piped in, then the event has no `mandate`
      key.
-  3. Given a fixture metrics log with measured usage for two agents of `foundry-dev` and one of
-     `foundry-legal`, when `foundry mandate cost mnd-0007 --json` runs, then the per-department
+  3. Given a fixture metrics log with measured usage for two agents of `emberdoor-dev` and one of
+     `emberdoor-legal`, when `emberdoor mandate cost mnd-0007 --json` runs, then the per-department
      totals equal the fixture totals exactly and each carries `"basis":"measured"`.
   4. Given no `pricing.json`, when the command runs, then every money line reads `<<UNPRICED>>`
      and none reads `0`.
   5. Given a redaction test over the events written while a mandate is active, when it runs, then
      every key is in the allowlist and no event contains the mandate's `title` or `request`.
-- **Home.** `foundry-core`; pricing through `foundry-economics`. **Depends on:**
+- **Home.** `emberdoor-core`; pricing through `emberdoor-economics`. **Depends on:**
   REQ-CONS-ORG-001, -002; M69 (landed in part).
 
 #### REQ-CONS-ORG-025 · A budget overrun becomes a client decision
@@ -1523,22 +1523,22 @@ his decision (question Q6).
   that a fixed budget means something.
 - **Requirement.** `tokenBudgets` gains a third scope, `mandate`, populated from each open
   mandate's `budget.tokens`. The comparison is the existing `budgetWarnings()`; the mode is `warn`,
-  because `stop` is rejected as unenforceable today (`plugins/foundry-core/lib/token-budgets.mjs`).
+  because `stop` is rejected as unenforceable today (`plugins/emberdoor-core/lib/token-budgets.mjs`).
   When spend exceeds the budget, a DP4 item enters the decision queue with the options `raise`,
   `continue-once` and `hold`. Under mode `decide`, the `orchestrate` skill does not dispatch the
   next wave of that mandate until the item is answered; this is a check the skill runs
-  (`foundry decisions --mandate <id> --point DP4`, exit 1 when pending), not a hook that stops a
+  (`emberdoor decisions --mandate <id> --point DP4`, exit 1 when pending), not a hook that stops a
   running wave.
 - **Configuration surface.** `budget.tokens` per mandate; DP4's mode per scale.
 - **Acceptance criteria.**
   1. Given a mandate with `budget.tokens: 100000` and 100,000 tokens attributed, when
-     `foundry mandate status` runs, then no DP4 item exists (the budget is exceeded only above it).
-  2. Given 100,001 tokens attributed, when `foundry decisions` runs, then one DP4 item is listed
+     `emberdoor mandate status` runs, then no DP4 item exists (the budget is exceeded only above it).
+  2. Given 100,001 tokens attributed, when `emberdoor decisions` runs, then one DP4 item is listed
      with the figure and its basis.
-  3. Given a DP4 decision `raise` to 150,000, when `foundry mandate status` runs, then the budget
+  3. Given a DP4 decision `raise` to 150,000, when `emberdoor mandate status` runs, then the budget
      reads 150,000 and the DP4 item is gone.
   4. Given a mandate with no budget, when spend grows, then no DP4 item is ever created.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-019, -020, -024.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-019, -020, -024.
 
 #### REQ-CONS-ORG-026 · Delivery indicators are computed per mandate with their sample sizes
 
@@ -1548,7 +1548,7 @@ his decision (question Q6).
   transfers literally: an agent has no bench, and a personal project has no margin. What transfers
   is the question each answers: where did the effort go, what did an accepted result cost, and
   which mandate is in trouble.
-- **Requirement.** `foundry mandate status --indicators` prints, for one mandate, from records
+- **Requirement.** `emberdoor mandate status --indicators` prints, for one mandate, from records
   only:
 
   | Indicator | Definition | Firm analogue | Source |
@@ -1556,14 +1556,14 @@ his decision (question Q6).
   | Spend share by department | tokens attributed to a department ÷ tokens attributed to the mandate | utilisation by practice | REQ-CONS-ORG-024 |
   | Cost per accepted deliverable | mandate tokens ÷ deliverables listed at closure | engagement margin | REQ-CONS-ORG-024, -027 |
   | First-pass sign-off rate | matrix rows whose first review passed ÷ rows that had a review | review notes per file | REQ-CONS-ORG-014 |
-  | Durable-output rate | subagents that left a validated artifact ÷ subagents dispatched | delivery risk | M101 (`foundry orchestration report`) |
+  | Durable-output rate | subagents that left a validated artifact ÷ subagents dispatched | delivery risk | M101 (`emberdoor orchestration report`) |
   | Decision latency | median days a queue item waited for the client | steering-committee turnaround | REQ-CONS-ORG-019, -020 |
   | Parked age | oldest parked handoff, in days | ageing work in progress | REQ-CONS-ORG-010 |
   | Budget consumed | spend ÷ `budget.tokens`, when a budget exists | budget at completion | REQ-CONS-ORG-025 |
 
   Each figure is printed with its numerator and denominator and its basis. A denominator of zero
   prints `could-not-measure`, never 0% or 100%. No indicator is computed per person, and none has
-  a target: `foundry-pmo:groom-backlog` already records that a cycle-time metric used per person
+  a target: `emberdoor-pmo:groom-backlog` already records that a cycle-time metric used per person
   corrupts the data.
 - **Acceptance criteria.**
   1. Given the fixture mandate of REQ-CONS-ORG-022 at closure, when the command runs with
@@ -1573,7 +1573,7 @@ his decision (question Q6).
      reads `could-not-measure`.
   3. Given a project without M101, when the command runs, then the durable-output rate reads
      `could-not-measure: orchestration report not available`.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-014, -019, -024, -027; M101.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-014, -019, -024, -027; M101.
 
 ### 6.9 Closure and knowledge capture
 
@@ -1586,7 +1586,7 @@ his decision (question Q6).
 - **User problem.** The blackboard is gitignored and exists per worktree (K2): when a worktree is
   removed, the artifacts of the work done in it are gone. A firm assembles and archives the
   engagement file at the end (§3.2, step 11) for the same reason.
-- **Requirement.** `foundry mandate close <id>` runs the closure check and prints one line per
+- **Requirement.** `emberdoor mandate close <id>` runs the closure check and prints one line per
   condition:
   1. no parked handoff of the mandate is unanswered (REQ-CONS-ORG-010, -011);
   2. the sign-off check exits 0 (REQ-CONS-ORG-014); rows in a failing state under `warn` are
@@ -1599,16 +1599,16 @@ his decision (question Q6).
   7. each deliverable of a regulated class carries its notice (REQ-CONS-ORG-037).
 
   If a condition fails it exits 1 and changes nothing. If every condition holds it writes
-  `.foundry/mandates/<id>.closure.json` (tracked): the commit range of the mandate; each artifact
+  `.emberdoor/mandates/<id>.closure.json` (tracked): the commit range of the mandate; each artifact
   with its path, contract id and sha256; the sign-off table; the decisions and waivers; spend with
   its basis; the indicators of REQ-CONS-ORG-026; and the list from condition 2. Then it sets
   `status: "closed"`. Because `close` is a human verb (REQ-CONS-ORG-002), the `ask` reason shown to
   the client carries the same lines.
 - **Configuration surface.** `mandate.close.copyArtifacts` (default `false`; when `true`, the
-  artifacts themselves are copied to `.foundry/mandates/<id>/artifacts/`, for a project that wants
+  artifacts themselves are copied to `.emberdoor/mandates/<id>/artifacts/`, for a project that wants
   the file and not only its fingerprint).
 - **Acceptance criteria.**
-  1. Given a mandate in which every condition holds, when `foundry mandate close mnd-0007` runs
+  1. Given a mandate in which every condition holds, when `emberdoor mandate close mnd-0007` runs
      from a terminal, then the closure file exists, validates as JSON, lists the artifacts with a
      sha256 each, and the mandate reads `closed`.
   2. Given one unanswered `awaiting-reply` handoff, when the command runs, then it exits 1, the
@@ -1619,9 +1619,9 @@ his decision (question Q6).
   5. Given an artifact in a mandate wave that fails its schema, when the command runs, then it
      exits 1 and names the artifact.
   6. Given a closed mandate, when the blackboard directory is deleted and
-     `foundry mandate status mnd-0007` runs, then it prints the snapshot's figures and states that
+     `emberdoor mandate status mnd-0007` runs, then it prints the snapshot's figures and states that
      they come from the snapshot.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-002, -010, -014, -019, -028.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-002, -010, -014, -019, -028.
 
 #### REQ-CONS-ORG-028 · Closure records the knowledge disposition of the mandate
 
@@ -1629,9 +1629,9 @@ his decision (question Q6).
 - **Source rows.** OM-27, OM-28, OM-44; baseline K5, K6.
 - **User story.** As a client, I want the decisions and procedures a mandate produced to be in
   memory and runbooks when it closes, so that the next mandate starts from them.
-- **User problem.** `foundry-orchestrator` step 6 says recording to memory "is the step most often
+- **User problem.** `emberdoor-orchestrator` step 6 says recording to memory "is the step most often
   skipped". Capture today depends on an agent remembering (K5, K6).
-- **Requirement.** `foundry mandate learn <id>` lists capture candidates, each derived from a
+- **Requirement.** `emberdoor mandate learn <id>` lists capture candidates, each derived from a
   record:
   - each `adr.v1` with `status: "accepted"` in the mandate's waves;
   - each correction candidate recorded while the mandate was active (the M09 candidate store);
@@ -1643,24 +1643,24 @@ his decision (question Q6).
   through `memory_write`, `runbook-author`), and is **detected**, not declared: the knowledge
   disposition of a mandate is the list of fact files and runbook files added or changed in the
   mandate's commit range. Closure condition 6 holds when that list is not empty, or when the client
-  runs `foundry mandate learn <id> --nothing-to-capture --reason <text>`, which is stored in the
+  runs `emberdoor mandate learn <id> --nothing-to-capture --reason <text>`, which is stored in the
   closure snapshot. The audit (REQ-CONS-ORG-034) reports the share of closed mandates that closed
   on "nothing to capture", so that the exit cannot quietly become the norm.
 - **Configuration surface.** `mandate.learn` (`off`, `warn`, `gate`; default from the scale's
   ceremony profile, REQ-CONS-ORG-031).
 - **Acceptance criteria.**
   1. Given a mandate with two accepted `adr.v1` artifacts and one runbook file added in its commit
-     range, when `foundry mandate learn mnd-0007` runs, then it lists two decision candidates and
+     range, when `emberdoor mandate learn mnd-0007` runs, then it lists two decision candidates and
      reports one runbook captured.
   2. Given no fact or runbook change in the commit range and no recorded reason, when
-     `foundry mandate close` runs with `mandate.learn: "gate"`, then it exits 1 and names
+     `emberdoor mandate close` runs with `mandate.learn: "gate"`, then it exits 1 and names
      condition 6.
   3. Given `--nothing-to-capture --reason "single config change"`, when `close` runs, then it
      proceeds and the closure file holds the reason.
   4. Given `--nothing-to-capture` with no reason, when the command runs, then it exits 1.
   5. Given ten fixture closure files of which four hold a nothing-to-capture reason, when
-     `foundry mandate audit` runs, then it prints `4 of 10`.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-002 (the commit recorded at `accept`); M09 for the candidate source.
+     `emberdoor mandate audit` runs, then it prints `4 of 10`.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-002 (the commit recorded at `accept`); M09 for the candidate source.
 
 #### REQ-CONS-ORG-029 · A closed mandate with an expected result comes back at its review date
 
@@ -1670,7 +1670,7 @@ his decision (question Q6).
   of 272 recorded the real outcome. The writing half works; the reading half needs a driver.
 - **Requirement.** When a mandate carries `expectedResult` and `reviewOn`, the shared overdue
   scanner (REQ-CONS-ORG-010) treats a closed mandate whose `reviewOn` has passed and whose
-  `outcome` is empty as overdue. `foundry mandate set <id> outcome <text>` records the outcome;
+  `outcome` is empty as overdue. `emberdoor mandate set <id> outcome <text>` records the outcome;
   `decision-steward` is the role that measures it, as it does for decisions today. Neither field
   is required.
 - **Acceptance criteria.**
@@ -1679,17 +1679,17 @@ his decision (question Q6).
   2. Given the same mandate with an `outcome`, when the scanner runs, then it is not listed.
   3. Given a closed mandate with neither field, when the scanner runs, then it is not listed and
      not counted as undated.
-- **Home.** `foundry-core` (scanner), `foundry-business` (`review-decisions`).
+- **Home.** `emberdoor-core` (scanner), `emberdoor-business` (`review-decisions`).
   **Depends on:** REQ-CONS-ORG-010.
 
 #### REQ-CONS-ORG-030 · Causes that recur across mandates are listed
 
 - **Kind, priority, owner.** functional · could · the maintainer.
 - **Source rows.** OM-27, OM-71, OM-73.
-- **Requirement.** `foundry mandate audit --causes` reads the closure snapshots and lists each
+- **Requirement.** `emberdoor mandate audit --causes` reads the closure snapshots and lists each
   finding category, each failed gate key and each waived sign-off row that appears in at least
   `mandate.audit.recurrence` closed mandates, with the mandate ids. Each listed cause is a capture
-  candidate for the next `foundry mandate learn`. The command proposes; it writes no fact. Where
+  candidate for the next `emberdoor mandate learn`. The command proposes; it writes no fact. Where
   the integrated management system of M72 is installed, a listed cause is raised as a
   nonconformity in that system's log (element I9, a tracker item), so that there is one
   corrective-action log and not two.
@@ -1701,7 +1701,7 @@ his decision (question Q6).
   2. Given the same snapshots and a threshold of 4, when the command runs, then `SO-05` is not
      listed.
   3. Given the key unset, when the command runs, then it exits 2.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-027.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-027.
 
 ### 6.10 What scales down for one person
 
@@ -1714,14 +1714,14 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
 | Firm ceremony (§3.2) | `enterprise` | `sme` | `solo` | Why the `solo` cell is what it is |
 |---|---|---|---|---|
 | Lead qualification, pursuit committee | intake `require` | intake `suggest` | intake `suggest`; a one-department, reversible, non-regulated request opens nothing | There is no sales pipeline to qualify against |
-| Client acceptance and continuance | acceptance check `gate` | `warn` | `warn`, shown in the accept prompt | The client is the owner; only "can Foundry do this" remains |
+| Client acceptance and continuance | acceptance check `gate` | `warn` | `warn`, shown in the accept prompt | The client is the owner; only "can Emberdoor do this" remains |
 | Independence and conflict check between clients | not specified (REQ-CONS-ORG-043) | not specified | **dropped** | One client |
 | Proposal, statement of work, pricing approval | mandate with `scope`, `deliverables` and `budget` expected | `scope` expected | the eight required fields; no document | Nobody else must be persuaded |
 | Bid or deal review board | acceptance check plus attestation in `approvals.json` | acceptance check | **dropped** | The person at risk is the person deciding |
 | Contract, engagement letter | the accepted mandate record | the accepted mandate record | the accepted mandate record | Kept: it is one human command and it is what every later check reads |
 | Staffing by a resourcing function | staffing proposal expected before the first wave | proposal on request | proposal on request | Availability and grade do not apply to agents |
 | Kickoff, mobilisation plan | `plan.v1` with prefixed waves | same | same | Kept: it is how artifacts are found |
-| Steering committee, status meeting | decisions in mode `decide` plus a weekly status artifact (`foundry-pmo:status-report`) | queue at session start | queue line at session start; `foundry mandate status` on demand | A meeting with oneself is a command |
+| Steering committee, status meeting | decisions in mode `decide` plus a weekly status artifact (`emberdoor-pmo:status-report`) | queue at session start | queue line at session start; `emberdoor mandate status` on demand | A meeting with oneself is a command |
 | Stage gates | every gate key evaluated; `gate` | accounting, invoice and security domains `gate` | evaluated; `warn` | The existing `domainChecks` dimension already says so |
 | Supervision and review by seniority | sign-off matrix `gate` everywhere | `gate` on security, accounting, invoice | matrix evaluated; failing rows listed in the close prompt | The client sees and accepts what was not reviewed |
 | Independent quality review | `always` | `auto` | `auto` (regulated or irreversible work only) | Kept exactly where a mistake cannot be undone |
@@ -1731,7 +1731,7 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
 | Lessons learned, root-cause review | `learn` `gate`; causes audit | `learn` `warn` | `learn` `warn`; "nothing to capture" needs a reason | The lesson is for the same person, later |
 | Timesheets, utilisation reporting | machine-stamped spend per mandate | same | same | Nobody fills anything in at any scale |
 | Client satisfaction survey | outcome review at `reviewOn` | optional | optional | The client knows whether they are satisfied; what is worth recording is whether the expected result happened |
-| Internal inspection of closed engagements | `foundry mandate audit` in CI on a schedule | on demand | on demand | — |
+| Internal inspection of closed engagements | `emberdoor mandate audit` in CI on a schedule | on demand | on demand | — |
 
 #### REQ-CONS-ORG-031 · The ceremony profile of each scale is data in `scales.json`
 
@@ -1745,20 +1745,20 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
   `qualityReview`, `closeAttestation`, `learn`, `copyArtifacts`. Its `status` is `resolved` until
   the consuming command ships and `enforced` afterwards, as the file's `_README` defines those
   words. A project key under `mandate.*` overrides the scale's value for that project, and
-  `foundry doctor` prints each override next to the scale default. A scale never changes a gate's
+  `emberdoor doctor` prints each override next to the scale default. A scale never changes a gate's
   own flag (`fact-0009`).
 - **Configuration surface.** `scale` (existing); `mandate.*` (this document).
 - **Acceptance criteria.**
-  1. Given `profiles/scales.json`, when `node --test plugins/foundry-core/test/scales.test.mjs`
+  1. Given `profiles/scales.json`, when `node --test plugins/emberdoor-core/test/scales.test.mjs`
      runs, then the `ceremonies` dimension has a value for each of `solo`, `sme` and `enterprise`
      for every one of its eight keys.
   2. Given the five context profiles × three scales, when the existing 15-combination test runs,
      then it still passes.
-  3. Given `scale: solo` and `mandate.learn: "gate"`, when `foundry doctor` runs, then it prints
+  3. Given `scale: solo` and `mandate.learn: "gate"`, when `emberdoor doctor` runs, then it prints
      the override with both values.
   4. Given an unknown scale, when the dimension is resolved, then it resolves to the `enterprise`
      values (the strictest, as the file's `_defaultWhy` states for every dimension).
-- **Home.** `foundry-core`. **Depends on:** nothing.
+- **Home.** `emberdoor-core`. **Depends on:** nothing.
 
 #### REQ-CONS-ORG-032 · The mandate layer's session-start overhead is bounded
 
@@ -1766,15 +1766,15 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
 - **Source rows.** OM-77. **Standard:** ISO/IEC 25010:2023, performance efficiency (resource
   utilisation).
 - **User problem.** A coordination layer that costs more tokens than it saves is a ritual. M88
-  already budgets Foundry's own token overhead; this requirement states what the mandate layer may
+  already budgets Emberdoor's own token overhead; this requirement states what the mandate layer may
   add to it.
 - **Requirement.** The text the mandate layer injects into a session's context, measured as
-  estimated tokens of hook output per session start with the estimator `foundry tokens` uses, must
+  estimated tokens of hook output per session start with the estimator `emberdoor tokens` uses, must
   be ≤ the value of `mandate.overhead.sessionStartTokens`, under the condition of 10 open mandates
   of which 3 have overdue items and 5 pending decisions, over each run of the test, measured by
-  `node --test plugins/foundry-core/test/mandate-overhead.test.mjs`. The structural part needs no
+  `node --test plugins/emberdoor-core/test/mandate-overhead.test.mjs`. The structural part needs no
   threshold and is tested as such: at most two lines (one `Mandates:` line, one `Decisions:` line),
-  and zero lines when both counts are zero. No `foundry mandate` command adds text to context
+  and zero lines when both counts are zero. No `emberdoor mandate` command adds text to context
   unless it is run.
 - **Configuration surface.** `mandate.overhead.sessionStartTokens` (the value is not proposed:
   question Q8).
@@ -1784,7 +1784,7 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
   2. Given no mandate, when the hook runs, then the mandate layer contributes zero bytes.
   3. Given the configured threshold, when the test runs, then it fails if the two lines exceed it
      and prints the measured figure.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-010, -019; M88.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-010, -019; M88.
 
 ### 6.11 Keeping the protocol true: the fleet-audit risk
 
@@ -1796,20 +1796,20 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
   want to see which roles are dispatched and which are not, so that a dormant role is a known
   quantity and not a discovery.
 - **User problem.** 47 of 121 roles in the audited fleet were dormant, and how many of the rest
-  were ever launched was unknowable because the traces stopped (`fact-0019`). Foundry writes a
+  were ever launched was unknowable because the traces stopped (`fact-0019`). Emberdoor writes a
   `subagent_return` event per subagent stop (K13) and no command reads it per role.
 - **Requirement.**
-  - **Reason.** `plugins/foundry-core/data/roles.json` holds one row per agent shipped under
+  - **Reason.** `plugins/emberdoor-core/data/roles.json` holds one row per agent shipped under
     `plugins/*/agents/`: `agent`, `department`, `onlyFitFor` (one sentence naming the task for
     which this agent is the only suitable one, 200 characters or fewer) and `signal` (which event
     counts as use: by default a `subagent_return` whose `agent` is this one).
     `scripts/validate-assets.mjs` fails when an agent has no row or a row has no agent.
-  - **Usage.** `foundry fleet usage [--days <n>] [--json]` prints, per agent, from the project's
+  - **Usage.** `emberdoor fleet usage [--days <n>] [--json]` prints, per agent, from the project's
     metrics log: dispatches in the window, the date of the last one, the number of mandates it
     served, and its spend. An agent with zero dispatches in the window is listed as `unused in
     window`; an agent that is installed but whose plugin is disabled is listed separately. With an
     empty or missing log it exits 2: no events is not evidence that nothing was used.
-  - **Nothing leaves the machine.** The figures are local, as `foundry gates report` already is
+  - **Nothing leaves the machine.** The figures are local, as `emberdoor gates report` already is
     ("counts and ids only, nothing is transmitted").
   - **New roles.** A pull request that adds an agent adds its `roles.json` row in the same change,
     and `fleet-lint.mjs` reports two roles whose `onlyFitFor` sentences are equal after
@@ -1819,7 +1819,7 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
   1. Given the 81 agents of this commit, when `node scripts/validate-assets.mjs` runs after
      `roles.json` exists, then it passes with 81 rows and fails if one row is removed.
   2. Given a fixture metrics log with 3 `subagent_return` events for `appsec-reviewer` and none
-     for `protocol-engineer` inside the window, when `foundry fleet usage --days 90 --json` runs,
+     for `protocol-engineer` inside the window, when `emberdoor fleet usage --days 90 --json` runs,
      then the first reads `dispatches: 3` and the second `unused in window`.
   3. Given a metrics log with no `subagent_return` event at all, when the command runs, then it
      exits 2.
@@ -1827,7 +1827,7 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
      file, then it exits 1 and names both agents.
   5. Given an event dated one day before the window starts, when the command runs, then it is not
      counted.
-- **Home.** `foundry-core` (data, command), `foundry-business` (`fleet-lint.mjs`).
+- **Home.** `emberdoor-core` (data, command), `emberdoor-business` (`fleet-lint.mjs`).
   **Depends on:** nothing; M101 adds stop reasons to the same event.
 
 #### REQ-CONS-ORG-034 · Protocol conformance is measured with sample sizes
@@ -1837,7 +1837,7 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
 - **User story.** As the maintainer, I want one command that says how far real work follows this
   operating model, so that a rule nobody follows is found by a number and not by an audit four
   months later.
-- **Requirement.** `foundry mandate audit [--json]` prints, over the project's mandates and
+- **Requirement.** `emberdoor mandate audit [--json]` prints, over the project's mandates and
   blackboard, each as numerator, denominator and percentage:
   1. plans that meet an intake condition and belong to a mandate (REQ-CONS-ORG-003);
   2. handoffs in mandate waves whose addressees resolve (REQ-CONS-ORG-009);
@@ -1860,13 +1860,13 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
   passes and one that fails.
 - **Configuration surface.** None.
 - **Acceptance criteria.**
-  1. Given the fixture project `plugins/foundry-core/test/fixtures/mandate/audit/`, when the
+  1. Given the fixture project `plugins/emberdoor-core/test/fixtures/mandate/audit/`, when the
      command runs with `--json`, then the eight measures equal the fixture's `expected-audit.json`.
   2. Given a project with no mandate, when the command runs, then it exits 2.
   3. Given the kernel test suite, when
-     `node --test plugins/foundry-core/test/mandate-conformance.test.mjs` runs, then for each of
+     `node --test plugins/emberdoor-core/test/mandate-conformance.test.mjs` runs, then for each of
      the eight measures it finds a passing and a failing fixture and fails if either is absent.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-007, -014, -027. Measures 1, 2, 3 and 8
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-007, -014, -027. Measures 1, 2, 3 and 8
   read REQ-CONS-ORG-003, -009, -011 and -024 when those are installed; a measure whose mechanism is
   absent prints `could-not-measure`.
 
@@ -1877,20 +1877,20 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
 - **Requirement.** If the operating model needs an agent to know a rule (for example: address a
   handoff to a department id or an agent name; use the reserved addressee `user` for a question to
   the client), that rule lives in one reference file,
-  `plugins/foundry-core/references/mandate-card.md`, of 10 lines or fewer. It reaches a subagent
+  `plugins/emberdoor-core/references/mandate-card.md`, of 10 lines or fewer. It reaches a subagent
   through a `SubagentStart` hook that injects it only while a mandate is active, the mechanism the
   lateral card already uses (`hooks/lateral-inject.mjs`). It is never copied into agent files. No
   check in this document depends on an agent having followed the card: the card raises the share
   of well-formed handoffs, and the sweeps measure it.
 - **Acceptance criteria.**
-  1. Given the repository, when `grep -rl "foundry:mandate-card" plugins/` runs, then it returns
+  1. Given the repository, when `grep -rl "emberdoor:mandate-card" plugins/` runs, then it returns
      the reference file and the hook, and no file under `plugins/*/agents/`.
   2. Given no active mandate, when a fixture `SubagentStart` payload is piped into the hook, then
      the output carries no card text.
   3. Given an active mandate, when the same payload is piped in, then `additionalContext` equals
      the card byte for byte.
   4. Given the card file, when its lines are counted, then the count is 10 or fewer.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-002 (the active pointer is written by `accept`; REQ-CONS-ORG-024 reads the same pointer).
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-002 (the active pointer is written by `accept`; REQ-CONS-ORG-024 reads the same pointer).
 
 #### REQ-CONS-ORG-046 · A sign-off counts only when a hook observed its producer
 
@@ -1903,12 +1903,12 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
   plain: any agent can write under any name. A review chain that trusts a self-declared name
   repeats the audited fleet's identity line, which appeared in 0 of 1,146 commits.
 - **Requirement.** A record-only `PostToolUse` hook on the blackboard write tool
-  (`plugins/foundry-core/hooks/blackboard-witness.mjs`, matcher
-  `mcp__plugin_foundry-core_foundry__blackboard_write`) appends one event to the metrics log:
+  (`plugins/emberdoor-core/hooks/blackboard-witness.mjs`, matcher
+  `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`) appends one event to the metrics log:
   `kind: "artifact_written"`, `wave`, `file`, `declared` (the `agent` argument), `observed` (the
   `agent_type` of the hook input, or `main` when the call came from the main session) and the
   sha256 of the written file. It returns no decision and prints nothing, as `action-ledger.mjs`
-  does. `foundry mandate check` counts an assessment as produced by agent X only when a witness
+  does. `emberdoor mandate check` counts an assessment as produced by agent X only when a witness
   event exists for that file whose `observed` agent type, with its plugin prefix removed, equals
   the declared name with `.review` removed, and whose sha256 equals the file's current hash.
   Otherwise the row reads `unverified producer`. Reviewer eligibility (REQ-CONS-ORG-015, -016)
@@ -1922,11 +1922,11 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
   `unverified producer`: the check fails closed.
 - **Acceptance criteria.**
   1. Given a fixture `PostToolUse` payload for the blackboard write tool with
-     `agent_type: "foundry-dev:appsec-reviewer"` and the `agent` argument `appsec-reviewer`, when
+     `agent_type: "emberdoor-dev:appsec-reviewer"` and the `agent` argument `appsec-reviewer`, when
      it is piped into the hook, then one `artifact_written` event is appended with both names and
      the hook prints nothing.
   2. Given a passing `review.v1` declared `appsec-reviewer` whose witness event has
-     `observed: "foundry-dev:spring-engineer"`, when `foundry mandate check` runs, then SO-01 reads
+     `observed: "emberdoor-dev:spring-engineer"`, when `emberdoor mandate check` runs, then SO-01 reads
      `unverified producer`.
   3. Given the same file with a witness event whose observed type matches, when the command runs,
      then SO-01 reads `satisfied`.
@@ -1936,17 +1936,17 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
      `unverified producer`.
   6. Given a payload whose artifact body contains a marker string, when the appended event is
      inspected, then every key is in the event allowlist and the marker is absent.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-014.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-014.
 
 #### REQ-CONS-ORG-047 · The project files that can loosen the operating model are switchboard files
 
 - **Kind, priority, owner.** constraint · must · the maintainer. **Authority:** decision D29
-  ("Loosening is a human action only"); `plugins/foundry-core/lib/switchboard-write.mjs`.
+  ("Loosening is a human action only"); `plugins/emberdoor-core/lib/switchboard-write.mjs`.
 - **Source rows.** OM-40, OM-76; baseline K8.
 - **Requirement.** The files through which a project changes the rules of §6 are added to the
   kernel's switchboard set, so that `guard-write` and `guard-bash` treat an agent's write to one
   of them as they treat a write to the project configuration file: under the project's
-  `.foundry/` directory, `signoffs.json`, `decision-points.json`, `gates.json`, `boundaries.json`,
+  `.emberdoor/` directory, `signoffs.json`, `decision-points.json`, `gates.json`, `boundaries.json`,
   `departments.json`, `decisions.jsonl` and `mandates/*.json`. Without this an agent could remove
   the sign-off row that is about to fail it. When the configuration layers of M95 ship, these
   files belong to the team layer and can be locked there.
@@ -1958,9 +1958,9 @@ REQ-CONS-ORG-031; the `solo` column is the default, because an unset scale resol
      `allow`.
   3. Given a fixture `Write` payload targeting a blackboard artifact of a mandate wave, when it is
      piped into `guard-write.mjs`, then the result is the same as before this requirement.
-  4. Given each of the seven paths, when `node --test plugins/foundry-core/test/switchboard.test.mjs`
+  4. Given each of the seven paths, when `node --test plugins/emberdoor-core/test/switchboard.test.mjs`
      runs, then each is recognised as a switchboard path, and the test fails if one is removed.
-- **Home.** `foundry-core`. **Depends on:** nothing; M95 for the layers.
+- **Home.** `emberdoor-core`. **Depends on:** nothing; M95 for the layers.
 
 ### 6.12 Boundaries enforced at intake and at release
 
@@ -1968,67 +1968,67 @@ The boundary rules themselves are §9. These three requirements are the mechanis
 
 #### REQ-CONS-ORG-036 · A mandate declares the regulated classes it touches from a data file
 
-- **Kind, priority, owner.** regulatory · must · the maintainer. To be reviewed by `foundry-legal`
+- **Kind, priority, owner.** regulatory · must · the maintainer. To be reviewed by `emberdoor-legal`
   before acceptance: this document records the obligation and does not rule on it.
 - **Source rows.** OM-11, OM-12, OM-54; the shared brief, method step 5; `fact-0006`.
 - **User story.** As a client, I want to be told at the start that part of my request is work a
   licensed professional must sign, so that I plan for that person and do not mistake a draft for
   their opinion.
-- **Requirement.** `plugins/foundry-core/data/boundaries.json` holds one row per regulated class:
+- **Requirement.** `plugins/emberdoor-core/data/boundaries.json` holds one row per regulated class:
   `id`, `may[]`, `never[]`, `professional` (who must review the result) and `notice` (the line a
   deliverable of that class carries). The six seed classes and their content are §9.1. A mandate's
-  optional `boundary[]` takes those ids. `foundry mandate check --stage acceptance` prints the row
+  optional `boundary[]` takes those ids. `emberdoor mandate check --stage acceptance` prints the row
   of each declared class, and the accept prompt carries it. Which class a request touches is
   judged by whoever opens the mandate (the `orchestrate` skill or `engagement-lead`); the backstop
   is mechanical and narrow: a mandate whose `departments` include a department that the directory
-  marks `regulated: true` (`foundry-legal`, and `foundry-accounting`, `foundry-standards` when
+  marks `regulated: true` (`emberdoor-legal`, and `emberdoor-accounting`, `emberdoor-standards` when
   they ship) and whose `boundary[]` is empty is reported by the acceptance check.
-- **Configuration surface.** `.foundry/boundaries.json` may add classes. A project cannot remove a
+- **Configuration surface.** `.emberdoor/boundaries.json` may add classes. A project cannot remove a
   kernel class or empty its `never[]`.
 - **Acceptance criteria.**
-  1. Given the kernel file, when `node --test plugins/foundry-core/test/boundaries.test.mjs` runs,
+  1. Given the kernel file, when `node --test plugins/emberdoor-core/test/boundaries.test.mjs` runs,
      then each of the six classes has a non-empty `may[]`, `never[]`, `professional` and `notice`.
   2. Given a mandate with `boundary: ["tax-filing"]`, when the acceptance check runs, then its
      output contains that class's `notice` and `professional` values.
-  3. Given a mandate listing `foundry-legal` and no `boundary[]`, when the acceptance check runs,
+  3. Given a mandate listing `emberdoor-legal` and no `boundary[]`, when the acceptance check runs,
      then it exits 1 with "regulated department listed, no boundary class declared".
-  4. Given a project file that sets `never: []` for `legal-advice`, when `foundry doctor` runs,
+  4. Given a project file that sets `never: []` for `legal-advice`, when `emberdoor doctor` runs,
      then it exits 1 and names the class.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-001, -005.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-001, -005.
 
 #### REQ-CONS-ORG-037 · A regulated deliverable carries its notice, stamped by the tool
 
-- **Kind, priority, owner.** regulatory · must · the maintainer. To be reviewed by `foundry-legal`.
+- **Kind, priority, owner.** regulatory · must · the maintainer. To be reviewed by `emberdoor-legal`.
 - **Source rows.** OM-24, OM-54; `fact-0006`; `compliance-check.v1` (its `disclaimer` is
   required).
 - **Requirement.** For a mandate with a non-empty `boundary[]`, every entry of `deliverables[]`
-  that has a `path` must contain the `notice` line of each declared class. `foundry mandate stamp
+  that has a `path` must contain the `notice` line of each declared class. `emberdoor mandate stamp
   <id>` inserts the missing notices at the top of each listed file; an agent is not asked to write
   them. Closure condition 7 (REQ-CONS-ORG-027) fails while a listed deliverable lacks a notice.
   This check has its own switch and does not follow the scale: it is the same at `solo`, `sme` and
   `enterprise`. A `compliance-check.v1` deliverable is satisfied by its own required `disclaimer`
   field.
 - **Configuration surface.** `mandate.boundaryNotice` (default `true`). Setting it to `false` is
-  recorded in the action ledger, reported by `foundry doctor` and announced at session start,
+  recorded in the action ledger, reported by `emberdoor doctor` and announced at session start,
   following decision D1.
 - **Acceptance criteria.**
   1. Given a mandate with `boundary: ["legal-advice"]` and a deliverable file without the notice,
-     when `foundry mandate close` runs, then it exits 1 and names the file and the class.
-  2. Given the same mandate after `foundry mandate stamp`, when the file is read, then its first
+     when `emberdoor mandate close` runs, then it exits 1 and names the file and the class.
+  2. Given the same mandate after `emberdoor mandate stamp`, when the file is read, then its first
      lines contain the notice, and `close` no longer fails on condition 7.
   3. Given `scale: solo`, when criterion 1 is repeated, then the result is the same.
   4. Given a mandate with a regulated class and an empty `deliverables[]`, when `close` runs, then
      condition 7 reads `could-not-measure: no deliverable listed` and the command exits 1.
-  5. Given `mandate.boundaryNotice: false`, when `foundry doctor` runs, then its output contains
+  5. Given `mandate.boundaryNotice: false`, when `emberdoor doctor` runs, then its output contains
      `boundary notice DISABLED`.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-027, -036.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-027, -036.
 
 #### REQ-CONS-ORG-038 · Statements that read as a professional opinion are flagged for a human
 
 - **Kind, priority, owner.** regulatory · should · the maintainer. To be reviewed by
-  `foundry-legal`.
+  `emberdoor-legal`.
 - **Source rows.** OM-54; `fact-0006`; ROADMAP §6 row 12.
-- **Requirement.** `foundry mandate check <id> --stage release` runs a heuristic check over the
+- **Requirement.** `emberdoor mandate check <id> --stage release` runs a heuristic check over the
   listed deliverables and the closure summary of a mandate with a non-empty `boundary[]`. It
   matches the assertion patterns in `boundaries.json` (`assertions[]` per class: for example a
   sentence that states the project "is compliant with", "is certified to", "passes the audit of",
@@ -2045,19 +2045,19 @@ The boundary rules themselves are §9. These three requirements are the mechanis
      `status: "review"` and `reason: "heuristic"`.
   3. Given a mandate with an empty `boundary[]`, when the check runs, then it reads
      `not-required` and scans nothing.
-- **Home.** `foundry-core`. **Depends on:** REQ-CONS-ORG-036.
+- **Home.** `emberdoor-core`. **Depends on:** REQ-CONS-ORG-036.
 
 ### 6.13 The engagement office: the department this slice implies
 
-The firm functions that every engagement touches (§3.4) are, for Foundry, mostly machinery that
+The firm functions that every engagement touches (§3.4) are, for Emberdoor, mostly machinery that
 §6.2 to §6.12 place in the kernel. What is left needs judgement. It is small, and it belongs to
-the owner who already "runs the business as a system" (ROADMAP §3.2): `foundry-business`. No new
+the owner who already "runs the business as a system" (ROADMAP §3.2): `emberdoor-business`. No new
 plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who opens
-`foundry-business` today to review decisions is the person who would open and close mandates.
+`emberdoor-business` today to review decisions is the person who would open and close mandates.
 
 | Asset | Count proposed | Existing assets reused instead of new ones |
 |---|---|---|
-| Role agents | 2 (`engagement-lead`, `engagement-quality-reviewer`) | `foundry-orchestrator` (delivery), `decision-steward` (decisions and outcomes), `fleet-architect` (role design), `risk-manager` (risk register), `memory-curator` and `runbook-author` (capture), `ai-cost-controller` (pricing of spend), `delivery-reporter` (status prose), `evidence-verifier` (fallback reviewer) |
+| Role agents | 2 (`engagement-lead`, `engagement-quality-reviewer`) | `emberdoor-orchestrator` (delivery), `decision-steward` (decisions and outcomes), `fleet-architect` (role design), `risk-manager` (risk register), `memory-curator` and `runbook-author` (capture), `ai-cost-controller` (pricing of spend), `delivery-reporter` (status prose), `evidence-verifier` (fallback reviewer) |
 | Skills | 5 | `orchestrate`, `handoff`, `memory`, `runbook`, `review-decisions`, `status-report`, `ai-spend-report` |
 | Hooks and gates | 2 new hook scripts, one inject-only and one record-only (the mandate card on `SubagentStart`, REQ-CONS-ORG-035; the write witness on `PostToolUse`, REQ-CONS-ORG-046); 3 existing hooks extended (`guard-bash` and `guard-write` for the human verbs and the protected files, `session-start` for the two count lines); 1 kernel library function extended (`recordMetric()`, which every metric-writing hook already calls) | `connector-gate`, `subagent-firewall`, `validate-contract`, `stop-verify` unchanged; `lateral-inject` as the pattern for the card |
 | Contracts | 1 new (`mandate.v1`) | `handoff.v2`, `plan.v1`, `review.v1`, `finding.v1`, `adr.v1`, `risk.v1`, `check-result.v1`, and `signal.v1`, `change-impact.v1` when M15 lands |
@@ -2069,20 +2069,20 @@ plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who o
 - **Source rows.** OM-10, OM-13, OM-31, OM-32.
 - **Reason to exist (`onlyFitFor`).** Turning a client's request into an agreed scope across
   departments: what is in, what is out and why, which departments, which regulated classes, which
-  decisions will be put to the client. `foundry-orchestrator` states that it "does not" do this
+  decisions will be put to the client. `emberdoor-orchestrator` states that it "does not" do this
   ("It does not review code, design architecture, write tests or assess compliance"), and starts
   from a plan; `requirements-analyst` writes requirements for one product, not the scope of a
   piece of cross-department work.
-- **Requirement.** `plugins/foundry-business/agents/engagement-lead.md`:
+- **Requirement.** `plugins/emberdoor-business/agents/engagement-lead.md`:
   - **When to use (description).** Before orchestration, when a request meets an intake condition
     and its scope is not yet written. Not for running waves, not for writing requirements, not for
     deciding on the client's behalf.
   - **Model class.** architecture (`opus` / `high`), per `AUTHORING.md` §2 (final synthesis across
     domains). Listed in `data/agent-classes.json`.
-  - **Tools.** Inherits the session's tools (so the `foundry` MCP tools are reachable);
+  - **Tools.** Inherits the session's tools (so the `emberdoor` MCP tools are reachable);
     `disallowedTools: Write, Edit, NotebookEdit`. It changes the mandate only through
-    `foundry mandate open` and `foundry mandate set`, which the guards see.
-  - **Input contract.** The client's request as text, and the output of `foundry departments`.
+    `emberdoor mandate open` and `emberdoor mandate set`, which the guards see.
+  - **Input contract.** The client's request as text, and the output of `emberdoor departments`.
   - **Output contract.** `handoff.v2` to `user`, `status: "awaiting-reply"`, whose artifact is the
     proposed `mandate.v1` file; `requestedAction` is "accept, amend or decline". It never runs
     `accept`.
@@ -2093,13 +2093,13 @@ plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who o
   1. Given the agent file, when `node scripts/validate-assets.mjs` runs, then it passes (frontmatter
      keys, `model` and `effort` declared, both contracts declared, body 500 lines or fewer, no
      `permissionMode`, `mcpServers` or `hooks`).
-  2. Given the agent file, when `foundry models audit` runs, then it reports no finding for it.
-  3. Given an eval item in which the request needs `foundry-dev` and `foundry-legal`, when the
+  2. Given the agent file, when `emberdoor models audit` runs, then it reports no finding for it.
+  3. Given an eval item in which the request needs `emberdoor-dev` and `emberdoor-legal`, when the
      agent runs, then a `mandate.v1` in `proposed` exists listing both and the returned handoff is
      addressed to `user`; the eval fails if the mandate reads `accepted`.
   4. Given `roles.json`, when it is read, then the row for `engagement-lead` holds the sentence
      above.
-- **Home.** `foundry-business`. **Depends on:** REQ-CONS-ORG-001, -002, -005, -033.
+- **Home.** `emberdoor-business`. **Depends on:** REQ-CONS-ORG-001, -002, -005, -033.
 
 #### REQ-CONS-ORG-040 · Role agent `engagement-quality-reviewer`
 
@@ -2109,15 +2109,15 @@ plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who o
   (accepted decisions, exclusions from scope, waivers, refuted findings, the closure summary
   against its evidence) from outside it. `evidence-verifier` verifies one claim at a time and is
   the fallback; the department reviewers each review one domain.
-- **Requirement.** `plugins/foundry-business/agents/engagement-quality-reviewer.md`:
+- **Requirement.** `plugins/emberdoor-business/agents/engagement-quality-reviewer.md`:
   - **When to use.** When matrix row SO-10 or the irreversible-task trigger requires an
     independent quality review (REQ-CONS-ORG-016). Never as a participant in the work, and never
     to repeat a department's review.
   - **Model class.** adversarial verification (`opus` / `xhigh`), so a change to its model or
     effort is a gated change (`AUTHORING.md` §2, M68).
-  - **Tools.** `Read, Grep, Glob, Bash` and the `foundry` MCP tools named explicitly; no `Write`,
+  - **Tools.** `Read, Grep, Glob, Bash` and the `emberdoor` MCP tools named explicitly; no `Write`,
     no `Edit`.
-  - **Input contract.** The mandate id; it reads `foundry mandate status --json` and the artifacts
+  - **Input contract.** The mandate id; it reads `emberdoor mandate status --json` and the artifacts
     that command lists.
   - **Output contract.** `review.v1`, written with `blackboard_write` to the wave
     `<mandateId>.quality-review`, with one `finding.v1` per judgement it could not support from
@@ -2135,32 +2135,32 @@ plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who o
      runs, then the verdict is `pass` or `pass-with-comments` and no finding has severity
      `critical` or `high`.
   4. Given a mandate in which this agent already produced an artifact, when
-     `foundry mandate check` runs, then its review does not count (REQ-CONS-ORG-016).
-- **Home.** `foundry-business`. **Depends on:** REQ-CONS-ORG-014, -016, -033.
+     `emberdoor mandate check` runs, then its review does not count (REQ-CONS-ORG-016).
+- **Home.** `emberdoor-business`. **Depends on:** REQ-CONS-ORG-014, -016, -033.
 
 #### REQ-CONS-ORG-041 · Five skills for the mandate lifecycle
 
 - **Kind, priority, owner.** functional · should · the maintainer.
 - **Source rows.** OM-10 to OM-28.
-- **Requirement.** `foundry-business` gains five skills. Each is a thin procedure over the kernel
+- **Requirement.** `emberdoor-business` gains five skills. Each is a thin procedure over the kernel
   commands; each has a script-level check so that the task catalogue
-  (`plugins/foundry-business/references/tasks.json`) can count it as covered under ROADMAP §2.2.
+  (`plugins/emberdoor-business/references/tasks.json`) can count it as covered under ROADMAP §2.2.
 
   | Invocation | What it does | Returns |
   |---|---|---|
-  | `/foundry-business:open-mandate <request text or file>` | Runs the intake conditions, dispatches `engagement-lead` when one holds, shows the proposed record and the acceptance check | the path of a `mandate.v1` in `proposed`, and the exact `accept` command for the client |
-  | `/foundry-business:staff-mandate <id>` | Runs `foundry mandate staff`, compares it with the plan, lists departments not available | a staffing table; a `plan.v1` path when the orchestrator has written one |
-  | `/foundry-business:review-mandate <id>` | Runs `foundry mandate check`, dispatches the missing department reviews in one wave and the independent quality review when required | the sign-off table before and after, and the `review.v1` paths |
-  | `/foundry-business:close-mandate <id>` | Runs the closure check and `foundry mandate learn`, dispatches `memory-curator` and `runbook-author` on the candidates, shows what is still open | the list of open conditions, or the exact `close` command for the client |
-  | `/foundry-business:mandate-status [<id>]` | Runs `foundry mandate status`, `foundry decisions` and, on request, `--indicators` and `foundry mandate cost` | the status text; no file |
+  | `/emberdoor-business:open-mandate <request text or file>` | Runs the intake conditions, dispatches `engagement-lead` when one holds, shows the proposed record and the acceptance check | the path of a `mandate.v1` in `proposed`, and the exact `accept` command for the client |
+  | `/emberdoor-business:staff-mandate <id>` | Runs `emberdoor mandate staff`, compares it with the plan, lists departments not available | a staffing table; a `plan.v1` path when the orchestrator has written one |
+  | `/emberdoor-business:review-mandate <id>` | Runs `emberdoor mandate check`, dispatches the missing department reviews in one wave and the independent quality review when required | the sign-off table before and after, and the `review.v1` paths |
+  | `/emberdoor-business:close-mandate <id>` | Runs the closure check and `emberdoor mandate learn`, dispatches `memory-curator` and `runbook-author` on the candidates, shows what is still open | the list of open conditions, or the exact `close` command for the client |
+  | `/emberdoor-business:mandate-status [<id>]` | Runs `emberdoor mandate status`, `emberdoor decisions` and, on request, `--indicators` and `emberdoor mandate cost` | the status text; no file |
 - **Acceptance criteria.**
   1. Given the five `SKILL.md` files, when `node scripts/validate-assets.mjs` runs, then it passes,
      and every `references/*.md` each one cites exists.
   2. Given `tasks.json`, when `node scripts/task-coverage.mjs` runs, then the five mandate tasks
      are listed as covered, each with a test file.
-  3. Given `foundry-business` disabled, when the kernel commands of §6.2 to §6.12 run, then each
+  3. Given `emberdoor-business` disabled, when the kernel commands of §6.2 to §6.12 run, then each
      behaves as specified (the skills are a convenience, not the mechanism).
-- **Home.** `foundry-business`. **Depends on:** REQ-CONS-ORG-001 to -028.
+- **Home.** `emberdoor-business`. **Depends on:** REQ-CONS-ORG-001 to -028.
 
 #### REQ-CONS-ORG-042 · The term "mandate" names this record, leaving "engagement" to M34
 
@@ -2176,9 +2176,9 @@ plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who o
   1. Given the tree after REQ-CONS-ORG-001 ships, when
      `grep -rn "engagement\.v1" plugins/ | grep -v -i "rules of engagement\|guard-engagement\|M34"`
      runs over files added by this document's requirements, then it prints nothing.
-  2. Given `foundry memory search mandate`, when it runs, then it returns a glossary fact whose
+  2. Given `emberdoor memory search mandate`, when it runs, then it returns a glossary fact whose
      body distinguishes the two terms.
-- **Home.** `foundry-core`. **Depends on:** the answer to question Q1.
+- **Home.** `emberdoor-core`. **Depends on:** the answer to question Q1.
 
 ### 6.14 Recorded as out of scope
 
@@ -2190,10 +2190,10 @@ plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who o
 - **Source rows.** OM-12, OM-46.
 - **Reason.** Firms check that serving one client does not conflict with another (§3.2, step 3).
   A personal project has one client. What survives is the reviewer rule (REQ-CONS-ORG-015). It
-  returns if Foundry is ever used by an agency serving several clients from one checkout; the
+  returns if Emberdoor is ever used by an agency serving several clients from one checkout; the
   trigger is the first mandate whose record needs a client name other than the owner.
 - **Acceptance criteria.**
-  1. Given `plugins/foundry-core/schemas/mandate.v1.schema.json`, when its property names are
+  1. Given `plugins/emberdoor-core/schemas/mandate.v1.schema.json`, when its property names are
      listed, then none is `client`, `conflicts` or `independence`.
 
 #### REQ-CONS-ORG-044 · Utilisation targets for roles
@@ -2206,8 +2206,8 @@ plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who o
   agents, which is the opposite of the orchestrator's rule against manufacturing ceremony, and
   ROADMAP §2.2 states that a number of agents is not progress.
 - **Acceptance criteria.**
-  1. Given the output of `foundry fleet usage --json` and of
-     `foundry mandate status --indicators --json`, when their keys are listed, then none is
+  1. Given the output of `emberdoor fleet usage --json` and of
+     `emberdoor mandate status --indicators --json`, when their keys are listed, then none is
      `target`, `rating` or `score`.
 
 #### REQ-CONS-ORG-045 · Commercial pricing of a mandate
@@ -2217,9 +2217,9 @@ plugin is proposed. The coherence test of ROADMAP §3.1 is met: the person who o
 - **Reason.** There is no counterparty to price for. The two ideas that transfer are kept
   elsewhere: a fixed budget with a decision at the limit (REQ-CONS-ORG-025), and an expected
   result measured after closure (REQ-CONS-ORG-029). Estimating the cost of the client's own
-  project stays with `foundry-economics` (`estimate.v1`).
+  project stays with `emberdoor-economics` (`estimate.v1`).
 - **Acceptance criteria.**
-  1. Given `plugins/foundry-core/schemas/mandate.v1.schema.json`, when its property names are
+  1. Given `plugins/emberdoor-core/schemas/mandate.v1.schema.json`, when its property names are
      listed, then none is `price`, `fee` or `rate`, and `budget` has the single property
      `tokens`.
 
@@ -2233,15 +2233,15 @@ the bridge.
 
 ### 7.1 Lines
 
-| Line | What a firm calls it (§3.1) | Foundry departments |
+| Line | What a firm calls it (§3.1) | Emberdoor departments |
 |---|---|---|
-| L1 Technology and engineering | technology, engineering, cloud, data and AI, security, managed services | `foundry-dev`, `foundry-quality`, `foundry-ops`, `foundry-ai`, `foundry-data`; planned `foundry-security`, `foundry-infra`, `foundry-mobile`, `foundry-graph`; proposed `foundry-service`, `foundry-platforms`, `foundry-embedded` |
-| L2 Strategy and management | strategy, operations, transformation, programme management | `foundry-business`, `foundry-pmo`, `foundry-research`; proposed `foundry-sustainability` ("or none") |
-| L3 Economics, finance and compliance | finance, tax, legal, risk, assurance | `foundry-economics`, `foundry-legal`; planned `foundry-accounting`, `foundry-standards`, `foundry-procurement`; proposed `foundry-assurance`, `foundry-risk`, `foundry-deals` |
-| L4 Market and customers | marketing, sales, customer, brand | `foundry-growth`, `foundry-oss`; planned `foundry-marketing`, `foundry-sales`, `foundry-support` |
-| L5 People | human capital, talent, organisation | planned `foundry-people` |
-| L6 Industries | industry practices that cut across the service lines | **packs, not departments**: the industries analysis proposes that every industry is an industry pack loaded by `sector.*` and `product.*` facts, with two departments beside the packs (`foundry-industry`, `foundry-robotics`). This directory follows that proposal; the choice is question Q11 |
-| L0 The firm's own functions | risk and quality, legal, finance, resourcing, knowledge, learning, independence, information security | `foundry-core` (the machinery of §6), the engagement office inside `foundry-business` (§6.13), `foundry-office` as the viewer (planned) |
+| L1 Technology and engineering | technology, engineering, cloud, data and AI, security, managed services | `emberdoor-dev`, `emberdoor-quality`, `emberdoor-ops`, `emberdoor-ai`, `emberdoor-data`; planned `emberdoor-security`, `emberdoor-infra`, `emberdoor-mobile`, `emberdoor-graph`; proposed `emberdoor-service`, `emberdoor-platforms`, `emberdoor-embedded` |
+| L2 Strategy and management | strategy, operations, transformation, programme management | `emberdoor-business`, `emberdoor-pmo`, `emberdoor-research`; proposed `emberdoor-sustainability` ("or none") |
+| L3 Economics, finance and compliance | finance, tax, legal, risk, assurance | `emberdoor-economics`, `emberdoor-legal`; planned `emberdoor-accounting`, `emberdoor-standards`, `emberdoor-procurement`; proposed `emberdoor-assurance`, `emberdoor-risk`, `emberdoor-deals` |
+| L4 Market and customers | marketing, sales, customer, brand | `emberdoor-growth`, `emberdoor-oss`; planned `emberdoor-marketing`, `emberdoor-sales`, `emberdoor-support` |
+| L5 People | human capital, talent, organisation | planned `emberdoor-people` |
+| L6 Industries | industry practices that cut across the service lines | **packs, not departments**: the industries analysis proposes that every industry is an industry pack loaded by `sector.*` and `product.*` facts, with two departments beside the packs (`emberdoor-industry`, `emberdoor-robotics`). This directory follows that proposal; the choice is question Q11 |
+| L0 The firm's own functions | risk and quality, legal, finance, resourcing, knowledge, learning, independence, information security | `emberdoor-core` (the machinery of §6), the engagement office inside `emberdoor-business` (§6.13), `emberdoor-office` as the viewer (planned) |
 
 ### 7.2 Departments
 
@@ -2253,40 +2253,40 @@ whether its reviews can be read as a sign-off without the `<agent>.review` devic
 
 | # | Department id | Line | Owner (ROADMAP §3) | Status | Agents / skills today | Emits (declared) | Native verdict | Firm analogue (§3) |
 |---|---|---|---|---|---|---|---|---|
-| P01 | `foundry-core` | L0 | Foundry itself (kernel) | shipped | 4 / 8 | `handoff.v2`, `fact.v1` | no | methodology and tools group; risk and quality machinery; knowledge management |
-| P02 | `foundry-dev` | L1 | application engineer | shipped | 19 / 17 | `adr.v1`, `review.v1`, `finding.v1`, `risk.v1`, `plan.v1`, `requirement.v1`, `fact.v1`, `handoff.v1` | yes (12 agents) | technology and engineering practices; application security |
-| P03 | `foundry-quality` | L1 | QA / SRE | shipped | 6 / 5 | `review.v1`, `plan.v1`, `finding.v1` | yes (3 agents) | testing and quality engineering; delivery assurance |
-| P04 | `foundry-ops` | L1 | delivery / DevOps engineer | shipped | 6 / 5 | `adr.v1`, `plan.v1`, `risk.v1`, `review.v1`, `handoff.v1` | yes (1 agent) | cloud and infrastructure delivery; managed-service transition |
-| P05 | `foundry-ai` | L1 | AI engineer | shipped | 4 / 4 | `review.v1`, `adr.v1`, `finding.v1`, `plan.v1` | yes (2 agents) | data and AI practice |
-| P06 | `foundry-data` | L1 | data scientist | shipped | 4 / 4 | `review.v1`, `finding.v1` | yes (4 agents) | analytics practice |
-| P07 | `foundry-pmo` | L2 | PMO / product manager | shipped | 10 / 12 | `plan.v1`, `requirement.v1`, `risk.v1`, `review.v1`, `handoff.v1` | yes (2 agents) | programme and project management; delivery governance |
-| P08 | `foundry-business` | L2, L0 | founder / CEO / COO | shipped | 3 / 4 | `adr.v1`, `plan.v1`, `finding.v1` | no | strategy; the engagement office (§6.13) |
-| P09 | `foundry-research` | L2 | research / discovery | shipped | 5 / 5 | `fact.v1`, `adr.v1`, `finding.v1`, `plan.v1`, `review.v1`, `handoff.v1` | yes (2 agents) | knowledge and research centres |
-| P10 | `foundry-economics` | L3 | CFO / FP&A / controller | shipped | 5 / 5 | `estimate.v1`, `risk.v1`, `finding.v1`, `compliance-check.v1` | partly (1 agent) | finance advisory; the firm's own finance and billing function |
-| P11 | `foundry-legal` | L3 | legal counsel / DPO | shipped | 5 / 4 | `compliance-check.v1`, `finding.v1`, `risk.v1`, `handoff.v1` | yes (5 agents) | legal and regulatory; office of general counsel; independence and ethics |
-| P12 | `foundry-growth` | L4 | founder / maintainer as a person or project | shipped | 6 / 6 | `plan.v1`, `adr.v1`, `review.v1` | yes (2 agents) | marketing and brand for a project with no marketing department |
-| P13 | `foundry-oss` | L4 | OSS maintainer | shipped | 4 / 5 | `adr.v1`, `plan.v1`, `review.v1`, `handoff.v1` | yes (1 agent) | community and ecosystem (no direct firm analogue; nearest is alliances) |
-| P14 | `foundry-accounting` | L3 | accountant, controller, tax | planned (M18 to M22) | — | — | — | tax and accounting services |
-| P15 | `foundry-marketing` | L4 | marketing manager / CMO | planned (M25, M26) | — | — | — | marketing and customer practice |
-| P16 | `foundry-sales` | L4 | head of sales / RevOps | planned (M24) | — | — | — | sales and pursuit function |
-| P17 | `foundry-support` | L4 | head of support / customer success | planned (M27) | — | — | — | customer operations; managed service desk |
-| P18 | `foundry-people` | L5 | HR / people operations | planned (M28) | — | — | — | human capital; the firm's own talent, resourcing and learning functions |
-| P19 | `foundry-procurement` | L3 | procurement / vendor manager | planned (M29) | — | — | — | sourcing advisory; alliances and third-party risk |
-| P20 | `foundry-security` | L1 | CISO / security team | planned (M34 to M39) | — | — | — | cyber security practice; the firm's own information security function |
-| P21 | `foundry-infra` | L1 | sysadmin / platform / IT operations | planned (M40 to M43) | — | — | — | infrastructure services |
-| P22 | `foundry-mobile` | L1 | mobile lead / release manager | planned (M51 to M54) | — | — | — | digital product engineering |
-| P23 | `foundry-standards` | L3 | GRC / ISMS manager / quality manager | planned (M55 to M62, M71 to M81) | — | — | — | risk advisory and assurance readiness; the firm's own quality system |
-| P24 | `foundry-office` | L0 | the user, while watching a session | planned (M66) | — | — | — | the engagement dashboard (§6.7) |
-| P25 | `foundry-graph` | L1 | any developer or agent that must orient | planned (M107, M108; order not decided, ROADMAP Q107) | — | — | — | knowledge base of the client's estate |
-| P26 | `foundry-service` | L1 | service manager (managed services) | proposed (technology analysis, department D5) | — | — | — | managed services; service management |
-| P27 | `foundry-platforms` | L1 | enterprise-platform owner | proposed (technology analysis, D7) | — | — | — | enterprise platform practices |
-| P28 | `foundry-embedded` | L1 | embedded engineer | proposed, "not recommended now" by its own analysis (technology analysis, D9); overlaps P34 (§7.5) | — | — | — | connected devices and embedded software |
-| P29 | `foundry-sustainability` | L2 | not named | proposed "or none" (strategy analysis, question QS-03) | — | — | — | sustainability and climate advisory |
-| P30 | `foundry-assurance` | L3 | internal auditor | proposed (finance analysis, D1) | — | — | — | assurance and internal audit |
-| P31 | `foundry-risk` | L3 | risk and compliance officer | proposed (finance analysis, D6, D8, D9) | — | — | — | risk and regulatory compliance; forensic; actuarial and quantitative models |
-| P32 | `foundry-deals` | L3 | deal lead | proposed (finance analysis, D7) | — | — | — | deals and transactions |
-| P33 | `foundry-industry` | L6 | the person accountable for a regulated product's quality and regulatory evidence | proposed (industries analysis, §6.1); owns the industry packs | — | — | — | quality and regulatory assurance functions of engineering firms |
-| P34 | `foundry-robotics` | L6, L1 | robotics or embedded engineer | proposed (industries analysis, §6.1); overlaps P28 (§7.5) | — | — | — | engineering of software that moves physical things |
+| P01 | `emberdoor-core` | L0 | Emberdoor itself (kernel) | shipped | 4 / 8 | `handoff.v2`, `fact.v1` | no | methodology and tools group; risk and quality machinery; knowledge management |
+| P02 | `emberdoor-dev` | L1 | application engineer | shipped | 19 / 17 | `adr.v1`, `review.v1`, `finding.v1`, `risk.v1`, `plan.v1`, `requirement.v1`, `fact.v1`, `handoff.v1` | yes (12 agents) | technology and engineering practices; application security |
+| P03 | `emberdoor-quality` | L1 | QA / SRE | shipped | 6 / 5 | `review.v1`, `plan.v1`, `finding.v1` | yes (3 agents) | testing and quality engineering; delivery assurance |
+| P04 | `emberdoor-ops` | L1 | delivery / DevOps engineer | shipped | 6 / 5 | `adr.v1`, `plan.v1`, `risk.v1`, `review.v1`, `handoff.v1` | yes (1 agent) | cloud and infrastructure delivery; managed-service transition |
+| P05 | `emberdoor-ai` | L1 | AI engineer | shipped | 4 / 4 | `review.v1`, `adr.v1`, `finding.v1`, `plan.v1` | yes (2 agents) | data and AI practice |
+| P06 | `emberdoor-data` | L1 | data scientist | shipped | 4 / 4 | `review.v1`, `finding.v1` | yes (4 agents) | analytics practice |
+| P07 | `emberdoor-pmo` | L2 | PMO / product manager | shipped | 10 / 12 | `plan.v1`, `requirement.v1`, `risk.v1`, `review.v1`, `handoff.v1` | yes (2 agents) | programme and project management; delivery governance |
+| P08 | `emberdoor-business` | L2, L0 | founder / CEO / COO | shipped | 3 / 4 | `adr.v1`, `plan.v1`, `finding.v1` | no | strategy; the engagement office (§6.13) |
+| P09 | `emberdoor-research` | L2 | research / discovery | shipped | 5 / 5 | `fact.v1`, `adr.v1`, `finding.v1`, `plan.v1`, `review.v1`, `handoff.v1` | yes (2 agents) | knowledge and research centres |
+| P10 | `emberdoor-economics` | L3 | CFO / FP&A / controller | shipped | 5 / 5 | `estimate.v1`, `risk.v1`, `finding.v1`, `compliance-check.v1` | partly (1 agent) | finance advisory; the firm's own finance and billing function |
+| P11 | `emberdoor-legal` | L3 | legal counsel / DPO | shipped | 5 / 4 | `compliance-check.v1`, `finding.v1`, `risk.v1`, `handoff.v1` | yes (5 agents) | legal and regulatory; office of general counsel; independence and ethics |
+| P12 | `emberdoor-growth` | L4 | founder / maintainer as a person or project | shipped | 6 / 6 | `plan.v1`, `adr.v1`, `review.v1` | yes (2 agents) | marketing and brand for a project with no marketing department |
+| P13 | `emberdoor-oss` | L4 | OSS maintainer | shipped | 4 / 5 | `adr.v1`, `plan.v1`, `review.v1`, `handoff.v1` | yes (1 agent) | community and ecosystem (no direct firm analogue; nearest is alliances) |
+| P14 | `emberdoor-accounting` | L3 | accountant, controller, tax | planned (M18 to M22) | — | — | — | tax and accounting services |
+| P15 | `emberdoor-marketing` | L4 | marketing manager / CMO | planned (M25, M26) | — | — | — | marketing and customer practice |
+| P16 | `emberdoor-sales` | L4 | head of sales / RevOps | planned (M24) | — | — | — | sales and pursuit function |
+| P17 | `emberdoor-support` | L4 | head of support / customer success | planned (M27) | — | — | — | customer operations; managed service desk |
+| P18 | `emberdoor-people` | L5 | HR / people operations | planned (M28) | — | — | — | human capital; the firm's own talent, resourcing and learning functions |
+| P19 | `emberdoor-procurement` | L3 | procurement / vendor manager | planned (M29) | — | — | — | sourcing advisory; alliances and third-party risk |
+| P20 | `emberdoor-security` | L1 | CISO / security team | planned (M34 to M39) | — | — | — | cyber security practice; the firm's own information security function |
+| P21 | `emberdoor-infra` | L1 | sysadmin / platform / IT operations | planned (M40 to M43) | — | — | — | infrastructure services |
+| P22 | `emberdoor-mobile` | L1 | mobile lead / release manager | planned (M51 to M54) | — | — | — | digital product engineering |
+| P23 | `emberdoor-standards` | L3 | GRC / ISMS manager / quality manager | planned (M55 to M62, M71 to M81) | — | — | — | risk advisory and assurance readiness; the firm's own quality system |
+| P24 | `emberdoor-office` | L0 | the user, while watching a session | planned (M66) | — | — | — | the engagement dashboard (§6.7) |
+| P25 | `emberdoor-graph` | L1 | any developer or agent that must orient | planned (M107, M108; order not decided, ROADMAP Q107) | — | — | — | knowledge base of the client's estate |
+| P26 | `emberdoor-service` | L1 | service manager (managed services) | proposed (technology analysis, department D5) | — | — | — | managed services; service management |
+| P27 | `emberdoor-platforms` | L1 | enterprise-platform owner | proposed (technology analysis, D7) | — | — | — | enterprise platform practices |
+| P28 | `emberdoor-embedded` | L1 | embedded engineer | proposed, "not recommended now" by its own analysis (technology analysis, D9); overlaps P34 (§7.5) | — | — | — | connected devices and embedded software |
+| P29 | `emberdoor-sustainability` | L2 | not named | proposed "or none" (strategy analysis, question QS-03) | — | — | — | sustainability and climate advisory |
+| P30 | `emberdoor-assurance` | L3 | internal auditor | proposed (finance analysis, D1) | — | — | — | assurance and internal audit |
+| P31 | `emberdoor-risk` | L3 | risk and compliance officer | proposed (finance analysis, D6, D8, D9) | — | — | — | risk and regulatory compliance; forensic; actuarial and quantitative models |
+| P32 | `emberdoor-deals` | L3 | deal lead | proposed (finance analysis, D7) | — | — | — | deals and transactions |
+| P33 | `emberdoor-industry` | L6 | the person accountable for a regulated product's quality and regulatory evidence | proposed (industries analysis, §6.1); owns the industry packs | — | — | — | quality and regulatory assurance functions of engineering firms |
+| P34 | `emberdoor-robotics` | L6, L1 | robotics or embedded engineer | proposed (industries analysis, §6.1); overlaps P28 (§7.5) | — | — | — | engineering of software that moves physical things |
 
 Counted by command in §1: 13 shipped, 12 planned, 9 proposed. The market analysis proposes no new plugin; the industries analysis proposes fourteen industry packs, which are data and have no row here.
 
@@ -2296,18 +2296,18 @@ The internal functions that every engagement touches (§3.4), and where the oper
 each. "Machinery" means a check, a contract, a hook or a data file; a function is given an agent
 only where judgement remains.
 
-| Firm function (§3.4) | Foundry home | Machinery (existing or required here) | Role agents |
+| Firm function (§3.4) | Emberdoor home | Machinery (existing or required here) | Role agents |
 |---|---|---|---|
-| Risk and quality management | `foundry-core` | sign-off matrix and check (REQ-CONS-ORG-013, -014), gate registry (-017), conformance audit (-034); existing `validate-contract`, `stop-verify`, `foundry doctor` | `engagement-quality-reviewer` (-040); existing `risk-manager` (`foundry-pmo`) |
-| Legal and contracts | `foundry-legal`; the mandate record is the contract (-001, -002) | boundary classes and notices (-036, -037, -038); existing compliance engine and packs | existing `compliance-engine`, `privacy-engineer`, `licence-analyst`, `ai-governance-analyst`, `accessibility-compliance-analyst` |
-| Finance and billing | `foundry-core` for metering, `foundry-economics` for pricing | spend stamped per mandate (-024), budget and DP4 (-025), indicators (-026); existing `usage.mjs`, `token-budgets.mjs`, `ai-spend-report` | existing `ai-cost-controller`, `cost-engineer` |
-| Resourcing and staffing | `foundry-core` | directory (-005), staffing proposal (-006), role register and usage (-033); existing `agent-classes.json`, `models.json`, `foundry models audit` | none; `foundry-orchestrator` dispatches, `fleet-architect` designs a user's own fleet |
-| Knowledge management | `foundry-core` | capture at closure (-028), closure snapshot (-027), recurring causes (-030); existing memory, runbooks, `prompt-context.mjs` | existing `memory-curator`, `runbook-author`, `context-broker` |
-| Learning and development | `foundry-core` | correction candidates (M09), learning inside the memory model (M102); nothing added here | none |
-| Independence and ethics | `foundry-core` | reviewer eligibility (-015, -016), decision rows as the only consent (-020); existing `approvals.json` two-person rule | none |
-| Information security and data protection | `foundry-core`, `foundry-dev`, `foundry-legal` | existing `guard-bash`, `guard-write`, `connector-gate`, secret scan, hook integrity manifest, `audit-agent-surface`; the events allowlist kept by -023 and -024 | existing `appsec-reviewer`, `security-architect`, `supply-chain-guardian`, `privacy-engineer` |
-| Methodology and tools | `foundry-core` | playbooks, contracts, the mandate card (-035), `AUTHORING.md` and `validate-assets.mjs` | existing `foundry-orchestrator` |
-| Client relationship and intake | `foundry-business` (engagement office) | intake conditions (-003), acceptance check (-004), decision queue (-019) | `engagement-lead` (-039); existing `decision-steward` |
+| Risk and quality management | `emberdoor-core` | sign-off matrix and check (REQ-CONS-ORG-013, -014), gate registry (-017), conformance audit (-034); existing `validate-contract`, `stop-verify`, `emberdoor doctor` | `engagement-quality-reviewer` (-040); existing `risk-manager` (`emberdoor-pmo`) |
+| Legal and contracts | `emberdoor-legal`; the mandate record is the contract (-001, -002) | boundary classes and notices (-036, -037, -038); existing compliance engine and packs | existing `compliance-engine`, `privacy-engineer`, `licence-analyst`, `ai-governance-analyst`, `accessibility-compliance-analyst` |
+| Finance and billing | `emberdoor-core` for metering, `emberdoor-economics` for pricing | spend stamped per mandate (-024), budget and DP4 (-025), indicators (-026); existing `usage.mjs`, `token-budgets.mjs`, `ai-spend-report` | existing `ai-cost-controller`, `cost-engineer` |
+| Resourcing and staffing | `emberdoor-core` | directory (-005), staffing proposal (-006), role register and usage (-033); existing `agent-classes.json`, `models.json`, `emberdoor models audit` | none; `emberdoor-orchestrator` dispatches, `fleet-architect` designs a user's own fleet |
+| Knowledge management | `emberdoor-core` | capture at closure (-028), closure snapshot (-027), recurring causes (-030); existing memory, runbooks, `prompt-context.mjs` | existing `memory-curator`, `runbook-author`, `context-broker` |
+| Learning and development | `emberdoor-core` | correction candidates (M09), learning inside the memory model (M102); nothing added here | none |
+| Independence and ethics | `emberdoor-core` | reviewer eligibility (-015, -016), decision rows as the only consent (-020); existing `approvals.json` two-person rule | none |
+| Information security and data protection | `emberdoor-core`, `emberdoor-dev`, `emberdoor-legal` | existing `guard-bash`, `guard-write`, `connector-gate`, secret scan, hook integrity manifest, `audit-agent-surface`; the events allowlist kept by -023 and -024 | existing `appsec-reviewer`, `security-architect`, `supply-chain-guardian`, `privacy-engineer` |
+| Methodology and tools | `emberdoor-core` | playbooks, contracts, the mandate card (-035), `AUTHORING.md` and `validate-assets.mjs` | existing `emberdoor-orchestrator` |
+| Client relationship and intake | `emberdoor-business` (engagement office) | intake conditions (-003), acceptance check (-004), decision queue (-019) | `engagement-lead` (-039); existing `decision-steward` |
 
 ### 7.4 The departments the five sibling analyses design, and their hosts
 
@@ -2321,54 +2321,54 @@ specifies the same file (§7.5).
 
 | Analysis | Department | Host plugin | Host status |
 |---|---|---|---|
-| Technology | D1 Technology office (strategy and architecture) | `foundry-research`, `foundry-dev`, `foundry-ops` | shipped |
-| Technology | D2 Application engineering and modernisation | `foundry-dev` | shipped |
-| Technology | D3 Cloud and platform engineering | `foundry-ops` | shipped |
-| Technology | D4 Data and AI | `foundry-data`, `foundry-ai` | shipped |
-| Technology | D5 Service management | `foundry-service` | proposed (P26) |
-| Technology | D6 Cybersecurity | `foundry-dev`; `foundry-security` | shipped; planned |
-| Technology | D7 Enterprise platforms | `foundry-platforms` | proposed (P27) |
-| Technology | D8 Quality engineering | `foundry-quality` | shipped |
-| Technology | D9 Connected devices and embedded software | `foundry-embedded` | proposed, not recommended now (P28) |
-| Technology | D10 Workplace (the developer's own machine) | `foundry-infra` | planned |
-| Strategy | Strategy | `foundry-business` | shipped |
-| Strategy | Transformation and programme office | `foundry-pmo`, `foundry-economics` | shipped |
-| Strategy | Organisation and operating model | `foundry-business` | shipped |
-| Strategy | People and change | `foundry-people` | planned |
-| Strategy | Operations excellence | as M33 decides; default `foundry-business` | shipped |
-| Strategy | Supply chain and procurement | `foundry-procurement` | planned |
-| Strategy | Sustainability and climate | open: `foundry-sustainability`, or none | proposed (P29) |
-| Strategy | Pricing and commercial strategy | `foundry-sales` | planned |
-| Strategy | Combination and separation | `foundry-business` | shipped |
-| Strategy | Public-sector advisory | `foundry-research`, `foundry-economics` | shipped |
-| Strategy | Research and benchmarking desk | `foundry-research` | shipped |
-| Finance | D1 Assurance and internal audit | `foundry-assurance` | proposed (P30) |
-| Finance | D2 Accounting and reporting | `foundry-accounting` | planned |
-| Finance | D3 Finance: planning, cash and treasury | `foundry-economics` | shipped |
-| Finance | D4 Tax | `foundry-accounting` | planned |
-| Finance | D5 Legal services | `foundry-legal` | shipped |
-| Finance | D6 Risk and regulatory compliance | `foundry-risk` | proposed (P31) |
-| Finance | D7 Deals and transactions | `foundry-deals` | proposed (P32) |
-| Finance | D8 Forensic and integrity | `foundry-risk` | proposed (P31) |
-| Finance | D9 Actuarial and quantitative models | `foundry-risk` | proposed (P31) |
-| Finance | D10 Grants and public funding | `foundry-economics` | shipped |
-| Finance | D11 Managed compliance | `foundry-business` | shipped |
-| Market | A Brand and marketing strategy | `foundry-marketing` | planned |
-| Market | B Creative and content production | `foundry-marketing` | planned |
-| Market | C Social media | `foundry-marketing` | planned |
-| Market | D Performance marketing and media | `foundry-marketing` | planned |
-| Market | E Search | `foundry-marketing` | planned |
-| Market | F Marketing technology and data | `foundry-marketing` | planned |
-| Market | G Sales and commerce | `foundry-sales` | planned |
-| Market | H Customer experience and service design | `foundry-pmo` | shipped |
-| Market | I Product and UX/UI design | `foundry-dev` | shipped |
-| Market | J Customer service operations | `foundry-support` | planned |
-| Market | K Communications and public relations | `foundry-marketing` | planned |
-| Market | L Loyalty and retention | `foundry-support` | planned |
-| Market | M Market research and insight | `foundry-research` | shipped |
-| Industries | Industry packs and the assurance work they imply | `foundry-industry` | proposed (P33) |
-| Industries | Robot and embedded software engineering | `foundry-robotics` | proposed (P34) |
-| This document | The engagement office (§6.13) | `foundry-business`, with the machinery in `foundry-core` | shipped |
+| Technology | D1 Technology office (strategy and architecture) | `emberdoor-research`, `emberdoor-dev`, `emberdoor-ops` | shipped |
+| Technology | D2 Application engineering and modernisation | `emberdoor-dev` | shipped |
+| Technology | D3 Cloud and platform engineering | `emberdoor-ops` | shipped |
+| Technology | D4 Data and AI | `emberdoor-data`, `emberdoor-ai` | shipped |
+| Technology | D5 Service management | `emberdoor-service` | proposed (P26) |
+| Technology | D6 Cybersecurity | `emberdoor-dev`; `emberdoor-security` | shipped; planned |
+| Technology | D7 Enterprise platforms | `emberdoor-platforms` | proposed (P27) |
+| Technology | D8 Quality engineering | `emberdoor-quality` | shipped |
+| Technology | D9 Connected devices and embedded software | `emberdoor-embedded` | proposed, not recommended now (P28) |
+| Technology | D10 Workplace (the developer's own machine) | `emberdoor-infra` | planned |
+| Strategy | Strategy | `emberdoor-business` | shipped |
+| Strategy | Transformation and programme office | `emberdoor-pmo`, `emberdoor-economics` | shipped |
+| Strategy | Organisation and operating model | `emberdoor-business` | shipped |
+| Strategy | People and change | `emberdoor-people` | planned |
+| Strategy | Operations excellence | as M33 decides; default `emberdoor-business` | shipped |
+| Strategy | Supply chain and procurement | `emberdoor-procurement` | planned |
+| Strategy | Sustainability and climate | open: `emberdoor-sustainability`, or none | proposed (P29) |
+| Strategy | Pricing and commercial strategy | `emberdoor-sales` | planned |
+| Strategy | Combination and separation | `emberdoor-business` | shipped |
+| Strategy | Public-sector advisory | `emberdoor-research`, `emberdoor-economics` | shipped |
+| Strategy | Research and benchmarking desk | `emberdoor-research` | shipped |
+| Finance | D1 Assurance and internal audit | `emberdoor-assurance` | proposed (P30) |
+| Finance | D2 Accounting and reporting | `emberdoor-accounting` | planned |
+| Finance | D3 Finance: planning, cash and treasury | `emberdoor-economics` | shipped |
+| Finance | D4 Tax | `emberdoor-accounting` | planned |
+| Finance | D5 Legal services | `emberdoor-legal` | shipped |
+| Finance | D6 Risk and regulatory compliance | `emberdoor-risk` | proposed (P31) |
+| Finance | D7 Deals and transactions | `emberdoor-deals` | proposed (P32) |
+| Finance | D8 Forensic and integrity | `emberdoor-risk` | proposed (P31) |
+| Finance | D9 Actuarial and quantitative models | `emberdoor-risk` | proposed (P31) |
+| Finance | D10 Grants and public funding | `emberdoor-economics` | shipped |
+| Finance | D11 Managed compliance | `emberdoor-business` | shipped |
+| Market | A Brand and marketing strategy | `emberdoor-marketing` | planned |
+| Market | B Creative and content production | `emberdoor-marketing` | planned |
+| Market | C Social media | `emberdoor-marketing` | planned |
+| Market | D Performance marketing and media | `emberdoor-marketing` | planned |
+| Market | E Search | `emberdoor-marketing` | planned |
+| Market | F Marketing technology and data | `emberdoor-marketing` | planned |
+| Market | G Sales and commerce | `emberdoor-sales` | planned |
+| Market | H Customer experience and service design | `emberdoor-pmo` | shipped |
+| Market | I Product and UX/UI design | `emberdoor-dev` | shipped |
+| Market | J Customer service operations | `emberdoor-support` | planned |
+| Market | K Communications and public relations | `emberdoor-marketing` | planned |
+| Market | L Loyalty and retention | `emberdoor-support` | planned |
+| Market | M Market research and insight | `emberdoor-research` | shipped |
+| Industries | Industry packs and the assurance work they imply | `emberdoor-industry` | proposed (P33) |
+| Industries | Robot and embedded software engineering | `emberdoor-robotics` | proposed (P34) |
+| This document | The engagement office (§6.13) | `emberdoor-business`, with the machinery in `emberdoor-core` | shipped |
 
 Forty-seven departments from the sibling analyses and one from this document; the count is taken
 by command (§13.2). A host marked planned or proposed does not exist at this commit.
@@ -2381,14 +2381,14 @@ text becomes the requirement is question Q18.
 
 | Mechanism | In this document | In a sibling analysis | What differs |
 |---|---|---|---|
-| The registry of departments | REQ-CONS-ORG-005: `plugins/foundry-core/data/departments.json`, one row per plugin, with `line`, `status`, `emits[]`, `accepts[]` | Strategy, REQ-CONS-STRAT-001: the same path, one entry per department with `hostPlugin`, `agents[]`, `borrows[]`, `skills[]`, `checks[]`, `hooks[]`, `handsTo[]`, `receivesFrom[]`, checked by `scripts/check-departments.mjs`; kernel or `foundry-business` is its question QS-04 | Grain (plugin or department) and field set. The two are one file; §7.4 shows why the department grain is needed |
-| The record of one piece of work | REQ-CONS-ORG-001: `mandate.v1`, a kernel contract | Strategy, REQ-CONS-STRAT-002: an "advisory case file" in `foundry-business`. The technology analysis uses the roadmap's `engagement.v1` (M34) for security work only | Name, home and scope. A case file for advisory work and a mandate for any multi-department work would be two records of the same thing |
-| An independent reviewer before release | REQ-CONS-ORG-016, -040: `engagement-quality-reviewer`, adversarial class, no part in the mandate | Strategy: `deliverable-reviewer` (new, `foundry-business`, `opus` / `xhigh`), run when a case is about to be released; and `programme-assurer` for a programme's status | Two agents for one role. The eligibility rule (no earlier artifact in the work) and the observed-producer rule (REQ-CONS-ORG-046) are stated only here |
-| The professional boundary | REQ-CONS-ORG-036 to -038: six classes as data, a notice stamped by the tool, a heuristic assertion scan | Finance, its §6.1 "the professional boundary, enforced" (a cross-cutting layer of that document); the strategy analysis places a boundary gate in the kernel; the industries analysis puts "the words Foundry must never use" in each industry pack | The finance analysis researched the regulated classes this document could not source (§9.1). Its text is the better base for the class content; the stamping and closure mechanics are here |
-| A usage signal per role | REQ-CONS-ORG-033: `foundry fleet usage`, counted from `subagent_return` events, with `roles.json` | Technology, REQ-CONS-TECH-090: `plugins/foundry-business/scripts/role-usage.mjs` over the blackboard and git history; finance, its §10: validated artifacts whose `producedBy` equals the agent; strategy: a usage check in its firm layer | The source of truth. Counts taken from `producedBy` are counts of a self-declared name (§5.2, K2); counts from hook events are observed |
+| The registry of departments | REQ-CONS-ORG-005: `plugins/emberdoor-core/data/departments.json`, one row per plugin, with `line`, `status`, `emits[]`, `accepts[]` | Strategy, REQ-CONS-STRAT-001: the same path, one entry per department with `hostPlugin`, `agents[]`, `borrows[]`, `skills[]`, `checks[]`, `hooks[]`, `handsTo[]`, `receivesFrom[]`, checked by `scripts/check-departments.mjs`; kernel or `emberdoor-business` is its question QS-04 | Grain (plugin or department) and field set. The two are one file; §7.4 shows why the department grain is needed |
+| The record of one piece of work | REQ-CONS-ORG-001: `mandate.v1`, a kernel contract | Strategy, REQ-CONS-STRAT-002: an "advisory case file" in `emberdoor-business`. The technology analysis uses the roadmap's `engagement.v1` (M34) for security work only | Name, home and scope. A case file for advisory work and a mandate for any multi-department work would be two records of the same thing |
+| An independent reviewer before release | REQ-CONS-ORG-016, -040: `engagement-quality-reviewer`, adversarial class, no part in the mandate | Strategy: `deliverable-reviewer` (new, `emberdoor-business`, `opus` / `xhigh`), run when a case is about to be released; and `programme-assurer` for a programme's status | Two agents for one role. The eligibility rule (no earlier artifact in the work) and the observed-producer rule (REQ-CONS-ORG-046) are stated only here |
+| The professional boundary | REQ-CONS-ORG-036 to -038: six classes as data, a notice stamped by the tool, a heuristic assertion scan | Finance, its §6.1 "the professional boundary, enforced" (a cross-cutting layer of that document); the strategy analysis places a boundary gate in the kernel; the industries analysis puts "the words Emberdoor must never use" in each industry pack | The finance analysis researched the regulated classes this document could not source (§9.1). Its text is the better base for the class content; the stamping and closure mechanics are here |
+| A usage signal per role | REQ-CONS-ORG-033: `emberdoor fleet usage`, counted from `subagent_return` events, with `roles.json` | Technology, REQ-CONS-TECH-090: `plugins/emberdoor-business/scripts/role-usage.mjs` over the blackboard and git history; finance, its §10: validated artifacts whose `producedBy` equals the agent; strategy: a usage check in its firm layer | The source of truth. Counts taken from `producedBy` are counts of a self-declared name (§5.2, K2); counts from hook events are observed |
 | A playbook for multi-department work | the existing `orchestrate` skill plus the intake conditions (REQ-CONS-ORG-003) | Strategy: a new playbook `advisory.yaml` | A playbook per kind of work is compatible with one mandate layer; its gate keys must be registered (REQ-CONS-ORG-017) |
 | A gate on changes to a running service | none | Technology: `guard-change.mjs` in the kernel and a possible `change-record.v1`, or the roadmap's `change-impact.v1` | Outside this slice; listed because it adds a kernel gate and a contract beside those of §6 |
-| A department for embedded and robot software | none | Technology: `foundry-embedded` (not recommended now); industries: `foundry-robotics` | Two proposed plugins with one owner test |
+| A department for embedded and robot software | none | Technology: `emberdoor-embedded` (not recommended now); industries: `emberdoor-robotics` | Two proposed plugins with one owner test |
 
 ## 8. Three end-to-end scenarios
 
@@ -2409,19 +2409,19 @@ Each scenario lists every handoff with its contract. Conventions:
 **The request.** "My command-line tool is finished. Publish version 1.0 as open source and
 announce it." One maintainer, one repository, no revenue.
 
-**Intake.** The `orchestrate` skill plans the work; `foundry mandate needed` exits 1 on condition
-1 (agents of `foundry-growth`, `foundry-legal`, `foundry-dev`, `foundry-quality`, `foundry-ops`,
-`foundry-oss` and `foundry-research`) and condition 2 (a publish is irreversible). No regulated
+**Intake.** The `orchestrate` skill plans the work; `emberdoor mandate needed` exits 1 on condition
+1 (agents of `emberdoor-growth`, `emberdoor-legal`, `emberdoor-dev`, `emberdoor-quality`, `emberdoor-ops`,
+`emberdoor-oss` and `emberdoor-research`) and condition 2 (a publish is irreversible). No regulated
 class. `touches`: a public claim (ROADMAP §6 row 12).
 
 | # | Wave | From → To | What moves | Contract | Status after | Gate, sign-off or decision | Exists |
 |---|---|---|---|---|---|---|---|
 | A.1 | — | client → main session | the request, as text | none | — | — | yes |
-| A.2 | `plan` | `orchestrate` skill → blackboard | the plan | `plan.v1` | — | `foundry mandate needed` exits 1 | 003 |
-| A.3 | — | main session → client | the proposed mandate `mnd-0001`: seven departments, `scope.out` empty, no budget | `mandate.v1` (`proposed`) | awaiting the client | DP1; acceptance check prints "every department shipped; `foundry-business` not enabled" | 001, 002, 004 |
-| A.4 | — | client → Foundry | `foundry mandate accept mnd-0001` | decision row, `history[]` | `accepted` | human verb (`ask`) | 002, 020 |
-| A.5 | `mnd-0001.position` | `positioning-strategist` → orchestrator | what the tool is, for whom, what it is not | `adr.v1` (`proposed`) | `awaiting-reply`, to `user` | appears in `foundry decisions` | 019 |
-| A.6 | — | client → Foundry | `foundry decide <id> --choose accept` | decision row | answered | DP for a proposed decision | 020 |
+| A.2 | `plan` | `orchestrate` skill → blackboard | the plan | `plan.v1` | — | `emberdoor mandate needed` exits 1 | 003 |
+| A.3 | — | main session → client | the proposed mandate `mnd-0001`: seven departments, `scope.out` empty, no budget | `mandate.v1` (`proposed`) | awaiting the client | DP1; acceptance check prints "every department shipped; `emberdoor-business` not enabled" | 001, 002, 004 |
+| A.4 | — | client → Emberdoor | `emberdoor mandate accept mnd-0001` | decision row, `history[]` | `accepted` | human verb (`ask`) | 002, 020 |
+| A.5 | `mnd-0001.position` | `positioning-strategist` → orchestrator | what the tool is, for whom, what it is not | `adr.v1` (`proposed`) | `awaiting-reply`, to `user` | appears in `emberdoor decisions` | 019 |
+| A.6 | — | client → Emberdoor | `emberdoor decide <id> --choose accept` | decision row | answered | DP for a proposed decision | 020 |
 | A.7 | `mnd-0001.readiness` | `licence-analyst` → orchestrator | dependency licence inventory against the chosen licence | `compliance-check.v1` (one per control) | `complete` | sign-off SO-02 (native) | 013, 014 |
 | A.8 | `mnd-0001.readiness` | `supply-chain-guardian` → orchestrator | lockfile integrity, pinning, known vulnerabilities by reachability | `finding.v1`, `review.v1` | `complete` | sign-off SO-02 (native) | 013, 014 |
 | A.9 | `mnd-0001.readiness` | `technical-writer` → orchestrator | README with a 60-second first success (`write-readme`) | `review.v1` | `complete` | — | yes |
@@ -2429,18 +2429,18 @@ class. `touches`: a public claim (ROADMAP §6 row 12).
 | A.11 | `mnd-0001.readiness` | `release-engineer` → `release-communicator` | version decision under SemVer, tag plan | `handoff.v1` | `complete` | — | yes |
 | A.12 | `mnd-0001.readiness` | `release-communicator` → orchestrator | changelog and release notes | `handoff.v1` | `complete` | — | yes |
 | A.13 | `mnd-0001.launch` | `launch-strategist` → orchestrator | launch plan with numeric success thresholds and an abort position | `plan.v1` | `awaiting-reply`, to `user` | the client sets `expectedResult` and `reviewOn` from it | 019, 029 |
-| A.14 | `mnd-0001.launch` | `evidence-grader` → orchestrator | grades of the claims in the announcement | `finding.v1`, and `review.v1` as `evidence-grader.review` | — | sign-off SO-07: `missing (department not enabled)` at `solo`, because `foundry-business` is off by default | 013, 014 |
+| A.14 | `mnd-0001.launch` | `evidence-grader` → orchestrator | grades of the claims in the announcement | `finding.v1`, and `review.v1` as `evidence-grader.review` | — | sign-off SO-07: `missing (department not enabled)` at `solo`, because `emberdoor-business` is off by default | 013, 014 |
 | A.15 | `mnd-0001.launch` | `compliance-engine` → orchestrator | checks on the claims the announcement makes about security, licence and accessibility | `compliance-check.v1` | `complete` | sign-off SO-07 (native) | 013, 014 |
-| A.16 | — | orchestrator → client | "ready to publish" | `handoff.v2` | `awaiting-reply`, to `user` | `foundry mandate check` prints the table: SO-02 and SO-04 `satisfied`, SO-07 `missing` under `warn` | 014, 019 |
-| A.17 | — | main session → registry and forge | tag push, package publish, release creation | action-ledger rows when `foundry-business` is enabled | — | DP3: `guard-bash` on the publish commands; irreversible | yes (gate); ledger needs the plugin |
+| A.16 | — | orchestrator → client | "ready to publish" | `handoff.v2` | `awaiting-reply`, to `user` | `emberdoor mandate check` prints the table: SO-02 and SO-04 `satisfied`, SO-07 `missing` under `warn` | 014, 019 |
+| A.17 | — | main session → registry and forge | tag push, package publish, release creation | action-ledger rows when `emberdoor-business` is enabled | — | DP3: `guard-bash` on the publish commands; irreversible | yes (gate); ledger needs the plugin |
 | A.18 | — | main session → channels | the announcement | ledger row | — | DP2 when posted through a connector (`connector-gate`, `ask`); otherwise the client posts it | yes |
-| A.19 | — | Foundry → client | closure lines: SO-07 unreviewed; knowledge candidates: one decision, one runbook candidate ("publish a release") | closure snapshot | — | `foundry mandate learn`; `runbook-author` writes the runbook | 027, 028 |
-| A.20 | — | client → Foundry | `foundry mandate close mnd-0001` | decision row, `mandate.v1` (`closed`), `mnd-0001.closure.json` | `closed` | DP10, human verb | 002, 027 |
+| A.19 | — | Emberdoor → client | closure lines: SO-07 unreviewed; knowledge candidates: one decision, one runbook candidate ("publish a release") | closure snapshot | — | `emberdoor mandate learn`; `runbook-author` writes the runbook | 027, 028 |
+| A.20 | — | client → Emberdoor | `emberdoor mandate close mnd-0001` | decision row, `mandate.v1` (`closed`), `mnd-0001.closure.json` | `closed` | DP10, human verb | 002, 027 |
 | A.21 | — | sweep → client, at `reviewOn` | "mnd-0001 expected <threshold>; outcome not recorded" | — | overdue until `outcome` is set | `decision-steward` measures the thresholds of A.13 | 029 |
 
 **What the scenario shows.** Twenty-one steps, of which the client acts in six (A.4, A.6, A.13,
 A.17 and A.18 as confirmations, A.20). At `solo`, one sign-off is honestly unreviewed and the client
-sees it in the close prompt. At `sme`, `foundry-business` is enabled by the scale itself
+sees it in the close prompt. At `sme`, `emberdoor-business` is enabled by the scale itself
 (`profiles/scales.json`), so A.14 produces a counted review and every outward action leaves a
 mandatory ledger row.
 
@@ -2457,8 +2457,8 @@ four of them are not built.
 
 | # | Wave | From → To | What moves | Contract | Status after | Gate, sign-off or decision | Exists |
 |---|---|---|---|---|---|---|---|
-| B.1 | `plan` | `engagement-lead` → client | proposed mandate `mnd-0002`: departments `foundry-pmo`, `foundry-economics`, `foundry-legal`, `foundry-dev`, `foundry-quality`, `foundry-ops`; `scope.out`: tax determination and filing, invoice numbering, refund macros, the pricing page copy; `boundary`: `tax-filing`, `legal-advice` | `handoff.v2` carrying `mandate.v1` (`proposed`) | `awaiting-reply`, to `user` | acceptance check lists `foundry-accounting` (planned, M18 to M20), `foundry-support` (M27), `foundry-marketing` (M25), `foundry-sales` (M24) as not built, and prints both boundary notices | 001, 004, 036, 039 |
-| B.2 | — | client → Foundry | `foundry mandate accept mnd-0002`, with `budget.tokens` set | decision row | `accepted` | DP1 | 002, 020, 025 |
+| B.1 | `plan` | `engagement-lead` → client | proposed mandate `mnd-0002`: departments `emberdoor-pmo`, `emberdoor-economics`, `emberdoor-legal`, `emberdoor-dev`, `emberdoor-quality`, `emberdoor-ops`; `scope.out`: tax determination and filing, invoice numbering, refund macros, the pricing page copy; `boundary`: `tax-filing`, `legal-advice` | `handoff.v2` carrying `mandate.v1` (`proposed`) | `awaiting-reply`, to `user` | acceptance check lists `emberdoor-accounting` (planned, M18 to M20), `emberdoor-support` (M27), `emberdoor-marketing` (M25), `emberdoor-sales` (M24) as not built, and prints both boundary notices | 001, 004, 036, 039 |
+| B.2 | — | client → Emberdoor | `emberdoor mandate accept mnd-0002`, with `budget.tokens` set | decision row | `accepted` | DP1 | 002, 020, 025 |
 | B.3 | `mnd-0002.analysis` | `requirements-analyst` → orchestrator | requirements for the plan, each with acceptance criteria | `requirement.v1` | `complete` | gate `requirements_have_acceptance_criteria` (computed) | 017 |
 | B.4 | `mnd-0002.analysis` | `requirements-analyst` → every listed department | the "touches" manifest: accounting price list, sales price book, marketing pages, legal terms, support macros | `change-impact.v1` | — | `check-change-impact` fails until each listed file changes or carries a dated waiver | M15, M31 |
 | B.5 | `mnd-0002.analysis` | `business-case-analyst` → orchestrator | unit economics of the plan, break-even, sensitivity | `estimate.v1`, and `review.v1` as `business-case-analyst.review` | `complete` | sign-off SO-06 (through a review) | 013, 014 |
@@ -2466,8 +2466,8 @@ four of them are not built.
 | B.7 | `mnd-0002.analysis` | `compliance-engine` → orchestrator | consumer-law controls of the EU pack that apply to a subscription sold at a distance | `compliance-check.v1`, each with its required `disclaimer` | `complete` | sign-off SO-06 (native) | 013, 014; controls: M30 |
 | B.8 | `mnd-0002.analysis` | `security-architect` → orchestrator | threat model of the payment boundary | `risk.v1`, and `review.v1` as `security-architect.review` | `complete` | gate `every_threat_has_a_mitigation_and_a_test` (attested) | 017 |
 | B.9 | `mnd-0002.analysis` | `integration-architect` → orchestrator | how the application talks to the payment provider: webhooks, idempotency, retries | `adr.v1` (`proposed`) | `awaiting-reply`, to `user` | proposed decision in the queue | 019 |
-| B.10 | — | client → Foundry | decisions on B.9 and on the price itself | decision rows | answered | the price is the client's decision; no agent proposes it as settled | 020 |
-| B.11 | `mnd-0002.analysis` | orchestrator → `foundry-accounting` | "which tax applies, at what rate, with what invoice" | `signal.v1` (`urgency: blocking`) | undispositioned: the owner is not built | DP9 does not apply (the department cannot be added); the question becomes an entry of `scope.out` and a task for the client's accountant | 012; M15, M18 |
+| B.10 | — | client → Emberdoor | decisions on B.9 and on the price itself | decision rows | answered | the price is the client's decision; no agent proposes it as settled | 020 |
+| B.11 | `mnd-0002.analysis` | orchestrator → `emberdoor-accounting` | "which tax applies, at what rate, with what invoice" | `signal.v1` (`urgency: blocking`) | undispositioned: the owner is not built | DP9 does not apply (the department cannot be added); the question becomes an entry of `scope.out` and a task for the client's accountant | 012; M15, M18 |
 | B.12 | `mnd-0002.build` | `fastapi-engineer` or `spring-engineer` → orchestrator | subscription endpoints, webhook consumer | `review.v1` (the engineer's own declared contract), code in a worktree | `complete` | gate `project_test_command_passes` | yes; 017 |
 | B.13 | `mnd-0002.build` | `angular-engineer` → orchestrator | checkout and plan-management screens | `handoff.v1` | `complete` | — | yes |
 | B.14 | `mnd-0002.build` | main session → payment provider | creation of the product and price objects | ledger row | — | DP2: outward connector call, `ask`; under `enterprise` an attestation with a distinct approver | yes |
@@ -2476,11 +2476,11 @@ four of them are not built.
 | B.17 | `mnd-0002.review` | `accessibility-engineer` → orchestrator | the checkout flow | `finding.v1`, and `review.v1` as `accessibility-engineer.review` | `complete` | sign-off SO-05; counted because this agent wrote no implementation artifact in the mandate | 013 to 015 |
 | B.18 | `mnd-0002.review` | `e2e-engineer` → orchestrator | subscribe, renew, cancel and refund journeys against the provider's sandbox | `review.v1` | `complete` | sign-off SO-04 | 013, 014 |
 | B.19 | `mnd-0002.quality-review` | `engagement-quality-reviewer` → orchestrator | the judgements: the accepted decision of B.9, the four exclusions of B.1, the undetermined control of B.6 | `review.v1` | verdict `pass-with-comments` | sign-off SO-10 (boundary non-empty); the reviewer produced nothing earlier in the mandate | 016, 040 |
-| B.20 | — | Foundry → client | sign-off table: SO-01, -02, -04, -05, -06, -10 `satisfied`; SO-03 `undetermined` | `check-result.v1` per row | — | DP6: fix (decide the retention period and implement deletion) or waive with a reason and an expiry | 014, 021 |
-| B.21 | — | Foundry → deliverables | the `tax-filing` and `legal-advice` notices on the terms draft and on the tax-evidence note | stamped files | — | DP5; closure condition 7 | 037 |
-| B.22 | — | client → accountant and lawyer | the tax-evidence note and the draft terms | outside Foundry | — | **out of reach**: the tax determination, the filing and the legal opinion are theirs (§9.1) | out of reach |
+| B.20 | — | Emberdoor → client | sign-off table: SO-01, -02, -04, -05, -06, -10 `satisfied`; SO-03 `undetermined` | `check-result.v1` per row | — | DP6: fix (decide the retention period and implement deletion) or waive with a reason and an expiry | 014, 021 |
+| B.21 | — | Emberdoor → deliverables | the `tax-filing` and `legal-advice` notices on the terms draft and on the tax-evidence note | stamped files | — | DP5; closure condition 7 | 037 |
+| B.22 | — | client → accountant and lawyer | the tax-evidence note and the draft terms | outside Emberdoor | — | **out of reach**: the tax determination, the filing and the legal opinion are theirs (§9.1) | out of reach |
 | B.23 | `mnd-0002.release` | `pipeline-engineer` → orchestrator; main session → production | deploy behind a feature flag | `plan.v1`; ledger row | — | DP3: irreversible; DP4 if spend passed the budget of B.2 | yes; 025 |
-| B.24 | — | client → Foundry | `foundry mandate close mnd-0002` | `mnd-0002.closure.json` | `closed` | DP10; the snapshot lists the four exclusions, the waiver if any, and spend by department | 027 |
+| B.24 | — | client → Emberdoor | `emberdoor mandate close mnd-0002` | `mnd-0002.closure.json` | `closed` | DP10; the snapshot lists the four exclusions, the waiver if any, and spend by department | 027 |
 
 **What the scenario shows.** The cross-department protocol is what exposes the gap: the signal of
 B.11 has no owner to go to, and the mandate says so in `scope.out` at acceptance (B.1), not at
@@ -2495,19 +2495,19 @@ controller and a camera. Help me choose the parts, write the control software an
 obstacle-detection model, and tell me what it would take to sell a small batch."
 
 **Intake.** Conditions 1 and 3 hold. `boundary`: `safety-certification`. No department for robot
-software exists: `foundry-robotics` and the `industry/robotics` pack are proposed by the
-industries analysis (§7.2, P34), `foundry-embedded` by the technology analysis (P28), and
-`foundry-procurement` is planned (M29).
+software exists: `emberdoor-robotics` and the `industry/robotics` pack are proposed by the
+industries analysis (§7.2, P34), `emberdoor-embedded` by the technology analysis (P28), and
+`emberdoor-procurement` is planned (M29).
 
 | # | Wave | From → To | What moves | Contract | Status after | Gate, sign-off or decision | Exists |
 |---|---|---|---|---|---|---|---|
-| C.1 | `plan` | `engagement-lead` → client | proposed mandate `mnd-0003`: departments `foundry-research`, `foundry-economics`, `foundry-dev`, `foundry-data`, `foundry-quality`, `foundry-legal`; `scope.out`: physical assembly, bench and field testing on the real machine, electrical and electromagnetic testing, any conformity assessment, supplier selection and ordering; `boundary`: `safety-certification` | `handoff.v2` carrying `mandate.v1` (`proposed`) | `awaiting-reply`, to `user` | acceptance check: `foundry-robotics` proposed and not built, `foundry-procurement` planned (M29); prints the `safety-certification` notice | 001, 004, 036, 039 |
-| C.2 | — | client → Foundry | `foundry mandate accept mnd-0003` | decision row | `accepted` | DP1 | 002, 020 |
+| C.1 | `plan` | `engagement-lead` → client | proposed mandate `mnd-0003`: departments `emberdoor-research`, `emberdoor-economics`, `emberdoor-dev`, `emberdoor-data`, `emberdoor-quality`, `emberdoor-legal`; `scope.out`: physical assembly, bench and field testing on the real machine, electrical and electromagnetic testing, any conformity assessment, supplier selection and ordering; `boundary`: `safety-certification` | `handoff.v2` carrying `mandate.v1` (`proposed`) | `awaiting-reply`, to `user` | acceptance check: `emberdoor-robotics` proposed and not built, `emberdoor-procurement` planned (M29); prints the `safety-certification` notice | 001, 004, 036, 039 |
+| C.2 | — | client → Emberdoor | `emberdoor mandate accept mnd-0003` | decision row | `accepted` | DP1 | 002, 020 |
 | C.3 | `mnd-0003.discovery` | `domain-researcher` → orchestrator | domain brief: who uses such robots, the vocabulary, the regulatory frame for selling one, documented failure modes, each claim with a source tier and two dates | `fact.v1` entries of type `domain` and `glossary` | `complete` | every rate, threshold, deadline or citation carries a dated source or is marked unverified | yes |
 | C.4 | `mnd-0003.discovery` | `tech-scout` → orchestrator | compute board, middleware and vision library candidates scored on maintenance, licence, operational burden and exit cost | `adr.v1` (`proposed`) | `awaiting-reply`, to `user` | proposed decision in the queue | 019 |
 | C.5 | `mnd-0003.discovery` | `evidence-verifier` → orchestrator | refutation attempt on the two load-bearing claims of C.3 and C.4 (a battery-life figure, a compatibility claim) | `finding.v1` | `complete` | a refuted claim returns to its author | yes |
 | C.6 | `mnd-0003.discovery` | `cost-engineer` → orchestrator | bill of materials as a three-point estimate, with what is excluded | `estimate.v1` | `complete` | — | yes |
-| C.7 | — | client → Foundry | decision on C.4; the client orders the parts | decision row | answered | ordering is outside Foundry (`scope.out`) | 020; out of reach |
+| C.7 | — | client → Emberdoor | decision on C.4; the client orders the parts | decision row | answered | ordering is outside Emberdoor (`scope.out`) | 020; out of reach |
 | C.8 | `mnd-0003.design` | `solution-architect` → orchestrator | process boundaries on the robot: control loop, perception, telemetry | `adr.v1` | `complete` | — | yes |
 | C.9 | `mnd-0003.design` | `protocol-engineer` → orchestrator | the wire protocol between the computer and the motor controller, and for telemetry | `adr.v1` | `complete` | — | yes |
 | C.10 | `mnd-0003.design` | `security-architect` → orchestrator | threats at the wireless and update boundaries | `risk.v1` | `complete` | — | yes |
@@ -2517,23 +2517,23 @@ industries analysis (§7.2, P34), `foundry-embedded` by the technology analysis 
 | C.14 | `mnd-0003.build` | `ml-engineer` → `model-evaluator` | obstacle-detection model with a baseline and a held-out set | `review.v1` | `complete` | — | yes |
 | C.15 | `mnd-0003.build` | `model-evaluator` → orchestrator | error analysis by lighting and distance, calibration, comparison with the baseline | `review.v1` | verdict `block`: recall under the threshold the client set, in low light | the build wave does not advance | yes |
 | C.16 | — | orchestrator → client | "the model fails in low light; options: more data, a different sensor, a lower speed limit" | `handoff.v2` | `blocked`, to `user` | DP8 after a second failed attempt; in the decision queue | 019 |
-| C.17 | — | client ↔ the physical robot | assembly, flashing, bench test, recording of new traces and images | outside Foundry | — | **out of reach**: no coding agent touches the machine; the client returns with files | out of reach |
+| C.17 | — | client ↔ the physical robot | assembly, flashing, bench test, recording of new traces and images | outside Emberdoor | — | **out of reach**: no coding agent touches the machine; the client returns with files | out of reach |
 | C.18 | `mnd-0003.build.2` | `ml-engineer`, `model-evaluator` → orchestrator | retrained model on the new images; second evaluation | `review.v1` | verdict `pass-with-comments` | — | yes |
 | C.19 | `mnd-0003.review` | `appsec-reviewer` → orchestrator | review of the update and remote-control paths | `finding.v1`, `review.v1` | `complete` | sign-off SO-01, if the project configured its security paths; otherwise `could-not-measure` | 013, 014 |
 | C.20 | `mnd-0003.review` | `licence-analyst` → orchestrator | licences of the middleware and the model's training data, for a device that is conveyed to a buyer | `compliance-check.v1` | `complete` | sign-off SO-02 | 013, 014 |
 | C.21 | `mnd-0003.review` | `compliance-engine` → orchestrator | the product-safety and radio-equipment questions | `compliance-check.v1`, status `undetermined` for each: no pack covers them | `complete` | the output states that nothing was assessed; it does not say the robot is or is not compliant (`fact-0006`) | yes (the honest `undetermined`); a pack would be new work |
 | C.22 | `mnd-0003.review` | `technical-writer` → orchestrator | an outline of the technical file a test laboratory would ask for, filled with what exists: design decisions (C.8 to C.10), test plan (C.11), test results from simulation, the risk register | `review.v1`; the file itself as a deliverable | `complete` | DP5; the `safety-certification` notice is stamped | 037 |
 | C.23 | `mnd-0003.quality-review` | `engagement-quality-reviewer` → orchestrator | the judgements: the five exclusions of C.1, the decisions of C.4, C.8 and C.9, the blocked and re-run evaluation of C.15 and C.18 | `review.v1` | `pass-with-comments` | sign-off SO-10 | 016, 040 |
-| C.24 | — | client → test laboratory or notified body | the technical-file outline and the evidence | outside Foundry | — | **out of reach**: testing, the conformity decision and any marking are theirs (§9.1) | out of reach |
-| C.25 | — | client → Foundry | `foundry mandate close mnd-0003`; `expectedResult`: "ten units sold"; `reviewOn` set | `mnd-0003.closure.json` | `closed` | DP10; knowledge captured: the domain facts of C.3, a runbook "record and label a sensor trace" | 027 to 029 |
+| C.24 | — | client → test laboratory or notified body | the technical-file outline and the evidence | outside Emberdoor | — | **out of reach**: testing, the conformity decision and any marking are theirs (§9.1) | out of reach |
+| C.25 | — | client → Emberdoor | `emberdoor mandate close mnd-0003`; `expectedResult`: "ten units sold"; `reviewOn` set | `mnd-0003.closure.json` | `closed` | DP10; knowledge captured: the domain facts of C.3, a runbook "record and label a sensor trace" | 027 to 029 |
 
 **What the scenario shows.** Six departments work and none of them is the one the request is
 really about. The operating model does not hide that: the exclusions are written at C.1, three
 steps are marked out of reach, the legal assessment says `undetermined` instead of inventing a
-verdict, and the only thing Foundry hands the laboratory is organised evidence with a notice on
+verdict, and the only thing Emberdoor hands the laboratory is organised evidence with a notice on
 it. The industry pack and the robotics department that the industries analysis proposes would add
 what C.21 lacks (which law controls and standards apply, the records the industry expects) and
-the simulation tooling; they would not move C.17 or C.24 inside Foundry.
+the simulation tooling; they would not move C.17 or C.24 inside Emberdoor.
 
 ### 8.4 The handoffs, counted
 
@@ -2542,7 +2542,7 @@ the simulation tooling; they would not move C.17 or C.24 inside Foundry.
 | Steps (rows of the table) | 21 | 24 | 25 |
 | Steps marked out of reach | 0 | 1 | 3 |
 | Departments that work | 7 | 6 | 6 |
-| Departments the request needs and that are not built | 0 | 4 (`foundry-accounting`, `foundry-support`, `foundry-marketing`, `foundry-sales`) | 2 (`foundry-robotics`, proposed; `foundry-procurement`, planned) |
+| Departments the request needs and that are not built | 0 | 4 (`emberdoor-accounting`, `emberdoor-support`, `emberdoor-marketing`, `emberdoor-sales`) | 2 (`emberdoor-robotics`, proposed; `emberdoor-procurement`, planned) |
 
 The first two rows are counted by command over the tables (§13.2); the last two are read from
 each scenario's intake paragraph and first step.
@@ -2552,20 +2552,20 @@ each scenario's intake paragraph and first step.
 Two rules of the project apply to everything in this section. Output never asserts compliance or
 a professional opinion from absence of evidence (`fact-0006`). And no rate, threshold, deadline or
 legal citation is stated as fact without a dated source (repository `CLAUDE.md`; the shared
-brief, method step 5). This section records obligations for `foundry-legal` to review; it does not
+brief, method step 5). This section records obligations for `emberdoor-legal` to review; it does not
 interpret law.
 
 ### 9.1 Regulated and professional work
 
 The six classes below are the seed of `boundaries.json` (REQ-CONS-ORG-036). For each: what a firm
-does (from §3), what Foundry may do, what it must never claim, who must review the result, and the
+does (from §3), what Emberdoor may do, what it must never claim, who must review the result, and the
 notice a deliverable carries (REQ-CONS-ORG-037). The "In a firm" column cites §3 where this
 slice retrieved a source and says so where it did not. The "Reviewed by" column names a kind of
 professional as an illustration only: who is entitled to perform each act depends on the
 jurisdiction and was not researched here. Both that column and the notice wording are to be
-settled by `foundry-legal` (question Q12).
+settled by `emberdoor-legal` (question Q12).
 
-| Class id | In a firm | Foundry may | Foundry must never | Reviewed by | Proposed notice |
+| Class id | In a firm | Emberdoor may | Emberdoor must never | Reviewed by | Proposed notice |
 |---|---|---|---|---|---|
 | `statutory-audit` | An audit opinion is signed by an engagement partner inside a system of quality management, after an engagement quality review where one is required, by a firm that is registered and inspected (§3.7) | Organise evidence; reconcile exports; check that a record exists for each control; prepare schedules and a list of open items for the auditor | State or imply an audit opinion, assurance, or that accounts "give a true and fair view"; call any of its own checks an audit in the statutory sense; sign anything | for example, a registered auditor | "Prepared to support an audit. This is not an audit opinion and gives no assurance." |
 | `legal-advice` | Legal services sit in a service line of their own in several networks, behind the same acceptance, conflict and independence checks as other work (§3.1, §3.2) | Map obligations from a dated pack to evidence in the repository; draft terms, policies and notices for review; list what could not be determined | State that something is lawful, compliant or enforceable; state how a court or regulator would decide; present a draft as final | for example, a lawyer qualified in the relevant jurisdiction | "Draft for review by a qualified lawyer. Not legal advice." |
@@ -2610,7 +2610,7 @@ Three further limits apply to every class:
 | Timesheets, utilisation, realisation | **Drop the recording, keep the measurement** | Spend is stamped by the machine | -024, -026, -044 (`wont`) |
 | Knowledge management function | **Keep as capture at closure** | It is the one firm function whose value grows with repetition by the same person | -028 |
 | Learning hours, accreditation | **Drop** | Agents are not trained by the project; corrections become memory candidates | existing (M09) |
-| Transparency reporting | **Keep as local reports** | `foundry mandate audit` and `foundry fleet usage` are the transparency report of a one-person firm, read by its only stakeholder | -033, -034 |
+| Transparency reporting | **Keep as local reports** | `emberdoor mandate audit` and `emberdoor fleet usage` are the transparency report of a one-person firm, read by its only stakeholder | -033, -034 |
 | Whistleblowing channel, ethics hotline | **Drop** | One person | — |
 | Network governance, member firms, partner elections | **Drop** | No network | — |
 
@@ -2618,7 +2618,7 @@ Three further limits apply to every class:
 
 On 2026-10-29 an audit of a real, four-month-old agent fleet measured what happens to a
 coordination protocol that depends on agents filling in fields
-(`plugins/foundry-business/references/evidence.md`; `fact-0013`, `fact-0016`, `fact-0019`). This
+(`plugins/emberdoor-business/references/evidence.md`; `fact-0013`, `fact-0016`, `fact-0019`). This
 section maps every measured failure to the rule of this design that prevents it, the requirement
 that carries the rule, and the check that would show the rule failing.
 
@@ -2636,7 +2636,7 @@ that carries the rule, and the check that would show the rule failing.
 | 47 of 121 roles dormant; how many were ever launched unknowable | Each role has a stated reason and a measured dispatch count; "no events" is exit 2, not "unused" | 033 | 033 criteria 2 and 3 |
 | The validator found 621 violations on its only run; "a gate that has never passed is a gate that was never installed" | Every check has a fixture that passes and one that fails, and the conformance audit is itself a command with fixtures | 017 criterion 4, 034 criterion 3 | The conformance test fails when either fixture of a measure is missing |
 | Decisions carried an expected result (280 of 408) and almost never the outcome (17 of 272) | The outcome review is driven by the same sweep; `close` and `accept` are the client's acts | 029, 002 | 029 criterion 1 |
-| Places where roster totals were typed by hand: at least 5; no script recomputed them | Counts in this model are printed by commands (`foundry departments`, `foundry fleet usage`, `foundry mandate audit`) | 005, 033, 034 | 005 criterion 5 |
+| Places where roster totals were typed by hand: at least 5; no script recomputed them | Counts in this model are printed by commands (`emberdoor departments`, `emberdoor fleet usage`, `emberdoor mandate audit`) | 005, 033, 034 | 005 criterion 5 |
 | A dormant role exchanged 10 messages while marked dormant | Dormancy is read from events, not from a marker in the role file | 033 | 033 criterion 2 |
 
 ### 10.2 What can still decay, and how it would be seen
@@ -2666,55 +2666,55 @@ figure is assigned here: neither was measured.
 
 MoSCoW, where `must` means the first release of the operating model is not worth shipping
 without it. No effort estimate exists for any requirement (estimating belongs to the
-implementing team and `foundry-economics`), so the 60% ceiling on `must` is applied to the
+implementing team and `emberdoor-economics`), so the 60% ceiling on `must` is applied to the
 **count** of requirements, as a stated proxy: 22 of 47 are `must` (47%).
 
 | Id | Title | Kind | Priority | Home | Depends on | Criteria |
 |---|---|---|---|---|---|---|
-| 001 | A mandate record with eight required fields | functional | must | `foundry-core` | nothing | 5 |
-| 002 | Mandate status changes only through `foundry mandate`, with the human verbs gated | functional | must | `foundry-core` | 001 | 5 |
-| 003 | Intake conditions decide whether a request is proposed as a mandate | functional | should | `foundry-core` | 001, -005 | 5 |
-| 004 | Acceptance is checked against what Foundry can actually do | functional | should | `foundry-core` | 001, -005, -036 | 4 |
-| 005 | A directory of departments as data | functional | must | `foundry-core` | nothing | 5 |
-| 006 | A staffing proposal is computed from the existing registries | functional | should | `foundry-core` | 005, -013; M15 for criterion 3; M103 when the routes index exists | 4 |
-| 007 | A mandate's waves are found by name | functional | must | `foundry-core` | 001 | 4 |
-| 008 | The operating model adds no required field to any message contract | constraint | must | `foundry-core` | — | 3 |
-| 009 | Addressees that resolve to nothing are reported | functional | should | `foundry-core` | 005, -007 | 4 |
-| 010 | Overdue parked handoffs are reported per mandate at session start | functional | must | `foundry-core` | 007 | 5 |
-| 011 | A reply is recognised from its producer | functional | should | `foundry-core` | 007, -010 | 4 |
-| 012 | Signals raised inside a mandate are dispositioned before it closes | functional | could | `foundry-core` | M15; 018, -027 | 3 |
-| 013 | The sign-off matrix is data | functional | must | `foundry-core` | 005 | 4 |
-| 014 | One command reports the state of each required sign-off | functional | must | `foundry-core` | 007, -013 | 9 |
-| 015 | A reviewer that took part in the work does not count | functional | should | `foundry-core` | 014 | 4 |
-| 016 | A mandate that triggers the quality-review rule closes only after an independent review | functional | should | `foundry-core` | 014, -015, -036 | 4 |
-| 017 | Each playbook gate key has a registered evaluation kind | functional | should | `foundry-core` | M94 for one predicate | 4 |
-| 018 | Decision points are a register keyed to observable triggers | functional | must | `foundry-core` | 001 | 4 |
-| 019 | One queue of what waits for the client | functional | must | `foundry-core` | 007, -018, -020 | 5 |
-| 020 | Only a decision row counts as the client's decision | functional | must | `foundry-core` | 018 | 5 |
-| 021 | A waiver is a dated decision that expires | functional | should | `foundry-core` | 014, -020 | 3 |
-| 022 | Mandate state is printed by one kernel command | functional | must | `foundry-core` | 007, -010, -014, -019 | 4 |
-| 023 | The office shows mandates through the same reducer | functional | could | `foundry-office` | M66; 022 | 4 |
-| 024 | Spend is attributed to a mandate by the machine | functional | should | `foundry-core` | 001, -002; M69 (landed in part) | 5 |
-| 025 | A budget overrun becomes a client decision | functional | should | `foundry-core` | 019, -020, -024 | 4 |
-| 026 | Delivery indicators are computed per mandate with their sample sizes | functional | could | `foundry-core` | 014, -019, -024, -027; M101 | 3 |
-| 027 | A mandate closes only through its closure check, leaving a snapshot | functional | must | `foundry-core` | 002, -010, -014, -019, -028 | 6 |
-| 028 | Closure records the knowledge disposition of the mandate | functional | must | `foundry-core` | 002 (the commit recorded at `accept`); M09 for the candidate source | 5 |
-| 029 | A closed mandate with an expected result comes back at its review date | functional | should | `foundry-core` | 010 | 3 |
-| 030 | Causes that recur across mandates are listed | functional | could | `foundry-core` | 027 | 3 |
-| 031 | The ceremony profile of each scale is data in `scales.json` | functional | must | `foundry-core` | nothing | 4 |
-| 032 | The mandate layer's session-start overhead is bounded | non-functional | should | `foundry-core` | 010, -019; M88 | 3 |
-| 033 | Each role carries a stated reason with a measured usage signal | functional | must | `foundry-core` | nothing; M101 adds stop reasons to the same event | 5 |
-| 034 | Protocol conformance is measured with sample sizes | functional | must | `foundry-core` | 007, -014, -027. Measures 1, 2, 3 and 8 read 003, -009, -011 and -024 when those are installed; a measure whose mechanism is absent prints `could-not-measure` | 3 |
-| 035 | Any protocol text an agent must read has one source | constraint | should | `foundry-core` | 002 (the active pointer is written by `accept`; 024 reads the same pointer) | 4 |
-| 046 | A sign-off counts only when a hook observed its producer | functional | must | `foundry-core` | 014 | 6 |
-| 047 | The project files that can loosen the operating model are switchboard files | constraint | must | `foundry-core` | nothing; M95 for the layers | 4 |
-| 036 | A mandate declares the regulated classes it touches from a data file | regulatory | must | `foundry-core` | 001, -005 | 4 |
-| 037 | A regulated deliverable carries its notice, stamped by the tool | regulatory | must | `foundry-core` | 027, -036 | 5 |
-| 038 | Statements that read as a professional opinion are flagged for a human | regulatory | should | `foundry-core` | 036 | 3 |
-| 039 | Role agent `engagement-lead` | functional | should | `foundry-business` | 001, -002, -005, -033 | 4 |
-| 040 | Role agent `engagement-quality-reviewer` | functional | should | `foundry-business` | 014, -016, -033 | 4 |
-| 041 | Five skills for the mandate lifecycle | functional | should | `foundry-business` | 001 to -028 | 3 |
-| 042 | The term "mandate" names this record, leaving "engagement" to M34 | constraint | must | `foundry-core` | the answer to question Q1 | 2 |
+| 001 | A mandate record with eight required fields | functional | must | `emberdoor-core` | nothing | 5 |
+| 002 | Mandate status changes only through `emberdoor mandate`, with the human verbs gated | functional | must | `emberdoor-core` | 001 | 5 |
+| 003 | Intake conditions decide whether a request is proposed as a mandate | functional | should | `emberdoor-core` | 001, -005 | 5 |
+| 004 | Acceptance is checked against what Emberdoor can actually do | functional | should | `emberdoor-core` | 001, -005, -036 | 4 |
+| 005 | A directory of departments as data | functional | must | `emberdoor-core` | nothing | 5 |
+| 006 | A staffing proposal is computed from the existing registries | functional | should | `emberdoor-core` | 005, -013; M15 for criterion 3; M103 when the routes index exists | 4 |
+| 007 | A mandate's waves are found by name | functional | must | `emberdoor-core` | 001 | 4 |
+| 008 | The operating model adds no required field to any message contract | constraint | must | `emberdoor-core` | — | 3 |
+| 009 | Addressees that resolve to nothing are reported | functional | should | `emberdoor-core` | 005, -007 | 4 |
+| 010 | Overdue parked handoffs are reported per mandate at session start | functional | must | `emberdoor-core` | 007 | 5 |
+| 011 | A reply is recognised from its producer | functional | should | `emberdoor-core` | 007, -010 | 4 |
+| 012 | Signals raised inside a mandate are dispositioned before it closes | functional | could | `emberdoor-core` | M15; 018, -027 | 3 |
+| 013 | The sign-off matrix is data | functional | must | `emberdoor-core` | 005 | 4 |
+| 014 | One command reports the state of each required sign-off | functional | must | `emberdoor-core` | 007, -013 | 9 |
+| 015 | A reviewer that took part in the work does not count | functional | should | `emberdoor-core` | 014 | 4 |
+| 016 | A mandate that triggers the quality-review rule closes only after an independent review | functional | should | `emberdoor-core` | 014, -015, -036 | 4 |
+| 017 | Each playbook gate key has a registered evaluation kind | functional | should | `emberdoor-core` | M94 for one predicate | 4 |
+| 018 | Decision points are a register keyed to observable triggers | functional | must | `emberdoor-core` | 001 | 4 |
+| 019 | One queue of what waits for the client | functional | must | `emberdoor-core` | 007, -018, -020 | 5 |
+| 020 | Only a decision row counts as the client's decision | functional | must | `emberdoor-core` | 018 | 5 |
+| 021 | A waiver is a dated decision that expires | functional | should | `emberdoor-core` | 014, -020 | 3 |
+| 022 | Mandate state is printed by one kernel command | functional | must | `emberdoor-core` | 007, -010, -014, -019 | 4 |
+| 023 | The office shows mandates through the same reducer | functional | could | `emberdoor-office` | M66; 022 | 4 |
+| 024 | Spend is attributed to a mandate by the machine | functional | should | `emberdoor-core` | 001, -002; M69 (landed in part) | 5 |
+| 025 | A budget overrun becomes a client decision | functional | should | `emberdoor-core` | 019, -020, -024 | 4 |
+| 026 | Delivery indicators are computed per mandate with their sample sizes | functional | could | `emberdoor-core` | 014, -019, -024, -027; M101 | 3 |
+| 027 | A mandate closes only through its closure check, leaving a snapshot | functional | must | `emberdoor-core` | 002, -010, -014, -019, -028 | 6 |
+| 028 | Closure records the knowledge disposition of the mandate | functional | must | `emberdoor-core` | 002 (the commit recorded at `accept`); M09 for the candidate source | 5 |
+| 029 | A closed mandate with an expected result comes back at its review date | functional | should | `emberdoor-core` | 010 | 3 |
+| 030 | Causes that recur across mandates are listed | functional | could | `emberdoor-core` | 027 | 3 |
+| 031 | The ceremony profile of each scale is data in `scales.json` | functional | must | `emberdoor-core` | nothing | 4 |
+| 032 | The mandate layer's session-start overhead is bounded | non-functional | should | `emberdoor-core` | 010, -019; M88 | 3 |
+| 033 | Each role carries a stated reason with a measured usage signal | functional | must | `emberdoor-core` | nothing; M101 adds stop reasons to the same event | 5 |
+| 034 | Protocol conformance is measured with sample sizes | functional | must | `emberdoor-core` | 007, -014, -027. Measures 1, 2, 3 and 8 read 003, -009, -011 and -024 when those are installed; a measure whose mechanism is absent prints `could-not-measure` | 3 |
+| 035 | Any protocol text an agent must read has one source | constraint | should | `emberdoor-core` | 002 (the active pointer is written by `accept`; 024 reads the same pointer) | 4 |
+| 046 | A sign-off counts only when a hook observed its producer | functional | must | `emberdoor-core` | 014 | 6 |
+| 047 | The project files that can loosen the operating model are switchboard files | constraint | must | `emberdoor-core` | nothing; M95 for the layers | 4 |
+| 036 | A mandate declares the regulated classes it touches from a data file | regulatory | must | `emberdoor-core` | 001, -005 | 4 |
+| 037 | A regulated deliverable carries its notice, stamped by the tool | regulatory | must | `emberdoor-core` | 027, -036 | 5 |
+| 038 | Statements that read as a professional opinion are flagged for a human | regulatory | should | `emberdoor-core` | 036 | 3 |
+| 039 | Role agent `engagement-lead` | functional | should | `emberdoor-business` | 001, -002, -005, -033 | 4 |
+| 040 | Role agent `engagement-quality-reviewer` | functional | should | `emberdoor-business` | 014, -016, -033 | 4 |
+| 041 | Five skills for the mandate lifecycle | functional | should | `emberdoor-business` | 001 to -028 | 3 |
+| 042 | The term "mandate" names this record, leaving "engagement" to M34 | constraint | must | `emberdoor-core` | the answer to question Q1 | 2 |
 | 043 | A conflict-of-interest register between clients | functional | wont | — | — | 1 |
 | 044 | Utilisation targets for roles | functional | wont | — | — | 1 |
 | 045 | Commercial pricing of a mandate | functional | wont | — | — | 1 |
@@ -2743,7 +2743,7 @@ are their rejection paths; 042 has no boundary case, because a name is either us
 | 034 | The protocol's decay is found by an audit months later and not by a number |
 | 046 | A sign-off can be written under any name: the review chain rests on self-declared identity |
 | 047 | An agent can delete the rule that is about to fail it |
-| 036, 037 | A draft in a regulated class can leave Foundry looking like a professional's opinion |
+| 036, 037 | A draft in a regulated class can leave Emberdoor looking like a professional's opinion |
 | 042 | Two contracts answer to "engagement" |
 
 The two requirements moved from `must` to `should` during this analysis, with the reason:
@@ -2850,13 +2850,13 @@ exits 2), and its criteria use fixture values that assert nothing about the defa
 | Q7 | In how many closed mandates must a cause recur before it is listed? | 030 |
 | Q8 | How many estimated tokens may the mandate layer add to a session start? | 032 |
 | Q9 | Over how many days without a dispatch is a role a removal candidate, and is the evidence the maintainer's own projects, Track E testers, or both? | 033 |
-| Q10 | Should the independent quality reviewer be a kernel agent, given that `foundry-business` is off by default at `solo` and the review would otherwise read "no eligible reviewer installed"? | 016, 040 |
-| Q11 | Is an industry a pack, as the industries analysis proposes (fourteen packs, plus `foundry-industry` and `foundry-robotics` as the only two departments), or a department? This directory follows the pack proposal: rows P33 and P34, no row per industry. And is robot and embedded software one plugin (`foundry-robotics`) or two (with the technology analysis's `foundry-embedded`)? | 005; §7.1 L6, §7.2, §7.5; scenario C |
-| Q12 | The wording of the six boundary notices, and who must review each class in each jurisdiction of interest: to be settled by `foundry-legal` | 036, 037, 038; §9.1 |
-| Q13 | Are mandate records tracked by git? Tracking keeps the trail (as `.foundry/audit/` does) and puts the client's request text into the history of a repository that may be public | 001; R12 |
+| Q10 | Should the independent quality reviewer be a kernel agent, given that `emberdoor-business` is off by default at `solo` and the review would otherwise read "no eligible reviewer installed"? | 016, 040 |
+| Q11 | Is an industry a pack, as the industries analysis proposes (fourteen packs, plus `emberdoor-industry` and `emberdoor-robotics` as the only two departments), or a department? This directory follows the pack proposal: rows P33 and P34, no row per industry. And is robot and embedded software one plugin (`emberdoor-robotics`) or two (with the technology analysis's `emberdoor-embedded`)? | 005; §7.1 L6, §7.2, §7.5; scenario C |
+| Q12 | The wording of the six boundary notices, and who must review each class in each jurisdiction of interest: to be settled by `emberdoor-legal` | 036, 037, 038; §9.1 |
+| Q13 | Are mandate records tracked by git? Tracking keeps the trail (as `.emberdoor/audit/` does) and puts the client's request text into the history of a repository that may be public | 001; R12 |
 | Q14 | Can a command or a hook learn the session id reliably, so that the active-mandate pointer is per session and not per checkout? | 024; R5. A spike |
 | Q15 | Do the 46 agents whose declared contract carries no verdict sign through `<agent>.review`, or do their contracts change? The second is a contract decision of the kind M63 takes | 013; R2 |
-| Q16 | Does the engagement office stay in `foundry-business` (this document's proposal), or does the lifecycle become a kernel skill set so that it is present at `solo` without enabling a plugin? | 039, 040, 041 |
+| Q16 | Does the engagement office stay in `emberdoor-business` (this document's proposal), or does the lifecycle become a kernel skill set so that it is present at `solo` without enabling a plugin? | 039, 040, 041 |
 | Q17 | The research notes behind §3 (1,263 fact lines with short verbatim quotations, in five files) are outside the repository, in a session scratch directory that a reboot can clear. Are they committed, and in what form, given the quotation limit of decision D20? | §2; Appendix A |
 | Q18 | Where two analyses of this research specify the same mechanism (§7.5: department registry, work record, independent reviewer, professional boundary, role usage), which text becomes the requirement? This document proposes the kernel mechanisms of §6 as the base, with the department grain of the strategy registry and the class content of the finance boundary layer merged in | 001, 005, 016, 033, 036 to 038, 040; R13 |
 | Q19 | Does the hook input of a call to an MCP tool carry the calling subagent's `agent_type` on the pinned Claude Code version? The action ledger assumes it; it was not observed live | 046. A spike, recorded as a `constraint` fact |
@@ -2873,7 +2873,7 @@ exits 2), and its criteria use fixture values that assert nothing about the defa
 | Coverage gaps (accepted requirements with no test) | same | 47 of 47: nothing in this document is implemented, so no test can exist. The target for `must` is zero gaps at the release that ships them |
 | Orphan tests (tagged to a requirement that does not exist) | same | 0 |
 | Tracker | `gh auth status`; `gh issue list --state all --search "mandate in:title"` | `gh` authenticated; no issue with "mandate" in its title. A search for "engagement record" returns one issue, #68 "M34 · Engagement gate", which is the security contract of Q1 and not this record |
-| Contract validation | each requirement of §6 converted to `requirement.v1` and run through `node plugins/foundry-core/bin/foundry.mjs validate requirement.v1 <file>` | 47 of 47 validate (exit 0). The conversion takes id, kind, title, priority, owner, the user story where one is written, and each numbered criterion split at "when" and "then" |
+| Contract validation | each requirement of §6 converted to `requirement.v1` and run through `node plugins/emberdoor-core/bin/emberdoor.mjs validate requirement.v1 <file>` | 47 of 47 validate (exit 0). The conversion takes id, kind, title, priority, owner, the user story where one is written, and each numbered criterion split at "when" and "then" |
 | Repository checks | `node scripts/validate-assets.mjs`; `node --test 'plugins/*/test/*.test.mjs'` | "All assets conform to AUTHORING.md."; 2,461 tests, 2,461 pass, 0 fail. This document adds no asset, so both results are the baseline's. The site build (`cd site && npm run build`) was **not run**: `site/node_modules` is absent in this worktree, and `docs/research/` is not part of the site's content |
 | Memory | — | Nothing written: no `fact.v1`, no glossary fact. The two glossary facts of §6.0 are to be written when REQ-CONS-ORG-001 is accepted |
 | Blackboard | — | Not written. The blackboard is gitignored and belongs to a checkout; the brief confines this work to one worktree and one document. The conversion script's output was validated and discarded |

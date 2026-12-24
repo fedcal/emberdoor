@@ -16,7 +16,7 @@ supersedes the old one.
 | [0005](0005-security-levels-as-category-decisions.md) | Set security strictness per category at one of four named levels, as decisions over the registered gates | accepted | 2026-12-08 | — |
 | [0006](0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
-| [0009](0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Foundry keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
+| [0009](0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 | [0012](0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
 
 ## Status values
@@ -34,8 +34,8 @@ These are the five values of the `status` enum in `adr.v1`. No other value is va
 ## How a file maps to `adr.v1`
 
 Each record is the Markdown rendering of one `adr.v1` artifact
-(`plugins/foundry-core/schemas/adr.v1.schema.json`). The layout is the `write-adr` template
-(`plugins/foundry-dev/skills/write-adr/references/template.md`), and each heading carries an
+(`plugins/emberdoor-core/schemas/adr.v1.schema.json`). The layout is the `write-adr` template
+(`plugins/emberdoor-dev/skills/write-adr/references/template.md`), and each heading carries an
 `<!-- adr.v1: … -->` comment naming its field.
 
 | `adr.v1` field | Where it is in the file |
@@ -61,14 +61,14 @@ The fitness function is the command that fails when the decision is violated; ev
 must have one that exits 0 on the current tree.
 
 To check a record against the contract, transcribe it to JSON with the mapping above and run the
-`foundry` MCP tool `contract_validate` with `schema: "adr.v1"` and `agent: "solution-architect"`.
+`emberdoor` MCP tool `contract_validate` with `schema: "adr.v1"` and `agent: "solution-architect"`.
 Records 0001 to 0004 were validated that way on 2026-11-29, and records 0005 and 0006 on 2026-12-08.
 
 ## How to add a record
 
 1. Make the decision first. Option generation and scoring belong to `solution-architect` (or
    `integration-architect`, `domain-modeler`); a record documents a decision, it does not make one.
-2. Use the `write-adr` skill (`plugins/foundry-dev/skills/write-adr/SKILL.md`). It reserves the
+2. Use the `write-adr` skill (`plugins/emberdoor-dev/skills/write-adr/SKILL.md`). It reserves the
    next number atomically, copies the template and lists the quality gate.
 3. Name the file `NNNN-<slug>.md`: four digits, zero-padded, never reused or renumbered; the slug is
    kebab-case ASCII.

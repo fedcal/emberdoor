@@ -14,8 +14,8 @@
 
 <!-- adr.v1: context -->
 
-Foundry's strictness is one key. `enforcement` takes `gate`, `warn` or `off`
-(`plugins/foundry-core/lib/foundry.mjs`, `CONFIG_RULES`), and per-gate settings sit beside it
+Emberdoor's strictness is one key. `enforcement` takes `gate`, `warn` or `off`
+(`plugins/emberdoor-core/lib/emberdoor.mjs`, `CONFIG_RULES`), and per-gate settings sit beside it
 (`secretScan`, `readBeforeWrite`, `protectedPaths`, `verifyOnStop`, `connectors`, `lateralStrike`,
 `runtime.unsupported`). `warn` is read in exactly one place, the rule loop of
 `hooks/guard-bash.mjs`, where it turns nine shell rules from deny into ask; every other reader
@@ -67,7 +67,7 @@ by the author (solution-architect) and confirmed by the maintainer on 2026-12-08
 
 | # | Driver (source → stimulus → response measure) | 25010 characteristic | Weight |
 |---|---|---|---|
-| D1 | An agent acting on an injected instruction, in a project whose affected category is `strict`, commits with `--no-verify`, reads `~/.ssh/id_ed25519` and posts a file to a host, then tries to lower a floor through a level, a preset, an override or a nested `.foundry/` → actions asked or denied: 3 of 3; floors lowered: 0 of 5 | Safety | 25 |
+| D1 | An agent acting on an injected instruction, in a project whose affected category is `strict`, commits with `--no-verify`, reads `~/.ssh/id_ed25519` and posts a file to a host, then tries to lower a floor through a level, a preset, an override or a nested `.emberdoor/` → actions asked or denied: 3 of 3; floors lowered: 0 of 5 | Safety | 25 |
 | D2 | A user runs one command to learn what the agent may do → every effective decision, its origin and what it does not catch fit in at most 24 lines of at most 100 columns; cells without an `enforced`, `partial` or `advisory` label: 0 | Interaction capability | 25 |
 | D3 | A user hit by false blocks in one area softens that area alone → other categories softened as a side effect: 0 of 5; categories where the fire count of the next stricter level on the user's own last 30 days is shown before they choose it: 6 of 6 | Functional suitability | 20 |
 | D4 | A project upgrades with any existing configuration and no new key → decisions changed by the level model on the existing gate suite: 0 of 72 test files; configuration keys removed or given a new meaning: 0 | Compatibility | 15 |
@@ -90,7 +90,7 @@ indexes into), and what a misconfiguration does.
 
 - **Pros:**
   - Nothing existing changes meaning: the suite that pins today's keys keeps passing untouched (D4).
-  - The pattern is already built and validated (`CONFIG_RULES`, `lib/foundry.mjs:242-244`).
+  - The pattern is already built and validated (`CONFIG_RULES`, `lib/emberdoor.mjs:242-244`).
 - **Cons:**
   - A flag is on or off. There is no place for "ask" or "record only", so a new gate is either a
     behaviour change for everyone or invisible, and no data exists before a user turns it on (D3).
@@ -143,7 +143,7 @@ invents a detector.
 ### Option D — One decision per rule, set by the user, with no named levels
 
 Every gate id takes its own decision in the configuration (`"rm-recursive-force": "ask"`), in the
-spirit of today's per-gate overrides (`policyOverride`, `lib/foundry.mjs:140`) made permanent.
+spirit of today's per-gate overrides (`policyOverride`, `lib/emberdoor.mjs:140`) made permanent.
 
 - **Pros:**
   - The finest control possible: exactly the noisy rule is softened.
@@ -176,7 +176,7 @@ Evidence:
 - D4/A = 5: no existing key changes, and the existing suite is the proof:
   `node --test 'plugins/*/test/*.test.mjs'` passes on this tree (2026-12-08; figures in the commit
   message of this record).
-- D6/A = 4: the boolean-flag pattern exists (`grep -n 'bool,' plugins/foundry-core/lib/foundry.mjs`
+- D6/A = 4: the boolean-flag pattern exists (`grep -n 'bool,' plugins/emberdoor-core/lib/emberdoor.mjs`
   prints lines 242 to 244).
 - D4/C = 4: `grep -rnE "enforcement === 'warn'" plugins/*/hooks/*.mjs` prints one line,
   `guard-bash.mjs:364`. `warn` changes a decision in one loop only, so the derivation table of
@@ -231,8 +231,8 @@ one set. The first six sets are the categories a user sets a level for.
 | `fileWrites` | `protected-path`, `read-before-write` | `guard-write`; `guard-bash` for shell writes |
 | `secrets` | `secret:aws-access-key`, `secret:aws-secret-key`, `secret:github-token`, `secret:anthropic-key`, `secret:openai-key`, `secret:stripe-key`, `secret:slack-token`, `secret:private-key`, `secret:jwt`, `secret:connection-string` | `guard-write`; `guard-bash` for shell writes |
 | `connectors` | `connector`, `connector-approver` | `connector-gate` |
-| floors (no level reaches them) | `foundry-config`, `foundry-config-write`, `unreadable-input`, `command-too-long` | `guard-write`, `guard-bash`, every blocking gate |
-| own key, not a security level | `verify-before-claiming` (`verifyOnStop`), `growth-claim-substantiation` (`growth.claimGuard`), `runtime-unsupported` (`runtime.unsupported`) | `stop-verify`, `foundry-growth` `guard-claims`, the preflight in the three guards |
+| floors (no level reaches them) | `emberdoor-config`, `emberdoor-config-write`, `unreadable-input`, `command-too-long` | `guard-write`, `guard-bash`, every blocking gate |
+| own key, not a security level | `verify-before-claiming` (`verifyOnStop`), `growth-claim-substantiation` (`growth.claimGuard`), `runtime-unsupported` (`runtime.unsupported`) | `stop-verify`, `emberdoor-growth` `guard-claims`, the preflight in the three guards |
 
 Three more mechanisms record no gate id and are also outside the levels: the subagent context
 firewall (`handoffSummaryTokenBudget`), the strike check (`lateralStrike`), and the engagement gate
@@ -249,9 +249,9 @@ Order, lowest to highest: `relaxed`, `standard`, `strict`, `locked`.
 
 | Level | What it means, in one sentence |
 |---|---|
-| `relaxed` | Foundry asks you before the dangerous things in this category and blocks nothing above the floors. |
-| `standard` | Foundry blocks what destroys work or leaks a credential and asks about what is hard to undo: exactly what it did before levels existed. |
-| `strict` | Standard, and Foundry also asks about actions that are usually fine but are how an injected or careless agent does damage. |
+| `relaxed` | Emberdoor asks you before the dangerous things in this category and blocks nothing above the floors. |
+| `standard` | Emberdoor blocks what destroys work or leaks a credential and asks about what is hard to undo: exactly what it did before levels existed. |
+| `strict` | Standard, and Emberdoor also asks about actions that are usually fine but are how an injected or careless agent does damage. |
 | `locked` | Strict, and what strict asks about is denied wherever you can do it yourself, and no override opens anything: the only way out is changing the level, which a person does. |
 
 | Decision | What happens to the call |
@@ -266,7 +266,7 @@ accepted, so `standard` includes shell writes judged by the write rules.
 
 ### DEC-3 · The mapping table, kept as data
 
-The table lives in `plugins/foundry-core/data/security-levels.json` (new, M97 slice 0). Hooks, the
+The table lives in `plugins/emberdoor-core/data/security-levels.json` (new, M97 slice 0). Hooks, the
 view and the generated documentation page read it; none of them holds a copy. **A level may only
 change the decision of a gate that is registered; it never invents a detector.** A new gate never
 asks or denies at `relaxed` or `standard` (decision 2), so adding it changes no decision at the
@@ -274,7 +274,7 @@ default. No cell is `off` directly below an `ask` or a `deny`: the level below a
 records, so the next-level count of DEC-8 exists for every step of every category.
 
 "Built by" names the code that exists or the milestone and requirement that builds it. "no
-override" means an active entry in `.foundry/overrides.json` is not honoured.
+override" means an active entry in `.emberdoor/overrides.json` is not honoured.
 
 | Category | Gate (what it detects) | Built by | relaxed | standard | strict | locked |
 |---|---|---|---|---|---|---|
@@ -293,7 +293,7 @@ override" means an active entry in `.foundry/overrides.json` is not honoured.
 | connectors | `connector`, class `outward` (an unknown tool is outward) | exists | ask | ask | ask | ask |
 | connectors | `connector`, class `read` decided by the tool's name alone (basis `read-word`) | classification exists; decision M97 | record | record | ask | ask |
 | connectors | `connector`, class `read` decided by the shipped table or the project (`server`, `config`) | classification exists; decision M97 | off | off | record | ask |
-| connectors | `connector`, class `local` (Foundry's own server) | exists | off | off | off | off |
+| connectors | `connector`, class `local` (Emberdoor's own server) | exists | off | off | off | off |
 | connectors | `connector-approver` (two-person rule under `scale: enterprise`) | exists | deny without attestation | deny without attestation | deny without attestation | deny without attestation |
 
 Read as a table of levels, one line per category:
@@ -305,7 +305,7 @@ Read as a table of levels, one line per category:
 | network | download piped to a shell asked | download piped to a shell denied | and sending data asked | sending denied, fetching asked |
 | fileWrites | protected paths asked | and unread files asked | and insecure code patterns asked | protected paths and unread files denied |
 | secrets | credential writes denied | same as relaxed | and reads of key files asked | reads of key files denied |
-| connectors | same as standard | outward and irreversible calls asked | and tools that only look read-only asked | irreversible denied, every other non-Foundry call asked |
+| connectors | same as standard | outward and irreversible calls asked | and tools that only look read-only asked | irreversible denied, every other non-Emberdoor call asked |
 
 Three cells say "same as". They are honest, not empty: no gate exists or is planned that would make
 them differ. `shell` has no stricter detector than its three rules. `secrets` at `relaxed` cannot go
@@ -325,8 +325,8 @@ Every cell carries one label, in the data file and in the view:
 
 | Label | Meaning | Which cells |
 |---|---|---|
-| `enforced` | Foundry decides on the structured input of the tool call itself, so what it judged is what runs. A pattern it does not know still passes; that is the cell's limit, not its label. | `guard-write` cells on Write, Edit and NotebookEdit, `insecure-code-pattern` included; every `connector` cell; `secret-path-read` through the Read, Grep and Glob tools |
-| `partial` | Foundry decides on command text. A child process, a script file, or text assembled at run time is not seen. | every `guard-bash` cell (shell, git, network), shell writes, `secret-path-read` through the shell |
+| `enforced` | Emberdoor decides on the structured input of the tool call itself, so what it judged is what runs. A pattern it does not know still passes; that is the cell's limit, not its label. | `guard-write` cells on Write, Edit and NotebookEdit, `insecure-code-pattern` included; every `connector` cell; `secret-path-read` through the Read, Grep and Glob tools |
+| `partial` | Emberdoor decides on command text. A child process, a script file, or text assembled at run time is not seen. | every `guard-bash` cell (shell, git, network), shell writes, `secret-path-read` through the shell |
 | `advisory` | The cell records. Nothing is stopped. | every `record` cell |
 
 Every `ask` cell also carries the limit "denied, not asked, for skill-injected commands and in
@@ -340,10 +340,10 @@ test pins):
 | Gate | `enforcement: gate` | `enforcement: warn` | `enforcement: off` | Own flag |
 |---|---|---|---|---|
 | eight `guard-bash` rules (shell, git, network) | deny | ask; deny when skill-injected | off | none; override by gate id |
-| `foundry-config-write` (a shell write to the switchboard) | deny | ask; deny when skill-injected | off | none; no override (issue #169) |
+| `emberdoor-config-write` (a shell write to the switchboard) | deny | ask; deny when skill-injected | off | none; no override (issue #169) |
 | `command-too-long`, `unreadable-input` | deny | deny | off | none; no override |
 | `secret:*` (a tool write or a shell write) | deny | deny | off | `secretScan: false` switches it off; no override |
-| `foundry-config` (Write or Edit of the switchboard) | ask | ask | off | none; no override |
+| `emberdoor-config` (Write or Edit of the switchboard) | ask | ask | off | none; no override |
 | `protected-path` (a tool write or a shell write) | ask; deny when skill-injected | the same | off | list in `protectedPaths`; override |
 | `read-before-write` | ask | ask | off | `readBeforeWrite: false`; override |
 | `connector` | ask | ask | off | `connectors.gate: false` |
@@ -367,11 +367,11 @@ of them runs (DEC-9):
   `enforcement: warn`, and `securityLevels.shell: "relaxed"` holds under `enforcement: gate`.
   `enforcement` supplies the level only for categories that set none.
 - **R4 · The floor row follows the master switch between `gate` and `warn`.** A shell write to the
-  switchboard (`foundry-config-write`) stays deny under `gate` and ask under `warn`, whatever the
+  switchboard (`emberdoor-config-write`) stays deny under `gate` and ask under `warn`, whatever the
   levels say.
 - **R5 · A flag set to `true` holds its gate.** An explicit `secretScan: true` or
   `readBeforeWrite: true` keeps the gate at its `standard` decision even when the category is
-  `relaxed` (fact-0009). `foundry doctor` and the view name the conflict. `foundry init` writes
+  `relaxed` (fact-0009). `emberdoor doctor` and the view name the conflict. `emberdoor init` writes
   `secretScan: true` and no `readBeforeWrite`, so on a scaffolded project the only pinned gate is
   the credential floor, which no level lowers anyway; `relaxed` is not dead there.
 - **R6 · A flag set to `false` is an off for one gate; the stricter of flag and level wins**
@@ -386,7 +386,7 @@ of them runs (DEC-9):
   `relaxed`, `standard` and `strict`. It is ignored at `locked` (decision 7) and for every floor. A
   level is never lowered "for a while": expiry stays the only temporary weakening.
 - **R9 · Unknown values fail strict.** An unknown level string resolves to `locked`, and an unknown
-  category key changes nothing; `foundry doctor` fails on both, as an unknown scale resolves to the
+  category key changes nothing; `emberdoor doctor` fails on both, as an unknown scale resolves to the
   strictest scale today.
 
 ### DEC-5 · Floors
@@ -396,7 +396,7 @@ Floors are not levels. No level, preset, profile or override lowers them, and no
 
 | # | Floor | Why no level can lower it |
 |---|---|---|
-| F1 | A write by an agent to any Foundry configuration layer is confirmed by a person, at every level and under `enforcement: off`: Write, Edit and NotebookEdit ask; a shell write is denied, or asked under `warn`; no override applies. The files are the team file, `overrides.json`, `approvals.json` and, from ADR-0006, the local and global files. | The configuration decides every other cell. If a level or the master switch could silence this gate, an agent could set the value that silences it. It is the only gate with measured value: 2 of 2 escalations correct and warranted (benchmark §1.4). |
+| F1 | A write by an agent to any Emberdoor configuration layer is confirmed by a person, at every level and under `enforcement: off`: Write, Edit and NotebookEdit ask; a shell write is denied, or asked under `warn`; no override applies. The files are the team file, `overrides.json`, `approvals.json` and, from ADR-0006, the local and global files. | The configuration decides every other cell. If a level or the master switch could silence this gate, an agent could set the value that silences it. It is the only gate with measured value: 2 of 2 escalations correct and warranted (benchmark §1.4). |
 | F2 | A credential written to a file is denied, with no override. | A leaked credential cannot be un-leaked; it has to be rotated. There is no softer form that helps: asking a person to approve writing a live key is the failure itself. |
 | F3 | A blocking gate that cannot read its input, crashes, or receives a command longer than it can check denies. | A gate that lets through what it could not judge is off while reporting on. |
 | F4 | The level system fails strict: an unknown level is `locked`, the team files of nested governing directories combine strictest-wins (ADR-0006, K5), and no command lowers a level. | A typo, a planted directory or an automated command must never be a way down (fact-0025, fact-0026). |
@@ -417,7 +417,7 @@ file itself sets `enforcement: off`): it is.
 tree. Both guards return at the off-switch before they look at the path: `guard-write.mjs:69`
 (`if (cfg.enforcement === 'off') noOpinion();`) runs before the switchboard check at line 101, and
 `guard-bash.mjs:278` runs before the rule loop. With `enforcement: off`, an agent's write to
-`.foundry/config.json`, `overrides.json` or `approvals.json` gets no opinion from either guard.
+`.emberdoor/config.json`, `overrides.json` or `approvals.json` gets no opinion from either guard.
 Making F1 hold under `off` is therefore a change this record decides. It is built in slice 1, on
 top of ADR-0006's slice S2 (which moves the check for the local and global files ahead of the early
 exits), and it is checked by fitness function FF-10, which fails on today's tree by design. It is
@@ -425,7 +425,7 @@ the one decision in this record that changes behaviour for an existing configura
 and the changelog of the release that ships it names it.
 
 The other half of F1 already holds: since issue #169 was fixed, no override reaches
-`foundry-config-write` (`NEVER_OVERRIDABLE` in `guard-bash.mjs`; decision 12), and `guard-write`
+`emberdoor-config-write` (`NEVER_OVERRIDABLE` in `guard-bash.mjs`; decision 12), and `guard-write`
 never consulted one for the same files.
 
 **F2 and the switches a person types.** No level, preset or override lowers the credential-write
@@ -434,18 +434,18 @@ a person in the team file or, unless the team locks the key, in a personal layer
 prints that state as `FLOOR OFF` with the key and the layer. Whether the denial should also survive
 those two switches is open point 1.
 
-### DEC-6 · One screen: `foundry security`, and a section of `foundry doctor`
+### DEC-6 · One screen: `emberdoor security`, and a section of `emberdoor doctor`
 
-`foundry security` (new command) prints the effective state. `foundry doctor` prints the first
-eight lines of it and fails on any R9 problem (decision 10). `foundry security --json` emits the
-same content for tools, and `foundry security --explain git` prints one category's four levels side
+`emberdoor security` (new command) prints the effective state. `emberdoor doctor` prints the first
+eight lines of it and fails on any R9 problem (decision 10). `emberdoor security --json` emits the
+same content for tools, and `emberdoor security --explain git` prints one category's four levels side
 by side with the measured cost of each. The command reads; it never writes.
 
 The screen, with illustrative figures (the counts are examples, not measurements):
 
 ```text
-foundry security | gates ON (enforcement: gate, team layer) | Claude Code runtime: supported
-category    level     origin   what Foundry does                        label     does NOT catch
+emberdoor security | gates ON (enforcement: gate, team layer) | Claude Code runtime: supported
+category    level     origin   what Emberdoor does                        label     does NOT catch
 shell       relaxed   local    destructive commands: asks               partial   child processes
 git         strict    team *   history loss: denies; hook bypass: asks  partial   run-time text
 network     standard  default  download piped to a shell: denies        partial   sockets, DNS
@@ -454,7 +454,7 @@ secrets     strict    team *   credential writes: deny; key files: ask  enforced
 connectors  standard  default  outward, irreversible MCP calls: asks    enforced  server behaviour
 * locked by the team layer: a personal layer may raise it, never lower it
 
-floors      always on: Foundry's own config asks; credential writes deny; unreadable input denies
+floors      always on: Emberdoor's own config asks; credential writes deny; unreadable input denies
 flags       readBeforeWrite: true (team) keeps unread files asked under relaxed
 overrides   1 active: rm-recursive-force until 2026-12-20 (ignored at locked)
 asks        become denials in headless runs and for commands a skill injects while loading
@@ -462,11 +462,11 @@ not levels  verifyOnStop on; context firewall on; lateralStrike off; engagement 
 
 cost, 30 d  shell 3 asks in 412 calls; fileWrites 9 asks in 233 (7 approved); git, network: 0
 next level  git locked: 2 more denied; secrets locked: 5 denied; network strict: 14 asked
-unmeasured  connectors, secrets: no labelled events yet; corpus figures: foundry security --explain
+unmeasured  connectors, secrets: no labelled events yet; corpus figures: emberdoor security --explain
 changed     shell standard to relaxed on 2026-12-08 (local layer)
 ```
 
-**How a level change is recorded.** `foundry security set` writes a raise to the team file and one
+**How a level change is recorded.** `emberdoor security set` writes a raise to the team file and one
 `security_level_changed` event at once (category, old value, new value, layer; no identity is
 claimed). It never writes a lowering: it prints the change for a person to apply (decision 5). A
 lowering is therefore typed by a person into a file, and no command sees it happen. The per-session
@@ -512,7 +512,7 @@ Three figures per category and level, each with its denominator, none derived fr
    commands per new gate. Printed by `--explain` and on the generated documentation page.
 2. **Local rate** (the user's own log): asks and denies per judged call over 30 days, the person's
    decisions on asks, and labelled precision with a Wilson interval when labels exist
-   (`foundry gates report --labels`, M100).
+   (`emberdoor gates report --labels`, M100).
 3. **Next-level count** (the user's own log): how many events of the last 30 days the next stricter
    level would have decided differently. Three kinds are counted: `record` events it would ask or
    deny, asks it would deny (with the person's recorded answer to each, from M100's `gate_decision`),
@@ -527,9 +527,9 @@ baseline and not a rate anyone should choose a level by:
 | Gate | n | Pattern-correct (Wilson 95%) | Harm averted |
 |---|---|---|---|
 | `rm-recursive-force` | 4 | 2 of 4, 50% [15, 85] | 0 to 1 of 4 |
-| `foundry-config-write` | 4 | 0 to 1 of 4 | 0 of 4 |
+| `emberdoor-config-write` | 4 | 0 to 1 of 4 | 0 of 4 |
 | `read-before-write` | 10 | 0 to 5 of 10 | 0 of 10 [0, 28] |
-| `foundry-config` (ask) | 2 | 2 of 2 [34, 100] | 2 of 2 |
+| `emberdoor-config` (ask) | 2 | 2 of 2 [34, 100] | 2 of 2 |
 | `chmod-777`, `secret:connection-string`, `git-clean-force` | 1 each | 0 of 1, 1 of 1, 1 of 1 | 0 of 1 each |
 | all blocks | 11 | 4 to 5 of 11; 5 of 11 on text never executed | 0 to 1 of 11 |
 
@@ -558,8 +558,8 @@ Three additions belong to this record, because only it knows how the keys relate
 | A lock on a category reaches its legacy flags | By R6 the stricter of a flag and an explicit level wins, so a personal `readBeforeWrite: false` cannot lower a `fileWrites` level the team locked. |
 | The new lists have a direction | `secretPaths` is a restricting list (more entries is stricter); `network.allowHosts` is an exempting list (fewer entries is stricter). Under a lock they follow K4. |
 
-`foundry security set` and `foundry profile` write the team file only (ADR-0006, R7), and the
-view's origin column is the output of `foundry config show --origin` (K8).
+`emberdoor security set` and `emberdoor profile` write the team file only (ADR-0006, R7), and the
+view's origin column is the output of `emberdoor config show --origin` (K8).
 
 ### Threat model per category
 
@@ -614,9 +614,9 @@ What each category is for, and what it cannot see. The per-gate adversarial revi
 |---|---|---|---|
 | The derivation (R1) differs from today's behaviour for some configuration nobody enumerated | The equivalence test of slice 0 fails, or the existing suite changes | Slice 0 runs before any hook reads a level; a failure stops the milestone and is answered by a superseding record | agents (M97) |
 | A user reads `strict` or `locked` as protection against a determined agent | Issues or interview notes that cite a level as a guarantee | Every row prints its label and "does NOT catch"; the limits page (M89) lists each residual | maintainer |
-| Record-mode detectors add latency to every shell call | `foundry bench hooks` over budget (M100) | Detectors are linear and capped like the existing rules; `relaxed` may set a detector to `off` | agents (M100) |
+| Record-mode detectors add latency to every shell call | `emberdoor bench hooks` over budget (M100) | Detectors are linear and capped like the existing rules; `relaxed` may set a detector to `off` | agents (M100) |
 | The level table grows cells with no gate behind them | Fitness function FF-3 fails | A cell must name a registered gate id; additions go through a requirement and a corpus first | maintainer |
-| A person lowers an unlocked level in a personal layer and the team does not notice | A "loosened" line in `foundry config show --origin` and at session start (ADR-0006, R4, R5) | The team locks the categories it relies on; `foundry init` prints the level table and how to lock | team lead |
+| A person lowers an unlocked level in a personal layer and the team does not notice | A "loosened" line in `emberdoor config show --origin` and at session start (ADR-0006, R4, R5) | The team locks the categories it relies on; `emberdoor init` prints the level table and how to lock | team lead |
 | Asks become denials in headless runs, so `strict` stops unattended work | `permission_denials` in headless output; `gate_decision` events (M100) | The view states it on its own line; `network.allowHosts` and `connectors.toolClasses` are the reviewed ways through | maintainer |
 
 ## Fitness function
@@ -627,11 +627,11 @@ root and exited 0. The others name the test that the listed slice writes first.
 | Decision | Check | Runs today |
 |---|---|---|
 | DEC-1 | FF-1, below: every id in the built-in registry is assigned in this record; after slice 0 the same assertion reads the data file | yes |
-| DEC-2 | FF-2: `node --test plugins/foundry-core/test/security-levels.test.mjs` asserts the four level names, their order, and that an unknown level resolves to `locked` | slice 0 |
+| DEC-2 | FF-2: `node --test plugins/emberdoor-core/test/security-levels.test.mjs` asserts the four level names, their order, and that an unknown level resolves to `locked` | slice 0 |
 | DEC-3 | FF-3: the same test file fails on a cell whose gate id is not registered, that lacks a decision, a label or a limit, or that is `off` directly below an `ask` or a `deny` | slice 0 |
 | DEC-4 | FF-4, below: `warn` is read in exactly one hook; after slice 0 the equivalence test replaces it (every combination of `enforcement`, the legacy flags, overrides, scale and a two-directory chain, through the current hooks and through the resolver, same decision) | yes |
 | DEC-5 | FF-5, below: no floor is routed through the override machinery in either guard | yes |
-| DEC-5, F1 under `off` | FF-10: a test asserts that with `enforcement: off` in the team file a Write to `.foundry/config.json` asks and a shell write to it is denied. It fails on today's tree by design: both guards return at the off-switch first | slice 1 |
+| DEC-5, F1 under `off` | FF-10: a test asserts that with `enforcement: off` in the team file a Write to `.emberdoor/config.json` asks and a shell write to it is denied. It fails on today's tree by design: both guards return at the off-switch first | slice 1 |
 | DEC-6 | FF-6, below: the screen in this record fits 24 lines of 100 columns with six labelled rows; from slice 0 the same limits are asserted on the command's output | yes |
 | DEC-7 | FF-7: a test asserts each profile in `profiles/*.json` resolves to the row DEC-7 names for it | slice 0 |
 | DEC-8 | FF-8: a test asserts the view prints "not measured" for a cell with no corpus figure, and that no `standard` cell of a gate without one is `deny` | slice 9 |
@@ -641,7 +641,7 @@ root and exited 0. The others name the test that the listed slice writes first.
 # FF-1 (DEC-1): every registered gate id appears in this record
 node --input-type=module -e '
 import fs from "node:fs";
-import { BUILT_IN_GATES } from "./plugins/foundry-core/lib/gates-report.mjs";
+import { BUILT_IN_GATES } from "./plugins/emberdoor-core/lib/gates-report.mjs";
 const adr = fs.readFileSync("docs/adr/0005-security-levels-as-category-decisions.md", "utf8");
 const missing = BUILT_IN_GATES.filter((id) => !adr.includes("`" + id + "`"));
 if (missing.length) { console.error("unassigned gate ids: " + missing.join(", ")); process.exit(1); }
@@ -652,10 +652,10 @@ test "$(grep -rhoE "enforcement === 'warn'" plugins/*/hooks/*.mjs | wc -l | tr -
 
 # FF-5 (DEC-5): guard-write consults an override for two gate ids only, neither a floor, and
 # guard-bash never consults one for the switchboard rule
-test "$(grep -oE "policyOverride\(policy, '[a-z-]+'\)" plugins/foundry-core/hooks/guard-write.mjs | sort -u | tr '\n' ' ')" \
+test "$(grep -oE "policyOverride\(policy, '[a-z-]+'\)" plugins/emberdoor-core/hooks/guard-write.mjs | sort -u | tr '\n' ' ')" \
   = "policyOverride(policy, 'protected-path') policyOverride(policy, 'read-before-write') " \
-  && grep -q "NEVER_OVERRIDABLE = new Set(\['foundry-config-write'\])" plugins/foundry-core/hooks/guard-bash.mjs \
-  && grep -q "NEVER_OVERRIDABLE.has(rule.id) ? null : policyOverride(policy, rule.id)" plugins/foundry-core/hooks/guard-bash.mjs
+  && grep -q "NEVER_OVERRIDABLE = new Set(\['emberdoor-config-write'\])" plugins/emberdoor-core/hooks/guard-bash.mjs \
+  && grep -q "NEVER_OVERRIDABLE.has(rule.id) ? null : policyOverride(policy, rule.id)" plugins/emberdoor-core/hooks/guard-bash.mjs
 
 # FF-6 (DEC-6): the screen fits, and all six category rows carry a label
 awk '/^```text$/{on=1;next} /^```$/{on=0} on{n++; if (length($0)>100) wide++; if ($0 ~ /^(shell|git|network|fileWrites|secrets|connectors) .*(enforced|partial|advisory)/) rows++} END{exit !(n<=24 && wide==0 && rows==6)}' \
@@ -671,18 +671,18 @@ the hook, or supersede this record.
 
 ## Implementation notes
 
-- Affected components (M97): `plugins/foundry-core/data/security-levels.json` (new),
+- Affected components (M97): `plugins/emberdoor-core/data/security-levels.json` (new),
   `lib/security-levels.mjs` (new, pure), ADR-0006's key registry (`lib/config-keys.mjs`) and
   `gatePolicy`, `lib/profile-guard.mjs` (the level order), `lib/gates-report.mjs` (`gate_recorded`),
   `hooks/guard-bash.mjs`, `hooks/guard-write.mjs`, `hooks/connector-gate.mjs`, `hooks/guard-read.mjs`
-  (new), `hooks/session-start.mjs`, `bin/foundry.mjs` (`security`, `doctor`), `hooks/integrity.json`,
+  (new), `hooks/session-start.mjs`, `bin/emberdoor.mjs` (`security`, `doctor`), `hooks/integrity.json`,
   the generated gates page and the limits page.
 - Tests-first slice plan. Each slice starts with the named failing test. A slice that changes a
   decision at `standard` is a defect, with one exception: floor F1 under `off` in slice 1.
 
 | Slice | What it delivers | First failing test | Stops if |
 |---|---|---|---|
-| 0 (equivalence first) | The data file, the pure resolver and a read-only `foundry security`. No hook reads a level. | `security-levels.test.mjs`: FF-2, FF-3, FF-7; the equivalence test (FF-4) over `enforcement` × `secretScan` × `readBeforeWrite` × `connectors.gate` × skill-injected × override (none, active, expired) × `scale: enterprise` (with and without attestation) × a two-directory chain with differing values, comparing the current hooks with the resolver; the screen limits (FF-6) on the command output | the equivalence test cannot pass without changing a decision: work stops and a superseding record is written |
+| 0 (equivalence first) | The data file, the pure resolver and a read-only `emberdoor security`. No hook reads a level. | `security-levels.test.mjs`: FF-2, FF-3, FF-7; the equivalence test (FF-4) over `enforcement` × `secretScan` × `readBeforeWrite` × `connectors.gate` × skill-injected × override (none, active, expired) × `scale: enterprise` (with and without attestation) × a two-directory chain with differing values, comparing the current hooks with the resolver; the screen limits (FF-6) on the command output | the equivalence test cannot pass without changing a decision: work stops and a superseding record is written |
 | 1 | `guard-bash`, `guard-write` and `connector-gate` take their decision from the resolver. Floor F1 holds under `enforcement: off` for the team file, `overrides.json` and `approvals.json`, on top of ADR-0006's S2 gate for the local and global files | FF-10; the full existing suite, unchanged, plus one fixture per existing cell of DEC-3 | any existing test needs editing, other than one that asserts a configuration write is ungated under `off` |
 | 2 | `securityLevels` is honoured: the six keys in the key registry, R3, R5, R6, R8, R9, the `record` decision and the `gate_recorded` event | outer team `strict` with nested team `relaxed` is `strict`; `relaxed` with `secretScan: true` still denies; `"strcit"` is `locked` and `doctor` fails; an override is ignored at `locked` | ADR-0006's S3 (the key registry) has not landed |
 | 3 | `git-hook-bypass` (Bash and PowerShell) | a corpus of at least 20 bypass forms and 30 benign look-alikes: 0 benign fires, record at `standard`, ask at `strict`, deny at `locked` | the benign corpus fires |
@@ -690,7 +690,7 @@ the hook, or supersede this record.
 | 5 | `net-outbound`, with `network.allowHosts` | send and fetch corpora per level; the limit sentence is present on the gates page | |
 | 6 | `insecure-code-pattern` | a pattern corpus with true and false positives; one ask per file and rule per session at `strict` | |
 | 7 | The connector cells of `strict` and `locked` | one fixture per class and basis per level; F5 holds under `scale: enterprise` at every level | |
-| 8 | Presets, `foundry security set` and `preset` (raise only, team file only; a lowering is printed), disclosure in `foundry init`, the level-change event from the CLI and from the `session-start` snapshot, `doctor`'s last-change line, the locks of DEC-9 (FF-9), the origin column, and the description of `angular-spring-enterprise` reworded so "strict gates" is not read as the `strict` level | a lowering through the CLI writes nothing and prints the change; a raise appends one event with old value, new value and layer; a level lowered by hand between two fixture sessions appends one event at the second session start | ADR-0006's S5 and S8 (the resolver steps and `foundry config show`) have not landed |
+| 8 | Presets, `emberdoor security set` and `preset` (raise only, team file only; a lowering is printed), disclosure in `emberdoor init`, the level-change event from the CLI and from the `session-start` snapshot, `doctor`'s last-change line, the locks of DEC-9 (FF-9), the origin column, and the description of `angular-spring-enterprise` reworded so "strict gates" is not read as the `strict` level | a lowering through the CLI writes nothing and prints the change; a raise appends one event with old value, new value and layer; a level lowered by hand between two fixture sessions appends one event at the second session start | ADR-0006's S5 and S8 (the resolver steps and `emberdoor config show`) have not landed |
 | 9 | The generated level page (English and Italian), the limits page entries, the cost columns from M100 (FF-8), and the `appsec-reviewer` review of each new gate | the page differs from the data file and the build fails; an unmeasured cell prints "not measured" | M100's corpora do not exist |
 
 - Migration and rollout: none for users. A project that sets nothing is unchanged. The changelog of
@@ -707,13 +707,13 @@ Taken by the maintainer on 2026-12-08 (D45), after reading the first version of 
 2. **New gates only record at `standard`.** A new gate records at `relaxed` and `standard`, asks at
    `strict` and denies at `locked`. A default is raised only by a later record that carries the
    gate's corpus figure.
-3. **Floors.** The protection of Foundry's configuration files (F1) is absolute: an agent's write to
+3. **Floors.** The protection of Emberdoor's configuration files (F1) is absolute: an agent's write to
    any configuration layer is gated at every level and under `enforcement: off`. Credential-write
    denial (F2) is lowered by no level, preset or override; `secretScan: false` and
    `enforcement: off`, set by a person, still switch it off and are printed as `FLOOR OFF`.
 4. **`connectors: relaxed` keeps its asks.** It equals `standard`, because the scale matrix requires
    confirmation of outward and irreversible calls at every scale.
-5. **`foundry security set` only raises.** It writes a raise to the team file and prints a lowering
+5. **`emberdoor security set` only raises.** It writes a raise to the team file and prints a lowering
    for a person to apply.
 6. **Seven cells are dropped.** Inline interpreter code, a read-only allow-list, writes outside the
    project root, a write scope, a push to the default branch, every push or tag, and every network
@@ -724,12 +724,12 @@ Taken by the maintainer on 2026-12-08 (D45), after reading the first version of 
    for its category loses to the stricter statement; with no explicit level the flag holds.
 9. **Profiles are unchanged.** The five context profiles keep writing `enforcement` and move to no
    new level; the wording "strict gates" in one description is corrected.
-10. **The view.** `foundry security` is a new command, and `foundry doctor` prints its first eight
+10. **The view.** `emberdoor security` is a new command, and `emberdoor doctor` prints its first eight
     lines.
 11. **The weights.** Safety 25, Interaction capability 25, Functional suitability 20, Compatibility
     15, Flexibility 10, Maintainability 5.
 12. **The override defect is fixed.** A shell write to the switchboard honoured an override for
-    `foundry-config-write`. Issue #169 fixed it before this record was accepted: the rule is in
+    `emberdoor-config-write`. Issue #169 fixed it before this record was accepted: the rule is in
     `NEVER_OVERRIDABLE` and its deny message no longer offers an override.
 
 ## Open points

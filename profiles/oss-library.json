@@ -2,8 +2,8 @@
   "id": "oss-library",
   "name": "Open source library",
   "description": "A public library or tool: governance, documentation, semantic versioning, contributor workflow.",
-  "plugins": ["foundry-core", "foundry-oss", "foundry-research", "foundry-quality", "foundry-dev"],
-  "foundryConfig": {
+  "plugins": ["emberdoor-core", "emberdoor-oss", "emberdoor-research", "emberdoor-quality", "emberdoor-dev"],
+  "emberdoorConfig": {
     "enforcement": "gate",
     "indexTokenBudget": 3000,
     "protectedPaths": [".github/workflows/**", "**/*.lock", "package-lock.json", "LICENSE", "NOTICE"]
@@ -17,7 +17,7 @@
     "deny": ["Read(./.env)", "Read(./.env.*)"],
     "defaultMode": "default"
   },
-  "recommendedMcpServers": ["foundry", "filesystem", "git", "github"],
+  "recommendedMcpServers": ["emberdoor", "filesystem", "git", "github"],
   "notes": [
     "Publishing and tagging always ask: a released version cannot be unreleased.",
     "LICENSE and NOTICE are protected — changing them has legal consequences for every downstream user."

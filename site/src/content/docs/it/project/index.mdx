@@ -1,6 +1,6 @@
 ---
-title: Il progetto Foundry
-description: Che cosa è Foundry, per chi è e per chi no, i quattordici dipartimenti che esistono oggi e uno stato onesto con cifre datate 2026-12-24.
+title: Il progetto Emberdoor
+description: Che cosa è Emberdoor, per chi è e per chi no, i quattordici dipartimenti che esistono oggi e uno stato onesto con cifre datate 2026-12-24.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,9 +8,9 @@ last_reviewed: "2026-12-24"
 
 import status from '../../../../data/project-status.json';
 
-Foundry è un framework per Claude Code che riproduce i dipartimenti di una grande società di consulenza informatica e li fa comunicare tra loro, così che una persona sola possa sviluppare e rafforzare un progetto personale con tutti. È costruito su Claude e integra idee di altri plugin. Non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.
+Emberdoor è un framework per Claude Code che riproduce i dipartimenti di una grande società di consulenza informatica e li fa comunicare tra loro, così che una persona sola possa sviluppare e rafforzare un progetto personale con tutti. È costruito su Claude e integra idee di altri plugin.
 
-Le ragioni e lo scopo sono in [Missione e visione](/foundry/it/project/mission/). Questa pagina dice che cosa esiste oggi e a che punto è.
+Le ragioni e lo scopo sono in [Missione e visione](/it/project/mission/). Questa pagina dice che cosa esiste oggi e a che punto è.
 
 ## Per chi è e per chi no
 
@@ -18,16 +18,16 @@ Le ragioni e lo scopo sono in [Missione e visione](/foundry/it/project/mission/)
 
 **Non per:**
 
-- Chi ha bisogno di Cursor, Codex, Gemini CLI o Copilot. Foundry punta solo a Claude Code.
+- Chi ha bisogno di Cursor, Codex, Gemini CLI o Copilot. Emberdoor punta solo a Claude Code.
 - Chi ha bisogno di una sandbox o di un controllo certificato. Gli hook sono una cintura di sicurezza: usa un container o una VM.
-- Chi ha bisogno di più di un maintainer dietro a uno strumento. Foundry ne ha uno.
+- Chi ha bisogno di più di un maintainer dietro a uno strumento. Emberdoor ne ha uno.
 - Chi vuole la prova che le sessioni producano un lavoro migliore. La valutazione dei risultati è progettata e non è stata eseguita.
 
-L'elenco viene dal [README](https://github.com/fedcal/foundry/blob/main/README.md). La pagina [Limiti](/foundry/it/start/limits/) dice che cosa ogni gate non vede.
+L'elenco viene dal [README](https://github.com/fedcal/emberdoor/blob/main/README.md). La pagina [Limiti](/it/start/limits/) dice che cosa ogni gate non vede.
 
 ## Che cosa esiste oggi
 
-Sono distribuiti quattordici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `foundry-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
+Sono distribuiti quattordici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
 
 ```bash
 ls plugins | wc -l                # 14
@@ -37,22 +37,22 @@ ls -d plugins/*/skills/* | wc -l  # 98
 
 | Plugin | Dipartimento | Agenti | Skill |
 |---|---|---|---|
-| `foundry-core` | Kernel: memoria governata, contratti, gate, orchestrazione | 4 | 9 |
-| `foundry-dev` | Ingegneria: architettura, revisione di sicurezza, Angular, Spring Boot, database, API | 19 | 22 |
-| `foundry-quality` | Qualità: strategia di test, test di contratto e end-to-end, prestazioni, osservabilità, SRE | 6 | 5 |
-| `foundry-workflow` | Flusso di lavoro: design, piano, test prima del codice, debug, revisione, chiusura del branch (in incubazione) | 1 | 7 |
-| `foundry-research` | Ricerca e documentazione: ricerca di dominio, scouting tecnico, ingegneria della documentazione | 5 | 5 |
-| `foundry-ai` | Ingegneria dell'IA: retrieval, valutazione, prompt, progettazione di agenti | 4 | 4 |
-| `foundry-data` | Data science: analisi, addestramento, valutazione, operazioni ML | 4 | 4 |
-| `foundry-ops` | Consegna: pipeline, container, Kubernetes, infrastructure as code, rilasci | 6 | 5 |
-| `foundry-pmo` | PMO e consegna agile: roadmap, backlog, requisiti, rischio, previsioni | 10 | 12 |
-| `foundry-economics` | Economia: ingegneria dei costi, business case, costo dell'IA, finanziamenti pubblici | 5 | 5 |
-| `foundry-legal` | Legale: motore di conformità con pacchetti per giurisdizione, licenze, proprietà intellettuale | 5 | 4 |
-| `foundry-oss` | Open source: flusso dei contributi, RFC, triage, rilasci | 4 | 5 |
-| `foundry-growth` | Crescita: posizionamento, lancio, pubblico, raccolta fondi, reputazione | 6 | 7 |
-| `foundry-business` | Governance per un'azienda gestita come flotta di agenti | 3 | 4 |
+| `emberdoor-core` | Kernel: memoria governata, contratti, gate, orchestrazione | 4 | 9 |
+| `emberdoor-dev` | Ingegneria: architettura, revisione di sicurezza, Angular, Spring Boot, database, API | 19 | 22 |
+| `emberdoor-quality` | Qualità: strategia di test, test di contratto e end-to-end, prestazioni, osservabilità, SRE | 6 | 5 |
+| `emberdoor-workflow` | Flusso di lavoro: design, piano, test prima del codice, debug, revisione, chiusura del branch (in incubazione) | 1 | 7 |
+| `emberdoor-research` | Ricerca e documentazione: ricerca di dominio, scouting tecnico, ingegneria della documentazione | 5 | 5 |
+| `emberdoor-ai` | Ingegneria dell'IA: retrieval, valutazione, prompt, progettazione di agenti | 4 | 4 |
+| `emberdoor-data` | Data science: analisi, addestramento, valutazione, operazioni ML | 4 | 4 |
+| `emberdoor-ops` | Consegna: pipeline, container, Kubernetes, infrastructure as code, rilasci | 6 | 5 |
+| `emberdoor-pmo` | PMO e consegna agile: roadmap, backlog, requisiti, rischio, previsioni | 10 | 12 |
+| `emberdoor-economics` | Economia: ingegneria dei costi, business case, costo dell'IA, finanziamenti pubblici | 5 | 5 |
+| `emberdoor-legal` | Legale: motore di conformità con pacchetti per giurisdizione, licenze, proprietà intellettuale | 5 | 4 |
+| `emberdoor-oss` | Open source: flusso dei contributi, RFC, triage, rilasci | 4 | 5 |
+| `emberdoor-growth` | Crescita: posizionamento, lancio, pubblico, raccolta fondi, reputazione | 6 | 7 |
+| `emberdoor-business` | Governance per un'azienda gestita come flotta di agenti | 3 | 4 |
 
-La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/foundry/it/plugins/extensions/) li elenca. Altri dieci dipartimenti sono pianificati e non costruiti: contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/foundry/blob/main/ROADMAP.md).
+La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri dieci dipartimenti sono pianificati e non costruiti: contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
 
 ## Stato
 
@@ -60,12 +60,12 @@ Le cifre seguenti sono del 2026-12-24.
 
 | Fatto | Stato | Fonte |
 |---|---|---|
-| Versione | 0.3.4, taggata il 2026-12-18 | `plugins/foundry-core/.claude-plugin/plugin.json`, `git tag` |
+| Versione | 0.3.4, taggata il 2026-12-18 | `plugins/emberdoor-core/.claude-plugin/plugin.json`, `git tag` |
 | Stabilità | Pre-1.0. Le interfacce possono cambiare tra un rilascio e l'altro. | README |
 | Maintainer | Uno. La roadmap classifica la perdita del maintainer come rischio R1, «esistenziale». | `ROADMAP.md` sezione 7 |
 | Utenti esterni | Nessuno documentato. Il 2026-12-05 la roadmap registrava 0 stelle, 0 fork e ogni issue aperta dal maintainer. | `ROADMAP.md` sezione 5.13 |
 | Valutazione dei risultati | Progettata, non eseguita. La milestone M84 ne pianifica l'esecuzione. | `ROADMAP.md` M84 |
-| Avanzamento della roadmap | {status.roadmap.ticked} caselle di criteri di uscita su {status.roadmap.total} spuntate, vedi la [roadmap](/foundry/it/project/roadmap/) | riconteggio sotto |
+| Avanzamento della roadmap | {status.roadmap.ticked} caselle di criteri di uscita su {status.roadmap.total} spuntate, vedi la [roadmap](/it/project/roadmap/) | riconteggio sotto |
 
 La tabella della roadmap viene confrontata con questo riconteggio a ogni build. Per riprodurre la cifra, conta le righe che iniziano, dopo spazi opzionali, con `- [x]` o `- [ ]` sotto ogni titolo `### 5.n` di `ROADMAP.md`, come dice la sua regola:
 
@@ -77,7 +77,7 @@ Eseguito sul repository alla revisione {status.roadmap.revised} della roadmap, s
 
 ## Da leggere dopo
 
-- [Missione e visione](/foundry/it/project/mission/): perché Foundry esiste e che cosa mostrerebbe che funziona.
-- [Storia del progetto](/foundry/it/project/story/): la cronologia datata.
-- [Governance](/foundry/it/project/governance/): chi decide.
-- [Comunità e supporto](/foundry/it/project/community/): dove chiedere.
+- [Missione e visione](/it/project/mission/): perché Emberdoor esiste e che cosa mostrerebbe che funziona.
+- [Storia del progetto](/it/project/story/): la cronologia datata.
+- [Governance](/it/project/governance/): chi decide.
+- [Comunità e supporto](/it/project/community/): dove chiedere.

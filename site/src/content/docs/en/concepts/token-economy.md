@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Cost control is an engineering problem with measurable levers, not an attitude. Foundry implements
+Cost control is an engineering problem with measurable levers, not an attitude. Emberdoor implements
 seven of them in code. The seventh only reminds the agent, and this page says so.
 
 ## The seven mechanisms, in order of impact
@@ -27,11 +27,11 @@ lowers enforcement (such as `startup-mvp`) keeps the largest saving.
 
 ### 2. Index-first memory
 
-**Mechanism:** `buildIndex()` writes one line per fact into `.foundry/memory/INDEX.md`, capped at
+**Mechanism:** `buildIndex()` writes one line per fact into `.emberdoor/memory/INDEX.md`, capped at
 `indexTokenBudget`. The `SessionStart` hook injects that file and nothing else from memory. Full
 fact text is retrieved on demand through `memory_search`.
 
-The saving grows with the project: the index is capped, the corpus is not. `foundry tokens` prints
+The saving grows with the project: the index is capped, the corpus is not. `emberdoor tokens` prints
 both figures for your project — use those, not an average from someone else's.
 
 ### 3. Model and effort routing
@@ -39,14 +39,14 @@ both figures for your project — use those, not an average from someone else's.
 Extraction, classification and lint triage do not need a frontier model; architecture and threat
 modelling do.
 
-**Mechanism:** every Foundry agent declares `model:` and `effort:` in its frontmatter, following the
+**Mechanism:** every Emberdoor agent declares `model:` and `effort:` in its frontmatter, following the
 routing table in `AUTHORING.md` §2 — `haiku`/`low` for extraction and formatting, `sonnet`/`medium`
 for implementation and review, `opus`/`high` for architecture and legal analysis, `opus`/`xhigh` for
 adversarial verification of a high-stakes finding. Workflows pass the same two options per `agent()`
 call, so `audit-sweep.js` scopes with `haiku`, audits with `sonnet` and refutes with `opus`.
 
-The aliases are not versions: `plugins/foundry-core/data/models.json` records what each one resolves
-to, per provider and Claude Code version, and `foundry models audit` checks every agent against it.
+The aliases are not versions: `plugins/emberdoor-core/data/models.json` records what each one resolves
+to, per provider and Claude Code version, and `emberdoor models audit` checks every agent against it.
 
 An agent doing cheap work on an expensive model is a defect worth fixing, and
 `scripts/validate-assets.mjs` checks that the declarations are present.
@@ -92,7 +92,7 @@ The prompt cache is invalidated by changes near the start of the context. Editin
 mid-session, switching models, or compacting each cost a full uncached turn. Batch instruction
 changes rather than trickling them, and prefer a fresh session to fighting a polluted one.
 
-Foundry does not enforce this and has no hook for it. It is listed because it is often the largest
+Emberdoor does not enforce this and has no hook for it. It is listed because it is often the largest
 single number on a bad day.
 
 ## Measuring
@@ -100,11 +100,11 @@ single number on a bad day.
 Two views on the same numbers.
 
 ```bash
-foundry tokens
+emberdoor tokens
 ```
 
 ```text
-Foundry token accounting
+Emberdoor token accounting
 
   memory index (always loaded)   ~49 tokens  (budget 4000) [estimated]
   facts, retrieved on demand     ~0 tokens across 0 facts [estimated]
@@ -115,23 +115,23 @@ Foundry token accounting
   eager loading would cost       ~0 tokens per session [estimated]
   index-first costs              ~49 tokens per session [estimated]
 
-  The saving above is about memory only. Foundry also adds ~1088 tokens [estimated]
+  The saving above is about memory only. Emberdoor also adds ~1088 tokens [estimated]
   of plugin surface to every session; disable the verticals you are not using.
 
 Estimates use ~4 characters per token. For billed usage see /cost and /usage.
 
 Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   none recorded, so every figure above is [estimated]. Collect real counts with the file exporter in
-  docs/reference/token-accounting, then run: foundry usage ingest <file>
+  docs/reference/token-accounting, then run: emberdoor usage ingest <file>
 ```
 
-In-session, the `token_report` tool of the `foundry` MCP server prints the same accounting plus a
+In-session, the `token_report` tool of the `emberdoor` MCP server prints the same accounting plus a
 count of recorded gate events. `/context` shows what is actually resident right now.
 
 ### The estimate is not a tokenizer
 
 `estimateTokens()` is `Math.ceil(text.length / 4)`. That is the whole implementation, and it is
-deliberate: a tokenizer would be a runtime dependency, and Foundry has none.
+deliberate: a tokenizer would be a runtime dependency, and Emberdoor has none.
 
 What that means in practice:
 
@@ -141,14 +141,14 @@ What that means in practice:
 - It is deterministic, so comparing two configurations with it is sound even where the absolute
   number is off.
 
-Use it for budgets and comparisons. For money, use `/cost` and `/usage`; Foundry reports what this
+Use it for budgets and comparisons. For money, use `/cost` and `/usage`; Emberdoor reports what this
 project's configuration costs, never what Anthropic billed you.
 
 ## What is recorded
 
-`.foundry/metrics/events.jsonl` gets one JSON line per event, and is gitignored. The kinds written are `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `strike_trace`, `usage` and `session_end`.
+`.emberdoor/metrics/events.jsonl` gets one JSON line per event, and is gitignored. The kinds written are `memory_search`, `memory_write`, `blackboard_write`, `contract_valid`, `contract_violation`, `gate_blocked`, `gate_escalated`, `gate_override_used`, `subagent_return`, `model_switch`, `strike_trace`, `usage` and `session_end`.
 
-`tokenBudgets` in `.foundry/config.json` sets warn-only budgets per wave or workflow: `{ "<name>": { "tokens": 200000, "mode": "warn", "scope": "wave" } }`. `mode: "stop"` is rejected with a message, because no hook is verified to stop a running wave; an entry with a non-positive `tokens` is ignored and reported by `foundry doctor`.
+`tokenBudgets` in `.emberdoor/config.json` sets warn-only budgets per wave or workflow: `{ "<name>": { "tokens": 200000, "mode": "warn", "scope": "wave" } }`. `mode: "stop"` is rejected with a message, because no hook is verified to stop a running wave; an entry with a non-positive `tokens` is ignored and reported by `emberdoor doctor`.
 
 Telemetry writes are wrapped so a failure can never break a session, which also means a full disk
 loses metrics silently. Nothing leaves the machine, and nothing here is sent anywhere.
@@ -156,11 +156,11 @@ loses metrics silently. Nothing leaves the machine, and nothing here is sent any
 Counting subagent returns is the quickest way to see whether the firewall is doing anything:
 
 ```bash
-grep -c '"kind":"subagent_return"' .foundry/metrics/events.jsonl
+grep -c '"kind":"subagent_return"' .emberdoor/metrics/events.jsonl
 ```
 
 ## Where the cost actually goes
 
-Before optimising, check the order. In a typical Foundry session the ranking is: what subagents
+Before optimising, check the order. In a typical Emberdoor session the ranking is: what subagents
 return, what is resident at session start, which model ran which task, and only then everything
 else. The first three are the ones with mechanisms behind them.

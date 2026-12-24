@@ -13,16 +13,16 @@ const maker = (lang) => (text) => (lang === 'it' && text !== '' ? `<span lang="e
 const STR = {
   en: {
     title: 'Roadmap',
-    description: 'What Foundry plans to build, in what order, and how many exit criteria are met, generated from ROADMAP.md at build time.',
+    description: 'What Emberdoor plans to build, in what order, and how many exit criteria are met, generated from ROADMAP.md at build time.',
     intro: (rev) => `This page is generated from ${roadmapLink('`ROADMAP.md`')} on every build, so it cannot lag the file. The roadmap was last revised on ${rev}. Every figure below is recounted from the file's checkboxes during the build, and the build fails when the table at the top of the file disagrees with the recount.`,
     howTitle: 'How to read this roadmap',
     howLines: (n) => [
-      'Foundry has one maintainer, and this page shows what the maintainer plans to build.',
+      'Emberdoor has one maintainer, and this page shows what the maintainer plans to build.',
       `A milestone is one deliverable with an id such as \`M82\`; phases and tracks group milestones (${n} milestones today).`,
       'A milestone lists its exit criteria as boxes. A box is ticked only when the work is merged on `main`.',
       'A milestone is done when every one of its boxes is ticked.',
       'A target such as `0.3.4` is the release a milestone is expected to ship in. It states an order, not a date.',
-      'Progress counts criteria met. It does not measure whether a project becomes stronger with Foundry.',
+      'Progress counts criteria met. It does not measure whether a project becomes stronger with Emberdoor.',
     ],
     meaningTitle: 'What ids, targets and boxes mean',
     meaning: (range) => [
@@ -70,16 +70,16 @@ const STR = {
   },
   it: {
     title: 'Roadmap',
-    description: 'Che cosa Foundry prevede di costruire, in quale ordine e quanti criteri di uscita sono soddisfatti, generata da ROADMAP.md a ogni build.',
+    description: 'Che cosa Emberdoor prevede di costruire, in quale ordine e quanti criteri di uscita sono soddisfatti, generata da ROADMAP.md a ogni build.',
     intro: (rev) => `Questa pagina è generata da ${roadmapLink('`ROADMAP.md`')} a ogni build, quindi non può restare indietro rispetto al file. La roadmap è stata rivista l'ultima volta il ${rev}. Ogni cifra qui sotto è ricontata dalle caselle del file durante la build, e la build fallisce se la tabella in cima al file non coincide con il riconteggio.`,
     howTitle: 'Come leggere questa roadmap',
     howLines: (n) => [
-      'Foundry ha un solo maintainer, e questa pagina mostra che cosa il maintainer prevede di costruire.',
+      'Emberdoor ha un solo maintainer, e questa pagina mostra che cosa il maintainer prevede di costruire.',
       `Una milestone è un risultato consegnabile con un id come \`M82\`; fasi e tracce raggruppano le milestone (oggi ${n} milestone).`,
       'Una milestone elenca i criteri di uscita come caselle. Una casella è spuntata solo quando il lavoro è unito su `main`.',
       'Una milestone è completata quando ogni sua casella è spuntata.',
       'Un obiettivo come `0.3.4` è il rilascio in cui si prevede che la milestone esca. Indica un ordine, non una data.',
-      'Il progresso conta i criteri soddisfatti. Non misura se un progetto diventa più solido con Foundry.',
+      'Il progresso conta i criteri soddisfatti. Non misura se un progetto diventa più solido con Emberdoor.',
     ],
     meaningTitle: 'Che cosa significano id, obiettivi e caselle',
     meaning: (range) => [
@@ -144,7 +144,7 @@ function statusLabel(s, st) {
 }
 
 /** "Page chrome" common to both pages: front matter and generation note. */
-const front = (s, rev, extra = '') => `---\ntitle: ${yaml(s.title)}\ndescription: ${yaml(s.description)}\neditUrl: ${yaml('https://github.com/fedcal/foundry/edit/main/ROADMAP.md')}\n${extra}last_reviewed: ${yaml(rev)}\n---\n`;
+const front = (s, rev, extra = '') => `---\ntitle: ${yaml(s.title)}\ndescription: ${yaml(s.description)}\neditUrl: ${yaml('https://github.com/fedcal/emberdoor/edit/main/ROADMAP.md')}\n${extra}last_reviewed: ${yaml(rev)}\n---\n`;
 
 export function renderRoadmap(model, lang) {
   const s = STR[lang];
@@ -265,7 +265,7 @@ export function renderDecisions(model, log, adrs, lang) {
   const accepted = adrs.filter((a) => a.status === 'accepted');
   const url72 = `${ROADMAP_URL}#${log.anchor}`;
   const adrDir = `${REPO_URL}/tree/main/docs/adr`;
-  const front2 = `---\ntitle: ${yaml(s.title)}\ndescription: ${yaml(s.description)}\neditUrl: ${yaml('https://github.com/fedcal/foundry/edit/main/ROADMAP.md')}\nlast_reviewed: ${yaml(model.revision)}\n---\n`;
+  const front2 = `---\ntitle: ${yaml(s.title)}\ndescription: ${yaml(s.description)}\neditUrl: ${yaml('https://github.com/fedcal/emberdoor/edit/main/ROADMAP.md')}\nlast_reviewed: ${yaml(model.revision)}\n---\n`;
   const lines = [front2, NOTE('ROADMAP.md'), '', s.intro(ds.length, model.revision, url72), '', `## ${s.decisionsTitle}`, '', s.decisionsIntro(ds.length, ds.length - sup, sup), ''];
   const ref = (id) => `[${id}](#${id.toLowerCase()})`;
   lines.push(table(s.cols, ds.map((d) => {

@@ -1,12 +1,12 @@
 ---
-title: foundry-growth
+title: emberdoor-growth
 description: "Everything around the project rather than inside it: positioning, launch, audience, fundraising narrative, personal reputation and finding collaborators."
 sidebar:
   order: 7.5
 last_reviewed: "2026-12-08"
 ---
 
-Building the thing is the part Foundry already covered. `foundry-growth` covers the rest: deciding
+Building the thing is the part Emberdoor already covered. `emberdoor-growth` covers the rest: deciding
 who the project is for and what it claims, launching it without pretending, holding an audience,
 asking for money from the right kind of funder, being findable by the people who matter, and
 finding the people to work with.
@@ -20,18 +20,18 @@ stamped with the date it was checked, or it does not appear.
 ## Enable it
 
 <!-- gen:enable:start -->
-Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-growth@foundry
-/plugin enable foundry-growth@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-growth@emberdoor
+/plugin enable emberdoor-growth@emberdoor
 ```
 <!-- gen:enable:end -->
 
 ## When to install it
 
-- A landing page shows numbers, quotations, logos or ratings and nobody can say where each comes from ([how-to](/foundry/en/how-to/check-a-page/)).
+- A landing page shows numbers, quotations, logos or ratings and nobody can say where each comes from ([how-to](/en/how-to/check-a-page/)).
 - The project works and nobody knows it exists.
 - Your description of it could describe three other projects, and no two people on the team answer
   "who is this for" the same way.
@@ -45,15 +45,15 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 ## When not to use it
 
 - It does not write your financial model. Projections, unit economics, break-even, NPV/IRR and TCO
-  belong to `foundry-economics`. Growth writes the argument; economics writes the numbers.
+  belong to `emberdoor-economics`. Growth writes the argument; economics writes the numbers.
 - It does not do grant administration — eligibility forms, budget tables, timesheets, milestone
-  reporting. That is `foundry-economics:funding-analyst`. Growth does the targeting and the
+  reporting. That is `emberdoor-economics:funding-analyst`. Growth does the targeting and the
   narrative.
 - It does not run the contributor funnel inside an open source repository, write CONTRIBUTING or
-  triage issues. That is `foundry-oss`. Growth brings people to the project; `foundry-oss` runs
+  triage issues. That is `emberdoor-oss`. Growth brings people to the project; `emberdoor-oss` runs
   what happens once they arrive.
 - It does not give legal advice. Marketing consent, GDPR for a contact list, advertising-claims
-  law, endorsement disclosure, contracts and IP assignment all go to `foundry-legal`.
+  law, endorsement disclosure, contracts and IP assignment all go to `emberdoor-legal`.
 - It will not help you fake anything. Invented testimonials, logos of non-users, uncounted user
   counts, manufactured scarcity and scraped contact lists are refused by name, not rewritten into
   something more palatable.
@@ -72,12 +72,12 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `audience-builder` | Use when a project needs recurring attention over months, when a publishing schedule was set and then missed, when someone proposes a daily posting cadence, or when nobody can say which metric would prove the publishing is working. Do not use for launch timing, positioning, the in-repository contributor funnel, or the legal specifics of consent. | `plan.v1` → `.foundry/blackboard/<wave>/audience-builder.json` |
-| `collaborator-scout` | Use when a project needs a co-founder, co-maintainer, co-author, contractor or research partner, when a collaboration is stalling on unstated expectations, or when someone is about to send outreach. Do not use for the contributor funnel inside a repository, for a project's governance model, for contracts or IP assignment, or for compensation modelling. | `plan.v1` → `.foundry/blackboard/<wave>/collaborator-scout.json` |
-| `fundraising-strategist` | Use when someone asks whether to raise, how much, from whom, what to put in a deck or data room, how to reach investors, or why a round is not converting. Never names a fund, cheque size, valuation or deadline from memory. Do not use to build the financial model, to run grant administration, or to rule on securities, solicitation or data-protection law. | `review.v1` → `.foundry/blackboard/<wave>/fundraising-strategist.json` |
-| `launch-strategist` | Use when a project, release, paper, product or side project is about to be shown to people outside the team, or when a previous launch landed flat and the cause is disputed. Do not use to write the positioning, to produce revenue or cost projections, or to run the contributor funnel inside the repository. | `plan.v1` → `.foundry/blackboard/<wave>/launch-strategist.json` |
-| `personal-brand-strategist` | Use when someone needs to be taken seriously by employers, collaborators, funders or conference committees, when a profile or portfolio no longer matches the work, before applying or submitting a talk, or when self-promotion feels dishonest and the honest version needs writing. Do not use to position a project rather than a person, to write the CV or bio prose itself, to build a contact list or send outreach, or to make a claim survive scrutiny that the evidence does not support. | `review.v1` → `.foundry/blackboard/<wave>/personal-brand-strategist.json` |
-| `positioning-strategist` | Use before a landing page, a launch plan, a README rewrite, a pitch deck or a funding narrative is written, when two people on the project describe it differently, or when the current description would be equally true of three competitors. Do not use to write the copy itself, to pick channels, or to produce financial projections. | `adr.v1` → `.foundry/blackboard/<wave>/positioning-strategist.json` |
+| `audience-builder` | Use when a project needs recurring attention over months, when a publishing schedule was set and then missed, when someone proposes a daily posting cadence, or when nobody can say which metric would prove the publishing is working. Do not use for launch timing, positioning, the in-repository contributor funnel, or the legal specifics of consent. | `plan.v1` → `.emberdoor/blackboard/<wave>/audience-builder.json` |
+| `collaborator-scout` | Use when a project needs a co-founder, co-maintainer, co-author, contractor or research partner, when a collaboration is stalling on unstated expectations, or when someone is about to send outreach. Do not use for the contributor funnel inside a repository, for a project's governance model, for contracts or IP assignment, or for compensation modelling. | `plan.v1` → `.emberdoor/blackboard/<wave>/collaborator-scout.json` |
+| `fundraising-strategist` | Use when someone asks whether to raise, how much, from whom, what to put in a deck or data room, how to reach investors, or why a round is not converting. Never names a fund, cheque size, valuation or deadline from memory. Do not use to build the financial model, to run grant administration, or to rule on securities, solicitation or data-protection law. | `review.v1` → `.emberdoor/blackboard/<wave>/fundraising-strategist.json` |
+| `launch-strategist` | Use when a project, release, paper, product or side project is about to be shown to people outside the team, or when a previous launch landed flat and the cause is disputed. Do not use to write the positioning, to produce revenue or cost projections, or to run the contributor funnel inside the repository. | `plan.v1` → `.emberdoor/blackboard/<wave>/launch-strategist.json` |
+| `personal-brand-strategist` | Use when someone needs to be taken seriously by employers, collaborators, funders or conference committees, when a profile or portfolio no longer matches the work, before applying or submitting a talk, or when self-promotion feels dishonest and the honest version needs writing. Do not use to position a project rather than a person, to write the CV or bio prose itself, to build a contact list or send outreach, or to make a claim survive scrutiny that the evidence does not support. | `review.v1` → `.emberdoor/blackboard/<wave>/personal-brand-strategist.json` |
+| `positioning-strategist` | Use before a landing page, a launch plan, a README rewrite, a pitch deck or a funding narrative is written, when two people on the project describe it differently, or when the current description would be equally true of three competitors. Do not use to write the copy itself, to pick channels, or to produce financial projections. | `adr.v1` → `.emberdoor/blackboard/<wave>/positioning-strategist.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -85,33 +85,33 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `audit-personal-brand` | `/foundry-growth:audit-personal-brand [--for hiring\|clients\|collaborators\|speaking]` | `/foundry-growth:audit-personal-brand --for speaking` |
-| `build-audience` | `/foundry-growth:build-audience [--hours-per-week N] [--horizon 12w] [--no-list]` | `/foundry-growth:build-audience --hours-per-week 4 --horizon 12w` |
-| `check-claim-sources` | `/foundry-growth:check-claim-sources <file or folder> [--sources claims.json]` | `/foundry-growth:check-claim-sources dist --sources claims.json` |
-| `find-collaborators` | `/foundry-growth:find-collaborators [--gap skill\|capacity\|credibility\|access] [--trial]` | `/foundry-growth:find-collaborators --gap capacity --trial` |
-| `plan-launch` | `/foundry-growth:plan-launch [--date YYYY-MM-DD] [--channel <name>,<name>]` | `/foundry-growth:plan-launch --date 2027-02-10 --channel hackernews,devto` |
-| `position-project` | `/foundry-growth:position-project [--against <alternative>] [--audience <segment>]` | `/foundry-growth:position-project --against "a shell script" --audience "solo maintainers"` |
-| `prepare-fundraise` | `/foundry-growth:prepare-fundraise [--type grant\|angel\|vc\|sponsorship\|bootstrap]` | `/foundry-growth:prepare-fundraise --type grant` |
+| `audit-personal-brand` | `/emberdoor-growth:audit-personal-brand [--for hiring\|clients\|collaborators\|speaking]` | `/emberdoor-growth:audit-personal-brand --for speaking` |
+| `build-audience` | `/emberdoor-growth:build-audience [--hours-per-week N] [--horizon 12w] [--no-list]` | `/emberdoor-growth:build-audience --hours-per-week 4 --horizon 12w` |
+| `check-claim-sources` | `/emberdoor-growth:check-claim-sources <file or folder> [--sources claims.json]` | `/emberdoor-growth:check-claim-sources dist --sources claims.json` |
+| `find-collaborators` | `/emberdoor-growth:find-collaborators [--gap skill\|capacity\|credibility\|access] [--trial]` | `/emberdoor-growth:find-collaborators --gap capacity --trial` |
+| `plan-launch` | `/emberdoor-growth:plan-launch [--date YYYY-MM-DD] [--channel <name>,<name>]` | `/emberdoor-growth:plan-launch --date 2027-02-10 --channel hackernews,devto` |
+| `position-project` | `/emberdoor-growth:position-project [--against <alternative>] [--audience <segment>]` | `/emberdoor-growth:position-project --against "a shell script" --audience "solo maintainers"` |
+| `prepare-fundraise` | `/emberdoor-growth:prepare-fundraise [--type grant\|angel\|vc\|sponsorship\|bootstrap]` | `/emberdoor-growth:prepare-fundraise --type grant` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `audit-personal-brand` | Use before a job search, a funding round, a CFP submission or a collaboration approach, when what a stranger finds no longer matches what you can do, or when your best work is invisible. Produces docs/growth/personal-brand.md. | requirement.v1 -> review.v1 + docs/growth/personal-brand.md |
 | `build-audience` | Use when a project has shipped and nobody knows it exists, when publishing started and then stopped, when someone asks what to write about, or when nobody can say which number would prove the publishing is working. Produces docs/growth/audience-plan.md and plan.v1. | adr.v1 (positioning) -> plan.v1 + docs/growth/audience-plan.md |
 | `check-claim-sources` | Use before a landing page is published, when a page or template was filled with sample figures or testimonials, or when asked whether the site invents numbers or reviews. Not for judging whether a claim is true, legal advice or outbound text as it is written (the guard-claims hook). | built page or sources + claims.json -> unsourced claims with their place + empty slots for the owner |
-| `find-collaborators` | Use when a project has outgrown one person, when a needed skill is missing, when looking for a co-founder, co-maintainer, co-author or research partner, before sending any outreach, or when a previous collaboration ended badly and the next one must not. Produces docs/growth/collaborators.md. Refuses scraped lists and mass identical messages, and hands contracts, IP assignment and employment classification to foundry-legal. | requirement.v1 -> plan.v1 + docs/growth/collaborators.md |
+| `find-collaborators` | Use when a project has outgrown one person, when a needed skill is missing, when looking for a co-founder, co-maintainer, co-author or research partner, before sending any outreach, or when a previous collaboration ended badly and the next one must not. Produces docs/growth/collaborators.md. Refuses scraped lists and mass identical messages, and hands contracts, IP assignment and employment classification to emberdoor-legal. | requirement.v1 -> plan.v1 + docs/growth/collaborators.md |
 | `plan-launch` | Use when a launch date is being discussed, before anything is announced publicly, after a previous launch landed flat, or when someone asks where to post this. Produces docs/growth/launch-plan.md and plan.v1. Concludes "not ready, postpone" when the gate is red. | adr.v1 (positioning) -> plan.v1 + docs/growth/launch-plan.md |
 | `position-project` | Use before a landing page, launch, pitch or README rewrite, when the current description would fit three other projects, or when two people on the team answer "who is this for" differently. Produces docs/growth/positioning.md and an adr.v1. | repository + requirement.v1 -> adr.v1 + docs/growth/positioning.md |
 | `prepare-fundraise` | Use before approaching any funder, when a grant call or programme is being considered, when a deck exists but has never been stress-tested, or when someone asks "are we ready to raise". Produces docs/growth/fundraising/. | requirement.v1 -> review.v1 + docs/growth/fundraising/ |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `audit-personal-brand` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write` | `foundry-growth:personal-brand-strategist` | no |
-| `build-audience` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write`, `mcp:runbook_list`, `mcp:runbook_get` | `foundry-growth:audience-builder` | no |
+| `audit-personal-brand` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write` | `emberdoor-growth:personal-brand-strategist` | no |
+| `build-audience` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write`, `mcp:runbook_list`, `mcp:runbook_get` | `emberdoor-growth:audience-builder` | no |
 | `check-claim-sources` | `sonnet` | `medium` | you or Claude | all tools |  | no |
-| `find-collaborators` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:collaborator-scout` | no |
-| `plan-launch` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:launch-strategist` | no |
-| `position-project` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:positioning-strategist` | no |
-| `prepare-fundraise` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search` | `foundry-growth:fundraising-strategist` | no |
+| `find-collaborators` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-growth:collaborator-scout` | no |
+| `plan-launch` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-growth:launch-strategist` | no |
+| `position-project` | `sonnet` | `medium` | you or Claude | all tools | `emberdoor-growth:positioning-strategist` | no |
+| `prepare-fundraise` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search` | `emberdoor-growth:fundraising-strategist` | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->
@@ -147,31 +147,31 @@ is not let through ungated.
   `one-pager`, `announcement`, `testimonial`, `prospectus`, `sales-copy`, `ad-copy`, `positioning`,
   `personal-brand`, `investor-update`.
 
-`EXCLUDED_PATH` removes `node_modules`, `.git`, `.foundry`, `plugins`, `scripts`, `site`, `dist`, `build`,
+`EXCLUDED_PATH` removes `node_modules`, `.git`, `.emberdoor`, `plugins`, `scripts`, `site`, `dist`, `build`,
 `coverage`, `vendor`, `test`, `tests`, `__tests__`, `spec`, `fixtures`, `snapshots` and `examples`. README,
 documentation, CONTRIBUTING and ADRs never match.
 
 **Switch it off** (any one of these):
 
-- `enforcement: "off"` in `.foundry/config.json`;
-- `{"growth": {"claimGuard": false}}` in `.foundry/config.json`;
-- a time-boxed override in `.foundry/overrides.json`. An entry with no `expires` is ignored.
+- `enforcement: "off"` in `.emberdoor/config.json`;
+- `{"growth": {"claimGuard": false}}` in `.emberdoor/config.json`;
+- a time-boxed override in `.emberdoor/overrides.json`. An entry with no `expires` is ignored.
 
 ```json
 {"overrides":[{"gate":"growth-claim-substantiation","reason":"quoted as a counter-example","expires":"2026-12-31"}]}
 ```
 
-The gate is silent until `foundry init` has created `.foundry/`.
+The gate is silent until `emberdoor init` has created `.emberdoor/`.
 
 **What it does not catch.** It is a lexical tripwire on five surface patterns, not a fact-checker:
 it cannot tell a true "40% faster" from a false one, only that nothing beside it says where the
-number came from. It does not check arithmetic (that is `foundry-economics`), gives no legal opinion
-(that is `foundry-legal`), cannot audit an outreach list for consent, and does not tell a claim
+number came from. It does not check arithmetic (that is `emberdoor-economics`), gives no legal opinion
+(that is `emberdoor-legal`), cannot audit an outreach list for consent, and does not tell a claim
 from a quotation of one. A silent run means "nothing obvious", never "substantiated".
 
 ## Limits
 
-- `foundry doctor` type-checks `growth.claimGuard` (declared in `data/config-keys.json`) only while `foundry-growth` is
+- `emberdoor doctor` type-checks `growth.claimGuard` (declared in `data/config-keys.json`) only while `emberdoor-growth` is
   enabled. With the plugin disabled it reports `growth` as an unknown setting, because nothing reads it.
 - Search results are personalised and time-varying. A recorded crowding count is a dated
   observation, not a measurement a second run reproduces.
