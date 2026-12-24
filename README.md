@@ -159,6 +159,6 @@ cd site && npm ci && npm run build
 
 ## Status, licence and support
 
-Pre-1.0 and maintained by one person; the interfaces can still change between releases. All plugins release in lockstep under one tag `vX.Y.Z`. Questions and bugs go to [GitHub issues](https://github.com/fedcal/foundry/issues), on a best-effort basis with no response-time promise. Licence: [Apache-2.0](./LICENSE); see [NOTICE](./NOTICE).
+Pre-1.0 and maintained by one person; the interfaces can still change between releases. All plugins release in lockstep under one tag `vX.Y.Z`. Questions go to [GitHub Discussions](https://github.com/fedcal/foundry/discussions) and bugs to [GitHub issues](https://github.com/fedcal/foundry/issues), on a best-effort basis with no response-time promise; see [SUPPORT.md](./SUPPORT.md). Licence: [Apache-2.0](./LICENSE); see [NOTICE](./NOTICE).
 
 Foundry is an independent open source project. It is not affiliated with, endorsed by, or sponsored by Anthropic.
