@@ -49,6 +49,39 @@ Generated from the pages under [Gates](/foundry/en/reference/gates/). A rule wit
 
 <!-- gen:gates:end -->
 
+## Stacks with no pack
+
+A stack pack holds the checks for one technology. `foundry init` proposes the packs that match a repository, and
+[`foundry stacks check`](/foundry/en/how-to/check-a-stack/) runs one when you name it.
+
+<!-- gen:stacks:start -->
+
+Generated from the `packs/` directories and from `data/known-stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist.
+
+1 of 17 known stacks has a pack. A stack that is not in this table is not recognised at all.
+
+| Stack | Pack | Plugin | Planned in |
+|---|---|---|---|
+| Node.js and TypeScript | `node-typescript` | `foundry-dev` | shipped |
+| .NET and C# | no pack |  | M48 |
+| Android | no pack |  | M51 |
+| Angular | no pack |  | not planned |
+| C and C++ | no pack |  | M104 |
+| Dart and Flutter | no pack |  | M53 |
+| Django | no pack |  | M104 |
+| Go | no pack |  | M47 |
+| Java and the JVM | no pack |  | M49 |
+| PHP | no pack |  | M104 |
+| Python | no pack |  | M50 |
+| React Native | no pack |  | M53 |
+| React and Next.js | no pack |  | M45 |
+| Ruby and Rails | no pack |  | M104 |
+| Rust | no pack |  | M104 |
+| Swift and iOS | no pack |  | M52 |
+| Vue and Nuxt | no pack |  | M104 |
+
+<!-- gen:stacks:end -->
+
 ## What the completion gate does not prove
 
 `verify-before-claiming` (`hooks/stop-verify.mjs`) proves one thing: a Bash command shaped like a test, build or lint run completed without an error result earlier in the same turn. It does not prove:

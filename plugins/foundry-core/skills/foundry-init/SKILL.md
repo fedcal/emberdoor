@@ -44,6 +44,11 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" init
 This creates `.foundry/{memory/facts,runbooks,blackboard,metrics,scratch}`, a default
 `config.json`, and appends the scratch directory to `.gitignore`.
 
+It ends with the stacks it recognised, the files that show each, and the pack of checks for it. Show
+that list to the user as printed. Nothing is switched on: add a pack to `"stacks": { "packs": [...] }`
+in `.foundry/config.json` only after the user says yes, and say that `foundry stacks check` runs the
+project's own compiler and linter. "No pack yet" is an answer too: report it, do not fill the gap.
+
 ### 3. Choose enforcement level
 
 Ask the user once, then write it to `.foundry/config.json`:

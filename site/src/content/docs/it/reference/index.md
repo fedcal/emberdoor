@@ -17,7 +17,7 @@ Le pagine di riferimento descrivono che cosa fa Foundry e nient'altro. La maggio
 | [Variabili d'ambiente](/foundry/it/reference/environment/) | Ogni variabile d'ambiente che il codice di Foundry legge, chi la imposta e quali puoi usare tu. |
 | [Hook e gate](/foundry/it/reference/hooks/) | Ogni hook di Foundry — evento, matcher, che cosa blocca, il messaggio esatto che restituisce e il percorso di override documentato. |
 | [Riferimento dei profili](/foundry/it/reference/profiles/) | Ogni profilo e scala di Foundry, generato da profiles/*.json: insieme di plugin, enforcement, budget dell'indice, percorsi protetti e permessi. |
-| [Schemi dei contratti](/foundry/it/reference/contracts/) | I quindici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno. |
+| [Schemi dei contratti](/foundry/it/reference/contracts/) | I sedici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno. |
 | [Scrivere gli asset](/foundry/it/reference/authoring/) | Il contratto di authoring per intero, generato da AUTHORING.md, con i controlli che scripts/validate-assets.mjs applica e le regole che non applica. |
 | [Compatibilità](/foundry/it/reference/compatibility/) | Quale versione di Claude Code prende di mira Foundry, quali campi dello schema dei plugin usa e come verificare la propria installazione. |
 | [Parser condivisi](/foundry/it/reference/parsers/) | I parser della libreria standard in foundry-core/lib/parse condivisi dai controlli di dominio, la convenzione sui risultati e ciò che rifiutano di indovinare. |

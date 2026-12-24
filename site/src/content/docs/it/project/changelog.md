@@ -27,6 +27,15 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   when everything it admits has ended. Exit 0 supported, 1 out of support, 2 could not be measured. What the
   check sees and does not judge is listed. The table and the command are in `foundry-core`, about 112 KB, so every plugin
   asks the same one ([how-to](https://fedcal.github.io/foundry/en/how-to/check-runtime-support/)).
+- **Stack packs, and the first one: Node.js and TypeScript.** `foundry init` names the stacks a repository uses,
+  the files that show it and the pack for each, and switches nothing on. `foundry stacks check node-typescript` checks
+  the Node.js version, the lockfile, `npm install` in CI, provenance, `strict` and the module format, and turns the
+  errors of the project's own TypeScript compiler and ESLint into `finding.v1` records. Nothing is downloaded and
+  nothing is written into the project. Exit 0 nothing found, 1 a finding, 2 could not be measured. Six items no
+  tool reports are listed for a reader and never counted. The pack is in `foundry-dev`, the engine in `foundry-core`;
+  the Limits page lists the 16 known stacks that have no pack
+  ([how-to](https://fedcal.github.io/foundry/en/how-to/check-a-stack/)).
+- `pack.v3`, the contract for packs with no legal text, and the setting `stacks.packs`. `pack.v2` is unchanged.
 - A monthly workflow reads the vendors' pages again and proposes the new table on a branch, with an issue.
   It never writes to `main`, stops when a page no longer says what it said, and opens an issue when it fails. It
   has not run on GitHub yet.

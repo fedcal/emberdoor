@@ -134,7 +134,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 7 of 192 | 4% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 11 of 192 | 6% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
@@ -146,12 +146,12 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 0 of 5 | 0% | added by revision 2o (D130); built on a branch that is not merged |
 | Phase 2 · Business departments | 0 of 79 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25 |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
-| Phase 4 · Stacks and mobile | 2 of 29 | 7% | current work since D39 (revision 2f) |
+| Phase 4 · Stacks and mobile | 4 of 29 | 14% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 89 of 1007 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. |
+| **All of §5** | 95 of 1007 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. |
 
 
 ---
@@ -4208,8 +4208,8 @@ provenance and strictness. This is measured by research-01 C1–C7 moving from *
 
 **Exit criteria:**
 
-- [ ] The fixtures cover C1–C7.
-- [ ] An `extends` chain naming a package without `node_modules` exits 2.
+- [x] The fixtures cover C1–C7.
+- [x] An `extends` chain naming a package without `node_modules` exits 2.
 
 **Agents:** `supply-chain-guardian`, `pipeline-engineer`, `container-engineer`.
 
@@ -7650,14 +7650,14 @@ REQ-ECCS-018, -004, REQ-ECCP-017, REQ-ECCA-001, REQ-ECCS-019, REQ-K410E-022.
 
 **Exit criteria:**
 
-- [ ] The new pack schema **(new)** validates a stack fixture, and `pack.v2.schema.json` is
+- [x] The new pack schema **(new)** validates a stack fixture, and `pack.v2.schema.json` is
       byte-identical to its published state.
-- [ ] `foundry init` on three fixture repositories proposes the matching packs and prints the
+- [x] `foundry init` on three fixture repositories proposes the matching packs and prints the
       evidence for each; nothing is enabled without confirmation.
-- [ ] A language review pack's findings are `finding.v1` (or `v2`) records produced by static
+- [x] A language review pack's findings are `finding.v1` (or `v2`) records produced by static
       tools where one exists, and the pack states which checks are the model's reading.
 - [ ] A locale fixture with a missing key in one language exits 1; with an unreadable file, 2.
-- [ ] The limits page lists every stack with no pack, generated from the pack directory.
+- [x] The limits page lists every stack with no pack, generated from the pack directory.
 - [ ] Added by revision 2i (D83): review packs ship for every language of the first wave, as the
       analysis lists them; none waits for Track V data.
 

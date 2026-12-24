@@ -66,6 +66,10 @@ foundry — Foundry for Claude Code
   foundry eol query <p> <v>     the same for one product and version, for example: node 22
   foundry eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  foundry stacks [list]         the stacks this repository uses, the files that show it, the pack for each
+  foundry stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
+  foundry stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
+                                1 findings, 2 could-not-measure) [--at <dir>] [--timeout seconds] [--json]
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -402,6 +406,21 @@ enabled plugin. This is how `compliance-engine` reads packs.
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
 measure (no pack, an unknown ref, an unreadable profile, a check that could not measure).
 
+## `foundry stacks`
+
+Says which stacks a repository uses and runs the pack for one, with the tools the project already has. It
+downloads nothing. [How to check a Node.js project](/foundry/en/how-to/check-a-stack/) explains the answers.
+
+| Command | What it does |
+|---|---|
+| `foundry stacks [list]` | the stacks found, the files that show it, and the pack for each |
+| `foundry stacks show <pack>` | what the pack runs in this project, and what it leaves to a reader |
+| `foundry stacks check [<pack>]` | runs it; without a name, the packs listed in `stacks.packs` of the configuration |
+
+All three accept `--at <dir>`, `--json` and `--plugins-dir <dir>`; `check` also accepts `--timeout <seconds>`. Exit
+codes of `check`: `0` nothing found, `1` at least one finding, `2` something could not be measured, no pack chosen
+included. `list` exits `1` when a pack could not be loaded.
+
 ## `foundry eol`
 
 Compares versions with the dated support table in `data/stack-lifecycle.json`. It uses no network.
@@ -583,11 +602,13 @@ Every block below is produced by `site/scripts/gen-cli.mjs`, which runs the CLI 
 ```text
 $ foundry init
 Initialised Foundry state in .foundry
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
 [exit 0]
 
 $ foundry init
 Repaired Foundry state in .foundry
+Stacks: none that this tool knows was found here.
 Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
 [exit 0]
 ```
@@ -661,7 +682,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ foundry validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, requirement.v1, review.v1, risk.v1, strike.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, requirement.v1, review.v1, risk.v1, strike.v1, tracker-item.v1
 [exit 1]
 
 $ foundry validate strike.v1

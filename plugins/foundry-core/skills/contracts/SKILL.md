@@ -32,6 +32,7 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `tracker-item.v1` | one unit of work normalised out of an issue tracker (GitHub, Jira, Linear, GitLab) into a provider-independent shape |
 | `check-result.v1` | one run of one deterministic check; written by the kernel runner `lib/checks.mjs`, exit 2 and every crash or timeout are `could-not-measure`, a heuristic check's exit 0 is `review`; none is ever `pass` |
 | `pack.v2` | a jurisdiction, tax or standard pack file in a plugin's `packs/`, read by the kernel loader `lib/packs.mjs`; `pack.v1` (no `schema` key) stays loadable |
+| `pack.v3` | a stack pack in a plugin's `packs/`: how to recognise a technology, its checks and static tools, and what only a reader can judge; run by `foundry stacks check` |
 | `strike.v1` | the trace of one opt-in "Scan wide, strike narrow" pass (M13 pilot, off by default); written with `blackboard_write` under `<agent>.strike` because one agent keeps one file per wave; cross-field rules in `lib/strike.mjs` `strikeProblems()` |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.

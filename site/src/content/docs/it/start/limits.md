@@ -51,6 +51,39 @@ Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con
 
 <!-- gen:gates:end -->
 
+## Stack senza pacchetto
+
+Un pacchetto di stack contiene i controlli per una tecnologia. `foundry init` propone i pacchetti che corrispondono a un
+repository, e [`foundry stacks check`](/foundry/it/how-to/check-a-stack/) ne esegue uno quando lo nomini.
+
+<!-- gen:stacks:start -->
+
+Generata dalle cartelle `packs/` e da `data/known-stacks.json`. "Nessun pacchetto" significa che lo stack è riconosciuto e nominato, e che nessun controllo suo viene eseguito: possono comunque esistere agenti che lo conoscono.
+
+1 dei 17 stack conosciuti ha un pacchetto. Uno stack che non è in questa tabella non viene riconosciuto affatto.
+
+| Stack | Pacchetto | Plugin | Previsto in |
+|---|---|---|---|
+| Node.js and TypeScript | `node-typescript` | `foundry-dev` | distribuito |
+| .NET and C# | nessun pacchetto |  | M48 |
+| Android | nessun pacchetto |  | M51 |
+| Angular | nessun pacchetto |  | non previsto |
+| C and C++ | nessun pacchetto |  | M104 |
+| Dart and Flutter | nessun pacchetto |  | M53 |
+| Django | nessun pacchetto |  | M104 |
+| Go | nessun pacchetto |  | M47 |
+| Java and the JVM | nessun pacchetto |  | M49 |
+| PHP | nessun pacchetto |  | M104 |
+| Python | nessun pacchetto |  | M50 |
+| React Native | nessun pacchetto |  | M53 |
+| React and Next.js | nessun pacchetto |  | M45 |
+| Ruby and Rails | nessun pacchetto |  | M104 |
+| Rust | nessun pacchetto |  | M104 |
+| Swift and iOS | nessun pacchetto |  | M52 |
+| Vue and Nuxt | nessun pacchetto |  | M104 |
+
+<!-- gen:stacks:end -->
+
 ## Che cosa il gate di completamento non dimostra
 
 `verify-before-claiming` (`hooks/stop-verify.mjs`) dimostra una cosa sola: un comando Bash con la forma di un test, di una build o di un lint è terminato senza risultato d'errore prima, nello stesso turno. Non dimostra:
