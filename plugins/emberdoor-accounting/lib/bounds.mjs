@@ -14,8 +14,8 @@ import { kernel } from './kernel.mjs';
 const MIB = 1024 * 1024;
 /** A spreadsheet has the limit of the kernel's reader. JSON writes more characters for the same row. */
 const MAX_BYTES = { csv: 16 * MIB, json: 64 * MIB };
-/** Of a line of a spreadsheet. JSON may hold a whole register on one line. */
-const MAX_LINE = 20_000;
+/** Of a line of a spreadsheet, and so of each cell without quotes. JSON may hold a whole register on one line. */
+const MAX_LINE = MAX_TEXT;
 const MAX_COLUMNS = 200;
 const [QUOTE, BACKSLASH, LF, CR] = ['"', '\\', '\n', '\r'].map((c) => c.charCodeAt(0));
 

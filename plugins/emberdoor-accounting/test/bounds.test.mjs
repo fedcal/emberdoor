@@ -77,6 +77,9 @@ test('past a limit the answer is 2: the file, a line, a cell, the columns', () =
   const line = month();
   line.edit('journal.csv', 'Stickers', 'S'.repeat(30_000));
   over(line, 'journal.csv');
+  const plain = month();
+  plain.edit('journal.csv', 'Stickers', 'S'.repeat(10_001));
+  over(plain, 'journal.csv');
   const cell = month(); // each line is short, the cell is not
   cell.edit('journal.csv', 'Stickers', `"${'Stickers\n'.repeat(3_000)}"`);
   over(cell, 'journal.csv');

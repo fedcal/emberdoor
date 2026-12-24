@@ -130,6 +130,17 @@ test('a register under another name is named, and the answer is 2 and not a pass
   }
 });
 
+test('a file or a folder that is no register at all is named in a note', () => {
+  const m = sealedMonth();
+  const dir = path.join(m.root, '.emberdoor', 'registers');
+  fs.renameSync(path.join(dir, 'journal-seals.json'), path.join(dir, 'seals-old.json'));
+  fs.mkdirSync(path.join(dir, 'old'));
+  const r = m.say('check-journal.mjs');
+  assert.equal(r.exit, 0);
+  assert.match(r.out, /Not read, because no register has that name, in \.emberdoor\/registers: seals-old\.json, old\./);
+  assert.match(r.out, /No seal was found/);
+});
+
 test('registers left behind in a second state folder are named, under either name', () => {
   const m = month();
   const old = path.join(m.root, OLD, 'registers');

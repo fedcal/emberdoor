@@ -13,7 +13,7 @@ test('the name of an agent cannot seal, in any spelling, and nothing is written'
   const m = month();
   fs.mkdirSync(path.join(m.root, '.claude', 'agents'), { recursive: true });
   fs.writeFileSync(path.join(m.root, '.claude', 'agents', 'ledger-keeper.md'), '---\nname: ledger-keeper\n---\n');
-  for (const by of ['ledger-keeper', 'Ledger Keeper', 'emberdoor-dev:ledger_keeper', 'Claude', 'the assistant', 'x', `Ada ${'E'.repeat(400)}`]) {
+  for (const by of ['ledger-keeper', 'Ledger Keeper', 'some-plugin:ledger_keeper', 'Claude', 'the assistant', 'x', `Ada ${'E'.repeat(400)}`]) {
     const r = seal(m, by);
     assert.equal(r.exit, 2, by);
     assert.match(r.report.notes.join(), /Nothing was sealed/);
