@@ -1,14 +1,14 @@
 ---
 title: foundry-security
-description: "Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità e il permesso scritto per un test di sicurezza attivo."
+description: "Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il permesso per un test attivo."
 sidebar:
   order: 11
 last_reviewed: "2026-12-24"
 ---
 
-`foundry-security` è `incubating` e spento di default. Contiene tre cose: la coda degli allarmi, il triage delle
-vulnerabilità segnalate e il permesso scritto senza il quale nessun test attivo si prepara. Non contiene strumenti né
-skill offensive.
+`foundry-security` è `incubating` e spento di default. Contiene quattro cose: la coda degli allarmi, il triage delle
+vulnerabilità segnalate, il registro di un incidente e il permesso scritto senza il quale nessun test attivo si prepara.
+Non contiene strumenti né skill offensive.
 
 ## Abilitarlo
 
@@ -77,6 +77,49 @@ L'ordine segue lo sfruttamento noto, l'esposizione pubblica e la probabilità EP
 suffisso (`CVSS-B` quando non ne ha) e non cambia né l'ordine né la gravità: la gravità la scrive una persona, che dice su
 che cosa si basa. Con `--json` ottieni anche un `finding.v1` per ogni riga raggiungibile ancora aperta.
 
+## Tenere il registro di un incidente
+
+`/foundry-security:record-incident` scrive mentre le persone agiscono: quando si è visto il primo segno e quando una
+persona ha saputo, chi guida, una cronologia di fatti con la loro fonte, le decisioni con un nome e un motivo, le prove con
+il loro `sha256` e le mani per cui sono passate, e chi va avvisato. Non cambia nessun sistema e non invia nulla.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-incident.mjs" --incident inc-1
+```
+
+| Codice | Significato |
+|---|---|
+| `0` | nulla da guardare in ciò che è registrato. Stampa quanto manca per ogni notifica |
+| `1` | rilievi, elencati qui sotto |
+| `2` | non misurabile: manca un registro, un limite o il file dei giorni di chiusura. Le scadenze sono stampate lo stesso |
+
+| Rilievo | Significato |
+|---|---|
+| `gap-in-timeline` | oltre il tuo limite senza nulla di registrato, dal primo segno alla chiusura o a adesso |
+| `evidence-without-hash`, `evidence-changed` | nessuna impronta, oppure una copia che non ce l'ha più |
+| `custody-broken` | qualcuno ha trattato una prova mentre l'aveva un'altra persona |
+| `erased-before-saved` | un riavvio, una reinstallazione o una cancellazione prima di salvare memoria e processi |
+| `not-judged-by-a-person` | nessuno ha detto se una notifica è dovuta. Stampa quando finirebbe il suo termine |
+| `deadline-missed`, `sent-late` | termine passato senza invio, oppure invio in ritardo senza un motivo |
+
+Scegli due valori sotto `security.incidents` nella configurazione del progetto, nessuno ha un valore predefinito:
+`maxTimelineGapMinutes` e `regimes`, le regole che potrebbero riguardarti:
+
+| Valore | Termini | Letti il 24 dicembre 2026 in |
+|---|---|---|
+| `gdpr` | 72 ore da quando se ne viene a conoscenza, all'autorità di controllo; senza ingiustificato ritardo alle persone interessate e al titolare | [Regolamento (UE) 2016/679, articoli 33 e 34](http://publications.europa.eu/resource/celex/32016R0679) |
+| `nis2` | 24 ore, 72 ore e un mese dopo la notifica | [Direttiva (UE) 2022/2555, articolo 23, paragrafo 4](http://publications.europa.eu/resource/celex/32022L2555) |
+| `sec` | quattro giorni lavorativi da quando l'incidente è giudicato rilevante. Richiede `businessHolidays`, un file con i giorni di chiusura dell'ufficio | [Form 8-K, General Instruction B.1](https://www.sec.gov/files/form8-k.pdf) |
+| `none` | nessuna regola potrebbe riguardarti | |
+
+Il controllo calcola e non decide mai. Se un termine vale lo giudica una persona, con un avvocato quando serve. Le leggi
+nazionali non sono state lette: un altro momento, fissato da una legge, un contratto o un assicuratore, va in `dueBy` con
+la sua fonte.
+
+Finché l'incidente può essere in corso, non riavviare e non reinstallare una macchina: cancella ciò che mostra chi c'è
+stato ([RFC 3227](https://www.rfc-editor.org/rfc/rfc3227.txt), sezioni 2.1 e 2.2). La revisione successiva è
+`/foundry-quality:postmortem`.
+
 ## Registrare il permesso per un test attivo
 
 Prima che qualcuno prepari una scansione o un penetration test, esegui `/foundry-security:authorise-security-test`. Copia
@@ -130,18 +173,21 @@ spiega [Registri](/foundry/it/reference/registers/).
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `authorise-security-test` | `/foundry-security:authorise-security-test` (nessun argomento) | `/foundry-security:authorise-security-test` |
+| `record-incident` | `/foundry-security:record-incident [incident-id]` | `/foundry-security:record-incident inc-1` |
 | `triage-alerts` | `/foundry-security:triage-alerts` (nessun argomento) | `/foundry-security:triage-alerts` |
 | `triage-vulnerabilities` | `/foundry-security:triage-vulnerabilities` (nessun argomento) | `/foundry-security:triage-vulnerabilities` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `authorise-security-test` | Use before anybody prepares a scan, a penetration test or any test that touches a running system, and when someone asks "may we test this". Without a covered test it stops. It prepares no test, runs none and contacts nothing. Not for reviewing source code or saved files, which need no permission. | signed document, planned test -> test-authorisations and security-tests registers, covered or not with reasons |
+| `record-incident` | Use when an account, a machine or data may be in the wrong hands, when somebody asks "do we have to report this", or to put a finished incident in order. It changes no system, sends nothing and never decides whether a notification is due. Not for an outage with no sign of an intruder, and not for the review afterwards, which foundry-quality's postmortem does. | what people saw, decided and collected -> incidents, incident-timeline, incident-evidence, evidence-handling and incident-notices registers, gaps and deadlines |
 | `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
 | `triage-vulnerabilities` | Use when a scanner report, a provider notice or an advisory arrives and nobody can tell which entries matter. It scans nothing, downloads nothing and changes no machine. Not for dependencies of your own code, which foundry-dev's supply-chain-guardian triages. | saved vulnerability report, saved KEV and EPSS lists -> vulnerabilities register, three groups, finding.v1 for what can be reached |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `authorise-security-test` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
+| `record-incident` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
 | `triage-alerts` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `mcp:blackboard_write`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
 | `triage-vulnerabilities` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
 
@@ -160,6 +206,6 @@ Non afferma mai che un sistema è sicuro, sorvegliato o non compromesso. Un cont
 corretto né che ogni allarme è arrivato in coda. Non scansiona, non prova e non contatta nessuna macchina, e non scrive
 né firma mai un permesso.
 
-Non ci sono ancora: un blocco che ferma un comando offensivo fuori da un permesso scritto, gli orologi degli incidenti e la
-conservazione delle prove, le regole di rilevamento, il piano del programma di sicurezza, il controllo della postura cloud, le schede di caccia e
+Non ci sono ancora: un blocco che ferma un comando offensivo fuori da un permesso scritto, un controllo che la procedura
+di un incidente salvi le prove prima di cancellare, le regole di rilevamento, il piano del programma di sicurezza, il controllo della postura cloud, le schede di caccia e
 delle esercitazioni, il ciclo purple e l'inventario crittografico.

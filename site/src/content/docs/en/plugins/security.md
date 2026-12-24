@@ -1,14 +1,14 @@
 ---
 title: foundry-security
-description: "Defensive security operations: the alert queue, vulnerability triage, and the written permission for an active security test."
+description: "Defensive security operations: the alert queue, vulnerability triage, the record of an incident and the permission for an active test."
 sidebar:
   order: 11
 last_reviewed: "2026-12-24"
 ---
 
-`foundry-security` is `incubating` and off by default. It holds three things: the alert queue, the triage of reported
-vulnerabilities, and the written permission without which no active test is prepared. It contains no offensive tool and
-no offensive skill.
+`foundry-security` is `incubating` and off by default. It holds four things: the alert queue, the triage of reported
+vulnerabilities, the record of an incident, and the written permission without which no active test is prepared. It
+contains no offensive tool and no offensive skill.
 
 ## Enable it
 
@@ -75,6 +75,48 @@ Rows are ordered by known exploitation, public exposure and EPSS probability. Th
 (`CVSS-B` when it has none) and changes neither the order nor the severity: a person writes the severity and says what
 it rests on. With `--json` you also get a `finding.v1` for each reachable row still open.
 
+## Keep the record of an incident
+
+`/foundry-security:record-incident` writes while people act: when the first sign was seen and when a person knew, who
+leads, a timeline of facts with their source, the decisions with a name and a reason, the evidence with its `sha256` and
+the hands it passed through, and who has to be told. It changes no system and sends nothing.
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-incident.mjs" --incident inc-1
+```
+
+| Exit | Meaning |
+|---|---|
+| `0` | nothing to look at in what was recorded. It prints how long is left for each notification |
+| `1` | findings, listed below |
+| `2` | could not measure: a register, a limit or the file of closed days is absent. The deadlines are still printed |
+
+| Finding | Meaning |
+|---|---|
+| `gap-in-timeline` | longer than your limit with nothing recorded, from the first sign to the closing or to now |
+| `evidence-without-hash`, `evidence-changed` | no fingerprint, or a copy that no longer has it |
+| `custody-broken` | somebody handled an item while another person had it |
+| `erased-before-saved` | a restart, a reinstall or a wipe before memory and processes were saved |
+| `not-judged-by-a-person` | nobody has said whether a notification applies. It prints when its period would end |
+| `deadline-missed`, `sent-late` | past its moment and not sent, or sent late with no reason |
+
+Choose two values under `security.incidents` in your project configuration, neither has a default:
+`maxTimelineGapMinutes`, and `regimes`, the rules that could concern you:
+
+| Value | Periods | Read on 24 December 2026 in |
+|---|---|---|
+| `gdpr` | 72 hours after becoming aware, to the supervisory authority; without undue delay to the people concerned and to the controller | [Regulation (EU) 2016/679, Articles 33 and 34](http://publications.europa.eu/resource/celex/32016R0679) |
+| `nis2` | 24 hours, 72 hours, and one month after the notification | [Directive (EU) 2022/2555, Article 23(4)](http://publications.europa.eu/resource/celex/32022L2555) |
+| `sec` | four business days after the incident is determined to be material. Needs `businessHolidays`, a file of the days the office is closed | [Form 8-K, General Instruction B.1](https://www.sec.gov/files/form8-k.pdf) |
+| `none` | no rule could concern you | |
+
+The check computes and never rules. Whether a period applies is judged by a person, with a lawyer where needed. National
+law was not read: another moment, from a law, a contract or an insurer, goes in `dueBy` with its source.
+
+While the incident may still be going on, do not restart or reinstall a machine: that erases what shows who was there
+([RFC 3227](https://www.rfc-editor.org/rfc/rfc3227.txt), sections 2.1 and 2.2). The review afterwards is
+`/foundry-quality:postmortem`.
+
 ## Record the permission for an active test
 
 Before anybody prepares a scan or a penetration test, run `/foundry-security:authorise-security-test`. It copies the
@@ -127,18 +169,21 @@ These registers name people and say where systems are weak: keep `.foundry/regis
 | Skill | Invocation | Example |
 |---|---|---|
 | `authorise-security-test` | `/foundry-security:authorise-security-test` (no arguments) | `/foundry-security:authorise-security-test` |
+| `record-incident` | `/foundry-security:record-incident [incident-id]` | `/foundry-security:record-incident inc-1` |
 | `triage-alerts` | `/foundry-security:triage-alerts` (no arguments) | `/foundry-security:triage-alerts` |
 | `triage-vulnerabilities` | `/foundry-security:triage-vulnerabilities` (no arguments) | `/foundry-security:triage-vulnerabilities` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `authorise-security-test` | Use before anybody prepares a scan, a penetration test or any test that touches a running system, and when someone asks "may we test this". Without a covered test it stops. It prepares no test, runs none and contacts nothing. Not for reviewing source code or saved files, which need no permission. | signed document, planned test -> test-authorisations and security-tests registers, covered or not with reasons |
+| `record-incident` | Use when an account, a machine or data may be in the wrong hands, when somebody asks "do we have to report this", or to put a finished incident in order. It changes no system, sends nothing and never decides whether a notification is due. Not for an outage with no sign of an intruder, and not for the review afterwards, which foundry-quality's postmortem does. | what people saw, decided and collected -> incidents, incident-timeline, incident-evidence, evidence-handling and incident-notices registers, gaps and deadlines |
 | `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
 | `triage-vulnerabilities` | Use when a scanner report, a provider notice or an advisory arrives and nobody can tell which entries matter. It scans nothing, downloads nothing and changes no machine. Not for dependencies of your own code, which foundry-dev's supply-chain-guardian triages. | saved vulnerability report, saved KEV and EPSS lists -> vulnerabilities register, three groups, finding.v1 for what can be reached |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `authorise-security-test` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
+| `record-incident` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
 | `triage-alerts` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `mcp:blackboard_write`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
 | `triage-vulnerabilities` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs`, `register`, `show`, `*)`, `Bash(foundry.mjs`, `register`, `check`, `*)`, `Bash(foundry.mjs`, `register`, `example`, `*)` |  | no |
 
@@ -157,6 +202,6 @@ It never claims that a system is secure, monitored or free of compromise. A clea
 is correct or that every alert reached the queue. It never scans, tests or contacts a machine, and never writes or signs
 a permission.
 
-Not there yet: a gate that stops an offensive command outside a written permission, incident clocks and evidence
-preservation, detection rules, the security programme plan, the cloud posture check, hunt and tabletop records, the purple loop and
+Not there yet: a gate that stops an offensive command outside a written permission, a check that an incident runbook
+saves evidence before it erases, detection rules, the security programme plan, the cloud posture check, hunt and tabletop records, the purple loop and
 the cryptographic inventory.

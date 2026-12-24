@@ -27,7 +27,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 | [`foundry-ops`](/foundry/it/plugins/ops/) | Consegna e rilascio: pipeline, container, Kubernetes, Terraform, cloud e rilasci. | stabile | no | 6 | 5 |
 | [`foundry-ai`](/foundry/it/plugins/ai/) | Ingegneria dell'AI: pipeline di retrieval, valutazione di LLM, prompt e progettazione di agenti. | stabile | no | 4 | 4 |
 | [`foundry-data`](/foundry/it/plugins/data/) | Data science e machine learning classico: analisi, addestramento, valutazione e MLOps. | stabile | no | 4 | 4 |
-| [`foundry-security`](/foundry/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità e il permesso scritto senza il quale nessun test attivo si prepara. | in incubazione | no | 0 | 3 |
+| [`foundry-security`](/foundry/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il permesso scritto senza il quale nessun test attivo si prepara. | in incubazione | no | 0 | 4 |
 | [`foundry-service`](/foundry/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. | in incubazione | no | 0 | 1 |
 | [`foundry-platforms`](/foundry/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. | in incubazione | no | 0 | 1 |
 | [`foundry-games`](/foundry/it/plugins/games/) | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. | in incubazione | no | 0 | 1 |
