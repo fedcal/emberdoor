@@ -34,6 +34,7 @@ import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
+import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -73,6 +74,7 @@ const commands = {
   runbooks,
   packs: async (args) => { process.exitCode = await packsCommand(args, { root: ROOT }); },
   eol: (args) => { process.exitCode = eolCommand(args, { root: ROOT }); },
+  stacks: async (args) => { process.exitCode = await stacksCommand(args, { root: ROOT }); },
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
   validateCmd,
   profile,
@@ -136,6 +138,7 @@ function init() {
 
   buildIndex(ROOT);
   console.log(`${created ? 'Initialised' : 'Repaired'} Foundry state in ${path.relative(process.cwd(), P.base) || '.foundry'}`);
+  for (const line of proposeStacks(ROOT)) console.log(line);
   console.log('Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.');
 }
 
@@ -1071,6 +1074,10 @@ function help() {
   foundry eol query <p> <v>     the same for one product and version, for example: node 22
   foundry eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  foundry stacks [list]         the stacks this repository uses, the files that show it, the pack for each
+  foundry stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
+  foundry stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
+                                1 findings, 2 could-not-measure) [--at <dir>] [--timeout seconds] [--json]
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile

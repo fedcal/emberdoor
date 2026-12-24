@@ -1,0 +1,170 @@
+{
+  "kind": "known-stacks",
+  "format": 1,
+  "note": "The stacks this tool can recognise in a repository, with or without a pack. A stack with a pack names the plugin that ships it, so that a person who does not have the plugin is told. detect is the pack's own list, and a test keeps the two equal. planned is a milestone of ROADMAP.md, or null when none covers it.",
+  "stacks": [
+    {
+      "id": "node-typescript",
+      "name": "Node.js and TypeScript",
+      "planned": "M46",
+      "pack": { "plugin": "foundry-dev", "id": "node-typescript" },
+      "detect": [
+        { "kind": "glob", "target": "{package.json,tsconfig.json}" },
+        { "kind": "glob", "target": "*/{package.json,tsconfig.json}" },
+        { "kind": "glob", "target": "*/*/{package.json,tsconfig.json}" }
+      ]
+    },
+    {
+      "id": "java",
+      "name": "Java and the JVM",
+      "planned": "M49",
+      "detect": [
+        { "kind": "glob", "target": "{pom.xml,build.gradle,build.gradle.kts,settings.gradle,settings.gradle.kts}" },
+        { "kind": "glob", "target": "*/{pom.xml,build.gradle,build.gradle.kts}" }
+      ]
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "planned": "M47",
+      "detect": [
+        { "kind": "glob", "target": "{go.mod,go.work}" },
+        { "kind": "glob", "target": "*/go.mod" },
+        { "kind": "glob", "target": "*/*/go.mod" }
+      ]
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET and C#",
+      "planned": "M48",
+      "detect": [
+        { "kind": "glob", "target": "{global.json,Directory.Build.props,Directory.Packages.props}" },
+        { "kind": "glob", "target": "*.{sln,slnx,csproj,fsproj,vbproj}" },
+        { "kind": "glob", "target": "*/*.{csproj,fsproj,vbproj}" },
+        { "kind": "glob", "target": "*/*/*.{csproj,fsproj,vbproj}" }
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "planned": "M50",
+      "detect": [
+        { "kind": "glob", "target": "{pyproject.toml,setup.py,setup.cfg,requirements.txt,Pipfile}" },
+        { "kind": "glob", "target": "*/{pyproject.toml,setup.py,requirements.txt}" }
+      ]
+    },
+    {
+      "id": "django",
+      "name": "Django",
+      "planned": "M104",
+      "detect": [
+        { "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" },
+        { "kind": "regex", "target": "*/manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }
+      ]
+    },
+    {
+      "id": "react",
+      "name": "React and Next.js",
+      "planned": "M45",
+      "detect": [
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.react" },
+        { "kind": "json-path", "target": "*/package.json", "path": "$.dependencies.react" },
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.next" },
+        { "kind": "json-path", "target": "*/package.json", "path": "$.dependencies.next" }
+      ]
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "planned": null,
+      "detect": [
+        { "kind": "glob", "target": "angular.json" },
+        { "kind": "glob", "target": "*/angular.json" }
+      ]
+    },
+    {
+      "id": "react-native",
+      "name": "React Native",
+      "planned": "M53",
+      "detect": [
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies['react-native']" },
+        { "kind": "json-path", "target": "*/package.json", "path": "$.dependencies['react-native']" }
+      ]
+    },
+    {
+      "id": "android",
+      "name": "Android",
+      "planned": "M51",
+      "detect": [
+        { "kind": "glob", "target": "app/src/main/AndroidManifest.xml" },
+        { "kind": "glob", "target": "*/app/src/main/AndroidManifest.xml" }
+      ]
+    },
+    {
+      "id": "vue",
+      "name": "Vue and Nuxt",
+      "planned": "M104",
+      "detect": [
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.vue" },
+        { "kind": "json-path", "target": "*/package.json", "path": "$.dependencies.vue" },
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.nuxt" },
+        { "kind": "json-path", "target": "*/package.json", "path": "$.dependencies.nuxt" }
+      ]
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "planned": "M104",
+      "detect": [
+        { "kind": "glob", "target": "Cargo.toml" },
+        { "kind": "glob", "target": "*/Cargo.toml" }
+      ]
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "planned": "M104",
+      "detect": [
+        { "kind": "glob", "target": "composer.json" },
+        { "kind": "glob", "target": "*/composer.json" }
+      ]
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby and Rails",
+      "planned": "M104",
+      "detect": [
+        { "kind": "glob", "target": "{Gemfile,.ruby-version}" },
+        { "kind": "glob", "target": "*.gemspec" },
+        { "kind": "glob", "target": "*/Gemfile" }
+      ]
+    },
+    {
+      "id": "swift",
+      "name": "Swift and iOS",
+      "planned": "M52",
+      "detect": [
+        { "kind": "glob", "target": "{Package.swift,Podfile}" },
+        { "kind": "glob", "target": "*.xcodeproj/project.pbxproj" },
+        { "kind": "glob", "target": "*/*.xcodeproj/project.pbxproj" }
+      ]
+    },
+    {
+      "id": "cpp",
+      "name": "C and C++",
+      "planned": "M104",
+      "detect": [
+        { "kind": "glob", "target": "{CMakeLists.txt,meson.build,conanfile.txt,conanfile.py,vcpkg.json}" }
+      ]
+    },
+    {
+      "id": "flutter",
+      "name": "Dart and Flutter",
+      "planned": "M53",
+      "detect": [
+        { "kind": "glob", "target": "pubspec.yaml" },
+        { "kind": "glob", "target": "*/pubspec.yaml" }
+      ]
+    }
+  ]
+}
