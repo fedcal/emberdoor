@@ -46,7 +46,7 @@ Queste integrazioni non esistono ancora. Non ci sono passaggi da seguire. Vedi l
 
 ## Per quali chiamate Foundry chiede conferma
 
-Il gate dei connettori di Foundry chiede conferma solo quando la chiamata passa da uno strumento MCP (un nome che inizia con `mcp__`). Funziona quando il progetto ha la cartella `.foundry`. Dettagli: [connector](/foundry/it/reference/gates/connector/).
+Il gate dei connettori di Foundry chiede conferma solo quando la chiamata passa da uno strumento MCP (un nome che inizia con `mcp__`). Dettagli: [connector](/foundry/it/reference/gates/connector/).
 
 - Il gate funziona quando il progetto ha una cartella `.foundry`, e solo finché è acceso: enforcement impostato a off, o connectors.gate a false, lo spegne.
 - I comandi eseguiti con gh, glab o curl non passano dal gate dei connettori. Se ti viene chiesta conferma dipende dai permessi di Claude Code. La maggior parte delle istruzioni di Foundry per le piattaforme usa questi comandi.

@@ -105,7 +105,7 @@ read as partial.
 **An empty result is not proof of an empty board.** A wrong or expired token can get `200` with
 `"issues": []`. Before reporting anything about the issues, require `/myself` and
 `/project/{key}` to answer 200 with the same address and token, or read through
-`${CLAUDE_PLUGIN_ROOT}/scripts/jira-read.mjs`, which does both. Otherwise report "could not read".
+the script named in the `sync-tracker` skill (`scripts/jira-read.mjs`), which does both. Otherwise report "could not read".
 
 ## Errors
 

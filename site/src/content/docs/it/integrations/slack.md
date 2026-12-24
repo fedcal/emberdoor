@@ -57,7 +57,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
 
 ## Passaggi
 
-1. Apri `api.slack.com/apps` e seleziona Create New App, poi Pick features. Dai un nome all'app, scegli il workspace e seleziona Create. Se una finestra dice che l'app non può ancora fare nulla, seleziona Create Anyway. Fonte: [Slack: create and configure an app](https://docs.slack.dev/app-management/quickstart-app-settings/).
+1. Apri `api.slack.com/apps` e seleziona Create New App, poi Pick features e Continue. Dai un nome all'app e scegli il workspace, poi seleziona Continue fino alla pagina di riepilogo e Create. Se una finestra dice che l'app non può ancora fare nulla, seleziona Create Anyway. Fonte: [Slack: create and configure an app](https://docs.slack.dev/app-management/quickstart-app-settings/).
 
 2. In OAuth & Permissions, sotto Scopes e Bot Token Scopes, usa Add an OAuth Scope per aggiungere chat:write e channels:read. Fonte: [Slack: create and configure an app](https://docs.slack.dev/app-management/quickstart-app-settings/).
 

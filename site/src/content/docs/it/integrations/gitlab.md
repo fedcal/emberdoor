@@ -47,7 +47,7 @@ Leggere le issue GitLab e la loro cronologia in un formato comune, con glab, lo 
 
 | Permesso | Perché |
 |---|---|
-| `api, write_repository` | Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere. L'accesso dal browser dà quasi certamente la stessa scrittura: un'applicazione creata da te per glab richiede openid, profile, read\_user, write\_repository e api. Gli scope di quella integrata non sono dichiarati. |
+| `api, write_repository` | Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere. Anche l'accesso dal browser concede la scrittura. Sul tuo server GitLab l'applicazione integrata chiede openid, profile, read\_user, write\_repository e api, quindi può leggere e scrivere. Per gitlab.com la pagina di GitLab non lo dice a parte: aspettati lo stesso. |
 
 Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di crearne uno.
 
@@ -120,7 +120,7 @@ Le iterazioni (gli sprint di GitLab) richiedono il livello Premium o Ultimate.
 
 - Nessun passaggio è stato eseguito su un account reale: comandi e nomi dei menu vengono dalle fonti.
 - Se lo scope di sola lettura read\_api basti a glab.
-- Gli scope concessi dall'accesso integrato dal browser.
+- Gli scope dell'accesso integrato dal browser su gitlab.com: GitLab li dichiara per i server propri.
 - I comandi di installazione per Windows non sono stati eseguiti.
 
 ## Fonti

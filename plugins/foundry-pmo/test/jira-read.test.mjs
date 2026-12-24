@@ -112,3 +112,45 @@ test('run through a linked directory, the command still reads and does not exit 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+const runScript = (args, env) => new Promise((done) => {
+  const child = spawn(process.execPath, [SCRIPT, ...args], { env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ...env } });
+  let out = '';
+  child.stdout.on('data', (d) => { out += d; });
+  child.on('close', (code) => done({ code, result: JSON.parse(out) }));
+});
+
+test('a crash or a bad option exits 2 with "could not read", never the code of a partial read', async () => {
+  const server = http.createServer((req, res) => {
+    res.end(JSON.stringify(req.url.includes('/search/jql') ? ANONYMOUS[1] : req.url.endsWith('/myself') ? ME[1] : PROJECT[1]));
+  });
+  await new Promise((up) => server.listen(0, '127.0.0.1', up));
+  const env = { JIRA_BASE_URL: `http://127.0.0.1:${server.address().port}`, JIRA_EMAIL: 'a', JIRA_API_TOKEN: 'b', JIRA_PROJECT_KEY: 'PROJ' };
+  try {
+    for (const args of [['--out', path.join(os.tmpdir(), 'no-such-folder-jira-read', 'x.json')], ['--out'], ['--limit', '1']]) {
+      const { code, result } = await runScript(args, env);
+      assert.deepEqual([code, result.status], [2, 'blocked'], args.join(' '));
+      assert.match(result.reason, /could not read/);
+    }
+  } finally {
+    server.close();
+  }
+});
+
+test('a redirect is refused: the header does not follow it to another host', async () => {
+  let reached = 0;
+  const other = http.createServer((req, res) => { reached += 1; res.end('{}'); });
+  await new Promise((up) => other.listen(0, '127.0.0.1', up));
+  const first = http.createServer((req, res) => {
+    res.writeHead(302, { Location: `http://127.0.0.1:${other.address().port}/x` });
+    res.end();
+  });
+  await new Promise((up) => first.listen(0, '127.0.0.1', up));
+  try {
+    const r = await readProject({ base: `http://127.0.0.1:${first.address().port}`, email: 'a', token: 'b', key: 'PROJ' });
+    assert.deepEqual([r.status, reached], ['blocked', 0]);
+  } finally {
+    first.close();
+    other.close();
+  }
+});

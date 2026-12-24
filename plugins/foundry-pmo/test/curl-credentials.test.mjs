@@ -11,7 +11,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const ASSET = /(\.(md|ya?ml|sh|json|mjs|js|ps1|tf)|Dockerfile[\w.-]*)$/;
+const ASSET = /(\.(md|ya?ml|sh|json|mjs|js|ps1|tf|py|ts|txt)|Dockerfile[\w.-]*)$/;
 
 const assets = fs.readdirSync(PLUGINS, { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
   .filter((f) => ASSET.test(f) && !/(^|\/)(test|node_modules)\//.test(f) && fs.statSync(path.join(PLUGINS, f)).isFile())

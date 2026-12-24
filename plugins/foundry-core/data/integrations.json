@@ -331,7 +331,7 @@
     "gate": {
       "intro": {
         "en": "Foundry's connector gate asks you to confirm a call only when the call goes through an MCP tool (a name starting with mcp__).",
-        "it": "Il gate dei connettori di Foundry chiede conferma solo quando la chiamata passa da uno strumento MCP (un nome che inizia con mcp__). Funziona quando il progetto ha la cartella .foundry."
+        "it": "Il gate dei connettori di Foundry chiede conferma solo quando la chiamata passa da uno strumento MCP (un nome che inizia con mcp__)."
       },
       "limits": [
         {
@@ -670,6 +670,10 @@
         {
           "en": "The admin role on the repository, only if Foundry should set branch rules.",
           "it": "Il ruolo admin sul repository, solo se Foundry deve impostare le regole sui branch."
+        },
+        {
+          "en": "On Windows, PowerShell 7.1 or newer, needed to type the token unseen. To see that it is there: $PSVersionTable.PSVersion.",
+          "it": "Su Windows, PowerShell 7.1 o successivo, necessario per digitare il token senza mostrarlo. Per vedere che c'è: $PSVersionTable.PSVersion."
         }
       ],
       "permissions": [
@@ -728,8 +732,8 @@
         },
         {
           "text": {
-            "en": "Before you sign in, choose how gh gets access: either a narrow token (this step), or the sign-in of the next step, which grants repo. For the narrow one, create a fine-grained token in GitHub (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) for this one repository, with a short expiry, Issues read and write, and Administration read and write only for branch rules; then type it at the hidden prompt. gh reads it from GH_TOKEN. These two permissions cover issues, labels, milestones and branch rules, not pull requests or writing files such as templates, and Projects only in organisations. Not tried.",
-            "it": "Prima di accedere, scegli come gh ottiene l'accesso: un token ristretto (questo passaggio) oppure l'accesso del passaggio successivo, che concede repo. Per quello ristretto, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura e Administration in lettura e scrittura solo per le regole sui branch; poi digitalo al prompt nascosto. gh lo legge da GH_TOKEN. Questi due permessi coprono issue, etichette, milestone e regole sui branch, non le pull request né la scrittura di file come i modelli, e Projects solo nelle organizzazioni. Non provato."
+            "en": "Before you sign in, choose how gh gets access: either a narrow token (this step), or the sign-in of the next step, which grants repo. For the narrow one, create a fine-grained token in GitHub (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) for this one repository, with a short expiry, Issues read and write, Pull requests read (the triage lists pull requests), and Administration read and write only for branch rules; then type it at the hidden prompt. gh reads it from GH_TOKEN. These permissions cover issues, labels, milestones, reading pull requests and branch rules, not writing files such as templates. Organisation Projects need the separate organisation permission Projects; your own Projects are out of reach. An organisation may have to approve the token first, and outside collaborators cannot use this kind of token. Not tried.",
+            "it": "Prima di accedere, scegli come gh ottiene l'accesso: un token ristretto (questo passaggio) oppure l'accesso del passaggio successivo, che concede repo. Per quello ristretto, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura, Pull requests in lettura (lo smistamento elenca le pull request) e Administration in lettura e scrittura solo per le regole sui branch; poi digitalo al prompt nascosto. gh lo legge da GH_TOKEN. Questi permessi coprono issue, etichette, milestone, lettura delle pull request e regole sui branch, non la scrittura di file come i modelli. I Projects di un'organizzazione richiedono il permesso separato Projects dell'organizzazione; i tuoi Projects personali restano fuori. Un'organizzazione può dover approvare prima il token, e i collaboratori esterni non possono usare questo tipo di token. Non provato."
           },
           "commands": [
             {
@@ -1518,8 +1522,8 @@
       "steps": [
         {
           "text": {
-            "en": "Open api.slack.com/apps and select Create New App, then Pick features. Give the app a name, pick the workspace and select Create. If a window says the app cannot do anything yet, select Create Anyway.",
-            "it": "Apri api.slack.com/apps e seleziona Create New App, poi Pick features. Dai un nome all'app, scegli il workspace e seleziona Create. Se una finestra dice che l'app non può ancora fare nulla, seleziona Create Anyway."
+            "en": "Open api.slack.com/apps and select Create New App, then Pick features and Continue. Give the app a name and pick the workspace, then select Continue until the review page and Create. If a window says the app cannot do anything yet, select Create Anyway.",
+            "it": "Apri api.slack.com/apps e seleziona Create New App, poi Pick features e Continue. Dai un nome all'app e scegli il workspace, poi seleziona Continue fino alla pagina di riepilogo e Create. Se una finestra dice che l'app non può ancora fare nulla, seleziona Create Anyway."
           },
           "sources": [
             "slack-app"
@@ -1837,8 +1841,8 @@
         {
           "name": "api, write_repository",
           "why": {
-            "en": "What GitLab's documentation requires for a personal access token used with glab. It allows writing, although Foundry only needs to read. The browser sign-in most likely gives the same write access: an application you create for glab needs openid, profile, read_user, write_repository and api. The scopes of the built-in application are not stated.",
-            "it": "Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere. L'accesso dal browser dà quasi certamente la stessa scrittura: un'applicazione creata da te per glab richiede openid, profile, read_user, write_repository e api. Gli scope di quella integrata non sono dichiarati."
+            "en": "What GitLab's documentation requires for a personal access token used with glab. It allows writing, although Foundry only needs to read. The browser sign-in gives write access too. On your own GitLab server the built-in application asks for openid, profile, read_user, write_repository and api, so it can read and write. For gitlab.com GitLab's page does not say it separately; expect the same.",
+            "it": "Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere. Anche l'accesso dal browser concede la scrittura. Sul tuo server GitLab l'applicazione integrata chiede openid, profile, read_user, write_repository e api, quindi può leggere e scrivere. Per gitlab.com la pagina di GitLab non lo dice a parte: aspettati lo stesso."
           }
         }
       ],
@@ -2034,8 +2038,8 @@
           "it": "Se lo scope di sola lettura read_api basti a glab."
         },
         {
-          "en": "The scopes granted by the built-in browser sign-in.",
-          "it": "Gli scope concessi dall'accesso integrato dal browser."
+          "en": "The scopes of the built-in browser sign-in on gitlab.com: GitLab states them for its own servers.",
+          "it": "Gli scope dell'accesso integrato dal browser su gitlab.com: GitLab li dichiara per i server propri."
         },
         {
           "en": "The Windows install commands were not run.",

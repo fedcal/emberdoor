@@ -47,7 +47,7 @@ Read GitLab issues and their history into one common format, using GitLab's comm
 
 | Permission | Why |
 |---|---|
-| `api, write_repository` | What GitLab's documentation requires for a personal access token used with glab. It allows writing, although Foundry only needs to read. The browser sign-in most likely gives the same write access: an application you create for glab needs openid, profile, read\_user, write\_repository and api. The scopes of the built-in application are not stated. |
+| `api, write_repository` | What GitLab's documentation requires for a personal access token used with glab. It allows writing, although Foundry only needs to read. The browser sign-in gives write access too. On your own GitLab server the built-in application asks for openid, profile, read\_user, write\_repository and api, so it can read and write. For gitlab.com GitLab's page does not say it separately; expect the same. |
 
 Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before you create one.
 
@@ -120,7 +120,7 @@ Iterations (GitLab's sprints) need the Premium or Ultimate tier.
 
 - No step here was run against a real account: commands and menu names come from the sources.
 - Whether the read-only scope read\_api is enough for glab.
-- The scopes granted by the built-in browser sign-in.
+- The scopes of the built-in browser sign-in on gitlab.com: GitLab states them for its own servers.
 - The Windows install commands were not run.
 
 ## Sources

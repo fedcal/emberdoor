@@ -38,7 +38,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `curl` calls read it on standard input, escaped, and stop before `curl` if the variable is missing
   or the escaping fails; `psql` and `pg_dump` connect by service name; GitLab calls go through `glab`.
   A test knows the forms an asset could use to pass one. `jira-setup` states the scopes of its write
-  calls and what about them is not verified (#305).
+  calls and what about them is not verified (#305). Known limits: a value containing a line break is
+  sent wrong; the test has no case for a literal password inside a database address.
 - A Jira search that returns nothing is no longer read as an empty board: a wrong token can get `200`
   and no issues. `sync-tracker` reads through a new script that first proves the token and the project,
   and reports "could not read" otherwise.

@@ -8,7 +8,8 @@
  *
  * Reads JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN and JIRA_PROJECT_KEY from the environment; no
  * credential is taken as an argument. Prints one JSON object, or writes it to --out.
- * Exit: 0 read, 1 read in part (truncation warning), 2 could not read.
+ * Exit: 0 read, 3 read in part (truncation warning), 2 could not read, a crash included. Never 1: Node
+ * uses it for its own failures.
  */
 import fs from 'node:fs';
 import process from 'node:process';
@@ -46,8 +47,12 @@ export async function readProject({ base, email, token, key, jql, fetchImpl = fe
   const auth = `Basic ${Buffer.from(`${email}:${token}`).toString('base64')}`;
 
   const me = await get(fetchImpl, `${api}/myself`, auth);
+  if (me.status === 0) return blocked(`no answer from /myself (${me.error})`);
   if (me.status !== 200 || !me.body?.accountId) return blocked(`the token is not accepted by /myself: ${answered(me)}`);
   const project = await get(fetchImpl, `${api}/project/${encodeURIComponent(key)}`, auth);
+  if (project.status === 200 && project.body?.key && project.body.key !== key) {
+    return blocked(`JIRA_PROJECT_KEY is ${key}, but Jira returned the key ${project.body.key}: use that one`);
+  }
   if (project.status !== 200 || project.body?.key !== key) {
     return blocked(`the account does not see project ${key}: ${answered(project)}`);
   }
@@ -85,20 +90,26 @@ export async function readProject({ base, email, token, key, jql, fetchImpl = fe
 }
 
 async function main(argv) {
-  const option = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
+  const options = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    if (!['--jql', '--out'].includes(argv[i]) || argv[i + 1] === undefined) throw new Error(`unknown or incomplete option ${argv[i]}`);
+    options[argv[i].slice(2)] = argv[i + 1];
+  }
+  const { out, jql } = options;
+  // A file from an earlier run must not pass for the answer of this one.
+  if (out) fs.rmSync(out, { force: true });
   const env = process.env;
   const result = await readProject({
-    base: env.JIRA_BASE_URL, email: env.JIRA_EMAIL, token: env.JIRA_API_TOKEN, key: env.JIRA_PROJECT_KEY, jql: option('--jql'),
+    base: env.JIRA_BASE_URL, email: env.JIRA_EMAIL, token: env.JIRA_API_TOKEN, key: env.JIRA_PROJECT_KEY, jql,
   });
   const text = `${JSON.stringify(result)}\n`;
-  const out = option('--out');
   if (out && result.status !== 'blocked') {
     fs.writeFileSync(out, text);
     process.stdout.write(`${JSON.stringify({ status: result.status, note: result.note, out })}\n`);
   } else {
     process.stdout.write(text);
   }
-  process.exitCode = { ok: 0, partial: 1, blocked: 2 }[result.status];
+  process.exitCode = { ok: 0, partial: 3, blocked: 2 }[result.status];
 }
 
 // Node resolves symlinks in import.meta.url but not in argv[1]: compare real paths, or a linked plugin
@@ -106,4 +117,11 @@ async function main(argv) {
 const invoked = () => {
   try { return pathToFileURL(fs.realpathSync(process.argv[1])).href; } catch { return ''; }
 };
-if (import.meta.url === invoked()) await main(process.argv.slice(2));
+if (import.meta.url === invoked()) {
+  try {
+    await main(process.argv.slice(2));
+  } catch (error) {
+    process.stdout.write(`${JSON.stringify(blocked(error.message))}\n`);
+    process.exitCode = 2;
+  }
+}

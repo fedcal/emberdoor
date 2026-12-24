@@ -214,13 +214,15 @@ Rehearsal test to add (details in `references/rehearsal-test.md`):
 Manual equivalent, if no test harness exists yet:
 
 ```bash
-docker run --rm -d --name mig-rehearsal -e POSTGRES_PASSWORD=x -p 55432:5432 postgres:<YOUR-MAJOR>
-psql postgresql://postgres:x@localhost:55432/postgres -f /tmp/prod-schema.sql
-./mvnw -q flyway:migrate -Dflyway.url=jdbc:postgresql://localhost:55432/postgres \
-       -Dflyway.user=postgres -Dflyway.password=x
-psql postgresql://postgres:x@localhost:55432/postgres \
+# The throwaway container only: its password goes through the environment, not the command line.
+export PGPASSWORD=x POSTGRES_PASSWORD=x FLYWAY_USER=postgres FLYWAY_PASSWORD=x
+docker run --rm -d --name mig-rehearsal -e POSTGRES_PASSWORD -p 55432:5432 postgres:<YOUR-MAJOR>
+psql -h localhost -p 55432 -U postgres -d postgres -f /tmp/prod-schema.sql
+./mvnw -q flyway:migrate -Dflyway.url=jdbc:postgresql://localhost:55432/postgres
+psql -h localhost -p 55432 -U postgres -d postgres \
      -c "SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;"
 docker rm -f mig-rehearsal
+unset PGPASSWORD POSTGRES_PASSWORD FLYWAY_USER FLYWAY_PASSWORD
 ```
 
 Record the measured duration of every statement. "It was fast locally on 500 rows" is not a

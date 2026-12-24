@@ -81,8 +81,10 @@ first requires `/myself` and `/project/{key}` to answer, then reads `/rest/api/3
 | `status` (exit) | What you report |
 |---|---|
 | `ok` (0) | the issues. With none: "no issues visible to this account", never "no items" |
-| `partial` (1) | `status: partial`, with the warning |
+| `partial` (3) | `status: partial`, with the warning |
 | `blocked` (2) | `handoff.v1.status: blocked`, "could not read", and the reason. Emit no items |
+
+Any other exit code, or no JSON on output, also means "could not read".
 
 Resolve custom fields by **name** through `/rest/api/3/field` — never hardcode
 `customfield_10016`, which differs per instance.

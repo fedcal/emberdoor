@@ -46,6 +46,7 @@ Leggere le issue in un formato comune, impostare le regole del repository e smis
 - Un account GitHub con accesso al repository.
 - Lo strumento gh: vedi cli.github.com, oppure su Windows `winget install --id GitHub.cli`. Per vedere che c'è: `gh --version`.
 - Il ruolo admin sul repository, solo se Foundry deve impostare le regole sui branch.
+- Su Windows, PowerShell 7.1 o successivo, necessario per digitare il token senza mostrarlo. Per vedere che c'è: `$PSVersionTable.PSVersion`.
 
 ## Permessi
 
@@ -67,7 +68,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    cd "/path/to/your/project"
    ```
 
-2. Prima di accedere, scegli come gh ottiene l'accesso: un token ristretto (questo passaggio) oppure l'accesso del passaggio successivo, che concede repo. Per quello ristretto, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura e Administration in lettura e scrittura solo per le regole sui branch; poi digitalo al prompt nascosto. gh lo legge da `GH_TOKEN`. Questi due permessi coprono issue, etichette, milestone e regole sui branch, non le pull request né la scrittura di file come i modelli, e Projects solo nelle organizzazioni. Non provato. Fonte: [gh help environment](https://cli.github.com/manual/gh_help_environment), [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login), [GitHub: personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), [GitHub: permissions for fine-grained tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
+2. Prima di accedere, scegli come gh ottiene l'accesso: un token ristretto (questo passaggio) oppure l'accesso del passaggio successivo, che concede repo. Per quello ristretto, crea in GitHub un token fine-grained (Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token) per questo solo repository, con scadenza breve, Issues in lettura e scrittura, Pull requests in lettura (lo smistamento elenca le pull request) e Administration in lettura e scrittura solo per le regole sui branch; poi digitalo al prompt nascosto. gh lo legge da `GH_TOKEN`. Questi permessi coprono issue, etichette, milestone, lettura delle pull request e regole sui branch, non la scrittura di file come i modelli. I Projects di un'organizzazione richiedono il permesso separato Projects dell'organizzazione; i tuoi Projects personali restano fuori. Un'organizzazione può dover approvare prima il token, e i collaboratori esterni non possono usare questo tipo di token. Non provato. Fonte: [gh help environment](https://cli.github.com/manual/gh_help_environment), [GitHub CLI: gh auth login](https://cli.github.com/manual/gh_auth_login), [GitHub: personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), [GitHub: permissions for fine-grained tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
 
    ```bash title="Terminale (macOS, Linux)"
    read -rs GH_TOKEN && export GH_TOKEN

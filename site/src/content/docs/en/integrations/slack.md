@@ -57,7 +57,7 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
 
 ## Steps
 
-1. Open `api.slack.com/apps` and select Create New App, then Pick features. Give the app a name, pick the workspace and select Create. If a window says the app cannot do anything yet, select Create Anyway. Source: [Slack: create and configure an app](https://docs.slack.dev/app-management/quickstart-app-settings/).
+1. Open `api.slack.com/apps` and select Create New App, then Pick features and Continue. Give the app a name and pick the workspace, then select Continue until the review page and Create. If a window says the app cannot do anything yet, select Create Anyway. Source: [Slack: create and configure an app](https://docs.slack.dev/app-management/quickstart-app-settings/).
 
 2. In OAuth & Permissions, under Scopes and Bot Token Scopes, use Add an OAuth Scope to add chat:write and channels:read. Source: [Slack: create and configure an app](https://docs.slack.dev/app-management/quickstart-app-settings/).
 
