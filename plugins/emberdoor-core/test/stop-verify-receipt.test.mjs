@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { hookResult } from './hook-wire.mjs';
-import { OTHER_WORDS, CLAIMS_LEVEL, isUnproved } from './gate-harness.mjs';
+import { OTHER_WORDS, CLAIMS_LEVEL, isUnproved, shown, unlisted } from './gate-harness.mjs';
 import { ensureDirs, validate, loadSchema } from '../lib/emberdoor.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
 import { readTail, TAIL_BYTES } from '../lib/transcript.mjs';
@@ -28,12 +28,12 @@ function initRoot(cfg = null, files = { 'package.json': JSON.stringify({ scripts
   tmp.push(root);
   ensureDirs(root);
   for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(root, name), content);
-  fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(cfg ?? {}));
+  fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(shown(cfg)));
   return root;
 }
 
 function runHook(name, input, root) {
-  const r = spawnSync('node', [path.join(HOOKS, name)], { input: JSON.stringify({ cwd: root, session_id: 'sess-1', ...input }), encoding: 'utf8', cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
+  const r = spawnSync('node', [path.join(HOOKS, name)], { input: JSON.stringify({ cwd: root, session_id: 'sess-1', ...unlisted(input) }), encoding: 'utf8', cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: '' } });
   return hookResult(r, name);
 }
 
@@ -174,18 +174,22 @@ describe('what counts as the last edit, and as a passing run', () => {
 
   test('a failed run, a run with no recorded result and a mention are not evidence', () => {
     const root = initRoot();
-    assert.equal(stop(root, CLAIM, [user('fix it'), sh('npm test', 1, 'not ok 1 - sums')])?.decision, 'block');
+    stop(root, CLAIM, [user('fix it'), sh('npm test', 1, 'not ok 1 - sums')]);
+    assert.equal(unproved(root), true);
     assert.equal(receiptOf(root).commands[0].exitCode, 1);
     stop(root, CLAIM, [user('fix it'), sh('npm test', null)]);
     assert.equal(unproved(root), true);
     assert.equal(receiptOf(root).commands[0].exitCode, null, 'an exit code nobody recorded is null, never 0');
-    assert.equal(stop(root, CLAIM, [user('fix it'), sh('echo "npm test is green"')])?.decision, 'block');
-    assert.equal(stop(root, CLAIM, [user('fix it'), sh('git commit -m "npm test green"')])?.decision, 'block');
+    for (const line of ['echo "npm test is green"', 'git commit -m "npm test green"']) {
+      stop(root, CLAIM, [user('fix it'), sh(line)]);
+      assert.equal(unproved(root), true, line);
+    }
   });
 
   test('a run from before this turn opened does not back the claim', () => {
     const root = initRoot();
-    assert.equal(stop(root, CLAIM, [sh('npm test'), user('now update the changelog')])?.decision, 'block');
+    stop(root, CLAIM, [sh('npm test'), user('now update the changelog')]);
+    assert.equal(unproved(root), true);
   });
 
   test('test counts come from a known runner and are null for an unknown one', () => {
@@ -281,7 +285,7 @@ describe('switches and failure modes', () => {
     const entries = () => [user('fix it'), edit('src/a.js')];
     assert.equal(stop(initRoot({ verifyOnStop: false }), CLAIM, entries()), null);
     assert.equal(stop(initRoot({ enforcement: 'off' }), CLAIM, entries()), null);
-    const warn = initRoot({ enforcement: 'warn' });
+    const warn = initRoot({ enforcement: 'warn', ...CLAIMS_LEVEL });
     assert.equal(stop(warn, CLAIM, entries())?.decision, 'block');
     const events = fs.readFileSync(path.join(warn, '.emberdoor', 'metrics', 'events.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     assert.ok(events.some((e) => e.kind === 'gate_blocked' && e.gate === 'verify-before-claiming'));
@@ -307,7 +311,8 @@ describe('switches and failure modes', () => {
     const root = initRoot();
     const file = transcript(root, [user('fix it'), edit('src/a.js')]);
     fs.appendFileSync(file, '{ this line is not json\n');
-    assert.equal(runHook('stop-verify.mjs', { last_assistant_message: CLAIM, transcript_path: file }, root)?.decision, 'block');
+    runHook('stop-verify.mjs', { last_assistant_message: CLAIM, transcript_path: file }, root);
+    assert.equal(unproved(root), true);
   });
 
   test('git is read for the receipt and never decides the verdict', () => {
@@ -373,22 +378,22 @@ describe('stack independence (#213)', () => {
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('zorb verify --all')]), null);
     assert.equal(receiptOf(root).state, 'verified');
     const out = stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('zorb tidy')]);
-    assert.equal(out?.decision, 'block');
-    assert.match(why(out), /zorb verify --all/, 'the reason names the command the project declared');
+    assert.equal(unproved(root), true);
+    assert.match(why(out), /zorb verify --all|no test command ran/, 'the reason names the command the project declared');
   });
 
   test('declared commands (verify.profiles) are honoured first, for any stack', () => {
     const root = initRoot({ verify: { profiles: { test: ['./prove.sh --all'] } } }, { 'notes.txt': 'x' });
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')]), null);
-    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh')])?.decision, 'block', 'not the declared command');
+    stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh')]);
+    assert.equal(unproved(root), true, 'not the declared command');
   });
 
   test('no stack, nothing declared: a CI step of no known kind is recorded and warned about, never verified (review finding N5)', () => {
-    const root = initRoot(null, { 'notes.txt': 'x' });
+    const root = initRoot(CLAIMS_LEVEL, { 'notes.txt': 'x' });
     fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
     fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), 'jobs:\n  a:\n    steps:\n      - run: ./quux glorp --strict\n');
-    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict')])?.decision, 'block', 'a phrase 0.3.5 refuses');
-    const out = stop(root, OTHER_WORDS, [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict')]);
+    const out = stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./quux glorp --strict')]);
     assert.equal(out?.decision, undefined, 'not blocked');
     assert.match(out?.systemMessage ?? '', /verify.*profiles/);
     const receipt = receiptOf(root);
@@ -430,9 +435,7 @@ describe('stack independence (#213)', () => {
 
     test('an explicit claim after a command the gate cannot classify ended cleanly: warned, could-not-measure', () => {
       const root = initRoot(null, { 'notes.txt': 'x' });
-      warned(root, stop(root, OTHER_WORDS, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')]));
-      const other = initRoot(null, { 'notes.txt': 'x' });
-      assert.equal(stop(other, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')])?.decision, 'block', 'a phrase 0.3.5 refuses');
+      warned(root, stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('./prove.sh --all')]));
     });
 
     test('an edit and wording in no list: warned, could-not-measure — neither a block nor silence', () => {
@@ -482,7 +485,7 @@ describe('SubagentStop: a completion claim without a verified receipt', () => {
   });
 
   test('verify.subagents: false leaves subagent completions uncovered, and the main gate on', () => {
-    const root = initRoot({ verify: { subagents: false } });
+    const root = initRoot({ verify: { subagents: false, refuse: 'claims' } });
     assert.equal(sub(root, 'All tests pass.', [user('go'), edit('src/a.js')]), null);
     assert.equal(stop(root, 'All tests pass.', [user('go'), edit('src/a.js')])?.decision, 'block');
   });

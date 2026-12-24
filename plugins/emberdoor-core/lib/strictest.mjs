@@ -92,6 +92,7 @@ function verify(cfgs) {
     claims: Object.fromEntries([...new Set(votes.flatMap((v) => Object.keys(v.claims ?? {})))].map((kind) => [kind, backing(cfgs, kind)])),
     unrecognised: highest('unrecognised', ['silent', 'claim'])(votes),
     refuse: highest('refuse', ['phrases', 'claims'])(votes),
+    warnings: votes.some((v) => v.warnings === true),
     subagents: votes.some((v) => v.subagents !== false),
   };
 }

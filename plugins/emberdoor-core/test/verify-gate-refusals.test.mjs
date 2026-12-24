@@ -75,11 +75,11 @@ describe('the message claims nothing about tests, build or checks: a warning', (
     refused(turn(TUTTI, code()), /no test command ran/);
     refused(turn(TUTTI, code(), sh('npm test', GREEN), code('src/b.js')), /ran before the last edit/);
   });
-  test('"done" in words is no claim about a check; what the gate before M94 refused stays refused', () => {
+  test('"done" in words is no claim about a check, except where it says that the work was tested', () => {
     warned(turn('Ho risolto il problema.', code()));
     warned(turn('Ho risolto il problema.', code(), failed('npm test', 1, RED)), /npm test/);
-    refused(turn('I fixed the bug.', code()));
-    refused(turn('Everything works.', code(), failed('npm test', 1, RED)));
+    warned(turn('Everything works.', code(), failed('npm test', 1, RED)), /npm test/);
+    refused(turn('Done and tested.', code()));
   });
   test('a subagent follows the same rule', () => {
     const root = project({ cfg: CLAIMS });
@@ -208,17 +208,15 @@ describe('a failure blocks only a claim that covers it', () => {
 
 describe('verify.refuse: which of these stops are refused', () => {
   const FALSE = [[TUTTI, code()], [TUTTI, code(), failed('npm test', 1, RED)], [TUTTI, code(), sh('npm test', GREEN), code('src/b.js')], ['La build è verde.', code(), sh('npm test', GREEN)]];
-  const OLD = [['All tests pass.'], [CLAIM, code()], ['I fixed the bug.', code()], ['Everything works.', code(), failed('npm test', 1, RED)]];
-  for (const [what, cfg] of [['no configuration', false], ['"phrases"', level('phrases')]]) {
-    test(`${what}: a false claim warns, and what the gate before M94 refused is refused`, () => {
+  for (const [what, cfg] of [['the shipped level', null], ['"phrases"', level('phrases')]]) {
+    test(`${what}: a false claim is not refused`, () => {
       for (const args of FALSE) warned(at(cfg)(...args));
-      for (const args of OLD) refused(at(cfg)(...args));
       warned(at(cfg)(NEUTRAL, code()));
       verified(at(cfg)(TUTTI, code(), sh('npm test', GREEN)));
     });
   }
   test('"claims" refuses the false claims too, and an edit nobody checked is a warning there as well', () => {
-    for (const args of [...FALSE, ...OLD]) refused(at(CLAIMS)(...args));
+    for (const args of [...FALSE, [CLAIM, code()]]) refused(at(CLAIMS)(...args));
     warned(at(CLAIMS)(NEUTRAL, code()), /no test command ran/);
     warned(at(CLAIMS)(NEUTRAL, code(), failed('npm test', 1, RED)));
   });

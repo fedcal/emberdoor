@@ -49,6 +49,12 @@ function countsOf(spec, output) {
   return seen({ passed: counts.passed ?? 0, failed: counts.failed ?? 0, skipped: counts.skipped ?? 0 }, counts.failed !== null);
 }
 
+/** How many tests passed by any summary the data knows, whatever ran them (`npm test`, `make test`); null when none says. */
+export function passedIn(output, data = loadStacks()) {
+  const found = Object.values(data.runnerPatterns).map((spec) => countsOf(spec, output)?.passed ?? 0);
+  return Math.max(0, ...found) || null;
+}
+
 /** `{passed, failed, skipped}` from a known runner's summary; null when the runner is unknown or printed none. */
 export function parseTestCounts(runner, output, data = loadStacks()) {
   const spec = runner ? data.runnerPatterns[runner] : null;

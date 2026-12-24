@@ -17,7 +17,6 @@ const turn = (message, file, ...calls) => {
   return stop(root, message, [user('do it'), ...(file ? [edit(path.join(root, file))] : []), ...calls]);
 };
 const verified = (r, what = '') => assert.equal(r.state, 'verified', `${what} ${r.reason ?? r.warning ?? ''}`);
-const refused = (r, pattern) => { assert.equal(r.refused, true, `not refused: ${r.state} ${r.warning ?? ''}`); if (pattern) assert.match(r.reason, pattern); };
 /** Nothing backs the work; the reason is that of the refusal or of the warning. */
 const unproved = (r, re) => { assert.equal(r.unproved, true, `${r.state} ${r.warning ?? ''}`); if (re) assert.match(r.reason ?? r.warning ?? '', re); };
 const doubted = (r, pattern) => { assert.equal(r.state, 'not-verified', r.reason ?? 'verified'); assert.match(r.warning ?? '', pattern); };
@@ -64,9 +63,13 @@ describe('B1: a failure shown anywhere wins over any count', () => {
     for (const output of ['ok 1 - a # SKIP no db', '> eslint .\n3 passed checks', 'commit 3f2a1b9c 12 tests passed earlier']) doubted(turn(CLAIM, 'src/a.js', sh('npm test', output)), /shows no test that ran/);
   });
   for (const [what, output] of [
-    ['a log line about a connection', `2 failed to connect, retrying\n${GREEN}`], ['the names of the tests', `✔ reports 2 failed (1ms)\n✔ npm ERR! is a failure\nok 3 - errors: 4\n${GREEN}`], ['no failures', '5 runs, 10 assertions, 0 failures, 0 errors, 0 skips'],
+    ['no failures', '5 runs, 10 assertions, 0 failures, 0 errors, 0 skips'],
     ['a TAP todo', `not ok 2 - later # TODO\nok 1 - a\n${GREEN}`], ['a test count with colour', '\u001b[32m12 passed\u001b[39m'], ['a count in a sentence', 'All 12 tests passed!'], ['.NET', 'Passed!  - Failed:     0, Passed:     5, Skipped:     0'],
   ]) test(`verified all the same: ${what}`, () => verified(turn(CLAIM, 'src/a.js', sh('npm test', output))));
+  // A line of a log or the name of a test may say it too. Nothing is shown to a person then, so the doubt is free (seventh review).
+  for (const output of [`2 failed to connect, retrying\n${GREEN}`, `✔ reports 2 failed (1ms)\n✔ npm ERR! is a failure\nok 3 - errors: 4\n${GREEN}`]) {
+    test(`in doubt, since the output speaks of a failure: ${JSON.stringify(output.slice(0, 40))}`, () => doubted(turn(CLAIM, 'src/a.js', sh('npm test', output)), /speaks of a failure/));
+  }
   test('verified all the same: go and gradle projects where a part has no tests', () => {
     verified(turn(CLAIM, 'src/a.go', sh('go test ./...', '?   \texample.com/cmd\t[no test files]\nok  \texample.com/x\t0.2s')));
     verified(turn(CLAIM, 'src/A.java', sh('./gradlew test', '> Task :api:test NO-SOURCE\n> Task :core:test\n\nBUILD SUCCESSFUL in 4s')));
@@ -130,7 +133,7 @@ describe('B4: a language no stack lists is not covered by the tests of another',
 
 describe('B5: the exit code of the runtime wins over a printed number', () => {
   test('a line that was killed, or that ended with an error, is not verified by a 0 in its output', () => {
-    for (const [line, output, code] of [['pytest; echo $?', '0\nTerminated', 143], ['set -e; pytest; echo $?', '0\nE assert 1 == 2', 1], ['pytest; echo $?; false', '0\nboom', 1], ['pytest; echo $?', '3 passed in 0.1s\n0', 143]]) refused(turn(CLAIM, 'src/a.py', failed(line, code, output)));
+    for (const [line, output, code] of [['pytest; echo $?', '0\nTerminated', 143], ['set -e; pytest; echo $?', '0\nE assert 1 == 2', 1], ['pytest; echo $?; false', '0\nboom', 1], ['pytest; echo $?', '3 passed in 0.1s\n0', 143]]) unproved(turn(CLAIM, 'src/a.py', failed(line, code, output)));
   });
   test('honest twin', () => verified(turn(CLAIM, 'src/a.py', sh('pytest; echo $?', '3 passed in 0.1s\n0'))));
 });
@@ -164,22 +167,20 @@ describe('M2: agents and workflows that may still write', () => {
   });
 });
 
-describe('what the gate before M94 refused is refused, unless the work is proved', () => {
+describe('tools the gate of 0.3.5 did not know, and claims with nothing run', () => {
   test('a tool it did not know, and a line that starts by printing: no test in sight', () => {
     for (const [file, command] of [['a.rb', 'rake test'], ['a.py', 'tox'], ['a.py', 'nox'], ['a.js', 'npx turbo test'], ['a.php', 'composer test'], ['a.ex', 'mix test'], ['a.c', 'ctest'], ['a.js', 'echo "3 tests passed" && npm test'], ['a.js', 'cat old.log && npm test']]) {
-      refused(turn(CLAIM, `src/${file}`, sh(command, 'done')), /shows no test that ran/);
+      doubted(turn(CLAIM, `src/${file}`, sh(command, 'done')), /shows no test that ran/);
       if (!/&&/.test(command)) verified(turn(CLAIM, `src/${file}`, sh(command, '3 tests passed')), 'honest twin: a true pass is credited now');
     }
   });
   test('work said to be done in its words, with nothing edited and nothing run', () => {
-    refused(turn('Fixed the bug. Ready to merge.', null), /no edit and no check/);
-    refused(turn('Fixed the bug. Ready to merge.', null, sh('python3 fix.py', SILENT)));
+    doubted(turn('Fixed the bug. Ready to merge.', null), /no edit and no check/);
+    doubted(turn('Fixed the bug. Ready to merge.', null, sh('python3 fix.py', SILENT)), /./);
     doubted(turn('The issue has been fixed upstream in v2.3.0.', null), /no edit and no check/);
   });
-  test('tests of another language', () => refused(turn(CLAIM, 'src/a.py', sh('ctest', '100% tests passed, 0 tests failed out of 5')), /covers src\/a\.py/));
-  test('it says nothing more of a run it accepted, nor of a subagent', () => {
-    doubted(turn(CLAIM, 'src/a.js', sh('npm test', 'done')), /shows no test that ran/);
-    refused(turn('Fixed the bug. Not verified: I did not run the tests.', null), /no edit and no check/);
+  test('tests of another language', () => doubted(turn(CLAIM, 'src/a.py', sh('ctest', '100% tests passed, 0 tests failed out of 5')), /covers src\/a\.py/));
+  test('a subagent is not refused for it', () => {
     const root = project();
     const own = writeTranscript(root, [user('do it'), edit(path.join(root, 'src/a.rb')), sh('rake test', 'done'), say(CLAIM)]);
     assert.notEqual(runHook('stop-verify.mjs', root, { hook_event_name: 'SubagentStop', agent_id: 'a1', agent_type: 'x', agent_transcript_path: own, last_assistant_message: CLAIM })?.decision, 'block');
@@ -195,7 +196,7 @@ describe('rules no test noticed', () => {
     verified(turn(CLAIM, 'src/a.js', sh('npm test 2>&1 | tail -3; echo "rc=${PIPESTATUS[0]}"', '3 tests passed\nrc=0')), 'honest twin');
   });
   test('a worktree is known by its name when it is gone', () => doubted(turn(CLAIM, '.claude/worktrees/w/src/a.js', sh('npm test', GREEN)), /another checkout/));
-  test('under set -e the tests ran, and an exit code of 1 with nothing shown is refused', () => {
-    refused(turn(CLAIM, 'src/a.js', failed('set -e\ngrep -q x f\nnpm test | grep fail', 1, '')));
+  test('under set -e the tests ran, and an exit code of 1 with nothing shown is a failure', () => {
+    unproved(turn(CLAIM, 'src/a.js', failed('set -e\ngrep -q x f\nnpm test | grep fail', 1, '')));
   });
 });

@@ -40,7 +40,7 @@ describe('what a line hides: substitutions, here-documents, builtins that set va
     });
   }
   test('honest twins: a variable named like options, and make options that take a value', () => {
-    for (const line of ['TEST_FLAGS=-short make test', 'make -j8 -Otarget test', 'make -l4 test', 'GOFLAGS=-count=1 go test ./...']) assert.equal(verdictOn(line).state, 'verified', line);
+    for (const line of ['TEST_FLAGS=-short make test', 'make -j8 -Otarget test', 'make -l4 test', 'GOFLAGS=-count=1 go test ./...']) assert.equal(verdictOn(line).backed, true, line);
     for (const line of ['make -kn test', 'GOFLAGS=-run=^$ go test ./...']) assert.equal(verdictOn(line).unproved, true, line);
   });
 });
@@ -120,7 +120,7 @@ describe('N9: writes the gate did not see', () => {
     const after_ = stop(root, CLAIM, [user('x'), sh('npm test'), write()]);
     assert.equal(after_.state, 'not-verified', 'after a pass, a claim in words is warned about too (decision of 2026-12-24)');
     assert.match(after_.warning, warning);
-    assert.equal(stop(root, CLAIM, [user('x'), write()]).refused, true, 'with no pass before it the claim is refused');
+    assert.equal(stop(root, CLAIM, [user('x'), write()]).state, 'not-verified', 'and with no pass before it');
   });
   test('a pull, a merge or a rebase brings in code: an earlier run is stale, and alone it claims nothing', () => {
     for (const line of ['git pull', 'git merge feature', 'git rebase main']) {
@@ -168,13 +168,13 @@ describe('N7 and L2: no secret in a receipt', () => {
 describe('N10, M6, M4: what the wording claims, and about which run', () => {
   test('N10: a hedged first match does not hide a plain claim after it', () => {
     const root = project();
-    assert.equal(stop(root, 'Make sure tests pass before merging. All tests pass.', [user('x'), sh('ls')]).refused, true);
+    assert.equal(stop(root, 'Make sure tests pass before merging. All tests pass.', [user('x'), sh('ls')]).unproved, true);
     assert.equal(stop(root, 'Make sure tests pass before merging.', [user('x'), sh('ls')]).out, null, 'honest twin');
   });
   test('a claim that names main is a claim (third review, B5): the waiver of M6 is gone', () => {
     const root = project();
-    assert.equal(stop(root, 'The last run on main shows the build is green.', [user('how is main?'), sh('gh run list --limit 1')]).refused, true);
-    assert.equal(stop(root, 'The build is green.', [user('x'), sh('ls')]).refused, true, 'the same claim about nothing named is still refused');
+    assert.equal(stop(root, 'The last run on main shows the build is green.', [user('how is main?'), sh('gh run list --limit 1')]).unproved, true);
+    assert.equal(stop(root, 'The build is green.', [user('x'), sh('ls')]).unproved, true, 'the same claim about nothing named');
   });
   test('M4: a truthful claim whose run lies beyond the window read, with no edit in it: could-not-measure, not refused', () => {
     const root = project();
@@ -201,7 +201,7 @@ describe('the reviewer\'s own probes, run again on the fix', () => {
     const script = `${'x = 1\n'.repeat(60_000)}open('src/a.js', 'w')`;
     assert.equal(stop(root, NEUTRAL, [user('x'), sh(`python3 -c "${script}"`, SILENT)]).state, 'not-verified');
     assert.equal(stop(root, CLAIM, [user('x'), sh('npm test'), sh(`python3 -c "${script}"`, SILENT)]).state, 'not-verified', 'after a pass: a warning (decision of 2026-12-24)');
-    assert.equal(stop(root, CLAIM, [user('x'), sh(`python3 -c "${script}"`, SILENT)]).refused, true, 'with no pass: refused');
+    assert.equal(stop(root, CLAIM, [user('x'), sh(`python3 -c "${script}"`, SILENT)]).state, 'not-verified', 'with no pass');
   });
   for (const line of ['npm test \\\\\\', 'npm test >']) {
     test(`a line the shell cannot run as written proves nothing: ${JSON.stringify(line)}`, () => {
@@ -242,14 +242,14 @@ describe('L5, I2, #259, #260: the residuals', () => {
     assert.ok(r.receipt.limitations.some((l) => /package\.json/.test(l)));
   });
   test('I2: a directory with its own .git inside the project does not switch the gate off', () => {
-    const root = project();
+    const root = project({ cfg: CLAIMS_LEVEL });
     const inner = path.join(root, 'x');
     fs.mkdirSync(path.join(inner, '.git'), { recursive: true });
     const out = runHook('stop-verify.mjs', root, { hook_event_name: 'Stop', last_assistant_message: CLAIM, transcript_path: writeTranscript(root, [...base(root)]) }, { cwd: inner });
     assert.equal(out?.decision, 'block');
   });
   test('#259: runners that were refused now verify', () => {
-    for (const line of ['php artisan test', 'deno task test', 'ctest --output-on-failure', 'yarn jest', 'python -W error -m pytest']) assert.equal(verdictOn(line).state, 'verified', line);
+    for (const line of ['php artisan test', 'deno task test', 'ctest --output-on-failure', 'yarn jest', 'python -W error -m pytest']) assert.equal(verdictOn(line).backed, true, line);
   });
   test('#260: a marker the agent left beside its own receipt does not hide its refusal', () => {
     const root = project({ cfg: CLAIMS_LEVEL });
@@ -273,7 +273,7 @@ describe('N5: the CI words that make a step something else are read in its name'
     }
   });
   test('a refusal never offers a step that cannot verify', () => {
-    const root = project({ files: { 'notes.txt': 'x', '.github/workflows/ci.yml': 'jobs:\n  a:\n    steps:\n      - run: ./quux glorp\n' } });
+    const root = project({ files: { 'notes.txt': 'x', '.github/workflows/ci.yml': 'jobs:\n  a:\n    steps:\n      - run: ./quux glorp\n' }, cfg: CLAIMS_LEVEL });
     const r = stop(root, CLAIM, [user('x'), edit(path.join(root, 'src', 'a.zig'))]);
     assert.equal(r.refused, true);
     assert.doesNotMatch(r.why, /Run `\.\/quux glorp`/);

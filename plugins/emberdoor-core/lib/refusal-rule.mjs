@@ -1,5 +1,5 @@
 /**
- * What stays a refusal, and what is only a warning (ROADMAP M94, decision of 2026-12-24).
+ * What `verify.refuse: "claims"` refuses, and what it leaves in the receipt (ROADMAP M94, decision of 2026-12-24).
  *
  * The message itself claims that tests, build or checks passed, and the record contradicts it or
  * holds nothing (lib/gate-decision.mjs). Read on real sessions, that alone refused honest reports too.
@@ -14,7 +14,7 @@
  *   partial     a part of the tests failed, and then the whole ran out of sight, or the claim names another part
  *
  * What is left refuses only where the project asks for it. `verify.refuse`:
- *   "phrases"   the default: what the gate of 0.3.5 refused (lib/earlier-refusals.mjs); everything else warns
+ *   "phrases"   the default: what the gate of 0.3.5 refused, decided before this is asked (lib/verify-phrase.mjs)
  *   "claims"    also a claim in words that the record contradicts, or for which it holds nothing
  * The measured reason stands on the Limits page. None of this verifies anything. Pure functions.
  * Node standard library only.

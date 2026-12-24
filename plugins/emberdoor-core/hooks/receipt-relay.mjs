@@ -2,7 +2,7 @@
 /**
  * PostToolUse (Agent | Task) — tells the parent when the subagent that just returned ended with no
  * verified receipt. A SubagentStop refusal speaks to the subagent only; this is how its parent
- * learns of it.
+ * learns of it, where `verify.refuse: "claims"` or `verify.warnings` is set.
  *
  * What the parent is told is never taken on trust from a place an agent can write:
  *  1. Where the runtime keeps the subagent's transcript beside the parent's
@@ -36,6 +36,10 @@ const root = emberdoorInitialised(nearest) ? nearest : policyChain(input.cwd).fi
 if (!emberdoorInitialised(root)) noOpinion();
 const cfg = config(root);
 if (!cfg.verifyOnStop || cfg.enforcement === 'off' || cfg.verify.gate === 'phrase' || cfg.verify.subagents === false) noOpinion();
+// As shipped the receipt keeps the result to itself: only a refusal is told, or everything where `verify.warnings` asks for it.
+const { warnings, refuse } = cfg.verify;
+if (!warnings && refuse !== 'claims') noOpinion();
+const isTold = (state) => (warnings ? !['verified', 'accepted'].includes(state) : state === 'blocked');
 
 const returned = typeof input.tool_response?.agentId === 'string' && /^[\w.-]{1,120}$/.test(input.tool_response.agentId) ? input.tool_response.agentId : null;
 const lines = [];
@@ -52,7 +56,7 @@ if (returned && typeof input.transcript_path === 'string' && input.transcript_pa
     } catch (err) {
       recordMetric(root, { kind: 'gate_could_not_measure', gate: GATE, note: `relay: ${clean(err?.message ?? err, 160)}` });
     }
-    if (result?.receipt && !['verified', 'accepted'].includes(result.receipt.state)) {
+    if (result?.receipt && isTold(result.receipt.state)) {
       const what = result.receipt.state === 'blocked' ? result.reason : result.receipt.limitations.at(-1);
       lines.push(`> ${clean(result.receipt.agent ?? 'subagent', 80)} (${clean(returned, 80)}, the agent that just returned): ${result.receipt.state === 'blocked' ? 'unverified claim' : result.receipt.state} — ${clean(what)}`);
     }
@@ -71,7 +75,7 @@ if (!derived) {
   // The marker an agent could leave for itself does not hide the agent that just returned (#260).
   const own = returned ? receiptFile(root, input.session_id, returned) : null;
   const isOwn = (r) => own !== null && r.file === own;
-  const pending = readReceipts(root, input.session_id).filter((r) => genuine(r) && !['verified', 'accepted'].includes(r.receipt.state) && (isOwn(r) || !marked(r.file)));
+  const pending = readReceipts(root, input.session_id).filter((r) => genuine(r) && isTold(r.receipt.state) && (isOwn(r) || !marked(r.file)));
   pending.sort((a, b) => Number(isOwn(b)) - Number(isOwn(a)));
   for (const { receipt, slot, file } of pending.slice(0, 5)) {
     const what = receipt.state === 'blocked' ? receipt.reason : receipt.limitations.at(-1);

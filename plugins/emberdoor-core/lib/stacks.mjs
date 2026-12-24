@@ -205,7 +205,7 @@ export function verifyProfileCheck(root, cfg = {}) {
   const how = 'declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .emberdoor/config.json (or a whole stack under "verify": { "stacks": [...] })';
   const lines = KINDS.filter((k) => profile.commands[k].length).map((k) => `${k}: ${profile.commands[k].join(' | ')}${profile.configured.includes(k) ? ' (verify.profiles)' : ''}`);
   if (profile.status === 'not-detected') {
-    return { status: 'note', label: 'verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is warned about and recorded as could-not-measure; only a phrase such as "all tests pass" is refused', detail: how };
+    return { status: 'note', label: 'verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is recorded as `completed`, never as `verified`; only a phrase such as "all tests pass" is refused', detail: how };
   }
   if (profile.status === 'project-checks') {
     const shown = profile.checks.slice(0, 8).map((c) => `${c.kind}: ${c.command} (${c.source})`);

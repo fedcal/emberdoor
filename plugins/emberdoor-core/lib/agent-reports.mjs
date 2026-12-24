@@ -27,7 +27,8 @@ const textOf = (c) => (typeof c === 'string' ? c : Array.isArray(c) ? c.map((x) 
 /** `412 tests`, `412/412 plugin tests`, `412 passed`; then `tests pass (412)`, `tests: 412`. */
 const BEFORE = /(?<![\w.,:-])(\d{1,7})(?:\/\d{1,7})?[*_`]{0,3}[ \t]{1,3}(?:\p{L}[\p{L}-]{0,20}[ \t]{1,3}){0,2}(?:tests?|pass\w{0,6}|superat\w)(?!\w)/giu;
 const AFTER = /(?<!\w)(?:tests?|pass\w{0,6}|superat\w)[^\w\n]{1,6}(?:at |on )?(\d{1,7})(?![\w.,]*\w|[ \t]{0,3}(?:m?s|min\w*|sec\w*|files?)(?!\w))/giu;
-const countsIn = (text) => [...new Set([...text.matchAll(BEFORE), ...text.matchAll(AFTER)].map((m) => Number(m[1])))];
+/** The numbers of tests a text gives. */
+export const countsIn = (text) => [...new Set([...text.matchAll(BEFORE), ...text.matchAll(AFTER)].map((m) => Number(m[1])))];
 
 const SAYS_PASSED = /pass|superat|verd[ei]|green|succe|(?<!\d)0 (?:fail|fallit)|\bno fail/i;
 /** `3 failed`, `fail: 3`, `it fails`; not `412 ℹ fail 0`, where the number before the word is of the line before. */

@@ -98,8 +98,8 @@ export const speaksOfFailure = (output) => FAILURES.test(plain(output));
 /** Every script npm or pnpm says that it starts: `> demo@1.0.0 test` and, on the next line, `> node --test`. */
 const STARTED = /^> \S[^\n]{0,300}\n> ([^\n]{1,1000})$/gm;
 /**
- * Why a run that ended with 0 is no proof for a stop the gate has always refused (lib/earlier-refusals.mjs);
- * null when nothing speaks against it. Stricter than `speaksAgainst`: here a doubt costs nobody a stop that went through before.
+ * Why a run that ended with 0 is not called `verified`; null when nothing speaks against it. Weaker signs than
+ * those of `speaksAgainst`, which say that the run failed: these only put it in doubt.
  */
 export function doubtsPass(output) {
   const { doubtful, printsOnly } = words();

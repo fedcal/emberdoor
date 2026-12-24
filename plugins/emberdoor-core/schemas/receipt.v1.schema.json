@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://emberdoor.federicocalo.dev/schemas/receipt.v1.schema.json",
   "title": "Verification receipt",
-  "description": "What was actually run to back a completion claim, rebuilt by a hook from the session transcript and git (plugins/emberdoor-core/lib/receipt-build.mjs); an agent does not write it. State completed: the work is reported, nothing verifies it. verified: a command of a kind the claim requires exited 0 after the last edit. accepted: a verified receipt a named person or stage accepted. blocked: a claim was stopped, with the reason. Only verified and accepted may be reported as done. The rules that tie state, reason, commands, acceptance and limitations together are enforced by receiptProblems() in lib/receipt.mjs, because the validator subset has no conditionals.",
+  "description": "What was actually run to back a completion claim, rebuilt by a hook from the session transcript and git (plugins/emberdoor-core/lib/receipt-build.mjs); an agent does not write it. State completed: the work is reported, nothing verifies it. verified: a command that checks this kind of claim ran and passed in this session, after the last edit the hook saw, and no more than that. partly: such a command passed, and it was a part of the checks or ran fewer tests than the message counts. accepted: a verified receipt a named person or stage accepted. blocked: a claim was stopped, with the reason. Only verified and accepted may be reported as done. The rules that tie state, reason, commands, acceptance and limitations together are enforced by receiptProblems() in lib/receipt.mjs, because the validator subset has no conditionals.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -73,11 +73,12 @@
       "enum": [
         "completed",
         "verified",
+        "partly",
         "accepted",
         "blocked",
         "not-verified"
       ],
-      "description": "completed: reported, not verified. verified: a required command exited 0 after the last edit. accepted: a person accepted it. blocked: the stop was refused. not-verified: the stop was let through and the work is not verified, and limitations say why: the agent stated it plainly, a check started and its result could not be read, or a run failed and the message claimed nothing in words."
+      "description": "completed: reported, not verified. verified: a command that checks this kind of claim ran and passed after the last edit. partly: one passed, and its scope or its count is smaller than the claim, or not known to match it. accepted: a person accepted it. blocked: the stop was refused. not-verified: the stop was let through and the work is not verified, and limitations say why: the agent stated it plainly, a check started and its result could not be read, or a run failed and the message claimed nothing in words."
     },
     "reason": {
       "type": [

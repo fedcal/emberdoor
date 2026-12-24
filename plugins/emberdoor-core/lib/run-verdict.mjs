@@ -29,7 +29,7 @@ const RUNS_GOALS = /^(?:mvnw?|gradlew?)$/;
 /** Does this word name a set of tests that is not the plain `test` one? */
 const isSuite = (tool, before, w) => (RUNS_GOALS.test(tool) ? WIDER_GOALS.has(w)
   : RUNS_SCRIPTS.has(tool) && /^[^-<>]/.test(w) && w !== 'test' && (SCRIPT_BEFORE.test(before) || /^(?:test:|e2e)/.test(w)));
-const EVERYTHING = /^\.\/?(?:\.\.\.)?$/;
+const EVERYTHING = /^(?:\.\/?(?:\.\.\.)?|\/\/\.\.\.)$/;
 const MAX_TEXT = 4096;
 const MAX_STARS = 32;
 
@@ -78,6 +78,24 @@ export function isNarrow(command) {
   const { places, filtered, tool } = selection(command);
   if (/^(?:python\d?|node(?:js)?|deno|bun|ruby|php)$/.test(tool) && !/\s--?test\b/.test(command)) return false; // a script that runs tests: how many is not said
   return filtered || (places.length > 0 && places.every((p) => /\.[A-Za-z0-9]{1,5}$/.test(p) && !/[*{]/.test(p)));
+}
+
+/** Options that choose neither which tests run nor where. */
+const HARMLESS = /^(?:-v+|-q+|-s|-B|-race|--race|-j\d*|--(?:verbose|quiet|silent|coverage|ci|locked|offline|frozen|release|workspace|all|all-features|all-targets|parallel|batch-mode|output-on-failure|no-(?:cov|cache|color|daemon|watch|coverage|fail-fast|restore|build|interaction)|run|test|noEmit|pretty)|--(?:color|colors|reporter|test-reporter|tb|cov|cov-report|durations|watch|watchAll|log-level|console)=\S*)$/;
+/** Variables that change how a run prints, not what it runs. */
+const HARMLESS_ENV = /^(?:CI|NODE_ENV|TZ|LANG|LC_ALL|(?:NO|FORCE)_COLOR|PYTHONUNBUFFERED|RUST_BACKTRACE)$/;
+
+/**
+ * Did this run cover all there is of its kind? Only when it is a command the project names itself (`own`), or
+ * nothing in it selects: a word or an option not known to be harmless may. `python -m unittest a.B`, `ctest -R x`,
+ * `just test one` and `tox -e py312` say no here without a rule of their own.
+ */
+export function isWhole(run, own = []) {
+  if ((run.env ?? []).some((name) => !HARMLESS_ENV.test(name))) return false;
+  if (own.includes(run.command)) return true;
+  const { places, filtered, suite } = selection(run.command);
+  const known = run.command.split(/\s+/).slice(1).every((w, i, all) => !w.startsWith('-') || HARMLESS.test(w) || w === '--' || (w === '-m' && /unittest|pytest/.test(all[i + 1] ?? '')));
+  return known && !filtered && places.length === 0 && (run.kind !== 'test' || suite === null || WIDER_GOALS.has(suite));
 }
 
 /** Does a glob match the whole text? `**` crosses directories. One pass over the text per piece of the glob: no backtracking. */

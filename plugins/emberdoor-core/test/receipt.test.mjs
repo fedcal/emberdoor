@@ -22,11 +22,11 @@ const all = (doc) => {
 };
 
 describe('receipt.v1: a fixture per state', () => {
-  test('the states are completed, verified, accepted, blocked and not-verified', () => {
-    assert.deepEqual([...RECEIPT_STATES].sort(), ['accepted', 'blocked', 'completed', 'not-verified', 'verified']);
+  test('the states are completed, verified, partly, accepted, blocked and not-verified', () => {
+    assert.deepEqual([...RECEIPT_STATES].sort(), ['accepted', 'blocked', 'completed', 'not-verified', 'partly', 'verified']);
   });
 
-  for (const state of ['completed', 'verified', 'accepted', 'blocked', 'not-verified']) {
+  for (const state of RECEIPT_STATES) {
     test(`${state}.json validates against the schema and the cross-field rules`, () => {
       const doc = fixture(state);
       assert.equal(doc.state, state);

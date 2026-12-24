@@ -136,8 +136,15 @@ describe('SubagentStop and the relay, with the captured payloads (#215)', () => 
     assert.match(relayed(root).additionalContext ?? '', names);
   });
 
-  test('derived: the same turn by default is a warning, never verified, and the parent is told all the same', () => {
+  test('derived: the same turn as shipped leaves a receipt, and nobody is told', () => {
     const root = project();
+    assert.equal(runHook('stop-verify.mjs', place(root, claiming()), root), null);
+    assert.equal(receiptOf(root).state, 'not-verified');
+    assert.deepEqual(relayed(root), {});
+  });
+
+  test('derived: with `verify.warnings` the same turn is a warning, and the parent is told', () => {
+    const root = project({ verify: { warnings: true } });
     const out = runHook('stop-verify.mjs', place(root, claiming()), root);
     assert.equal(out?.decision, undefined);
     assert.match(out?.systemMessage ?? '', /claim "test": no test command ran/);

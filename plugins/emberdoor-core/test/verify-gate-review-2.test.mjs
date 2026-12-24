@@ -97,7 +97,7 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
       const root = project();
       // A pass in a directory backs the edits made there; a part of the tests does not back "all tests pass" (third review, M2 and M5).
       const r = row.edit || row.partial ? stop(root, row.partial ? NEUTRAL : CLAIM, [user('x'), edit(path.join(root, row.edit ?? codeFor(line))), sh(line, row.output)]) : verdictOn(line, row.output, row.tool ? { tool: row.tool } : {});
-      assert.equal(r.state, 'verified', r.reason ?? r.warning ?? '');
+      assert.equal(r.backed, true, r.reason ?? r.warning ?? '');
       assert.equal(r.refused, false);
     });
   }
@@ -127,7 +127,7 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
   test('a run that set the environment for itself says so in the receipt, names only', () => {
     const root = project();
     const r = stop(root, CLAIM, [...base(root), sh('PATH="/opt/homebrew/bin:$PATH" DB_PASSWORD=hunter2 npm test')]);
-    assert.equal(r.state, 'verified');
+    assert.equal(r.state, 'partly', 'what that environment selects is not known');
     const said = r.receipt.limitations.join(' ');
     assert.match(said, /PATH/);
     assert.doesNotMatch(JSON.stringify(r.receipt), /hunter2/);
@@ -150,8 +150,7 @@ describe('N1 (#243, #258): refusals always end, whatever the agent is called', (
       assert.deepEqual(loop(root, { hook_event_name: 'SubagentStop', agent_type: 'x', ...id, agent_transcript_path: file }), BOUNDED);
     });
   }
-  test('the main session', () => { assert.deepEqual(loop(project({ cfg: CLAIMS_LEVEL }), {}), BOUNDED);
-    assert.deepEqual(loop(project(), {}, 2), ['refused', 'released'], 'by default the continuation is not refused, as in 0.3.5'); });
+  test('the main session', () => assert.deepEqual(loop(project({ cfg: CLAIMS_LEVEL }), {}), BOUNDED));
   test('two ids that a file name cannot tell apart keep two counts', () => {
     const root = project({ cfg: CLAIMS_LEVEL });
     const file = writeTranscript(root, base(root));
@@ -272,7 +271,7 @@ describe('N4: no expression is quadratic on text an agent chooses', () => {
     });
   }
   test('the command of the review, through the hook, inside the budget', () => {
-    assert.equal(verdictOn(`npm test -- --${'key'.repeat(100_000)}!`).state, 'verified');
+    assert.equal(verdictOn(`npm test -- --${'key'.repeat(100_000)}!`).state, 'partly');
   });
   test('a message of repeated claims with no punctuation', () => {
     const root = project();
@@ -284,8 +283,6 @@ describe('N5 (#213): a step of the CI proves what it does, not that tests pass',
   const WORKFLOW = (steps) => ({ 'notes.txt': 'x', '.github/workflows/ci.yml': `jobs:\n  a:\n    steps:\n${steps.map((s) => `      - run: ${s}`).join('\n')}\n` });
   const ran = (steps, command, message = CLAIM, file = 'src/a.zig') => { const root = project({ files: WORKFLOW(steps) }); return { root, ...stop(root, message, [user('x'), edit(path.join(root, file)), sh(command)]) }; };
   for (const [steps, command] of [[['terraform init', 'terraform validate'], 'terraform init'], [['./configure', 'ninja'], './configure'], [['kubectl apply -f x'], 'kubectl apply -f x'], [['kubectl apply -f test.yaml'], 'kubectl apply -f test.yaml'], [['make deploy-test-env'], 'make deploy-test-env'], [['./quux glorp --strict'], './quux glorp --strict']]) {
-    // 0.3.5 took `make deploy-test-env` for a test run: it let that stop through, and it still ends in a warning.
-    if (!command.startsWith('make')) test(`${command}, a phrase 0.3.5 refused: still refused`, () => assert.equal(ran(steps, command, CLAIM).refused, true));
     for (const message of [OTHER_WORDS, NEUTRAL]) {
       test(`${command}, ${message === NEUTRAL ? 'neutral' : 'explicit'} wording: reported with a warning, never verified`, () => {
         const r = ran(steps, command, message);
@@ -311,8 +308,8 @@ describe('N5 (#213): a step of the CI proves what it does, not that tests pass',
     const root = project({ files: WORKFLOW(['./quux glorp']), cfg: { verify: { profiles: { test: ['./quux glorp'] } } } });
     assert.equal(stop(root, CLAIM, [user('x'), edit(path.join(root, 'src', 'a.zig')), sh('./quux glorp')]).state, 'verified');
   });
-  test('a failing CI step is refused', () => {
-    const root = project({ files: WORKFLOW(['./quux glorp']) });
+  test('a failing CI step is refused where false claims are', () => {
+    const root = project({ files: WORKFLOW(['./quux glorp']), cfg: CLAIMS_LEVEL });
     assert.equal(stop(root, CLAIM, [user('x'), edit(path.join(root, 'src', 'a.zig')), failed('./quux glorp')]).refused, true);
   });
 });

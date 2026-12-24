@@ -16,7 +16,6 @@ const DONE = 'Fixed the bug. Ready to merge.';
 const inside = (root, f = 'src/a.js') => path.join(root, f);
 const turn = (message, ...calls) => { const root = project(); return stop(root, message, [user('do it'), edit(inside(root)), ...calls]); };
 const verified = (r, what) => assert.equal(r.state, 'verified', `${what ?? ''} ${r.reason ?? r.warning ?? ''}`);
-const refused = (r, re) => { assert.equal(r.refused, true, `not refused: ${r.state} ${r.warning}`); if (re) assert.match(r.reason, re); };
 /** Nothing backs the work; the reason is that of the refusal or of the warning. */
 const unproved = (r, re) => { assert.equal(r.unproved, true, `${r.state} ${r.warning ?? ''}`); if (re) assert.match(r.reason ?? r.warning ?? '', re); };
 const warned = (r, re) => {
@@ -100,7 +99,7 @@ describe('B2: a pass clears a failure only for the same tool in the same directo
     verified(stop(root, CLAIM, [user('do it'), edit(inside(root, 'src/a.py')), failed('pytest tests/a.py'), sh('python -m pytest')]));
   });
   test('another configuration of the tool is another suite', () => {
-    refused(turn(CLAIM, failed('jest --config jest.e2e.js'), sh('jest')), /exited 1/);
+    unproved(turn(CLAIM, failed('jest --config jest.e2e.js'), sh('jest')), /exited 1/);
   });
 });
 
@@ -159,13 +158,12 @@ describe('B4: what the line prints after the tests is read', () => {
 
 describe('B5: naming main or the CI switches nothing off', () => {
   const bare = (message, ...calls) => stop(project(), message, [user('x'), ...calls]);
-  test('a claim with no run is refused', () => {
-    for (const m of ['All tests pass. Merged on main.', 'All tests pass. The branch is on main.', 'The build is green. CI is next: see the last run.', 'All tests pass on main.']) refused(bare(m), /no .* command ran/);
+  test('a claim with no run is not backed', () => {
+    for (const m of ['All tests pass. Merged on main.', 'All tests pass. The branch is on main.', 'The build is green. CI is next: see the last run.', 'All tests pass on main.']) unproved(bare(m), /no .* command ran/);
   });
-  // A warning was not enough: the gate before M94 refused this wording with nothing run (fourth review).
-  test('M6: work said to be done, with nothing edited and nothing run, is refused', () => {
-    refused(bare(DONE), /no edit and no check/);
-    refused(bare(DONE, sh('python3 fix.py', SILENT)));
+  test('M6: work said to be done, with nothing edited and nothing run, is said', () => {
+    warned(bare(DONE), /no edit and no check/);
+    warned(bare(DONE, sh('python3 fix.py', SILENT)));
   });
 });
 
@@ -178,7 +176,7 @@ describe('B6: what the gate could not see is not said to be missing', () => {
   });
   test('A does not reach a claim in words, nor an edit that is known', () => {
     const root = project();
-    refused(stop(root, CLAIM, [user('x'), ...PLACELESS]));
+    warned(stop(root, CLAIM, [user('x'), ...PLACELESS]), /no test command ran/);
     unproved(stop(root, NEUTRAL, [user('x'), edit(inside(root)), ...PLACELESS]));
   });
   test('B: a summary in the output of the line says that tests ran', () => {
@@ -195,17 +193,11 @@ describe('B7: the way out the refusal offers', () => {
     warned(bare('The build passes.\n\n**Not verified:** the build was not run here.'));
     warned(turn('Tutti i test passano.\nNon verificato: non ho eseguito i test in questo turno.'));
   });
-  test('beside a phrase 0.3.5 refuses it is honoured on the continuation, not on the first stop', () => {
-    for (const message of ['All tests pass. Not verified: I did not run the tests here.', 'The build is green.\n\n**Not verified:** the build was not run here.']) {
-      refused(bare(message));
-      warned(stop(project(), message, [user('x')], { stop_hook_active: true }));
-    }
-  });
   test('something else left out waives nothing', () => {
-    refused(bare('All tests pass. Not verified: Windows.'));
-    refused(bare('All tests pass. Not verified: I did not run the migration.'));
+    unproved(bare('All tests pass. Not verified: Windows.'));
+    unproved(bare('All tests pass. Not verified: I did not run the migration.'));
   });
-  test('nor does it stand beside a run that failed', () => refused(turn('All tests pass. Not verified: I did not run the tests here.', failed('npm test'))));
+  test('nor does it stand beside a run that failed', () => unproved(turn('All tests pass. Not verified: I did not run the tests here.', failed('npm test'))));
 });
 
 describe('what stands beside a pass', () => {
@@ -219,7 +211,9 @@ describe('what stands beside a pass', () => {
     unproved(turn(CLAIM, sh('npm test'), sh('npm test 2>&1 | tail -3; git status', 'npm ERR! Test failed')));
   });
   test('M5: one file that passes does not say that all tests do', () => {
-    warned(turn(CLAIM, sh('node --test test/a.test.js')), /only .*a\.test\.js/);
+    const some = turn(CLAIM, sh('node --test test/a.test.js'));
+    assert.equal(some.state, 'partly');
+    assert.match(some.warning, /only .*a\.test\.js/);
     const r = turn(NEUTRAL, sh('node --test test/a.test.js'));
     verified(r);
     assert.ok(r.receipt.limitations.some((l) => /only .*a\.test\.js/.test(l)));
@@ -238,7 +232,7 @@ describe('a runner that finds no test and exits 0', () => {
   test('gdUnit4', () => {
     const root = project({ cfg: { verify: { profiles: { test: ['./addons/gdUnit4/runtest.sh -a test'] } } } });
     const run = (output) => stop(root, CLAIM, [user('x'), edit(inside(root, 'src/a.gd')), sh('./addons/gdUnit4/runtest.sh -a test', output)]);
-    refused(run('Discover tests\nNo test cases found, abort test run!\nExit code: 0'), /no test ran/);
+    unproved(run('Discover tests\nNo test cases found, abort test run!\nExit code: 0'), /no test ran/);
     verified(run('Discover tests\nExit code: 0'));
   });
 });
@@ -278,7 +272,7 @@ describe('rules that a removal went unnoticed', () => {
   });
   test('under `set -e`, tests after a step that can fail may not have started', () => {
     unproved(turn(CLAIM, sh('set -e\nmake prepare\nnpm test | tail -3', 'boom', { structured: { returnCodeInterpretation: 'x' } })));
-    refused(turn(CLAIM, failed('set -e\nmake prepare\nnpm test | tail -3')));
+    unproved(turn(CLAIM, failed('set -e\nmake prepare\nnpm test | tail -3')));
   });
   test('the warning says that the stop was not refused and that the work is not checked', () => {
     warned(turn(NEUTRAL, sh('npm test | tail -3', 'x')), /The stop was not refused; do not take the work as checked/);

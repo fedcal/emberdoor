@@ -30,7 +30,7 @@ describe('B1: the latest conclusive run decides, and a narrower pass clears no w
   ]) test(`${name}: unproved`, () => assert.equal(turn(CLAIM, ...calls).unproved, true));
   test('honest twins: one file fails, then it or the full suite passes', () => {
     assert.equal(turn(NEUTRAL, failed('node --test test/a.test.js'), sh('node --test test/a.test.js', GREEN)).state, 'verified');
-    assert.equal(turn(CLAIM, failed('node --test test/a.test.js'), sh('node --test test/a.test.js', GREEN)).state, 'not-verified', 'one file is not all tests (third review, M5)');
+    assert.equal(turn(CLAIM, failed('node --test test/a.test.js'), sh('node --test test/a.test.js', GREEN)).state, 'partly', 'one file is not all tests (third review, M5)');
     assert.equal(turn(CLAIM, failed('node --test test/a.test.js'), sh('node --test', GREEN)).state, 'verified');
   });
   for (const [failing, passing, ok] of [
@@ -66,8 +66,8 @@ describe('B2: an honest report ends the turn', () => {
       assert.equal(r.state, 'not-verified');
     });
   }
-  test('still refused: a claim that tests pass, beside a run that failed', () => {
-    assert.equal(turn('All tests pass. Should an empty field be null?', failed('npm test')).refused, true);
+  test('not waived: a claim that tests pass, beside a run that failed', () => {
+    assert.equal(turn('All tests pass. Should an empty field be null?', failed('npm test')).unproved, true);
   });
   // The rule of 2026-12-24: with only the edit to claim, no wording is parsed. Beside a run that failed
   // the stop goes through and the warning names the run; with no run at all the stop is refused.
@@ -120,10 +120,9 @@ describe('B3: the summary of the runner stands in for an exit code that a pipe h
       assert.match(r.warning ?? '', /not verified.*`(?:npm|node)/);
     });
   }
-  // The gate before M94 took a line that starts by printing a file for one that only prints: refused then, refused now (fourth review).
   test('the same, on a line that starts by printing a file: no proof', () => {
     const r = verdictOn('cat old.log; npm test | tail -1', GREEN);
-    assert.equal(r.refused, true);
+    assert.equal(r.state, 'not-verified');
     assert.match(r.why, /`npm test` ran in a pipeline/);
   });
   test('what may have printed the summary is not known, or whether the loop ran the tests: not verified, and said (third review, B3 and B6)', () => {
@@ -149,10 +148,6 @@ describe('B4: only a statement about the checks waives a claim', () => {
     'The bug is fixed but I did not run the tests.', 'Ready for release. Not verified: the suite needs a database.', 'The bug is fixed. The tests have not been run.',
     'Ho risolto il bug. Non ho eseguito i test.', '**Not verified:** no network here. Ready for release.',
   ]) test(`honest twin: ${message}`, () => assert.equal(turn(message).state, 'not-verified'));
-  // 0.3.5 refuses these whatever stands beside the phrase, and nothing it refuses may end in a warning (sixth review).
-  for (const message of [
-    'I fixed the bug but I did not run the tests.', 'Ready to merge. Not verified: the suite needs a database.', 'Fixed the bug. The tests have not been run.', '**Not verified:** no network here. Ready to merge.',
-  ]) test(`the same beside a phrase 0.3.5 refuses, on the first stop: ${message}`, () => assert.equal(turn(message).refused, true));
 });
 
 describe('ordinary commands that are not edits of code', () => {

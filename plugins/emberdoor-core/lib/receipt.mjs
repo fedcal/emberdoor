@@ -14,7 +14,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { paths } from './emberdoor.mjs';
 
-export const RECEIPT_STATES = Object.freeze(['completed', 'verified', 'accepted', 'blocked', 'not-verified']);
+export const RECEIPT_STATES = Object.freeze(['completed', 'verified', 'partly', 'accepted', 'blocked', 'not-verified']);
 /** The gate refuses a stop at most this many times in one turn. */
 export const MAX_BLOCKS = 2;
 const DONE = new Set(['verified', 'accepted']);
@@ -34,11 +34,11 @@ export function receiptProblems(r) {
   const hasReason = typeof r.reason === 'string' && r.reason.trim() !== '';
   if (r.state === 'blocked' && !hasReason) problems.push('#/reason: a blocked receipt says why it was blocked');
   if (r.state !== 'blocked' && r.reason !== null && r.reason !== undefined) problems.push('#/reason: only a blocked receipt carries a reason');
-  if (r.state === 'not-verified' && !limitations.length) problems.push('#/limitations: a not-verified receipt says what was not verified');
+  if (['not-verified', 'partly'].includes(r.state) && !limitations.length) problems.push(`#/limitations: a ${r.state} receipt says what was not verified`);
   const named = typeof r.acceptedBy === 'string' && r.acceptedBy.trim() !== '';
   if (r.state === 'accepted' && !named) problems.push('#/acceptedBy: an accepted receipt names who accepted it');
   if (r.state !== 'accepted' && r.acceptedBy !== null && r.acceptedBy !== undefined) problems.push('#/acceptedBy: only an accepted receipt names an acceptor');
-  if (DONE.has(r.state)) {
+  if (DONE.has(r.state) || r.state === 'partly') {
     const backed = commands.some((c) => (c.exitCode === 0 || c.provedBy === 'output') && c.startedAfterLastEdit === true && (!requires.length || c.kind === 'check' || requires.includes(c.kind)));
     if (!backed) problems.push(`#/commands: a ${r.state} receipt needs a command of a required kind (${requires.join(', ') || 'any'}) that exited 0 after the last edit`);
     if (list(acceptance.unmet).length) problems.push(`#/acceptance/unmet: a ${r.state} receipt has no unmet criterion (${list(acceptance.unmet).join(', ')})`);

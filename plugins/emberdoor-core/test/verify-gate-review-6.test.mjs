@@ -38,12 +38,9 @@ describe('1: an exit code of 0 is not enough when no test is in sight', () => {
       doubted(turn(NEUTRAL, ['src/a.js'], [sh(command, output)]), /shows no test that ran/);
     });
   }
-  test('a runner with no word about tests: refused under a claim, as the gate before M94 did, and doubted without one', () => {
+  test('a runner with no word about tests: doubted, with a claim and without one', () => {
     for (const output of [SILENT, 'INFO: Build completed successfully']) {
-      const r = turn(CLAIM, ['src/a.c'], [sh('bazel test //...', output)]);
-      assert.equal(r.refused, true);
-      assert.match(r.why, /shows no test that ran/);
-      doubted(turn(NEUTRAL, ['src/a.c'], [sh('bazel test //...', output)]), /shows no test that ran/);
+      for (const message of [CLAIM, NEUTRAL]) doubted(turn(message, ['src/a.c'], [sh('bazel test //...', output)]), /shows no test that ran/);
     }
   });
   for (const [name, command, output] of [
@@ -62,10 +59,10 @@ describe('1: an exit code of 0 is not enough when no test is in sight', () => {
     assert.equal(turn(CLAIM, ['src/a.js'], [sh('npm test', GREEN), sh('make test', '4 tests passed, 1 failed')]).unproved, true);
     doubted(turn(CLAIM, ['src/a.js'], [sh('npm test', GREEN), sh('make test', '2 failed to connect')]), /`make test` exited 0 and its output speaks of a failure/);
   });
-  test('the exit code is still recorded, and a failure is still refused', () => {
+  test('the exit code is still recorded, and a failure is still a failure', () => {
     const r = turn(CLAIM, ['src/a.js'], [sh('npm test', BANNER)]);
     assert.equal(r.receipt.commands.find((c) => c.kind === 'test').exitCode, 0);
-    assert.equal(turn(CLAIM, ['src/a.js'], [failed('npm test')]).refused, true);
+    assert.equal(turn(CLAIM, ['src/a.js'], [failed('npm test')]).unproved, true);
   });
 });
 

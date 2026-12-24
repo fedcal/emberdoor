@@ -621,11 +621,6 @@
     },
     {
       "finding": "H3",
-      "command": "pytest",
-      "output": "a log line: 2 failed to connect, retrying\n==== 3 passed in 0.12s ===="
-    },
-    {
-      "finding": "H3",
       "command": "cargo test --no-fail-fast",
       "output": "test result: ok. 12 passed; 0 failed; 0 ignored\n\n   Doc-tests app\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored"
     },

@@ -106,7 +106,7 @@ describe('case 4 needs a command that started and shows no failure', () => {
     twin();
   });
   test('the line ended with an error: a claim is unproved, an edit alone is warned about', () => {
-    assert.equal(turn(CLAIM, failed('npm test; npm run build')).refused, true);
+    assert.equal(turn(CLAIM, failed('npm test; npm run build')).unproved, true);
     warned(turn(NEUTRAL, failed('npm test; npm run build')), 'npm test');
   });
   test('still running in the background is not a result that cannot be read: unproved, filter or not', () => {
@@ -121,21 +121,18 @@ describe('case 4 needs a command that started and shows no failure', () => {
 });
 
 describe('a runner started directly is a started test command', () => {
-  // `knownBefore`: the gate before M94 read the command as a test. The others it refused, and a result nobody can read does not change that.
-  for (const [command, knownBefore] of [['jest', false], ['vitest run', false], ['playwright test', false], ['pnpm vitest', false], ['yarn jest', false], ['npx jest', true], ['pnpm exec playwright test', true], ['yarn playwright test', true]]) {
+  for (const command of ['jest', 'vitest run', 'playwright test', 'pnpm vitest', 'yarn jest', 'npx jest', 'pnpm exec playwright test', 'yarn playwright test']) {
     test(command, () => {
       assert.equal(turn(CLAIM, sh(command)).state, 'verified', 'its own exit code, and a count of tests');
       assert.notEqual(turn(CLAIM, sh(command, SILENT)).state, 'verified', 'no word of a test');
-      warned(turn(NEUTRAL, sh(`${command} | tail -3`, 'ok')), command);
-      if (knownBefore) warned(turn(CLAIM, sh(`${command} | tail -3`, 'ok')), command);
-      else assert.equal(turn(CLAIM, sh(`${command} | tail -3`, 'ok')).refused, true);
+      for (const message of [NEUTRAL, CLAIM]) warned(turn(message, sh(`${command} | tail -3`, 'ok')), command);
       const r = turn(CLAIM, failed(command));
-      assert.equal(r.refused, true);
+      assert.equal(r.unproved, true);
       assert.ok(r.why.includes(`\`${command}\` exited 1`), r.why);
     });
   }
   test('a command of the same tool that runs no test is not one', () => {
-    for (const command of ['jest --listTests', 'playwright install', 'yarn jest --version']) assert.equal(turn(CLAIM, sh(command, 'ok')).refused, true, command);
+    for (const command of ['jest --listTests', 'playwright install', 'yarn jest --version']) assert.equal(turn(CLAIM, sh(command, 'ok')).unproved, true, command);
   });
 });
 
@@ -171,7 +168,7 @@ describe('case 5 and case 2: a standing failure', () => {
   test('with only the edit to claim: not blocked, and the warning names the failing run', () => {
     warned(turn(NEUTRAL, failed('npm test')), 'npm test', /exited 1/);
     warned(turn(NEUTRAL, sh('npm test 2>&1 | tail -20', RED)), 'npm test', /fail/);
-    assert.equal(turn(CLAIM, failed('npm test')).refused, true, 'the same failure under a claim');
+    assert.equal(turn(CLAIM, failed('npm test')).unproved, true, 'the same failure under a claim');
   });
   test('explicit is read kind by kind: a clean lint does not make the edit claim that tests pass', () => {
     const r = turn('Lint is clean.', failed('npm test'), sh('npm run lint'));
@@ -182,7 +179,6 @@ describe('case 5 and case 2: a standing failure', () => {
   });
   test('a reported failure is honest only beside a run that failed after the last edit', () => {
     const says = 'The bug is fixed. Two tests still fail.';
-    assert.equal(turn('I fixed the bug. Two tests still fail.', failed('npm test')).refused, true, 'a phrase 0.3.5 refuses');
     warned(turn(says, failed('npm test')), 'npm test', /exited 1/);
     assert.equal(turn(says).unproved, true, 'nothing ran');
     const root = project();
@@ -198,9 +194,8 @@ describe('case 3: nothing of the kind started, whatever the wording', () => {
     });
   }
   test('"did not run" waives the claim only when the checks are what did not run', () => {
-    assert.equal(turn(`${DONE} I did not run the migration.`).refused, true);
-    assert.equal(turn(`${DONE} We have not executed the import job on the old data.`).refused, true);
-    assert.equal(turn(`${DONE} I did not run the tests.`).refused, true, 'a phrase 0.3.5 refuses, on the first stop');
+    assert.equal(turn(`${DONE} I did not run the migration.`).unproved, true);
+    assert.equal(turn(`${DONE} We have not executed the import job on the old data.`).unproved, true);
     const r = turn('The bug is fixed. I did not run the tests.');
     assert.equal(r.state, 'not-verified');
     assert.match(r.warning ?? '', /no test command ran/, 'and the person is told what is missing');
@@ -247,7 +242,7 @@ describe('case 1: a complete summary is the result, unless something else on the
   for (const [name, line] of CREDITED) {
     test(`verified, ${name}: ${line.replace(/\n/g, ' ')}`, () => {
       const r = turn(CLAIM, sh(line, GREEN));
-      assert.equal(r.state, 'verified', r.reason ?? r.warning ?? '');
+      assert.equal(r.backed, true, r.reason ?? r.warning ?? '');
       assert.equal(r.receipt.commands.find((c) => c.kind === 'test').provedBy, 'output');
     });
   }
@@ -261,10 +256,8 @@ describe('case 1: a complete summary is the result, unless something else on the
     ['a second test run', 'npm test | tail -9; npm run test:e2e | tail -9'], ['a filter that rewrites', 'npm test 2>&1 | sed s/1/0/'],
   ];
   for (const [name, line] of PRINTS) test(`not verified, ${name} can print it: ${line}`, () => warned(turn(CLAIM, sh(line, GREEN)), 'npm'));
-  test('a file printed before it can print it too: doubted, and refused under a claim as before M94', () => {
-    const line = 'cat old.log; npm test | tail -1';
-    warned(turn(NEUTRAL, sh(line, GREEN)), 'npm');
-    assert.equal(turn(CLAIM, sh(line, GREEN)).refused, true);
+  test('a file printed before it can print it too: doubted', () => {
+    for (const message of [NEUTRAL, CLAIM]) warned(turn(message, sh('cat old.log; npm test | tail -1', GREEN)), 'npm');
   });
   for (const [name, after_] of [
     ['yarn', 'error Command failed with exit code 1.'], ['a linter in the same script', '/p/src/a.js\n  1:1  error  no-undef\n\n✖ 1 problem (1 error, 0 warnings)'],

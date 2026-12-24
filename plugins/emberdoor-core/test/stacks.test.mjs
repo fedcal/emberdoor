@@ -243,7 +243,7 @@ describe('emberdoor doctor: verify profile reports a state, it does not fail on 
     const check = verifyProfileCheck(project({ 'notes.txt': 'no manifest here\n' }), {});
     assert.equal(check.status, 'note');
     assert.match(check.label, /^verify profile: not detected/);
-    assert.match(check.label, /warned about .*only a phrase such as "all tests pass" is refused/);
+    assert.match(check.label, /recorded as `completed`, never as `verified`; only a phrase such as "all tests pass" is refused/);
     assert.match(check.detail, /verify.*profiles/);
   });
 

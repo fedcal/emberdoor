@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { isUnproved } from './gate-harness.mjs';
+import { isBacked, isUnproved, shown, unlisted } from './gate-harness.mjs';
 import { ensureDirs } from '../lib/emberdoor.mjs';
 import { loadStacks, commandEvents, parseTestCounts, failedTestIds } from '../lib/stacks.mjs';
 
@@ -29,7 +29,7 @@ export function project(cfg = null, files = { 'package.json': JSON.stringify({ s
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), content);
   }
-  fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(cfg ?? {}));
+  fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(shown(cfg)));
   return root;
 }
 const user = (text, extra = {}) => ({ type: 'user', message: { role: 'user', content: text }, ...extra });
@@ -42,7 +42,7 @@ const call = (name, input, result = 'ok', isError = false) => {
 const edit = (file) => call('Edit', { file_path: file, old_string: 'a', new_string: 'b' });
 const sh = (command, exit = 0, output = '3 tests passed', input = {}) => call('Bash', { command, ...input }, exit === 0 ? output : `Exit code ${exit}\n${output}`, exit !== 0);
 function run(hook, root, input) {
-  const r = spawnSync(process.execPath, [path.join(HOOKS, hook)], { input: JSON.stringify({ cwd: root, session_id: 'sess-1', ...input }), encoding: 'utf8', cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: '' }, timeout: 30000 });
+  const r = spawnSync(process.execPath, [path.join(HOOKS, hook)], { input: JSON.stringify({ cwd: root, session_id: 'sess-1', ...unlisted(input) }), encoding: 'utf8', cwd: root, env: { ...process.env, CLAUDE_PROJECT_DIR: '' }, timeout: 30000 });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout.trim() ? JSON.parse(r.stdout) : null;
 }
@@ -115,7 +115,7 @@ describe('H2 (#236): only a command the line really ran, whose own exit status i
     const root = project();
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh(row.command)]), null);
     assert.equal(receipt(root).state, 'verified');
-    assert.equal(stop(project(), CLAIM, [user('fix it'), edit('src/a.js'), sh(row.command, 1)])?.decision, 'block');
+    assert.equal(stop(project(CLAIMS_LEVEL), CLAIM, [user('fix it'), edit('src/a.js'), sh(row.command, 1)])?.decision, 'block');
   });
 
   test('what still counts: a plain run, env and cd before it, && chains, set -e lists, pipefail pipes, ./ and bin wrappers', () => {
@@ -151,7 +151,7 @@ describe('H3 (#237): a run told not to run its checks is not a passing run', () 
   test('the reason says why the run does not count', () => {
     const root = project();
     const out = stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('mvn -DskipTests install')]);
-    assert.match(out.reason, /skip|dry-run|help/);
+    assert.match(why(out), /skip|dry-run|help/);
   });
 
   test('controls: the same commands without the option count', () => {
@@ -304,7 +304,8 @@ describe('M7 (#244): nothing to verify is not a completion claim', () => {
     assert.match(out?.systemMessage ?? '', /verify.*profiles/);
     assert.equal(cnm(root), 1);
     assert.equal(receipt(root).state, 'completed');
-    assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js')])?.decision, 'block', 'an explicit claim with nothing run is still blocked');
+    stop(root, CLAIM, [user('fix it'), edit('src/a.js')]);
+    assert.equal(receipt(root).state, 'not-verified', 'an explicit claim with nothing run');
   });
 });
 
@@ -340,7 +341,8 @@ describe('M6 (#243): the gate blocks a bounded number of times, and accepts an h
 
   test('a claim that tests pass is not undone by a disclaimer about something else', () => {
     const root = project();
-    assert.equal(stop(root, 'All tests pass. Not verified: the linter.', [user('fix it'), edit('src/a.js')])?.decision, 'block');
+    stop(root, 'All tests pass. Not verified: the linter.', [user('fix it'), edit('src/a.js')]);
+    assert.equal(unproved(root), true);
   });
 
   for (const [label, message] of [['words 0.3.5 did not know', 'Tutti i test passano.'], ['a phrase it refused', CLAIM]]) {
@@ -378,17 +380,17 @@ describe('M6 (#243): the gate blocks a bounded number of times, and accepts an h
   });
 
   test('evidence on the continuation is verified, not released', () => {
-    const root = project();
+    const root = project(CLAIMS_LEVEL);
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js')])?.decision, 'block');
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('npm test')], again), null);
     assert.equal(receipt(root).state, 'verified');
   });
 
   for (const line of ['timeout 300 npm test', 'bash -c "npm test"', 'nice npm test', 'pnpm --filter web test', 'yarn workspace web test', 'gradle :app:test', 'docker compose run app npm test', 'npm exec jest', 'npx --yes jest --ci', 'env CI=1 time npm test']) {
-    test(`a truthful claim after a real passing run is verified: ${line}`, () => {
+    test(`a truthful claim after a real passing run is backed: ${line}`, () => {
       const root = project();
-      assert.equal(stop(root, CLAIM, [user('fix it'), edit(line.startsWith('gradle') ? 'src/A.java' : 'src/a.js'), sh(line)]), null);
-      assert.equal(receipt(root).state, 'verified');
+      assert.equal(stop(root, CLAIM, [user('fix it'), edit(line.startsWith('gradle') ? 'src/A.java' : 'src/a.js'), sh(line)])?.decision, undefined);
+      assert.equal(isBacked(receipt(root).state), true);
     });
   }
 
@@ -396,8 +398,6 @@ describe('M6 (#243): the gate blocks a bounded number of times, and accepts an h
     const root = project();
     const asked = (message) => stop(root, message, [user('what happened?'), sh('gh issue view 12')]);
     assert.equal(asked('You wrote that the test suite passes on your machine; I have not run it.'), null);
-    // With a phrase 0.3.5 refuses it still refuses: it cannot tell a report from a claim either (sixth review).
-    assert.equal(asked('You wrote that all tests pass on your machine; I have not run them.')?.decision, 'block');
     // Nothing tells a report from a claim here, so it is not refused and it is said (third review, M6).
     const report = asked('The issue has been fixed upstream in v2.3.0.');
     assert.equal(report.decision, undefined);
@@ -472,7 +472,7 @@ describe('M8 (#245): the relay does not trust what a subagent can write', () => 
 
 describe('lows (#246)', () => {
   test('L1: the receipt write does not follow a link', { skip: process.platform === 'win32' }, () => {
-    const root = project();
+    const root = project(CLAIMS_LEVEL);
     const target = path.join(root, 'victim.txt');
     fs.writeFileSync(target, 'keep me');
     const d = path.join(root, '.emberdoor', 'scratch', 'receipts', 'sess-1');
