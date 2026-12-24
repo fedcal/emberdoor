@@ -3,7 +3,7 @@ title: Aggirare o disattivare un gate
 description: "Consentire un solo comando, percorso o scrittura bloccati con un override a scadenza, o spegnere un gate con la sua impostazione, e cosa resta non protetto."
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Usa questa pagina quando un gate di Foundry ha bloccato qualcosa che ti serve. Scegli l'opzione più
@@ -23,8 +23,8 @@ passa come richiesta una Edit su questi file.
 | Consentire scritture su un percorso protetto | id di override `protected-path`, oppure togli il glob da `protectedPaths` |
 | Consentire la prima scrittura su un file mai letto nella sessione | id di override `read-before-write`, oppure `readBeforeWrite: false` |
 | Smettere di cercare segreti | `secretScan: false` (non esiste override) |
-| Smettere il controllo delle dichiarazioni di completamento | `verifyOnStop: false` (non esiste override) |
-| Consentire ritorni più grandi dai subagent | alza `handoffSummaryTokenBudget` (default `300`) |
+| Disattivare il controllo delle dichiarazioni di completamento | `verifyOnStop: false` (non esiste override) |
+| Consentire ritorni più grandi dai subagenti | alza `handoffSummaryTokenBudget` (default `300`) |
 | Spegnere il gate dei connettori | `connectors.gate: false` |
 | Trasformare i rifiuti Bash in richieste | `enforcement: "warn"` |
 | Spegnere i gate | `enforcement: "off"` |
@@ -36,7 +36,7 @@ Gli id sovrascrivibili sono otto delle nove regole Bash (`rm-recursive-force`,
 `curl-pipe-shell`, `history-rewrite`) più `protected-path` e `read-before-write`. La nona,
 `foundry-config-write`, non ha override: protegge lo stesso `overrides.json`, quindi una voce che
 la nomina non ha alcun effetto. Il rilevamento dei
-segreti, il controllo di completamento, il firewall dei subagent e il gate dei connettori non hanno
+segreti, il controllo di completamento, il firewall dei subagenti e il gate dei connettori non hanno
 un id di override.
 
 1. Apri `.foundry/overrides.json` nel tuo editor. Crealo se non esiste.
@@ -65,24 +65,25 @@ Modifica `.foundry/config.json`. Un valore del tipo sbagliato viene ignorato con
 
 | Chiave | Tipo | Default | Effetto |
 |---|---|---|---|
-| `enforcement` | `"gate"`, `"warn"`, `"off"` | `"gate"` | `warn` trasforma i rifiuti delle regole Bash in richieste; nega comunque le scritture di segreti e non tocca il controllo di completamento né il firewall. `off` disattiva le regole Bash, il gate di scrittura (segreti, percorsi protetti, read-before-write), il controllo di completamento, il firewall dei subagent e il gate dei connettori. |
+| `enforcement` | `"gate"`, `"warn"`, `"off"` | `"gate"` | `warn` trasforma i rifiuti delle regole Bash in richieste; nega comunque le scritture di segreti e non tocca il controllo di completamento né il firewall. `off` disattiva le regole Bash, il gate di scrittura (segreti, percorsi protetti, read-before-write), il controllo di completamento, il firewall dei subagenti e il gate dei connettori. |
 | `secretScan` | booleano | `true` | `false` spegne ogni rilevatore di segreti. |
 | `verifyOnStop` | booleano | `true` | `false` spegne il controllo delle dichiarazioni di completamento. |
 | `readBeforeWrite` | booleano | `true` | `false` spegne l'escalation read-before-write. |
 | `protectedPaths` | array di glob | circa 40 glob integrati | Sostituisce la lista. Un profilo può aggiungere ma mai rimuovere i default. |
-| `handoffSummaryTokenBudget` | numero positivo | `300` | Una risposta di subagent oltre tre volte questo valore viene rifiutata. |
+| `handoffSummaryTokenBudget` | numero positivo | `300` | Una risposta di un subagente oltre tre volte questo valore viene rifiutata. |
 | `connectors.gate` | booleano | attivo se assente | `false` spegne il gate dei connettori. |
-| `lateralStrike` | `"off"`, `"warn"`, `"block"` | `"off"` | Modalità dello strike check. |
+| `lateralStrike` | `"off"`, `"warn"`, `"block"` | `"off"` | Modalità dello strike check. Agisce solo con `lateral.enabled: true`, ed `enforcement: "off"` non lo spegne. |
 
 ## Che cosa resta non protetto
 
 - Un override o `off` fa cessare i controlli sul pattern corrispondente. Erano comunque corrispondenze
   di pattern sul testo del comando; vedi [Limiti](/foundry/it/start/limits/).
-- `enforcement: "off"` silenzia anche il firewall dei subagent e il gate dei connettori, cosa che il
+- `enforcement: "off"` silenzia anche il firewall dei subagenti e il gate dei connettori, cosa che il
   nome "enforcement" non lascia prevedere.
 - `secretScan: false` toglie l'unico controllo sulle credenziali in Write ed Edit.
 
 ## Verifica
 
-Esegui `foundry doctor`. Esce con `0` quando nessun override è scaduto e ogni impostazione ha il tipo
-giusto.
+Esegui `foundry doctor`. Controlla che `no expired gate overrides still in the file` e
+`every setting in config.json has the right type` passino; esce con `0` solo quando passa ogni
+controllo.

@@ -52,6 +52,18 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
+  silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
+  private repository can attest, and without it provenance is reported as NOT PROVEN; where no
+  required reviewer is enforced, production needs a manual start of `deploy` with the digest typed
+  in `confirm-digest`, and a call from another workflow is refused; `deploy-staging` now grants the
+  permissions the called workflow asks for, and `sbom` and `scan` the ones GitHub documents.
+  Verification requires `release.yml` as the signer. Checked by tests on the templates and their
+  scripts; never run on GitHub.
+- **The Node and Angular pipeline says how one build serves every environment** (#316): the build
+  is packed into one file with a digest, and `runtime-settings.md` shows settings read at start,
+  what a browser must never get, and a step that refuses in production a build acceptance is not
+  running. That step is shown, not run by any template, so #316 stays open. Never run on GitHub.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

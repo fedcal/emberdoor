@@ -31,7 +31,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 | Se la domanda è… | Usa | Non |
 |---|---|---|
-| chi sono gli utenti, il flusso incumbent, i termini del dominio, come il software qui è già fallito | `domain-researcher` (`fact.v1` di tipo `domain` e `glossary`) | `tech-scout` (non analizza i prezzi dei concorrenti) |
+| chi sono gli utenti, il flusso di lavoro attuale, i termini del dominio, come il software qui è già fallito | `domain-researcher` (`fact.v1` di tipo `domain` e `glossary`) | `tech-scout` (non analizza i prezzi dei concorrenti) |
 | quale tecnologia, con licenza, segnali di manutenzione, costo di uscita | `tech-scout` (`adr.v1`) | `domain-researcher`; non usarlo per un formatter o per qualsiasi scelta reversibile in un pomeriggio |
 | questa singola affermazione è vera | `evidence-verifier` (restituisce `refuted` quando l'affermazione non si può stabilire) | qualunque agente su un intero documento |
 | come organizzare, assegnare e proteggere con gate la documentazione | `docs-architect` (`review.v1` per un audit, `plan.v1` per un bootstrap) | `technical-writer` |
@@ -97,7 +97,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 Output: un `review.v1` con `dimension: documentation-system` in `.foundry/blackboard/<wave>/docs-architect.json`, un `finding.v1` per ogni controllo fallito, ciascuno con un `failureScenario` che descrive un lettore reale davanti alla lacuna. `verdict` è `block` se fallisce un controllo `critical`. La skill valida con `contract_validate` e risponde in al massimo 300 token. `--bootstrap` invece emette un `plan.v1` ordinato con responsabili e gate CI per primi, struttura per seconda, contenuto per ultimo, con ogni `gate` che è un comando con un exit code atteso.
 
-Per controllare soltanto i sorgenti Markdown, esegui lo script incluso nella skill. `node ${CLAUDE_SKILL_DIR}/scripts/doc-consistency.mjs docs` segnala link relativi e ancore interrotti, file che nessun indice raggiunge, ID definiti due volte, intervalli di ID che un indice non copre più e termini ritirati da una decisione. Gli ultimi tre controlli richiedono `.foundry/doc-consistency.json`. Esce con 0 se è tutto pulito, 1 se trova un errore e 2 se non ha potuto misurare.
+Per controllare soltanto i sorgenti Markdown, esegui lo script incluso nella skill, `skills/docs-site/scripts/doc-consistency.mjs` nella directory del plugin, con la cartella della documentazione come argomento (`node <percorso dello script> docs`). Lo script segnala link relativi e ancore interrotti, file che nessun indice raggiunge, ID definiti due volte, intervalli di ID che un indice non copre più e termini ritirati da una decisione. Gli ultimi tre controlli richiedono `.foundry/doc-consistency.json`. Esce con 0 se è tutto pulito, 1 se trova un errore e 2 se non ha potuto misurare.
 
 ## Esempio 2: scegliere una coda di messaggi
 
@@ -125,7 +125,7 @@ Questo plugin non registra hook.
 
 ## Hook e gate che toccano il lavoro di questo plugin
 
-Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla ogni file `adr.v1`, `review.v1` e `fact.v1` in `.foundry/blackboard/`; `subagent-firewall` nega una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300), ed è per questo che queste skill limitano da sole le risposte a 300 token; `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`, come un workflow CI.
+Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla ogni file `adr.v1`, `review.v1` e `fact.v1` in `.foundry/blackboard/`; `subagent-firewall` rifiuta una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300), ed è per questo che queste skill limitano da sole le risposte a 300 token; `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`, come un workflow CI.
 
 ## Configurazione
 
@@ -133,8 +133,8 @@ Nessuna chiave è specifica di questo plugin. Segue `enforcement`, `protectedPat
 
 ## Limiti
 
-- La ricerca web dipende dagli strumenti della sessione. Senza accesso al web gli agenti lavorano dal repository e lo dichiarano invece di inventare fonti.
-- `evidence-verifier` verifica una affermazione alla volta; non è un revisore di documenti, un auditor di codice o un controllo di stile. Restituisce `refuted` per un'affermazione non verificabile, quindi a volte respinge qualcosa di vero.
+- Ogni agente di questo plugin ha `WebSearch` e `WebFetch` e cita ciò che usa; che funzionino dipende dalla sessione. Senza accesso al web gli agenti lavorano dal repository e lo dichiarano invece di inventare fonti.
+- `evidence-verifier` verifica un'affermazione alla volta; non è un revisore di documenti, un auditor di codice o un controllo di stile. Restituisce `refuted` per un'affermazione non verificabile, quindi a volte respinge qualcosa di vero.
 - `docs-architect` non scrive prosa e `technical-writer` non decide struttura, navigazione o responsabili.
 - `tech-scout` non sceglie un formatter né una utility di un solo file.
 - `domain-researcher` non fa analisi dei prezzi dei concorrenti, selezione tecnologica o ricerca di usabilità su un prodotto esistente.

@@ -3,7 +3,7 @@ title: Contributing
 description: The quality bar for a Foundry asset and the three checks to run locally before opening a pull request.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Contributions are welcome. Two documents govern them:
@@ -80,14 +80,11 @@ identical filenames and `sidebar.order`; only the content is translated.
 
 ## Issue templates
 
-The repository ships four intake paths under `.github/ISSUE_TEMPLATE/`: a bug report, an asset
-proposal, a jurisdiction pack proposal, and a config that routes anything else.
+The repository ships seven files under `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (an asset proposal), `jurisdiction.yml` (a jurisdiction pack proposal), `docs-wrong.yml` and `docs-missing.yml` (documentation), `tester-feedback.yml` (feedback from someone trying Foundry) and `config.yml`, which routes anything else.
 
 Use the jurisdiction template for a compliance pack: it asks, per control, whether the citation was
 confirmed against an official text — which is the question that decides whether
 `unverifiedCitation` stays `true`.
-
-The repository ships five files under `.github/ISSUE_TEMPLATE/`: `bug.yml`, `asset.yml` (an asset proposal), `jurisdiction.yml` (a jurisdiction pack proposal), `tester-feedback.yml` (feedback from someone trying Foundry) and `config.yml`, which routes anything else.
 
 Expected exit codes of the three local checks: `node scripts/validate-assets.mjs` exits `0` when clean (warnings, including Italian markers, still exit `0`; only `--strict` fails on them) and non-zero on an error; `node --test` exits `0` when every test passes and `1` otherwise; `npm run build` exits `0` and prints `Complete`. `npm run gen:check` and `npm run check:links` exit `1` on drift or a broken link.
 

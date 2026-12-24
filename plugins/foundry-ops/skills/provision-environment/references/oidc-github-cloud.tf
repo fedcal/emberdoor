@@ -5,6 +5,8 @@
 #
 # The `sub` claim is the control:
 #   repo:<ORG>/<REPO>:environment:<ENV>          strongest - combine with required reviewers
+#     (Free, Pro, Team: required reviewers only in public repositories; elsewhere the
+#      environment approves nothing)
 #   repo:<ORG>/<REPO>:ref:refs/heads/<BRANCH>    acceptable for build/publish
 #   repo:<ORG>/<REPO>:ref:refs/tags/v*           acceptable if tags are protected
 #   repo:<ORG>/<REPO>:pull_request               read-only plan lane only

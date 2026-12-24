@@ -1,9 +1,9 @@
 ---
 title: About Foundry
-description: What Foundry is, who it is for and not for, the thirteen departments that exist today, and an honest status line with figures dated 2026-12-08.
+description: What Foundry is, who it is for and not for, the thirteen departments that exist today, and an honest status line with figures dated 2026-12-24.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import status from '../../../../data/project-status.json';
@@ -27,18 +27,18 @@ The list comes from the [README](https://github.com/fedcal/foundry/blob/main/REA
 
 ## What exists today
 
-Thirteen plugins ship, each one a department with its own agents and skills. Every plugin depends on the kernel, `foundry-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-08 from the repository root:
+Thirteen plugins ship, each one a department with its own agents and skills. Every plugin depends on the kernel, `foundry-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
 
 ```bash
 ls plugins | wc -l                # 13
 ls -d plugins/*/agents/* | wc -l  # 81
-ls -d plugins/*/skills/* | wc -l  # 84
+ls -d plugins/*/skills/* | wc -l  # 86
 ```
 
 | Plugin | Department | Agents | Skills |
 |---|---|---|---|
 | `foundry-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 8 |
-| `foundry-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 17 |
+| `foundry-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 19 |
 | `foundry-quality` | Quality: test strategy, contract and end-to-end testing, performance, observability, SRE | 6 | 5 |
 | `foundry-research` | Research and documentation: domain research, technical discovery, docs engineering | 5 | 5 |
 | `foundry-ai` | AI engineering: retrieval, evaluation, prompts, agent design | 4 | 4 |
@@ -55,7 +55,7 @@ The table counts files by directory; each plugin page under [Plugins](/foundry/e
 
 ## Status
 
-Figures below were taken on 2026-12-08.
+Figures below were taken on 2026-12-24.
 
 | Fact | State | Source |
 |---|---|---|
