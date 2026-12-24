@@ -156,6 +156,13 @@ const VALID = {
     invertChecks: [{ cause: 'outbox not drained', check: 'node --test test/outbox.test.mjs', result: 'pass' }],
     reScans: 0,
   },
+  'graph.v1': {
+    schema: 'graph.v1', producedBy: 'foundry-graph', roots: [{ id: 'root', label: '.' }],
+    build: { complete: true, digest: 'a'.repeat(64), extractors: [], skipped: [], extractorErrors: 0, unresolved: [] },
+    nodes: [{ id: 'file:root/a.mjs', kind: 'file', name: 'a.mjs', path: 'a.mjs' }],
+    edges: [{ from: 'file:root/b.mjs', to: 'file:root/a.mjs', kind: 'imports', basis: 'matched', evidence: { path: 'b.mjs', line: 1 }, extractor: 'js-imports' }],
+    groups: [],
+  },
 };
 
 // Each case: [label, mutate(valid) -> broken, substring every report must contain]
@@ -324,6 +331,15 @@ const INVALID = {
     ['two re-scans', (d) => ({ ...d, reScans: 2 }), 'above maximum 1'],
     ['why over maxLength', (d) => ({ ...d, why: 'x'.repeat(301) }), 'longer than 300'],
     ['unexpected property', (d) => ({ ...d, persona: 'world-class architect' }), 'unexpected property "persona"'],
+  ],
+  'graph.v1': [
+    ['edge without evidence', (d) => ({ ...d, edges: [without(d.edges[0], 'evidence')] }), '#/edges/0: missing required property "evidence"'],
+    ['edge with a score', (d) => ({ ...d, edges: [{ ...d.edges[0], confidence: 0.9 }] }), 'unexpected property "confidence"'],
+    ['basis outside enum', (d) => ({ ...d, edges: [{ ...d.edges[0], basis: 'guessed' }] }), 'must be one of'],
+    ['node kind outside enum', (d) => ({ ...d, nodes: [{ ...d.nodes[0], kind: 'thing' }] }), 'must be one of'],
+    ['node id with no kind', (d) => ({ ...d, nodes: [{ ...d.nodes[0], id: '/abs/a.mjs' }] }), 'does not match'],
+    ['digest is not a hash', (d) => ({ ...d, build: { ...d.build, digest: 'x' } }), 'does not match'],
+    ['unexpected property', (d) => ({ ...d, builtAt: '2026-12-24' }), 'unexpected property "builtAt"'],
   ],
 };
 
