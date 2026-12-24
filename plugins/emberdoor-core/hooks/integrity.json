@@ -2,7 +2,7 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/connector-gate.mjs": "1079d41ecb4d2decd1fc78896d3251905c2c7705e177e06e870b8e14c788d80b",
+    "hooks/connector-gate.mjs": "626345d90c17434418b9d968575a6a589731ab1c3256c4febe3ac92d252e53cf",
     "hooks/guard-bash.mjs": "d3ba1b476c4abcf61583933b0a16b50c74e8808b8c0f1afc7461eedc6f419358",
     "hooks/guard-write.mjs": "fcb6c44c8e4a60d2729787cdd3a5c956b36770754b9b5ccb4154ff306641b6ba",
     "hooks/hooks.json": "a6ca220cd8480b1885d701238f1569e7839056ed1f82c85e370515fc2065a5d4",
@@ -38,7 +38,7 @@
     "lib/own-entries.mjs": "af8902a3c8b13733ffebeb9e9a28a04ea0c8eb613b9c592390ae16cbee667e79",
     "lib/plugins.mjs": "150d766cfa41fdfa277d72caf11ccfbff67962d6c5b6d1c179f03d760c53272e",
     "lib/preflight.mjs": "8f93a12dccd011e5a2806d2e7c3e9788111c61c147f3553a67ae6088e132eeea",
-    "lib/profiles-dir.mjs": "5d24cc70dd8b3576b1f80593790f68bdfff7bbc8fac9cc2b0db1fff4463a73c7",
+    "lib/profiles-dir.mjs": "36b8918c175abff1f0e575d9e31ca836224d19def4a5d8687916af0420628d43",
     "lib/pwsh-scan.mjs": "61998154af59c4ff1708aaf7188dbd5ccbef2dd3a5153646c00242a2f6727741",
     "lib/read-ledger.mjs": "ca369abb3b54b8d051a80d4d807fa2517bc796a82e64e01f0e1317b7d9aae2e1",
     "lib/renamed-rules.mjs": "ea6bd43fc96e3d59b0c292413b74fd77781be7633ba1515650c1749efd67a7c6",

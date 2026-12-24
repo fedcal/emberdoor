@@ -44,6 +44,7 @@ import {
 let failed = false;
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PROFILES = path.join(REPO, 'plugins', 'emberdoor-core', 'profiles');
 const args = parseArgs(process.argv.slice(2));
 
 if (args.help) usage(0);
@@ -507,11 +508,11 @@ function writeInstallState() {
 
 /** Context profile ids. profiles/scales.json is the scale axis (M16), not a profile. */
 function contextProfileIds() {
-  return fs.readdirSync(path.join(REPO, 'profiles')).filter((f) => f.endsWith('.json') && f !== 'scales.json').map((f) => f.replace('.json', ''));
+  return fs.readdirSync(PROFILES).filter((f) => f.endsWith('.json') && f !== 'scales.json').map((f) => f.replace('.json', ''));
 }
 
 function readProfile(id) {
-  const file = path.join(REPO, 'profiles', `${id}.json`);
+  const file = path.join(PROFILES, `${id}.json`);
   if (id === 'scales' || !fs.existsSync(file)) {
     const available = contextProfileIds();
     usage(1, `unknown profile "${id}". Available: ${available.join(', ')}`);

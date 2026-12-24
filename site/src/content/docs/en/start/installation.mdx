@@ -243,7 +243,7 @@ active/expired split at a glance.
 | ` FAIL  every decision and risk records its reasoning` | A `decision` or `risk` fact has no `**Why:**` line | Rewrite the fact through `memory_write`; the check is a literal search for `**Why:**` |
 | ` FAIL  no expired gate overrides still in the file` | `.emberdoor/overrides.json` still lists an entry whose `expires` has passed | Delete the entry. See [Gates](/en/concepts/gates/) |
 | ` FAIL  every blackboard artifact validates against its contract` | An artifact under `.emberdoor/blackboard/` does not satisfy its schema | Run `emberdoor validate <schema-id> <file>` to see the violations line by line |
-| `No profiles directory found next to this installation.` | None of the four places `emberdoor profile` searches exists: `$EMBERDOOR_PROFILES_DIR`, the plugin's `profiles/`, the checkout's `profiles/`, `./profiles` | Set `EMBERDOOR_PROFILES_DIR`, run from a checkout, or create `./profiles/` in a project that has not run `emberdoor init`. See [Profiles](/en/start/profiles/#write-your-own) |
+| `No profiles directory found next to this installation.` | Up to 0.3.5 an installation from the marketplace did not contain the profiles; since 0.3.6 the plugin's copy is incomplete, or `EMBERDOOR_PROFILES_DIR` names a missing directory | Update or reinstall `emberdoor-core`, or correct the variable. See [Profiles](/en/start/profiles/#write-your-own) |
 
 ## Next
 

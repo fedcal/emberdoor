@@ -46,6 +46,10 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   `.mcp.json` or the project's `config.json` it stops before the first write, names the file and exits 2; in
   marketplace mode also for `.claude/settings.local.json`. `emberdoor profile` stops for `config.json` and
   `settings.local.json` too, with exit 1 (#381).
+- `emberdoor profile` works from a marketplace installation. The profiles and `scales.json` were outside
+  the plugin, so an installed copy answered `No profiles directory found`, and with a `scale` set the
+  connector gate asked `solo` and `sme` projects for a second approver. They are now in
+  `plugins/emberdoor-core/profiles/`, the only place Emberdoor ships them from (#382).
 - The `emberdoor-init` skill no longer writes plugin ids by hand: they come from `emberdoor profile`.
 
 ## [0.3.5] — 2026-12-24

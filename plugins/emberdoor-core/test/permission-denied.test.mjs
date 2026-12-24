@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOOK = path.join(HERE, '..', 'hooks', 'permission-denied.mjs');
-const PROFILES = path.join(HERE, '..', '..', '..', 'profiles');
+const PROFILES = path.join(HERE, '..', 'profiles');
 const PAYLOAD = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'permission-denied.payload.json'), 'utf8'));
 const roots = [];
 after(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });

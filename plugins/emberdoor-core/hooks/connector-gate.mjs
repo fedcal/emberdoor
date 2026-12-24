@@ -72,7 +72,7 @@ const TABLE_FILE = path.join(HERE, '..', 'data', 'outward-tools.json');
 const APPROVALS = 'approvals.json';
 
 /**
- * The scale matrix the kernel ships: the plugin's bundled profiles/, then the repository clone's
+ * The scale matrix the kernel ships, in the plugin's own profiles/
  * (lib/profiles-dir.mjs, the rule `emberdoor profile` follows too). This gate only decides in an
  * initialised project, so never EMBERDOOR_PROFILES_DIR and never the project's own profiles/: a
  * scales.json a caller chose, through the environment or by dropping it into the project, must

@@ -681,11 +681,12 @@ function projectInitialised() {
  * caller chooses what a profile or a scale is (re-review of e42bd85, F1b; of f674d17, F1c; issue
  * #161). Outside one, EMBERDOOR_PROFILES_DIR pins the directory outright, exactly as
  * EMBERDOOR_PROJECT_DIR pins the root above, and ./profiles/ of the project is the last candidate.
- * `allowOverride: false` forces the shipped directories whatever the project is.
+ * `allowOverride: false` forces the shipped directory whatever the project is. When none exists the
+ * first is returned, and the caller reports it.
  */
 function profilesDir({ allowOverride = !projectInitialised() } = {}) {
   const dirs = profilesDirs({ initialised: !allowOverride, projectRoot: ROOT });
-  return dirs.find((d) => fs.existsSync(d)) || dirs[Math.min(1, dirs.length - 1)];
+  return dirs.find((d) => fs.existsSync(d)) || dirs[0];
 }
 
 /**
@@ -736,14 +737,16 @@ function profile(args) {
   if (profilesOverrideIgnored({ initialised: existing })) {
     console.error('EMBERDOOR_PROFILES_DIR is ignored in an initialised project; using the profiles shipped with Emberdoor.');
   }
-  // This guard used to sit inside the no-argument branch, so on a plugin-only install
+  // This guard used to sit inside the no-argument branch, so with no profiles directory
   // `emberdoor profile startup-mvp` answered `No profile "startup-mvp".` — which names neither
   // the real cause (there is no profiles directory at all) nor anything the user could run
   // next. Checking it before the split means both spellings of the command say the same true
   // thing.
   if (!fs.existsSync(dir)) {
     console.error('No profiles directory found next to this installation.');
-    console.error('Profiles ship with the Emberdoor repository: clone it, or copy a profile JSON into ./profiles/.');
+    console.error(existing
+      ? 'Profiles ship inside the emberdoor-core plugin, so this copy is incomplete: reinstall it.'
+      : 'Profiles ship inside the emberdoor-core plugin, so this copy is incomplete: reinstall it, or copy a profile JSON into ./profiles/.');
     process.exitCode = 1;
     return;
   }
