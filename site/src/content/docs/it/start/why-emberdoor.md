@@ -17,8 +17,8 @@ regola obbligatoria in `CLAUDE.md` non sopprime in modo affidabile il comportame
 ([anthropics/claude-code#65961](https://github.com/anthropics/claude-code/issues/65961)). Un hook
 gira che il modello si ricordi della regola o no.
 
-Emberdoor applica così un insieme fisso di regole. Un hook `Stop` confronta ogni dichiarazione di
-completamento con ciò che è stato eseguito, avvisa quando nulla la prova e nega un breve elenco di frasi in inglese.
+Emberdoor applica così un insieme fisso di regole. Un hook `Stop` nega un breve elenco di frasi in
+inglese, come "all tests pass", quando nel turno non è riuscito alcun controllo che conosce, e registra in una ricevuta che cosa è stato eseguito.
 `blackboard_write` rifiuta un passaggio di consegne fra agenti che non rispetta il suo JSON Schema
 versionato. Emberdoor non fa rispettare testo arbitrario del tuo `CLAUDE.md`; i
 [Limiti](/it/start/limits/) elencano le regole e dove ciascuna si ferma.

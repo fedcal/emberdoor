@@ -275,9 +275,11 @@ There is no per-rule override. Raise `handoffSummaryTokenBudget` in `.emberdoor/
 
 `Stop` and `SubagentStop`, no matcher. Active when `verifyOnStop` is `true` and `enforcement` is not `off`. The [gate page](/en/reference/gates/verify-before-claiming/) states the full rule and its limits.
 
-The hook rebuilds a `receipt.v1` from the end of the transcript and from git; the agent cannot assert a command it did not run. A turn is a completion claim when its last message makes a known claim (tests pass, build green, lint clean, types clean, fixed, ready to merge), or, whatever the wording, when the turn edited a file that is not documentation (`verify.unrecognised: "claim"`).
+In the main session the gate of 0.3.5 decides first: a last message with one of its phrases, such as "all tests pass", is refused when no test, build or lint command it knows ended without an error in the turn. Nothing below cancels that refusal.
 
-The claim stands only when, for each kind claimed, a command of a required kind (`verify.claims`) ran with positive evidence:
+For every other stop the hook rebuilds a `receipt.v1` from the end of the transcript and from git; the agent cannot assert a command it did not run. A turn is a completion claim when its last message makes a known claim (tests pass, build green, lint clean, types clean, fixed, ready to merge), or, whatever the wording, when the turn edited a file that is not documentation (`verify.unrecognised: "claim"`).
+
+The receipt says `verified` only when, for each kind claimed, a command of a required kind (`verify.claims`) ran with positive evidence:
 
 - the gate reads the command in full: one simple command, or a list whose exit status is the check's;
 - it ran in the project, after the last edit of the turn, edits made through the shell or an MCP tool included;
@@ -285,7 +287,7 @@ The claim stands only when, for each kind claimed, a command of a required kind 
 - it has no option that skips tests, filters them to nothing or ignores failures;
 - its output does not contradict a pass: no failed count above 0, a run of at least one test that was not skipped.
 
-Anything else is not verified. The warning or the refusal names the command, says why it does not count, and what would.
+A pass that is a part of the checks, or fewer tests than the message counts, is `partly`. Anything else is `not-verified`, and the receipt names the command and says why it does not count. With the shipped settings none of this is shown: `verify.warnings` shows it, and `verify.refuse: "claims"` refuses more.
 
 If the transcript cannot be read, the hook gives no opinion and records `gate_could_not_measure`.
 

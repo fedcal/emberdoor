@@ -17,7 +17,7 @@ Each department is a plugin with its own agents and skills. Today's departments 
 - **Contracts.** An agent hands work to another as an artifact checked against a versioned JSON Schema. An artifact that fails the schema is not written. See [Contracts](/en/concepts/contracts/).
 - **Handoffs and the blackboard.** Agents exchange short summaries and put the full artifact on a shared blackboard, one directory per wave of work. See [Orchestration](/en/concepts/orchestration/).
 - **Governed memory.** Decisions, conventions and facts are stored with a type, a source and an expiry, and only an index is loaded into each session. See [Memory](/en/concepts/memory/).
-- **Gates.** Hooks warn about an unverified completion claim, and deny a destructive command and a secret written to a file. A department's work counts only after the gates let it through. See [Gates](/en/concepts/gates/).
+- **Gates.** Hooks deny "all tests pass" and a few phrases like it when no check passed, a destructive command and a secret written to a file. A department's work counts only after the gates let it through. See [Gates](/en/concepts/gates/).
 
 The roadmap sets the long-term scope wider than what exists: every stack, servers, offensive and defensive security, every company department and the standards bodies. Ten departments of that scope are planned and not built, and they wait on the validation track described below.
 

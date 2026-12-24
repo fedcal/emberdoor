@@ -17,36 +17,37 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Changed
 
-- **The completion gate asks for a verification receipt** (M94). `stop-verify` rebuilds a `receipt.v1` from the
-  transcript and git on `Stop` and `SubagentStop`. A claim is `verified` only when a command of the claimed kind
-  exited 0 after the last edit of the turn, edits made through the shell or an MCP tool included. A turn that
-  edits code claims completion whatever its wording. `verify.gate: "phrase"` keeps the old phrase match.
+- **The completion gate also writes a verification receipt** (M94). `stop-verify` rebuilds a `receipt.v1` from the
+  transcript and git on `Stop` and `SubagentStop`, for every stop it does not refuse. `verified` means only that a
+  command that checks the claimed kind ran and passed after the last edit it saw, edits made through the shell or an
+  MCP tool included; where it may have been a part of the checks, or ran fewer tests than the message counts, the
+  word is `partly`. A turn that edits code claims completion whatever its wording. `verify.gate: "phrase"` writes no receipt.
 - **Only positive evidence counts.** The command must be one the gate reads in full (one simple command, or a
   list whose exit status is the check's), run in the project, finished, with no option that skips tests,
   filters them to nothing or ignores failures. Output that contradicts a pass (a failed count above 0, no test
-  run, every test skipped, nothing from a runner that always prints) is not a pass. The warning or the refusal
-  says why and what would count.
+  run, every test skipped, nothing from a runner that always prints) is not a pass. The receipt says why.
 - **What a verification command is no longer depends on a list of known stacks.** Declared `verify.profiles`
   come first, then a recognised stack, then the steps the project's CI runs. A CI step that is not a check
   (`terraform init`, `./configure`) never backs a claim. `emberdoor doctor` reports an undetected profile as a
   note saying what the gate will do and what it accepts.
-- **The gate decides from what ran, not from how the message is worded** (M94). It warns when nothing proves
-  a claim: no command of the claimed kind started after the last edit, one failed, or its result cannot be
-  read. The warning names the run, and the receipt says `not-verified`.
-- **What 0.3.5 refused is still refused, and nothing more by default** (M94): one of a short list of English
-  phrases, such as "all tests pass", with no check behind it, whatever else the message says. Only a run that
-  proves the claim lets that first stop through. One loss is known: a runner that 0.3.5 did not know, such as
-  `tox`, that exits 0 and shows only a count of passed tests is believed, even if a script just printed it. `verify.refuse: "claims"` also refuses a message
+- **The receipt follows what ran, not how the message is worded** (M94). The receipt says
+  `not-verified` when nothing backs a claim: no command of the claimed kind started after the last edit, one
+  failed, or its result cannot be read. It names the run.
+- **As shipped the gate refuses exactly what 0.3.5 refused** (M94): one of a short list of English phrases, such as
+  "all tests pass", when no test, build or lint command it knows ended without an error in the turn. The same code
+  decides, before anything else, and nothing the new reading finds cancels it. So a real pass of a tool 0.3.5 did not
+  know, such as `tox`, is still refused once beside such a phrase. `verify.refuse: "claims"` also refuses a message
   that says in other words, or in a subagent's reply, that tests, a build or checks passed when the record
   contradicts it or holds nothing. On 628 recorded stops that rule made 6 refusals, of which 1 was right, so it
   is not the default.
-- **A receipt says `verified` only for what was proved, and in doubt it says `not-verified` with a warning** (M94).
+- **The new reading shows nothing as shipped** (M94). `verify.warnings: true` shows what the receipt says, to you and to
+  the agent that started a subagent. It is experimental: of 30 sampled warnings 8 were right.
+- **A receipt says `verified` only when a check that ran backs the claim, and in doubt it says `not-verified`** (M94).
   An edit, a run and the commit belong to one checkout, so tests run in another worktree back nothing. A pass
   clears a failure of the same tool in the same directory only. A runner's summary counts only when no other
   command of the line may have printed it and no unknown text follows it. An exit code the line prints outranks
-  the summary. Naming `main` or the CI no longer waives a claim, and a write the line does not name warns
-  instead of refusing. A script such as `npm test` that exits 0 must show a test that ran. A pass speaks for the
-  languages of its stack: the warning names the edited files that no test which ran covers, and a command declared
+  the summary. Naming `main` or the CI no longer waives a claim. A script such as `npm test` that exits 0 must show a test that ran. A pass speaks for the
+  languages of its stack: the receipt names the edited files that no test which ran covers, and a command declared
   in `verify.profiles` may cover them all. Whatever may change the files after a pass, such as a removed directory,
   an install, a script or a subagent, puts that pass in doubt; `git branch -f` does not.
 

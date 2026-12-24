@@ -909,7 +909,7 @@ proprietà aggiuntive rifiutate.
 | `taskId` | `string\|null` | sì | — |
 | `agent` | `string\|null` | sì | — |
 | `session` | `string\|null` | sì | — |
-| `state` | `string` | sì | `completed` \| `verified` \| `accepted` \| `blocked` \| `not-verified` |
+| `state` | `string` | sì | `completed` \| `verified` \| `partly` \| `accepted` \| `blocked` \| `not-verified` |
 | `reason` | `string\|null` | sì | length 0–2000 |
 | `claim` | `object` | sì | — |
 | `git` | `object` | sì | — |

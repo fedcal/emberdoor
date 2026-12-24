@@ -6912,8 +6912,9 @@ disciplines at `warn`. The replay corpus has at least 100 sessions.
 receipt, rebuilt by a hook from git and the transcript, shows that a command of the claimed kind
 exited 0 **after the last edit**. With `verify.refuse: "claims"` the gate **blocks** a claim made in
 words when no command of that kind started in the checkout that was edited, and when one failed. By
-default it blocks only the stops that 0.3.5 refused. It **warns**, visibly and
-with a `not-verified` receipt, whenever it is in doubt: a check started and its result cannot be read,
+default it blocks exactly the stops that 0.3.5 refused, decided first and by the same code. It writes
+a `not-verified` receipt, shown only with `verify.warnings` (experimental: 8 of 30 sampled warnings
+were right), whenever it is in doubt: a check started and its result cannot be read,
 a run failed and the message claims nothing in words, or the only edit is one the command line does not
 name. This is measured by the four known holes of `stop-verify`
 (external review item 2; measurement benchmark §6.1) that a hook test shows closed moving from
@@ -6956,8 +6957,8 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
 - [ ] Hook tests: lint-only run plus "all tests pass" → blocked; test run before the last Edit →
       blocked; "fatto, i test passano" with no run → blocked; a passing test run after the last
       edit → `verified`. Holds with `verify.refuse: "claims"` (tests 1 to 4 of
-      `node --test plugins/emberdoor-core/test/stop-verify-receipt.test.mjs`); by default the first and
-      the third end in a warning. Whether that meets the box is the maintainer's decision.
+      `node --test plugins/emberdoor-core/test/stop-verify-receipt.test.mjs`); by default the third
+      is only recorded in the receipt. Whether that meets the box is the maintainer's decision.
 - [x] A fixture project per detected stack yields its verify commands from data, and a project
       with no declared command, no recognised stack and no CI step makes `emberdoor doctor` print
       "verify profile: not detected" as a `note` that states what the gate will do and what it
@@ -6969,8 +6970,8 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
       integrity, a missing `config.json`), which is why the reviewer's fixtures exited 1.
 - [ ] A subagent that returns a completion claim without a `verified` receipt is stopped at
       `SubagentStop`, and the parent sees the reason. Holds with `verify.refuse: "claims"`
-      (`node --test plugins/emberdoor-core/test/hook-payloads.test.mjs`); by default it is a warning.
-      Whether that meets the box is the maintainer's decision.
+      (`node --test plugins/emberdoor-core/test/hook-payloads.test.mjs`); by default it is only recorded in
+      the receipt. Whether that meets the box is the maintainer's decision.
 - [ ] With `tdd` at `gate`, a replayed session that writes source before a failing test run is
       denied; the replay corpus **(new)** has at least **100 sessions** (D65, revision 2i) and its
       false-block count is printed.
@@ -6982,7 +6983,8 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
 - [ ] `stop-verify` on a 20 MB transcript reads a bounded tail: its p50 is within 2 ms of the
       50-line case in `emberdoor bench hooks` (M100). Not met: `emberdoor bench hooks` is not on this
       branch. A script on macOS (100 runs each, 2026-12-18) measured p50 36.8 ms for 50 lines and
-      38.2 ms for 20 MB; an earlier run measured 36.8 and 36.3.
+      38.2 ms for 20 MB; an earlier run measured 36.8 and 36.3. Since the seventh review a message that
+      holds a phrase of 0.3.5 makes the gate read the whole transcript, as that release did.
 
 **Second security review (2026-12-17), fixed on `wave1/m94`.** A run is credited only on positive
 evidence: a command the gate reads in full, run in the project, finished, with no option that skips,
@@ -7027,6 +7029,18 @@ directory, an install, a script or a subagent. On the same 628 frozen stops, ref
 receipts go from 27 to 19, and warnings with a `not-verified` receipt from 98 to 106. All 8 stops that moved
 had something run after the tests that may have changed the files. The refusal target is still not met.
 Tests: `test/verify-gate-review-6.test.mjs`. The independent review is still to be done.
+
+**Seventh review (2026-12-24): a floor, and quiet warnings.** Seven rounds of single cases did not converge, so
+two decisions of the coordinator end them. **The floor:** the gate of 0.3.5 is asked first, as one module
+(`lib/verify-phrase.mjs`), and what it refuses is refused; the new reading is not run then and may only add. On the
+628 recorded stops the tag `v0.3.5` and this branch, both run as processes, refuse the same ones: none. On a grid of
+1,184 invented stops that 0.3.5 refuses, both refuse all. The accepted cost: a real pass of a tool that 0.3.5 did not
+know is refused once beside one of its phrases. In the grid the new reading would have rightly let 280 of the 1,184
+pass (`tox`, `rspec`, `unittest` and `echo start && npm test`, 70 phrases each); on the recorded stops, none.
+**Quiet warnings:** of 30 sampled warnings 8 were right, so as shipped the result goes into the receipt only, and
+`verify.warnings` shows it as an experiment. `verified` means only that a check of the claimed kind ran and passed;
+a part of the checks, or fewer tests than the message counts, is `partly`. Tests: `test/verify-gate-floor.test.mjs`,
+`test/verify-gate-partly.test.mjs`. The review of this round is still to be done.
 
 **Owner.** Agents; the maintainer reviews the gate change and releases it.
 **If not met:** limit 4 of M89 stays as written, and no page says "no done without a passing test

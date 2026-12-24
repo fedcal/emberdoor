@@ -51,7 +51,7 @@ The departments' work is held to rules that run, not rules that are suggested. A
 on every tool call or turn, whether or not the model remembers the prompt.
 
 - **Gates.** Emberdoor enforces {status.gates} gates, and each gate page states what the gate does not catch. A final
-  message that says "all tests pass" with no passing check is denied; other unproved claims get a warning.
+  message that says "all tests pass" with no passing check is denied once; other claims are only recorded.
   See [Gates](/en/reference/gates/) and [Hooks](/en/reference/hooks/).
 - **Contracts between agents.** A handoff is validated against a versioned JSON Schema before it is
   written, and the error goes back to the author. See [Contracts](/en/reference/contracts/).

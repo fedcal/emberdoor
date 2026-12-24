@@ -34,7 +34,7 @@ Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condivid
 
 ## Per chi è, e per chi non è
 
-**Per:** chi usa Claude Code su un repository con test, oggi rivede a mano il lavoro dell'agente e vuole che un hook segnali un «fatto» non verificato.
+**Per:** chi usa Claude Code su un repository con test, oggi rivede a mano il lavoro dell'agente e vuole che un hook rifiuti "all tests pass" quando nessun test è stato eseguito.
 
 **Non per:**
 
@@ -51,7 +51,7 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 
 | Gate | Scatta quando | Non rileva |
 |---|---|---|
-| [`verify-before-claiming`](https://emberdoor.federicocalo.dev/it/reference/gates/verify-before-claiming/) | Un messaggio finale contiene una frase di un elenco fisso di dichiarazioni in inglese («all tests pass», «ready to ship») e nel turno nessun comando di test, build o lint è andato a buon fine | Se i test eseguiti coprono la modifica. Avvisa soltanto, e non rifiuta, per dichiarazioni con altre parole o in altre lingue e per quelle dei subagent |
+| [`verify-before-claiming`](https://emberdoor.federicocalo.dev/it/reference/gates/verify-before-claiming/) | Un messaggio finale contiene una frase di un elenco fisso di dichiarazioni in inglese («all tests pass», «ready to ship») e nel turno nessun comando di test, build o lint è andato a buon fine | Se i test eseguiti coprono la modifica; dichiarazioni con altre parole o in altre lingue, e quelle dei subagent: sono scritte in una ricevuta e non rifiutate. Un'esecuzione riuscita di uno strumento che non conosce, come `tox`, viene rifiutata una volta |
 | Le nove regole Bash, da [`rm-recursive-force`](https://emberdoor.federicocalo.dev/it/reference/gates/rm-recursive-force/) a [`git-push-force`](https://emberdoor.federicocalo.dev/it/reference/gates/git-push-force/) | Un comando Bash o PowerShell corrisponde nel testo a un pattern distruttivo | Indirezione tramite variabile, alias o heredoc; ciò che fa un processo figlio |
 | [`secrets`](https://emberdoor.federicocalo.dev/it/reference/gates/secrets/) | Il contenuto di Write, Edit o NotebookEdit, o il contenuto che un comando di shell scrive in linea (`echo`, `printf`, un heredoc, uno script di `sed -i`), corrisponde a uno di dieci formati di segreto | Un segreto in un altro formato; il contenuto che un comando di shell prende da una variabile, da un file o da un processo figlio |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |

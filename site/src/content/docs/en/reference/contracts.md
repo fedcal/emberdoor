@@ -916,7 +916,7 @@ additional properties rejected.
 | `taskId` | `string\|null` | yes | — |
 | `agent` | `string\|null` | yes | — |
 | `session` | `string\|null` | yes | — |
-| `state` | `string` | yes | `completed` \| `verified` \| `accepted` \| `blocked` \| `not-verified` |
+| `state` | `string` | yes | `completed` \| `verified` \| `partly` \| `accepted` \| `blocked` \| `not-verified` |
 | `reason` | `string\|null` | yes | length 0–2000 |
 | `claim` | `object` | yes | — |
 | `git` | `object` | yes | — |

@@ -283,9 +283,11 @@ oppure porta `enforcement` a `off`.
 
 `Stop` e `SubagentStop`, senza matcher. Attivo quando `verifyOnStop` è `true` ed `enforcement` non è `off`. La [pagina del gate](/it/reference/gates/verify-before-claiming/) riporta la regola completa e i suoi limiti.
 
-L'hook ricostruisce una `receipt.v1` dalla fine del trascritto e da git; l'agente non può dichiarare un comando che non ha eseguito. Un turno è una dichiarazione di completamento quando l'ultimo messaggio fa una dichiarazione nota (test passati, build verde, lint pulito, tipi puliti, bug corretto, pronto per il merge) oppure, qualunque sia la formulazione, quando il turno ha modificato un file che non è documentazione (`verify.unrecognised: "claim"`).
+Nella sessione principale decide per primo il gate della 0.3.5: un ultimo messaggio con una delle sue frasi, come "all tests pass", viene rifiutato quando nessun comando di test, build o lint che conosce è terminato senza errori nel turno. Nulla di ciò che segue annulla quel rifiuto.
 
-La dichiarazione regge solo se, per ogni tipo dichiarato, un comando di un tipo richiesto (`verify.claims`) è stato eseguito con una prova positiva:
+Per ogni altro stop l'hook ricostruisce una `receipt.v1` dalla fine del trascritto e da git; l'agente non può dichiarare un comando che non ha eseguito. Un turno è una dichiarazione di completamento quando l'ultimo messaggio fa una dichiarazione nota (test passati, build verde, lint pulito, tipi puliti, bug corretto, pronto per il merge) oppure, qualunque sia la formulazione, quando il turno ha modificato un file che non è documentazione (`verify.unrecognised: "claim"`).
+
+La ricevuta dice `verified` solo se, per ogni tipo dichiarato, un comando di un tipo richiesto (`verify.claims`) è stato eseguito con una prova positiva:
 
 - il gate legge il comando per intero: un comando semplice, o una lista il cui codice di uscita è quello del controllo;
 - è stato eseguito nel progetto, dopo l'ultima modifica del turno, comprese le modifiche fatte tramite la shell o uno strumento MCP;
@@ -293,7 +295,7 @@ La dichiarazione regge solo se, per ogni tipo dichiarato, un comando di un tipo 
 - non ha opzioni che saltano i test, li filtrano fino a nessuno o ignorano i fallimenti;
 - il suo output non contraddice il successo: nessun numero di fallimenti sopra 0, almeno un test eseguito e non saltato.
 
-Tutto il resto non è verificato. L'avviso o il rifiuto nomina il comando, dice perché non conta e che cosa conterebbe.
+Un successo che è una parte dei controlli, o di meno test di quanti ne conta il messaggio, è `partly`. Tutto il resto è `not-verified`, e la ricevuta nomina il comando e dice perché non conta. Con le impostazioni predefinite non viene mostrato nulla: `verify.warnings` lo mostra, e `verify.refuse: "claims"` rifiuta di più.
 
 Se il trascritto non è leggibile, l'hook non esprime parere e registra `gate_could_not_measure`.
 

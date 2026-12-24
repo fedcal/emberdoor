@@ -3,7 +3,7 @@
   "emberdoor-core": {
     "summary": "emberdoor-core is the kernel plugin for Claude Code: governed project memory, I/O contracts, guard hooks, orchestration and an MCP server, for teams using the other Emberdoor plugins.",
     "forWho": [
-      "You want a project memory that survives sessions, plus gates that block destructive commands and unsafe writes, and flag unverified \"done\" claims.",
+      "You want a project memory that survives sessions, plus gates that block destructive commands and unsafe writes, and refuse \"all tests pass\" when no check passed.",
       "You run several agents and want their hand-offs validated against schemas instead of free text.",
       "You install any other Emberdoor plugin: each one depends on this one."
     ],

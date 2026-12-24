@@ -16,8 +16,8 @@ rule does not reliably suppress the behaviour it names
 ([anthropics/claude-code#65961](https://github.com/anthropics/claude-code/issues/65961)). A hook
 runs whether or not the model remembers the rule.
 
-Emberdoor applies a fixed set of rules this way. A `Stop` hook checks each completion claim
-against what ran, warns when nothing proves it, and denies a short list of English phrases. `blackboard_write` rejects a handoff between
+Emberdoor applies a fixed set of rules this way. A `Stop` hook denies a short list of English
+phrases, such as "all tests pass", when no check it knows passed in that turn, and records what ran in a receipt. `blackboard_write` rejects a handoff between
 agents that fails its versioned JSON Schema. Emberdoor does not enforce arbitrary text from your
 `CLAUDE.md`; [Limits](/en/start/limits/) lists the rules and where each stops.
 

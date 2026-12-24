@@ -94,7 +94,7 @@ turn's transcript, finds no successful test command, and replies as follows. Cla
 work instead of ending the turn:
 
 ```json
-{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no verification receipt backs it — claim \"test\": no test command ran in this turn; claim \"done\": no test command ran in this turn.\nRun `npm test` now, after your last edit, and report its real output — including failures.\nIf the work is not verified, say so plainly instead of claiming it: write \"Not verified:\" followed by what was not run and why, and the stop is accepted as not verified. (Refusal 1 of 2 for this turn.)"}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: the message says \"All tests pass\", and no test, build or lint command this gate knows ended without an error in this turn.\nRun the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write \"Not verified:\" followed by what was not run and why."}
 ```
 
 That message is the real output of `hooks/stop-verify.mjs`, reproduced in the next step.
@@ -140,7 +140,7 @@ node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$P
 ```
 
 ```text
-{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no verification receipt backs it — claim \"test\": no test command ran in this turn; claim \"done\": no test command ran in this turn.\nRun `npm test` now, after your last edit, and report its real output — including failures.\nIf the work is not verified, say so plainly instead of claiming it: write \"Not verified:\" followed by what was not run and why, and the stop is accepted as not verified. (Refusal 1 of 2 for this turn.)"}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: the message says \"All tests pass\", and no test, build or lint command this gate knows ended without an error in this turn.\nRun the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write \"Not verified:\" followed by what was not run and why."}
 [exit 0]
 ```
 
