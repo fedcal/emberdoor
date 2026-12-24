@@ -71,7 +71,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.4
+claude plugin marketplace add fedcal/emberdoor#v0.3.5
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il
@@ -102,7 +102,7 @@ Che cosa dice la documentazione che succede, e perché i tag contano:
 - `claude plugin list` mostra una dipendenza risolta da tag con un suffisso di 12 caratteri del commit
   sulla versione, come `2.1.0-8713c5b11005`.
 
-I tag esistono dalla release 0.2.9 in poi, creati dal workflow di release (vedi
+I tag esistono dalla release 0.2.9 in poi (con i nomi attuali dalla 0.3.5), creati dal workflow di release (vedi
 [Processo di release](/it/project/releasing/)); quelli della 0.2.9 sono stati creati a mano
 dopo la release. Le release precedenti alla 0.2.9 non hanno tag per plugin e ricadono quindi nel secondo caso.
 

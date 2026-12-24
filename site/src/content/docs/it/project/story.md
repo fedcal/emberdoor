@@ -1,6 +1,6 @@
 ---
 title: Storia del progetto
-description: Come Emberdoor è nato da un audit di una flotta di agenti, poi una cronologia datata di ogni rilascio da 0.1.0 a 0.3.4 e i due punti di svolta di dicembre 2026.
+description: Come Emberdoor è nato da un audit di una flotta di agenti, poi una cronologia datata di ogni rilascio da 0.1.0 a 0.3.5 e i due punti di svolta di dicembre 2026.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
@@ -45,6 +45,7 @@ Le date sono quelle dei tag git (`git tag --sort=creatordate`). Ogni riga riport
 | 2026-12-17 | 0.3.2 | `/emberdoor-research:docs-site` include un controllo di coerenza dei documenti. |
 | 2026-12-18 | 0.3.3 | Ogni agente può cercare sul web e citare ciò che trova. Controllato su Claude Code 2.1.352. |
 | 2026-12-18 | 0.3.4 | `/emberdoor-dev:design-palette` e `/emberdoor-dev:apply-visual-style`, con verificatori di contrasto, distanza per daltonismo e superfici traslucide. |
+| 2026-12-24 | 0.3.5 | Il progetto prende il nome Emberdoor; i gate leggono comandi e file in modo più severo; `migrate` porta con sé i permessi |
 
 I tag per plugin (`foundry-core--v0.2.9` e gli altri dodici analoghi) sono stati creati il 2026-12-07 e di nuovo per 0.2.10 il 2026-12-08, così che gli intervalli di dipendenza si risolvano su di essi.
 
