@@ -39,12 +39,14 @@ corrected 2026-12-17).
   edit, and is denied when it would discard one. To keep a layer out, name the other paths or
   exclude it with `':!.foundry'`. Switching branches without force, `git pull` and `git merge`
   stay allowed.
-- **A command that only reads can no longer be made to write a layer.** An editor, pager or trace
-  variable (`EDITOR`, `PAGER`, `GIT_TRACE`), a `git -c` setting and options such as `git fetch
-  --upload-pack`, also shortened, could start a program that changed the team file, the overrides
-  or the approvals, where the change applied at once. `PAGER=cat git diff` and the like still pass.
-- **Paths the shell computes are computed by the gate:** `${p#x}`, `${p/a/b}`, `${p:1}`, `${!p}`
-  and `printf -v`. A path built by another program, `$(echo … | tr … …)`, is still not seen.
+- **A command that only reads can no longer be made to write a layer** through the environment, a
+  setting or an option of the program it starts. `PAGER=cat git diff` and the like still pass.
+- **This release closes gaps in how names and shell variables are read.** A path the shell computes
+  is computed by the gate, and each command is judged a second time with only the words the shell
+  hands to its programs.
+- **Names a file system treats as the same are the same name**, for the write gates and for the
+  check that ignores a local file git tracks: another case, a look-alike letter, an accent composed
+  differently. A local file whose name on disk is not exactly `config.local.json` is not read.
 - **A search that would remove a layer is denied** (`find . -name '*.json' -delete`,
   `find .. -exec rm`, `trash`), and passes when its tests leave `.foundry` out (#183). `ditto -x`,
   `jar x` and `tar x < file` are read like other archives.
@@ -64,13 +66,13 @@ corrected 2026-12-17).
   locks have the wrong type, locks every gate key. Lock names are matched without regard to case
   and namespace, and an unknown lock name locks nothing. `foundry config show` and `foundry doctor`
   report each case and exit 1.
-- **A local file counts as tracked if git tracks it in the index or in `HEAD`, in any case.** Git
-  environment variables that redirect the repository are ignored, and a symbolic-link `.foundry`
+- **A local file counts as tracked if git tracks it in the index or in `HEAD`.** Git environment variables that redirect the repository are ignored, and a symbolic-link `.foundry`
   is treated as unknown.
 - **The local file is a default protected path** (`**/.foundry/config.local.json`).
 - **Plugin keys are read from the team file only.** A personal or managed value is reported as
   refused.
-- **A connector call that writes a configuration file is asked**, before the policy is read.
+- **A connector call that writes a configuration file is asked**, before the policy is read, and so
+  is one with more paths or commands than the gate checks.
 - **A planted stop marker is moved aside.** A marker that is a directory or a link is renamed, not
   followed.
 - **An oversized hook payload holds.** A command over the payload cap is denied unread, and a Write
@@ -92,15 +94,15 @@ corrected 2026-12-17).
 ### Fixed
 
 - **The gate on Foundry's configuration files denied commands that only mention one.** These pass
-  now: a copy to a path a variable spells in part, such as `cp a "dist-$v"` next to `cat
-  .foundry/config.json` (#294); a here-document that stores such text in a data file beside `node
-  script.mjs`, `node --test` or `gh issue create` (#272); and a reading command after `cd "$(git
-  rev-parse --show-toplevel)"`, or beside `$((i + 1))` (#230). The denial says to use the Write tool
-  for a file whose text mentions a layer. A target filled from another command's output, a script
-  read from standard input, and an argument of `node` or `python3` that names a layer are still
-  denied.
-- **The same gate missed two spellings.** `v=.foun; v+=dry/config.json; cp e.json "$v"`, and a
-  writing substitution next to an arithmetic one in the same quotes, are denied.
+  now: a here-document that stores such text in a data file beside `node script.mjs`, `node --test`
+  or `gh issue create` (#272), and a command that only prints after `cd "$(git rev-parse
+  --show-toplevel)"` or beside arithmetic on plain numbers (part of #230).
+- **Still denied, as before:** a copy to a path that holds a variable next to a read of a layer, such
+  as `cat .foundry/config.json; cp a "dist-$v"` (#294 stays open), and `git diff` after a `cd` the
+  gate cannot follow or arithmetic on a name such as `$((i + 1))` (#230 stays open for these). Run
+  the read and the write as two commands, or use the Read and Write tools.
+- Session start names each gate setting of a personal file that does not apply, with the reason; it
+  says that a broken personal file has no effect; and a byte order mark no longer makes one invalid.
 - `install.mjs --dry-run --profile` prints the same configuration keys and the same "Not applied"
   list as a real run in a project without a configuration (#252).
 - The key registry test finds a plugin that reads the configuration under any variable name, and

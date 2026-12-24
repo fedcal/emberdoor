@@ -33,7 +33,7 @@ Risultato (exit 2, stderr):
 
 ```text
 Foundry gate `foundry-config-write` blocked this command.
-Writes Foundry's own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names one of these files and is not known to only read counts as a write: to look at one, use cat, jq, grep, git diff or the Read tool; to create a file whose text only mentions one, use the Write tool. A git command that would put back or remove one of these files is denied too: name the other paths, or leave the directory out with `git checkout -- . ':!.foundry'`.
+Writes Foundry's own configuration (.foundry/config.json, the local layer beside it, overrides.json or approvals.json, the .foundry directory itself, or the global or managed configuration file outside the project), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names one of these files and is not known to only read counts as a write: to look at one, use cat, jq, grep, git diff or the Read tool; to create a file whose text only mentions one, use the Write tool; with a variable in the path of a copy, run the read and the write as two commands. A git command that would put back or remove one of these files is denied too: name the other paths, or leave the directory out with `git checkout -- . ':!.foundry'`.
 This rule has no override: the files it guards decide which rules can be overridden.
 ```
 

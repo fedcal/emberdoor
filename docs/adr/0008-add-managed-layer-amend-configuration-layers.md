@@ -64,7 +64,7 @@ Performance efficiency, Maintainability, Interaction capability and Functional s
 | # | Scenario (source → stimulus → artifact → environment → response) | ISO/IEC 25010:2023 | Weight | Measure |
 |---|---|---|---|---|
 | D1 | An administrator fixes a gate setting for a machine → any user, team file or lock below tries to change it → the layer reader → any project on that machine → the administrator's value is the effective one | Security | 20 | 0 keys of the managed file changeable from a lower layer |
-| D2 | A person commits the local file by mistake → another person pulls → the layer reader inside the gates → a clone that never ran `doctor` → the file's values are not applied, and `foundry doctor` fails naming the file | Safety | 20 | 0 values reach a gate from a local file git tracks in the index or in the last commit, under any case of its name or inside a submodule; `doctor` exits 1 within 1 run |
+| D2 | A person commits the local file by mistake → another person pulls → the layer reader inside the gates → a clone that never ran `doctor` → the file's values are not applied, and `foundry doctor` fails naming the file | Safety | 20 | 0 values reach a gate from a local file git tracks in the index or in the last commit, under any name the file system may take for the same one or inside a submodule; `doctor` exits 1 within 1 run |
 | D3 | An agent writes a layer file → through Write, Edit, a connector or a shell command → the write gates, then the session record → a project with `enforcement: off`, or one that never ran `foundry init` → the write is asked or denied, and a loosening that got past them is not in force before the next session start, which names it | Security | 20 | 0 of the review's bypass commands pass the shell gate; 0 loosening values from a personal file changed during a session apply in that session |
 | D4 | A stop gate crashes or cannot read its payload → at the end of a turn → the Stop or SubagentStop hook → an initialised project with the gate on → the failure is said once and the session continues | Reliability | 20 | visible within 1 turn; at most 1 block per failure; 0 loops |
 | D5 | A person keeps configuration where the platform puts it → sets `XDG_CONFIG_HOME`, or runs Windows → the global layer lookup → Linux, macOS, Windows → the global file is found there | Flexibility | 10 | 3 of 3 platform conventions honoured |
@@ -198,9 +198,12 @@ Every reader, the gates included, ignores `.foundry/config.local.json` when git 
 and `foundry config show` exit 1 naming it. The advice is to read the file first, because its
 values came with the repository, and then either untrack it (`git rm --cached` and a commit) or
 delete it. Tracked means in the index OR in the last commit, so taking it out of the index alone
-changes nothing, and under any case of its name, which is the same file on macOS and Windows. Git
-is asked only when the local file exists, once (`git ls-files --with-tree=HEAD` with a
-case-insensitive literal pathspec, retried without `--with-tree` before the first commit), in
+changes nothing, and under any name the file system may take for the same one. Git compares names
+by ASCII case at most, so it lists every tracked file at that depth and Foundry compares: by one
+folding of names on every platform (`lib/fold-name.mjs`), and by device and inode where the file
+exists. A local file whose name on disk is not exactly `config.local.json` is not read (corrected
+2026-12-24). Git is asked only when the local file exists, once (`git ls-files --with-tree=HEAD`,
+retried without `--with-tree` before the first commit), in
 the repository that holds the real `.foundry/` (for a submodule, the submodule), with every `GIT_`
 variable but `GIT_CONFIG_*` removed. Its message is never parsed. When git cannot answer inside a
 repository, or `.foundry` is a symbolic link, the file is ignored and the result is
@@ -304,11 +307,18 @@ environment Claude Code starts hooks with, switch hooks off in `.claude/settings
 the plugin itself. What the record closes is the way that needs none of that: a command whose
 text does not show what it writes.
 
-Corrected 2026-12-24, for the false blocks of issues #230, #272 and #294. A target a variable spells
-in part is judged by the letters around the variable; a variable the command fills from a file or
-from another command, or in a spelling the gate cannot follow, still counts as anything. A heredoc
-body stored in a data file is not read when every other command of the call is known not to run it.
-After a `cd` that cannot be followed, a command whose every part only reads passes. The hooks of
+Corrected 2026-12-24, for the false blocks of issues #230 and #272. A heredoc body stored in a data
+file is not read when every other command of the call is known not to run it. After a `cd` that
+cannot be followed, a command passes only when its whole text is shown to do nothing but print.
+
+A rule for targets that a variable spells in part (issue #294) was written and taken out again on
+the same day: an independent review found that what a variable expands to depends on the shell, on
+quoting and on the commands before it, in more ways than a list can hold. The same holds for a name
+inside arithmetic. From this correction on, **a relaxation of the released rule needs a proof that
+nothing new can be written; without one the released rule stays**, and the person runs the read
+and the write as two commands. `test/released-refusals.test.mjs` replays what the released gate
+refused and fails on a command that passes now without a named reason. Each command is also judged a
+second time with only the words the shell hands to its programs (`lib/shell-plain-reading.mjs`). The hooks of
 `foundry-growth` and `foundry-business` take `enforcement` from the layers of this record through
 `foundry-core` (issue #248).
 
@@ -319,7 +329,7 @@ After a `cd` that cannot be followed, a command whose every part only reads pass
 **Positive**
 
 - D1: one file binds every project on a machine; 0 of its keys can be changed from a lower layer.
-- D2: 0 values reach a gate from a local file git tracks in the index or the last commit, in any case of its name or in a submodule, in a clone that never ran `doctor` too (`layer-session.test.mjs`, F4; `config-layers-cli.test.mjs`).
+- D2: 0 values reach a gate from a local file git tracks in the index or the last commit, under any name the file system may take for the same one or in a submodule, in a clone that never ran `doctor` too (`layer-session.test.mjs`, F4; `fold-name.test.mjs`; `config-layers-cli.test.mjs`).
 - D3: in every state of the project, 0 of the review's bypass commands pass the shell gate, Write, Edit and connector calls to a layer file are asked, and a loosening of a personal layer that arrives another way is not in force before the next session start, which names it (`layer-command.test.mjs`, `layer-session.test.mjs`, `config-layer-writes.test.mjs`). Not "0 ways": rule 4 lists what no gate sees, and rule 6 what an arbitrary program can still do.
 - D4: a failing stop gate is seen within 1 turn and blocks at most once per failure.
 - D5: the global file follows 3 of 3 platform conventions.
