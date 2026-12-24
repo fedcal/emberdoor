@@ -1,6 +1,6 @@
 ---
 title: Controllare una pagina prima di pubblicarla
-description: Apri una pagina compilata alle larghezze di telefono, tablet e computer per trovare l'impaginazione rotta, poi verifica che numeri, citazioni, loghi e voti abbiano una fonte.
+description: Trova l'impaginazione rotta a tre larghezze e verifica che numeri, citazioni, loghi e voti abbiano una fonte.
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
