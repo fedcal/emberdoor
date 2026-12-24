@@ -14,10 +14,8 @@ import { testHost } from '../host.mjs';
 
 async function setup({ says = false, folder = '/work/payments' } = {}) {
   const opened = [];
-  const saved = [];
   const cycle = createDemoCycle();
   const commands = await createCommands(PARTS, testHost({
-    store: { load: async (p) => ({ from: p }), save: async (p, c) => { saved.push([p, c]); return { errors: [] }; } },
     cycle: { read: cycle.read },
     approvals: createApprovals({ ...cycle, person: 'maria', askPerson: async () => says }),
     guides: { fixture: true, guides: [{ id: 'foundry', links: [{ id: 'page', url: 'https://example.com/' }] }] },
@@ -26,7 +24,7 @@ async function setup({ says = false, folder = '/work/payments' } = {}) {
     openPage: async (page) => { opened.push(page); },
     chooseFolder: async () => folder,
   }));
-  return { commands, cycle, opened, saved };
+  return { commands, cycle, opened };
 }
 const quiet = () => {};
 
@@ -88,21 +86,18 @@ test('no command decides a promotion: without the answer of the person all of th
 
 test('a page is opened by its id; an address from the window is refused', async () => {
   const { commands, opened } = await setup();
-  await commands['limits.open']({ id: 'gitlab-approvals' });
-  assert.deepEqual(opened, ['https://docs.gitlab.com/ci/environments/deployment_approvals/']);
+  await commands['guides.open']({ id: 'page' });
+  assert.deepEqual(opened, ['https://example.com/']);
   for (const bad of [{ id: 'https://evil.example' }, { page: 'https://evil.example' }, undefined]) {
-    assert.deepEqual(await answer(commands['limits.open'], bad, quiet), { ok: false, error: 'unexpected' });
+    assert.deepEqual(await answer(commands['guides.open'], bad, quiet), { ok: false, error: 'unexpected' });
   }
   assert.equal(opened.length, 1);
-  await commands['guides.open']({ id: 'page' });
-  assert.equal(opened[1], 'https://example.com/');
-  assert.equal((await answer(commands['guides.open'], { id: 'https://evil.example' }, quiet)).ok, false);
 });
 
 test('the author, the source and a contributor are opened by id, from the list only', async () => {
   const { commands, opened } = await setup();
   for (const id of ['author', 'source', 'documentation', 'ada/profile']) await commands['about.open']({ id });
-  assert.deepEqual(opened, ['https://federicocalo.dev/', 'https://github.com/fedcal/foundry', 'https://fedcal.github.io/foundry/it/', 'https://github.com/ada']);
+  assert.deepEqual(opened, ['https://federicocalo.dev/', 'https://github.com/fedcal/emberdoor', 'https://emberdoor.federicocalo.dev/it/', 'https://github.com/ada']);
   for (const id of ['ada', 'nobody', 'constructor', '__proto__', 'https://evil.example', undefined]) assert.equal((await answer(commands['about.open'], { id }, quiet)).ok, false, String(id));
 });
 
@@ -130,7 +125,7 @@ test('an unexpected error reaches the log, not the window', async () => {
 });
 
 test('what the cycle says reaches the window cleaned', async () => {
-  const part = PARTS.find(({ id }) => id === 'approvals');
+  const part = PARTS.find(({ id }) => id === 'cycle');
   const commands = await createCommands([part], testHost({ cycle: { read: async () => ({ source: 'forge', tasks: [], promotions: [{ to: 'live\u202Eeu' }] }) }, approvals: {} }));
   assert.equal((await commands['cycle.read']()).promotions[0].to, 'live\uFFFDeu');
 });

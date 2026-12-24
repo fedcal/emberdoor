@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STORES } from '../../src/core/credential-stores.mjs';
-import { PLATFORMS } from '../../src/core/platforms.mjs';
+import { FORM } from '../../src/core/delivery-fields.mjs';
 import { LANGUAGES } from '../../src/core/preferences.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 
@@ -83,8 +82,9 @@ test('one place answers the window, one tells it, and one writes the data of the
   const named = (pattern, folder = 'src') => sources(path.join(APP, folder)).filter((f) => pattern.test(withoutComments(readFileSync(f, 'utf8')))).map((f) => path.relative(path.join(APP, 'src'), f).split(path.sep).join('/')).sort();
   assert.deepEqual(named(/ipcMain\.(?:handle|on)|\bipc\.(?:handle|on)\(/), ['main/wiring.mjs']);
   assert.deepEqual(named(/webContents\.send\(/), ['main/main.mjs']);
-  // The updater leaves a note for the system beside the package it downloaded: it is not data of the app.
-  assert.deepEqual(named(/\bwriteFile\b|\bwriteJson\b/), ['computer/files.mjs', 'computer/json-store.mjs', 'computer/update/squirrel.mjs']);
+  // The updater leaves a note for the system beside the package it downloaded: it is not data of the app. Neither is the
+  // delivery file of a project, the only thing written there: its writer keeps its modes and refuses links.
+  assert.deepEqual(named(/\bwriteFile\b|\bwriteJson\b/), ['computer/delivery-writer.mjs', 'computer/files.mjs', 'computer/json-store.mjs', 'computer/update/squirrel.mjs']);
 });
 
 test('the logic and the screens name nothing that only a browser, Electron or Node.js has', () => {
@@ -94,9 +94,11 @@ test('the logic and the screens name nothing that only a browser, Electron or No
 });
 
 test('no screen names a platform, an environment, a language or a place for credentials: they are data', () => {
-  const ids = [...PLATFORMS.map((p) => p.id), ...STORES, ...LANGUAGES, 'development', 'acceptance', 'production'];
+  const choicesOf = (wanted) => FORM.flatMap(({ fields }) => fields.filter(wanted).flatMap(({ choices }) => choices));
+  const ids = [...new Set([...choicesOf(({ known }) => known), ...choicesOf(({ id }) => id === 'role'), ...LANGUAGES])];
+  assert.ok(['jira', 'slack', 'production', 'it'].every((one) => ids.includes(one)));
   const named = new RegExp(`['"\`.](?:${ids.join('|')})['"\`.]`);
-  for (const wrong of ["platform === 'jira'", "t('config.tools.slack.channel')", "['production']"]) assert.match(wrong, named);
+  for (const wrong of ["platform === 'jira'", "t('form.chat.slack.channel')", "['production']"]) assert.match(wrong, named);
   // `language: 'en'` marks the words of a program, for a screen reader.
   const screens = [...sources(path.join(APP, 'src', 'ui')), ...PARTS_OF_APP()].filter((f) => f.endsWith('.jsx') && path.basename(f) !== 'kit.jsx');
   assert.ok(screens.length > 6);
@@ -119,13 +121,15 @@ test('a file has at most 400 lines and a function at most 50', () => {
 
 test('how things look is in the theme only: a new design changes no screen and no logic', () => {
   const NUMBER = /\b(?:gap|margin\w*|padding\w*|\w*[wW]idth|\w*[hH]eight|fontSize|borderRadius|flex\w*|top|left):\s*['\d-]|#[0-9a-f]{3,8}\b/;
+  /** The tokens, and the two files that make styles out of them. */
+  const LOOK = ['palette.mjs', 'aspect.mjs', 'look.mjs', 'layout.mjs', 'theme.mjs', 'theme-styles.mjs'];
   assert.match("style={{ width: '100%' }}", NUMBER);
   for (const file of [...sources(path.join(APP, 'src', 'ui')), ...PARTS_OF_APP().filter((f) => f.endsWith('.jsx'))]) {
     const name = path.basename(file);
     const text = withoutComments(readFileSync(file, 'utf8'));
-    if (!['theme.mjs', 'colours.mjs'].includes(name)) assert.doesNotMatch(text, NUMBER, name);
+    if (!LOOK.includes(name)) assert.doesNotMatch(text, NUMBER, name);
     if (name === 'app.jsx' || file.includes(`${path.sep}parts${path.sep}`)) assert.doesNotMatch(text, /\bstyles?\b|\bcolour\(/, name);
-    if (name !== 'theme.mjs') assert.doesNotMatch(text, /StyleSheet|colours\.mjs/, name);
+    if (!LOOK.includes(name)) assert.doesNotMatch(text, /StyleSheet|palette\.mjs|aspect\.mjs|layout\.mjs/, name);
   }
 });
 

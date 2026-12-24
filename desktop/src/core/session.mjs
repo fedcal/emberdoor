@@ -6,6 +6,9 @@
  *
  * Two things are answers for the interface to act on: `status`, the text to announce, kept as a key so
  * that it follows the language, and `focus`, a new object each time the reader has to be moved.
+ *
+ * `status.beside` is something done that the person has just been told, such as a file that was written. The end of
+ * other work does not take its place: both are said, until the person starts something else or leaves the page.
  */
 import { commandsOf, inPlace, joinOnce } from './part.mjs';
 import { defaultPreferences } from './preferences.mjs';
@@ -34,7 +37,14 @@ export function createSession({ ask, listen = () => {}, parts }) {
   const listeners = new Set();
   const running = new Map();
   const change = (next) => { state = { ...state, ...next }; for (const listener of listeners) listener(); };
-  const say = (key, values) => change({ status: key ? { key, values } : null });
+  /** What was done and is still to be read, or null. */
+  let done = null;
+  const said = (key, values) => ({ key, values, ...(done ? { beside: done } : {}) });
+  const say = (key, values) => change({ status: said(key, values) });
+  /** Says that something was done. What ends after it is said beside it. */
+  const confirm = (key, values) => { say(key, values); done = { key, values }; };
+  /** The person has gone on: what is said next stands alone. */
+  const goOn = () => { done = null; };
   const moveTo = (id) => change({ focus: { id } });
   const send = async (command, input) => { try { return await ask(command, input); } catch { return { ok: false, error: 'unexpected' }; } };
   /**
@@ -61,6 +71,7 @@ export function createSession({ ask, listen = () => {}, parts }) {
    */
   async function act(command, input, use = () => {}, working = 'app.working') {
     if (running.has(command)) { say('error.busy'); return; }
+    goOn();
     const { project } = state;
     const answer = request(command, input);
     running.set(command, { answer, working });
@@ -69,7 +80,7 @@ export function createSession({ ask, listen = () => {}, parts }) {
     running.delete(command);
     const gone = aboutProject.has(command) && state.project !== project;
     const status = state.status?.waiting ? waiting() : state.status;
-    change({ ...names(), status: reply.ok || gone ? status : { key: `error.${reply.error}` } });
+    change({ ...names(), status: reply.ok || gone ? status : said(`error.${reply.error}`) });
     if (reply.ok && !gone) await use(reply.data);
   }
 
@@ -91,7 +102,7 @@ export function createSession({ ask, listen = () => {}, parts }) {
   }
 
   const kit = Object.freeze({
-    get: () => state, change, say, moveTo, request, act, openProject,
+    get: () => state, change, say, confirm, goOn, moveTo, request, act, openProject,
     /** Until an operation that may be going on has ended. */
     settled: (command) => running.get(command)?.answer,
   });
@@ -110,10 +121,13 @@ export function createSession({ ask, listen = () => {}, parts }) {
     },
     /** What was said about the page before is gone; work that is still going on is said again. */
     async show(view) {
+      goOn();
       change({ view, status: waiting() });
       moveTo('title');
       await parts.find(({ id }) => id === view)?.onShow?.(kit);
     },
+    /** The button that closes the notice goes away with it, so the keyboard goes back to the page. */
+    closeNotice() { goOn(); change({ status: null }); moveTo('page'); },
     moveTo,
     changeSetting,
   }, ...parts.map((part) => part.actions(kit))]));

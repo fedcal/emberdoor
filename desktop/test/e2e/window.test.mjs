@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
-import { launch } from './launch.mjs';
+import { WIDTHS } from '../../src/ui/layout.mjs';
+import { goTo, launch } from './launch.mjs';
 
 const WINDOWS = process.platform === 'win32';
 const KEY = process.platform === 'darwin' ? 'meta' : 'control';
 const ANY_ACTION = '#page [role=main] [role=button], #page [role=main] button';
 /** What a person comes to a page to do, where it is not the first button there. A new page needs nothing here. */
-const PRIMARY = { project: '#choose', connect: '[id^=toggle-]', config: '#save', approvals: '#open-example' };
+const PRIMARY = { project: '#run-doctor', connect: '[id^=toggle-]', config: '#review-form', approvals: '#open-example', cycle: '#open-example' };
 
 const inWindow = (s, f, value) => s.app.evaluate(({ BrowserWindow, screen }, [text, v]) => new Function('window', 'screen', 'value', `return (${text})(window, screen, value)`)(BrowserWindow.getAllWindows()[0], screen, v), [String(f), value]);
 const ask = (s, request) => s.script(`window.foundry.ask('display.change', ${JSON.stringify(request)})`);
@@ -25,6 +26,11 @@ const until = async (what, wanted) => {
   assert.equal(last, wanted);
 };
 const zoomIs = (s, zoom) => until(async () => (await read(s)).zoom, zoom);
+/** The page is drawn for its new size a moment after the window has it: until then the menu of before is still there. */
+const isDrawn = (s, zoom) => until(async () => {
+  const [width] = await inWindow(s, (w) => w.getContentSize());
+  return s.script(`Math.abs(innerWidth * ${zoom / 100} - ${width}) < 20 && (innerWidth < ${WIDTHS.medium}) === Boolean(document.getElementById('open-menu'))`);
+}, true);
 const fullScreenIs = (s, on) => until(async () => (await read(s)).fullScreen, on);
 /** Typed the way the system gives a key to the window, so that the main process sees it first. */
 const type = (s, keyCode, modifiers = [KEY]) => inWindow(s, (w, _screen, v) => { for (const kind of ['keyDown', 'keyUp']) w.webContents.sendInputEvent({ type: kind, ...v }); }, { keyCode, modifiers });
@@ -34,7 +40,8 @@ const CUT = `(() => {
   const page = document.getElementById('page');
   const wrong = page.scrollWidth > page.clientWidth ? ['the page scrolls sideways: ' + page.scrollWidth + ' in ' + page.clientWidth] : [];
   for (const e of document.querySelectorAll('#root *')) {
-    if (e.closest('#skip')) continue;
+    // The light behind the page goes past the edges on purpose, and holds no words.
+    if (e.closest('#skip, [aria-hidden=true]')) continue;
     const r = e.getBoundingClientRect(), style = getComputedStyle(e);
     if (r.width === 0 || r.height === 0) continue;
     const name = (e.id || e.textContent.slice(0, 30)) + ' ';
@@ -131,10 +138,10 @@ describe('the window', { skip: WINDOWS }, () => {
         }
         await ask(s, { zoom });
         await zoomIs(s, zoom);
+        await isDrawn(s, zoom);
         for (const view of [...VIEWS, ...MORE_VIEWS]) {
           const action = PRIMARY[view] ?? ANY_ACTION;
-          await s.page.locator(`#view-${view}`).click();
-          await s.page.locator(`#view-${view}[aria-current=page]`).waitFor();
+          await goTo(s.page, view);
           await s.page.locator(action).first().waitFor();
           assert.deepEqual(await s.script(CUT), [], view);
           assert.deepEqual(await reach(s, action), { free: true, whole: true }, `${view}: the main action`);
@@ -154,7 +161,7 @@ describe('closing with changes that are not saved', { skip: WINDOWS }, () => {
       await s.chooseFolder(s.project);
       await s.page.locator('#choose').click();
       await s.page.locator('#view-config').click();
-      const name = s.page.locator('[id="tenant.name"]');
+      const name = s.page.locator('#tenant');
       const windows = () => s.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
       await name.click();
       await s.page.keyboard.type('Payments');
@@ -177,15 +184,22 @@ describe('closing with changes that are not saved', { skip: WINDOWS }, () => {
     } finally { await s.close(); }
   });
 
-  test('a saved configuration closes with no question', async () => {
+  test('a written configuration closes with no question', async () => {
     const s = await launch({ claude: false });
     try {
       await s.chooseFolder(s.project);
       await s.page.locator('#choose').click();
       await s.page.locator('#view-config').click();
-      for (const [id, text] of [['tenant.name', 'Payments'], ['tenant.id', 'payments']]) { await s.page.locator(`[id="${id}"]`).click(); await s.page.keyboard.type(text); }
-      await s.page.locator('#save').click();
-      await until(async () => (await s.script("window.foundry.ask('config.load')")).data.state, 'saved');
+      await s.page.locator('#tenant').fill('payments');
+      for (const [list, item] of [['components', { id: 'app', path: '.', stack: 'node' }], ['environments', { id: 'live' }]]) {
+        await s.page.locator(`[id="${list}.add"]`).click();
+        for (const [name, text] of Object.entries(item)) await s.page.locator(`[id="${list}.0.${name}"]`).fill(text);
+      }
+      await s.page.locator('[id="environments.0.role"] input').first().check();
+      await s.page.locator('#review-form').click();
+      await s.answerDialogs(1);
+      await s.page.locator('#write-form').click();
+      await s.page.locator('#status', { hasText: 'The file is written.' }).waitFor();
       await s.app.evaluate(({ app }) => { setTimeout(() => app.quit(), 50); });
       assert.equal(await s.left(), 0, 'an unanswered question would have kept it open');
     } finally { await s.close(); }

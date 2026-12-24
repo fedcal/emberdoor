@@ -9,6 +9,7 @@ async function loadLog(kit) {
 
 export default definePart({
   id: 'about', place: 'more', words, screen: () => import('./screen.jsx'),
+  icon: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 11v5M12 8h.01',
   commands: ['about.read', 'about.open', 'log.read', 'log.clear'],
   state: { about: null, openNotices: false, log: [] },
   async onStart(kit) {
@@ -18,7 +19,7 @@ export default definePart({
   onShow: loadLog,
   actions: (kit) => ({
     toggleNotices: () => kit.change({ openNotices: !kit.get().openNotices }),
-    clearLog: () => kit.act('log.clear', undefined, async () => { await loadLog(kit); kit.moveTo('log'); kit.say('log.cleared'); }),
+    clearLog: () => kit.act('log.clear', undefined, async () => { await loadLog(kit); kit.moveTo('log'); kit.confirm('log.cleared'); }),
     openAddress: (id) => kit.act('about.open', { id }),
   }),
 });

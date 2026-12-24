@@ -1,4 +1,4 @@
-Emberdoor, the app of Foundry
+Emberdoor, the desktop app
 Copyright 2026 Federico Calò
 
 This product includes software developed by Federico Calò (https://federicocalo.dev/).
@@ -8,7 +8,7 @@ http://www.apache.org/licenses/LICENSE-2.0
 
 Emberdoor is an independent open source project. It is not affiliated with, endorsed by, or sponsored by
 Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC, used here only to identify the
-tool that Foundry extends.
+tool that Emberdoor extends.
 
 It contains software by others, each under its own licence:
 

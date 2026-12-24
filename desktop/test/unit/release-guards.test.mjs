@@ -12,9 +12,10 @@ import { PACKAGES } from '../../scripts/release/manifest.mjs';
 import { readNotes } from '../../scripts/release/version.mjs';
 import { dataDirectory, organisationFile } from '../../src/computer/update/system.mjs';
 import { allowHosts, createTransport } from '../../src/computer/update/transport.mjs';
-import { APP, PRODUCT } from '../../src/core/identity.mjs';
+import { APP } from '../../src/core/identity.mjs';
 import { commands } from '../../src/parts/updates/computer.mjs';
 import { testHost } from '../host.mjs';
+import { HERE, inKernel } from '../repository.mjs';
 
 const temporary = async (t) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'foundry-guards-'));
@@ -163,12 +164,12 @@ function addressesOf(repository) {
 
 test('the updater’s addresses are those of this repository', () => {
   const config = JSON.parse(text('src/data/update.json'));
-  const declared = new URL(JSON.parse(text('../plugins/foundry-core/.claude-plugin/plugin.json')).repository).pathname.slice(1);
+  const declared = new URL(JSON.parse(readFileSync(inKernel('.claude-plugin/plugin.json'), 'utf8')).repository).pathname.slice(1);
   // In CI GitHub says where this runs, which a rename changes before any file does.
   for (const repository of [declared, process.env.GITHUB_REPOSITORY].filter(Boolean)) {
     const { feedBase, downloadBase, page } = config;
     assert.deepEqual({ feedBase, downloadBase, page }, addressesOf(repository), repository);
     assert.ok(config.hosts.includes(new URL(feedBase).hostname));
-    assert.equal(PRODUCT.source, `https://github.com/${repository}`);
+    assert.equal(HERE.source, `https://github.com/${repository}`);
   }
 });

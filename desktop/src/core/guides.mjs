@@ -2,16 +2,17 @@
  * The integration guides: the only place that knows the format of their file, `integrations.v1`.
  *
  * The content is written once, in plugins/foundry-core/data/integrations.json, which also generates
- * the documentation site. scripts/bundle-guides.mjs copies it into the app when it is built; where it
- * does not exist yet, the app uses a fixture that says so, and the window says so too.
+ * the documentation site. scripts/bundle-guides.mjs copies it into the app when it is built. Without that copy
+ * the page says that the guides could not be read: the app has no sample to show in their place.
  *
- * Reading is strict: a missing language, a field this app does not show, an unknown source or an
- * address that is not https stops the build, so that nothing is left out of a guide in silence.
+ * Reading is strict: a missing language, a field this app does not show, an unknown source, a character that is
+ * not seen or an address that is not https stops the build, so that nothing is left out of a guide in silence.
  * A file of another version is not an error: the answer is `{ newer: true }`, and the window asks the
  * person to update the app.
  *
- * The window gets `sections`: lists of `{ texts, code, commands }`, whose titles are `connect.part.<part>`.
- * A command is `{ run, where, os }`; `guidesFor` keeps those of one kind of system.
+ * The window gets `sections`: lists of `{ texts, label, code, commands, links }`, whose titles are `connect.part.<part>`.
+ * A command is `{ run, where, os }`; `guidesFor` keeps those of one kind of system. `links` are ids: `linkOf` has the
+ * addresses. `plansOf` has everything that the app says about paid plans.
  */
 import { hidesSomething } from './plain.mjs';
 
@@ -51,31 +52,41 @@ function command(value, at) {
   return { run: plain(value.run, `${at}.run`), where: value.where, os: value.os ?? null };
 }
 const commands = (value, at) => list(value ?? [], `${at}.commands`, command);
+/** The ids beside a sentence. Whether each is a source of the file is seen when all of it was read. */
+const sources = (value, at) => list(value ?? [], `${at}.sources`, plain);
 
-const item = (texts, { code = [], commands: runs = [] } = {}) => ({ texts, code, commands: runs });
+const item = (texts, { code = [], commands: runs = [], label = null, links = [] } = {}) => ({ texts, label, code, commands: runs, links });
 const sentence = (value, at) => item([words(value, at)]);
 
 /** One reader for each kind of item that has more than a sentence. */
 const READ = {
   step(value, at) {
     fields(value, at, ['text'], ['commands', 'sources']);
-    return item([words(value.text, `${at}.text`)], { commands: commands(value.commands, at) });
+    return item([words(value.text, `${at}.text`)], { commands: commands(value.commands, at), links: sources(value.sources, at) });
   },
   permission(value, at) {
     fields(value, at, ['name', 'why'], ['sources']);
-    return item([words(value.why, `${at}.why`)], { code: [plain(value.name, `${at}.name`)] });
+    return item([words(value.why, `${at}.why`)], { code: [plain(value.name, `${at}.name`)], links: sources(value.sources, at) });
   },
   connection(value, at) {
     fields(value, at, ['kind', 'text'], ['commands']);
-    return item([words(value.text, `${at}.text`)], { commands: commands(value.commands, at) });
+    return item([words(value.text, `${at}.text`)], { commands: commands(value.commands, at), label: plain(value.kind, `${at}.kind`) });
   },
+  /** What is said about somebody else's plans needs the page that says it. */
   paid(value, at) {
-    fields(value, at, ['text', 'unprotected'], ['sources']);
-    return item([words(value.text, `${at}.text`), words(value.unprotected, `${at}.unprotected`)]);
+    fields(value, at, ['text', 'unprotected', 'sources']);
+    const links = sources(value.sources, at);
+    if (links.length === 0) throw new Error(`${at}.sources: a paid plan needs its page`);
+    return item([words(value.text, `${at}.text`), words(value.unprotected, `${at}.unprotected`)], { links });
   },
   problem(value, at) {
     fields(value, at, ['symptom', 'fix'], ['sources']);
-    return item([words(value.symptom, `${at}.symptom`), words(value.fix, `${at}.fix`)]);
+    return item([words(value.symptom, `${at}.symptom`), words(value.fix, `${at}.fix`)], { links: sources(value.sources, at) });
+  },
+  /** The name of a tool, and the class that the gate gives it. */
+  example(value, at) {
+    fields(value, at, ['tool', 'class']);
+    return item([], { code: [plain(value.tool, `${at}.tool`)], label: plain(value.class, `${at}.class`) });
   },
 };
 
@@ -108,7 +119,7 @@ const readPlatform = (plugins) => (raw, at) => {
     sections: [
       section('can', read('can', sentence)), section('missing', read('cannot', sentence)), section('connects', read('connects', READ.connection)),
       section('plugins', pluginItems(raw.plugins, `${at}.plugins`, plugins)), section('prerequisites', read('prerequisites', sentence)), section('permissions', read('permissions', READ.permission)), section('steps', read('steps', stepWith(checks))),
-      section('check', [item([words(raw.verify.expect, `${at}.verify.expect`)], { commands: checks })]),
+      section('check', [item([words(raw.verify.expect, `${at}.verify.expect`)], { commands: checks, links: sources(raw.verify.sources, `${at}.verify`) })]),
       section('disconnect', read('disconnect', READ.step)), section('paid', read('paid', READ.paid)), section('problems', read('errors', READ.problem)), section('unverified', read('unverified', sentence)),
     ],
   };
@@ -133,11 +144,12 @@ function readCommon(raw) {
   fields(raw.plugins, 'common.plugins', ['intro', 'see', 'check']);
   fields(raw.gate, 'common.gate', ['intro', 'limits', 'examples']);
   return {
-    costs: words(raw.costs, 'common.costs'),
+    id: 'common', costs: words(raw.costs, 'common.costs'), links: raw.secretSources,
     plugins: { intro: words(raw.plugins.intro, 'common.plugins.intro'), see: words(raw.plugins.see, 'common.plugins.see'), check: plain(raw.plugins.check, 'common.plugins.check') },
     sections: [
       section('leaves', list(raw.leaves, 'common.leaves', sentence)), section('secrets', list(raw.secrets, 'common.secrets', sentence)),
       section('gate', [sentence(raw.gate.intro, 'common.gate.intro'), ...list(raw.gate.limits, 'common.gate.limits', sentence)]),
+      section('examples', list(raw.gate.examples, 'common.gate.examples', READ.example)),
       section('glossary', list(raw.glossary, 'common.glossary', sentence)),
     ],
   };
@@ -152,17 +164,22 @@ function readSources(raw) {
   }));
 }
 
+/** The ids of a guide and of its sentences become its links, each once. An id that the file does not explain stops here. */
+const linksFrom = (known) => (guide) => {
+  const beside = guide.sections.flatMap(({ items }) => items).flatMap(({ links }) => links);
+  const ids = [...new Set([...list(guide.links, `${guide.id}.sources`, plain), ...beside])];
+  const missing = ids.find((id) => !known.has(id));
+  if (missing !== undefined) throw new Error(`${guide.id}: unknown source ${missing}`);
+  return { ...guide, links: ids.map((id) => known.get(id)) };
+};
+
 export function readGuides(raw) {
   if (raw?.schema !== SCHEMA && OTHER_VERSION.test(raw?.schema)) return { newer: true, fixture: false, guides: [] };
   if (raw?.schema !== SCHEMA) throw new Error(`guides: ${raw?.schema} is not ${SCHEMA}`);
   fields(raw, 'guides', ['schema', 'languages', 'checkedOn', 'sources', 'common', 'existingProject', 'platforms', 'unavailable', 'placeholders'], ['_README', 'fixture']);
-  const { plugins, ...common } = readCommon(raw.common);
-  const sources = readSources(raw.sources);
-  const withLinks = (guide) => ({ ...guide, links: list(guide.links, `${guide.id}.sources`, (id, at) => {
-    if (!sources.has(id)) throw new Error(`${at}: unknown source ${id}`);
-    return sources.get(id);
-  }) });
-  const guides = [readExistingProject(raw.existingProject), ...list(raw.platforms, 'platforms', readPlatform(plugins))].map(withLinks);
+  const known = readSources(raw.sources);
+  const { plugins, ...common } = linksFrom(known)(readCommon(raw.common));
+  const guides = [readExistingProject(raw.existingProject), ...list(raw.platforms, 'platforms', readPlatform(plugins))].map(linksFrom(known));
   if (new Set(guides.map((g) => g.id)).size !== guides.length) throw new Error('platforms: two have the same identifier');
   const unavailable = list(raw.unavailable, 'unavailable', (value, at) => {
     fields(value, at, ['id', 'name', 'reason']);
@@ -186,4 +203,13 @@ export function guidesFor(read, system) {
 }
 
 /** The address of a link in the file, or null. The window gives an id, never an address. */
-export const linkOf = ({ guides }, id) => guides.flatMap((guide) => guide.links).find((link) => link.id === id)?.url ?? null;
+export const linkOf = ({ guides, common }, id) => [...guides, ...(common ? [common] : [])].flatMap(({ links }) => links).find((link) => link.id === id)?.url ?? null;
+
+/**
+ * What needs a paid plan of a platform, what is not protected without it, and the pages that say so. The app has no
+ * other list: what it says about plans is what the shared file says.
+ */
+export function plansOf(read) {
+  return (read?.guides ?? []).flatMap(({ id: guide, name, sections, links }) => sections.filter(({ part }) => part === 'paid').flatMap(({ items }) => items)
+    .map(({ texts: [text, without], links: ids }, i) => ({ id: `${guide}-${i}`, guide, name, text, without, links: links.filter(({ id }) => ids.includes(id)) })));
+}

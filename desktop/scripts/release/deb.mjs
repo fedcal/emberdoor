@@ -37,7 +37,7 @@ Depends: ${DEPENDS}
 Section: devel
 Priority: optional
 Homepage: ${PRODUCT.source}
-Description: Configure a ${PRODUCT.name} project and see its delivery cycle
+Description: Configure a project and see its delivery cycle
  A desktop window on a project that uses ${PRODUCT.name}.
 `;
 

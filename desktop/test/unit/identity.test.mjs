@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APP, AUTHOR, NAMES, PRODUCT } from '../../src/core/identity.mjs';
+import { APP, AUTHOR, FORMER, NAMES, PRODUCT } from '../../src/core/identity.mjs';
 import { TEXTS, translator } from '../../src/locales/index.mjs';
 
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
 const ONLY_HERE = path.join('core', 'identity.mjs');
 const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
 /** `window.foundry` and `programs.foundry` are names inside the code, which nobody sees and nothing outside uses. */
-const BY_HAND = [PRODUCT.name, APP.name, PRODUCT.plugin, `${PRODUCT.command}.mjs`, `${PRODUCT.command} doctor`, `'${PRODUCT.folder}`, `\`${PRODUCT.folder}`, `${PRODUCT.folder}/`, APP.id, AUTHOR.name, PRODUCT.source, PRODUCT.documentation];
+const BY_HAND = [FORMER.name, FORMER.plugin, `${FORMER.command}.mjs`, `${FORMER.command} doctor`, `'${FORMER.folder}`, `\`${FORMER.folder}`, `${FORMER.folder}/`, FORMER.source, PRODUCT.name, APP.name, PRODUCT.plugin, `${PRODUCT.command}.mjs`, `${PRODUCT.command} doctor`, `'${PRODUCT.folder}`, `\`${PRODUCT.folder}`, `${PRODUCT.folder}/`, APP.id, AUTHOR.name, PRODUCT.source, PRODUCT.documentation];
 
 test('no text repeats a name by hand', () => {
   for (const [language, texts] of Object.entries(TEXTS)) for (const [key, text] of Object.entries(texts)) {
@@ -29,9 +29,14 @@ test('no code or page repeats a name by hand', () => {
   }
 });
 
+test('nothing is called by the earlier name: no name for the texts, no paper of the packages', () => {
+  assert.doesNotMatch(JSON.stringify([APP, PRODUCT, NAMES]), new RegExp(FORMER.name, 'i'));
+  for (const file of ['NOTICE', 'THIRD-PARTY-NOTICES.md', 'package.json', 'src/data/contributors.fixture.json']) assert.doesNotMatch(readFileSync(path.join(SRC, '..', file), 'utf8'), new RegExp(FORMER.name, 'i'), file);
+});
+
 test('every name reaches the texts, and a value given for the same place wins', () => {
   const all = Object.values(TEXTS.en).join(' ');
   for (const name of Object.keys(NAMES)) assert.ok(all.includes(`{${name}}`), name);
-  assert.equal(translator('it')('app.line'), `L’app di ${PRODUCT.name}`);
+  assert.equal(translator('it')('doctor.title'), `Controlli di ${PRODUCT.name}`);
   assert.equal(translator('en')('app.name'), APP.name);
 });

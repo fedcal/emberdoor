@@ -15,12 +15,12 @@ test('the stand-in of the tests has every name that the app gives to its parts',
 });
 
 /** The real commands over the real cycle, reached as the window reaches them. */
-async function setup({ says = false, isTrusted = () => true, inspect = async () => ({}), note, save = async () => ({ errors: [] }), doctor = async () => ({ verdict: 'passed' }) } = {}) {
+async function setup({ says = false, isTrusted = () => true, inspect = async () => ({}), note, doctor = async () => ({ verdict: 'passed' }) } = {}) {
   const noted = [];
   const cycle = createDemoCycle();
   const handlers = new Map();
   const commands = await assemble(testHost({
-    cycle, person: 'maria', askPerson: async () => says, store: { load: async () => ({}), save }, workbench: { inspect, doctor }, chooseFolder: async () => '/p',
+    cycle, person: 'maria', askPerson: async () => says, workbench: { inspect, doctor }, chooseFolder: async () => '/p',
   }));
   connect({ ipc: { handle: (name, handler) => handlers.set(name, handler) }, commands, isTrusted, log: () => {}, note: note ?? (async (entry) => { noted.push(entry); }) });
   return { handlers, noted, ask: (name, input) => handlers.get(name)({}, input), standing: () => cycle.read().promotions.map((p) => p.status) };
@@ -59,10 +59,13 @@ test('a command that is still running is not started again', async () => {
 });
 
 test('every operation is noted with how it ended, and nothing of what was typed or found', async () => {
-  const { ask, noted } = await setup({ save: async () => ({ errors: [{ field: 'tenant.name', code: 'required' }] }), inspect: async () => { throw new Error('/home/maria/secret'); }, doctor: async () => ({ verdict: 'not-run', reason: 'too-old', checks: [] }) });
+  const { ask, noted } = await setup({ inspect: async () => { throw new Error('/home/maria/secret'); }, doctor: async () => ({ verdict: 'not-run', reason: 'too-old', checks: [] }) });
   await ask('project.doctor');
   await ask('project.choose');
-  await ask('config.save', { tenant: { name: 'A private customer' } });
+  await ask('config.open', { project: '/p' });
+  await ask('config.review', { project: '/p', draft: { tenant: 'a-private-customer' } });
+  await ask('config.write', { project: '/p', id: 1, draft: { tenant: 'a-private-customer' } });
+  await ask('config.check', { project: '/p' });
   await ask('project.inspect');
   await ask('project.doctor');
   await ask('cycle.ask', { id: 'promo-3', decision: 'approve' });
@@ -70,7 +73,7 @@ test('every operation is noted with how it ended, and nothing of what was typed 
   await ask('log.clear');
   assert.deepEqual(noted, [
     { operation: 'project.doctor', outcome: 'refused', reason: 'no-project' }, { operation: 'project.choose', outcome: 'done', reason: null },
-    { operation: 'config.save', outcome: 'refused', reason: 'to-correct' }, { operation: 'project.inspect', outcome: 'unknown', reason: null },
+    { operation: 'config.review', outcome: 'refused', reason: 'to-correct' }, { operation: 'config.write', outcome: 'refused', reason: 'not-reviewed' }, { operation: 'config.check', outcome: 'refused', reason: 'no-file' }, { operation: 'project.inspect', outcome: 'unknown', reason: null },
     { operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }, { operation: 'cycle.ask', outcome: 'refused', reason: 'cancelled' },
   ]);
 });

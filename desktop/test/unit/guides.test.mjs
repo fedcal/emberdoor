@@ -6,14 +6,15 @@ import { TEXTS } from '../../src/locales/index.mjs';
 
 const { en } = TEXTS;
 import { connectionOf } from '../../src/core/connection.mjs';
+import { inKernel } from '../repository.mjs';
 
-const SHARED = new URL('../../../plugins/foundry-core/data/integrations.json', import.meta.url);
+const SHARED = inKernel('data/integrations.json');
 const load = (url) => JSON.parse(readFileSync(url, 'utf8'));
-const fixture = () => load(new URL('../../src/data/guides.fixture.json', import.meta.url));
+const fixture = () => load(new URL('../guides.fixture.json', import.meta.url));
 const broken = (change) => { const raw = fixture(); change(raw.platforms[0], raw); return () => readGuides(raw); };
 
 function checkGuides(guides) {
-  assert.equal(guides.guides[0].id, FIRST, 'the first guide is how to add Foundry to an existing project');
+  assert.equal(guides.guides[0].id, FIRST, 'the first guide is how to add the product to an existing project');
   for (const { id, sections } of [...guides.guides, { id: 'common', sections: guides.common.sections }]) {
     for (const { part, items } of sections) {
       assert.ok(`connect.part.${part}` in en, part);
@@ -32,7 +33,7 @@ test('the fixture has every part, and says that it is a fixture', () => {
   assert.equal(guides.fixture, true);
 });
 
-test('the shared file can be shown whole', { skip: existsSync(SHARED) ? false : 'plugins/foundry-core/data/integrations.json does not exist here' }, () => {
+test('the shared file can be shown whole', { skip: existsSync(SHARED) ? false : 'data/integrations.json does not exist here' }, () => {
   const guides = readGuides(load(SHARED));
   for (const system of ['unix', 'windows']) checkGuides(guidesFor(guides, system));
   assert.equal(guides.fixture, false);
@@ -50,6 +51,12 @@ test('a missing language, a field the app would not show or an unknown source st
   assert.throws(broken((p) => { p.steps[0].commands[0].where = 'mars'; }), /unknown place mars/);
   assert.throws(broken((p) => { p.steps[0].commands[0].os = 'beos'; }), /unknown system beos/);
   assert.throws(broken((p) => { p.steps[2].check = false; }), /expected true/);
+  assert.throws(broken((p) => { p.steps[0].sources = ['nowhere']; }), /unknown source nowhere/);
+  assert.throws(broken((p) => { p.verify.sources = ['nowhere']; }), /unknown source nowhere/);
+  assert.throws(broken((_, raw) => { raw.common.secretSources = ['nowhere']; }), /common: unknown source nowhere/);
+  assert.throws(broken((p) => { p.paid[0].sources = []; }), /a paid plan needs its page/);
+  assert.throws(broken((p) => { delete p.paid[0].sources; }), /unknown or missing sources/);
+  for (const unseen of ['\u202E', '\u200B', '\n', '\u0007']) assert.throws(broken((p) => { p.steps[0].commands[0].run += unseen; }), /not seen/);
 });
 
 test('a file of another version is not an error: the window asks for an update of the app', () => {
@@ -90,7 +97,7 @@ test('a platform is connected only after a check that passed', () => {
   assert.equal(at(on), 'unchecked', 'an installed plugin is not yet a project that uses it');
   assert.deepEqual(['passed', 'failed', 'not-measured', 'unreadable', 'not-run'].map((verdict) => at(on, { verdict })), ['connected', 'not-connected', 'unchecked', 'unchecked', 'unchecked']);
   assert.equal(connectionOf('foundry', { project: null, programs: null }).state, 'unchecked');
-  assert.deepEqual(connectionOf('jira', { project: {}, programs: { foundry: on }, doctor: { verdict: 'passed' } }), { state: 'unchecked', why: 'no-check' });
+  assert.deepEqual(connectionOf('jira', { project: {}, programs: { foundry: on }, doctor: { verdict: 'passed' } }), { state: 'unchecked', why: 'no-check', checkedAt: null });
 });
 
 test('every reason has its words', () => {

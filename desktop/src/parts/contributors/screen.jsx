@@ -1,4 +1,4 @@
-import { Button, List, Message, Section, Words } from '../../ui/kit.jsx';
+import { Button, Frame, List, Message, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** The pages of one account, each opened in the browser by its id. */
@@ -27,8 +27,7 @@ export default function ContributorsScreen() {
   return (
     <>
       {contributors.fixture && <Message tone="info">{t('contributors.fixture')}</Message>}
-      <Words>{t('contributors.explain')}</Words>
-      <List kind="lines" items={contributors.people.map(person)} />
+      <Frame><List kind="lines" items={contributors.people.map(person)} /></Frame>
       {contributors.automations.length > 0 && <Section id="automations" title={t('contributors.automations')}><List kind="lines" items={contributors.automations.map(automation)} /></Section>}
     </>
   );

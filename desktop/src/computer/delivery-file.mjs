@@ -1,15 +1,16 @@
 /** Reads the delivery file of a project, and nothing else of it. It is never written. */
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { DELIVERY_FILE, GONE, readDelivery } from '../core/delivery-file.mjs';
+import { DELIVERY_NAME, GONE, readDelivery } from '../core/delivery-file.mjs';
 import { resolveInside } from './files.mjs';
+import { placeOf } from './state-folder.mjs';
 
 const MAX_BYTES = 256 * 1024;
 const UNREADABLE = '';
 
 /** The text, null when there is no file, or an empty text when it may not be read or is not a plain file of the project. */
-async function textOf(project) {
-  const file = path.join(project, DELIVERY_FILE);
+async function textOf(project, folder) {
+  const file = path.join(project, folder, DELIVERY_NAME);
   try {
     const { size } = await stat(file);
     const real = await resolveInside(project, file);
@@ -20,4 +21,10 @@ async function textOf(project) {
 
 const isFolder = (project) => stat(project).then((found) => found.isDirectory(), () => false);
 
-export const createDelivery = () => Object.freeze({ read: async (project) => (await isFolder(project) ? readDelivery(await textOf(project)) : GONE) });
+async function read(project) {
+  if (!await isFolder(project)) return GONE;
+  const place = await placeOf(project);
+  return { ...readDelivery(await textOf(project, place.folder)), ...place };
+}
+
+export const createDelivery = () => Object.freeze({ read });

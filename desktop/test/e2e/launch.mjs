@@ -1,26 +1,36 @@
 /**
  * Starts the real app, unpackaged, in a computer of its own: a temporary home, data directory and
  * PATH. `claude` is a stand-in that answers two questions and writes down every question it is
- * asked and the environment it was given. The Foundry plugin is a copy of this repository's, so the real
- * `foundry doctor` runs. It is presented as a later version, because the app runs the checks
+ * asked and the environment it was given. The plugin is a copy of this repository's, so the real checks run.
+ * It is presented under the present name and as a later version, because the app runs the checks
  * only of a plugin that is new enough.
  */
-import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { _electron } from 'playwright-core';
+import { APP as NAMED, FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { QUIET, quietEngine, usualEngine } from '../quiet/engine.mjs';
+import { HERE } from '../repository.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
-const PLUGIN = path.join(APP, '..', 'plugins', 'foundry-core');
+const PLUGIN = path.join(APP, '..', 'plugins', HERE.plugin);
 const WINDOWS = process.platform === 'win32';
 const CLOSE_MS = 60_000;
+const programOf = (installed, command) => path.join(installed, 'bin', `${command}.mjs`);
 /** Put in the app's environment under three names; no program it starts may see it. */
 export const PLANTED = 'planted-value-of-the-app-environment';
 
-async function writeClaude(bin, home, installed, version) {
-  await writeFile(path.join(home, 'plugins.json'), JSON.stringify([{ id: 'foundry-core@foundry', version, enabled: true, installPath: installed }]));
+/** A copy of the plugin of this repository, with its program under the name that `names` says. */
+async function install(installed, names) {
+  await cp(PLUGIN, installed, { recursive: true, filter: (file) => path.basename(file) !== 'test' });
+  const [mine, wanted] = [HERE, names].map(({ command }) => programOf(installed, command));
+  if (mine !== wanted) await rename(mine, wanted);
+}
+
+async function writeClaude(bin, home, installed, { plugin, marketplace }, version) {
+  await writeFile(path.join(home, 'plugins.json'), JSON.stringify([{ id: `${plugin}@${marketplace}`, version, enabled: true, installPath: installed }]));
   if (WINDOWS) {
     const manifest = path.join(bin, 'node_modules', '@anthropic-ai', 'claude-code');
     await mkdir(manifest, { recursive: true });
@@ -33,12 +43,28 @@ async function writeClaude(bin, home, installed, version) {
   await chmod(program, 0o755);
 }
 
+/** Goes to a page as a person does: in a narrow window the pages are behind a button. */
+export async function goTo(page, view) {
+  const menu = page.locator('#open-menu');
+  if (await menu.count()) await menu.click();
+  await page.locator(`#view-${view}`).click();
+}
+
+/** A home that was used before may have another language. */
+async function useEnglish(page) {
+  if ((await page.locator('html').getAttribute('lang')) === 'en') return;
+  await goTo(page, 'settings');
+  await page.locator('#language-en').click();
+  await page.locator('html[lang=en]').waitFor();
+  await goTo(page, 'project');
+}
+
 /**
  * The real checks, which wait before their first line until the function that this returns is called: a test that
  * needs them to go on cannot trust their speed, because they take a tenth of a second here and seconds there.
  */
-async function holdChecks(installed) {
-  const [program, held] = ['foundry.mjs', 'held'].map((name) => path.join(installed, 'bin', name));
+async function holdChecks(installed, { command }) {
+  const [program, held] = [programOf(installed, command), path.join(installed, 'bin', 'held')];
   const [first, ...rest] = (await readFile(program, 'utf8')).split('\n');
   const wait = "{ const { existsSync } = await import('node:fs'); while (existsSync(new URL('held', import.meta.url))) await new Promise((go) => { setTimeout(go, 20); }); }";
   await writeFile(held, '');
@@ -68,16 +94,19 @@ async function stopApp(app, child) {
  * that was stopped, to start it a second time. No window is shown (test/quiet) unless `shown` asks for it: a
  * real window takes the keyboard from who is using the computer. `usualData` leaves the app to choose its folder for
  * data: where the system has a place for it, which is in the temporary home too, and on Windows cannot be moved.
- * `surroundings` are variables to add, or to take away with undefined.
+ * `surroundings` are variables to add, or to take away with undefined. `foundry` is the version of the plugin, `former`
+ * gives it the earlier name, and `marketplace` another one than its own: that of an updated plugin is FORMER.marketplace.
  */
-export async function launch({ claude = true, code = APP, foundry = '99.0.0', again = null, shown = false, usualData = false, surroundings = {} } = {}) {
-  const home = again ?? await realpath(await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-e2e-')));
+export async function launch({ claude = true, code = APP, foundry = '99.0.0', former = false, marketplace = null, again = null, shown = false, usualData = false, surroundings = {} } = {}) {
+  const home = again ?? await realpath(await mkdtemp(path.join(os.tmpdir(), `${NAMED.slug}-e2e-`)));
   const [bin, project, data] = ['bin', 'payments', 'data'].map((name) => path.join(home, name));
   for (const directory of [bin, project, data]) await mkdir(directory, { recursive: true });
-  const installed = path.join(home, '.claude', 'plugins', 'cache', 'foundry', 'foundry-core', '0.0.1');
+  const usual = former ? FORMER : PRODUCT;
+  const names = { ...usual, marketplace: marketplace ?? usual.marketplace };
+  const installed = path.join(home, '.claude', 'plugins', 'cache', names.marketplace, names.plugin, '0.0.1');
   if (claude && !again) {
-    await cp(PLUGIN, installed, { recursive: true, filter: (file) => path.basename(file) !== 'test' });
-    await writeClaude(bin, home, installed, foundry);
+    await install(installed, names);
+    await writeClaude(bin, home, installed, names, foundry);
   }
   const { HOME, USERPROFILE, CLAUDE_CONFIG_DIR, ELECTRON_RUN_AS_NODE, SHELL, PATH, Path, ...rest } = process.env;
   const place = { HOME: home, USERPROFILE: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), ...(usualData ? {} : { FOUNDRY_DESKTOP_DATA: data }) };
@@ -90,7 +119,7 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0', ag
   await app.evaluate(({ shell }) => { globalThis.opened = []; shell.openExternal = async (url) => { globalThis.opened.push(url); }; });
   const page = await app.firstWindow();
   await page.locator('h1').waitFor();
-  if ((await page.locator('#language').inputValue()) !== 'en') await page.locator('#language').selectOption('en');
+  await useEnglish(page);
 
   const script = (code) => app.evaluate(({ BrowserWindow }, text) => BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(text), code);
   return {
@@ -106,7 +135,7 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0', ag
     }, response),
     asked: () => app.evaluate(() => globalThis.asked ?? null),
     chooseFolder: (folder) => app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); }, folder),
-    holdChecks: () => holdChecks(installed),
+    holdChecks: () => holdChecks(installed, names),
     given: () => readFile(path.join(home, 'given.txt'), 'utf8'),
     questions: async () => (await readFile(path.join(home, 'asked.txt'), 'utf8').catch(() => '')).trim().split('\n').filter(Boolean),
     stop: () => stopApp(app, child),

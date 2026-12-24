@@ -1,12 +1,10 @@
 # Emberdoor
 
-The app of Foundry.
-
-A window on a project that uses Foundry. It shows what is installed, runs `foundry doctor`, keeps the
+A window on a project that uses the Emberdoor plugins. It shows what is installed, runs `emberdoor doctor`, keeps the
 project's configuration, and shows the promotions that wait for a person.
 
-**State: a walking skeleton. It is not distributed.** The approvals page shows what the
-project's own delivery file says. Decisions work only in an example with invented data, marked as a demo. It was run on macOS arm64; Windows and Linux are built only by a workflow that has not run yet.
+**State: a walking skeleton. It is not distributed.** Home and Cycle show what the
+project's own delivery file says, and say that its releases are not read. Decisions work only in an example with invented data, marked as such. It was run on macOS arm64; Windows and Linux are built only by a workflow that has not run yet.
 
 It needs no account and sends no data about you. A released copy asks this repository's site and releases
 for a newer version, and can be told not to; a development copy, or one from a store, asks nobody. Claude Code
@@ -72,7 +70,7 @@ measured. How a release is made, withdrawn and signed: `.foundry/runbooks/deskto
 | `src/core` | the rules, and the lists of platforms, places for credentials, languages and guides | nothing outside itself |
 | `src/locales` | the shared texts, in English and Italian, and those of the parts put together | `core`, `parts` |
 | `src/services` | what the app remembers, behind one port | `core` |
-| `src/ui` | the screens, in React Native. All of the look is in `theme.mjs`, `colours.mjs` and `kit.jsx` | `core`, `locales` |
+| `src/ui` | the screens, in React Native. The look is in the tokens (`palette.mjs`, `aspect.mjs`, `look.mjs`, `layout.mjs`) and in `theme.mjs`, which makes styles of them; `kit.jsx` has the components | `core`, `locales` |
 | `src/web` | the adapter that shows the screens in the window | `ui`, `core` |
 | `src/computer` | files and programs of this computer | `core`, Node.js |
 | `src/main` | Electron: the window, the system dialogs, the list of commands | all but the screens |
@@ -82,7 +80,7 @@ measured. How a release is made, withdrawn and signed: `.foundry/runbooks/deskto
 `test/unit/boundaries.test.mjs` reads the imports and fails when a folder uses another it may not.
 
 - **To add a page, or anything with a command:** [one folder and one line](docs/add-a-part.md).
-- **To add a platform:** an entry in `src/core/platforms.mjs` and its texts in `src/parts/config/words.mjs`.
+- **To add a platform:** its guide is in the shared file, `plugins/foundry-core/data/integrations.json`. In the form, its name and what it needs are in `src/core/delivery-fields.mjs`, and have to be those of the command line (`test/unit/delivery-contract.test.mjs`).
 - **To add a language:** `src/core/preferences.mjs`, a file of texts, and `src/locales/index.mjs`.
 - **To keep data in another way:** a store with the port described in `src/services/records.mjs`, and one line in `test/unit/data-store.test.mjs`.
 - **To draw something about the window:** `platform.useWindowState()` gives the zoom and full screen, and `platform.changeWindow()` asks for another. `src/main/window.mjs` is the one place that changes them.

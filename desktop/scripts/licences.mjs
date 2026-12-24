@@ -56,7 +56,7 @@ ${rows.join('\n')}
 `;
 
 /** Only what is in the package that people get. No package inside the window carries a NOTICE of its own. */
-const notice = `${APP.name}, the app of ${PRODUCT.name}
+const notice = `${APP.name}, the desktop app
 Copyright 2026 ${manifest.author.name}
 
 This product includes software developed by ${manifest.author.name} (${AUTHOR.page}).

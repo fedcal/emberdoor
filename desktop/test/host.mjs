@@ -1,4 +1,5 @@
 import { readDelivery } from '../src/core/delivery-file.mjs';
+import { PRODUCT } from '../src/core/identity.mjs';
 import { createMemoryStore } from './memory-store.mjs';
 
 /**
@@ -10,10 +11,11 @@ export const testHost = (more = {}) => ({
   window: () => null, tell: () => {}, onQuit: () => {}, isWorking: () => false,
   about: { version: '0.0.0', person: 'maria' }, guides: null, contributors: null, notices: null,
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
-  store: { load: async () => ({}), save: async () => ({ errors: [] }) },
   appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
   delivery: { read: async () => readDelivery(null) },
-  workbench: { inspect: async (p) => p, doctor: async (p) => p },
+  writer: { read: async () => ({ text: null, problem: null, folder: PRODUCT.folder, other: null }), write: async () => 'changed' }, askToWrite: async () => false,
+  workbench: { inspect: async (p) => p, doctor: async (p) => p, checkDelivery: async () => ({ verdict: 'not-checked', reason: 'no-check', count: 0 }) },
+  connections: { check: async () => null },
   log: { read: async () => [], clear: async () => {} },
   openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, showFile: () => {}, chooseFolder: async () => null,
   ...more,

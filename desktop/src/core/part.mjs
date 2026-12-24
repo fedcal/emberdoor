@@ -6,6 +6,11 @@
  *   place        where its screen is drawn: a page of its own in the navigation (`main`) or at the foot
  *                (`more`), a piece of the About page (`about`), a piece of the foot (`foot`), or null
  *   screen       () => import('./screen.jsx'), whose default is a component
+ *   icon         the path of a line drawing on a grid of 24, for the navigation: every page has one
+ *   heading      (state) => { title, lead }, each `[key, values]`: the words at the top of its page. Without it the
+ *                title is the text `<id>.title`, and there is no lead
+ *   count        (state) => how many things wait for this person. The navigation shows it, and more than none lights
+ *                the copper light. What the app has not asked about is not a zero: the page has to say so
  *   words        { en, it }; a key begins with the name of the part
  *   commands     the names of what its computer.mjs does, all of them
  *   quiet        those of the commands that the log notes only when they fail
@@ -19,27 +24,28 @@
  */
 export const PLACES = Object.freeze(['main', 'more', 'about', 'foot']);
 const NAME = /^[a-z][a-zA-Z]*$/;
-const EMPTY = Object.freeze({ place: null, screen: null, words: { en: {}, it: {} }, commands: [], quiet: [], state: {}, perProject: {}, actions: () => ({}), onNews: {} });
+const EMPTY = Object.freeze({ place: null, screen: null, icon: null, heading: null, count: () => 0, words: { en: {}, it: {} }, commands: [], quiet: [], state: {}, perProject: {}, actions: () => ({}), onNews: {} });
 
 export function definePart(given) {
   const part = { ...EMPTY, ...given };
-  const { id, place, screen, commands, quiet } = part;
+  const { id, place, screen, icon, commands, quiet } = part;
   const wrong = [
     !NAME.test(id ?? '') && 'its name',
     (place === null) !== (screen === null) && 'a screen needs a place, and a place a screen',
     place !== null && !PLACES.includes(place) && `the place ${place}`,
+    (icon !== null) !== (place === 'main' || place === 'more') && 'a page needs an icon, and only a page has one',
     quiet.some((name) => !commands.includes(name)) && 'a quiet command that it does not have',
   ].filter(Boolean);
   if (wrong.length > 0) throw new Error(`the part ${id}: ${wrong.join('; ')}`);
-  return Object.freeze(part);
+  return Object.freeze({ ...part, heading: part.heading ?? (() => ({ title: [`${id}.title`], lead: null })) });
 }
 
-/** One object out of several. Two parts with the same name for something are a mistake, never a choice. */
+/** One object out of several. The same name twice is a mistake, never a choice: the second would take the place of the first unseen. */
 export function joinOnce(what, objects) {
   const all = objects.flatMap(Object.entries);
   const names = all.map(([name]) => name);
   const twice = names.find((name, i) => names.indexOf(name) !== i);
-  if (twice !== undefined) throw new Error(`two parts have the same ${what}: ${twice}`);
+  if (twice !== undefined) throw new Error(`twice the same ${what}: ${twice}`);
   return Object.fromEntries(all);
 }
 
