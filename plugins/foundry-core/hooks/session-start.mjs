@@ -5,6 +5,7 @@
  * point is that this replaces, not adds to, an expensive exploration phase.
  */
 import fs from 'node:fs';
+import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { readHookInput, projectRoot, paths, config, gatePolicy, buildIndex, listRunbooks, estimateTokens, emit, noOpinion } from '../lib/foundry.mjs';
 import { runPreflight, sessionPreflightMessage, tellOncePerSession } from '../lib/preflight.mjs';
@@ -12,6 +13,8 @@ import { pendingCount } from '../lib/corrections.mjs';
 import { sessionOverrideLine } from '../lib/model-routing.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
 import { currentProduct } from '../lib/plugins.mjs';
+import { folderNote } from '../lib/state-folder-rules.mjs';
+import { stateBases, stateName } from '../lib/state-folders.mjs';
 import { permissionRules, renamedRulesMessage, settingsFiles } from '../lib/renamed-rules.mjs';
 
 const input = await readHookInput();
@@ -49,7 +52,7 @@ try {
   parts.push('', `## Repository\nbranch \`${branch}\` · ${dirty} uncommitted file(s) · last commit ${last}`);
 } catch { /* not a git repo, or git unavailable */ }
 
-parts.push('', 'Retrieve full facts with the `foundry` MCP tool `memory_search`. Do not read `.foundry/memory/facts/` directly.');
+parts.push('', `Retrieve full facts with the \`foundry\` MCP tool \`memory_search\`. Do not read \`${stateName(root)}/memory/facts/\` directly.`);
 
 // M95, the compatibility preflight: which protections this project switched on do not run on
 // this Claude Code version. A SessionStart hook cannot block and this one never tries to; it
@@ -70,7 +73,12 @@ try {
   const files = settingsFiles({ cwd: input.cwd || root, projectDir: process.env.CLAUDE_PROJECT_DIR || null });
   rulesText = renamedRulesMessage(permissionRules(files), currentProduct());
 } catch { /* the connector gate reads the same rules on every call and asks when it cannot */ }
-preflightText = [preflightText, rulesText].filter(Boolean).join('\n\n') || null;
+// A second state folder tightens the project without anybody having asked for it: say so.
+const folders = stateBases(root).map((base) => `\`${path.basename(base)}/\``);
+const foldersText = folders.length > 1
+  ? `Foundry: this project has two state folders, ${folders.join(' and ')}. Every gate uses the stricter value of each setting, and an override or approval counts only when both have it. Memory, runbooks and metrics are read and written in \`${stateName(root)}/\`.\nWhat to do: if one was created by mistake, a person should check it and delete it.`
+  : null;
+preflightText = [preflightText, rulesText, foldersText].filter(Boolean).join('\n\n') || null;
 const preflightBlock = preflightText
   ? `${preflightText}\nIf the user has not been told this in this session, tell them before starting work.\n\n`
   : '';
@@ -79,7 +87,8 @@ const body = parts.join('\n');
 // buildIndex fits the index inside cfg.indexTokenBudget; truncating at a hardcoded
 // 1500 threw away more than half of what it had carefully kept, on every session.
 const budget = Number(cfg.indexTokenBudget) > 0 ? Number(cfg.indexTokenBudget) : 4000;
-const context = preflightBlock + (estimateTokens(body) > budget
+const note = folderNote(root);
+const context = preflightBlock + (note ? `${note}\n\n` : '') + (estimateTokens(body) > budget
   ? body.slice(0, budget * 4) + '\n\n(truncated to protect the session token budget)'
   : body);
 const payload = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } };

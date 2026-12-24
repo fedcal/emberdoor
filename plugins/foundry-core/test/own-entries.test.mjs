@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { PRODUCT_NAMES } from '../lib/names.mjs';
+import { PRODUCT_NAMES, STATE_DIRS } from '../lib/names.mjs';
 import { pruneEmptyDirs } from '../lib/install-record.mjs';
 import { currentProduct, ownHook, ownServer, repointHooks, repointServers, rewireInstructions, instructionsBlock } from '../lib/own-entries.mjs';
 
@@ -148,15 +148,16 @@ describe('pointing entries at this checkout', () => {
   });
 
   test('the block in CLAUDE.md is replaced when untouched, and left when edited', () => {
-    const old = instructionsBlock(OTHER);
-    const text = `# Mine\n\n${old}\n\n## After\n\nkept\n`;
-    const r = rewireInstructions(text, NOW);
-    assert.equal(r.state, 'replaced');
-    assert.equal(r.text, `# Mine\n\n${instructionsBlock(NOW)}\n\n## After\n\nkept\n`);
-    assert.equal(rewireInstructions(r.text, NOW).state, 'present');
-    const edited = text.replace('kept', 'kept').replace('Project memory index', 'My own note. Project memory index');
-    assert.deepEqual(rewireInstructions(edited, NOW), { state: 'edited', text: edited });
-    assert.equal(rewireInstructions('# Mine\n', NOW).state, 'absent');
+    for (const [dir, was] of [STATE_DIRS, [...STATE_DIRS].reverse()]) {
+      const text = `# Mine\n\n${instructionsBlock(OTHER, was)}\n\n## After\n\nkept\n`;
+      const r = rewireInstructions(text, NOW, dir);
+      assert.equal(r.state, 'replaced');
+      assert.equal(r.text, `# Mine\n\n${instructionsBlock(NOW, dir)}\n\n## After\n\nkept\n`);
+      assert.equal(rewireInstructions(r.text, NOW, dir).state, 'present');
+      const edited = text.replace('Project memory index', 'My own note. Project memory index');
+      assert.deepEqual(rewireInstructions(edited, NOW, dir), { state: 'edited', text: edited });
+      assert.equal(rewireInstructions('# Mine\n', NOW, dir).state, 'absent');
+    }
   });
 });
 

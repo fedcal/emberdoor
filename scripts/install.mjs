@@ -23,9 +23,10 @@ import { resolveMacros } from './lib/macros.mjs';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../plugins/foundry-core/lib/profile-guard.mjs';
 import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/foundry-core/lib/foundry.mjs';
 import {
-  STATE_VERSION, STATE_REL, readState, sha256, toPosix, confined, inspectFile, pruneEmptyDirs,
+  STATE_VERSION, recordRel, readState, sha256, toPosix, confined, inspectFile, pruneEmptyDirs,
 } from '../plugins/foundry-core/lib/install-record.mjs';
 import { MARKETPLACE_ID, ownPlugin, pluginNamed } from '../plugins/foundry-core/lib/names.mjs';
+import { hasState, stateBase, stateName } from '../plugins/foundry-core/lib/state-folders.mjs';
 import {
   currentProduct, hookKey, hookLocator, instructionsBlock, ownHook, presentPluginKeys, recordedPathNamed,
   repointHooks, repointRecord, repointServers, rewireInstructions,
@@ -51,7 +52,7 @@ if (path.resolve(target) === REPO) usage(1, 'refusing to install Foundry into th
   if (unsafe) usage(1, `refusing to install: ${unsafe}. Nothing was written`);
 }
 // Initialised means any governing .foundry/, as in the CLI, decided before this run creates one.
-const initialised = fs.existsSync(path.join(target, '.foundry')) || gatePolicy(target) !== null;
+const initialised = hasState(target) || gatePolicy(target) !== null;
 
 // The name this checkout ships under, and where each hook script of ours is now. An earlier run may
 // have written another checkout's path or another name of ours (lib/own-entries.mjs).
@@ -127,7 +128,7 @@ console.log(`  wrote ${path.relative(target, settingsPath)}`);
 // Foundry project state
 runFoundry(['init']);
 if (profile?.foundryConfig) {
-  const cfgPath = path.join(target, '.foundry', 'config.json');
+  const cfgPath = path.join(stateBase(target), 'config.json');
   const currentCfg = readJson(cfgPath) || {};
   const gc = guardConfig(currentCfg, profile.foundryConfig, { protectedDefault: DEFAULT_PROTECTED_PATHS });
   withheld.push(...gc.withheld);
@@ -144,7 +145,7 @@ if (withheld.length) {
     console.log(`  To apply them, set these top-level keys in ${file} yourself, in your editor:`);
     for (const line of JSON.stringify(obj, null, 2).split('\n')) console.log(`    ${line}`);
   };
-  if (edits) { show('.foundry/config.json', edits.config); show('.claude/settings.json', edits.settings); }
+  if (edits) { show(`${stateName(target)}/config.json`, edits.config); show('.claude/settings.json', edits.settings); }
   else console.log('  Make those changes yourself in .claude/settings.json, in your editor.');
 }
 wireClaudeMd();
@@ -208,7 +209,7 @@ function installLocally() {
     if (fs.existsSync(hooksFile)) {
       const parsed = resolveMacros(JSON.parse(fs.readFileSync(hooksFile, 'utf8')), {
         CLAUDE_PLUGIN_ROOT: root,
-        CLAUDE_PLUGIN_DATA: path.join(target, '.foundry', 'plugin-data', plugin),
+        CLAUDE_PLUGIN_DATA: path.join(stateBase(target), 'plugin-data', plugin),
       });
       for (const [event, entries] of Object.entries(parsed.hooks || {})) {
         hooks[event] = [...(hooks[event] || []), ...entries];
@@ -220,7 +221,7 @@ function installLocally() {
       // ${CLAUDE_PLUGIN_DATA} is only provided to installed plugins, so in local mode it
       // is redirected to a project-local directory rather than left as an unresolved literal.
       const raw = fs.readFileSync(mcpFile, 'utf8');
-      const dataDir = path.join(target, '.foundry', 'plugin-data', plugin);
+      const dataDir = path.join(stateBase(target), 'plugin-data', plugin);
       if (raw.includes('${CLAUDE_PLUGIN_DATA}')) fs.mkdirSync(dataDir, { recursive: true });
       const parsed = resolveMacros(JSON.parse(raw), { CLAUDE_PLUGIN_ROOT: root, CLAUDE_PLUGIN_DATA: dataDir });
       Object.assign(mcpServers, parsed.mcpServers || {});
@@ -323,9 +324,9 @@ function retireFormerCopies() {
 
 function wireClaudeMd() {
   const file = path.join(target, 'CLAUDE.md');
-  const block = instructionsBlock(PRODUCT);
+  const block = instructionsBlock(PRODUCT, stateName(target));
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  const wired = rewireInstructions(current, PRODUCT);
+  const wired = rewireInstructions(current, PRODUCT, stateName(target));
   if (wired.state === 'replaced') {
     fs.writeFileSync(file, wired.text);
     console.log(`  updated the section of an earlier install in ${path.relative(target, file)}`);
@@ -424,15 +425,16 @@ function writeInstallState() {
       claudeMd: Boolean(pm.claudeMd) || merged.claudeMd,
     },
   };
-  const stateFile = path.join(target, STATE_REL);
+  const rel = recordRel(target);
+  const stateFile = path.join(target, rel);
   const safe = confined(target, stateFile);
   if (!safe.ok) {
-    console.error(`  ✗ refused ${toPosix(STATE_REL)}: ${safe.reason}`);
+    console.error(`  ✗ refused ${rel}: ${safe.reason}`);
     failed = true;
     return;
   }
   writeJson(stateFile, state);
-  console.log(`  wrote ${toPosix(STATE_REL)} (${state.files.length} files recorded)`);
+  console.log(`  wrote ${rel} (${state.files.length} files recorded)`);
 }
 
 /** Context profile ids. profiles/scales.json is the scale axis (M16), not a profile. */

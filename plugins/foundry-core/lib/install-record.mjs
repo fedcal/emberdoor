@@ -27,9 +27,16 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { PRODUCT_NAMES, idNamed, isOwnPluginKey, ownPlugin, pluginAliases } from './names.mjs';
 import { pluginFolders } from './plugins.mjs';
+import { NEW_STATE_DIR, stateFiles } from './state-folders.mjs';
 
 export const STATE_VERSION = 1;
-export const STATE_REL = path.join('.foundry', 'install-state.json');
+const RECORD = 'install-state.json';
+
+/** Where `root` keeps its install record, or would: relative to `root`, with `/`. */
+export function recordRel(root) {
+  const files = stateFiles(root, RECORD);
+  return toPosix(path.relative(root, files.find((file) => fs.existsSync(file)) ?? files[0]));
+}
 
 /** The only directories `scripts/install.mjs` copies files into. Anything else is unsafe. */
 export const RECORDED_PREFIXES = Object.freeze(['.claude/agents/', '.claude/skills/']);
@@ -125,7 +132,7 @@ export function resolveRecorded(root, recorded) {
 
 /** Read the record. Returns { state } or { error: 'absent' | 'unreadable', detail }. */
 export function readState(root) {
-  const file = path.join(root, STATE_REL);
+  const file = path.join(root, recordRel(root));
   const safe = confined(root, file);
   if (!safe.ok) return { error: 'unreadable', file, detail: `refusing the record: ${safe.reason}` };
   let raw;
@@ -333,14 +340,14 @@ export function unsafeSharedFiles(root) {
 }
 
 /** Things the installer merged into shared files that uninstall deliberately leaves alone. */
-export function leftInPlace(state) {
+export function leftInPlace(state, stateDir = NEW_STATE_DIR) {
   const m = state.merged || {};
   const out = [];
   if (m.claudeMd) out.push('CLAUDE.md: the "## Foundry" section (yours to edit)');
   if ((m.settings?.permissions || []).length) {
     out.push(`settings.json: ${m.settings.permissions.length} permission rule(s) added by the profile`);
   }
-  out.push('.foundry/ project state (memory, runbooks, config): your data, never removed');
+  out.push(`${stateDir}/ project state (memory, runbooks, config): your data, never removed`);
   return out;
 }
 

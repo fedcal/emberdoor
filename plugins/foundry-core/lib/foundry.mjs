@@ -10,6 +10,9 @@ import fs from 'node:fs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
+import { STATE_DIRS } from './names.mjs';
+import { hasState, stateBase, stateFiles } from './state-folders.mjs';
+import { strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 
@@ -20,7 +23,7 @@ export function projectRoot(cwd) {
   const start = cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let dir = path.resolve(start);
   for (;;) {
-    if (fs.existsSync(path.join(dir, '.foundry')) || fs.existsSync(path.join(dir, '.git'))) return dir;
+    if (hasState(dir) || fs.existsSync(path.join(dir, '.git'))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) return path.resolve(start);
     dir = parent;
@@ -65,22 +68,24 @@ export function policyChain(cwd) {
     ancestors.push(dir);
     if (path.dirname(dir) === dir) break;
   }
-  const hasFoundry = (d) => fs.existsSync(path.join(d, '.foundry'));
   let top = -1;
   ancestors.forEach((d, i) => { if (fs.existsSync(path.join(d, '.git'))) top = i; });
   if (top === -1) {
-    const nearest = ancestors.find(hasFoundry);
+    const nearest = ancestors.find(hasState);
     return nearest ? [nearest] : [];
   }
-  return ancestors.slice(0, top + 1).filter(hasFoundry);
+  return ancestors.slice(0, top + 1).filter(hasState);
 }
 
-const STRICTNESS = { off: 0, warn: 1, gate: 2 };
-const stricter = (a, b) => ((STRICTNESS[a] ?? 2) >= (STRICTNESS[b] ?? 2) ? a : b);
+/** The settings every governing project level votes on; the others are the nearest level's own. */
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'connectors', 'runtime', 'scale'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.foundry/` governs
  * it (the project never ran `foundry init`, so the gate stays silent).
+ *
+ * One level may hold several state folders (lib/state-folders.mjs); config(), activeOverride() and
+ * the approvals reader already answer for all of them, so a level has one vote here.
  *
  * THE INVARIANT: merging several `.foundry/` directories never weakens any gate. Anything below an
  * initialised project could have been planted there (`mkdir -p sub/.foundry`, a cloned repository,
@@ -107,29 +112,12 @@ const stricter = (a, b) => ((STRICTNESS[a] ?? 2) >= (STRICTNESS[b] ?? 2) ? a : b
 export function gatePolicy(cwd) {
   const chain = policyChain(cwd);
   if (!chain.length) return null;
+  // stateBase() prefers a folder with a config.json, so paths(d).config exists when any does.
   const configured = chain.filter((d) => fs.existsSync(paths(d).config));
   const root = configured[0] || chain[0];
   const cfgs = chain.map((d) => config(d));
-  const own = cfgs[chain.indexOf(root)];
-  const onSomewhere = (get) => cfgs.some((c) => get(c) !== false);
-  const classesOf = (c, cls) => (Array.isArray(c.connectors?.toolClasses?.[cls]) ? c.connectors.toolClasses[cls] : []);
-  const union = (cls) => [...new Set(cfgs.flatMap((c) => classesOf(c, cls)))];
-  const everywhere = (cls) => classesOf(cfgs[0], cls).filter((p) => cfgs.every((c) => classesOf(c, cls).includes(p)));
-  const toolClasses = { outward: union('outward'), irreversible: union('irreversible'), read: everywhere('read'), local: everywhere('local') };
-  const scales = [...new Set(cfgs.map((c) => c.scale).filter((v) => typeof v === 'string'))];
-  const merged = {
-    ...own,
-    enforcement: cfgs.map((c) => c.enforcement).reduce(stricter),
-    protectedPaths: [...new Set(cfgs.flatMap((c) => (Array.isArray(c.protectedPaths) ? c.protectedPaths : [])))],
-    secretScan: onSomewhere((c) => c.secretScan),
-    readBeforeWrite: onSomewhere((c) => c.readBeforeWrite),
-    connectors: { gate: onSomewhere((c) => c.connectors?.gate), toolClasses },
-    runtime: { unsupported: cfgs.some((c) => c.runtime?.unsupported === 'block') ? 'block' : 'warn' },
-  };
-  if (scales.length === 1) merged.scale = scales[0];
-  else if (scales.length > 1) merged.scale = 'conflicting-scales';
-  else delete merged.scale;
-  return { root, top: chain[chain.length - 1], chain, cfg: merged };
+  const cfg = strictest(cfgs, cfgs[chain.indexOf(root)], GATE_SETTINGS);
+  return { root, top: chain[chain.length - 1], chain, cfg };
 }
 
 /**
@@ -142,8 +130,9 @@ export function policyOverride(policy, gateId, today = null) {
   return entries.every(Boolean) ? entries[0] : null;
 }
 
+/** The places of the project state, in the folder this project has (lib/state-folders.mjs). */
 export function paths(root) {
-  const base = path.join(root, '.foundry');
+  const base = stateBase(root);
   return {
     root,
     base,
@@ -182,7 +171,7 @@ function isPlainObject(v) {
 export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '.github/workflows/**', '**/*.lock', 'package-lock.json', 'db/migrations/**',
   // Foundry's own switchboard: an edit here can turn every gate off (always protected, see guard-write).
-  '**/.foundry/config.json', '**/.foundry/overrides.json', '**/.foundry/approvals.json',
+  ...STATE_DIRS.flatMap((dir) => ['config', 'overrides', 'approvals'].map((file) => `**/${dir}/${file}.json`)),
   // lint
   '**/.eslintrc', '**/.eslintrc.*', '**/eslint.config.*', '**/.stylelintrc', '**/.stylelintrc.*',
   '**/stylelint.config.*', '**/ruff.toml', '**/.ruff.toml', '**/.flake8', '**/.pylintrc',
@@ -295,12 +284,12 @@ const MEMORY_RETRIEVAL_RULES = {
  * never pass it: it only changes what is REPORTED, so it stays off the hook path, and the kernel
  * knows no plugin's keys. `foundry doctor` builds it with loadPluginConfigKeys() (issue #164).
  */
-export function readConfig(root, { pluginIssues = null } = {}) {
+export function readConfig(root, { pluginIssues = null, file = paths(root).config } = {}) {
   const defaults = configDefaults();
   const issues = [];
   let raw;
   try {
-    raw = JSON.parse(fs.readFileSync(paths(root).config, 'utf8'));
+    raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (err) {
     if (err.code === 'ENOENT') return { config: defaults, issues };
     issues.push(err instanceof SyntaxError
@@ -363,30 +352,41 @@ export function readConfig(root, { pluginIssues = null } = {}) {
   return { config: merged, issues };
 }
 
-/** Foundry configuration with defaults. `.foundry/config.json` overrides, if it type-checks. */
+/**
+ * Foundry configuration with defaults. `.foundry/config.json` overrides, if it type-checks. With
+ * several state folders in `root`, the strictest vote for each kernel setting (lib/strictest.mjs);
+ * what a file itself says is readConfig().
+ */
 export function config(root) {
-  return readConfig(root).config;
+  const files = stateFiles(root, 'config.json');
+  if (files.length < 2) return readConfig(root).config;
+  const cfgs = files.map((file) => readConfig(root, { file }).config);
+  return strictest(cfgs, cfgs[0]);
 }
 
-/** Every setting in `.foundry/config.json` that is being ignored, and why. */
+/** Every setting in `.foundry/config.json` that is being ignored, and why; with several folders, in which. */
 export function configIssues(root, opts = {}) {
-  return readConfig(root, opts).issues;
+  const files = stateFiles(root, 'config.json');
+  if (files.length < 2) return readConfig(root, opts).issues;
+  return files.flatMap((file) => readConfig(root, { ...opts, file }).issues.map((issue) => `${path.basename(path.dirname(file))}/${issue}`));
 }
 
 /**
  * "absent" | "ok" | "unreadable". config() falls back to defaults on both absent and
  * unreadable, which silently discarded a project's protectedPaths and secretScan while
- * doctor reported the file as healthy.
+ * doctor reported the file as healthy. With several state folders, one unreadable file is enough.
  */
 export function configState(root) {
-  const file = paths(root).config;
-  if (!fs.existsSync(file)) return 'absent';
-  try {
-    JSON.parse(fs.readFileSync(file, 'utf8'));
-    return 'ok';
-  } catch {
-    return 'unreadable';
-  }
+  const states = stateFiles(root, 'config.json').map((file) => {
+    if (!fs.existsSync(file)) return 'absent';
+    try {
+      JSON.parse(fs.readFileSync(file, 'utf8'));
+      return 'ok';
+    } catch {
+      return 'unreadable';
+    }
+  });
+  return ['unreadable', 'ok'].find((state) => states.includes(state)) ?? 'absent';
 }
 
 /* ------------------------------------------------------------- permissions */
@@ -1265,11 +1265,19 @@ export function addContext(hookEventName, additionalContext) {
   emit({ hookSpecificOutput: { hookEventName, additionalContext } });
 }
 
-/** Active, non-expired override for a given gate id. */
+/**
+ * Active, non-expired override for a given gate id. With several state folders it is active only
+ * when every folder has it active; otherwise the state is that of the first folder that does not.
+ */
 export function overrideStatus(root, gateId, today = null) {
+  const found = stateFiles(root, 'overrides.json').map((file) => overrideIn(file, gateId, today));
+  return found.find((o) => o.state !== 'active') ?? found[0];
+}
+
+function overrideIn(file, gateId, today) {
   const now = today || new Date().toISOString().slice(0, 10);
   try {
-    const all = JSON.parse(fs.readFileSync(paths(root).overrides, 'utf8'));
+    const all = JSON.parse(fs.readFileSync(file, 'utf8'));
     const entry = (all.overrides || []).find((o) => o.gate === gateId);
     if (!entry) return { state: 'none', entry: null };
     // An override with no expiry never expired, which is exactly the case SECURITY.md

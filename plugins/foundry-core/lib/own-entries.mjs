@@ -11,7 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { PRODUCT_NAMES, idNamed, isOwnPluginKey, ownPlugin, pluginNamed, MARKETPLACE_ID } from './names.mjs';
+import { PRODUCT_NAMES, STATE_DIRS, idNamed, isOwnPluginKey, ownPlugin, pluginNamed, MARKETPLACE_ID } from './names.mjs';
 export { currentProduct } from './plugins.mjs';
 
 const ABSOLUTE = /^(?:[A-Za-z]:)?[\\/]/;
@@ -124,16 +124,16 @@ export function presentPluginKeys(enabled, product) {
 
 const title = (product) => product[0].toUpperCase() + product.slice(1);
 
-/** The section the installer adds to a project's CLAUDE.md. */
-export function instructionsBlock(product) {
+/** The section the installer adds to the CLAUDE.md of a project whose state folder is `stateDir`. */
+export function instructionsBlock(product, stateDir) {
   return [
     `## ${title(product)}`,
     '',
     // No @import: the SessionStart hook already injects the index, so an import here
     // made every session pay for the same file twice.
-    'Project memory index: `.foundry/memory/INDEX.md` (injected automatically at session start).',
+    `Project memory index: \`${stateDir}/memory/INDEX.md\` (injected automatically at session start).`,
     '',
-    `Retrieve full facts with the \`${product}\` MCP tool \`memory_search\`. Do not read \`.foundry/memory/facts/\` directly.`,
+    `Retrieve full facts with the \`${product}\` MCP tool \`memory_search\`. Do not read \`${stateDir}/memory/facts/\` directly.`,
     'Before any recurring or error-prone task, check `runbook_list` and follow the runbook if one applies.',
     'Hand work between agents with `blackboard_write`, returning only the artifact path and a short summary.',
   ].join('\n');
@@ -146,10 +146,10 @@ export function instructionsBlock(product) {
  *   edited    there is a section of that title a person changed; `text` is unchanged
  *   absent    there is none
  */
-export function rewireInstructions(text, product) {
-  const now = instructionsBlock(product);
+export function rewireInstructions(text, product, stateDir) {
+  const now = instructionsBlock(product, stateDir);
   if (text.includes(now)) return { state: 'present', text };
-  const former = PRODUCT_NAMES.map(instructionsBlock).find((b) => text.includes(b));
+  const former = PRODUCT_NAMES.flatMap((n) => STATE_DIRS.map((dir) => instructionsBlock(n, dir))).find((b) => text.includes(b));
   if (former) return { state: 'replaced', text: text.replace(former, () => now) };
   return { state: PRODUCT_NAMES.some((n) => text.includes(`## ${title(n)}`)) ? 'edited' : 'absent', text };
 }

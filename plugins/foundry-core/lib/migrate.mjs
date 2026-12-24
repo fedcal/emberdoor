@@ -11,7 +11,7 @@
  *     every version;
  *   - the section the installer wrote in CLAUDE.md, when nobody edited it.
  *
- * Only printed: allow rules (they widen what runs without asking), the user's and the managed
+ * Only printed: the state folder under a former name (it keeps working there), allow rules (they widen what runs without asking), the user's and the managed
  * settings (not the project's), and names in the project's gate configuration, overrides and
  * approvals (they decide what is gated, so a person changes them).
  *
@@ -20,8 +20,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PRODUCT_NAMES, idNamed, memoryFolderNamed, ruleNamed } from './names.mjs';
-import { STATE_REL, confined, readState, toPosix } from './install-record.mjs';
+import { PRODUCT_NAMES, STATE_DIRS, idNamed, memoryFolderNamed, ruleNamed } from './names.mjs';
+import { confined, readState, recordRel, toPosix } from './install-record.mjs';
+import { stateBases, stateFiles, stateName } from './state-folders.mjs';
 import {
   currentProduct, hookLocator, instructionsBlock, ownServer, repointHooks, repointRecord, repointServers, rewireInstructions,
 } from './own-entries.mjs';
@@ -30,6 +31,7 @@ import { managedSettingsDirs, settingsFiles, userSettingsFile } from './renamed-
 const CORE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MEMORY_DIRS = ['agent-memory', 'agent-memory-local'];
 const STATE_FILES = ['config.json', 'overrides.json', 'approvals.json'];
+const LOCAL_STATE = ['scratch', 'metrics', 'blackboard', 'install-state.json', 'plugin-data'];
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -138,9 +140,10 @@ function instructionsPlan(ctx) {
   const file = path.join(ctx.root, 'CLAUDE.md');
   if (!fs.existsSync(file)) return {};
   if (!confined(ctx.root, file).ok) return {};
-  const wired = rewireInstructions(fs.readFileSync(file, 'utf8'), ctx.product);
+  const dir = stateName(ctx.root);
+  const wired = rewireInstructions(fs.readFileSync(file, 'utf8'), ctx.product, dir);
   if (wired.state === 'replaced') return { steps: [writeStep(ctx, file, wired.text, ['CLAUDE.md: our section under the present name'])] };
-  const former = PRODUCT_NAMES.filter((n) => n !== ctx.product).some((n) => wired.text.includes(instructionsBlock(n).split('\n')[0]));
+  const former = PRODUCT_NAMES.filter((n) => n !== ctx.product).some((n) => wired.text.includes(instructionsBlock(n, dir).split('\n')[0]));
   return { notes: wired.state === 'edited' && former ? ['CLAUDE.md: our section was edited, so change the names in it yourself'] : [] };
 }
 
@@ -150,7 +153,7 @@ function recordPlan(ctx) {
   const next = repointRecord(state, { product: ctx.product, locate: ctx.locate });
   if (same(next, state)) return {};
   return {
-    steps: [writeStep(ctx, file, json(next), [`${toPosix(STATE_REL)}: follow the changes above`])],
+    steps: [writeStep(ctx, file, json(next), [`${recordRel(ctx.root)}: follow the changes above`])],
     notes: ['run scripts/install.mjs again to refresh the copied agents and skills'],
   };
 }
@@ -169,13 +172,36 @@ const words = (v) => (typeof v === 'string' ? [v] : isObj(v) || Array.isArray(v)
 
 /** Names in files that decide what is gated: reported, never written. */
 function gateFiles(ctx) {
-  const dir = path.dirname(path.join(ctx.root, STATE_REL));
-  const notes = STATE_FILES.flatMap((name) => {
-    const { data } = readObject(path.join(dir, name));
+  const notes = STATE_FILES.flatMap((name) => stateFiles(ctx.root, name)).flatMap((file) => {
+    const { data } = readObject(file);
     const found = [...new Set(words(data).filter((w) => !/\s/.test(w) && idNamed(ctx.product, w) !== w))];
-    return found.map((w) => `${name}: "${w}" is a former name; change it yourself if you still need the entry`);
+    return found.map((w) => `${toPosix(path.relative(ctx.root, file))}: "${w}" is a former name; change it yourself if you still need the entry`);
   });
   return { notes };
+}
+
+/** Files a copy of a state folder would hold: what is local to one machine or session stays behind. */
+function filesToCopy(base) {
+  const entries = fs.readdirSync(base, { withFileTypes: true, recursive: true });
+  const top = (e) => path.relative(base, path.join(e.parentPath, e.name)).split(path.sep)[0];
+  return entries.filter((e) => e.isFile() && !LOCAL_STATE.includes(top(e))).length;
+}
+
+/**
+ * The state folder: shown, never written by this release, --apply included. A copy, and not a move,
+ * because a colleague or a CI job on an earlier release looks for the former folder only, and
+ * would lose every gate without a word if it were gone.
+ */
+function folderPlan(ctx) {
+  const present = STATE_DIRS[PRODUCT_NAMES.indexOf(ctx.product)];
+  const names = stateBases(ctx.root).map((base) => path.basename(base));
+  if (names.length > 1) {
+    return { notes: [`there are ${names.length} state folders (${names.join(', ')}): the stricter value of each setting applies, and an override or approval counts only when all of them have it`] };
+  }
+  if (!names.length || names[0] === present) return {};
+  const base = path.join(ctx.root, names[0]);
+  if (!confined(ctx.root, base).ok) return { notes: [`${names[0]} is a link: it keeps working, and would not be copied`] };
+  return { notes: [`${names[0]} keeps working under its name, and this release leaves it alone. A later release can copy it to ${present} (${filesToCopy(base)} file(s) today) and keep the original`] };
 }
 
 /** What there is to do in `root`: { steps: [{ lines, apply }], blocked: [line], notes: [line] }. */
@@ -188,6 +214,7 @@ export function migrationPlan({ root, userSettings = userSettingsFile(), managed
   const parts = [
     settingsPlan(ctx, 'settings.json'), settingsPlan(ctx, 'settings.local.json'), serversPlan(ctx),
     ...MEMORY_DIRS.map((d) => memoryPlan(ctx, d)), instructionsPlan(ctx), recordPlan(ctx), foreignSettings(ctx), gateFiles(ctx),
+    folderPlan(ctx),
   ];
   const all = (key) => parts.flatMap((p) => p[key] || []);
   return { steps: all('steps'), blocked: all('blocked'), notes: all('notes') };

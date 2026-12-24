@@ -47,6 +47,7 @@ import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
+import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
@@ -327,6 +328,13 @@ if (secretWrite) {
   decide('PreToolUse', 'deny',
     `${secretReason(detector, subject)}\n` +
     `The content a shell command writes${rel ? ` to \`${rel}\`` : ' to a file'} is scanned as a Write to that file is. This rule has no override.`);
+}
+
+// A second state folder beside the project's own, refused as guard-write refuses it.
+const second = writeVerdicts.map((v) => v.second).find(Boolean) ?? null;
+if (second) {
+  recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', tool, ...skillFields });
+  decide('PreToolUse', 'deny', secondFolderReason(second));
 }
 
 /** Escalate a write to a protected path as guard-write does; returns when there is nothing to ask. */

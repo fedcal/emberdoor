@@ -57,11 +57,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  readGateInput, failClosedOnCrash, setGateCwd, payloadCwd, failClosed, gatePolicy, projectRoot, decide, noOpinion, recordMetric, paths,
+  readGateInput, failClosedOnCrash, setGateCwd, payloadCwd, failClosed, gatePolicy, projectRoot, decide, noOpinion, recordMetric,
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
 import { toolAliases } from '../lib/names.mjs';
+import { stateFiles, stateName } from '../lib/state-folders.mjs';
 import { matchRenamedRule, permissionRules, settingsFiles } from '../lib/renamed-rules.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, tier2Requirements, evaluateTier2Action } from '../lib/scales.mjs';
@@ -98,9 +99,9 @@ function requirements(cfg) {
   return { scales: sc.scales, scale: id, distinctApprover: tier2Requirements(sc.scales, id).distinctApprover, note: '' };
 }
 
-const HEADLESS = 'In headless mode (claude -p) this confirmation cannot be shown, so the call is denied: '
+const headless = (root) => 'In headless mode (claude -p) this confirmation cannot be shown, so the call is denied: '
   + 'run it in an interactive session, or, if this tool only reads, classify it under '
-  + 'connectors.toolClasses.read in .foundry/config.json, a change reviewed in git.';
+  + `connectors.toolClasses.read in ${stateName(root)}/config.json, a change reviewed in git.`;
 
 /** The person's own rule on this tool under another of our names, or null. Throws nothing. */
 function renamedRule(input) {
@@ -125,17 +126,20 @@ function gate(input, root, cfg, chain) {
   const why = v.basis === 'no-table'
     ? `the connector table could not be read (${table.error}), so every connector call is treated as outward`
     : v.basis === 'default' ? 'no rule in data/outward-tools.json names it, and an unknown connector tool is outward'
-      : v.basis === 'config' ? 'connectors.toolClasses in .foundry/config.json says so'
+      : v.basis === 'config' ? `connectors.toolClasses in ${stateName(root)}/config.json says so`
         : `its operation "${v.operation}" carries a ${v.class === 'irreversible' ? 'no-undo' : 'write or send'} verb`;
   const head = `Foundry connector gate (Tier 2): ${name} is classified ${v.class} — ${why}. `
     + 'A third party can observe this call. Confirm it only if you meant it; when it runs, foundry-business writes one action-ledger row (tool name and outcome, never its arguments).';
 
   const req = requirements(cfg);
   if (req.distinctApprover) {
-    // Every governing .foundry/ must attest the approval: one planted in a nested .foundry/
-    // alone does not satisfy the two-person rule (gatePolicy's invariant).
+    // Every governing .foundry/ must attest the approval, each state folder of a level included: one
+    // planted in a nested or a second folder alone does not satisfy the two-person rule
+    // (gatePolicy's invariant).
     const today = new Date().toISOString().slice(0, 10);
-    const found = (chain || [root]).map((d) => findApproval(readApprovals(path.join(paths(d).base, APPROVALS)), name, today));
+    const files = (chain || [root]).flatMap((d) => stateFiles(d, APPROVALS));
+    const found = files.map((file) => findApproval(readApprovals(file), name, today));
+    const shown = `${stateName(root)}/${APPROVALS}`;
     const ap = found.find((a) => a.state !== 'active') || found[0];
     const active = ap.state === 'active';
     const verdict = req.scales
@@ -147,15 +151,15 @@ function gate(input, root, cfg, chain) {
       recordMetric(root, { kind: 'gate_blocked', gate: 'connector-approver', tool: name.slice(0, 200) });
       decide('PreToolUse', 'deny',
         `${head}\nScale "${req.scale}" requires an approver distinct from the preparer (two-person rule)${req.note ? `; ${req.note}` : ''}. `
-        + `No active attestation names this tool in .foundry/approvals.json (state: ${ap.state}). `
+        + `No active attestation names this tool in ${shown} (state: ${ap.state}). `
         + 'Add { "tool", "preparer", "approver", "expires", "ref" } with an approver who is not the preparer and an expiry date, then retry; the call will still ask for confirmation.');
     }
     recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
     decide('PreToolUse', 'ask',
-      `${head}\nApprover attested in .foundry/approvals.json: ${String(ap.entry.approver).slice(0, 80)} (preparer ${String(ap.entry.preparer).slice(0, 80)}, expires ${ap.entry.expires}). ${HEADLESS}`);
+      `${head}\nApprover attested in ${shown}: ${String(ap.entry.approver).slice(0, 80)} (preparer ${String(ap.entry.preparer).slice(0, 80)}, expires ${ap.entry.expires}). ${headless(root)}`);
   }
   recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
-  decide('PreToolUse', 'ask', `${head}\n${HEADLESS}`);
+  decide('PreToolUse', 'ask', `${head}\n${headless(root)}`);
 }
 
 failClosedOnCrash('connector-gate');
@@ -196,5 +200,5 @@ try {
   gate(input, root, cfg, policy.chain);
 } catch (e) {
   decide('PreToolUse', 'ask',
-    `Foundry connector gate (Tier 2): ${input.tool_name} could not be classified (${e && e.message}), so it is treated as outward. Confirm it only if you meant it. ${HEADLESS}`);
+    `Foundry connector gate (Tier 2): ${input.tool_name} could not be classified (${e && e.message}), so it is treated as outward. Confirm it only if you meant it. ${headless(root)}`);
 }

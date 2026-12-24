@@ -47,7 +47,7 @@ const SHELL_GATES = ['chmod-777', 'command-too-long', 'curl-pipe-shell', 'db-dro
   'git-clean-force', 'git-push-force', 'git-reset-hard-remote', 'history-rewrite', 'rm-recursive-force'];
 // guard-write, connector-gate, stop-verify, the fail-closed path, foundry-growth's guard-claims,
 // and the M95 preflight block shared by the three PreToolUse gates (lib/preflight.mjs).
-const FIXED_GATES = ['connector', 'connector-approver', 'foundry-config', 'growth-claim-substantiation',
+const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'foundry-config','growth-claim-substantiation',
   'protected-path', 'read-before-write', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
 
 /**
