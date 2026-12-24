@@ -29,10 +29,14 @@ submodules are listed and not followed. With git, so are the repositories inside
 | 0 | Every file was read, or was left closed on purpose, with its reason |
 | 2 | The inventory is not complete, and each cause is named; or it could not be made |
 
-The inventory is not complete when a file or a folder could not be opened, a file is larger than 1,000,000
+The inventory is not complete when a file or a folder could not be opened, a file is larger than 4,000,000
 bytes, a file name cannot be used, or one file holds more names than the limit of 5,000. The rest is still
 written, and every view starts with "Not complete". To read larger files, raise
 [`inventory.maxFileBytes`](/en/reference/configuration/). The build stops after 300 seconds and writes nothing.
+
+Pictures, sound, video, fonts and archives are out of scope. They are named at any size, and they do not make the
+inventory not complete. A file counts as one of them when its name and its first bytes agree. What is inside an
+archive is not looked at. Any other file over the limit, a large PDF for example, gives exit 2.
 
 With no git the command walks the folders, and says that it does not know what git ignores.
 
@@ -56,11 +60,13 @@ emberdoor inventory show files
 The inventory keeps paths, facts such as entry points, and names of variables with their lines. It keeps no text
 of a file, and it makes no hash of its own:
 
-- a file that git tracks and nobody changed has the id git already gave it. That id tells nothing the repository
-  does not already hold;
-- a tracked file that differs from what git holds is marked `changed`, with no id;
-- an untracked or ignored file has its path only, with no id and no size;
-- with no git, every file has its path only.
+- a file that can be on the reading list, and is the same as in the last commit, has the id git already gave it;
+- a file that cannot be on the list has no id, no size and no token estimate, whether git tracks it or not. That
+  id is a hash of the contents, and a short password can be found again from it. Environment files, files named
+  like a credential store and files in which the secret scanner finds something are in this group;
+- a tracked file that differs from the last commit is marked `changed` or `staged`, with no id. When it can be on
+  the reading list it still has a token estimate, which tells its size roughly;
+- with no git, no file has an id, a size or a token estimate.
 
 To find the names of variables, the command opens files on your computer, `.env` files included. It stores, prints
 and logs the names, their lines and whether a value is there, not the value. Files with the name of a credential
@@ -112,15 +118,19 @@ emberdoor inventory status
 | 1 | A file was changed, added or removed, and is named |
 | 2 | There is no git repository, or no usable inventory, or it is not complete |
 
-The comparison uses the ids of git. A file with no id, because git does not track it or because it already differed
-from what git holds, is not compared: a change inside it is not seen. With exit 0, `status` names these files. An
-ignored `.env` is one of them.
+The comparison uses git. A file with no id, because it is not committed as it is or because it cannot be on the
+reading list, is not compared in full: a change inside it can go unseen. With exit 0, `status` names these files. An
+`.env` is one of them, ignored or not.
 
 With no git, freshness is not measured. `status` names the paths that came and went, and exits 2.
 
-A submodule is compared by the commit that git has staged. A change inside another repository in this one is not
-seen. Emberdoor does not start the filters of a project, so a file that a filter or a line-end rule converts can be
-called changed after it was only touched. So can a file that is not opened, such as `id_rsa` or one that is too large.
+A submodule is compared by its commit, once that is part of the last commit of this repository. A change inside
+another repository in this one is not seen. Some changes git knows are not seen either: a file made executable on
+disk, and new content staged for a file that is not on disk.
+
+Emberdoor does not start the filters of a project. A file that a filter or a line-end rule converts can be called
+changed after it was only touched, and a change in a part that a filter removes can go unseen. A file that is not
+read, such as `id_rsa` or one that is too large, can also be called changed after it was only touched.
 
 ## What it does not do
 

@@ -247,7 +247,7 @@ Windows, and its exit-code box awaits an independent review. See [Scan your agen
 ## `emberdoor inventory`
 
 Records what is in a repository, offline: one entry for each file, its modules and entry points, and the
-names of environment variables. It makes no hash of a file: it keeps the id git gave to a tracked file that nobody changed.
+names of environment variables. It makes no hash of a file: it keeps the id git gave to a committed file that nobody changed and that can be on the reading list.
 
 | Command | Does | Exit |
 |---|---|---|

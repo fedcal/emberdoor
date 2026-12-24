@@ -204,9 +204,12 @@ comprende.
   in cui lo scanner di segreti trova qualcosa. Una password in un file sorgente tracciato, in una forma che lo
   scanner non conosce, non viene riconosciuta, e ogni agente che apre quel file la legge. Lo stesso vale per un file
   `.env` che un agente apre da sé.
-- Non può dire se un file non tracciato o ignorato è cambiato. Senza git non può dire se è aggiornato.
-- Dice "not complete" (non completo) ed esce con 2 quando qualcosa non è stato letto per intero, come un file
-  oltre 1.000.000 di byte.
+- Può non vedere una modifica dentro un file senza identificativo di git: uno che non è nel commit così com'è, o che
+  non può stare nell'elenco di lettura, come `.env`. `status` indica questi file. Senza git non può dire se è
+  aggiornato.
+- Non guarda dentro immagini, audio, video, caratteri tipografici e archivi.
+- Dice "not complete" (non completo) ed esce con 2 quando qualcosa non è stato letto per intero, come un testo
+  oltre 4.000.000 di byte.
 - Le letture di una variabile sono testo confrontato: i due elenchi delle differenze indicano dove
   guardare, non sono una prova.
 - Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.

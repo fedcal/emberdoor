@@ -163,7 +163,7 @@ function status(root, args, { out, errOut }) {
   const compared = inv.entries.length - d.uncompared.length;
   out(d.uncompared.length === 0 ? `The inventory is fresh: ${plural(compared, 'file')} unchanged.` : [
     `Fresh for the ${plural(compared, 'file')} git can compare.`,
-    `Not compared: ${plural(d.uncompared.length, 'file')} that git does not track, or that differ from what git holds. A change inside them is not seen:`,
+    `Not compared: ${plural(d.uncompared.length, 'file')} with no id of git kept: not committed as they are, or not for the reading list. A change inside them can go unseen:`,
     ...some(d.uncompared, (p) => `    ${show(p)}`),
   ].join('\n'));
   return 0;

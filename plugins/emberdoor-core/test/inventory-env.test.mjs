@@ -37,7 +37,7 @@ function everyFile(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === '.git' ? [] : everyFile(path.join(dir, e.name))) : [path.join(dir, e.name)]));
 }
 
-describe('REQ-ADOPT-004: no environment value leaves its file', () => {
+describe('REQ-ADOPT-004: the inventory keeps names of variables, not values', () => {
   /** Shaped like a credential, a plain word, and pieces that a careless reader takes for names. */
   let n = 0;
   const plain = () => { n += 1; return ['zebra', 'quilt', 'mango', 'tulip'][n % 4] + ['Field', 'river', 'STONE'][n % 3] + (7000 + n * 13); };

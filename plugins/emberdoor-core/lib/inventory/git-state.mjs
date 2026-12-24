@@ -1,6 +1,7 @@
 /**
- * Whether a file on disk is the one git holds (ROADMAP M137). The inventory makes no hash of its own:
- * the id it keeps is git's, and tells nothing the repository does not already hold.
+ * Whether a file on disk is the one git holds (ROADMAP M137). The inventory makes no hash of its own.
+ * The id git gives is a hash of the contents too: build.mjs keeps it only for a committed file that can
+ * be on the reading list.
  *
  * git is not asked to compare, because that would start the filters a project can name in its own
  * settings. The record git keeps of each file (its times, its size, its number) is read instead, and

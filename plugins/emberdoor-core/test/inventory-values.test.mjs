@@ -30,14 +30,11 @@ const body = (text) => `${text}\n${'# filling\n'.repeat(1234)}`;
 describe('REQ-ADOPT-004: the inventory makes no hash and tells no size', () => {
   const same = { 'a.js': body('1;'), 'data.json': '{}', '.env.example': `A=${V}\n`, 'Makefile': `DB_PASSWORD ?= ${V}\n`, id_rsa: `${V}\n` };
 
-  test('a file git tracks and nobody changed has the id git gave it, and nothing else', () => {
+  test('a committed file that can be on the reading list and nobody changed has the id git gave it', () => {
     const root = project(same);
-    // Older than git's record of it, so that a file that is not opened can be told by that record.
-    fs.utimesSync(path.join(root, 'id_rsa'), new Date('2026-01-01T00:00:00Z'), new Date('2026-01-01T00:00:00Z'));
-    git(root, 'add', '-A');
     const { text } = everythingSaid(root, ...BUDGET);
     const inv = stored(root);
-    for (const rel of Object.keys(same)) {
+    for (const rel of ['a.js', 'data.json', 'Makefile']) {
       const e = entry(inv, rel);
       assert.deepEqual([e.git, e.id], ['unchanged', idOf(root, rel)], rel);
       const bytes = fs.readFileSync(path.join(root, rel));
@@ -45,6 +42,69 @@ describe('REQ-ADOPT-004: the inventory makes no hash and tells no size', () => {
     }
     for (const e of inv.entries) for (const key of ['sha256', 'hash', 'bytes', 'size', 'mtimeMs', 'ctimeMs']) assert.ok(!(key in e), `${e.path} ${key}`);
     assert.ok(!text.includes(V));
+  });
+
+  /** Files that are off the list for each reason, with contents that a hash would give away. */
+  const off = {
+    '.env': `DB_PASSWORD=${V}\n`, '.env.example': `A=${V}\n`, 'env.txt': `B=${V}\n`, '.npmrc': `x=${V}\n`, id_rsa: `${V}\n`,
+    'found.js': `const x = '${FAKE.GH}'; // ${V}\n`, 'data.bin': `${V}\0\0`,
+  };
+  const isPathOnly = (root, inv, text, rel) => {
+    const e = entry(inv, rel);
+    assert.deepEqual(['id', 'tokens', 'commit'].filter((k) => k in e), [], `${rel} ${JSON.stringify(e)}`);
+    const bytes = fs.readFileSync(path.join(root, rel));
+    for (const d of [...digests(bytes), ...digests(Buffer.from(V))]) assert.ok(!text.includes(d), `${rel}: a digest is told`);
+  };
+  for (const [how, options] of [['committed', {}], ['staged and not committed', { commit: false }], ['not tracked', { add: false }]]) {
+    test(`a file off the reading list has no id, size or token estimate: ${how}`, () => {
+      const root = project({ 'a.js': '1;\n', ...off }, options);
+      const { built, text } = everythingSaid(root, ...BUDGET);
+      assert.equal(built.code, 0, built.err);
+      const inv = stored(root);
+      for (const rel of Object.keys(off)) { isPathOnly(root, inv, text, rel); assert.ok(!listed(inv).includes(rel), rel); }
+      assert.ok(!text.includes(V));
+    });
+  }
+
+  test('a file that is off the list because it was staged by mistake leaves nothing behind in the inventory', () => {
+    const root = project({ 'a.js': '1;\n' });
+    fs.writeFileSync(path.join(root, '.env'), off['.env']);
+    git(root, 'add', '.env');
+    run(root, 'build');
+    git(root, 'rm', '-q', '--cached', '.env');
+    fs.writeFileSync(path.join(root, '.gitignore'), '.env\n');
+    assert.equal(run(root, 'status').code, 1);
+    isPathOnly(root, stored(root), everythingSaid(root, ...BUDGET).text, '.env');
+  });
+
+  test('a source file that is staged and not committed is on the list and has no id', () => {
+    const root = project({ 'a.js': '1;\n', 'b.js': '1;\n' });
+    fs.writeFileSync(path.join(root, 'new.js'), body('2;'));
+    fs.writeFileSync(path.join(root, 'b.js'), body('3;'));
+    git(root, 'add', '-A');
+    const { text } = everythingSaid(root, ...BUDGET);
+    const inv = stored(root);
+    for (const rel of ['new.js', 'b.js']) {
+      assert.deepEqual([entry(inv, rel).git, 'id' in entry(inv, rel)], ['staged', false], rel);
+      for (const d of digests(fs.readFileSync(path.join(root, rel)))) assert.ok(!text.includes(d), rel);
+      assert.ok(listed(inv).includes(rel));
+    }
+    git(root, 'commit', '-qm', 'two');
+    assert.equal(run(root, 'build').code, 0);
+    assert.equal(entry(stored(root), 'new.js').id, idOf(root, 'new.js'));
+  });
+
+  test('a repository with no commit has no id at all', () => {
+    const root = project(same, { commit: false });
+    assert.equal(run(root, 'build').code, 0);
+    assert.deepEqual(stored(root).entries.filter((e) => 'id' in e), []);
+  });
+
+  test('a project below the top of its repository has the ids of its own files', () => {
+    const top = project({ 'app/.emberdoor/config.json': {}, 'app/a.js': 'one\n', 'a.js': 'two\n' });
+    const root = path.join(top, 'app');
+    assert.equal(run(root, 'build').code, 0);
+    assert.equal(entry(stored(root), 'a.js').id, idOf(top, 'app/a.js'));
   });
 
   test('a changed file is called changed; an untracked and an ignored one have a path and names', () => {
@@ -155,6 +215,14 @@ describe('REQ-ADOPT-004: the reading list leaves a file out for three reasons on
     const root = project(ordinary);
     assert.doesNotMatch(everythingSaid(root, ...BUDGET).text, /known to be safe|never/i);
   });
+});
+
+describe('REQ-ADOPT-004: the pages state the limits', () => {
+  const page = (lang) => fs.readFileSync(new URL(`../../../site/src/content/docs/${lang}/how-to/inventory-a-repository.md`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+  for (const [lang, form, opened, piece] of [
+    ['en', /is not recognised when the scanner does not know its form/, /any agent that opens it reads the password/, /a piece of a value .* can still be taken for a name/],
+    ['it', /non viene riconosciuta quando lo scanner non ne conosce la forma/, /ogni agente che lo apre legge la password/, /un pezzo di valore .* può ancora essere preso per un nome/],
+  ]) test(lang, () => { for (const said of [form, opened, piece]) assert.match(page(lang), said); });
 });
 
 describe('REQ-ADOPT-004: environment files under any usual name', () => {
