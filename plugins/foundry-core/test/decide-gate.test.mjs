@@ -63,6 +63,9 @@ test('H4: a denied command stays denied, warn does not soften it, an injected co
   assert.equal(bash(root, call).decision, 'ask', 'no override');
   put(root, '.foundry/config.json', { enforcement: 'warn' });
   assert.equal(bash(root, call).decision, 'ask');
+  const softened = bash(root, `${call} && rm -rf build`);
+  assert.equal(softened.decision, 'ask');
+  assert.match(softened.reason, /rm-recursive-force[\s\S]*May we publish\?/, 'a rule softened to a question must not hide this one');
   put(root, '.foundry/config.json', { enforcement: 'off' });
   assert.equal(bash(root, call).decision, 'none');
   fs.rmSync(path.join(root, '.foundry/config.json'));

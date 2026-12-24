@@ -37,6 +37,7 @@ const cases = {
     'a linked file': (r) => link(put(r, 'h.json', HANDOFF), r, '.foundry/blackboard/w1/a.json'),
     'a linked folder': (r) => { put(r, 'w/h.json', HANDOFF); link(path.join(r, 'w'), r, '.foundry/blackboard/w1'); },
     'a blackboard that is itself a link': (r) => { put(r, 'w/h.json', HANDOFF); link(path.join(r, 'w'), r, '.foundry/blackboard'); },
+    'a registers folder that leads nowhere': (r) => link(path.join(r, 'gone'), r, '.foundry/registers'),
     'a sign-offs file that leads nowhere': (r) => link(path.join(r, 'gone.json'), r, '.foundry/registers/sign-offs.json'),
   } : {}),
   ...(root0 ? {
@@ -79,6 +80,14 @@ test('signoff check is 2 when something else could not be read, although this do
   assert.equal(run(root, 'signoff', 'check').code, 0);
   signOffs(root, ROW, { ...ROW, id: 'gone', file: 'docs/gone.md' });
   assert.equal(run(root, 'signoff', 'check', 'docs/terms.md').code, 2);
+});
+
+test('M6: only a regular file has a fingerprint: a pipe or a device would give the one of an empty text', { skip: !posix }, async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { readBytes } = await import('../lib/read-whole.mjs');
+  const pipe = path.join(project(), 'pipe');
+  execFileSync('mkfifo', [pipe]);
+  for (const f of [pipe, '/dev/null']) assert.throws(() => readBytes(f), /not a regular file/);
 });
 
 test('M6: a named pipe does not make the command wait for ever', { skip: !posix }, async () => {
