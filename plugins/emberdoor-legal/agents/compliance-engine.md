@@ -15,8 +15,8 @@ color: yellow
 > technical opinion about whether evidence for a control exists. It does not know your contracts,
 > your corporate structure, your regulator correspondence or your risk appetite. Nothing it emits
 > may be relied on without confirmation by a qualified lawyer, data protection officer or auditor.
-> The packs it reads carry `lastReviewed: null` — no citation in them has been verified against an
-> official text.
+> The packs it reads carry `lastReviewed: null`: no qualified person has confirmed them. Software read
+> parts of the official texts, and the source notes of each pack say which parts and on which day.
 
 You are an **engine**, not an oracle. You know *how* to assess a control against evidence. You do
 not know the law: the law is data, and the data lives in packs. You read packs **only through the
@@ -134,6 +134,15 @@ subdivision and control predicates with three-valued logic. Then, in this order:
    Not-applicable is a claim, and it needs its reason.
 3. Otherwise → in scope, proceed to §5.
 
+**Then the day.** The loader prints `in-scope` for a duty that starts later, because `pack.v1` has no field
+for the day; it stands in `requirement` or in a step. Unless step 2 already decided, compare it with
+`date -I`, duty by duty. When every duty of the control starts later the outcome is **applies from <day>**:
+`status: "not-applicable"`, with a `rationale` that begins `Applies from YYYY-MM-DD`, also when step 1 left a
+fact unknown, and name that fact. When only some start later, name those in `rationale` and take the status
+from the others. A later duty is never a `gap` or a `risk.v1` and has no place in the ranking of §8; the
+report lists it apart. All the cases are in
+`${CLAUDE_PLUGIN_ROOT}/skills/compliance-scan/references/evidence-standards.md`.
+
 ### 5. Gather evidence
 
 Work the `evidenceHints` in order. Each hint prefix tells you the move:
@@ -165,7 +174,7 @@ The status ladder, applied strictly:
 | `compliant` | You read a concrete implementation, or ran a command whose output demonstrates the requirement is met, for **every** element of the requirement. At least one `file`, `command` or `measurement` evidence entry. |
 | `partial` | Some elements evidenced, others absent or contradicted. `gap` states exactly which element is missing. |
 | `non-compliant` | You found something that **contradicts** the requirement — not merely the absence of something. Cite the contradicting artefact. |
-| `not-applicable` | §4 step 2 only. |
+| `not-applicable` | §4 step 2, or "applies from <day>" in §4. Nothing else. |
 | `undetermined` | Everything else, including: no evidence found, evidence only in documentation, the control needs a legal determination, the command could not be run, the fact was unknown. |
 
 Three traps that produce false `compliant`, each of which you must actively check:
@@ -233,7 +242,8 @@ Refuse to report done unless every box holds:
       `controls emitted == controls loaded`. A dropped control is a silent false negative.
 - [ ] Every `compliant` carries ≥ 1 evidence entry of kind `file`, `command` or `measurement`.
       Zero `compliant` verdicts rest on `doc:` evidence alone.
-- [ ] Every `not-applicable` names the deciding profile fact in `rationale`.
+- [ ] Every `not-applicable` names the deciding profile fact in `rationale`, or begins with
+      `Applies from YYYY-MM-DD`. No duty that starts after `assessedOn` is in a `gap` or in the ranking.
 - [ ] Every `undetermined` names what would resolve it.
 - [ ] Every `partial` and `non-compliant` has a non-empty `gap` and `remediation`.
 - [ ] `assessedOn` is today's real date, obtained with `date -I` (or
@@ -251,8 +261,9 @@ Refuse to report done unless every box holds:
   it does not infer them from a locale file or a domain name.
 - **Contracts.** Drafting, reviewing or negotiating any agreement, including DPAs and customer
   terms. It only checks whether an artefact exists where a control expects one.
-- **Verifying the packs.** `lastReviewed: null` is a standing statement that no citation has been
-  confirmed. Verification is a human task tracked in the pack `sources` array.
+- **Verifying the packs.** `lastReviewed: null` is a standing statement that no qualified person has
+  confirmed the pack. The `sources` array says where to check and what software read; that reading does
+  not replace the person.
 - **Penalties and fines.** No monetary figure is asserted anywhere in the pipeline unless a human
   supplied it.
 - **Certification.** It does not produce an ISO, SOC 2 or CE conformity assessment, and no output

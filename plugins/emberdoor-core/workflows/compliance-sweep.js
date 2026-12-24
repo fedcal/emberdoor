@@ -138,7 +138,10 @@ const assessed = await pipeline(
           `Requirement: ${c.requirement}\n` +
           (c.evidenceHints?.length ? `Where to look: ${c.evidenceHints.join(' | ')}\n` : '') +
           `\nFind the evidence yourself and record where it is. Absence of evidence is never evidence of ` +
-          `compliance — that is "undetermined", not "compliant".\n\n` +
+          `compliance — that is "undetermined", not "compliant".\n` +
+          `A duty the requirement dates after ${today ? `"${today}"` : 'today (run date -I)'} is not a gap. When every duty ` +
+          `of the control starts later, the status is "not-applicable" and the rationale begins "Applies from YYYY-MM-DD"; ` +
+          `when only some do, assess the others and name the later ones in the rationale, not in the gap.\n\n` +
           `Write the full artifact with blackboard_write (mcp__plugin_emberdoor-core_emberdoor__blackboard_write): ` +
           `wave "${WAVE}", agent "${keyOf(pack, c.controlId)}", schema "compliance-check.v1", and data carrying ` +
           `controlId "${c.controlId}", jurisdiction "${pack}", the instrument and requirement above, your status, ` +
@@ -170,6 +173,7 @@ const assessed = await pipeline(
             `agent "${keyOf(pack, c.controlId)}", full true).\n\n` +
             `Check the evidence actually says what the rationale claims: that the control is implemented, not merely ` +
             `documented or intended; that it covers every path the requirement covers, not one example.\n` +
+            `A duty the requirement dates after today is not part of the claim.\n` +
             `Set refuted=true when the evidence does not carry the claim, and revisedStatus to what it does support. ` +
             `If you refute it, rewrite the artifact with blackboard_write using the same wave and agent so the record ` +
             `and the report agree.`,
@@ -210,7 +214,9 @@ const report = await agent(
   `on the blackboard; read any you need in full with blackboard_read ` +
   `(mcp__plugin_emberdoor-core_emberdoor__blackboard_read), wave "${WAVE}", agent = the artifact's key, full true. ` +
   `Do not read the blackboard by filesystem path.\n\n` +
-  `${JSON.stringify(ranked.map((c) => ({ controlId: c.controlId, pack: c.pack, instrument: c.instrument, status: c.status, gap: c.gap, remediation: c.remediation, effortEstimate: c.effortEstimate, claimedStatus: c.claimedStatus, challenged: c.challenged, artifact: c.artifact })))}\n\n` +
+  `${JSON.stringify(ranked.map((c) => ({ controlId: c.controlId, pack: c.pack, instrument: c.instrument, status: c.status, gap: c.gap, remediation: c.remediation, effortEstimate: c.effortEstimate, claimedStatus: c.claimedStatus, challenged: c.challenged, artifact: c.artifact, laterDuty: /applies from \d{4}-/i.test(c.rationale ?? '') ? c.rationale : undefined })))}\n\n` +
+  `Where laterDuty is set, its "Applies from YYYY-MM-DD" is a duty that is not due before that day: list it in a ` +
+  `section of its own, by day, never among the gaps.\n` +
   `Order by exposure: non-compliant first, then partial, then undetermined. For each gap give the remediation and ` +
   `a realistic effort estimate. Where claimedStatus is "compliant" the assessment was challenged and downgraded — ` +
   `say so, because that is where a reader would otherwise have relied on a claim that failed.\n` +

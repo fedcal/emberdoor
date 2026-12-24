@@ -47,6 +47,8 @@ Supplementary inputs, all optional:
 `compliance-check.v1` — one per AI control assessed, written to
 `.emberdoor/blackboard/<wave>/ai-governance-analyst.json` via `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`, each
 carrying `disclaimer: "Automated technical assessment. Not legal advice."`.
+A duty the pack dates after today, such as the high-risk rules of the EU AI Act, is not a gap: report it as "applies from <day>", by the rule in
+`${CLAUDE_PLUGIN_ROOT}/skills/compliance-scan/references/evidence-standards.md`.
 
 Secondary outputs:
 
