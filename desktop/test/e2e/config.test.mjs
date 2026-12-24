@@ -110,12 +110,12 @@ describe('a project without the file', () => {
     await review(s);
     await s.answerDialogs(1);
     await s.page.locator('#write-form').click();
-    await status(s, 'Written.');
+    await status(s, 'The file is written.');
     const written = JSON.parse(await readFile(await fileOf(s), 'utf8'));
     assert.deepEqual([written.tenant, written.forge.repository, written.environments[0].role], ['payments', 'acme/payments', 'production']);
     assert.match((await s.asked()).detail, /delivery\.json/);
     await goOn();
-    await status(s, /^Written\..*checks/);
+    await status(s, /^The file is written\..*checks/);
     assert.equal((await s.page.locator('#status').innerText()).split('\n').filter(Boolean).length, 2, 'the result of the checks stands under it, not in its place');
     const said = s.page.locator('main [data-check]');
     await said.waitFor({ timeout: 70_000 });

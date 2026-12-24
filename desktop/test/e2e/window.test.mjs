@@ -199,7 +199,7 @@ describe('closing with changes that are not saved', { skip: WINDOWS }, () => {
       await s.page.locator('#review-form').click();
       await s.answerDialogs(1);
       await s.page.locator('#write-form').click();
-      await s.page.locator('#status', { hasText: 'Written.' }).waitFor();
+      await s.page.locator('#status', { hasText: 'The file is written.' }).waitFor();
       await s.app.evaluate(({ app }) => { setTimeout(() => app.quit(), 50); });
       assert.equal(await s.left(), 0, 'an unanswered question would have kept it open');
     } finally { await s.close(); }

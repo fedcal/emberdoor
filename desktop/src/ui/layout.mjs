@@ -30,8 +30,11 @@ const titles = (display, title, lead, figure) => ({
 });
 export const TITLES = Object.freeze({ narrow: titles(32, 28, 22, 36), medium: titles(44, 32, 24, 40), wide: titles(56, 38, 28, 52), widest: titles(64, 42, 30, 56) });
 
-/** The navigation: behind a button, a column of icons with their word below, or a full column. */
-export const MENU_WIDTH = Object.freeze({ narrow: 0, medium: 112, wide: 252, widest: 264 });
+/**
+ * The navigation: behind a button, a column of icons with their word below, or a full column. The middle one has room for
+ * the longest word, "Configurazione", beside a scroll bar that takes 15.
+ */
+export const MENU_WIDTH = Object.freeze({ narrow: 0, medium: 128, wide: 252, widest: 264 });
 /** The twelve columns: how many each kind of panel takes. At `widest` a third panel stands beside the first two. */
 export const SPANS = Object.freeze({
   narrow: { main: 12, side: 12, third: 12, half: 12 }, medium: { main: 12, side: 6, third: 12, half: 12 },
