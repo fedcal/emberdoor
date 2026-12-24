@@ -3,7 +3,7 @@ title: Limiti
 description: "Cosa fanno rispettare i gate di Foundry, cosa non vedono, i modi noti per aggirarli e cosa Foundry non è. Leggila prima di fare affidamento su un gate."
 sidebar:
   order: 5
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry applica un insieme fisso di regole tramite gli hook di Claude Code. Questa pagina dice dove
@@ -44,10 +44,10 @@ Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con
 | [`rm-recursive-force`](/foundry/it/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`secrets`](/foundry/it/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny con `gate` e con `warn` | nessuno | `secretScan: false` |
 | [`skill-shell-command`](/foundry/it/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny con `gate` e con `warn` | `overrides.json` | `enforcement: "off"` |
-| [`strike-check`](/foundry/it/reference/gates/strike-check/) | `strike-check.mjs` | block (strike-check: aggiunge contesto con `warn`) | nessuno | `lateralStrike: "off"` (default) |
-| [`subagent-firewall`](/foundry/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block (strike-check: aggiunge contesto con `warn`) | nessuno | `enforcement: "off"` |
+| [`strike-check`](/foundry/it/reference/gates/strike-check/) | `strike-check.mjs` | secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto | nessuno | `lateralStrike: "off"` (default) |
+| [`subagent-firewall`](/foundry/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block con `gate` e con `warn` | nessuno | `enforcement: "off"` |
 | [`unreadable-input`](/foundry/it/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny con `gate` e con `warn` | nessuno | `enforcement: "off"` |
-| [`verify-before-claiming`](/foundry/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block (strike-check: aggiunge contesto con `warn`) | nessuno | `verifyOnStop: false` |
+| [`verify-before-claiming`](/foundry/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block con `gate` e con `warn` | nessuno | `verifyOnStop: false` |
 
 <!-- gen:gates:end -->
 
@@ -59,14 +59,14 @@ Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con
 - **Che la suite completa sia stata eseguita.** Conta anche l'esecuzione di un solo file.
 - **Che ogni requisito sia coperto.** Non legge requisiti, ticket o diff.
 - **Che l'esecuzione sia successiva all'ultima modifica.** Il gate risale fino al messaggio utente che ha aperto il turno e accetta qualunque comando di verifica riuscito in quel turno, anche eseguito prima di modifiche successive.
-- **Affermazioni in altre lingue.** Il pattern è un'espressione regolare inglese, senza distinzione tra maiuscole e minuscole, su queste frasi: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` and `done and tested`. "Fatto." o un'affermazione in italiano non lo attivano.
-- **Runner non riconosciuti.** Riconosce `npm`, `pnpm`, `yarn`, `mvn`, `gradle`, `cargo` e `make` seguiti da `test`, `verify`, `check`, `build`, `lint`, `e2e` o `ci`, più `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `jest`, `vitest` e `playwright`. Un'esecuzione di `bazel`, `tox`, `rspec` o `swift test` non conta. Un comando che inizia con `echo`, `grep`, `cat` o un sottocomando `git` di sola lettura non conta mai.
+- **Affermazioni in altre lingue.** Il pattern è un'espressione regolare inglese, senza distinzione tra maiuscole e minuscole, su queste frasi: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` e `done and tested`. "Fatto." o un'affermazione in italiano non lo attivano.
+- **Runner non riconosciuti.** Riconosce `npm`, `pnpm`, `yarn`, `mvn`, `gradle`, `cargo` e `make` seguiti da `test`, `verify`, `check`, `build`, `lint`, `e2e` o `ci`, più `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`, `./gradlew`, `./mvnw`, `npx jest`, `npx vitest` e `npx playwright`. Un'esecuzione di `jest`, `vitest` o `playwright` senza prefisso, di `bazel`, `tox`, `rspec` o `swift test` non conta. Un comando che inizia con `echo`, `grep`, `cat` o un sottocomando `git` di sola lettura non conta mai.
 
 Legge le ultime 400 righe della trascrizione, si astiene se la trascrizione non è leggibile e si fa da parte in un turno che è già la continuazione di un blocco precedente.
 
 ## Quando un hook non riesce a girare
 
-Quattro registrazioni `PreToolUse` e le due `PreSkillShellCommand` in `hooks.json` portano `"onFailure": "block"`: matcher `Bash`, `PowerShell`, `Write|Edit|NotebookEdit` e `mcp__.*` su `PreToolUse`, e `Bash` e `PowerShell` su `PreSkillShellCommand`. Se uno di questi hook va in crash o in timeout, Claude Code blocca la chiamata. Gli altri hook (`Stop`, `SubagentStop`, `PostToolUse`, `UserPromptSubmit`, `SessionStart`) non hanno `onFailure`, quindi un crash lì lascia passare l'azione.
+Quattro registrazioni `PreToolUse` e le due `PreSkillShellCommand` in `hooks.json` del kernel, e il gate sulle affermazioni di `foundry-growth`, portano `"onFailure": "block"`: matcher `Bash`, `PowerShell`, `Write|Edit|NotebookEdit` e `mcp__.*` su `PreToolUse`, e `Bash` e `PowerShell` su `PreSkillShellCommand`. Se uno di questi hook va in crash o in timeout, Claude Code blocca la chiamata. Gli altri hook (`Stop`, `SubagentStop`, `PostToolUse`, `UserPromptSubmit`, `SessionStart`) non hanno `onFailure`, quindi un crash lì lascia passare l'azione.
 
 ## Scritture di file tramite la shell: che cosa è giudicato e che cosa no
 
@@ -125,7 +125,7 @@ Ogni limite indica dove il comportamento è documentato.
   turno non abbia restituito un errore, quindi un lint riuscito lo soddisfa. Legge al massimo le
   ultime 400 righe del trascritto e si astiene quando il trascritto non è leggibile. Non può sapere
   se i test eseguiti coprono la modifica. Vedi i [Gate](/foundry/it/concepts/gates/).
-- **Il gate sui segreti copre dieci formati: `aws-access-key`, `aws-secret-key`, `github-token`, `anthropic-key`, `openai-key`, `stripe-key`, `slack-token`, `private-key`, `jwt` and `connection-string`.** I file che finiscono in `.example`, `.sample` o
+- **Il gate sui segreti copre dieci formati: `aws-access-key`, `aws-secret-key`, `github-token`, `anthropic-key`, `openai-key`, `stripe-key`, `slack-token`, `private-key`, `jwt` e `connection-string`.** I file che finiscono in `.example`, `.sample` o
   `.template` sono saltati, tre valori di documentazione AWS sono ammessi e `secretScan: false`
   spegne tutti i rilevatori. Un segreto in un altro formato passa.
 - **I gate si possono disattivare, per scelta.** `enforcement: off` e `.foundry/overrides.json`
@@ -169,8 +169,8 @@ L'elenco completo è nella [pagina sull'analisi](/foundry/it/how-to/scan-agent-s
 - **Non è una sandbox.** Vedi le classi di aggiramento qui sopra.
 - **Non è una misura di lavoro migliore.** La valutazione dei risultati è progettata e non è stata
   eseguita. Questo sito non afferma che Foundry dia risultati migliori, più rapidi o più sicuri.
-- **Non è multi-harness.** Funziona solo con Claude Code. Per Cursor, Codex o Gemini CLI usa ECC o
-  un altro strumento.
+- **Non è multi-harness.** Funziona solo con Claude Code. Per Cursor, Codex o Gemini CLI usa uno
+  strumento fatto per loro.
 - **Non è una libreria di prompt.** Per un catalogo ampio da cui copiare, ECC è più grande.
 - **Non sostituisce** i plugin di Anthropic o il tuo `CLAUDE.md`. Si compone con loro.
 - **Non è un certificatore.** Nessun pacchetto, controllo o agente dice «conforme». Riportano

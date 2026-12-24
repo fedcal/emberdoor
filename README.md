@@ -70,7 +70,7 @@ From inside a Claude Code session:
 /plugin enable  foundry-dev@foundry
 ```
 
-`foundry-core` is the kernel and is enabled on install. Every other plugin ships with `defaultEnabled: false`, so install it and then enable it, or none of its agents and skills load. Requirements: Node.js 22 or later, and Claude Code 2.1.358, the newest version Foundry was checked on (see [Requirements](#requirements)).
+`foundry-core` is the kernel and is enabled on install. Every other plugin ships with `defaultEnabled: false`, so install it and then enable it, or none of its agents and skills load. Requirements: Claude Code and Node.js 22 or later. No minimum Claude Code version is claimed (see [Requirements](#requirements)).
 
 ## First success
 
@@ -125,10 +125,10 @@ ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 86 skills
 ls plugins/foundry-core/schemas | wc -l # 15 schemas
-node --test 'plugins/*/test/*.test.mjs' # 3073 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 3134 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 117 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 49 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 

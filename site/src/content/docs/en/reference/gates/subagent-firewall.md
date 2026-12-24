@@ -14,7 +14,7 @@ Sends a subagent back when its final message is over three times `handoffSummary
 |---|---|
 | Hook script | `subagent-firewall.mjs` |
 | Registered on | `SubagentStop` (matcher `-`, 15 s) |
-| Decision | block (strike-check: add context at `warn`) |
+| Decision | block at `gate` and at `warn` |
 | Override id | none |
 | Config switch | `enforcement: "off"` |
 

@@ -3,7 +3,7 @@ title: Installare Foundry
 description: Requisiti, installazione dal marketplace, singoli plugin, profili e come leggere un foundry doctor che fallisce.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
@@ -16,7 +16,7 @@ richiede mai `npm install`: il kernel usa soltanto la libreria standard di Node.
 | Requisito | Versione | Perché |
 |---|---|---|
 | Claude Code | **2.1.358** consigliata | Foundry usa `dependencies` in `plugin.json`, `workflows/`, la forma exec degli hook (`command` + `args`) con `statusMessage`, e gli eventi `SubagentStop` e `PreCompact`. Sono state controllate solo le versioni elencate lì; vedi [Compatibilità](/foundry/it/reference/compatibility/). |
-| Node.js | **22+** | La CLI, il server MCP e tutti e dieci gli hook sono moduli ES che usano `node:fs`, `node:path`, `node:crypto` e `await` a livello di modulo. |
+| Node.js | **22+** | La CLI, il server MCP e ogni hook sono moduli ES che usano `node:fs`, `node:path`, `node:crypto` e `await` a livello di modulo. |
 | git | facoltativo | L'hook `SessionStart` riporta branch, numero di file modificati e ultimo commit. Senza git salta quel blocco senza segnalare nulla. |
 
 <Aside type="caution" title="Node 22 è il limite verificato">
@@ -41,7 +41,7 @@ cosa.
    /plugin install foundry-core@foundry
    ```
 
-   `foundry-core` ha `defaultEnabled: true`; i dodici verticali hanno `defaultEnabled: false` e vanno
+   `foundry-core` ha `defaultEnabled: true`; ogni altro plugin ha `defaultEnabled: false` e va
    abilitati deliberatamente, per esempio `/plugin enable foundry-dev@foundry`.
 
 3. Riavvia Claude Code, oppure esegui `/reload-plugins`, perché hook, server MCP e directory `bin/`
@@ -113,10 +113,10 @@ chiunque cloni un repository che contiene questo `settings.json`.
 
 ## Eseguire il comando `foundry`
 
-`foundry-core` distribuisce `bin/foundry.mjs`. L'invocazione che funziona sempre è quella
-esplicita: chiamarlo con `node` e un percorso. Che funzioni anche un semplice `foundry` dipende
-dalla tua versione di Claude Code e dal fatto che metta sul PATH le directory `bin/` dei plugin —
-provalo, e ripiega sulla forma esplicita se la shell risponde `command not found`.
+`foundry-core` distribuisce `bin/foundry.mjs`, ed è l'unico file della directory. Claude Code
+antepone al PATH la **directory** `bin/` di un plugin, ma non crea alias di nome e non toglie alcuna
+estensione, quindi non esiste un comando `foundry` nudo: il nome nel PATH è `foundry.mjs`. Chiama lo
+script con `node` e un percorso esplicito, oppure crea tu un alias `foundry`.
 
 <Tabs>
   <TabItem label="Da un asset del plugin">
@@ -136,9 +136,10 @@ node plugins/foundry-core/bin/foundry.mjs doctor
 ```
 
   </TabItem>
-  <TabItem label="Se è sul PATH">
+  <TabItem label="Con un tuo alias">
 
 ```bash
+alias foundry='node /path/to/plugins/foundry-core/bin/foundry.mjs'
 foundry doctor
 ```
 
@@ -146,9 +147,10 @@ foundry doctor
 </Tabs>
 
 <Aside type="note">
-`plugin.json` non dichiara un campo `bin`: la directory viene rilevata per convenzione. Se
-`foundry: command not found` compare nel tuo terminale invece che in una sessione, è il
-comportamento atteso — usa una delle due forme esplicite qui sopra.
+`plugin.json` non dichiara un campo `bin`: la directory viene rilevata per convenzione e il file
+mantiene l'estensione `.mjs`. `foundry: command not found` è quindi il risultato atteso se scrivi
+`foundry`: usa una delle forme esplicite qui sopra, o l'alias. Il resto di questa documentazione
+scrive `foundry <comando>` per leggibilità.
 </Aside>
 
 ## Aggiornare i plugin installati
@@ -198,7 +200,7 @@ Quando un plugin ha un aggiornamento disponibile, riscarica e applicalo in quest
 Eseguilo dalla radice del progetto, dopo `foundry init`. Stampa una riga per controllo (19 nella cattura qui sotto; il numero dipende da scala, server MCP e plugin installati) ed esce con `1` se un controllo fallisce, `2` se nessuno fallisce ma uno non è misurabile, `0` altrimenti.
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor   # oppure semplicemente: foundry doctor
+node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor
 ```
 
 ```text
@@ -232,7 +234,7 @@ All checks passed.
 Catturato su un progetto nuovo con una home vuota (percorsi abbreviati; versione di Node e percorsi sul tuo sistema saranno diversi). Il codice di uscita era `0`. Una riga `note` non cambia mai il codice di uscita. Per ogni riga che Foundry può stampare e la sua correzione vedi [Risolvere un errore di Foundry](/foundry/it/how-to/troubleshooting/).
 
 
-La quarta riga è informativa e passa sempre: esiste per mostrare a colpo d'occhio la divisione fra
+La riga sui fatti attivi è informativa e passa sempre: esiste per mostrare a colpo d'occhio la divisione fra
 fatti attivi e fatti scaduti o superati.
 
 ## Quando un passo fallisce
@@ -241,7 +243,7 @@ fatti attivi e fatti scaduti o superati.
 |---|---|---|
 | `/plugin install` non risolve `foundry-core@foundry` | Il marketplace non è stato aggiunto, o è stato aggiunto con un altro nome | Riesegui `/plugin marketplace add fedcal/foundry` |
 | Gli hook non scattano mai, `/mcp` non elenca `foundry` | La sessione è iniziata prima dell'installazione del plugin | Riavvia Claude Code oppure esegui `/reload-plugins` |
-| `foundry: command not found` | La `bin/` del plugin non è sul PATH di questa shell | Chiama `node <radice-plugin>/bin/foundry.mjs` |
+| `foundry: command not found` | Non esiste un comando `foundry` nudo: Claude Code aggiunge la directory `bin/`, non un alias | Chiama `node <radice-plugin>/bin/foundry.mjs`, oppure crea un alias |
 | ` FAIL  .foundry state directory exists` | Il progetto non è mai stato inizializzato | Esegui `foundry init` |
 | ` FAIL  enforcement level is valid` | `.foundry/config.json` contiene un valore diverso da `gate`, `warn` o `off` | Correggi il valore. Un tipo sbagliato o una chiave sconosciuta non ferma le altre impostazioni: ogni chiave errata ripiega da sola sul suo default, e `foundry doctor` la nomina sotto `every setting in config.json has the right type` |
 | ` FAIL  index within budget` | Più fatti di quanti il budget dell'indice ne ammetta | Consolida i fatti troppo stretti, o falli scadere; vedi `foundry memory prune`. Alzare `indexTokenBudget` tassa ogni sessione futura |

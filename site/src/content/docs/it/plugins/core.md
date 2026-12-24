@@ -59,6 +59,8 @@ deliberato e non installando `full`.
 | `runbook-author` | Use immediately after finishing a task that was error-prone or that someone will have to repeat, and whenever an existing runbook proved wrong or incomplete. Put the commands actually run, their output and the failed attempts into the dispatch prompt; this agent cannot see the session. | `.foundry/runbooks/<slug>.md` |
 <!-- gen:agents:end -->
 
+Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e citano ciò che usano, come ogni agente di Foundry; il validatore fallisce se a un agente manca uno dei due strumenti.
+
 ## Skill
 
 <!-- gen:skills:start -->
@@ -176,11 +178,19 @@ Il playbook di audit esegue `evidence-verifier` per ogni risultato con `opus`/`x
 
 ### Stili di output
 
-| Stile | Registro |
+Claude Code mette gli stili di output di un plugin nel namespace del nome del plugin, quindi l'identificatore è
+`<plugin>:<nome>`. Il prefisso `foundry-core:` fa parte del nome: il selettore di stile lo mostra, e
+`"outputStyle"` in `settings.json` è confrontato con la stringa completa di prefisso. Scrivere
+`"outputStyle": "Foundry Analyst"` non corrisponde a nulla e ricade senza avvisi sullo stile predefinito.
+
+| Identificatore | Registro |
 |---|---|
-| `Foundry Senior Engineer` | Diretto, prima l'evidenza, esplicito su incertezze e compromessi. |
-| `Foundry Analyst` | Mostra il modello, separa i fatti dalle assunzioni, dichiara che cosa cambierebbe la conclusione. |
-| `Foundry PMO` | Stato rispetto al piano, rischi con un responsabile, previsioni come intervalli, cattive notizie subito. |
+| `foundry-core:Foundry Senior Engineer` | Diretto, prima l'evidenza, esplicito su incertezze e compromessi. |
+| `foundry-core:Foundry Analyst` | Mostra il modello, separa i fatti dalle assunzioni, dichiara che cosa cambierebbe la conclusione. |
+| `foundry-core:Foundry PMO` | Stato rispetto al piano, rischi con un responsabile, previsioni come intervalli, cattive notizie subito. |
+
+Tutti e tre impostano `keep-coding-instructions: true`: aggiungono un registro alle istruzioni di
+programmazione integrate invece di sostituirle.
 
 ## Configurazione
 

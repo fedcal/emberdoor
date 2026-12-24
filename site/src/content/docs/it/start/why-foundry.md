@@ -3,7 +3,7 @@ title: Perché Foundry
 description: Perché Foundry fa rispettare le regole con hook e schemi invece che con i prompt, come si rapporta ad altri plugin, e che cosa è misurato e che cosa no.
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Questa pagina risponde a una sola domanda: perché far rispettare le regole con gli hook invece di
@@ -27,7 +27,7 @@ versionato. Foundry non fa rispettare testo arbitrario del tuo `CLAUDE.md`; i
 
 ## Quando basta un prompt
 
-Basta un prompt o una metodologia quando hai visto l'agente seguire la regola nelle tue sessioni ogni volta, e un errore costa poco. Se un test saltato costa più di una riesecuzione, o hai visto la regola ignorata, serve un hook. Scrivere un tuo hook `Stop` di 30 righe è una scelta valida, e il gate di completamento da solo è proprio questo. Le frasi che riconosce sono: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` and `done and tested`. Il valore di Foundry è l'insieme: gate, contratti e memoria governata che lavorano insieme.
+Basta un prompt o una metodologia quando hai visto l'agente seguire la regola nelle tue sessioni ogni volta, e un errore costa poco. Se un test saltato costa più di una riesecuzione, o hai visto la regola ignorata, serve un hook. Scrivere un tuo hook `Stop` di 30 righe è una scelta valida, e il gate di completamento da solo è proprio questo. Le frasi che riconosce sono: `all tests pass`, `tests are passing`, `everything works`, `it works now`, `fixed the bug`, `fixed the issue`, `build is green`, `build green`, `build is passing`, `build passing`, `verified and working`, `verified and passing`, `verified that it works`, `verified that they pass`, `verified that everything works`, `ready to merge`, `ready to ship`, `ready to deploy`, `fully working` e `done and tested`. Il valore di Foundry è l'insieme: gate, contratti e memoria governata che lavorano insieme.
 
 ## Come si rapporta a superpowers ed ECC
 
@@ -44,7 +44,7 @@ Misurato:
 
 - I conteggi di asset e le date di revisione di questo sito. `node scripts/validate-assets.mjs`
   fallisce quando una cifra diverge.
-- Il meccanismo. La suite di test del repository contava 3073 test superati e 0 falliti il
+- Il meccanismo. La suite di test del repository contava 3134 test superati e 0 falliti il
   2026-12-24 (`node --test 'plugins/*/test/*.test.mjs'`, macOS). Dice che i gate fanno ciò per cui
   sono scritti. Non dice se aiutano.
 - La CI gira su Linux, Windows e macOS (`.github/workflows/validate.yml`).

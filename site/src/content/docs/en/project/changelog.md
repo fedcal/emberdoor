@@ -21,7 +21,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
   run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
   or instruction-shaped content. `--path <dir>` reads a repository or plugin before it is installed.
-  Exit 0 is clean, 1 a finding at or above `--fail-on`, 2 could not measure. Rules are data
+  Exit 0 says no known pattern was found, 1 is a finding at or above `--fail-on`, 2 could not measure. Rules are data
   (`--list-rules`), accepted findings are owned, reasoned and expiring, and output comes as text, JSON
   or SARIF 2.1.0. It runs nothing it reads and prints no credential or environment value.
   Exit 0 says that no known pattern was found and nothing met was left unread, not that the tree is
@@ -53,6 +53,18 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Fixed
 
+- **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
+  silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
+  private repository can attest, and without it provenance is reported as NOT PROVEN; where no
+  required reviewer is enforced, production needs a manual start of `deploy` with the digest typed
+  in `confirm-digest`, and a call from another workflow is refused; `deploy-staging` now grants the
+  permissions the called workflow asks for, and `sbom` and `scan` the ones GitHub documents.
+  Verification requires `release.yml` as the signer. Checked by tests on the templates and their
+  scripts; never run on GitHub.
+- **The Node and Angular pipeline says how one build serves every environment** (#316): the build
+  is packed into one file with a digest, and `runtime-settings.md` shows settings read at start,
+  what a browser must never get, and a step that refuses in production a build acceptance is not
+  running. That step is shown, not run by any template, so #316 stays open. Never run on GitHub.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

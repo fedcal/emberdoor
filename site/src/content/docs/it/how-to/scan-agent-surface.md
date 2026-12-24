@@ -207,7 +207,7 @@ scritte conoscendo i casi mancati.
 Il revisore ha poi scritto 76 campioni dannosi e 45 onesti per le regole su persistenza, distruzione,
 protezioni, impostazioni e credenziali prima di leggerle. Dei 76, 22 escono con 1, 1 con 2 e 53 con 0;
 senza i campioni sulle credenziali ne sono stati colti 16 su 70. Dei 45 onesti, 42 escono con 0, 2 con 2 e
-1 con 1. Su 16 plugin di terze parti installati erano giuste 3 violazioni su 23, 2 discutibili e 18
+1 con 1. Su 16 plugin di terze parti installati erano giuste 3 violazioni su 23, 2 discutibili e 18 <!-- count-exempt: installed third-party plugins -->
 sbagliate, e su 8 repository pubblici 9 su 44 erano giuste, 6 discutibili e 29 sbagliate. Queste prove sono
 state fatte sul commit `a790d932`, prima delle correzioni successive. Sono gli insiemi di un solo revisore,
 non un tasso generale.

@@ -1,8 +1,24 @@
 # Reusable, environment-gated deploy. Called with an image DIGEST that some
-# upstream job already built, scanned and attested. It never builds anything.
+# upstream job already built and scanned, and attested where the plan allows (see below). It never builds
+# anything.
 #
 # Approval lives on the GitHub environment (required reviewers), NOT in an `if:`
 # condition - one edit to a condition and you have shipped from a fork.
+#
+# This template has never been run on GitHub: it is checked by tests on the file and its scripts.
+# The signer check below names release.yml. If the build that attests moves to another workflow
+# (a reusable _build.yml), name that file instead, or every verification fails.
+#
+# PLAN LIMITS - read before copying (GitHub documentation, read 2026-12-24):
+# - Required reviewers: on GitHub Free, Pro and Team, only in public repositories. The `gate`
+#   job reads the environment's protection rules; where none requires a reviewer, only the
+#   environments in UNATTENDED_ENVIRONMENTS deploy on their own. Every other one has to be
+#   started by a person: Actions > deploy > "Run workflow" (this file), typing the digest in
+#   `confirm-digest`. A call from another workflow is refused, even when that run was itself
+#   started by hand. That is one person with write access deciding, not a second reviewer.
+# - Attestations: private and internal repositories need GitHub Enterprise Cloud. See the
+#   `provenance` step.
+# A caller must grant the deploy job's permissions plus `actions: read`, or the run is refused.
 name: deploy
 
 on:
@@ -16,18 +32,131 @@ on:
       previous-digest:
         description: "Digest that was running before this deploy - the rollback target."
         value: ${{ jobs.deploy.outputs.previous-digest }}
+      provenance:
+        description: "attested (verified before the apply) or not-proven."
+        value: ${{ jobs.gate.outputs.provenance }}
+  # A start by hand. It is how production deploys where no reviewer can be enforced.
+  workflow_dispatch:
+    inputs:
+      environment: { required: true,  type: string }
+      image:       { required: true,  type: string }
+      digest:      { required: true,  type: string }
+      namespace:   { required: false, type: string, default: default }
+      # Only here, never under workflow_call: a caller cannot pass it. In a called workflow
+      # `inputs` holds what `jobs.<job_id>.with` passed, and a nonexistent property evaluates to
+      # an empty string (same page). Not tried: that GitHub accepts this reference in a called run.
+      # https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#inputs-context
+      confirm-digest:
+        description: "No required reviewer on this environment? Type the digest that goes there."
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 # Serialise per environment. NEVER cancel a deploy in flight: a cancelled apply
 # leaves a half-migrated database or an orphaned state lock.
+#
+# `cancel-in-progress: false` alone protects only the RUNNING deploy: by default a newer run
+# cancels the one already waiting. `queue: max` keeps them, with these limits:
+# - 100 runs may wait per group; beyond that the additional ones are cancelled.
+# - Order is by the time each started waiting and is not guaranteed: an older digest can land
+#   after a newer one. Read the digest before approving or starting a deploy.
+# - A waiting run can still be cancelled by hand. An approval can be waited on for 30 days,
+#   and a whole run lasts at most 35 days.
+# - `queue` is documented for GitHub Free, Pro, Team and Enterprise Cloud, not for GitHub
+#   Enterprise Server: if it rejects the key, remove the line.
 concurrency:
   group: deploy-${{ inputs.environment }}
   cancel-in-progress: false
+  queue: max
+
+env:
+  # Environments that may deploy unattended without a required reviewer. Lower case,
+  # space separated. Anything not listed is treated like production.
+  UNATTENDED_ENVIRONMENTS: staging
 
 jobs:
+  # No `environment:` here, so this job runs before any approval and reads repository facts.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read            # read the environment's protection rules
+      contents: read
+    outputs:
+      provenance: ${{ steps.provenance.outputs.mode }}
+      approval: ${{ steps.approval.outputs.approval }}
+    steps:
+      - id: digest
+        name: Refuse anything that is not a digest
+        env:
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::not a sha256 digest"; exit 1; }
+
+      # A rule that cannot be read counts as no rule.
+      - id: approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+          EVENT_NAME: ${{ github.event_name }}
+          SENDER_TYPE: ${{ github.event.sender.type }}
+          ACTOR: ${{ github.triggering_actor }}
+          DIGEST: ${{ inputs.digest }}
+          CONFIRM_DIGEST: ${{ inputs.confirm-digest }}
+        run: |
+          set -euo pipefail
+          encoded=${TARGET_ENVIRONMENT//%/%25}
+          encoded=${encoded// /%20}
+          encoded=${encoded//\//%2F}
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/$encoded" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length') || reviewers=0
+          name=$(printf '%s' "$TARGET_ENVIRONMENT" | tr '[:upper:]' '[:lower:]')
+
+          if [[ "$reviewers" =~ ^[1-9][0-9]*$ ]]; then
+            approval=required-reviewers
+            note="required reviewers are configured on the environment"
+          elif [[ " $UNATTENDED_ENVIRONMENTS " == *" $name "* ]]; then
+            approval=not-required
+            note="listed in UNATTENDED_ENVIRONMENTS, no approval asked"
+          elif [[ "$EVENT_NAME" == workflow_dispatch && "$SENDER_TYPE" == User && "$ACTOR" != *"[bot]" \
+                  && -n "$CONFIRM_DIGEST" && "$CONFIRM_DIGEST" == "$DIGEST" ]]; then
+            approval=manual-start
+            note="NOT enforced by GitHub: no required reviewer here; $ACTOR started it and typed $DIGEST"
+          else
+            echo "::error::no required reviewer is enforced on '$TARGET_ENVIRONMENT'. A person must start it: Actions > deploy > Run workflow (.github/workflows/deploy.yml), with the digest typed again in confirm-digest. A call from another workflow cannot."
+            exit 1
+          fi
+          echo "approval=$approval" >> "$GITHUB_OUTPUT"
+          echo "Approval for $name: $note." >> "$GITHUB_STEP_SUMMARY"
+
+      # Whether GitHub can attest and verify here. Public repositories: yes, on every
+      # current plan. Private and internal ones: only on GitHub Enterprise Cloud, which a run
+      # cannot detect, so a person declares it in the repository variable ATTESTATIONS:
+      #   enterprise-cloud  attest and verify
+      #   unavailable       continue, and report provenance as NOT PROVEN
+      # Unset on a private repository stops the run: a check nobody ran is not a pass.
+      - id: provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTESTATIONS: ${{ vars.ATTESTATIONS }}
+        run: |
+          set -euo pipefail
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.visibility')
+          case "$visibility:$ATTESTATIONS" in
+            public:*) mode=attested ;;
+            private:enterprise-cloud | internal:enterprise-cloud) mode=attested ;;
+            private:unavailable | internal:unavailable) mode=not-proven ;;
+            *)
+              echo "::error::visibility '$visibility', ATTESTATIONS '$ATTESTATIONS': set the repository variable ATTESTATIONS to enterprise-cloud or unavailable"
+              exit 1 ;;
+          esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "visibility=$visibility" >> "$GITHUB_OUTPUT"
+
   deploy:
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -37,6 +166,7 @@ jobs:
       contents: read
       id-token: write          # OIDC to the cloud - no long-lived keys anywhere
       packages: read
+      attestations: read       # gh attestation verify on a private repository
     outputs:
       previous-digest: ${{ steps.record.outputs.previous }}
     steps:
@@ -53,34 +183,64 @@ jobs:
           aws-region: <REGION>
 
       # --- refuse to deploy an unverified artefact -------------------------
-      - name: Verify provenance before applying
+      # `gh` needs a registry login to resolve an oci:// reference in a private registry.
+      # GITHUB_TOKEN authenticates to ghcr.io only; another registry needs its own login.
+      - uses: docker/login-action@<SHA> # <TAG>
+        with:
+          registry: <REGISTRY>
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # The label says which happened: a green "verify" step must mean something was verified.
+      - name: ${{ needs.gate.outputs.provenance == 'attested' && 'Verify provenance before applying' || 'Provenance NOT PROVEN' }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PROVENANCE: ${{ needs.gate.outputs.provenance }}
           REF: oci://${{ inputs.image }}@${{ inputs.digest }}
-        run: gh attestation verify "$REF" --repo "${{ github.repository }}"
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          set -euo pipefail
+          case "$PROVENANCE" in
+            attested)
+              gh attestation verify "$REF" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+              echo "Provenance verified for $DIGEST." >> "$GITHUB_STEP_SUMMARY" ;;
+            not-proven)
+              echo "::warning::provenance NOT PROVEN: this repository declares that attestations are unavailable"
+              echo "Provenance NOT PROVEN for $DIGEST: nothing shows which repository, workflow or commit built it." >> "$GITHUB_STEP_SUMMARY" ;;
+            *)
+              echo "::error::unknown provenance mode '$PROVENANCE'"
+              exit 1 ;;
+          esac
 
       # --- record the rollback target BEFORE mutating anything -------------
       # A rollback that starts with "which digest was it?" has already cost minutes.
       - id: record
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+          NEW: ${{ inputs.image }}@${{ inputs.digest }}
         run: |
           set -euo pipefail
-          PREV=$(kubectl -n "${{ inputs.namespace }}" get deploy/<NAME> \
+          PREV=$(kubectl -n "$NAMESPACE" get deploy/<NAME> \
                    -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || echo "none")
           echo "previous=$PREV" >> "$GITHUB_OUTPUT"
           {
-            echo "### Deploy ${{ inputs.environment }}"
-            echo "- new: \`${{ inputs.image }}@${{ inputs.digest }}\`"
+            echo "### Deploy $TARGET_ENVIRONMENT"
+            echo "- new: \`$NEW\`"
             echo "- previous (rollback target): \`$PREV\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # --- apply -----------------------------------------------------------
       # Pin by digest. Tags are mutable; digests are the artefact's identity.
       - name: Apply
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+          NEW: ${{ inputs.image }}@${{ inputs.digest }}
         run: |
           set -euo pipefail
-          kubectl -n "${{ inputs.namespace }}" set image deploy/<NAME> \
-            <CONTAINER>="${{ inputs.image }}@${{ inputs.digest }}"
-          kubectl -n "${{ inputs.namespace }}" rollout status deploy/<NAME> \
+          kubectl -n "$NAMESPACE" set image deploy/<NAME> \
+            <CONTAINER>="$NEW"
+          kubectl -n "$NAMESPACE" rollout status deploy/<NAME> \
             --timeout=<ROLLOUT-TIMEOUT-SECONDS>s
 
       # --- prove it works --------------------------------------------------
@@ -100,14 +260,17 @@ jobs:
       # restore service first.
       - name: Roll back on failure
         if: failure() && steps.record.outputs.previous != 'none'
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+          PREVIOUS: ${{ steps.record.outputs.previous }}
         run: |
           set -euo pipefail
-          echo "rolling back to ${{ steps.record.outputs.previous }}"
-          kubectl -n "${{ inputs.namespace }}" set image deploy/<NAME> \
-            <CONTAINER>="${{ steps.record.outputs.previous }}"
-          kubectl -n "${{ inputs.namespace }}" rollout status deploy/<NAME> \
+          echo "rolling back to $PREVIOUS"
+          kubectl -n "$NAMESPACE" set image deploy/<NAME> \
+            <CONTAINER>="$PREVIOUS"
+          kubectl -n "$NAMESPACE" rollout status deploy/<NAME> \
             --timeout=<ROLLOUT-TIMEOUT-SECONDS>s
-          echo "::error::deploy failed and was rolled back to ${{ steps.record.outputs.previous }}"
+          echo "::error::deploy failed and was rolled back to $PREVIOUS"
 
       # NOTE: under GitOps this imperative rollback is temporary - the controller
       # reverts it on the next sync. There, the real rollback is `git revert` of

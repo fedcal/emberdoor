@@ -107,8 +107,13 @@ by digest.
 gh run watch --exit-status
 DIGEST=$(docker buildx imagetools inspect <REGISTRY>/<IMAGE>:<VERSION> --format '{{ .Manifest.Digest }}')
 echo "release digest: $DIGEST"
+# public repository, or GitHub Enterprise Cloud
 gh attestation verify "oci://<REGISTRY>/<IMAGE>@$DIGEST" --repo <OWNER>/<REPO>
 ```
+
+A private or internal repository without Enterprise Cloud has no attestations: write
+"Provenance: NOT PROVEN" in the release notes. Never leave the line out, and never write
+"verified" for a command you did not run to exit 0.
 
 Record the digest in the release notes. It is the value every rollback and every promotion needs,
 and looking it up during an incident costs minutes you do not have.
