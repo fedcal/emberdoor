@@ -210,11 +210,12 @@
     "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation"], "note": "`business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
   },
   "foundry-economics": {
-    "summary": "foundry-economics is a plugin that adds cost-estimation, TCO, business-case, FinOps, AI-spend and funding agents for teams that need a number behind a decision.",
+    "summary": "foundry-economics is a plugin that adds a weekly cash forecast and cost-estimation, TCO, business-case, FinOps, AI-spend and funding agents for teams that need a number behind a decision.",
     "forWho": [
       "Someone asks how much a project will cost, how long it will take or whether it is on budget.",
       "The cloud bill is rising and nobody can attribute it to a feature or a request.",
-      "You want to know what Claude Code itself costs, or whether prompt caching is worth it."
+      "You want to know what Claude Code itself costs, or whether prompt caching is worth it.",
+      "You need to see, week by week, how long the money in the bank lasts."
     ],
     "notFor": [
       "Accounting or tax advice. These are engineering estimates, not audited financial statements.",
@@ -230,7 +231,28 @@
       "`.foundry/metrics/` is gitignored by `foundry init`, so the history stays on one machine unless you collect it.",
       "Funding rules differ per programme. `funding-analyst` produces evidence structure and budget mechanics; it does not certify eligibility."
     ],
-    "config": { "keys": [], "note": "`ai-spend-report` reads `events.jsonl` and `pricing.json`." }
+    "config": { "keys": ["finance.treasury", "finance.tolerances"], "note": "Neither has a default. `ai-spend-report` reads `events.jsonl` and `pricing.json`." }
+  },
+  "foundry-deals": {
+    "summary": "foundry-deals is a plugin that prepares a sale, a purchase or a funding round: it builds the index of the data room and finds what is missing, changed or shared by mistake. It sends nothing.",
+    "forWho": [
+      "A buyer, an investor or their lawyers will ask for your documents and you want to find the gaps first.",
+      "Documents in a data room keep changing and nobody knows which version the other side read."
+    ],
+    "notFor": [
+      "Negotiating, valuing a company or advising on an offer.",
+      "Deciding whether to raise money. That is `prepare-fundraise` in `foundry-growth`."
+    ],
+    "example": {
+      "skill": "foundry-deals:build-data-room",
+      "text": "Prepare the data room for a sale. The skill starts from a request list of 36 items, records the fingerprint of each document, and lists the open items, the changed documents and the files nobody indexed."
+    },
+    "limits": [
+      "A clean check says every item is answered. It does not say the documents are right, or that nothing else will be asked.",
+      "It keeps the index. It does not host the room or control who opens it.",
+      "Diligence on a target, completion statements and valuation workbooks are not built yet."
+    ],
+    "config": { "keys": ["deals.dataRoomFiles"], "note": "The folder others will open. There is no default." }
   },
   "foundry-legal": {
     "summary": "foundry-legal is a plugin that adds a compliance engine over jurisdiction packs, plus privacy, AI-governance, accessibility-claim and licensing agents, for teams that must show evidence, not assert compliance.",

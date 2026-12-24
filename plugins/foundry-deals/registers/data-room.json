@@ -10,7 +10,7 @@
   },
   "fields": {
     "item": { "type": "text", "about": "What is asked for, in one sentence.", "required": true },
-    "section": { "type": "choice", "about": "Which part of the examination it belongs to.", "required": true, "values": ["financial", "tax", "legal", "technology-licences", "people", "data-protection"] },
+    "section": { "type": "choice", "about": "Which part of the examination it belongs to.", "required": true, "values": ["financial", "tax", "company-contracts", "technology-licences", "people", "data-protection"] },
     "state": { "type": "choice", "about": "open: nobody has answered. in-room: the document is there. none-exists: a person looked and there is none.", "required": true, "values": ["open", "in-room", "none-exists"] },
     "document": { "type": "evidence", "about": "The file, with its fingerprint: scripts/index-data-room.mjs adds it. Never type one." },
     "mayOpen": { "type": "list", "about": "Who may open it: people, or a group you name the same way every time.", "min": 1, "of": { "type": "text" } },
@@ -26,7 +26,7 @@
     { "id": "file-not-indexed", "kind": "files", "match": { "setting": "roomFiles" }, "field": "document", "why": "This file is where others can open it, and nobody indexed it." },
     { "id": "no-financial-item", "kind": "count", "when": { "section": "financial" }, "min": 1, "why": "The financial part will be asked for: answer it, even with \"none exists\"." },
     { "id": "no-tax-item", "kind": "count", "when": { "section": "tax" }, "min": 1, "why": "The tax part will be asked for: answer it, even with \"none exists\"." },
-    { "id": "no-legal-item", "kind": "count", "when": { "section": "legal" }, "min": 1, "why": "The legal part will be asked for: answer it, even with \"none exists\"." },
+    { "id": "no-company-item", "kind": "count", "when": { "section": "company-contracts" }, "min": 1, "why": "The company and contracts part will be asked for: answer it, even with \"none exists\"." },
     { "id": "no-technology-item", "kind": "count", "when": { "section": "technology-licences" }, "min": 1, "why": "The technology and licence part will be asked for: answer it, even with \"none exists\"." },
     { "id": "no-people-item", "kind": "count", "when": { "section": "people" }, "min": 1, "why": "The people part will be asked for: answer it, even with \"none exists\"." },
     { "id": "no-data-protection-item", "kind": "count", "when": { "section": "data-protection" }, "min": 1, "why": "The data protection part will be asked for: answer it, even with \"none exists\"." }
@@ -34,7 +34,7 @@
   "example": [
     { "id": "fin-accounts", "item": "Yearly accounts of the last three closed years", "section": "financial", "state": "in-room", "document": "data-room/financial/accounts.pdf", "mayOpen": ["Example Buyer, finance"], "personalData": "none" },
     { "id": "tax-returns", "item": "Tax returns filed for the last three years", "section": "tax", "state": "in-room", "document": "data-room/tax/returns.pdf", "mayOpen": ["Example Buyer, finance"], "personalData": "removed" },
-    { "id": "legal-disputes", "item": "Open or threatened disputes", "section": "legal", "state": "none-exists", "confirmedBy": "Ada Example" },
+    { "id": "company-disputes", "item": "Open or threatened disputes", "section": "company-contracts", "state": "none-exists", "confirmedBy": "Ada Example" },
     { "id": "tech-licences", "item": "List of third-party software with its licences", "section": "technology-licences", "state": "in-room", "document": "data-room/technology/licences.md", "mayOpen": ["Example Buyer, technology"], "personalData": "none" },
     { "id": "people-contracts", "item": "Contracts of employees and contractors", "section": "people", "state": "none-exists", "confirmedBy": "Ada Example" },
     { "id": "data-breaches", "item": "Record of personal data breaches", "section": "data-protection", "state": "none-exists", "confirmedBy": "Ada Example" }

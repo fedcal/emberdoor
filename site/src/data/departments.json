@@ -25,7 +25,7 @@
         "en": "Cost, plan and govern the work.",
         "it": "Calcolano i costi, pianificano e governano il lavoro."
       },
-      "plugins": ["economics", "pmo", "business"]
+      "plugins": ["economics", "deals", "pmo", "business"]
     },
     {
       "id": "social",
@@ -72,8 +72,12 @@
       "it": "Data science e machine learning classico: analisi, addestramento, valutazione e MLOps."
     },
     "economics": {
-      "en": "Cost engineering, business cases, AI spend and funding.",
-      "it": "Ingegneria dei costi, business case, spesa per l'AI e finanziamenti."
+      "en": "Cash forecast, cost engineering, business cases, AI spend and funding.",
+      "it": "Previsione di cassa, ingegneria dei costi, business case, spesa per l'AI e finanziamenti."
+    },
+    "deals": {
+      "en": "Prepare a sale, a purchase or a funding round: the data room, with every document answered for.",
+      "it": "Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento."
     },
     "pmo": {
       "en": "Project management: roadmap, backlog, requirements, risk, flow metrics and reporting.",
