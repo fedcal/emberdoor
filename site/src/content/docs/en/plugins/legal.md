@@ -123,6 +123,28 @@ Codice Privacy (D.Lgs. 196/2003), Garante measures, Legge 4/2004 (Stanca) and th
 accessibility guidelines, the Codice dell'Amministrazione Digitale (D.Lgs. 82/2005), the Codice dei
 contratti pubblici (D.Lgs. 36/2023) and the Italian NIS2 transposition supervised by ACN.
 
+### EU duties: who, from when, except
+
+A duty with a later start date is not applicable before that date, and nothing missing for it is a
+gap until then. `pack.v1` has no field for a start date, so each control says it in `requirement`.
+Software read these articles in the official texts on 2026-12-24; no lawyer reviewed them, and the
+controls keep their `unverifiedCitation` flag.
+
+| Duty | Who | From when | Main exceptions and limits |
+|---|---|---|---|
+| AI Act, prohibited practices (Art. 5) | whoever places on the market, puts into service or uses the system | 2 February 2025; points (ba) and (bb) 2 December 2026 (Art. 113) | the exceptions written in Art. 5 |
+| AI Act, AI literacy (Art. 4) | providers and deployers | 2 February 2025 (Art. 113) | open-source systems, unless high-risk or under Art. 5 or 50 (Art. 2(12)) |
+| AI Act, high-risk systems (Art. 6, 9 to 15, 18, 19) | mainly providers | **not yet**: 2 December 2027 for Annex III, 2 August 2028 for Annex I (Art. 113) | Annex I, Section B (Art. 2(2)); Art. 6(3); systems already on the market, unless their design changes significantly, and by 2 August 2030 those for public authorities (Art. 111(2)) |
+| AI Act, transparency (Art. 50) | providers for (1) and (2), deployers for (3) and (4) | 2 August 2026; marking on older systems 2 December 2026 (Art. 111(4)) | assistive editing, text under editorial responsibility, uses authorised by law against crime |
+| AI Act, general-purpose models (Art. 53, 55) | providers of the model | 2 August 2025; older models by 2 August 2027 (Art. 111(3)) | open-source models: points (a) and (b) only, and not with systemic risk (Art. 53(2)) |
+| NIS2, measures and reports (Art. 20, 21, 23) | essential and important entities, mostly medium-sized or larger (Art. 2) | through national law, which Member States apply since 18 October 2024 (Art. 41) | reports: 24 h and 72 h from awareness, final report one month after the notification; trust service providers 24 h (Art. 23(4)) |
+| DORA (Art. 5 to 16, 24 to 30) | financial entities (Art. 2) | 17 January 2025 (Art. 64) | simplified framework (Art. 16); microenterprises test without a programme (Art. 25(3)); audit rights and exit strategies only for critical or important functions (Art. 30(3)) |
+| Cyber Resilience Act, reports (Art. 14) | manufacturers | 11 September 2026, older products included (Art. 69(3), 71) | 24 h and 72 h from awareness; final report 14 days after a corrective or mitigating measure, or one month after the incident notification |
+| Cyber Resilience Act, other duties (Art. 13, Annex I) | manufacturers | **not yet**: 11 December 2027 (Art. 71) | older products, unless substantially modified (Art. 69(2)); software outside a commercial activity (Art. 3, point (22)); products of Art. 2(2) to (7) |
+| European Accessibility Act (Art. 4, 7, 13) | operators of the listed products, and of the listed services provided to consumers (Art. 2) | through national law, after 28 June 2025 (Art. 2, 31) | microenterprises providing services (Art. 4(5)); fundamental alteration and disproportionate burden (Art. 14); transitional periods (Art. 32) |
+| Web Accessibility Directive (Art. 4, 7) | public sector bodies; the enforcement procedure is the Member State's (Art. 9(1)) | through national law: new sites 23 September 2019, other sites 23 September 2020, apps 23 June 2021 (Art. 12(3)) | Art. 1(3) to (5); disproportionate burden (Art. 5) |
+| EN 301 549 | whom a contract, a tender or a national law makes it bind | no date of its own | voluntary; the version cited in the Official Journal (V3.2.1) gives a presumption under the Web Accessibility Directive (Art. 6(1)) |
+
 ### Pack format
 
 Packs are read by the kernel loader in `foundry-core` (`foundry packs`), so any enabled plugin can

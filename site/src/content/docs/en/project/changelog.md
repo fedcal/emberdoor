@@ -33,6 +33,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Fixed
 
+- **The EU pack says whom each AI Act, NIS2, DORA, Cyber Resilience Act and accessibility control binds, from when, with which exceptions and in which article** (#357); a duty that does not apply yet is no longer worded as a present gap. Software read the official texts on 2026-12-24, not a lawyer: every `unverifiedCitation` flag stays.
 - **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
   silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
   private repository can attest, and without it provenance is reported as NOT PROVEN; where no
