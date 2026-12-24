@@ -21,10 +21,13 @@ node <plugin folder>/scripts/find-old-editions.mjs --root . docs
 ```
 
 It prints the file, the line and the newer edition. A folder you name is read whole. With no folder it reads
-the files git knows in the project, and names what it left out because git ignores it.
+the files git knows in the project; the last line names what git ignores, which is outside that scope.
 
 Only plain text is read, in UTF-8 or UTF-16. Every other file is named and the answer is 2: Word, PDF and image
 files, files above 16 MB, a repository inside the project, a link that leads out of it, a file that is gone.
+
+Add `--allow images` when you have looked at the images, or know that they cite nothing. The answer can then be 0,
+and the last line still says how many were not read. An image is recognised by its content, not by its name.
 
 Two groups are printed and are not findings:
 
