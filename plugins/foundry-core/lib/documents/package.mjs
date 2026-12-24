@@ -4,7 +4,8 @@
  */
 import { ok, cnm } from '../parse/result.mjs';
 import { openZip } from './zip.mjs';
-import { parseTree, attr, MAX_PART_BYTES } from './tree.mjs';
+import { parseTree, attr, newBudget, MAX_PART_BYTES } from './tree.mjs';
+import { linkedKinds, classifyPart } from './parts.mjs';
 
 const REL_NS = [
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
@@ -50,10 +51,11 @@ export function openPackage(buf, limits) {
   const { names, read } = zip.value;
   const lower = new Map(names.map((n) => [n.toLowerCase(), n]));
   const cache = new Map();
+  const budget = newBudget();
   const xml = (name) => {
     if (cache.has(name)) return cache.get(name);
     const bytes = read(name, MAX_PART_BYTES);
-    const tree = bytes.ok ? parseTree(bytes.value) : bytes;
+    const tree = bytes.ok ? parseTree(bytes.value, budget) : bytes;
     const out = tree.ok ? tree : cnm(tree.reason, `${tree.detail} (${name})`);
     cache.set(name, out);
     return out;
@@ -64,18 +66,20 @@ export function openPackage(buf, limits) {
   if (!types.ok) return types;
   const byExtension = new Map();
   const byName = new Map();
-  for (const node of types.value.children) {
+  for (const node of types.value.children.filter((n) => n.uri === types.value.uri)) {
     if (node.local === 'Default') byExtension.set(String(attr(node, 'Extension')).toLowerCase(), attr(node, 'ContentType') ?? '');
     if (node.local === 'Override') byName.set(String(attr(node, 'PartName')).replace(/^\//, '').toLowerCase(), attr(node, 'ContentType') ?? '');
   }
-  const typeOf = (name) => byName.get(name.toLowerCase()) ?? byExtension.get(name.split('.').pop().toLowerCase()) ?? '';
+  // Compared without parameters and in lower case, as media types are.
+  const typeOf = (name) => (byName.get(name.toLowerCase()) ?? byExtension.get(name.split('.').pop().toLowerCase()) ?? '')
+    .split(';')[0].trim().toLowerCase();
 
   const relationships = [];
   for (const name of names.filter((n) => /(^|\/)_rels\/[^/]*\.rels$/i.test(n))) {
     const tree = xml(name);
     if (!tree.ok) return tree;
     const source = relsSource(name);
-    for (const node of tree.value.children) {
+    for (const node of tree.value.children.filter((n) => n.uri === tree.value.uri)) {
       const external = attr(node, 'TargetMode') === 'External';
       const target = attr(node, 'Target') ?? '';
       let resolved = target;
@@ -95,26 +99,36 @@ export function openPackage(buf, limits) {
       : /presentationml|ms-powerpoint/.test(mainType) ? 'powerpoint' : null;
   if (!kind || mainType.includes('binary')) return cnm('unknown-format', 'the main part is not a Word, Excel or PowerPoint document that can be read');
 
-  // Every XML part is read now, so that one damaged part makes the whole answer could-not-measure.
-  // customXml holds data of other programs, and VML drawings are not always well-formed XML.
-  const parts = names.filter((n) => !/^customxml\//i.test(n) && !/\.(rels|vml)$/i.test(n) && !/vmlDrawing/i.test(typeOf(n))
-    && (/\.xml$/i.test(n) || /\+xml$/.test(typeOf(n))));
-  for (const name of parts) {
+  const links = linkedKinds(relationships, names);
+  if (!links.ok) return links;
+  // Every part that can hold what is looked for is read now, so that one damaged part makes the
+  // whole answer could-not-measure; so does a part whose kind nobody knows.
+  const parts = [];
+  let embedded = 0;
+  for (const name of names.filter((n) => !/\.rels$/i.test(n))) {
+    const what = classifyPart(name, typeOf(name), links.value.get(name.toLowerCase()), name === main);
+    if (what === 'unknown') return cnm('unread-part', 'the file holds a part of a kind that is not read');
+    if (what === 'embedded') embedded += 1;
+    if (what !== 'read') continue;
     const tree = xml(name);
     if (!tree.ok) return tree;
+    parts.push(name);
   }
   const root = xml(main);
   if (!root.ok) return root;
   if (root.value.local !== ROOT_ELEMENT[kind] || !NS[kind].includes(root.value.uri)) {
     return cnm('unknown-structure', 'the main part uses a namespace or a root element that is not known');
   }
+  const bySource = new Map();
   for (const r of relationships) {
-    if (!r.external && r.source === main && ['worksheet', 'slide', 'header', 'footer', 'comments'].includes(r.type) && !lower.has(r.target.toLowerCase())) {
-      return cnm('missing-part', 'a part the document refers to is not there');
-    }
+    if (!bySource.has(r.source)) bySource.set(r.source, []);
+    bySource.get(r.source).push(r);
   }
+  const byId = new Map(relationships.map((r) => [`${r.source}\n${r.id}`, r]));
   return ok({
-    kind, main, names, parts, typeOf, relationships,
+    kind, main, names, parts, typeOf, relationships, embedded,
     tree: (name) => xml(name).value,
+    rel: (source, id) => byId.get(`${source}\n${id}`),
+    relsOf: (source) => bySource.get(source) ?? [],
   });
 }

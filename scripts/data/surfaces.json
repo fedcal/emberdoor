@@ -309,7 +309,8 @@
       "https://claude.com/docs/plugins/platform-support"
      ],
      "checkedOn": "2026-12-24",
-     "note": "inferred-runs-claude-code"
+     "note": "inferred-runs-claude-code",
+     "inferred": true
     },
     "hooks": {
      "state": "loads",
@@ -318,7 +319,8 @@
       "https://claude.com/docs/plugins/platform-support"
      ],
      "checkedOn": "2026-12-24",
-     "note": "inferred-runs-claude-code"
+     "note": "inferred-runs-claude-code",
+     "inferred": true
     },
     "mcp": {
      "state": "loads",
@@ -327,7 +329,8 @@
       "https://claude.com/docs/plugins/platform-support"
      ],
      "checkedOn": "2026-12-24",
-     "note": "inferred-runs-claude-code"
+     "note": "inferred-runs-claude-code",
+     "inferred": true
     },
     "bin": {
      "state": "loads",
@@ -336,7 +339,8 @@
       "https://claude.com/docs/plugins/platform-support"
      ],
      "checkedOn": "2026-12-24",
-     "note": "inferred-runs-claude-code"
+     "note": "inferred-runs-claude-code",
+     "inferred": true
     },
     "extras": {
      "state": "not-documented",
@@ -405,20 +409,20 @@
    "target": "desktop-third-party",
    "components": {
     "skills": {
-     "state": "loads",
+     "state": "not-documented",
      "sources": [
       "https://claude.com/docs/third-party/claude-desktop/hooks"
      ],
      "checkedOn": "2026-12-24",
-     "note": "plugin-source"
+     "unread": true
     },
     "agents": {
-     "state": "loads",
+     "state": "not-documented",
      "sources": [
       "https://claude.com/docs/third-party/claude-desktop/hooks"
      ],
      "checkedOn": "2026-12-24",
-     "note": "plugin-source"
+     "unread": true
     },
     "hooks": {
      "state": "limited",

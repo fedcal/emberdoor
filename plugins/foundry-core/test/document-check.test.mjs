@@ -214,7 +214,7 @@ test('the check changes nothing and writes nothing', () => {
 });
 
 test('the check imports nothing that writes, starts a program or opens a connection', () => {
-  const sources = [SCRIPT, ...['zip', 'tree', 'package', 'common', 'word', 'excel', 'powerpoint', 'inspect', 'report'].map((n) => path.join(CORE, 'lib', 'documents', `${n}.mjs`))];
+  const sources = [SCRIPT, ...['zip', 'tree', 'package', 'parts', 'common', 'word', 'excel', 'powerpoint', 'inspect', 'report'].map((n) => path.join(CORE, 'lib', 'documents', `${n}.mjs`))];
   for (const file of sources) {
     const text = fs.readFileSync(file, 'utf8');
     assert.doesNotMatch(text, /node:(child_process|net|http|https|dgram|tls|dns|worker_threads)|\bfetch\(/, file);

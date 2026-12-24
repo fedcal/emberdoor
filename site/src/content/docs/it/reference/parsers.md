@@ -132,7 +132,7 @@ giorni in `(from, to]`.
 
 ## Codici di motivo
 
-I codici di motivo letterali passati a `cnm()`, per modulo. Qualche altro è costruito a runtime (per esempio `unterminated-<tipo>` in `csv.mjs`) o arriva da `decodeText`; le coppie modulo-codice elencate sono 41 (38 codici distinti). `MAX_INPUT_BYTES` vale `16 * 1024 * 1024` (16 MiB), esportato da `text.mjs`.
+I codici di motivo letterali passati a `cnm()`, per modulo. Qualche altro è costruito a runtime (per esempio `unterminated-<tipo>` in `csv.mjs`) o arriva da `decodeText`; le coppie modulo-codice elencate sono 45 (38 codici distinti). `MAX_INPUT_BYTES` vale `16 * 1024 * 1024` (16 MiB), esportato da `text.mjs`.
 
 | Modulo | Codici di motivo |
 |---|---|
@@ -145,6 +145,6 @@ I codici di motivo letterali passati a `cnm()`, per modulo. Qualche altro è cos
 | `result.mjs` | `internal-error` |
 | `sshd.mjs` | `bad-include`, `bad-match`, `include-cycle`, `include-too-deep`, `invalid-input`, `missing-argument`, `unreadable-file`, `unterminated-quote` |
 | `text.mjs` | `binary-input`, `binary-plist`, `invalid-encoding`, `invalid-input`, `too-large` |
-| `xml.mjs` | `bad-attribute`, `bad-plist`, `bad-tag`, `not-a-plist`, `unknown-entity`, `unterminated-attribute`, `unterminated-doctype`, `unterminated-tag` |
+| `xml.mjs` | `bad-attribute`, `bad-plist`, `bad-tag`, `duplicate-attribute`, `encoding-mismatch`, `not-a-plist`, `too-many-attributes`, `too-many-tokens`, `unknown-entity`, `unterminated-attribute`, `unterminated-doctype`, `unterminated-tag` |
 
 <!-- gen:parsers:end -->

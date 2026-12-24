@@ -23,13 +23,17 @@ foundry document check offerta.docx
 
 | Uscita | Significato |
 |---|---|
-| `0` | Nelle classi controllate non è stato trovato nulla. L'esito è **review** (da rivedere): il file va comunque letto |
+| `0` | Nelle classi controllate non è stato trovato nulla, nelle parti che il comando legge (vedi sotto). L'esito è **review** (da rivedere): il file va comunque letto |
 | `1` | È stato trovato qualcosa. Ogni riga indica la classe, la parte del file e la posizione |
 | `2` | Il file non è stato controllato. Non significa che il file sia pulito |
 
-L'uscita `2` copre, tra l'altro: un PDF, i vecchi formati `.doc`, `.xls` e `.ppt`, un file protetto da
-password, un archivio troncato o danneggiato, una parte oltre il limite (16 MiB per una parte letta come
-XML) e un metodo di compressione che il lettore non conosce.
+L'uscita `2` copre: un PDF, i vecchi formati `.doc`, `.xls` e `.ppt`, il formato `.xlsb`, un file protetto
+da password; un archivio troncato o danneggiato; byte nell'archivio che il suo indice non giustifica, compreso
+un commento dell'archivio; una parte di un tipo che il comando non conosce; un documento che importa un altro
+file nel testo; una parte richiamata e mancante; una parte che non è XML ben formato o che dichiara una
+codifica diversa da quella reale; un metodo di compressione che il lettore non conosce; un file oltre i limiti
+(16 MiB per una parte XML, un milione di elementi XML in tutto); un elenco di segnaposto vuoto o illeggibile;
+e un'esecuzione interrotta dopo 60 secondi.
 
 ## Che cosa cerca
 
@@ -50,9 +54,15 @@ XML) e un metodo di compressione che il lettore non conosce.
 
 ## Che cosa non guarda
 
-Testo bianco su bianco, testo dentro le immagini, dati dentro oggetti incorporati (per esempio la cartella
-di lavoro dietro un grafico), metadati delle immagini e tutto ciò che è coperto da un'altra forma. In Word
-non viene rilevato nemmeno il testo nascosto da uno stile di tabella.
+- Testo bianco su bianco, testo dentro le immagini e tutto ciò che è coperto da un'altra forma.
+- Dati dentro oggetti incorporati, per esempio la cartella di lavoro dietro un grafico. L'output conta i file
+  incorporati.
+- Metadati delle immagini, comprese le immagini in formato SVG.
+- Disegni VML, il tipo più vecchio di forma, e i dati che altri programmi conservano come XML personalizzato.
+- Le copie dei valori conservate da grafici e tabelle pivot.
+- In Word, il testo nascosto da uno stile di tabella.
+
+Un collegamento simbolico al file viene seguito: si controlla il file a cui punta.
 
 ## Regola un'esecuzione
 
@@ -60,7 +70,7 @@ non viene rilevato nemmeno il testo nascosto da uno stile di tabella.
   revisione di un contratto. Più classi vanno separate da virgole.
 - `--allow-name "La tua azienda"` accetta un nome come autore o azienda. Ripetilo per altri nomi.
 - `--placeholder "[cliente]"` aggiunge un segnaposto. `--placeholders elenco.txt` sostituisce l'intero
-  elenco, uno per riga. L'elenco è `TODO`, `TBD`, `FIXME`, `XXXX`, `Lorem ipsum`, `[insert`, `<insert` e `{{`.
+  elenco, uno per riga, in UTF-8 o UTF-16. L'elenco è `TODO`, `TBD`, `FIXME`, `XXX` (o più), `Lorem ipsum`, `[insert`, `<insert` e `{{`.
 - `--show` stampa nomi, indirizzi e testi. Senza, sono sostituiti dalla loro lunghezza, così l'output può
   finire in un log.
 - `--record` conserva l'esito come file `check-result.v1` in `.foundry/blackboard/checks/`. Registra gli

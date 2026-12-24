@@ -1,7 +1,7 @@
 /** Excel: hidden sheets, hidden rows and columns, and the cell texts to search for placeholders. */
 import { walk, attr, child, isOn } from './tree.mjs';
 import { NS, relationshipId } from './package.mjs';
-import { found } from './common.mjs';
+import { found, safeId, isLocalTarget } from './common.mjs';
 
 const isSheet = (node) => NS.excel.includes(node.uri);
 const hiddenFlag = (node, name) => attr(node, name) !== undefined && isOn(attr(node, name));
@@ -19,7 +19,7 @@ export function excelFindings(pkg) {
   const workbook = pkg.tree(pkg.main);
   const sheets = child(workbook, 'sheets')?.children.filter((n) => n.local === 'sheet') ?? [];
   sheets.forEach((sheet, i) => {
-    const link = pkg.relationships.find((r) => r.source === pkg.main && r.id === relationshipId(sheet));
+    const link = pkg.rel(pkg.main, relationshipId(sheet));
     if (link) sheetNames.set(link.target.toLowerCase(), `sheet ${i + 1}`);
     const state = attr(sheet, 'state');
     if (state === 'hidden' || state === 'veryHidden') {
@@ -35,13 +35,16 @@ export function excelFindings(pkg) {
     }
     for (const node of walk(root)) {
       if (node.local === 'row' && (hiddenFlag(node, 'hidden') || zero(attr(node, 'ht')))) {
-        findings.push(found('hidden-rows-columns', name, `${label}, row ${attr(node, 'r') ?? '?'}`));
+        findings.push(found('hidden-rows-columns', name, `${label}, row ${safeId(attr(node, 'r'))}`));
       } else if (node.local === 'col' && (hiddenFlag(node, 'hidden') || zero(attr(node, 'width')))) {
-        findings.push(found('hidden-rows-columns', name, `${label}, columns ${attr(node, 'min')} to ${attr(node, 'max')}`));
+        findings.push(found('hidden-rows-columns', name, `${label}, columns ${safeId(attr(node, 'min'))} to ${safeId(attr(node, 'max'))}`));
       } else if (node.local === 'sheetFormatPr' && hiddenFlag(node, 'zeroHeight')) {
         findings.push(found('hidden-rows-columns', name, `${label}, every row without its own height`));
       } else if (node.local === 'c') {
-        const where = `${label}, cell ${attr(node, 'r') ?? '?'}`;
+        const where = `${label}, cell ${safeId(attr(node, 'r'))}`;
+        for (const link of (child(node, 'f')?.text ?? '').matchAll(/HYPERLINK\(\s*"([^"]*)"/gi)) {
+          if (isLocalTarget(link[1])) findings.push(found('local-links', name, `${where}, formula`, link[1]));
+        }
         const inline = child(node, 'is');
         if (inline) blocks.push({ part: name, position: where, text: stringText(inline) });
         else if (attr(node, 't') === 'str') blocks.push({ part: name, position: where, text: child(node, 'v')?.text ?? '' });

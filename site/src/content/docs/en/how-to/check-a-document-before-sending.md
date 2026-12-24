@@ -23,13 +23,17 @@ foundry document check offer.docx
 
 | Exit | Meaning |
 |---|---|
-| `0` | Nothing was found in the classes looked at. The result is **review**: you still have to read the file |
+| `0` | Nothing was found in the classes looked at, in the parts listed below as read. The result is **review**: you still have to read the file |
 | `1` | Something was found. Each line names the class, the part of the file and the position |
 | `2` | The file could not be checked. It does not mean that the file is clean |
 
-Exit `2` covers, among others: a PDF, the old `.doc`, `.xls` and `.ppt` formats, a file locked with a
-password, a truncated or damaged archive, a part larger than the limit (16 MiB for a part that is read
-as XML) and a compression method the reader does not know.
+Exit `2` covers: a PDF, the old `.doc`, `.xls` and `.ppt` formats, `.xlsb`, a file locked with a password;
+a truncated or damaged archive; bytes in the archive that its list of contents does not account for,
+including an archive comment; a part of a kind the command does not know; a document that imports another
+file into its text; a part that is referred to and missing; a part that is not well-formed XML or declares
+an encoding it is not in; a compression method the reader does not know; a file above the limits (16 MiB
+for one XML part, one million XML elements in all); a placeholder list that is empty or cannot be read; and
+a run stopped after 60 seconds.
 
 ## What it looks for
 
@@ -50,9 +54,14 @@ as XML) and a compression method the reader does not know.
 
 ## What it does not look at
 
-White text on white, text inside pictures, data inside embedded objects (such as the workbook behind a
-chart), picture metadata and anything covered by another shape. In Word, text hidden by a table style is
-not detected either.
+- White text on white, text inside pictures and anything covered by another shape.
+- Data inside embedded objects, such as the workbook behind a chart. The output counts the embedded files.
+- Picture metadata, including images written as SVG.
+- VML drawings, the older kind of shape, and the data other programs keep as custom XML.
+- Values that charts and pivot tables keep a copy of.
+- In Word, text hidden by a table style.
+
+A link to the file is followed: the file that it points to is checked.
 
 ## Adjust a run
 
@@ -60,7 +69,7 @@ not detected either.
   for example. Give several classes separated by commas.
 - `--allow-name "Your Company"` accepts a name as author or company. Repeat it for more names.
 - `--placeholder "[client]"` adds a placeholder. `--placeholders list.txt` replaces the whole list, one
-  per line. The list is `TODO`, `TBD`, `FIXME`, `XXXX`, `Lorem ipsum`, `[insert`, `<insert` and `{{`.
+  per line, in UTF-8 or UTF-16. The list is `TODO`, `TBD`, `FIXME`, `XXX` (or more), `Lorem ipsum`, `[insert`, `<insert` and `{{`.
 - `--show` prints names, addresses and text. Without it they are replaced by their length, so that the
   output can be pasted in a log.
 - `--record` keeps the outcome as a `check-result.v1` file under `.foundry/blackboard/checks/`. It records

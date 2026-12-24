@@ -55,9 +55,20 @@ export function readSurfaces(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-/** True where Foundry's rules hold by documentation: plugin hooks load and the kernel can be installed. */
-export function rulesHold(surface) {
-  return surface.components.hooks.state === 'loads' && surface.components.bin.state === 'loads';
+/**
+ * What may be said about Foundry's rules on a surface, never more than the sources carry:
+ *   holds        plugin hooks load and the kernel can be installed, both stated for this surface
+ *   inferred     the same, with at least one of the two inferred from another page
+ *   advises      a page says that hooks are ignored, or that the kernel cannot be installed
+ *   unavailable  a page says that plugins are not available
+ *   unknown      not established either way
+ */
+export function verdictOf(surface) {
+  const { skills, hooks, bin } = surface.components;
+  if (skills.state === 'refused' && hooks.state === 'refused') return 'unavailable';
+  if (hooks.state === 'ignored' || (bin.state === 'refused' && !bin.inferred)) return 'advises';
+  if (hooks.state === 'loads' && bin.state === 'loads') return hooks.inferred || bin.inferred ? 'inferred' : 'holds';
+  return 'unknown';
 }
 
 const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };

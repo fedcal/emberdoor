@@ -1,10 +1,11 @@
 /** Word: tracked changes, text formatted as hidden, and the paragraphs to search for placeholders. */
 import { walk, attr, child, isOn } from './tree.mjs';
 import { NS } from './package.mjs';
-import { found } from './common.mjs';
+import { found, isLocalTarget } from './common.mjs';
 
 const isWord = (node) => NS.word.includes(node.uri);
-const TRACKED = /^(ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge|numberingChange|tblGridChange|\w+PrChange|tblPrExChange)$/;
+const TRACKED = /^(ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge|numberingChange|tblGridChange|\w+PrChange|tblPrExChange|customXml(Ins|Del|MoveFrom|MoveTo)RangeStart)$/;
+const FIELD = /^\s*(?:INCLUDEPICTURE|INCLUDETEXT|LINK|HYPERLINK|IMPORT|RD|DDEAUTO|DDE)\b([\s\S]*)$/i;
 
 const wordParts = (pkg) => pkg.parts.filter((n) => isWord(pkg.tree(n)));
 
@@ -29,7 +30,9 @@ function readStyles(pkg) {
     }
   }
   const lookup = (id) => {
-    for (let next = id, steps = 0; next !== undefined && steps < 20; steps += 1) {
+    const seen = new Set();
+    for (let next = id; next !== undefined && !seen.has(next);) {
+      seen.add(next);
       const style = styles.get(next);
       if (!style) return undefined;
       if (style.vanish !== undefined) return style.vanish;
@@ -61,6 +64,27 @@ function paragraphsOf(root) {
   return out;
 }
 
+/** The field codes of a part, each joined from the runs the program split it into. */
+function fieldCodes(root) {
+  const codes = [];
+  let code = '';
+  for (const node of walk(root)) {
+    if (!isWord(node)) continue;
+    if (node.local === 'fldChar') { codes.push(code); code = ''; }
+    else if (node.local === 'instrText') code += node.text;
+    else if (node.local === 'fldSimple') codes.push(attr(node, 'instr') ?? '');
+  }
+  return [...codes, code];
+}
+
+/** The paths and addresses a field code pulls from the author's disk or network. */
+function fieldTargets(code) {
+  const rest = FIELD.exec(code)?.[1];
+  if (rest === undefined) return [];
+  return [...rest.matchAll(/"([^"]*)"|([^\s"]+)/g)].map((m) => m[1] ?? m[2])
+    .filter((a) => !/^\\[A-Za-z*@#!]/.test(a) && /[\\/]|^[A-Za-z]:/.test(a) && isLocalTarget(a));
+}
+
 export function wordFindings(pkg) {
   const findings = [];
   const blocks = [];
@@ -73,14 +97,11 @@ export function wordFindings(pkg) {
         change += 1;
         findings.push(found('tracked-changes', name, `change ${change} (${node.local})`, attr(node, 'author')));
       }
-      // Field codes that pull a file from the author's disk are searched as text below.
       if (isWord(node) && (node.local === 'showingPlcHdr')) findings.push(found('placeholders', name, 'a content control still shows its prompt'));
     }
     if (root.local === 'styles' || root.local === 'numbering') continue;
-    const field = [...walk(root)].filter((n) => isWord(n) && (n.local === 'instrText' || n.local === 'fldSimple'))
-      .map((n) => (n.local === 'instrText' ? n.text : attr(n, 'instr') ?? '')).join(' ');
-    for (const match of field.matchAll(/\b(?:INCLUDEPICTURE|INCLUDETEXT|LINK|HYPERLINK)\b[^"]{0,80}"((?:file:|[A-Za-z]:\\|\\\\\\\\|\/Users\/|\/home\/)[^"]*)"/g)) {
-      findings.push(found('local-links', name, 'field code', match[1]));
+    for (const code of fieldCodes(root)) {
+      for (const target of fieldTargets(code)) findings.push(found('local-links', name, 'field code', target));
     }
     paragraphsOf(root).forEach((paragraph, i) => {
       const position = `paragraph ${i + 1}`;
