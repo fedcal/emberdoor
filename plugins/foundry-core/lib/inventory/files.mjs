@@ -24,22 +24,25 @@ const OWN_STATE = ['inventory', 'scratch', 'metrics', 'blackboard'].map((d) => `
 /** The folder this command writes to, as a prefix of a listed path. */
 export const OUTPUT = OWN_STATE[0];
 
-function insideGitTree(root) {
+/** The folder that holds `.git`, at or above `root`, or null. */
+function gitTop(root) {
   for (let dir = root; ; dir = path.dirname(dir)) {
-    if (fs.existsSync(path.join(dir, '.git'))) return true;
-    if (path.dirname(dir) === dir) return false;
+    if (fs.existsSync(path.join(dir, '.git'))) return dir;
+    if (path.dirname(dir) === dir) return null;
   }
 }
 
 /**
  * One read-only git listing. The repository's own configuration is untrusted: the settings that
- * make `ls-files` run a program are forced off, the variables that point git elsewhere are dropped,
- * and git starts in this folder so that Windows cannot pick a `git.exe` out of the project.
+ * make `ls-files` run a program are forced off, `core.worktree` cannot make git list another folder,
+ * the variables that point git elsewhere are dropped, and git starts in this folder so that Windows
+ * cannot pick a `git.exe` out of the project. Ignore rules, `core.excludesFile` included, are the
+ * user's: what they hide is still printed in the list of ignored paths.
  */
 function gitList(root, args) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
   try {
-    return execFileSync('git', ['-C', root, '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.untrackedCache=false', 'ls-files', '-z', ...args], {
+    return execFileSync('git', ['-C', root, `--work-tree=${gitTop(root)}`, '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.untrackedCache=false', 'ls-files', '-z', ...args], {
       cwd: HERE, env: { ...env, GIT_OPTIONAL_LOCKS: '0' }, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: GIT_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'],
     }).split('\0').filter(Boolean);
   } catch {
@@ -91,5 +94,6 @@ function fromFileSystem(root) {
  * directory in `ignored` is one line that ends with a slash.
  */
 export function listFiles(root) {
-  return insideGitTree(root) ? fromGit(root) : fromFileSystem(root);
+  const at = path.resolve(root);
+  return gitTop(at) ? fromGit(at) : fromFileSystem(at);
 }
