@@ -1,6 +1,6 @@
-# Contributing to Foundry
+# Contributing to Emberdoor
 
-Foundry is a set of Claude Code plugins. The bar for what goes in is high on purpose: an agent or
+Emberdoor is a set of Claude Code plugins. The bar for what goes in is high on purpose: an agent or
 skill that could apply to any project unchanged adds noise and cost to every session that loads it.
 
 ## Read this first
@@ -78,7 +78,7 @@ documentation issue.
 
 - **A new agent or skill in an existing vertical** — the easiest useful contribution. Open an issue
   first describing what it does and, importantly, what it will not do.
-- **A jurisdiction pack** in `plugins/foundry-legal/packs/` — packs are data, so a new country is a
+- **A jurisdiction pack** in `plugins/emberdoor-legal/packs/` — packs are data, so a new country is a
   new file, not a new prompt. State the instrument and the obligation in general terms; do not
   invent article numbers, thresholds or deadlines, and set `unverifiedCitation: true` where a
   citation could not be confirmed.
@@ -104,7 +104,7 @@ contributor who submits it is accountable for it.
 
 - Vendored or copied content from other projects, in any form. Everything here is original and
   Apache-2.0.
-- Assets that require, invoke or detect another plugin. Foundry is self-contained: its
+- Assets that require, invoke or detect another plugin. Emberdoor is self-contained: its
   engineering disciplines are its own requirements (`AUTHORING.md` §0 rule 3 and §7).
 - References to `gsd-*`, the command and agent prefix of a separate third-party tool family. The
   repository does not record why `AUTHORING.md` §0 rule 4 excludes it; it is a standing rule.
@@ -124,7 +124,7 @@ requirement is breaking, even when no code changes.
 ## How a contribution is recognised
 
 Reports and translations count as code does. Contributors are listed on the
-[Contributors](https://fedcal.github.io/foundry/en/project/contributors/) page, from
+[Contributors](https://emberdoor.federicocalo.dev/en/project/contributors/) page, from
 [`scripts/data/contributors.json`](./scripts/data/contributors.json). The list holds your public GitHub
 login; a name or a personal link appears only if you give it, and you can ask to be left out. The page
 says how.
@@ -139,6 +139,6 @@ design work, and reviews with no line comment, by hand. Then run `npm run gen` i
 ## Reporting problems
 
 Bugs, wrong or missing documentation, and new asset proposals: GitHub issues, using the templates.
-Questions: [GitHub Discussions](https://github.com/fedcal/foundry/discussions); see
+Questions: [GitHub Discussions](https://github.com/fedcal/emberdoor/discussions); see
 [`SUPPORT.md`](./SUPPORT.md). Security: see [`SECURITY.md`](./SECURITY.md) — do not open a
 public issue for a vulnerability.

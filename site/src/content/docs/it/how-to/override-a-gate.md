@@ -6,13 +6,13 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Usa questa pagina quando un gate di Foundry ha bloccato qualcosa che ti serve. Scegli l'opzione più
+Usa questa pagina quando un gate di Emberdoor ha bloccato qualcosa che ti serve. Scegli l'opzione più
 stretta che funziona. Per scoprire quale gate è scattato cerca il messaggio in
-[Risolvere un errore di Foundry](/foundry/it/how-to/troubleshooting/).
+[Risolvere un errore di Emberdoor](/it/how-to/troubleshooting/).
 
-Prerequisiti: un progetto con `.foundry/` (esegui `foundry init`) e un editor di testo. Ogni modifica
-qui sotto la fai tu. La regola `foundry-config-write` impedisce a Claude di scrivere
-`.foundry/config.json`, `overrides.json` e `approvals.json` tramite Bash, e il gate di scrittura ti
+Prerequisiti: un progetto con `.emberdoor/` (esegui `emberdoor init`) e un editor di testo. Ogni modifica
+qui sotto la fai tu. La regola `emberdoor-config-write` impedisce a Claude di scrivere
+`.emberdoor/config.json`, `overrides.json` e `approvals.json` tramite Bash, e il gate di scrittura ti
 passa come richiesta una Edit su questi file.
 
 ## Scegli un'opzione
@@ -34,12 +34,12 @@ passa come richiesta una Edit su questi file.
 Gli id sovrascrivibili sono otto delle nove regole Bash (`rm-recursive-force`,
 `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`,
 `curl-pipe-shell`, `history-rewrite`) più `protected-path` e `read-before-write`. La nona,
-`foundry-config-write`, non ha override: protegge lo stesso `overrides.json`, quindi una voce che
+`emberdoor-config-write`, non ha override: protegge lo stesso `overrides.json`, quindi una voce che
 la nomina non ha alcun effetto. Il rilevamento dei
 segreti, il controllo di completamento, il firewall dei subagenti e il gate dei connettori non hanno
 un id di override.
 
-1. Apri `.foundry/overrides.json` nel tuo editor. Crealo se non esiste.
+1. Apri `.emberdoor/overrides.json` nel tuo editor. Crealo se non esiste.
 2. Aggiungi una voce con l'id del messaggio di blocco. In pratica servono tutti e tre i campi:
 
    ```json
@@ -47,13 +47,13 @@ un id di override.
    ```
 
    `expires` è una data `YYYY-MM-DD`. Una voce senza `expires` non è valida e non viene onorata. Una
-   voce con data precedente a oggi è scaduta e non viene onorata, e `foundry doctor` fallisce con
+   voce con data precedente a oggi è scaduta e non viene onorata, e `emberdoor doctor` fallisce con
    `no expired gate overrides still in the file`.
 3. Riesegui il comando bloccato. Il gate lo lascia passare. Per una regola Bash registra anche un
-   evento `gate_override_used` in `.foundry/metrics/events.jsonl`, con la lunghezza e un hash del
+   evento `gate_override_used` in `.emberdoor/metrics/events.jsonl`, con la lunghezza e un hash del
    tuo motivo, mai il testo.
 4. Cancella la voce quando hai finito. Progetti annidati: l'override deve essere attivo in ogni
-   directory `.foundry/` tra la directory di lavoro e la cima della catena di policy, quindi un
+   directory `.emberdoor/` tra la directory di lavoro e la cima della catena di policy, quindi un
    override nel solo progetto interno non libera un gate che il progetto esterno applica.
 
 Un override libera la regola per ogni comando che la soddisfa fino a `expires`, non per un solo
@@ -61,8 +61,8 @@ comando. Non libera le altre regole che lo stesso comando soddisfa.
 
 ## Cambia invece un'impostazione
 
-Modifica `.foundry/config.json`. Un valore del tipo sbagliato viene ignorato con un messaggio di
-`foundry doctor`, e resta in vigore il default.
+Modifica `.emberdoor/config.json`. Un valore del tipo sbagliato viene ignorato con un messaggio di
+`emberdoor doctor`, e resta in vigore il default.
 
 | Chiave | Tipo | Default | Effetto |
 |---|---|---|---|
@@ -78,13 +78,13 @@ Modifica `.foundry/config.json`. Un valore del tipo sbagliato viene ignorato con
 ## Che cosa resta non protetto
 
 - Un override o `off` fa cessare i controlli sul pattern corrispondente. Erano comunque corrispondenze
-  di pattern sul testo del comando; vedi [Limiti](/foundry/it/start/limits/).
+  di pattern sul testo del comando; vedi [Limiti](/it/start/limits/).
 - `enforcement: "off"` silenzia anche il firewall dei subagenti e il gate dei connettori, cosa che il
   nome "enforcement" non lascia prevedere.
 - `secretScan: false` toglie l'unico controllo sulle credenziali in Write ed Edit.
 
 ## Verifica
 
-Esegui `foundry doctor`. Controlla che `no expired gate overrides still in the file` e
+Esegui `emberdoor doctor`. Controlla che `no expired gate overrides still in the file` e
 `every setting in config.json has the right type` passino; esce con `0` solo quando passa ogni
 controllo.

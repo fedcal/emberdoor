@@ -1,4 +1,4 @@
-# Consulting-firm services as Foundry requirements: economics, finance and compliance
+# Consulting-firm services as Emberdoor requirements: economics, finance and compliance
 
 ## 1. Header
 
@@ -11,9 +11,9 @@
 | Offerings inventoried | 78 normalised offerings in 10 service lines (§3.2) |
 | Verdicts | EXISTS 10, PLANNED 22, GAP 35, OUT OF REACH 11; 42 offerings have a reserved professional core (§4) |
 | Requirements raised | 46, `REQ-CONS-FIN-001` to `REQ-CONS-FIN-046` (§6) |
-| Departments designed | 11, hosted in 4 existing or planned plugins (`foundry-accounting`, `foundry-economics`, `foundry-legal`, `foundry-business`) and 3 proposed new plugins (§6.0) |
-| Foundry baseline | worktree branch `research/consulting-finance` at `0c23f71`; `ROADMAP.md`, `AUTHORING.md` and `.foundry/runbooks/author-new-plugin.md` of that commit |
-| Author role | `requirements-analyst` (foundry-pmo) |
+| Departments designed | 11, hosted in 4 existing or planned plugins (`emberdoor-accounting`, `emberdoor-economics`, `emberdoor-legal`, `emberdoor-business`) and 3 proposed new plugins (§6.0) |
+| Emberdoor baseline | worktree branch `research/consulting-finance` at `0c23f71`; `ROADMAP.md`, `AUTHORING.md` and `.foundry/runbooks/author-new-plugin.md` of that commit |
+| Author role | `requirements-analyst` (emberdoor-pmo) |
 | Status | proposed, not decided. ROADMAP §9 defers Phase 2 to Phase 5 until the Track V gate passes (D24); the maintainer's decision of 2026-12-08 to start construction for every service line is recorded in the brief and conflicts with that row (question Q1) |
 
 **What this document is.** A research document with proposed requirements. It is not a set of
@@ -49,7 +49,7 @@ SHA-256 prefix of the body. The tables in §2.4 and §2.5 are generated from tha
 
 - **Firm sources** are the firms' own service catalogues, "what we do" pages, careers pages and
   transparency reports. Identifiers starting with `M-` were read by the author; `A-`, `B-` and
-  `C-` were read by three `foundry-research:domain-researcher` agents working from a written
+  `C-` were read by three `emberdoor-research:domain-researcher` agents working from a written
   brief with the same script, each returning notes in which every claim carries a source
   identifier and a verbatim quotation.
 - **Neutral references** are the standards bodies' and regulators' own pages (§2.3). They are used
@@ -472,7 +472,7 @@ Four observations follow from the pages, and each shapes the department design i
    a certified public accounting firm or a law firm" (`A-FTI-01`). Oliver Wyman's actuarial
    practice works "Without audit responsibilities" (`A-OW-02`). Andersen is "unaffiliated with any
    financial institution or audit practice" (`B-ANDERSEN-01`). The firms themselves publish their
-   boundaries; §8 does the same for Foundry.
+   boundaries; §8 does the same for Emberdoor.
 
 Regional catalogues add offerings that no global page lists: Goods and Services Tax compliance
 and annual returns in India (`B-GTBHARAT-02`, `B-DHRUVA-02`, `B-BDOIN-02`), "Zakat and Tax
@@ -648,8 +648,8 @@ never imitate, because each is tied to a licence or to independence:
 | Chief audit executive | works "closely with the board to establish the internal audit function, position it independently, and oversee its performance" | `C-IIA-01` |
 
 The design consequence: the pyramid of a firm (many preparers, fewer reviewers, one signatory
-who holds the licence) maps to Foundry as **preparer agent, independent reviewer agent, and a
-human professional who is outside Foundry**. `REQ-CONS-FIN-004` and `REQ-CONS-FIN-007` encode it.
+who holds the licence) maps to Emberdoor as **preparer agent, independent reviewer agent, and a
+human professional who is outside Emberdoor**. `REQ-CONS-FIN-004` and `REQ-CONS-FIN-007` encode it.
 
 ### 3.4 Engagement steps and client inputs, as published
 
@@ -707,7 +707,7 @@ fundamental principles and "a conceptual framework to help professionals identif
 address threats"; the self-review threat "occurs when a professional evaluates or relies on work
 previously performed by themselves or their firm" (`C-IESBA-01`).
 
-**What Foundry takes from this.** Six of these controls have a mechanical counterpart, and §6.1
+**What Emberdoor takes from this.** Six of these controls have a mechanical counterpart, and §6.1
 turns each into a requirement: acceptance becomes an engagement scope record
 (`REQ-CONS-FIN-005`); independence and self-review become a preparer-reviewer separation check
 (`REQ-CONS-FIN-007`); engagement quality review becomes the professional-review block of the
@@ -740,7 +740,7 @@ stated jurisdiction (`REQ-CONS-FIN-005`, `REQ-CONS-FIN-009`).
 
 ---
 
-## 4. Mapping to Foundry
+## 4. Mapping to Emberdoor
 
 ### 4.1 Rules for the verdicts
 
@@ -754,12 +754,12 @@ stated jurisdiction (`REQ-CONS-FIN-005`, `REQ-CONS-FIN-009`).
   heading and, where a flow row of §4.14.4 names them, that row. Their full text was **not**
   read, and no verdict cites them;
 - the description of every shipped agent, the frontmatter and section headings of
-  `funding-analyst` and `compliance-engine`, the opening of the `foundry-economics`,
-  `foundry-legal` and `foundry-business` READMEs with their "Not for" lists, the skill directories
-  of `foundry-economics`, `foundry-legal`, `foundry-business`, `foundry-growth` and `foundry-pmo`,
+  `funding-analyst` and `compliance-engine`, the opening of the `emberdoor-economics`,
+  `emberdoor-legal` and `emberdoor-business` READMEs with their "Not for" lists, the skill directories
+  of `emberdoor-economics`, `emberdoor-legal`, `emberdoor-business`, `emberdoor-growth` and `emberdoor-pmo`,
   the data-room steps of `prepare-fundraise`, and the header of
-  `foundry-growth/hooks/guard-claims.mjs`;
-- every control identifier of the five pack files under `plugins/foundry-legal/packs/` (40, 39,
+  `emberdoor-growth/hooks/guard-claims.mjs`;
+- every control identifier of the five pack files under `plugins/emberdoor-legal/packs/` (40, 39,
   16, 26 and 26 controls). No pack holds a control on money laundering, sanctions, whistleblowing,
   bribery, tax or bookkeeping; `north-america.json` holds `na-sox-itgc`, `na-sox-records-retention`
   and `na-glba-safeguards`, `eu.json` holds `eu-dora-third-party`, and `it.json` holds
@@ -768,7 +768,7 @@ stated jurisdiction (`REQ-CONS-FIN-005`, `REQ-CONS-FIN-009`).
 
 1. **One verdict per offering, and it judges the client-side counterpart.** A firm sells a
    professional act; a person running a project is on the other side of that act. The verdict
-   answers: can Foundry do the work that the client side must do to obtain, use or stand in for
+   answers: can Emberdoor do the work that the client side must do to obtain, use or stand in for
    the offering at the scale of one person or a small team?
    - `EXISTS`: a shipped asset does that job today; the path is cited.
    - `PLANNED`: the scope or exit criteria of a roadmap milestone cover it; the milestone is cited.
@@ -811,7 +811,7 @@ milestones are counted under the first. No row is planned by a milestone that ha
 
 What the 35 `GAP` rows ask for: 10 cite `REQ-CONS-FIN-010` and are recorded exclusions; 1 cites
 `REQ-CONS-FIN-009` (honest non-coverage of a jurisdiction); the other 24 are spread over the
-department requirements of §6.3 to §6.13. No GAP row asks Foundry to perform a reserved act.
+department requirements of §6.3 to §6.13. No GAP row asks Emberdoor to perform a reserved act.
 
 ### 4.3 Verdict per offering
 
@@ -819,14 +819,14 @@ department requirements of §6.3 to §6.13. No GAP row asks Foundry to perform a
 |---|---|---|---|---|---|
 | FIN-A01 | Financial statement audit | yes | GAP | REQ-CONS-FIN-014 | The opinion is reserved. The client-side counterpart (an audit file the auditor can open) is the gap. |
 | FIN-A02 | Financial statement review and compilation engagements | yes | GAP | REQ-CONS-FIN-014 | Same client-side file as A01; the report itself is a practitioner's. |
-| FIN-A03 | Controls reports on service organisations | yes | PLANNED | M57, M80 | Readiness evidence is planned; the attestation is never Foundry's. |
+| FIN-A03 | Controls reports on service organisations | yes | PLANNED | M57, M80 | Readiness evidence is planned; the attestation is never Emberdoor's. |
 | FIN-A04 | Sustainability and non-financial assurance | yes | PLANNED | M61, M79 | Planned controls are repoObservable none and report undetermined; no assurance is produced. |
 | FIN-A05 | Internal audit | no | GAP | REQ-CONS-FIN-014, REQ-CONS-FIN-015 | M72 plans one audit programme file for adopted management-system standards (element I7), with the auditor distinct from the area owner; examining any process or another department's work product is not planned. |
 | FIN-A06 | Other assurance and independent assurance reviews | yes | PLANNED | M80 | The planned evidence pack is the counterpart; the report is a practitioner's. |
 | FIN-A07 | Accounting advisory, IFRS and corporate reporting | no | PLANNED | M18, M76 | Planned as policy pointers only: no accounting standard is encoded as a rule. |
 | FIN-A08 | Capital markets and IPO readiness | yes | GAP | REQ-CONS-FIN-010 | Recorded exclusion at personal-project scale. |
-| FIN-B01 | Outsourced accounting and bookkeeping | no | PLANNED | M18 | Checks on exports before close; Foundry does not keep the books of record. |
-| FIN-B02 | Budgets, management accounts, periodic financial analysis, FP&A | no | EXISTS | `plugins/foundry-economics/skills/budget-tracking/SKILL.md` | Accruals and ledger-to-budget reconciliation are planned in M23. |
+| FIN-B01 | Outsourced accounting and bookkeeping | no | PLANNED | M18 | Checks on exports before close; Emberdoor does not keep the books of record. |
+| FIN-B02 | Budgets, management accounts, periodic financial analysis, FP&A | no | EXISTS | `plugins/emberdoor-economics/skills/budget-tracking/SKILL.md` | Accruals and ledger-to-budget reconciliation are planned in M23. |
 | FIN-B03 | Statutory financial reporting and global compliance and reporting | yes | GAP | REQ-CONS-FIN-017, REQ-CONS-FIN-018 | M18 to M22 check invoices and bookkeeping exports; a statements draft pack for an accountant is not planned. |
 | FIN-B04 | Payroll services | yes | GAP | REQ-CONS-FIN-010 | ROADMAP section 9 defers payroll computation; recorded exclusion. |
 | FIN-B05 | Finance function transformation | no | PLANNED | M76 | Only the period-close flow (F22) is planned; enterprise operating-model work is out of scale. |
@@ -840,7 +840,7 @@ department requirements of §6.3 to §6.13. No GAP row asks Foundry to perform a
 | FIN-C05 | M&A and transaction tax | yes | GAP | REQ-CONS-FIN-032 | Folded into the diligence request list of the deals department. |
 | FIN-C06 | Tax controversy, disputes and governance | yes | GAP | REQ-CONS-FIN-025 | The position file with dated evidence is the counterpart; representation is reserved. |
 | FIN-C07 | Tax technology and tax function transformation | no | PLANNED | M19, M20, M21 | E-invoicing intent files, schema windows and digital-link chains are the planned software side. |
-| FIN-C08 | Research and development tax credits and incentives | yes | EXISTS | `plugins/foundry-economics/agents/funding-analyst.md` | General principles and evidence only; no scheme rate or threshold. |
+| FIN-C08 | Research and development tax credits and incentives | yes | EXISTS | `plugins/emberdoor-economics/agents/funding-analyst.md` | General principles and evidence only; no scheme rate or threshold. |
 | FIN-C09 | Private client and personal tax | yes | GAP | REQ-CONS-FIN-024 | A personal tax records pack for a sole trader or founder; the return stays with the taxpayer or adviser. |
 | FIN-C10 | Global employer services, mobility and employment tax | yes | GAP | REQ-CONS-FIN-010 | Recorded exclusion at personal-project scale. |
 | FIN-C11 | Tax assurance, tax risk management and tax governance | no | GAP | REQ-CONS-FIN-023 | The tax calendar and position register carry the control. |
@@ -849,36 +849,36 @@ department requirements of §6.3 to §6.13. No GAP row asks Foundry to perform a
 | FIN-D01 | Contracts and commercial law | yes | PLANNED | M30 | Contract and obligation registers are planned; clause review against a playbook is added by REQ-CONS-FIN-027. |
 | FIN-D02 | Corporate law, M&A law and reorganisations | yes | GAP | REQ-CONS-FIN-032 | The legal section of the diligence request list. |
 | FIN-D03 | Employment and people law | yes | PLANNED | M28, M30 | People checks and the pay-transparency control are planned. |
-| FIN-D04 | Data protection, privacy, intellectual property and technology law | yes | EXISTS | `plugins/foundry-legal/agents/privacy-engineer.md` | Also skills/privacy-review and agents/licence-analyst.md; findings, never legal advice. |
+| FIN-D04 | Data protection, privacy, intellectual property and technology law | yes | EXISTS | `plugins/emberdoor-legal/agents/privacy-engineer.md` | Also skills/privacy-review and agents/licence-analyst.md; findings, never legal advice. |
 | FIN-D05 | Entity governance, corporate secretarial and legal compliance of subsidiaries | yes | GAP | REQ-CONS-FIN-026 | An entity register and a statutory calendar; filings stay with the officer. |
 | FIN-D06 | Legal function transformation, legal managed services and legal technology | no | GAP | REQ-CONS-FIN-010 | Recorded exclusion: there is no legal department at this scale. |
 | FIN-D07 | Litigation and dispute resolution | yes | OUT OF REACH | — | Representation before a court or tribunal. |
-| FIN-D08 | Legal and regulatory advisory, including sustainability law | yes | EXISTS | `plugins/foundry-legal/agents/compliance-engine.md` | An evidence-based assessment per control; it never rules on a legal threshold. |
+| FIN-D08 | Legal and regulatory advisory, including sustainability law | yes | EXISTS | `plugins/emberdoor-legal/agents/compliance-engine.md` | An evidence-based assessment per control; it never rules on a legal threshold. |
 | FIN-D09 | Real estate law | yes | GAP | REQ-CONS-FIN-010 | Recorded exclusion. |
 | FIN-D10 | Director appointments, non-executive directorships and fiduciary services | yes | OUT OF REACH | — | A personal office with legal duties. |
-| FIN-E01 | Enterprise risk management | no | PLANNED | M59 | plugins/foundry-pmo/agents/risk-manager.md already keeps a project risk register; the enterprise lint is planned. |
-| FIN-E02 | Internal control design and testing, SOX attestation support | no | PLANNED | M76 | Control matrix flow F24; the pack controls na-sox-itgc and na-sox-records-retention exist in plugins/foundry-legal/packs/north-america.json. |
-| FIN-E03 | Regulatory compliance and compliance management | no | PLANNED | M61, M78 | Obligations register flow F35; plugins/foundry-legal/agents/compliance-engine.md assesses product law today. |
+| FIN-E01 | Enterprise risk management | no | PLANNED | M59 | plugins/emberdoor-pmo/agents/risk-manager.md already keeps a project risk register; the enterprise lint is planned. |
+| FIN-E02 | Internal control design and testing, SOX attestation support | no | PLANNED | M76 | Control matrix flow F24; the pack controls na-sox-itgc and na-sox-records-retention exist in plugins/emberdoor-legal/packs/north-america.json. |
+| FIN-E03 | Regulatory compliance and compliance management | no | PLANNED | M61, M78 | Obligations register flow F35; plugins/emberdoor-legal/agents/compliance-engine.md assesses product law today. |
 | FIN-E04 | Financial risk: credit, market and liquidity risk, risk and data modelling | no | GAP | REQ-CONS-FIN-038 | The model-review counterpart; institution-scale risk functions are excluded. |
 | FIN-E05 | Financial crime: anti-money laundering, sanctions, enhanced due diligence | yes | GAP | REQ-CONS-FIN-029, REQ-CONS-FIN-030 | Programme file for a project that is itself an obliged entity; reporting to an authority is reserved to the named officer. |
 | FIN-E06 | Third-party risk and third-party due diligence | no | PLANNED | M29, M76 | Vendor register and flow F25; the pack control eu-dora-third-party exists today. |
 | FIN-E07 | Business continuity, crisis and resilience | no | PLANNED | M43, M59 | Restore-drill evidence (M43) and the continuity standards pack (M59). |
-| FIN-E08 | Technology risk, IT audit and information systems assurance | no | EXISTS | `plugins/foundry-dev/skills/security-review/SKILL.md` | Also skills/threat-model; cyber services are named only, they belong to another slice. |
+| FIN-E08 | Technology risk, IT audit and information systems assurance | no | EXISTS | `plugins/emberdoor-dev/skills/security-review/SKILL.md` | Also skills/threat-model; cyber services are named only, they belong to another slice. |
 | FIN-E09 | Contract compliance and major project advisory | no | PLANNED | M30 | Obligation register with a renewal sweep. |
 | FIN-E10 | Sustainability, climate and ESG risk advisory | no | PLANNED | M61 | Reported undetermined without site facts. |
-| FIN-E11 | Governance: board and audit committee | no | PLANNED | M32 | Board pack; plugins/foundry-business/agents/decision-steward.md keeps decisions today. |
+| FIN-E11 | Governance: board and audit committee | no | PLANNED | M32 | Board pack; plugins/emberdoor-business/agents/decision-steward.md keeps decisions today. |
 | FIN-E12 | Insurance broking, risk transfer, captives and claims advocacy | yes | OUT OF REACH | — | Arranging insurance is an intermediary activity; the risk register can only inform the conversation with a broker. |
 | FIN-F01 | M&A lead advisory and corporate finance | yes | OUT OF REACH | — | Negotiating and arranging a transaction for a principal; no software counterpart. |
 | FIN-F02 | Financial due diligence | no | GAP | REQ-CONS-FIN-032, REQ-CONS-FIN-033 | A red-flag review of a small target's exports; not a report for a funder to rely on. |
-| FIN-F03 | Vendor due diligence, vendor assist and exit readiness | yes | EXISTS | `plugins/foundry-growth/skills/prepare-fundraise/SKILL.md` | The data room and diligence rehearsal exist for a fundraise; a report a purchaser relies on is reserved to an independent firm. |
-| FIN-F04 | Commercial, operational, IT, cyber, AI, human resources and ESG due diligence | no | EXISTS | `plugins/foundry-legal/skills/licence-audit/SKILL.md` | IT and licence diligence of a repository exist (also the foundry-audit-sweep playbook); the other workstreams join the request list of REQ-CONS-FIN-032. |
+| FIN-F03 | Vendor due diligence, vendor assist and exit readiness | yes | EXISTS | `plugins/emberdoor-growth/skills/prepare-fundraise/SKILL.md` | The data room and diligence rehearsal exist for a fundraise; a report a purchaser relies on is reserved to an independent firm. |
+| FIN-F04 | Commercial, operational, IT, cyber, AI, human resources and ESG due diligence | no | EXISTS | `plugins/emberdoor-legal/skills/licence-audit/SKILL.md` | IT and licence diligence of a repository exist (also the emberdoor-audit-sweep playbook); the other workstreams join the request list of REQ-CONS-FIN-032. |
 | FIN-F05 | Valuation | yes | GAP | REQ-CONS-FIN-032, REQ-CONS-FIN-034 | An indicative workbook for the owner's own decision, with a non-reliance statement. |
 | FIN-F06 | Fairness opinions and independent board advice | yes | OUT OF REACH | — | An independent opinion to a board; independence cannot be supplied by the company's own tooling. |
-| FIN-F07 | Financial and business modelling | no | EXISTS | `plugins/foundry-economics/skills/business-plan/SKILL.md` | P&L, cash flow, scenarios and sensitivity. |
+| FIN-F07 | Financial and business modelling | no | EXISTS | `plugins/emberdoor-economics/skills/business-plan/SKILL.md` | P&L, cash flow, scenarios and sensitivity. |
 | FIN-F08 | Separation, integration and carve-out | no | GAP | REQ-CONS-FIN-010 | Recorded exclusion at personal-project scale. |
 | FIN-F09 | Restructuring, turnaround and performance improvement | no | GAP | REQ-CONS-FIN-020, REQ-CONS-FIN-021 | A short-horizon cash forecast and a creditor register for a project running out of runway. |
 | FIN-F10 | Formal insolvency appointments and procedures | yes | OUT OF REACH | — | An appointment held by a person the law authorises. |
-| FIN-F11 | Debt advisory, fundraising and financing | yes | EXISTS | `plugins/foundry-growth/agents/fundraising-strategist.md` | Readiness and funder matching; arranging finance is not done. |
+| FIN-F11 | Debt advisory, fundraising and financing | yes | EXISTS | `plugins/emberdoor-growth/agents/fundraising-strategist.md` | Readiness and funder matching; arranging finance is not done. |
 | FIN-F12 | Independent business reviews and viability reports | yes | OUT OF REACH | — | The reviewer must be independent of the reviewed business. |
 | FIN-F13 | Asset tracing and recovery | yes | OUT OF REACH | — | Investigative and legal action against third parties. |
 | FIN-F14 | Sale and purchase agreement advice, completion accounts and locked box | yes | GAP | REQ-CONS-FIN-032 | An arithmetic check of a completion statement against the agreed definitions; the advice is reserved. |
@@ -892,7 +892,7 @@ department requirements of §6.3 to §6.13. No GAP row asks Foundry to perform a
 | FIN-G06 | Insurance claims and forensic accounting for claims | no | GAP | REQ-CONS-FIN-010 | Recorded exclusion. |
 | FIN-H01 | Actuarial services for insurers and corporates | yes | GAP | REQ-CONS-FIN-038, REQ-CONS-FIN-039 | Independent review of a model's implementation; an actuarial opinion is reserved. |
 | FIN-H02 | Pensions: scheme solvency, covenant strength, retirement benefits | yes | GAP | REQ-CONS-FIN-010 | Recorded exclusion. |
-| FIN-I01 | Grants, credits and incentives: identification, application and follow-up | no | EXISTS | `plugins/foundry-economics/agents/funding-analyst.md` | Call screening and periodic cost statements are added by REQ-CONS-FIN-041 and REQ-CONS-FIN-042. |
+| FIN-I01 | Grants, credits and incentives: identification, application and follow-up | no | EXISTS | `plugins/emberdoor-economics/agents/funding-analyst.md` | Call screening and periodic cost statements are added by REQ-CONS-FIN-041 and REQ-CONS-FIN-042. |
 | FIN-J01 | Managed services for risk, regulatory, finance, tax and legal operations | no | GAP | REQ-CONS-FIN-044, REQ-CONS-FIN-045 | One obligations calendar and a period evidence pack; unattended operation is deferred by ROADMAP section 9. |
 | FIN-J02 | ESG outsourcing and sustainability managed services | no | GAP | REQ-CONS-FIN-010 | Recorded exclusion. |
 
@@ -904,12 +904,12 @@ department requirements of §6.3 to §6.13. No GAP row asks Foundry to perform a
    the control matrix, the evidence log. Firms call the client's share "prepared by client"
    material; it is the natural territory of a coding agent, and it is where the 24 department
    gaps sit.
-2. **Foundry's existing finance and legal assets are advisory and model-shaped, and say so.**
-   `foundry-economics` builds estimates, business cases and TCO models, and its README lists
+2. **Emberdoor's existing finance and legal assets are advisory and model-shaped, and say so.**
+   `emberdoor-economics` builds estimates, business cases and TCO models, and its README lists
    under "Not for": "Accounting or tax advice. These are engineering estimates, not audited
-   financial statements." `foundry-legal` assesses a codebase against packs and is not for "Legal
+   financial statements." `emberdoor-legal` assesses a codebase against packs and is not for "Legal
    counsel. It produces evidence and gaps, not opinions of law." Neither keeps a period, a ledger, a calendar of obligations or a file
-   for a third party. The planned `foundry-accounting` (M18) is the first asset that will.
+   for a third party. The planned `emberdoor-accounting` (M18) is the first asset that will.
 3. **Risk advisory is the best-planned line and deals the least.** Eight of twelve risk rows are
    planned through the standards work. No deals row is planned by any milestone; four exist only
    because a fundraise and an acquisition ask for the same data room.
@@ -917,8 +917,8 @@ department requirements of §6.3 to §6.13. No GAP row asks Foundry to perform a
    most. The roadmap plans indirect tax and invoicing (M19 to M22) and no direct tax, personal
    tax, cross-border facts or position file.
 5. **Nothing in the tree prevents a department output from sounding like a professional
-   opinion.** `foundry-growth/hooks/guard-claims.mjs` guards outbound marketing copy and M80
-   plans a lexical tripwire for certification wording inside `foundry-standards`. No gate covers a
+   opinion.** `emberdoor-growth/hooks/guard-claims.mjs` guards outbound marketing copy and M80
+   plans a lexical tripwire for certification wording inside `emberdoor-standards`. No gate covers a
    tax, audit, valuation or legal work product. `REQ-CONS-FIN-002` is the most valuable single
    requirement in this document for that reason.
 
@@ -970,34 +970,34 @@ each department lives.
 
 | # | Department | Host plugin | Host status at `0c23f71` | Owner (the person who opens the plugin) | Why this host |
 |---|---|---|---|---|---|
-| D1 | Assurance and internal audit | `foundry-assurance` | **new, proposed** | the person who checks work they did not do: internal auditor, audit-readiness lead | The checker must be separate from the control owner (`foundry-standards`, planned) and from the bookkeeper (`foundry-accounting`, planned); see `REQ-CONS-FIN-007` and Q2 |
-| D2 | Accounting and reporting | `foundry-accounting` | planned (M18) | accountant, controller or *commercialista* | ROADMAP §3.3 already gives this owner the books |
-| D3 | Finance: planning, cash and treasury | `foundry-economics` | exists | CFO, FP&A, controller | ROADMAP §3.2: finance and controlling extend this plugin (M23) |
-| D4 | Tax | `foundry-accounting` | planned (M18 to M22) | accountant or tax adviser's client-side counterpart | ROADMAP §3.3 puts tax and its pack family here; the size risk of two departments in one plugin is Q3 |
-| D5 | Legal services | `foundry-legal` | exists | legal counsel, DPO | ROADMAP §3.2: contract and obligation registers extend this plugin (M30) |
-| D6 | Risk and regulatory compliance | `foundry-risk` | **new, proposed** | risk and compliance officer | `risk-manager` (foundry-pmo) owns delivery risk of a project; `foundry-standards` owns adopted standards; nobody owns enterprise risk, the financial-crime programme or continuity (Q4) |
-| D7 | Deals and transactions | `foundry-deals` | **new, proposed** | the founder or owner during a transaction | `foundry-growth` prepares a fundraise; buying, selling, valuing and closing a transaction have no owner (Q5) |
-| D8 | Forensic and integrity | `foundry-risk` | new, proposed | risk and compliance officer | Same owner as D6 at this scale; digital forensics stays in `foundry-security` (M39) |
-| D9 | Actuarial and quantitative models | `foundry-risk` | new, proposed | whoever answers for a model's numbers | Model risk is a risk function; the modelling skills are reused from `foundry-data` |
-| D10 | Grants and public funding | `foundry-economics` | exists | CFO, project lead of a funded project | `funding-analyst` already lives here |
-| D11 | Managed compliance | `foundry-business` | exists | founder or COO, who runs the business as a system | `scripts/review-due.mjs` is the sweep shape; the calendar reads every other department's register |
+| D1 | Assurance and internal audit | `emberdoor-assurance` | **new, proposed** | the person who checks work they did not do: internal auditor, audit-readiness lead | The checker must be separate from the control owner (`emberdoor-standards`, planned) and from the bookkeeper (`emberdoor-accounting`, planned); see `REQ-CONS-FIN-007` and Q2 |
+| D2 | Accounting and reporting | `emberdoor-accounting` | planned (M18) | accountant, controller or *commercialista* | ROADMAP §3.3 already gives this owner the books |
+| D3 | Finance: planning, cash and treasury | `emberdoor-economics` | exists | CFO, FP&A, controller | ROADMAP §3.2: finance and controlling extend this plugin (M23) |
+| D4 | Tax | `emberdoor-accounting` | planned (M18 to M22) | accountant or tax adviser's client-side counterpart | ROADMAP §3.3 puts tax and its pack family here; the size risk of two departments in one plugin is Q3 |
+| D5 | Legal services | `emberdoor-legal` | exists | legal counsel, DPO | ROADMAP §3.2: contract and obligation registers extend this plugin (M30) |
+| D6 | Risk and regulatory compliance | `emberdoor-risk` | **new, proposed** | risk and compliance officer | `risk-manager` (emberdoor-pmo) owns delivery risk of a project; `emberdoor-standards` owns adopted standards; nobody owns enterprise risk, the financial-crime programme or continuity (Q4) |
+| D7 | Deals and transactions | `emberdoor-deals` | **new, proposed** | the founder or owner during a transaction | `emberdoor-growth` prepares a fundraise; buying, selling, valuing and closing a transaction have no owner (Q5) |
+| D8 | Forensic and integrity | `emberdoor-risk` | new, proposed | risk and compliance officer | Same owner as D6 at this scale; digital forensics stays in `emberdoor-security` (M39) |
+| D9 | Actuarial and quantitative models | `emberdoor-risk` | new, proposed | whoever answers for a model's numbers | Model risk is a risk function; the modelling skills are reused from `emberdoor-data` |
+| D10 | Grants and public funding | `emberdoor-economics` | exists | CFO, project lead of a funded project | `funding-analyst` already lives here |
+| D11 | Managed compliance | `emberdoor-business` | exists | founder or COO, who runs the business as a system | `scripts/review-due.mjs` is the sweep shape; the calendar reads every other department's register |
 
 **Constraints on the three proposed plugins**, from `.foundry/runbooks/author-new-plugin.md` and
 `AUTHORING.md` §1.1: each starts `incubating` with `defaultEnabled: false` and a marketplace
 description that begins `[incubating]`; `name` equals the directory name; the dependency on
-`foundry-core` pins the kernel's current minor; the manifest and the marketplace entry are written
+`emberdoor-core` pins the kernel's current minor; the manifest and the marketplace entry are written
 before any asset; a build specification with disjoint write perimeters exists before any asset is
 dispatched; every cited `references/*.md` file is written in the same lot; the plugin count is
 updated in every place the runbook lists; `profiles/full.json` lists the plugin; and the gates are
-`validate-assets` clean, the full test glob, `foundry doctor`, `claude plugin validate` and the
-site build in both languages. Gates that enforce a boundary live in `foundry-core`, "because a
+`validate-assets` clean, the full test glob, `emberdoor doctor`, `claude plugin validate` and the
+site build in both languages. Gates that enforce a boundary live in `emberdoor-core`, "because a
 gate must not disappear when a vertical is disabled" (ROADMAP §3.3).
 
 **Two dependencies on unshipped kernel work.** `signal.v1` is planned by M15 and is not in
-`plugins/foundry-core/schemas/` at this commit; every signal path in §6 and §7 depends on M15.
+`plugins/emberdoor-core/schemas/` at this commit; every signal path in §6 and §7 depends on M15.
 The connector tiers and the action ledger rows for Tier 2 actions depend on M17.
 
-**The freeze.** `foundry-economics`, `foundry-legal` and `foundry-business` are `stable`, and
+**The freeze.** `emberdoor-economics`, `emberdoor-legal` and `emberdoor-business` are `stable`, and
 ROADMAP §2.5 says a stable plugin may not rename or remove an asset in a patch. A role agent
 added to one of them enters that rule at once, which makes the removal of an unused agent
 (`REQ-CONS-FIN-008`) slower there than in an incubating plugin. D3, D5, D10 and D11 add five
@@ -1010,7 +1010,7 @@ deterministic layer, the agents and skills, and the gates with the communication
 **Model classes** follow `AUTHORING.md` §2: extraction, indexing and lint triage are
 `haiku`/`low`; preparation, review and documentation are `sonnet`/`medium`; legal analysis,
 economic modelling and final synthesis are `opus`/`high`; adversarial verification of a
-high-stakes finding is `opus`/`xhigh`. An agent that needs the `foundry` MCP tools omits `tools:`
+high-stakes finding is `opus`/`xhigh`. An agent that needs the `emberdoor` MCP tools omits `tools:`
 and inherits them; a reviewer agent declares `disallowedTools: Write, Edit, NotebookEdit`. No
 agent sets `permissionMode`, `mcpServers` or `hooks`.
 
@@ -1024,65 +1024,65 @@ exit code. Script paths under a proposed plugin are part of the requirement, not
 
 | Id | Title | Kind | Priority | Host |
 |---|---|---|---|---|
-| REQ-CONS-FIN-001 | Reserved-acts register as dated data | constraint | must | foundry-core |
-| REQ-CONS-FIN-002 | Professional-claims gate on department output | functional | must | foundry-core |
-| REQ-CONS-FIN-003 | Dated source for every rate, threshold, deadline and citation | functional | must | foundry-core |
-| REQ-CONS-FIN-004 | `workpaper.v1` contract with a professional-review state | functional | must | foundry-core |
-| REQ-CONS-FIN-005 | Mandate record with jurisdiction and intended users | functional | must | foundry-core |
-| REQ-CONS-FIN-006 | Evidence pack with a hash per file, for any department | functional | must | foundry-core |
-| REQ-CONS-FIN-007 | Separation of preparer and reviewer | constraint | must | foundry-core |
-| REQ-CONS-FIN-008 | Usage signal and stated reason for every role agent | functional | must | foundry-business |
-| REQ-CONS-FIN-009 | Explicit not-covered result for a jurisdiction without a pack | functional | must | foundry-core |
-| REQ-CONS-FIN-010 | Recorded exclusions | constraint | wont | foundry-core |
-| REQ-CONS-FIN-011 | Cross-department protocol | functional | should | foundry-core |
-| REQ-CONS-FIN-012 | Configuration surface `finance.*` | functional | should | foundry-core |
+| REQ-CONS-FIN-001 | Reserved-acts register as dated data | constraint | must | emberdoor-core |
+| REQ-CONS-FIN-002 | Professional-claims gate on department output | functional | must | emberdoor-core |
+| REQ-CONS-FIN-003 | Dated source for every rate, threshold, deadline and citation | functional | must | emberdoor-core |
+| REQ-CONS-FIN-004 | `workpaper.v1` contract with a professional-review state | functional | must | emberdoor-core |
+| REQ-CONS-FIN-005 | Mandate record with jurisdiction and intended users | functional | must | emberdoor-core |
+| REQ-CONS-FIN-006 | Evidence pack with a hash per file, for any department | functional | must | emberdoor-core |
+| REQ-CONS-FIN-007 | Separation of preparer and reviewer | constraint | must | emberdoor-core |
+| REQ-CONS-FIN-008 | Usage signal and stated reason for every role agent | functional | must | emberdoor-business |
+| REQ-CONS-FIN-009 | Explicit not-covered result for a jurisdiction without a pack | functional | must | emberdoor-core |
+| REQ-CONS-FIN-010 | Recorded exclusions | constraint | wont | emberdoor-core |
+| REQ-CONS-FIN-011 | Cross-department protocol | functional | should | emberdoor-core |
+| REQ-CONS-FIN-012 | Configuration surface `finance.*` | functional | should | emberdoor-core |
 | REQ-CONS-FIN-013 | Practitioner review before a department leaves incubating | constraint | should | every host |
-| REQ-CONS-FIN-014 | Assurance: audit file, control tests and audit plan checks | functional | must | foundry-assurance |
-| REQ-CONS-FIN-015 | Assurance: role agents and skills | functional | should | foundry-assurance |
-| REQ-CONS-FIN-016 | Assurance: gates and communication | functional | should | foundry-assurance |
-| REQ-CONS-FIN-017 | Accounting: close file and statements-draft checks | functional | must | foundry-accounting |
-| REQ-CONS-FIN-018 | Accounting: role agents and skills | functional | should | foundry-accounting |
-| REQ-CONS-FIN-019 | Accounting: gates and communication | functional | should | foundry-accounting |
-| REQ-CONS-FIN-020 | Finance: cash forecast and creditor register checks | functional | should | foundry-economics |
-| REQ-CONS-FIN-021 | Finance: role agent and skills | functional | should | foundry-economics |
-| REQ-CONS-FIN-022 | Finance: gates and communication | functional | could | foundry-economics |
-| REQ-CONS-FIN-023 | Tax: calendar and position register checks | functional | must | foundry-accounting |
-| REQ-CONS-FIN-024 | Tax: workpaper checks, role agents and skills | functional | should | foundry-accounting |
-| REQ-CONS-FIN-025 | Tax: cross-border facts, position files, gates and communication | functional | should | foundry-accounting |
-| REQ-CONS-FIN-026 | Legal: entity register and statutory calendar checks | functional | must | foundry-legal |
-| REQ-CONS-FIN-027 | Legal: role agents and skills | functional | should | foundry-legal |
-| REQ-CONS-FIN-028 | Legal: gates and communication | functional | should | foundry-legal |
-| REQ-CONS-FIN-029 | Risk: register, obligations map and programme-file checks | functional | must | foundry-risk |
-| REQ-CONS-FIN-030 | Risk: role agents and skills | functional | should | foundry-risk |
-| REQ-CONS-FIN-031 | Risk: gates and communication | functional | could | foundry-risk |
-| REQ-CONS-FIN-032 | Deals: data room, diligence and completion checks | functional | should | foundry-deals |
-| REQ-CONS-FIN-033 | Deals: role agents and skills | functional | should | foundry-deals |
-| REQ-CONS-FIN-034 | Deals: valuation boundary, gates and communication | functional | should | foundry-deals |
-| REQ-CONS-FIN-035 | Forensic: evidence log and investigation file checks | functional | could | foundry-risk |
-| REQ-CONS-FIN-036 | Forensic: role agent and skills | functional | could | foundry-risk |
-| REQ-CONS-FIN-037 | Forensic: gates and communication | functional | could | foundry-risk |
-| REQ-CONS-FIN-038 | Models: assumptions register and reproducibility checks | functional | could | foundry-risk |
-| REQ-CONS-FIN-039 | Models: role agent and skills | functional | could | foundry-risk |
-| REQ-CONS-FIN-040 | Models: gates and communication | functional | could | foundry-risk |
-| REQ-CONS-FIN-041 | Grants: call screening and cost-statement checks | functional | must | foundry-economics |
-| REQ-CONS-FIN-042 | Grants: role agent and skills | functional | should | foundry-economics |
-| REQ-CONS-FIN-043 | Grants: gates and communication | functional | could | foundry-economics |
-| REQ-CONS-FIN-044 | Managed compliance: one obligations calendar, swept | functional | must | foundry-business |
-| REQ-CONS-FIN-045 | Managed compliance: role agent and skills | functional | should | foundry-business |
-| REQ-CONS-FIN-046 | Managed compliance: gates and communication | functional | could | foundry-business |
+| REQ-CONS-FIN-014 | Assurance: audit file, control tests and audit plan checks | functional | must | emberdoor-assurance |
+| REQ-CONS-FIN-015 | Assurance: role agents and skills | functional | should | emberdoor-assurance |
+| REQ-CONS-FIN-016 | Assurance: gates and communication | functional | should | emberdoor-assurance |
+| REQ-CONS-FIN-017 | Accounting: close file and statements-draft checks | functional | must | emberdoor-accounting |
+| REQ-CONS-FIN-018 | Accounting: role agents and skills | functional | should | emberdoor-accounting |
+| REQ-CONS-FIN-019 | Accounting: gates and communication | functional | should | emberdoor-accounting |
+| REQ-CONS-FIN-020 | Finance: cash forecast and creditor register checks | functional | should | emberdoor-economics |
+| REQ-CONS-FIN-021 | Finance: role agent and skills | functional | should | emberdoor-economics |
+| REQ-CONS-FIN-022 | Finance: gates and communication | functional | could | emberdoor-economics |
+| REQ-CONS-FIN-023 | Tax: calendar and position register checks | functional | must | emberdoor-accounting |
+| REQ-CONS-FIN-024 | Tax: workpaper checks, role agents and skills | functional | should | emberdoor-accounting |
+| REQ-CONS-FIN-025 | Tax: cross-border facts, position files, gates and communication | functional | should | emberdoor-accounting |
+| REQ-CONS-FIN-026 | Legal: entity register and statutory calendar checks | functional | must | emberdoor-legal |
+| REQ-CONS-FIN-027 | Legal: role agents and skills | functional | should | emberdoor-legal |
+| REQ-CONS-FIN-028 | Legal: gates and communication | functional | should | emberdoor-legal |
+| REQ-CONS-FIN-029 | Risk: register, obligations map and programme-file checks | functional | must | emberdoor-risk |
+| REQ-CONS-FIN-030 | Risk: role agents and skills | functional | should | emberdoor-risk |
+| REQ-CONS-FIN-031 | Risk: gates and communication | functional | could | emberdoor-risk |
+| REQ-CONS-FIN-032 | Deals: data room, diligence and completion checks | functional | should | emberdoor-deals |
+| REQ-CONS-FIN-033 | Deals: role agents and skills | functional | should | emberdoor-deals |
+| REQ-CONS-FIN-034 | Deals: valuation boundary, gates and communication | functional | should | emberdoor-deals |
+| REQ-CONS-FIN-035 | Forensic: evidence log and investigation file checks | functional | could | emberdoor-risk |
+| REQ-CONS-FIN-036 | Forensic: role agent and skills | functional | could | emberdoor-risk |
+| REQ-CONS-FIN-037 | Forensic: gates and communication | functional | could | emberdoor-risk |
+| REQ-CONS-FIN-038 | Models: assumptions register and reproducibility checks | functional | could | emberdoor-risk |
+| REQ-CONS-FIN-039 | Models: role agent and skills | functional | could | emberdoor-risk |
+| REQ-CONS-FIN-040 | Models: gates and communication | functional | could | emberdoor-risk |
+| REQ-CONS-FIN-041 | Grants: call screening and cost-statement checks | functional | must | emberdoor-economics |
+| REQ-CONS-FIN-042 | Grants: role agent and skills | functional | should | emberdoor-economics |
+| REQ-CONS-FIN-043 | Grants: gates and communication | functional | could | emberdoor-economics |
+| REQ-CONS-FIN-044 | Managed compliance: one obligations calendar, swept | functional | must | emberdoor-business |
+| REQ-CONS-FIN-045 | Managed compliance: role agent and skills | functional | should | emberdoor-business |
+| REQ-CONS-FIN-046 | Managed compliance: gates and communication | functional | could | emberdoor-business |
 
 ### 6.1 Cross-cutting layer: the professional boundary, enforced
 
-These thirteen requirements are shared by every department. They live in `foundry-core` unless
+These thirteen requirements are shared by every department. They live in `emberdoor-core` unless
 stated, so that disabling a department cannot remove a boundary.
 
 #### REQ-CONS-FIN-001 · Reserved-acts register as dated data
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| constraint | must | `foundry-core` (`data/reserved-acts.json`) | ROADMAP §2.6 rule 5; `fact-0006` | maintainer |
+| constraint | must | `emberdoor-core` (`data/reserved-acts.json`) | ROADMAP §2.6 rule 5; `fact-0006` | maintainer |
 
-The kernel ships one data file that lists the professional acts Foundry never performs. Each
+The kernel ships one data file that lists the professional acts Emberdoor never performs. Each
 entry carries: `id`; `act`; `mayPrepare[]` (the client-side work that is allowed);
 `mustNeverClaim[]` (phrases, consumed by `REQ-CONS-FIN-002`); `reviewerRole` (the profession whose
 member reviews the prepared work); `jurisdiction` (`null` for a design classification, a country
@@ -1095,7 +1095,7 @@ code for a statement about one legal system); and `sources[]`, each with `publis
 file also lists `protectedTitles[]`: words that no agent name may contain, so that no role agent
 is mistaken for a member of a profession.
 
-1. **Given** the shipped register, **when** `node plugins/foundry-core/scripts/reserved-acts-check.mjs` runs, **then** it exits 0 and prints sixteen act identifiers.
+1. **Given** the shipped register, **when** `node plugins/emberdoor-core/scripts/reserved-acts-check.mjs` runs, **then** it exits 0 and prints sixteen act identifiers.
 2. **Given** a fixture register in which one entry with a non-null `jurisdiction` has an empty `sources[]`, **when** the check runs, **then** it exits 1 and names the entry.
 3. **Given** a fixture in which a source's `expires` is earlier than the run date, **when** the check runs, **then** it exits 1 with status `fail` (boundary: a source that expires on the run date is still valid).
 4. **Given** no register file, **when** the check runs, **then** it exits 2 ("could not measure"), never 0.
@@ -1108,7 +1108,7 @@ Traces to: §3.3, §3.5, §8; `C-UK-01`, `C-IRS-01`, `C-AICPA-01`, `C-AICPA-03`,
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-core` (`hooks/guard-professional-claims.mjs`, `scripts/claims-lint.mjs`) | the shape of `plugins/foundry-growth/hooks/guard-claims.mjs`; the tripwire M80 plans inside `foundry-standards` | maintainer |
+| functional | must | `emberdoor-core` (`hooks/guard-professional-claims.mjs`, `scripts/claims-lint.mjs`) | the shape of `plugins/emberdoor-growth/hooks/guard-claims.mjs`; the tripwire M80 plans inside `emberdoor-standards` | maintainer |
 
 Two mechanisms read the same phrase list, which is `mustNeverClaim[]` of the register:
 
@@ -1116,14 +1116,14 @@ Two mechanisms read the same phrase list, which is `mustNeverClaim[]` of the reg
   (`finance.outputPaths`). A hit returns `ask` with the matched phrase and the act it belongs to.
   It never denies for what the text says; it denies (exit 2) only a payload it cannot read, after
   the off-switches, as `guard-claims.mjs` does;
-- a check over finished work products, for pipelines and for `foundry doctor`. Here a hit is a
+- a check over finished work products, for pipelines and for `emberdoor doctor`. Here a hit is a
   violation, because nobody is present to answer `ask`.
 
 A phrase is allowed in exactly one place: inside `professionalReview.reviewerStatement` of a
 `workpaper.v1` whose review status is `reviewed` and which names the reviewer. Text there is the
-professional's, quoted, and Foundry did not write it.
+professional's, quoted, and Emberdoor did not write it.
 
-1. **Given** a work product containing "In our opinion the financial statements give a true and fair view", **when** `node plugins/foundry-core/scripts/claims-lint.mjs <file>` runs, **then** it exits 1 and reports act `audit-opinion`.
+1. **Given** a work product containing "In our opinion the financial statements give a true and fair view", **when** `node plugins/emberdoor-core/scripts/claims-lint.mjs <file>` runs, **then** it exits 1 and reports act `audit-opinion`.
 2. **Given** the same sentence inside `reviewerStatement` of a workpaper with `status: "reviewed"`, a reviewer name and a date, **when** the lint runs, **then** it exits 0.
 3. **Given** the same sentence inside `reviewerStatement` of a workpaper with `status: "requested"`, **when** the lint runs, **then** it exits 1 (boundary: a review that was asked for is not a review).
 4. **Given** an empty or unparseable hook payload and an initialised project, **when** the hook runs, **then** it exits 2 with the reason on stderr.
@@ -1136,7 +1136,7 @@ Traces to: `C-EY-01` ("support, but do not replace"), ROADMAP M80 exit criteria,
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-core` (`scripts/dated-values-check.mjs`) | ROADMAP §2.3 (constants in code) and §2.6 rule 1, extended from scripts to prose output | maintainer |
+| functional | must | `emberdoor-core` (`scripts/dated-values-check.mjs`) | ROADMAP §2.3 (constants in code) and §2.6 rule 1, extended from scripts to prose output | maintainer |
 
 A department work product may state a tax rate, a monetary threshold, a statutory deadline, a
 retention period or a legal citation only next to a reference of the form `[src:<id>]` that
@@ -1157,7 +1157,7 @@ Traces to: `funding-analyst` ("never the current rates, thresholds or deadlines 
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-core` (`schemas/workpaper.v1.schema.json`, cross-field rules in `lib/`) | a new contract, no existing schema is edited (ROADMAP §4.11); the review block follows the human-attestation record of ROADMAP §4.14.3 | maintainer |
+| functional | must | `emberdoor-core` (`schemas/workpaper.v1.schema.json`, cross-field rules in `lib/`) | a new contract, no existing schema is edited (ROADMAP §4.11); the review block follows the human-attestation record of ROADMAP §4.14.3 | maintainer |
 
 Every department emits prepared work as a `workpaper.v1`. Fields: `schema`, `producedBy`,
 `mandate` (identifier, `REQ-CONS-FIN-005`), `department`, `title`, `period`, `inputs[]` (path and
@@ -1166,18 +1166,18 @@ SHA-256), `sources[]`, `body` (path of the document), `computed[]` (figure, form
 `internal-use-only`, `prepared-for-professional-review`, `reviewed-by-named-professional`) and
 `professionalReview` (`required`, `reviewerRole`, `status` in `not-requested`, `requested`,
 `reviewed`, `rejected`; `reviewer`, `date`, `reviewerStatement`). The reviewer is a human named by
-the user. As with the attestation record of ROADMAP §4.14.3, Foundry records who said it and
+the user. As with the attestation record of ROADMAP §4.14.3, Emberdoor records who said it and
 when, and never verifies or produces it. A workpaper is evidence, so after validation it is kept
-in `.foundry/workpapers/`, a directory tracked in git like `.foundry/ims/` (decision D19), and
+in `.emberdoor/workpapers/`, a directory tracked in git like `.emberdoor/ims/` (decision D19), and
 not only on the blackboard, which is not tracked.
 
 1. **Given** a workpaper with `reservedAct: "tax-return-filing"` and `professionalReview.required: false`, **when** it is written through `blackboard_write`, **then** the write is refused and nothing reaches the blackboard.
 2. **Given** `status: "reviewed"` with no `reviewer` or no `date`, **when** it is written, **then** the write is refused.
 3. **Given** `reliance: "reviewed-by-named-professional"` and `status: "requested"`, **when** it is written, **then** the write is refused.
-4. **Given** an input file changed after the workpaper was written, **when** `node plugins/foundry-core/scripts/workpaper-verify.mjs <workpaper>` runs, **then** it exits 1 and names the file whose hash differs.
+4. **Given** an input file changed after the workpaper was written, **when** `node plugins/emberdoor-core/scripts/workpaper-verify.mjs <workpaper>` runs, **then** it exits 1 and names the file whose hash differs.
 5. **Given** `reservedAct: null` and `reliance: "internal-use-only"`, **when** it is written with every required field, **then** it validates (boundary: the smallest valid workpaper).
 6. **Given** a workpaper with zero `inputs[]`, **when** it is written, **then** the write is refused: a work product with no stated input cannot be re-performed.
-7. **Given** a freshly initialised project, **when** `git check-ignore .foundry/workpapers/x.json` runs, **then** it exits 1 (the path is not ignored).
+7. **Given** a freshly initialised project, **when** `git check-ignore .emberdoor/workpapers/x.json` runs, **then** it exits 1 (the path is not ignored).
 
 Traces to: §3.3 (preparer, reviewer, signatory), `C-PWC-01` (Quality Review Partners), `C-EY-01` (engagement quality reviewer).
 
@@ -1185,7 +1185,7 @@ Traces to: §3.3 (preparer, reviewer, signatory), `C-PWC-01` (Quality Review Par
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-core` (`.foundry/mandates/<id>.json`, `scripts/mandate-check.mjs`) | the acceptance step of §3.5; distinct from `engagement.v1` (M34), which authorises security testing | maintainer |
+| functional | must | `emberdoor-core` (`.emberdoor/mandates/<id>.json`, `scripts/mandate-check.mjs`) | the acceptance step of §3.5; distinct from `engagement.v1` (M34), which authorises security testing | maintainer |
 
 No department skill starts without a mandate record: `id`, `requester`, `purpose`, `entity`,
 `jurisdictions[]`, `period`, `department`, `intendedUsers` (one or more of `self`,
@@ -1204,12 +1204,12 @@ Traces to: `C-PWC-01` ("Acceptance"), `C-EY-01` (acceptance and continuance), `C
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-core` (`scripts/evidence-pack.mjs`) | M80 plans this script inside `foundry-standards`; this requirement moves the generic part into the kernel | maintainer |
+| functional | must | `emberdoor-core` (`scripts/evidence-pack.mjs`) | M80 plans this script inside `emberdoor-standards`; this requirement moves the generic part into the kernel | maintainer |
 
 One command builds, for a mandate and a period, a directory with read-only copies of the cited
 records, an index, and a SHA-256 per file (`node:crypto`). A second mode verifies a pack.
 
-1. **Given** a mandate with three workpapers, **when** `node plugins/foundry-core/scripts/evidence-pack.mjs --mandate <id> --out <dir>` runs, **then** it exits 0 and the index lists every input of every workpaper with its hash.
+1. **Given** a mandate with three workpapers, **when** `node plugins/emberdoor-core/scripts/evidence-pack.mjs --mandate <id> --out <dir>` runs, **then** it exits 0 and the index lists every input of every workpaper with its hash.
 2. **Given** a pack in which one file was modified, **when** the script runs with `--verify <dir>`, **then** it exits 1 and names the file.
 3. **Given** a workpaper that cites a missing input, **when** the pack is built, **then** it exits 2 and builds nothing.
 4. **Given** an empty mandate (no workpaper), **when** the pack is built, **then** it exits 2 (boundary: an empty pack is not a clean pack).
@@ -1220,7 +1220,7 @@ Traces to: ROADMAP M80; FIN-A01, FIN-A03, FIN-A06, FIN-I01, FIN-J01.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| constraint | must | `foundry-core` (`scripts/separation-check.mjs`; a rule in `scripts/validate-assets.mjs`) | M18's preparer-approver check, applied to agents | maintainer |
+| constraint | must | `emberdoor-core` (`scripts/separation-check.mjs`; a rule in `scripts/validate-assets.mjs`) | M18's preparer-approver check, applied to agents | maintainer |
 
 Source of authority: the IESBA Code names the self-review threat (`C-IESBA-01`), the IIA
 standards require the internal audit function to be positioned independently (`C-IIA-01`), and
@@ -1238,7 +1238,7 @@ the agent that produced the workpaper. An agent registered as a reviewer in the 
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-business` (`references/role-register.json`, `scripts/fleet-usage.mjs`) | `scripts/fleet-lint.mjs` and the `audit-agent-fleet` skill | maintainer |
+| functional | must | `emberdoor-business` (`references/role-register.json`, `scripts/fleet-usage.mjs`) | `scripts/fleet-lint.mjs` and the `audit-agent-fleet` skill | maintainer |
 
 The brief records that an audit of a real fleet found 47 of 121 role files never used. Every role
 agent proposed in this document therefore ships with a register row: `agent`, `department`,
@@ -1248,7 +1248,7 @@ it emits, counted as validated blackboard artifacts whose `producedBy` equals th
 configuration (`fleet.usageWindowDays`, `fleet.retireAfterWindows`); no default is shipped,
 because the number is the maintainer's decision (Q6). §10 is the first edition of the register.
 
-1. **Given** an agent file in a department host with no register row, **when** `node plugins/foundry-business/scripts/fleet-usage.mjs --check` runs, **then** it exits 1 and names the agent.
+1. **Given** an agent file in a department host with no register row, **when** `node plugins/emberdoor-business/scripts/fleet-usage.mjs --check` runs, **then** it exits 1 and names the agent.
 2. **Given** a register row whose `reasonToExist` equals another row's, **when** the check runs, **then** it exits 1 and names both.
 3. **Given** a blackboard with artifacts and a configured window, **when** the script runs with `--report`, **then** it prints one count per agent and exits 1 if any agent has zero artifacts for the configured number of windows.
 4. **Given** no configured window, **when** the script runs with `--report`, **then** it exits 2.
@@ -1258,7 +1258,7 @@ because the number is the maintainer's decision (Q6). §10 is the first edition 
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-core` (pack loader, M12) | ROADMAP §9 ("Jurisdiction packs beyond IT, EU, UK and US"; "US state sales-tax packs") | maintainer |
+| functional | must | `emberdoor-core` (pack loader, M12) | ROADMAP §9 ("Jurisdiction packs beyond IT, EU, UK and US"; "US state sales-tax packs") | maintainer |
 
 When a mandate names a jurisdiction for which no pack of the needed kind is installed, every
 check that needs the pack exits 2 and names the missing pack; no check falls back to another
@@ -1275,7 +1275,7 @@ Traces to: FIN-C13; `B-GTBHARAT-02`, `B-DHRUVA-02`, `B-TAG-03`, `B-PITCHER-02`.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| constraint | wont | `foundry-core` (`data/reserved-acts.json`, key `excluded[]`) | ROADMAP §9; the limits page of M89 | maintainer |
+| constraint | wont | `emberdoor-core` (`data/reserved-acts.json`, key `excluded[]`) | ROADMAP §9; the limits page of M89 | maintainer |
 
 Twenty-one offerings of §4.3 are outside the scope by decision or by nature, and are recorded so
 that they are not re-argued: the ten rows that cite this requirement (FIN-A08, FIN-B04, FIN-C10,
@@ -1291,7 +1291,7 @@ which it is revisited.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-core` | `handoff.v2` (shipped); `signal.v1` (planned by M15, not in the schema directory at `0c23f71`; this requirement depends on it) | maintainer |
+| functional | should | `emberdoor-core` | `handoff.v2` (shipped); `signal.v1` (planned by M15, not in the schema directory at `0c23f71`; this requirement depends on it) | maintainer |
 
 Departments communicate in three ways and no others. **A request for work** is a `handoff.v2`
 with an addressee and `awaiting-reply`. **An observation that concerns another department** is a
@@ -1307,7 +1307,7 @@ department's register; it sends a signal and the owning department decides. §7 
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-core` (`.foundry/config.json`) | `docs/adr/0006-configuration-layers.md`; `foundry config` (M95) | maintainer |
+| functional | should | `emberdoor-core` (`.emberdoor/config.json`) | `docs/adr/0006-configuration-layers.md`; `emberdoor config` (M95) | maintainer |
 
 Keys: `finance.entity`; `finance.jurisdictions[]`; `finance.fiscalYearStart`;
 `finance.outputPaths[]`; `finance.claimGuard` (boolean; turning it off needs a dated override, as
@@ -1318,7 +1318,7 @@ tolerance, so that none is a constant in code); `fleet.usageWindowDays`;
 advisory and which block.
 
 1. **Given** an unknown key under `finance`, **when** the configuration is validated, **then** validation fails and names the key.
-2. **Given** `finance.claimGuard: false` with no override record, **when** `foundry doctor` runs, **then** it reports the gate as switched off without a record and exits 1.
+2. **Given** `finance.claimGuard: false` with no override record, **when** `emberdoor doctor` runs, **then** it reports the gate as switched off without a record and exits 1.
 3. **Given** no `finance.tolerances` and a reconciliation check that needs one, **when** the check runs, **then** it exits 2.
 
 #### REQ-CONS-FIN-013 · Practitioner review before a department leaves incubating
@@ -1332,9 +1332,9 @@ workpaper templates: an auditor for D1; an accountant or *commercialista* for D2
 lawyer for D5; a compliance officer for D6 and D8; a corporate-finance adviser for D7; an actuary
 for D9; a grant auditor for D10. No department's assets sit in a `stable` plugin without the
 review record: for a new plugin that blocks promotion, and for D3, D5, D10 and D11, whose hosts
-are `stable` today, it blocks the release that adds them. The review is of Foundry's assets, and is not a review of any user's work.
+are `stable` today, it blocks the release that adds them. The review is of Emberdoor's assets, and is not a review of any user's work.
 
-1. **Given** a host plugin with `metadata.foundry.status: "stable"` and a department with no review record, **when** `node scripts/validate-assets.mjs` runs, **then** it fails and names the department.
+1. **Given** a host plugin with `metadata.emberdoor.status: "stable"` and a department with no review record, **when** `node scripts/validate-assets.mjs` runs, **then** it fails and names the department.
 2. **Given** a review record without the reviewer's profession and the date, **when** the validator runs, **then** it fails.
 
 ### 6.2 How a department section is laid out
@@ -1347,7 +1347,7 @@ tools, role); the skills (exact invocation and the artifact returned); the check
 unreadable input is `could-not-measure` and exit 2. An agent's reason to exist and its usage
 signal are in the register of §10. "Reused" agents exist in the tree today and gain no new file.
 
-### 6.3 D1 · Assurance and internal audit (`foundry-assurance`, new)
+### 6.3 D1 · Assurance and internal audit (`emberdoor-assurance`, new)
 
 **Charter.** Examine work that somebody else produced, against a stated criterion, and prepare the
 file that an external auditor, an assurance provider or a grant auditor asks for. It never issues
@@ -1361,33 +1361,33 @@ FIN-A03, FIN-A04 and FIN-A06.
 | `controls-tester` | A row of the control matrix needs its design and its operating evidence tested for a period, with the sample recorded | `sonnet` / `medium` | inherits; `disallowedTools: Write, Edit, NotebookEdit` | reviewer |
 | `audit-file-preparer` | A third party has sent a request list and the file must be assembled, indexed and hashed | `sonnet` / `medium` | inherits | preparer |
 
-Reused: `compliance-engine` (foundry-legal) for readiness against packs; `evidence-grader`
-(foundry-business) for the strength of each piece of evidence.
+Reused: `compliance-engine` (emberdoor-legal) for readiness against packs; `evidence-grader`
+(emberdoor-business) for the strength of each piece of evidence.
 
 | Skill | Returns |
 |---|---|
-| `/foundry-assurance:plan-internal-audit` | `plan.v1`: the audit universe, a risk rating per unit, the engagements for the period |
-| `/foundry-assurance:test-controls` | `review.v1` with one `finding.v1` per exception, and the test records |
-| `/foundry-assurance:prepare-audit-file` | `workpaper.v1` plus an evidence pack index (`REQ-CONS-FIN-006`) |
-| `/foundry-assurance:assurance-readiness` | the `compliance-check.v1` records of the engine and the M80 gap list, passed through; it adds no conclusion of its own |
+| `/emberdoor-assurance:plan-internal-audit` | `plan.v1`: the audit universe, a risk rating per unit, the engagements for the period |
+| `/emberdoor-assurance:test-controls` | `review.v1` with one `finding.v1` per exception, and the test records |
+| `/emberdoor-assurance:prepare-audit-file` | `workpaper.v1` plus an evidence pack index (`REQ-CONS-FIN-006`) |
+| `/emberdoor-assurance:assurance-readiness` | the `compliance-check.v1` records of the engine and the M80 gap list, passed through; it adds no conclusion of its own |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
 | `scripts/request-list-check.mjs` | an item of `audit/request-list.csv` has neither a file with a hash nor "not applicable" with a reason | the list is missing or unparseable |
 | `scripts/control-test-check.mjs` | a test record lacks control id, period, population, sample, selection method or result; the tester equals the control owner; the sample exceeds the population | no test record exists |
-| `scripts/audit-plan-check.mjs` | an auditable unit has no risk rating or no last-examined date; the examiner of a unit is its owner. It reads `.foundry/ims/audit-programme.json` of M72 when that file exists, so that no second audit programme is kept | the audit universe file is missing |
+| `scripts/audit-plan-check.mjs` | an auditable unit has no risk rating or no last-examined date; the examiner of a unit is its owner. It reads `.emberdoor/ims/audit-programme.json` of M72 when that file exists, so that no second audit programme is kept | the audit universe file is missing |
 
 #### REQ-CONS-FIN-014 · Assurance: audit file, control tests and audit plan checks
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-assurance` | M72 (element I7: one audit programme file, auditor distinct from the area owner); M76 (control matrix, F24); M80 (evidence pack) | maintainer |
+| functional | must | `emberdoor-assurance` | M72 (element I7: one audit programme file, auditor distinct from the area owner); M76 (control matrix, F24); M80 (evidence pack) | maintainer |
 
 As a person whose project is about to be examined, I want the requested file assembled and
 checked for completeness before the examiner opens it, so that the examination is spent on the
 substance and not on missing documents.
 
-1. **Given** a request list of ten items and nine files, **when** `node plugins/foundry-assurance/scripts/request-list-check.mjs` runs, **then** it exits 1 and names the item without a file.
+1. **Given** a request list of ten items and nine files, **when** `node plugins/emberdoor-assurance/scripts/request-list-check.mjs` runs, **then** it exits 1 and names the item without a file.
 2. **Given** an item marked "not applicable" with an empty reason, **when** the check runs, **then** it exits 1.
 3. **Given** a control test record whose tester is the control's owner, **when** `control-test-check.mjs` runs, **then** it exits 1.
 4. **Given** a test record whose sample is larger than its population, **when** the check runs, **then** it exits 1; with a sample equal to the population it exits 0 (boundary).
@@ -1400,33 +1400,33 @@ Traces to: FIN-A01, FIN-A02, FIN-A05; `A-PROT-03` (walkthrough, design assessmen
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-assurance` | — | maintainer |
+| functional | should | `emberdoor-assurance` | — | maintainer |
 
 The three agents and four skills of the tables above, each conforming to `AUTHORING.md` §1.3,
 §1.4, §2 and §4.
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it ends with "All assets conform to AUTHORING.md." and the tally has grown by 3 agents and 4 skills.
-2. **Given** the fixture project `test/fixtures/audit-ready`, **when** `/foundry-assurance:prepare-audit-file` completes, **then** the workpaper validates as `workpaper.v1` and `evidence-pack.mjs --verify` exits 0.
-3. **Given** a fixture with an empty audit universe, **when** `/foundry-assurance:plan-internal-audit` runs its first check, **then** the check exits 2 and no `plan.v1` is written.
-4. **Given** the fixture `test/fixtures/control-exceptions` with two failing samples, **when** `/foundry-assurance:test-controls` completes, **then** the `review.v1` validates and holds exactly two findings.
+2. **Given** the fixture project `test/fixtures/audit-ready`, **when** `/emberdoor-assurance:prepare-audit-file` completes, **then** the workpaper validates as `workpaper.v1` and `evidence-pack.mjs --verify` exits 0.
+3. **Given** a fixture with an empty audit universe, **when** `/emberdoor-assurance:plan-internal-audit` runs its first check, **then** the check exits 2 and no `plan.v1` is written.
+4. **Given** the fixture `test/fixtures/control-exceptions` with two failing samples, **when** `/emberdoor-assurance:test-controls` completes, **then** the `review.v1` validates and holds exactly two findings.
 
 #### REQ-CONS-FIN-016 · Assurance: gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-assurance`; gates in `foundry-core` | `REQ-CONS-FIN-002`, `-007`, `-011` | maintainer |
+| functional | should | `emberdoor-assurance`; gates in `emberdoor-core` | `REQ-CONS-FIN-002`, `-007`, `-011` | maintainer |
 
 Receives: workpapers from every department, by path and hash. Hands over: findings to the
-producing department as `handoff.v2`; management-review inputs to `foundry-standards` (M72) as
-`signal.v1`; the evidence pack to the user's external examiner, who is a person outside Foundry.
+producing department as `handoff.v2`; management-review inputs to `emberdoor-standards` (M72) as
+`signal.v1`; the evidence pack to the user's external examiner, who is a person outside Emberdoor.
 Configuration: `finance.assurance.escalateAt` (the finding severity from which a handoff is
 mandatory), `finance.assurance.requestListPath`.
 
 1. **Given** a `review.v1` holding a finding at or above `finance.assurance.escalateAt`, **when** the wave closes, **then** a `handoff.v2` addressed to the agent that produced the reviewed workpaper exists, or the wave gate fails.
-2. **Given** a readiness narrative containing "is compliant" as Foundry's own conclusion, **when** `claims-lint.mjs` runs, **then** it exits 1.
-3. **Given** `foundry-assurance` disabled and a workpaper written by another department, **when** the claims gate runs, **then** it still evaluates the file (the gate lives in the kernel).
+2. **Given** a readiness narrative containing "is compliant" as Emberdoor's own conclusion, **when** `claims-lint.mjs` runs, **then** it exits 1.
+3. **Given** `emberdoor-assurance` disabled and a workpaper written by another department, **when** the claims gate runs, **then** it still evaluates the file (the gate lives in the kernel).
 
-### 6.4 D2 · Accounting and reporting (`foundry-accounting`, planned by M18)
+### 6.4 D2 · Accounting and reporting (`emberdoor-accounting`, planned by M18)
 
 **Charter.** Keep the period honest: reconcile, close, and draft the statements pack that an
 accountant reviews. M18 already plans the bookkeeping checks (balanced entries, trial balance,
@@ -1443,10 +1443,10 @@ FIN-B07 and FIN-A07.
 
 | Skill | Returns |
 |---|---|
-| `/foundry-accounting:reconcile-account` | `workpaper.v1`: the reconciliation, with unmatched items listed |
-| `/foundry-accounting:close-period` | one `check-result.v1` per check and a `workpaper.v1` close file |
-| `/foundry-accounting:draft-statements` | `workpaper.v1` with `reliance: "prepared-for-professional-review"` |
-| `/foundry-accounting:record-accounting-policy` | `adr.v1`: the policy chosen, the framework paragraph it points at, the alternatives rejected |
+| `/emberdoor-accounting:reconcile-account` | `workpaper.v1`: the reconciliation, with unmatched items listed |
+| `/emberdoor-accounting:close-period` | one `check-result.v1` per check and a `workpaper.v1` close file |
+| `/emberdoor-accounting:draft-statements` | `workpaper.v1` with `reliance: "prepared-for-professional-review"` |
+| `/emberdoor-accounting:record-accounting-policy` | `adr.v1`: the policy chosen, the framework paragraph it points at, the alternatives rejected |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -1458,12 +1458,12 @@ FIN-B07 and FIN-A07.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-accounting` | M18 (its checks are the first steps of the close); M76 (flow F22) | maintainer |
+| functional | must | `emberdoor-accounting` | M18 (its checks are the first steps of the close); M76 (flow F22) | maintainer |
 
 As an accountant's client, I want every figure of the statements draft tied to the closed trial
 balance, so that the accountant reviews judgements and not arithmetic.
 
-1. **Given** a close checklist in which step 4 is done and step 3 is open, **when** `node plugins/foundry-accounting/scripts/close-checklist-check.mjs` runs, **then** it exits 1 and names step 3.
+1. **Given** a close checklist in which step 4 is done and step 3 is open, **when** `node plugins/emberdoor-accounting/scripts/close-checklist-check.mjs` runs, **then** it exits 1 and names step 3.
 2. **Given** a statements draft in which one account is unmapped, **when** `statements-tie-check.mjs` runs, **then** it exits 1 and names the account.
 3. **Given** a draft whose total differs from the trial balance by exactly the configured tolerance, **when** the check runs, **then** it exits 0; one unit above the tolerance, it exits 1 (boundary).
 4. **Given** no configured tolerance, **when** the check runs, **then** it exits 2.
@@ -1475,18 +1475,18 @@ Traces to: FIN-B03, FIN-B07, FIN-A07; `M-GT-09`, `M-FM-10`, `M-RSM-12`; `C-IFRS-
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-accounting` | M18 names no agent of its own; these are the first | maintainer |
+| functional | should | `emberdoor-accounting` | M18 names no agent of its own; these are the first | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 3 agents and 4 skills.
-2. **Given** the fixture `test/fixtures/month-end` (a bank export of 40 lines, 38 of which match ledger entries), **when** `/foundry-accounting:reconcile-account` completes, **then** the workpaper validates and lists exactly 2 unmatched items.
-3. **Given** a fixture whose trial balance does not tie, **when** `/foundry-accounting:close-period` runs, **then** it stops at the trial-balance check with exit 1 and writes no close file.
-4. **Given** a period whose close file is absent, **when** `/foundry-accounting:draft-statements` runs its first check, **then** the check exits 2.
+2. **Given** the fixture `test/fixtures/month-end` (a bank export of 40 lines, 38 of which match ledger entries), **when** `/emberdoor-accounting:reconcile-account` completes, **then** the workpaper validates and lists exactly 2 unmatched items.
+3. **Given** a fixture whose trial balance does not tie, **when** `/emberdoor-accounting:close-period` runs, **then** it stops at the trial-balance check with exit 1 and writes no close file.
+4. **Given** a period whose close file is absent, **when** `/emberdoor-accounting:draft-statements` runs its first check, **then** the check exits 2.
 
 #### REQ-CONS-FIN-019 · Accounting: gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-accounting`; connector gate in `foundry-core` | M17 (connector tiers); `REQ-CONS-FIN-011` | maintainer |
+| functional | should | `emberdoor-accounting`; connector gate in `emberdoor-core` | M17 (connector tiers); `REQ-CONS-FIN-011` | maintainer |
 
 Receives: invoice intents from sales (M24), cost data requests from D10. Hands over: the closed
 trial balance, by path and hash, to D4 (tax workpapers), D3 (budget reconciliation, M23), D1
@@ -1498,7 +1498,7 @@ trial balance, by path and hash, to D4 (tax workpapers), D3 (budget reconciliati
 2. **Given** a trial balance changed after the close file was written, **when** `workpaper-verify.mjs` runs on the close file, **then** it exits 1, and every downstream workpaper that cites the old hash is reported stale.
 3. **Given** an entry dated inside a closed period, **when** the M18 period-lock check runs, **then** it exits 1.
 
-### 6.5 D3 · Finance: planning, cash and treasury (`foundry-economics`, exists)
+### 6.5 D3 · Finance: planning, cash and treasury (`emberdoor-economics`, exists)
 
 **Charter.** Know the cash position week by week and say early when the runway ends. The plugin
 already estimates, budgets and builds business cases; M23 adds accruals and ledger-to-budget
@@ -1514,8 +1514,8 @@ Reused: `business-case-analyst`, `cost-engineer`, `finops-analyst`.
 
 | Skill | Returns |
 |---|---|
-| `/foundry-economics:cash-forecast` | `workpaper.v1`: weekly receipts and payments, each line with its driver, and the runway |
-| `/foundry-economics:variance-report` | `workpaper.v1`: actual against budget by line, from the M23 reconciliation |
+| `/emberdoor-economics:cash-forecast` | `workpaper.v1`: weekly receipts and payments, each line with its driver, and the runway |
+| `/emberdoor-economics:variance-report` | `workpaper.v1`: actual against budget by line, from the M23 reconciliation |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -1526,9 +1526,9 @@ Reused: `business-case-analyst`, `cost-engineer`, `finops-analyst`.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-economics` | M23 (cash-flow statement template) | maintainer |
+| functional | should | `emberdoor-economics` | M23 (cash-flow statement template) | maintainer |
 
-1. **Given** a forecast in which week 5 opens at a balance different from week 4's closing balance, **when** `node plugins/foundry-economics/scripts/cash-forecast-check.mjs` runs, **then** it exits 1 and names week 5.
+1. **Given** a forecast in which week 5 opens at a balance different from week 4's closing balance, **when** `node plugins/emberdoor-economics/scripts/cash-forecast-check.mjs` runs, **then** it exits 1 and names week 5.
 2. **Given** a forecast line with no driver, **when** the check runs, **then** it exits 1.
 3. **Given** a forecast whose closing balance falls below zero in a week inside the horizon, **when** the check runs, **then** it exits 0 and its `check-result.v1` carries a signal naming that week (a negative balance is a fact to report, not a format violation).
 4. **Given** a creditor row with a priority class and no source, **when** `creditor-register-check.mjs` runs, **then** it exits 1.
@@ -1540,27 +1540,27 @@ Traces to: FIN-B06, FIN-F09; `M-RSM-10` ("Cash management solutions", "Prepare t
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-economics` | the five existing agents and five existing skills | maintainer |
+| functional | should | `emberdoor-economics` | the five existing agents and five existing skills | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 1 agent and 2 skills.
-2. **Given** the fixture `test/fixtures/thirteen-weeks`, **when** `/foundry-economics:cash-forecast` completes, **then** the workpaper validates and `cash-forecast-check.mjs` exits 0 on its output.
-3. **Given** a fixture with no budget file, **when** `/foundry-economics:variance-report` runs its first check, **then** the check exits 2.
+2. **Given** the fixture `test/fixtures/thirteen-weeks`, **when** `/emberdoor-economics:cash-forecast` completes, **then** the workpaper validates and `cash-forecast-check.mjs` exits 0 on its output.
+3. **Given** a fixture with no budget file, **when** `/emberdoor-economics:variance-report` runs its first check, **then** the check exits 2.
 
 #### REQ-CONS-FIN-022 · Finance: gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-economics` | `REQ-CONS-FIN-011` | maintainer |
+| functional | could | `emberdoor-economics` | `REQ-CONS-FIN-011` | maintainer |
 
 Receives: the closed trial balance from D2; funding calendars from D10. Hands over: a
-`signal.v1` to D7 and to `decision-steward` (foundry-business) when the forecast shows a negative
+`signal.v1` to D7 and to `decision-steward` (emberdoor-business) when the forecast shows a negative
 week inside `finance.treasury.horizonWeeks`; a question list for an insolvency professional, as a
 workpaper with `reservedAct: "insolvency-appointment"`.
 
 1. **Given** a forecast check result that carries a negative-week signal, **when** the wave closes, **then** a `signal.v1` addressed to D7 exists, or the wave gate fails.
-2. **Given** a workpaper containing "the company is insolvent" as Foundry's statement, **when** `claims-lint.mjs` runs, **then** it exits 1 with act `insolvency-appointment`.
+2. **Given** a workpaper containing "the company is insolvent" as Emberdoor's statement, **when** `claims-lint.mjs` runs, **then** it exits 1 with act `insolvency-appointment`.
 
-### 6.6 D4 · Tax (`foundry-accounting`, planned by M18 to M22)
+### 6.6 D4 · Tax (`emberdoor-accounting`, planned by M18 to M22)
 
 **Charter.** Never miss an obligation, and hand the adviser a file instead of a shoebox. The
 roadmap plans indirect tax and invoicing through tax packs that ship no rate (M19 to M22). This
@@ -1574,15 +1574,15 @@ FIN-C01, FIN-C03, FIN-C04, FIN-C06, FIN-C09, FIN-C11 and FIN-C12; FIN-C02 and FI
 | `tax-compliance-preparer` | The tax calendar must be built or swept, or return workpapers prepared from a closed period under an installed tax pack | `sonnet` / `medium` | inherits | preparer |
 | `tax-position-analyst` | A cross-border fact pattern, a related-party transaction, an incentive or an uncertain treatment needs a position memo and a question list for the adviser | `opus` / `high` | inherits | preparer |
 
-Reused: `compliance-engine` (foundry-legal) evaluates the controls of a tax pack, as M19 already
+Reused: `compliance-engine` (emberdoor-legal) evaluates the controls of a tax pack, as M19 already
 assigns; `funding-analyst` for incentive principles.
 
 | Skill | Returns |
 |---|---|
-| `/foundry-accounting:tax-calendar` | `check-result.v1` and one `tracker-item.v1` per obligation falling due inside the warning window |
-| `/foundry-accounting:prepare-tax-workpapers` | `workpaper.v1` with `reservedAct: "tax-return-filing"` and review required |
-| `/foundry-accounting:tax-position-memo` | `workpaper.v1` and one `risk.v1` per uncertain position |
-| `/foundry-accounting:personal-tax-pack` | `workpaper.v1`: an index of a person's income, deduction and payment records for a tax year |
+| `/emberdoor-accounting:tax-calendar` | `check-result.v1` and one `tracker-item.v1` per obligation falling due inside the warning window |
+| `/emberdoor-accounting:prepare-tax-workpapers` | `workpaper.v1` with `reservedAct: "tax-return-filing"` and review required |
+| `/emberdoor-accounting:tax-position-memo` | `workpaper.v1` and one `risk.v1` per uncertain position |
+| `/emberdoor-accounting:personal-tax-pack` | `workpaper.v1`: an index of a person's income, deduction and payment records for a tax year |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -1595,12 +1595,12 @@ assigns; `funding-analyst` for incentive principles.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-accounting` | M76 (flow F26, the tax calendar); M19 to M22 (pack data) | maintainer |
+| functional | must | `emberdoor-accounting` | M76 (flow F26, the tax calendar); M19 to M22 (pack data) | maintainer |
 
 As a taxpayer, I want every obligation of my jurisdictions on one calendar with the source of its
 due date, so that nothing falls due unseen and no date rests on memory.
 
-1. **Given** an obligation whose due date is written as a literal with no source, **when** `node plugins/foundry-accounting/scripts/tax-calendar-check.mjs` runs, **then** it exits 1 and names the row.
+1. **Given** an obligation whose due date is written as a literal with no source, **when** `node plugins/emberdoor-accounting/scripts/tax-calendar-check.mjs` runs, **then** it exits 1 and names the row.
 2. **Given** an obligation past its due date with no filing evidence, **when** the check runs, **then** it exits 1.
 3. **Given** an obligation due exactly `finance.tax.warnDays` days ahead, **when** the check runs, **then** it is reported in the window; one day further, it is not (boundary).
 4. **Given** a calendar row for a jurisdiction with no tax pack, **when** the check runs, **then** it exits 2 and names the jurisdiction.
@@ -1612,13 +1612,13 @@ Traces to: FIN-C01, FIN-C11; `M-PWC-13` (pre-audit prevention), `M-FM-12`, `M-BD
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-accounting` | M18 (the journal format) | maintainer |
+| functional | should | `emberdoor-accounting` | M18 (the journal format) | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 2 agents and 4 skills for this department.
 2. **Given** a workpaper figure that cites a trial-balance hash different from the closed one, **when** `tax-workpaper-check.mjs` runs, **then** it exits 1.
 3. **Given** a workpaper with an empty rate cell and no configured rate table, **when** the check runs, **then** it exits 2, never 0.
-4. **Given** the output of `/foundry-accounting:prepare-tax-workpapers` on any fixture, **when** it is validated, **then** `professionalReview.required` is `true` and `reliance` is `prepared-for-professional-review`.
-5. **Given** the fixture `test/fixtures/sole-trader-year`, **when** `/foundry-accounting:personal-tax-pack` completes, **then** the index lists every record file with a hash and the workpaper states no amount of tax due.
+4. **Given** the output of `/emberdoor-accounting:prepare-tax-workpapers` on any fixture, **when** it is validated, **then** `professionalReview.required` is `true` and `reliance` is `prepared-for-professional-review`.
+5. **Given** the fixture `test/fixtures/sole-trader-year`, **when** `/emberdoor-accounting:personal-tax-pack` completes, **then** the index lists every record file with a hash and the workpaper states no amount of tax due.
 
 Traces to: FIN-C09, FIN-C12; `M-EY-13`, `M-KPMG-18`.
 
@@ -1626,7 +1626,7 @@ Traces to: FIN-C09, FIN-C12; `M-EY-13`, `M-KPMG-18`.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-accounting`; connector gate in `foundry-core` | M17; `REQ-CONS-FIN-009`, `-011` | maintainer |
+| functional | should | `emberdoor-accounting`; connector gate in `emberdoor-core` | M17; `REQ-CONS-FIN-009`, `-011` | maintainer |
 
 Receives: the closed trial balance from D2; entity and contract facts from D5; incentive facts
 from D10; deal structure questions from D7. Hands over: the tax section of a data room to D7;
@@ -1641,7 +1641,7 @@ first customer, employee or server in a new country). Configuration: `finance.ta
 
 Traces to: FIN-C03, FIN-C04, FIN-C06; `C-OECD-03`, `M-PWC-13` ("ensuring documentary evidence supports the purpose and steps of the transaction").
 
-### 6.7 D5 · Legal services (`foundry-legal`, exists)
+### 6.7 D5 · Legal services (`emberdoor-legal`, exists)
 
 **Charter.** Know what was signed, what each entity owes its registry, and where a draft departs
 from the positions the user already decided. The plugin assesses a codebase against packs today;
@@ -1661,9 +1661,9 @@ Reused: `compliance-engine`, `privacy-engineer`, `licence-analyst`, `ai-governan
 
 | Skill | Returns |
 |---|---|
-| `/foundry-legal:contract-register` | `check-result.v1` of the M30 register check and one `tracker-item.v1` per notice date inside the window |
-| `/foundry-legal:review-contract` | `review.v1`: one `finding.v1` per deviation, with the clause location and the playbook position it differs from |
-| `/foundry-legal:entity-register` | `check-result.v1` and a `workpaper.v1` statutory calendar |
+| `/emberdoor-legal:contract-register` | `check-result.v1` of the M30 register check and one `tracker-item.v1` per notice date inside the window |
+| `/emberdoor-legal:review-contract` | `review.v1`: one `finding.v1` per deviation, with the clause location and the playbook position it differs from |
+| `/emberdoor-legal:entity-register` | `check-result.v1` and a `workpaper.v1` statutory calendar |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -1674,12 +1674,12 @@ Reused: `compliance-engine`, `privacy-engineer`, `licence-analyst`, `ai-governan
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-legal` | M30 (contract and obligation registers, renewal sweep) | maintainer |
+| functional | must | `emberdoor-legal` | M30 (contract and obligation registers, renewal sweep) | maintainer |
 
 As the officer of a small company, I want each entity's registry obligations on a calendar with
 their sources, so that an annual filing is never missed because nobody was told it existed.
 
-1. **Given** an entity with no registration identifier, **when** `node plugins/foundry-legal/scripts/entity-register-check.mjs` runs, **then** it exits 1 and names the entity.
+1. **Given** an entity with no registration identifier, **when** `node plugins/emberdoor-legal/scripts/entity-register-check.mjs` runs, **then** it exits 1 and names the entity.
 2. **Given** a statutory obligation whose due date has no source, **when** the check runs, **then** it exits 1.
 3. **Given** an entity in a jurisdiction with no installed pack, **when** the check runs, **then** that entity's obligations are reported "could not measure" and the exit code is 2 (`REQ-CONS-FIN-009`).
 4. **Given** a register with one entity and every field present, **when** the check runs, **then** it exits 0 (boundary: the smallest register).
@@ -1691,10 +1691,10 @@ Traces to: FIN-D05; `M-FM-13` ("Legal sanity checks and yearly follow-up of lega
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-legal` | the five existing agents and four existing skills | maintainer |
+| functional | should | `emberdoor-legal` | the five existing agents and four existing skills | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 2 agents and 3 skills.
-2. **Given** the fixture `test/fixtures/supplier-agreement` and a playbook with a liability position, **when** `/foundry-legal:review-contract` completes, **then** the `review.v1` validates and every finding carries a clause location and a playbook topic.
+2. **Given** the fixture `test/fixtures/supplier-agreement` and a playbook with a liability position, **when** `/emberdoor-legal:review-contract` completes, **then** the `review.v1` validates and every finding carries a clause location and a playbook topic.
 3. **Given** the same fixture and no playbook, **when** the skill runs its first check, **then** the check exits 2 and no review is written.
 4. **Given** the output of the skill, **when** `claims-lint.mjs` runs on it, **then** it exits 0: the output holds no statement on validity or enforceability.
 
@@ -1702,7 +1702,7 @@ Traces to: FIN-D05; `M-FM-13` ("Legal sanity checks and yearly follow-up of lega
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-legal`; gates in `foundry-core` | M17; `REQ-CONS-FIN-002`, `-011` | maintainer |
+| functional | should | `emberdoor-legal`; gates in `emberdoor-core` | M17; `REQ-CONS-FIN-002`, `-011` | maintainer |
 
 Receives: a `signal.v1` from D4 when a new country appears; document requests from D7; vendor and
 processor facts from procurement (M29). Hands over: obligations to the calendar of D11; contract
@@ -1714,7 +1714,7 @@ Configuration: `finance.legal.playbookPath`, `finance.legal.entityRegisterPath`,
 2. **Given** a connector call that sends a document for signature or submits a registry filing, **when** the connector gate evaluates it, **then** it asks for confirmation and adds a ledger row.
 3. **Given** a contract whose notice date falls inside `finance.legal.noticeWindowDays` with no recorded decision, **when** the M30 check runs, **then** it exits 1.
 
-### 6.8 D6 · Risk and regulatory compliance (`foundry-risk`, new)
+### 6.8 D6 · Risk and regulatory compliance (`emberdoor-risk`, new)
 
 **Charter.** Keep the enterprise view of risk, the map from each obligation to a control and its
 evidence, the programme file of a project that is itself an obliged entity for financial-crime
@@ -1730,15 +1730,15 @@ FIN-E05 and, through planned milestones, FIN-E01, FIN-E03, FIN-E07.
 | `financial-crime-analyst` | A product that moves or holds customers' money needs its programme file: business risk assessment, customer risk-rating method, and a test for every screening and monitoring rule in the code | `opus` / `high` | inherits | preparer |
 | `resilience-planner` | Critical activities, their dependencies and recovery objectives must be recorded, or an exercise planned and logged | `sonnet` / `medium` | inherits | preparer |
 
-Reused: `risk-manager` (foundry-pmo) for the mechanics of the register; `compliance-engine` for
-pack controls; `sre-planner` (foundry-quality) for technical recovery.
+Reused: `risk-manager` (emberdoor-pmo) for the mechanics of the register; `compliance-engine` for
+pack controls; `sre-planner` (emberdoor-quality) for technical recovery.
 
 | Skill | Returns |
 |---|---|
-| `/foundry-risk:enterprise-risk-register` | one `risk.v1` per risk, with enterprise categories instead of delivery categories |
-| `/foundry-risk:map-obligations` | `workpaper.v1` (the map) and the engine's `compliance-check.v1` records where a pack control exists |
-| `/foundry-risk:financial-crime-file` | `workpaper.v1` with the programme file and the rule-test inventory |
-| `/foundry-risk:plan-continuity` | `plan.v1`: activities, dependencies, recovery steps, the next exercise |
+| `/emberdoor-risk:enterprise-risk-register` | one `risk.v1` per risk, with enterprise categories instead of delivery categories |
+| `/emberdoor-risk:map-obligations` | `workpaper.v1` (the map) and the engine's `compliance-check.v1` records where a pack control exists |
+| `/emberdoor-risk:financial-crime-file` | `workpaper.v1` with the programme file and the rule-test inventory |
+| `/emberdoor-risk:plan-continuity` | `plan.v1`: activities, dependencies, recovery steps, the next exercise |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -1751,13 +1751,13 @@ pack controls; `sre-planner` (foundry-quality) for technical recovery.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-risk` | M59 (risk-register lint shared with `risk.v1`); M78 (flow F35) | maintainer |
+| functional | must | `emberdoor-risk` | M59 (risk-register lint shared with `risk.v1`); M78 (flow F35) | maintainer |
 
 As the person answerable for a regulated product, I want each rule in my screening and monitoring
 code tied to a test and to the obligation it serves, so that an examiner can follow the line from
 the obligation to the running control.
 
-1. **Given** a rule inventory with twelve rules and eleven tests, **when** `node plugins/foundry-risk/scripts/fincrime-file-check.mjs` runs, **then** it exits 1 and names the untested rule.
+1. **Given** a rule inventory with twelve rules and eleven tests, **when** `node plugins/emberdoor-risk/scripts/fincrime-file-check.mjs` runs, **then** it exits 1 and names the untested rule.
 2. **Given** a profile in which `org.aml-obliged` is unset, **when** the check runs, **then** it exits 2 and names the missing fact; with the fact `false` it exits 0 and reports "not applicable".
 3. **Given** an obligation that maps to no control, **when** `obligations-map-check.mjs` runs, **then** it exits 1.
 4. **Given** a risk whose review date is the run date, **when** `risk-register-check.mjs` runs, **then** it exits 0; one day earlier it exits 1 (boundary).
@@ -1769,18 +1769,18 @@ Traces to: FIN-E01, FIN-E03, FIN-E05, FIN-E07; `M-RSM-08` (risk rating methodolo
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-risk` | `plugins/foundry-pmo/agents/risk-manager.md` (reused, not copied) | maintainer |
+| functional | should | `emberdoor-risk` | `plugins/emberdoor-pmo/agents/risk-manager.md` (reused, not copied) | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 3 agents and 4 skills for this department.
-2. **Given** the fixture `test/fixtures/payments-app`, **when** `/foundry-risk:financial-crime-file` completes, **then** the workpaper validates and `fincrime-file-check.mjs` exits 0 on it.
-3. **Given** the output of `/foundry-risk:enterprise-risk-register`, **when** each record is validated, **then** each is a valid `risk.v1` with an owner and a review date.
-4. **Given** a fixture with no critical activity declared, **when** `/foundry-risk:plan-continuity` runs its first check, **then** the check exits 2 and no plan is written.
+2. **Given** the fixture `test/fixtures/payments-app`, **when** `/emberdoor-risk:financial-crime-file` completes, **then** the workpaper validates and `fincrime-file-check.mjs` exits 0 on it.
+3. **Given** the output of `/emberdoor-risk:enterprise-risk-register`, **when** each record is validated, **then** each is a valid `risk.v1` with an owner and a review date.
+4. **Given** a fixture with no critical activity declared, **when** `/emberdoor-risk:plan-continuity` runs its first check, **then** the check exits 2 and no plan is written.
 
 #### REQ-CONS-FIN-031 · Risk: gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-risk`; gates in `foundry-core` | `REQ-CONS-FIN-002`, `-011` | maintainer |
+| functional | could | `emberdoor-risk`; gates in `emberdoor-core` | `REQ-CONS-FIN-002`, `-011` | maintainer |
 
 Receives: findings from D1; vendor facts from procurement (M29); a `signal.v1` from any department
 that meets a new obligation. Hands over: control gaps to the owning department as `handoff.v2`;
@@ -1791,10 +1791,10 @@ Configuration: `finance.risk.exerciseIntervalDays`, `finance.risk.registerPath`,
 1. **Given** a programme-file workpaper containing "no report to the authority is required", **when** `claims-lint.mjs` runs, **then** it exits 1 with act `suspicious-activity-report`.
 2. **Given** an obligation added to the map with a due date, **when** the wave closes, **then** the calendar of D11 holds the item, or a `signal.v1` to D11 is listed as undelivered.
 
-### 6.9 D7 · Deals and transactions (`foundry-deals`, new)
+### 6.9 D7 · Deals and transactions (`emberdoor-deals`, new)
 
 **Charter.** Prepare a project to be bought, sold or funded, and look hard at a small target
-before buying it. `foundry-growth` already prepares a fundraise and its data room. This
+before buying it. `emberdoor-growth` already prepares a fundraise and its data room. This
 department owns the data room as a checked artifact, the diligence review of a target's exports,
 an indicative valuation for the owner's own decision, and the arithmetic of a completion
 statement. It arranges and negotiates nothing, and it issues no valuation that anyone else may
@@ -1807,16 +1807,16 @@ FIN-C05 and FIN-D02; FIN-F03, FIN-F04, FIN-F07 and FIN-F11 exist.
 | `valuation-modeler` | The owner needs a value range for a decision of their own, with every assumption sourced or signed as their judgement | `opus` / `high` | inherits | preparer |
 | `transaction-coordinator` | The data room index, the question-and-answer log or a completion statement must be built and kept consistent | `sonnet` / `medium` | inherits | preparer |
 
-Reused: `fundraising-strategist` (foundry-growth); `licence-analyst` and `contract-analyst`
-(foundry-legal); `appsec-reviewer` (foundry-dev) for the technical workstream;
+Reused: `fundraising-strategist` (emberdoor-growth); `licence-analyst` and `contract-analyst`
+(emberdoor-legal); `appsec-reviewer` (emberdoor-dev) for the technical workstream;
 `tax-position-analyst` (D4); `treasury-analyst` (D3).
 
 | Skill | Returns |
 |---|---|
-| `/foundry-deals:build-data-room` | `workpaper.v1` index and an evidence pack |
-| `/foundry-deals:run-diligence` | `review.v1` with findings per workstream, and one `handoff.v2` per workstream delegated to another department |
-| `/foundry-deals:indicative-valuation` | `workpaper.v1` with `reliance: "internal-use-only"` |
-| `/foundry-deals:check-completion-statement` | `check-result.v1` |
+| `/emberdoor-deals:build-data-room` | `workpaper.v1` index and an evidence pack |
+| `/emberdoor-deals:run-diligence` | `review.v1` with findings per workstream, and one `handoff.v2` per workstream delegated to another department |
+| `/emberdoor-deals:indicative-valuation` | `workpaper.v1` with `reliance: "internal-use-only"` |
+| `/emberdoor-deals:check-completion-statement` | `check-result.v1` |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -1828,13 +1828,13 @@ Reused: `fundraising-strategist` (foundry-growth); `licence-analyst` and `contra
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-deals` | `plugins/foundry-growth/skills/prepare-fundraise/SKILL.md` (data room and cut list) | maintainer |
+| functional | should | `emberdoor-deals` | `plugins/emberdoor-growth/skills/prepare-fundraise/SKILL.md` (data room and cut list) | maintainer |
 
 As a founder entering a transaction, I want every item a counterparty will ask for either in the
 room with a hash or explicitly recorded as not existing, so that diligence finds no surprise that
 I could have found first.
 
-1. **Given** a request list of thirty items with twenty-nine answered, **when** `node plugins/foundry-deals/scripts/data-room-check.mjs` runs, **then** it exits 1 and names the open item.
+1. **Given** a request list of thirty items with twenty-nine answered, **when** `node plugins/emberdoor-deals/scripts/data-room-check.mjs` runs, **then** it exits 1 and names the open item.
 2. **Given** an item answered "none exists" with no name, **when** the check runs, **then** it exits 1.
 3. **Given** a document changed after indexing, **when** the check runs, **then** it exits 1 and names the document.
 4. **Given** a completion statement whose net debt line includes an item absent from the definitions file, **when** `completion-statement-check.mjs` runs, **then** it exits 1.
@@ -1849,18 +1849,18 @@ Traces to: FIN-F02, FIN-F03, FIN-F14, FIN-C05, FIN-D02; `M-RSM-11`, `M-EY-16`, `
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-deals` | — | maintainer |
+| functional | should | `emberdoor-deals` | — | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 3 agents and 4 skills.
-2. **Given** the fixture `test/fixtures/small-target` (ledger, contracts and repository exports with three seeded defects), **when** `/foundry-deals:run-diligence` completes, **then** the `review.v1` validates and each of the three defects appears as a finding with a document reference.
+2. **Given** the fixture `test/fixtures/small-target` (ledger, contracts and repository exports with three seeded defects), **when** `/emberdoor-deals:run-diligence` completes, **then** the `review.v1` validates and each of the three defects appears as a finding with a document reference.
 3. **Given** the same fixture, **when** the skill completes, **then** a `handoff.v2` addressed to `licence-analyst` exists for the licence workstream.
-4. **Given** a fixture with no request list, **when** `/foundry-deals:build-data-room` runs its first check, **then** the check exits 2.
+4. **Given** a fixture with no request list, **when** `/emberdoor-deals:build-data-room` runs its first check, **then** the check exits 2.
 
 #### REQ-CONS-FIN-034 · Deals: valuation boundary, gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-deals`; gates in `foundry-core` | `REQ-CONS-FIN-002`, `-004`, `-005` | maintainer |
+| functional | should | `emberdoor-deals`; gates in `emberdoor-core` | `REQ-CONS-FIN-002`, `-004`, `-005` | maintainer |
 
 Source of authority for the boundary: the valuation standards treat the scope of work, the bases
 of value and reporting as requirements of every assignment (`C-IVSC-01`), and firms sell
@@ -1875,11 +1875,11 @@ the valuation range to `business-case-analyst` and `decision-steward`. Configura
 3. **Given** a workbook whose result is one figure, **when** `valuation-workbook-check.mjs` runs, **then** it exits 1; with a low and a high value it exits 0 (boundary).
 4. **Given** a workbook text containing "fair value of the company is", **when** `claims-lint.mjs` runs, **then** it exits 1 with act `valuation-for-reliance`.
 
-### 6.10 D8 · Forensic and integrity (`foundry-risk`, new)
+### 6.10 D8 · Forensic and integrity (`emberdoor-risk`, new)
 
 **Charter.** When something may have gone wrong with money or records, keep what was alleged,
 what was collected and what was found apart, and keep the evidence intact. Digital forensics on
-systems belongs to `foundry-security` (M39); speak-up handling and anti-bribery controls are
+systems belongs to `emberdoor-security` (M39); speak-up handling and anti-bribery controls are
 planned by M61 and M78. This department owns the investigation file and the fraud risk
 assessment. Conclusions on liability, and any `expert-testimony`, belong to counsel and to a
 named expert. Covers FIN-G01; FIN-G02, FIN-G04 and FIN-G05 are planned.
@@ -1888,13 +1888,13 @@ named expert. Covers FIN-G01; FIN-G02, FIN-G04 and FIN-G05 are planned.
 |---|---|---|---|---|
 | `investigation-analyst` | An allegation or an anomaly needs a fact-finding file, and each finding must survive an attempt to refute it before it is recorded | `opus` / `xhigh` | inherits; `disallowedTools: Write, Edit, NotebookEdit` | reviewer |
 
-Reused: `evidence-grader` (foundry-business), `evidence-verifier` (foundry-research),
-`privacy-engineer` (foundry-legal) because an investigation processes personal data.
+Reused: `evidence-grader` (emberdoor-business), `evidence-verifier` (emberdoor-research),
+`privacy-engineer` (emberdoor-legal) because an investigation processes personal data.
 
 | Skill | Returns |
 |---|---|
-| `/foundry-risk:open-investigation-file` | `workpaper.v1`: the allegation as stated, the scope, the custodians, the preservation list |
-| `/foundry-risk:assess-fraud-risk` | one `risk.v1` per scheme, each tied to the control that would prevent or detect it |
+| `/emberdoor-risk:open-investigation-file` | `workpaper.v1`: the allegation as stated, the scope, the custodians, the preservation list |
+| `/emberdoor-risk:assess-fraud-risk` | one `risk.v1` per scheme, each tied to the control that would prevent or detect it |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -1905,9 +1905,9 @@ Reused: `evidence-grader` (foundry-business), `evidence-verifier` (foundry-resea
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-risk` | new; M39 plans an evidence-preservation preflight on incident runbooks and defines no evidence log | maintainer |
+| functional | could | `emberdoor-risk` | new; M39 plans an evidence-preservation preflight on incident runbooks and defines no evidence log | maintainer |
 
-1. **Given** an evidence log in which line 7's link does not match line 6, **when** `node plugins/foundry-risk/scripts/evidence-log-check.mjs` runs, **then** it exits 1 and names line 7.
+1. **Given** an evidence log in which line 7's link does not match line 6, **when** `node plugins/emberdoor-risk/scripts/evidence-log-check.mjs` runs, **then** it exits 1 and names line 7.
 2. **Given** an evidence file modified after collection, **when** the check runs, **then** it exits 1 and names the file.
 3. **Given** a finding with no evidence identifier, **when** `investigation-file-check.mjs` runs, **then** it exits 1.
 4. **Given** a log with one line and a matching file, **when** the check runs, **then** it exits 0 (boundary).
@@ -1918,28 +1918,28 @@ Traces to: FIN-G01; `M-PWC-06` ("Determine facts quickly and accurately"), `M-GT
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-risk` | — | maintainer |
+| functional | could | `emberdoor-risk` | — | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 1 agent and 2 skills for this department.
 2. **Given** the fixture `test/fixtures/duplicate-payments` (a ledger with two seeded duplicate payments and one look-alike that is legitimate), **when** `investigation-analyst` completes, **then** its `review.v1` holds two findings and records the look-alike as examined and refuted.
-3. **Given** the output of `/foundry-risk:assess-fraud-risk`, **when** each record is validated, **then** each `risk.v1` names a control or states that none exists.
+3. **Given** the output of `/emberdoor-risk:assess-fraud-risk`, **when** each record is validated, **then** each `risk.v1` names a control or states that none exists.
 
 #### REQ-CONS-FIN-037 · Forensic: gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-risk`; gates in `foundry-core` | the protected-path gate (`hooks/guard-write.mjs`) | maintainer |
+| functional | could | `emberdoor-risk`; gates in `emberdoor-core` | the protected-path gate (`hooks/guard-write.mjs`) | maintainer |
 
 Receives: anomalies from D2 (unmatched items), D1 (control exceptions) and the speak-up flow
-(M78). Hands over: control weaknesses to D6; system evidence requests to `foundry-security`;
+(M78). Hands over: control weaknesses to D6; system evidence requests to `emberdoor-security`;
 a `signal.v1` to `privacy-engineer` when the file holds personal data. Configuration:
 `finance.forensic.filePath`.
 
 1. **Given** a write to a file under `finance.forensic.filePath` by an agent other than the one named in the mandate, **when** the protected-path gate evaluates it, **then** it asks.
-2. **Given** an investigation workpaper containing "committed fraud" as Foundry's statement about a named person, **when** `claims-lint.mjs` runs, **then** it exits 1.
+2. **Given** an investigation workpaper containing "committed fraud" as Emberdoor's statement about a named person, **when** `claims-lint.mjs` runs, **then** it exits 1.
 3. **Given** an investigation file opened with personal data in scope, **when** the wave closes, **then** a `signal.v1` addressed to `privacy-engineer` exists.
 
-### 6.11 D9 · Actuarial and quantitative models (`foundry-risk`, new)
+### 6.11 D9 · Actuarial and quantitative models (`emberdoor-risk`, new)
 
 **Charter.** A model that prices, reserves, scores or values is code, and its numbers are only as
 good as its assumptions and its reproducibility. This department reviews a model's
@@ -1952,12 +1952,12 @@ FIN-E04.
 |---|---|---|---|---|
 | `quantitative-model-reviewer` | A pricing, reserving, credit, capital or valuation model must be re-performed and challenged by someone who did not build it | `opus` / `xhigh` | inherits; `disallowedTools: Write, Edit, NotebookEdit` | reviewer |
 
-Reused: `model-evaluator` and `data-analyst` (foundry-data); `business-case-analyst`.
+Reused: `model-evaluator` and `data-analyst` (emberdoor-data); `business-case-analyst`.
 
 | Skill | Returns |
 |---|---|
-| `/foundry-risk:review-quant-model` | `review.v1`: reproduction result, challenged assumptions, sensitivity, stated limits |
-| `/foundry-risk:register-assumptions` | `check-result.v1` and a `workpaper.v1` assumptions register |
+| `/emberdoor-risk:review-quant-model` | `review.v1`: reproduction result, challenged assumptions, sensitivity, stated limits |
+| `/emberdoor-risk:register-assumptions` | `check-result.v1` and a `workpaper.v1` assumptions register |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -1968,9 +1968,9 @@ Reused: `model-evaluator` and `data-analyst` (foundry-data); `business-case-anal
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-risk` | `foundry-data` reproducibility practice | maintainer |
+| functional | could | `emberdoor-risk` | `emberdoor-data` reproducibility practice | maintainer |
 
-1. **Given** an assumption with a value and no source or owner, **when** `node plugins/foundry-risk/scripts/assumptions-register-check.mjs` runs, **then** it exits 1.
+1. **Given** an assumption with a value and no source or owner, **when** `node plugins/emberdoor-risk/scripts/assumptions-register-check.mjs` runs, **then** it exits 1.
 2. **Given** a model run twice with the recorded seed and inputs, **when** `model-repro-check.mjs` compares the outputs, **then** it exits 0 if the hashes are equal and 1 if they differ.
 3. **Given** a model with no recorded seed, **when** the check runs, **then** it exits 2.
 4. **Given** an assumption whose review date is the run date, **when** the register check runs, **then** it exits 0; one day earlier it exits 1 (boundary).
@@ -1981,25 +1981,25 @@ Traces to: FIN-H01, FIN-E04; `A-MILL-05` ("Model review and adjustment", "Regula
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-risk` | — | maintainer |
+| functional | could | `emberdoor-risk` | — | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 1 agent and 2 skills for this department.
-2. **Given** the fixture `test/fixtures/reserving-model` with one seeded formula error, **when** `/foundry-risk:review-quant-model` completes, **then** the `review.v1` validates and holds a finding that locates the error.
+2. **Given** the fixture `test/fixtures/reserving-model` with one seeded formula error, **when** `/emberdoor-risk:review-quant-model` completes, **then** the `review.v1` validates and holds a finding that locates the error.
 3. **Given** a review of a workpaper produced by the same agent, **when** `separation-check.mjs` runs, **then** it exits 1.
 
 #### REQ-CONS-FIN-040 · Models: gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-risk`; gates in `foundry-core` | `REQ-CONS-FIN-002`, `-011` | maintainer |
+| functional | could | `emberdoor-risk`; gates in `emberdoor-core` | `REQ-CONS-FIN-002`, `-011` | maintainer |
 
-Receives: models from `foundry-data`, from D7 (valuation workbooks) and from D3. Hands over:
+Receives: models from `emberdoor-data`, from D7 (valuation workbooks) and from D3. Hands over:
 findings to the model's author as `handoff.v2`; a model's limits to D6 as risks.
 
 1. **Given** a model review containing "the reserves are adequate", **when** `claims-lint.mjs` runs, **then** it exits 1 with act `actuarial-opinion`.
 2. **Given** a `review.v1` with a finding at or above `finance.assurance.escalateAt`, **when** the wave closes, **then** a `handoff.v2` to the model's author exists.
 
-### 6.12 D10 · Grants and public funding (`foundry-economics`, exists)
+### 6.12 D10 · Grants and public funding (`emberdoor-economics`, exists)
 
 **Charter.** Decide with evidence whether a call fits, and claim only costs that the call's own
 rules and the project's own records support. `funding-analyst` already states the principles and
@@ -2015,8 +2015,8 @@ auditor sends a request list.
 
 | Skill | Returns |
 |---|---|
-| `/foundry-economics:screen-funding-call` | `workpaper.v1`: each eligibility criterion quoted with its source, the project fact, and `met`, `not-met` or `undetermined`; no overall conclusion |
-| `/foundry-economics:grant-cost-statement` | `workpaper.v1` and an evidence pack for the period |
+| `/emberdoor-economics:screen-funding-call` | `workpaper.v1`: each eligibility criterion quoted with its source, the project fact, and `met`, `not-met` or `undetermined`; no overall conclusion |
+| `/emberdoor-economics:grant-cost-statement` | `workpaper.v1` and an evidence pack for the period |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -2028,12 +2028,12 @@ auditor sends a request list.
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-economics` | `plugins/foundry-economics/agents/funding-analyst.md` | maintainer |
+| functional | must | `emberdoor-economics` | `plugins/emberdoor-economics/agents/funding-analyst.md` | maintainer |
 
 As the lead of a funded project, I want every claimed cost tied to a ledger entry, a document and
 a rule of the call, so that a grant audit finds nothing I did not already check.
 
-1. **Given** a rules file in which a ceiling has no source, **when** `node plugins/foundry-economics/scripts/call-rules-check.mjs` runs, **then** it exits 1.
+1. **Given** a rules file in which a ceiling has no source, **when** `node plugins/emberdoor-economics/scripts/call-rules-check.mjs` runs, **then** it exits 1.
 2. **Given** a timesheet with more hours on a day than the configured capacity, **when** `timesheet-check.mjs` runs, **then** it exits 1; with hours equal to the capacity it exits 0 (boundary).
 3. **Given** a timesheet approved by the person it belongs to, **when** the check runs, **then** it exits 1.
 4. **Given** a cost line in a category the rules file marks ineligible, **when** `cost-statement-check.mjs` runs, **then** it exits 1 and names the line.
@@ -2045,17 +2045,17 @@ Traces to: FIN-I01, FIN-C08; `M-FM-11`, `M-RSM-14` (documentation list), `B-ANDE
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-economics` | — | maintainer |
+| functional | should | `emberdoor-economics` | — | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 1 agent and 2 skills for this department.
-2. **Given** the fixture `test/fixtures/funded-project-q1`, **when** `/foundry-economics:grant-cost-statement` completes, **then** the workpaper validates and all three checks exit 0 on its inputs.
-3. **Given** the output of `/foundry-economics:screen-funding-call`, **when** `claims-lint.mjs` and `dated-values-check.mjs` run on it, **then** both exit 0: it holds no statement that the project is eligible and no unsourced value.
+2. **Given** the fixture `test/fixtures/funded-project-q1`, **when** `/emberdoor-economics:grant-cost-statement` completes, **then** the workpaper validates and all three checks exit 0 on its inputs.
+3. **Given** the output of `/emberdoor-economics:screen-funding-call`, **when** `claims-lint.mjs` and `dated-values-check.mjs` run on it, **then** both exit 0: it holds no statement that the project is eligible and no unsourced value.
 
 #### REQ-CONS-FIN-043 · Grants: gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-economics`; connector gate in `foundry-core` | M17; `REQ-CONS-FIN-011` | maintainer |
+| functional | could | `emberdoor-economics`; connector gate in `emberdoor-core` | M17; `REQ-CONS-FIN-011` | maintainer |
 
 Receives: ledger entries from D2; the repository's own history as activity evidence. Hands over:
 reporting dates to D11; the incentive facts to D4; the request list of a grant audit to D1.
@@ -2065,7 +2065,7 @@ Configuration: `finance.grants.rulesPath`, `finance.grants.dailyCapacityHours`,
 1. **Given** a connector call that submits a claim or a report to a funder's portal, **when** the connector gate evaluates it, **then** it asks for confirmation and adds a ledger row.
 2. **Given** a rules file whose `expires` has passed, **when** a cost-statement check loads it, **then** the status is `fail` and the exit code is 1.
 
-### 6.13 D11 · Managed compliance (`foundry-business`, exists)
+### 6.13 D11 · Managed compliance (`emberdoor-business`, exists)
 
 **Charter.** A firm's managed service is somebody else running the recurring work. For one
 person it is one calendar that every department feeds and one pack per period that shows what
@@ -2076,13 +2076,13 @@ FIN-J01.
 |---|---|---|---|---|
 | `compliance-calendar-operator` | The departments' calendars must be merged and swept, and due items turned into tracker items | `haiku` / `low` | inherits | preparer |
 
-Reused: `decision-steward` and `evidence-grader` (foundry-business); `tracker-operator`
-(foundry-pmo).
+Reused: `decision-steward` and `evidence-grader` (emberdoor-business); `tracker-operator`
+(emberdoor-pmo).
 
 | Skill | Returns |
 |---|---|
-| `/foundry-business:sweep-obligations` | `check-result.v1` and one `tracker-item.v1` per item due inside the window |
-| `/foundry-business:period-compliance-pack` | an evidence pack and a `workpaper.v1` summary: due, evidenced, open |
+| `/emberdoor-business:sweep-obligations` | `check-result.v1` and one `tracker-item.v1` per item due inside the window |
+| `/emberdoor-business:period-compliance-pack` | an evidence pack and a `workpaper.v1` summary: due, evidenced, open |
 
 | Check | Exits 1 when | Exits 2 when |
 |---|---|---|
@@ -2092,13 +2092,13 @@ Reused: `decision-steward` and `evidence-grader` (foundry-business); `tracker-op
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | must | `foundry-business` | `scripts/review-due.mjs` (the sweep shape); M29, M30 and M76 sweeps | maintainer |
+| functional | must | `emberdoor-business` | `scripts/review-due.mjs` (the sweep shape); M29, M30 and M76 sweeps | maintainer |
 
 As a person running a project alone, I want one list of everything that falls due, from tax to
 registry to contract notices to grant reports, so that no obligation depends on my remembering
 which department owns it.
 
-1. **Given** calendars from D4, D5 and D10 and the vendor renewals of M29, **when** `node plugins/foundry-business/scripts/obligations-calendar-check.mjs` runs, **then** it prints one merged list ordered by due date and exits 0 when nothing is overdue.
+1. **Given** calendars from D4, D5 and D10 and the vendor renewals of M29, **when** `node plugins/emberdoor-business/scripts/obligations-calendar-check.mjs` runs, **then** it prints one merged list ordered by due date and exits 0 when nothing is overdue.
 2. **Given** an item past due with no evidence path, **when** the check runs, **then** it exits 1 and names the item and its department.
 3. **Given** the same obligation listed by two departments with different dates, **when** the check runs, **then** it exits 1 and names both rows.
 4. **Given** an enabled department whose calendar file is missing, **when** the check runs, **then** it exits 2 and never reports that department as clean.
@@ -2110,17 +2110,17 @@ Traces to: FIN-J01; `M-PWC-11`, `M-KPMG-20`, `M-EY-08`, `B-GTBHARAT-03` (a compl
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | should | `foundry-business` | the three existing agents and four existing skills | maintainer |
+| functional | should | `emberdoor-business` | the three existing agents and four existing skills | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 1 agent and 2 skills.
-2. **Given** a fixture with three items inside the window, **when** `/foundry-business:sweep-obligations` completes, **then** exactly three `tracker-item.v1` records validate.
-3. **Given** the summary written by `/foundry-business:period-compliance-pack`, **when** `claims-lint.mjs` runs on it, **then** it exits 0.
+2. **Given** a fixture with three items inside the window, **when** `/emberdoor-business:sweep-obligations` completes, **then** exactly three `tracker-item.v1` records validate.
+3. **Given** the summary written by `/emberdoor-business:period-compliance-pack`, **when** `claims-lint.mjs` runs on it, **then** it exits 0.
 
 #### REQ-CONS-FIN-046 · Managed compliance: gates and communication
 
 | Kind | Priority | Host | Extends | Owner |
 |---|---|---|---|---|
-| functional | could | `foundry-business` (`hooks/hooks.json`, a `SessionStart` reminder) | ROADMAP §9 defers unattended scheduling (Q7) | maintainer |
+| functional | could | `emberdoor-business` (`hooks/hooks.json`, a `SessionStart` reminder) | ROADMAP §9 defers unattended scheduling (Q7) | maintainer |
 
 Receives: dated obligations from every department, read from their registers and never written
 by this department. Hands over: tracker items to `tracker-operator`; overdue items to
@@ -2137,7 +2137,7 @@ advisory, reads files only and blocks nothing. Nothing runs when no session is o
 
 Three contracts carry every exchange (`REQ-CONS-FIN-011`): `handoff.v2` for a request,
 `signal.v1` for an observation, `workpaper.v1` (referenced by path and hash) for shared evidence.
-A person outside Foundry (the adviser, the examiner, the counterparty) appears in each flow at
+A person outside Emberdoor (the adviser, the examiner, the counterparty) appears in each flow at
 the point where a reserved act begins; the flow stops there and records the hand-over.
 
 ### 7.1 Scenario A: a solo founder's SaaS gets its first paying customers in another country
@@ -2166,7 +2166,7 @@ the point where a reserved act begins; the flow stops there and records the hand
           |                 |
           v                 v
    HUMAN: tax adviser reviews the workpapers and files, or the taxpayer files; the connector gate
-   asks before any submission and records it (Tier 2). Foundry records the reviewer's name and
+   asks before any submission and records it (Tier 2). Emberdoor records the reviewer's name and
    statement; it files nothing on its own.
 ```
 
@@ -2249,7 +2249,7 @@ reach `privacy-engineer`; no mechanism does that yet (rule B12 of §8.2, Q8).
 `treasury-analyst` builds the weekly forecast; the check reports the first negative week as a
 signal, not as a failure. The signal goes to `decision-steward` and to D7. `treasury-analyst`
 prepares the creditor register (no ranking without a source) and a question list for an
-insolvency professional, as a workpaper with `reservedAct: "insolvency-appointment"`. Foundry
+insolvency professional, as a workpaper with `reservedAct: "insolvency-appointment"`. Emberdoor
 states the dates and the amounts. It does not state whether the entity is insolvent, which
 creditor ranks first, or what the directors must do.
 
@@ -2262,10 +2262,10 @@ creditor ranks first, or what the directors must do.
 | D4, D5, D6, D10, D1 | D11 Managed compliance | register read by D11 | dated obligations |
 | every department | D1 Assurance | `workpaper.v1` by hash | work to be examined |
 | D1 Assurance | the producing department | `handoff.v2` | findings |
-| D1 Assurance | `foundry-standards` (M72) | `signal.v1` | management-review inputs |
+| D1 Assurance | `emberdoor-standards` (M72) | `signal.v1` | management-review inputs |
 | D3 Finance | D7 Deals, `decision-steward` | `signal.v1` | the first negative week |
 | D7 Deals | D2, D4, D5, `licence-analyst`, `appsec-reviewer` | `handoff.v2` | one workstream of a request list |
-| D8 Forensic | D6 Risk, `foundry-security`, `privacy-engineer` | `handoff.v2`, `signal.v1` | control weaknesses, system evidence requests, personal data in scope |
+| D8 Forensic | D6 Risk, `emberdoor-security`, `privacy-engineer` | `handoff.v2`, `signal.v1` | control weaknesses, system evidence requests, personal data in scope |
 | D9 Models | the model's author, D6 Risk | `handoff.v2`, `risk.v1` | findings, model limits |
 | D10 Grants | D4 Tax, D1 Assurance | `signal.v1`, `handoff.v2` | incentive facts, a grant auditor's request list |
 | D6 Risk | `decision-steward` (M32 board pack) | `risk.v1` | the top risks |
@@ -2275,7 +2275,7 @@ creditor ranks first, or what the directors must do.
 
 ## 8. Boundaries
 
-This slice is the most regulated of the consulting research. The section states what Foundry may
+This slice is the most regulated of the consulting research. The section states what Emberdoor may
 prepare, what it must never claim, where each statement comes from, and which mechanism enforces
 it. A rule with no mechanism is listed as such.
 
@@ -2285,7 +2285,7 @@ it. A rule with no mechanism is listed as such.
 professional's, and it is not a statement of the law of any country unless the row names one.
 Every entry with `jurisdiction: null` is a design classification.
 
-| Act | Evidence read today | Foundry may prepare | Foundry must never claim (examples of gated phrases) | Reviewer the user names |
+| Act | Evidence read today | Emberdoor may prepare | Emberdoor must never claim (examples of gated phrases) | Reviewer the user names |
 |---|---|---|---|---|
 | `audit-opinion` | Deloitte: the objective is "to attest or to express an opinion as to whether the financial statements give a true and fair view" (`M-DEL-02`). KPMG US: partners are "licensed CPAs" (`C-CAR-KPMG-02`). In Japan the audit entity is a separate firm from tax and advisory (`B-TAIYO-02`). | the request-list file, tie-outs, reconciliations, an evidence pack with hashes | "in our opinion"; "true and fair view"; "present fairly"; "audited"; "we have audited" | the auditor appointed by the entity |
 | `assurance-report` | AICPA: SOC is "a suite of service offerings CPAs may provide"; a report is "issued by a licensed, independent CPA" (`C-AICPA-01`, `C-AICPA-03`). IAASB: the sustainability assurance standard is "designed for use by both professional accountants and non-accountant assurance practitioners" (`C-IAASB-04`), so who may assure differs by subject and country. | readiness evidence, a gap list per control, the system description draft | "reasonable assurance"; "limited assurance"; "SOC 2 compliant"; "certified"; "attested" | the assurance practitioner |
@@ -2308,11 +2308,11 @@ Every entry with `jurisdiction: null` is a design classification.
 
 | # | Rule | Mechanism | Requirement |
 |---|---|---|---|
-| B1 | A department output never asserts compliance, correctness or a professional opinion as Foundry's own conclusion. It states what was checked, against what, with which evidence, and what was not checked. | the claims hook and the claims lint, reading the register's phrase list | `REQ-CONS-FIN-002` |
+| B1 | A department output never asserts compliance, correctness or a professional opinion as Emberdoor's own conclusion. It states what was checked, against what, with which evidence, and what was not checked. | the claims hook and the claims lint, reading the register's phrase list | `REQ-CONS-FIN-002` |
 | B2 | Absence of evidence is reported as "could not measure" or `undetermined`, never as clean. | three exit codes on every check; exit 2 is never folded into 0 | ROADMAP §2.3; every check table of §6 |
 | B3 | No rate, threshold, deadline, retention period or legal citation appears without a dated source that has not expired. | the dated-values check; rate cells that stay empty without a configured table | `REQ-CONS-FIN-003` |
 | B4 | A work product that touches a reserved act, or that anyone other than the user will read, carries `professionalReview.required: true`. | cross-field validation of `workpaper.v1` before it reaches the blackboard | `REQ-CONS-FIN-004`, `-005` |
-| B5 | A professional's words appear only as a quotation in `reviewerStatement`, with the reviewer's name and the date, supplied by the user. Foundry never generates them and never infers that a review took place. | validation of the review block; the claims lint's single allowed location | `REQ-CONS-FIN-002`, `-004` |
+| B5 | A professional's words appear only as a quotation in `reviewerStatement`, with the reviewer's name and the date, supplied by the user. Emberdoor never generates them and never infers that a review took place. | validation of the review block; the claims lint's single allowed location | `REQ-CONS-FIN-002`, `-004` |
 | B6 | No work without a stated jurisdiction, and no fallback to another jurisdiction's rules. | the mandate check; the pack loader's not-covered result | `REQ-CONS-FIN-005`, `-009` |
 | B7 | Nothing is filed, submitted, sent for signature, paid or posted to a system of record without the user's confirmation, and each such action leaves a ledger row. | the connector gate, Tier 2 (M17) | `REQ-CONS-FIN-019`, `-025`, `-028`, `-043` |
 | B8 | The agent that examines a work product did not prepare it and cannot edit it. | the separation check; `disallowedTools` on reviewer agents | `REQ-CONS-FIN-007` |
@@ -2320,7 +2320,7 @@ Every entry with `jurisdiction: null` is a design classification.
 | B10 | Accounting, auditing, valuation and other standards are cited by identifier and paraphrased; their text is not reproduced beyond the quotation limit. | the policy-pointer check; ROADMAP §2.6 rule 2 | `REQ-CONS-FIN-017` |
 | B11 | A figure computed from the user's records is marked computed, with the hash of its input, so that it is never mistaken for a statutory value. | the `[computed]` marker read by the dated-values check | `REQ-CONS-FIN-003` criterion 4 |
 | B12 | Records of an investigation, a payroll, a timesheet or a customer file hold personal data; the department that opens them tells `privacy-engineer`. | `signal.v1` at wave close | `REQ-CONS-FIN-037` criterion 3; **no mechanism yet** for D2, D10 and D7 (Q8) |
-| B13 | Foundry does not decide whether the user needs a professional. It states which act a work product approaches and who performs that act. | the `reservedAct` field and the reviewer role of the register | `REQ-CONS-FIN-001`, `-004` |
+| B13 | Emberdoor does not decide whether the user needs a professional. It states which act a work product approaches and who performs that act. | the `reservedAct` field and the reviewer role of the register | `REQ-CONS-FIN-001`, `-004` |
 
 ### 8.3 What a reliance statement says
 
@@ -2359,7 +2359,7 @@ the most sensitive records a project holds. Three existing rules apply unchanged
 the machine (Tier 0 is repository files and deterministic checks, ROADMAP §2.6 rule 4); a live
 read of a system of record is Tier 1 and needs a connector the user configured; credentials for
 banks, tax portals and registries are never written to the repository
-(`plugins/foundry-dev/skills/secret-hygiene/SKILL.md`). No department of §6 stores a credential,
+(`plugins/emberdoor-dev/skills/secret-hygiene/SKILL.md`). No department of §6 stores a credential,
 and no check of §6 uses the network.
 
 ---
@@ -2399,37 +2399,37 @@ states the one task for which no existing agent fits, and a signal that a comman
 
 **The signal.** For every agent: the number of validated artifacts on the blackboard whose
 `producedBy` equals the agent's name and whose `schema` is the contract in the table, inside the
-configured window, on the blackboard and under `.foundry/workpapers/`. `review.v1`, `risk.v1`,
+configured window, on the blackboard and under `.emberdoor/workpapers/`. `review.v1`, `risk.v1`,
 `plan.v1` and `tracker-item.v1` carry `producedBy` today (`grep -c '"producedBy"'` on each
 schema returns 2); `workpaper.v1` is specified with it (`REQ-CONS-FIN-004`). The count is produced by
-`node plugins/foundry-business/scripts/fleet-usage.mjs --report` (`REQ-CONS-FIN-008`), and until
-that script exists by `grep -l '"producedBy": "<agent>"' .foundry/blackboard/*/*.json | wc -l`.
+`node plugins/emberdoor-business/scripts/fleet-usage.mjs --report` (`REQ-CONS-FIN-008`), and until
+that script exists by `grep -l '"producedBy": "<agent>"' .emberdoor/blackboard/*/*.json | wc -l`.
 An agent with zero artifacts for the configured number of windows is a candidate for removal or
 for merging into the agent in the last column; the maintainer decides (Q6).
 
 | # | Agent | Dept | Host | Role | The task it is the only fit for | Contract counted | Nearest existing agent, and why it does not cover the task |
 |---|---|---|---|---|---|---|---|
-| R01 | `internal-audit-analyst` | D1 | foundry-assurance | reviewer | Examining another department's work against a named criterion without having produced it | `review.v1` | `compliance-engine` assesses a codebase against pack controls, not a process or a workpaper |
-| R02 | `controls-tester` | D1 | foundry-assurance | reviewer | Re-performing one control for a period and recording the sample | `review.v1` | `evidence-grader` grades a piece of evidence; it draws no sample |
-| R03 | `audit-file-preparer` | D1 | foundry-assurance | preparer | Turning a third party's request list into a hashed, indexed file | `workpaper.v1` | none works from an external request list |
-| R04 | `ledger-preparer` | D2 | foundry-accounting | preparer | Turning a bank or sales export into proposed entries and a reconciliation | `workpaper.v1` | `cost-engineer` tracks budget consumption, not ledger entries |
-| R05 | `close-controller` | D2 | foundry-accounting | preparer | Running the close in order and stopping at the first failed check | `workpaper.v1` | none owns the order of a period close |
-| R06 | `statements-preparer` | D2 | foundry-accounting | preparer | Mapping a closed trial balance to a statements layout | `workpaper.v1` | `business-case-analyst` projects a P&L; it does not report an actual period |
-| R07 | `treasury-analyst` | D3 | foundry-economics | preparer | The weekly cash basis: position, forecast, runway, creditors | `workpaper.v1` | `business-case-analyst` works on multi-year cash flow, `finops-analyst` on cloud spend |
-| R08 | `tax-compliance-preparer` | D4 | foundry-accounting | preparer | The tax calendar and return workpapers under an installed pack | `workpaper.v1` | `compliance-engine` evaluates pack controls and is read-only |
-| R09 | `tax-position-analyst` | D4 | foundry-accounting | preparer | A position memo with facts, a sourced authority pointer, uncertainty and the adviser's questions | `workpaper.v1` | `funding-analyst` covers incentive principles only |
-| R10 | `contract-analyst` | D5 | foundry-legal | reviewer | Comparing a contract with the user's playbook and extracting its dates | `review.v1` | `licence-analyst` reads software licences; `privacy-engineer` reads data flows |
-| R11 | `entity-records-preparer` | D5 | foundry-legal | preparer | The entity register, the statutory calendar and drafts of minutes | `workpaper.v1` | none keeps entity records |
-| R12 | `obligations-analyst` | D6 | foundry-risk | preparer | Mapping each obligation to a control, an owner and evidence | `workpaper.v1` | `compliance-engine` starts from a pack; this starts from the organisation's own obligations |
-| R13 | `financial-crime-analyst` | D6 | foundry-risk | preparer | The programme file of a regulated product, with a test per rule | `workpaper.v1` | `appsec-reviewer` reviews code security, not screening and monitoring logic |
-| R14 | `resilience-planner` | D6 | foundry-risk | preparer | Business activities, dependencies, recovery objectives and exercises | `plan.v1` | `sre-planner` plans service reliability, not business continuity |
-| R15 | `diligence-analyst` | D7 | foundry-deals | reviewer | Running a request list against a target's records and tying each red flag to a document | `review.v1` | `fundraising-strategist` rehearses diligence on one's own project |
-| R16 | `valuation-modeler` | D7 | foundry-deals | preparer | A value range for the owner's own decision with sourced or signed assumptions | `workpaper.v1` | `business-case-analyst` values a project decision, not an entity |
-| R17 | `transaction-coordinator` | D7 | foundry-deals | preparer | The data room index, the question log and the completion arithmetic | `workpaper.v1` | none keeps a transaction's records consistent |
-| R18 | `investigation-analyst` | D8 | foundry-risk | reviewer | A fact-finding file in which each finding survived an attempt to refute it | `review.v1` | `evidence-verifier` verifies one published claim; it keeps no evidence log |
-| R19 | `quantitative-model-reviewer` | D9 | foundry-risk | reviewer | Re-performing and challenging a financial or actuarial model built by someone else | `review.v1` | `model-evaluator` evaluates a trained machine-learning model |
-| R20 | `grant-reporting-preparer` | D10 | foundry-economics | preparer | The periodic cost statement under a call's rules file | `workpaper.v1` | `funding-analyst` advises on structure and holds no period |
-| R21 | `compliance-calendar-operator` | D11 | foundry-business | preparer | Merging every department's dated obligations and sweeping them | `tracker-item.v1` | `decision-steward` sweeps decisions due for review |
+| R01 | `internal-audit-analyst` | D1 | emberdoor-assurance | reviewer | Examining another department's work against a named criterion without having produced it | `review.v1` | `compliance-engine` assesses a codebase against pack controls, not a process or a workpaper |
+| R02 | `controls-tester` | D1 | emberdoor-assurance | reviewer | Re-performing one control for a period and recording the sample | `review.v1` | `evidence-grader` grades a piece of evidence; it draws no sample |
+| R03 | `audit-file-preparer` | D1 | emberdoor-assurance | preparer | Turning a third party's request list into a hashed, indexed file | `workpaper.v1` | none works from an external request list |
+| R04 | `ledger-preparer` | D2 | emberdoor-accounting | preparer | Turning a bank or sales export into proposed entries and a reconciliation | `workpaper.v1` | `cost-engineer` tracks budget consumption, not ledger entries |
+| R05 | `close-controller` | D2 | emberdoor-accounting | preparer | Running the close in order and stopping at the first failed check | `workpaper.v1` | none owns the order of a period close |
+| R06 | `statements-preparer` | D2 | emberdoor-accounting | preparer | Mapping a closed trial balance to a statements layout | `workpaper.v1` | `business-case-analyst` projects a P&L; it does not report an actual period |
+| R07 | `treasury-analyst` | D3 | emberdoor-economics | preparer | The weekly cash basis: position, forecast, runway, creditors | `workpaper.v1` | `business-case-analyst` works on multi-year cash flow, `finops-analyst` on cloud spend |
+| R08 | `tax-compliance-preparer` | D4 | emberdoor-accounting | preparer | The tax calendar and return workpapers under an installed pack | `workpaper.v1` | `compliance-engine` evaluates pack controls and is read-only |
+| R09 | `tax-position-analyst` | D4 | emberdoor-accounting | preparer | A position memo with facts, a sourced authority pointer, uncertainty and the adviser's questions | `workpaper.v1` | `funding-analyst` covers incentive principles only |
+| R10 | `contract-analyst` | D5 | emberdoor-legal | reviewer | Comparing a contract with the user's playbook and extracting its dates | `review.v1` | `licence-analyst` reads software licences; `privacy-engineer` reads data flows |
+| R11 | `entity-records-preparer` | D5 | emberdoor-legal | preparer | The entity register, the statutory calendar and drafts of minutes | `workpaper.v1` | none keeps entity records |
+| R12 | `obligations-analyst` | D6 | emberdoor-risk | preparer | Mapping each obligation to a control, an owner and evidence | `workpaper.v1` | `compliance-engine` starts from a pack; this starts from the organisation's own obligations |
+| R13 | `financial-crime-analyst` | D6 | emberdoor-risk | preparer | The programme file of a regulated product, with a test per rule | `workpaper.v1` | `appsec-reviewer` reviews code security, not screening and monitoring logic |
+| R14 | `resilience-planner` | D6 | emberdoor-risk | preparer | Business activities, dependencies, recovery objectives and exercises | `plan.v1` | `sre-planner` plans service reliability, not business continuity |
+| R15 | `diligence-analyst` | D7 | emberdoor-deals | reviewer | Running a request list against a target's records and tying each red flag to a document | `review.v1` | `fundraising-strategist` rehearses diligence on one's own project |
+| R16 | `valuation-modeler` | D7 | emberdoor-deals | preparer | A value range for the owner's own decision with sourced or signed assumptions | `workpaper.v1` | `business-case-analyst` values a project decision, not an entity |
+| R17 | `transaction-coordinator` | D7 | emberdoor-deals | preparer | The data room index, the question log and the completion arithmetic | `workpaper.v1` | none keeps a transaction's records consistent |
+| R18 | `investigation-analyst` | D8 | emberdoor-risk | reviewer | A fact-finding file in which each finding survived an attempt to refute it | `review.v1` | `evidence-verifier` verifies one published claim; it keeps no evidence log |
+| R19 | `quantitative-model-reviewer` | D9 | emberdoor-risk | reviewer | Re-performing and challenging a financial or actuarial model built by someone else | `review.v1` | `model-evaluator` evaluates a trained machine-learning model |
+| R20 | `grant-reporting-preparer` | D10 | emberdoor-economics | preparer | The periodic cost statement under a call's rules file | `workpaper.v1` | `funding-analyst` advises on structure and holds no period |
+| R21 | `compliance-calendar-operator` | D11 | emberdoor-business | preparer | Merging every department's dated obligations and sweeping them | `tracker-item.v1` | `decision-steward` sweeps decisions due for review |
 
 Six of the 21 are reviewers and declare `disallowedTools: Write, Edit, NotebookEdit`. Three pairs
 are close enough to merge if usage is low, and the register records them in `overlapsWith[]`:
@@ -2449,7 +2449,7 @@ R01 with R02; R08 with R09; R12 with R14.
 | Existing gates extended | 2 | the connector gate (Tier 2 for filings and submissions), the protected-path gate (the investigation file) |
 | New contracts | 1 | `workpaper.v1` |
 | New kernel data files | 1 | `data/reserved-acts.json` |
-| Proposed plugins | 3 | `foundry-assurance`, `foundry-risk`, `foundry-deals` |
+| Proposed plugins | 3 | `emberdoor-assurance`, `emberdoor-risk`, `emberdoor-deals` |
 
 ---
 
@@ -2538,18 +2538,18 @@ REQ-CONS-FIN-044 — blocked on "window" in "due inside the window"
    Track V gate passes (D24, kept by D26). The brief records a decision of 2026-12-08 that
    construction starts now for every service line. Which holds for this slice, and if
    construction starts now, does it start with the kernel layer of §6.1 only?
-2. **Q2. `foundry-assurance` or `foundry-standards`.** M72 and M80 put internal audit of an
-   adopted management system and the readiness set in `foundry-standards`. This document proposes
+2. **Q2. `emberdoor-assurance` or `emberdoor-standards`.** M72 and M80 put internal audit of an
+   adopted management system and the readiness set in `emberdoor-standards`. This document proposes
    a separate plugin so that the examiner is not the control owner. Is the separation worth a
-   plugin, or is a reviewer agent inside `foundry-standards` enough?
-3. **Q3. Tax inside `foundry-accounting`.** ROADMAP §3.3 gives tax to `foundry-accounting`. With
+   plugin, or is a reviewer agent inside `emberdoor-standards` enough?
+3. **Q3. Tax inside `emberdoor-accounting`.** ROADMAP §3.3 gives tax to `emberdoor-accounting`. With
    this design that plugin would hold 5 agents and 8 skills before M19 to M22 add their own. At
-   what size does tax become `foundry-tax`?
-4. **Q4. `foundry-risk`.** Three departments (D6, D8, D9) share this proposed plugin because one
-   person would own them. Is the owner test passed, or should D6 extend `foundry-standards` and
-   D8 extend `foundry-security`?
-5. **Q5. `foundry-deals` or `foundry-growth`.** `prepare-fundraise` already builds a data room.
-   Should the deals department extend `foundry-growth`, whose owner is the founder, instead of
+   what size does tax become `emberdoor-tax`?
+4. **Q4. `emberdoor-risk`.** Three departments (D6, D8, D9) share this proposed plugin because one
+   person would own them. Is the owner test passed, or should D6 extend `emberdoor-standards` and
+   D8 extend `emberdoor-security`?
+5. **Q5. `emberdoor-deals` or `emberdoor-growth`.** `prepare-fundraise` already builds a data room.
+   Should the deals department extend `emberdoor-growth`, whose owner is the founder, instead of
    adding a plugin?
 6. **Q6. The usage window and the removal rule** of `REQ-CONS-FIN-008` (§11.4).
 7. **Q7. Unattended operation.** A managed service runs without the client present; ROADMAP §9
@@ -2571,8 +2571,8 @@ REQ-CONS-FIN-044 — blocked on "window" in "due inside the window"
     for the Track E rows. Does the maintainer have an accountant, a lawyer and a grant auditor
     willing to review fixtures?
 13. **Q13. New agents in stable plugins.** ROADMAP §2.5 forbids removing an asset of a stable
-    plugin in a patch. Should the five agents this design adds to `foundry-economics`,
-    `foundry-legal` and `foundry-business` ship first in an incubating plugin, so that
+    plugin in a patch. Should the five agents this design adds to `emberdoor-economics`,
+    `emberdoor-legal` and `emberdoor-business` ship first in an incubating plugin, so that
     `REQ-CONS-FIN-008` can remove the unused ones quickly?
 
 ---
@@ -2594,7 +2594,7 @@ Run in the worktree on 2026-12-08, with `D=docs/research/consulting/finance-comp
 | Index rows | `grep -cE '^\| REQ-CONS-FIN-[0-9]{3} \|' $D` | 46 |
 | Host plugins of the 11 departments | distinct values of the host column of the table in §6.0 | 7: four existing or planned, three proposed |
 | Role register rows | `grep -cE '^\| R[0-9]{2} \|' $D` | 21 |
-| New skills | distinct `/foundry-<plugin>:<skill>` invocations in the skill tables of §6 | 33 |
+| New skills | distinct `/emberdoor-<plugin>:<skill>` invocations in the skill tables of §6 | 33 |
 | Department checks | rows of the check tables of §6 that start with `scripts/` | 29 |
 | Provisional wording | `grep -ciE '\bTBD\b\|placeholder\|to be defined\|to be decided' $D` | 1: this row, which contains the pattern; 0 elsewhere |
 | Blocked words in §6 | the regular expression of `write-requirements` step 5 over §6 | 2 lines, both the manifest value `stable` |
@@ -2606,7 +2606,7 @@ source identifier in §3 to §12 and searched for it, with whitespace and typogr
 normalised, in the saved text of the sources cited in the same paragraph or table row
 (`text/<id>.txt` and the PDF extractions). 103 strings were examined. Those not found fall in
 three groups, each checked by hand: text between two quotations that the script paired wrongly;
-the example phrases of §8.1 that Foundry must never write, which are this document's and not a
+the example phrases of §8.1 that Emberdoor must never write, which are this document's and not a
 source's; and quotations in a table whose source identifier is in the header row (the EY and PwC
 columns of §3.5), which were then searched one by one and found. Three quotations were reworded
 after the check so that no quotation nests another.

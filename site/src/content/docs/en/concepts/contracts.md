@@ -45,7 +45,7 @@ so a typo in a property name is caught instead of dropped.
 
 ## The nineteen contracts
 
-They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
+They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
 
 | Contract | Carries | Required beyond `schema` and `producedBy` |
@@ -84,7 +84,7 @@ Every agent declares which it consumes and which it produces, verbatim in its bo
 `plan.v1` — the wave definitions and their gates
 
 ## Output contract
-`finding.v1` — written to `.foundry/blackboard/audit/appsec-reviewer.json`
+`finding.v1` — written to `.emberdoor/blackboard/audit/appsec-reviewer.json`
 ```
 
 ## How a validation failure reaches the agent
@@ -104,11 +104,11 @@ Fix and call again.
 The agent has the errors in its own context and corrects itself.
 
 **2. The `validate-contract` hook catches direct writes.** If an agent uses Write or Edit on a
-`.json` file under `.foundry/blackboard/`, the `PostToolUse` hook validates it and returns the
+`.json` file under `.emberdoor/blackboard/`, the `PostToolUse` hook validates it and returns the
 violations as additional context:
 
 ```
-Foundry: appsec-reviewer.json violates finding.v1. Fix it before continuing:
+Emberdoor: appsec-reviewer.json violates finding.v1. Fix it before continuing:
 - #/evidence/0: missing required property "ref"
 ```
 
@@ -116,14 +116,14 @@ This path is **non-blocking**: the file has already been written when the messag
 catches the two cases before validation — a file that is not parseable JSON, and one with no
 `schema` field at all — and reports the list of available contracts when the id is unknown.
 
-**3. `foundry doctor` sweeps everything.** Every artifact under `.foundry/blackboard/` is parsed
+**3. `emberdoor doctor` sweeps everything.** Every artifact under `.emberdoor/blackboard/` is parsed
 and validated; the check fails with a count per file. This is the one that catches artifacts
 written before a schema was tightened.
 
 **4. On demand.** From the shell:
 
 ```bash
-foundry validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
+emberdoor validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
 ```
@@ -176,7 +176,7 @@ string is missing.
 `finding.v2` beside it, not changing `finding.v1`.
 
 The reason is that validation results are already on disk and in git. Artifacts under
-`.foundry/blackboard/` were accepted against a specific version; agent bodies name a specific
+`.emberdoor/blackboard/` were accepted against a specific version; agent bodies name a specific
 version as their output contract; runs are rerun months later and expected to behave the same. Edit
 `v1` and every one of those becomes a claim about a document that no longer exists.
 
@@ -189,5 +189,5 @@ The practical rules:
 - Migrating means updating each agent's declared output contract to `v2`, in a change you can
   review, and leaving old artifacts valid against `v1`.
 
-`foundry-core` records the family it ships in `plugin.json` as `metadata["foundry.contracts"]: "v1"`,
+`emberdoor-core` records the family it ships in `plugin.json` as `metadata["emberdoor.contracts"]: "v1"`,
 so a vertical can tell which contract generation the installed kernel provides.

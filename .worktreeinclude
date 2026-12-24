@@ -6,12 +6,12 @@
 # could not build, while looking as though it had worked. Run `npm ci` inside the
 # worktree instead; it is slower and it is correct.
 #
-# .foundry/ needs no entry: its memory, runbooks and config are committed, so a
+# .emberdoor/ needs no entry: its memory, runbooks and config are committed, so a
 # worktree gets them from git. Two consequences worth knowing before dispatching
 # agents with `isolation: worktree`:
-#   - .foundry/blackboard/ is gitignored, so it does NOT exist in a fresh worktree
+#   - .emberdoor/blackboard/ is gitignored, so it does NOT exist in a fresh worktree
 #     and anything written there is invisible to the main checkout and to sibling
 #     agents. An agent in a worktree must hand its artifact back in its return value,
 #     or write it under the main checkout resolved from the hook `cwd`.
-#   - In a project where .foundry/ is gitignored entirely, a worktree starts with no
-#     Foundry state at all. List the parts that must travel here, as real files.
+#   - In a project where .emberdoor/ is gitignored entirely, a worktree starts with no
+#     Emberdoor state at all. List the parts that must travel here, as real files.

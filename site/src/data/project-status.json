@@ -19,7 +19,7 @@
   "pluginCount": 14,
   "plugins": [
     {
-      "id": "foundry-ai",
+      "id": "emberdoor-ai",
       "slug": "ai",
       "version": "0.3.4",
       "status": "stable",
@@ -28,7 +28,7 @@
       "skills": 4
     },
     {
-      "id": "foundry-business",
+      "id": "emberdoor-business",
       "slug": "business",
       "version": "0.3.4",
       "status": "stable",
@@ -37,7 +37,7 @@
       "skills": 4
     },
     {
-      "id": "foundry-core",
+      "id": "emberdoor-core",
       "slug": "core",
       "version": "0.3.4",
       "status": "stable",
@@ -46,7 +46,7 @@
       "skills": 9
     },
     {
-      "id": "foundry-data",
+      "id": "emberdoor-data",
       "slug": "data",
       "version": "0.3.4",
       "status": "stable",
@@ -55,7 +55,7 @@
       "skills": 4
     },
     {
-      "id": "foundry-dev",
+      "id": "emberdoor-dev",
       "slug": "dev",
       "version": "0.3.4",
       "status": "stable",
@@ -64,7 +64,7 @@
       "skills": 19
     },
     {
-      "id": "foundry-economics",
+      "id": "emberdoor-economics",
       "slug": "economics",
       "version": "0.3.4",
       "status": "stable",
@@ -73,7 +73,7 @@
       "skills": 5
     },
     {
-      "id": "foundry-growth",
+      "id": "emberdoor-growth",
       "slug": "growth",
       "version": "0.3.4",
       "status": "stable",
@@ -82,7 +82,7 @@
       "skills": 6
     },
     {
-      "id": "foundry-legal",
+      "id": "emberdoor-legal",
       "slug": "legal",
       "version": "0.3.4",
       "status": "stable",
@@ -91,7 +91,7 @@
       "skills": 4
     },
     {
-      "id": "foundry-ops",
+      "id": "emberdoor-ops",
       "slug": "ops",
       "version": "0.3.4",
       "status": "stable",
@@ -100,7 +100,7 @@
       "skills": 5
     },
     {
-      "id": "foundry-oss",
+      "id": "emberdoor-oss",
       "slug": "oss",
       "version": "0.3.4",
       "status": "stable",
@@ -109,7 +109,7 @@
       "skills": 5
     },
     {
-      "id": "foundry-pmo",
+      "id": "emberdoor-pmo",
       "slug": "pmo",
       "version": "0.3.4",
       "status": "stable",
@@ -118,7 +118,7 @@
       "skills": 12
     },
     {
-      "id": "foundry-quality",
+      "id": "emberdoor-quality",
       "slug": "quality",
       "version": "0.3.4",
       "status": "stable",
@@ -127,7 +127,7 @@
       "skills": 5
     },
     {
-      "id": "foundry-research",
+      "id": "emberdoor-research",
       "slug": "research",
       "version": "0.3.4",
       "status": "stable",
@@ -136,7 +136,7 @@
       "skills": 5
     },
     {
-      "id": "foundry-workflow",
+      "id": "emberdoor-workflow",
       "slug": "workflow",
       "version": "0.3.4",
       "status": "incubating",

@@ -1,13 +1,13 @@
 ---
 title: Accorgersi di un registro alterato
-description: Concatenare azioni, approvazioni e ricevute con foundry records, vedere dove la catena si rompe, tenere un'ancora esterna e sapere cosa non dimostra.
+description: Concatenare azioni, approvazioni e ricevute con emberdoor records, vedere dove la catena si rompe, tenere un'ancora esterna e sapere cosa non dimostra.
 sidebar:
   order: 6
 last_reviewed: "2026-12-24"
 ---
 
-Un registro che chiunque può modificare a posteriori è una prova debole. `foundry records` tiene una
-catena di hash sui tuoi registri in `.foundry/audit/chain.jsonl`, e un solo comando dice se, e dove,
+Un registro che chiunque può modificare a posteriori è una prova debole. `emberdoor records` tiene una
+catena di hash sui tuoi registri in `.emberdoor/audit/chain.jsonl`, e un solo comando dice se, e dove,
 non corrispondono più.
 
 Da solo non firma nulla e non impedisce una modifica. La rende visibile.
@@ -15,8 +15,8 @@ Da solo non firma nulla e non impedisce una modifica. La rende visibile.
 ## Sigillare e controllare
 
 ```bash
-foundry records seal      # concatena tutto ciò che non è ancora coperto
-foundry records check     # confronta i registri con la catena
+emberdoor records seal      # concatena tutto ciò che non è ancora coperto
+emberdoor records check     # confronta i registri con la catena
 ```
 
 Un record è coperto dal momento in cui lo sigilli. Nulla viene sigillato da solo: esegui `seal` dopo
@@ -24,8 +24,8 @@ il lavoro che vuoi conservare, per esempio prima di un commit.
 
 | Record | Come viene concatenato |
 |---|---|
-| `.foundry/audit/actions.jsonl`, `.foundry/decisions.jsonl` | un anello per ogni riga completa |
-| `.foundry/approvals.json`, ricevute in `.foundry/scratch/receipts/` | un anello per l'intero file, se il file esiste |
+| `.emberdoor/audit/actions.jsonl`, `.emberdoor/decisions.jsonl` | un anello per ogni riga completa |
+| `.emberdoor/approvals.json`, ricevute in `.emberdoor/scratch/receipts/` | un anello per l'intero file, se il file esiste |
 | Qualsiasi altro file indicato con `--include <file>` | per riga se finisce in `.jsonl`, altrimenti intero; una volta sigillato viene controllato senza indicarlo di nuovo |
 
 | Uscita | Significato |
@@ -44,7 +44,7 @@ ferma di nuovo e la sua ricevuta viene sostituita. Il controllo lo segnala come 
 `seal` si rifiuta di proseguire finché non dici che il cambiamento è atteso:
 
 ```bash
-foundry records seal --accept-changed
+emberdoor records seal --accept-changed
 ```
 
 L'impronta precedente resta nella catena. Una **riga** di un registro alterata o rimossa non viene mai
@@ -58,15 +58,15 @@ e sigillare di nuovo, oppure tagliare gli ultimi anelli: un `check` semplice pas
 una copia conservata dove quella persona non può scrivere.
 
 ```bash
-foundry records anchor                       # stampa <numero anello>:<hash>
-foundry records check --anchor 12:9f2c...    # la riga che hai conservato
+emberdoor records anchor                       # stampa <numero anello>:<hash>
+emberdoor records check --anchor 12:9f2c...    # la riga che hai conservato
 ```
 
 Oppure fai il commit della catena e confrontala con un commit. Git viene letto solo se lo chiedi:
 
 ```bash
-git add .foundry/audit/chain.jsonl && git commit -m "record anchor"
-foundry records check --anchor-commit HEAD
+git add .emberdoor/audit/chain.jsonl && git commit -m "record anchor"
+emberdoor records check --anchor-commit HEAD
 ```
 
 Un commit locale può essere riscritto da chi può scrivere nel repository. Un commit già inviato a un
@@ -75,17 +75,17 @@ più forte.
 
 ## Firma: solo la verifica
 
-Una firma Ed25519 su un anello copre quell'anello e tutti i precedenti. Foundry contiene la metà che
+Una firma Ed25519 su un anello copre quell'anello e tutti i precedenti. Emberdoor contiene la metà che
 verifica:
 
 ```bash
-foundry records check --signature head.sig.json --public-key /altrove/records.pub.pem
+emberdoor records check --signature head.sig.json --public-key /altrove/records.pub.pem
 ```
 
 La dichiarazione è `{"v":1,"seq":12,"head":"<hash dell'anello>","algorithm":"ed25519","signature":"<base64>"}`,
 e i byte firmati sono le tre righe `record-chain.1 head`, il numero dell'anello e il suo hash, ciascuna
 chiusa da un ritorno a capo (LF). La chiave privata deve restare fuori dal progetto e non va mai data a
-Foundry. **Foundry non firma e non crea chiavi**, e non esiste ancora alcuna catena firmata di un
+Emberdoor. **Emberdoor non firma e non crea chiavi**, e non esiste ancora alcuna catena firmata di un
 rilascio. Il comando avvisa se la chiave pubblica si trova dentro il progetto.
 
 ## Cosa non dimostra
@@ -95,4 +95,4 @@ rilascio. Il comando avvisa se la chiave pubblica si trova dentro il progetto.
 - Nulla sulle righe aggiunte dopo l'ultimo sigillo: sono segnalate come non coperte.
 - Senza un'ancora, che la catena non sia stata riscritta o tagliata.
 - Che qualcosa sia successo, se non ne è stato scritto alcun record.
-- Nulla sugli hook o sul rilascio che hai installato. Per questo vedi [Limiti](/foundry/it/start/limits/).
+- Nulla sugli hook o sul rilascio che hai installato. Per questo vedi [Limiti](/it/start/limits/).

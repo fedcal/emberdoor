@@ -1,6 +1,6 @@
 ---
-title: Installare Foundry
-description: Requisiti, installazione dal marketplace, singoli plugin, profili e come leggere un foundry doctor che fallisce.
+title: Installare Emberdoor
+description: Requisiti, installazione dal marketplace, singoli plugin, profili e come leggere un emberdoor doctor che fallisce.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,14 +8,14 @@ last_reviewed: "2026-12-24"
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-Foundry si installa come marketplace di plugin per Claude Code. Non scarica nulla a runtime e non
+Emberdoor si installa come marketplace di plugin per Claude Code. Non scarica nulla a runtime e non
 richiede mai `npm install`: il kernel usa soltanto la libreria standard di Node.
 
 ## Requisiti
 
 | Requisito | Versione | Perché |
 |---|---|---|
-| Claude Code | **2.1.358** consigliata | Foundry usa `dependencies` in `plugin.json`, `workflows/`, la forma exec degli hook (`command` + `args`) con `statusMessage`, e gli eventi `SubagentStop` e `PreCompact`. Sono state controllate solo le versioni elencate lì; vedi [Compatibilità](/foundry/it/reference/compatibility/). |
+| Claude Code | **2.1.358** consigliata | Emberdoor usa `dependencies` in `plugin.json`, `workflows/`, la forma exec degli hook (`command` + `args`) con `statusMessage`, e gli eventi `SubagentStop` e `PreCompact`. Sono state controllate solo le versioni elencate lì; vedi [Compatibilità](/it/reference/compatibility/). |
 | Node.js | **22+** | La CLI, il server MCP e ogni hook sono moduli ES che usano `node:fs`, `node:path`, `node:crypto` e `await` a livello di modulo. |
 | git | facoltativo | L'hook `SessionStart` riporta branch, numero di file modificati e ultimo commit. Senza git salta quel blocco senza segnalare nulla. |
 
@@ -32,17 +32,17 @@ cosa.
 1. Aggiungi il marketplace, da dentro una sessione di Claude Code:
 
    ```text title="Prompt di Claude Code"
-   /plugin marketplace add fedcal/foundry
+   /plugin marketplace add fedcal/emberdoor
    ```
 
 2. Installa il kernel. Ogni altro plugin dichiara una dipendenza da esso, quindi non è facoltativo:
 
    ```text title="Prompt di Claude Code"
-   /plugin install foundry-core@foundry
+   /plugin install emberdoor-core@emberdoor
    ```
 
-   `foundry-core` ha `defaultEnabled: true`; ogni altro plugin ha `defaultEnabled: false` e va
-   abilitati deliberatamente, per esempio `/plugin enable foundry-dev@foundry`.
+   `emberdoor-core` ha `defaultEnabled: true`; ogni altro plugin ha `defaultEnabled: false` e va
+   abilitati deliberatamente, per esempio `/plugin enable emberdoor-dev@emberdoor`.
 
 3. Riavvia Claude Code, oppure esegui `/reload-plugins`, perché hook, server MCP e directory `bin/`
    vengano rilevati.
@@ -52,22 +52,22 @@ cosa.
 ## Installare i singoli plugin
 
 Aggiungi solo i verticali che servono. Ognuno dichiara
-`dependencies: [{ "name": "foundry-core" }]`, quindi installarne uno da solo tira comunque dentro
+`dependencies: [{ "name": "emberdoor-core" }]`, quindi installarne uno da solo tira comunque dentro
 il kernel.
 
 ```text title="Prompt di Claude Code"
-/plugin install foundry-research@foundry    # ricerca di dominio, valutazione tecnologica, documentazione
-/plugin install foundry-dev@foundry         # architettura, protocolli, sicurezza, UX/a11y, Angular, Spring, dati
-/plugin install foundry-quality@foundry     # strategia di test, contract ed E2E, performance, observability, SRE
-/plugin install foundry-ai@foundry          # pipeline RAG, valutazione LLM, architettura di agenti, prompt engineering
-/plugin install foundry-data@foundry        # analisi esplorativa, baseline, valutazione di modelli, MLOps
-/plugin install foundry-ops@foundry         # GitHub Actions, container, Kubernetes, Terraform, rilasci
-/plugin install foundry-pmo@foundry         # roadmap, backlog, requisiti, rischi, operazioni su GitHub
-/plugin install foundry-economics@foundry   # ingegneria dei costi, FinOps, spesa AI, business case, finanziamenti
-/plugin install foundry-legal@foundry       # motore di compliance più i pacchetti di giurisdizione
-/plugin install foundry-growth@foundry      # posizionamento, lancio, pubblico, finanziatori, reputazione, collaboratori
-/plugin install foundry-oss@foundry         # governance, processo RFC, triage, versionamento semantico, advisory
-/plugin install foundry-business@foundry    # governance per un'azienda gestita come flotta di agenti: registro delle azioni, revisione delle decisioni, evidenza graduata
+/plugin install emberdoor-research@emberdoor    # ricerca di dominio, valutazione tecnologica, documentazione
+/plugin install emberdoor-dev@emberdoor         # architettura, protocolli, sicurezza, UX/a11y, Angular, Spring, dati
+/plugin install emberdoor-quality@emberdoor     # strategia di test, contract ed E2E, performance, observability, SRE
+/plugin install emberdoor-ai@emberdoor          # pipeline RAG, valutazione LLM, architettura di agenti, prompt engineering
+/plugin install emberdoor-data@emberdoor        # analisi esplorativa, baseline, valutazione di modelli, MLOps
+/plugin install emberdoor-ops@emberdoor         # GitHub Actions, container, Kubernetes, Terraform, rilasci
+/plugin install emberdoor-pmo@emberdoor         # roadmap, backlog, requisiti, rischi, operazioni su GitHub
+/plugin install emberdoor-economics@emberdoor   # ingegneria dei costi, FinOps, spesa AI, business case, finanziamenti
+/plugin install emberdoor-legal@emberdoor       # motore di compliance più i pacchetti di giurisdizione
+/plugin install emberdoor-growth@emberdoor      # posizionamento, lancio, pubblico, finanziatori, reputazione, collaboratori
+/plugin install emberdoor-oss@emberdoor         # governance, processo RFC, triage, versionamento semantico, advisory
+/plugin install emberdoor-business@emberdoor    # governance per un'azienda gestita come flotta di agenti: registro delle azioni, revisione delle decisioni, evidenza graduata
 ```
 
 Installare un verticale non basta: ognuno è distribuito con `defaultEnabled: false`, quindi nessuno
@@ -75,7 +75,7 @@ dei suoi agenti e delle sue skill viene caricato finché non lo abiliti. Esegui 
 ogni verticale installato:
 
 ```text title="Prompt di Claude Code"
-/plugin enable foundry-dev@foundry
+/plugin enable emberdoor-dev@emberdoor
 ```
 
 Le descrizioni di agenti e skill di ogni plugin installato restano residenti perché Claude possa
@@ -85,62 +85,62 @@ cosa usi davvero, installa in modo stretto.
 ## Oppure applicare un profilo
 
 Un profilo sceglie insieme l'insieme di plugin, le regole di permesso e il livello di enforcement.
-Ce ne sono cinque, descritti in [Profili](/foundry/it/start/profiles/).
+Ce ne sono cinque, descritti in [Profili](/it/start/profiles/).
 
 ```bash
-foundry profile angular-spring-enterprise
+emberdoor profile angular-spring-enterprise
 ```
 
 Output:
 
 ```
 Applied profile "angular-spring-enterprise".
-  plugins: foundry-core, foundry-dev, foundry-quality, foundry-ops, foundry-pmo, foundry-legal
+  plugins: emberdoor-core, emberdoor-dev, emberdoor-quality, emberdoor-ops, emberdoor-pmo, emberdoor-legal
   settings: .claude/settings.json
 
 Restart Claude Code, or run /reload-plugins, for the change to take effect.
 ```
 
-Il comando scrive `.claude/settings.json` e `.foundry/config.json`. **Non** scarica né installa
-nulla: registra quali plugin vanno abilitati e aggiunge il marketplace `foundry` a
+Il comando scrive `.claude/settings.json` e `.emberdoor/config.json`. **Non** scarica né installa
+nulla: registra quali plugin vanno abilitati e aggiunge il marketplace `emberdoor` a
 `extraKnownMarketplaces`, quindi il marketplace deve restare raggiungibile perché i plugin
 abilitati si carichino.
 
 Dalla 2.1.349 di Claude Code una sessione interattiva non carica più un plugin che il progetto abilita e che
 tu non hai installato (changelog, qui non provato). Installa ogni plugin del profilo con
-`/plugin install <plugin>@foundry`, oppure esegui `/reload-plugins` nella sessione. Lo stesso vale per
+`/plugin install <plugin>@emberdoor`, oppure esegui `/reload-plugins` nella sessione. Lo stesso vale per
 chiunque cloni un repository che contiene questo `settings.json`.
 
-## Eseguire il comando `foundry`
+## Eseguire il comando `emberdoor`
 
-`foundry-core` distribuisce `bin/foundry.mjs`, ed è l'unico file della directory. Claude Code
+`emberdoor-core` distribuisce `bin/emberdoor.mjs`, ed è l'unico file della directory. Claude Code
 antepone al PATH la **directory** `bin/` di un plugin, ma non crea alias di nome e non toglie alcuna
-estensione, quindi non esiste un comando `foundry` nudo: il nome nel PATH è `foundry.mjs`. Chiama lo
-script con `node` e un percorso esplicito, oppure crea tu un alias `foundry`.
+estensione, quindi non esiste un comando `emberdoor` nudo: il nome nel PATH è `emberdoor.mjs`. Chiama lo
+script con `node` e un percorso esplicito, oppure crea tu un alias `emberdoor`.
 
 <Tabs>
   <TabItem label="Da un asset del plugin">
 
-Le skill di Foundry usano la variabile di sostituzione, che si risolve solo dentro asset forniti da
+Le skill di Emberdoor usano la variabile di sostituzione, che si risolve solo dentro asset forniti da
 un plugin (skill, hook, comandi):
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor
+node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" doctor
 ```
 
   </TabItem>
   <TabItem label="Da un checkout del repository">
 
 ```bash
-node plugins/foundry-core/bin/foundry.mjs doctor
+node plugins/emberdoor-core/bin/emberdoor.mjs doctor
 ```
 
   </TabItem>
   <TabItem label="Con un tuo alias">
 
 ```bash
-alias foundry='node /path/to/plugins/foundry-core/bin/foundry.mjs'
-foundry doctor
+alias emberdoor='node /path/to/plugins/emberdoor-core/bin/emberdoor.mjs'
+emberdoor doctor
 ```
 
   </TabItem>
@@ -148,9 +148,9 @@ foundry doctor
 
 <Aside type="note">
 `plugin.json` non dichiara un campo `bin`: la directory viene rilevata per convenzione e il file
-mantiene l'estensione `.mjs`. `foundry: command not found` è quindi il risultato atteso se scrivi
-`foundry`: usa una delle forme esplicite qui sopra, o l'alias. Il resto di questa documentazione
-scrive `foundry <comando>` per leggibilità.
+mantiene l'estensione `.mjs`. `emberdoor: command not found` è quindi il risultato atteso se scrivi
+`emberdoor`: usa una delle forme esplicite qui sopra, o l'alias. Il resto di questa documentazione
+scrive `emberdoor <comando>` per leggibilità.
 </Aside>
 
 ## Aggiornare i plugin installati
@@ -162,7 +162,7 @@ Quando un plugin ha un aggiornamento disponibile, riscarica e applicalo in quest
 1. Riscarica il marketplace per recuperare le ultime versioni:
 
    ```bash
-   claude plugin marketplace update foundry
+   claude plugin marketplace update emberdoor
    ```
 
 2. Elenca i tuoi plugin installati per confermare quali hanno bisogno di aggiornamento:
@@ -171,10 +171,10 @@ Quando un plugin ha un aggiornamento disponibile, riscarica e applicalo in quest
    claude plugin list
    ```
 
-3. Aggiorna un singolo plugin. Ad esempio, per aggiornare `foundry-dev`:
+3. Aggiorna un singolo plugin. Ad esempio, per aggiornare `emberdoor-dev`:
 
    ```bash
-   claude plugin update foundry-dev@foundry
+   claude plugin update emberdoor-dev@emberdoor
    ```
 
    Puoi specificare uno scope con `--scope user|project|local|managed` se necessario. Il default
@@ -187,7 +187,7 @@ Quando un plugin ha un aggiornamento disponibile, riscarica e applicalo in quest
 5. Per rimuovere completamente un plugin, usa:
 
    ```bash
-   claude plugin uninstall <plugin>@foundry
+   claude plugin uninstall <plugin>@emberdoor
    ```
 
    Aggiungi `--keep-data` per preservare la directory dati del plugin se pensi di reinstallarlo
@@ -195,23 +195,23 @@ Quando un plugin ha un aggiornamento disponibile, riscarica e applicalo in quest
 
 </Steps>
 
-## Verificare con `foundry doctor`
+## Verificare con `emberdoor doctor`
 
-Eseguilo dalla radice del progetto, dopo `foundry init`. Stampa una riga per controllo (19 nella cattura qui sotto; il numero dipende da scala, server MCP e plugin installati) ed esce con `1` se un controllo fallisce, `2` se nessuno fallisce ma uno non è misurabile, `0` altrimenti.
+Eseguilo dalla radice del progetto, dopo `emberdoor init`. Stampa una riga per controllo (19 nella cattura qui sotto; il numero dipende da scala, server MCP e plugin installati) ed esce con `1` se un controllo fallisce, `2` se nessuno fallisce ma uno non è misurabile, `0` altrimenti.
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor
+node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" doctor
 ```
 
 ```text
   ok   node runtime v26.13.1 on PATH (Node 22 is the tested floor)
          /usr/local/bin/node — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
   ok   project state directory exists
-         /home/me/acme-api/.foundry
+         /home/me/acme-api/.emberdoor
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
   ok   enforcement level is valid ("gate")
- note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
+ note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
   ok   0 active facts (0 expired or superseded)
   ok   index within budget (~49/4000 tokens)
@@ -220,18 +220,18 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 37 files, 17 entries)
-  ok   MCP server "foundry" answers: 9 tools
+  ok   hook integrity: match (emberdoor-core: 37 files, 17 entries)
+  ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
-         foundry: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
+         emberdoor: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
   ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
   ok   no rule files found (looked in /home/me/.claude/rules, /home/me/acme-api/.claude/rules)
 
 All checks passed.
 ```
 
-Catturato su un progetto nuovo con una home vuota (percorsi abbreviati; versione di Node e percorsi sul tuo sistema saranno diversi). Il codice di uscita era `0`. Una riga `note` non cambia mai il codice di uscita. Per ogni riga che Foundry può stampare e la sua correzione vedi [Risolvere un errore di Foundry](/foundry/it/how-to/troubleshooting/).
+Catturato su un progetto nuovo con una home vuota (percorsi abbreviati; versione di Node e percorsi sul tuo sistema saranno diversi). Il codice di uscita era `0`. Una riga `note` non cambia mai il codice di uscita. Per ogni riga che Emberdoor può stampare e la sua correzione vedi [Risolvere un errore di Emberdoor](/it/how-to/troubleshooting/).
 
 
 La riga sui fatti attivi è informativa e passa sempre: esiste per mostrare a colpo d'occhio la divisione fra
@@ -241,20 +241,20 @@ fatti attivi e fatti scaduti o superati.
 
 | Che cosa vedi | Causa | Rimedio |
 |---|---|---|
-| `/plugin install` non risolve `foundry-core@foundry` | Il marketplace non è stato aggiunto, o è stato aggiunto con un altro nome | Riesegui `/plugin marketplace add fedcal/foundry` |
-| Gli hook non scattano mai, `/mcp` non elenca `foundry` | La sessione è iniziata prima dell'installazione del plugin | Riavvia Claude Code oppure esegui `/reload-plugins` |
-| `foundry: command not found` | Non esiste un comando `foundry` nudo: Claude Code aggiunge la directory `bin/`, non un alias | Chiama `node <radice-plugin>/bin/foundry.mjs`, oppure crea un alias |
-| ` FAIL  project state directory exists` | Il progetto non è mai stato inizializzato | Esegui `foundry init` |
-| ` FAIL  enforcement level is valid` | `.foundry/config.json` contiene un valore diverso da `gate`, `warn` o `off` | Correggi il valore. Un tipo sbagliato o una chiave sconosciuta non ferma le altre impostazioni: ogni chiave errata ripiega da sola sul suo default, e `foundry doctor` la nomina sotto `every setting in config.json has the right type` |
-| ` FAIL  index within budget` | Più fatti di quanti il budget dell'indice ne ammetta | Consolida i fatti troppo stretti, o falli scadere; vedi `foundry memory prune`. Alzare `indexTokenBudget` tassa ogni sessione futura |
+| `/plugin install` non risolve `emberdoor-core@emberdoor` | Il marketplace non è stato aggiunto, o è stato aggiunto con un altro nome | Riesegui `/plugin marketplace add fedcal/emberdoor` |
+| Gli hook non scattano mai, `/mcp` non elenca `emberdoor` | La sessione è iniziata prima dell'installazione del plugin | Riavvia Claude Code oppure esegui `/reload-plugins` |
+| `emberdoor: command not found` | Non esiste un comando `emberdoor` nudo: Claude Code aggiunge la directory `bin/`, non un alias | Chiama `node <radice-plugin>/bin/emberdoor.mjs`, oppure crea un alias |
+| ` FAIL  project state directory exists` | Il progetto non è mai stato inizializzato | Esegui `emberdoor init` |
+| ` FAIL  enforcement level is valid` | `.emberdoor/config.json` contiene un valore diverso da `gate`, `warn` o `off` | Correggi il valore. Un tipo sbagliato o una chiave sconosciuta non ferma le altre impostazioni: ogni chiave errata ripiega da sola sul suo default, e `emberdoor doctor` la nomina sotto `every setting in config.json has the right type` |
+| ` FAIL  index within budget` | Più fatti di quanti il budget dell'indice ne ammetta | Consolida i fatti troppo stretti, o falli scadere; vedi `emberdoor memory prune`. Alzare `indexTokenBudget` tassa ogni sessione futura |
 | ` FAIL  every decision and risk records its reasoning` | Un fatto `decision` o `risk` non ha la riga `**Why:**` | Riscrivi il fatto con `memory_write`: il controllo cerca letteralmente quella stringa |
-| ` FAIL  no expired gate overrides still in the file` | `.foundry/overrides.json` contiene ancora una voce con `expires` passato | Elimina la voce. Vedi [Gate](/foundry/it/concepts/gates/) |
-| ` FAIL  every blackboard artifact validates against its contract` | Un artefatto sotto `.foundry/blackboard/` non soddisfa il suo schema | Esegui `foundry validate <id-schema> <file>` per vedere le violazioni riga per riga |
-| `No profiles directory found next to this installation.` | Nessuno dei quattro posti in cui `foundry profile` cerca esiste: `$FOUNDRY_PROFILES_DIR`, `profiles/` del plugin, `profiles/` del checkout, `./profiles` | Imposta `FOUNDRY_PROFILES_DIR`, esegui da un checkout, oppure crea `./profiles/` in un progetto che non ha eseguito `foundry init`. Vedi [Profili](/foundry/it/start/profiles/) |
+| ` FAIL  no expired gate overrides still in the file` | `.emberdoor/overrides.json` contiene ancora una voce con `expires` passato | Elimina la voce. Vedi [Gate](/it/concepts/gates/) |
+| ` FAIL  every blackboard artifact validates against its contract` | Un artefatto sotto `.emberdoor/blackboard/` non soddisfa il suo schema | Esegui `emberdoor validate <id-schema> <file>` per vedere le violazioni riga per riga |
+| `No profiles directory found next to this installation.` | Nessuno dei quattro posti in cui `emberdoor profile` cerca esiste: `$EMBERDOOR_PROFILES_DIR`, `profiles/` del plugin, `profiles/` del checkout, `./profiles` | Imposta `EMBERDOOR_PROFILES_DIR`, esegui da un checkout, oppure crea `./profiles/` in un progetto che non ha eseguito `emberdoor init`. Vedi [Profili](/it/start/profiles/) |
 
 ## Prossimo passo
 
-Vuoi aggiungere Foundry a un progetto che hai già? Segui [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/), poi collega le piattaforme dalle [Integrazioni](/foundry/it/integrations/).
+Vuoi aggiungere Emberdoor a un progetto che hai già? Segui [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/), poi collega le piattaforme dalle [Integrazioni](/it/integrations/).
 
-La [Guida rapida](/foundry/it/start/quickstart/) porta un progetto reale da `foundry init` fino a
-un gate che scatta. I suoi [tempi](/foundry/it/start/quickstart/#quanto-ci-vuole) sono stati misurati su macOS; i passi interattivi di installazione non sono stati cronometrati.
+La [Guida rapida](/it/start/quickstart/) porta un progetto reale da `emberdoor init` fino a
+un gate che scatta. I suoi [tempi](/it/start/quickstart/#quanto-ci-vuole) sono stati misurati su macOS; i passi interattivi di installazione non sono stati cronometrati.

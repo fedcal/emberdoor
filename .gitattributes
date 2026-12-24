@@ -5,5 +5,5 @@
 * text=auto eol=lf
 
 # Parser fixtures that test CRLF handling must keep their CR bytes on every platform.
-plugins/foundry-core/test/fixtures/parse/**/crlf.* -text
-plugins/foundry-core/test/fixtures/parse/**/crlf/** -text
+plugins/emberdoor-core/test/fixtures/parse/**/crlf.* -text
+plugins/emberdoor-core/test/fixtures/parse/**/crlf/** -text

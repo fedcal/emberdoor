@@ -1,4 +1,4 @@
-Foundry for Claude Code
+Emberdoor for Claude Code
 Copyright 2026 Federico Calò
 
 This product includes software developed by Federico Calò (https://federicocalo.dev).
@@ -9,11 +9,11 @@ You may obtain a copy of the License at
 
     http://www.apache.org/licenses/LICENSE-2.0
 
-Foundry is an independent open source project. It is not affiliated with,
+Emberdoor is an independent open source project. It is not affiliated with,
 endorsed by, or sponsored by Anthropic. "Claude" and "Claude Code" are
-trademarks of Anthropic, PBC, used here only to identify the tool Foundry
+trademarks of Anthropic, PBC, used here only to identify the tool Emberdoor
 extends.
 
-Foundry's comparison page credits the "superpowers" plugin
+Emberdoor's comparison page credits the "superpowers" plugin
 (https://github.com/obra/superpowers, MIT licence) as prior art for several
 engineering disciplines. No code or text from it is included in this repository.
