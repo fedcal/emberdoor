@@ -117,6 +117,15 @@ describe('F10: the recovery line never repeats a denied call', () => {
     }
   });
 
+  test('N7: a file error of the operating system is not a refusal', () => {
+    const root = project();
+    for (const text of ['bash: ./x.sh: Permission denied', 'Exit code 126\nbash: line 1: ./x.sh: Permission denied', 'zsh: permission denied: ./x.sh', 'cat: /etc/x: Permission denied']) {
+      const f = transcript(root, [call('t1', 'Bash', { command: './x.sh' }), res('t1', text, true)]);
+      const line = run(transcriptCommand, ['diagnose', f], root).out.split('\n').find((l) => l.includes('recovery:'));
+      assert.doesNotMatch(line, /refused/, text);
+    }
+  });
+
   test('a gate rule tied to the failure: change the approach, never repeat or override', () => {
     const root = project(`${ev({ kind: 'gate_blocked', gate: 'git-push-force', tool: 'Bash' })}\n`);
     const f = transcript(root, [call('t1', 'Bash', { command: 'git push' }), res('t1', 'blocked', true)]);

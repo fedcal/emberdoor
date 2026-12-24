@@ -874,18 +874,29 @@ function joinKeys(root) {
 // M100 review F15: `hook_timing` lines go to their own file, so a busy session's timings never
 // roll gate events out of `events.jsonl`. Both files keep one rolled generation.
 const TIMINGS_FILE = 'timings.jsonl';
-const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook', 'model'];
+const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook'];
 const shortHash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
-/** A tool, agent or hook name as an id: `[A-Za-z0-9_.:-]`, at most 80 characters (review F4). */
-export const idText = (v) => String(v).replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 80) || 'none';
+/**
+ * A tool, agent or hook name as an id: `[A-Za-z0-9_.:-]`, at most 80 characters (review F4). A name
+ * with any other character is not an id: it is stored as `other`, because removing the characters
+ * would keep the letters of whatever it held (re-review N5).
+ */
+export const idText = (v) => {
+  const text = String(v);
+  if (text === '') return 'none';
+  return /[^A-Za-z0-9_.:-]/.test(text) ? 'other' : text.slice(0, 80);
+};
+/** A model id may carry a bracketed suffix (`[1m]`), so its characters are filtered instead. */
+const modelText = (v) => v.replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 80) || 'none';
 
 /**
- * Counts and ids only (M100 review F4): name fields reduced to id characters; on a gate event a
+ * Counts and ids only (M100 review F4): a name field is an id or `other`; on a gate event a
  * path becomes `fileHash`, and an override reason becomes its length and hash.
  */
 function sanitiseEvent(event) {
   const out = { ...event };
   for (const k of NAME_FIELDS) if (typeof out[k] === 'string') out[k] = idText(out[k]);
+  if (typeof out.model === 'string') out.model = modelText(out.model);
   if (typeof out.kind === 'string' && out.kind.startsWith('gate_')) {
     if (typeof out.file === 'string') { out.fileHash = shortHash(out.file); delete out.file; }
     if (typeof out.reason === 'string') { out.reasonLength = out.reason.length; out.reasonHash = shortHash(out.reason); delete out.reason; }

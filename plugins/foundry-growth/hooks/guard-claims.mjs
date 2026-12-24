@@ -462,8 +462,11 @@ function claimPolicy(cwd) {
 
 // M100 join keys, as foundry-core's recordMetric adds them (REQ-BENCH-E-001); self-contained twin.
 let joinContext = {};
-// Ids only: no space, slash or `@` (M100 review F4).
-const joinText = (v) => (typeof v === 'string' ? v.replace(/[^\w:.\-]/g, '').slice(0, 120) : '');
+// Ids only (M100 review F4). Anything else is `other`, never its remaining letters (re-review N5).
+const joinText = (v) => {
+  if (typeof v !== 'string') return '';
+  return /[^\w:.\-]/.test(v) ? 'other' : v.slice(0, 120);
+};
 function joinKeys(root) {
   let enforcement = 'unknown';
   let version = 'unknown';
@@ -499,6 +502,7 @@ function recordMetric(root, event) {
   try {
     const dir = path.join(root, '.foundry', 'metrics');
     fs.mkdirSync(dir, { recursive: true });
+    if (!fs.lstatSync(dir).isDirectory()) return; // a link is not followed (M100 re-review N6)
     const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
     // Counts and ids only, as foundry-core's recordMetric (M100 review F4): a path becomes a hash.
     if (typeof event.file === 'string') {

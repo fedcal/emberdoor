@@ -298,7 +298,7 @@ function onToolResult(state, block, line, evidenceMax) {
   const use = id ? state.byId.get(id) ?? null : null;
   if (block.is_error === true) {
     const text = resultText(block);
-    const failure = { line, use, rule: ruleIdIn(text), denied: DENIAL_TEXT.test(text), excerpt: cutExcerpt(R.blocks(resultTexts(block)), evidenceMax) };
+    const failure = { line, use, rule: ruleIdIn(text), denied: readsAsDenial(text), excerpt: cutExcerpt(R.blocks(resultTexts(block)), evidenceMax) };
     if (!state.firstFailure) state.firstFailure = failure;
     if (state.failures.length < LIST_MAX) state.failures.push(failure);
     return;
@@ -372,7 +372,10 @@ const VERB = Object.freeze({ gate_blocked: 'blocked', gate_escalated: 'escalated
 const article = (word) => (/^[AEIOU]/.test(word) ? 'an' : 'a');
 // M100 review F10: result text that says the call was refused, not that it ran and failed.
 // A result may be long output of a command that ran, so the wording is that of a refusal.
-const DENIAL_TEXT = /\b(?:denied|blocked|not allowed|disallowed|refused|rejected|permission)\b|does(?:n['\u2019]t| not) want to proceed/i;
+const DENIAL_TEXT = /\b(?:denied|blocked|not allowed|disallowed|refused|rejected)\b|does(?:n['\u2019]t| not) want to proceed/i;
+// `bash: ./x.sh: Permission denied` is the operating system refusing a file, not a person or a gate.
+const FILE_ERROR = /^(?!error:)[^\n:]{1,64}:[^\n]{1,512}: permission denied[ \t]*$|^zsh: permission denied: /gim;
+const readsAsDenial = (text) => DENIAL_TEXT.test(text.replace(FILE_ERROR, ''));
 
 /** One gate event as a sentence. `gate_decision` has no gate id: the classifier decided. */
 function gateStatement(e, use) {

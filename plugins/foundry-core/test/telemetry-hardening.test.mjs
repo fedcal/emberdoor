@@ -2,7 +2,7 @@
  * M100 review F4, F7 and F15: what the metrics log may hold, what it may be, and what may evict it.
  *
  *  - F4: gate events hold counts and ids only. A path becomes a hash, a tool or agent name keeps
- *    `[A-Za-z0-9_.:-]` (80 at most), an override reason is stored as its length and hash.
+ *    `[A-Za-z0-9_.:-]` (80 at most) or becomes `other` (re-review N5), an override reason is stored as its length and hash.
  *  - F7: a FIFO or a link in place of `events.jsonl` is never written through and never blocks a
  *    hook; telemetry is skipped (POSIX only).
  *  - F15: `hook_timing` goes to its own file, so timing lines never evict gate events.
@@ -39,7 +39,7 @@ const runHook = (root, command) => spawnSync(process.execPath, [GUARD_BASH], {
 });
 
 describe('review F4: gate events hold counts and ids only', () => {
-  test('a path becomes a hash; a tool name loses spaces, slashes and @', () => {
+  test('a path becomes a hash; a name with spaces, slashes or @ becomes other', () => {
     const root = project();
     recordMetric(root, { kind: 'gate_warned', gate: 'read-before-write', file: 'src/CANARYdir/x.ts', tool: 'CANARY-tool /etc/passwd password@x' });
     recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: 'deploy/CANARYdir/prod.yml', agentType: 'a b/c@d' });
@@ -49,8 +49,9 @@ describe('review F4: gate events hold counts and ids only', () => {
     const [w, e] = lines(metric(root, 'events.jsonl'));
     assert.match(w.fileHash, /^[0-9a-f]{16}$/);
     assert.equal(w.file, undefined);
-    assert.equal(w.tool, 'CANARY-tool/etc/passwdpasswordx'.replace(/\//g, ''));
-    assert.equal(e.agentType, 'abcd');
+    assert.ok(!text.includes('CANARY'), text);
+    assert.equal(w.tool, 'other');
+    assert.equal(e.agentType, 'other');
   });
 
   test('an override reason is stored as its length and a hash, never as text', () => {

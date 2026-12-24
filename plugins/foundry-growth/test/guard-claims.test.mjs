@@ -636,6 +636,24 @@ describe('item 6 — at most 5 fragments, each ≤96 chars, each with a named re
     assert.ok(escalation.findings.includes('borrowed-credibility'));
   });
 
+  // M100 re-review N5 and N6: the same two rules as foundry-core's recorder.
+  test('a tool or agent name that is not an id is recorded as "other"', () => {
+    const root = initRoot();
+    runHook({ ...write(root, 'growth/landing.md', 'Trusted by Acme'), agent_type: 'CANARY name /x' }, root);
+    const text = fs.readFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), 'utf8');
+    assert.ok(!text.includes('CANARY'), text);
+    assert.equal(JSON.parse(text.trim().split('\n')[0]).agentType, 'other');
+  });
+
+  test('a link in place of the metrics directory is not followed', { skip: process.platform === 'win32' }, () => {
+    const root = initRoot();
+    const outside = path.join(root, 'elsewhere');
+    fs.mkdirSync(outside);
+    fs.symlinkSync(outside, path.join(root, '.foundry', 'metrics'));
+    runHook(write(root, 'growth/landing.md', 'Trusted by Acme'), root);
+    assert.deepEqual(fs.readdirSync(outside), []);
+  });
+
   test('an unwritable metrics path costs the metric, never the decision', () => {
     const root = initRoot();
     // `.foundry/metrics` occupied by a file is what a bad merge or a read-only checkout leaves

@@ -57,9 +57,10 @@ Fixes from the independent review of M100, before release:
   `python3 -c 'print(…)'` naming that path is blocked again. `foundry gates corpus` counts it as one
   false block in 40 and exits 1.
 - The metrics log holds ids only (F4): paths become a hash, an override reason its length and hash,
-  names keep `[A-Za-z0-9_.:-]`, in foundry-core and in foundry-growth's `guard-claims`, and a
-  `session_end` reason outside the documented list is stored as `other` (N5). A FIFO or link in place of
-  `events.jsonl`, or a link in place of the metrics directory (N6), is skipped, never followed and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).
+  and a tool or agent name with a character outside `[A-Za-z0-9_.:-]` becomes `other`, in foundry-core
+  and in foundry-growth's `guard-claims`. So does a `session_end` reason outside the documented list
+  (N5). A FIFO or link in place of `events.jsonl`, or a link in place of the metrics directory (N6), is
+  skipped, never followed and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).
 - `bench compare` and `bench noise` exit 2 instead of reporting "no regression" or `NaN` when nothing
   is comparable (F5); `bench hooks` and `gates corpus` exit 2 when a hook cannot load, and the corpus
   runs a must-block control first (F6); `bench hooks --out` refuses an existing file unless `--force` is given, and always refuses a link (F12).
