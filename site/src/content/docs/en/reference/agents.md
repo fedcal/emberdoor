@@ -412,6 +412,16 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | Agent | Use it when | Writes |
 |---|---|---|
 
+## emberdoor-infra
+
+0 agents. [Plugin page](/en/plugins/infra/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+
 ## emberdoor-service
 
 0 agents. [Plugin page](/en/plugins/service/)

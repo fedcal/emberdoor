@@ -1,0 +1,52 @@
+{
+  "plugin": "emberdoor-infra",
+  "updated": "2026-12-24",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "prove-a-backup-can-be-restored",
+      "title": "Keep the evidence that each backup was restored, has a copy an intruder cannot delete, and warns a person when it fails",
+      "driver": "H",
+      "source": "ROADMAP.md, M43",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "registers/backups.json" },
+        { "type": "skill", "path": "skills/prove-backups/SKILL.md" }
+      ],
+      "tests": ["test/backups.test.mjs"]
+    },
+    {
+      "id": "audit-a-linux-host-from-saved-output",
+      "title": "Say what is missing on an Ubuntu or Debian host: SSH as it takes effect, ufw, ports Docker publishes, security updates, a waiting restart",
+      "driver": "H",
+      "source": "ROADMAP.md, M40",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-host.mjs" },
+        { "type": "check", "path": "registers/public-ports.json" },
+        { "type": "skill", "path": "skills/audit-linux-host/SKILL.md" }
+      ],
+      "tests": ["test/host.test.mjs", "test/public-ports.test.mjs"]
+    },
+    {
+      "id": "first-boot-of-a-single-server",
+      "title": "Harden a rented server at first boot from a cloud-init file, without locking its owner out",
+      "driver": "H",
+      "source": "ROADMAP.md, M42",
+      "covered": false,
+      "reason": "Not built. The rules of the host check exist; the template and the check of its command order do not.",
+      "assets": [],
+      "tests": []
+    },
+    {
+      "id": "audit-windows-server-policy",
+      "title": "Compare the exported policy of a Windows server with a policy the project owns, and find legacy LAPS",
+      "driver": "H",
+      "source": "ROADMAP.md, M41",
+      "covered": false,
+      "reason": "Not built. No reader of secedit or auditpol exports and no project policy file exist yet.",
+      "assets": [],
+      "tests": []
+    }
+  ]
+}

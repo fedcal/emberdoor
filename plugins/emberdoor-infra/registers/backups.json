@@ -1,0 +1,63 @@
+{
+  "format": "register.1",
+  "id": "backups",
+  "title": "Backups and the restores that prove them",
+  "purpose": "Which backups do we keep, and when did somebody last bring one back and look at the data?",
+  "boundary": "A clean check says each recorded backup has a recent restore with its record, a copy recorded as offline or immutable, and an alert that arrived once. It does not say the next restore will work, that a record is true, or that every system has a row.",
+  "requirements": ["REQ-CONS-TECH-041", "REQ-CONS-FIN-029"],
+  "exampleOn": "2026-12-24",
+  "settings": {
+    "maxRestoreAge": { "key": "infra.backups.maxRestoreAgeDays", "type": "number", "ask": "After how many days must a restore be tried again?" }
+  },
+  "fields": {
+    "what": { "type": "text", "about": "The data or the system this backup protects.", "required": true },
+    "kind": { "type": "choice", "about": "What kind of thing it is. directory-service is Active Directory or another service that holds accounts.", "required": true, "values": ["files", "database", "machine", "configuration", "directory-service"] },
+    "owner": { "type": "person", "about": "Who answers for this backup and its restore.", "required": true },
+    "lastCopyOn": { "type": "date", "about": "The day of the newest copy.", "required": true, "notFuture": true },
+    "jobRecord": { "type": "path", "about": "The file with what the backup job reported. It never counts as proof that the copy can be restored." },
+    "protection": { "type": "choice", "about": "What stops somebody who controls the live system from deleting this copy: it is offline, it is immutable, or nothing does.", "required": true, "values": ["offline", "immutable", "neither"] },
+    "protectionHow": { "type": "text", "about": "Where that copy is, and what makes it offline or immutable." },
+    "lastRestoreOn": { "type": "date", "about": "The day somebody last restored it for real. Leave it out when nobody ever tried.", "notFuture": true },
+    "restoreOutcome": { "type": "choice", "about": "How that restore ended: somebody compared the data, it only started, or it failed.", "values": ["data-compared", "started-only", "failed"] },
+    "restoredTo": { "type": "text", "about": "Where it was restored: another machine or an empty database, never over the live data." },
+    "restoredBy": { "type": "person", "about": "Who did it." },
+    "restoreMinutes": { "type": "number", "about": "How long it took, in minutes.", "min": 0 },
+    "restoreRecord": { "type": "path", "about": "The file that shows the restore: the commands, their output and what was compared." },
+    "alertProvenOn": { "type": "date", "about": "The day a failure alert was sent on purpose and a person received it.", "notFuture": true },
+    "alertRecord": { "type": "path", "about": "The file with the alert as it arrived." },
+    "directoryPlan": { "type": "path", "about": "For a directory service: the file with the plan for losing every replica at once." }
+  },
+  "rules": [
+    { "id": "never-restored", "kind": "need", "when": { "lastRestoreOn": { "filled": false } }, "fields": ["lastRestoreOn"], "why": "Nobody has tried to restore this backup. A job that says it succeeded does not show the copy can be read back." },
+    { "id": "restore-too-old", "kind": "age", "field": "lastRestoreOn", "max": { "setting": "maxRestoreAge" }, "unit": "days", "why": "The last restore is older than the limit you chose." },
+    { "id": "restore-without-record", "kind": "need", "when": { "lastRestoreOn": { "filled": true } }, "fields": ["restoreOutcome", "restoredTo", "restoredBy", "restoreMinutes", "restoreRecord"], "why": "A date alone does not show a restore: say who did it, where, how long it took and what it showed." },
+    { "id": "restore-failed", "kind": "forbid", "when": { "restoreOutcome": "failed" }, "why": "The last restore failed, so today there is no backup anybody can rely on." },
+    { "id": "restore-not-looked-at", "kind": "forbid", "when": { "restoreOutcome": "started-only" }, "why": "The restore started and nobody compared the data, so it is not known what came back." },
+    { "id": "job-log-is-not-a-restore", "kind": "compare", "field": "restoreRecord", "is": "!=", "than": { "field": "jobRecord" }, "why": "This is the report of the backup job, not the record of a restore." },
+    { "id": "no-protected-copy", "kind": "forbid", "when": { "protection": "neither" }, "why": "Whoever takes over the live system can delete this copy too." },
+    { "id": "protection-not-explained", "kind": "need", "when": { "protection": ["offline", "immutable"] }, "fields": ["protectionHow"], "why": "Say where the copy is and what makes it offline or immutable, so that somebody else can check it." },
+    { "id": "alert-never-proven", "kind": "need", "when": { "what": { "filled": true } }, "fields": ["alertProvenOn", "alertRecord"], "why": "Nobody has shown that the message about a failed backup reaches a person." },
+    { "id": "job-log-is-not-an-alert", "kind": "compare", "field": "alertRecord", "is": "!=", "than": { "field": "jobRecord" }, "why": "This is the report of the backup job, not an alert as a person received it." },
+    { "id": "directory-without-a-plan", "kind": "need", "when": { "kind": "directory-service" }, "fields": ["directoryPlan"], "why": "Replicas copy a loss to each other, so a directory needs a written plan for losing all of them at once." }
+  ],
+  "example": [
+    {
+      "id": "orders-db",
+      "what": "Orders database",
+      "kind": "database",
+      "owner": "Ada Example",
+      "lastCopyOn": "2026-12-23",
+      "jobRecord": "backups/orders-job-2026-12-23.txt",
+      "protection": "immutable",
+      "protectionHow": "Object storage in a second account, with a retention lock of 30 days",
+      "lastRestoreOn": "2026-12-01",
+      "restoreOutcome": "data-compared",
+      "restoredTo": "An empty database on a test machine",
+      "restoredBy": "Ada Example",
+      "restoreMinutes": 42,
+      "restoreRecord": "backups/orders-restore-2026-12-01.txt",
+      "alertProvenOn": "2026-12-01",
+      "alertRecord": "backups/orders-alert-2026-12-01.txt"
+    }
+  ]
+}

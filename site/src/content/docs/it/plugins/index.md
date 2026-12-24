@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Emberdoor include 27 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `emberdoor-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
+Emberdoor include 28 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `emberdoor-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
 
 ## Kernel
 
@@ -29,6 +29,7 @@ Costruiscono, collaudano, rilasciano e fanno funzionare il software.
 | [`emberdoor-ai`](/it/plugins/ai/) | Ingegneria dell'AI: pipeline di retrieval, valutazione di LLM, prompt e progettazione di agenti. | stabile | no | 4 | 4 |
 | [`emberdoor-data`](/it/plugins/data/) | Data science e machine learning classico: analisi, addestramento, valutazione e MLOps. | stabile | no | 4 | 4 |
 | [`emberdoor-security`](/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. | in incubazione | no | 0 | 4 |
+| [`emberdoor-infra`](/it/plugins/infra/) | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. | in incubazione | no | 0 | 2 |
 | [`emberdoor-service`](/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. | in incubazione | no | 0 | 1 |
 | [`emberdoor-platforms`](/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. | in incubazione | no | 0 | 1 |
 | [`emberdoor-games`](/it/plugins/games/) | Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa. | in incubazione | no | 0 | 1 |

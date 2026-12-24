@@ -23,6 +23,7 @@ const STARTED = {
   'plugins/emberdoor-business/scripts/review-due.mjs': ['--no-such-option'],
   'plugins/emberdoor-games/scripts/check-assets.mjs': [],
   'plugins/emberdoor-games/scripts/run-game.mjs': [],
+  'plugins/emberdoor-infra/scripts/check-host.mjs': [],
   'plugins/emberdoor-marketing/scripts/check-image-set.mjs': [],
   'plugins/emberdoor-marketing/scripts/check-post.mjs': [],
   'plugins/emberdoor-marketing/scripts/check-subtitles.mjs': [],

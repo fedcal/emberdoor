@@ -43,6 +43,7 @@ Every plugin page lists its agents (model, effort, turn limit, tool restrictions
 | [`emberdoor-growth`](/en/plugins/growth/) | positioning, launch, audience, fundraising narrative |
 | [`emberdoor-oss`](/en/plugins/oss/) | governance, RFC process, triage, semantic versioning, security advisories |
 | [`emberdoor-security`](/en/plugins/security/) | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. |
+| [`emberdoor-infra`](/en/plugins/infra/) | Servers: backups proven by a tried restore, and what is missing on a Linux host. |
 | [`emberdoor-service`](/en/plugins/service/) | Service management: service definitions and the readiness review. |
 | [`emberdoor-platforms`](/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. |
 | [`emberdoor-people`](/en/plugins/people/) | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |

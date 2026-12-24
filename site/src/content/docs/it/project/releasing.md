@@ -13,7 +13,7 @@ motivo di ogni passo. Per ciò che fa un utente con una release, vedi
 
 ## Che cosa significa «pubblicato» qui
 
-`fedcal/emberdoor` è esso stesso il marketplace: `.claude-plugin/marketplace.json` elenca quattordici
+`fedcal/emberdoor` è esso stesso il marketplace: `.claude-plugin/marketplace.json` elenca 28
 plugin sotto `plugins/`, tutti alla stessa versione. Gli utenti leggono `marketplace.json` dal
 branch predefinito, quindi **spingerlo su `main` lo pubblica**; non esiste un caricamento separato.
 Due altre cose rendono una release utilizzabile e verificabile, ed entrambe sono ora automatizzate:
