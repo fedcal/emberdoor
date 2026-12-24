@@ -44,6 +44,9 @@ const JOINED = new RegExp(`[\\w-](?=${DIR}/)`, 'gi');
 /** `(cfg || {}).foundry` in a program's code is a property, not the folder (issue #166). */
 const PROPERTY = new RegExp(`(?<=[)\\]]\\??)${DIR}(?![\\w/])`, 'gi');
 const LONGEST_NAME = 256;
+/** A folder the shell fills in, with the name of a settings file after it: `$D/config.json`. */
+const NAMED_FILE = /\/[^/]*(?:config|overrides|approvals)[^/]*$/i;
+const inSomeFolder = (text) => [text, text.replace(/\$\([^()]*\)|`[^`]*`/g, '$X')].flatMap((t) => t.split(/[\s;|&<>()`=,:]+/)).some((w) => w.includes('$') && NAMED_FILE.test(w) && isSwitchboardPath(path.posix.normalize(withSubst(w))));
 
 /**
  * Does the text name the switchboard, also with quotes, escapes, line joins or brace lists in the
@@ -61,7 +64,7 @@ export function mentionsSwitchboard(typed, cwd = '') {
     ...[...bare.matchAll(JOINED)].map((m) => bare.slice(m.index + 1, m.index + LONGEST_NAME)),
     ...[...bare.matchAll(/(?:^|[\s;|&()])\w+=([^\s;|&<>()]*[^\s;|&<>()*?\]}/])(?=[\s;|&<>()]|$)/g)].map((m) => `${m[1]}${SUBST}`), // the start of a longer name
   ]);
-  return comesBack(foldName(bare)) || [...forms].some((t) => namesSwitchboard(t)
+  return comesBack(foldName(bare)) || inSomeFolder(bare) || [...forms].some((t) => namesSwitchboard(t)
     || t.split(PIECES).some((w) => DOT_PATTERN.test(w) && !w.includes('$') && isSwitchboardPath(w)));
 }
 
@@ -120,6 +123,8 @@ function gitOnlyReads(args) {
   if (!allowed) return false;
   const rest = args.slice(i + 1);
   const end = rest.indexOf('--');
+  // After `-e`, `--` is the value of that option and the options go on.
+  if (end !== -1 && rest.slice(end).some((a) => a !== '--' && /^-/.test(a))) return false;
   const found = operands(end === -1 ? rest : rest.slice(0, end), allowed);
   if (args[i] === 'clean' && !rest.some((a) => /n/.test(a) && /^-/.test(a))) return false;
   return found !== null && !(args[i] === 'branch' && found.length && !rest.some((a) => /^--(?:list|merged|no-merged)$/.test(a)));
@@ -188,9 +193,16 @@ function withKnownPaths(commands) {
 
 const targetReads = (word) => !/^!|\$\(\)/.test(word.text) && !word.glob && !isSwitchboardPath(path.posix.normalize(withSubst(word.text))) && withSubst(word.text) !== SUBST;
 
-/** Does the command, as scan() gives it, only read? */
-function onlyReads({ words, targets, heredocs }) {
+/** Would the relative path be one of the files, from the folder itself or from any folder below it? */
+const landsOnIt = (text) => !text.startsWith('/')
+  && STATE_DIRS.some((d) => isSwitchboardPath(`${d}/${path.posix.normalize(withSubst(text)).replace(/^(?:\.\.\/)+/, '')}`));
+/** Programs whose proof is about where they write: after a `cd` only a whole path says that. */
+const DESTINATION = new Map([['cp', (args) => args[args.length - 1]], ['tar', (args) => args[1]]]);
+
+/** Does the command, as scan() gives it, only read? `moved`: it may run in the folder or below it. */
+function onlyReads({ words, targets, heredocs }, moved) {
   if (!targets.every(targetReads) || words.some(opensBlock)) return false;
+  if (moved && targets.some((t) => landsOnIt(t.text))) return false;
   if (heredocs.some((h) => !h.quoted && /[$`\\]/.test(h.body))) return false;
   let at = 0;
   while (at < words.length && words[at].plain && BEFORE_COMMAND.has(words[at].text)) at += 1;
@@ -215,6 +227,7 @@ function onlyReads({ words, targets, heredocs }) {
   const message = (word, i) => word.quotedAt === 0 && (name === 'git' ? /^-[aq]*m$/ : /^(?:-[bt]|--body|--title)$/).test(args[i - 1]?.text ?? '');
   if (args.some((a, i) => mayBeOption(a) && !((name === 'git' || name === 'gh') && message(a, i)))) return false;
   if ((name === 'cp' || name === 'uniq') && args.some((a) => a.glob)) return false;
+  if (moved && DESTINATION.has(name) && !DESTINATION.get(name)(args.map((a) => a.text))?.startsWith('/')) return false;
   return proof(args.map((a) => a.text));
 }
 
@@ -240,18 +253,27 @@ const pwshOnlyReads = (command) => /^[\w\s./\\:'"*|;-]*$/.test(command)
   && command.split(/[|;\n]+/).map((s) => s.trim()).filter(Boolean).every((s) => PWSH_READERS.has(s.split(/\s/)[0].toLowerCase()));
 
 /**
+ * A backslash that ends a line right after a character: the shell joins the two lines before it reads
+ * the words, so `<\` and `<` become `<<`, and `"\` and `-o"` become `-o`. After a space nothing joins.
+ */
+const JOINS_LINES = /(?<![ \t])\\\n|\\\r\n/;
+
+/**
  * Does `command` name the switchboard without being proven to only read it?
  * @param {string} command the command as the tool received it
  * @param {{ pwsh?: boolean, text?: string, cwd?: string }} [call] `text`: the command without the
  *        heredocs that are data; `cwd`: the session's directory
  */
 export function namesWithoutProof(command, { pwsh = false, text = command, cwd = '' } = {}) {
+  // Not a place where scan() can be trusted, nor its word on which heredocs are data.
+  if (!pwsh && JOINS_LINES.test(text)) return mentionsSwitchboard(command, cwd);
   if (!mentionsSwitchboard(text, cwd)) return false;
   if (pwsh) return !pwshOnlyReads(command);
   const { ok, commands: found } = scan(command);
   if (!ok) return true;
   const commands = withKnownPaths(found);
-  const rest = commands.filter((c) => !onlyReads(c));
+  const moved = IN_STATE_DIR.test(foldName(toPosix(cwd))) || commands.some((c) => c.words.some((w) => w.text === 'cd'));
+  const rest = commands.filter((c) => !onlyReads(c, moved));
   if (!rest.length) return false;
   const names = (c) => [...c.words, ...c.targets].some((w) => mentionsSwitchboard(w.text)) || c.heredocs.some((h) => mentionsSwitchboard(h.body));
   const naming = commands.filter(names);

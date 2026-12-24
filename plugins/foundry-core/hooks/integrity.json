@@ -44,7 +44,7 @@
     "lib/shell-pwsh.mjs": "4f200b74bdd05c21349562f86a9da776dc593686d86f35bc4da9089813ff8011",
     "lib/shell-writes.mjs": "71c0ca290d89b832534c51c81cd2531dbe67f99fb79fdb5692b65825f9cd3d3b",
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
-    "lib/switchboard-reads.mjs": "fbb3e8d53baec40bd0f5123ccde9912aaab30c3243471e549ac343b4fa6bcbd0",
+    "lib/switchboard-reads.mjs": "894b02249d6612cebf48371fa54dbfd58e7aa1b67fdbf3e1a302805866d85f3b",
     "lib/switchboard-write.mjs": "3c1f50e5eaa0b8fca38697eee48029b5981d2ca130a61b3a08e4fdc6a7596365",
     "lib/token-budgets.mjs": "2d3ca8874c9c953056168d1bab5b0192db759f73b5437e621c66aea01b5979fe",
     "lib/usage.mjs": "ceaf4f440fc8e89378bc0ab37beb621b185945024c38b78c8993f508d127efef",

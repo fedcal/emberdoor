@@ -40,6 +40,16 @@ const OPTIONS = ['sort $v T', 'sort "$v" T', 'sort "$(echo -o)" T', 'sort "$(ech
 const CARRIED = ['ls T | xargs rm', 'for f in T; do cp a "$f"; done', 'f=T; cp a "$f"', 'f=$(ls T); cp a "$f"', 'ls T | while read -r f; do cp a "$f"; done', 'cat T | sh', 'cd D; cp a config.json -S x',
   'cd D/scratch; cp a ../config.json -S x', 'alias cat=tee; cat T', 'PATH=./x; cat T', 'PATH=./x cat T', 'hash -p ./x cat; cat T', "trap 'x' EXIT; cat T", 'cat() { tee "$@"; }; cat T', 'echo "cp a T" > s.sh; sh s.sh',
   "cat > s.sh <<'E'\nit's\ncp a T # x\nE\nsh s.sh", 'cat <<E\n$(cp a T # x\n)\nE', 'd=D/con; cp a ${d}fig.json', 'd=D/con\ufb01; cp a ${d}g.json', "cp a $'D/con\\x66ig.json' # x", 'cp a .*/config.json -S x'];
+/** A line that goes on after a backslash: the shell joins what the reader sees apart. */
+const JOINED_LINES = ['cat > a.md <\\\n<<\'E\'\ncp a T\nE', "cat <\\\n<'A' > d.md\ncat > e.md <<'B'\nA\ncp a T\nB", 'git log "\\\n--output=T"', 'git grep "\\\n-Ox T" a',
+  'echo "$\\\n(cp a T)"', 'S=-o; sort $\\\nS T a', 'S=-o; sort "$\\\nS" T a', 'sort "\\\n-o" T a', 'sort "-\\\no" T a'];
+/** `--` is the value of the option before it, so what follows is still an option. */
+const END_OF_OPTIONS = ["git grep -e -- '-Ox T'", "git grep -e a -e -- '-Ox T'", 'git log -n -- --output=T'];
+/** After a `cd`, a short name is one of the files. */
+const AFTER_CD = ['cd D && cp a config.json 0<a', 'cd D && cp a b config.json 0<a', 'cd D && cp a config.json \\\n', 'cd D; cp ../evil/config.json . 0<a', 'cd D/scratch && cp a ../config.json 0<a',
+  'cd D && tar cf config.json memory', 'cd D && tar -czf config.json a', 'cd D; cat ../a 1<> config.json', 'cd D/scratch; cat ../../a 1<> ../config.json', 'cd D/scratch/x; cat a 1<> ../../config.json'];
+/** The folder is in a variable, the name of the file is not. */
+const FOLDER_IN_VARIABLE = ['cp a "$D_/config.json" 0<a', 'cp a $D_/config.json -S x', 'cp a "${D_}/config.json" {x}<a', 'tar cf "$D_/config.json" a', 'cat a 1<> "$(pwd)/config.json"'];
 const PWSH = ['Copy-Item a T # x', 'Copy-Item a T <# x #>', 'Copy-Item a T -Filter x', 'Copy-Item -Dest T -Path a', '& {Copy-Item a T}', 'iwr u -OutFile T', "'x' | sc T # x"];
 
 /** Ordinary work that must go on. */
@@ -47,7 +57,8 @@ const READS = ['cat T', 'cat T 2>/dev/null', 'cat T; ls -la D', 'cat T | jq .enf
   'git diff T', 'git add T && git commit -m "change T"', 'git log --oneline -3 -- T', 'git status --short; cat T', 'git show HEAD:T', 'cd /a/b && cat T; npm test', 'W=/a/b; sed -n 1,20p $W/T; cat "$W/T"',
   "sed -n '1,20p;30p' T", "sed 's/a/b/g' T | head", 'if [ -f T ]; then cat T; fi', 'test -f T && echo yes', 'for f in T D/runbooks/a.md; do cat "$f"; done', 'find D -name "*.json" -print',
   'gh issue create --title "T is refused" --body "see T"', 'cat > /tmp/note.txt <<\'E\'\nT is a file\nE', "grep -rn '\\.foundry' src | sort | uniq -c", 'cp a D/scratch/b.json -S x', 'cat D/memory/INDEX.md # x',
-  'node run.mjs # x', 'cp a config.json -S x'];
+  'node run.mjs # x', 'cp a config.json -S x', 'cat T \\\n  | head -3', 'gh issue create --title x \\\n  --body "see T"', 'cd /a/b && cp T /tmp/x.json', 'cd /a/b && cat T > out.txt', 'tar czf /tmp/d.tgz D/scratch',
+  'git diff -- T', 'cat "$W/config.json"', 'cd src && cp a b/config.json'];
 const PWSH_READS = ['Get-Content T', 'Get-Content T | Select-String gate', 'Test-Path T; Get-ChildItem D'];
 
 const refused = (command, call = {}) => {
@@ -65,10 +76,15 @@ for (const dir of STATE_DIRS) {
     test('brace lists, options after the files, escaped options, unknown programs', () => none(OTHER_FORMS));
     test('a reader with an option that writes, or that the shell fills in', () => none(OPTIONS));
     test('the name carried to another command', () => none(CARRIED));
+    test('a line continued with a backslash', () => none(JOINED_LINES));
+    test('a `--` that does not end the options', () => none(END_OF_OPTIONS));
+    test('a short name after a `cd`', () => none(AFTER_CD));
+    test('the folder in a variable', () => none(FOLDER_IN_VARIABLE));
     test('PowerShell', () => none(PWSH, { pwsh: true }));
     test('a relative path, in a session that is in the folder or below it', () => {
       none(['cp a config.json -S x', 'cp a ./config.json # x', 'sort "$v" config.json'], { cwd: `/a/${dir}` });
-      none(['cp a ../config.json -S x'], { cwd: `/a/${dir}/scratch` });
+      none(['cp a ../config.json -S x', 'cp a ../config.json 0<a', 'cat a 1<> ../config.json'], { cwd: `/a/${dir}/scratch` });
+      none(['cp a config.json 0<a', 'tar cf config.json a', 'cat a 1<> config.json'], { cwd: `/a/${dir}` });
     });
   });
 
