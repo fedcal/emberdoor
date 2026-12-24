@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { proofOf } from '../../../scripts/lib/box-proof.mjs';
 
@@ -100,6 +100,67 @@ describe('a test that is expected to fail proves nothing', () => {
   const says = (summary) => (known ? [2, summary] : [1, /1 failed/]);
   is('among others', "test('a', () => {}); test('b', { expectFailure: true }, () => { throw new Error('no'); });", ...says(/1 test ran, 1 skipped/));
   is('alone', "test('b', { expectFailure: true }, () => { throw new Error('no'); });", ...says(/0 tests ran, 1 skipped/));
+});
+
+describe('a test that never ends', () => {
+  const pids = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map(Number) : []);
+  const lives = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  async function until(what, ms = 20_000) {
+    for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 50))) if (what()) return true;
+    return false;
+  }
+  /** A file that starts a program of its own, writes both numbers down, and then runs `body`. */
+  function endless(body) {
+    const list = path.join(dir, `pids-${n}`);
+    const f = file(`import fs from 'node:fs'; import { spawn } from 'node:child_process';
+      test('good', () => {});
+      test('never ends', async () => {
+        const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
+        fs.writeFileSync(${JSON.stringify(list)}, process.pid + '\\n' + child.pid + '\\n');
+        ${body}
+      });`);
+    return { f, started: () => pids(list) };
+  }
+  const waits = 'await new Promise(() => { setInterval(() => {}, 1000); });';
+  async function noneLeft(started) {
+    assert.equal(started.length, 2, 'the file wrote both numbers down');
+    assert.ok(await until(() => !started.some(lives), 5000), `still there: ${started.filter(lives)}`);
+  }
+
+  for (const [name, body] of [['waits', waits], ['never gives the processor back', 'for (;;) ;']]) {
+    test(`is stopped at the time limit with what it started, and proves nothing: 2 (${name})`, async () => {
+      const { f, started } = endless(body);
+      const r = box('--limit', '3', f);
+      assert.equal(r.code, 2, r.all);
+      assert.match(r.last, /could not measure: time limit of 3 s/);
+      await noneLeft(started());
+    });
+  }
+
+  // Windows ends a program at once, with no signal that it could answer.
+  for (const signal of ['SIGTERM', 'SIGINT']) {
+    test(`stops with the script, on ${signal}`, { skip: process.platform === 'win32' && 'no signals there' }, async () => {
+      const { f, started } = endless(waits);
+      const child = spawn(process.execPath, [SCRIPT, f], { cwd: dir, stdio: ['ignore', 'pipe', 'ignore'] });
+      let out = '';
+      child.stdout.on('data', (d) => { out += d; });
+      const closed = new Promise((r) => { child.on('close', r); });
+      assert.ok(await until(() => started().length === 2), 'the test began');
+      child.kill(signal);
+      assert.equal(await closed, 2, out);
+      assert.match(out, new RegExp(`could not measure: stopped by ${signal}`));
+      await noneLeft(started());
+    });
+  }
+
+  test('a limit that is no whole number of seconds is refused, and nothing is run', () => {
+    const f = file("test('a', () => {});");
+    for (const args of [['--limit'], ['--limit', f], ['--limit', '0', f], ['--limit', '-1', f], ['--limit', '1.5', f], ['--limit', '9999999', f]]) {
+      const r = box(...args);
+      assert.deepEqual([r.code, /1 test ran/.test(r.all)], [2, false], args.join(' '));
+    }
+    assert.equal(box('--limit', '60', f).code, 0);
+  });
 });
 
 describe('what was asked', () => {
