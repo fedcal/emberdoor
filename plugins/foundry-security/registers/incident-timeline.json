@@ -1,0 +1,156 @@
+{
+  "format": "register.1",
+  "id": "incident-timeline",
+  "title": "Incident timeline",
+  "purpose": "What happened, minute by minute, how do we know, and who decided what?",
+  "boundary": "A clean check says each entry has a time, a source and a person, and each decision a name and a reason. It does not say an entry is true or that nothing was left out.",
+  "requirements": [
+    "REQ-K410B-025"
+  ],
+  "exampleOn": "2026-12-24",
+  "fields": {
+    "incident": {
+      "type": "ref",
+      "about": "The incident it belongs to.",
+      "required": true,
+      "to": "incidents"
+    },
+    "at": {
+      "type": "time",
+      "about": "When it happened, with its zone. Not when it was written down.",
+      "required": true,
+      "notFuture": true
+    },
+    "kind": {
+      "type": "choice",
+      "about": "An observed fact, a decision, an action on a system, a message to somebody, or a stretch of time with nothing to record.",
+      "required": true,
+      "values": [
+        "observed",
+        "decision",
+        "action",
+        "message",
+        "nothing-recorded"
+      ]
+    },
+    "fact": {
+      "type": "text",
+      "about": "What happened, as a fact. Suspicions are written as suspicions. For nothing-recorded: why nobody wrote anything.",
+      "required": true
+    },
+    "source": {
+      "type": "evidence",
+      "about": "What shows it: a saved log, a message, a command and its output.",
+      "required": true
+    },
+    "basis": {
+      "type": "choice",
+      "about": "Was it written while it happened, or put together afterwards?",
+      "required": true,
+      "values": [
+        "written-live",
+        "reconstructed"
+      ]
+    },
+    "recordedBy": {
+      "type": "person",
+      "about": "Who wrote this entry.",
+      "required": true
+    },
+    "until": {
+      "type": "time",
+      "about": "For nothing-recorded: when the stretch ended.",
+      "notFuture": true
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who took the decision. For an action that erased something not yet saved: who decided to do it anyway."
+    },
+    "because": {
+      "type": "text",
+      "about": "The reason for the decision, with what was known then."
+    },
+    "asset": {
+      "type": "text",
+      "about": "For an action: the machine, service or account it changed."
+    },
+    "destroysEvidence": {
+      "type": "boolean",
+      "about": "For an action: does it erase memory, processes or files, as a restart, a reinstall or a wipe does?"
+    }
+  },
+  "rules": [
+    {
+      "id": "decision-by-nobody",
+      "kind": "need",
+      "when": {
+        "kind": "decision"
+      },
+      "fields": [
+        "decidedBy",
+        "because"
+      ],
+      "why": "A decision has a person and a reason."
+    },
+    {
+      "id": "action-incomplete",
+      "kind": "need",
+      "when": {
+        "kind": "action"
+      },
+      "fields": [
+        "asset",
+        "destroysEvidence"
+      ],
+      "why": "An action names what it changed and says whether it erased anything."
+    },
+    {
+      "id": "silence-without-end",
+      "kind": "need",
+      "when": {
+        "kind": "nothing-recorded"
+      },
+      "fields": [
+        "until"
+      ],
+      "why": "A stretch with nothing to record has an end."
+    },
+    {
+      "id": "silence-reversed",
+      "kind": "compare",
+      "field": "until",
+      "is": ">",
+      "than": {
+        "field": "at"
+      },
+      "why": "The stretch ends before it begins."
+    }
+  ],
+  "example": [
+    {
+      "id": "t-1",
+      "incident": "inc-1",
+      "at": "2026-12-23T08:00:00Z",
+      "kind": "observed",
+      "fact": "The sign-in log shows an administration account used from a network nobody knows.",
+      "source": {
+        "path": "security/incidents/inc-1/signin.log",
+        "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "basis": "reconstructed",
+      "recordedBy": "Alan Example"
+    },
+    {
+      "id": "t-2",
+      "incident": "inc-1",
+      "at": "2026-12-23T08:45:00Z",
+      "kind": "decision",
+      "fact": "The account is locked; the server stays on until its memory is saved.",
+      "source": "https://example.com/chat/incident-1",
+      "basis": "written-live",
+      "recordedBy": "Alan Example",
+      "decidedBy": "Ada Example",
+      "because": "Somebody may still be inside, and a restart would erase what shows it."
+    }
+  ]
+}

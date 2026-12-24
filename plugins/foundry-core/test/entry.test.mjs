@@ -28,6 +28,7 @@ const STARTED = {
   'plugins/foundry-research/scripts/report-survey.mjs': [],
   'plugins/foundry-sales/scripts/check-catalogue.mjs': [],
   'plugins/foundry-sales/scripts/check-price-floor.mjs': [],
+  'plugins/foundry-security/scripts/check-incident.mjs': ['--no-such-option'],
   'plugins/foundry-security/scripts/check-test-authorisation.mjs': ['--no-such-option'],
   'plugins/foundry-security/scripts/triage-vulnerabilities.mjs': ['--no-such-option'],
   'plugins/foundry-support/scripts/experience-metrics.mjs': [],

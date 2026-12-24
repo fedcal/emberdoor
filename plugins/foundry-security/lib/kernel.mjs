@@ -23,7 +23,8 @@ const MODULES = {
   'registers.mjs': ['checkRegister', 'loadDescriptions', 'readRows', 'rowsFile', 'today'],
   'register-values.mjs': ['instant', 'normal', 'show'],
   'reserved-acts.mjs': ['noticesFor'],
-  'parse/index.mjs': ['cidrContains', 'cidrOverlaps', 'parseCidr', 'parseCsv'],
+  'parse/index.mjs': ['cidrContains', 'cidrOverlaps', 'createCalendar', 'parseCidr', 'parseCsv', 'parseHolidays'],
+  'foundry.mjs': ['config'],
 };
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */
