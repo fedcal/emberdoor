@@ -78,7 +78,7 @@ foundry-graph has no configuration file of its own. It reads `graph.include`, `g
 - Import edges exist for JavaScript and TypeScript only, and only for literal specifiers. Path aliases are not followed.
 - Name matching has no notion of meaning.
 - An impact list is a place to look, not proof that nothing else breaks.
-- A committed graph is trusted as to its edges once its digest matches the tree; `build --check` is what verifies them.
+- `.vue`, `.svelte`, `.astro` and HTML files can import and are not read for imports.
 - Outside a git repository no ignore rules apply.
 - Line endings are part of a file's hash, so a checkout that rewrites them gives another graph.
 
