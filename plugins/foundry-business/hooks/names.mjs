@@ -7,7 +7,8 @@
  * must leave this file alone.
  *
  * An alias may only ever TIGHTEN: it makes a deny, an ask, a stricter class or a lower limit apply
- * under the present name too. It never carries an allow rule, an exemption or an approval over.
+ * under the present name too. It never carries an allow rule, an exemption or an approval over; only
+ * a person who runs `migrate --apply` copies an allow rule, one for one (lib/allow-rules.mjs).
  *
  * This file is VENDORED: foundry-business ships a byte-identical copy as `hooks/names.mjs`, for the
  * reason given in outward-tools.mjs. `test/names.test.mjs` fails when the copies differ.

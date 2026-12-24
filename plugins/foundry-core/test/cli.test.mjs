@@ -188,7 +188,7 @@ describe('foundry doctor', () => {
     const dir = makeProject();
     const r = runCli(dir, ['doctor']);
     assert.notEqual(r.status, 0, 'doctor must report the missing state as a failing check');
-    assert.match(r.stdout, /FAIL.*\.foundry state directory exists/);
+    assert.match(r.stdout, /FAIL.*project state directory exists/);
 
     assert.equal(
       fs.existsSync(path.join(dir, '.foundry')),

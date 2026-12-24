@@ -27,8 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
-import { idNamed } from './names.mjs';
-import { currentProduct } from './plugins.mjs';
+import { PRODUCT_NAMES, idNamed } from './names.mjs';
 import { SECRETS } from './secrets.mjs';
 import { readLabelFile, renderLabelReport } from './gate-labels.mjs';
 import { corpusCommand } from './gate-corpus.mjs';
@@ -112,16 +111,13 @@ function columnOf(kind) {
   return typeof kind === 'string' && Object.hasOwn(EVENT_COLUMNS, kind) ? EVENT_COLUMNS[kind] : null;
 }
 
-const PRODUCT = currentProduct();
-
 /**
  * The built-in gate id, or null for anything else. The value is never coerced to a string. A log
  * written under an earlier product name counts under the id the gate has now.
  */
 function ruleOf(gate) {
   if (typeof gate !== 'string' || !RULE_ID.test(gate)) return null;
-  const id = idNamed(PRODUCT, gate);
-  return BUILT_IN.has(id) ? id : null;
+  return PRODUCT_NAMES.map((name) => idNamed(name, gate)).find((id) => BUILT_IN.has(id)) ?? null;
 }
 
 /**

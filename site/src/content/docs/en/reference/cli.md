@@ -127,7 +127,7 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 
 | Check | Fails when |
 |---|---|
-| `.foundry` state directory exists | the directory is missing |
+| project state directory exists | the directory is missing |
 | `config.json` present and parses as JSON | the file is missing, or is not valid JSON — in which case every setting in it is being ignored |
 | every setting in `config.json` has the right type | a setting parses but has the wrong type, e.g. `"protectedPaths": "**/*.lock"` where an array is expected |
 | enforcement level is valid | `enforcement` is not `gate`, `warn` or `off` |

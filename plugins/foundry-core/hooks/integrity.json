@@ -31,7 +31,7 @@
     "lib/mcp-probe.mjs": "f1f92a0c46a31ae50cc3b8c86c5bb4af21e278940969261da360156c2d810339",
     "lib/model-routing.mjs": "043413cb085234982bf0a4588e18cab5aa40b927f685426c952320add32d3661",
     "lib/models.mjs": "391742e669ef3278e014fa14bffc81fe9643a9c43066c56745ac69f564323b86",
-    "lib/names.mjs": "e7f567e7d9d6cf519abbdb1dc9922c6a7577f21f5ba7d872039f4fd936fd1f74",
+    "lib/names.mjs": "ad3f4751f604c8cd9a516811912ea15c0afc28ec8fc897066796284041c92787",
     "lib/outward-tools.mjs": "6c7052e05f6882208f14e80c2287262c71c351047591c3a5580d84dc96cbfaa7",
     "lib/plugins.mjs": "c7e3678360adbfdacbcdcf621d20be08f38741c36db5c79a14a56f9456aa13d3",
     "lib/preflight.mjs": "cb093f105ee707a530a2e9876cb48807a9ac388a3cfc5baf611b6a1aabad4f62",

@@ -277,7 +277,7 @@ describe('migrate', () => {
     assert.equal(snapshot(dir), before);
   });
 
-  test('--apply moves the memory, adds the stricter rules, and never writes an allow rule', () => {
+  test('--apply moves the memory and gives every rule its equivalent under the present name', () => {
     const dir = old();
     const r = migrate(dir, '--apply');
     assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -287,8 +287,7 @@ describe('migrate', () => {
     const p = read(settingsFile(dir)).permissions;
     assert.deepEqual(p.deny, [tool(OTHER), 'Bash(rm *)', tool(NOW)], 'the old rule stays');
     assert.deepEqual(p.ask, [`Skill(${OTHER}-dev:*)`, `Skill(${NOW}-dev:*)`]);
-    assert.deepEqual(p.allow, [`mcp__${OTHER}__memory_search`]);
-    assert.match(r.stdout, new RegExp(`mcp__${NOW}__memory_search`), 'printed for the person');
+    assert.deepEqual(p.allow, [`mcp__${OTHER}__memory_search`, `mcp__${NOW}__memory_search`]);
     assert.ok(allHooks(read(settingsFile(dir))).every(({ h }) => fs.existsSync(h.args[0])), 'every hook points at a script that exists');
     assert.deepEqual(Object.keys(read(path.join(dir, '.mcp.json')).mcpServers), [NOW]);
     const again = migrate(dir);
@@ -306,18 +305,13 @@ describe('migrate', () => {
     assert.equal(fs.readFileSync(path.join(memory(dir, `${OTHER}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'mine');
   });
 
-  test('never writes the files that decide whether the gates are on, nor the user\'s own settings', () => {
+  test('never writes the files that decide whether the gates are on', () => {
     const dir = old();
     const kept = { 'config.json': { enforcement: 'gate' }, 'overrides.json': { overrides: [] }, 'approvals.json': { approvals: [{ tool: tool(OTHER) }] } };
     for (const [f, v] of Object.entries(kept)) put(path.join(dir, '.foundry', f), v);
-    const user = path.join(HOME, '.claude', 'settings.json');
-    put(user, { permissions: { deny: [tool(OTHER)] } });
     const r = migrate(dir, '--apply');
     for (const [f, v] of Object.entries(kept)) assert.deepEqual(read(path.join(dir, '.foundry', f)), v);
-    assert.deepEqual(read(user), { permissions: { deny: [tool(OTHER)] } });
     assert.match(r.stdout, /approvals\.json/);
-    assert.ok(r.stdout.includes(user), 'the rule to add there is printed');
-    fs.rmSync(user);
   });
 
   test('refuses a link on the way and an unreadable settings file', () => {

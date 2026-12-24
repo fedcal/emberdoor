@@ -116,7 +116,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 
 | Controllo | Fallisce quando |
 |---|---|
-| esiste la directory di stato `.foundry` | la directory manca |
+| esiste la directory di stato del progetto | la directory manca |
 | `config.json` presente e analizzabile come JSON | il file manca, oppure non è JSON valido — e in tal caso ogni impostazione al suo interno viene ignorata |
 | ogni impostazione di `config.json` ha il tipo giusto | un'impostazione è analizzabile ma ha il tipo sbagliato, per esempio `"protectedPaths": "**/*.lock"` dove era atteso un array |
 | livello di enforcement valido | `enforcement` non è `gate`, `warn` o `off` |

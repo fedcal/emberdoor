@@ -2,25 +2,29 @@
  * `migrate`: bring what a project keeps under a former name of the product, or under the path of a
  * checkout that moved, to the present one. A preview unless --apply is given.
  *
- * Written with --apply, only inside the project and never through a link:
+ * Written with --apply, only in the project and in the person's own settings file, never through a
+ * link:
  *   - agent memory folders are renamed; when both names exist, neither is touched;
- *   - a deny or ask rule on something of ours gains a second rule under the present name, and the
- *     old one stays;
+ *   - a deny, ask or allow rule on something of ours gains a second rule under the present name, in
+ *     the same file, and the old one stays. Allow rules come last, only when no deny or ask rule of
+ *     their kind was left behind, and only when a person runs the command: not from a Claude Code
+ *     session, so the product never widens permissions on its own (lib/allow-rules.mjs);
  *   - hook and MCP entries of a local install point at this checkout, and the install record
  *     follows; only when run from a source checkout, because a plugin cache path changes with
  *     every version;
  *   - the section the installer wrote in CLAUDE.md, when nobody edited it.
  *
- * Only printed: the state folder under a former name (it keeps working there), allow rules (they widen what runs without asking), the user's and the managed
- * settings (not the project's), and names in the project's gate configuration, overrides and
- * approvals (they decide what is gated, so a person changes them).
+ * Only printed: the state folder under a former name (it keeps working there), managed settings
+ * (an administrator's), and names in the project's gate configuration, overrides and approvals
+ * (they decide what is gated, so a person changes them).
  *
  * Exit codes: 0 nothing left to do, 1 something to do or left undone, 2 wrong usage.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PRODUCT_NAMES, STATE_DIRS, idNamed, memoryFolderNamed, ruleNamed } from './names.mjs';
+import { PRODUCT_NAMES, STATE_DIRS, idNamed, memoryFolderNamed } from './names.mjs';
+import { heldBackBy, looseRules, missingRules, untranslated, withTwins } from './allow-rules.mjs';
 import { confined, readState, recordRel, toPosix } from './install-record.mjs';
 import { stateBases, stateFiles, stateName } from './state-folders.mjs';
 import {
@@ -35,7 +39,6 @@ const LOCAL_STATE = ['scratch', 'metrics', 'blackboard', 'install-state.json', '
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 
 /** { data } for a JSON object, { absent } or { error }. */
 function readObject(file) {
@@ -49,19 +52,13 @@ function readObject(file) {
   } catch { return { error: 'is not valid JSON' }; }
 }
 
-/** Rules of one kind that need a twin under the present name, without the twins already there. */
-function missingRules(permissions, kind, product) {
-  const list = strings(permissions?.[kind]);
-  return [...new Set(list.map((r) => ruleNamed(product, r)))].filter((r) => !list.includes(r));
-}
-
 /* --------------------------------------------------------------------- plan */
 
-function writeStep(ctx, file, text, lines) {
+function writeStep(ctx, file, text, lines, base = ctx.root) {
   return {
     lines,
     apply() {
-      const safe = confined(ctx.root, file);
+      const safe = confined(base, file);
       if (!safe.ok) throw new Error(safe.reason);
       fs.writeFileSync(file, text);
     },
@@ -70,35 +67,79 @@ function writeStep(ctx, file, text, lines) {
 
 const json = (data) => `${JSON.stringify(data, null, 2)}\n`;
 
-/** A project file the plan may write: { data }, or an empty result after noting why it cannot. */
-function projectObject(ctx, file) {
-  const safe = confined(ctx.root, file);
+/** A file the plan may write: { data }, or an empty result after noting why it cannot. */
+function ownObject(file, base, label) {
+  if (!fs.lstatSync(file, { throwIfNoEntry: false })) return {};
+  const safe = confined(base, file);
   const read = safe.ok ? readObject(file) : { error: `cannot be used (${safe.reason})` };
-  return read.error ? { blocked: [`${toPosix(path.relative(ctx.root, file))} ${read.error}`] } : read;
+  return read.error ? { blocked: [`${label} ${read.error}`] } : read;
+}
+const projectObject = (ctx, file) => ownObject(file, ctx.root, toPosix(path.relative(ctx.root, file)));
+
+/** The settings files a person's rules may be written to: the project's two and their own. */
+function ownSettings(ctx) {
+  const project = ['settings.json', 'settings.local.json']
+    .map((n) => ({ file: path.join(ctx.root, '.claude', n), base: ctx.root, label: `.claude/${n}`, project: true }));
+  const user = { file: ctx.userSettings, base: path.dirname(ctx.userSettings), label: ctx.userSettings, project: false };
+  return [...project, ...(project.some((p) => p.file === user.file) ? [] : [user])];
 }
 
-function settingsPlan(ctx, name) {
-  const file = path.join(ctx.root, '.claude', name);
-  const { data, blocked = [] } = projectObject(ctx, file);
+function settingsPlan(ctx, { file, base, label, project }) {
+  const { data, blocked = [] } = ownObject(file, base, label);
   if (!data) return { blocked };
-  const label = `.claude/${name}`;
-  const twins = Object.fromEntries(['deny', 'ask'].map((k) => [k, missingRules(data.permissions, k, ctx.product)]));
-  const permissions = isObj(data.permissions)
-    ? { ...data.permissions, ...Object.fromEntries(Object.entries(twins).filter(([, r]) => r.length).map(([k, r]) => [k, [...data.permissions[k], ...r]])) }
-    : data.permissions;
-  const moved = ctx.checkout && isObj(data.hooks) ? repointHooks(data.hooks, ctx.locate) : { hooks: data.hooks, changes: [], stale: [] };
+  const permissions = withTwins(data.permissions, ['deny', 'ask'], ctx.product);
+  const moved = project && ctx.checkout && isObj(data.hooks) ? repointHooks(data.hooks, ctx.locate) : { hooks: data.hooks, changes: [], stale: [] };
   const next = { ...data, ...(permissions === undefined ? {} : { permissions }), ...(data.hooks === undefined ? {} : { hooks: moved.hooks }) };
   const lines = [
-    ...Object.entries(twins).flatMap(([k, rules]) => rules.map((r) => `${label}: add ${k} rule ${r}`)),
+    ...['deny', 'ask'].flatMap((k) => missingRules(data.permissions, k, ctx.product).map((r) => `${label}: add ${k} rule ${r}`)),
     ...(moved.changes.length ? [`${label}: ${moved.changes.length} hook(s) will start the scripts in ${ctx.checkout}`] : []),
   ];
   return {
-    steps: same(next, data) ? [] : [writeStep(ctx, file, json(next), lines.length ? lines : [`${label}: remove a hook registered twice`])],
+    steps: same(next, data) ? [] : [writeStep(ctx, file, json(next), lines.length ? lines : [`${label}: remove a hook registered twice`], base)],
     notes: [
-      ...missingRules(data.permissions, 'allow', ctx.product).map((r) => `${label}: allow rule to add yourself, if you still want it: ${r}`),
+      ...untranslated(data.permissions, ctx.product).map((r) => `${label}: allow rule left as it is, because it is a path or a pattern of your own: ${r}`),
       ...moved.stale.map((s) => `${label}: a ${s.event} hook starts a script this checkout does not have: ${s.hook.args[0]}`),
     ],
   };
+}
+
+/** Every settings file whose rules apply here, with what the plan does to it. */
+function ruleSources(ctx) {
+  const own = new Set(ownSettings(ctx).filter((t) => confined(t.base, t.file).ok).map((t) => t.file));
+  const files = settingsFiles({ cwd: ctx.root, configDir: path.dirname(ctx.userSettings), managedDirs: ctx.managedDirs });
+  return files.map((file) => ({ file, permissions: readObject(file).data?.permissions, written: own.has(file) }));
+}
+
+/**
+ * One step per settings file that holds allow rules of ours. Each reads its file again when it runs,
+ * because the deny and ask steps have written it, and judges the rules as they are then.
+ */
+function allowPlan(ctx) {
+  const loose = looseRules(ruleSources(ctx), ctx.product);
+  const plans = ownSettings(ctx).map(({ file, base, label }) => {
+    const { data } = ownObject(file, base, label);
+    const missing = missingRules(data?.permissions, 'allow', ctx.product);
+    const free = missing.filter((r) => !heldBackBy(r, loose));
+    const step = {
+      allow: true,
+      lines: free.map((r) => `${label}: add allow rule ${r}`),
+      apply() {
+        const now = ownObject(file, base, label);
+        if (!now.data) throw new Error(now.blocked?.[0] ?? 'the file is gone');
+        const still = looseRules(ruleSources(ctx).map((s) => ({ ...s, written: false })), ctx.product);
+        const next = withTwins(now.data.permissions, ['allow'], ctx.product, (r) => free.includes(r));
+        const held = free.map((r) => heldBackBy(r, still)).find(Boolean);
+        if (held) throw new Error(`${held.kind} rule ${held.rule} has no equivalent yet`);
+        writeStep(ctx, file, json({ ...now.data, permissions: next }), [], base).apply();
+      },
+    };
+    const notes = missing.filter((r) => !free.includes(r)).map((r) => {
+      const held = heldBackBy(r, loose);
+      return `${label}: allow rule not carried over: ${r}. The ${held.kind} rule ${held.rule} in ${held.file} has no equivalent under the present name, and the copy could go past it`;
+    });
+    return { steps: free.length ? [step] : [], notes };
+  });
+  return { steps: plans.flatMap((p) => p.steps), notes: plans.flatMap((p) => p.notes) };
 }
 
 function serversPlan(ctx) {
@@ -158,9 +199,9 @@ function recordPlan(ctx) {
   };
 }
 
-/** Settings that are not the project's: what to add there, never written. */
+/** Settings we do not write, an administrator's or those of a folder above: what is missing there. */
 function foreignSettings(ctx) {
-  const files = [ctx.userSettings, ...settingsFiles({ cwd: ctx.root, managedDirs: ctx.managedDirs }).filter((f) => ctx.managedDirs.some((d) => f.startsWith(d)))];
+  const files = ruleSources(ctx).filter((s) => !s.written).map((s) => s.file);
   const notes = files.flatMap((file) => {
     const { data } = readObject(file);
     return ['deny', 'ask', 'allow'].flatMap((k) => missingRules(data?.permissions, k, ctx.product).map((r) => `${file}: ${k} rule to add yourself: ${r}`));
@@ -212,15 +253,24 @@ export function migrationPlan({ root, userSettings = userSettingsFile(), managed
   const checkout = path.basename(pluginsDir) === 'plugins' && fs.existsSync(path.join(repo, 'scripts', 'install.mjs')) ? repo : null;
   const ctx = { root, product, checkout, locate: hookLocator(pluginsDir, product), userSettings, managedDirs };
   const parts = [
-    settingsPlan(ctx, 'settings.json'), settingsPlan(ctx, 'settings.local.json'), serversPlan(ctx),
+    ...ownSettings(ctx).map((target) => settingsPlan(ctx, target)), serversPlan(ctx),
     ...MEMORY_DIRS.map((d) => memoryPlan(ctx, d)), instructionsPlan(ctx), recordPlan(ctx), foreignSettings(ctx), gateFiles(ctx),
-    folderPlan(ctx),
+    folderPlan(ctx), allowPlan(ctx),
   ];
   const all = (key) => parts.flatMap((p) => p[key] || []);
   return { steps: all('steps'), blocked: all('blocked'), notes: all('notes') };
 }
 
 /* ------------------------------------------------------------------ command */
+
+/**
+ * Throws inside a Claude Code session, where an allow rule must not be written. Not a boundary, since
+ * a command can clear the variable (lib/profile-guard.mjs says why): it keeps an agent from adding
+ * permissions in the ordinary course.
+ */
+function refuseInSession() {
+  if (process.env.CLAUDECODE) throw new Error('permissions are added by a person: run this in your own terminal, outside Claude Code');
+}
 
 export function migrateCommand(args, { root }) {
   const apply = args.includes('--apply');
@@ -233,6 +283,7 @@ export function migrateCommand(args, { root }) {
   const failed = [];
   for (const step of plan.steps) {
     try {
+      if (apply && step.allow) refuseInSession();
       if (apply) step.apply();
       for (const line of step.lines) console.log(`  ${apply ? 'done' : 'would'}  ${line}`);
     } catch (e) {
