@@ -9,7 +9,7 @@ import { createProjectStore } from '../../src/computer/project-store.mjs';
 import { createSettings } from '../../src/computer/settings.mjs';
 
 async function folder(t) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-'));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-desktop-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }

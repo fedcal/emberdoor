@@ -17,16 +17,16 @@ describe('a project, from opening it to a decision', () => {
   before(async () => { s = await launch(); });
   after(() => s?.close());
 
-  test('opens a folder and finds Claude Code and Foundry', async () => {
+  test('opens a folder and finds Claude Code and Emberdoor', async () => {
     await s.chooseFolder(s.project);
     await s.page.locator('#choose').click();
     await s.page.locator('[data-program=claude][data-state=found]').waitFor();
     assert.match(await s.page.locator('[data-program=claude]').innerText(), /9\.8\.7/);
-    assert.equal(await s.page.locator('[data-program=foundry]').getAttribute('data-state'), WINDOWS ? 'unknown' : 'found');
+    assert.equal(await s.page.locator('[data-program=emberdoor]').getAttribute('data-state'), WINDOWS ? 'unknown' : 'found');
     assert.equal(await s.page.locator('h1').evaluate((e) => e === document.activeElement), true, 'focus went to the title');
   });
 
-  test('runs the real foundry doctor and shows its checks', async () => {
+  test('runs the real emberdoor doctor and shows its checks', async () => {
     await s.page.locator('#run-doctor').click();
     await s.page.locator('#doctor-result').waitFor({ timeout: 70_000 });
     const verdict = await s.page.locator('#doctor-result').getAttribute('data-verdict');
@@ -38,16 +38,16 @@ describe('a project, from opening it to a decision', () => {
 
   test('the Connect view shows a state for each platform, and a guide with every part', async () => {
     await s.page.locator('#view-connect').click();
-    assert.equal(await s.page.locator('[data-platform=foundry]').getAttribute('data-connection'), WINDOWS ? 'unchecked' : 'not-connected', 'the doctor failed in this empty project');
+    assert.equal(await s.page.locator('[data-platform=emberdoor]').getAttribute('data-connection'), WINDOWS ? 'unchecked' : 'not-connected', 'the doctor failed in this empty project');
     assert.equal(await s.page.locator('[data-connection=connected]').count(), 0);
-    await s.page.locator('#toggle-foundry').press('Enter');
-    for (const part of ['steps', 'check', 'disconnect']) await s.page.locator(`#guide-foundry [data-part=${part}]`).waitFor();
-    const platform = s.page.locator('[data-platform]:not([data-platform=foundry])').first();
+    await s.page.locator('#toggle-emberdoor').press('Enter');
+    for (const part of ['steps', 'check', 'disconnect']) await s.page.locator(`#guide-emberdoor [data-part=${part}]`).waitFor();
+    const platform = s.page.locator('[data-platform]:not([data-platform=emberdoor])').first();
     assert.equal(await platform.getAttribute('data-connection'), 'unchecked');
-    assert.equal(await s.page.locator('#toggle-foundry').evaluate((e) => e === document.activeElement), true, 'focus stayed on the button');
+    assert.equal(await s.page.locator('#toggle-emberdoor').evaluate((e) => e === document.activeElement), true, 'focus stayed on the button');
     assert.equal(await s.page.locator('main input').count(), 0, 'no field asks for a value');
     await s.app.evaluate(({ shell }) => { shell.openExternal = async (url) => { globalThis.opened = url; }; });
-    await s.page.locator('[id^=link-foundry-]').first().click();
+    await s.page.locator('[id^=link-emberdoor-]').first().click();
     assert.match(await s.app.evaluate(() => globalThis.opened), /^https:\/\//);
     await platform.locator('[aria-expanded]').click();
     for (const part of ['steps', 'permissions', 'check', 'disconnect', 'paid', 'missing']) await platform.locator(`[data-part=${part}]`).waitFor();
@@ -77,7 +77,7 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('[id="approvers.0.contact"]').fill('bianca@example.com');
     await s.page.locator('#save').click();
     await s.page.getByText('Saved.', { exact: true }).waitFor();
-    const loaded = await s.script("window.foundry.ask('config.load')");
+    const loaded = await s.script("window.emberdoor.ask('config.load')");
     assert.equal(loaded.data.state, 'saved');
     assert.equal(loaded.data.config.environments.production.url, 'https://pay.example.com');
     assert.deepEqual(await readdir(s.project), [], 'nothing was written in the project');
@@ -100,7 +100,7 @@ describe('a project, from opening it to a decision', () => {
 
   test('neither a script in the page nor a cancelled dialog approves', async () => {
     await s.answerDialogs(0);
-    const reply = await s.script("window.foundry.ask('cycle.ask', { id: 'promo-3', decision: 'approve', response: 1, enforced: true })");
+    const reply = await s.script("window.emberdoor.ask('cycle.ask', { id: 'promo-3', decision: 'approve', response: 1, enforced: true })");
     assert.deepEqual(reply, { ok: true, data: { outcome: 'cancelled' } });
     assert.match((await s.asked()).detail, /^Demo:/);
     await s.page.locator('[data-promotion=promo-3] [data-decision=approve]').click();
@@ -128,7 +128,7 @@ describe('a project, from opening it to a decision', () => {
   });
 });
 
-describe('without Claude Code, Foundry and Node.js', () => {
+describe('without Claude Code, Emberdoor and Node.js', () => {
   let s;
   before(async () => { s = await launch({ claude: false }); });
   after(() => s?.close());

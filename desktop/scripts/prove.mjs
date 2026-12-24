@@ -93,9 +93,9 @@ function screens(s, watched) {
     ['connect', async () => {
       await view('connect');
       assert.equal(await page.locator('[data-connection=connected]').count(), 0, 'nothing is connected in an empty project');
-      await page.locator('#toggle-foundry').click();
-      await page.locator('#guide-foundry [data-part=steps]').waitFor();
-      await page.locator('[id^=link-foundry-]').first().click();
+      await page.locator('#toggle-emberdoor').click();
+      await page.locator('#guide-emberdoor [data-part=steps]').waitFor();
+      await page.locator('[id^=link-emberdoor-]').first().click();
       assert.match((await watched.opened()).at(-1), /^https:\/\//);
     }],
     ['form-refused', async () => {
@@ -110,7 +110,7 @@ function screens(s, watched) {
       await field('tools.repository.credential').fill('env:GITHUB_TOKEN');
       await page.locator('#save').click();
       await page.locator('#config-errors').waitFor({ state: 'detached' });
-      assert.equal((await s.script("window.foundry.ask('config.load')")).data.state, 'saved');
+      assert.equal((await s.script("window.emberdoor.ask('config.load')")).data.state, 'saved');
     }],
     ['approvals', async () => {
       await view('approvals');
@@ -118,7 +118,7 @@ function screens(s, watched) {
     }],
     ['approval-refused', async () => {
       assert.equal(await page.locator('[data-promotion=promo-4] [data-decision=approve]').isDisabled(), true);
-      assert.deepEqual((await s.script("window.foundry.ask('cycle.ask', { id: 'promo-4', decision: 'approve' })")).data, { outcome: 'refused', reason: 'blocked' });
+      assert.deepEqual((await s.script("window.emberdoor.ask('cycle.ask', { id: 'promo-4', decision: 'approve' })")).data, { outcome: 'refused', reason: 'blocked' });
       await s.answerDialogs(0);
       await page.locator('[data-promotion=promo-3] [data-decision=approve]').click();
       await page.getByText('Nothing was decided.', { exact: true }).waitFor();

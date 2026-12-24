@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONTROL, DENSITY, ELEVATION, FEEDBACK, GLASS, LIGHT, MENU, MOST_BLURRED_LAYERS, MOTION, NO_MOTION, ON_GLASS, RADIUS, SPACE, TARGET, TYPE } from '../../src/ui/look.mjs';
 import { PALETTE } from '../../src/ui/palette.mjs';
-import { worstRatio } from '../../../plugins/foundry-dev/skills/apply-visual-style/scripts/check-glass.mjs';
-import { composite, contrastRatio, parseCssColor } from '../../../plugins/foundry-dev/skills/design-tokens/scripts/check-token-contrast.mjs';
+import { worstRatio } from '../../../plugins/emberdoor-dev/skills/apply-visual-style/scripts/check-glass.mjs';
+import { composite, contrastRatio, parseCssColor } from '../../../plugins/emberdoor-dev/skills/design-tokens/scripts/check-token-contrast.mjs';
 
 const THEMES = Object.keys(PALETTE);
 const BLACK_AND_WHITE = [[0, 0, 0], [255, 255, 255]];

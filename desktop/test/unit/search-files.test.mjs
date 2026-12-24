@@ -6,7 +6,7 @@ import path from 'node:path';
 import { filesHolding } from '../../scripts/search-files.mjs';
 
 test('a text is found in any file below a folder, in both encodings', async () => {
-  const home = await mkdtemp(path.join(os.tmpdir(), 'foundry-search-'));
+  const home = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-search-'));
   try {
     await mkdir(path.join(home, 'deep', 'er'), { recursive: true });
     await writeFile(path.join(home, 'clean'), 'nothing');

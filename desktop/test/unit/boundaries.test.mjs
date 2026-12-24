@@ -52,7 +52,7 @@ test('each layer uses only what it may: the screens know no DOM, no Electron and
 });
 
 test('the logic and the screens name nothing that only a browser, Electron or Node.js has', () => {
-  for (const wrong of ['window.foundry', 'document.title', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"']) assert.match(wrong, FOREIGN);
+  for (const wrong of ['window.emberdoor', 'document.title', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"']) assert.match(wrong, FOREIGN);
   for (const layer of ['core', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
 });
 

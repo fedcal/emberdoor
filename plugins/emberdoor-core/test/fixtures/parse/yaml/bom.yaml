@@ -1,0 +1,18 @@
+﻿---
+# top
+name: emberdoor
+version: 1.5
+enabled: true
+nothing: null
+quoted: "a: b # c"
+items:
+  - one
+  - two
+  - key: v
+    other: 2
+nested:
+  deep:
+    x: 1
+same:
+- a
+- b

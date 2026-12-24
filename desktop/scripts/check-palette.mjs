@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Measures src/ui/palette.mjs with the checker of Foundry's own design-palette skill.
+ * Measures src/ui/palette.mjs with the checker of Emberdoor's own design-palette skill.
  *
  *   node desktop/scripts/check-palette.mjs [--all] [--manifest out.json]
  *
@@ -11,7 +11,7 @@
 import { writeFileSync } from 'node:fs';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { checkPalette, printReport } from '../../plugins/foundry-dev/skills/design-palette/scripts/check-palette.mjs';
+import { checkPalette, printReport } from '../../plugins/emberdoor-dev/skills/design-palette/scripts/check-palette.mjs';
 import { CUES, PALETTE } from '../src/ui/palette.mjs';
 
 export const STATES = ['success', 'danger', 'warning', 'info', 'neutral', 'unmeasured', 'demo'];

@@ -1,8 +1,8 @@
-# The colours of Foundry Desktop
+# The colours of Emberdoor Desktop
 
 The values are in [`desktop/src/ui/palette.mjs`](../../desktop/src/ui/palette.mjs), a plain module with
 no dependency. This page says why they are what they are and how to use them. They are measured by
-`node desktop/scripts/check-palette.mjs`, which uses Foundry's own `design-palette` checker, and by
+`node desktop/scripts/check-palette.mjs`, which uses Emberdoor's own `design-palette` checker, and by
 `desktop/test/unit/palette.test.mjs`.
 
 ## The choices
@@ -57,7 +57,7 @@ The words of a state reach 7:1 on their own tint and on every surface, in every 
 4.5:1 and 7:1: the sign on some fills, `text-subtle`,
 the name on the tag of development, and links in light.
 The limits are WCAG 2.2 SC 1.4.3 and 1.4.11; in the two high contrast themes text needs 7:1 and edges
-4.5:1, and the sign on a fill 4.5:1. The distance limit is Foundry's and not a standard, the simulation is
+4.5:1, and the sign on a fill 4.5:1. The distance limit is Emberdoor's and not a standard, the simulation is
 a model, and no person with a colour vision deficiency has tried the app.
 
 ## Forced colours

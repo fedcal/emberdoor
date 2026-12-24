@@ -9,11 +9,11 @@ last_reviewed: "2026-12-24"
 
 Leggere le issue in un formato comune, impostare le regole del repository e smistare le segnalazioni, con gh, lo strumento a riga di comando di GitHub.
 
-## Cosa può fare Foundry
+## Cosa può fare Emberdoor
 
-- Leggere le issue e la loro cronologia (`/foundry-pmo:sync-tracker`).
-- Impostare etichette, milestone, board di progetto, modelli e regole sui branch, mostrando prima i comandi (`/foundry-pmo:github-setup`).
-- Smistare issue e pull request aperte (`/foundry-oss:triage-inbox`, nel plugin foundry-oss).
+- Leggere le issue e la loro cronologia (`/emberdoor-pmo:sync-tracker`).
+- Impostare etichette, milestone, board di progetto, modelli e regole sui branch, mostrando prima i comandi (`/emberdoor-pmo:github-setup`).
+- Smistare issue e pull request aperte (`/emberdoor-oss:triage-inbox`, nel plugin emberdoor-oss).
 
 ## Cosa non può fare
 
@@ -27,13 +27,13 @@ Leggere le issue in un formato comune, impostare le regole del repository e smis
 
 ## Prima di iniziare
 
-- Foundry aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/).
+- Emberdoor aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/).
 
   ```text title="Prompt di Claude Code"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
-  /plugin install foundry-oss@foundry
-  /plugin enable foundry-oss@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
+  /plugin install emberdoor-oss@emberdoor
+  /plugin enable emberdoor-oss@emberdoor
   /reload-plugins
   ```
 
@@ -45,24 +45,24 @@ Leggere le issue in un formato comune, impostare le regole del repository e smis
 
 - Un account GitHub con accesso al repository.
 - Lo strumento gh: vedi cli.github.com, oppure su Windows `winget install --id GitHub.cli`. Per vedere che c'è: `gh --version`.
-- Il ruolo admin sul repository, solo se Foundry deve impostare le regole sui branch.
+- Il ruolo admin sul repository, solo se Emberdoor deve impostare le regole sui branch.
 - Su Windows, PowerShell 7.1 o successivo, necessario per digitare il token senza mostrarlo. Per vedere che c'è: `$PSVersionTable.PSVersion`.
 
 ## Permessi
 
 | Permesso | Perché |
 |---|---|
-| `repo` | gh lo richiede. Va molto oltre le issue: accesso completo in lettura e scrittura a tutti i repository pubblici e privati che raggiungi, codice incluso, più collaboratori e webhook, e risorse delle organizzazioni. Foundry ne usa solo una parte, e gh non può rimuoverlo. |
+| `repo` | gh lo richiede. Va molto oltre le issue: accesso completo in lettura e scrittura a tutti i repository pubblici e privati che raggiungi, codice incluso, più collaboratori e webhook, e risorse delle organizzazioni. Emberdoor ne usa solo una parte, e gh non può rimuoverlo. |
 | `read:org` | Fa parte del minimo richiesto da gh, per le organizzazioni. |
-| `gist` | Fa parte del minimo richiesto da gh. Foundry non lo usa. |
+| `gist` | Fa parte del minimo richiesto da gh. Emberdoor non lo usa. |
 | `project` | Solo per leggere o modificare le board Projects. |
 | `workflow` | Solo se Claude deve scrivere file di workflow di GitHub Actions. |
 
-Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di crearne uno.
+Leggi [dove va un token](/it/integrations/#dove-va-un-token) prima di crearne uno.
 
 ## Passaggi
 
-1. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
+1. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Emberdoor non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
 
    ```bash title="Terminale"
    cd "/path/to/your/project"
@@ -105,8 +105,8 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    ```
 
    ```text title="Prompt di Claude Code"
-   /foundry-pmo:github-setup --dry-run
-   /foundry-oss:triage-inbox
+   /emberdoor-pmo:github-setup --dry-run
+   /emberdoor-oss:triage-inbox
    ```
 
 ## Scollegare e revocare
@@ -146,7 +146,7 @@ GitHub elenca i branch protetti tra le funzioni che il piano gratuito non ha sui
 ## Non verificato
 
 - Nessun passaggio è stato eseguito su un account reale: comandi e nomi dei menu vengono dalle fonti.
-- Il token fine-grained non è stato provato con gh né con Foundry.
+- Il token fine-grained non è stato provato con gh né con Emberdoor.
 - I comandi PowerShell non sono stati eseguiti su Windows.
 
 ## Fonti
@@ -167,4 +167,4 @@ GitHub elenca i branch protetti tra le funzioni che il piano gratuito non ha sui
 - [GitHub CLI 2.108.0 release notes](https://github.com/cli/cli/releases/tag/v2.108.0), letta il 2026-12-24
 - [GitHub CLI: install on Windows](https://github.com/cli/cli/blob/trunk/docs/install_windows.md), letta il 2026-12-24
 
-Foundry è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/foundry-core/data/integrations.json`; non modificarla a mano.
+Emberdoor è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/emberdoor-core/data/integrations.json`; non modificarla a mano.

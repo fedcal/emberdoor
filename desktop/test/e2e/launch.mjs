@@ -1,7 +1,7 @@
 /**
  * Starts the real app, unpackaged, in a computer of its own: a temporary home, data directory and
  * PATH. `claude` is a stand-in that answers two questions and writes down every question it is
- * asked. The Foundry plugin is a copy of this repository's, so the real `foundry doctor` runs.
+ * asked. The Emberdoor plugin is a copy of this repository's, so the real `emberdoor doctor` runs.
  */
 import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -12,12 +12,12 @@ import { _electron } from 'playwright-core';
 
 const require = createRequire(import.meta.url);
 const APP = fileURLToPath(new URL('../../', import.meta.url));
-const PLUGIN = path.join(APP, '..', 'plugins', 'foundry-core');
+const PLUGIN = path.join(APP, '..', 'plugins', 'emberdoor-core');
 const WINDOWS = process.platform === 'win32';
 const CLOSE_MS = 60_000;
 
 async function writeClaude(bin, home, installed) {
-  await writeFile(path.join(home, 'plugins.json'), JSON.stringify([{ id: 'foundry-core@foundry', version: '0.0.1', enabled: true, installPath: installed }]));
+  await writeFile(path.join(home, 'plugins.json'), JSON.stringify([{ id: 'emberdoor-core@emberdoor', version: '0.0.1', enabled: true, installPath: installed }]));
   if (WINDOWS) {
     const manifest = path.join(bin, 'node_modules', '@anthropic-ai', 'claude-code');
     await mkdir(manifest, { recursive: true });
@@ -32,16 +32,16 @@ async function writeClaude(bin, home, installed) {
 
 /** `code` is what Electron runs: this folder, or the archive of a finished build. */
 export async function launch({ claude = true, code = APP } = {}) {
-  const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-e2e-')));
+  const home = await realpath(await mkdtemp(path.join(os.tmpdir(), 'emberdoor-desktop-e2e-')));
   const [bin, project, data] = ['bin', 'payments', 'data'].map((name) => path.join(home, name));
   for (const directory of [bin, project, data]) await mkdir(directory);
   if (claude) {
-    const installed = path.join(home, '.claude', 'plugins', 'cache', 'foundry', 'foundry-core', '0.0.1');
+    const installed = path.join(home, '.claude', 'plugins', 'cache', 'emberdoor', 'emberdoor-core', '0.0.1');
     await cp(PLUGIN, installed, { recursive: true, filter: (file) => path.basename(file) !== 'test' });
     await writeClaude(bin, home, installed);
   }
   const { HOME, USERPROFILE, CLAUDE_CONFIG_DIR, ELECTRON_RUN_AS_NODE, SHELL, PATH, Path, ...rest } = process.env;
-  const env = { ...rest, HOME: home, USERPROFILE: home, FOUNDRY_DESKTOP_DATA: data, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
+  const env = { ...rest, HOME: home, USERPROFILE: home, EMBERDOOR_DESKTOP_DATA: data, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
   // The mock keychain keeps macOS from asking about a keychain that a temporary home does not have.
   const app = await _electron.launch({ executablePath: require('electron'), args: [code, '--use-mock-keychain', '--lang=en-US'], env });
   const page = await app.firstWindow();

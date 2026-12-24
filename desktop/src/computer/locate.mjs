@@ -1,5 +1,5 @@
 /**
- * Finds what is installed on this computer: Node.js, Claude Code, Foundry.
+ * Finds what is installed on this computer: Node.js, Claude Code, Emberdoor.
  *
  * It asks each program for its version and reads nothing else. It never opens a file that holds a
  * credential, and it never runs code that belongs to the project being looked at.
@@ -55,7 +55,7 @@ export async function locateClaude(machine) {
 }
 
 function chooseInstall(list, project) {
-  const mine = list.filter((p) => p && typeof p === 'object' && /^foundry-core@/.test(p.id ?? '') && typeof p.installPath === 'string');
+  const mine = list.filter((p) => p && typeof p === 'object' && /^emberdoor-core@/.test(p.id ?? '') && typeof p.installPath === 'string');
   return mine.find((p) => p.projectPath === project) ?? mine.find((p) => p.enabled === true) ?? mine[0] ?? null;
 }
 
@@ -63,7 +63,7 @@ function chooseInstall(list, project) {
  * Asks Claude Code which plugins are installed. The answer names a directory; it is accepted only
  * inside Claude Code's own plugin directory, so a project cannot point the app at its own code.
  */
-export async function locateFoundry(machine, claude, project) {
+export async function locateEmberdoor(machine, claude, project) {
   if (claude.state !== 'found' || !claude.program) return unknown('no-claude');
   const result = await machine.run(claude.program, ['plugin', 'list', '--json'], { cwd: project, env: machine.env, timeoutMs: VERSION_BUDGET_MS });
   let list;
@@ -71,7 +71,7 @@ export async function locateFoundry(machine, claude, project) {
   if (result.code !== 0 || !Array.isArray(list)) return unknown(result.reason ?? 'no-list');
   const install = chooseInstall(list, project);
   if (!install) return absent();
-  const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', 'foundry.mjs'));
+  const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', 'emberdoor.mjs'));
   if (!cli) return unknown('no-cli');
   const enabled = install.enabled === true || install.projectEnabled === true;
   return { state: 'found', version: VERSION.exec(install.version ?? '')?.[1] ?? '', enabled, cli };
