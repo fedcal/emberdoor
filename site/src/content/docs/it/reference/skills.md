@@ -358,7 +358,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `audit-agent-fleet` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`; Strumenti vietati: `Write`, `Edit` |  | no |
-| `compute-metrics` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+| `compute-metrics` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(foundry.mjs register show *)`, `Bash(foundry.mjs register check *)`, `Bash(foundry.mjs register example *)` |  | no |
 | `design-role-fleet` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `mcp:blackboard_write`; Strumenti vietati: `Write`, `Edit` |  | no |
 | `frame-strategy` | `opus` | `high` | tu o Claude | tutti gli strumenti |  | no |
 | `grade-evidence` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`; Strumenti vietati: `Write`, `Edit` |  | no |

@@ -9,7 +9,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { startedDirectly } from '../lib/entry.mjs';
 import { computeMetric, parseCsv } from '../lib/metric.mjs';
 
 const REGISTER = 'metric-registry';
@@ -46,7 +46,7 @@ export function run(argv) {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const r = run(process.argv.slice(2));
   // eslint-disable-next-line no-control-regex
   const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');

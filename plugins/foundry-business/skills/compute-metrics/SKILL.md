@@ -1,7 +1,7 @@
 ---
 name: compute-metrics
 description: Keep one definition per business metric and compute its value from the raw CSV export, never from memory or a typed figure. Use when a report, review or key result names a number such as churn, conversion, revenue or activation, when two documents disagree on one, or when someone asks what a metric means here. Missing data is reported as not measured, never as zero. Not for statistics on a dataset (foundry-data) or for accounting figures that need a person's sign-off.
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 argument-hint: "[<metric name>] [--root <project>]"
 user-invocable: true
 model: sonnet
@@ -16,13 +16,13 @@ license: Apache-2.0
 
 ## The registry
 
-1. `foundry register show metric-registry` gives the fields. One row is one use of a metric: the same
+1. `foundry.mjs register show metric-registry` gives the fields. One row is one use of a metric: the same
    metric used by two reports is two rows, and their definitions must be identical.
-2. With no file yet, `foundry register example metric-registry`, then replace every example row.
+2. With no file yet, `foundry.mjs register example metric-registry`, then replace every example row.
 3. Ask the person for what only they know: what the metric means, its owner, and for a rate which
    records each side counts over. Do not fill `numeratorSet` or `denominatorSet` by guessing from
    column names.
-4. `foundry register check metric-registry`. 0: keep going. 1: fix the row with the person, never
+4. `foundry.mjs register check metric-registry`. 0: keep going. 1: fix the row with the person, never
    edit a definition just to silence a rule. 2: say what is missing.
 
 ## The value

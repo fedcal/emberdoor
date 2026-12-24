@@ -35,7 +35,10 @@ import { keptRegisters } from './register-rows.mjs';
 import { clean, instant, isDate, isFilled, isObject, isPast, normal, valueProblems } from './register-values.mjs';
 
 export const DECISIONS_FILE = 'decisions.jsonl';
-const SIGN_OFFS = JSON.parse(fs.readFileSync(new URL('../registers/sign-offs.json', import.meta.url), 'utf8'));
+// Read when first needed: the command line loads this module for every command, and a file that cannot
+// be read must fail inside the command that needs it, where the answer is 2.
+let loaded;
+const signOffs = () => (loaded ??= JSON.parse(fs.readFileSync(new URL('../registers/sign-offs.json', import.meta.url), 'utf8')));
 const ALMOST = /(?:^|-)sign-?offs?(?:-|$)/;
 const CHOICES = { proposal: ['accept', 'reject'], 'sign-off': ['sign', 'refuse'], question: null };
 const ANSWERABLE = new Set(['awaiting-reply', 'blocked']);
@@ -148,19 +151,19 @@ function fromBlackboard(root, unmeasured) {
  */
 function misplaced(root) {
   const { ids, strange } = keptRegisters(root);
-  const like = ids.filter((id) => id !== SIGN_OFFS.id && ALMOST.test(id));
+  const like = ids.filter((id) => id !== signOffs().id && ALMOST.test(id));
   const { registers } = like.length ? loadDescriptions({ root }) : {};
   return [...strange.filter((s) => s.name !== '.foundry/registers').map((s) => `.foundry/registers/${clean(s.name)} ${s.message}`),
-    ...like.filter((id) => !registers.has(id)).map((id) => `.foundry/registers/${path.basename(rowsFile(root, id).file ?? id)} is not a register that is known here: signatures are read from ${SIGN_OFFS.id}.json or .csv`)];
+    ...like.filter((id) => !registers.has(id)).map((id) => `.foundry/registers/${path.basename(rowsFile(root, id).file ?? id)} is not a register that is known here: signatures are read from ${signOffs().id}.json or .csv`)];
 }
 
 function fromSignOffs(root, on, unmeasured) {
   unmeasured.push(...misplaced(root));
-  const at = rowsFile(root, SIGN_OFFS.id);
+  const at = rowsFile(root, signOffs().id);
   if (at.missing) return [];
-  const read = at.file ? readRows(at.file, SIGN_OFFS) : at;
+  const read = at.file ? readRows(at.file, signOffs()) : at;
   if (read.error) { unmeasured.push(`register sign-offs: ${read.error}`); return []; }
-  const { findings, unmeasured: unsure } = checkRows(SIGN_OFFS, read.rows, { on, root, lines: read.lines, emptyBecause: 'x' });
+  const { findings, unmeasured: unsure } = checkRows(signOffs(), read.rows, { on, root, lines: read.lines, emptyBecause: 'x' });
   if (findings.length) unmeasured.push(`register sign-offs has ${findings.length} finding${findings.length === 1 ? '' : 's'}: run foundry register check sign-offs`);
   unmeasured.push(...unsure.map((u) => `register sign-offs: ${u}`));
   const broken = new Set(findings.map((f) => f.row));

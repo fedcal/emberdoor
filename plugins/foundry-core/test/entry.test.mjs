@@ -17,6 +17,9 @@ after(() => fs.rmSync(root, { recursive: true, force: true }));
 /** Script -> arguments that end at once, write nothing and say something. */
 const STARTED = {
   'plugins/foundry-business/scripts/fleet-lint.mjs': ['--no-such-option'],
+  'plugins/foundry-business/scripts/metric-compute.mjs': [],
+  'plugins/foundry-pmo/scripts/jira-read.mjs': ['--no-such-option'],
+  'scripts/contributors.mjs': ['--no-such-option'],
   'plugins/foundry-business/scripts/review-due.mjs': ['--no-such-option'],
   'plugins/foundry-games/scripts/check-assets.mjs': [],
   'plugins/foundry-games/scripts/run-game.mjs': [],
