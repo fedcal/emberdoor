@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-games",
+  "displayName": "Foundry Games",
+  "version": "0.3.4",
+  "description": "Checks for a Godot game: a run read from its log, not its exit code, and a source and licence for every asset.",
+  "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "foundry", "games", "godot", "testing", "assets", "licences"],
+  "metadata": { "foundry.vertical": "games", "foundry.contracts": "v1", "foundry": { "status": "incubating" } },
+  "dependencies": [{ "name": "foundry-core", "version": "^0.3.0" }],
+  "defaultEnabled": false
+}
