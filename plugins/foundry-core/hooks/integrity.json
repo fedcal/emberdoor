@@ -57,7 +57,7 @@
     "lib/shell-writes.mjs": "7bd1996b671eb0658d2678bfc50232f359c8cc017dd2a7f89702bd3bc0968eec",
     "lib/stop-gate.mjs": "03dd18bbd95a7f9c5298e9f1bb876220e5cff52a3f735544a3512b7be015b7fe",
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
-    "lib/switchboard-write.mjs": "58c9db2c140f10211b7d49cbb486902bd2edebf85f4e7381ed479a6aa71d70cf",
+    "lib/switchboard-write.mjs": "5739fc8a68f99057d834f459d4255a5e6c08fdcafd877f4c31d2a72aa7f98ff0",
     "lib/token-budgets.mjs": "2d3ca8874c9c953056168d1bab5b0192db759f73b5437e621c66aea01b5979fe",
     "lib/usage.mjs": "2699a77d626bb3d8d09061021666bf90f8d1c2b5dfa46b304f8cf0dc4bd4f8bb",
     "lib/write-rules.mjs": "9b1e9df63c072989885d5b7c4155a95951aca7de50f0c24dd56040d70f60f311",

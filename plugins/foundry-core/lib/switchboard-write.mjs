@@ -566,7 +566,8 @@ export function removesContainer(seg, state) {
   const containers = containerDirs(state);
   if (!containers.size) return false;
   const base = state.pcwd ?? state.cwd;
-  for (const operand of operands) {
+  // Each word once: the same word has the same answer, and asking may mean a look at the disk.
+  for (const operand of new Set(operands)) {
     // `$PWD` and `$(pwd)` are the directory the walk is in; any other variable is not followed.
     const word = toPosix(String(operand)).replace(/\$\{PWD\}|\$PWD(?![A-Za-z0-9_])|\$\(pwd\)|`pwd`/g, () => base ?? SUBST);
     for (const reading of expandKnown(word, state.personal.values)) {
@@ -588,10 +589,13 @@ export function removesContainer(seg, state) {
   return false;
 }
 
+/** The written words, each `[word, directory]` once. */
+const eachOnce = (targets) => [...new Map(targets.map((t) => [`${t[0]}\0${t[1]}`, t])).values()];
+
 function readingWritesSwitchboard(text, cwd, reading, personal, outer = null) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst } = tokenize(text, reading);
-  const mentionsPersonalFile = mentionsPersonal(text, personal) || segments.some((ws) => ws.some((w) => mentionsPersonal(w, personal)));
+  const mentionsPersonalFile = mentionsPersonal(text, personal) || [...new Set(segments.flat())].some((w) => mentionsPersonal(w, personal));
   const state = {
     cwd: start.length > MAX_CWD ? null : start,
     // The same walk with `~` and the known variables expanded, for the layers outside the project.
@@ -611,7 +615,7 @@ function readingWritesSwitchboard(text, cwd, reading, personal, outer = null) {
     const seg = parse(ws);
     if (removesContainer(seg, state)) return true;
     if (CD.has(seg.name)) { changeDirectory(seg.operands[0], state); changePersonalDir(seg.operands[0], state); }
-    if (writeTargets(seg, state).some(([t, c]) => isProtected(t, state, c === undefined ? state.cwd : c))) return true;
+    if (eachOnce(writeTargets(seg, state)).some(([t, c]) => isProtected(t, state, c === undefined ? state.cwd : c))) return true;
     if (linksSwitchboard(seg, state)) return true;
     if (opaqueWrite(seg, state)) return true;
   }
