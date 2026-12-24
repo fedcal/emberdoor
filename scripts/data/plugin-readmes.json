@@ -557,6 +557,35 @@
       "note": "Inside `alertQueue`: `maxOpenAgeHours`, `maxFalsePositives` and `escalationMaxHours`. Inside `incidents`: `maxTimelineGapMinutes`, `regimes` and, for the SEC, `businessHolidays`. None has a default. Inside `vulnerabilityLists`: `maxKevAgeDays` and `maxEpssAgeDays`, 7 when you write nothing."
     }
   },
+  "emberdoor-infra": {
+    "summary": "emberdoor-infra is a plugin for the servers a project runs on. It keeps a register in which a backup counts only after a restore somebody really tried, and says what is missing on a Linux host from output a person saved on it.",
+    "forWho": [
+      "Somebody says \"we have backups\" and nobody remembers the last restore.",
+      "A server was set up long ago, or by a cloud image, and nobody knows what SSH and the firewall really do.",
+      "You want to change SSH or the firewall of a remote server without locking yourself out."
+    ],
+    "notFor": [
+      "Connecting to a host. It has no way to do it: a person runs the commands and brings back the output.",
+      "Running backups or restores.",
+      "Windows Server, Kubernetes, or environments built with Terraform. `emberdoor-ops:provision-environment` does the last."
+    ],
+    "example": {
+      "skill": "emberdoor-infra:audit-linux-host",
+      "text": "Check the folder a colleague brought back from the web server. Each finding comes with its source, the day it was read, and a fix with the way back in."
+    },
+    "limits": [
+      "The host check was tried on invented output only, never on output of a real host.",
+      "It reads ufw, not nftables rules or a provider's firewall, on Ubuntu and Debian.",
+      "A container port accepted in the register `public-ports` is a decision somebody wrote down, not proof that it is safe.",
+      "A clean backup check says the records are there. It does not say they are true or that the next restore will work."
+    ],
+    "config": {
+      "keys": [
+        "infra.backups"
+      ],
+      "note": "Inside it: `maxRestoreAgeDays`, after how many days a restore must be tried again. It has no default."
+    }
+  },
   "emberdoor-service": {
     "summary": "emberdoor-service is a plugin for service management: what each running service promises, and a readiness review before it is declared in service.",
     "forWho": [

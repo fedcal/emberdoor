@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "workflow", "ops", "ai", "data", "security", "service", "platforms", "games"]
+      "plugins": ["dev", "quality", "workflow", "ops", "ai", "data", "security", "infra", "service", "platforms", "games"]
     },
     {
       "id": "economic",
@@ -60,6 +60,10 @@
     "security": {
       "en": "Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test.",
       "it": "Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo."
+    },
+    "infra": {
+      "en": "Servers: backups proven by a tried restore, and what is missing on a Linux host.",
+      "it": "Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux."
     },
     "service": {
       "en": "Service management: service definitions and the readiness review.",

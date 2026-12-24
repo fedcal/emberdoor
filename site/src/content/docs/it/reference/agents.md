@@ -412,6 +412,16 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
 
+## emberdoor-infra
+
+0 agenti. [Pagina del plugin](/it/plugins/infra/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+
 ## emberdoor-service
 
 0 agenti. [Pagina del plugin](/it/plugins/service/)

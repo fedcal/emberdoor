@@ -26,7 +26,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   empty, and so is anything it did not read: a file with a strange name, a glob that matches nothing, an
   empty register another one must cover, one id described by two plugins. The first two registers are the
   obligations calendar and `sign-offs`, both in `emberdoor-core`.
-- **Twelve incubating departments**, each a plugin that is off until you enable it and is not part of the
+- **Fourteen incubating departments**, each a plugin that is off until you enable it and is not part of the
   `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
   no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
   or a web page is asked for.
@@ -38,6 +38,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
     not reachable with evidence, against saved copies of the KEV and EPSS lists; the record of an incident, checked
     for gaps in the timeline, evidence without a fingerprint, broken chains of hands and notification periods
     (GDPR, NIS2, SEC Form 8-K) missed or judged by nobody.
+  - `emberdoor-infra`: a backup register in which only a restore somebody tried counts, and a check that says what
+    is missing on an Ubuntu or Debian host from output a person saved. A container port meant to be public is
+    accepted only by a row with a person, a reason and an end date that has not passed. It connects to no host,
+    and was tried on invented output only.
   - `emberdoor-service`: service definitions and the readiness review.
   - `emberdoor-platforms`: vendor platform profile and customisation register.
   - `emberdoor-people`: what a plan needs, who can show it, what is missing. It never rates a person.

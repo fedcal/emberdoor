@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Emberdoor ships 27 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Emberdoor ships 28 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -29,6 +29,7 @@ Build, test, ship and run the software.
 | [`emberdoor-ai`](/en/plugins/ai/) | AI engineering: retrieval pipelines, LLM evaluation, prompts and agent design. | stable | no | 4 | 4 |
 | [`emberdoor-data`](/en/plugins/data/) | Data science and classical machine learning: analysis, training, evaluation and MLOps. | stable | no | 4 | 4 |
 | [`emberdoor-security`](/en/plugins/security/) | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. | incubating | no | 0 | 4 |
+| [`emberdoor-infra`](/en/plugins/infra/) | Servers: backups proven by a tried restore, and what is missing on a Linux host. | incubating | no | 0 | 2 |
 | [`emberdoor-service`](/en/plugins/service/) | Service management: service definitions and the readiness review. | incubating | no | 0 | 1 |
 | [`emberdoor-platforms`](/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. | incubating | no | 0 | 1 |
 | [`emberdoor-games`](/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. | incubating | no | 0 | 1 |

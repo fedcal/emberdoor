@@ -3,8 +3,8 @@
   "releaseDate": "2026-12-24",
   "preRelease": true,
   "roadmap": {
-    "ticked": 100,
-    "total": 1106,
+    "ticked": 106,
+    "total": 1108,
     "revised": "2026-12-24"
   },
   "tests": {
@@ -16,7 +16,7 @@
     "seconds": 65
   },
   "gates": 0,
-  "pluginCount": 27,
+  "pluginCount": 28,
   "plugins": [
     {
       "id": "emberdoor-accounting",
@@ -116,6 +116,15 @@
       "defaultEnabled": false,
       "agents": 6,
       "skills": 6
+    },
+    {
+      "id": "emberdoor-infra",
+      "slug": "infra",
+      "version": "0.3.5",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 2
     },
     {
       "id": "emberdoor-legal",
