@@ -45,6 +45,7 @@ foundry — Foundry for Claude Code
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
+  foundry records check         say where the chained records (actions, approvals, receipts) no longer match [seal|anchor]
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
