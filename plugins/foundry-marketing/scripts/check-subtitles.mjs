@@ -5,9 +5,9 @@
 //   node check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>]
 //        [--language <code>] [--root <project>] [--json]
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { createReport, defect, note, parseArgs, print, readConfig, unmeasured } from '../lib/report.mjs';
 import { measureCues, parseSubtitles, wordDifferences } from '../lib/subtitles.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 export const NOT_COVERED = 'whether a cue matches the instant of the voice, whether the words are right where no script was given, and flashing.';
 
@@ -44,7 +44,7 @@ export function checkSubtitleFile(report, file, { config = {}, duration, script,
   if (other(diff.added).length) note(report, `${label}: in the subtitles and not in the script: ${other(diff.added).join(' ')}`);
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2), ['json']);
   const file = args._[0];
   if (!file) {

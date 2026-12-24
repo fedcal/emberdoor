@@ -9,7 +9,6 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { checkMedia } from '../lib/channels.mjs';
 import { checkClaimRows, findClaims } from '../lib/claims.mjs';
 import { contrastRatio, showRatio } from '../lib/contrast.mjs';
@@ -19,6 +18,7 @@ import { context } from '../lib/publication.mjs';
 import { createReport, defect, inside, note, parseArgs, print, readJson, unmeasured } from '../lib/report.mjs';
 import { checkRights, loadRights } from '../lib/rights.mjs';
 import { colour, parseSvg, property, scaleOf, textOf } from '../lib/svg.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 export const NOT_COVERED = 'whether text fits its box (that needs a browser), what a picture behind text looks like, print colours, '
   + `likeness to other marks, and whether it looks good. ${NOTICE}`;
@@ -211,7 +211,7 @@ export function checkImageSet(dir, args = {}) {
   return report;
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2), ['json', 'stamp']);
   const dir = args._[0];
   if (!dir) {

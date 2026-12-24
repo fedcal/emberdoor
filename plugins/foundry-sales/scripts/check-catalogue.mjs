@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
 import { finish, isObject, parseArgs, readJson, salesConfig } from '../lib/report.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const BOUNDARY = 'Boundary: this compares one export with the price book as it is today. It does not look at the live shop, and it does not say a price is right or lawful.';
 const filled = (v) => v !== undefined && v !== null && String(v).trim() !== '';
@@ -59,4 +60,4 @@ export function run(argv) {
   return finish({ findings, unmeasured, boundary: BOUNDARY, checked: sheet.rows.length }, args.json);
 }
 
-if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) process.exitCode = run(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = run(process.argv.slice(2));

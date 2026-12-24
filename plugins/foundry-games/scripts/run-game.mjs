@@ -5,12 +5,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { pathToFileURL } from 'node:url';
 import { parseArgs, readGames, reasoned } from '../lib/config.mjs';
 import { askAndRecord, isAllowed } from '../lib/consent.mjs';
 import { PATTERNS, verifyRun } from '../lib/game-run.mjs';
 import { readProject } from '../lib/project.mjs';
 import { createReport, exitCode, print, unmeasured } from '../lib/report.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const NOT_LOOKED_AT = 'whether the game is right, finished or fun; anything drawn on screen (headless draws nothing); paths through the game that this run did not take.';
 const DEFAULT_TIMEOUT = 600;
@@ -94,7 +94,7 @@ export async function main(argv) {
   return exitCode(report);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (startedDirectly(import.meta.url)) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => {
     process.stderr.write(`could not measure: ${e.message}\n`);
     process.exitCode = 2;

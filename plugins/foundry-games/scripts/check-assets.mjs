@@ -4,7 +4,6 @@
 // Reads files only. --credits writes the credits page, and only when the answer is 0.
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { credits, judgeAsset, refusedList, rowCase } from '../lib/assets.mjs';
 import { isObject, parseArgs, readGames, reasoned } from '../lib/config.mjs';
 import { classify, extension, listFiles } from '../lib/files.mjs';
@@ -13,6 +12,7 @@ import { references, resolveExact } from '../lib/refs.mjs';
 import { createReport, defect, exitCode, note, print, unmeasured } from '../lib/report.mjs';
 import { readTomls } from '../lib/reuse.mjs';
 import { readRights } from '../lib/rights.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const TYPES = JSON.parse(fs.readFileSync(new URL('../data/asset-types.json', import.meta.url), 'utf8'));
 const NOT_LOOKED_AT = 'whether a declaration is true or a licence allows your use; what is inside binary resources and models; export filters; paths that do not start with res://.';
@@ -106,7 +106,7 @@ export function main(argv) {
   return print(report, { title: `Godot assets: ${root}`, notLookedAt: NOT_LOOKED_AT, json: args.json, extra: { assets } });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (startedDirectly(import.meta.url)) {
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (e) {

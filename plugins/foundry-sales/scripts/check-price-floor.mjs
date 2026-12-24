@@ -7,6 +7,7 @@
 import path from 'node:path';
 import { lowest } from '../lib/floor.mjs';
 import { finish, isFile, isObject, parseArgs, readJson, salesConfig } from '../lib/report.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const BOUNDARY = 'Boundary: this compares the offers you recorded with the floor you set, before rounding, taxes and shipping. It does not say an offer is lawful, and it knows nothing about offers missing from the register.';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -59,4 +60,4 @@ export function run(argv, now = new Date()) {
   return finish({ findings, unmeasured, boundary: BOUNDARY, checked: usable.length }, args.json);
 }
 
-if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) process.exitCode = run(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = run(process.argv.slice(2));

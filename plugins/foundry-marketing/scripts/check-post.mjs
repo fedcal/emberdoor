@@ -9,7 +9,6 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { checkMedia, exceeds, limit } from '../lib/channels.mjs';
 import { checkClaimRows, checkClaims } from '../lib/claims.mjs';
 import { checkMadeWith, checkPaid, NOTICE } from '../lib/disclosure.mjs';
@@ -18,6 +17,7 @@ import { context } from '../lib/publication.mjs';
 import { createReport, defect, exitCode, inside, note, parseArgs, print, readJson, unmeasured } from '../lib/report.mjs';
 import { checkRights, loadRights } from '../lib/rights.mjs';
 import { COUNTERS, normalise } from '../lib/text.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 export const NOT_COVERED = 'whether the text is true or good, what the pictures show, subtitle timing, the rules of a group or community, '
   + `and whether a legal duty applies. Declarations in the files are not verified. ${NOTICE}`;
@@ -183,7 +183,7 @@ export function checkPost(dir, args = {}) {
   return { report, fingerprint: print_ };
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2), ['json', 'fingerprint']);
   const dir = args._[0];
   if (!dir) {

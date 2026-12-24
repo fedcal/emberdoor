@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
 import { KINDS, round } from '../lib/metrics.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const BOUNDARY = 'Boundary: each figure describes the people who answered in that window. It says nothing about those who did not answer, and no change between two windows is tested here.';
 const COLUMNS = ['date', 'question', 'score'];
@@ -109,4 +110,4 @@ function print(out, json) {
   console.log(out.boundary);
 }
 
-if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) process.exitCode = run(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = run(process.argv.slice(2));

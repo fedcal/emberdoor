@@ -8,7 +8,6 @@
 // (2 wins over 1; the defects found are still printed).
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { checkMedia } from '../lib/channels.mjs';
 import { checkClaimRows, checkClaims } from '../lib/claims.mjs';
 import { checkMadeWith, checkPaid, NOTICE } from '../lib/disclosure.mjs';
@@ -18,6 +17,7 @@ import { context } from '../lib/publication.mjs';
 import { createReport, defect, inside, note, parseArgs, print, readJson, unmeasured } from '../lib/report.mjs';
 import { checkRights, loadRights } from '../lib/rights.mjs';
 import { checkSubtitleFile } from './check-subtitles.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 export const NOT_COVERED = 'what the pictures show, whether subtitles match the instant of the voice, flashing, the quality of the edit, '
   + `and whether a consent reference or a declaration is real. A person watches the whole video, with sound and without. ${NOTICE}`;
@@ -124,7 +124,7 @@ export function checkVideo(dir, args = {}) {
   return report;
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2), ['json']);
   const dir = args._[0];
   if (!dir) {

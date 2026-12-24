@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
+import { startedDirectly } from '../lib/entry.mjs';
 
 const ORIGINS = ['human', 'synthetic'];
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -135,4 +136,4 @@ export function run(argv) {
   return out.code;
 }
 
-if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) process.exitCode = run(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) process.exitCode = run(process.argv.slice(2));
