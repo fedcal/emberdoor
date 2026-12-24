@@ -230,7 +230,7 @@ test('the question names the project, the file, the size of the change and what 
 
 test('every field, group, choice and mistake has its words in both languages', async () => {
   const source = (await Promise.all(['delivery-fields', 'delivery-form'].map((name) => readFile(new URL(`../../src/core/${name}.mjs`, import.meta.url), 'utf8')))).join('\n');
-  const mistakes = [...source.matchAll(/code: '([a-z-]+)'|fail\([^;]*, '([a-z-]+)'\)|\? '(secret|required|type)'|return '(secret|required|type|characters|long)'/g)].map((m) => `invalid.${m.slice(1).find(Boolean)}`);
+  const mistakes = [...source.matchAll(/code: '([a-z-]+)'|fail\([^;]*, '([a-z-]+)'\)|\? '(secret|required|type)'|return '(secret|required|type|characters|long)'/g)].map((m) => `invalid.${m.slice(1).find(Boolean)}`).concat('invalid.covered');
   const problems = ['syntax', 'twice', 'shape', 'schema', 'text', 'size', 'link'].map((code) => `form.problem.${code}`);
   assert.ok(new Set(mistakes).size > 15, String(new Set(mistakes).size));
   const fields = FORM.flatMap((group) => group.fields.flatMap((field) => {

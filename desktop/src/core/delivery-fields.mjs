@@ -11,7 +11,7 @@
  *
  * How to draw a kind: `choice` one of a few, `yes-no` yes, no or not said, and every other one a line of text.
  */
-import { isSecretAddress, looksLikeSecret, looksLikeToken } from './secrets.mjs';
+import { isSecretAddress, looksLikeSecret, looksLikeToken, namesAUser, shownAddress } from './secrets.mjs';
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const INSIDE = /^(?![\\/])(?![A-Za-z]:)(?!.*(^|[\\/])\.\.([\\/]|$))[^\u0000-\u001f\u007f]{1,300}$/;
@@ -21,7 +21,8 @@ const TYPED_VARIABLE = /^[A-Z]{1,32}[0-9]{0,4}(?:_(?:[A-Z]{1,32}[0-9]{0,4}|[0-9]
 /** `form` is the pattern of the contract, `code` what is said when a value has another form, `most` its longest length. */
 export const KINDS = Object.freeze({
   slug: { form: SLUG, code: 'slug' },
-  variable: { form: /^[A-Z][A-Z0-9_]{1,63}$/, typed: TYPED_VARIABLE, code: 'variable' },
+  /** What has no form of a name is taken for the value itself: a password typed in the wrong place. */
+  variable: { form: /^[A-Z][A-Z0-9_]{1,63}$/, typed: TYPED_VARIABLE, code: 'variable', onlyInForm: true },
   site: { form: /^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?\/?$/, code: 'site', most: 300, address: true },
   url: { form: /^https?:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?(\/[A-Za-z0-9._~/-]*)?$/, code: 'address', most: 300, address: true },
   repository: { form: /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}(\/[A-Za-z0-9_.-]{1,100}){1,5}$/, code: 'repository' },
@@ -92,6 +93,12 @@ function addressCode(text) {
 }
 
 export const isSecretIn = (kind, text) => (KINDS[kind].isSecret ?? looksLikeSecret)(text) || addressCode(text) === 'secret';
+
+/** Whether what the file has in a field stays in the file: a secret, or a value that may be one. The window is not sent it. */
+export function isCoveredIn(kind, text) {
+  const { onlyInForm, form, address } = KINDS[kind];
+  return isSecretIn(kind, text) || namesAUser(text) || Boolean(address && shownAddress(text).covered) || Boolean(onlyInForm && text.trim() !== '' && !form.test(text));
+}
 
 /** What is wrong with a text in a field, or null. `typed` is false for what was in the file already. */
 export function problemOf({ kind, required, choices }, text, typed = true) {

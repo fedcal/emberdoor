@@ -7,7 +7,7 @@ import { useInterface } from '../../ui/platform.mjs';
 /** The app has a word for some; any other is the project's own, and is shown as it is. */
 const wordFor = (t, kind, known, value) => (known.includes(value) ? t(`delivery.${kind}.${value}`) : value);
 
-function Address({ environment: { id, name, url, opens, unusual } }) {
+function Address({ environment: { id, name, url, covered, opens, unusual } }) {
   const { t, session } = useInterface();
   if (url === '') return <Words>{t('delivery.address.none')}</Words>;
   return (
@@ -16,6 +16,7 @@ function Address({ environment: { id, name, url, opens, unusual } }) {
         <Words>{url}</Words>
         {opens && <Button id={`open-${id}`} name={t('delivery.open.name', { name: `${name}, ${hostOf(url)}` })} onPress={() => session.openDeliveryPage(`environment.${id}`)}>{t('delivery.open')}</Button>}
       </Row>
+      {covered && <Message tone="warning">{t('delivery.address.covered')}</Message>}
       {unusual && <Message tone="warning">{t('delivery.address.unusual')}</Message>}
     </>
   );

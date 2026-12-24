@@ -9,6 +9,7 @@ import { readText, withoutComments } from '../../src/core/json-text.mjs';
 
 const base = readFileSync(new URL('../delivery.fixture.json', import.meta.url), 'utf8');
 const SIZE = 250_000;
+/** Of the processor, not of the clock: a busy machine makes nothing slower here. */
 const MOST_MS = 2_000;
 const fill = (piece) => piece.repeat(Math.floor(SIZE / piece.length));
 const withField = (key, value) => JSON.stringify({ ...JSON.parse(base), [key]: value });
@@ -22,14 +23,16 @@ const FILES = {
   'empty lines': `${fill('\n')}${base}`, 'spaces at the end': `${base}${fill(' ')}`,
   'many keys': withField('x-all', Object.fromEntries(Array.from({ length: 20_000 }, (_, i) => [`k${i}`, 1]))),
   'many items': withField('x-all', Array.from({ length: 100_000 }, () => 1)),
+  'many starts of an address': withField('x-note', fill('://')), 'a comment of words for a secret': `//${fill('key')}\n${base}`, 'a password and many spaces': `//password=1${fill(' ')}\n${base}`,
   'many credentials': withField('x-all', Array.from({ length: 5_000 }, (_, i) => token(i))),
 };
 const BROKEN = { 'open strings': fill('"'), 'open braces': fill('{'), 'open lists': fill('['), 'open comments': fill('/*'), slashes: fill('/'), 'open keys': fill('{"a":') };
 
 function inTime(what, work) {
-  const started = performance.now();
+  const started = process.cpuUsage();
   const answer = work();
-  const took = performance.now() - started;
+  const { user, system } = process.cpuUsage(started);
+  const took = (user + system) / 1000;
   assert.ok(took < MOST_MS, `${what}: ${Math.round(took)} ms`);
   return answer;
 }

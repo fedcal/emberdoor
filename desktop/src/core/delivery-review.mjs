@@ -8,13 +8,12 @@
  * emptied: `[{ kind: 'field' | 'comment' | 'secret', name }]`. A credential is never in it, nor in the lines.
  */
 import { valueAt } from './at.mjs';
-import { FORM, fromFile, isSecretIn, toFile } from './delivery-fields.mjs';
+import { coveredComment, coveredText } from './covered-text.mjs';
+import { FORM, fromFile, isCoveredIn, toFile } from './delivery-fields.mjs';
 import { checkForm, covered, FORMATS, hiddenIn, hiddenSecrets, inFile, nameOf, readForm } from './delivery-form.mjs';
 import { readText, removeAt, setAt, valueOf, withoutComments } from './json-text.mjs';
 import { changesIn } from './line-changes.mjs';
-import { plain } from './plain.mjs';
 
-const COVER = '•••';
 const isEmpty = (value) => typeof value === 'object' && value !== null && Object.keys(value).length === 0;
 
 /** The same edits on the plain value, to check afterwards that the text says exactly this. */
@@ -104,7 +103,7 @@ function secretsIn(file) {
     const holders = group.list ? (inFile(file, group.id) ?? []).map((item, i) => ({ holder: item, prefix: `${group.id}.${nameOf(item, i)}.` })) : [{ holder: file, prefix: '' }];
     return holders.flatMap(({ holder, prefix }) => group.fields
       .map((field) => ({ name: `${prefix}${field.id}`, value: inFile(holder, field.id), kind: field.kind }))
-      .filter(({ value, kind }) => typeof value === 'string' && isSecretIn(kind, value)));
+      .filter(({ value, kind }) => typeof value === 'string' && isCoveredIn(kind, value)));
   });
 }
 
@@ -154,8 +153,6 @@ export function reviewOf(text, draft) {
   const { next, lost } = change(text, file, draft);
   if (next === text) return { errors, next, review: null };
   const secrets = secretsIn(file);
-  // As it is written in the file, so with its escapes: a private key is one long line there.
-  const hide = (whole) => covered(secrets.reduce((rest, { value }) => rest.replaceAll(JSON.stringify(value).slice(1, -1), COVER), whole));
-  const comments = commentsLost(read.comments, readText(next).comments).map((comment) => ({ kind: 'comment', name: plain(covered(comment.text)) }));
-  return { errors, next, review: { creates: false, ...changesIn(hide(text), hide(next)), lost: [...lost, ...secrets.map(({ name }) => ({ kind: 'secret', name })), ...comments] } };
+  const comments = commentsLost(read.comments, readText(next).comments).map((comment) => ({ kind: 'comment', name: covered(coveredComment(comment.text)) }));
+  return { errors, next, review: { creates: false, ...changesIn(coveredText(text), coveredText(next)), lost: [...lost, ...secrets.map(({ name }) => ({ kind: 'secret', name })), ...comments] } };
 }
