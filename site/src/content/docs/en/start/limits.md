@@ -185,9 +185,11 @@ The full list is on [the scan page](/en/how-to/scan-agent-surface/#what-it-does-
 does not understand them.
 
 - Existing documents are listed and not converted.
-- It stores names of variables, not values, and lists by path only the files that may hold values. In an unusual
-  file a piece of a value can still be taken for a name. It does not stop an agent from opening a `.env` file with
-  its own tools.
+- It stores names of variables, not values. In an unusual file a piece of a value can still be taken for a name.
+- Its reading list leaves out environment files, files named like a credential store, and files in which the secret
+  scanner finds something. A password in a tracked source file, in a form the scanner does not know, is not
+  recognised, and any agent that opens that file reads it. The same goes for a `.env` file an agent opens itself.
+- It cannot tell that an untracked or ignored file changed. With no git it cannot tell whether it is fresh.
 - It says "not complete" and exits 2 when something could not be read whole, such as a file over 1,000,000 bytes.
 - Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
 - Public interfaces are not measured, and commands are read from `package.json` only.

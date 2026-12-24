@@ -80,13 +80,15 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
 - **`emberdoor inventory`** (M137, first slice): `build` records one entry for every file git knows and every
   ignored environment file, with modules, entry points, and the names of environment variables, where they
-  are declared and where they are read. A file gets a hash, a size and a place on the reading list only when it is
-  known to be safe: a known kind of code or document, with nothing in its name, folder or text that recalls an
-  environment, credentials or settings with values. Any other file is listed by path only, "not read, may hold
-  values", with the reason. A name is kept only from a line the reader understands. `build` exits 2, and the
+  are declared and where they are read. It makes no hash of a file: a file git tracks and nobody
+  changed has the id git gave it, a changed one is marked `changed`, and an untracked or ignored one has its path only. A
+  name is kept only from a line the reader understands. `build` exits 2, and the
   inventory says "not complete", when a file or folder could not be opened, was too large, had an unusable name or
-  was cut by a limit. `--budget` makes a reading list that names what it leaves out. `status` exits 0 when nothing
-  changed, 1 naming what did, 2 with no usable or no complete inventory. `show` prints it, and `emberdoor doctor` has one line about it. Two settings: `inventory.readingBudget` (no
+  was cut by a limit. `--budget` makes a reading list of the files git tracks, without
+  environment files, files named like a credential store and files in which the secret scanner finds something, and
+  names what it leaves out. A password in a form the scanner does not know is not recognised. `status` exits 0 when no
+  file git can compare changed, naming the others, 1 naming what changed, 2 with no git, or no usable or complete
+  inventory. `show` prints it, and `emberdoor doctor` has one line about it. Two settings: `inventory.readingBudget` (no
   default) and `inventory.maxFileBytes`. Existing documents are listed and not converted. Not done in this
   slice: public interfaces, commands outside `package.json`, a reading pass that can be continued, and the
   `context-broker` and `emberdoor-init` changes; nothing has run on Windows. A how-to page in both languages.

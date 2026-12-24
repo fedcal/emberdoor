@@ -1,6 +1,6 @@
 ---
 title: Inventory an existing repository
-description: Record every file of a repository you already have, its modules and entry points, and the names of its environment variables, and keep files that may hold values off the reading list.
+description: Record every file of a repository you already have, its modules and entry points, and the names of its environment variables, and make a list of the files an agent should read first.
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"
@@ -51,36 +51,25 @@ emberdoor inventory show files
   and each line that reads it. Then it lists names read and not declared, and names declared and not read.
 - `files` and `ignored` list the entries and the ignored paths. Add `--json` to any view.
 
-## What happens to files that may hold values
+## What it keeps of a file
 
-The command does not look for values to hide. It asks whether a file is known to be safe, and only then stores
-its hash and size and lets it on the reading list. A file is safe when all of this is true:
+The inventory keeps paths, facts such as entry points, and names of variables with their lines. It keeps no text
+of a file, and it makes no hash of its own:
 
-- it is a known kind of code or document. Data files, compose files, CI files and unknown kinds are not;
-- nothing in its name or folder recalls an environment, credentials or settings, such as `config`, `secrets`,
-  `token` or `production`;
-- it is text, it has no second name on the disk, and the reader understood every line that declares a variable;
-- it gives no value to a name that reads as a credential, such as `password` or `api_key`, has no default
-  beside the read of a variable, and holds nothing with the shape of a known credential.
+- a file that git tracks and nobody changed has the id git already gave it. That id tells nothing the repository
+  does not already hold;
+- a tracked file that differs from what git holds is marked `changed`, with no id;
+- an untracked or ignored file has its path only, with no id and no size;
+- with no git, every file has its path only.
 
-Any other file is listed by path only, as "not read, may hold values", with the reason. The inventory keeps no
-hash, no size and no text of it. An environment file is always listed this way, whatever is in it.
+To find the names of variables, the command opens files on your computer, `.env` files included. It stores, prints
+and logs the names, their lines and whether a value is there, not the value. Files with the name of a credential
+store, such as `id_rsa`, `.npmrc` or `.pgpass`, are not opened.
 
-"Not read" means that no model is told to read it. The command itself does open such files on your computer, to
-find the names of variables. It stores, prints and logs no more than those names, their lines, and whether a
-value is there. Files with the name of a credential store, such as `id_rsa`, `.npmrc` or `.pgpass`, are not opened.
-
-A name is kept only from a line the reader understands. Any other line gives its number and nothing else, and
-the file is marked as partly understood.
-
-These rules have limits:
-
-- A piece of a value that is written exactly like a declaration, for example in a key pasted without quotes over
-  several lines, can still be taken for a name.
-- A value in ordinary code or prose, under a name that does not recall a credential, is not recognised. That file
-  gets a hash and can be on the reading list.
-- The rule prefers to leave a file out. A page that only explains a token can be left out too.
-- File names, package names and script names are printed as they are.
+A name is kept only from a line the reader understands. Any other line gives its number and nothing else, and the
+file is marked as partly understood. This has a limit: a piece of a value that is written exactly like a
+declaration, for example in a key pasted without quotes over several lines, can still be taken for a name. File
+names, package names and script names are printed as they are.
 
 ## Make a reading list
 
@@ -92,7 +81,21 @@ emberdoor inventory build --budget 60000
 
 The list takes instructions for agents first, then the README, decision records, contribution rules,
 manifests, entry points, and the rest. It stops at the budget, and names every file it leaves out with
-the reason. Only files known to be safe can be on it.
+the reason.
+
+Only files that git tracks can be on the list, so with no git there is no list. Three kinds of tracked files are
+left out because of what they may hold:
+
+- environment files, such as `.env` or `.env.example`;
+- files with the name of a credential store;
+- files in which the secret scanner of [`emberdoor scan`](/en/how-to/scan-agent-surface/) finds something.
+
+Files that are not text, and files larger than the limit, cannot be read and are left out too.
+
+**A password written inside a tracked source file is not recognised when the scanner does not know its form.**
+Examples are `DB_PASSWORD ?= …` in a makefile, a default of a command-line option, or a sentence in a README. Such
+a file can be on the list, and any agent that opens it reads the password. The list is an order of reading, not a
+check for secrets. Keep passwords out of the files git tracks.
 
 There is no default budget. Without one, the command prints an estimate and makes no list. To keep a
 budget, set [`inventory.readingBudget`](/en/reference/configuration/) in `.emberdoor/config.json`.
@@ -105,14 +108,19 @@ emberdoor inventory status
 
 | Exit | Meaning |
 |---|---|
-| 0 | No file changed since the build |
+| 0 | No file that git can compare has changed since the build |
 | 1 | A file was changed, added or removed, and is named |
-| 2 | There is no usable inventory, or it is not complete |
+| 2 | There is no git repository, or no usable inventory, or it is not complete |
 
-A safe file is compared by its content. Any other file is compared by two times the file system keeps: when it
-was last modified and when its record last changed. Saving it, copying it or changing its permissions counts as
-a change, even with the same content. A program that sets the clock back can hide a change. A submodule is
-compared by its commit. A change inside another repository in this one is not seen.
+The comparison uses the ids of git. A file with no id, because git does not track it or because it already differed
+from what git holds, is not compared: a change inside it is not seen. With exit 0, `status` names these files. An
+ignored `.env` is one of them.
+
+With no git, freshness is not measured. `status` names the paths that came and went, and exits 2.
+
+A submodule is compared by the commit that git has staged. A change inside another repository in this one is not
+seen. Emberdoor does not start the filters of a project, so a file that a filter or a line-end rule converts can be
+called changed after it was only touched. So can a file that is not opened, such as `id_rsa` or one that is too large.
 
 ## What it does not do
 
@@ -122,8 +130,6 @@ compared by its commit. A change inside another repository in this one is not se
 - Reads of a variable are found by matching text, so a mention in a comment counts, and a name made while
   the program runs is listed as a dynamic read. When there is one, both mismatch lists are marked as
   possibly incomplete.
-- A default written in the code, such as `process.env.PORT || 3000`, counts as a value. The file that
-  holds it stays off the reading list, even when it is an entry point.
 - After a line it does not understand, the reader of `.env` files takes no name until a blank line or a comment;
   after a quote that does not close, it takes nothing more from the file. Both mismatch lists then say so.
 - With no git, a project of more than 5,000 files or 10,000 folders gives exit 2 and no inventory. A repository
