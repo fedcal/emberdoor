@@ -12,6 +12,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PRODUCT } from '../src/core/identity.mjs';
 import { outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
 import { filesHolding } from './search-files.mjs';
 
@@ -38,7 +39,7 @@ function report(problems, what, found) {
 async function startAndClose() {
   if (!existsSync(programIn(outputDirectory())) || !existsSync(ARCHIVE)) throw new CannotMeasure('there is no built app: run `npm run package`');
   if (process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) throw new CannotMeasure('there is no display: use xvfb-run');
-  const code = await startPackage(['--self-check'], { budgetMs: SELF_CHECK_MS });
+  const { code } = await startPackage(['--self-check'], { budgetMs: SELF_CHECK_MS });
   if (typeof code === 'string') throw new CannotMeasure(`the built app could not be started: ${code}`);
   assert.equal(code, 0, 'the finished app starts, shows its page and closes');
   say('ok', 'the finished app starts, shows its page and closes by itself');
@@ -90,6 +91,7 @@ function screens(s, watched) {
       await page.locator('#doctor-result').waitFor({ timeout: DOCTOR_MS });
       const verdict = await page.locator('#doctor-result').getAttribute('data-verdict');
       assert.equal(verdict, WINDOWS ? 'not-run' : 'failed', 'an empty project does not pass');
+      if (!WINDOWS) assert.ok((await page.locator('#doctor-result').innerText()).includes(s.project), 'it names the folder');
     }],
     ['connect', async () => {
       await view('connect');
@@ -141,7 +143,7 @@ function screens(s, watched) {
     ['about', async () => {
       await view('about');
       await page.locator('#about-documentation').click();
-      assert.equal((await watched.opened()).at(-1), 'https://fedcal.github.io/foundry/en/');
+      assert.equal((await watched.opened()).at(-1), `${PRODUCT.documentation}en/`);
       await page.locator('[data-log=done]').first().waitFor();
     }],
   ];

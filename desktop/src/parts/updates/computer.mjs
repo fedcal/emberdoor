@@ -34,7 +34,7 @@ export function updateCommands(ready, { openPage, showFile }) {
 }
 
 /** The updater is made, and its clock started, by the first question, which the window asks as it opens. */
-export function commands({ electron, source, checking, dataStore, isWorking, tell, openPage, organisationPath }) {
+export function commands({ electron, source, checking, dataStore, isWorking, tell, openPage, showFile, organisationPath }) {
   let made = null;
   const make = async () => {
     const all = await assembleUpdater({ electron, source, store: createUpdateStore(dataStore), busy: () => isWorking('updates.restart'), changed: () => tell('updates'), organisationPath });
@@ -43,5 +43,5 @@ export function commands({ electron, source, checking, dataStore, isWorking, tel
   };
   // One that could not be made is tried again the next time.
   const ready = () => (made ??= make().catch((error) => { made = null; throw error; }));
-  return updateCommands(ready, { openPage, showFile: (file) => electron.shell.showItemInFolder(file) });
+  return updateCommands(ready, { openPage, showFile });
 }

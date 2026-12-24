@@ -24,6 +24,12 @@ export async function resolveInside(directory, file) {
   } catch { return null; }
 }
 
+/** Whether two paths are the same place, links followed. */
+export async function samePlace(one, other) {
+  const [a, b] = await Promise.all([one, other].map((file) => realpath(file).catch(() => path.resolve(file))));
+  return a === b;
+}
+
 /** Readable by this person only, and never half written: a new file that replaces the old one. */
 export async function writeJson(file, value) {
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });

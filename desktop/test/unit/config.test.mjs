@@ -165,3 +165,10 @@ test('an address is only an address, and a channel is never one', () => {
 test('an error never repeats the value that was typed', () => {
   for (const secret of Object.values(SECRETS)) for (const field of [...TEXTS, ...NAMES]) assert.ok(!JSON.stringify(typed(field, secret)).includes(secret), field);
 });
+
+test('a very long text is refused before anybody reads it', () => {
+  const started = performance.now();
+  const { errors } = validateConfig({ tenant: { name: 'eyJabcdef.'.repeat(6_300), id: 'a' } });
+  assert.deepEqual(errors.find(({ field }) => field === 'tenant.name'), { field: 'tenant.name', code: 'long' });
+  assert.ok(performance.now() - started < 100);
+});

@@ -3,7 +3,9 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSocket } from 'node:dgram';
 import { once } from 'node:events';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
+import path from 'node:path';
 import { launch } from './launch.mjs';
 
 /** Asks WebRTC to find its way through a server on this computer, over UDP and over TCP. */
@@ -30,6 +32,21 @@ describe('the network and the sandbox', () => {
     s = await launch({ claude: false });
   });
   after(async () => { await s?.close(); udp.close(); tcp.close(); });
+
+  test('the keys of its connections are written nowhere, whatever it was started with', async () => {
+    assert.equal(await s.app.evaluate(() => process.env.SSLKEYLOGFILE), undefined);
+    assert.equal(existsSync(path.join(s.home, 'keys.txt')), false);
+  });
+
+  test('the page can show no box that looks like one of the system', async () => {
+    // Playwright hears of each box, also when none is there: only one that is there can be closed.
+    const closed = [];
+    const close = (box) => { closed.push(box.dismiss().then(() => 'was there', () => 'was not there')); };
+    s.page.on('dialog', close);
+    assert.equal(await s.script("alert('Approve?'); confirm('Approve?')"), false);
+    s.page.off('dialog', close);
+    assert.ok(!(await Promise.all(closed)).includes('was there'));
+  });
 
   test('a call made by the page reaches nobody', async () => {
     assert.equal(await s.script(CALL(ports)), true);

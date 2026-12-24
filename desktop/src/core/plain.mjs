@@ -4,9 +4,17 @@
  * the text around are shown as a mark, a run of spaces is one space, and long text is cut.
  */
 const LONGEST = 200;
+const HIDDEN = /[\p{C}\p{Zl}\p{Zp}]/u;
+const EACH_HIDDEN = new RegExp(HIDDEN, 'gu');
+
+/** For our own files: a text that shows one thing and holds another is not accepted at all. */
+export const hidesSomething = (text) => HIDDEN.test(text);
+
+/** One line, at its full length: for a path, or what a program printed. */
+export const visible = (text) => String(text).replaceAll('\t', ' ').replace(EACH_HIDDEN, '\uFFFD');
 
 export function plain(text) {
-  const seen = [...String(text).replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '\uFFFD').replace(/\p{Zs}+/gu, ' ')];
+  const seen = [...String(text).replace(EACH_HIDDEN, '\uFFFD').replace(/\p{Zs}+/gu, ' ')];
   return seen.length > LONGEST ? `${seen.slice(0, LONGEST).join('')}…` : seen.join('');
 }
 

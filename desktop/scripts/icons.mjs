@@ -2,7 +2,6 @@
  * Where the approved icons are: in brand/kit/app-icons, made by the brand's own script and never drawn here. Those
  * for Linux are named after the app's id, as the system looks for them.
  */
-import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP } from '../src/core/identity.mjs';
@@ -19,5 +18,3 @@ export const STORE_LOGOS = path.join(ICONS, 'windows', 'store-assets');
 
 /** What goes into the program itself, or undefined: on Linux a program has no icon. */
 export const systemIcon = (platform) => (SYSTEM[platform] ? path.join(ICONS, SYSTEM[platform]) : undefined);
-
-export const linuxSizes = () => readdirSync(HICOLOR).sort();

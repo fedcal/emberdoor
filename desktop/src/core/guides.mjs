@@ -14,14 +14,14 @@
  * A command is `{ run, where, os }`; `guidesFor` keeps those of one kind of system. `links` are ids: `linkOf` has the
  * addresses. `plansOf` has everything that the app says about paid plans.
  */
+import { hidesSomething } from './plain.mjs';
+
 const LANGUAGES = ['en', 'it'];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SCHEMA = 'integrations.v1';
 const OTHER_VERSION = /^integrations\.v\d+$/;
 const WHERE = ['terminal', 'powershell', 'claude', 'browser'];
 const SYSTEMS = ['unix', 'windows'];
-/** A command is copied and run as it is seen, so nothing in it, or in any other text, may be unseen. */
-const UNSEEN = /[\p{C}\p{Zl}\p{Zp}]/u;
 export const FIRST = 'foundry';
 export const systemOf = (platform) => (platform === 'win32' ? 'windows' : 'unix');
 
@@ -33,7 +33,7 @@ function fields(value, at, names, optional = []) {
 }
 function plain(value, at) {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`${at}: expected text`);
-  if (UNSEEN.test(value)) throw new Error(`${at}: has a character that is not seen`);
+  if (hidesSomething(value)) throw new Error(`${at}: a character that is not seen`);
   return value;
 }
 function words(value, at) {

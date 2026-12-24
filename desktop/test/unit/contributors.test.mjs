@@ -24,6 +24,7 @@ test('a missing language, a repeated account or an address that may not be opene
   assert.throws(broken((p) => { p.contributions = ['constructor']; }), /what this person did/);
   assert.throws(broken((p, raw) => raw.people.push(p)), /twice/);
   assert.throws(broken((p) => { p.github = 'a/b'; }), /not one/);
+  for (const name of ['Ada\u202e', 'Ada\nadmin', 7]) assert.throws(broken((p) => { p.name = name; }), /not a name/);
   for (const link of ['http://example.com', 'javascript:alert(1)', 'https://a:b@example.com']) assert.throws(broken((p) => { p.link = link; }), /not an address/, link);
   assert.throws(broken((p) => { p.profile = 'https://example.com/someone'; }), /not an address/, 'a profile is on GitHub');
 });

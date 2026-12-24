@@ -1,7 +1,8 @@
 /** Where a person can go: beside the page, as icons with their word when there is less room, behind a button when there is little. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { inPlace } from '../core/part.mjs';
+import { visible } from '../core/plain.mjs';
 import { Button } from './controls.jsx';
 import { useInterface } from './platform.mjs';
 import { Heading, Icon, Words } from './text.jsx';
@@ -50,14 +51,14 @@ function Group({ place, onOpen }) {
 const Groups = ({ onOpen }) => <><Group place="main" onOpen={onOpen} /><Group place="more" onOpen={onOpen} /></>;
 
 /** Under the example it does not name the project: what the pages show is not the project's. */
-function ProjectButton() {
+function ProjectButton({ onOpen }) {
   const { t, session, state: { project, example }, styles } = useInterface();
   if (!project) return null;
-  const name = example ? t('app.example') : project.name;
+  const name = example ? t('app.example') : visible(project.name);
   return (
     <View style={styles.group}>
       <Words hidden quiet style={styles.groupName}>{t('app.project')}</Words>
-      <Button id="change-project" wide starts="project.choose" name={t('app.project.change', { name })} onPress={() => session.chooseProject()}>{name}</Button>
+      <Button id="change-project" wide starts="project.choose" name={t('app.project.change', { name })} onPress={() => { onOpen?.(); session.chooseProject(); }}>{name}</Button>
     </View>
   );
 }
@@ -76,17 +77,21 @@ function Rail() {
 function Strip() {
   const { t, session, platform, styles, glass } = useInterface();
   const [open, setOpen] = useState(false);
+  const chosen = useRef(false);
   const close = () => setOpen(false);
+  const go = (view) => { chosen.current = true; close(); session.show(view); };
+  /** What closes gives the focus back to the button that opened it. When a page was chosen it belongs to its title. */
+  const closed = () => { if (chosen.current) session.moveTo('title'); chosen.current = false; };
   return (
     <View role="banner" style={styles.strip}>
       <Brand />
       <Button id="open-menu" expanded={open} onPress={() => setOpen(true)}>{t('app.menu')}</Button>
-      <Modal visible={open} transparent animationType="none" onRequestClose={close}>
+      <Modal visible={open} transparent animationType="none" onRequestClose={close} onDismiss={closed}>
         <ScrollView style={styles.veil} contentContainerStyle={styles.veilBody}>
           <View style={[styles.menuPanel, platform.glass(glass)]}>
             <View style={[styles.row, styles.apart]}><Heading level={2} id="menu-title">{t('app.menu')}</Heading><Button id="close-menu" onPress={close}>{t('app.close')}</Button></View>
-            <ProjectButton />
-            <Groups onOpen={(view) => { close(); session.show(view); }} />
+            <ProjectButton onOpen={close} />
+            <Groups onOpen={go} />
           </View>
         </ScrollView>
       </Modal>

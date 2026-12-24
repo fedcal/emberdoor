@@ -7,9 +7,11 @@
  */
 import path from 'node:path';
 import { CommandError } from '../core/command-error.mjs';
+import { limited } from '../core/limit.mjs';
 import { joinOnce } from '../core/part.mjs';
 import { NewerFormat } from '../services/records.mjs';
 
+/** About the length of the request as text. */
 const MAX_REQUEST = 64 * 1024;
 
 /** The project that is open. Only a dialog of the system can change it. */
@@ -30,11 +32,15 @@ const loadComputer = (id) => import(new URL(`../parts/${id}/computer.mjs`, impor
 export async function createCommands(parts, host, load = loadComputer) {
   // Only the approvals may hold it, so a mistake in the wiring stops the app instead of opening a way around.
   if ('decide' in host.cycle) throw new Error('the commands were given the function that decides');
+  const openPage = limited(host.openPage);
   const given = Object.freeze({
     ...host,
-    project: createProject(host.chooseFolder),
+    openPage,
+    openClaude: limited(host.openClaude),
+    showFile: limited(host.showFile),
+    project: createProject(limited(host.chooseFolder)),
     /** Opens a page that is on a list of ours; the window sent only its name on that list. */
-    async openListed(page) { if (!page) throw new CommandError('unexpected'); await host.openPage(page); },
+    async openListed(page) { if (!page) throw new CommandError('unexpected'); await openPage(page); },
   });
   const made = await Promise.all(parts.filter((part) => part.commands.length > 0).map(async (part) => {
     const own = await (await load(part.id)).commands(given);
@@ -44,10 +50,26 @@ export async function createCommands(parts, host, load = loadComputer) {
   return Object.freeze(joinOnce('command', made));
 }
 
+/**
+ * A request is texts, numbers, lists and plain objects, and small. Each thing counts, also when it is there twice
+ * and when it is an empty place in a list, so that nothing is long to look at.
+ */
+function isAcceptable(request) {
+  let left = MAX_REQUEST;
+  const look = (value) => {
+    left -= typeof value === 'string' || Array.isArray(value) ? value.length + 1 : 1;
+    if (left < 0) return false;
+    if (typeof value !== 'object' || value === null) return true;
+    if (Array.isArray(value)) return value.every(look);
+    return Object.getPrototypeOf(value) === Object.prototype && Object.entries(value).flat().every(look);
+  };
+  return look(request);
+}
+
 /** Runs one command and always answers `{ ok, data }` or `{ ok, error }`; an unexpected error is logged, not shown. */
 export async function answer(command, input, log) {
   try {
-    if (input !== undefined && JSON.stringify(input).length > MAX_REQUEST) throw new CommandError('too-large');
+    if (!isAcceptable(input)) throw new CommandError('too-large');
     return { ok: true, data: await command(input) };
   } catch (error) {
     if (error instanceof CommandError) return { ok: false, error: error.message };

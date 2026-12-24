@@ -1,5 +1,6 @@
 import { doctorSummary } from '../../core/doctor-output.mjs';
 import { definePart } from '../../core/part.mjs';
+import { visible } from '../../core/plain.mjs';
 import { readDeliveryOnShow } from '../../core/project-files.mjs';
 import words from './words.mjs';
 
@@ -11,7 +12,7 @@ export default definePart({
   icon: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6',
   heading({ project, example }) {
     if (example) return { title: ['project.example.title'], lead: ['project.example.lead'] };
-    return project ? { title: ['project.name', { name: project.name }], lead: ['project.lead'] } : { title: ['project.welcome'], lead: ['project.welcome.lead'] };
+    return project ? { title: ['project.name', { name: visible(project.name) }], lead: ['project.lead'] } : { title: ['project.welcome'], lead: ['project.welcome.lead'] };
   },
   commands: ['project.choose', 'project.inspect', 'project.doctor', 'project.startClaude'],
   onShow: readDeliveryOnShow,
