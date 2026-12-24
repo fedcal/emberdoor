@@ -115,3 +115,23 @@ test('an answer longer than a person would read is refused', async () => {
   assert.equal(r.code, 2);
   assert.match(r.message, /at most 2000/);
 });
+
+test('M2: no line of the prompt, the list or the record can redraw the terminal', { skip: process.platform === 'win32' }, async () => {
+  const evil = '\u001b[2K\u202e';
+  const safe = (text, what) => assert.equal(/[\p{Cc}\p{Cf}]/u.test(text.replaceAll('\n', '')), false, what);
+  for (const change of [{ file: `docs/a${evil}.md` }, { preparedBy: `Bo${evil}` }, { reader: `a colleague${evil}` }, { question: `May we?${evil}` }]) {
+    const root = project();
+    put(root, change.file ?? 'docs/terms.md', 'v1');
+    signOffs(root, { ...ROW, ...change });
+    const { id } = only(root);
+    let shown = '';
+    const r = await decide(root, id, { by: `Ada Example${evil}`, choose: 'refuse', reason: `no${evil}` }, io(id, { ask: async (t) => { shown = t; return id; } }));
+    assert.equal(r.code, 0, r.message);
+    safe(shown, `prompt: ${Object.keys(change)}`);
+    safe(Object.values(ledgerRows(root)[0]).join('\n'), 'record');
+    safe(run(root, 'signoff', 'check').all, 'signoff check');
+  }
+  const ask = project({ handoff: true });
+  await answer(ask, `ten${evil}`);
+  safe(ledgerRows(ask)[0].choice, 'answer');
+});

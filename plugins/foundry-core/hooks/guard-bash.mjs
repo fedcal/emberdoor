@@ -62,9 +62,9 @@ const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
 const segments = (cmd) => unescape(cmd).split(/\|\||&&|[;|&\n]/);
 
 // Quoting and substitution punctuation is stripped per token, so `sh -c "rm -rf /"` and
-// `echo $(rm -rf /)` are both still read as the delete they are.
+// `echo $(rm -rf /)` are both still read as the delete they are, and so is `cat <(rm -rf /)`.
 const tokenise = (segment) =>
-  segment.split(/\s+/).filter(Boolean).map((t) => t.replace(/^[$('"`]+|[)'"`]+$/g, '')).filter(Boolean);
+  segment.split(/\s+/).filter(Boolean).map((t) => t.replace(/^[<>=](?=\()/, '').replace(/^[$('"`]+|[)'"`]+$/g, '')).filter(Boolean);
 
 const OPTION = /^-{1,2}[a-zA-Z][a-zA-Z-]*$/;
 const isCommandWord = (token, name) => new RegExp(`^(?:[\\w./-]*/)?${name}$`).test(token);
@@ -142,7 +142,10 @@ const maskSingleQuoted = (cmd) => cmd.replace(QUOTE_OR_ESCAPE, (m) => (m[0] === 
 const MENTIONS_ONLY = /^\s*(?:sudo\s+)?(?:grep|rg|ag|cat|less|more|head|tail|echo|printf|git\s+(?:grep|log|show|commit|tag)|gh\s+(?:issue|pr))\b/;
 const isMentionOnly = (cmd) => {
   // Quoted text is masked first: the `|` in `grep "a|b" .` is data, not a pipe.
-  const stages = segments(maskQuoted(cmd)).filter((s) => s.trim());
+  const bare = maskQuoted(cmd);
+  const stages = segments(bare).filter((s) => s.trim());
+  // `<(…)`, `>(…)` and zsh's `=(…)` run a command too; in quotes of either kind they are text.
+  if (/[<>=]\(/.test(bare)) return false;
   // Substitution is looked for with only SINGLE-quoted text masked out. `$(…)` and backticks
   // are literal inside `'…'` but bash still expands them inside `"…"`, so masking both quote
   // kinds here made `echo "$(rm -rf /)"` read as a bare echo and exempted it from every rule.
@@ -346,12 +349,9 @@ function protectedQuestion() {
   return { gate: 'protected-path', why, wayOut: PROTECTED_OVERRIDE };
 }
 
-/**
- * The decision of a person this command would record, or null. Naming the command is not running it,
- * unless a process substitution runs it: `cat <(foundry decide …)` is one harmless `cat` to isMentionOnly.
- */
+/** The decision of a person this command would record, or null. Naming the command is not running it. */
 function personQuestion() {
-  const call = mentionOnly && !/[<>]\(/.test(text) ? null : decideCall(text);
+  const call = mentionOnly ? null : decideCall(text);
   if (!call) return null;
   recordMetric(root, { kind: 'gate_escalated', gate: 'person-decision', tool, ...skillFields });
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };

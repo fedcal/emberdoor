@@ -60,6 +60,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- `guard-bash` judges a command inside a process substitution, `<(…)`, `>(…)` or zsh's `=(…)`, like any other. It used to
+  read the whole line as one that only prints or searches.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).
