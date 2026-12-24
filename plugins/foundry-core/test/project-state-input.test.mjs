@@ -10,7 +10,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { ensureDirs } from '../lib/foundry.mjs';
+import { ensureDirs, readConfig } from '../lib/foundry.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -62,5 +62,28 @@ describe('an override counts only until a date', () => {
   test('doctor names an override without a usable date', () => {
     const r = cli(project({ 'config.json': {}, ...override('git-push-force', 'never') }), 'doctor');
     assert.match(r.stdout, /FAIL\s+no expired gate overrides still in the file\s+git-push-force \(expires is not a YYYY-MM-DD date\)/);
+  });
+});
+
+describe('a configuration key that every object already has', () => {
+  for (const key of ['constructor', 'toString', 'hasOwnProperty']) {
+    for (const nested of [false, true]) {
+      test(`${nested ? 'memoryRetrieval.' : ''}${key} is an unknown setting like any other`, () => {
+        const text = nested ? `{"memoryRetrieval":{"${key}":"x"}}` : `{"${key}":"x"}`;
+        const root = project({ 'config.json': text });
+        assert.equal(harmless(root).status, 0, 'an ordinary command was denied');
+        assert.ok(denied(push(root)));
+        for (const run of [start, stop]) assert.equal(run(root).stderr, '', 'the hook ended with an error');
+        assert.match(start(root).stdout, /Foundry project state/);
+        assert.match(cli(root, 'doctor').stdout, new RegExp(`unknown setting "${nested ? 'memoryRetrieval\\.' : ''}${key}"`));
+      });
+    }
+  }
+  test('__proto__ brings no setting in', () => {
+    const inherited = '{"__proto__":{"connectors":{"gate":false},"scale":"x"},"memoryRetrieval":{"__proto__":{"other":1}}}';
+    const { config } = readConfig(project({ 'config.json': inherited }));
+    assert.equal(config.scale, undefined);
+    assert.notEqual(config.connectors?.gate, false);
+    assert.equal(config.memoryRetrieval.other, undefined);
   });
 });

@@ -29,6 +29,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   and revoke any credential you find.
 - **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
   ran out. Such an entry no longer applies, and `foundry doctor` names it.
+- **A setting called `constructor` or `toString` no longer stops the hooks.** The shell gate refused every
+  command and the completion gate ended with an error. It is now reported like any unknown setting.
 - **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
   some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
   `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.

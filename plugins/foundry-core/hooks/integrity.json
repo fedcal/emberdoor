@@ -24,7 +24,7 @@
     "lib/corrections.mjs": "6d4e7cb8ceb1b8f47ec070154f28e19ae3f3f977e64963593f1c4b84ce8c8310",
     "lib/doctor-checks.mjs": "6552cc9900df7c4510b848aa74d02054fd957b4ffe2d32b8525e2101e3f68975",
     "lib/fold-name.mjs": "003b9808e7fbe92e2d531a5bf1e3dcc9727043bbc9ef2f06a467619543da1f07",
-    "lib/foundry.mjs": "516dd9565f1702f620e7e6d0ecd561a899c1a0c4d6d5441f0ab2ff603f7de8d1",
+    "lib/foundry.mjs": "f498891a0e76b40ca2e1bb38d566642322cee54769308426a775c3587e405e05",
     "lib/heredoc-data.mjs": "f3b230a08b3fd2835fb57983d6779ca72a1b01cfb694d69dd394c1345dc1600a",
     "lib/integrity.mjs": "e6f6cd4a943c95709847b447dfb0382a7c44b4bb095c518cfbc774a8b4d9008a",
     "lib/lateral.mjs": "7a51852638aa1cc49984f9f6bb3d956cac09ec519475beac1a64eee58657b456",

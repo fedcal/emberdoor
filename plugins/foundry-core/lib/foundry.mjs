@@ -298,6 +298,9 @@ const MEMORY_RETRIEVAL_RULES = {
   promptMinScore: { check: (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0, expected: 'a number >= 0' },
 };
 
+/** The rule for a setting. A key such as `constructor`, which every object inherits, has none. */
+const ownRule = (rules, key) => (Object.hasOwn(rules, key) ? rules[key] : undefined);
+
 /**
  * The effective configuration plus every reason it differs from the file on disk.
  * Unknown keys are kept — dropping them would lose data on the next `foundry profile`
@@ -329,6 +332,7 @@ export function readConfig(root, { pluginIssues = null } = {}) {
 
   const merged = { ...defaults };
   for (const [key, value] of Object.entries(raw)) {
+    if (key === '__proto__') continue; // it would set the prototype: settings nobody validated
     if (key.startsWith('_')) { merged[key] = value; continue; } // by convention a comment, as in overrides.json
     if (key === 'memoryRetrieval') continue; // handled below, sub-key by sub-key
     if (key === 'tokenBudgets') {
@@ -338,7 +342,7 @@ export function readConfig(root, { pluginIssues = null } = {}) {
       issues.push(...v.issues);
       continue;
     }
-    const rule = CONFIG_RULES[key];
+    const rule = ownRule(CONFIG_RULES, key);
     if (!rule) {
       merged[key] = value;
       const owned = pluginIssues ? pluginIssues(key, value) : null;
@@ -359,9 +363,9 @@ export function readConfig(root, { pluginIssues = null } = {}) {
       issues.push(`config.json: "memoryRetrieval" must be an object, got ${JSON.stringify(raw.memoryRetrieval)} — using the built-in default instead`);
     } else {
       for (const [key, value] of Object.entries(raw.memoryRetrieval)) {
-        const rule = MEMORY_RETRIEVAL_RULES[key];
+        const rule = ownRule(MEMORY_RETRIEVAL_RULES, key);
         if (!rule) {
-          merged.memoryRetrieval[key] = value;
+          if (key !== '__proto__') merged.memoryRetrieval[key] = value;
           issues.push(`config.json: unknown setting "memoryRetrieval.${key}" — Foundry reads none of it`);
           continue;
         }
