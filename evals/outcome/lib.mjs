@@ -1,5 +1,5 @@
 /**
- * Pure functions of the outcome eval (does a session with Foundry deliver better task outcomes
+ * Pure functions of the outcome eval (does a session with Emberdoor deliver better task outcomes
  * than the same session without it?). No I/O except `loadPricing`, no model calls: run planning,
  * the token and cost envelope, Wilson intervals, the item-level paired comparison, minimum
  * detectable effects and the pre-registered decision rule. Unit-tested without spawning `claude`.
@@ -22,8 +22,8 @@ export const Z_POWER_80 = 0.841621;
  * "replicate" is a repetition index, never a seed: replicates are independent draws.
  */
 export const ARMS = Object.freeze({
-  B0: 'plain Claude Code: no Foundry, no superpowers',
-  B1: 'Foundry only: foundry-core + foundry-dev + foundry-quality, project initialised with `foundry init`; no superpowers (Foundry does not depend on it)',
+  B0: 'plain Claude Code: no Emberdoor, no superpowers',
+  B1: 'Emberdoor only: emberdoor-core + emberdoor-dev + emberdoor-quality, project initialised with `emberdoor init`; no superpowers (Emberdoor does not depend on it)',
   B2: 'superpowers only: optional competitor arm, never in the default plan',
 });
 export const DEFAULT_ARMS = ['B0', 'B1'];
@@ -49,12 +49,12 @@ export function planRuns(items, { arms = DEFAULT_ARMS, k = DEFAULT_K, split = 'd
 }
 
 /**
- * Read prices from `.foundry/economics/pricing.json` (or an explicit path) and nowhere else. A
+ * Read prices from `.emberdoor/economics/pricing.json` (or an explicit path) and nowhere else. A
  * missing file, a missing model, or an entry whose prices are all zero is UNPRICED: zero is a
  * template placeholder, never a price.
  */
 export function loadPricing(root, explicit = null) {
-  const file = explicit ? path.resolve(root, explicit) : path.join(root, '.foundry', 'economics', 'pricing.json');
+  const file = explicit ? path.resolve(root, explicit) : path.join(root, '.emberdoor', 'economics', 'pricing.json');
   if (!fs.existsSync(file)) return { ok: false, file, reason: `${path.relative(root, file) || file} not found` };
   try {
     return { ok: true, file, data: JSON.parse(fs.readFileSync(file, 'utf8')) };

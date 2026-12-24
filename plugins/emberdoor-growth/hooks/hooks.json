@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Emberdoor: checking outbound claims for substantiation",
+            "timeout": 10,
+            "onFailure": "block",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-claims.mjs"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

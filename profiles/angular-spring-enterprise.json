@@ -2,8 +2,8 @@
   "id": "angular-spring-enterprise",
   "name": "Angular + Spring Boot, enterprise",
   "description": "Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.",
-  "plugins": ["foundry-core", "foundry-dev", "foundry-quality", "foundry-ops", "foundry-pmo", "foundry-legal"],
-  "foundryConfig": {
+  "plugins": ["emberdoor-core", "emberdoor-dev", "emberdoor-quality", "emberdoor-ops", "emberdoor-pmo", "emberdoor-legal"],
+  "emberdoorConfig": {
     "enforcement": "gate",
     "indexTokenBudget": 4000,
     "protectedPaths": [
@@ -24,10 +24,10 @@
     "deny": ["Read(./.env)", "Read(./.env.*)", "Read(**/secrets/**)", "Read(**/*.pem)", "Read(**/*.p12)"],
     "defaultMode": "default"
   },
-  "recommendedMcpServers": ["foundry", "filesystem", "git", "github", "postgres"],
+  "recommendedMcpServers": ["emberdoor", "filesystem", "git", "github", "postgres"],
   "notes": [
     "Database migrations are a protected path: edits escalate to a human on purpose.",
     "Production configuration files are protected for the same reason.",
-    "foundry-legal is included because enterprise products almost always carry GDPR and accessibility duties."
+    "emberdoor-legal is included because enterprise products almost always carry GDPR and accessibility duties."
   ]
 }

@@ -1,5 +1,5 @@
 {
- "_README": "PILOT, not loaded by any plugin. Definitions and examples are written by Foundry in its own words from the sources cited on each entry; no text is copied from the further-reading links. `source` is an id in source-registry.pilot.json. `published: undated` caps confidence at low. Figures in examples are invented. An entry about law or finance is a description, not advice. Check with: node docs/research/context-sources/check-pilot.mjs",
+ "_README": "PILOT, not loaded by any plugin. Definitions and examples are written by Emberdoor in its own words from the sources cited on each entry; no text is copied from the further-reading links. `source` is an id in source-registry.pilot.json. `published: undated` caps confidence at low. Figures in examples are invented. An entry about law or finance is a description, not advice. Check with: node docs/research/context-sources/check-pilot.mjs",
  "schema": "glossary.pilot",
  "checkedOn": "2026-12-17",
  "entries": [
@@ -83,7 +83,7 @@
       "it": "nell'affidabilità, quanto in fretta un servizio consuma il proprio error budget; a 1 il budget dura esattamente la finestra"
      },
      "url": null,
-     "definedIn": "plugins/foundry-quality/agents/sre-planner.md",
+     "definedIn": "plugins/emberdoor-quality/agents/sre-planner.md",
      "departments": [
       "quality"
      ]
@@ -588,7 +588,7 @@
       "it": "un metodo per l'agile su molti team; i due nomi differiscono solo per una maiuscola"
      },
      "url": null,
-     "definedIn": "plugins/foundry-pmo/agents/scrum-facilitator.md",
+     "definedIn": "plugins/emberdoor-pmo/agents/scrum-facilitator.md",
      "departments": [
       "pmo"
      ]
@@ -1516,7 +1516,7 @@
       "it": "per quanto tempo i dati sono conservati prima della cancellazione"
      },
      "url": null,
-     "definedIn": "plugins/foundry-legal/agents/privacy-engineer.md",
+     "definedIn": "plugins/emberdoor-legal/agents/privacy-engineer.md",
      "departments": [
       "legal",
       "dev",

@@ -42,7 +42,7 @@ Weights are the author's assessment, not numbers set by the maintainer, who chos
 |---|---|---|---|
 | D1 | A user or a bug report quotes one version → it identifies every installed plugin → distinct version strings across the 13 manifests and the marketplace: exactly 1 | Compatibility | 35 |
 | D2 | A release is cut → the number follows from a rule that needs no judgement about phase completion → releases blocked on a phase gate: 0 | Maintainability | 30 |
-| D3 | A minor ships → every vertical keeps a satisfiable `foundry-core` range → distinct range lines after the bump: exactly 1 | Compatibility | 25 |
+| D3 | A minor ships → every vertical keeps a satisfiable `emberdoor-core` range → distinct range lines after the bump: exactly 1 | Compatibility | 25 |
 | D4 | A reader looks at the roadmap → phases are identifiable without decoding a version → phase references that are version numbers: 0 | Interaction capability | 10 |
 | | | **Total** | **100** |
 
@@ -105,7 +105,7 @@ B 478). The ranking does not depend on the weights.
 <!-- adr.v1: decision -->
 
 We will number releases `0.2.9`, `0.2.10`, `0.3.0` and onward, rolling the minor over after patch 10,
-keep lockstep, cite phases by name instead of by version, and rewrite every `foundry-core` range at
+keep lockstep, cite phases by name instead of by version, and rewrite every `emberdoor-core` range at
 every minor in the same commit as the bump, because the number should be a computable sequence (D2)
 that still names one installed set (D1) with ranges that always resolve (D3).
 

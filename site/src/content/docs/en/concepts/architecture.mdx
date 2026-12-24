@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Foundry is one marketplace containing fourteen plugins. One of them, `foundry-core`, owns all the
+Emberdoor is one marketplace containing fourteen plugins. One of them, `emberdoor-core`, owns all the
 state and all the mechanism. The other thirteen own agents and skills and own no state at all.
 
 ## Kernel and verticals
@@ -20,13 +20,13 @@ kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `foundry-core` | `.foundry/` state, the twenty contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
-| Vertical | the other thirteen | Agents and skills in one domain. No schemas and no state; only `foundry-growth` and `foundry-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
+| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
+| Vertical | the other thirteen | Agents and skills in one domain. No schemas and no state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
-`foundry-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
+`emberdoor-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
 
 ```json
-"dependencies": [{ "name": "foundry-core", "version": "^0.3.0" }]
+"dependencies": [{ "name": "emberdoor-core", "version": "^0.3.0" }]
 ```
 
 ### Why `dependencies` matters
@@ -34,10 +34,10 @@ kernel's gates.
 Without that declaration a vertical would be installable on its own, and every one of its
 assumptions would silently fail:
 
-- `.foundry/memory/`, `.foundry/blackboard/` and `.foundry/config.json` would not exist, so
+- `.emberdoor/memory/`, `.emberdoor/blackboard/` and `.emberdoor/config.json` would not exist, so
   `memory_search` and `blackboard_write` would have nothing to read or write.
-- The `foundry` MCP server would not be running, so every tool call in every agent body would fail.
-- `plugins/foundry-core/schemas/*.schema.json` would be absent, so the output contract each agent
+- The `emberdoor` MCP server would not be running, so every tool call in every agent body would fail.
+- `plugins/emberdoor-core/schemas/*.schema.json` would be absent, so the output contract each agent
   declares would name a schema nobody can resolve.
 - No hook would fire, so nothing would validate a handoff, cap a subagent return or block a
   destructive command.
@@ -50,20 +50,20 @@ working against the old kernel.
 
 | Plugin | Agents | Skills | Focus |
 |---|---|---|---|
-| `foundry-core` | 4 | 8 | Orchestration, memory curation, context brokering, runbook authoring — plus the mechanism everything else runs on |
-| `foundry-research` | 5 | 5 | Domain research, technology evaluation, evidence verification, documentation engineering |
-| `foundry-ai` | 4 | 4 | Retrieval pipelines measured on labelled query sets, LLM evaluation suites, agent and tool architecture, prompt engineering |
-| `foundry-data` | 4 | 4 | Exploratory analysis with a verdict, baselines before models, evaluation beyond accuracy, notebook-to-production MLOps |
-| `foundry-dev` | 19 | 19 | Architecture, domain modelling, protocols, integrations, identity, security, supply chain, UX and accessibility, Angular, Spring Boot, databases and migrations, API versioning, colour palettes and visual styles |
-| `foundry-quality` | 6 | 5 | Test strategy, contract and E2E testing, performance, observability, SRE practice |
-| `foundry-workflow` | 1 | 7 | Design before code, plans with test steps, test-first, root-cause debugging, review with dispositions, finishing a branch |
-| `foundry-ops` | 6 | 5 | GitHub Actions, containers, Kubernetes, Terraform, cloud and PaaS targets, release engineering |
-| `foundry-pmo` | 10 | 12 | Roadmap, backlog, requirements, risk, GitHub operations, delivery reporting |
-| `foundry-business` | 3 | 4 | Role design with falsifiable dormancy, a machine-written ledger of outward and irreversible actions, decisions driven to their measured outcome, A-E evidence grading |
-| `foundry-economics` | 5 | 5 | Project cost engineering, FinOps, AI spend control, business cases, funding |
-| `foundry-legal` | 5 | 4 | Compliance engine plus five jurisdiction packs: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
-| `foundry-growth` | 6 | 6 | Positioning and messaging, launch and audience, fundraising narrative and funder targeting, personal reputation, finding collaborators — plus its own advisory claim-substantiation gate |
-| `foundry-oss` | 4 | 5 | Governance, RFC process, issue triage, semantic versioning, security advisories, release communication |
+| `emberdoor-core` | 4 | 8 | Orchestration, memory curation, context brokering, runbook authoring — plus the mechanism everything else runs on |
+| `emberdoor-research` | 5 | 5 | Domain research, technology evaluation, evidence verification, documentation engineering |
+| `emberdoor-ai` | 4 | 4 | Retrieval pipelines measured on labelled query sets, LLM evaluation suites, agent and tool architecture, prompt engineering |
+| `emberdoor-data` | 4 | 4 | Exploratory analysis with a verdict, baselines before models, evaluation beyond accuracy, notebook-to-production MLOps |
+| `emberdoor-dev` | 19 | 19 | Architecture, domain modelling, protocols, integrations, identity, security, supply chain, UX and accessibility, Angular, Spring Boot, databases and migrations, API versioning, colour palettes and visual styles |
+| `emberdoor-quality` | 6 | 5 | Test strategy, contract and E2E testing, performance, observability, SRE practice |
+| `emberdoor-workflow` | 1 | 7 | Design before code, plans with test steps, test-first, root-cause debugging, review with dispositions, finishing a branch |
+| `emberdoor-ops` | 6 | 5 | GitHub Actions, containers, Kubernetes, Terraform, cloud and PaaS targets, release engineering |
+| `emberdoor-pmo` | 10 | 12 | Roadmap, backlog, requirements, risk, GitHub operations, delivery reporting |
+| `emberdoor-business` | 3 | 4 | Role design with falsifiable dormancy, a machine-written ledger of outward and irreversible actions, decisions driven to their measured outcome, A-E evidence grading |
+| `emberdoor-economics` | 5 | 5 | Project cost engineering, FinOps, AI spend control, business cases, funding |
+| `emberdoor-legal` | 5 | 4 | Compliance engine plus five jurisdiction packs: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
+| `emberdoor-growth` | 6 | 6 | Positioning and messaging, launch and audience, fundraising narrative and funder targeting, personal reputation, finding collaborators — plus its own advisory claim-substantiation gate |
+| `emberdoor-oss` | 4 | 5 | Governance, RFC process, issue triage, semantic versioning, security advisories, release communication |
 
 <Aside type="note" title="Every installed plugin costs something">
 Agent and skill descriptions stay resident so Claude can route to them. That cost is modest per
@@ -75,16 +75,16 @@ four exist for work.
 
 <FileTree>
 
-- plugins/foundry-core/
+- plugins/emberdoor-core/
   - .claude-plugin/
-    - plugin.json Kernel manifest; `defaultEnabled: true`, `metadata["foundry.contracts"]: "v1"`
+    - plugin.json Kernel manifest; `defaultEnabled: true`, `metadata["emberdoor.contracts"]: "v1"`
   - lib/
-    - foundry.mjs The shared core: paths, config, memory, index, validator, token estimate, hook plumbing; the other modules in `lib/` sit beside it
+    - emberdoor.mjs The shared core: paths, config, memory, index, validator, token estimate, hook plumbing; the other modules in `lib/` sit beside it
   - bin/
-    - foundry.mjs CLI — `init`, `doctor`, `memory`, `tokens`, `usage ingest`, `models audit`, `gates report`, `packs`, `runbooks`, `validate`, `profile`, `uninstall`, `repair`
+    - emberdoor.mjs CLI — `init`, `doctor`, `memory`, `tokens`, `usage ingest`, `models audit`, `gates report`, `packs`, `runbooks`, `validate`, `profile`, `uninstall`, `repair`
   - mcp/
     - server.mjs stdio JSON-RPC server exposing nine tools and three resource kinds
-  - .mcp.json Registers the server under the name `foundry`
+  - .mcp.json Registers the server under the name `emberdoor`
   - hooks/
     - hooks.json Sixteen hook scripts across twelve events
     - session-start.mjs
@@ -103,23 +103,23 @@ four exist for work.
     - strike-check.mjs
     - model-switch.mjs
   - schemas/ Twenty JSON Schema 2020-12 contracts, versioned by filename
-  - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
-  - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init, audit-agent-surface
+  - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
+  - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
   - playbooks/ feature-delivery.yaml, audit.yaml
-  - output-styles/ foundry-senior-engineer, foundry-pmo, foundry-analyst
+  - output-styles/ emberdoor-senior-engineer, emberdoor-pmo, emberdoor-analyst
   - test/
-    - foundry.test.mjs Kernel unit tests, `node --test`
+    - emberdoor.test.mjs Kernel unit tests, `node --test`
 
 </FileTree>
 
-The kernel hooks, the CLI and the MCP server share `lib/foundry.mjs`. That is deliberate: the
-answer you get from `foundry memory search` on the command line and the answer an agent gets from
+The kernel hooks, the CLI and the MCP server share `lib/emberdoor.mjs`. That is deliberate: the
+answer you get from `emberdoor memory search` on the command line and the answer an agent gets from
 `memory_search` come from one implementation, so they cannot drift.
 
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
-Foundry, including the JSON Schema validator, which implements only the keyword subset the twenty
+Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty
 contracts use.
 
 ## The repository
@@ -142,11 +142,11 @@ skill frontmatter, the model and effort routing table, the memory tier list, the
 declaration every agent must carry verbatim, and the rule that a published `vN` schema is never
 edited. `scripts/validate-assets.mjs` runs in CI, so an asset that ignores it does not merge.
 
-## What Foundry writes into your project
+## What Emberdoor writes into your project
 
 <FileTree>
 
-- .foundry/
+- .emberdoor/
   - config.json Enforcement level, budgets, protected paths
   - overrides.json Gate overrides, each with a reason and an expiry
   - memory/
@@ -156,16 +156,16 @@ edited. `scripts/validate-assets.mjs` runs in CI, so an asset that ignores it do
   - blackboard/ Validated artifacts agents hand each other, one directory per wave; gitignored
   - scratch/ Session-local, gitignored
   - metrics/ events.jsonl, gitignored
-- docs/adr/ Architecture decisions — outside `.foundry/`, because they are public
-- .claude/settings.json Written by `foundry profile`, merged never replaced
+- docs/adr/ Architecture decisions — outside `.emberdoor/`, because they are public
+- .claude/settings.json Written by `emberdoor profile`, merged never replaced
 
 </FileTree>
 
-`foundry init` appends four entries to `.gitignore`: `.foundry/scratch/`, `.foundry/metrics/`,
-`.foundry/blackboard/` and `.foundry/install-state.json` (machine-local). Wave artifacts hold intermediate output — code excerpts, raw findings — so
+`emberdoor init` appends four entries to `.gitignore`: `.emberdoor/scratch/`, `.emberdoor/metrics/`,
+`.emberdoor/blackboard/` and `.emberdoor/install-state.json` (machine-local). Wave artifacts hold intermediate output — code excerpts, raw findings — so
 they stay local to the machine and the session rather than arriving in a pull request. Everything
-else under `.foundry/` is meant to be committed: memory and runbooks are project knowledge, and
+else under `.emberdoor/` is meant to be committed: memory and runbooks are project knowledge, and
 reviewing a change to them in a pull request is the point.
 
-Read next: [Memory](/foundry/en/concepts/memory/) for the tiers and the fact lifecycle, or
-[Contracts](/foundry/en/concepts/contracts/) for what the schemas enforce.
+Read next: [Memory](/en/concepts/memory/) for the tiers and the fact lifecycle, or
+[Contracts](/en/concepts/contracts/) for what the schemas enforce.

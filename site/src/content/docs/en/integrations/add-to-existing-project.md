@@ -1,12 +1,12 @@
 ---
-title: "Add Foundry to an existing project"
-description: "The steps to add Foundry to a project you already have, check that it works and remove it."
+title: "Add Emberdoor to an existing project"
+description: "The steps to add Emberdoor to a project you already have, check that it works and remove it."
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
 ---
 
-You add the plugin to Claude Code, then create Foundry's state folder in your project. Your source code is not changed: a few lines are added to `.gitignore`, `CLAUDE.md` and the project's Claude Code settings, which you can review. Connecting a platform comes afterwards, one at a time.
+You add the plugin to Claude Code, then create Emberdoor's state folder in your project. Your source code is not changed: a few lines are added to `.gitignore`, `CLAUDE.md` and the project's Claude Code settings, which you can review. Connecting a platform comes afterwards, one at a time.
 
 ## Before you start
 
@@ -22,23 +22,23 @@ You add the plugin to Claude Code, then create Foundry's state folder in your pr
    claude
    ```
 
-2. Add the Foundry marketplace. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
+2. Add the Emberdoor marketplace. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
 
    ```text title="Claude Code prompt"
-   /plugin marketplace add fedcal/foundry
+   /plugin marketplace add fedcal/emberdoor
    ```
 
-3. Install the kernel. Typed this way it is installed for you, in all your projects (Claude Code 2.1.339 or later). To choose another scope, type `/plugin install foundry-core` and pick it in the panel. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
+3. Install the kernel. Typed this way it is installed for you, in all your projects (Claude Code 2.1.339 or later). To choose another scope, type `/plugin install emberdoor-core` and pick it in the panel. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
 
    ```text title="Claude Code prompt"
-   /plugin install foundry-core@foundry
+   /plugin install emberdoor-core@emberdoor
    ```
 
 4. For the tracker and Slack instructions, install the PMO plugin and enable it. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
 
    ```text title="Claude Code prompt"
-   /plugin install foundry-pmo@foundry
-   /plugin enable foundry-pmo@foundry
+   /plugin install emberdoor-pmo@emberdoor
+   /plugin enable emberdoor-pmo@emberdoor
    ```
 
 5. Load the new plugins. If Claude Code warns and leaves them pending, run `/reload-plugins --force`, which costs one uncached request. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
@@ -47,10 +47,10 @@ You add the plugin to Claude Code, then create Foundry's state folder in your pr
    /reload-plugins
    ```
 
-6. Create the project's state. The skill looks at your project, creates the `.foundry` folder and asks you how strict the gates must be. Read each change it proposes to `CLAUDE.md` and `.claude/settings.json` before accepting it. It writes Foundry into the shared `.claude/settings.json`: once you commit that file, the plugins are enabled for your colleagues too.
+6. Create the project's state. The skill looks at your project, creates the `.emberdoor` folder and asks you how strict the gates must be. Read each change it proposes to `CLAUDE.md` and `.claude/settings.json` before accepting it. It writes Emberdoor into the shared `.claude/settings.json`: once you commit that file, the plugins are enabled for your colleagues too.
 
    ```text title="Claude Code prompt"
-   /foundry-core:foundry-init
+   /emberdoor-core:emberdoor-init
    ```
 
 ## Check that it works
@@ -58,7 +58,7 @@ You add the plugin to Claude Code, then create Foundry's state folder in your pr
 In Claude Code, ask:
 
 ```text title="Claude Code prompt"
-Run the Foundry doctor for this project and show me its output.
+Run the Emberdoor doctor for this project and show me its output.
 ```
 
 **Expected answer.** The output ends with "All checks passed." A line marked FAIL names what to fix.
@@ -68,16 +68,16 @@ Run the Foundry doctor for this project and show me its output.
 1. Uninstall the plugins. If the shared `.claude/settings.json` turns one on, Claude Code asks: "Disable for me" switches it off only for you, "Uninstall for everyone" removes it from that file for the whole project. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
 
    ```text title="Claude Code prompt"
-   /plugin uninstall foundry-pmo@foundry
-   /plugin uninstall foundry-core@foundry
+   /plugin uninstall emberdoor-pmo@emberdoor
+   /plugin uninstall emberdoor-core@emberdoor
    ```
 
-2. Delete the `.foundry` folder if you no longer want the project's memory, and remove what Foundry added to `CLAUDE.md`, `.gitignore` and `.claude/settings.json`.
+2. Delete the `.emberdoor` folder if you no longer want the project's memory, and remove what Emberdoor added to `CLAUDE.md`, `.gitignore` and `.claude/settings.json`.
 
-3. If you no longer use any Foundry plugin, remove the marketplace. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
+3. If you no longer use any Emberdoor plugin, remove the marketplace. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
 
    ```text title="Claude Code prompt"
-   /plugin marketplace remove foundry
+   /plugin marketplace remove emberdoor
    ```
 
 ## Not verified
@@ -86,6 +86,6 @@ Run the Foundry doctor for this project and show me its output.
 
 ## Next
 
-Connect a platform from the [integrations overview](/foundry/en/integrations/).
+Connect a platform from the [integrations overview](/en/integrations/).
 
-This page is generated from `plugins/foundry-core/data/integrations.json`; do not edit it by hand.
+This page is generated from `plugins/emberdoor-core/data/integrations.json`; do not edit it by hand.

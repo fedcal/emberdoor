@@ -3,12 +3,12 @@
   "name": "Startup MVP",
   "description": "Move fast without setting fire to the future: lighter gates, economics on, heavy process off.",
   "plugins": [
-    "foundry-core",
-    "foundry-dev",
-    "foundry-economics",
-    "foundry-research"
+    "emberdoor-core",
+    "emberdoor-dev",
+    "emberdoor-economics",
+    "emberdoor-research"
   ],
-  "foundryConfig": {
+  "emberdoorConfig": {
     "enforcement": "warn",
     "indexTokenBudget": 2500,
     "verifyOnStop": true,
@@ -38,7 +38,7 @@
     "defaultMode": "acceptEdits"
   },
   "recommendedMcpServers": [
-    "foundry",
+    "emberdoor",
     "filesystem",
     "git"
   ],

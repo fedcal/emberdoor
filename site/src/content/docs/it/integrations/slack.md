@@ -9,16 +9,16 @@ last_reviewed: "2026-12-24"
 
 Decidere quali eventi meritano un messaggio Slack, progettarlo e pubblicarlo con una tua app Slack.
 
-## Cosa può fare Foundry
+## Cosa può fare Emberdoor
 
-- Progettare canali, regole su cosa pubblicare e struttura dei messaggi (`/foundry-pmo:slack-workflow`).
+- Progettare canali, regole su cosa pubblicare e struttura dei messaggi (`/emberdoor-pmo:slack-workflow`).
 - Pubblicare un messaggio in un canale che indichi tu.
 - Misurare quanto è rumoroso un canale, se concedi l'accesso alla cronologia solo per quell'analisi.
 
 ## Cosa non può fare
 
 - Funzionare da solo, senza una sessione di Claude Code, o reagire agli eventi della piattaforma.
-- Ricevere comandi o clic sui pulsanti da Slack: Foundry non contiene il codice di un'app Slack.
+- Ricevere comandi o clic sui pulsanti da Slack: Emberdoor non contiene il codice di un'app Slack.
 
 ## Come si collega
 
@@ -27,11 +27,11 @@ Decidere quali eventi meritano un messaggio Slack, progettarlo e pubblicarlo con
 
 ## Prima di iniziare
 
-- Foundry aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/).
+- Emberdoor aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/).
 
   ```text title="Prompt di Claude Code"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
   /reload-plugins
   ```
 
@@ -53,7 +53,7 @@ Decidere quali eventi meritano un messaggio Slack, progettarlo e pubblicarlo con
 | `channels:read` | Trovare un canale pubblico per nome. |
 | `channels:history` | Solo per un'analisi del rumore di durata limitata: legge ciò che le persone hanno scritto. Rimuovilo dopo. |
 
-Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di crearne uno.
+Leggi [dove va un token](/it/integrations/#dove-va-un-token) prima di crearne uno.
 
 ## Passaggi
 
@@ -65,7 +65,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
 
 4. Aggiungi l'app a ogni canale in cui deve pubblicare: nel canale invia /invite @ seguito dal nome della tua app, per esempio `/invite @YourApp`. Un messaggio conferma l'aggiunta. Fonte: [Slack: create and configure an app](https://docs.slack.dev/app-management/quickstart-app-settings/).
 
-5. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
+5. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Emberdoor non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
 
    ```bash title="Terminale"
    cd "/path/to/your/project"
@@ -100,7 +100,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    ```
 
    ```text title="Prompt di Claude Code"
-   /foundry-pmo:slack-workflow --design --dry-run
+   /emberdoor-pmo:slack-workflow --design --dry-run
    ```
 
 ## Scollegare e revocare
@@ -152,4 +152,4 @@ Il piano gratuito limita il numero di app aggiungibili e fin dove si vedono i me
 - [Claude Code: environment variables](https://code.claude.com/docs/en/env-vars), letta il 2026-12-24
 - [PowerShell: Invoke-RestMethod](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod), letta il 2026-12-24
 
-Foundry è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/foundry-core/data/integrations.json`; non modificarla a mano.
+Emberdoor è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/emberdoor-core/data/integrations.json`; non modificarla a mano.

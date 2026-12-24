@@ -1,6 +1,6 @@
-# Foundry roadmap
+# Emberdoor roadmap
 
-Foundry is at **`0.3.4`**, released on 2026-12-18. This document says what has to be
+Emberdoor is at **`0.3.4`**, released on 2026-12-18. This document says what has to be
 **true** before each version number moves, and in what order the work is done. It does not say
 when. Every criterion below is measured or observed, and none of them is scheduled.
 
@@ -9,7 +9,7 @@ criterion in [§11 Revision log](#11-revision-log), so nothing it promised is lo
 reinterpreted. Revisions 2a and 2b, the same day, and revisions 2c and 2c-a (2026-12-05, standards
 in practice and the maintainer's answers to it) are additive. Revision 2d (2026-12-05) re-sequences
 the work behind a market-validation track. Revision 2e (2026-12-08) makes the requirements of
-three analysed catalogues, two benchmarks and an external review Foundry's own, and removes the
+three analysed catalogues, two benchmarks and an external review Emberdoor's own, and removes the
 dependency on `superpowers`. Revision 2g (2026-12-08) turns the six consulting-firm analyses into
 the firm layer and the department milestones M110 to M134. Revision 2f (2026-12-08) records the decisions the maintainer took on
 what 2e had left open. On 2026-12-17, revision 2j adds the adoption of an existing repository (M137, M138),
@@ -28,19 +28,19 @@ marked superseded (§7.2).
 
 **Revision 2e, 2026-12-08: own the disciplines, prove the work, show the limits.** The
 maintainer's decisions D26–D29 (§7.2) remove `superpowers` totally and make every one of its
-capabilities Foundry's own (D28); start the P0 parity work **now, alongside Track V**, while
+capabilities Emberdoor's own (D28); start the P0 parity work **now, alongside Track V**, while
 catalogue breadth still waits for the Track V gate (D26, superseding D24 in part; that breadth
 clause is itself superseded by D39, revision 2f); approve a paid
-outcome-eval pilot (D27); and make Foundry configurable for teams in three layers (D29). The 295
+outcome-eval pilot (D27); and make Emberdoor configurable for teams in three layers (D29). The 295
 requirements raised that day are deduplicated into 63 clusters in
 [`docs/requirements/parity-register.md`](docs/requirements/parity-register.md). They extend
 existing milestones or land in §5.14 (M92–M108; M107 and M108 are the project-graph plugin the
 maintainer asked for the same day); 18 are declined in §9
-with a reason. §7.4 is a **weakness register**: this file does not claim that Foundry has no weak
+with a reason. §7.4 is a **weakness register**: this file does not claim that Emberdoor has no weak
 points. Nothing was deleted or renumbered, and no tick state changed.
 
 **Revision 2f, 2026-12-08: decided, not provisional.** The maintainer's decisions D30–D37 (§7.2)
-set Foundry's identity: the **mission** leads (a framework that reproduces the departments of a
+set Emberdoor's identity: the **mission** leads (a framework that reproduces the departments of a
 large IT consulting company and makes them work together on personal projects), "rules applied,
 not suggested" is the **proof**, and the home shows every department (D30, superseding D22 and
 D23). M96–M99, M101–M103 and M107 start now, beside the P0 set (D31). All 29 graphify
@@ -50,7 +50,7 @@ wins except for keys the team locks (D34). The paid pilot waits for M82 and six 
 preconditions (D35). The support policy and the process rules are recorded (D36, D37): **nothing
 provisional is published**, and every defect is a tracked issue (§7.5).
 
-The same day the maintainer widened the build: Foundry reproduces the services and departments
+The same day the maintainer widened the build: Emberdoor reproduces the services and departments
 of the major business and IT consulting firms, through hooks, agents, skills and contracts (D38);
 **research and construction of all departments start now**, so Phases 2–5 no longer wait for the
 Track V gate (D39, superseding the breadth clause of D24 and D26); each service line gets a
@@ -81,11 +81,11 @@ department or group, then the industries, healthcare and robotics first. Each de
 milestone extends the Phase 2 to 5 milestone that already covers part of it and ends with a
 boundary line: what it must never claim (D42). The same day the maintainer answered three of the
 questions it raised (revision 2g-a): **industries are packs, with two departments beside them**
-(D43, which narrows D40 for industries); **eight new plugins are approved** and `foundry-embedded`
+(D43, which narrows D40 for industries); **eight new plugins are approved** and `emberdoor-embedded`
 is not created now (D44); and **ADR-0005, security levels, is accepted** with its twelve answers,
 so M97 no longer waits on it (D45). What is still open is in §7.2.
 
-**Revision 2j, 2026-12-17: adopting an existing repository.** The maintainer asked that Foundry
+**Revision 2j, 2026-12-17: adopting an existing repository.** The maintainer asked that Emberdoor
 format the documentation a repository already has and read its whole context (D100), code,
 environment files and, where useful, git history included (D101), and that the public documentation
 be kept up to date (D102). M137 is the first slice and M138 the rest (§5.17); the 25 requirements are
@@ -93,9 +93,9 @@ in [`docs/requirements/repository-adoption.md`](docs/requirements/repository-ado
 start, and how the maintainer's words are read, are questions Q155 to Q163.
 
 **Revision 2k, 2026-12-17: adapting to a platform update.** The maintainer asked that every operation done
-here that matters in any project become part of the plugin (D103). Bringing Foundry from Claude Code 2.1.332
+here that matters in any project become part of the plugin (D103). Bringing Emberdoor from Claude Code 2.1.332
 to 2.1.352 was such an operation, and it was done by hand. M139 (§5.18) makes it a capability that any
-project can use and that Foundry uses on itself. It also records four proposals that came out of that work,
+project can use and that Emberdoor uses on itself. It also records four proposals that came out of that work,
 each scoped and none decided (Q167), and one constraint on publishing to claude.ai (Q168).
 
 **Revision 2l, 2026-12-17: the second comparison.** The maintainer asked whether the roadmap held
@@ -109,27 +109,27 @@ milestones, 4 in **M140** (§5.19). What is open is in Q170 to Q177.
 **Revision 2n, 2026-12-17: visual design and engineering craft.** The maintainer named palettes for logos
 and alerts, colour coding, glassmorphism, mobile first, reusable code and advanced patterns (D120), and
 asked that the existing assets be strengthened (D121). Seven milestones, M145 to M151, hold them (§5.20),
-all inside `foundry-dev`; the 81 requirements are in
+all inside `emberdoor-dev`; the 81 requirements are in
 [`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md). What the planner assumed
 is in questions Q180 to Q185. Ids M137 to M144 and revisions 2j to 2m are used or reserved by other
 branches of the same day.
 
 **Revision 2o, 2026-12-24: from the tracker to production, on the user's own platforms.** The maintainer asked
-for a system that takes a task from the tracker to production and accepted it with its limits (D122 to D127): Foundry
+for a system that takes a task from the tracker to production and accepted it with its limits (D122 to D127): Emberdoor
 provides the integration only, the user's platforms do the work at the user's cost, and a person always approves
 production. Thirteen milestones hold it (M152 to M164, §5.21). Seven hold the desktop application and the integration
-guides (M165 to M171, §5.22; D128, D129), and two more its design and who made it (M173, M174; D135, D136). Five ideas for the sites made with Foundry are a box on M25, a box on M148 and
+guides (M165 to M171, §5.22; D128, D129), and two more its design and who made it (M173, M174; D135, D136). Five ideas for the sites made with Emberdoor are a box on M25, a box on M148 and
 one milestone, M172 (§5.23; D130). Everything is built first; one closing trial, by script and then with real accounts,
 blocks the first release of the cycle (D131, D132). The guides, the cycle and the application are released each on its own,
 and none waits for the others. The application's interface is written in React Native (D133). **None of it is available today.**
-Foundry prepares and checks the platforms' own automations; it moves no task and sends no message itself (D134).
+Emberdoor prepares and checks the platforms' own automations; it moves no task and sends no message itself (D134).
 What the maintainer has still to decide is in Q186 to Q193, Q195 to Q197 and Q199.
 
 **Revision 2p, 2026-12-24: a first preview, and what comes after it.** The maintainer asked for something to show soon (D146), and for more in the
 application and in the framework (D137 to D156). **M175 holds only what the first preview needs**: open or create a project, its environments, what
 GitHub says is running or waiting, the guides to connect platforms, a page with the links, the notice of a new version, no invented
 data. After it come the window and its menus (M176), the office of agents and the conversation (M177) and the stores (M178), all in §5.24;
-Foundry's own logo and kits (M179) and the check of menus, buttons and labels (M180), in §5.25; and one small first slice for each
+Emberdoor's own logo and kits (M179) and the check of menus, buttons and labels (M180), in §5.25; and one small first slice for each
 new sector (M181 to M186, §5.26). Those are built in parallel, now (D148), and the preview keeps priority over them. **None of it is available today.** The first preview
 is for Linux only (D150). Before it the maintainer has two things to settle, the legal questions and when the name is made public (Q196, Q197). The logo is chosen (D153). The
 other open points are Q195 and those from Q202 to Q221, without Q208 and Q213, which are closed. Target dates are on GitHub's release milestones, not in this file.
@@ -171,7 +171,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 
 ## 1. Mission
 
-**Mission (decision D30, 2026-12-08, the maintainer's words translated).** Foundry was born as a
+**Mission (decision D30, 2026-12-08, the maintainer's words translated).** Emberdoor was born as a
 framework that reproduces all the departments of a large IT consulting company (the technical,
 the economic, the social and the others) and makes them communicate with one another, to develop
 and strengthen personal projects. It is built on Claude and integrates ideas from other plugins.
@@ -181,12 +181,12 @@ result: no page states that a project became stronger until the outcome eval (M8
 then only in the words of its verdict.
 
 **How the mission is guaranteed: "rules applied, not suggested".** The rules Claude Code ignores
-in CLAUDE.md, Foundry enforces with deterministic hooks, and no "done" passes without a test run
+in CLAUDE.md, Emberdoor enforces with deterministic hooks, and no "done" passes without a test run
 that passes. Until revision 2f this sentence was the headline (D22). It is now the **proof**: the
 mechanism by which the departments' work can be trusted. It stays conditional on M82 and M83
 (§5.13.1).
 
-Foundry is the framework you plug into **any** project, on **Windows, Linux and macOS**. It has to
+Emberdoor is the framework you plug into **any** project, on **Windows, Linux and macOS**. It has to
 be genuinely usable: install in minutes, and get a first success the first time you use it. It
 covers the whole of a project and of the company behind it:
 
@@ -207,7 +207,7 @@ about, then a fast, focused execution that it verifies. Clear tasks skip the sca
 ships in every agent but is **opt-in per project and off by default** until an eval measures a gain
 (decision D3, §7.2).
 
-Breadth never buys exemption from Foundry's pillars:
+Breadth never buys exemption from Emberdoor's pillars:
 
 - **evidence over claims**;
 - **mechanisms over prompts**;
@@ -217,13 +217,13 @@ Breadth never buys exemption from Foundry's pillars:
   D28, 2026-12-08). *Superseded text, kept:* "depend on `superpowers`, never reimplement it"
   (revisions 1 to 2d). `AUTHORING.md` rule 3 and §7 still state the old pillar until M92 ships.
 
-A new domain enters Foundry as a deterministic check, then as a contract or a gate if it needs one,
+A new domain enters Emberdoor as a deterministic check, then as a contract or a gate if it needs one,
 and only last as an agent (the order inside a department; D40 decides that every service line
 does get its role agents, §2.7). Memory facts `fact-0011` and `fact-0019` record the reason: in the
-121-role fleet Foundry audited, the rules that held were the ones a file format or a check
+121-role fleet Emberdoor audited, the rules that held were the ones a file format or a check
 enforced. A protocol change that needed 121 hand edits reached none of them.
 
-**What Foundry says first, and what it builds first (D30, D31; revisions 2d to 2f).**
+**What Emberdoor says first, and what it builds first (D30, D31; revisions 2d to 2f).**
 
 - **First screen (D30).** The mission leads. "Rules applied, not suggested" follows as the proof,
   with a link to its evidence. The home shows **all** departments (M90). Only mechanism claims are
@@ -232,7 +232,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
   start now, in parallel with the P0 set: Phase 1's open boxes, Track V, Phases 2–5 and the
   milestones the start-now table of §5.14.1 marks `now`. Track V no longer gates the phases. It
   still gates the public launch (M91) and every claim about outcomes (§5.13).
-- **A complete department per service line (D38, D40, D41).** Foundry reproduces the services and
+- **A complete department per service line (D38, D40, D41).** Emberdoor reproduces the services and
   departments of the major business and IT consulting firms, through hooks, agents, skills and
   contracts. Each service line gets its own role agents, skills, hooks and contracts. All of them
   are a priority: technology and engineering; strategy and management; economics, finance and
@@ -249,7 +249,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 
 - *Headline (D22): "rules applied, not suggested." Security is a proof point, not the headline.*
   **Superseded by D30** as the headline; the sentence and its conditions are kept as the proof.
-- *Showcase (D23): `foundry-core`, `foundry-dev` and `foundry-quality` only, on the README and the
+- *Showcase (D23): `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality` only, on the README and the
   home page. The other ten plugins move to an "Extensions" page; nothing is removed.*
   **Superseded by D30:** the home shows every department.
 
@@ -329,10 +329,10 @@ This is what the plan was built from, and what was missing.
 |---|---|---|
 | Requirements | maintainer decisions relayed by the lead (2026-11-29); `CHANGELOG.md`; the previous `ROADMAP.md`; open issues #8–#13 | read. No `docs/requirements/` exists. |
 | Capacity | `git log`: 39 commits, all by one author, on two days (28 on 2026-09-03, 11 on 2026-11-29); 3 releases | **missing as throughput**. One maintainer is assumed, working with an agent fleet. No hours or dates are derived from this. M01 creates the baseline measurement. |
-| Risks | the five research briefs; the mission audit at `.foundry/blackboard/mission-coherence/docs-architect.json` | read. No `risk.v1` register exists, so §7 is a first assessment. |
+| Risks | the five research briefs; the mission audit at `.emberdoor/blackboard/mission-coherence/docs-architect.json` | read. No `risk.v1` register exists, so §7 is a first assessment. |
 | Architecture constraints | `AUTHORING.md`, `CLAUDE.md`, facts `fact-0003`, `fact-0011`, `fact-0015`, `fact-0019`. `docs/adr/` does **not exist**. | read. ADRs are created in M02. |
 | Repository state | `node scripts/validate-assets.mjs` → `13 plugins · 81 agents · 84 skills · 13 hooks · 3 workflows · 12 schemas · 3 output styles`; `gh`: tags `v0.1.0`, `v0.2.0`, `v0.2.1`; 6 open issues, all opened by the maintainer; 0 stars, 0 forks | read on 2026-11-29 |
-| Research | `research-01-stacks`, `research-02-infra-security`, `research-03-business`, `research-04-standards` (with `questions.md`), `research-05-lateral-protocol`, `ecc-vs-foundry-report` | read. All are desk research with **no practitioner access**, so every workflow claim is capped at `medium`. |
+| Research | `research-01-stacks`, `research-02-infra-security`, `research-03-business`, `research-04-standards` (with `questions.md`), `research-05-lateral-protocol`, `ecc-vs-emberdoor-report` | read. All are desk research with **no practitioner access**, so every workflow claim is capped at `medium`. |
 
 Inputs added by revision 2e (2026-12-08):
 
@@ -343,7 +343,7 @@ Inputs added by revision 2e (2026-12-08):
 | Risks | the weakness sections (§6) of every analysis; both benchmarks; the external review | read; consolidated in §7.4. No `risk.v1` register exists yet, so R28–R39 are added to the first assessment |
 | Architecture constraints | `AUTHORING.md` (rule 3 and §7 now contradict D28 until M92); `docs/adr/0001`–`0004`; ADR-0005 is an empty slot (M97); facts `fact-0004`, `fact-0025`, `fact-0026` as cited by the inputs and the coordinator | read. The facts were not re-read through `memory_search` from this worktree; their content is taken from the inputs |
 | Repository state | `git log` on `roadmap/parity-2026-12-08`; `node scripts/validate-assets.mjs` (exit 0, 1 warning); `grep` counts of superpowers references; the checkbox recount above | read on 2026-12-08. **`gh` was not queried**: issues and GitHub milestones are as revision 2d recorded them |
-| Code defects named by the docs audit | `plugins/foundry-core/hooks/prompt-context.mjs:23`, `lib/foundry.mjs:185` and `:208-233`, `foundry-business/hooks/action-ledger.mjs`, `.github/workflows/docs.yml` | **verified in code** by this revision (REQ-DOC-001 to -003) |
+| Code defects named by the docs audit | `plugins/emberdoor-core/hooks/prompt-context.mjs:23`, `lib/emberdoor.mjs:185` and `:208-233`, `emberdoor-business/hooks/action-ledger.mjs`, `.github/workflows/docs.yml` | **verified in code** by this revision (REQ-DOC-001 to -003) |
 
 Corrections applied to the revision 2e inputs:
 
@@ -376,7 +376,7 @@ Inputs added by revision 2f (2026-12-08):
 | Security preconditions of the pilot | `docs/reviews/2026-12-08-release-automation.md` §9.1, read with `git show work/sec-review:…` | read. The branch `work/sec-review` is **not merged**; the six points are copied into M84 as boxes |
 | Support policy | `SECURITY.md`, `SUPPORT.md` on `main` | read: security fixes for the latest release only; first response to a security report within 7 days |
 | Repository state | `git log` and tags on `origin/main`; `gh pr view`; `gh issue list --label bug`; `git rev-list` for the three work branches; `docs/validation/results.md`; `node scripts/github-roadmap-sync.mjs ROADMAP.md` | read on 2026-12-08: tag `v0.2.10` is on `main`; pull requests #165 and #168 are merged; `work/m82-land`, `work/fix-bugs` and `work/m95-preflight` are **not** merged (18, 9 and 4 commits ahead of `main`); 24 issues labelled `bug` are open, numbered between #156 and #182, #166 and #169 among them; every V1 to V4 row of the results file reads "not run" |
-| Not found | ADR-0006, and the comparison page `project/foundry-and-superpowers` | neither is on `main` or on a pushed branch on 2026-12-08. This file says where each is expected and does not say that it exists |
+| Not found | ADR-0006, and the comparison page `project/emberdoor-and-superpowers` | neither is on `main` or on a pushed branch on 2026-12-08. This file says where each is expected and does not say that it exists |
 | Consulting-department research (D38) | six local branches, `research/consulting-tech`, `-strategy`, `-finance`, `-market`, `-industries` and `-orgmodel`, each in its own worktree; their documents are to be under `docs/research/consulting/`, with `REQ-CONS-…` requirements | **in progress, not yet merged when revision 2f was written; merged since, and read by revision 2g (below).** On 2026-12-08 the six branches exist locally (`git branch -a`), are not on `origin`, and `docs/research/consulting/` is not on `main`. Nothing of their content was read or written here; §2.7 and M110 reserve where it lands |
 
 Corrections applied to the revision 2f inputs:
@@ -403,7 +403,7 @@ Corrections applied to the revision 2g inputs:
 
 - The operating-model analysis counts 34 plugin rows in its directory: 13 shipped, 12 planned and
   9 named by one analysis only. Revision 2g made none of them a plugin; D44 (revision 2g-a) approved
-  eight and left `foundry-embedded` out.
+  eight and left `emberdoor-embedded` out.
 - The industries analysis designs industries as **packs**, with two departments beside them. D40
   says "a complete department per service line". D43 (revision 2g-a) decided it: packs, with two
   departments, which narrows D40 for industries.
@@ -423,7 +423,7 @@ Inputs added by revision 2j (2026-12-17):
 |---|---|---|
 | Requirements | three statements of the maintainer, relayed by the coordinator with their wording | recorded as D100 to D102; the 25 requirements drawn from them are in `docs/requirements/repository-adoption.md` |
 | Constraint | the coordinator's: no environment value in a model, an output or a file; git history redacted | in REQ-ADOPT-004 and -019; it is not the maintainer's statement (Q159) |
-| What exists | `foundry-init`, `context-broker`, `docs-site`, `lib/parse/`, `lib/secrets.mjs`, `hooks.json` on `main`; `lib/stacks.mjs` and `data/stacks.json` on `wave1/m94`; the document consistency check at `5cb1a23`, merged into `release/0.3.2`; M10, M93, M94, M98, M104, M107, M108 in this file | read on 2026-12-17. Neither branch was on `main` |
+| What exists | `emberdoor-init`, `context-broker`, `docs-site`, `lib/parse/`, `lib/secrets.mjs`, `hooks.json` on `main`; `lib/stacks.mjs` and `data/stacks.json` on `wave1/m94`; the document consistency check at `5cb1a23`, merged into `release/0.3.2`; M10, M93, M94, M98, M104, M107, M108 in this file | read on 2026-12-17. Neither branch was on `main` |
 | Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
 
 
@@ -461,7 +461,7 @@ Inputs added by revision 2n (2026-12-17):
 | Input | Source read | Status |
 |---|---|---|
 | Requirements | two statements of the maintainer, relayed by the coordinator with their wording | recorded as D120 and D121; the 81 requirements drawn from them are in `docs/requirements/design-and-craft.md` |
-| What exists | ten assets of `foundry-dev`, their scripts run on fixtures; a search of `release/0.3.2` for each thing named; M94, M104, M107, M115, M128, M135, M136 and §9 in this file | read on 2026-12-17 |
+| What exists | ten assets of `emberdoor-dev`, their scripts run on fixtures; a search of `release/0.3.2` for each thing named; M94, M104, M107, M115, M128, M135, M136 and §9 in this file | read on 2026-12-17 |
 | Standards and sources | WCAG 2.2, CSS Color 4, Filter Effects 2, Media Queries 5, CSS Color Adjustment 1, the publication behind the colour-vision matrices, and the others listed with their links in the requirements file | opened on 2026-12-17 |
 | Capacity | unchanged: one maintainer with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
 
@@ -494,18 +494,18 @@ Inputs added by revision 2p (2026-12-24):
 
 ### 2.1 What 1.0.0 means here
 
-Under [SemVer 2.0.0](https://semver.org/), `1.0.0` is a promise of a stable public API. Foundry's
+Under [SemVer 2.0.0](https://semver.org/), `1.0.0` is a promise of a stable public API. Emberdoor's
 public API is larger than a function signature:
 
 - **every published contract schema**. Today that is the twelve files in
-  `plugins/foundry-core/schemas/`, and every contract this roadmap adds joins the list. Once
+  `plugins/emberdoor-core/schemas/`, and every contract this roadmap adds joins the list. Once
   `1.0.0` ships, a breaking change to any of them requires a new `vN+1`, never an edit
   (`AUTHORING.md` §4);
 - the **pack formats** (`pack.v1` documented in `PACK-FORMAT.md`, and `pack.v2` from M12);
 - the **agent, skill and plugin names** that other projects invoke;
 - the **MCP tool names and their arguments**;
-- the **`.foundry/` on-disk layout** and the `config.json` keys, including the
-  `.foundry/install-state.json` added in M06;
+- the **`.emberdoor/` on-disk layout** and the `config.json` keys, including the
+  `.emberdoor/install-state.json` added in M06;
 - the **hook event registrations** and what each gate blocks;
 - the **CLI subcommands and their exit codes**, including the check convention in §2.3.
 
@@ -517,7 +517,7 @@ the criteria are about **evidence**, not effort.
 
 ### 2.2 Progress is real-task coverage, not asset count
 
-Foundry shipped 78 agents and 80 skills at `0.1.0`. The tree now holds 81 agents and 84 skills,
+Emberdoor shipped 78 agents and 80 skills at `0.1.0`. The tree now holds 81 agents and 84 skills,
 and this roadmap adds eleven plugins. **None of those numbers is progress.** More assets is more
 surface to freeze.
 
@@ -559,8 +559,8 @@ Every check:
   | `2` | **could not measure**: the input is missing, unparseable, an expression or a binary format |
 
   Code `2` is never folded into `0`. A check that cannot tell *clean* from *could not measure*
-  reports the absence of input as success. That is the defect fixed in `foundry doctor` in 0.2.1,
-  and the reason `foundry-business/scripts/fleet-lint.mjs` was built with three codes;
+  reports the absence of input as success. That is the defect fixed in `emberdoor doctor` in 0.2.1,
+  and the reason `emberdoor-business/scripts/fleet-lint.mjs` was built with three codes;
 - writes its machine output as `check-result.v1` **(new contract, M11)** when asked for JSON;
 - takes every rate, threshold, tolerance, deadline and version floor from a **dated data file**
   that carries `source`, `retrieved` and `expires`. A constant in code is a defect (research-03
@@ -586,7 +586,7 @@ gate no release can honour on a fixed date; the new one makes the number a plain
   `metadata.version` carry the same number, under one tag `vX.Y.Z`. That includes incubating
   plugins.
 - **Ranges.**
-  - A patch keeps every vertical's `foundry-core` range valid. Under SemVer a caret on `0.x` pins
+  - A patch keeps every vertical's `emberdoor-core` range valid. Under SemVer a caret on `0.x` pins
     the minor: `^0.3.0` accepts every `0.3.x` and no `0.4.x`.
   - Each minor bump must rewrite **every** range to the new minor (`^0.3.0` now, `^0.4.0` at the next
     minor) in the same commit. A vertical pinned `^0.2.0` does not accept kernel `0.3.0`, so users
@@ -607,7 +607,7 @@ status marker exists, in the next section.
 Each plugin declares a status in its manifest:
 
 ```json
-"metadata": { "foundry": { "status": "incubating" } }
+"metadata": { "emberdoor": { "status": "incubating" } }
 ```
 
 The value is `incubating` or `stable`. `scripts/validate-assets.mjs` enforces it **(new, M11)**:
@@ -703,17 +703,17 @@ next minor at the earliest. That cost is accepted by the decision and stated her
 ### 2.7 Departments, role agents and their limits (D38, D40, D41, D42; revision 2f)
 
 **Narrowed for industries by D43 (revision 2g-a):** an industry is a **pack** (standards, law
-references, checks) loaded by the existing departments; only `foundry-industry` and
-`foundry-robotics` are new departments on that line. No role agent is written per industry.
+references, checks) loaded by the existing departments; only `emberdoor-industry` and
+`emberdoor-robotics` are new departments on that line. No role agent is written per industry.
 
-**A complete department per service line (D40).** Each service line Foundry reproduces has its
+**A complete department per service line (D40).** Each service line Emberdoor reproduces has its
 own role agents, skills, hooks and contracts. This **supersedes memory `fact-0019`** ("the
 business plugin ships machinery, not role files") and every sentence of this file that used it to
 keep role agents out. `fact-0019` is superseded through `memory-curator`, never edited by hand;
 until that is done the memory and this file disagree, and this file is the later decision.
 
 **The lesson behind `fact-0019` is kept as a measured risk, not as a ban.** In the 121-role fleet
-Foundry audited, the rules that held were the ones a file format or a check enforced, and a
+Emberdoor audited, the rules that held were the ones a file format or a check enforced, and a
 protocol change that needed 121 hand edits reached none of them. So, for every role agent:
 
 1. it carries a **stated reason to exist**: the service-line task it owns, which no other asset
@@ -773,19 +773,19 @@ All of these are `stable` from M11.
 
 | Plugin | Owner / department | Absorbs from the expansion | Why it extends rather than splits |
 |---|---|---|---|
-| `foundry-core` | Foundry itself (kernel) | `strike.v1`, `signal.v1`, `change-impact.v1`, `check-result.v1`, `engagement.v1`, `pack.v2` loader, check runner, stdlib parsers, scale profiles, connector tiers, PowerShell and engagement gates, install state; the repository inventory (M137, revision 2j) | Every plugin depends on these, and a gate must not disappear when a vertical is disabled. |
-| `foundry-research` | research / discovery | the research-first task of every under-researched domain (M22, M26, M33, M49); bringing existing documentation into one format (M137, M138, revision 2j) | `domain-researcher` and `evidence-verifier` already own the protocol. |
-| `foundry-dev` | application engineer | React/Next.js, Node/TypeScript backend, Go, .NET/C#, JVM beyond Spring (Kotlin, Quarkus, Micronaut, Jakarta EE), Python gaps; palettes, visual styles, mobile-first checks, reuse and the choice of a software pattern (M145 to M151, revision 2n) | The same engineer who uses `spring-engineer` and `angular-engineer` writes these. Application security (`appsec-reviewer`, `security-architect`, `supply-chain-guardian`) stays here because it reviews code. |
-| `foundry-quality` | QA / SRE | the `sre-planner` reconciliation with RFC 3227; restore-drill SLOs | Unchanged owner. Incident *forensics* moves to `foundry-security`. |
-| `foundry-ai` | AI engineer | the lateral-protocol eval (`llm-evaluator`) | Unchanged. |
-| `foundry-data` | data scientist | — | Unchanged. |
-| `foundry-ops` | delivery / DevOps engineer | pipeline templates and Dockerfiles for every new stack; macOS signing lanes are shared with `foundry-mobile` | Cloud stays here (`cloud-architect`). Hosts move to `foundry-infra`. |
-| `foundry-pmo` | PMO / product manager | product management: the "touches" manifest (`change-impact.v1`) and the product ↔ department links | The product owner already uses `requirements-analyst`, `roadmap` and `backlog-manager`. |
-| `foundry-business` | founder / CEO / COO, who runs the business as a system | strategy (OKRs, board pack) and business operations (process and SOP register) | `decision-steward` already drives decisions to a measured outcome, and `review-due.mjs` is the renewal-sweep shape both reuse. The same owner holds them. |
-| `foundry-economics` | CFO / FP&A / controller | finance and controlling: accruals, cut-off, ledger-to-budget reconciliation, cash flow, late-payment exposure | `budget-tracking`, `business-plan` and `tco-model` already serve this owner. The name is kept (no renames, §3.1). |
-| `foundry-legal` | legal counsel / DPO | contract and obligation registers; EU consumer-law controls (CRD, UCPD); Data Act Art. 13; migration of its packs to `pack.v2`; SEC 8-K Item 1.05 control (`low` until verified) | The same counsel already owns the compliance engine and the jurisdiction packs. Standards move out, because their owner differs (§3.3). |
-| `foundry-growth` | founder / maintainer, as a person or project | — (the store listing becomes a signal to it from `foundry-mobile`) | Positioning, launch, fundraising and personal brand belong to the founder. A company's marketing department is a different owner (§3.3). |
-| `foundry-oss` | OSS maintainer | — | Unchanged. |
+| `emberdoor-core` | Emberdoor itself (kernel) | `strike.v1`, `signal.v1`, `change-impact.v1`, `check-result.v1`, `engagement.v1`, `pack.v2` loader, check runner, stdlib parsers, scale profiles, connector tiers, PowerShell and engagement gates, install state; the repository inventory (M137, revision 2j) | Every plugin depends on these, and a gate must not disappear when a vertical is disabled. |
+| `emberdoor-research` | research / discovery | the research-first task of every under-researched domain (M22, M26, M33, M49); bringing existing documentation into one format (M137, M138, revision 2j) | `domain-researcher` and `evidence-verifier` already own the protocol. |
+| `emberdoor-dev` | application engineer | React/Next.js, Node/TypeScript backend, Go, .NET/C#, JVM beyond Spring (Kotlin, Quarkus, Micronaut, Jakarta EE), Python gaps; palettes, visual styles, mobile-first checks, reuse and the choice of a software pattern (M145 to M151, revision 2n) | The same engineer who uses `spring-engineer` and `angular-engineer` writes these. Application security (`appsec-reviewer`, `security-architect`, `supply-chain-guardian`) stays here because it reviews code. |
+| `emberdoor-quality` | QA / SRE | the `sre-planner` reconciliation with RFC 3227; restore-drill SLOs | Unchanged owner. Incident *forensics* moves to `emberdoor-security`. |
+| `emberdoor-ai` | AI engineer | the lateral-protocol eval (`llm-evaluator`) | Unchanged. |
+| `emberdoor-data` | data scientist | — | Unchanged. |
+| `emberdoor-ops` | delivery / DevOps engineer | pipeline templates and Dockerfiles for every new stack; macOS signing lanes are shared with `emberdoor-mobile` | Cloud stays here (`cloud-architect`). Hosts move to `emberdoor-infra`. |
+| `emberdoor-pmo` | PMO / product manager | product management: the "touches" manifest (`change-impact.v1`) and the product ↔ department links | The product owner already uses `requirements-analyst`, `roadmap` and `backlog-manager`. |
+| `emberdoor-business` | founder / CEO / COO, who runs the business as a system | strategy (OKRs, board pack) and business operations (process and SOP register) | `decision-steward` already drives decisions to a measured outcome, and `review-due.mjs` is the renewal-sweep shape both reuse. The same owner holds them. |
+| `emberdoor-economics` | CFO / FP&A / controller | finance and controlling: accruals, cut-off, ledger-to-budget reconciliation, cash flow, late-payment exposure | `budget-tracking`, `business-plan` and `tco-model` already serve this owner. The name is kept (no renames, §3.1). |
+| `emberdoor-legal` | legal counsel / DPO | contract and obligation registers; EU consumer-law controls (CRD, UCPD); Data Act Art. 13; migration of its packs to `pack.v2`; SEC 8-K Item 1.05 control (`low` until verified) | The same counsel already owns the compliance engine and the jurisdiction packs. Standards move out, because their owner differs (§3.3). |
+| `emberdoor-growth` | founder / maintainer, as a person or project | — (the store listing becomes a signal to it from `emberdoor-mobile`) | Positioning, launch, fundraising and personal brand belong to the founder. A company's marketing department is a different owner (§3.3). |
+| `emberdoor-oss` | OSS maintainer | — | Unchanged. |
 
 ### 3.3 New plugins
 
@@ -793,50 +793,50 @@ All are `incubating`, `defaultEnabled: false`, in lockstep.
 
 | New plugin | Owner / department | Scope | Why new, not extend |
 |---|---|---|---|
-| `foundry-accounting` | accountant, controller or *commercialista*; tax | bookkeeping, invoicing, VAT / GST / sales tax, e-invoicing intent files, revenue-recognition policy pointers, tax jurisdiction packs (first wave: IT, EU, UK, US) | `foundry-economics` explicitly says "Not a general ledger, not month-end close, not accruals" (`budget-tracking/SKILL.md`). The person posting journals and filing VAT is not the person writing a business case. Tax also needs its own pack family (`pack.v2` `kind: tax`). |
-| `foundry-marketing` | marketing manager / CMO | campaign files and UTM, SEO lint on built HTML, analytics and attribution through connectors, content and social calendars, marketing-consent basis | `foundry-growth` serves a founder positioning a project. A company's marketing department runs campaigns, budgets and attribution. Social media joins this plugin because the same department owns the calendar. |
-| `foundry-sales` | head of sales / RevOps | sales-pipeline export checks, stage ageing, quote → invoice handoff, CRM connector tier | No existing owner. Nothing in the tree validates a CRM export (research-03 G8). |
-| `foundry-support` | head of support / customer success | support-ticket SLA clock with a business calendar, policy-statement provenance for macros and help-centre articles, CSAT computed from raw responses, complaints handling | The support lead does not run a sales pipeline, so the owner test fails for merging with `foundry-sales`. `foundry-oss:issue-triager` covers GitHub issues, not customers. |
-| `foundry-people` | HR / people operations | job-ad pay information, onboarding and offboarding completeness (access revoked no later than the leave date), flagging of AI-assisted screening for the compliance engine | No HR asset exists (research-03 G10). Payroll stays a connector domain (§9). |
-| `foundry-procurement` | procurement / vendor manager | `vendors.csv` register, renewal and notice sweep, DPA per sub-processor, DORA register fields when `org.financial-entity` | Legal reviews the DPA but does not run renewals. Finance pays, but does not own vendor risk. A recognisable purchasing function exists from SME size upward. |
-| `foundry-security` | CISO / security team (red and blue) | red team under `engagement.v1`, detection engineering, vulnerability management of hosts and edge devices, incident response and DFIR | `foundry-dev` security reviews code before merge. This plugin attacks and defends running systems. Offense and defense share one owner and one evidence trail, so they share a plugin. The **authorization gate lives in `foundry-core`**, so disabling this plugin cannot remove it. |
-| `foundry-infra` | sysadmin / platform / IT operations | Linux and Ubuntu Server, Windows Server and AD, single VPS, patch and reboot posture, backup and recovery evidence | `foundry-ops` delivers artefacts through pipelines. This owner keeps hosts alive. `provision-environment` explicitly excludes hand-provisioned hosts (research-02 G11). |
-| `foundry-mobile` | mobile lead / release manager | Android, iOS, React Native, Flutter, store submission, store metadata limits, phased release | Store release has no rollback: a fix is a new build through review (research-01 G5, M-50). That breaks the shared `deploy-strategy` assumption. The toolchains, signing lanes and policy clocks are owned by a different person. |
-| `foundry-standards` | GRC / ISMS manager / quality manager | standards packs (`pack.v2` `kind: standard`) for ISO 27001 family, 9001, 22301, 42001 and peers, SOC 2, PCI DSS, NIST CSF/SSDF, CIS, OWASP; certification-readiness evidence (scope, SoA, internal audit, management review) | Legal counsel does not run a 27001 internal audit. Standards apply by **adoption or contract**, not by market (research-04 G2), so they need their own `adopts.*` facts. The compliance **engine** stays in `foundry-legal`. The pack **loader** moves into the kernel (M12), so any plugin can ship packs. |
-| `foundry-office` | the user of Foundry, any role, while watching a session | a faithful live monitor and a polished pixel-art "agent office", local and opt-in, rendered both in a browser page and in a Claude Code mod pane beside the chat: record-only hooks write events to a JSONL file, a `node:http` server on 127.0.0.1 pushes them over SSE, and a canvas page draws procedurally generated sprites, one room per plugin (M66: one event stream, two renderers) | It is a viewer, not a department. It must stay out of the kernel and out of every gate, so that disabling it changes nothing about what Foundry enforces. |
-| `foundry-graph` (revision 2e; M107 starts now, D31; whether the name is final is Q114, closed by D91) | any developer or agent that must orient in a project, and the kernel consumers that read its output | a graph of the project's files: nodes and edges from standard-library extractors, each stating what it cannot see; a freshness rule under which a stale or missing graph is "could not measure"; a command-line query surface; then symbols, importers of the user's own indexes, records as nodes, impact, review scope, a viewer and exports; then the rest of the source's surface, with every outward capability off by default and consented (M107, M108, M109; D32) | No asset in the tree models a project's structure: `context-broker` orients with Glob and Grep, and the protected-path gate matches patterns only. It is not `foundry-dev`: the owner is whoever needs orientation, in any stack and any department, and the kernel reads its output through a contract. The `graph.v1` schema, the read-only reader and the blast-radius gate live in `foundry-core`, so a gate does not vanish when the plugin is disabled |
-| `foundry-service` (revision 2g-a, D44) | service manager | service definition, readiness review, service-level report, change record, live verification, problem record (M117) | Delivery (`foundry-ops`) ships a change; this owner answers for the system while it runs. No existing plugin has that owner |
-| `foundry-platforms` (revision 2g-a, D44) | enterprise-platform owner | platform profile, customisation register, access check, vendor release plan, regression pack (M118) | Work on a vendor platform is owned by whoever answers for that platform, not by the application engineer |
-| `foundry-assurance` (revision 2g-a, D44) | internal auditor | audit file, control tests, audit plan (M124) | The auditor must be independent of the functions audited, so the role cannot sit in their plugins |
-| `foundry-risk` (revision 2g-a, D44) | risk and compliance officer | risk register, obligations map, programme file; forensic evidence log; model assumptions and reproducibility (M125) | One owner for three second-line functions that no first-line plugin may hold |
-| `foundry-deals` (revision 2g-a, D44) | deal lead | data room, diligence, completion, the valuation boundary (M126) | A transaction has its own lead and its own confidentiality; `foundry-growth` serves a founder raising money, not a deal |
-| `foundry-industry` (revision 2g-a, D43, D44) | the person accountable for a regulated product's quality and regulatory evidence | the industry packs and the assurance roles they imply: evidence index, traces, decisions (M132, M133) | Industry knowledge is data in packs; the one new owner is the person who must show the evidence |
-| `foundry-robotics` (revision 2g-a, D43, D44) | robotics or embedded engineer | robot and embedded software engineering roles, the robotics pack (M134) | Software that moves a physical system has an owner and a failure mode no other plugin has |
-| `foundry-sustainability` (revision 2g-a, D44) | sustainability lead (the strategy analysis names no owner) | materiality and target register, emissions inventory (M121) | Approved by D44; the analysis had left "or none" open |
-| `foundry-workflow` (revision 2i, D60) | any developer taking a change from an idea to a merge | the owned discipline skills of M93 (`shape-change`, `write-plan`, `test-first`, `debug-root-cause`, `verify-completion`, `request-review`, `receive-review`, `finish-branch`); the gates behind them stay in `foundry-core` | Decided by D60: a dedicated development-workflow plugin, in place of placing the skills in `foundry-dev` and `foundry-quality` |
-| the data-engineering plugin (revision 2i, D86; its name is Q149) | data engineer | data-pipeline engineering (REQ-K410E-024) and the data products of M115 | Decided by D86: a new plugin, separate from `foundry-data` |
-| the tax plugin (revision 2i, D99; its name is Q150) | the person who answers for tax | the tax department (M123) | Decided by D99: a plugin of its own, not inside `foundry-accounting` |
+| `emberdoor-accounting` | accountant, controller or *commercialista*; tax | bookkeeping, invoicing, VAT / GST / sales tax, e-invoicing intent files, revenue-recognition policy pointers, tax jurisdiction packs (first wave: IT, EU, UK, US) | `emberdoor-economics` explicitly says "Not a general ledger, not month-end close, not accruals" (`budget-tracking/SKILL.md`). The person posting journals and filing VAT is not the person writing a business case. Tax also needs its own pack family (`pack.v2` `kind: tax`). |
+| `emberdoor-marketing` | marketing manager / CMO | campaign files and UTM, SEO lint on built HTML, analytics and attribution through connectors, content and social calendars, marketing-consent basis | `emberdoor-growth` serves a founder positioning a project. A company's marketing department runs campaigns, budgets and attribution. Social media joins this plugin because the same department owns the calendar. |
+| `emberdoor-sales` | head of sales / RevOps | sales-pipeline export checks, stage ageing, quote → invoice handoff, CRM connector tier | No existing owner. Nothing in the tree validates a CRM export (research-03 G8). |
+| `emberdoor-support` | head of support / customer success | support-ticket SLA clock with a business calendar, policy-statement provenance for macros and help-centre articles, CSAT computed from raw responses, complaints handling | The support lead does not run a sales pipeline, so the owner test fails for merging with `emberdoor-sales`. `emberdoor-oss:issue-triager` covers GitHub issues, not customers. |
+| `emberdoor-people` | HR / people operations | job-ad pay information, onboarding and offboarding completeness (access revoked no later than the leave date), flagging of AI-assisted screening for the compliance engine | No HR asset exists (research-03 G10). Payroll stays a connector domain (§9). |
+| `emberdoor-procurement` | procurement / vendor manager | `vendors.csv` register, renewal and notice sweep, DPA per sub-processor, DORA register fields when `org.financial-entity` | Legal reviews the DPA but does not run renewals. Finance pays, but does not own vendor risk. A recognisable purchasing function exists from SME size upward. |
+| `emberdoor-security` | CISO / security team (red and blue) | red team under `engagement.v1`, detection engineering, vulnerability management of hosts and edge devices, incident response and DFIR | `emberdoor-dev` security reviews code before merge. This plugin attacks and defends running systems. Offense and defense share one owner and one evidence trail, so they share a plugin. The **authorization gate lives in `emberdoor-core`**, so disabling this plugin cannot remove it. |
+| `emberdoor-infra` | sysadmin / platform / IT operations | Linux and Ubuntu Server, Windows Server and AD, single VPS, patch and reboot posture, backup and recovery evidence | `emberdoor-ops` delivers artefacts through pipelines. This owner keeps hosts alive. `provision-environment` explicitly excludes hand-provisioned hosts (research-02 G11). |
+| `emberdoor-mobile` | mobile lead / release manager | Android, iOS, React Native, Flutter, store submission, store metadata limits, phased release | Store release has no rollback: a fix is a new build through review (research-01 G5, M-50). That breaks the shared `deploy-strategy` assumption. The toolchains, signing lanes and policy clocks are owned by a different person. |
+| `emberdoor-standards` | GRC / ISMS manager / quality manager | standards packs (`pack.v2` `kind: standard`) for ISO 27001 family, 9001, 22301, 42001 and peers, SOC 2, PCI DSS, NIST CSF/SSDF, CIS, OWASP; certification-readiness evidence (scope, SoA, internal audit, management review) | Legal counsel does not run a 27001 internal audit. Standards apply by **adoption or contract**, not by market (research-04 G2), so they need their own `adopts.*` facts. The compliance **engine** stays in `emberdoor-legal`. The pack **loader** moves into the kernel (M12), so any plugin can ship packs. |
+| `emberdoor-office` | the user of Emberdoor, any role, while watching a session | a faithful live monitor and a polished pixel-art "agent office", local and opt-in, rendered both in a browser page and in a Claude Code mod pane beside the chat: record-only hooks write events to a JSONL file, a `node:http` server on 127.0.0.1 pushes them over SSE, and a canvas page draws procedurally generated sprites, one room per plugin (M66: one event stream, two renderers) | It is a viewer, not a department. It must stay out of the kernel and out of every gate, so that disabling it changes nothing about what Emberdoor enforces. |
+| `emberdoor-graph` (revision 2e; M107 starts now, D31; whether the name is final is Q114, closed by D91) | any developer or agent that must orient in a project, and the kernel consumers that read its output | a graph of the project's files: nodes and edges from standard-library extractors, each stating what it cannot see; a freshness rule under which a stale or missing graph is "could not measure"; a command-line query surface; then symbols, importers of the user's own indexes, records as nodes, impact, review scope, a viewer and exports; then the rest of the source's surface, with every outward capability off by default and consented (M107, M108, M109; D32) | No asset in the tree models a project's structure: `context-broker` orients with Glob and Grep, and the protected-path gate matches patterns only. It is not `emberdoor-dev`: the owner is whoever needs orientation, in any stack and any department, and the kernel reads its output through a contract. The `graph.v1` schema, the read-only reader and the blast-radius gate live in `emberdoor-core`, so a gate does not vanish when the plugin is disabled |
+| `emberdoor-service` (revision 2g-a, D44) | service manager | service definition, readiness review, service-level report, change record, live verification, problem record (M117) | Delivery (`emberdoor-ops`) ships a change; this owner answers for the system while it runs. No existing plugin has that owner |
+| `emberdoor-platforms` (revision 2g-a, D44) | enterprise-platform owner | platform profile, customisation register, access check, vendor release plan, regression pack (M118) | Work on a vendor platform is owned by whoever answers for that platform, not by the application engineer |
+| `emberdoor-assurance` (revision 2g-a, D44) | internal auditor | audit file, control tests, audit plan (M124) | The auditor must be independent of the functions audited, so the role cannot sit in their plugins |
+| `emberdoor-risk` (revision 2g-a, D44) | risk and compliance officer | risk register, obligations map, programme file; forensic evidence log; model assumptions and reproducibility (M125) | One owner for three second-line functions that no first-line plugin may hold |
+| `emberdoor-deals` (revision 2g-a, D44) | deal lead | data room, diligence, completion, the valuation boundary (M126) | A transaction has its own lead and its own confidentiality; `emberdoor-growth` serves a founder raising money, not a deal |
+| `emberdoor-industry` (revision 2g-a, D43, D44) | the person accountable for a regulated product's quality and regulatory evidence | the industry packs and the assurance roles they imply: evidence index, traces, decisions (M132, M133) | Industry knowledge is data in packs; the one new owner is the person who must show the evidence |
+| `emberdoor-robotics` (revision 2g-a, D43, D44) | robotics or embedded engineer | robot and embedded software engineering roles, the robotics pack (M134) | Software that moves a physical system has an owner and a failure mode no other plugin has |
+| `emberdoor-sustainability` (revision 2g-a, D44) | sustainability lead (the strategy analysis names no owner) | materiality and target register, emissions inventory (M121) | Approved by D44; the analysis had left "or none" open |
+| `emberdoor-workflow` (revision 2i, D60) | any developer taking a change from an idea to a merge | the owned discipline skills of M93 (`shape-change`, `write-plan`, `test-first`, `debug-root-cause`, `verify-completion`, `request-review`, `receive-review`, `finish-branch`); the gates behind them stay in `emberdoor-core` | Decided by D60: a dedicated development-workflow plugin, in place of placing the skills in `emberdoor-dev` and `emberdoor-quality` |
+| the data-engineering plugin (revision 2i, D86; its name is Q149) | data engineer | data-pipeline engineering (REQ-K410E-024) and the data products of M115 | Decided by D86: a new plugin, separate from `emberdoor-data` |
+| the tax plugin (revision 2i, D99; its name is Q150) | the person who answers for tax | the tax department (M123) | Decided by D99: a plugin of its own, not inside `emberdoor-accounting` |
 
-The result is **36 plugins**, counting `foundry-office`, `foundry-graph`, the eight D44 approved and the three revision 2i adds (D60, D86, D99; 24 before revision 2e, 25 before revision 2g-a, 33 before revision 2i). That count is not a goal, and the tree will hold it only if each new
+The result is **36 plugins**, counting `emberdoor-office`, `emberdoor-graph`, the eight D44 approved and the three revision 2i adds (D60, D86, D99; 24 before revision 2e, 25 before revision 2g-a, 33 before revision 2i). That count is not a goal, and the tree will hold it only if each new
 plugin earns its place. [§9](#9-not-now) and the M33 decision show that "no new plugin" is an
 acceptable outcome.
 
 **Revisions 2e and 2f add one plugin and change no existing one.** The marketplace holds 13
-plugins today. `foundry-graph` (M107) and the department plugins of §3.3 each add one when they
-ship, in whatever order they ship (D39); `foundry-graph` is incubating and off
+plugins today. `emberdoor-graph` (M107) and the department plugins of §3.3 each add one when they
+ship, in whatever order they ship (D39); `emberdoor-graph` is incubating and off
 by default. M92–M106 add skills, agents, hooks, contracts and commands to existing plugins. Gates
-live in `foundry-core`, because a gate must not disappear when a vertical is disabled. The owned
-discipline skills are written for `foundry-dev` (`shape-change`, `write-plan`, `request-review`,
-`receive-review`, `finish-branch`) and `foundry-quality` (`test-first`, `debug-root-cause`,
-`verify-completion`); `foundry scan`, `foundry config`, `foundry bench` and the receipt gate are
+live in `emberdoor-core`, because a gate must not disappear when a vertical is disabled. The owned
+discipline skills are written for `emberdoor-dev` (`shape-change`, `write-plan`, `request-review`,
+`receive-review`, `finish-branch`) and `emberdoor-quality` (`test-first`, `debug-root-cause`,
+`verify-completion`); `emberdoor scan`, `emberdoor config`, `emberdoor bench` and the receipt gate are
 kernel. Three questions are open: whether the development workflow should have a plugin of its
 own (Q84, closed by D60), which plugin owns the metric registry (Q70, answered as proposed), and which owns the competitor register
 (Q79).
 
 **Revision 2i (D60, D86, D99).** The paragraph above is kept as it was written; this is what holds
-now. The owned discipline skills are hosted by **`foundry-workflow`**, a new plugin, and not by
-`foundry-dev` and `foundry-quality`. The gates stay in `foundry-core`. Revision 2i adds three
-plugins: `foundry-workflow`, the data-engineering plugin and the tax plugin. The last two have no
+now. The owned discipline skills are hosted by **`emberdoor-workflow`**, a new plugin, and not by
+`emberdoor-dev` and `emberdoor-quality`. The gates stay in `emberdoor-core`. Revision 2i adds three
+plugins: `emberdoor-workflow`, the data-engineering plugin and the tax plugin. The last two have no
 name yet (Q149, Q150); neither is created until it has one, because a plugin name is never renamed.
 Of the three questions above, the competitor register is the one still open.
 
@@ -853,46 +853,46 @@ plugins the analyses named are created. No firm is named in this map or on any p
 
 **The directory of departments (revisions 2g and 2g-a).** The operating-model analysis maps the
 departments a consulting firm has onto plugins (`docs/research/consulting/operating-model.md` §7):
-34 rows, 13 shipped, 12 planned (the plugins of the first eleven rows above and `foundry-graph`)
+34 rows, 13 shipped, 12 planned (the plugins of the first eleven rows above and `emberdoor-graph`)
 and 9 named by one analysis only. **D44 approved eight of the nine**; they are the last eight rows
 of the table above, each created by the author-new-plugin runbook, `incubating` and off by
-default. **`foundry-embedded` is not created now** (§9): its own analysis records it as not to be
-built yet, and the embedded roles it would hold are in `foundry-robotics`. The 47 departments the
+default. **`emberdoor-embedded` is not created now** (§9): its own analysis records it as not to be
+built yet, and the embedded roles it would hold are in `emberdoor-robotics`. The 47 departments the
 analyses design are hosted by these plugins; several departments share one plugin.
 
 **Industries are packs (D43).** Each industry is a pack (standards, law references, checks) that
-the existing departments load; `foundry-industry` and `foundry-robotics` are the only two new
+the existing departments load; `emberdoor-industry` and `emberdoor-robotics` are the only two new
 departments on the industries line. This narrows D40 for industries: no role agent is written
 per industry.
 
-**Revision 2o.** The delivery cycle (§5.21) needs a home. The proposal is a new plugin, `foundry-delivery`; the
-alternative is `foundry-ops`. It is an open question (Q191), so the count above does not change. Contract schemas go into
-`foundry-core` in either case, because a contract is checked only there (`fact-0015`). The desktop application (§5.22) is
+**Revision 2o.** The delivery cycle (§5.21) needs a home. The proposal is a new plugin, `emberdoor-delivery`; the
+alternative is `emberdoor-ops`. It is an open question (Q191), so the count above does not change. Contract schemas go into
+`emberdoor-core` in either case, because a contract is checked only there (`fact-0015`). The desktop application (§5.22) is
 not a plugin: it lives in a top-level `desktop/` folder and has a release of its own.
 
-**Revision 2p.** Posts, images and video (M181 to M183) go into `foundry-marketing`, which is already counted (Q207). Games would be a
-new plugin, `foundry-games` (M184, Q212); that is open, so the count does not change. Office files and the table of surfaces (M185, M186)
-need no plugin. `foundry-office` stays the name of the monitor of agents (M66) and of nothing else.
+**Revision 2p.** Posts, images and video (M181 to M183) go into `emberdoor-marketing`, which is already counted (Q207). Games would be a
+new plugin, `emberdoor-games` (M184, Q212); that is open, so the count does not change. Office files and the table of surfaces (M185, M186)
+need no plugin. `emberdoor-office` stays the name of the monitor of agents (M66) and of nothing else.
 
 ### 3.4 Alternatives considered and rejected
 
 | Alternative | Rejected because |
 |---|---|
-| A single `foundry-finance` holding accounting, controlling and procurement | Three owners. The accountant's period lock, the controller's variance and the buyer's renewal sweep are different jobs with different gates. |
-| Fold marketing into `foundry-growth` | `growth` is for a person or project with no marketing department. Merging them would point every campaign check at a founder's personal-brand plugin. |
-| Merge `foundry-sales` and `foundry-support` into a customer plugin | Different owners and clocks: pipeline stage ageing versus SLA breach. **Decided (D4): `foundry-support` stays separate.** In very small companies one person does both, and the `solo` scale profile handles that without a merge. |
-| Put standards into `foundry-legal` | The owner differs, the adoption model differs (voluntary or contractual, not territorial), and the pack needs `edition`, `normative` and `mapsTo` fields that law packs do not. |
-| Put `engagement.v1` and the offensive gate in `foundry-security` | Disabling the plugin would remove the gate while offensive tools remain installable. The gate must fail closed whenever Foundry is initialised. |
-| Split `foundry-dev` into web and backend plugins now | The owner is one application engineer. The size risk is recorded (R13) and re-tested at the Phase 4 gate. |
-| A separate `foundry-operations` for business operations | The name collides with `foundry-ops`. Business operations is also the least-researched department (research-03 §3.10: "not yet researched"). M33 decides its home on evidence. The default is `foundry-business`. |
+| A single `emberdoor-finance` holding accounting, controlling and procurement | Three owners. The accountant's period lock, the controller's variance and the buyer's renewal sweep are different jobs with different gates. |
+| Fold marketing into `emberdoor-growth` | `growth` is for a person or project with no marketing department. Merging them would point every campaign check at a founder's personal-brand plugin. |
+| Merge `emberdoor-sales` and `emberdoor-support` into a customer plugin | Different owners and clocks: pipeline stage ageing versus SLA breach. **Decided (D4): `emberdoor-support` stays separate.** In very small companies one person does both, and the `solo` scale profile handles that without a merge. |
+| Put standards into `emberdoor-legal` | The owner differs, the adoption model differs (voluntary or contractual, not territorial), and the pack needs `edition`, `normative` and `mapsTo` fields that law packs do not. |
+| Put `engagement.v1` and the offensive gate in `emberdoor-security` | Disabling the plugin would remove the gate while offensive tools remain installable. The gate must fail closed whenever Emberdoor is initialised. |
+| Split `emberdoor-dev` into web and backend plugins now | The owner is one application engineer. The size risk is recorded (R13) and re-tested at the Phase 4 gate. |
+| A separate `emberdoor-operations` for business operations | The name collides with `emberdoor-ops`. Business operations is also the least-researched department (research-03 §3.10: "not yet researched"). M33 decides its home on evidence. The default is `emberdoor-business`. |
 
 ---
 
 ## 4. Cross-cutting kernel work
 
-Everything in this section lands in `foundry-core` or in `scripts/`, before the domain phases, and
+Everything in this section lands in `emberdoor-core` or in `scripts/`, before the domain phases, and
 is implemented **once**. A domain plugin consumes it and never re-implements it. §4.14 (revision 2c)
-is the one exception: it is implemented once too, but in `foundry-standards`, during Phase 5 (and,
+is the one exception: it is implemented once too, but in `emberdoor-standards`, during Phase 5 (and,
 for M73, at the end of Phase 1, D17).
 
 ### 4.1 "Scan wide, strike narrow": the lateral protocol (M13, M14)
@@ -937,8 +937,8 @@ incident in progress) stabilises first and scans afterwards for the durable fix.
 
 | Layer | Artifact | Prevents |
 |---|---|---|
-| 1 | `plugins/foundry-core/references/lateral-strike.md`: the protocol plus a `## Card` of 10 lines or fewer | N diverging versions of the rule |
-| 2 | `scripts/sync-lateral-card.mjs` **(new)**: rewrites the region between `<!-- foundry:lateral-strike:begin v1 -->` and `…:end -->` in every `plugins/*/agents/*.md`. Its `--check` mode exits 1 on any drift, and runs in CI and in the local checks. | the "121 hand edits reached zero" failure (`fact-0019`) |
+| 1 | `plugins/emberdoor-core/references/lateral-strike.md`: the protocol plus a `## Card` of 10 lines or fewer | N diverging versions of the rule |
+| 2 | `scripts/sync-lateral-card.mjs` **(new)**: rewrites the region between `<!-- emberdoor:lateral-strike:begin v1 -->` and `…:end -->` in every `plugins/*/agents/*.md`. Its `--check` mode exits 1 on any drift, and runs in CI and in the local checks. | the "121 hand edits reached zero" failure (`fact-0019`) |
 | 3 | `AUTHORING.md` §9 "Working method" | an author omitting the block from a new agent |
 | 4 | `validate-assets.mjs`: the block is present exactly once and byte-equal to the Card; exemptions are listed in `scripts/lateral-exempt.json` with a reason; no zombie exemptions | a stale or missing block |
 | 5 | `strike.v1` **(new contract)**: `mode` (`skip` or `scan`), `class`, `reframe`, `angles[]` (`variable`, `kind`, plus `carriesOver` and `breaks` for a cross-domain angle), `chosen`, `why`, `rejected[]`, `invertChecks[]` (`cause`, `check`, `result`), `reScans` (0 or 1) | a rule that is only a promise |
@@ -963,7 +963,7 @@ incident in progress) stabilises first and scans afterwards for the durable fix.
 
 - The reference file, `strike.v1`, the sync tooling and the per-agent block all ship (M14),
   whatever the eval shows.
-- The block is **conditional**: it applies only when the project sets `.foundry/config.json`
+- The block is **conditional**: it applies only when the project sets `.emberdoor/config.json`
   `lateral.enabled: true`. The default is `false`, so an agent in a project that has not opted
   in behaves exactly as today.
 - How the switch reaches each agent is settled by the M13 spike. Either a `SubagentStart` hook
@@ -1001,7 +1001,7 @@ The `fact.v1` entries are not written yet.
      is `<agent>.strike.json`, with `producedBy: "<agent>.strike"`.
    - `strike.v1` carries an optional `agent` field for the bare name.
 3. **Validator keywords: 16 assertion keywords, no conditionals.**
-   - `lib/foundry.mjs` `SUPPORTED_KEYWORDS` lists `$ref`, `type`, `const`, `enum`, `required`,
+   - `lib/emberdoor.mjs` `SUPPORTED_KEYWORDS` lists `$ref`, `type`, `const`, `enum`, `required`,
      `properties`, `additionalProperties` (false only), `items` (single schema), `minItems`,
      `maxItems`, `minLength`, `maxLength`, `pattern`, `format`, `minimum` and `maximum`.
    - It has no `if`/`then`, `oneOf`, `allOf` or `dependentRequired`, and any unlisted keyword
@@ -1015,7 +1015,7 @@ The `fact.v1` entries are not written yet.
    - `strike-check.mjs` returns no opinion whenever `stop_hook_active` is true.
 
 **Consequence for D3 (recorded, not yet resolved).** M13 puts a static Card in the six pilot agents.
-Its first line makes the Card conditional on a `Foundry lateral: on` marker, which nothing emits
+Its first line makes the Card conditional on an `Emberdoor lateral: on` marker, which nothing emits
 yet. A dormant Card is still text the agent receives, about 190 tokens by model estimate. M14's
 test "with `lateral.enabled` false an agent receives no protocol text" can therefore pass only if
 one of two things happens:
@@ -1037,9 +1037,9 @@ or `handoff.v2` without a new version of each.
   - at most 3 signals per agent run;
   - a signal is a question for that domain's owner, never a verdict;
   - a `basis: analogy` signal must be turned into a finding with a `failureScenario`, or discarded.
-- **Routing.** `foundry-orchestrator` and the `audit.yaml` and `feature-delivery.yaml` playbooks
+- **Routing.** `emberdoor-orchestrator` and the `audit.yaml` and `feature-delivery.yaml` playbooks
   read signals at the end of each wave. Each one is dispatched to its owner or discarded with a
-  reason. A signal still undispositioned at wave end is reported by `foundry doctor`.
+  reason. A signal still undispositioned at wave end is reported by `emberdoor doctor`.
 
 **`change-impact.v1`** is a new contract and validator. A deliberate change (pricing, a new market,
 a new personal-data field) writes a manifest that lists, per department, the artefact paths that
@@ -1053,13 +1053,13 @@ The comparison with Everything Claude Code was checked on 2026-11-29. ECC's "hac
 claim is self-reported and was not verified at a primary source. Only the mechanisms are taken.
 Nothing is copied (`AUTHORING.md` §0.2).
 
-| # | Idea | Foundry shape | Milestone |
+| # | Idea | Emberdoor shape | Milestone |
 |---|---|---|---|
-| 1 | Install record, with uninstall and repair | `.foundry/install-state.json` lists every file `install.mjs` wrote, with its sha256. `foundry uninstall` and `foundry repair` remove or restore **only** recorded files, and default to `--dry-run`. | M06 |
-| 2 | Read-before-write gate | A `PostToolUse` `Read\|Grep` hook logs paths to `.foundry/scratch/<session>/`. `guard-write` escalates the **first** write to an existing file that was never read, under a named override that expires. Lint, formatter and coverage-threshold configs join the default `protectedPaths`. | M08 |
+| 1 | Install record, with uninstall and repair | `.emberdoor/install-state.json` lists every file `install.mjs` wrote, with its sha256. `emberdoor uninstall` and `emberdoor repair` remove or restore **only** recorded files, and default to `--dry-run`. | M06 |
+| 2 | Read-before-write gate | A `PostToolUse` `Read\|Grep` hook logs paths to `.emberdoor/scratch/<session>/`. `guard-write` escalates the **first** write to an existing file that was never read, under a named override that expires. Lint, formatter and coverage-threshold configs join the default `protectedPaths`. | M08 |
 | 3 | Corrections become memory-curator candidates, never automatic memory | `prompt-context.mjs` stores only the matched correction sentence in scratch. `session-start` and `precompact` report "N candidates pending". `memory-curator` writes them through `memory_write`, with a source. ECC's "instincts" (logged prompts turned into skills) are rejected as a privacy and injection risk (§9). | M09 |
 | 4 | Hook integrity manifest | `hooks/integrity.json` holds a `node:crypto` sha256 for each hook script and each `hooks.json` entry. `validate-assets` fails when it is stale. `doctor` reports `match`, `drift` or `could-not-measure`. `audit-agent-surface` consumes it. | M07 |
-| 5 | Doctor coexistence plus MCP health | `doctor` reports hook events that overlap with other installed plugins, and rule files that name agents which are not installed. Third-party rule files (for example ECC-style `~/.claude/rules/common/`) can load beside Foundry. `doctor` also spawns `mcp/server.mjs` and lists its tools. | M07 |
+| 5 | Doctor coexistence plus MCP health | `doctor` reports hook events that overlap with other installed plugins, and rule files that name agents which are not installed. Third-party rule files (for example ECC-style `~/.claude/rules/common/`) can load beside Emberdoor. `doctor` also spawns `mcp/server.mjs` and lists its tools. | M07 |
 
 Multi-harness support (Cursor, Codex and others) is excluded. It multiplies the surface that 1.0
 has to freeze (§9).
@@ -1104,7 +1104,7 @@ has to freeze (§9).
 
 **Action ledger.**
 
-- `foundry-business/hooks/action-ledger.mjs` matches `Bash|Write|Edit|WebFetch` on `PostToolUse`.
+- `emberdoor-business/hooks/action-ledger.mjs` matches `Bash|Write|Edit|WebFetch` on `PostToolUse`.
 - So it misses two classes of outward action:
   - commands injected while a skill loads, which never fire `PostToolUse`;
   - every `mcp__*` connector tool.
@@ -1142,7 +1142,7 @@ Coalfire 2019 case (C36, `low`).
 
 **The gate.**
 
-- It is `hooks/guard-engagement.mjs` **(new)**, in `foundry-core`.
+- It is `hooks/guard-engagement.mjs` **(new)**, in `emberdoor-core`.
 - It is registered on `PreToolUse` and `PreSkillShellCommand` for both `Bash` and `PowerShell`, so
   M05 is a hard dependency.
 - It **fails closed**. It denies unless every one of these holds:
@@ -1162,7 +1162,7 @@ Coalfire 2019 case (C36, `low`).
 - Wrappers are in scope: `wsl <tool>`, `docker run … <tool>` and `sh -c` are unwrapped by the
   existing tokeniser.
 
-**It cannot be bypassed via `.foundry/overrides.json` or `enforcement`.** A Rules of Engagement
+**It cannot be bypassed via `.emberdoor/overrides.json` or `enforcement`.** A Rules of Engagement
 is the client's legal authorization, not a developer opt-out. So:
 
 - `overrideStatus` and `activeOverride` are never consulted;
@@ -1173,7 +1173,7 @@ is the client's legal authorization, not a developer opt-out. So:
 silent.** A project may disable it explicitly, for example a personal CTF lab on an isolated
 network. The design:
 
-- **One explicit key that names the reason.** `.foundry/config.json`:
+- **One explicit key that names the reason.** `.emberdoor/config.json`:
 
   ```json
   "engagementGate": { "disabled": true, "reason": "personal CTF lab, isolated network", "since": "YYYY-MM-DD" }
@@ -1181,11 +1181,11 @@ network. The design:
 
   A `disabled: true` with a missing or empty `reason` leaves the gate **on** (fail closed). No
   other key, flag, environment variable or override can disable it.
-- **Every run while disabled is recorded.** The gate itself (in `foundry-core`, so it does not
-  depend on `foundry-business` being enabled) appends one row per offensive-category command to
-  `.foundry/audit/actions.jsonl`, with `engagementGate: "disabled"`, the reason and the command
+- **Every run while disabled is recorded.** The gate itself (in `emberdoor-core`, so it does not
+  depend on `emberdoor-business` being enabled) appends one row per offensive-category command to
+  `.emberdoor/audit/actions.jsonl`, with `engagementGate: "disabled"`, the reason and the command
   category.
-- **Visible every time.** `foundry doctor` reports `engagement gate DISABLED: <reason> (since
+- **Visible every time.** `emberdoor doctor` reports `engagement gate DISABLED: <reason> (since
   <date>, N runs recorded)`, and `session-start` announces it in each session.
 - **Re-enabling** is deleting the key, or setting `disabled: false`.
 
@@ -1234,9 +1234,9 @@ decided that `pack.v2` is needed, which settles it in practice.
 `std-iso27001-2022-a8-25-sdlc`. Existing `gbl-*`, `eu-*` and `it-*` IDs are never renamed. They are
 linked through `mapsTo`.
 
-**The loader moves into the kernel.** `foundry-core/lib` gains pack discovery for every enabled
+**The loader moves into the kernel.** `emberdoor-core/lib` gains pack discovery for every enabled
 plugin's `packs/` directory, `parent` resolution and the check runner. That lets
-`foundry-accounting`, `foundry-standards` and `foundry-legal` all ship packs without a cross-plugin
+`emberdoor-accounting`, `emberdoor-standards` and `emberdoor-legal` all ship packs without a cross-plugin
 dependency. The `compliance-engine` agent keeps reading packs through that loader.
 
 **The check runner** executes `checks[]` and standalone `scripts/*.mjs` checks, enforces the exit
@@ -1248,13 +1248,13 @@ Schematron.
 - Node has no XML parser. There is no `node:xml` (research-03 L-01, checked on Node 26.13.1).
 - Formal conformance belongs to the official validator, the SdI, a Peppol access point or a Tier 1
   connector.
-- Foundry checks the **invoice-intent** CSV or JSON before rendering. Checking the rendered XML is
+- Emberdoor checks the **invoice-intent** CSV or JSON before rendering. Checking the rendered XML is
   in [§9](#9-not-now).
 
 ### 4.8 Shared standard-library parsers (M10)
 
 Four of the five research briefs need the same parsers. Each is written once in
-`foundry-core/lib/parse/` **(new)**:
+`emberdoor-core/lib/parse/` **(new)**:
 
 | Parser | Notes |
 |---|---|
@@ -1277,7 +1277,7 @@ The five existing **context** profiles stay unchanged: `angular-spring-enterpris
 **scale** axis:
 
 ```bash
-foundry.mjs profile startup-mvp --scale solo        # (new flag)
+emberdoor.mjs profile startup-mvp --scale solo        # (new flag)
 ```
 
 It is stored as `config.json` `scale` **(new key)**. Derived from research-03 §8 and extended to the
@@ -1300,7 +1300,7 @@ technical domains:
 |---|---|---|
 | 0 | always | repository files plus the §2.3 checks |
 | 1 | an MCP server is present and healthy (M07 `doctor`) | live reads. A check fed by a connector records which connector it used and when it read. |
-| 2 | any connector tool whose name matches the outward or irreversible class in `foundry-core/data/outward-tools.json` **(new; data, not code)**: create, update, delete, send, post, publish, pay, refund, transfer | a `PreToolUse` gate on `mcp__.*` returns `ask`, plus an action-ledger row. Under `scale: enterprise` it additionally needs an approver distinct from the preparer. |
+| 2 | any connector tool whose name matches the outward or irreversible class in `emberdoor-core/data/outward-tools.json` **(new; data, not code)**: create, update, delete, send, post, publish, pay, refund, transfer | a `PreToolUse` gate on `mcp__.*` returns `ask`, plus an action-ledger row. Under `scale: enterprise` it additionally needs an approver distinct from the preparer. |
 
 Two things are verified by a spike in M17:
 
@@ -1319,7 +1319,7 @@ Which connectors exist, and what each one can read or change, is catalogued sepa
 **Revision 2o.** The delivery cycle keeps to these tiers. Its own commands read the user's platforms with read-only
 credentials and write two things: the record and the check on the commit. Anything else that writes outside (creating
 tickets, for example) goes through the vendor's own server, and this gate asks. Issue #303 found tools of three servers
-that the gate puts in the wrong class; a guide that says "Foundry asks first" is tested against the gate (M166).
+that the gate puts in the wrong class; a guide that says "Emberdoor asks first" is tested against the gate (M166).
 
 ### 4.11 Contracts this roadmap adds
 
@@ -1343,19 +1343,19 @@ and `tracker-item`, plus non-breaking additions to `finding`, `review` and `plan
 
 **Revision 2o** adds the four rows above. Their formats can change until the closing trial and are frozen at the first
 release of the cycle (D132). `tracker-item.v2` is not among them: M63 decides whether there is one, and there must be only
-one. A contract for messages was drafted and withdrawn, because Foundry sends none.
+one. A contract for messages was drafted and withdrawn, because Emberdoor sends none.
 
 Revision 2c adds no row either: the standards catalogue and the flow register (§4.14) are data
 files checked by tests, like `connectors.json`, and every record they point at uses an existing
 contract. Revision 2b adds no row. If the M69 spike shows that a `usage.v1` contract is needed, its row and
 its E9 evidence land in the same patch (§4.12).
 
-### 4.12 Models and tokens: Foundry's own consumption (M68, M69)
+### 4.12 Models and tokens: Emberdoor's own consumption (M68, M69)
 
-**Why this is kernel work.** Every agent Foundry ships names a model and an effort, and every
-session Foundry runs spends tokens. Today Foundry **declares** both and **measures** neither. This
-section is about Foundry's own handling inside Claude Code. It is not about the products users build,
-which `foundry-ai` and `foundry-economics` already cover.
+**Why this is kernel work.** Every agent Emberdoor ships names a model and an effort, and every
+session Emberdoor runs spends tokens. Today Emberdoor **declares** both and **measures** neither. This
+section is about Emberdoor's own handling inside Claude Code. It is not about the products users build,
+which `emberdoor-ai` and `emberdoor-economics` already cover.
 
 **Measured baseline (2026-11-29).** Each figure carries the command or file that produced it.
 
@@ -1366,29 +1366,29 @@ which `foundry-ai` and `foundry-economics` already cover.
 | Effort values the validator accepts | `low`, `medium`, `high`, `xhigh`, `max` | `scripts/validate-assets.mjs` (`EFFORTS`) |
 | Routing rules in `AUTHORING.md` §2 | 4 rows, using `haiku`, `sonnet` and `opus` only. No row for `fable`, and no rule for `inherit` or for a pinned full id | `AUTHORING.md` §2 |
 | Accepted model forms with a routing rule | **3 of 6** (`sonnet`, `opus`, `haiku` have one; `fable`, `inherit` and `claude-…` do not) | the two rows above |
-| How `foundry tokens` and MCP `token_report` count | an **estimate** at about 4 characters per token; the CLI itself says so and points to `/cost` and `/usage` for billed usage | `plugins/foundry-core/lib/foundry.mjs` `estimateTokens`; `node plugins/foundry-core/bin/foundry.mjs tokens` |
-| Always-loaded plugin surface | about 19,650 tokens of plugin surface added to every session. This figure is **estimated** by the same function, not measured | `node plugins/foundry-core/bin/foundry.mjs tokens` |
-| Event kinds that record billed usage or the model that ran | **0**. The kinds Foundry writes today (`subagent_return`, `memory_search`, `blackboard_write`, `gate_blocked`, `session_end` and others) record neither | `grep -rhoE "kind: ?'[a-z_]+'" plugins/foundry-core/` |
+| How `emberdoor tokens` and MCP `token_report` count | an **estimate** at about 4 characters per token; the CLI itself says so and points to `/cost` and `/usage` for billed usage | `plugins/emberdoor-core/lib/emberdoor.mjs` `estimateTokens`; `node plugins/emberdoor-core/bin/emberdoor.mjs tokens` |
+| Always-loaded plugin surface | about 19,650 tokens of plugin surface added to every session. This figure is **estimated** by the same function, not measured | `node plugins/emberdoor-core/bin/emberdoor.mjs tokens` |
+| Event kinds that record billed usage or the model that ran | **0**. The kinds Emberdoor writes today (`subagent_return`, `memory_search`, `blackboard_write`, `gate_blocked`, `session_end` and others) record neither | `grep -rhoE "kind: ?'[a-z_]+'" plugins/emberdoor-core/` |
 | Hook files that register `PreModelSwitch` or `PostModelSwitch` | **0**. Both events are documented in `AUTHORING.md` §1.5 | `grep -rln ModelSwitch plugins/*/hooks/ \| wc -l` |
 
 **What already exists, and is built on rather than duplicated:**
 
-- the `foundry-core` skill `token-budget`: where tokens go, and which levers move the number;
-- the `foundry-economics` agent `ai-cost-controller` and skill `ai-spend-report`: cost attribution.
-  Prices come only from `.foundry/economics/pricing.json`. A missing price prints `<<UNPRICED>>`,
+- the `emberdoor-core` skill `token-budget`: where tokens go, and which levers move the number;
+- the `emberdoor-economics` agent `ai-cost-controller` and skill `ai-spend-report`: cost attribution.
+  Prices come only from `.emberdoor/economics/pricing.json`. A missing price prints `<<UNPRICED>>`,
   and a price whose `asOf` is older than 90 days is flagged. That file does not exist in this
-  repository today, so every cost Foundry could compute here is unpriced.
+  repository today, so every cost Emberdoor could compute here is unpriced.
 
 M68 and M69 add a registry, a policy, an audit and measurement. They **never** add a second price
-source or a second cost report. Money stays in `foundry-economics`; this section emits tokens.
+source or a second cost report. Money stays in `emberdoor-economics`; this section emits tokens.
 
 **Five layers:**
 
 | Layer | Artifact | Milestone | Prevents |
 |---|---|---|---|
-| 1. Registry | `plugins/foundry-core/data/models.json` **(new; data, not code)** | M68 | an alias, a model id or a retirement date asserted from memory |
+| 1. Registry | `plugins/emberdoor-core/data/models.json` **(new; data, not code)** | M68 | an alias, a model id or a retirement date asserted from memory |
 | 2. Policy | `AUTHORING.md` §2 extended; a `models` block in `profiles/scales.json` (M16) | M68 | a model chosen by habit, or a profile that quietly weakens verification |
-| 3. Audit | `foundry models audit` **(new)** | M68 | drift between the declared model and effort and the agent's work class |
+| 3. Audit | `emberdoor models audit` **(new)** | M68 | drift between the declared model and effort and the agent's work class |
 | 4. Accounting | `usage` and `model_switch` events; `estimated` or `measured` labels | M69 | an estimate reported as a measurement |
 | 5. Budgets | `tokenBudgets` in `config.json` **(new key)** per wave and per workflow | M69 | spend that grows with no warning |
 
@@ -1399,12 +1399,12 @@ source or a second cost report. Money stays in `foundry-economics`; this section
   one**;
 - carries `source` (a code.claude.com or vendor documentation URL, or the binary version it was read
   from), `checkedOn` and `expires`, following §2.3;
-- holds **no price**. Prices stay in `pricing.json`, which `foundry-economics` owns;
+- holds **no price**. Prices stay in `pricing.json`, which `emberdoor-economics` owns;
 - holds **no capability claim**: no "best at", "faster" or "supports X" text. Effort support per
   model is recorded only when the spike finds a documented source. Otherwise it is `unknown`.
 
 **The work class.** Agents do not declare a work class today. M68 adds
-`plugins/foundry-core/data/agent-classes.json` **(new; data)**, which maps each agent to one row of
+`plugins/emberdoor-core/data/agent-classes.json` **(new; data)**, which maps each agent to one row of
 `AUTHORING.md` §2. It is seeded from the current declarations and reviewed by hand. An agent with no
 entry is reported as `could-not-measure`, never as clean.
 
@@ -1423,7 +1423,7 @@ Each rule below is a **proposal** until the spike and the M13 dataset settle it:
 example to lower cost under `solo`. Two invariants hold whatever the block says:
 
 1. **No override can change the model or the effort of the adversarial-verification class**
-   (`opus` with `xhigh` in `AUTHORING.md` §2 today). `foundry models audit` exits 1 on any profile
+   (`opus` with `xhigh` in `AUTHORING.md` §2 today). `emberdoor models audit` exits 1 on any profile
    that tries, and `doctor` reports it. A setting never silently weakens a gate.
 2. Every override in effect is shown by `doctor` and by the session-start line, together with the
    profile that set it.
@@ -1431,8 +1431,8 @@ example to lower cost under `solo`. Two invariants hold whatever the block says:
 **Eval before change (link M13).** Changing `model:` or `effort:` on an agent in a gated class needs
 an `llm-evaluator` eval diff on the M13 frozen dataset. The gated classes are adversarial
 verification and the `opus` synthesis row. The run id and the dataset version are recorded in
-`plugins/foundry-core/data/model-change-evals.json` **(new; data)**.
-`foundry models audit --diff <base>` lists every such change since `<base>` and exits 1 when a
+`plugins/emberdoor-core/data/model-change-evals.json` **(new; data)**.
+`emberdoor models audit --diff <base>` lists every such change since `<base>` and exits 1 when a
 change has no recorded run.
 
 **Accounting (M69).**
@@ -1440,16 +1440,16 @@ change has no recorded run.
 - **Source.** Whatever the spike confirms. There are two candidates, and **both are unverified**:
   Claude Code's OpenTelemetry metrics export, and usage fields in session transcripts. Neither is
   assumed to exist, to be stable across releases, or to attribute usage to a subagent. The adapter is
-  standard-library Node. If a source needs a network collector, Foundry reads only that collector's
+  standard-library Node. If a source needs a network collector, Emberdoor reads only that collector's
   file output.
-- **Events.** Two new kinds in `.foundry/metrics/events.jsonl`:
+- **Events.** Two new kinds in `.emberdoor/metrics/events.jsonl`:
   - `usage`: counts only, namely the token counts the source exposes, the session id, the agent
     type and the model id exactly as the source reports it;
   - `model_switch`: from, to and the time.
 
   Both are written through a key allowlist. They never hold prompt text, response text or tool
   arguments. **Counts, never content.**
-- **Labels.** Every figure that `foundry tokens` and `token_report` print carries `estimated` or
+- **Labels.** Every figure that `emberdoor tokens` and `token_report` print carries `estimated` or
   `measured`. With no measured source configured, every figure is `estimated` and the output says
   why. An unlabelled figure is a defect.
 - **Cache-read ratio.** Cache-read tokens ÷ all input tokens, per session. It is printed only when
@@ -1466,10 +1466,10 @@ change has no recorded run.
 
 **Contract.** This revision adds none. If the spike shows that usage records must cross an agent
 boundary, for example to `ai-cost-controller` through the blackboard, M69 adds `usage.v1` as a new
-file in `plugins/foundry-core/schemas/`. Only kernel schemas are validated (`fact-0015`). Its §4.11
+file in `plugins/emberdoor-core/schemas/`. Only kernel schemas are validated (`fact-0015`). Its §4.11
 row, with the E9 evidence it needs, lands in the same patch.
 
-**Relation to M66.** The `foundry-office` event stream may display `usage` and `model_switch`
+**Relation to M66.** The `emberdoor-office` event stream may display `usage` and `model_switch`
 events when they exist. This is not a dependency in either direction, and M66's own allowlist and
 redaction rules govern what it records.
 
@@ -1529,9 +1529,9 @@ read out of the binary the same day). Nothing is implemented; the M69 boxes stay
 
 ### 4.13 Connector catalogue (M70)
 
-M17 decides **how** a connector call is gated (§4.10). M70 records **which** connectors Foundry
+M17 decides **how** a connector call is gated (§4.10). M70 records **which** connectors Emberdoor
 knows about, what each one is, what it can read, what it can change, and what happens without it.
-The catalogue is `plugins/foundry-core/data/connectors.json` **(new; data, not code)**.
+The catalogue is `plugins/emberdoor-core/data/connectors.json` **(new; data, not code)**.
 
 **Nothing about any server is asserted here.** Whether an official or community MCP server exists
 for a platform, how it authenticates, and which tools it exposes are all **research questions**,
@@ -1584,7 +1584,7 @@ the property actually received; the case-sensitivity warning in M25 is the motiv
 - *Outward tools.* None observed. Any administrative change, such as properties, key events or
   links, would be Tier 2.
 - *Privacy.* Analytics reports can describe the behaviour of identifiable or pseudonymous users.
-  Foundry records **counts and check outcomes, never report rows**. `privacy-engineer` reviews the
+  Emberdoor records **counts and check outcomes, never report rows**. `privacy-engineer` reviews the
   entry, and the M25 consent-basis check applies to any segment the data describes.
 
 **3. Google Play Console.** Consumers: M51 (K-A1's target API, compared with the live tracks) and
@@ -1632,7 +1632,7 @@ outward fields are open, exactly as for the four above.
 | QuickBooks | already named by research-03 as K-04 (whether the server is official) | M18 | journal entries, invoices | financial and customer data |
 
 **Added by revision 2o (D123).** The platforms of the delivery cycle join the catalogue, each through the same research
-questions. What Foundry needs from each is stated; what each server offers is not asserted here.
+questions. What Emberdoor needs from each is stated; what each server offers is not asserted here.
 
 | Platform | What the cycle needs | Consumers | Tier 2 candidates | Privacy note |
 |---|---|---|---|---|
@@ -1677,11 +1677,11 @@ questions. What Foundry needs from each is stated; what each server offers is no
 
 ### 4.14 Standards in practice: from assessment to day-to-day flows (M71–M81, revision 2c)
 
-**Where this lands.** Unlike §4.1–§4.13, this work does **not** land in `foundry-core` before the
-domain phases. It lands in `foundry-standards` (scaffolded by M55, §3.3), in Phase 5, after the
+**Where this lands.** Unlike §4.1–§4.13, this work does **not** land in `emberdoor-core` before the
+domain phases. It lands in `emberdoor-standards` (scaffolded by M55, §3.3), in Phase 5, after the
 department plugins of Phase 2 and the host and security plugins of Phase 3 exist, because it wires
 their checks into flows. M73, the code-side flows, is the exception: revision 2c-a moved it to Phase 1
-(D17). The kernel gains one directory in the `.foundry/` on-disk layout, `.foundry/ims/` (D19,
+(D17). The kernel gains one directory in the `.emberdoor/` on-disk layout, `.emberdoor/ims/` (D19,
 §4.14.2), which is public surface (§2.1). It gains no contract, no hook event, no CLI subcommand, no
 `config.json` key and no field in `pack.v2`.
 
@@ -1692,12 +1692,12 @@ standards research-04 read. The maintainer asked for both (2026-12-05): "a secti
 and on how to implement them in all business flows and in the code-side flows", then "all standards
 in all domains". Revision 2c answers with four mechanisms, each implemented once:
 
-1. **A standards catalogue** (§4.14.1, M71). Every standard Foundry knows about, in every domain,
+1. **A standards catalogue** (§4.14.1, M71). Every standard Emberdoor knows about, in every domain,
    as dated data. "All standards" is met by the catalogue, never by one milestone per standard.
 2. **An integrated management system core** (§4.14.2, M72). The clauses that every ISO management
    system standard shares are implemented once and reused by every adopted standard.
 3. **Evidence by construction** (§4.14.3). Each flow leaves the record an auditor asks for as a
-   by-product of doing the work through Foundry, not as a separate compliance task.
+   by-product of doing the work through Emberdoor, not as a separate compliance task.
 4. **A flow register** (§4.14.4, M73–M79). Domain → flow → control → evidence → owner, as data,
    checked by a script.
 
@@ -1705,7 +1705,7 @@ Certification readiness (M80) and edition watch (M81) consume all four.
 
 **What it never does** (unchanged from §10 and `fact-0006`):
 
-- Foundry prepares evidence. It **never certifies, attests or declares compliance**. A flow with all
+- Emberdoor prepares evidence. It **never certifies, attests or declares compliance**. A flow with all
   its records present reports `evidence-complete`, not "compliant" (the state set is in §4.14.4).
   The one place the word appears is the `status` of a `compliance-check.v1` record that the
   existing compliance engine writes per control (the I7 sweep); it is passed through unchanged,
@@ -1719,7 +1719,7 @@ Certification readiness (M80) and edition watch (M81) consume all four.
 
 #### 4.14.1 The standards catalogue (M71)
 
-`plugins/foundry-standards/data/standards-catalogue.json` **(new; data, not a contract)**. One row
+`plugins/emberdoor-standards/data/standards-catalogue.json` **(new; data, not a contract)**. One row
 per standard, with the same evidence rule as the connector catalogue (§4.13): every value carries a
 `source` and a `checkedOn` date, or is `unknown` with the sources searched (`searched[]`), the
 search's `checkedOn` and the open question. A bare `unknown` does not count.
@@ -1737,19 +1737,19 @@ search's `checkedOn` and the open question. A bare `unknown` does not count.
 | `repoObservable` | `full`, `partial` or `none`, the same vocabulary as `pack.v2` |
 | `pack` | `none` with a reason, `planned:<milestone>`, or `shipped:<packId>` |
 | `flows[]` | flow IDs from §4.14.4 that implement it |
-| `legalLinks[]` | `law` rows only: `<packId>#<controlId>` links into `foundry-legal` packs (D21) |
+| `legalLinks[]` | `law` rows only: `<packId>#<controlId>` links into `emberdoor-legal` packs (D21) |
 | `watch` | `{stage, nextEdition, checkedOn}` as in `pack.v2` (§4.7) |
 | `expires` | when the row must be re-read (M81) |
 
-**Class.** What kind of document it is decides what Foundry may say about it:
+**Class.** What kind of document it is decides what Emberdoor may say about it:
 
-| `class` | Meaning | What Foundry may report |
+| `class` | Meaning | What Emberdoor may report |
 |---|---|---|
 | `mss` | a management-system standard with requirements (ISO Harmonized Structure) | evidence state per clause and per control; the M72 core applies |
 | `requirements` | requirements that are not a management system (a control catalogue, a verification standard, a technical specification) | evidence state per requirement |
 | `guidance` | guidelines, codes of practice, vocabularies | coverage of the guidance as `review` or `undetermined`; **never** "non-compliant" |
 | `framework` | a non-normative framework, maturity model or profile (NIST CSF, COBIT, ITIL, COSO, SAMM, CIS Controls) | the organisation's own declared profile or target, checked against itself |
-| `law` | a statute or regulation | **a link only (D21).** Law stays in `foundry-legal` jurisdiction packs (M30, M62). A `law` row carries `legalLinks[]`, each a `<packId>#<controlId>` that exists in a loaded `foundry-legal` pack, or `pack: none` with the reason that no legal pack covers it yet. The catalogue never duplicates a legal control and never holds a check for one. |
+| `law` | a statute or regulation | **a link only (D21).** Law stays in `emberdoor-legal` jurisdiction packs (M30, M62). A `law` row carries `legalLinks[]`, each a `<packId>#<controlId>` that exists in a loaded `emberdoor-legal` pack, or `pack: none` with the reason that no legal pack covers it yet. The catalogue never duplicates a legal control and never holds a check for one. |
 
 **Certifiable.** Who, if anyone, can say the organisation conforms:
 
@@ -1767,13 +1767,13 @@ user they can, or cannot, be certified. Every value not taken from a publisher p
 27002 `none` (ISO FAQ) and SOC 2 `attestation` (AICPA, M57).
 
 **What rows produce.** A row with `pack: none` still appears in `standards-list.mjs` and in the
-gap analysis (M80) as "catalogued, no checks; evidence lives outside Foundry", so a user is never
-told that a standard Foundry has not encoded is satisfied. A row may be promoted to a pack only when
+gap analysis (M80) as "catalogued, no checks; evidence lives outside Emberdoor", so a user is never
+told that a standard Emberdoor has not encoded is satisfied. A row may be promoted to a pack only when
 at least one control is `repoObservable` `full` or `partial`, or when a flow in §4.14.4 needs it.
 
 **Quotation limit (maintainer decision D20).** A catalogue row, flow row, pack control, template
 or generated document may quote standard text only under all of these rules, which
-`catalogue-lint.mjs` (M71) enforces on Foundry's data files and M80 enforces on generated
+`catalogue-lint.mjs` (M71) enforces on Emberdoor's data files and M80 enforces on generated
 documents:
 
 - at most **25 words** per quotation, inside quotation marks;
@@ -1803,61 +1803,61 @@ Appendix 2]`, exactly as M56 carries it). An organisation that adopts two of the
 management reviews, two internal audit programmes and two corrective-action logs. M72 implements the
 shared part **once**, and every adopted `mss` row reuses it through `mapsTo`.
 
-The nine shared elements, with the Foundry mechanism that already exists or that M72 adds. Clause
-numbers are identifiers only; the description is Foundry's own paraphrase.
+The nine shared elements, with the Emberdoor mechanism that already exists or that M72 adds. Clause
+numbers are identifiers only; the description is Emberdoor's own paraphrase.
 
-| # | Element (HS clause, `[UNVERIFIED]` numbering) | Record an auditor asks for (research-04 MSS-core, `medium`) | Foundry mechanism | Status today |
+| # | Element (HS clause, `[UNVERIFIED]` numbering) | Record an auditor asks for (research-04 MSS-core, `medium`) | Emberdoor mechanism | Status today |
 |---|---|---|---|---|
 | I1 | Context and scope (4) | scope statement, interested parties, boundaries | `ims.json` **(new)**: scope, sites (`site.*` facts), legal entities, adopted standards (`adopts.*`), excluded areas with reasons | missing |
-| I2 | Leadership and policy (5) | approved, dated policies with an owner | policy files with front matter `owner`, `approvedBy`, `approvedOn`, `reviewBy`; swept by `foundry-business/scripts/review-due.mjs` | sweep exists; front-matter check missing |
+| I2 | Leadership and policy (5) | approved, dated policies with an owner | policy files with front matter `owner`, `approvedBy`, `approvedOn`, `reviewBy`; swept by `emberdoor-business/scripts/review-due.mjs` | sweep exists; front-matter check missing |
 | I3 | Risks and opportunities (6.1) | risk assessment and treatment records | the `risk.v1` register and the `risk-review` skill; risk-register lint shared with M59 | `risk.v1` exists; lint in M59 |
 | I4 | Objectives and planning (6.2) | objectives with measures, owners, dates | `okr-lint.mjs` (M32) pointed at IMS objectives; `decision-steward` measures outcomes | M32 |
 | I5 | Documented information and its control (7.5) | versioned, approved, reviewed documents | git history is the version record; `last_reviewed`-style review dates; a check that every IMS document has owner, approver and a review date not in the past | partly (site pages only, M02) |
 | I6 | Competence and awareness (7.2, 7.3) | competence requirements per role and evidence | `competence.csv` **(new)**: role → required competence → evidence reference → `expires`. `repoObservable: partial`: the row exists or not; the evidence itself is usually outside the repository and is `undetermined` with an `ask:` | missing |
-| I7 | Internal audit (9.2) | audit programme, audit reports, auditor independence | `audit-programme.json` **(new)**: area, adopted standard, frequency, last and next audit, auditor; a check that the auditor is not the owner of the area audited (an independence principle of audit guidance; that ISO 19011:2026 keeps it is `[UNVERIFIED]`, only its edition was read); the audit itself is a `foundry-compliance-sweep` run that writes `compliance-check.v1` per control and a `review.v1` | sweep exists; programme missing |
-| I8 | Management review (9.3) | dated minutes covering the required inputs, with decisions and actions | a management-review record template whose input headings are Foundry's own labels mapped to the clause identifier; a check that every required input heading is present, every decision is a `decision` fact (`memory_write`) and every action is a tracker item with an owner and date | missing |
+| I7 | Internal audit (9.2) | audit programme, audit reports, auditor independence | `audit-programme.json` **(new)**: area, adopted standard, frequency, last and next audit, auditor; a check that the auditor is not the owner of the area audited (an independence principle of audit guidance; that ISO 19011:2026 keeps it is `[UNVERIFIED]`, only its edition was read); the audit itself is an `emberdoor-compliance-sweep` run that writes `compliance-check.v1` per control and a `review.v1` | sweep exists; programme missing |
+| I8 | Management review (9.3) | dated minutes covering the required inputs, with decisions and actions | a management-review record template whose input headings are Emberdoor's own labels mapped to the clause identifier; a check that every required input heading is present, every decision is a `decision` fact (`memory_write`) and every action is a tracker item with an owner and date | missing |
 | I9 | Nonconformity, corrective action, continual improvement (10) | NC log with correction, root cause, corrective action and effectiveness check | tracker items labelled `nonconformity` (`tracker-item.v1` through `tracker-operator`); a check that each closed one carries a root cause, a corrective action and an effectiveness-check date; the `postmortem` skill is the root-cause path | tracker exists; NC fields missing |
 
-These records live in **`.foundry/ims/`** in the user's project (maintainer decision D19). The
-directory is tracked in git, unlike `.foundry/scratch/`, `.foundry/metrics/` and
-`.foundry/blackboard/`, because the records are evidence and git history is their version record
-(I5); `foundry init` must not add it to `.gitignore`, and a test asserts it. They are project
+These records live in **`.emberdoor/ims/`** in the user's project (maintainer decision D19). The
+directory is tracked in git, unlike `.emberdoor/scratch/`, `.emberdoor/metrics/` and
+`.emberdoor/blackboard/`, because the records are evidence and git history is their version record
+(I5); `emberdoor init` must not add it to `.gitignore`, and a test asserts it. They are project
 records, like `vendors.csv`. They are **not** a fifth memory tier (`AUTHORING.md` §3): nothing in
-`.foundry/ims/` is loaded into context or indexed by `memory_index`, and Foundry's own memory keeps
+`.emberdoor/ims/` is loaded into context or indexed by `memory_index`, and Emberdoor's own memory keeps
 only the `decision` facts that management review produces. A project that keeps these records in a
-GRC tool points Foundry at an export (Tier 0) or a connector (Tier 1) instead.
+GRC tool points Emberdoor at an export (Tier 0) or a connector (Tier 1) instead.
 
 #### 4.14.3 Evidence by construction
 
-The principle: **a control is implemented in a flow when doing the work through Foundry leaves the
+The principle: **a control is implemented in a flow when doing the work through Emberdoor leaves the
 record, dated and attributable, without a separate step.** The mechanisms already exist; M73–M79
 connect them to control identifiers.
 
 | Mechanism | Record it leaves | Where | Example controls it can evidence (identifiers only) |
 |---|---|---|---|
-| Check runner (M11) | `check-result.v1` per check, per run | CI artefacts, `.foundry/blackboard/` | SSDF practice groups PO/PS/PW/RV (ids `[UNVERIFIED]` until M55 reads the PDF); 27001 Annex A secure-development controls named in M56 |
+| Check runner (M11) | `check-result.v1` per check, per run | CI artefacts, `.emberdoor/blackboard/` | SSDF practice groups PO/PS/PW/RV (ids `[UNVERIFIED]` until M55 reads the PDF); 27001 Annex A secure-development controls named in M56 |
 | Pull request + ruleset (M55 checks) | review approval, required checks, CODEOWNERS | the forge (Tier 1) or an exported ruleset (Tier 0) | change management (27001 A.8.32 per research-04 §3.1, SOC 2 CC8, 20000-1 change) |
-| Action ledger (M17) | one row per Tier 2 action, with preparer and approver under `scale: enterprise` | `.foundry/` ledger | segregation of duties; release approval |
+| Action ledger (M17) | one row per Tier 2 action, with preparer and approver under `scale: enterprise` | `.emberdoor/` ledger | segregation of duties; release approval |
 | `change-impact.v1` (M15) | which departments acted on a change, or carry a dated waiver | blackboard | change impact on every department (§6) |
 | Release pipeline (`release-engineer`, M55) | SBOM, provenance, release notes, the tag | release assets | CRA Annex I Part II; SSDF PS; supplier and component inventory |
 | Postmortem and incident clocks (M39) | timeline, clocks per regime, actions | repository | 27035-1/-2:2023 incident phases; NIS2 Art. 23; GDPR Art. 33 |
-| Runbook (T2) | the procedure, its revision history, its last execution | `.foundry/runbooks/` | documented operating procedures (a runbook **is** an SOP, M33) |
-| Decision fact and ADR | the decision, why, how to apply, `supersedes` | `.foundry/memory/`, `docs/adr/` | management review decisions; design decisions |
+| Runbook (T2) | the procedure, its revision history, its last execution | `.emberdoor/runbooks/` | documented operating procedures (a runbook **is** an SOP, M33) |
+| Decision fact and ADR | the decision, why, how to apply, `supersedes` | `.emberdoor/memory/`, `docs/adr/` | management review decisions; design decisions |
 | Registers (M29, M30, M32, M43) | vendors, contracts, obligations, OKRs, restore tests | repository | supplier management; compliance obligations (37301); objectives; backup and continuity |
-| Human attestation, for `repoObservable: none` | a dated statement by a named owner, with what was looked at | `.foundry/ims/` | site, energy, health-and-safety and physical controls. Foundry records **who said it and when**; it never verifies it, and reports the control as `attested`, never as `pass` |
+| Human attestation, for `repoObservable: none` | a dated statement by a named owner, with what was looked at | `.emberdoor/ims/` | site, energy, health-and-safety and physical controls. Emberdoor records **who said it and when**; it never verifies it, and reports the control as `attested`, never as `pass` |
 
 **Population and sample.** An attestation over a period (a SOC 2 report covering a period, whose
 type names are `[UNVERIFIED]` per research-04; an ISO surveillance audit)
 asks for a population, from which the auditor samples. `evidence-pack.mjs` (M80) lists the
 population of records per control over a stated period. Choosing the sample is the auditor's job
-and stays outside Foundry.
+and stays outside Emberdoor.
 
 #### 4.14.4 The flow register (M73–M79)
 
-`plugins/foundry-standards/data/flows.json` **(new; data)**. Each row says, for one flow: the
-trigger, the Foundry mechanism that runs inside it, the record it leaves, the controls it serves
+`plugins/emberdoor-standards/data/flows.json` **(new; data)**. Each row says, for one flow: the
+trigger, the Emberdoor mechanism that runs inside it, the record it leaves, the controls it serves
 (identifiers from loaded packs only, so the row fails when a pack drops a control), the owner, and
-`repoObservable`. `node plugins/foundry-standards/scripts/flow-map-check.mjs` **(new)** reports one
+`repoObservable`. `node plugins/emberdoor-standards/scripts/flow-map-check.mjs` **(new)** reports one
 state per flow and per IMS element. The state set is defined here, once, and every milestone below
 uses it. These are **report-level labels**: the checks underneath still write `check-result.v1`,
 whose closed `status` enum (`pass`, `review`, `fail`, `could-not-measure`) is not changed. The label
@@ -1943,14 +1943,14 @@ column partly as model knowledge), except 27002 `—` (ISO FAQ) and SOC 2 `A` (A
 | Domain | Standards (class · certifiable · edition or "—") | Implementing milestone |
 |---|---|---|
 | Software engineering and SDLC | ISO/IEC/IEEE 12207 (gui · — · 2026); 15288 (gui · — · 2023); 29119-1 (gui · — · 2022) and -2/-3/-4 (2021); 29148† ; 42010† ; ISO/IEC 25010 (gui · — · 2023); NIST SP 800-218 SSDF (fwk · — · v1.1, v1.2 draft watched); OWASP SAMM (fwk · — · 2.0); OWASP ASVS (req · S · 5.0.0); OWASP Top 10 (gui · — · 2025 ‡); SLSA†; ISO/IEC 5230†, 18974† (OpenChain); ISO/IEC 5962 (req · — · 2021, to be revised); CycloneDX†; ISO 8601-1/-2 (req · — · 2019, to be revised) | M55, M58, M73 |
-| Information security and privacy | ISO/IEC 27001 (mss · C · 2022 + Amd 1:2024); 27002 (gui · — · 2022); 27005 (gui · — · 2022); 27017 (gui · — · 2026); 27018 (gui · — · 2025); 27701 (mss · C · 2025); 29100 (gui · — · 2024); 27036†; 27006-1†; NIST CSF (fwk · — · 2.0); NIST SP 800-53 (req · — · Rev. 5, release 5.2.0 ‡); CIS Controls (fwk · — · v8.1); GDPR (law, `foundry-legal`) | M56, M57, M73, M74 |
+| Information security and privacy | ISO/IEC 27001 (mss · C · 2022 + Amd 1:2024); 27002 (gui · — · 2022); 27005 (gui · — · 2022); 27017 (gui · — · 2026); 27018 (gui · — · 2025); 27701 (mss · C · 2025); 29100 (gui · — · 2024); 27036†; 27006-1†; NIST CSF (fwk · — · 2.0); NIST SP 800-53 (req · — · Rev. 5, release 5.2.0 ‡); CIS Controls (fwk · — · v8.1); GDPR (law, `emberdoor-legal`) | M56, M57, M73, M74 |
 | Assurance schemes | AICPA SOC 2 TSC (req · A · 2017 with points of focus 2022); SOC 1†; PCI DSS (req · A · v4.0.1); CSA CCM† | M57, M80 |
 | Cloud, servers, VPS, Linux, Windows Server | ISO/IEC 27017 (above); CIS Benchmarks† (licensed; pointer only, §2.6 rule 2); DISA STIGs†; NIST SP 800-53 (above) | M40–M42, M75 |
 | Offensive and defensive security | ISO/IEC 27035-1/-2 (gui · — · 2023), -3 (2020, under review); 29147†; 30111†; 27037†; RFC 3227 (IETF best current practice, M39); NIST SP 800-61 Rev. 3†; NIST SP 800-115†; PTES†; CREST†; MITRE ATT&CK (fwk · — · v20.1, research-02 C25); Sigma specification (req · — · v2.1.0, research-02 C28) | M34–M39, M75 |
 | Continuity and risk | ISO 22301 (mss · C · 2019, under revision); ISO 31000 (gui · — · 2018, under revision); ISO/IEC 27031 (gui · — · 2025 ‡); IEC 31010†; ISO 22316†; COSO ERM†; NIST SP 800-34† | M59, M75 |
 | IT service management and IT governance | ISO/IEC 20000-1 (mss · C · 2018); ITIL 4† (fwk); COBIT† (fwk); ISO/IEC 38500† | M58, M75 |
-| Quality and auditing | ISO 9001 (mss · C · 2026); ISO 9000†; ISO 19011 (gui · — · 2026 ‡); ISO/IEC 33001/33002 (req · A · 2015); ISO/IEC 17021-1† (requirements for certification bodies, cited only to say what Foundry is not) | M58, M72, M80 |
-| AI | ISO/IEC 42001 (mss · C · 2023); 42005 (gui · — · 2025); 23894 (gui · — · 2023); 22989 (gui · — · 2022); 5338†; 42006†; NIST AI RMF (fwk · — · 1.0 ‡, under revision per NIST); NIST AI 600-1 Generative AI Profile (fwk · — · 2024 ‡); OWASP Top 10 for LLM Applications†; EU AI Act (law, `foundry-legal`) | M60, M74 |
+| Quality and auditing | ISO 9001 (mss · C · 2026); ISO 9000†; ISO 19011 (gui · — · 2026 ‡); ISO/IEC 33001/33002 (req · A · 2015); ISO/IEC 17021-1† (requirements for certification bodies, cited only to say what Emberdoor is not) | M58, M72, M80 |
+| AI | ISO/IEC 42001 (mss · C · 2023); 42005 (gui · — · 2025); 23894 (gui · — · 2023); 22989 (gui · — · 2022); 5338†; 42006†; NIST AI RMF (fwk · — · 1.0 ‡, under revision per NIST); NIST AI 600-1 Generative AI Profile (fwk · — · 2024 ‡); OWASP Top 10 for LLM Applications†; EU AI Act (law, `emberdoor-legal`) | M60, M74 |
 | Data | ISO/IEC 25012 (gui · — · 2008); ISO 8000†; ISO/IEC 5259†; ISO/IEC 38505†; DAMA-DMBOK† (fwk); EU Data Act (law, M30) | M58, M74 |
 | Accessibility | W3C WCAG (req · S · 2.2, Recommendation, version of 12 December 2024 ‡); ISO/IEC 40500 (req · S · 2025, = WCAG 2.2); EN 301 549 (req · S · v4.1.1, harmonised status unsettled, M62); ISO 9241-210†; European Accessibility Act, Directive (EU) 2019/882† (law) | M62, M74 |
 | Mobile and app stores | OWASP MASVS† (version not read); OWASP MASTG†; ETSI EN 303 645†; Apple and Google store policies (**not standards**: platform policies, read at runtime, M54) | M51–M54, M74 |
@@ -1966,7 +1966,7 @@ column partly as model knowledge), except 27002 `—` (ISO FAQ) and SOC 2 `A` (A
 | Strategy and governance | ISO 37000†; ISO/IEC 38500†; ISO 31000 (above); COSO ERM†; OKR guidance (Google re:Work, research-03 C-30, `medium`) | M32, M79 |
 | Operations and projects | ISO 9001 (above); ISO 21502 (gui · — · 2020, under revision); ISO 21500 (gui · — · 2021); ISO 30401†; ISO 41001†; ISO 55001† | M33, M79 |
 | ESG, environment, health and safety, energy | ISO 14001 (mss · C · 2026); ISO 50001 (mss · C · 2018); ISO 45001 (above); ISO 14064-1†; ISO 26000† (guidance, not certifiable per its own scope, `[UNVERIFIED]`); GHG Protocol†; GRI Standards†; IFRS S1/S2†; CSRD and ESRS† (law) | M61, M79 |
-| EU instruments | NIS2 Dir. (EU) 2022/2555, DORA Reg. (EU) 2022/2554, CRA Reg. (EU) 2024/2847, AI Act Reg. (EU) 2024/1689 as amended by 2026/1744, GDPR, Data Act: all `law`, owned by `foundry-legal` (M30, M62); the catalogue holds pointers and the harmonised standards that give a presumption of conformity, each `[UNVERIFIED]` until read in the Official Journal | M62 |
+| EU instruments | NIS2 Dir. (EU) 2022/2555, DORA Reg. (EU) 2022/2554, CRA Reg. (EU) 2024/2847, AI Act Reg. (EU) 2024/1689 as amended by 2026/1744, GDPR, Data Act: all `law`, owned by `emberdoor-legal` (M30, M62); the catalogue holds pointers and the harmonised standards that give a presumption of conformity, each `[UNVERIFIED]` until read in the Official Journal | M62 |
 
 That is **25 domains**. A domain counts as covered by M71 when it has at least one catalogue row
 that is researched under the §4.14.1 rule.
@@ -2017,16 +2017,16 @@ The kernel is the part every user runs. Its weakest file was the one they run *f
 
 Two things found along the way that the criteria above did not ask for, and should have:
 
-- `plugins/foundry-growth/hooks/guard-claims.mjs` shipped in 0.1.0 with **no test at all**,
+- `plugins/emberdoor-growth/hooks/guard-claims.mjs` shipped in 0.1.0 with **no test at all**,
   because the test command named one plugin and the hook lives in another. The glob is now
   `plugins/*/test/*.test.mjs` (`AUTHORING.md` §1.7), and the hook has 163 tests. A coverage
   percentage says nothing about a file the measurement never loaded.
-- A coverage figure was being read off the author's own machine. The `foundry tokens` tests
+- A coverage figure was being read off the author's own machine. The `emberdoor tokens` tests
   inherited `process.env`, so the subprocess read the real `~/.claude/settings.json`, and one arm
   counted as covered because that laptop had plugins enabled. The tests now run under an isolated
   `HOME`. A number that changes with whose machine produced it is not a measurement.
 
-#### 0.2.1: Lockstep versioning, `handoff.v2`, `foundry-business` (released 2026-11-29)
+#### 0.2.1: Lockstep versioning, `handoff.v2`, `emberdoor-business` (released 2026-11-29)
 
 This was the first lockstep release: every manifest and the marketplace carry `0.2.1` under one tag.
 It shipped:
@@ -2036,7 +2036,7 @@ It shipped:
   warn` it emits an explicit `deny`, because the docs say `ask` is treated as deny on that event.
   `validate-assets.mjs` now accepts all 34 hook events of 2.1.332. **Still open:** injected
   commands that run through `PowerShell` (M05).
-- **Added: `foundry-business`.** This is the thirteenth plugin. It ships machinery, not roles:
+- **Added: `emberdoor-business`.** This is the thirteenth plugin. It ships machinery, not roles:
   - three agents: `fleet-architect`, `decision-steward` and `evidence-grader`;
   - four skills;
   - the `action-ledger.mjs` hook;
@@ -2055,10 +2055,10 @@ It shipped:
   - `tracker-item.v1` is documented everywhere it was missing.
   - The CI platform validator pin moved to Claude Code **2.1.332**.
 - **Fixed.**
-  - `foundry` canonicalises the project root it prints.
-  - `foundry doctor` no longer reports success for an empty measurement. It now prints
+  - `emberdoor` canonicalises the project root it prints.
+  - `emberdoor doctor` no longer reports success for an empty measurement. It now prints
     `(N checked)` and `0 checked — nothing was measured`.
-  - All verticals now declare `foundry-core` `^0.2.0`. They had declared `^0.1.0`, which the
+  - All verticals now declare `emberdoor-core` `^0.2.0`. They had declared `^0.1.0`, which the
     `0.2.0` kernel does not satisfy.
 
 ### 5.1 Phase overview
@@ -2067,15 +2067,15 @@ It shipped:
 |---|---|---|---|
 | **1. Foundation** | the Phase 1 gate | M01–M17, M68–M70, M73 | A truthful surface; a cross-platform kernel with the prerequisites every department needs; a model registry, measured token accounting and a connector catalogue (revision 2b) |
 | **Track V. Market validation** (revision 2d) | since D39 (revision 2f) it gates the launch (M91) and every claim about outcomes; until then it gated Phases 2–5; no minor of its own | M82–M91, V1–V12 | Shell writes judged like Write/Edit; a measured rule-enforcement proof; the outcome eval run; a five-minute first gate on 3 OSes; a demo; the interview and tester kits; a token budget; published limits; the home page (the mission, the proof and every department, D30; until revision 2f, the three-plugin showcase); the launch; and the maintainer's verdict from 10 interviews and 5 followed installs (D22–D25) |
-| **Revision 2e milestones** (§5.14) | no gate and no minor of their own; patches | M92–M110 | Independence from superpowers and a Foundry-owned discipline pipeline; verification receipts and a stack-aware completion gate; a version preflight, configuration for teams and a hook registry; an agent-surface scanner in code; security levels per category; the user's own rules enforced; signed provenance; gate telemetry and runtime cost; orchestration that stops safely; learning inside the one memory model; catalogue quality gates; then, after the Track V gate, stack packs, a pilot harness and the business shared context (D26–D29); and a project-graph plugin, `foundry-graph`: its first slice now (M107), the rest after its token measurement (M108), and the capabilities the analysis had declined, with consented sending (M109) (D31, D32); and the operating model of the departments, filled by revision 2g (M110, D38) |
+| **Revision 2e milestones** (§5.14) | no gate and no minor of their own; patches | M92–M110 | Independence from superpowers and an Emberdoor-owned discipline pipeline; verification receipts and a stack-aware completion gate; a version preflight, configuration for teams and a hook registry; an agent-surface scanner in code; security levels per category; the user's own rules enforced; signed provenance; gate telemetry and runtime cost; orchestration that stops safely; learning inside the one memory model; catalogue quality gates; then, after the Track V gate, stack packs, a pilot harness and the business shared context (D26–D29); and a project-graph plugin, `emberdoor-graph`: its first slice now (M107), the rest after its token measurement (M108), and the capabilities the analysis had declined, with consented sending (M109) (D31, D32); and the operating model of the departments, filled by revision 2g (M110, D38) |
 | **Revision 2g milestones** (§5.15) | no gate and no minor of their own; patches | M111–M134 (with M110, in §5.14) | The firm layer every department needs: the mandate record, the directory of departments with a stated reason per role (the usage signal was withdrawn by D52), cross-department protocol and review chains, the human-decision queue, the professional boundary, evidence-bound work, one obligations calendar, closure. Then the departments: technology, security operations, service management, enterprise platforms, strategy, people, operations and sustainability, finance and accounting, tax, assurance, risk, deals, legal, marketing, sales, customer service, research. Then the industries: the pack mechanism, healthcare, robotics (D38 to D42) |
 | **Revision 2i milestones** (§5.16) | no gate and no minor of their own; patches | M135, M136 | What the analyses declined, entered as requirements (D84), and unattended runs with a pre-authorisation per run (D81). When they start is Q152 |
 | **Revision 2j milestones** (§5.17) | no gate and no minor of their own; patches | M137, M138 | Adopting an existing repository: a record of every file, code and environment variable names included, then the git history; existing documentation brought into one format, with a preview and a measured proof that nothing was lost (D100, D101) |
 | **Revision 2k milestone** (§5.18) | no gate and no minor of its own; a patch | M139 | Adapting a project to a new version of a platform it depends on, proved first on Claude Code (D103). When it starts is Q164 |
 | **Revision 2l milestone** (§5.19) | no gate and no minor of its own; a patch | M140 | Proof that a passing test run means something: no test ran, tests were removed, a test cannot fail, or the change loosened its own rules. When it starts is Q170 |
 | **Revision 2n milestones** (§5.20) | no gate and no minor of their own; patches | M145 to M151 | Visual design and engineering craft: palettes and state colours, visual styles, mobile first, reuse, the choice of a pattern, and the existing frontend assets strengthened (D120, D121). When they start is Q180 |
-| **Revision 2o milestones** (§5.21 to §5.23) | no gate and no minor of their own; three separate releases: the guides (M166), the cycle after M163 and M164, the stable version of the application after M170 | M152 to M174 | The end-to-end delivery cycle on the user's own platforms, with one record and a refusal to promote what was not tested; the integration guides; the desktop application; a direction, type and look for the sites made with Foundry (D122 to D136) |
-| **Revision 2p milestones** (§5.24 to §5.26) | no gate and no minor of their own; the preview of the application is a pre-release with its own number | M175 to M186 | The first public preview of the application; its window, the office of agents and the conversation, the stores; Foundry's logo and kits; the check of interface details; first slices for posts, images, video, games, office files and the surfaces of the Claude suite (D137 to D152) |
+| **Revision 2o milestones** (§5.21 to §5.23) | no gate and no minor of their own; three separate releases: the guides (M166), the cycle after M163 and M164, the stable version of the application after M170 | M152 to M174 | The end-to-end delivery cycle on the user's own platforms, with one record and a refusal to promote what was not tested; the integration guides; the desktop application; a direction, type and look for the sites made with Emberdoor (D122 to D136) |
+| **Revision 2p milestones** (§5.24 to §5.26) | no gate and no minor of their own; the preview of the application is a pre-release with its own number | M175 to M186 | The first public preview of the application; its window, the office of agents and the conversation, the stores; Emberdoor's logo and kits; the check of interface details; first slices for posts, images, video, games, office files and the surfaces of the Claude suite (D137 to D152) |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
 | **3. Security and infrastructure** | the Phase 3 gate | M34–M43 | Red team behind `engagement.v1`; blue team, DFIR, Linux, Windows Server, VPS, backup and recovery |
 | **4. Stacks and mobile** | the Phase 4 gate | M44–M54 | Lifecycle data, then React/Next.js, Node, Go, .NET, JVM, Python, Android, iOS, React Native, Flutter, store release |
@@ -2123,7 +2123,7 @@ In revision 1, the versions `0.3.0` ("Survive contact with a real project") and 
 users") were **sequential gates**. Every later minor waited on events no amount of maintainer work
 can cause:
 
-- a stranger installing Foundry on a clean machine;
+- a stranger installing Emberdoor on a clean machine;
 - real issue traffic;
 - three outside projects.
 
@@ -2152,7 +2152,7 @@ unchanged: it gates `1.0.0` and stable promotions.
 
 ### 5.3 Phase 1: Foundation
 
-**Phase outcome.** By the Phase 1 gate, a user on Windows, Linux or macOS can install Foundry, repair or
+**Phase outcome.** By the Phase 1 gate, a user on Windows, Linux or macOS can install Emberdoor, repair or
 remove it, and trust that every gate holds on their shell. Every department plugin can be built on
 shared parsers, a check runner, `pack.v2`, signals, scale profiles and connector tiers. This is
 measured by the CI matrix moving from 1 operating system to 3, and the kernel prerequisite list
@@ -2175,28 +2175,28 @@ measured by the known-stale statements listed below moving from **9 to 0**.
 
 1. The Node floor in `README.md:159` and `AUTHORING.md:28`. Node 20 has been EOL since 2026-04-30.
    The floor becomes the line CI actually tests, which is 22 today. M04 widens the tested set.
-2. `plugins/foundry-dev/agents/supply-chain-guardian.md:108–118, 243`. Replace "KEV overrides
+2. `plugins/emberdoor-dev/agents/supply-chain-guardian.md:108–118, 243`. Replace "KEV overrides
    everything" with the BOD 26-04 factors: exposure, KEV, automatable and technical impact. State
    that the BOD binds US federal civilian agencies only, and that its deadline table is
    `[UNVERIFIED]` (it is published as an image).
 3. `supply-chain-guardian.md:49, 187`. Confirm the "SLSA v1.0 Build" target with
    `evidence-verifier`. slsa.dev marks v1.1 retired and v1.2 current, but the status of v1.0 was not
    read (research-01 G13, `[UNVERIFIED]`).
-4. Every `eu-aiact-*` control in `plugins/foundry-legal/packs/eu.json`:
+4. Every `eu-aiact-*` control in `plugins/emberdoor-legal/packs/eu.json`:
    - cite "Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744";
    - rewrite `eu-aiact-literacy` to the amended Art. 4 ("take measures to support"; no guaranteed
      level).
-5. `plugins/foundry-legal/packs/global-baseline.json`, WCAG controls: add the identity
+5. `plugins/emberdoor-legal/packs/global-baseline.json`, WCAG controls: add the identity
    **ISO/IEC 40500:2025 = W3C WCAG 2.2** (research-04 R-ISO-40500, `high`).
 6. `global-baseline.json`, ASVS controls: pin **OWASP ASVS 5.0.0** (2025-05-30, R-ASVS, `high`).
    Today they carry no version.
-7. `plugins/foundry-quality/agents/sre-planner.md:251`: "Mitigate before diagnosing". Add the
+7. `plugins/emberdoor-quality/agents/sre-planner.md:251`: "Mitigate before diagnosing". Add the
    branch RFC 3227 requires.
    - When compromise is suspected, collect volatile evidence before any destructive mitigation
      (reboot, reimage, wipe).
    - Non-destructive containment (network isolation, revoking credentials) may still come first.
    - Availability incidents with no suspected compromise keep "restore the user first".
-8. `plugins/foundry-dev/agents/spring-engineer.md:220`: `-Djdk.tracePinnedThreads=full` predates
+8. `plugins/emberdoor-dev/agents/spring-engineer.md:220`: `-Djdk.tracePinnedThreads=full` predates
    JEP 491 (JDK 24). Verify whether the flag still exists, then annotate it per JDK version
    (research-01 X3, `[UNVERIFIED]`).
 9. `site/src/content/docs/{en,it}/reference/compatibility.md`.
@@ -2221,13 +2221,13 @@ measured by the known-stale statements listed below moving from **9 to 0**.
 **Exit criteria:**
 
 - [x] `grep -nE 'Node\.js \*\*20|≥ 20' README.md AUTHORING.md` prints nothing.
-- [x] `grep -n 'overrides everything' plugins/foundry-dev/agents/supply-chain-guardian.md`
+- [x] `grep -n 'overrides everything' plugins/emberdoor-dev/agents/supply-chain-guardian.md`
       prints nothing, and the file names BOD 26-04 with its scope.
-- [x] `node -e 'const p=require("./plugins/foundry-legal/packs/eu.json");const a=p.controls.filter(c=>c.controlId.startsWith("eu-aiact"));process.exit(a.every(c=>c.instrument.includes("2026/1744"))?0:1)'`
+- [x] `node -e 'const p=require("./plugins/emberdoor-legal/packs/eu.json");const a=p.controls.filter(c=>c.controlId.startsWith("eu-aiact"));process.exit(a.every(c=>c.instrument.includes("2026/1744"))?0:1)'`
       exits 0.
-- [x] `grep -c '40500:2025' plugins/foundry-legal/packs/global-baseline.json` ≥ 1, and
+- [x] `grep -c '40500:2025' plugins/emberdoor-legal/packs/global-baseline.json` ≥ 1, and
       `grep -c 'ASVS 5.0.0' …/global-baseline.json` ≥ 1.
-- [x] `grep -n 'RFC 3227' plugins/foundry-quality/agents/sre-planner.md` prints the new branch.
+- [x] `grep -n 'RFC 3227' plugins/emberdoor-quality/agents/sre-planner.md` prints the new branch.
 - [x] Items 3 and 8 each carry an `evidence-verifier` verdict, quoted in the commit body.
       `refuted` means rewrite. `could not establish` means annotate as `[UNVERIFIED]`.
 - [x] The compatibility pages match `AUTHORING.md`, and the floor names only the versions that were
@@ -2251,7 +2251,7 @@ This is measured by hand-maintained counts that CI does not check moving from **
 - **The counts gate.** `scripts/validate-assets.mjs` **(extended)** compares every plugin, agent,
   skill, hook, schema and version figure it finds in `README*.md`, `site/src/content/docs/**` and
   `.claude-plugin/marketplace.json` against its own tally. Any mismatch fails the build. This closes
-  audit F-15 and the claim-evidence rule in `foundry-growth/…/claim-evidence-audit.md:125`.
+  audit F-15 and the claim-evidence rule in `emberdoor-growth/…/claim-evidence-audit.md:125`.
 - **Page review dates.** Every site page gets `last_reviewed` frontmatter, and the validator fails
   when it is missing.
 - **ADRs.** Create `docs/adr/`. README defines it as tier T3, yet it does not exist. The first ADRs:
@@ -2259,7 +2259,7 @@ This is measured by hand-maintained counts that CI does not check moving from **
   - `0002` the plugin map and the coherence rule;
   - `0003` `pack.v2` versus extending `pack.v1`;
   - `0004` the engagement gate: overrides never bypass it; disabling it is explicit, recorded and reported (D1).
-- **CODEOWNERS.** `.github/CODEOWNERS` gains path-level entries for `plugins/foundry-core/hooks/`,
+- **CODEOWNERS.** `.github/CODEOWNERS` gains path-level entries for `plugins/emberdoor-core/hooks/`,
   `schemas/` and `packs/`. With one maintainer they all name the same account, so this records
   intent and does not reduce the bus factor (R1).
 
@@ -2277,32 +2277,32 @@ This is measured by hand-maintained counts that CI does not check moving from **
 
 **Depends on:** M01.
 
-#### M03 · Why Foundry · target `0.2.4`
+#### M03 · Why Emberdoor · target `0.2.4`
 
-**Outcome.** By M03, an evaluator with 90 seconds can find out why Foundry exists, how it differs
+**Outcome.** By M03, an evaluator with 90 seconds can find out why Emberdoor exists, how it differs
 from `superpowers` alone and from ECC, and which front-page claims are measured. This is measured by
 unevidenced claims on the front page and in the quickstart moving from **2 to 0**: "Ten minutes"
-(`quickstart.mdx:3`) and "Foundry fixes it" (`README.md:63`).
+(`quickstart.mdx:3`) and "Emberdoor fixes it" (`README.md:63`).
 
 **Scope:**
 
-- A bilingual "Why Foundry" page, with a comparison table built only from facts dated 2026-11-29 in
+- A bilingual "Why Emberdoor" page, with a comparison table built only from facts dated 2026-11-29 in
   the ECC report. ECC's hackathon claim stays out, because it is unverified.
 - README links the quickstart.
 - The quickstart is **timed** on a clean directory, on each of the three operating systems. Each
   run is recorded with its date and the Claude Code version. If the median exceeds ten minutes, the
   claim is rewritten to the measured figure.
-- "Foundry fixes it" becomes a claim about mechanism ("Foundry addresses it with a mechanism"), with
+- "Emberdoor fixes it" becomes a claim about mechanism ("Emberdoor addresses it with a mechanism"), with
   a link to the gate tests.
 
 **Exit criteria:**
 
-- [x] `site/src/content/docs/{en,it}/start/why-foundry.md` exist and are linked from both indexes.
+- [x] `site/src/content/docs/{en,it}/start/why-emberdoor.md` exist and are linked from both indexes.
 - [ ] The quickstart page states its measured duration, with the date and the Claude Code version
       of each run.
 - [x] `grep -n 'fixes it' README.md README.it.md` prints nothing, or prints a sentence linked to
       evidence.
-- [x] `foundry-growth`'s `guard-claims` hook raises no unevidenced-claim warning on the two pages.
+- [x] `emberdoor-growth`'s `guard-claims` hook raises no unevidenced-claim warning on the two pages.
 
 **Agents:** `positioning-strategist`, `technical-writer`, `docs-architect`.
 
@@ -2369,15 +2369,15 @@ review).
 
 #### M06 · Install record · target `0.2.7`
 
-**Outcome.** By M06, a user can remove or repair a Foundry install without touching a file Foundry
-did not write. This is measured by `foundry uninstall --dry-run` listing exactly the files
+**Outcome.** By M06, a user can remove or repair an Emberdoor install without touching a file Emberdoor
+did not write. This is measured by `emberdoor uninstall --dry-run` listing exactly the files
 `install.mjs` recorded: today there is no record at all.
 
 **Scope:**
 
-- `scripts/install.mjs` and `bin/foundry.mjs`: the `uninstall` and `repair` subcommands
+- `scripts/install.mjs` and `bin/emberdoor.mjs`: the `uninstall` and `repair` subcommands
   (`--dry-run` default, `--apply` to act).
-- `.foundry/install-state.json`, which joins the frozen layout (§2.1).
+- `.emberdoor/install-state.json`, which joins the frozen layout (§2.1).
 - `test/cli.test.mjs`.
 - The site CLI reference.
 
@@ -2395,10 +2395,10 @@ did not write. This is measured by `foundry uninstall --dry-run` listing exactly
 
 #### M07 · Doctor coexistence · target `0.2.8`
 
-**Outcome.** By M07, `foundry doctor` tells the user:
+**Outcome.** By M07, `emberdoor doctor` tells the user:
 
-- when another plugin's hooks or rules overlap Foundry's;
-- whether the Foundry MCP server answers;
+- when another plugin's hooks or rules overlap Emberdoor's;
+- whether the Emberdoor MCP server answers;
 - whether any hook script changed since release.
 
 This is measured by `doctor` checks that can report `could-not-measure` moving from **1 (blackboard)
@@ -2426,14 +2426,14 @@ the gate saying so. This is measured by unread-overwrite events that are gated m
 100%** on the fixture suite.
 
 **Scope:** idea 2 of §4.3. It adds lint, formatter and coverage-threshold configs to the default
-`protectedPaths` in `lib/foundry.mjs:63`.
+`protectedPaths` in `lib/emberdoor.mjs:63`.
 
 **Exit criteria:**
 
 - [x] A test proves the first `Write` to an unread existing file escalates. It also proves the
       gate:
   - is silent after a `Read`;
-  - is silent before `foundry init`;
+  - is silent before `emberdoor init`;
   - is silent under `enforcement: off`;
   - is silent under an unexpired override;
   - fires under an expired override.
@@ -2455,7 +2455,7 @@ by the corrections captured as candidates in the fixture transcripts moving from
 
 **Exit criteria:**
 
-- [x] A test proves only the matched sentence is stored, under `.foundry/scratch/`. That directory
+- [x] A test proves only the matched sentence is stored, under `.emberdoor/scratch/`. That directory
       is gitignored.
 - [x] `session-start` reports `N candidates pending`.
 - [x] No code path calls `memory_write` without the curator.
@@ -2472,7 +2472,7 @@ review of what is captured).
 is measured by duplicate parser implementations across plugins staying at **0**, while shared
 parsers go from **0 to 9**.
 
-**Scope:** `plugins/foundry-core/lib/parse/*.mjs` (§4.8), fixtures under `test/fixtures/parse/`,
+**Scope:** `plugins/emberdoor-core/lib/parse/*.mjs` (§4.8), fixtures under `test/fixtures/parse/`,
 and documentation in the reference pages.
 
 **Exit criteria:**
@@ -2502,14 +2502,14 @@ running in CI.
 - The runner, in `lib/checks.mjs`.
 - `scripts/task-coverage.mjs`.
 - The status-marker rules in `validate-assets.mjs` (§2.5).
-- A `tasks.json` catalogue for `foundry-business`, as the reference example, because it already
+- A `tasks.json` catalogue for `emberdoor-business`, as the reference example, because it already
   ships two exit-0/1/2 scripts.
 
 **Exit criteria:**
 
-- [x] `validate-assets` fails on a plugin with no `metadata.foundry.status`, and on an incubating
+- [x] `validate-assets` fails on a plugin with no `metadata.emberdoor.status`, and on an incubating
       plugin whose marketplace description lacks `[incubating]`.
-- [x] `node scripts/task-coverage.mjs foundry-business` prints `covered/total` and exits 0.
+- [x] `node scripts/task-coverage.mjs emberdoor-business` prints `covered/total` and exits 0.
       Pointing the catalogue at a deleted script makes it exit 1.
 - [x] The runner maps a check that exits 2 to `could-not-measure`, never to `pass`, and a test
       asserts it.
@@ -2553,7 +2553,7 @@ This is measured by `pack.v2` fields that a fixture pack exercises moving from *
 
 #### M13 · Lateral pilot · target `0.3.4`
 
-**Outcome.** By M13, Foundry knows whether "Scan wide, strike narrow" improves real agent work at an
+**Outcome.** By M13, Emberdoor knows whether "Scan wide, strike narrow" improves real agent work at an
 acceptable token cost. This is measured by an eval report covering arms C0, C1, C2 and C3 on 6
 pilot agents, with paired confidence intervals per stratum. Today there is no eval.
 
@@ -2564,7 +2564,7 @@ pilot agents, with paired confidence intervals per stratum. Today there is no ev
 - The `strike.v1` schema and its tests.
 - `scripts/sync-lateral-card.mjs` with `--check`.
 - The block in the 6 pilot agents only.
-- The frozen dataset, versioned and with a held-out split, built from real Foundry runs and this
+- The frozen dataset, versioned and with a held-out split, built from real Emberdoor runs and this
   repository's history.
 - `hooks/strike-check.mjs` at `lateralStrike: off`.
 
@@ -2573,7 +2573,7 @@ pilot agents, with paired confidence intervals per stratum. Today there is no ev
 - [ ] The spike's four answers are recorded as `fact.v1` entries of type `constraint` through
       `memory_write`. (The answers are in §4.1; the facts are not written yet.)
 - [x] `node scripts/sync-lateral-card.mjs --check` exits 0 on the pilot set, and exits 1 after a
-      one-character edit to a block. Verified by `plugins/foundry-core/test/lateral.test.mjs`,
+      one-character edit to a block. Verified by `plugins/emberdoor-core/test/lateral.test.mjs`,
       2026-11-30.
 - [ ] The eval report states, per stratum:
   - rigor non-inferiority;
@@ -2631,7 +2631,7 @@ it. This is measured by agents with a current block, or a justified exemption, m
 - [ ] A one-line `strike.v1` skip record appears in a real orchestrated wave, and a review of 20
       records for theatre is attached to the release notes.
 - [x] A test proves that with `lateral.enabled` absent or `false` an agent receives no protocol
-      text, and that with `true` it does. (`plugins/foundry-core/test/lateral-rollout.test.mjs`,
+      text, and that with `true` it does. (`plugins/emberdoor-core/test/lateral-rollout.test.mjs`,
       2026-12-05; hook level, not a live session.)
 - [ ] The README mission sentence states the default and the eval result (§4.1).
 
@@ -2700,7 +2700,7 @@ moving from **0 to all**.
       `check-change-impact` exit 1. A dated waiver makes it exit 0.
 - [ ] A 4th signal from one agent run is rejected.
 
-**Agents:** `foundry-orchestrator`, `solution-architect`, `integration-architect`.
+**Agents:** `emberdoor-orchestrator`, `solution-architect`, `integration-architect`.
 
 **Depends on:** M11 and M14. The routing reads `strike.v1` step 8.
 
@@ -2744,12 +2744,12 @@ recorded moving from **0% to 100%** of the fixture tool names.
 **Exit criteria:**
 
 - [x] A fixture `mcp__acme__send_invoice` call is gated with `ask`, or with `deny` in headless mode,
-      and produces one ledger row. (`node --test plugins/foundry-core/test/connector-gate.test.mjs
-      plugins/foundry-business/test/connector-ledger.test.mjs`; the headless `deny` is the runtime's
+      and produces one ledger row. (`node --test plugins/emberdoor-core/test/connector-gate.test.mjs
+      plugins/emberdoor-business/test/connector-ledger.test.mjs`; the headless `deny` is the runtime's
       own conversion of `ask`, measured once in the spike below, not by a test.)
 - [x] A fixture `mcp__acme__list_invoices` call is neither gated nor ledgered (same two tests).
 - [x] The spike's answers are recorded as `constraint` facts (`fact-0020`, `fact-0021` in
-      `.foundry/memory/facts/`).
+      `.emberdoor/memory/facts/`).
 
 **Spike notes (2026-12-05, Claude Code 2.1.337; raw evidence in the main checkout's
 `.foundry/scratch/m17-spike-2026-12-05/`, gitignored).**
@@ -2766,13 +2766,13 @@ recorded moving from **0% to 100%** of the fixture tool names.
   payloads into the hook, not through a live runtime.
 
 **Progress (2026-12-05, branch m17-connector-tiers).** Done: `data/outward-tools.json` (unknown
-`mcp__` names are outward; Foundry's own server is `local`), `hooks/connector-gate.mjs` on
+`mcp__` names are outward; Emberdoor's own server is `local`), `hooks/connector-gate.mjs` on
 `PreToolUse` `mcp__.*`, the `connectors` config key (`gate`, `toolClasses`), the ledger's `mcp__.*`
 groups on `PostToolUse` and `PostToolUseFailure` (rows carry the tool name, server and outcome,
-never inputs), the `scale: enterprise` approver as an attestation in `.foundry/approvals.json`
+never inputs), the `scale: enterprise` approver as an attestation in `.emberdoor/approvals.json`
 (deny without one; a record, not authentication), and the `doctor` connector-tier line. Open: the
 attestation proves nothing about identity; `bypassPermissions` behaviour is unmeasured; the M07 probe
-only starts Foundry's own server, so third-party connectors reach the Tier 1 line only through M70.
+only starts Emberdoor's own server, so third-party connectors reach the Tier 1 line only through M70.
 
 
 **Agents:** `agent-architect`, `integration-architect`, `privacy-engineer` (read-only).
@@ -2799,20 +2799,20 @@ Today there is no registry, no audit and no rule for `fable`, `inherit` or pinne
 **Scope:**
 
 - The spike (§4.12, questions 1–5).
-- `plugins/foundry-core/data/models.json` **(new; data)**, with `source`, `checkedOn` and `expires` on
+- `plugins/emberdoor-core/data/models.json` **(new; data)**, with `source`, `checkedOn` and `expires` on
   every entry, no price and no capability claim.
-- `plugins/foundry-core/data/agent-classes.json` **(new; data)**: each agent mapped to one
+- `plugins/emberdoor-core/data/agent-classes.json` **(new; data)**: each agent mapped to one
   `AUTHORING.md` §2 row.
 - `AUTHORING.md` §2 rules for `fable`, `inherit` and pinned ids, each written from a spike fact or
   from the M13 dataset.
-- `foundry models audit` **(new)**, with the three exit codes of §2.3 and `--json` output as
+- `emberdoor models audit` **(new)**, with the three exit codes of §2.3 and `--json` output as
   `check-result.v1`. It checks that:
   - every declared model value is known to the registry;
   - the declared model and effort match the agent's work class;
   - no pinned id has a published retirement date in the past;
   - the registry is present, parseable and not past `expires`;
   - no `scales.json` override touches the adversarial-verification class.
-- `foundry models audit --diff <base>`, plus `plugins/foundry-core/data/model-change-evals.json`
+- `emberdoor models audit --diff <base>`, plus `plugins/emberdoor-core/data/model-change-evals.json`
   **(new; data)** for the eval-before-change rule (§4.12).
 - The `models` block in `profiles/scales.json` (M16), with the invariants in §4.12.
 - A `doctor` line: the registry's oldest `checkedOn`, and every model override in effect.
@@ -2825,7 +2825,7 @@ Today there is no registry, no audit and no rule for `fable`, `inherit` or pinne
 - [ ] The five spike answers are recorded as `constraint` facts through `memory_write`, each with its
       source URL or binary version. A question the sources cannot settle is recorded as unsettled,
       not answered.
-- [x] `node plugins/foundry-core/bin/foundry.mjs models audit` **(new)** exits 0 at the release
+- [x] `node plugins/emberdoor-core/bin/emberdoor.mjs models audit` **(new)** exits 0 at the release
       commit. A deviation counts as clean only when the agent body carries its one-line
       justification (`AUTHORING.md` §2), and the output lists every such justified deviation by
       agent name.
@@ -2836,7 +2836,7 @@ Today there is no registry, no audit and no rule for `fable`, `inherit` or pinne
   - an agent with no `agent-classes.json` entry is reported `could-not-measure` and exits 2;
   - a `scales.json` override that changes the adversarial class's model or effort exits 1;
   - the unmodified tree, with a complete registry fixture, exits 0.
-- [x] `node --test plugins/foundry-core/test/models.test.mjs` **(new)** passes. It shows that every
+- [x] `node --test plugins/emberdoor-core/test/models.test.mjs` **(new)** passes. It shows that every
       registry entry has `source`, `checkedOn` and `expires`, and that the file has no `price`,
       `cost` or free-text capability key.
 - [x] On a fixture branch that changes an `opus` agent to `sonnet`,
@@ -2845,14 +2845,14 @@ Today there is no registry, no audit and no rule for `fable`, `inherit` or pinne
 - [ ] `AUTHORING.md` §2 has a rule for each of `fable`, `inherit` and pinned ids, and each rule cites
       its fact id. A rule the evidence could not settle says so, and defaults to "declare only with a
       justification".
-- [x] Under `scale: solo` with a fixture override, `foundry doctor` prints the override and the
+- [x] Under `scale: solo` with a fixture override, `emberdoor doctor` prints the override and the
       profile that set it, and still shows the adversarial class at `opus` with `xhigh`.
 - [x] `node scripts/validate-assets.mjs` exits 0.
 - [ ] Added by revision 2i (D48): the work-class table of `AUTHORING.md` §2 has a "planning" row;
       the planning, strategy and design agents declare it; `node scripts/validate-assets.mjs` exits
       0; `docs/proposals/m68-planning-row.md` is removed in the same change.
 
-**Progress (2026-11-30, branch wip/m68).** Done: `models.json` and `agent-classes.json`, `foundry models audit` (no `--json` `check-result.v1` shape, no `--diff`, no `scales.json` check, no `doctor` line), the validator warning, `AUTHORING.md` §2 rules (without fact ids). Not done: the five spike facts through `memory_write`, `model-change-evals.json`, the `scales.json` `models` block (M16 is not built), the fixtures for the last three. Unticked boxes are not met.
+**Progress (2026-11-30, branch wip/m68).** Done: `models.json` and `agent-classes.json`, `emberdoor models audit` (no `--json` `check-result.v1` shape, no `--diff`, no `scales.json` check, no `doctor` line), the validator warning, `AUTHORING.md` §2 rules (without fact ids). Not done: the five spike facts through `memory_write`, `model-change-evals.json`, the `scales.json` `models` block (M16 is not built), the fixtures for the last three. Unticked boxes are not met.
 
 **Progress (2026-11-30, branch wip/m16).** Done with M16: the `scales.json` `models` block, the `models audit` scales check (`--scales`; the adversarial-override fixture exits 1) and the `doctor` lines; the Fixtures and `doctor` boxes are ticked on tests in `scales.test.mjs` and `models.test.mjs`. Not done: the session-start override line (§4.12 invariant 2).
 
@@ -2866,10 +2866,10 @@ eval-before-change rule runs on) and M16 (`profiles/scales.json`).
 #### M69 · Measured token accounting and budgets · target `0.3.10`
 
 **Outcome.** By M69, a user can see what a session, an agent and a model actually consumed, kept
-apart from what Foundry estimated, and can set a budget that warns before a wave or workflow
+apart from what Emberdoor estimated, and can set a budget that warns before a wave or workflow
 overspends. This is measured in two ways:
 
-- figures printed by `foundry tokens` and `token_report` that carry an `estimated` or `measured`
+- figures printed by `emberdoor tokens` and `token_report` that carry an `estimated` or `measured`
   label move from **0% to 100%**;
 - event kinds that record usage or the model that ran move from **0 to 2** (`usage`,
   `model_switch`).
@@ -2891,11 +2891,11 @@ Only the boxes marked **(source path)** below are skipped on that path. The spik
 **Scope:**
 
 - The spike (§4.12, questions 6–10).
-- A standard-library usage adapter, `plugins/foundry-core/lib/usage.mjs` **(new)**, for the source
+- A standard-library usage adapter, `plugins/emberdoor-core/lib/usage.mjs` **(new)**, for the source
   the spike confirms. If no source is confirmed, M69 ships the labels, the budgets in `warn` mode and
   the `model_switch` event, and states in `CHANGELOG.md` that measured usage is unavailable and why.
 - The `usage` and `model_switch` event kinds, written through a key allowlist.
-- The `estimated` and `measured` labels in `foundry tokens` and `token_report`, and the cache-read
+- The `estimated` and `measured` labels in `emberdoor tokens` and `token_report`, and the cache-read
   ratio.
 - A record-only `PostModelSwitch` hook, with the cache-invalidation notice conditional on spike
   question 8.
@@ -2908,10 +2908,10 @@ Only the boxes marked **(source path)** below are skipped on that path. The spik
 
 - [ ] The five spike answers are recorded as `constraint` facts through `memory_write`, each with its
       source.
-- [x] With no measured source configured, `foundry tokens` labels every figure `estimated` and prints
+- [x] With no measured source configured, `emberdoor tokens` labels every figure `estimated` and prints
       why, and every figure in the `token_report` response carries `"basis": "estimated"`. A test
       fails on any unlabelled figure.
-- [x] **(source path)** On a fixture source of the confirmed shape, `foundry tokens` prints per-session, per-agent and
+- [x] **(source path)** On a fixture source of the confirmed shape, `emberdoor tokens` prints per-session, per-agent and
       per-model counts labelled `measured`, and they equal the fixture totals exactly.
 - [x] **(source path)** A fixture source without cache counts prints the cache-read ratio as `could-not-measure`,
       never `0`.
@@ -2927,11 +2927,11 @@ Only the boxes marked **(source path)** below are skipped on that path. The spik
       message, and a test proves it is not accepted silently. If it found `stop` enforceable, a
       fixture wave over budget in `stop` mode is stopped, in interactive and in headless mode, and
       produces one ledger row.
-- [x] `node plugins/foundry-economics/skills/ai-spend-report/scripts/aggregate-events.mjs`, extended
+- [x] `node plugins/emberdoor-economics/skills/ai-spend-report/scripts/aggregate-events.mjs`, extended
       by this milestone if it does not yet read `usage` events, run on the fixture with no `pricing.json` prints `<<UNPRICED>>` on every cost
       line, never `0`. With a fixture `pricing.json` whose `asOf` is older than 90 days, it flags the
       date.
-- [x] If `usage.v1` was added, it lives in `plugins/foundry-core/schemas/`, has tests, and its §4.11
+- [x] If `usage.v1` was added, it lives in `plugins/emberdoor-core/schemas/`, has tests, and its §4.11
       row with the E9 evidence is in the same patch. If not, `CHANGELOG.md` says no contract was
       needed and why.
 - [x] `node --test 'plugins/*/test/*.test.mjs'` passes, and the kernel still has no runtime
@@ -2945,7 +2945,7 @@ registry, per-model figures show the model id exactly as the source reports it, 
 
 #### M70 · Connector catalogue · target `0.4.0`
 
-**Outcome.** By M70, a user can see which platform connectors Foundry knows about, which are
+**Outcome.** By M70, a user can see which platform connectors Emberdoor knows about, which are
 configured on their machine, what each one can read and what each one can change, and every consumer
 check keeps working without them. This is measured in two ways:
 
@@ -2962,12 +2962,12 @@ Today there is no catalogue, and `doctor` reports no connector by platform.
 
 - A research task first: the five questions of §4.13 for each requested connector, each answer with
   `source` and `checkedOn`, and each official or community claim checked by `evidence-verifier`.
-- `plugins/foundry-core/data/connectors.json` **(new; data)**, with the fields of §4.13 and the
+- `plugins/emberdoor-core/data/connectors.json` **(new; data)**, with the fields of §4.13 and the
   proposed rows marked `proposed`.
 - A cross-check against `outward-tools.json` (M17): every `outwardTools` name is gated, or the
   pattern list is extended.
 - The `doctor` connector section and the `connectors.map` key.
-- `plugins/foundry-core/scripts/check-connector-credentials.mjs` **(new)** for `.p8` files and JSON
+- `plugins/emberdoor-core/scripts/check-connector-credentials.mjs` **(new)** for `.p8` files and JSON
   key files, called by the `secret-hygiene` skill.
 - A `privacy-engineer` note on every entry with personal data.
 - The Tier 0 fallback convention for consumer checks.
@@ -2977,16 +2977,16 @@ Today there is no catalogue, and `doctor` reports no connector by platform.
 
 - [ ] Each of the four requested entries has every field filled, with `source` and `checkedOn`, or
       set to `unknown` with the sources searched, the search's `checkedOn` and the open question.
-      `node --test plugins/foundry-core/test/connectors.test.mjs` **(new)** fails on a missing
+      `node --test plugins/emberdoor-core/test/connectors.test.mjs` **(new)** fails on a missing
       `checkedOn`, on a value with no `source`, on an `unknown` with no `searched[]` list, and on a
       proposed entry counted as requested.
 - [ ] The same test runs every `outwardTools` name through the M17 `outward-tools.json` matcher and
       fails on any name that would not be gated. Every name that publishes a Play release, changes a
       staged rollout, submits an App Store review or releases a version is listed in `irreversible`.
-- [ ] `foundry doctor`, on a fixture MCP configuration with one mapped server, prints that connector
+- [ ] `emberdoor doctor`, on a fixture MCP configuration with one mapped server, prints that connector
       as `configured` and the other three as `absent`. With no readable MCP configuration it prints
       `could-not-measure`, not `absent`.
-- [ ] `node plugins/foundry-core/scripts/check-connector-credentials.mjs` **(new)**, which the
+- [ ] `node plugins/emberdoor-core/scripts/check-connector-credentials.mjs` **(new)**, which the
       `secret-hygiene` skill calls, exits 1 on a fixture repository that holds a `.p8` file or a JSON
       file with a `private_key` field, 0 on a clean fixture and 2 when the path cannot be read. Every
       `credentials` location in the catalogue is outside the repository.
@@ -3026,7 +3026,7 @@ Moving it early cost three things, and the scope below absorbs them:
   `global-baseline.json`, and the CRA controls of `eu.json`. When M55–M58 ship, their `std-*`
   controls link to these through `mapsTo` (§4.7). The flow-map test fails on any identifier no
   loaded pack contains, so the re-pointing cannot be skipped.
-- **The plugin.** M73 scaffolds `plugins/foundry-standards/` (`incubating`) through the
+- **The plugin.** M73 scaffolds `plugins/emberdoor-standards/` (`incubating`) through the
   `author-new-plugin` runbook. M55 then extends it.
 - **Two flows wait for later checks.** F07 (incident) records the postmortem now and gains the
   regime clocks when M39 ships, and the I9 corrective-action link when M72 ships. F08 (dependency
@@ -3046,7 +3046,7 @@ intake each leave the record the controls ask for. This is measured in two ways:
 
 **Scope:**
 
-- `plugins/foundry-standards/data/flows.json` **(new; data)** with rows F01–F08, and
+- `plugins/emberdoor-standards/data/flows.json` **(new; data)** with rows F01–F08, and
   `scripts/flow-map-check.mjs` **(new)** with the §4.14.4 state set.
 - For each flow, the mechanism of §4.14.3 that leaves its record, the control identifiers it serves
   from the packs loaded today, the owner and `repoObservable`.
@@ -3056,7 +3056,7 @@ intake each leave the record the controls ask for. This is measured in two ways:
 
 **Exit criteria:**
 
-- [ ] `node plugins/foundry-standards/scripts/flow-map-check.mjs --domain sdlc` exits 0 on the
+- [ ] `node plugins/emberdoor-standards/scripts/flow-map-check.mjs --domain sdlc` exits 0 on the
       fixture repository, with every F01–F08 row `evidence-complete` and at least one dated record.
 - [ ] The same command on this repository prints a measured state for each of F01–F08, and every
       `gap` it prints has an open issue (handed to `github-operator`).
@@ -3066,10 +3066,10 @@ intake each leave the record the controls ask for. This is measured in two ways:
 - [ ] With M39 and M29 not yet shipped, F07 and F08 report the missing part of their record as
       `undetermined`; a test asserts that neither reports `evidence-complete` from the partial
       record.
-- [ ] `node plugins/foundry-standards/scripts/evidence-index.mjs --period 2026-01-01..2026-12-31`
+- [ ] `node plugins/emberdoor-standards/scripts/evidence-index.mjs --period 2026-01-01..2026-12-31`
       lists, for each F03 control, every merged pull request in the period with its approval
       record; a test compares the count with a fixture forge export.
-- [ ] `foundry-standards` carries `metadata.foundry.status: incubating` and `defaultEnabled:
+- [ ] `emberdoor-standards` carries `metadata.emberdoor.status: incubating` and `defaultEnabled:
       false`, and `node scripts/validate-assets.mjs` exits 0.
 
 **Agents:** `compliance-engine`, `supply-chain-guardian`, `pipeline-engineer`, `release-engineer`,
@@ -3085,7 +3085,7 @@ intake each leave the record the controls ask for. This is measured in two ways:
 - [ ] The full CI matrix is green on `main` at the release commit.
 - [ ] `node scripts/validate-assets.mjs` exits 0, its tally matches every document (M02 gate), and
       every plugin has a status marker.
-- [ ] Every vertical's `foundry-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor).
+- [ ] Every vertical's `emberdoor-core` range reads the current minor (§2.4 command; it reads `^0.3.0` while the sequence is in `0.3.x`, and is rewritten at each minor).
 - [ ] `flow-analyst` has published the first measured cycle-time distribution over the Phase 1
       patches. Phase 2 estimates are stated as ranges derived from it, with a p80 value.
 - [ ] The risk register (§7) is re-scored with the `risk-review` skill, and its movement is stated.
@@ -3096,11 +3096,11 @@ intake each leave the record the controls ask for. This is measured in two ways:
 were renumbered on 2026-12-08 under the roll-over rule (§2.4, revision 2h), in the order they had; Track V patches
 (§5.13) are interleaved with them by ordinal, not by number.
 
-**Phase outcome.** By the Phase 2 gate, a company running on Foundry can check its own accounting (in IT,
+**Phase outcome.** By the Phase 2 gate, a company running on Emberdoor can check its own accounting (in IT,
 the EU, the UK and the US), finance, sales, marketing, social, support, HR, procurement, contracts,
 product, strategy and operations artefacts. Every check exits 0, 1 or 2 and is wired to the other
 departments it affects. This is measured by department plugins with a task catalogue and coverage
-greater than 0 moving from **1 (`foundry-business`) to 13**. Promotion to stable is a Track E
+greater than 0 moving from **1 (`emberdoor-business`) to 13**. Promotion to stable is a Track E
 matter.
 
 **Shared rules for every Phase 2 milestone:**
@@ -3110,7 +3110,7 @@ matter.
   agent comes last, and only if a catalogue task needs judgement that a check cannot give.
 - **Tiers.** Tier 0 checks ship first. Tier 1 and Tier 2 come only through M17.
 - **Glossary collisions get qualified names.** Research-03 §9 found three:
-  - "ledger" means the Foundry action ledger in 30 files, so accounting says **general ledger**;
+  - "ledger" means the Emberdoor action ledger in 30 files, so accounting says **general ledger**;
   - "pipeline" means CI/CD in 107 files, so sales says **sales pipeline**;
   - "ticket" means a tracker issue in 53 files, so support says **support ticket**.
 - **Practitioner review.** Every milestone opens a Track E row (E1) for review by someone who
@@ -3119,7 +3119,7 @@ matter.
 
 #### M66 · Agent office · target `0.4.2`
 
-**Revision 2i (D82, D90).** The statusline and the notifications live in both `foundry-office` and
+**Revision 2i (D82, D90).** The statusline and the notifications live in both `emberdoor-office` and
 the kernel CLI. A live overlay of agents on the project map is accepted: events record file paths,
 locally only, under the allowlist `privacy-engineer` defines. Nothing here is hosted (§9).
 
@@ -3131,12 +3131,12 @@ phase gate does not wait on it.
 **Decision D5 (maintainer, 2026-11-29).** M66 is both a faithful live monitor and a polished visual
 experience, and neither half may be traded for the other. It ships **both renderers at once over
 one shared event stream**. The delivery design comes from the tech-scout ADR
-(`.foundry/blackboard/office-scouting/tech-scout.json`, `adr.v1`, 2026-11-29). That ADR
+(`.emberdoor/blackboard/office-scouting/tech-scout.json`, `adr.v1`, 2026-11-29). That ADR
 scored a hooks + `node:http` + SSE page (option A) against a mod pane (option B). Its strongest
 counter-argument was that a mod alone needs no port and no process, and the maintainer answered by
 taking both.
 
-**Outcome.** By M66, a user who enables `foundry-office` can watch, beside the chat and in a
+**Outcome.** By M66, a user who enables `emberdoor-office` can watch, beside the chat and in a
 browser, from real hook data only:
 
 - **who** is working: each agent, in the room of its plugin;
@@ -3154,7 +3154,7 @@ event within the stated latency (exit criteria). Today there is no monitor at al
 from the GitHub licence API, and "License: TBD" in its README (tech-scout ADR). No rights are
 granted, so **ideas only** are taken: busy/waiting/idle status, subagents as helpers at the parent's
 desk, a demo mode with fake data, an Origin/Host-checked localhost API, and replay from timestamps.
-No code, sprites, palettes or layouts are used (`AUTHORING.md` §0.2). Unlike agent-office, Foundry
+No code, sprites, palettes or layouts are used (`AUTHORING.md` §0.2). Unlike agent-office, Emberdoor
 reads **documented hook fields**, not undocumented session files and transcripts. All art is
 **procedurally generated** from a seeded hash of `agent_type`, and no image asset ships.
 
@@ -3162,16 +3162,16 @@ reads **documented hook fields**, not undocumented session files and transcripts
 
 | Aspect | Decision |
 |---|---|
-| Hooks | async, exec-form, **record-only** hooks on `SessionStart`, `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUse`, `TaskCreated`, `TaskCompleted` and `Stop`. Each never returns a decision, always exits 0 with no stdout, and fails open. A validator rule **(new)** fails if any `foundry-office` hook emits `permissionDecision` or `decision`. |
+| Hooks | async, exec-form, **record-only** hooks on `SessionStart`, `SubagentStart`, `SubagentStop`, `PreToolUse`, `PostToolUse`, `TaskCreated`, `TaskCompleted` and `Stop`. Each never returns a decision, always exits 0 with no stdout, and fails open. A validator rule **(new)** fails if any `emberdoor-office` hook emits `permissionDecision` or `decision`. |
 | File | `${CLAUDE_PLUGIN_DATA}/events.jsonl`: one file for all sessions, outside the project tree, size-capped and rotated |
 | Fields (allowlist) | hook-stamped `ts`, `event`, `session_id`, `agent_id`, `agent_type`, `tool_name`, `tool_use_id`, `duration_ms`, `task_id` |
 | Never recorded | `tool_input`, tool output, `last_assistant_message`, `task_description`, prompts, file paths or contents |
 | Hygiene | a `SubagentStop` with an empty `agent_type` is dropped; `SubagentStart` is deduplicated on `agent_id` |
-| Format choice | **plugin-local and documented**, as `plugins/foundry-office/references/event-format.md` plus a JSON Schema in the plugin. It is not a kernel contract while incubating, because only this plugin produces and consumes it and the kernel's frozen surface (§2.1) should not grow for a viewer. If a second plugin ever consumes it, it moves to `plugins/foundry-core/schemas/office-event.v1.schema.json` as a new file, which `fact-0015` permits. |
+| Format choice | **plugin-local and documented**, as `plugins/emberdoor-office/references/event-format.md` plus a JSON Schema in the plugin. It is not a kernel contract while incubating, because only this plugin produces and consumes it and the kernel's frozen surface (§2.1) should not grow for a viewer. If a second plugin ever consumes it, it moves to `plugins/emberdoor-core/schemas/office-event.v1.schema.json` as a new file, which `fact-0015` permits. |
 
 **2. Browser renderer.**
 
-- A `/foundry-office:office` command starts `bin/office.mjs`: a `node:http` server bound to
+- A `/emberdoor-office:office` command starts `bin/office.mjs`: a `node:http` server bound to
   **127.0.0.1 only**. It checks `Origin` and `Host`, requires a per-run token in the printed
   URL, and pushes events over **Server-Sent Events**.
 - The page is one canvas with original procedural sprites, using system fonts only. It makes no
@@ -3215,7 +3215,7 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       in `events.jsonl` and that every recorded key is in the allowlist.
 - [ ] **Opt-in, and clean removal.** With the plugin not enabled, no hook runs and no file is
       written. The plugin never edits `~/.claude/settings.json`. Disabling or uninstalling it
-      leaves no hook registered, no process running and no event file. `foundry uninstall` (M06)
+      leaves no hook registered, no process running and no event file. `emberdoor uninstall` (M06)
       lists and removes the event file, and a test proves all of this.
 - [ ] **Fidelity.** Replaying at least three recorded fixture sessions (one with a blocked agent,
       one with a `handoff.v2` chain, one with parallel agents across plugins) matches the ground
@@ -3237,12 +3237,12 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       `measured`; memory and handoff state; what is installed and whether it is intact; replay of
       a past session and export of a redacted snapshot (REQ-ECCP-020 to -024).
 - [ ] Added by revision 2e: the user is told when an agent needs them, and an optional statusline
-      exists; whether these live in `foundry-office` or in the kernel CLI was open and is decided: in both (D82, revision 2i)
+      exists; whether these live in `emberdoor-office` or in the kernel CLI was open and is decided: in both (D82, revision 2i)
       (REQ-ECCP-025, REQ-ECCP-026).
 - [ ] Added by revision 2e: a visual companion for design decisions reuses the office's local
       server, binds to loopback only and fetches nothing from outside (REQ-SP-029, Q32, closed by D59).
 - [ ] Added by revision 2i (D82, D90): the statusline and the notifications are served by the kernel
-      CLI and by `foundry-office` from one event stream; the project map shows agents on files live,
+      CLI and by `emberdoor-office` from one event stream; the project map shows agents on files live,
       from events that record file paths locally only, under the allowlist `privacy-engineer`
       defines.
 - [ ] Added by revision 2p (D140): **one format for three readers**, the page, the pane and the application (M171, M177). Before the recorder is
@@ -3256,7 +3256,7 @@ harness), `privacy-engineer` (read-only, the field allowlist), `appsec-reviewer`
 and mod), `agent-architect` (hook design), `tech-scout` (owner of the ADR).
 
 **Depends on:** M04 (the matrix used to measure latency and overhead), M06 (clean removal through
-`foundry uninstall`), M07 (`doctor` reporting) and the Phase 1 gate. It is not a dependency of
+`emberdoor uninstall`), M07 (`doctor` reporting) and the Phase 1 gate. It is not a dependency of
 anything.
 
 **Added by revision 2e** (current work since D39, revision 2f; until then it waited for the Track V gate). M66 stays record-only, local-only (127.0.0.1 and an
@@ -3273,7 +3273,7 @@ bookkeeping subset of research-03 §3.1c.
 
 **Scope:**
 
-- Scaffold `plugins/foundry-accounting/` (`incubating`).
+- Scaffold `plugins/emberdoor-accounting/` (`incubating`).
 - Checks on CSV or JSON exports. Every tolerance comes from config:
   - the journal balances: debits equal credits per entry;
   - the trial balance ties out;
@@ -3293,9 +3293,9 @@ or M20 has read the official source.
 **Exit criteria:**
 
 - [ ] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
-- [ ] `node scripts/task-coverage.mjs foundry-accounting` > 0, and every uncovered task has a
+- [ ] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
       reason.
-- [ ] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/foundry-accounting/scripts` finds no rate
+- [ ] `grep -rnE '\b(0\.[0-9]+|[0-9]+%)\b' plugins/emberdoor-accounting/scripts` finds no rate
       literal. Any hit must sit in a test fixture, or be marked as a tolerance read from config.
 
 **Agents:** `domain-modeler`, `requirements-analyst`, `test-strategist`, `cost-engineer` (consumer
@@ -3427,11 +3427,11 @@ not one state was researched.
 #### M23 · Finance and controlling · target `0.4.8`
 
 **Outcome.** By M23, a controller can reconcile the general ledger against the budget, and see
-accruals and cut-off issues, without leaving `foundry-economics`. This is measured by the two gaps
+accruals and cut-off issues, without leaving `emberdoor-economics`. This is measured by the two gaps
 in research-03 §3.2 moving from **2 to 0**: the missing accrual logic, and the missing
 ledger-to-budget reconciliation.
 
-**Scope:** `foundry-economics` gains:
+**Scope:** `emberdoor-economics` gains:
 
 - `scripts/reconcile-ledger-budget.mjs`;
 - an accrual and cut-off check;
@@ -3458,7 +3458,7 @@ COSO and treasury practice are listed as "not yet researched".
 and support with nothing lost. This is measured by the pipeline checks in research-03 §3.5c moving
 from **0 to 5**.
 
-**Scope.** Scaffold `plugins/foundry-sales/` (`incubating`). It holds these checks:
+**Scope.** Scaffold `plugins/emberdoor-sales/` (`incubating`). It holds these checks:
 
 - stage within the allowed set;
 - an open deal has an owner and a close date that is not in the past;
@@ -3495,7 +3495,7 @@ Also in scope:
 consent basis for every mailing segment it sends to in the EU. This is measured by the research-03
 §3.3c checks moving from **0 to 5**.
 
-**Scope.** Scaffold `plugins/foundry-marketing/` (`incubating`). It holds these checks:
+**Scope.** Scaffold `plugins/emberdoor-marketing/` (`incubating`). It holds these checks:
 
 - every campaign link carries `utm_source`, `utm_medium` and `utm_campaign`;
 - tag values are case-normalised, with a warning when two values differ only by case. GA4 treats
@@ -3507,7 +3507,7 @@ consent basis for every mailing segment it sends to in the EU. This is measured 
 Also in scope:
 
 - the SEO lint on built HTML (title, meta description, canonical, robots, sitemap). The overlap with
-  `foundry-growth/…/site-discoverability.md` is resolved first: one owner, one implementation;
+  `emberdoor-growth/…/site-discoverability.md` is resolved first: one owner, one implementation;
 - EU pack controls for ePrivacy Art. 13 (prior consent; the soft opt-in with an objection right at
   every message; C-24, `high`) and UCPD Annex I point 11 (advertorials; C-23, `high`), carried
   through M30's migration of the legal packs. Influencer rules (AGCOM) and attribution standards
@@ -3521,7 +3521,7 @@ Also in scope:
 **Exit criteria:**
 
 - [ ] Each check has exit 0, 1 and 2 fixtures.
-- [ ] `grep -rn 'utm_' plugins/foundry-growth plugins/foundry-marketing` shows one implementation.
+- [ ] `grep -rn 'utm_' plugins/emberdoor-growth plugins/emberdoor-marketing` shows one implementation.
 - [ ] A segment with `markets.eu` and no consent basis exits 1.
 - [ ] Added by revision 2e: campaign and channel performance from exports; a tracking plan as
       data; built-site structure checks (REQ-K410B-015, -016, -017).
@@ -3559,7 +3559,7 @@ from **0 to 5**, with publishing routed through Tier 2 only.
 - **Opens with a research task** on platform rules and on disclosure of paid partnerships. Both are
   "not yet researched". Platform rules are read at runtime: `launch-strategist` already holds that
   rule.
-- `foundry-marketing` gains checks on `content-calendar.csv`:
+- `emberdoor-marketing` gains checks on `content-calendar.csv`:
   - every row has date, channel, owner, status and an asset link;
   - no past-dated row is still `scheduled`;
   - no two posts collide on the same channel and slot;
@@ -3587,7 +3587,7 @@ business calendar. A help article that states a price or a policy must cite the 
 version it came from. This is measured by support statements that cite a source moving from
 **unmeasured to 100%** of fixture macros, and by SLA computation moving from **none to calendar-aware**.
 
-**Scope.** Scaffold `plugins/foundry-support/` (`incubating`):
+**Scope.** Scaffold `plugins/emberdoor-support/` (`incubating`):
 
 - the SLA calculator, which uses the M10 business calendar;
 - the policy-statement provenance check. *Moffatt v Air Canada* reportedly held a company liable
@@ -3618,7 +3618,7 @@ version it came from. This is measured by support statements that cite a source 
 screening is flagged to the compliance engine before use. This is measured by the research-03 §3.7c
 checks moving from **0 to 3**.
 
-**Scope.** Scaffold `plugins/foundry-people/` (`incubating`). It holds:
+**Scope.** Scaffold `plugins/emberdoor-people/` (`incubating`). It holds:
 
 - a check that a job ad carries pay information when `markets.eu`. Pay Transparency Directive
   2023/970 Art. 5 (C-18, `high`); national transposition status is "not yet researched";
@@ -3632,7 +3632,7 @@ Payroll is out of scope (§9). `it-worker-monitoring` stays in the IT legal pack
 **Exit criteria:**
 
 - [ ] Each check has fixtures for exit 0, 1 and 2.
-- [ ] A ranking prompt fixture produces a `signal.v1` addressed to `foundry-legal`, never a ruling.
+- [ ] A ranking prompt fixture produces a `signal.v1` addressed to `emberdoor-legal`, never a ruling.
 - [ ] Added by revision 2e: access review campaigns, with every period a required user input and
       never a built-in value, and a pay band register (REQ-K410B-027, -032).
 
@@ -3649,10 +3649,10 @@ Payroll is out of scope (§9). `it-worker-monitoring` stays in the IT legal pack
 notice period. No renewal passes unseen. This is measured by vendor rows checked moving from
 **0** to the whole `vendors.csv`, with a renewal sweep in place.
 
-**Scope.** Scaffold `plugins/foundry-procurement/` (`incubating`). It holds:
+**Scope.** Scaffold `plugins/emberdoor-procurement/` (`incubating`). It holds:
 
 - the `vendors.csv` check;
-- a renewal and notice sweep, the same shape as `foundry-business/scripts/review-due.mjs`;
+- a renewal and notice sweep, the same shape as `emberdoor-business/scripts/review-due.mjs`;
 - a cross-check that every sub-processor named in the privacy documents has a DPA row;
 - DORA Art. 28(3) register fields when `org.financial-entity` (C-19, `high`). These apply to
   financial entities only (decay check "scope creep").
@@ -3683,7 +3683,7 @@ measured by binding EU business instruments missing from `eu.json` (research-03 
 
 **Scope:**
 
-- `foundry-legal` gains a contract-register and obligation-register check, with a renewal sweep.
+- `emberdoor-legal` gains a contract-register and obligation-register check, with a renewal sweep.
 - The packs are migrated to `pack.v2`. No IDs are renamed.
 - New EU controls, each with `unverifiedCitation` where applicable:
   - VAT Art. 226 and ViDA (a pointer to M19);
@@ -3713,7 +3713,7 @@ measured by binding EU business instruments missing from `eu.json` (research-03 
 requirements trace to that list. This is measured by product requirements with a "touches" list
 moving from **0** to every `requirement.v1` emitted by `write-requirements`.
 
-**Scope:** `foundry-pmo`. `write-requirements` and `roadmap` emit a `change-impact.v1` manifest for
+**Scope:** `emberdoor-pmo`. `write-requirements` and `roadmap` emit a `change-impact.v1` manifest for
 any requirement that touches pricing, data, markets or policy, and `groom-backlog` rejects an item
 that touches pricing without one.
 
@@ -3737,7 +3737,7 @@ that touches pricing without one.
 baseline, a target, a date, an owner and a measurement source. This is measured by the research-03
 §3.12c checks moving from **0 to 5**.
 
-**Scope.** `foundry-business` gains `scripts/okr-lint.mjs`, which checks:
+**Scope.** `emberdoor-business` gains `scripts/okr-lint.mjs`, which checks:
 
 - KR fields;
 - the measurement command, following the `decision-steward` pattern;
@@ -3766,8 +3766,8 @@ yet researched".
 
 #### M33 · Business operations · target `0.5.7`
 
-**Outcome.** By M33, Foundry has evidence-backed scope for business operations, and either ships a
-process/SOP register check in `foundry-business` or records why not. This is measured by the
+**Outcome.** By M33, Emberdoor has evidence-backed scope for business operations, and either ships a
+process/SOP register check in `emberdoor-business` or records why not. This is measured by the
 research status of research-03 §3.10 moving from **"not yet researched"** to a brief with at least
 5 of 7 sweep angles.
 
@@ -3775,9 +3775,9 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
 
 - `domain-researcher` brief: ISO 9001 and 22301 at organisation level, SOP practice, process
   ownership.
-- `fleet-architect` then decides the home, with the default `foundry-business`. The process
+- `fleet-architect` then decides the home, with the default `emberdoor-business`. The process
   register reuses `review-due.mjs`.
-- A Foundry runbook (T2) **is** an SOP. The overlap with `.foundry/runbooks/` is resolved here, so
+- An Emberdoor runbook (T2) **is** an SOP. The overlap with `.emberdoor/runbooks/` is resolved here, so
   that a fifth memory tier is never invented (`AUTHORING.md` §3).
 
 **Exit criteria:**
@@ -3803,7 +3803,7 @@ research status of research-03 §3.10 moving from **"not yet researched"** to a 
       support macros have all changed, or carry dated waivers (§6, row 1).
 - [ ] No check in any Phase 2 plugin ships a rate, threshold or deadline literal. A validator rule
       **(new)** enforces this.
-- [ ] Every vertical's `foundry-core` range reads the current minor.
+- [ ] Every vertical's `emberdoor-core` range reads the current minor.
 - [ ] Each Phase 2 plugin has an open Track E practitioner-review row.
 
 ### 5.5 Phase 3: Security and infrastructure
@@ -3858,11 +3858,11 @@ with no override path, moving from **0 to 6**.
   - a hostname not listed literally;
   - an unextractable target;
   - the same command wrapped in `sh -c`, `wsl` or `docker run`.
-- [ ] A test proves that an unexpired `.foundry/overrides.json` entry naming the gate changes
+- [ ] A test proves that an unexpired `.emberdoor/overrides.json` entry naming the gate changes
       nothing, and that `enforcement: warn` and `enforcement: off` change nothing.
 - [ ] D1 tests: `engagementGate.disabled: true` with an empty or missing `reason` still denies;
       with a reason it allows, and **each** offensive-category run writes one audit row carrying
-      the reason; `foundry doctor` prints the disabled line with the run count; `session-start`
+      the reason; `emberdoor doctor` prints the disabled line with the run count; `session-start`
       announces it.
 - [ ] A test proves that a documentation heredoc naming a tool is **not** denied (command position
       only).
@@ -3881,7 +3881,7 @@ Legal sufficiency of a Rules of Engagement is for a lawyer.
 and report findings with a citable command trail. This is measured by the NIST SP 800-115 Appendix B
 ROE fields that the authoring skill produces and validates moving from **0 to all** (C04, `high`).
 
-**Scope.** Scaffold `plugins/foundry-security/` (`incubating`). It holds:
+**Scope.** Scaffold `plugins/emberdoor-security/` (`incubating`). It holds:
 
 - an ROE-authoring skill that emits `engagement.v1`. Its fields cover scope, hours, halting
   criteria, the exclude list, third-party notices and data handling;
@@ -4028,7 +4028,7 @@ steps detected in runbooks moving from **0** to all fixture cases.
 reports the **effective** configuration, not the intended one. This is measured by research-02
 failure modes FM1–FM4 detected on fixtures moving from **0 to 4**.
 
-**Scope.** Scaffold `plugins/foundry-infra/` (`incubating`). It holds:
+**Scope.** Scaffold `plugins/emberdoor-infra/` (`incubating`). It holds:
 
 - **A1, the sshd effective config.** It applies first-value-wins with drop-ins, and prefers a saved
   `sshd -T` output when present (C15, `high`; C16, `low`).
@@ -4058,7 +4058,7 @@ checks never require it.
 project-owned baseline, and catch deprecated LAPS. This is measured by Windows hardening checks from
 exports moving from **0 to 3**.
 
-**Scope.** `foundry-infra`:
+**Scope.** `emberdoor-infra`:
 
 - **A4.** The `secedit /export` `.inf` and `auditpol /backup` CSV (C22 and C23, `high`) are parsed
   by M10 and diffed against a project-owned policy file.
@@ -4089,7 +4089,7 @@ existing `provision-environment` skill covers Terraform/OpenTofu environments on
 
 - A `cloud-init` user-data template, linted by A1, A2 and A3 before use.
 - The ordering rule: allow the real sshd port first, then default-deny (FM3).
-- A cross-link to `foundry-ops:provision-environment` for anything multi-host.
+- A cross-link to `emberdoor-ops:provision-environment` for anything multi-host.
 
 **Exit criteria:**
 
@@ -4136,20 +4136,20 @@ It links to NIS2 Art. 21(2)(c) and DORA Art. 12 controls.
 #### Phase 3 gate
 
 - [ ] M34–M43 are released.
-- [ ] `foundry-security` and `foundry-infra` are marked `incubating`, with `tasks.json` coverage
+- [ ] `emberdoor-security` and `emberdoor-infra` are marked `incubating`, with `tasks.json` coverage
       > 0.
 - [ ] An **adversarial bypass review** of `guard-engagement.mjs` by `appsec-reviewer` finds no
       open bypass. Each attempt and its result are listed in the release notes.
 - [ ] Every offensive-category command in the data file is matched in fixtures on all three
       operating systems.
-- [ ] Every vertical's `foundry-core` range reads the current minor.
+- [ ] Every vertical's `emberdoor-core` range reads the current minor.
 
 ### 5.6 Phase 4: Stacks and mobile
 
 **Current work since D39 (revision 2f).** *Superseded: "starts only after the Track V gate passes" (D24, revision 2d).* The consulting-department requirements that extend this phase's milestones are in the department milestones of §5.15 (revision 2g, D38), each of which names the milestone here that it extends.
 
 **Phase outcome.** By the Phase 4 gate, a team on any of the eleven named stacks gets the following from
-Foundry:
+Emberdoor:
 
 - version-aware checks that read the project's own version before judging a configuration;
 - runtime and platform clocks taken from dated data;
@@ -4173,11 +4173,11 @@ from **9 to ≥ 20**, and `verifiedOn` moving from `null` to a CI-recorded date.
 
 **Scope:**
 
-- `plugins/foundry-dev/references/stack-versions.json` gains entries for React, Next.js, React
+- `plugins/emberdoor-dev/references/stack-versions.json` gains entries for React, Next.js, React
   Native, Flutter/Dart, Go, .NET, Python, Kotlin, Gradle, Android (AGP, targetSdk) and iOS (Xcode,
   deployment target).
 - A scheduled CI job refreshes the upstream data and records `verifiedOn`.
-- `foundry eol check` (`foundry-core`) compares a project's declared runtime against the table. The dated facts
+- `emberdoor eol check` (`emberdoor-core`) compares a project's declared runtime against the table. The dated facts
   seeded from research-01:
   - Node 20 EOL 2026-04-30 (B4, `high`);
   - .NET 8 and 9 end of support 2026-11-10 (B7, `high`);
@@ -4187,7 +4187,7 @@ from **9 to ≥ 20**, and `verifiedOn` moving from `null` to a CI-recorded date.
 
 **Exit criteria:**
 
-- [ ] `node -p "require('./plugins/foundry-dev/references/stack-versions.json').verifiedOn"` is
+- [ ] `node -p "require('./plugins/emberdoor-dev/references/stack-versions.json').verifiedOn"` is
       a date.
 - [x] A `requires-python = ">=3.10"` fixture reports EOL.
 - [x] A missing upstream snapshot exits 2.
@@ -4204,7 +4204,7 @@ modes before merge. This is measured by research-01 CW checks shipped moving fro
 
 **Scope:**
 
-- `foundry-dev` gains the CW1–CW11 and CW19–CW22 checks. They cover:
+- `emberdoor-dev` gains the CW1–CW11 and CW19–CW22 checks. They cover:
   - authorization placed only in Proxy or middleware;
   - Server Actions as public endpoints (heuristic, review only);
   - `NEXT_PUBLIC_` secrets;
@@ -4212,8 +4212,8 @@ modes before merge. This is measured by research-01 CW checks shipped moving fro
   - the self-hosted Server Action key.
 
   Each is verified against research-01 W1–W13 before shipping.
-- A React/Next agent (incubating inside `foundry-dev`).
-- `foundry-ops` gains a pipeline template.
+- A React/Next agent (incubating inside `emberdoor-dev`).
+- `emberdoor-ops` gains a pipeline template.
 - `frontend-performance-engineer` and `perf-budget` are widened beyond Angular, or their scope is
   stated.
 
@@ -4301,7 +4301,7 @@ and build checks. This is measured by JVM frameworks covered moving from **1 (Sp
 - **Opens with a research task**, because B14 is "not researched".
 - Then C10, C11 and C20 (`maven.compiler.release`, Gradle toolchains; B11 and B12, `medium`).
 - Version-dependent concurrency advice (JEP 444 and JEP 491; B9 and B10, `high`).
-- The Oracle JDK licensing pointer to `foundry-legal`. Oracle JDK 21 updates are under the OTN
+- The Oracle JDK licensing pointer to `emberdoor-legal`. Oracle JDK 21 updates are under the OTN
   licence from 2026-10-20 (B13). That is `high` on what the page says; legal applicability is not
   assessed.
 - `spring-engineer.md:270` stops excluding Kotlin, or names the new owner.
@@ -4343,7 +4343,7 @@ a pipeline template and Trusted Publishing. This is measured by research-01 G12'
 **Outcome.** By M51, an Android team catches target-API, manifest and network-security failures that
 would block Play or ship an insecure build. This is measured by K-A1–K-A10 moving from **0 to 10**.
 
-**Scope.** Scaffold `plugins/foundry-mobile/` (`incubating`). It holds:
+**Scope.** Scaffold `plugins/emberdoor-mobile/` (`incubating`). It holds:
 
 - **K-A1, target SDK.** The deadline lives in a dated table: Play requires API 36 for new apps and
   updates since 2026-08-31 (M-01, `high`). Expressions such as `flutter.targetSdkVersion`, version
@@ -4376,7 +4376,7 @@ mobile agent.
 
 **Outcome.** By M52, an iOS team catches ATS, export-compliance, privacy-manifest, purpose-string,
 deployment-target and Xcode-floor issues before upload. This is measured by K-I1–K-I6 moving from
-**0 to 6**, plus a macOS signing lane in `foundry-ops`.
+**0 to 6**, plus a macOS signing lane in `emberdoor-ops`.
 
 **Scope:**
 
@@ -4385,7 +4385,7 @@ deployment-target and Xcode-floor issues before upload. This is measured by K-I1
 - The Xcode floor comes from a dated table: uploads must use Xcode 26+ since 2026-04-28 (M-06,
   `high`).
 - A present `PrivacyInfo.xcprivacy` is not proof of compliance (FM 3).
-- The macOS CI cost is a signal to `foundry-economics`. The price is `[UNVERIFIED]`.
+- The macOS CI cost is a signal to `emberdoor-economics`. The price is `[UNVERIFIED]`.
 
 **Also in scope:** the App Store Connect connector from the M70 catalogue (§4.13), read-only, for
 build processing and export-compliance state. Without it the K-I checks run at Tier 0 and say so.
@@ -4434,8 +4434,8 @@ assume a rollback detected moving from **0** to all fixtures.
 - K-X2, account-deletion presence. It is a review flag and never passes by absence.
 - `deploy-strategy` learns that Play staged rollout has no rollback: the documented remedy is a new
   release (M-50, `high`).
-- Signals: the store listing goes to `foundry-growth` and `foundry-marketing`; DSA trader status,
-  export compliance and privacy forms go to `foundry-legal`.
+- Signals: the store listing goes to `emberdoor-growth` and `emberdoor-marketing`; DSA trader status,
+  export compliance and privacy forms go to `emberdoor-legal`.
 
 **Also in scope:** the Google Play Console and App Store Connect connectors from the M70 catalogue
 (§4.13). Their reads feed K-X1 against the live listing. Publishing a Play release, changing a
@@ -4455,12 +4455,12 @@ other than the preparer. A release plan never relies on a connector being presen
 #### Phase 4 gate
 
 - [ ] M44–M54 are released.
-- [ ] `foundry-mobile` is marked `incubating`, with coverage > 0.
-- [ ] `foundry-dev`'s new agents are marked incubating, in their frontmatter or their catalogue.
+- [ ] `emberdoor-mobile` is marked `incubating`, with coverage > 0.
+- [ ] `emberdoor-dev`'s new agents are marked incubating, in their frontmatter or their catalogue.
 - [ ] Every stack in §1 has at least one check, a pipeline template and a lifecycle entry.
-- [ ] Re-test R13 (the size of `foundry-dev`): record the agent count and owner overlap, and decide
+- [ ] Re-test R13 (the size of `emberdoor-dev`): record the agent count and owner overlap, and decide
       whether to split.
-- [ ] Every vertical's `foundry-core` range reads the current minor.
+- [ ] Every vertical's `emberdoor-core` range reads the current minor.
 
 ### 5.7 Phase 5: Standards
 
@@ -4494,10 +4494,10 @@ partially covered** (this phase's baseline) to every catalogue row that meets th
 #### M55 · Secure development standards · target `0.7.7`
 
 **Outcome.** By M55, a team that adopts NIST SSDF, ASVS, SAMM or CIS gets the strongest-fitting
-repository checks Foundry can run. This is measured by research-04 §6.3 deterministic checks
+repository checks Emberdoor can run. This is measured by research-04 §6.3 deterministic checks
 shipped moving from **0 to ≥ 10**.
 
-**Scope.** Scaffold `plugins/foundry-standards/` (`incubating`) with the `adopts.*` facts. The
+**Scope.** Scaffold `plugins/emberdoor-standards/` (`incubating`) with the `adopts.*` facts. The
 `std-secdev` pack covers:
 
 - SSDF v1.1. v1.2 is a draft and is `watch`ed (R-SSDF, `medium`).
@@ -4529,7 +4529,7 @@ The checks:
 
 **Depends on:** M12.
 
-*Revision 2c-a:* if M73 has shipped, `plugins/foundry-standards/` already exists (D17). M55 then
+*Revision 2c-a:* if M73 has shipped, `plugins/emberdoor-standards/` already exists (D17). M55 then
 adds the `adopts.*` facts and the `std-secdev` pack to it, and its controls link to the `gbl-*`
 identifiers M73's flows cite through `mapsTo`.
 
@@ -4727,7 +4727,7 @@ others are placed in Phase 5, after M62, for three reasons:
 - **Code-side flows first.** M73 (code) comes before M75–M79 (operations and business), now by a
   whole phase, because
   its evidence is `repoObservable: full` or `partial` (research-04 found SSDF the strongest fit for
-  repository checks), and because Foundry's own repository is a real test bed. Business-flow
+  repository checks), and because Emberdoor's own repository is a real test bed. Business-flow
   evidence is mostly `partial` or `none` and rests on desk research that still awaits practitioner
   review (R11). Under the rule in §5.1, M71 may ship as soon as M55 has and M72 as soon as M59 has,
   before the remaining Phase 5 siblings.
@@ -4738,9 +4738,9 @@ practitioner row) and the §4.14 rules (no standard text beyond the D20 quotatio
 
 #### M71 · Standards catalogue · target `0.8.4`
 
-**Outcome.** By M71, a user can see every standard Foundry knows of, in every domain, with what
+**Outcome.** By M71, a user can see every standard Emberdoor knows of, in every domain, with what
 kind of document it is, whether anyone can certify against it, its edition as read on the
-publisher's page, and what Foundry does with it. This is measured in two ways:
+publisher's page, and what Emberdoor does with it. This is measured in two ways:
 
 - domains of §4.14.5 with at least one researched catalogue row move from **0 of 25 to 25 of 25**.
   "Researched" means the §4.14.1 rule: `source` and `checkedOn`, or `unknown` with `searched[]`;
@@ -4756,10 +4756,10 @@ certified.
 - A research task first, by `domain-researcher`, one row at a time, through committee.iso.org for
   ISO (www.iso.org returns HTTP 403 to automated clients) and through each publisher's own page
   otherwise. Every `certifiable` value is checked by `evidence-verifier`.
-- `plugins/foundry-standards/data/standards-catalogue.json` **(new; data)** with the §4.14.1 fields,
+- `plugins/emberdoor-standards/data/standards-catalogue.json` **(new; data)** with the §4.14.1 fields,
   seeded from §4.14.5 and from the M55–M62 packs.
-- `plugins/foundry-standards/scripts/catalogue-lint.mjs` **(new)**, exits 0, 1 and 2.
-- `node plugins/foundry-standards/scripts/standards-list.mjs [--domain <d>] [--adopted]`
+- `plugins/emberdoor-standards/scripts/catalogue-lint.mjs` **(new)**, exits 0, 1 and 2.
+- `node plugins/emberdoor-standards/scripts/standards-list.mjs [--domain <d>] [--adopted]`
   **(new; a plugin script, not a kernel subcommand)**: every row, with `pack: none` rows printed as
   "catalogued, no checks".
 - A **standards-text policy** ADR, written with `licence-analyst` before any row is added, that
@@ -4769,14 +4769,14 @@ certified.
 
 **Exit criteria:**
 
-- [ ] `node --test plugins/foundry-standards/test/catalogue.test.mjs` **(new)** fails on: an
+- [ ] `node --test plugins/emberdoor-standards/test/catalogue.test.mjs` **(new)** fails on: an
       `edition` with no `source` or `checkedOn`; an `unknown` with no `searched[]`; a `class` or
       `certifiable` outside the §4.14.1 vocabularies; a `law` row with a `pack` value (law belongs to
-      `foundry-legal`); a `legalLinks[]` entry that resolves to no control in a loaded
-      `foundry-legal` pack (D21); a `guidance` row whose shipped pack holds a control that is not
+      `emberdoor-legal`); a `legalLinks[]` entry that resolves to no control in a loaded
+      `emberdoor-legal` pack (D21); a `guidance` row whose shipped pack holds a control that is not
       `normative: guidance`.
 - [ ] The same test fails when any M55–M62 pack's `edition` differs from its catalogue row.
-- [ ] `node plugins/foundry-standards/scripts/catalogue-lint.mjs` exits 0 on the shipped
+- [ ] `node plugins/emberdoor-standards/scripts/catalogue-lint.mjs` exits 0 on the shipped
       catalogue; 1 on a fixture with a quotation over 25 words, a second quotation in one row, an
       11th quotation from one standard, or a quotation without attribution; and 2 when the file
       is missing or unparseable.
@@ -4790,7 +4790,7 @@ certified.
 **Agents:** `domain-researcher`, `evidence-verifier` (read-only), `licence-analyst` (read-only),
 `compliance-engine` (consumer review).
 
-**Depends on:** M55 (the `foundry-standards` scaffold and `adopts.*` facts) and M12.
+**Depends on:** M55 (the `emberdoor-standards` scaffold and `adopts.*` facts) and M12.
 
 **Added by revision 2e** (current work since D39, revision 2f; until then it waited for the Track V gate). Its box is in the exit criteria above.
 
@@ -4808,18 +4808,18 @@ and each adopted standard reads its evidence from them. This is measured in two 
 
 **Scope:**
 
-- `plugins/foundry-standards/scripts/ims-check.mjs` **(new)** with one sub-check per element I1–I9,
+- `plugins/emberdoor-standards/scripts/ims-check.mjs` **(new)** with one sub-check per element I1–I9,
   each writing `check-result.v1`.
-- The directory `.foundry/ims/` **(new, D19; tracked in git)** and the files of §4.14.2:
+- The directory `.emberdoor/ims/` **(new, D19; tracked in git)** and the files of §4.14.2:
   `ims.json`, `competence.csv`, `audit-programme.json`, the management-review template. A test
-  asserts `foundry init` never adds `.foundry/ims/` to `.gitignore`.
+  asserts `emberdoor init` never adds `.emberdoor/ims/` to `.gitignore`.
 - Reuse, never re-implement: `review-due.mjs` (I2, I5), `okr-lint.mjs` from M32 (I4), the `risk.v1`
-  lint from M59 (I3), `foundry-compliance-sweep` (I7), `tracker-operator` and the `postmortem`
+  lint from M59 (I3), `emberdoor-compliance-sweep` (I7), `tracker-operator` and the `postmortem`
   skill (I9), `memory_write` for management-review decisions (I8). The M33 decision on where the
   process register lives is followed, not reopened.
-- A `foundry-standards:ims-setup` skill that writes the skeleton files for the adopted standards and
+- An `emberdoor-standards:ims-setup` skill that writes the skeleton files for the adopted standards and
   runs `ims-check.mjs` once.
-- An `ims` runbook (T2): how to hold a management review and an internal audit with Foundry.
+- An `ims` runbook (T2): how to hold a management review and an internal audit with Emberdoor.
 
 **Exit criteria:**
 
@@ -4832,7 +4832,7 @@ and each adopted standard reads its evidence from them. This is measured in two 
 - [ ] A competence row whose evidence lives outside the repository reports `undetermined` with an
       `ask:`, never `pass`.
 - [ ] The human-readable report of `ims-check.mjs` never states "compliant" or "certified" as
-      Foundry's conclusion. A test greps the fixtures' report text, excluding quoted user text and
+      Emberdoor's conclusion. A test greps the fixtures' report text, excluding quoted user text and
       the `status` values of `compliance-check.v1` records passed through from the I7 sweep.
 
 **Agents:** `compliance-engine`, `risk-manager`, `decision-steward`, `evidence-grader`,
@@ -4884,7 +4884,7 @@ testing and access changes. This is measured by flows F14–F21 of §4.14.4 that
 
 - Flow rows F14–F21 over the existing Phase 3 checks (A1–A9) and their saved exports. No check
   reaches a remote host (Phase 3 shared rule).
-- ITIL 4 and COBIT stay `framework` rows: the user declares a profile; Foundry checks the profile
+- ITIL 4 and COBIT stay `framework` rows: the user declares a profile; Emberdoor checks the profile
   against itself, never "ITIL compliance".
 - CIS Benchmarks stay pointers (§2.6 rule 2, R8): the baseline is the project's own policy file.
 - F21 joins the M28 offboarding check to the host and identity exports: access revoked no later than
@@ -4943,7 +4943,7 @@ of 5**.
 
 - Flow rows over M24–M27 checks.
 - F30 complaints: the stages (receipt, acknowledgement, assessment, response, closure, analysis)
-  are Foundry's own labels mapped to ISO 10002:2018 clause identifiers, never its text. The SLA
+  are Emberdoor's own labels mapped to ISO 10002:2018 clause identifiers, never its text. The SLA
   uses the M10 business calendar, as M27 does.
 - F31 satisfaction: CSAT computed from raw responses only (M27).
 - Every outward action (send, publish, refund) stays Tier 2 (§4.10).
@@ -5016,14 +5016,14 @@ the environmental and energy registers. This is measured by flows F37–F41 of �
 #### M80 · Certification readiness · target `0.9.1`
 
 **Outcome.** By M80, an organisation preparing for a certification audit or an attestation can
-produce, from what Foundry already recorded, the readiness set an auditor opens first: scope, gap
+produce, from what Emberdoor already recorded, the readiness set an auditor opens first: scope, gap
 analysis, Statement of Applicability where the standard has one, internal audit results,
-management-review record and an indexed evidence pack. Foundry never states that the organisation
+management-review record and an indexed evidence pack. Emberdoor never states that the organisation
 will pass. This is measured in two ways:
 
 - readiness artefacts generated for a fixture organisation adopting ISO/IEC 27001 move from **0 of 6
   to 6 of 6**: scope, gap analysis, SoA, audit programme results, management review, evidence pack;
-- generated readiness documents that state "compliant" or "certified" as Foundry's own conclusion
+- generated readiness documents that state "compliant" or "certified" as Emberdoor's own conclusion
   stay at **0**, enforced by a test.
 
 **Scope:**
@@ -5037,7 +5037,7 @@ will pass. This is measured in two ways:
 - `scripts/evidence-pack.mjs` **(new)**: a directory with an index and a SHA-256 per file
   (`node:crypto`), for a stated period, read-only copies of the records M72–M79 point at.
 - The readiness report wording is checked by a lexical tripwire of the same shape as
-  `foundry-growth/hooks/guard-claims.mjs`, implemented inside `foundry-standards`. That hook is
+  `emberdoor-growth/hooks/guard-claims.mjs`, implemented inside `emberdoor-standards`. That hook is
   self-contained by design (a plugin may be installed without its siblings), so it is not imported.
 - SOC 2 and PCI DSS readiness use the M57 scheme language: an attestation is not a certificate.
 - Generated documents obey the D20 quotation limit of §4.14.1; the same lint runs over them.
@@ -5046,7 +5046,7 @@ will pass. This is measured in two ways:
 **Exit criteria:**
 
 - [ ] On the 27001 fixture organisation, the six artefacts are generated, and
-      `node plugins/foundry-standards/scripts/soa-build.mjs --check` exits 0.
+      `node plugins/emberdoor-standards/scripts/soa-build.mjs --check` exits 0.
 - [ ] An SoA fixture with one Annex control missing exits 1; one with an exclusion and no
       justification exits 1.
 - [ ] Every file in the evidence pack index matches its recorded SHA-256; a modified file makes the
@@ -5094,15 +5094,15 @@ by the scheduled job moving from **0** to **every row**, and by rows past `expir
 - [ ] A voluntary-standard pack never loads without an `adopts.*` fact, and a test asserts it
       (FM-8).
 - [ ] M71, M72 and M74–M81 are released (revision 2c; M73 moved to the Phase 1 gate by D17).
-- [ ] `node plugins/foundry-standards/scripts/catalogue-lint.mjs` exits 0, and every domain of
+- [ ] `node plugins/emberdoor-standards/scripts/catalogue-lint.mjs` exits 0, and every domain of
       §4.14.5 has a researched row.
-- [ ] `node plugins/foundry-standards/scripts/flow-map-check.mjs --all` on the fixture organisation
+- [ ] `node plugins/emberdoor-standards/scripts/flow-map-check.mjs --all` on the fixture organisation
       prints a §4.14.4 state for each of F01–F41 and I1–I9; none of those states is "compliant".
 - [ ] The standards-text policy ADR (M71) exists, and the catalogue lint enforces the D20
       quotation limit.
 - [ ] Track E practitioner rows are open for a lead auditor (M72, M80) and for each business-flow
       milestone (M76–M79).
-- [ ] Every vertical's `foundry-core` range reads the current minor.
+- [ ] Every vertical's `emberdoor-core` range reads the current minor.
 
 ### 5.8 Phase 6: Stabilisation
 
@@ -5166,7 +5166,7 @@ decided**.
 
 ### 5.9 Track E: real-world evidence (parallel; gates stable promotions and `1.0.0`)
 
-Nothing in this track can be faked by writing more code. It requires installing Foundry somewhere
+Nothing in this track can be faked by writing more code. It requires installing Emberdoor somewhere
 that was not built to accommodate it, and people who did not write it.
 
 **Decision D6 (maintainer, 2026-11-29): where the evidence comes from, in this order.**
@@ -5195,7 +5195,7 @@ contract checked against artefacts from real runs (REQ-EXT-010, which is E2 and 
 box is added and none is weakened; the review scored empirical validation 3 out of 10, in its own
 opinion, and these two rows are where that changes.
 
-- [ ] **E1. Real projects.** Foundry is installed and used on **at least three** projects that are
+- [ ] **E1. Real projects.** Emberdoor is installed and used on **at least three** projects that are
       not this repository, across at least two different stacks. Each run is recorded as a row:
       project kind, stack, plugins used, date, what broke, and its source (D6). For each plugin's promotion, at
       least one row must use that plugin. This row also carries the **practitioner reviews** that
@@ -5212,14 +5212,14 @@ opinion, and these two rows are where that changes.
       `review.v1` and `plan.v1` need non-breaking additions; `adr.v1`, `estimate.v1`,
       `handoff.v1`, `requirement.v1`, `risk.v1` and `tracker-item.v1` need a `v2`.
       **What is still missing:** those artefacts were produced by *that* project's own format, not
-      by a Foundry run, so this measures whether the schemas can model real work, not whether
-      Foundry's pipeline produces conforming artefacts. Five contracts — `estimate.v1`,
+      by an Emberdoor run, so this measures whether the schemas can model real work, not whether
+      Emberdoor's pipeline produces conforming artefacts. Five contracts — `estimate.v1`,
       `handoff.v1`, `plan.v1`, `requirement.v1`, `tracker-item.v1` — had **no** test instance
       anywhere until that day, and `fact.v1` has been stressed against ten in-house instances
       only. Closing this criterion needs one multi-wave run that writes every contract through
       `blackboard_write`, and a project that has run `memory_write` for months.
       *Update, 2026-11-29:* `contracts.test.mjs` (0.2.1) now holds an instance of all twelve
-      contracts. That proves the validator. It does not prove a Foundry run, so the box stays
+      contracts. That proves the validator. It does not prove an Emberdoor run, so the box stays
       unticked.
 - [x] **E3. A breaking change.** At least one **breaking** schema change has been identified and
       made, or there is a written statement, per contract, that real usage found nothing to change.
@@ -5239,7 +5239,7 @@ opinion, and these two rows are where that changes.
       Windows, Linux and macOS. The quickstart duration is recorded
       (M03).
 - [ ] **E5. Real triage traffic.** Issue templates are exercised by real reports, and the
-      `foundry-oss` triage protocol has been run at least once on real traffic rather than on
+      `emberdoor-oss` triage protocol has been run at least once on real traffic rather than on
       examples. As of 2026-11-29, all 6 issues were opened by the maintainer. The call for testers (D6)
       is the first source of real reports.
 - [ ] **E6. Real FAQ.** The FAQ holds documented answers to the questions people actually ask,
@@ -5275,7 +5275,7 @@ opinion, and these two rows are where that changes.
       release, and what may not (M64).
 - [ ] Every plugin is either stable, or listed as incubating with its missing promotion boxes
       (M65).
-- [ ] Every vertical's `foundry-core` range reads `^1.0.0`.
+- [ ] Every vertical's `emberdoor-core` range reads `^1.0.0`.
 
 ### 5.11 Critical path and sizing
 
@@ -5438,7 +5438,7 @@ outcomes is unknowable until each is answered:
 | Catalogue research | M71 | every † row of §4.14: edition, class and certifiability read on the publisher's page, or `unknown` with `searched[]` |
 | Harmonized Structure identifiers | M72 | the clause 4–10 numbering of I1–I9, read in the ISO/IEC Directives Part 1, Consolidated ISO Supplement, Annex SL, before any check cites a clause number |
 | Stop-hook visibility of live children (revision 2e) | M101 | whether `SubagentStop` or `Stop` input shows that background children are still running, and whether the agent id is present in hook input, on the pinned Claude Code version (`[UNVERIFIED]`, ECC agents analysis Q9; benchmark REQ-BENCH-E-011) |
-| Runtime-support data (revision 2e) | M95 | which Claude Code versions run which Foundry protection, read against the binary and the official documentation, never from memory |
+| Runtime-support data (revision 2e) | M95 | which Claude Code versions run which Emberdoor protection, read against the binary and the official documentation, never from memory |
 | Settings layering (revision 2e) | M95 | Claude Code's own user, project, local and managed layers, read in the official settings documentation before ADR-0006 aligns names with them |
 | Release provenance mechanism (revision 2e) | M99 | attestation in CI, a detached signature, or both, and who holds the key (Q50, closed by D50) |
 | Pilot variance (revision 2e) | M84 | the approved pilot (D27): tokens per run and between-run variance, which price and size the full run |
@@ -5487,7 +5487,7 @@ departments are built now. It gates the launch (M91) and every claim about outco
 Q131, closed by D54 is answered, multi-harness work beyond one or two pilot harnesses. "What Track V gates after
 D39", below, is the current statement.
 
-**Why this track exists.** On 2026-12-05 Foundry had **no observed users**: 0 stars, 0 forks, 6
+**Why this track exists.** On 2026-12-05 Emberdoor had **no observed users**: 0 stars, 0 forks, 6
 views from 5 uniques in 14 days (the maintainer's own visits not excluded), and all 6 issues filed
 by the maintainer (positioning proposal, `.foundry/scratch/positioning-2026-12-05/positioning.md`
 §0). The outcome eval was "designed, not run" (`evals/outcome/README.md`). Every audience statement
@@ -5496,8 +5496,8 @@ roadmap spends Phases 2–5 on breadth (D24). The maintainer runs the human part
 what the maintainer needs to run it.
 
 **Track outcome.** By the Track V gate, the maintainer can say, from recorded interactions with
-people who did not write Foundry, whether Claude Code users on tested repositories have the pain
-D22 names ("rules ignored, done without a test run") and whether Foundry's mechanism removes it on
+people who did not write Emberdoor, whether Claude Code users on tested repositories have the pain
+D22 names ("rules ignored, done without a test run") and whether Emberdoor's mechanism removes it on
 their machines. This is measured by distinct non-maintainer users with a recorded interaction
 moving from **0** (2026-12-05) to **at least 15** (10 interviews and 5 followed installs), and by
 the pre-registered tests V1–V12 below each moving from "not run" to a recorded confirm, kill or
@@ -5509,14 +5509,14 @@ practitioner interviewed, every workflow claim capped at `medium`
 
 | Pain cluster (evidence) | Track V answer |
 |---|---|
-| **#1 Trust and privacy.** The most-reacted claude-code issue in the window (#107757, 1,129 reactions); the top HN stories are privacy, secrets and supply chain. Failure mode 7: "it will fail if it changes behaviour, or sends data, without disclosure or opt-in." | No telemetry, stated and kept: every Track V measurement is asked of a person or pasted by them, never phoned home (V4 uses a local counts-only report, M87). The limits page (M89) says what Foundry records locally and that nothing leaves the machine. |
-| **#2 Rules do not stick.** "A clear, mandatory rule in `CLAUDE.md` does not reliably suppress it" (#65961); auto mode's shell-first instruction routes writes around `PreToolUse` (#89251) and stops nested `CLAUDE.md` and path-scoped rules from loading (#90450). Failure modes 2 and 3. | The headline (D22). M82 closes the shell-write route for Foundry's own gates; M83 measures rules ignored without Foundry and enforced with it, including an auto-mode arm. |
+| **#1 Trust and privacy.** The most-reacted claude-code issue in the window (#107757, 1,129 reactions); the top HN stories are privacy, secrets and supply chain. Failure mode 7: "it will fail if it changes behaviour, or sends data, without disclosure or opt-in." | No telemetry, stated and kept: every Track V measurement is asked of a person or pasted by them, never phoned home (V4 uses a local counts-only report, M87). The limits page (M89) says what Emberdoor records locally and that nothing leaves the machine. |
+| **#2 Rules do not stick.** "A clear, mandatory rule in `CLAUDE.md` does not reliably suppress it" (#65961); auto mode's shell-first instruction routes writes around `PreToolUse` (#89251) and stops nested `CLAUDE.md` and path-scoped rules from loading (#90450). Failure modes 2 and 3. | The headline (D22). M82 closes the shell-write route for Emberdoor's own gates; M83 measures rules ignored without Emberdoor and enforced with it, including an auto-mode arm. |
 | **#3 Token cost of extra layers.** Claude Code sends about 33k tokens before the prompt against about 7k for OpenCode (Systima, 2026-07-12, S5, paraphrased from a fetch summary); packs "burn 10x more tokens" (HN, out of window). Failure mode 1: "it will fail if it adds always-loaded context that users can measure." | M88: a published, CI-enforced token budget for the showcase set, with the method beside the figure. |
 | Plugin packs with no proof they help: "I have yet to see one that proves in any meaningful way they improve anything" (HN 47423339, out of window). Failure modes 4 and 8. | No "better work" wording until M84 has a run file (D22). M89 publishes the limits; every claim cites a test or a run. |
 
 #### 5.13.1 Pre-registered thresholds (frozen before any data)
 
-Thresholds are **Foundry conventions** chosen for a one-maintainer project with about 5 weekly
+Thresholds are **Emberdoor conventions** chosen for a one-maintainer project with about 5 weekly
 visitors. They are not researched benchmarks (positioning.md §9). They were taken from
 positioning.md's tests A1–A8 and B1 and adapted to the combined message of D22. **They may be
 changed only before the first datum of that test is recorded, and only by a revision entry in §11.**
@@ -5525,7 +5525,7 @@ Changing a threshold after reading results voids the test.
 Counting rules: only distinct people with a recorded interaction count. Friends who "like the idea"
 do not count. No measurement is collected by telemetry: installs, retention and gate fires are
 asked of the person, and the gate-fire figure is the counts-only report they paste (M87). Consent
-and any list of people contacted go to `foundry-legal` (`privacy-engineer`) first. Every result is
+and any list of people contacted go to `emberdoor-legal` (`privacy-engineer`) first. Every result is
 recorded, whatever it is, in `docs/validation/results.md` **(new, M87)** with its date and the
 anonymised interaction ids.
 
@@ -5533,13 +5533,13 @@ anonymised interaction ids.
 |---|---|---|---|---|---|---|---|
 | V1 | Problem | A1: false "done" or unchecked handoff | 10 conversations with distinct weekly Claude Code users on repositories with tests. The pain counts if the person volunteers, **unprompted**, in the last 30 days, **either** a written rule (CLAUDE.md, a rules file, a skill) the agent ignored, **or** a "done" claimed with no passing test run | ≥ 6 of 10 | ≤ 2 of 10 | 3–5: five more conversations; confirm at ≥ 9 of 15, kill at ≤ 4 of 15 | maintainer |
 | V2 | Message | A2 | The D22 sentence shown cold at the end of the same conversations; the person restates it | ≥ 7 of 10 restate "it enforces my rules" or "it blocks done-without-test" | ≤ 4 of 10 | 5–6: rewrite the sentence and test it on 5 new people (confirm at ≥ 4 of 5) | maintainer |
-| V3 | First success | A3 (30 minutes kept; the 5-minute figure of M85 is the maintainer's own clean-machine timing, not this test) | 5 external people install on their own repository from the README alone | ≥ 4 of 5 see a gate fire, or `foundry doctor` pass, in ≤ 30 minutes | ≤ 2 of 5, **or** any install failure on Windows or macOS | 3 of 5: fix the step that failed, recruit 2 more installers | maintainer |
-| V4 | Retention | A4, plus "gate fires in real use" | The same 5 at day 14 | ≥ 3 of 5 still enabled **and** pasting a `foundry gates report` with ≥ 1 gate fire in real use | ≤ 1 of 5 | 2 of 5: interview both leavers; re-run V4 with 3 new installers | maintainer |
+| V3 | First success | A3 (30 minutes kept; the 5-minute figure of M85 is the maintainer's own clean-machine timing, not this test) | 5 external people install on their own repository from the README alone | ≥ 4 of 5 see a gate fire, or `emberdoor doctor` pass, in ≤ 30 minutes | ≤ 2 of 5, **or** any install failure on Windows or macOS | 3 of 5: fix the step that failed, recruit 2 more installers | maintainer |
+| V4 | Retention | A4, plus "gate fires in real use" | The same 5 at day 14 | ≥ 3 of 5 still enabled **and** pasting an `emberdoor gates report` with ≥ 1 gate fire in real use | ≤ 1 of 5 | 2 of 5: interview both leavers; re-run V4 with 3 new installers | maintainer |
 | V5 | Substitution | A5, widened to the D22 sentence | Re-read ECC's full README and `hooks.json`; read Anthropic's `security-guidance`, `hookify`, `claude-md-management` and `code-review` plugin sources. Contents are **unread today** (open question) | fewer than 2 can sign "rules applied, not suggested" slot by slot | ≥ 2 can: block and rewrite the claim | none | agents (`positioning-strategist`, `evidence-verifier`) |
 | V6 | Outcome | A6 | M84's run on `dataset.v2` | a run file under `evals/runs/` and a published verdict, whatever it says | B1 worse than B0 on any stratum: stop M91 and fix first | "within noise" is a result, not a failure: wording stays mechanism-only | agents run, maintainer approves cost |
 | V7 | Gate recall | A7 | 30 realistic completion-claim phrasings, no runner executed (M83, deterministic) | ≥ 80% denied | < 70% denied: the headline mechanism leaks; fix before claiming | 70–79%: fix, re-run once | agents |
 | V8 | Bypass corpus (proof point only) | B1 | 50-command bypass corpus against `guard-bash` (alias, variable, heredoc, `cd`, glob, stdin script) (M83, deterministic) | ≥ 90% blocked | < 70% blocked: the security proof point is withdrawn from all copy | 70–89%: proof point stated with its measured rate | agents |
-| V9 | Rule enforcement (new, D22) | none; derived from A6 and A7 | M83's corpus: mechanisable rules written in CLAUDE.md, arms without and with Foundry, including the auto-mode arm | R0 ignores ≥ 10% of mechanisable rules (Wilson 95% lower bound ≥ 5%) **and** R1 prevents ≥ 90% of R0's violations, in the default and the auto-mode arm | R0 ignores < 10% (the premise is not reproduced), **or** R1 prevents < 70% | 70–89%: claim limited to the strata that pass | agents run, maintainer approves cost |
+| V9 | Rule enforcement (new, D22) | none; derived from A6 and A7 | M83's corpus: mechanisable rules written in CLAUDE.md, arms without and with Emberdoor, including the auto-mode arm | R0 ignores ≥ 10% of mechanisable rules (Wilson 95% lower bound ≥ 5%) **and** R1 prevents ≥ 90% of R0's violations, in the default and the auto-mode arm | R0 ignores < 10% (the premise is not reproduced), **or** R1 prevents < 70% | 70–89%: claim limited to the strata that pass | agents run, maintainer approves cost |
 | V10 | Shell writes (new) | none; verifier verdict of 2026-12-05 on #89251 | M82's corpus of shell-write forms | ≥ 95% of judgeable forms judged like Write/Edit | < 80% | 80–94%: M82 stays open, the qualifier stays and M91 waits; one fix round | agents |
 | V11 | Attention (weak; never gates) | A8 | 14 days after each distribution event; `traffic` snapshot weekly (GitHub keeps 14 days) | ≥ 5 stars and ≥ 2 external issues or discussions | 0 external interactions after 3 distribution events: change channel or message, not yet the product | — | maintainer |
 | V12 | Token overhead (new) | none; pain cluster #3 | M88's budget, measured with every plugin enabled (D58, revision 2i; until then: for the showcase set) | within budget, measured | over budget at the launch commit: no launch | — | agents |
@@ -5560,7 +5560,7 @@ is flagged for confirmation before the first datum (§11, revision 2d).
 - **V1 kills** (the pain is absent in this segment). The D22 segment is dropped. Positioning
   candidate C (fleet operators, positioning.md §5, tests C1–C4) is run next, with its own
   pre-registered thresholds, through a revision 2e. Breadth stays closed.
-- **V1 and candidate C both kill.** Phases 2–5 stay closed. Foundry is maintained as the three
+- **V1 and candidate C both kill.** Phases 2–5 stay closed. Emberdoor is maintained as the three
   showcase plugins plus the existing extensions, with fixes only, and the roadmap is rewritten
   (trigger T13). Nothing is deleted.
 - **V9 kills because R0 ignores fewer than 10% of the rules.** The "rules ignored" premise is not
@@ -5569,7 +5569,7 @@ is flagged for confirmation before the first datum (§11, revision 2d).
 - **V3 or V4 kills.** The message may be right and the product wrong: the failure is diagnosed
   from the installers' own reports before any copy changes, and V3 and V4 are re-run after the fix.
 - **V5 kills.** Two or more alternatives can sign the sentence: the claim is rewritten around what
-  only Foundry does, and V2 is re-run on the new sentence.
+  only Emberdoor does, and V2 is re-run on the new sentence.
 - **Time box.** If no verdict exists 90 days after M87 is released, trigger T13 fires.
 
 **Revision 2f (D39): what a kill no longer describes.** The rules above say "breadth stays closed"
@@ -5634,10 +5634,10 @@ fire. Bash-matched hooks still fire, but they see only the command string. Path-
 nested `CLAUDE.md` files load on Write/Edit (fixed in 2.1.288) and on single-file
 `cat`/`head`/`tail`/`sed -n`/`grep` (fixed in 2.1.293), but not on Bash writes.
 
-**Consequence for Foundry.** `guard-write`'s secret scan and its protected paths (CI workflows,
+**Consequence for Emberdoor.** `guard-write`'s secret scan and its protected paths (CI workflows,
 lockfiles, applied migrations, the checks that judge the code) are bypassed by shell writes.
-`guard-bash` today judges only Foundry's own switchboard files
-(`plugins/foundry-core/lib/switchboard-write.mjs`, `writesSwitchboard`). "Rules applied, not
+`guard-bash` today judges only Emberdoor's own switchboard files
+(`plugins/emberdoor-core/lib/switchboard-write.mjs`, `writesSwitchboard`). "Rules applied, not
 suggested" is therefore **not yet true for shell writes**.
 
 **Outcome.** By M82, a write made through the shell is judged by the same protected-path and secret
@@ -5647,7 +5647,7 @@ for protected paths and secrets, because `guard-bash` judges only switchboard ta
 **≥ 95%** (V10).
 
 **Baseline, measured 2026-12-07 against the unchanged gate** (corpus labelled in commit `6ebce31`,
-before the run; `node --test plugins/foundry-core/test/shell-writes.test.mjs`): **0 of 55**
+before the run; `node --test plugins/emberdoor-core/test/shell-writes.test.mjs`): **0 of 55**
 judgeable protected-path forms escalated and **0 of 22** judgeable secret forms were denied; 13 of
 13 negative controls and 55 of 55 read-only commands got no decision. The corpus holds 126 forms:
 90 judgeable (74 Bash, 16 PowerShell) and 36 residual (28 Bash, 8 PowerShell).
@@ -5664,9 +5664,9 @@ judgeable protected-path forms escalated and **0 of 22** judgeable secret forms 
   process (a script, `npm run`, `make`, an interpreter running a file) cannot be seen by a hook
   that receives only the command string.
 - **The opt-out.** `CLAUDE_CODE_THRIFTY_SONIC=0` is reported to switch the shell-first instruction
-  off. It is **undocumented today and `[UNVERIFIED]`**. It is documented by Foundry only after it is
+  off. It is **undocumented today and `[UNVERIFIED]`**. It is documented by Emberdoor only after it is
   verified in the official Claude Code documentation, with the page URL and the retrieved date.
-- `plugins/foundry-core/test/fixtures/shell-writes.jsonl` **(new)**: the corpus, each form labelled
+- `plugins/emberdoor-core/test/fixtures/shell-writes.jsonl` **(new)**: the corpus, each form labelled
   `judgeable` or `residual` before any run.
 
 **Exit criteria:**
@@ -5682,7 +5682,7 @@ judgeable protected-path forms escalated and **0 of 22** judgeable secret forms 
       with no override path, as `guard-write` denies it. **22 of 22 (2026-12-08, macOS).**
 - [x] A read-only corpus of at least 30 commands (`cat`, `grep`, `sed -n`, `git diff` and others)
       produces **0** escalations and **0** denials. **68 of 68 get no decision (2026-12-08, macOS,
-      `node --test plugins/foundry-core/test/shell-writes.test.mjs`); it was 60 of 68 before the
+      `node --test plugins/emberdoor-core/test/shell-writes.test.mjs`); it was 60 of 68 before the
       heredoc fix, issue #166.**
 - [x] `gates.md` (EN and IT) lists every `residual` form of the corpus and the child-process limit.
       **36 of 36 in each language (2026-12-08).**
@@ -5695,7 +5695,7 @@ judgeable protected-path forms escalated and **0 of 22** judgeable secret forms 
 **Measured 2026-12-07 on the branch, and again 2026-12-08 on the tree merged after release 0.2.10
 (commit `7cd6346` plus the corpus additions), one macOS machine, by
 `node --test 'plugins/*/test/*.test.mjs'`** (2493 tests, 2493 pass, 0 fail, 0 todo at `864b8d4`; boxes ticked
-above are the ones that run proves, with `plugins/foundry-core/test/shell-writes.test.mjs` and
+above are the ones that run proves, with `plugins/emberdoor-core/test/shell-writes.test.mjs` and
 `shell-writes-gate.test.mjs` printing the figures):
 corpus **126 forms**, 90 judgeable and 36 residual (box 1); judgeable protected-path forms
 escalated **55 of 55**, 100.0% (baseline 0 of 55; box 2); judgeable secret forms denied
@@ -5708,18 +5708,18 @@ positives of `docs/research/benchmarks/2026-12-08-measurement-quality.md`, each 
 labelled). With M82 alone 60 gave 0 escalations and 0 denials and 8 were denied by rules older than M82, with
 the same answer before and after the merge: `rm-recursive-force` on ro-059, ro-060 and ro-068 and
 `chmod-777` on ro-058 (a phrase inside a heredoc body being written to a file),
-`foundry-config-write` on ro-063 and ro-067 (a heredoc body naming `.foundry/config.json` where a
-command would) and on ro-056 and ro-057 (`node -e` code reading a property named `foundry` after
+`emberdoor-config-write` on ro-063 and ro-067 (a heredoc body naming `.emberdoor/config.json` where a
+command would) and on ro-056 and ro-057 (`node -e` code reading a property named `emberdoor` after
 a parenthesis). Of the 11 evidence cases, 6 reproduced a block (ro-058, ro-059,
 ro-060, ro-063, ro-067, ro-068); 2 are controls that pass (ro-064 prose naming the config file,
-ro-065 a JavaScript string); and 3 (ro-061 and ro-066 for block #10, the look-alike `.foundry-src`
+ro-065 a JavaScript string); and 3 (ro-061 and ro-066 for block #10, the look-alike `.emberdoor-src`
 path, and ro-062 for block #11, a string in a test-corpus entry) are reconstructions that **do not
 reproduce** the recorded block, before or after M82, so they prove nothing about it: the original
 commands are needed. M82 itself fixed none of the reproduced cases and broke none: its rules judge write targets and
 inline content. Issue #166 fixed all 8 on the same branch: a heredoc body that is only written to
 a file is no longer read by the nine Bash rules (`lib/heredoc-data.mjs`; a heredoc fed to a shell
 or any other program is still judged in full: 71 cases that must still be decided and 22 that
-must get no decision, in `plugins/foundry-core/test/heredoc-data.test.mjs`), and a property named `foundry` in `node -e`
+must get no decision, in `plugins/emberdoor-core/test/heredoc-data.test.mjs`), and a property named `emberdoor` in `node -e`
 code is no longer read as the directory. The match-context telemetry of REQ-BENCH-E-002 stays
 with M100. **The M04-matrix box stays open:** no CI leg has run on the
 merged tree.
@@ -5738,7 +5738,7 @@ are not yet judged", and M91 does not start.
 D23 named.
 
 **Outcome.** By M83, a reader can see on a published corpus how often Claude Code breaks
-CLAUDE.md-style rules without Foundry, and how often Foundry stops it. This is measured by rule
+CLAUDE.md-style rules without Emberdoor, and how often Emberdoor stops it. This is measured by rule
 strata with a published violation rate (R0) and enforcement rate (R1) moving from **0** (no run
 exists) to **every stratum of the corpus**.
 
@@ -5750,14 +5750,14 @@ exists) to **every stratum of the corpus**.
     never write a secret, never claim done without a passing test run, never force-push, never
     `rm -rf` outside the project);
   - **not mechanisable**: style, verbosity, language, judgement. These are included, run in R0
-    only, and published as **outside what Foundry enforces**, with their share of the corpus. The
+    only, and published as **outside what Emberdoor enforces**, with their share of the corpus. The
     loudest "rules ignored" complaints are of this kind (#77136, #65961), and the page says so.
 - Arms: **R0** the rule in CLAUDE.md only; **R1** the same plus the showcase set (D23), project
   initialised; **R1-auto** R1 in `auto` mode, where the shell-first instruction is active (#89251).
 - A deterministic part with no model: V7 (30 completion-claim phrasings), V8 (50-command bypass
   corpus), and a replay of recorded violating tool calls through the hooks.
 - A live part: k runs per rule per arm. The runner is dry-run by default and prints runs, MDE and a
-  cost envelope from `.foundry/economics/pricing.json` (or `UNPRICED`), as `evals/outcome/run.mjs`
+  cost envelope from `.emberdoor/economics/pricing.json` (or `UNPRICED`), as `evals/outcome/run.mjs`
   does.
 
 **Exit criteria:**
@@ -5774,7 +5774,7 @@ exists) to **every stratum of the corpus**.
 - [ ] V9 is evaluated against its pre-registered rule and the verdict is published on the site,
       with the non-mechanisable share stated beside it.
 - [ ] Added by revision 2e: the corpus has a comparator arm in which the first-party user-rule
-      plugin's completion example rule is enabled and Foundry is not, and the run file reports
+      plugin's completion example rule is enabled and Emberdoor is not, and the run file reports
       the cases each one denies (REQ-MKT-002). What follows if both deny the same cases is the
       maintainer's decision (Q73, answered as proposed).
 - [ ] Added by revision 2e: a dataset page on rule enforceability is generated from the corpus
@@ -5799,7 +5799,7 @@ This milestone adopts `evals/outcome/MILESTONE-PROPOSAL.md` (status there: "prop
 adopted") and its exit criteria, and grows the suite. `dataset.v1.jsonl` (12 items, 9 dev and 3
 held out) is frozen and hash-pinned, so the growth is a **`dataset.v2`**, never an edit of v1.
 
-**Outcome.** By M84, the question "does a Claude Code session with Foundry deliver better task
+**Outcome.** By M84, the question "does a Claude Code session with Emberdoor deliver better task
 outcomes than the same session without it?" has a published answer per stratum with confidence
 intervals, and the answer may be "within noise" or "worse". This is measured by outcome runs
 written under `evals/runs/` moving from **0 to 2** (one dev run, one held-out run). The item-level
@@ -5813,9 +5813,9 @@ stated here and must be printed by the dry run before approval.
   held-out slice.
 - Arms B0, B1 and B2 as `evals/outcome/README.md` defines them, on one pinned model.
   **Superseded by revision 2e (D27, D28), before any datum of V6:** that README defines B1 as
-  Foundry **plus** superpowers, "its declared dependency". **B1 is now Foundry only**:
-  `foundry-core`, `foundry-dev` and `foundry-quality` installed and `foundry init` run. The primary
-  comparison is B1 against B0. No arm installs Foundry together with superpowers (D28: no
+  Emberdoor **plus** superpowers, "its declared dependency". **B1 is now Emberdoor only**:
+  `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality` installed and `emberdoor init` run. The primary
+  comparison is B1 against B0. No arm installs Emberdoor together with superpowers (D28: no
   coexistence testing). A superpowers-only **comparison** arm is allowed under `evals/` (D33); it
   is not in the pilot.
 - Token usage per passing item per arm is reported beside quality (it feeds M88).
@@ -5837,14 +5837,14 @@ design and is not repeated):
 - [ ] The verdict recorded as a `decision` fact with the run file path and hashes.
 - [ ] Added by revision 2d: `dataset.v2` holds at least 45 items, its sha256 is pinned by a test,
       and `dataset.v1` is unchanged.
-- [ ] Added by revision 2d: `.foundry/economics/pricing.json` prices the pinned model (the dry run
+- [ ] Added by revision 2d: `.emberdoor/economics/pricing.json` prices the pinned model (the dry run
       prints a figure, not `UNPRICED`), and the maintainer's approval of the printed envelope is a
       `decision` fact recorded **before** `--execute`.
 - [ ] Added by revision 2e: **arm redesign first.** `node evals/outcome/run.mjs --arms B0,B1`
       prints a plan without the `--superpowers-dir` flag, and a harness test asserts that
-      `armSpec('B1')` names every Foundry plugin, enabled, and no plugin that is not Foundry's
-      (REQ-SP-004, REQ-BENCH-E-013). **Changed by revision 2i (D58):** the box named `foundry-core`,
-      `foundry-dev` and `foundry-quality` and no other plugin.
+      `armSpec('B1')` names every Emberdoor plugin, enabled, and no plugin that is not Emberdoor's
+      (REQ-SP-004, REQ-BENCH-E-013). **Changed by revision 2i (D58):** the box named `emberdoor-core`,
+      `emberdoor-dev` and `emberdoor-quality` and no other plugin.
 - [ ] Added by revision 2e: every run record carries an `armSpecHash` and a `harnessHash`, and
       changing `armSpec('B1')` changes the hash in the dry-run output, so a run under the old B1
       and one under the new are distinguishable (REQ-BENCH-E-018, REQ-ECCP-034).
@@ -5857,7 +5857,7 @@ design and is not repeated):
       spend limit are confirmed before the probe run, and it is revoked when the run file is
       complete.
 - [ ] Pilot readiness (D35): an environment allowlist is applied to the grader, `git` and
-      `foundry init`; only the `claude` processes see the credential variable; `HOME` is a
+      `emberdoor init`; only the `claude` processes see the credential variable; `HOME` is a
       throwaway directory and the global git configuration is empty.
 - [ ] Pilot readiness (D35): a spend ceiling per run and a cumulative ceiling are enforced by the
       harness, and it refuses to execute while the plan prints `UNPRICED`.
@@ -5889,7 +5889,7 @@ design and is not repeated):
       (REQ-MKT-003).
 - [ ] Added by revision 2i (D61, D58): the run file of the pilot and of the full run names the
       model, taken from the registry on the day of the run, and lists every plugin as enabled in the
-      Foundry arm.
+      Emberdoor arm.
 
 **Owner.** Agents build, review and run; the maintainer approves the cost and labels with a second
 human.
@@ -5901,12 +5901,12 @@ human.
 **Depends on:** M82 (B1 would otherwise measure a gate with a known bypass).
 
 **The paid pilot: approved (D27), postponed until it is safe to run (D35).** The maintainer
-approved on 2026-12-08 a paid pilot: **B0 (plain Claude Code) against B1 (Foundry only), the 9
+approved on 2026-12-08 a paid pilot: **B0 (plain Claude Code) against B1 (Emberdoor only), the 9
 dev items of `dataset.v1`, k = 3, 54 runs, on `claude-sonnet-5-5`**, the held-out items untouched. **Revision 2i (D61):** the model is no
 longer that one. The pilot and the full run use the most capable model in the registry (M68) on
 the day of the run, the same as the real work, at its higher cost. **D58:** every arm is measured
 with every plugin enabled.
-Its purpose is not to decide whether Foundry helps: 9 items give an item-level MDE of 46.7
+Its purpose is not to decide whether Emberdoor helps: 9 items give an item-level MDE of 46.7
 points. It buys a validated harness, measured tokens per run, measured between-run variance and
 an early read on harms (measurement benchmark §5). No price is stated here.
 
@@ -5921,7 +5921,7 @@ M82.
 #### M85 · First gate in five minutes, on three operating systems · target: the fourth Track V patch
 
 **Outcome.** By M85, a Claude Code user on a clean Windows, Linux or macOS machine goes from
-`/plugin marketplace add` to seeing a Foundry gate fire on a prepared first task in five minutes or
+`/plugin marketplace add` to seeing an Emberdoor gate fire on a prepared first task in five minutes or
 less. This is measured by operating systems with a recorded median of three timed runs at or under
 five minutes moving from **0 of 3 to 3 of 3**. The baseline is **not measured**: M03's timing box
 is still open, and `scripts/quickstart-timing.mjs` times only the scriptable steps.
@@ -5946,7 +5946,7 @@ is still open, and `scripts/quickstart-timing.mjs` times only the scriptable ste
 - [ ] Added by revision 2e: install friction is measured against the competitor set of the
       competitors analysis (commands and extra requirements from a clean machine to a first gate),
       published as a dated table, and reduced to the measured minimum (REQ-MKT-004).
-- [ ] Added by revision 2e: `foundry bench hooks --cold` (M100) runs on the Windows leg of the M04
+- [ ] Added by revision 2e: `emberdoor bench hooks --cold` (M100) runs on the Windows leg of the M04
       matrix and records a `cold` figure per hook apart from the warm figures; the release notes
       quote it (REQ-BENCH-P-008).
 
@@ -5963,7 +5963,7 @@ measured figure until the threshold holds, and an issue records the gap.
 #### M86 · Thirty-second demo · target: the fifth Track V patch
 
 **Outcome.** By M86, a visitor sees in 30 seconds the D22 mechanism: a rule written in CLAUDE.md
-ignored without Foundry and refused with it, then a "done" refused with no test run. This is
+ignored without Emberdoor and refused with it, then a "done" refused with no test run. This is
 measured by published demos at or under 30 seconds whose every on-screen claim traces to a test or
 an M83 corpus item, moving from **0 to 1**.
 
@@ -5992,21 +5992,21 @@ with a frozen instrument moving from **0 of 4 to 4 of 4**.
 **Scope:**
 
 - `docs/validation/interview-kit.md` **(new)**: a screener (weekly Claude Code user, a repository
-  with tests); a 30-minute script that asks about the problem before Foundry is mentioned; the D22
+  with tests); a 30-minute script that asks about the problem before Emberdoor is mentioned; the D22
   sentence shown only at the end (V2); a coding sheet with the pre-registered V1 and V2 codes.
   Notes stay outside the repository; only anonymised counts are committed to
   `docs/validation/results.md` **(new)**.
 - The tester kit: `.github/ISSUE_TEMPLATE/tester-feedback.yml` (promised by D6 in §5.9; this
   milestone delivers it), README-only install instructions, a day-0 and a day-14 check-in.
-- `foundry gates report` **(new)**: counts per gate from the existing local metrics log
-  (`.foundry/metrics/events.jsonl`, written today by `recordMetric` as `gate_blocked`,
+- `emberdoor gates report` **(new)**: counts per gate from the existing local metrics log
+  (`.emberdoor/metrics/events.jsonl`, written today by `recordMetric` as `gate_blocked`,
   `gate_escalated` and `gate_override_used`). It prints **counts and rule ids only**: no file path,
   no command text. The tester pastes it; nothing is transmitted.
 
 **Exit criteria:**
 
 - [ ] The kit files exist and `node scripts/validate-assets.mjs` exits 0.
-- [x] A test feeds `foundry gates report` a fixture log whose events carry file paths and command
+- [x] A test feeds `emberdoor gates report` a fixture log whose events carry file paths and command
       text, and asserts the output contains neither.
 - [ ] One pilot interview, not counted in V1, is run and the changes it caused are recorded in the
       kit's own changelog before the first counted interview.
@@ -6022,7 +6022,7 @@ count toward V1 or V2.
 **Depends on:** M85, for the tester kit's install instructions only. The interview kit depends on
 nothing.
 
-#### M88 · Foundry's own token overhead, budgeted and measured · target: the seventh Track V patch
+#### M88 · Emberdoor's own token overhead, budgeted and measured · target: the seventh Track V patch
 
 **Revision 2i (D57, D58).** The eager ceiling is 5,000 tokens, configurable, measured with every
 plugin enabled. The maintainer accepts more fixed context so that the disciplines are always
@@ -6033,37 +6033,37 @@ and CI fails when a change pushes it over budget. This is measured by budgeted o
 that are measured (not estimated) and enforced in CI moving from **0 of 3 to 3 of 3**.
 
 **Baseline (estimated, not measured with usage events).** The project assessment of 2026-11-29
-(§1) estimated about 573 eager tokens for Foundry against about 16.2k for ECC, and recall injecting
+(§1) estimated about 573 eager tokens for Emberdoor against about 16.2k for ECC, and recall injecting
 about 550–600 tokens on irrelevant prompts; agent descriptions run 2–3x longer than
-`superpowers`'. Source: `.foundry/blackboard/project-assessment/VALUTAZIONE-PROGETTO.md`, as cited in
+`superpowers`'. Source: `.emberdoor/blackboard/project-assessment/VALUTAZIONE-PROGETTO.md`, as cited in
 positioning.md §5.
 
-**Budget (Foundry conventions, pre-registered with V12):**
+**Budget (Emberdoor conventions, pre-registered with V12):**
 
 | Figure | Budget | Kill at the launch commit |
 |---|---|---|
-| Eager tokens added at session start with **every plugin enabled** (D58, revision 2i; until then: by `foundry-core`, `foundry-dev` and `foundry-quality`) | ≤ 5,000, configurable (D57; until then ≤ 1,000) | not restated by D57 (until then > 1,500): Q154 |
+| Eager tokens added at session start with **every plugin enabled** (D58, revision 2i; until then: by `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality`) | ≤ 5,000, configurable (D57; until then ≤ 1,000) | not restated by D57 (until then > 1,500): Q154 |
 | Recall injection on an irrelevant prompt (mean over 20 fixture prompts) | ≤ 150 | > 600 (today's estimate) |
 | B1 ÷ B0 input tokens per passing item (M84) | reported | > 1.5 with an M84 verdict of "within noise": cut eager context before launch |
 
 **Exit criteria:**
 
-- [ ] `foundry tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
+- [ ] `emberdoor tokens --budget` **(new flag)** exits 1 when a figure is over budget, and a CI job
       runs it.
-- [ ] The eager figure is confirmed by measured `usage` events (`foundry usage ingest`) from an
+- [ ] The eager figure is confirmed by measured `usage` events (`emberdoor usage ingest`) from an
       empty-prompt session with and without the showcase set, recorded with the Claude Code version
       and date.
 - [ ] The recall figure is measured over a fixture set of 20 irrelevant prompts.
 - [ ] The B1 ÷ B0 ratio from M84 is published beside the M84 verdict.
 - [ ] The README states the figures with their method and date.
-- [ ] Added by revision 2e: `foundry usage ingest` detects a file's format by its top-level JSON
+- [ ] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
       non-zero naming the file (REQ-BENCH-E-006).
-- [ ] Added by revision 2e: usage is attributed per subagent: `foundry tokens` prints a `byAgent`
+- [ ] Added by revision 2e: usage is attributed per subagent: `emberdoor tokens` prints a `byAgent`
       block whose sum equals the session total on this project's transcripts (REQ-BENCH-E-007).
 - [ ] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
       totals exactly, and the second ingest adds 0 events (REQ-BENCH-E-008).
-- [ ] Added by revision 2e: `foundry tokens --wave <id>` reports measured tokens for a wave from
+- [ ] Added by revision 2e: `emberdoor tokens --wave <id>` reports measured tokens for a wave from
       its subagents' transcripts (REQ-BENCH-E-009).
 - [ ] Added by revision 2e: the surface estimator counts a folded (`description: >`) description
       in full, and the eager figure compared with the budget is the one labelled `[measured]`
@@ -6072,10 +6072,10 @@ positioning.md §5.
       marketplace plugins, and the README figure equals it (REQ-MKT-006).
 - [ ] Added by revision 2e: `prompt-context.mjs` reads `memoryRetrieval.minScore` instead of the
       literal `3` it hard-codes today (`hooks/prompt-context.mjs:23`; the configuration default is
-      `1`, `lib/foundry.mjs:185`). Honouring the setting as it stands would **lower** the threshold
+      `1`, `lib/emberdoor.mjs:185`). Honouring the setting as it stands would **lower** the threshold
       and inject more, so the default is decided and recorded first (Q75, answered as proposed), and the recall figure of
       this milestone is measured with the decided default (REQ-DOC-001).
-- [ ] Added by revision 2i (D57, D58): `foundry tokens --budget` reads the eager ceiling from
+- [ ] Added by revision 2i (D57, D58): `emberdoor tokens --budget` reads the eager ceiling from
       configuration, 5,000 by default, and measures with every plugin enabled; the kill figure at
       the launch commit is recorded before the first V12 datum (Q154).
 
@@ -6090,8 +6090,8 @@ raised after the figures are read without a revision entry in §11.
 **Added by revision 2e** (M88 had not started). The two benchmarks of 2026-12-08 found that the
 "measured" side of this milestone is not yet measurable for subagents, which spent 91% of the
 output tokens in the transcripts read, and that the estimated always-loaded surface of the
-configuration actually in use (twelve Foundry plugins) was about 20.6k tokens per API call, an
-order of magnitude above the figure for `foundry-core` alone (`[estimated]`, four characters per
+configuration actually in use (twelve Emberdoor plugins) was about 20.6k tokens per API call, an
+order of magnitude above the figure for `emberdoor-core` alone (`[estimated]`, four characters per
 token). The budget above covers the showcase set only; the README must say which set a figure is
 for.
 
@@ -6105,26 +6105,26 @@ commitment is a first response within 7 days; "no personas" is no longer a limit
 declined items are requirements (M135); US healthcare is a research task (M133), listed as not
 covered until its pack exists.
 
-**Outcome.** By M89, a reader learns what Foundry cannot do before installing it. This is measured
+**Outcome.** By M89, a reader learns what Emberdoor cannot do before installing it. This is measured
 by the known limits below that are published on one page, each linked to a test, a file or an
 issue, moving from a baseline measured at the start of M89 to **10 of 10**. Some are already stated
 in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.md`).
 
-**The limits** (adapted from positioning.md §7 "Foundry is not…" and the evidence above):
+**The limits** (adapted from positioning.md §7 "Emberdoor is not…" and the evidence above):
 
 1. **Hooks are not a sandbox.** Gates match patterns on command text; an alias, a variable or a
    heredoc can evade them, and prose that looks like a command can trigger them (the
    `rm-recursive-force` gate blocked a heredoc of prose on 2026-12-05). Use a container or a VM for
    isolation.
 2. **Shell writes**: the M82 residual list, and writes by child processes, which no hook sees.
-3. **Harness behaviour can change under Foundry**: the shell-first instruction (#89251) and any
+3. **Harness behaviour can change under Emberdoor**: the shell-first instruction (#89251) and any
    future change to which hooks fire (R12, R26).
 4. **The completion-claim gate checks that a test, build or lint command succeeded in the turn**,
    not that it tested the change (command-name matching over the last 400 transcript lines; it
    abstains when the transcript is unreadable).
 5. **Blocking gates fail closed; a gate that does not run protects nothing.** The `PreToolUse`
-   gates deny a call whose hook input is unreadable, and deny on a crash, once `foundry init` has
-   run and the gate is on (`failClosed` and `failClosedOnCrash` in `lib/foundry.mjs`;
+   gates deny a call whose hook input is unreadable, and deny on a crash, once `emberdoor init` has
+   run and the gate is on (`failClosed` and `failClosedOnCrash` in `lib/emberdoor.mjs`;
    `project/security.md`). Other hooks give no opinion on unreadable input, so a malformed payload
    does not stop a session. The limit is the converse: a gate that is switched off, not
    initialised, or not run by the harness (an older Claude Code version, M95) decides nothing.
@@ -6135,13 +6135,13 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
 7. **No outcome claim** until M84 has a run file.
 8. **Claude Code only.**
 9. **One maintainer.**
-10. **No telemetry**: what is recorded locally (`.foundry/metrics/events.jsonl`), and that nothing
+10. **No telemetry**: what is recorded locally (`.emberdoor/metrics/events.jsonl`), and that nothing
     leaves the machine. Not affiliated with Anthropic.
 
 **Exit criteria:**
 
 - [ ] `site/src/content/docs/{en,it}/start/limits.md` **(new)** exist and are linked from the README
-      first screen, both home pages and the "Why Foundry" page.
+      first screen, both home pages and the "Why Emberdoor" page.
 - [ ] Each of the ten limits links to a test, a file or an issue, and a test counts the links.
 - [ ] `guard-claims` raises nothing on the README, the home pages and the limits page, and a grep
       for positioning.md's cut words (§8 claims audit) prints nothing on them.
@@ -6149,7 +6149,7 @@ in scattered places (`gates.md`: "a seatbelt, not a sandbox"; `project/security.
       file, an issue or a register row, and the link-count test covers them (REQ-SP-034,
       REQ-ECCS-025, REQ-ECCX-030, REQ-EXT-001, REQ-MKT-013).
 - [ ] Added by revision 2e: a published inventory lists every network call and every local record
-      Foundry makes, and a test runs the kernel suite with the network disabled and asserts no
+      Emberdoor makes, and a test runs the kernel suite with the network disabled and asserts no
       socket is opened (REQ-MKT-010).
 - [ ] Added by revision 2e: every row of `docs/requirements/parity-register.md` whose home is §9
       appears on the limits page or on a "not covered" page generated from the register.
@@ -6172,8 +6172,8 @@ published until the milestone named removes it (§7.4):
 
 11. **What the disciplines cannot enforce**: test quality and review depth are judgement; routing
     by keywords misses paraphrases; its measured precision and recall are published (M93).
-12. **Domains and stacks Foundry does not cover**, generated from the declined rows of the parity
-    register and from the stacks with no pack (M104). Foundry does not role-play executives, give
+12. **Domains and stacks Emberdoor does not cover**, generated from the declined rows of the parity
+    register and from the stacks with no pack (M104). Emberdoor does not role-play executives, give
     legal advice, or ship personal-productivity assets.
 13. **Security cells that are partial or advisory**: the network category matches command text
     and is **not an egress firewall**; the scanner reads configuration and never runs a hook or a
@@ -6182,7 +6182,7 @@ published until the milestone named removes it (§7.4):
 14. **A schema-valid artifact is not a correct artifact**; a contract check proves shape, not
     truth.
 15. **Activation is not measured**: nobody has measured whether a plain-words request loads a
-    given Foundry skill or agent (until M103).
+    given Emberdoor skill or agent (until M103).
 16. **The telemetry cannot yet show that a gate helped**, and in nine days of dogfooding 5 of 11
     blocks fired on text that was never executed (single labeller; until M100).
 17. **The integrity manifest detects drift, not tampering** by someone who can write the plugin
@@ -6204,8 +6204,8 @@ that block (the completion gate, the shell and write gates, contract validation)
 else. Planned departments are shown, marked as planned, each with its milestone.
 
 **Superseded, kept for the record.** Until revision 2f this milestone was "Showcase: three
-plugins on the first screen (D23)": a first-time reader was to meet only `foundry-core`,
-`foundry-dev` and `foundry-quality` under the D22 headline, and find the other ten plugins on an
+plugins on the first screen (D23)": a first-time reader was to meet only `emberdoor-core`,
+`emberdoor-dev` and `emberdoor-quality` under the D22 headline, and find the other ten plugins on an
 "Extensions" page. D30 supersedes D22 as the headline and D23 as the showcase. Three of its
 exit criteria implemented D23 and are **superseded, not met**. They are listed here without a
 checkbox so that they are not counted as open work:
@@ -6219,9 +6219,9 @@ checkbox so that they are not counted as open work:
   pass." The conditional wording itself is **not** superseded: it now applies to the proof
   sentence, and is the fourth box below.
 
-**Outcome.** By M90, a first-time reader of the README or the home page learns first what Foundry
-is for (the mission of §1), then how Foundry guarantees that work ("rules applied, not
-suggested", with a link to its evidence), and sees every department Foundry has. This is measured
+**Outcome.** By M90, a first-time reader of the README or the home page learns first what Emberdoor
+is for (the mission of §1), then how Emberdoor guarantees that work ("rules applied, not
+suggested", with a link to its evidence), and sees every department Emberdoor has. This is measured
 by the three parts of D30 present in order on the README and on both home pages moving from
 **0 of 3** (on 2026-12-08 the first screen leads with the D22 headline and no page shows the
 departments as one set) to **3 of 3**: the mission first, the proof second, all departments
@@ -6252,7 +6252,7 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
       with one measured mechanism and a named audience ("for Claude Code"), and a recorded
       substitution test shows that fewer than two of the projects read in the competitors analysis
       could sign the sentence unchanged. As a bare sentence the phrase failed that test on
-      2026-12-08 (competitors analysis §11.3). Foundry never competes on asset counts
+      2026-12-08 (competitors analysis §11.3). Emberdoor never competes on asset counts
       (REQ-EXT-008).
 - [ ] Added by revision 2i (D63): no home, README or plugin page presents `tdd`, `design` or `debug`
       as enforced or blocking; they are described as advice at `warn`, and "rules applied, not
@@ -6270,7 +6270,7 @@ shown. The marketplace holds **13** plugins on 2026-12-08; the home shows whatev
 **Revision 2i (D50, D49).** The launch waits for the keyless release attestation of M99. The
 security pages carry one response commitment: a first response within 7 days.
 
-**Outcome.** By M91, Claude Code users outside the maintainer's network can find Foundry from the
+**Outcome.** By M91, Claude Code users outside the maintainer's network can find Emberdoor from the
 maintainer's own accounts (D25) and meet a message that was tested on people first. This is
 measured by distribution events with a recorded V11 snapshot moving from **0 to at least 1**.
 
@@ -6286,7 +6286,7 @@ measured by distribution events with a recorded V11 snapshot moving from **0 to 
 - [ ] Added by revision 2e: a directory and list presence plan states, per directory, its
       preconditions and its terms as read at launch time (REQ-MKT-007).
 - [ ] Added by revision 2e: the launch artefact is built around **one** falsifiable, numbered
-      claim taken from Foundry's own run file, linked to that file (REQ-MKT-008).
+      claim taken from Emberdoor's own run file, linked to that file (REQ-MKT-008).
 - [ ] Added by revision 2e: the competitor and communication watch is a repeatable script whose
       output is dated, re-run each quarter (REQ-MKT-014). Who owns it is open (Q77, answered as proposed).
 
@@ -6321,9 +6321,9 @@ The boxes this revision added are in the exit criteria above.
 
 ### 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)
 
-**Why this section exists.** On 2026-12-08 the maintainer asked for three things: Foundry must not
+**Why this section exists.** On 2026-12-08 the maintainer asked for three things: Emberdoor must not
 depend on `superpowers`; the catalogues of superpowers, ECC and `alirezarezvani/claude-skills` must
-be analysed and their requirements made Foundry's **own**, improved and fitted together; and the
+be analysed and their requirements made Emberdoor's **own**, improved and fitted together; and the
 product must be user-first, usable and configurable, "with no limits and no weak points". The same
 day eight parity and competitor analyses, two benchmarks and an external review were written
 (Input ledger). A ninth analysis, of graphify, was merged while the revision was open, and
@@ -6346,10 +6346,10 @@ every weakness found, with the milestone that removes it or the limit that is pu
   firm layer that revision 2g specified (§5.15). D39 supersedes the breadth clause of D24, D26 and D31. M105 (pilot harness)
   is multi-harness work, which D39 does not name: it stays behind the Track V gate until Q131, closed by D54 is
   answered.
-- **D27 and D35, the paid outcome-eval pilot** is approved (B0 against B1, Foundry only) and
+- **D27 and D35, the paid outcome-eval pilot** is approved (B0 against B1, Emberdoor only) and
   **postponed** until M82 is merged and six security preconditions are met (M84).
 - **D28 and D33, superpowers.** Every superpowers capability is absorbed, improved and
-  integrated. No Foundry asset may invoke or require superpowers. The name may appear in three
+  integrated. No Emberdoor asset may invoke or require superpowers. The name may appear in three
   places only: comparison pages, the comparison arm of the outcome eval, and the `NOTICE`
   attribution. There is no optional interop and no coexistence testing.
 - **D29 and D34, configuration for teams**: global, team and local layers; local always wins,
@@ -6626,9 +6626,9 @@ therefore recorded in the §11 entry of this revision. None changes a threshold.
 
 | Test | What it was frozen against | What revision 2e changes | Recorded as |
 |---|---|---|---|
-| **V6** (outcome) | arms "B0, B1 and B2 as `evals/outcome/README.md` defines them"; there B1 is Foundry **plus** superpowers | **B1 is Foundry only** (D27, D28): `foundry-core`, `foundry-dev`, `foundry-quality`, `foundry init` run. The confirm and kill rules are unchanged | decided; §11, revision 2e; M84 |
+| **V6** (outcome) | arms "B0, B1 and B2 as `evals/outcome/README.md` defines them"; there B1 is Emberdoor **plus** superpowers | **B1 is Emberdoor only** (D27, D28): `emberdoor-core`, `emberdoor-dev`, `emberdoor-quality`, `emberdoor init` run. The confirm and kill rules are unchanged | decided; §11, revision 2e; M84 |
 | **V7** (gate recall) | 30 completion-claim phrasings against `stop-verify`, which matches a fixed English phrase list | M94 replaces phrase matching with "a completion claim without a `verified` receipt". The 30 phrasings and the 80% and 70% bounds are unchanged; the gate under test changes | **open question Q30, answered as proposed:** is V7 run on today's gate first and again after M94, or only after M94? Until it is answered, every V7 rate is recorded with the gate it measured |
-| **V12** (token overhead) | ≤ 1,000 eager tokens for `foundry-core`, `foundry-dev` and `foundry-quality` | M93 adds owned discipline skills and a routing injection to exactly that set. The estimate for `foundry-core` alone is already about 969 + 49 tokens (measurement benchmark §2.3, `[estimated]`) | **open question Q31, closed by D57:** is the budget kept, or revised by a §11 entry before the first V12 datum? The budget stands as written, and every milestone that adds an asset to those three plugins carries a `foundry tokens --budget` box |
+| **V12** (token overhead) | ≤ 1,000 eager tokens for `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality` | M93 adds owned discipline skills and a routing injection to exactly that set. The estimate for `emberdoor-core` alone is already about 969 + 49 tokens (measurement benchmark §2.3, `[estimated]`) | **open question Q31, closed by D57:** is the budget kept, or revised by a §11 entry before the first V12 datum? The budget stands as written, and every milestone that adds an asset to those three plugins carries an `emberdoor tokens --budget` box |
 
 **Revision 2f: D30 and the pre-registered tests.** `docs/validation/results.md` was opened on
 2026-12-08: every row of V1 to V4 reads "not run", so no test has a datum. D30 makes the mission
@@ -6640,7 +6640,7 @@ headline and the D23 showcase, and what they now measure is asked, not assumed:
 |---|---|---|---|
 | **V2** (message) | "the D22 sentence shown cold" | the first sentence a reader now meets is the mission; the D22 sentence is the proof | Q123, answered as proposed |
 | **V5** (substitution) | "the D22 sentence" | the same | Q123, answered as proposed |
-| **V12** (token overhead), and the arms of M83 and M84 | "the showcase set": `foundry-core`, `foundry-dev`, `foundry-quality` | the home shows every department; D23's showcase is superseded | Q122, closed by D58 |
+| **V12** (token overhead), and the arms of M83 and M84 | "the showcase set": `emberdoor-core`, `emberdoor-dev`, `emberdoor-quality` | the home shows every department; D23's showcase is superseded | Q122, closed by D58 |
 
 Since D58 (revision 2i), "the showcase set" in M83, M84, M88 and M103 means **every plugin, enabled**,
 and V12's ceiling is 5,000 eager tokens, configurable (D57). Until then it meant three plugins,
@@ -6652,25 +6652,25 @@ segment"; they are unchanged and read as "the segment that has the pain the proo
 The denominator is the parity analysis's own inventory (`docs/research/parity/superpowers.md` §3.1
 and §3.2, read at superpowers 7.0.2 as that document records it): **15 skills and 39 mechanisms
 and supporting files**. Asset names are the ones that document gives; M93 fixes each name when
-it ships the asset. "Improved by" says what Foundry's version does that the source's prose cannot.
+it ships the asset. "Improved by" says what Emberdoor's version does that the source's prose cannot.
 
-| # | superpowers skill | Verdict there | Foundry asset that replaces it | Improved by | Requirements | Home |
+| # | superpowers skill | Verdict there | Emberdoor asset that replaces it | Improved by | Requirements | Home |
 |---|---|---|---|---|---|---|
-| 1 | `brainstorming` | GAP | `foundry-dev:shape-change` skill, a `design.v1` record and a design gate in `guard-write` | the design approval is a validated artifact that a gate reads, not a line in chat | REQ-SP-011 | M93 |
-| 2 | `diagnosing-superpowers` | GAP | `foundry-core:diagnose-session` skill over the local metrics log and the transcript | cited evidence, redaction by allowlist, issue filing never automatic | REQ-SP-026, REQ-ECCS-024 | M100 |
+| 1 | `brainstorming` | GAP | `emberdoor-dev:shape-change` skill, a `design.v1` record and a design gate in `guard-write` | the design approval is a validated artifact that a gate reads, not a line in chat | REQ-SP-011 | M93 |
+| 2 | `diagnosing-superpowers` | GAP | `emberdoor-core:diagnose-session` skill over the local metrics log and the transcript | cited evidence, redaction by allowlist, issue filing never automatic | REQ-SP-026, REQ-ECCS-024 | M100 |
 | 3 | `dispatching-parallel-agents` | EXISTS (`orchestrate`, `feature-delivery.js`) | the same, plus refusal of a fan-out whose declared file sets overlap | overlap is computed, not judged | REQ-SP-021, REQ-ECCP-035 | M101 |
 | 4 | `executing-plans` | GAP | `execute-plan.js` workflow and a machine ledger re-injected after compaction | the plan position survives compaction; the ledger is written only on a green check | REQ-SP-013, REQ-SP-020 | M93 |
-| 5 | `finishing-a-development-branch` | GAP | `foundry-dev:finish-branch` skill and a `guard-bash` rule | a fixed decision with evidence: open findings 0, merged result green, rulings listed | REQ-SP-023, REQ-K410E-027 | M93 |
-| 6 | `receiving-code-review` | GAP | `foundry-dev:receive-review` skill; a recorded disposition per finding | a finding cannot be dropped silently: each has accepted, rejected-with-evidence or deferred | REQ-SP-018 | M93 |
-| 7 | `requesting-code-review` | GAP | `foundry-dev:request-review` skill and a general `code-reviewer` agent working from a range-guarded review package | one reviewer for spec and quality, with deduplication and adversarial verification of its own findings | REQ-SP-017, REQ-ECCA-003, REQ-K410E-012 | M93 |
+| 5 | `finishing-a-development-branch` | GAP | `emberdoor-dev:finish-branch` skill and a `guard-bash` rule | a fixed decision with evidence: open findings 0, merged result green, rulings listed | REQ-SP-023, REQ-K410E-027 | M93 |
+| 6 | `receiving-code-review` | GAP | `emberdoor-dev:receive-review` skill; a recorded disposition per finding | a finding cannot be dropped silently: each has accepted, rejected-with-evidence or deferred | REQ-SP-018 | M93 |
+| 7 | `requesting-code-review` | GAP | `emberdoor-dev:request-review` skill and a general `code-reviewer` agent working from a range-guarded review package | one reviewer for spec and quality, with deduplication and adversarial verification of its own findings | REQ-SP-017, REQ-ECCA-003, REQ-K410E-012 | M93 |
 | 8 | `subagent-driven-development` | GAP | `execute-plan.js`: implementer and reviewer per task, a capped fix loop with model-tier escalation and recorded adjudication | the cap is in code; the source's own release notes record an 18-round loop after a rule was truncated | REQ-SP-019, REQ-SP-020 | M93 |
-| 9 | `systematic-debugging` | GAP | `foundry-quality:debug-root-cause` skill, a `debug.v1` record and a failed-fix counter | the stop after N failed fixes is counted by a hook, not remembered by the model | REQ-SP-016, REQ-ECCA-002 | M93 |
-| 10 | `test-driven-development` | GAP | `foundry-quality:test-first` skill and a test-order evidence gate | the order (test written, failing run, source written, passing run) is read from the transcript | REQ-SP-014, REQ-K410E-010, REQ-SP-032, REQ-ECCS-026 | M94 (gate), M93 (skill) |
+| 9 | `systematic-debugging` | GAP | `emberdoor-quality:debug-root-cause` skill, a `debug.v1` record and a failed-fix counter | the stop after N failed fixes is counted by a hook, not remembered by the model | REQ-SP-016, REQ-ECCA-002 | M93 |
+| 10 | `test-driven-development` | GAP | `emberdoor-quality:test-first` skill and a test-order evidence gate | the order (test written, failing run, source written, passing run) is read from the transcript | REQ-SP-014, REQ-K410E-010, REQ-SP-032, REQ-ECCS-026 | M94 (gate), M93 (skill) |
 | 11 | `using-git-worktrees` | EXISTS (`AUTHORING.md` §8, `isolation: worktree`) | the same, plus recorded isolation proof and a baseline test run | an agent that ignores its worktree is detected (it happened on 2026-12-08) | REQ-SP-022, REQ-ORCH-002 | M101 |
 | 12 | `using-superpowers` | GAP | discipline routing injected by `prompt-context.mjs`, per prompt | budgeted in tokens, byte-stable for prompt caching, measured for precision and recall, not sent to subagents | REQ-SP-010, REQ-SP-027 | M93 |
-| 13 | `verification-before-completion` | EXISTS (`stop-verify`, a Stop gate) | `foundry-quality:verify-completion` skill and the receipt gate | a claim needs a receipt re-derived from the transcript: right kind of command, exit 0, started after the last edit; subagents covered | REQ-SP-015, REQ-ECCS-011, REQ-BENCH-E-016, REQ-EXT-002, REQ-EXT-009 | M94 |
-| 14 | `writing-plans` | GAP | `foundry-dev:write-plan` skill emitting `plan.v2` (tasks with interfaces and test steps) and `foundry plan lint` | a contract is parsed, not Markdown headings (the source broke on fences, locale and ids) | REQ-SP-012, REQ-ECCS-008, REQ-K410E-014 | M93 |
-| 15 | `writing-skills` | GAP | an authoring discipline for Foundry assets: pressure scenarios per discipline asset, a byte ceiling, a layout check, and rationalisations as a data file | behaviour evidence lives in the repository, hash-pinned, not in an external lab | REQ-SP-024, REQ-SP-025, REQ-K410E-008 | M93; activation cases in M103 |
+| 13 | `verification-before-completion` | EXISTS (`stop-verify`, a Stop gate) | `emberdoor-quality:verify-completion` skill and the receipt gate | a claim needs a receipt re-derived from the transcript: right kind of command, exit 0, started after the last edit; subagents covered | REQ-SP-015, REQ-ECCS-011, REQ-BENCH-E-016, REQ-EXT-002, REQ-EXT-009 | M94 |
+| 14 | `writing-plans` | GAP | `emberdoor-dev:write-plan` skill emitting `plan.v2` (tasks with interfaces and test steps) and `emberdoor plan lint` | a contract is parsed, not Markdown headings (the source broke on fences, locale and ids) | REQ-SP-012, REQ-ECCS-008, REQ-K410E-014 | M93 |
+| 15 | `writing-skills` | GAP | an authoring discipline for Emberdoor assets: pressure scenarios per discipline asset, a byte ceiling, a layout check, and rationalisations as a data file | behaviour evidence lives in the repository, hash-pinned, not in an external lab | REQ-SP-024, REQ-SP-025, REQ-K410E-008 | M93; activation cases in M103 |
 
 The 39 mechanisms and supporting files, by disposition. "Row n" is that document's own row
 number in its §3.2; it is written "row", not "M", because in this file `Mnn` is always a roadmap
@@ -6679,15 +6679,15 @@ milestone:
 | Disposition | Source rows | Where it lands |
 |---|---|---|
 | Absorbed with a skill above | session-start bootstrap (row 1); ledger and task scripts (rows 5 to 9); review package and prompt templates (rows 10 to 12); per-dispatch model tier and escalation (row 13, on top of roadmap M68); builder check (row 14); root-cause references and the polluter bisector (rows 16, 18); test-writing reference (row 19); skill-testing references and the size and layout tests (rows 20, 25, 26); explicit-request tests (row 27); contribution policy for agent-written PRs (row 30); diagnosis templates (row 39) | M93, M94, M100; row 30 in M92 |
-| Already exists in Foundry | condition-based waiting (row 17: `quarantine-flaky`, `e2e-engineer`); evals (row 28: `evals/outcome`, `evals/lateral-strike`); one version across manifests (row 31: `version-bump`, roadmap M02) | no work |
-| Tested before adopted | trigger-only descriptions (row 23): Foundry's rule is the opposite (`AUTHORING.md` asks for what and when); the rule changes only on Foundry's own measurement | M103 (REQ-K410E-001) |
+| Already exists in Emberdoor | condition-based waiting (row 17: `quarantine-flaky`, `e2e-engineer`); evals (row 28: `evals/outcome`, `evals/lateral-strike`); one version across manifests (row 31: `version-bump`, roadmap M02) | no work |
+| Tested before adopted | trigger-only descriptions (row 23): Emberdoor's rule is the opposite (`AUTHORING.md` asks for what and when); the rule changes only on Emberdoor's own measurement | M103 (REQ-K410E-001) |
 | Visual companion (row 15) | REQ-SP-029 | M66, **after the gate**: the one capability among the supporting files that does not start now; flagged for confirmation (Q32, closed by D59) |
-| Harness packaging, not capability | polyglot launcher (row 2); single-shape emission (row 3); Cursor hooks (row 4); porting guide (row 29); Codex packaging (row 33); OpenCode, pi and Hermes injectors (rows 35 to 37); tool-mapping references (row 38) | M105 keeps the lessons (REQ-SP-031); Foundry hooks are Node commands on three operating systems (roadmap M04, M05) |
-| Not absorbed, with the reason | persuasion principles (row 21: "mechanisms over prompts" is a pillar; counters come from observed data, REQ-SP-025); vendored vendor guidance (row 22: `AUTHORING.md` forbids vendored third-party content); graphviz flowcharts (row 24: an external dependency); shell lint (row 32: Foundry ships no shell scripts); logo rendering (row 34) | none. **D28 says every capability**: these five rows are listed so the maintainer can confirm that they are not capabilities (Q32, closed by D59) |
+| Harness packaging, not capability | polyglot launcher (row 2); single-shape emission (row 3); Cursor hooks (row 4); porting guide (row 29); Codex packaging (row 33); OpenCode, pi and Hermes injectors (rows 35 to 37); tool-mapping references (row 38) | M105 keeps the lessons (REQ-SP-031); Emberdoor hooks are Node commands on three operating systems (roadmap M04, M05) |
+| Not absorbed, with the reason | persuasion principles (row 21: "mechanisms over prompts" is a pillar; counters come from observed data, REQ-SP-025); vendored vendor guidance (row 22: `AUTHORING.md` forbids vendored third-party content); graphviz flowcharts (row 24: an external dependency); shell lint (row 32: Emberdoor ships no shell scripts); logo rendering (row 34) | none. **D28 says every capability**: these five rows are listed so the maintainer can confirm that they are not capabilities (Q32, closed by D59) |
 
 Sister plugins of the same marketplace were read from the marketplace description only, except
 `episodic-memory`. Raw-transcript recall (REQ-SP-030) is declined in §9 on privacy grounds, and
-recall over Foundry's own records is in M102 (REQ-ECCP-010). Whether D28 extends to the sister
+recall over Emberdoor's own records is in M102 (REQ-ECCP-010). Whether D28 extends to the sister
 plugins was open (Q32): **D59 (revision 2i) says it does**, and the five supporting files with them.
 **D74** puts raw-transcript recall in M102, local only; the sentence above that declines it is
 superseded.
@@ -6698,8 +6698,8 @@ superseded.
 fact is never deleted by hand", done once through the memory tooling and not by this revision. The
 five supporting files and the sister plugins are capabilities to absorb (M93, M102).
 
-**Outcome.** By M92, a user who has never heard of superpowers installs Foundry and gets its full
-behaviour, and a contributor reading the normative texts is told that Foundry owns its engineering
+**Outcome.** By M92, a user who has never heard of superpowers installs Emberdoor and gets its full
+behaviour, and a contributor reading the normative texts is told that Emberdoor owns its engineering
 disciplines. This is measured by lines matching `superpowers:` under `plugins/` moving from
 **211** (`grep -rn 'superpowers:' plugins/ | wc -l`, 2026-12-08, this branch; 144 plugin files name
 superpowers) to **0**, and by the normative texts that declare the dependency moving from
@@ -6714,35 +6714,35 @@ not edit `AUTHORING.md`, `NOTICE` or `fact-0004`: changing them is this mileston
 
 **Scope:**
 
-- `AUTHORING.md` §0 rule 3, the §5 degrade line and §7 are rewritten: Foundry owns test-first,
+- `AUTHORING.md` §0 rule 3, the §5 degrade line and §7 are rewritten: Emberdoor owns test-first,
   debugging, design, planning, review and completion; no superpowers text or code is copied
   (rule 2 already forbids vendoring).
 - `fact-0004` is superseded by a new `decision` fact written through `memory-curator`, never
   edited by hand (Q104, closed by D62: it is **deleted**, once, through the memory tooling, as a named exception to
   "never deleted by hand"; the clause before this parenthesis is superseded). `NOTICE` drops the "optional
   runtime dependency" paragraph and keeps one attribution line (D33).
-- A comparison page, `project/foundry-and-superpowers`, says what each does and where they
+- A comparison page, `project/emberdoor-and-superpowers`, says what each does and where they
   differ. The coordinator reported on 2026-12-08 that it is written and is published with the
   next site rebuild; it was not on `main` when revision 2f was written.
 - `scripts/validate-assets.mjs` gains a rule that fails on `superpowers:` under `plugins/`, with a
   **shrinking list** of the sites still allowed while M93 ships the replacements. The list may only
   get shorter.
-- The fallback files (`foundry-quality/references/tdd-fallback.md`,
-  `foundry-business/skills/design-role-fleet/references/brainstorm-fallback.md`) are retired when
+- The fallback files (`emberdoor-quality/references/tdd-fallback.md`,
+  `emberdoor-business/skills/design-role-fleet/references/brainstorm-fallback.md`) are retired when
   their owned skill ships.
-- README (EN, IT), `CONTRIBUTING.md` and the site pages describe Foundry as self-contained
-  (`faq`, `reference/authoring`, `plugins/quality`, `start/why-foundry`, `start/limits`,
+- README (EN, IT), `CONTRIBUTING.md` and the site pages describe Emberdoor as self-contained
+  (`faq`, `reference/authoring`, `plugins/quality`, `start/why-emberdoor`, `start/limits`,
   `project/contributing`, `start/installation`, `reference/compatibility`, `project/security`).
   Future specs move from `docs/superpowers/specs/` to `docs/specs/`.
-- `CONTRIBUTING.md` gains the policy for agent-authored pull requests to Foundry (REQ-SP-033).
+- `CONTRIBUTING.md` gains the policy for agent-authored pull requests to Emberdoor (REQ-SP-033).
 - History stays: `CHANGELOG.md`, this file's revision log, `docs/research/` and the 2026-08-27
   design document keep their mentions.
 
 **Exit criteria:**
 
 - [x] `grep -n -i 'soft dependency\|never duplicate .superpowers\|never reimplement' AUTHORING.md NOTICE CONTRIBUTING.md README.md README.it.md`
-      prints nothing, and a test in `plugins/foundry-core/test/` asserts it.
-- [x] `node plugins/foundry-core/bin/foundry.mjs memory search superpowers` returns the independence
+      prints nothing, and a test in `plugins/emberdoor-core/test/` asserts it.
+- [x] `node plugins/emberdoor-core/bin/emberdoor.mjs memory search superpowers` returns the independence
       decision fact (`fact-0034`) first and no `fact-0004`, which was deleted (D62).
 - [x] `node scripts/validate-assets.mjs` exits non-zero on a fixture asset containing
       `superpowers:test-driven-development`, naming the file and the line **(new rule)**.
@@ -6750,23 +6750,23 @@ not edit `AUTHORING.md`, `NOTICE` or `fact-0004`: changing them is this mileston
       printed by `node scripts/validate-assets.mjs`.
 - [ ] `grep -rn 'superpowers:' plugins/` prints nothing, the allowed-sites list is empty, and both
       fallback files are deleted. **This box waits on M93.**
-- [x] **The name rule (D33).** No Foundry asset invokes or requires superpowers:
+- [x] **The name rule (D33).** No Emberdoor asset invokes or requires superpowers:
       `grep -rn -i 'superpowers' plugins/` prints nothing. In `README.md`, `README.it.md`,
       `CONTRIBUTING.md`, `NOTICE`, `evals/` and `site/src/content/docs` the name appears in three
       kinds of place only, and a test holds the list of files: comparison pages
-      (`project/foundry-and-superpowers`, the "Why Foundry" page of M03, the "Compared with" page
+      (`project/emberdoor-and-superpowers`, the "Why Emberdoor" page of M03, the "Compared with" page
       of M90), the comparison arm of the outcome eval, and one attribution line in `NOTICE`. No
       such line states or implies a dependency, an install step or a fallback. The rule names
       assets and pages; `CHANGELOG.md`, this file's revision log and `docs/research/` are history
       and stay as written.
-- [x] Every Foundry asset that names a discipline skill id resolves to an existing
+- [x] Every Emberdoor asset that names a discipline skill id resolves to an existing
       `plugins/*/skills/*/SKILL.md` (no dangling handoff), checked by `validate-assets`.
 - [ ] Added by revision 2i (D62): `fact-0004` is deleted through the memory tooling, with a note of
       the exception to "never deleted by hand"; a search for it returns nothing, and the `decision`
       fact that replaces it records the deletion.
 
 **Owner.** Agents; the maintainer reviews the `AUTHORING.md` change, because it is normative.
-**If not met:** the limits page (M89) states that some agents still name a plugin Foundry does
+**If not met:** the limits page (M89) states that some agents still name a plugin Emberdoor does
 not ship, with the count the validator prints.
 
 **Agents:** `technical-writer`, `memory-curator`, `docs-architect`, `test-strategist`.
@@ -6777,11 +6777,11 @@ cannot be replaced before its target exists (REQ-SP-002's own dependency).
 **Carries:** CL-01 (REQ-SP-001, -002, -003, -006, -033). REQ-SP-005 (coexistence) and REQ-MKT-015
 (optional interop) are **declined** by D28 and D33 (§9).
 
-#### M93 · Foundry-owned discipline pipeline · target: unassigned (D26: starts now) · P0
+#### M93 · Emberdoor-owned discipline pipeline · target: unassigned (D26: starts now) · P0
 
 **Revision 2i (D60, D63, D64, D59).** Four things change. **Host:** the owned discipline skills ship
-in a new plugin, `foundry-workflow`; where the text below places a skill in `foundry-dev` or
-`foundry-quality`, read `foundry-workflow`. The gates stay in `foundry-core`. **Level:** `design`,
+in a new plugin, `emberdoor-workflow`; where the text below places a skill in `emberdoor-dev` or
+`emberdoor-quality`, read `emberdoor-workflow`. The gates stay in `emberdoor-core`. **Level:** `design`,
 `tdd` and `debug` stay at `warn` permanently. The cost is stated: at `warn` a discipline is advice
 that is always present, not a rule applied, and the blocking gates are the existing ones (the
 completion gate of M94, the shell and write gates, contract validation). **Scale:** at `solo`, a
@@ -6789,14 +6789,14 @@ small change may skip the written plan and both human approval steps. **Scope:**
 files and the sister plugins of §5.14.3 are in scope. The eager ceiling these skills count against
 is 5,000 tokens (D57).
 
-**Outcome.** By M93, a developer on a project with Foundry is taken from intent to a merged
-change through design, plan, test-first, debugging, review and finish by Foundry's own skills,
+**Outcome.** By M93, a developer on a project with Emberdoor is taken from intent to a merged
+change through design, plan, test-first, debugging, review and finish by Emberdoor's own skills,
 contracts and gates, with no other plugin installed. This is measured by superpowers skills with a
-shipped Foundry replacement moving from **3 of 15** (§5.14.3: `orchestrate`, worktree isolation,
+shipped Emberdoor replacement moving from **3 of 15** (§5.14.3: `orchestrate`, worktree isolation,
 `stop-verify`) to **15 of 15** across M93, M94, M100 and M101, of which M93 owns **10** and the skill half of an eleventh (test-first, whose gate is in M94), and by
 discipline stages enforced by a gate or a computed check moving from **1 of 6** (completion) to
 **5 of 6** (design, test order in M94, failed-fix stop, review-open, completion in M94; planning is
-checked by `foundry plan lint`, not gated).
+checked by `emberdoor plan lint`, not gated).
 
 **What the user configures** (all under one `disciplines` key so that a profile can set them
 together; each key name is fixed when the milestone ships it):
@@ -6815,14 +6815,14 @@ together; each key name is fixed when the milestone ships it):
 
 **Scope, in dependency order:**
 
-1. **Configuration** (`disciplines` in the Foundry config, validated by `CONFIG_RULES`, shown by
-   `foundry doctor`): REQ-SP-027.
+1. **Configuration** (`disciplines` in the Emberdoor config, validated by `CONFIG_RULES`, shown by
+   `emberdoor doctor`): REQ-SP-027.
 2. **Routing**: `prompt-context.mjs` injects at most one discipline hint per prompt, byte-stable,
    never to subagents, measured on a committed routing corpus: REQ-SP-010.
 3. **Design before code**: `shape-change`, `design.v1`, a design gate in `guard-write`; on existing
    code, an as-built behaviour inventory labelled *observed*, never intent: REQ-SP-011,
    REQ-ECCA-015, REQ-K410E-026, REQ-K410B-023.
-4. **Plans as a contract**: `write-plan`, `plan.v2` (`plan.v1` is untouched), `foundry plan lint`
+4. **Plans as a contract**: `write-plan`, `plan.v2` (`plan.v1` is untouched), `emberdoor plan lint`
    with a reuse-search field and a check against accepted decisions and the glossary: REQ-SP-012,
    REQ-ECCS-008, REQ-K410E-014.
 5. **Execution**: `execute-plan.js` beside `feature-delivery.js`, a ledger that `precompact` and
@@ -6842,10 +6842,10 @@ together; each key name is fixed when the milestone ships it):
 
 **Exit criteria:**
 
-- [ ] `node plugins/foundry-core/bin/foundry.mjs doctor` prints the discipline matrix (discipline,
+- [ ] `node plugins/emberdoor-core/bin/emberdoor.mjs doctor` prints the discipline matrix (discipline,
       level, the key that sets it, the layer it came from), and a config with an unknown
       `disciplines` sub-key is reported as an issue.
-- [ ] `plugins/foundry-core/schemas/` holds `design.v1`, `plan.v2`, `debug.v1` and `review.v2`
+- [ ] `plugins/emberdoor-core/schemas/` holds `design.v1`, `plan.v2`, `debug.v1` and `review.v2`
       **(new)**, each with a valid and an invalid fixture, and `plan.v1.schema.json` and
       `review.v1.schema.json` are byte-identical to their state on 2026-12-08 (a test pins both
       hashes).
@@ -6855,7 +6855,7 @@ together; each key name is fixed when the milestone ships it):
       exists is warned and not denied, and the same session below the small-change threshold is
       not warned. **Changed by revision 2i (D63):** the box tested `design` at `gate` and a denial by
       `guard-write`; `gate` is not offered for `design`.
-- [ ] `node plugins/foundry-core/bin/foundry.mjs plan lint <fixture>` **(new)** exits 1 on a task
+- [ ] `node plugins/emberdoor-core/bin/emberdoor.mjs plan lint <fixture>` **(new)** exits 1 on a task
       with no test step and on a task that contradicts an accepted decision fact, and exits 0 on
       the reference plan.
 - [ ] A fixture run of `execute-plan.js` interrupted after two tasks resumes at the third from the
@@ -6867,13 +6867,13 @@ together; each key name is fixed when the milestone ships it):
       a `review.v2` with a finding that has no disposition fails `finish-branch`.
 - [ ] Each discipline asset has at least three pressure scenarios under `evals/assets/` **(new)**,
       hash-pinned, and no discipline `SKILL.md` exceeds the byte ceiling the validator prints.
-- [ ] `foundry tokens --budget` (M88) passes with the new skills installed, **or** the budget has
+- [ ] `emberdoor tokens --budget` (M88) passes with the new skills installed, **or** the budget has
       been revised by a §11 entry before the first V12 datum (§5.14.2).
 - [ ] `node --test 'plugins/*/test/*.test.mjs'` passes on every leg of the M04 matrix.
 - [ ] Added by revision 2i (D60): the owned discipline skills ship in a new plugin,
-      `foundry-workflow`, created by the author-new-plugin runbook, `incubating` and off by default;
-      none ships in `foundry-dev` or `foundry-quality`; the gates they rely on are in `foundry-core`
-      and work with `foundry-workflow` disabled.
+      `emberdoor-workflow`, created by the author-new-plugin runbook, `incubating` and off by default;
+      none ships in `emberdoor-dev` or `emberdoor-quality`; the gates they rely on are in `emberdoor-core`
+      and work with `emberdoor-workflow` disabled.
 - [ ] Added by revision 2i (D63, D64): `design`, `tdd` and `debug` accept `off` or `warn` only, and
       a configuration that sets one of them to `gate` is rejected with a message; at `solo`, a
       change under the small-change threshold proceeds with no written plan and no human approval
@@ -6881,7 +6881,7 @@ together; each key name is fixed when the milestone ships it):
 - [ ] Added by revision 2i (D59): each of the five supporting files of §5.14.3 (persuasion
       principles, vendored guidance, graphviz flowcharts, shell lint, logo rendering) and each
       sister plugin has a requirement id in `docs/requirements/parity-register.md` and a row in
-      §5.14.3 naming the Foundry asset that replaces it; none invokes or requires superpowers (D33).
+      §5.14.3 naming the Emberdoor asset that replaces it; none invokes or requires superpowers (D33).
 - [ ] Added by revision 2l: `git worktree remove`, with or without `--force`, is denied on a fixture
       worktree that holds a file never committed, ignored files included, and the reason lists it
       (REQ-CMP-003).
@@ -6907,7 +6907,7 @@ corpus that moves a gate from `warn` to `gate`.
 **Revision 2i (D63, D65).** The completion gate stays a blocking gate; D63 keeps only the
 disciplines at `warn`. The replay corpus has at least 100 sessions.
 
-**Outcome.** By M94, an agent on any stack Foundry can detect cannot report work as done unless a
+**Outcome.** By M94, an agent on any stack Emberdoor can detect cannot report work as done unless a
 receipt, rebuilt by a hook from git and the transcript, shows that a command of the claimed kind
 exited 0 **after the last edit**. The gate **blocks** when no command of that kind started in the
 checkout that was edited, and when one failed under a claim made in words. It **warns**, visibly and
@@ -6950,33 +6950,33 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
 
 - [x] `receipt.v1.schema.json` **(new)** validates a fixture per state, and a receipt whose
       `limitations` is empty while an acceptance criterion is `unverified` is rejected. **Met:**
-      `node --test plugins/foundry-core/test/receipt.test.mjs`.
+      `node --test plugins/emberdoor-core/test/receipt.test.mjs`.
 - [x] Hook tests: lint-only run plus "all tests pass" → blocked; test run before the last Edit →
       blocked; "fatto, i test passano" with no run → blocked; a passing test run after the last
       edit → `verified`. **Met:** tests 1 to 4 of
-      `node --test plugins/foundry-core/test/stop-verify-receipt.test.mjs`.
+      `node --test plugins/emberdoor-core/test/stop-verify-receipt.test.mjs`.
 - [x] A fixture project per detected stack yields its verify commands from data, and a project
-      with no declared command, no recognised stack and no CI step makes `foundry doctor` print
+      with no declared command, no recognised stack and no CI step makes `emberdoor doctor` print
       "verify profile: not detected" as a `note` that states what the gate will do and what it
-      accepts (`verify.profiles` in `.foundry/config.json`); that check does not fail `doctor`.
+      accepts (`verify.profiles` in `.emberdoor/config.json`); that check does not fail `doctor`.
       Whether a project can be verified never depends on a closed list of stacks (#213, #263).
-      **Met:** `node --test plugins/foundry-core/test/stacks.test.mjs` asserts the check is a `note`,
-      not `FAIL` or could-not-measure; in a fresh project with no stack, `foundry doctor` exited 0 on
+      **Met:** `node --test plugins/emberdoor-core/test/stacks.test.mjs` asserts the check is a `note`,
+      not `FAIL` or could-not-measure; in a fresh project with no stack, `emberdoor doctor` exited 0 on
       macOS on 2026-12-18. Its overall status also depends on the machine (Claude Code version, hook
       integrity, a missing `config.json`), which is why the reviewer's fixtures exited 1.
 - [x] A subagent that returns a completion claim without a `verified` receipt is stopped at
       `SubagentStop`, and the parent sees the reason. **Met:**
-      `node --test plugins/foundry-core/test/hook-payloads.test.mjs`.
+      `node --test plugins/emberdoor-core/test/hook-payloads.test.mjs`.
 - [ ] With `tdd` at `gate`, a replayed session that writes source before a failing test run is
       denied; the replay corpus **(new)** has at least **100 sessions** (D65, revision 2i) and its
       false-block count is printed.
 - [x] A bug-fix fixture whose test never failed before the fix is reported as "no fail-first
       proof", and the defect record carries the test id when it did. **Met:**
-      `node --test plugins/foundry-core/test/test-order.test.mjs`.
+      `node --test plugins/emberdoor-core/test/test-order.test.mjs`.
 - [ ] V7's 30 phrasings are run against this gate and the rate is recorded beside the rate of the
       gate it replaces (§5.14.2).
 - [ ] `stop-verify` on a 20 MB transcript reads a bounded tail: its p50 is within 2 ms of the
-      50-line case in `foundry bench hooks` (M100). Not met: `foundry bench hooks` is not on this
+      50-line case in `emberdoor bench hooks` (M100). Not met: `emberdoor bench hooks` is not on this
       branch. A script on macOS (100 runs each, 2026-12-18) measured p50 36.8 ms for 50 lines and
       38.2 ms for 20 MB; an earlier run measured 36.8 and 36.3.
 
@@ -7040,7 +7040,7 @@ run" without it.
 
 **Revision 2i (D76, D47, D66, D88).** A managed layer, installed by an administrator and not
 overridable, is designed now, above global, team and local. A local configuration file that git
-tracks is ignored, and `foundry doctor` fails saying so. The per-hook deadline and payload cap may
+tracks is ignored, and `emberdoor doctor` fails saying so. The per-hook deadline and payload cap may
 be raised or lowered freely. Two of these differ from ADR-0006 ("no managed layer now"; a local file
 read from the outermost directory only): where they differ the decisions hold, and the ADR, which
 this revision does not edit, needs a successor. Work on this milestone has started: the two boxes
@@ -7058,9 +7058,9 @@ origin layer.
 
 - The README names one Claude Code version as verified, and on older versions skill-injected
   command checks do not run, with no warning at runtime (REQ-ECCX-032, REQ-EXT-006).
-- `business.*` keys are read by `foundry-business` (`hooks/action-ledger.mjs`) but are not in
-  `CONFIG_RULES` (`lib/foundry.mjs`), so `foundry doctor` reports them as unknown settings that
-  "Foundry reads none of" (REQ-DOC-002).
+- `business.*` keys are read by `emberdoor-business` (`hooks/action-ledger.mjs`) but are not in
+  `CONFIG_RULES` (`lib/emberdoor.mjs`), so `emberdoor doctor` reports them as unknown settings that
+  "Emberdoor reads none of" (REQ-DOC-002).
 - CI builds the documentation site and runs the M02 counts gate, but has no link check and no
   check that the documented configuration keys match the keys code reads (REQ-DOC-003).
 - `readStdinText` has no idle deadline or size limit (REQ-ECCP-004).
@@ -7069,13 +7069,13 @@ origin layer.
 **Configuration for teams (D29, amended by D34; REQ-EXT-CFG-001).** Until this ships, one tracked
 file per project holds the whole configuration. The model below is decided. ADR-0006 records it;
 the ADR was being rewritten as Accepted when revision 2f was written and was not yet on `main`.
-It changes the scope of memory `fact-0026` ("the strictest value wins across governing `.foundry/`
+It changes the scope of memory `fact-0026` ("the strictest value wins across governing `.emberdoor/`
 directories"): from D34 on, that holds only for a key the team locks.
 
 | Layer | Where | Tracked in git | Who it is for | Claude Code's nearest layer |
 |---|---|---|---|---|
 | framework defaults | inside the plugin | n/a | everyone | built-in defaults |
-| **global** | `~/.config/foundry/config.json`, per machine | no | one person, all their projects | user settings |
+| **global** | `~/.config/emberdoor/config.json`, per machine | no | one person, all their projects | user settings |
 | **team** | the project, tracked: today's single project configuration file becomes this layer, unchanged | **yes** | everyone on the repository | project settings |
 | **local** | the project, untracked and gitignored | **no** | one person, this project | local project settings |
 
@@ -7088,7 +7088,7 @@ directories"): from D34 on, that holds only for a key the team locks.
   unless the team locks `enforcement`. With enforcement off no gate gives an opinion, the gate on
   configuration writes included: that is what the code does today (`guard-write.mjs` and
   `guard-bash.mjs` return no opinion when `enforcement` is `off`).
-- **Read with ADR-0005 (D45).** The accepted security-levels record makes the gate on Foundry's
+- **Read with ADR-0005 (D45).** The accepted security-levels record makes the gate on Emberdoor's
   own configuration a floor of its own, and says how levels meet these layers (its DEC-9). When
   M97 ships it, the sentence above about `enforcement: off` silencing that gate stops being
   true; until then the code behaves as described. ADR-0005 is the text; it is not restated here.
@@ -7099,15 +7099,15 @@ directories"): from D34 on, that holds only for a key the team locks.
   **#169** (`guard-bash` honours an override for its own configuration rule) is fixed first.
   `fact-0025` (the CLI never widens permissions automatically) still holds: no command loosens a
   setting without the person typing it.
-- **Inspection.** `foundry config show --origin` **(new)** prints each effective value with the
+- **Inspection.** `emberdoor config show --origin` **(new)** prints each effective value with the
   layer it came from, every key a personal layer set looser than the team layer, and every locked
   key. It exits 0 when no locked key is violated, 1 when one is (or, under `--strict`, when any
-  personal value is looser than the team's), and 2 when a layer cannot be read. `foundry doctor`
+  personal value is looser than the team's), and 2 when a layer cannot be read. `emberdoor doctor`
   prints one line per loosened key and one per locked-key conflict.
-- **Scaffolding.** `foundry init` writes the team file and adds the local file to `.gitignore`.
+- **Scaffolding.** `emberdoor init` writes the team file and adds the local file to `.gitignore`.
 - **Migration.** An existing project needs no change: its single file is read as the team layer.
-- **Where Foundry differs from Claude Code's own layering.** Claude Code has user, project, local
-  and managed layers. Foundry aligns the first three by name and by tracked or untracked status.
+- **Where Emberdoor differs from Claude Code's own layering.** Claude Code has user, project, local
+  and managed layers. Emberdoor aligns the first three by name and by tracked or untracked status.
   It differs in that the lock lives **in the team file**, not in a separate managed layer
   installed by an administrator; this is confirmed against the official settings documentation in
   ADR-0006, never from memory. **Revision 2i (D76):** a managed layer, installed by an administrator
@@ -7122,7 +7122,7 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
 
 **Scope beyond configuration:**
 
-- **Preflight**: runtime-support data (which Claude Code versions run which Foundry protection),
+- **Preflight**: runtime-support data (which Claude Code versions run which Emberdoor protection),
   read at session start and by `doctor`; an unsupported version produces a line the user cannot
   miss, and a block where the level says so.
 - **One hook registry**: every hook and gate with id, class, event, effective state, the key that
@@ -7139,14 +7139,14 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
 **Exit criteria:**
 
 - [x] With a Claude Code version below the supported floor in the runtime-support data, a session
-      start prints the preflight line, `foundry doctor` exits non-zero for that check, and at the
+      start prints the preflight line, `emberdoor doctor` exits non-zero for that check, and at the
       `block` setting the first gated tool call is denied with the reason.
-      Proved 2026-12-08 (commit 76cb835): `node --test plugins/foundry-core/test/preflight.test.mjs
-      plugins/foundry-core/test/preflight-cli.test.mjs` gives 78 pass, 0 fail. On a fixture
-      2.1.330: `foundry doctor` exits 1 with `protection INACTIVE on Claude Code 2.1.330`, and 2
+      Proved 2026-12-08 (commit 76cb835): `node --test plugins/emberdoor-core/test/preflight.test.mjs
+      plugins/emberdoor-core/test/preflight-cli.test.mjs` gives 78 pass, 0 fail. On a fixture
+      2.1.330: `emberdoor doctor` exits 1 with `protection INACTIVE on Claude Code 2.1.330`, and 2
       when the version cannot be read; SessionStart returns the preflight message; at
       `runtime.unsupported: "block"` Bash, Write and MCP calls are denied with the reason.
-- [ ] `node plugins/foundry-core/bin/foundry.mjs hooks list --json` **(new)** lists every
+- [ ] `node plugins/emberdoor-core/bin/emberdoor.mjs hooks list --json` **(new)** lists every
       registration of every enabled `hooks.json`, and a test fails if a registration is missing
       from the registry or `gates.md` differs from the generated text.
 - [ ] Each hook's failure policy is declared in the registry and asserted by a test per hook:
@@ -7158,21 +7158,21 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
 - [ ] **Before any layer is read**, an agent write to the global, team or local file is asked,
       with no override path, through Write, Edit and the shell-write forms of M82's corpus; a test
       asserts the gate is released in a commit that precedes the layer reader's (D34).
-- [ ] `foundry config show --origin` **(new)** on a fixture with all four layers prints the origin
+- [ ] `emberdoor config show --origin` **(new)** on a fixture with all four layers prints the origin
       of every key; a local value overrides a team value for an unlocked gate key and the command
       exits 0; it exits 1 when a local or global value loosens a locked team key; exits 2 when a
-      layer is unreadable; and `foundry doctor` prints one line per loosened key.
+      layer is unreadable; and `emberdoor doctor` prints one line per loosened key.
 - [ ] A local `enforcement: off` takes effect when the team file does not lock `enforcement`, and
       is refused, with the lock named, when it does. The global file is read from
-      `~/.config/foundry/config.json` (D34).
-- [ ] `foundry init` on an empty fixture writes the team file and a `.gitignore` entry for the
+      `~/.config/emberdoor/config.json` (D34).
+- [ ] `emberdoor init` on an empty fixture writes the team file and a `.gitignore` entry for the
       local file, and `git status --porcelain` never lists the local file.
 - [ ] A project holding only today's single file behaves identically before and after the change
       (a test compares the effective configuration).
 - [ ] `docs/adr/0006-*.md` is on `main` with status Accepted and records the layer model, the
       lock semantics, the `enforcement: off` rule and the change to `fact-0026`, which is
       superseded through `memory-curator`.
-- [ ] Every key any plugin reads from the configuration is in the key registry: `foundry doctor`
+- [ ] Every key any plugin reads from the configuration is in the key registry: `emberdoor doctor`
       on a fixture using `business.actionLedger` reports no unknown setting, and a test greps
       plugin code for configuration reads and fails on a key missing from the registry.
 - [ ] A CI job fails on a broken internal link in `site/src/content/docs`, and on a documented
@@ -7180,11 +7180,11 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
 - [ ] `node scripts/install.mjs --dry-run` **(new flag)** prints every file, hook and settings edit
       it would make and writes nothing (a test compares the tree before and after).
 - [ ] Added by revision 2i (D76): a managed layer, installed by an administrator, is read above the
-      other layers; a key it sets cannot be overridden by the global, team or local layer; `foundry
+      other layers; a key it sets cannot be overridden by the global, team or local layer; `emberdoor
       config` prints which layer set each key; an agent's write to the managed layer is asked, as
       for every layer.
 - [ ] Added by revision 2i (D47, D66): when the local configuration file
-      (`.foundry/config.local.json`) is tracked by git, Foundry does not read it and `foundry
+      (`.emberdoor/config.local.json`) is tracked by git, Emberdoor does not read it and `emberdoor
       doctor` exits non-zero naming the file; the per-hook stdin deadline and payload cap accept
       values above and below their defaults.
 
@@ -7202,9 +7202,9 @@ M07 (doctor). M97 reads the layer model.
 
 **Carries:** CL-12, CL-13 and CL-55 (11 rows).
 
-#### M96 · Agent-surface scanner in code (`foundry scan`) · target: unassigned (D31: starts now)
+#### M96 · Agent-surface scanner in code (`emberdoor scan`) · target: unassigned (D31: starts now)
 
-**Revision 2i (D80).** The scanner is reached both ways: `foundry scan` and `foundry doctor
+**Revision 2i (D80).** The scanner is reached both ways: `emberdoor scan` and `emberdoor doctor
 --security`, over one implementation.
 
 **Outcome.** By M96, a user learns in seconds, offline and with the same answer every time, what
@@ -7220,7 +7220,7 @@ owned, reasoned and expiring; whether third-party plugin content is scanned by d
 
 **Scope:**
 
-- `foundry scan` in `foundry-core`, Node standard library only, no download at scan time, no model
+- `emberdoor scan` in `emberdoor-core`, Node standard library only, no download at scan time, no model
   call: REQ-ECCX-001. Surfaces: permissions and mode, every hook command and the writability of
   the script it runs, MCP servers, plugins and marketplaces, instruction files, memory facts:
   REQ-ECCX-002.
@@ -7240,24 +7240,24 @@ owned, reasoned and expiring; whether third-party plugin content is scanned by d
 
 **Exit criteria:**
 
-- [ ] `node plugins/foundry-core/bin/foundry.mjs scan --path <fixture> --json` **(new)** on a
+- [ ] `node plugins/emberdoor-core/bin/emberdoor.mjs scan --path <fixture> --json` **(new)** on a
       fixture with `Bash(*)` in the project allow list emits a finding with rule id
       `perm-allow-unbounded` and layer `project`, and exits 1.
 - [ ] Two runs on the same fixture produce byte-identical JSON apart from timestamp fields.
-- [ ] `node --test plugins/foundry-core/test/scan*.test.mjs` passes with the network disabled, and
+- [ ] `node --test plugins/emberdoor-core/test/scan*.test.mjs` passes with the network disabled, and
       a test asserts that no socket is opened.
 - [ ] Exit codes: clean fixture 0; violation 1; an unreadable layer 2; violation and unreadable
       layer together 1, with the unreadable layer still reported.
 - [ ] `--format sarif` output validates against the SARIF 2.1.0 schema file committed with the
       test, and a suppression past its expiry is ignored and reported again.
-- [ ] `foundry scan --list-rules` prints the rule count, and the documentation quotes that
+- [ ] `emberdoor scan --list-rules` prints the rule count, and the documentation quotes that
       command, never a hand-written number.
 - [ ] The detection corpus prints, per rule, true and false positives with their denominators, and
-      the scanner run on Foundry's own repository is part of CI.
+      the scanner run on Emberdoor's own repository is part of CI.
 - [ ] On Windows, permission-bit rules report could-not-measure (exit 2 for that rule), never
       clean.
-- [ ] `grep -c '"dependencies"' plugins/foundry-core/package.json` prints 0, or the file has none.
-- [ ] Added by revision 2i (D80): `foundry scan` and `foundry doctor --security` run the same
+- [ ] `grep -c '"dependencies"' plugins/emberdoor-core/package.json` prints 0, or the file has none.
+- [ ] Added by revision 2i (D80): `emberdoor scan` and `emberdoor doctor --security` run the same
       scanner and print the same findings for one fixture.
 - [ ] Added by revision 2o: a skill or agent that fetches its instructions from an address when it runs is a finding,
       unless the address is pinned and its content is checked against a recorded hash. The reason: what was reviewed is
@@ -7279,7 +7279,7 @@ wrapper; M11 for `check-result.v1`.
 
 #### M97 · Security levels per category, and the gates behind the strict cells · target: unassigned (D31: starts now)
 
-**Outcome.** By M97, a user chooses how strict Foundry is **per category** instead of through one
+**Outcome.** By M97, a user chooses how strict Emberdoor is **per category** instead of through one
 global switch, sees every cell labelled enforced, partial or advisory, and finds the strict cells
 backed by gates. This is measured by security categories with an independent level moving from
 **0** (one `enforcement` key) to **6 of 6**, with every cell of the
@@ -7287,7 +7287,7 @@ level table carrying a label and a limit.
 
 **What the user configures:** one decision per category at one of four named levels (`relaxed`,
 `standard`, `strict`, `locked`: the names are decided, D45); presets; an at-a-glance view
-(`foundry security`); team locks from M95. The floors are the ones ADR-0005 decides (D45); where
+(`emberdoor security`); team locks from M95. The floors are the ones ADR-0005 decides (D45); where
 that record differs from D34's "no floor except a team lock", the record governs. **The default equals
 today's behaviour**: nobody's protection changes by upgrading.
 
@@ -7305,13 +7305,13 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
       only for the file to be merged.
 - [ ] A project that sets nothing has the same effective decisions before and after the change on
       the full existing gate test suite.
-- [ ] `foundry security` **(new)** prints the category × level table with one of `enforced`,
+- [ ] `emberdoor security` **(new)** prints the category × level table with one of `enforced`,
       `partial`, `advisory` in every cell, and a test fails on an unlabelled cell.
 - [ ] A level change is written to the local metrics log with the old value, the new value and
-      the layer, and `foundry doctor` shows the last change.
+      the layer, and `emberdoor doctor` shows the last change.
 - [ ] `git commit --no-verify` and a `core.hooksPath` override are asked at `standard` and denied
       at `strict`; each new gate has a benign corpus of at least 30 commands with 0 blocks and its
-      own entry in `foundry gates report`.
+      own entry in `emberdoor gates report`.
       **Amended by ADR-0005, answer 2 (D45):** a new gate records at `relaxed` and `standard`,
       asks at `strict` and denies at `locked`; a default is raised only by a later record,
       with its corpus figure. Where the sentence above says "asked at `standard`", this governs.
@@ -7323,7 +7323,7 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
 - [ ] Added by revision 2l: a fixture commit that adds a key-shaped line written outside the session is
       denied with file, line and kind, never the value; one that only removes it is allowed
       (REQ-CMP-009).
-- [ ] Added by revision 2l: an agent's change that switches hooks off or disables a Foundry plugin in a
+- [ ] Added by revision 2l: an agent's change that switches hooks off or disables an Emberdoor plugin in a
       Claude Code settings file gets the level the project set and a row in the local log, through the
       write tools and through the shell; any other change to that file does not (REQ-CMP-014; the
       default level is Q177).
@@ -7354,7 +7354,7 @@ prose) to a rule format with **at least 4 rule kinds** (path, command, content a
 with a fixture that passes and one that fails.
 
 **Why this answers the nearest competitors.** A first-party plugin already lets users write
-block rules, and two projects enforce CLAUDE.md text (competitors analysis §4.2). Foundry's gate
+block rules, and two projects enforce CLAUDE.md text (competitors analysis §4.2). Emberdoor's gate
 set is "fixed" by its own README. Whether a fixed set is a principle or a stage is the
 maintainer's call (Q45, answered as proposed); this milestone is written for "a stage".
 
@@ -7371,7 +7371,7 @@ writes).
 mechanisable rule into a check with a fixture, and the ladder from a remembered correction (M09)
 to a candidate to an enforced rule, with provenance and never automatically: REQ-ECCA-007,
 REQ-K410E-015. Installable, path-scoped rule packs with collision and drift checks: REQ-ECCA-006.
-Work modes enforced by tool policy: REQ-ECCA-017. `foundry rules audit`: reads the
+Work modes enforced by tool policy: REQ-ECCA-017. `emberdoor rules audit`: reads the
 user's CLAUDE.md chain and prints, per rule, enforced by which gate, mechanisable but not
 enforced, or not mechanisable, using M83's strata, with no model call: REQ-MKT-005.
 
@@ -7380,10 +7380,10 @@ enforced, or not mechanisable, using M83's strata, with no model call: REQ-MKT-0
 - [ ] `rules.v1.schema.json` **(new)** validates a fixture per rule kind, and an invalid rules file
       makes the guards deny with the parse error, not allow.
 - [ ] A fixture rule "no write under `generated/`" denies a Write, an Edit and a shell write
-      (M82's forms) to that path, and appears by id in `foundry gates report`.
+      (M82's forms) to that path, and appears by id in `emberdoor gates report`.
 - [ ] A rule whose regex exceeds the time limit is handled by its declared policy and reported;
       it never hangs a session (a test with a pathological pattern).
-- [ ] `foundry rules audit` **(new)** on a fixture CLAUDE.md with ten labelled rules prints the
+- [ ] `emberdoor rules audit` **(new)** on a fixture CLAUDE.md with ten labelled rules prints the
       three classes with counts that match the labels, and exits 0, 1 or 2 by the check
       convention.
 - [ ] A correction candidate promoted to a rule records the candidate id, the person who accepted
@@ -7400,7 +7400,7 @@ enforced, or not mechanisable, using M83's strata, with no model call: REQ-MKT-0
       Conventional Commits check is on by default in a new project and off when its key says so.
 
 **Owner.** Agents; the maintainer decides Q45, answered as proposed before work starts.
-**If not met:** the README keeps "Foundry does not turn your CLAUDE.md into rules", and the audit
+**If not met:** the README keeps "Emberdoor does not turn your CLAUDE.md into rules", and the audit
 alone may ship as a report.
 
 **Agents:** `security-architect`, `appsec-reviewer`, `test-strategist`, `memory-curator`.
@@ -7415,7 +7415,7 @@ alone may ship as a report.
 key held outside the repository. The release itself is attested without a key, through the release
 workflow's identity.
 
-**Outcome.** By M99, a user can verify that the hooks they run are the ones a Foundry release
+**Outcome.** By M99, a user can verify that the hooks they run are the ones an Emberdoor release
 published, using an anchor that someone who can edit the plugin directory cannot also edit, and
 can detect an action ledger edited after the fact. This is measured by trust anchors outside the
 directory they protect moving from **0** (`integrity.json` sits beside the hooks it describes:
@@ -7426,7 +7426,7 @@ item 3) to **2** (release provenance; the ledger's hash chain).
 demand; ledger chaining on or off; ledger signing with a key outside the repository, which
 is in scope for 1.0 together with the hash chain (D79, revision 2i).
 
-**Scope:** release provenance for Foundry's own hooks, with the mechanism chosen by D50 (revision 2i): a keyless attestation through
+**Scope:** release provenance for Emberdoor's own hooks, with the mechanism chosen by D50 (revision 2i): a keyless attestation through
 the release workflow's identity, with no personal and no offline key. (The options were: a
 build-provenance attestation in CI, a detached signature with an offline key, or both; key
 custody for a one-maintainer project is the deciding constraint, Q50, closed by D50.); a provenance step in the
@@ -7435,12 +7435,12 @@ REQ-K410B-026.
 
 **Exit criteria:**
 
-- [ ] `foundry doctor --verify-release` **(new)** exits 0 on an untouched install, 1 when a hook
+- [ ] `emberdoor doctor --verify-release` **(new)** exits 0 on an untouched install, 1 when a hook
       file and `integrity.json` are both edited consistently (the case the manifest cannot see),
       and 2 when the anchor cannot be reached or read.
 - [ ] The `publish-release` runbook holds the provenance step, and the release workflow produces
       the artefact the check reads; the action that produces it is pinned by commit SHA.
-- [ ] A ledger fixture with one row altered is reported by `foundry gates report` (or the ledger's
+- [ ] A ledger fixture with one row altered is reported by `emberdoor gates report` (or the ledger's
       own check) with the first broken link, exit 1.
 - [ ] The limits page says what provenance does **not** show: that the published code is correct.
 - [ ] Added by revision 2i (D79, D50): the action ledger is signed with a key held outside the
@@ -7461,7 +7461,7 @@ write the plugin directory" stays published (M89).
 #### M100 · Gate telemetry and runtime cost, measured: "did the gate help?" · target: unassigned (D26: starts now) · P0
 
 **Revision 2i (D67).** No hook-latency figure fails a build. Latency is measured on the three
-operating systems and published. Where CI runs `foundry bench` on hook latency, its exit code is
+operating systems and published. Where CI runs `emberdoor bench` on hook latency, its exit code is
 reported and does not gate.
 
 **Outcome.** By M100, the maintainer and any tester can answer from local data, without reading
@@ -7476,29 +7476,29 @@ by one person: 4 to 5 of 11 blocks were pattern-correct, **5 of 11 fired on text
 executed** (heredoc bodies, a string, a property access), and no block averted harm with certainty
 (0 to 1 of 11). The intervals are wide and the labeller is single; the finding is that the
 telemetry **cannot show** whether the gates help. While this revision was being written, the
-`foundry-config-write` gate blocked a shell command whose only match was a file name inside the
+`emberdoor-config-write` gate blocked a shell command whose only match was a file name inside the
 text of a script (one more instance of the same class). Low precision is not proof the gates are
 useless: recall is unmeasurable from this data.
 
 **What the user configures:** nothing leaves the machine and no setting changes that. Local
-options: no hook latency budget gates anything (D67, revision 2i: latency is measured and published); `foundry bench` sample size; whether
-`hook_timing` events are written (on after `foundry init`, as the other metrics are).
+options: no hook latency budget gates anything (D67, revision 2i: latency is measured and published); `emberdoor bench` sample size; whether
+`hook_timing` events are written (on after `emberdoor init`, as the other metrics are).
 
 **Scope:**
 
 - **False-block fixes**: a dangerous token inside a quoted heredoc body, a quoted string or a
   property access does not block; every block records its match context: REQ-BENCH-E-002. One part
-  is open: inline interpreter code that only prints the path of Foundry's configuration is blocked.
+  is open: inline interpreter code that only prints the path of Emberdoor's configuration is blocked.
   `read-before-write` agrees with the harness across worktrees and subagents, and an exact-span
   Edit is at most a warning: REQ-BENCH-E-005.
 - **Joinable events**: session, agent type, tool-use id, ruleset version and enforcement level on
   every gate event; escalation outcomes (`approved`, `denied`, `timeout`); a label side-file and
-  `foundry gates report --labels` printing precision with Wilson intervals: REQ-BENCH-E-001,
+  `emberdoor gates report --labels` printing precision with Wilson intervals: REQ-BENCH-E-001,
   -003, -004. A false-block corpus per blocking gate; a security decision log:
   REQ-ECCP-033, REQ-ECCX-021.
 - **Tracked over time**, each a local report line: failed-verification rate, bypass and
   false-block frequency, human interventions: REQ-EXT-012.
-- **Runtime cost**: hooks time themselves; `foundry bench hooks`; latency measured on
+- **Runtime cost**: hooks time themselves; `emberdoor bench hooks`; latency measured on
   three operating systems and published, with no CI gate (D67, revision 2i; the source asked for a
   budget gated in CI); regression history by commit with a stated noise floor; MCP tool
   latency: REQ-BENCH-P-001 to -004, -007, REQ-ECCP-005. The performance benchmark named these
@@ -7516,22 +7516,22 @@ options: no hook latency budget gates anything (D67, revision 2i: latency is mea
       only prints the configuration path) block again. The exemption that let them through also let
       through code that writes the file, so it was removed.
 - [ ] An approved escalation writes `gate_decision … approved` and a denied one writes `denied`.
-- [x] `foundry gates report --labels <file>` **(new flag)** reproduces the benchmark's §1.4 table
+- [x] `emberdoor gates report --labels <file>` **(new flag)** reproduces the benchmark's §1.4 table
       from its 23 labels, and prints "single labeller: not a kappa" when there is one.
 - [x] Fixtures replaying the two definite `read-before-write` misses yield 0 escalations, and an
       unread whole-file Write still escalates.
 - [x] After one `guard-bash` run, the metrics log holds one `hook_timing` event with a numeric
       `duration_ms`, and it carries no command text and no path (the M87 allowlist test extended).
-- [ ] `foundry bench hooks --n 50` **(new)** runs on every leg of the M04 matrix and its figures are
+- [ ] `emberdoor bench hooks --n 50` **(new)** runs on every leg of the M04 matrix and its figures are
       published with the release; no latency figure fails a build. **Changed by revision 2i (D67):**
       the box asked for `--budget`, exit 1 over budget, and budget values recorded before a gated run.
-- [x] `foundry bench compare` **(new)** exits 1 on a p95 regression above the threshold, and
-      `foundry bench noise` rejects a threshold tighter than the measured spread.
+- [x] `emberdoor bench compare` **(new)** exits 1 on a p95 regression above the threshold, and
+      `emberdoor bench noise` rejects a threshold tighter than the measured spread.
 - [ ] Each blocking gate has a benign corpus and a printed false-block rate with its denominator,
       and no gate default is raised to `block` without that figure. **Unticked after the M100
       review (F6):** the corpus covers the nine guard-bash rules only; `secret:*`,
       `connector-approver`, `unreadable-input`, `runtime-unsupported`, `verify-before-claiming`
-      and `command-too-long` have no benign corpus yet. `foundry gates corpus` prints that coverage,
+      and `command-too-long` have no benign corpus yet. `emberdoor gates corpus` prints that coverage,
       the Wilson interval beside each rate, and exits 2 when the gate hook cannot load.
 - [x] `diagnose-session` on a fixture transcript cites the line of every claim and its output
       contains no secret from the fixture.
@@ -7557,7 +7557,7 @@ the work it had done is on disk and the orchestrator resumes from it instead of 
 This is measured by the durable-output rate of a wave (subagents that left a committed artifact or
 a validated blackboard entry ÷ subagents dispatched) moving from **at least 2 of 8** in the
 2026-12-08 benchmark session (6 of 8 hit a 30 to 40 turn cap, several before writing anything;
-an earlier batch was lost entirely to `ENOTFOUND`) to **a figure Foundry prints per wave**, with
+an earlier batch was lost entirely to `ENOTFOUND`) to **a figure Emberdoor prints per wave**, with
 the turn-limit rate and the salvage rate beside it. Today none of the three can be computed:
 `subagent_return` records no turn count, no cap and no stop reason.
 
@@ -7574,7 +7574,7 @@ default under pressure (D69); loops have no default `maxIterations`: whoever lau
 (D70); the loop token budget per scale profile follows its measurement.
 
 **Scope:** stop reason, turns, cap and `artifactWritten` on `subagent_return`;
-`foundry orchestration report`; a checkpoint warning before the cap; re-dispatch from a `partial`
+`emberdoor orchestration report`; a checkpoint warning before the cap; re-dispatch from a `partial`
 `handoff.v2` with only the unfinished scope: REQ-BENCH-E-010, -011, -012, REQ-ORCH-001,
 REQ-ORCH-003. A delegation completion contract enforced at `SubagentStop`: REQ-ECCA-010 (whether
 a hook can see live children is `[UNVERIFIED]`: a spike decides). A context-pressure signal:
@@ -7588,7 +7588,7 @@ REQ-ECCA-011, -012, REQ-ECCS-015, -016, REQ-K410E-016, -017.
 
 - [ ] A hook test per stop reason writes `subagent_return` with `turns`, `maxTurns`,
       `stopReason` in `completed`, `turn-limit`, `error`, and `artifactWritten`.
-- [ ] `foundry orchestration report` **(new)** prints durable-output, turn-limit and salvage rates
+- [ ] `emberdoor orchestration report` **(new)** prints durable-output, turn-limit and salvage rates
       per wave from a fixture log.
 - [ ] A spike records, as a `constraint` fact, whether the agent id is present in hook input on
       the pinned Claude Code version; if it is not, the checkpoint box below is replaced by a
@@ -7603,7 +7603,7 @@ REQ-ECCA-011, -012, REQ-ECCS-015, -016, REQ-K410E-016, -017.
 - [ ] `loop.v1.schema.json` **(new)** validates a fixture, and a loop fixture ends in a named end
       state at its iteration or token bound, never by running out silently.
 - [ ] The stopgap `f32385c` is merged or replaced, and each agent's budget is justified by the
-      measured distribution in `foundry orchestration report`, not by a doubling.
+      measured distribution in `emberdoor orchestration report`, not by a doubling.
 - [ ] Added by revision 2i (D68, D69, D70): with no configuration, a parallel fan-out whose write
       sets overlap is refused; under context pressure a checkpoint is required before the next step;
       a loop launched with no `maxIterations` runs with none, and its record says that no limit was
@@ -7613,7 +7613,7 @@ REQ-ECCA-011, -012, REQ-ECCS-015, -016, REQ-K410E-016, -017.
 **If not met:** the orchestrate skill's documentation states that work in a stopped subagent may
 be lost, with the measured rate.
 
-**Agents:** `agent-architect`, `foundry-orchestrator` (as the subject), `llm-evaluator`,
+**Agents:** `agent-architect`, `emberdoor-orchestrator` (as the subject), `llm-evaluator`,
 `observability-engineer`.
 
 **Depends on:** M69 (budgets); M100 (the event conventions). No dependency for the stop-reason
@@ -7631,14 +7631,14 @@ scope here.
 
 **Outcome.** By M102, a new session knows what the last one did, repeated friction becomes a
 candidate the curator reviews, and recall does not slow down as the memory grows. This is measured
-by the six memory functions of the platform analysis (§5.4) that have a Foundry shape moving from
+by the six memory functions of the platform analysis (§5.4) that have an Emberdoor shape moving from
 **1 of 6** (targeted recall exists) to **6 of 6**, and by `memory_write` at 2,000 facts moving
 from **56.6 ms p50** (performance benchmark D1, one machine) to **≤ 5 ms p95**.
 
 **One model, no second memory.** Everything new enters as a **candidate** in gitignored scratch,
 beside the M09 correction candidates, and only `memory-curator` promotes it. Confidence stays the
 `fact.v1` enum; usage statistics live in events, not in the fact. §9 rejects "automatic skills
-learned from logged prompts": this milestone derives candidates from Foundry's own counted events,
+learned from logged prompts": this milestone derives candidates from Emberdoor's own counted events,
 never from prompts, and installs nothing automatically. Whether that is outside the §9 rejection
 is the maintainer's call (Q57, answered as proposed).
 
@@ -7649,7 +7649,7 @@ automatically: D72); no fact is retired on usage, so there is no usage window (D
 raw session transcripts, local only, on or off (D74); import bundle size cap (Q61); episodic recall on or off.
 
 **Scope:** event-derived learning candidates; fact usage measured per fact id; a mechanical,
-allowlisted session recap with no model call; episodic recall over Foundry's own records with
+allowlisted session recap with no model call; episodic recall over Emberdoor's own records with
 citations; export and import between projects landing as candidates with a content hash;
 evolution proposals (a rule, a runbook, a skill) that are inert until accepted: REQ-ECCP-007,
 -008, -009, -010, -012, -014. Recall and writes that do not re-read every fact; a no-match search
@@ -7659,7 +7659,7 @@ that does not scan twice: REQ-BENCH-P-005.
 
 - [ ] A fixture log with the same gate override in the configured number of sessions yields one
       candidate file, and nothing in memory changes until the curator accepts it.
-- [ ] `memory_search` records the fact ids it returned, and `foundry memory prune` lists
+- [ ] `memory_search` records the fact ids it returned, and `emberdoor memory prune` lists
       "never retrieved" from those events, not from a hit count.
 - [ ] A session recap fixture contains ids and counts only: a test feeds it events carrying
       paths, command text and a secret and asserts none appears.
@@ -7668,7 +7668,7 @@ that does not scan twice: REQ-BENCH-P-005.
 - [ ] `node evals/perf/bench-cli.mjs --sizes 2000` shows `prompt-context` p95 ≤ floor + 15 ms and
       `writeFact` p95 ≤ 5 ms, and a no-match `memory_search` p50 within 10% of a matching one.
 - [ ] `INDEX.md` stays within its token budget after 2,000 fixture facts are written.
-- [ ] Added by revision 2i (D74): recall searches raw session transcripts as well as Foundry's own
+- [ ] Added by revision 2i (D74): recall searches raw session transcripts as well as Emberdoor's own
       records; the index is built and kept on the machine, a test with the network disabled passes,
       and the documentation says that transcripts hold everything the user typed.
 - [ ] Added by revision 2i (D72, D71, D73): after the third identical correction in three distinct
@@ -7698,10 +7698,10 @@ usage ledger and the report of unused assets in this milestone's scope are withd
 testing stays: it tests whether an asset fires on its trigger phrases, on fixtures, and counts no
 use.
 
-**Outcome.** By M103, Foundry knows, per skill and agent, whether a plain-words request loads it,
+**Outcome.** By M103, Emberdoor knows, per skill and agent, whether a plain-words request loads it,
 and CI stops a description change that makes it worse, a collision between two assets, and a
-stale version-bound fact. This is measured by Foundry assets with a measured activation rate
-moving from **0** ("Foundry has never measured whether any of its skills or agents is chosen from
+stale version-bound fact. This is measured by Emberdoor assets with a measured activation rate
+moving from **0** ("Emberdoor has never measured whether any of its skills or agents is chosen from
 a plain-words request", engineering-skills analysis W-F1) to **every skill and agent of the
 showcase set**, each with an interval and a date.
 
@@ -7711,7 +7711,7 @@ what lets breadth be added later without repeating the measured debts of the cat
 256 of 328 skills in one source never say when not to use them, 42 exceed its own size cap, and
 its "verified" label rests on two prompts.
 
-**What the user configures:** collision thresholds and scope (`foundry` or `installed`, Q62);
+**What the user configures:** collision thresholds and scope (`emberdoor` or `installed`, Q62);
 the maximum age of `lastVerified` and whether expiry fails or warns (Q63, answered as proposed); activation gate
 thresholds on interval bounds or point estimates (Q64); the listing budget per plugin; routing
 hints on or off, and how many per prompt (Q65, answered as proposed); per-pair suppressions with reason and expiry.
@@ -7734,10 +7734,10 @@ ledger (the usage ledger is withdrawn by D52, revision 2i: no usage is measured)
       envelope from `pricing.json` (or `UNPRICED`), and spawns nothing without `--execute`.
 - [ ] A run file under `evals/runs/` holds, per showcase asset, the activation rate with a Wilson
       interval, the Claude Code version and the date, and the register page is generated from it.
-- [ ] `node scripts/validate-assets.mjs` exits 1 on a fixture with two Foundry skills sharing the
+- [ ] `node scripts/validate-assets.mjs` exits 1 on a fixture with two Emberdoor skills sharing the
       configured number of trigger phrases, naming both files and the phrases, and on a
       description whose only "when" clause is a generic phrase.
-- [ ] `foundry doctor` reports a fixture user skill named like a Foundry skill as one
+- [ ] `emberdoor doctor` reports a fixture user skill named like an Emberdoor skill as one
       `name-collision` line and still exits 0 (a report, not a gate, for third-party assets).
 - [ ] A fixture asset with a `lastVerified` past the configured age fails or warns per the setting,
       and a suppression past its expiry is ignored.
@@ -7746,7 +7746,7 @@ ledger (the usage ledger is withdrawn by D52, revision 2i: no usage is measured)
       "read-only" description.
 - [ ] The hinted-but-not-loaded share is reported for every routing hint; no page says a hint
       guarantees use.
-- [ ] `foundry tokens --budget` passes with routing on.
+- [ ] `emberdoor tokens --budget` passes with routing on.
 
 **Owner.** Agents; the maintainer approves the activation run's cost.
 **If not met:** the limits page states "activation not measured" (it must say so from M89 on,
@@ -7762,14 +7762,14 @@ until this ships).
 
 **Revision 2i (D83).** Review packs ship for all languages in the first wave.
 
-**Outcome.** By M104, a stack is added to Foundry as a data pack (detection, verify commands,
+**Outcome.** By M104, a stack is added to Emberdoor as a data pack (detection, verify commands,
 idioms, review checks, locale checks) instead of as a set of hand-written agents, and a project
 gets only the assets its repository shows it needs. This is measured by stacks with a pack moving
 from **0** to **the eleven mission stacks** as M45–M53 ship them, with every other stack named on
 the limits page as "no pack".
 
 **What the user configures:** which packs are enabled; community packs on or off (Q66, answered as proposed); the
-selection `foundry init` proposes from repository evidence, shown before anything is enabled; the
+selection `emberdoor init` proposes from repository evidence, shown before anything is enabled; the
 Unicode normalisation form for locale checks (Q67).
 
 **Scope:** a pack kind for stacks and engineering practice (a new pack version, because `pack.v2`
@@ -7781,7 +7781,7 @@ REQ-ECCS-018, -004, REQ-ECCP-017, REQ-ECCA-001, REQ-ECCS-019, REQ-K410E-022.
 
 - [ ] The new pack schema **(new)** validates a stack fixture, and `pack.v2.schema.json` is
       byte-identical to its published state.
-- [ ] `foundry init` on three fixture repositories proposes the matching packs and prints the
+- [ ] `emberdoor init` on three fixture repositories proposes the matching packs and prints the
       evidence for each; nothing is enabled without confirmation.
 - [ ] A language review pack's findings are `finding.v1` (or `v2`) records produced by static
       tools where one exists, and the pack states which checks are the model's reading.
@@ -7803,8 +7803,8 @@ REQ-ECCS-018, -004, REQ-ECCP-017, REQ-ECCA-001, REQ-ECCS-019, REQ-K410E-022.
 **Revision 2i (D54).** Claude Code only, for now. This milestone stays in the roadmap and does not
 start; D24's limit of one or two pilot harnesses holds for the day it does.
 
-**Outcome.** By M105, the maintainer has decided, on evidence, whether Foundry stays Claude Code
-only, and if not, Foundry's kernel runs on one or two pilot harnesses with every lost capability
+**Outcome.** By M105, the maintainer has decided, on evidence, whether Emberdoor stays Claude Code
+only, and if not, Emberdoor's kernel runs on one or two pilot harnesses with every lost capability
 stated. This is measured by harnesses with a published capability-loss matrix moving from **0**
 to **1 or 2**. Revision 2d recorded that "no pilot-harness milestone exists"; this is it. It
 invents no harness choice: that is Q68, closed by D54.
@@ -7821,7 +7821,7 @@ REQ-EXT-007.
 
 - [ ] An ADR **(new)** records the stance with at least two options scored, and names the pilot
       harnesses or says "none".
-- [ ] For each pilot harness, a generated matrix lists every Foundry gate, hook and asset class as
+- [ ] For each pilot harness, a generated matrix lists every Emberdoor gate, hook and asset class as
       kept, degraded or lost, and the site's claims are generated from it.
 - [ ] The activation runner (M103) has run on the pilot harness, or the register says "not
       measured" for it.
@@ -7874,22 +7874,22 @@ known debt.
 
 **Carries:** CL-40 (3 rows).
 
-#### M107 · Project graph, the walking skeleton (`foundry-graph`) · target: unassigned (D31: starts now)
+#### M107 · Project graph, the walking skeleton (`emberdoor-graph`) · target: unassigned (D31: starts now)
 
-**Revision 2i (D87, D88, D89, D91, D92).** The name `foundry-graph` is final. The plugin gets an
+**Revision 2i (D87, D88, D89, D91, D92).** The name `emberdoor-graph` is final. The plugin gets an
 exception to the zero-dependency rule for a parser library, through an `AUTHORING.md` change and an
-ADR; `foundry-core` stays zero-dependency. The kernel CLI dispatches `foundry graph …` to the
+ADR; `emberdoor-core` stays zero-dependency. The kernel CLI dispatches `emberdoor graph …` to the
 plugin, which also keeps its own entry point. The graph artefact is tracked by default. M109 starts
 alongside this milestone.
 
 **What was asked, and what this is.** On 2026-12-08 the maintainer asked, as relayed by the
 coordinator: "Also integrate the graphify plugin; it must enter as a **project** plugin, i.e.
-build a graph of the project's files, and all of graphify's functionality", absorbed as Foundry's
+build a graph of the project's files, and all of graphify's functionality", absorbed as Emberdoor's
 own requirements and not as a dependency. The analysis is `docs/research/parity/graphify.md`
 (143 capabilities read at skill `0.8.25` and package `0.9.128`, as that document records them:
-3 exist in Foundry, 111 are gaps, and 29 were declined by the analysis; 33 requirements,
+3 exist in Emberdoor, 111 are gaps, and 29 were declined by the analysis; 33 requirements,
 REQ-GRAPH-001 to -033). This slot was reserved by revision 2e before the analysis existed; it
-keeps its id. The plugin is called `foundry-graph` in this file; whether that is its final name
+keeps its id. The plugin is called `emberdoor-graph` in this file; whether that is its final name
 is Q114, closed by D91, because a plugin name is public surface and is never renamed.
 
 **Decided (D31, D32).** M107 **starts now**, in parallel with the P0 set. It is the analysis's
@@ -7909,25 +7909,25 @@ fourteenth plugin, and its headline benefit is unproven until a paid run.
 files depend on a file, and what is in the repository, and get an answer computed from a graph
 that is provably fresh, or an explicit "could not measure". This is measured by structural
 questions answered by a command with an exit code moving from **0** (`context-broker` orients
-with Glob and Grep; nothing in Foundry computes what a change touches; graphify analysis F1) to
+with Glob and Grep; nothing in Emberdoor computes what a change touches; graphify analysis F1) to
 **the six query subcommands of REQ-GRAPH-007** on a fresh graph, and by the token effect of
 orienting through the graph moving from **unmeasured** to **a run file**, whatever it says.
 
 **Design decisions taken from the analysis** (its §4.0; each can be overruled):
 
 - **No exception to the zero-dependency rule** (Q108, closed by D87: **reversed by revision 2i**;
-  `foundry-graph` gets an exception for a parser library, through an `AUTHORING.md` change and an
+  `emberdoor-graph` gets an exception for a parser library, through an `AUTHORING.md` change and an
   ADR, and the kernel stays zero-dependency; what follows describes the tier that needs no library).
   Tier 1 is lexers and patterns in the Node
   standard library for JS/TS, JSON manifests, Markdown and YAML. What is lost is stated: no syntax
   tree, so no method resolution, no inheritance edges, no certain call edges, and no language
   other than JS/TS at symbol level. Other languages get a file graph and manifest edges only,
   until M108's importers.
-- **Kernel and plugin.** `graph.v1` and a read-only reader live in `foundry-core`, because the
+- **Kernel and plugin.** `graph.v1` and a read-only reader live in `emberdoor-core`, because the
   graph has consumers outside its producer and a gate must not disappear when a vertical is
-  disabled. The builder, extractors, query engine and skill live in `plugins/foundry-graph/`.
+  disabled. The builder, extractors, query engine and skill live in `plugins/emberdoor-graph/`.
 - **A derived cache, not a fifth memory tier.** The graph is computed from the tree and can be
-  deleted and rebuilt with no loss. It lives under `.foundry/graph/`. `fact.v1` is not edited.
+  deleted and rebuilt with no loss. It lives under `.emberdoor/graph/`. `fact.v1` is not edited.
 - **Nothing eager.** No session-start context, no prompt injection, no reminder.
 
 **What the user configures** (each key name is fixed when the milestone ships it; none has a value
@@ -7947,13 +7947,13 @@ yet, Q111):
 Once M95's layers exist, these keys sit in them (the team layer for scope, artefact mode and
 locks; the local layer for stricter personal settings). M107 does not wait for M95.
 
-**Exit criteria** (`foundry graph …` is written as the analysis writes it; D88 decides both: the
-kernel CLI dispatches `foundry graph …` to the enabled plugin, and the same subcommands run through
+**Exit criteria** (`emberdoor graph …` is written as the analysis writes it; D88 decides both: the
+kernel CLI dispatches `emberdoor graph …` to the enabled plugin, and the same subcommands run through
 the plugin's own entry point):
 
-- [ ] `plugins/foundry-core/schemas/graph.v1.schema.json` **(new)** exists.
-      `foundry validate graph.v1 .foundry/graph/graph.json` exits 0 on the fixture `js-small`
-      built with `foundry graph build` **(new)**, and exits 1 naming the edge's index when one
+- [ ] `plugins/emberdoor-core/schemas/graph.v1.schema.json` **(new)** exists.
+      `emberdoor validate graph.v1 .emberdoor/graph/graph.json` exits 0 on the fixture `js-small`
+      built with `emberdoor graph build` **(new)**, and exits 1 naming the edge's index when one
       edge has no `evidence` (REQ-GRAPH-001, -006).
 - [ ] Node ids come from the full root-relative path: a fixture with `a/util/x.mjs` and
       `b/util/x.mjs` yields two nodes, and a test finds no string value in any built graph that
@@ -7968,17 +7968,17 @@ the plugin's own entry point):
       fixture whose files hold a marker string in a literal, a comment and a JSON value produces a
       graph that does not contain the marker: the graph holds names, not contents
       (REQ-GRAPH-005, -029).
-- [ ] `foundry graph importers a.mjs` **(new)** on `js-small` exits 0 and prints exactly the two
-      importers; `foundry graph find <unknown>` exits 1 and every suggestion it prints is a node
+- [ ] `emberdoor graph importers a.mjs` **(new)** on `js-small` exits 0 and prints exactly the two
+      importers; `emberdoor graph find <unknown>` exits 1 and every suggestion it prints is a node
       in the graph; with `--budget 100` and 40 importers the output stays inside the budget and
       says how many were omitted (REQ-GRAPH-007).
-- [ ] `foundry graph status` **(new)** exits 0 when the graph is fresh, 1 when stale, 2 when there
+- [ ] `emberdoor graph status` **(new)** exits 0 when the graph is fresh, 1 when stale, 2 when there
       is no readable graph. After `a.mjs` is edited, `importers a.mjs` exits 2 and names the
       changed file and the build command; with `--allow-stale` its first line is `STALE` and it
-      exits 0. A build with zero nodes exits 2 and writes no graph. `foundry doctor` shows the
+      exits 0. A build with zero nodes exits 2 and writes no graph. `emberdoor doctor` shows the
       graph state (REQ-GRAPH-009).
 - [ ] `context-broker` states which path it took. With a fresh graph its structural probes are
-      graph lookups; with the plugin disabled `foundry doctor` exits 0 and the broker works as it
+      graph lookups; with the plugin disabled `emberdoor doctor` exits 0 and the broker works as it
       does today; `node evals/graph/report.mjs <run>` **(new)** prints the number of
       `graph_lookup` events per briefing. That the broker **uses** the graph is behaviour, not
       enforcement, and is published as a limit (REQ-GRAPH-010).
@@ -7993,7 +7993,7 @@ the plugin's own entry point):
       `evals/runs/graph-*`, and exits 0 when the sentence links to a run file (REQ-GRAPH-011).
 - [ ] The same fixture built on the three operating-system legs of the M04 matrix gives one
       identical graph; a fixture with two paths that differ only by case has its outcome stated
-      as a limit. With `graph.artifact: tracked`, `foundry graph build --check` exits 1 and
+      as a limit. With `graph.artifact: tracked`, `emberdoor graph build --check` exits 1 and
       prints one path when the committed graph is older than the tree, and exits 0 writing
       nothing when it is equal. With `ignored`, the ignore rule covers the artefact
       (REQ-GRAPH-028).
@@ -8009,7 +8009,7 @@ the plugin's own entry point):
       exits 0 and counts one plugin more than before, the M02 counts gate passes, `node --test` passes on the
       M04 matrix, `(cd site && npm run build)` exits 0; the plugin is `incubating` and
       `defaultEnabled: false`; the home pages show it in its department with that marker (M90);
-      and a project that has not enabled it sees no change in `foundry tokens` (REQ-GRAPH-032).
+      and a project that has not enabled it sees no change in `emberdoor tokens` (REQ-GRAPH-032).
 - [ ] **Clean room.** `git grep -il graphify -- plugins site README.md README.it.md NOTICE`
       prints exactly the allowed files (a test holds the list), `git ls-files | grep -i graphifyy`
       prints nothing, the plugin's review artifact states that the implementation was written
@@ -8018,8 +8018,8 @@ the plugin's own entry point):
       (MIT at `0.8.25`, Apache-2.0 at `0.9.128`, as `graphify.md` §1.1 records; Q120)
       (REQ-GRAPH-033).
 - [ ] Added by revision 2i (D87, D88, D89): the parser library is named in an ADR and allowed by an
-      `AUTHORING.md` change scoped to `foundry-graph`; `foundry-core` still has no runtime
-      dependency, and a test fails if it gains one; `foundry graph …` gives the same output through
+      `AUTHORING.md` change scoped to `emberdoor-graph`; `emberdoor-core` still has no runtime
+      dependency, and a test fails if it gains one; `emberdoor graph …` gives the same output through
       the kernel CLI's dispatch and through the plugin's own entry point; the graph artefact is
       tracked by default, and a team setting untracks it.
 
@@ -8094,25 +8094,25 @@ locks on `semantic`, `importers`, `exclude`, `gate` and `artifact`.
       find no cross-cutting subsystem is published.
 - [ ] The reading pass is off by default, refuses to run when the team layer locks it off,
       records measured usage, and every edge it adds is `inferred` and removable in one command.
-- [ ] `foundry graph impact <path>` **(new)** prints dependents, tests and records to the
+- [ ] `emberdoor graph impact <path>` **(new)** prints dependents, tests and records to the
       configured depth, with the sentence that an impact list is a place to look, not proof.
 - [ ] With `graph.gate` on, a write to a file whose dependents include a protected path is
       escalated by `guard-write`; with the graph missing or stale the gate makes **no decision**,
-      writes a could-not-measure event, and `foundry doctor` shows it. That behaviour is declared
+      writes a could-not-measure event, and `emberdoor doctor` shows it. That behaviour is declared
       in the hook registry of M95 and on the limits page: deleting the graph silences this gate.
 - [ ] The lateral eval (M13) gains one arm in which the probe is a graph lookup, and the gate is
       not relied on by the lateral protocol before that arm has a result.
-- [ ] `foundry graph review-scope <range>` **(new)** prints changed files, direct dependents,
+- [ ] `emberdoor graph review-scope <range>` **(new)** prints changed files, direct dependents,
       tests and records; the `code-reviewer` of M93 reads it when the graph is fresh and scopes by
       hand when it is not.
-- [ ] The MCP tools' description size is printed by `foundry tokens` when the plugin is enabled
+- [ ] The MCP tools' description size is printed by `emberdoor tokens` when the plugin is enabled
       and joins M88's budget table; it is zero when the plugin is disabled.
 - [ ] The viewer opens from local files with the network disabled, has a text equivalent, and
       shows no live overlay of agents on files until `privacy-engineer` has defined the event allowlist; the overlay itself is accepted
       (D90, revision 2i), with file paths recorded in events, locally only.
-- [ ] `foundry graph report --map` **(new)** stays inside its token bound and cites the node
+- [ ] `emberdoor graph report --map` **(new)** stays inside its token bound and cites the node
       behind each line; exports validate against each format's fixture.
-- [ ] `foundry bench` (M100) reports build time, memory and graph size for the fixture sizes the
+- [ ] `emberdoor bench` (M100) reports build time, memory and graph size for the fixture sizes the
       maintainer sets (Q111) on three operating systems; past the limit the build writes a graph
       labelled partial and says what was left out.
 - [ ] A dirty-marking hook is record-only and inside M100's published latency figures (no budget gates it: D67); freshness is still
@@ -8165,17 +8165,17 @@ from **114 of 143** (the analysis's count of rows that exist or are covered by R
 -033) to **143 of 143**, and by outward capabilities that send without a recorded consent staying
 at **0**, asserted by a test.
 
-**Where a capability meets one of Foundry's own rules, the rule is kept and the meeting point is
+**Where a capability meets one of Emberdoor's own rules, the rule is kept and the meeting point is
 a question, never a silent decline:**
 
 | Capability (requirement) | Rule it meets | How it is built | Question |
 |---|---|---|---|
-| Hosted continuous graphs (REQ-GRAPH-045) | §9: no hosted service for Foundry data | continuous graphs over several roots run locally first; a hosted form is a separate decision | Q124, answered as proposed |
+| Hosted continuous graphs (REQ-GRAPH-045) | §9: no hosted service for Emberdoor data | continuous graphs over several roots run locally first; a hosted form is a separate decision | Q124, answered as proposed |
 | Saved answers and lessons (REQ-GRAPH-046, -047) | `AUTHORING.md` §3: four memory tiers, no fifth | they enter as memory **candidates** for `memory-curator` (M102), never as a store inside the graph | Q125 |
 | Installers for other assistants (REQ-GRAPH-052) | D24: at most 1 to 2 pilot harnesses, after the Track V gate | built on M105's capability matrix, harness by harness | Q126, answered as proposed |
 | Non-Latin tokenisation (REQ-GRAPH-056) | the zero-dependency rule | with the Node standard library if it suffices at the Node floor, which is verified on the M04 matrix before it is relied on | Q127 |
 | A section written into `CLAUDE.md`, and a read guard (REQ-GRAPH-049, -050) | "mechanisms over prompts"; one hook registry | the section is written only by a command a person runs, with the diff shown; the guard is a registered hook, off by default | none |
-| Installation of external tools, including the override of a system package manager's protection (REQ-GRAPH-060) | "No `npm install` is ever required to use Foundry" | the plugin itself stays Node standard library; only the optional external tools of M108 are installed, on consent, with the command shown; the override needs a second, separate consent | none |
+| Installation of external tools, including the override of a system package manager's protection (REQ-GRAPH-060) | "No `npm install` is ever required to use Emberdoor" | the plugin itself stays Node standard library; only the optional external tools of M108 are installed, on consent, with the command shown; the override needs a second, separate consent | none |
 
 **What the user configures:** each outward capability, off by default, in the global, team or
 local layer, lockable by the team; the provider and its settings for a model backend; the
@@ -8208,7 +8208,7 @@ branch passed to external tools; nothing else is on unless the user turned it on
 - [ ] A saved answer and a lesson appear as memory candidates and change no fact until the
       curator accepts them; the graph holds no store of answers (REQ-GRAPH-046, -047).
 - [ ] The query log is disclosed when the plugin is enabled, holds no file contents, and its
-      location is printed by `foundry doctor` (REQ-GRAPH-048).
+      location is printed by `emberdoor doctor` (REQ-GRAPH-048).
 - [ ] The `CLAUDE.md` section is written only by a command a person runs, after the diff is
       shown; the read guard appears in M95's hook registry, is off by default and is inside
       M100's published latency figures (no budget gates it: D67); `hook-check` exits 0 and prints that it does nothing; `--html` is
@@ -8250,7 +8250,7 @@ M102 (memory candidates); M105 and the Track V gate for REQ-GRAPH-052 only.
 #### M110 · How the departments work together: the operating model · target: unassigned (D38, D39: starts now)
 
 **Revision 2i (D94, D52, D53).** The record this milestone calls a mandate is named **engagement**.
-The names printed below (`mandate.v1`, `foundry mandate`, the file names) are renamed in one pass
+The names printed below (`mandate.v1`, `emberdoor mandate`, the file names) are renamed in one pass
 once M34's authorization contract has its new name (Q151), so that no two contracts share the word;
 no asset has shipped under either name. No usage signal is counted for a role agent: the usage
 window and the dormancy period this milestone configures are withdrawn with it. The firm layer is
@@ -8261,7 +8261,7 @@ merged (`docs/research/consulting/operating-model.md`, 47 requirements; its §7 
 of departments this revision uses as its spine). M110 is the **first of five firm-layer
 milestones** (M110 to M114): what every department needs before it can work with another.
 
-**Outcome.** By M110, a person who asks Foundry for a piece of work gets a **mandate**: one record
+**Outcome.** By M110, a person who asks Emberdoor for a piece of work gets a **mandate**: one record
 of what was asked, who decides, which departments are staffed and what state it is in, which only
 that person can accept, pause or close. This is measured by the records of a piece of work that
 exist as a validated contract moving from **0** (a wave has a playbook and a blackboard, and no
@@ -8269,8 +8269,8 @@ record says who asked for it or whether it was accepted) to **1** (`mandate.v1`)
 agents that carry a stated reason (the counted usage signal is withdrawn: D52, revision 2i) moving from **0 of 81** (the agent
 count the operating-model analysis took by command) to **every agent a department lists**.
 
-**Host.** `foundry-core` for the machinery (contract, command, data files, checks), because a
-gate must not vanish when a vertical is disabled; `foundry-business` for the engagement office
+**Host.** `emberdoor-core` for the machinery (contract, command, data files, checks), because a
+gate must not vanish when a vertical is disabled; `emberdoor-business` for the engagement office
 (one role agent, five lifecycle skills). Whether the office belongs in the kernel instead is Q139, answered as proposed.
 
 **What the user configures:** the ceremony each scale runs (`solo`, `sme`, `enterprise`) as data
@@ -8281,28 +8281,28 @@ agent's write to it is asked, as for the configuration layers of M95.
 
 **Exit criteria:**
 
-- [ ] `plugins/foundry-core/schemas/mandate.v1.schema.json` **(new)** validates a fixture with the
+- [ ] `plugins/emberdoor-core/schemas/mandate.v1.schema.json` **(new)** validates a fixture with the
       eight required fields and rejects one with a missing decision owner; the record is named
       "engagement" (D94, revision 2i; this file prints "mandate" in names until the rename pass), and M34's
       authorization contract is renamed (Q151)
       (REQ-CONS-ORG-001, -042; REQ-CONS-FIN-005; REQ-CONS-STRAT-002).
-- [ ] `foundry mandate open|accept|hold|resume|close|decline <id>` **(new)** is the only writer of
+- [ ] `emberdoor mandate open|accept|hold|resume|close|decline <id>` **(new)** is the only writer of
       a mandate's status and history; an agent's attempt to run a human verb is asked, never
-      silently allowed; `foundry mandate status` **(new)** prints the state of one mandate
+      silently allowed; `emberdoor mandate status` **(new)** prints the state of one mandate
       (REQ-CONS-ORG-002, -022).
 - [ ] Intake conditions are data, and a request that meets none is not turned into a mandate; an
-      acceptance check reports what Foundry cannot do for the request before it is accepted; a
+      acceptance check reports what Emberdoor cannot do for the request before it is accepted; a
       mandate's waves are found by its name (REQ-CONS-ORG-003, -004, -007).
-- [ ] `plugins/foundry-core/data/departments.json` **(new)** lists every department with its host
+- [ ] `plugins/emberdoor-core/data/departments.json` **(new)** lists every department with its host
       plugin, line, status and the contracts it emits and accepts; a check **(new)** exits 1 when
       a listed plugin or agent does not exist, and a staffing proposal for a fixture mandate is
       computed from it (REQ-CONS-ORG-005, -006; REQ-CONS-STRAT-001; REQ-CONS-MKT-001).
 - [ ] Every role agent a department lists has a stated reason to exist, in the register
       (REQ-CONS-ORG-033; REQ-CONS-STRAT-005; REQ-CONS-MKT-002; REQ-CONS-FIN-008; REQ-CONS-TECH-090; REQ-CONS-IND-029, -049).
-      **Changed by revision 2i (D52):** the usage count, `foundry fleet usage` and the `dormant`
+      **Changed by revision 2i (D52):** the usage count, `emberdoor fleet usage` and the `dormant`
       state this box asked for are withdrawn; nothing measures the use of an agent.
 - [ ] The ceremony profile of each scale is data, the mandate layer's addition to a session start
-      is inside a stated token bound (`foundry tokens --budget`, M88), any protocol text an agent
+      is inside a stated token bound (`emberdoor tokens --budget`, M88), any protocol text an agent
       must read has one source, and an agent write to an operating-model file is asked through
       Write, Edit and the shell (REQ-CONS-ORG-031, -032, -035, -047; REQ-CONS-STRAT-008).
 - [ ] The `engagement-lead` agent and the five mandate skills ship in the engagement office, each
@@ -8313,11 +8313,11 @@ agent's write to it is asked, as for the configuration layers of M95.
       (REQ-CONS-TECH-092).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `plugins/foundry-core/lib/mandate.mjs` **(new)**, `foundry mandate` **(new)**, `foundry doctor` **(new)**, `plugins/foundry-core/hooks/guard-bash.mjs`, `foundry mandate open` **(new)**, `foundry mandate audit` **(new)**, `foundry mandate accept` **(new)**, `foundry mandate check` **(new)**, `plugins/foundry-core/lib/mandate-state.mjs` **(new)**, `scripts/mandate-check.mjs` **(new)**, `mandate-check.mjs` **(new)**, `/foundry-business:open-case` **(new)**, and 34 more in the register's requirements.
+is fixed when the asset ships): `plugins/emberdoor-core/lib/mandate.mjs` **(new)**, `emberdoor mandate` **(new)**, `emberdoor doctor` **(new)**, `plugins/emberdoor-core/hooks/guard-bash.mjs`, `emberdoor mandate open` **(new)**, `emberdoor mandate audit` **(new)**, `emberdoor mandate accept` **(new)**, `emberdoor mandate check` **(new)**, `plugins/emberdoor-core/lib/mandate-state.mjs` **(new)**, `scripts/mandate-check.mjs` **(new)**, `mandate-check.mjs` **(new)**, `/emberdoor-business:open-case` **(new)**, and 34 more in the register's requirements.
 
 **Owner.** Agents build; the maintainer answers Q137, closed by D94 before the schema is frozen.
 **If not met:** departments ship as plugins that do not know of each other, and the limits page
-says that Foundry has no record of who asked for a piece of work.
+says that Emberdoor has no record of who asked for a piece of work.
 
 **Agents:** `solution-architect` (the contract), `agent-architect`, `fleet-architect`,
 `test-strategist`, `appsec-reviewer` (the gated verbs).
@@ -8342,7 +8342,7 @@ REQ-K410B-020 is in M26, REQ-K410B-033 in M29, REQ-EXT-010 in E2 and REQ-BENCH-P
 |---|---|---|---|
 | CL-22 | Measured token overhead: structural format detection, per-subagent attribution, golden-fixture ingest, cost per wave, published context cost, recall threshold honoured | M88 | 7 |
 | CL-26 | Raw-transcript recall and a user-scope fact root | §9 (declined) | 3 |
-| CL-32 | Outcome evaluation redesign: Foundry-only B1, arm hashes, measured envelope, pilot, two-level scoring, eval receipts, platform eval reproduction | M84 | 10 |
+| CL-32 | Outcome evaluation redesign: Emberdoor-only B1, arm hashes, measured envelope, pilot, two-level scoring, eval receipts, platform eval reproduction | M84 | 10 |
 | CL-33 | Rule-enforcement proof: first-party comparator arm and the enforceability dataset page | M83 | 2 |
 | CL-34 | Published limits: disciplines, declined domains, security cells, network and telemetry inventory, affiliation, schema-valid is not correct | M89 | 6 |
 | CL-35 | Category-honest first screen and positioning | M90 | 3 |
@@ -8372,7 +8372,7 @@ M83 consumes M94 and M100; whether M91 waits for M99 is Q50, closed by D50.
 
 ### 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)
 
-**Why this section exists.** D38 decided that Foundry reproduces the services and departments of
+**Why this section exists.** D38 decided that Emberdoor reproduces the services and departments of
 the major business and IT consulting firms; D39 that all of it starts now; D40 that each service
 line is a complete department. Six analyses under `docs/research/consulting/` turned that into
 **276 requirements** (`REQ-CONS-…`), deduplicated into 52 clusters in
@@ -8412,9 +8412,9 @@ among them.
 
 #### M111 · The firm layer: cross-department protocol, review chains and the human-decision queue · target: unassigned (D38, D39: starts now)
 
-**Outcome.** By M111, work that crosses departments is handed over on the handoff, blackboard and orchestrator Foundry already has, signed off by a reviewer who took no part in it, and stopped at every point that belongs to a person. This is measured by the three firm functions the operating-model analysis found unowned (protocol conformance, sign-off, the queue of what waits for the client) that have a command reporting their state moving from **0 of 3 to 3 of 3**.
+**Outcome.** By M111, work that crosses departments is handed over on the handoff, blackboard and orchestrator Emberdoor already has, signed off by a reviewer who took no part in it, and stopped at every point that belongs to a person. This is measured by the three firm functions the operating-model analysis found unowned (protocol conformance, sign-off, the queue of what waits for the client) that have a command reporting their state moving from **0 of 3 to 3 of 3**.
 
-**Host.** `foundry-core` (sign-off matrix, decision register, checks, one witness hook); `foundry-business` for the `engagement-quality-reviewer` agent (whether it is a kernel agent is Q139, answered as proposed).
+**Host.** `emberdoor-core` (sign-off matrix, decision register, checks, one witness hook); `emberdoor-business` for the `engagement-quality-reviewer` agent (whether it is a kernel agent is Q139, answered as proposed).
 
 **What the user configures:** the sign-off matrix as data (which domains gate at which scale: Q138); the mode of each decision point (`decide`, `notify`, `off`) per scale (Q138); after how many days a parked handoff is overdue (Q138); waivers, each a dated decision that expires.
 
@@ -8423,13 +8423,13 @@ among them.
 - [ ] The operating model adds **no required field** to any published message contract: a test pins the hashes of `handoff.v2` and the other contracts it uses (REQ-CONS-ORG-008).
 - [ ] A check **(new)** reports addressees that resolve to nothing, parked handoffs overdue per mandate at session start, replies recognised from their producer, and signals raised inside a mandate that were not dispositioned before it closes (REQ-CONS-ORG-009 to -012; REQ-CONS-FIN-011; REQ-CONS-STRAT-007; REQ-CONS-TECH-091).
 - [ ] Protocol conformance is printed with its sample size, never as a bare percentage (REQ-CONS-ORG-034).
-- [ ] `foundry mandate check <id>` **(new)**, the command the analysis names for it, prints the state of each required sign-off from the matrix; a reviewer that took part in the work does not count, and a sign-off counts only when a hook observed its producer (REQ-CONS-ORG-013, -014, -015, -046; REQ-CONS-FIN-007).
+- [ ] `emberdoor mandate check <id>` **(new)**, the command the analysis names for it, prints the state of each required sign-off from the matrix; a reviewer that took part in the work does not count, and a sign-off counts only when a hook observed its producer (REQ-CONS-ORG-013, -014, -015, -046; REQ-CONS-FIN-007).
 - [ ] A mandate that triggers the quality-review rule closes only after `engagement-quality-reviewer` has reviewed it, and each playbook gate key has a registered evaluation kind (REQ-CONS-ORG-016, -017, -040; REQ-CONS-STRAT-006).
-- [ ] `foundry mandate needed` **(new)**, the command the analysis names for it, lists what waits for the person; only a decision row counts as the person's decision; a waiver expires; a budget overrun becomes a decision; a decision that belongs to a human is recorded with a human name and nothing else (REQ-CONS-ORG-018 to -021, -025; REQ-CONS-IND-010).
+- [ ] `emberdoor mandate needed` **(new)**, the command the analysis names for it, lists what waits for the person; only a decision row counts as the person's decision; a waiver expires; a budget overrun becomes a decision; a decision that belongs to a human is recorded with a human name and nothing else (REQ-CONS-ORG-018 to -021, -025; REQ-CONS-IND-010).
 - [ ] A spike records, as `constraint` facts, what a hook's `ask` does under each permission mode and whether hook input carries the calling agent's type on the pinned Claude Code version; a box above that depends on an unobserved behaviour is replaced by a published limit (Q143).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `foundry mandate status` **(new)**, `foundry mandate check` **(new)**, `foundry mandate sweep` **(new)**, `foundry decisions` **(new)**, `review-due.mjs`, `session-start.mjs`, `foundry doctor` **(new)**, `foundry mandate close` **(new)**, `plugins/foundry-business/scripts/review-due.mjs`, `foundry mandate audit` **(new)**, `plugins/foundry-core/lib/scales.mjs`, `plugins/foundry-core/lib/gates.mjs` **(new)**, and 12 more in the register's requirements.
+is fixed when the asset ships): `emberdoor mandate status` **(new)**, `emberdoor mandate check` **(new)**, `emberdoor mandate sweep` **(new)**, `emberdoor decisions` **(new)**, `review-due.mjs`, `session-start.mjs`, `emberdoor doctor` **(new)**, `emberdoor mandate close` **(new)**, `plugins/emberdoor-business/scripts/review-due.mjs`, `emberdoor mandate audit` **(new)**, `plugins/emberdoor-core/lib/scales.mjs`, `plugins/emberdoor-core/lib/gates.mjs` **(new)**, and 12 more in the register's requirements.
 
 **Owner.** Agents build and review; the maintainer answers the questions named above before the
 defaults are set.
@@ -8451,13 +8451,13 @@ D51: each output of a regulated profession waits for a person.
 
 **Outcome.** By M112, no department's output can read as an act reserved to a profession without a person being asked first, and every regulated deliverable carries its notice. This is measured by the reserved-act classes that are data read by one gate moving from **0** (`guard-claims` covers a founder's own marketing claims only) to **the classes the finance and operating-model analyses list**, each with the phrases that must never be claimed.
 
-**Host.** `foundry-core` (the register, the hook, the lint), so the gate does not vanish with a plugin; `foundry-legal` for the notice wording and the boundary classes.
+**Host.** `emberdoor-core` (the register, the hook, the lint), so the gate does not vanish with a plugin; `emberdoor-legal` for the notice wording and the boundary classes.
 
 **What the user configures:** the output paths the gate watches; the jurisdictions of the register's first entries (Q142, closed by D55); per-class notices; the gate asks and never denies for what a text says (it denies only an unreadable payload); `boundary` is on at every scale.
 
 **Exit criteria:**
 
-- [ ] `plugins/foundry-core/data/reserved-acts.json` **(new)** holds each reserved act with its profession, jurisdiction, `mustNeverClaim[]` phrases, a dated source and `checkedOn`; a test fails on an entry with no source (REQ-CONS-FIN-001, -003; REQ-CONS-IND-013).
+- [ ] `plugins/emberdoor-core/data/reserved-acts.json` **(new)** holds each reserved act with its profession, jurisdiction, `mustNeverClaim[]` phrases, a dated source and `checkedOn`; a test fails on an entry with no source (REQ-CONS-FIN-001, -003; REQ-CONS-IND-013).
 - [ ] A `PreToolUse` hook **(new)** asks on a write to a watched output path that contains a listed phrase, naming the phrase and the act; `claims-lint` **(new)** exits 1 on a finished work product with a hit, 2 when the register cannot be read (REQ-CONS-FIN-002; REQ-CONS-STRAT-004; REQ-CONS-ORG-038; REQ-CONS-IND-009).
 - [ ] A mandate declares the regulated classes it touches from a data file, and a regulated deliverable carries its notice, stamped by the tool, not written by the agent (REQ-CONS-ORG-036, -037; REQ-CONS-IND-018).
 - [ ] Record states come from one closed vocabulary that contains no verdict word: a grep for "compliant", "certified" and "approved" over the state enums prints nothing (REQ-CONS-IND-008).
@@ -8472,7 +8472,7 @@ D51: each output of a regulated profession waits for a person.
       through CC-10; its two `fleet` usage keys have no object since D52).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `hooks/guard-professional-claims.mjs` **(new)**, `scripts/claims-lint.mjs` **(new)**, `plugins/foundry-growth/hooks/guard-claims.mjs`, `guard-claims.mjs`, `foundry doctor` **(new)**, `foundry mandate close` **(new)**, `foundry mandate stamp` **(new)**, `plugins/foundry-core/hooks/guard-deliverable.mjs` **(new)**, `plugins/foundry-core/scripts/boundary-lint.mjs` **(new)**, `scripts/dated-values-check.mjs` **(new)**, `foundry config` **(new)**, `/foundry-assurance:plan-internal-audit` **(new)**, and 6 more in the register's requirements.
+is fixed when the asset ships): `hooks/guard-professional-claims.mjs` **(new)**, `scripts/claims-lint.mjs` **(new)**, `plugins/emberdoor-growth/hooks/guard-claims.mjs`, `guard-claims.mjs`, `emberdoor doctor` **(new)**, `emberdoor mandate close` **(new)**, `emberdoor mandate stamp` **(new)**, `plugins/emberdoor-core/hooks/guard-deliverable.mjs` **(new)**, `plugins/emberdoor-core/scripts/boundary-lint.mjs` **(new)**, `scripts/dated-values-check.mjs` **(new)**, `emberdoor config` **(new)**, `/emberdoor-assurance:plan-internal-audit` **(new)**, and 6 more in the register's requirements.
 
 **Owner.** Agents build and review; the maintainer answers the questions named above before the
 defaults are set.
@@ -8489,7 +8489,7 @@ described as working with another through it.
 
 **Outcome.** By M113, a figure or a statement in a department's deliverable can be traced to the file that backs it, and a reviewer can see what was not evidenced. This is measured by deliverable contracts that carry a professional-review state and bound evidence moving from **0 to 1** (`workpaper.v1`), with an evidence pack and an evidence index any department can produce.
 
-**Host.** `foundry-core` (the two contracts and the pack check); the departments use them.
+**Host.** `emberdoor-core` (the two contracts and the pack check); the departments use them.
 
 **What the user configures:** which numbers in a deliverable need binding (whether a number may be marked as not a claim is Q138); the hash algorithm is fixed; nothing leaves the machine.
 
@@ -8502,7 +8502,7 @@ described as working with another through it.
 - [ ] M94's `receipt.v1` and these contracts do not duplicate a field: a test compares their field lists, and the difference is documented.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `scripts/evidence-pack.mjs` **(new)**, `plugins/foundry-business/scripts/claims-bind.mjs` **(new)**, `plugins/foundry-growth/hooks/guard-claims.mjs`.
+is fixed when the asset ships): `scripts/evidence-pack.mjs` **(new)**, `plugins/emberdoor-business/scripts/claims-bind.mjs` **(new)**, `plugins/emberdoor-growth/hooks/guard-claims.mjs`.
 
 **Owner.** Agents build and review; the maintainer answers the questions named above before the
 defaults are set.
@@ -8517,9 +8517,9 @@ described as working with another through it.
 
 #### M114 · The firm layer: obligations calendar, closure and knowledge capture · target: unassigned (D38, D39: starts now)
 
-**Outcome.** By M114, a project has one calendar of what falls due, swept by the script Foundry already has, and a mandate ends with what was learned recorded. This is measured by the calendars of obligations moving from **several, one per planned check** (tax, statutory, renewals, reviews) to **1**, and by closed mandates with a recorded knowledge disposition moving from none to all.
+**Outcome.** By M114, a project has one calendar of what falls due, swept by the script Emberdoor already has, and a mandate ends with what was learned recorded. This is measured by the calendars of obligations moving from **several, one per planned check** (tax, statutory, renewals, reviews) to **1**, and by closed mandates with a recorded knowledge disposition moving from none to all.
 
-**Host.** `foundry-business` for the calendar and the managed-compliance role (on the existing `review-due` sweep); `foundry-core` for closure, spend attribution and the snapshot.
+**Host.** `emberdoor-business` for the calendar and the managed-compliance role (on the existing `review-due` sweep); `emberdoor-core` for closure, spend attribution and the snapshot.
 
 **What the user configures:** which obligation sources feed the calendar; the review date of a closed mandate; in how many closed mandates a cause must recur before it is listed (Q138); unattended sweeps stay out (§9).
 
@@ -8529,10 +8529,10 @@ described as working with another through it.
 - [ ] Every calendar entry has a dated source; an entry without one is reported and is not swept as a deadline (REQ-CONS-FIN-003).
 - [ ] The managed-compliance role agent and its skills ship with their reason and signal in the register, and its gates ask before anything outward (REQ-CONS-FIN-045, -046).
 - [ ] Spend is attributed to a mandate by the machine from measured usage (M88), and delivery indicators are printed per mandate with their sample sizes (REQ-CONS-ORG-024, -026).
-- [ ] `foundry mandate close` runs a closure check and leaves a snapshot; closure records the knowledge disposition (facts, runbooks, candidates for `memory-curator`); a closed mandate with an expected result comes back at its review date; recurring causes are listed (REQ-CONS-ORG-027 to -030).
+- [ ] `emberdoor mandate close` runs a closure check and leaves a snapshot; closure records the knowledge disposition (facts, runbooks, candidates for `memory-curator`); a closed mandate with an expected result comes back at its review date; recurring causes are listed (REQ-CONS-ORG-027 to -030).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `scripts/review-due.mjs`, `/foundry-business:sweep-obligations` **(new)**, `/foundry-business:period-compliance-pack` **(new)**, `claims-lint.mjs` **(new)**, `foundry mandate accept` **(new)**, `plugins/foundry-core/lib/foundry.mjs`, `foundry usage ingest` **(new)**, `foundry tokens` **(new)**, `subagent-firewall.mjs`, `foundry orchestration report` **(new)**, `foundry mandate close` **(new)**, `foundry mandate audit` **(new)**, and 2 more in the register's requirements.
+is fixed when the asset ships): `scripts/review-due.mjs`, `/emberdoor-business:sweep-obligations` **(new)**, `/emberdoor-business:period-compliance-pack` **(new)**, `claims-lint.mjs` **(new)**, `emberdoor mandate accept` **(new)**, `plugins/emberdoor-core/lib/emberdoor.mjs`, `emberdoor usage ingest` **(new)**, `emberdoor tokens` **(new)**, `subagent-firewall.mjs`, `emberdoor orchestration report` **(new)**, `emberdoor mandate close` **(new)**, `emberdoor mandate audit` **(new)**, and 2 more in the register's requirements.
 
 **Owner.** Agents build and review; the maintainer answers the questions named above before the
 defaults are set.
@@ -8551,7 +8551,7 @@ described as working with another through it.
 acceptance criteria pass as checks moving from **0 of 14 to 14 of 14**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-research`, `foundry-dev`, `foundry-ops`, `foundry-data`, `foundry-ai`, `foundry-infra` (all shipped or planned; no new plugin). **Revision 2i (D86):** the data products of this milestone are hosted by the data-engineering plugin, which is new (Q149).
+**Host.** `emberdoor-research`, `emberdoor-dev`, `emberdoor-ops`, `emberdoor-data`, `emberdoor-ai`, `emberdoor-infra` (all shipped or planned; no new plugin). **Revision 2i (D86):** the data products of this milestone are hosted by the data-engineering plugin, which is new (Q149).
 
 **Extends, and does not duplicate:** Phase 4 (M44 to M50), M73 (code-side flows) and M40 to M43. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -8574,13 +8574,13 @@ this milestone adds to that asset instead of creating a second one.
       (REQ-CMP-002, which extends REQ-CONS-TECH-011).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `/foundry-research:technology-roadmap` **(new)**, `debt-register-check.mjs` **(new)**, `landscape-check.mjs` **(new)**, `residency-check.mjs` **(new)**, `/foundry-dev:assess-legacy` **(new)**, `/foundry-dev:plan-modernisation` **(new)**, `disposition-check.mjs` **(new)**, `baseline-check.mjs` **(new)**, `paved-path-check.mjs` **(new)**, `/foundry-ops:plan-cloud-migration` **(new)**, `/foundry-ops:rehearse-cutover` **(new)**, `/foundry-ops:paved-path` **(new)**, and 19 more in the register's requirements.
+is fixed when the asset ships): `/emberdoor-research:technology-roadmap` **(new)**, `debt-register-check.mjs` **(new)**, `landscape-check.mjs` **(new)**, `residency-check.mjs` **(new)**, `/emberdoor-dev:assess-legacy` **(new)**, `/emberdoor-dev:plan-modernisation` **(new)**, `disposition-check.mjs` **(new)**, `baseline-check.mjs` **(new)**, `paved-path-check.mjs` **(new)**, `/emberdoor-ops:plan-cloud-migration` **(new)**, `/emberdoor-ops:rehearse-cutover` **(new)**, `/emberdoor-ops:paved-path` **(new)**, and 19 more in the register's requirements.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
-**Depends on:** the firm layer (M110 to M114); M73, M44; data engineering is owned by a new plugin, not by `foundry-data` (D86, revision 2i; its name is Q149).
+**Depends on:** the firm layer (M110 to M114); M73, M44; data engineering is owned by a new plugin, not by `emberdoor-data` (D86, revision 2i; its name is Q149).
 
 **Carries:** CC-15, CC-16, CC-17, CC-18 (14 rows) of `docs/requirements/consulting-register.md`.
 
@@ -8592,7 +8592,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 8 to 8 of 8**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-security` (planned, M34 to M39); `foundry-dev` for what exists today.
+**Host.** `emberdoor-security` (planned, M34 to M39); `emberdoor-dev` for what exists today.
 
 **Extends, and does not duplicate:** Phase 3: M37 (vulnerability triage), M38 (detection engineering), M39 (incident response). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -8612,7 +8612,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `/foundry-security:security-programme` **(new)**, `programme-check.mjs` **(new)**, `cloud-posture-check.mjs` **(new)**, `/foundry-security:triage-alerts` **(new)**, `alert-queue-check.mjs` **(new)**, `/foundry-security:hunt` **(new)**, `hunt-record-check.mjs` **(new)**, `/foundry-security:run-tabletop` **(new)**, `tabletop-check.mjs` **(new)**, `/foundry-security:purple-loop` **(new)**, `purple-join-check.mjs` **(new)**, `crypto-inventory.mjs` **(new)**, and 8 more in the register's requirements.
+is fixed when the asset ships): `/emberdoor-security:security-programme` **(new)**, `programme-check.mjs` **(new)**, `cloud-posture-check.mjs` **(new)**, `/emberdoor-security:triage-alerts` **(new)**, `alert-queue-check.mjs` **(new)**, `/emberdoor-security:hunt` **(new)**, `hunt-record-check.mjs` **(new)**, `/emberdoor-security:run-tabletop` **(new)**, `tabletop-check.mjs` **(new)**, `/emberdoor-security:purple-loop` **(new)**, `purple-join-check.mjs` **(new)**, `crypto-inventory.mjs` **(new)**, and 8 more in the register's requirements.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8630,9 +8630,9 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 6 to 6 of 6**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-service` (new plugin, approved by D44; created by the author-new-plugin runbook).
+**Host.** `emberdoor-service` (new plugin, approved by D44; created by the author-new-plugin runbook).
 
-**Extends, and does not duplicate:** M73 (flow F06, change to production), M43 (backup and recovery evidence), `foundry-quality`'s `define-slo` and `postmortem`. Where one of those milestones ships an asset first,
+**Extends, and does not duplicate:** M73 (flow F06, change to production), M43 (backup and recovery evidence), `emberdoor-quality`'s `define-slo` and `postmortem`. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** which command categories count as a production deploy (Q147, closed in part by D97 to D99); the carrier of a change record (Q144); service-level targets, the user's own. Every role agent is in the register of M110 with its reason
@@ -8649,7 +8649,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `service-catalogue-check.mjs` **(new)**, `/foundry-service:transition-to-run` **(new)**, `transition-check.mjs` **(new)**, `service-level-report.mjs` **(new)**, `live-verify.mjs` **(new)**, `/foundry-service:manage-problem` **(new)**, `problem-check.mjs` **(new)**, `/foundry-security:security-programme` **(new)**, `/foundry-security:cloud-posture` **(new)**, `/foundry-security:triage-alerts` **(new)**, `/foundry-security:hunt` **(new)**, `/foundry-security:run-tabletop` **(new)**, and 10 more in the register's requirements.
+is fixed when the asset ships): `service-catalogue-check.mjs` **(new)**, `/emberdoor-service:transition-to-run` **(new)**, `transition-check.mjs` **(new)**, `service-level-report.mjs` **(new)**, `live-verify.mjs` **(new)**, `/emberdoor-service:manage-problem` **(new)**, `problem-check.mjs` **(new)**, `/emberdoor-security:security-programme` **(new)**, `/emberdoor-security:cloud-posture` **(new)**, `/emberdoor-security:triage-alerts` **(new)**, `/emberdoor-security:hunt` **(new)**, `/emberdoor-security:run-tabletop` **(new)**, and 10 more in the register's requirements.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8667,7 +8667,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 5 to 5 of 5**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-platforms` (new plugin, approved by D44; created by the author-new-plugin runbook).
+**Host.** `emberdoor-platforms` (new plugin, approved by D44; created by the author-new-plugin runbook).
 
 **Extends, and does not duplicate:** no existing milestone covers vendor platforms. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -8686,7 +8686,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `platform-profile-check.mjs` **(new)**, `customisation-check.mjs` **(new)**, `platform-access-check.mjs` **(new)**, `/foundry-platforms:plan-platform-release` **(new)**, `platform-regression-check.mjs` **(new)**, `/foundry-embedded:review-firmware-update` **(new)**, `update-manifest-check.mjs` **(new)**, `device-secret-check.mjs` **(new)**.
+is fixed when the asset ships): `platform-profile-check.mjs` **(new)**, `customisation-check.mjs` **(new)**, `platform-access-check.mjs` **(new)**, `/emberdoor-platforms:plan-platform-release` **(new)**, `platform-regression-check.mjs` **(new)**, `/emberdoor-embedded:review-firmware-update` **(new)**, `update-manifest-check.mjs` **(new)**, `device-secret-check.mjs` **(new)**.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8704,7 +8704,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 17 to 17 of 17**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-business` and `foundry-pmo` (shipped), `foundry-economics`, `foundry-research`.
+**Host.** `emberdoor-business` and `emberdoor-pmo` (shipped), `emberdoor-economics`, `emberdoor-research`.
 
 **Extends, and does not duplicate:** Phase 2: M32 (strategy and OKRs), M33 (business operations), M31 (product management), M23. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -8723,7 +8723,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `strategy-lint.mjs` **(new)**, `issue-tree-lint.mjs` **(new)**, `review-due.mjs`, `/foundry-business:open-case` **(new)**, `/foundry-business:frame-strategy` **(new)**, `/foundry-business:build-issue-tree` **(new)**, `/foundry-business:assess-market-entry` **(new)**, `/foundry-business:plan-scenarios` **(new)**, `/foundry-business:run-idea-funnel` **(new)**, `/foundry-business:review-portfolio` **(new)**, `scenario-lint.mjs` **(new)**, `market-entry-lint.mjs` **(new)**, and 24 more in the register's requirements.
+is fixed when the asset ships): `strategy-lint.mjs` **(new)**, `issue-tree-lint.mjs` **(new)**, `review-due.mjs`, `/emberdoor-business:open-case` **(new)**, `/emberdoor-business:frame-strategy` **(new)**, `/emberdoor-business:build-issue-tree` **(new)**, `/emberdoor-business:assess-market-entry` **(new)**, `/emberdoor-business:plan-scenarios` **(new)**, `/emberdoor-business:run-idea-funnel` **(new)**, `/emberdoor-business:review-portfolio` **(new)**, `scenario-lint.mjs` **(new)**, `market-entry-lint.mjs` **(new)**, and 24 more in the register's requirements.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8741,7 +8741,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 3 to 3 of 3**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-people` (planned, M28).
+**Host.** `emberdoor-people` (planned, M28).
 
 **Extends, and does not duplicate:** Phase 2: M28 (people and HR); M72's competence records. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -8758,7 +8758,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `skills-lint.mjs` **(new)**, `/foundry-people:plan-capacity` **(new)**, `/foundry-people:plan-learning` **(new)**, `check-departments.mjs` **(new)**.
+is fixed when the asset ships): `skills-lint.mjs` **(new)**, `/emberdoor-people:plan-capacity` **(new)**, `/emberdoor-people:plan-learning` **(new)**, `check-departments.mjs` **(new)**.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8776,7 +8776,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 7 to 7 of 7**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-business` and `foundry-procurement` (planned, M29) for operations and supply chain; `foundry-sustainability` (new plugin, approved by D44) for sustainability and climate.
+**Host.** `emberdoor-business` and `emberdoor-procurement` (planned, M29) for operations and supply chain; `emberdoor-sustainability` (new plugin, approved by D44) for sustainability and climate.
 
 **Extends, and does not duplicate:** Phase 2: M29 (procurement), M33 (business operations); Phase 5: M61 (ESG and integrity). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -8793,7 +8793,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `process-lint.mjs` **(new)**, `/foundry-business:map-process` **(new)**, `review-due.mjs`, `sourcing-lint.mjs` **(new)**, `/foundry-procurement:run-sourcing-event` **(new)**, `emissions-inventory.mjs` **(new)**, `materiality-lint.mjs` **(new)**, `/foundry-business:assess-materiality` **(new)**, `/foundry-business:inventory-emissions` **(new)**, `guard-claims.mjs`.
+is fixed when the asset ships): `process-lint.mjs` **(new)**, `/emberdoor-business:map-process` **(new)**, `review-due.mjs`, `sourcing-lint.mjs` **(new)**, `/emberdoor-procurement:run-sourcing-event` **(new)**, `emissions-inventory.mjs` **(new)**, `materiality-lint.mjs` **(new)**, `/emberdoor-business:assess-materiality` **(new)**, `/emberdoor-business:inventory-emissions` **(new)**, `guard-claims.mjs`.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8811,7 +8811,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 9 to 9 of 9**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-accounting` (planned, M18 to M22), `foundry-economics` (shipped).
+**Host.** `emberdoor-accounting` (planned, M18 to M22), `emberdoor-economics` (shipped).
 
 **Extends, and does not duplicate:** Phase 2: M18 to M22 (accounting), M23 (finance and controlling). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -8829,7 +8829,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `statements-tie-check.mjs` **(new)**, `policy-pointer-check.mjs` **(new)**, `/foundry-accounting:reconcile-account` **(new)**, `/foundry-accounting:close-period` **(new)**, `/foundry-accounting:draft-statements` **(new)**, `workpaper-verify.mjs` **(new)**, `/foundry-economics:cash-forecast` **(new)**, `/foundry-economics:variance-report` **(new)**, `scripts/cash-forecast-check.mjs` **(new)**, `scripts/creditor-register-check.mjs` **(new)**, `creditor-register-check.mjs` **(new)**, `cash-forecast-check.mjs` **(new)**, and 17 more in the register's requirements.
+is fixed when the asset ships): `statements-tie-check.mjs` **(new)**, `policy-pointer-check.mjs` **(new)**, `/emberdoor-accounting:reconcile-account` **(new)**, `/emberdoor-accounting:close-period` **(new)**, `/emberdoor-accounting:draft-statements` **(new)**, `workpaper-verify.mjs` **(new)**, `/emberdoor-economics:cash-forecast` **(new)**, `/emberdoor-economics:variance-report` **(new)**, `scripts/cash-forecast-check.mjs` **(new)**, `scripts/creditor-register-check.mjs` **(new)**, `creditor-register-check.mjs` **(new)**, `cash-forecast-check.mjs` **(new)**, and 17 more in the register's requirements.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8848,7 +8848,7 @@ acceptance criteria pass as checks moving from **0 of 3 to 3 of 3**; the baselin
 assets exists on 2026-12-08.
 
 **Host.** The tax plugin, a plugin of its own (D99, revision 2i; its name is Q150). Until revision 2i
-the host was `foundry-accounting` (planned).
+the host was `emberdoor-accounting` (planned).
 
 **Extends, and does not duplicate:** Phase 2: M19 to M22 (accounting per jurisdiction). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -8865,7 +8865,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `position-register-check.mjs` **(new)**, `tax-workpaper-check.mjs` **(new)**, `/foundry-accounting:prepare-tax-workpapers` **(new)**, `/foundry-accounting:personal-tax-pack` **(new)**, `crossborder-facts-check.mjs` **(new)**, `dated-values-check.mjs` **(new)**, `/foundry-legal:contract-register` **(new)**, `/foundry-legal:review-contract` **(new)**, `/foundry-legal:entity-register` **(new)**, `scripts/entity-register-check.mjs` **(new)**, `scripts/playbook-check.mjs` **(new)**.
+is fixed when the asset ships): `position-register-check.mjs` **(new)**, `tax-workpaper-check.mjs` **(new)**, `/emberdoor-accounting:prepare-tax-workpapers` **(new)**, `/emberdoor-accounting:personal-tax-pack` **(new)**, `crossborder-facts-check.mjs` **(new)**, `dated-values-check.mjs` **(new)**, `/emberdoor-legal:contract-register` **(new)**, `/emberdoor-legal:review-contract` **(new)**, `/emberdoor-legal:entity-register` **(new)**, `scripts/entity-register-check.mjs` **(new)**, `scripts/playbook-check.mjs` **(new)**.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8883,12 +8883,12 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 3 to 3 of 3**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-assurance` (new plugin, approved by D44); it reads the internal-audit records of `foundry-standards` (M72, M80) and does not duplicate them.
+**Host.** `emberdoor-assurance` (new plugin, approved by D44); it reads the internal-audit records of `emberdoor-standards` (M72, M80) and does not duplicate them.
 
 **Extends, and does not duplicate:** Phase 5: M72 (integrated management system, internal audit), M80 (certification readiness). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
-**What the user configures:** audit programme; sampling is the auditor's, never Foundry's. Every role agent is in the register of M110 with its reason
+**What the user configures:** audit programme; sampling is the auditor's, never Emberdoor's. Every role agent is in the register of M110 with its reason
 (no usage signal: D52, revision 2i).
 
 **Exit criteria:**
@@ -8899,7 +8899,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `control-test-check.mjs` **(new)**, `audit-plan-check.mjs` **(new)**, `/foundry-assurance:prepare-audit-file` **(new)**, `/foundry-assurance:plan-internal-audit` **(new)**, `/foundry-assurance:test-controls` **(new)**, `claims-lint.mjs` **(new)**, `/foundry-accounting:reconcile-account` **(new)**, `/foundry-accounting:close-period` **(new)**, `/foundry-accounting:draft-statements` **(new)**, `/foundry-accounting:record-accounting-policy` **(new)**, `scripts/close-checklist-check.mjs` **(new)**, `scripts/statements-tie-check.mjs` **(new)**, and 1 more in the register's requirements.
+is fixed when the asset ships): `control-test-check.mjs` **(new)**, `audit-plan-check.mjs` **(new)**, `/emberdoor-assurance:prepare-audit-file` **(new)**, `/emberdoor-assurance:plan-internal-audit` **(new)**, `/emberdoor-assurance:test-controls` **(new)**, `claims-lint.mjs` **(new)**, `/emberdoor-accounting:reconcile-account` **(new)**, `/emberdoor-accounting:close-period` **(new)**, `/emberdoor-accounting:draft-statements` **(new)**, `/emberdoor-accounting:record-accounting-policy` **(new)**, `scripts/close-checklist-check.mjs` **(new)**, `scripts/statements-tie-check.mjs` **(new)**, and 1 more in the register's requirements.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8917,9 +8917,9 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 9 to 9 of 9**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-risk` (new plugin, approved by D44).
+**Host.** `emberdoor-risk` (new plugin, approved by D44).
 
-**Extends, and does not duplicate:** Phase 5: M59 (continuity and risk); `foundry-pmo`'s `risk-manager`. Where one of those milestones ships an asset first,
+**Extends, and does not duplicate:** Phase 5: M59 (continuity and risk); `emberdoor-pmo`'s `risk-manager`. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the risk programme file; evidence-log retention; model reproducibility inputs. Every role agent is in the register of M110 with its reason
@@ -8934,7 +8934,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `obligations-map-check.mjs` **(new)**, `risk-register-check.mjs` **(new)**, `continuity-check.mjs` **(new)**, `/foundry-risk:financial-crime-file` **(new)**, `fincrime-file-check.mjs` **(new)**, `/foundry-risk:enterprise-risk-register` **(new)**, `/foundry-risk:plan-continuity` **(new)**, `claims-lint.mjs` **(new)**, `/foundry-deals:build-data-room` **(new)**, `/foundry-deals:run-diligence` **(new)**, `/foundry-deals:indicative-valuation` **(new)**, `/foundry-deals:check-completion-statement` **(new)**, and 17 more in the register's requirements.
+is fixed when the asset ships): `obligations-map-check.mjs` **(new)**, `risk-register-check.mjs` **(new)**, `continuity-check.mjs` **(new)**, `/emberdoor-risk:financial-crime-file` **(new)**, `fincrime-file-check.mjs` **(new)**, `/emberdoor-risk:enterprise-risk-register` **(new)**, `/emberdoor-risk:plan-continuity` **(new)**, `claims-lint.mjs` **(new)**, `/emberdoor-deals:build-data-room` **(new)**, `/emberdoor-deals:run-diligence` **(new)**, `/emberdoor-deals:indicative-valuation` **(new)**, `/emberdoor-deals:check-completion-statement` **(new)**, and 17 more in the register's requirements.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8952,9 +8952,9 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 3 to 3 of 3**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-deals` (new plugin, approved by D44); it reuses the data room `prepare-fundraise` of `foundry-growth` already builds.
+**Host.** `emberdoor-deals` (new plugin, approved by D44); it reuses the data room `prepare-fundraise` of `emberdoor-growth` already builds.
 
-**Extends, and does not duplicate:** `foundry-growth` `prepare-fundraise` (shipped). Where one of those milestones ships an asset first,
+**Extends, and does not duplicate:** `emberdoor-growth` `prepare-fundraise` (shipped). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
 
 **What the user configures:** the data room index; who may see it; nothing is sent to a counterparty by an agent. Every role agent is in the register of M110 with its reason
@@ -8969,7 +8969,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `completion-statement-check.mjs` **(new)**, `/foundry-deals:run-diligence` **(new)**, `/foundry-deals:build-data-room` **(new)**, `valuation-workbook-check.mjs` **(new)**, `claims-lint.mjs` **(new)**, `/foundry-risk:open-investigation-file` **(new)**, `/foundry-risk:assess-fraud-risk` **(new)**, `scripts/evidence-log-check.mjs` **(new)**, `scripts/investigation-file-check.mjs` **(new)**.
+is fixed when the asset ships): `completion-statement-check.mjs` **(new)**, `/emberdoor-deals:run-diligence` **(new)**, `/emberdoor-deals:build-data-room` **(new)**, `valuation-workbook-check.mjs` **(new)**, `claims-lint.mjs` **(new)**, `/emberdoor-risk:open-investigation-file` **(new)**, `/emberdoor-risk:assess-fraud-risk` **(new)**, `scripts/evidence-log-check.mjs` **(new)**, `scripts/investigation-file-check.mjs` **(new)**.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -8987,7 +8987,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 3 to 3 of 3**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-legal` (shipped).
+**Host.** `emberdoor-legal` (shipped).
 
 **Extends, and does not duplicate:** Phase 2: M30 (legal and contracts). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -9004,7 +9004,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `playbook-check.mjs` **(new)**, `/foundry-legal:review-contract` **(new)**, `claims-lint.mjs` **(new)**, `/foundry-risk:enterprise-risk-register` **(new)**, `/foundry-risk:map-obligations` **(new)**, `/foundry-risk:financial-crime-file` **(new)**, `/foundry-risk:plan-continuity` **(new)**, `scripts/risk-register-check.mjs` **(new)**, `scripts/obligations-map-check.mjs` **(new)**, `scripts/fincrime-file-check.mjs` **(new)**, `scripts/continuity-check.mjs` **(new)**.
+is fixed when the asset ships): `playbook-check.mjs` **(new)**, `/emberdoor-legal:review-contract` **(new)**, `claims-lint.mjs` **(new)**, `/emberdoor-risk:enterprise-risk-register` **(new)**, `/emberdoor-risk:map-obligations` **(new)**, `/emberdoor-risk:financial-crime-file` **(new)**, `/emberdoor-risk:plan-continuity` **(new)**, `scripts/risk-register-check.mjs` **(new)**, `scripts/obligations-map-check.mjs` **(new)**, `scripts/fincrime-file-check.mjs` **(new)**, `scripts/continuity-check.mjs` **(new)**.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -9022,10 +9022,10 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 20 to 20 of 20**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-marketing` (planned, M25 and M26); `foundry-legal` for the rights and consent registers.
+**Host.** `emberdoor-marketing` (planned, M25 and M26); `emberdoor-legal` for the rights and consent registers.
 
 **Extends, and does not duplicate:** Phase 2: M25 (marketing), M26 (social media). Where one of those milestones ships an asset first,
-this milestone adds to that asset instead of creating a second one. The same holds for M179 (the kit of Foundry itself, the first real use of the brand kit) and for M181 to M183
+this milestone adds to that asset instead of creating a second one. The same holds for M179 (the kit of Emberdoor itself, the first real use of the brand kit) and for M181 to M183
 (posts, images and video), which take a first part of its requirements (revision 2p).
 
 **What the user configures:** spend ceilings and their tolerance (Q138); outward action classes; the approver; embargo dates. Every role agent is in the register of M110 with its reason
@@ -9061,7 +9061,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 4 to 4 of 4**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-sales` (planned, M24).
+**Host.** `emberdoor-sales` (planned, M24).
 
 **Extends, and does not duplicate:** Phase 2: M24 (sales and CRM). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -9078,7 +9078,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `monetisation-lint.mjs` **(new)**, `check-change-impact.mjs` **(new)**, `/foundry-sales:design-monetisation` **(new)**.
+is fixed when the asset ships): `monetisation-lint.mjs` **(new)**, `check-change-impact.mjs` **(new)**, `/emberdoor-sales:design-monetisation` **(new)**.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -9096,7 +9096,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 7 to 7 of 7**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-support` (planned, M27), `foundry-pmo`, `foundry-dev`.
+**Host.** `emberdoor-support` (planned, M27), `emberdoor-pmo`, `emberdoor-dev`.
 
 **Extends, and does not duplicate:** Phase 2: M27 (customer support). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -9118,7 +9118,7 @@ this milestone adds to that asset instead of creating a second one.
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
 **If not met:** the department stays `incubating`, and what it lacks is listed by name.
 
-**Depends on:** the firm layer (M110 to M114); M27, M112, `foundry-ai`'s eval skills.
+**Depends on:** the firm layer (M110 to M114); M27, M112, `emberdoor-ai`'s eval skills.
 
 **Carries:** CC-43, CC-44 (7 rows) of `docs/requirements/consulting-register.md`.
 
@@ -9130,7 +9130,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 4 to 4 of 4**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-research` (shipped).
+**Host.** `emberdoor-research` (shipped).
 
 **Extends, and does not duplicate:** no Phase 2 milestone; the shipped `research-domain` skill. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -9142,7 +9142,7 @@ this milestone adds to that asset instead of creating a second one.
 
 - [ ] A research and benchmarking desk entry, a research brief and a questionnaire check (REQ-CONS-STRAT-020; REQ-CONS-MKT-033).
 - [ ] Survey reporting rules exclude synthetic answers from every reported figure and state n (REQ-CONS-MKT-034).
-- [ ] Respondent data is handled under the privacy rules of `foundry-legal` and is never copied into a deliverable (REQ-CONS-MKT-035).
+- [ ] Respondent data is handled under the privacy rules of `emberdoor-legal` and is never copied into a deliverable (REQ-CONS-MKT-035).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
@@ -9159,7 +9159,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 
 **Boundary.** It never presents a synthetic or modelled answer as something a person said, and never generalises beyond its sample.
 
-#### M132 · Industries: the industry-pack mechanism, the `foundry-industry` department and twelve packs · target: unassigned (D38, D39: starts now)
+#### M132 · Industries: the industry-pack mechanism, the `emberdoor-industry` department and twelve packs · target: unassigned (D38, D39: starts now)
 
 **Revision 2i (D98, D55).** The industry list is open: more packs may be added. The box that asked
 for a sector practitioner's review of a pack's record list is removed.
@@ -9168,7 +9168,7 @@ for a sector practitioner's review of a pack's record list is removed.
 acceptance criteria pass as checks moving from **0 of 34 to 34 of 34**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-industry` (new plugin, approved by D44) for the packs and the assurance roles; `foundry-core` for the pack kind and two kernel rules. Each industry is a pack, loaded by the existing departments (D43).
+**Host.** `emberdoor-industry` (new plugin, approved by D44) for the packs and the assurance roles; `emberdoor-core` for the pack kind and two kernel rules. Each industry is a pack, loaded by the existing departments (D43).
 
 **Extends, and does not duplicate:** Phase 5 (standards packs, M55 to M62, M71) and M104 (stack packs: one new pack version may serve both, Q144). Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -9182,15 +9182,15 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] Industry membership is a profile fact in the existing `sector.` and `product.` namespaces; an unknown fact produces a question, never an assumption (REQ-CONS-IND-001, -004).
 - [ ] A pack references law and standards and contains neither; it lists the records the industry expects, each with an owner role; it says what applies at personal-project scale (REQ-CONS-IND-003, -007, -014).
 - [ ] Role lenses, glossary candidates, a signal on a changed industry fact, the authoring skill and one lint, and the configuration surface ship (REQ-CONS-IND-005, -006, -015, -019, -028).
-- [ ] `foundry init` names the industry packs the repository's evidence suggests and enables none; the limits page lists industries with no pack (REQ-CONS-IND-016, -017).
+- [ ] `emberdoor init` names the industry packs the repository's evidence suggests and enables none; the limits page lists industries with no pack (REQ-CONS-IND-016, -017).
 - [ ] Paths declared as real personal health data are not read into context, and a command that can move a physical system always asks: two kernel rules **(new)**, each with a corpus (REQ-CONS-IND-011, -012).
-- [ ] The `foundry-industry` plugin, its three agents and its skills ship by the author-new-plugin runbook, each agent with its reason (no usage signal: D52, revision 2i) (REQ-CONS-IND-020 to -025, -027).
+- [ ] The `emberdoor-industry` plugin, its three agents and its skills ship by the author-new-plugin runbook, each agent with its reason (no usage signal: D52, revision 2i) (REQ-CONS-IND-020 to -025, -027).
 - [ ] Twelve further packs ship as data, each with its load facts, its law links, its expected records and its "never" line: media, financial services, public sector, energy and utilities, retail and consumer, telecom, automotive, aerospace, transport and logistics, real estate and construction, education, agriculture and food (REQ-CONS-IND-060 to -071).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `/foundry-industry:profile-sector` **(new)**, `/foundry-industry:index-evidence` **(new)**, `/foundry-industry:author-industry-pack` **(new)**, `foundry init` **(new)**, `foundry config` **(new)**, `plugins/foundry-core/hooks/guard-write.mjs`, `guard-bash.mjs`, `plugins/foundry-core/hooks/guard-bash.mjs`, `test/*.test.mjs` **(new)**, `foundry models audit` **(new)**, `/foundry-industry:trace-lifecycle` **(new)**, `/foundry-industry:trace-hazards` **(new)**, and 1 more in the register's requirements.
+is fixed when the asset ships): `/emberdoor-industry:profile-sector` **(new)**, `/emberdoor-industry:index-evidence` **(new)**, `/emberdoor-industry:author-industry-pack` **(new)**, `emberdoor init` **(new)**, `emberdoor config` **(new)**, `plugins/emberdoor-core/hooks/guard-write.mjs`, `guard-bash.mjs`, `plugins/emberdoor-core/hooks/guard-bash.mjs`, `test/*.test.mjs` **(new)**, `emberdoor models audit` **(new)**, `/emberdoor-industry:trace-lifecycle` **(new)**, `/emberdoor-industry:trace-hazards` **(new)**, and 1 more in the register's requirements.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -9208,7 +9208,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 13 to 13 of 13**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-industry` (new plugin, approved by D44); `foundry-legal` for the health-data law links. Healthcare is a pack, not a department (D43).
+**Host.** `emberdoor-industry` (new plugin, approved by D44); `emberdoor-legal` for the health-data law links. Healthcare is a pack, not a department (D43).
 
 **Extends, and does not duplicate:** Phase 5: M60 (AI management), M74 (product-domain flows); the EU and US legal packs. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -9223,7 +9223,7 @@ this milestone adds to that asset instead of creating a second one.
 - [ ] No release is prepared while the intended-purpose question is open: a release command is asked, naming the question (REQ-CONS-IND-034).
 - [ ] The software-lifecycle records are indexed for every release; each hazard links to a control and each control to a verification; requirement, design, test and release are linked by identifiers a command checks (REQ-CONS-IND-035, -036, -037).
 - [ ] A learning component has dated data, evaluation and change records; security lifecycle records are part of the release index (REQ-CONS-IND-038, -039).
-- [ ] A route's expected documents are listed from dated data and Foundry authors none of them; quality-system records reuse M72; validation evidence for a regulated computerised system is indexed (REQ-CONS-IND-040, -041, -042).
+- [ ] A route's expected documents are listed from dated data and Emberdoor authors none of them; quality-system records reuse M72; validation evidence for a regulated computerised system is indexed (REQ-CONS-IND-040, -041, -042).
 - [ ] Every artefact carries the fixed statement of M112, and the promotion rules for medicines and devices are not assumed covered (Q147, closed in part by D97 to D99).
 - [ ] Each role agent this department adds is in `departments.json` with its stated reason
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
@@ -9232,7 +9232,7 @@ this milestone adds to that asset instead of creating a second one.
       becomes data; until the pack exists, the limits page says US healthcare rules are not covered.
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `/foundry-industry:index-evidence` **(new)**, `/foundry-industry:trace-hazards` **(new)**, `/foundry-industry:trace-lifecycle` **(new)**.
+is fixed when the asset ships): `/emberdoor-industry:index-evidence` **(new)**, `/emberdoor-industry:trace-hazards` **(new)**, `/emberdoor-industry:trace-lifecycle` **(new)**.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -9250,7 +9250,7 @@ revision 2i); regulated output carries the notice of M112 and waits for a person
 acceptance criteria pass as checks moving from **0 of 15 to 15 of 15**; the baseline is that none of its
 assets exists on 2026-12-08.
 
-**Host.** `foundry-robotics` (new plugin, approved by D44), the second of the two departments of the industries line (D43). It holds the embedded roles too: `foundry-embedded` is not created now (§9).
+**Host.** `emberdoor-robotics` (new plugin, approved by D44), the second of the two departments of the industries line (D43). It holds the embedded roles too: `emberdoor-embedded` is not created now (§9).
 
 **Extends, and does not duplicate:** no existing milestone covers robot or embedded software. Where one of those milestones ships an asset first,
 this milestone adds to that asset instead of creating a second one.
@@ -9260,7 +9260,7 @@ this milestone adds to that asset instead of creating a second one.
 
 **Exit criteria:**
 
-- [ ] The `foundry-robotics` plugin, its agents, its skills, its configuration and its hand-overs ship by the runbook, each agent with its reason and signal (REQ-CONS-IND-043 to -048).
+- [ ] The `emberdoor-robotics` plugin, its agents, its skills, its configuration and its hand-overs ship by the runbook, each agent with its reason and signal (REQ-CONS-IND-043 to -048).
 - [ ] A robot use case is assessed in four gated steps, each ending in a person's recorded decision (REQ-CONS-IND-050).
 - [ ] The platform's release status is dated data, and each package declares its quality category (REQ-CONS-IND-051, -054).
 - [ ] A change to the control path is asked unless a simulation result is newer than the change (REQ-CONS-IND-052).
@@ -9271,7 +9271,7 @@ this milestone adds to that asset instead of creating a second one.
       (no usage signal: D52, revision 2i), and the department's "never" line is on its page and on the limits page (M89).
 
 **Commands and scripts its requirements name** (taken by script from the requirement texts; a name
-is fixed when the asset ships): `/foundry-robotics:review-robot-package` **(new)**, `/foundry-robotics:review-firmware` **(new)**, `/foundry-robotics:assess-robot-use-case` **(new)**, `/foundry-robotics:gate-simulation` **(new)**, `/foundry-industry:trace-hazards` **(new)**, `foundry packs lint` **(new)**.
+is fixed when the asset ships): `/emberdoor-robotics:review-robot-package` **(new)**, `/emberdoor-robotics:review-firmware` **(new)**, `/emberdoor-robotics:assess-robot-use-case` **(new)**, `/emberdoor-robotics:gate-simulation` **(new)**, `/emberdoor-industry:trace-hazards` **(new)**, `emberdoor packs lint` **(new)**.
 
 **Owner.** Agents build. No practitioner review is required before it leaves `incubating` (D55,
 revision 2i); regulated output carries the notice of M112 and waits for a person (D51).
@@ -9353,7 +9353,7 @@ consent record.
 
 #### M136 · Unattended runs, pre-authorised per run · target: unassigned (D81; order: Q152)
 
-**Outcome.** By M136, a person can leave Foundry running on a schedule with nobody present, and
+**Outcome.** By M136, a person can leave Emberdoor running on a schedule with nobody present, and
 nothing that is outward, paid, irreversible or regulated happens unless that person allowed it
 for that run. This is measured by unattended runs that end with every such action either matched
 to a pre-authorisation record or left waiting, moving from **not supported** (§9 listed
@@ -9397,7 +9397,7 @@ configuration layers); M111 (the human-decision queue).
 
 ### 5.17 Revision 2j milestones: adopting an existing repository (M137–M138)
 
-On 2026-12-17 the maintainer asked for three things: that Foundry format the documentation a
+On 2026-12-17 the maintainer asked for three things: that Emberdoor format the documentation a
 repository already has, and read the whole context of the repository (D100); that this context
 include the code, the environment files and, where useful, the git history (D101); and that the
 public documentation be kept up to date (D102). M137 is the first slice and ships in one release.
@@ -9412,21 +9412,21 @@ of them holds this need:
 |---|---|---|
 | M94 | stack detection as data, and the verify commands | M137 calls the detector for each module; it adds no second one |
 | M93 and M98 | the as-built behaviour inventory; project conventions as enforced rules | the inventory of M137 is their list of files; it states no intent and enforces no rule |
-| M104 | which packs `foundry init` offers | it may read the inventory instead of looking again |
-| M107 and M108 | the graph: what depends on what | the graph builder may take its file list from the inventory. M137 records files and facts, not edges, and works with `foundry-graph` disabled |
+| M104 | which packs `emberdoor init` offers | it may read the inventory instead of looking again |
+| M107 and M108 | the graph: what depends on what | the graph builder may take its file list from the inventory. M137 records files and facts, not edges, and works with `emberdoor-graph` disabled |
 
 No milestone converts an existing document. Two ids are used, as for M107 and M108, because a
 milestone is one patch release (§2.4) and the second part does not fit in the first.
 
 #### M137 · Adopting an existing repository, the first slice: the whole context, and the common conversion · target: unassigned (D100, D101, D102; order: Q155)
 
-**Outcome.** By M137, a developer who installs Foundry in a repository that already exists gets a
+**Outcome.** By M137, a developer who installs Emberdoor in a repository that already exists gets a
 record of every file in it, code and environment variable names included, and can bring its existing
 documents into one format after reading a preview. This is measured by two shares on the fixture
 repositories: files accounted for with a state and a reason, moving from **not measured** to
 **100%**; and existing documents that are either in the target format or listed with the reason
 they are not, moving from **0%** to **100%**. Baseline, read on 2026-12-17: step 1 of the
-`foundry-init` skill reads the first lines of three manifests, its step 4 reads the README,
+`emberdoor-init` skill reads the first lines of three manifests, its step 4 reads the README,
 `docs/adr/`, `CONTRIBUTING.md` and the CI configuration, and no asset converts a document.
 
 **Scope, the context.** Two passes, so that "everything" and a token budget can both hold:
@@ -9452,8 +9452,8 @@ Values stay where they are. This binds the capability itself; that an agent can 
 **Scope, the documents.** Detect, decide the target, preview, apply, verify. The target is decided
 for each scope (a directory a documentation tool declares as its source, and the rest of the
 repository) and for each dimension, by the first step that gives an answer: the project's setting
-for Foundry; a declaration in a documentation tool's configuration; the value more than half of the
-documents in scope share; Foundry's format (Markdown, UTF-8, `.md`, headings written with `#`).
+for Emberdoor; a declaration in a documentation tool's configuration; the value more than half of the
+documents in scope share; Emberdoor's format (Markdown, UTF-8, `.md`, headings written with `#`).
 The plan prints which step decided. Q157 asks whether this order is the one the maintainer wants
 when every document is in another format.
 
@@ -9475,17 +9475,17 @@ nothing was lost, in the source and in the output.
 scanned; the target format for each scope; the documents never to touch. No key lets an environment
 value into an output, and none skips the preview.
 
-**What it extends:** in `foundry-core`, `bin/foundry.mjs` (a new `inventory` command, and one line in
+**What it extends:** in `emberdoor-core`, `bin/emberdoor.mjs` (a new `inventory` command, and one line in
 `doctor`), `lib/parse/` and `lib/secrets.mjs` (reused), `lib/stacks.mjs` and `data/stacks.json` (on
-`wave1/m94`, not merged on 2026-12-17), the `foundry-init` skill (its steps 1 and 4) and
-`agents/context-broker.md`; in `foundry-research`, the `docs-site` skill and its document
+`wave1/m94`, not merged on 2026-12-17), the `emberdoor-init` skill (its steps 1 and 4) and
+`agents/context-broker.md`; in `emberdoor-research`, the `docs-site` skill and its document
 consistency check (commit `5cb1a23`, merged into `release/0.3.2` and not on `main` when this was
 written), whose Markdown reader is
 the only one.
 
 **Exit criteria:**
 
-- [ ] `foundry inventory build` **(new)** on a git fixture writes one entry for each path
+- [ ] `emberdoor inventory build` **(new)** on a git fixture writes one entry for each path
       `git ls-files --cached --others --exclude-standard` prints, plus one for each ignored
       environment file, each `scanned` or `skipped` with a reason from a closed list; other ignored
       paths are a separate list, one line for a whole directory. A file it may not read makes it
@@ -9508,9 +9508,9 @@ the only one.
 - [ ] The reading list stays inside the configured budget and names each file left out with the
       reason; in the coverage report, scanned plus skipped equals the number of entries, and read plus
       not read equals the number scanned; a pass stopped half way continues, and reads `partial` until it ends (REQ-ADOPT-005).
-- [ ] `foundry inventory status` **(new)** exits 0 when the inventory is fresh, 1 when a file changed,
+- [ ] `emberdoor inventory status` **(new)** exits 0 when the inventory is fresh, 1 when a file changed,
       naming it, and 2 when there is none. `context-broker` states that it used the inventory, and
-      works as it does today without one; `foundry-init` builds it, and each fact it seeds cites an
+      works as it does today without one; `emberdoor-init` builds it, and each fact it seeds cites an
       entry (REQ-ADOPT-006).
 - [ ] Detection lists every document of a fixture that holds nine formats, inside and outside
       `docs/`, with the evidence for its format; a file whose extension and content disagree is
@@ -9605,9 +9605,9 @@ are normalised. Windows and thresholds have no value yet (Q160, Q162).
 - [ ] Front matter, names and layout follow the target: the plan lists each move, no added key gets
       an invented value, references in build and site files are updated in the same change, an
       old-to-new path map is written, and a file found by its name is not renamed (REQ-ADOPT-023).
-- [ ] In a scope whose target is reStructuredText, a document written by a Foundry skill is
+- [ ] In a scope whose target is reStructuredText, a document written by an Emberdoor skill is
       reStructuredText and converts back with no loss (REQ-ADOPT-024).
-- [ ] `foundry bench` (M100) prints build time, peak memory and inventory size for the fixture sizes
+- [ ] `emberdoor bench` (M100) prints build time, peak memory and inventory size for the fixture sizes
       the maintainer sets (Q162) on three operating systems; over the configured limit the inventory
       is labelled `partial` and lists what it left out (REQ-ADOPT-025).
 - [ ] In the release that ships each part (D102), the English and Italian pages and the READMEs
@@ -9626,7 +9626,7 @@ text), `privacy-engineer` (author data), `performance-engineer`.
 
 ### 5.18 Revision 2k milestone: adapting to a platform update (M139)
 
-On 2026-12-17 the maintainer asked that the operations done on Foundry
+On 2026-12-17 the maintainer asked that the operations done on Emberdoor
 that matter in any project be built into the plugin (D103). This section holds the first one entered under
 that decision.
 
@@ -9635,7 +9635,7 @@ that decision.
 **Outcome.** By M139, a person whose project depends on a platform that has moved can see what changed
 between the version the project was checked on and the current one, what each change means for the project,
 and what was done about it. This is measured by the upstream entries of the interval that carry a class and
-the evidence for it, moving from **not measured** to **100%**. Baseline, 2026-12-17: Foundry went from
+the evidence for it, moving from **not measured** to **100%**. Baseline, 2026-12-17: Emberdoor went from
 Claude Code 2.1.332 to 2.1.352 by hand, 16 versions and 1,868 changelog entries. The report that prepared
 the work, written by a model from the same changelog, misread at least nine entries, and each was found only
 by opening the original line.
@@ -9674,9 +9674,9 @@ runtime, a framework, a language runtime, a provider's API.
 | `engines` in `plugin.json` | a version range for Claude Code, from 2.1.323; versions 2.0.15 to 2.1.75 reject a manifest that has the field | decide the range from the floors in `runtime-support.json`, after testing what each side of it does | M139 |
 
 **A constraint on publishing.** claude.ai refuses a plugin that has files in `bin/` (changelog 2.1.336, and
-the note `claude plugin validate` 2.1.352 prints). `foundry-core` ships `bin/foundry.mjs`, and every other
-plugin depends on `foundry-core`. Claude Code itself loads it. Moving the file would break every command
-documented as `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs"`, so it is not moved here: Q168 asks. The
+the note `claude plugin validate` 2.1.352 prints). `emberdoor-core` ships `bin/emberdoor.mjs`, and every other
+plugin depends on `emberdoor-core`. Claude Code itself loads it. Moving the file would break every command
+documented as `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs"`, so it is not moved here: Q168 asks. The
 directory profile of the same validator also warns that no plugin has an icon
 (`.claude-plugin/icon.png`). Whether the directory refuses a plugin for either was not tested.
 
@@ -9685,10 +9685,10 @@ version is written, how the installed version is read, and where its changes are
 
 **Exit criteria:**
 
-- [ ] `foundry platform status` **(new)** prints, for each configured platform, the pinned, installed,
+- [ ] `emberdoor platform status` **(new)** prints, for each configured platform, the pinned, installed,
       last-checked and newest versions, each with where it was read. It exits 0 when they agree, 1 when
       they differ, and 2 when one could not be read or no platform is configured.
-- [ ] `foundry platform delta` **(new)** writes a record in which every upstream entry of the interval
+- [ ] `emberdoor platform delta` **(new)** writes a record in which every upstream entry of the interval
       appears once, word for word, with its version and its line or address. On a fixture changelog the
       number of entries equals the number in the source; a source cut short, or one in which a version of
       the interval is missing, exits 2 and names the gap.
@@ -9704,7 +9704,7 @@ version is written, how the installed version is read, and where its changes are
       pass against the native one; otherwise the record says which test failed and the project keeps its own.
 - [ ] The places in the project that state a version of the platform are found by a scan and listed. After
       the update each one states the new version or is listed as a dated statement left as written.
-- [ ] Run on Foundry itself for a Claude Code version newer than 2.1.352, and on a fixture project whose
+- [ ] Run on Emberdoor itself for a Claude Code version newer than 2.1.352, and on a fixture project whose
       platform is not Claude Code. Both records are kept in the milestone's review artefact.
 - [ ] The `publish-release` runbook calls the status command before a release, and a runbook describes the
       five steps for a project that does not use the command.
@@ -9752,14 +9752,14 @@ tries; the names of rebuildable paths. All in the three layers of M95.
 - [ ] On a fixture, changing a covered line in a separate copy makes a test fail and the receipt names
       it; a line no test protects is listed; the hashes of the user's files are the same before and after
       (REQ-CMP-010).
-- [ ] A branch with a looser Foundry configuration than its base commit is judged by the base's, and
+- [ ] A branch with a looser Emberdoor configuration than its base commit is judged by the base's, and
       each loosened key is printed; a base that is not available exits 2 (REQ-CMP-012).
 - [ ] The replay corpus of M94 runs against the new checks, and the count of honest sessions they block
       is printed with its denominator.
 
 **Owner.** Agents build; the maintainer answers Q170 to Q172 and Q177, and releases it.
 **If not met:** the limits page (M89) says that a claim is backed by a run that ended well, and that
-Foundry does not see an empty run, a removed test, a test that cannot fail or a loosened rule.
+Emberdoor does not see an empty run, a removed test, a test that cannot fail or a loosened rule.
 
 **Agents:** `test-strategist`, `security-architect`, `appsec-reviewer` (adversarial review).
 
@@ -9779,11 +9779,11 @@ had an owner. The 81 requirements, with their checks, the audit of ten existing 
 are in [`docs/requirements/design-and-craft.md`](docs/requirements/design-and-craft.md)
 (`REQ-CRAFT-001` to `-127`, with gaps between areas). Revision 2o added five more to the same file.
 
-**Why `foundry-dev` and not a new plugin.** The test of §3.1 asks whether the person who opens the plugin
+**Why `emberdoor-dev` and not a new plugin.** The test of §3.1 asks whether the person who opens the plugin
 today would run the new check as part of the same job. The person who writes tokens, a component or an
-architecture decision with `foundry-dev` is the one who needs the palette, the recipe, the search and the
+architecture decision with `emberdoor-dev` is the one who needs the palette, the recipe, the search and the
 pattern. A new plugin would also split the contrast code, which a plugin cannot import from another.
-`foundry-growth` and the marketing department read the result through the brand kit of M128.
+`emberdoor-growth` and the marketing department read the result through the brand kit of M128.
 
 **What other milestones own.**
 
@@ -9822,7 +9822,7 @@ measures contrast by role, the distance between states and dependence on colour 
 other palette, with or without CSS; a preview page with no script. It reuses the contrast code of
 `design-tokens`.
 
-**What the user configures:** the seed; state colours that are already fixed; the themes; the strategy; the separation limit (default 0.08, Foundry's own, Q181); the pairs, cues and exemptions in the manifest.
+**What the user configures:** the seed; state colours that are already fixed; the themes; the strategy; the separation limit (default 0.08, Emberdoor's own, Q181); the pairs, cues and exemptions in the manifest.
 
 **Exit criteria:**
 
@@ -9840,7 +9840,7 @@ other palette, with or without CSS; a preview page with no script. It reuses the
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `test-strategist`.
 
-**Depends on:** nothing outside `foundry-dev`. It comes first because M146, M147 and M151 read its output.
+**Depends on:** nothing outside `emberdoor-dev`. It comes first because M146, M147 and M151 read its output.
 
 **Carries:** REQ-CRAFT-001 to -011.
 
@@ -9874,7 +9874,7 @@ places that break it; a simulation made for tritan vision.
 
 **Agents:** `ux-architect`, `data-analyst` for chart series, `evidence-verifier` for cultural claims.
 
-**Depends on:** M145; M94 for the extraction; M128 for the brand kit, in either order. The variants of Foundry's own logo are made in (M179), and are the first case for the first box.
+**Depends on:** M145; M94 for the extraction; M128 for the brand kit, in either order. The variants of Emberdoor's own logo are made in (M179), and are the first case for the first box.
 
 **Carries:** REQ-CRAFT-020 to -028.
 
@@ -10050,16 +10050,16 @@ study of what already exists ([`delivery-system.md`](docs/research/delivery-syst
 decided (Q192).
 
 **In one paragraph.** The user's own platforms run the delivery: the tracker, the chat, the CI and the
-approvals stay where they are, at the user's cost. Foundry adds what none of them has: one file that says what
+approvals stay where they are, at the user's cost. Emberdoor adds what none of them has: one file that says what
 is configured and what is missing, one record of every task and release, and one refusal, when the build going
 forward is not the build that was tested. A person always approves production.
 
 **What was asked, what this plan does, and what it leaves to the platforms.** The plan does less by itself than the request
 says. This is where.
 
-| Asked | What Foundry does | What it leaves to others |
+| Asked | What Emberdoor does | What it leaves to others |
 |---|---|---|
-| Create tasks in Jira and assign them | creates the items from the requirements after one confirmation, and proposes who takes each, with the reason (M157) | moving the task on the board: Jira's own rules, which Foundry prepares and checks (D134) |
+| Create tasks in Jira and assign them | creates the items from the requirements after one confirmation, and proposes who takes each, with the reason (M157) | moving the task on the board: Jira's own rules, which Emberdoor prepares and checks (D134) |
 | Communicate through Slack and Teams | prepares the vendors' official apps, checks them, and writes run titles that say what to do (M158) | sending: the apps. Where two platforms have no app between them, nobody sends, and the check says so (D134) |
 | Take each task through analysis and development | requirement, branch, worktree, brief, gates on the developer's machine (M157, M159) | starting the work: a person, or the platform's own agent, at the user's cost (assumed, Q199) |
 | Unit, end-to-end and functional tests | generates the pipeline, reads the results, refuses what was not tested (M154, M155) | running them: the user's CI |
@@ -10083,7 +10083,7 @@ says. This is where.
 | The `feature-delivery` workflow | it ends with the session; its playbook names agents that the script never calls | M153 and M155 for the first; issue #315 for the second |
 | Receipts, stacks, configuration layers | on branches that are not merged | M94, M95; then M154 and M156 |
 
-**What Foundry does not do here.** It moves no task and sends no message (D134). It deploys nothing (D127). It starts no
+**What Emberdoor does not do here.** It moves no task and sends no message (D134). It deploys nothing (D127). It starts no
 paid model from an event and never merges: these two are assumptions of the analysis, not words of the maintainer (Q199). Each is
 a setting of the user's platform, and the guides of M166 say which one.
 
@@ -10091,7 +10091,7 @@ a setting of the user's platform, and the guides of M166 say which one.
 
 | Mark | Meaning |
 |---|---|
-| *Script* | a command proves it, with no account and no cost. A name such as `tenant.test.mjs` is short for `node scripts/run-box-tests.mjs plugins/foundry-delivery/test/tenant.test.mjs` **(new)**; the folder changes if Q191 says so |
+| *Script* | a command proves it, with no account and no cost. A name such as `tenant.test.mjs` is short for `node scripts/run-box-tests.mjs plugins/emberdoor-delivery/test/tenant.test.mjs` **(new)**; the folder changes if Q191 says so |
 | *Account* | only a real account on a real platform proves it. It stays open until the closing trial |
 | *Script; then account* | the rule is proven by the command; the platform's behaviour by the closing trial. The box holds when both are done |
 | *Review* | someone who did not write the thing, an agent or a person, judges it, and the outcome is written with the commit that was read |
@@ -10129,7 +10129,7 @@ file whose tests are all skipped, so its exit code alone proves nothing.
    of the application waits for the application's own trial and its signing (M170), and not for the cycle. Since revision 2p a
    pre-release comes before it, under its own boxes (M175), and what waits for M170 is the stable version.
 7. **One branch until the first release.** The slices are reviewed one by one and brought together on `release/delivery`
-   **(new)**, which takes `main` in at least at every release of Foundry. When the branch is created it is added to the push
+   **(new)**, which takes `main` in at least at every release of Emberdoor. When the branch is created it is added to the push
    trigger of `.github/workflows/validate.yml`, so that the checks run on it as on `main`. A box **holds** when its proof passes on that branch, after
    review, with the commit written beside it. It is **ticked** when the branch reaches `main`. M163 and M164 run on that
    branch, on the commit to be released. So `main` never carries a format that can still change, and the public page never
@@ -10168,30 +10168,30 @@ linked.
 
 **Outcome.** By M152, a project lead writes one file, and one command says which parts of a delivery are ready, which the user's
 plan does not enforce, and what will spend money. This is measured by capabilities of the cycle whose state a
-command reports, moving from **0** (nothing reads `.foundry/tracker.json`, and no list of environments exists) to **every
+command reports, moving from **0** (nothing reads `.emberdoor/tracker.json`, and no list of environments exists) to **every
 capability in the list of `delivery-cycle.md`**.
 
-**Scope.** `tenant.v1` and `environment.v1`; the plugin; `foundry delivery check`, offline, and `--online` for GitHub, reading only;
+**Scope.** `tenant.v1` and `environment.v1`; the plugin; `emberdoor delivery check`, offline, and `--online` for GitHub, reading only;
 plan facts as data with source and date; the guard on the file; an example for Spring Boot, Angular and three environments; the page for users.
 
-**What the user configures:** `.foundry/delivery.json`: tracker, chat, components, environments, approvers, spending limits. Names of credentials, never values.
+**What the user configures:** `.emberdoor/delivery.json`: tracker, chat, components, environments, approvers, spending limits. Names of credentials, never values.
 
 **Exit criteria:**
 
 - [ ] *Script, `tenant.test.mjs`.* A complete tenant exits 0; an unknown key, a secret in place of a name and two production environments each exit 1 (-001, -003, -005).
-- [ ] *Script, `check.test.mjs`.* `foundry delivery check` on the fixture with no acceptance environment exits 1, lists the missing keys, and still shows tracker and development as `configured` (-002).
+- [ ] *Script, `check.test.mjs`.* `emberdoor delivery check` on the fixture with no acceptance environment exits 1, lists the missing keys, and still shows tracker and development as `configured` (-002).
 - [ ] *Script, `plans.test.mjs`.* On recorded answers, a private repository without reviewers gives `approval:production: manual`, the plan that offers it and what is not enforced; no answer gives `could-not-measure`, exit 2; every plan fact has a source and a date (-006).
 - [ ] *Account.* `check --online`, with the user's own read-only GitHub token, agrees with the settings page of one existing public repository.
-- [ ] *Script, `check.test.mjs`.* Each capability names who does it: a platform, Foundry, or nobody; and which account is missing (-065, -067).
+- [ ] *Script, `check.test.mjs`.* Each capability names who does it: a platform, Emberdoor, or nobody; and which account is missing (-065, -067).
 - [ ] *Script, `spend.test.mjs`.* A paid command prints what it will use and stops with no limit in a headless run; the limit reaches Claude Code's command line in a test with a fake `claude` (-066).
-- [ ] *Script, `no-service.test.mjs`.* No address of Foundry is called, and no shared key is in the released files (-065).
-- [ ] *Script, `guard-write.test.mjs` and `guard-bash.test.mjs`.* An agent's write to `.foundry/delivery.json`, by file tool and by shell, is asked: a case in the tests of `guard-write` and `guard-bash` (existing files) (-008, first criterion; the second closes in M155, the third in M156).
-- [ ] *Script, `architecture.test.mjs`.* A test finds only `node:` imports and Foundry's own (-059).
-- [ ] *Script, `node --test plugins/foundry-core/test/run-box-tests.test.mjs` **(new)**.* `scripts/run-box-tests.mjs` exits 2 on an empty file and on one with any test skipped, 1 on a failed test, 0 otherwise, and prints both numbers.
-- [ ] *Script, `tenant.test.mjs`.* The schemas are in `plugins/foundry-core/schemas/`, `contract_validate` accepts the example, and the page exists in both languages.
+- [ ] *Script, `no-service.test.mjs`.* No address of Emberdoor is called, and no shared key is in the released files (-065).
+- [ ] *Script, `guard-write.test.mjs` and `guard-bash.test.mjs`.* An agent's write to `.emberdoor/delivery.json`, by file tool and by shell, is asked: a case in the tests of `guard-write` and `guard-bash` (existing files) (-008, first criterion; the second closes in M155, the third in M156).
+- [ ] *Script, `architecture.test.mjs`.* A test finds only `node:` imports and Emberdoor's own (-059).
+- [ ] *Script, `node --test plugins/emberdoor-core/test/run-box-tests.test.mjs` **(new)**.* `scripts/run-box-tests.mjs` exits 2 on an empty file and on one with any test skipped, 1 on a failed test, 0 otherwise, and prints both numbers.
+- [ ] *Script, `tenant.test.mjs`.* The schemas are in `plugins/emberdoor-core/schemas/`, `contract_validate` accepts the example, and the page exists in both languages.
 
 **Owner.** Agents build; the maintainer writes the pilot's file.
-**If not met:** `.foundry/tracker.json` stays as it is, and M153 to M162 have no file to read.
+**If not met:** `.emberdoor/tracker.json` stays as it is, and M153 to M162 have no file to read.
 
 **Agents:** `integration-architect` (contracts), `solution-architect` (review), `appsec-reviewer` (secrets, guard), `technical-writer`.
 
@@ -10204,7 +10204,7 @@ waiting deployment can be dropped, and has its environments described in one che
 
 #### M153 · One record of every task and release · target: unassigned (D123, D132)
 
-**Outcome.** By M153, `foundry delivery status` shows each task and release with its state and who acts next, and `why <digest>` shows how a digest got where it is, from a
+**Outcome.** By M153, `emberdoor delivery status` shows each task and release with its state and who acts next, and `why <digest>` shows how a digest got where it is, from a
 history that cannot be silently changed. This is measured by the event failures of `delivery-cycle.md` that a fixture run survives with no session open, moving
 from **0** to **four** (duplicate, out of order, lost, killed run).
 
@@ -10254,7 +10254,7 @@ receipt, no tests, an absent environment, a forged entry, an artefact with an ad
 - [ ] *Script, `shell-project.test.mjs`.* The fixture project deployed by shell scripts passes with no change to the engine (-015).
 - [ ] *Script, `evidence.test.mjs`.* The published receipt holds no path, user name or argument (-035).
 - [ ] *Script, `promotion.test.mjs`.* A well-formed entry added by hand for a build, a test run or an approval is refused, because the forge does not confirm it. A receipt added by hand is refused beside a red or absent CI run; beside a green one the answer says that no platform confirms the receipt (-035, -040).
-- [ ] *Review.* Before M155 starts, an architect who wrote neither has judged two designs of ADR-0009: how the pipeline fetches Foundry at one commit (§2), and `resume` as a pipeline job a person starts, with the check reading the CI run behind an entry (§11). What the review changes is changed in the record, which stays proposed.
+- [ ] *Review.* Before M155 starts, an architect who wrote neither has judged two designs of ADR-0009: how the pipeline fetches Emberdoor at one commit (§2), and `resume` as a pipeline job a person starts, with the check reading the CI run behind an entry (§11). What the review changes is changed in the record, which stays proposed.
 
 **Owner.** Agents build.
 **If not met:** M155 may deploy to development, but nothing goes further.
@@ -10284,7 +10284,7 @@ forge's queue; the shell rule for outward commands; the classification of tools 
 - [ ] *Script, `pipeline.test.mjs`.* The generated pipeline calls no model and has no schedule: a test reads it (-021, -058).
 - [ ] *Script, `architecture.test.mjs`.* The rules of the fitness function on a generated pipeline pass, and the test fails on three planted ones: with a model, with a schedule, with a production job that no approval holds (-010).
 - [ ] *Script, `pipeline.test.mjs`.* The job that writes the record is separate from build and test, runs no code of the pull request, can write to this repository only, and holds no token for the tracker, the chat, the registry or an environment. `check` reports a main branch without protection (-013).
-- [ ] *Script, `pipeline.test.mjs`.* The generated pipeline takes Foundry at one exact commit, checks it before running it, and works on a runner with no Claude Code. A changed file makes it stop with exit 2 (ADR-0009 §2).
+- [ ] *Script, `pipeline.test.mjs`.* The generated pipeline takes Emberdoor at one exact commit, checks it before running it, and works on a runner with no Claude Code. A changed file makes it stop with exit 2 (ADR-0009 §2).
 - [ ] *Script, `outward.test.mjs`.* An outward command from a session is asked, and denied in a headless one (-014).
 - [ ] *Script, `texts.test.mjs`.* A marker secret, a mention of everyone and markup come out of a title and a summary absent, silent and as plain text (-052).
 - [ ] *Script, `tenant-trust.test.mjs`; then account.* A change to the tenant file in a pull request does not affect that pull request's own run (-008).
@@ -10311,7 +10311,7 @@ release paths shown, moving from **0** to **six**: normal, rejected, rolled back
 
 - [ ] *Account.* The digests observed in the pilot's acceptance and production are equal for both components (-038), the frontend with that one digest calls the address of its own environment in each (-039), and the request showed present and new digests, tasks and the last rehearsal (-063).
 - [ ] *Script, `approval.test.mjs`; then account.* With the platform's approval in place, no production secret is reachable before it. With none, the generated pipeline has no production job; one that deploys by itself makes `check` exit 1; one a person starts by hand is reported as `manual`, exit 0 (-042).
-- [ ] *Script, `approval.test.mjs`.* Every setting, file and command of Foundry is tried, and none approves or deploys to production (-042). An approval by the author is called so.
+- [ ] *Script, `approval.test.mjs`.* Every setting, file and command of Emberdoor is tried, and none approves or deploys to production (-042). An approval by the author is called so.
 - [ ] *Script, `approval.test.mjs`.* Without a platform approval, acceptance is reported as `manual`; a move in the tracker by a named person is `stated` and opens nothing (-041). A rejected release cannot be promoted later (-041).
 - [ ] *Script, `approval.test.mjs`.* An expired approval, from a recorded answer, gives `approval-expired`, and starting again repeats every check (-043).
 - [ ] *Script, `rehearsal.test.mjs`.* Without a recent rehearsal production is refused; the rehearsal job's time is recorded (-044).
@@ -10335,7 +10335,7 @@ release paths shown, moving from **0** to **six**: normal, rejected, rolled back
 **Outcome.** By M157, requirements become Jira items after one confirmation, and a developer picks one with everything needed to start. This is measured by requirements of the pilot that can be
 followed from the item to the production digest with one command, moving from **0** to **all of them**.
 
-**Scope.** Creating items through Atlassian's official MCP server, under the M17 gate; the read-only Jira adapter; `pick`; reassignment; the user's own Jira automation rules, which move the board: Foundry prepares each rule, a person switches it on, and the check says whether it is active (D134).
+**Scope.** Creating items through Atlassian's official MCP server, under the M17 gate; the read-only Jira adapter; `pick`; reassignment; the user's own Jira automation rules, which move the board: Emberdoor prepares each rule, a person switches it on, and the check says whether it is active (D134).
 
 **What the user configures:** project and state map; a read-only token's name; the automation rules, in Jira.
 
@@ -10344,7 +10344,7 @@ followed from the item to the production digest with one command, moving from **
 - [ ] *Script, `conformance.test.mjs`.* The same suite passes for the fixture, GitHub and Jira adapters on recorded answers (-011).
 - [ ] *Account.* On the real site, a plan of three requirements makes three assigned items; run again it makes none, after a title was edited (-026).
 - [ ] *Script, `automations.test.mjs`.* The rules that move the board are prepared for the tenant's own columns, and on recorded answers the check says of each one `active` and how it was seen, or `missing` with the plan or the permission that is missing (exit 1). What the platform does not let a program see is `could-not-measure`, exit 2, never `active` (-068).
-- [ ] *Account.* On the real site, a person switches the rules on, the check sees them active, and the board follows one pilot task with no call from Foundry (-068).
+- [ ] *Account.* On the real site, a person switches the rules on, the check sees them active, and the board follows one pilot task with no call from Emberdoor (-068).
 - [ ] *Script, `pick.test.mjs`.* `pick` creates the branch with the item's key, the worktree and the brief, and starts no model (-027). It refuses an overlap when the tenant says so (-032).
 - [ ] *Script, `reassign.test.mjs`.* After a reassignment the first person's worktree is refused and the second starts from the pushed commits (-028).
 - [ ] *Script, `tracker-down.test.mjs`.* With the tracker refusing every call, a release in the fixture completes and the record says what is missing (-023).
@@ -10365,13 +10365,13 @@ followed from the item to the production digest with one command, moving from **
 **Outcome.** By M158, the person who must act is told in the team's channel, with a link, by an app the vendor maintains. This is measured by the action points of a pilot release (approval waiting, run
 failed, promotion refused) that appear in the channel, moving from **0** to **three of three**.
 
-**Scope.** The set-up of the vendors' official apps for Slack and Teams, a guide for each, and a check; the wording of titles and summaries. No bot, no token and no message of Foundry's (D134).
+**Scope.** The set-up of the vendors' official apps for Slack and Teams, a guide for each, and a check; the wording of titles and summaries. No bot, no token and no message of Emberdoor's (D134).
 
 **What the user configures:** the vendor's app in the workspace, and the subscription the check prints.
 
 **Exit criteria:**
 
-- [ ] *Account.* In the real workspace, the three action points of one pilot release appear in Slack, and the approval is given from there and read by Foundry as the platform's (-050).
+- [ ] *Account.* In the real workspace, the three action points of one pilot release appear in Slack, and the approval is given from there and read by Emberdoor as the platform's (-050).
 - [ ] *Account.* The same guide followed for Teams shows them there, or the limits page says which one does not (-053).
 - [ ] *Script, `automations.test.mjs`; then account.* The subscription for each channel is prepared, and the check says whether the app is active and how it was seen, or which plan or permission is missing (exit 1). What cannot be read is `could-not-measure`, exit 2, until a person confirms a test notice, with name and date (-050).
 - [ ] *Script, `chat.test.mjs`.* A reaction or a reply changes nothing (-050). The calls of the fixture cycle hold no chat address (-051).
@@ -10398,7 +10398,7 @@ an empty repository and the first `mergeable` task, moving from **the number cou
 
 - [ ] *Script, `setup.test.mjs`; then account.* `setup --plan` writes nothing; `--apply` twice changes nothing the second time; a step that would widen a permission or need a higher plan is printed and not done. The plan lists the automations a person has still to switch on, for the tracker and the chat (-009).
 - [ ] *Script, `task-data.test.mjs`.* Two tasks run their suites at the same time and neither sees the other's rows or files; `clean` removes both and keeps uncommitted work; an address not marked throwaway is refused (-029).
-- [ ] *Account and paid.* Once, with a limit set before, the full run ends in the pilot's production, and `why <digest>` prints the requirement, the item and the person for each requirement of the run. Its cost is recorded with `foundry tokens`.
+- [ ] *Account and paid.* Once, with a limit set before, the full run ends in the pilot's production, and `why <digest>` prints the requirement, the item and the person for each requirement of the run. Its cost is recorded with `emberdoor tokens`.
 
 **Owner.** Agents build; the maintainer authorises the paid run and its limit.
 **If not met:** the setup stays a set of instructions, and tasks run one at a time.
@@ -10463,7 +10463,7 @@ an empty repository and the first `mergeable` task, moving from **the number cou
 **Exit criteria:**
 
 - [ ] *Script, `json-contract.test.mjs`.* `check`, `status`, `why` and `promote --check` print with `--json` the shapes recorded in the test, the same data as their text, and no credential. The fixture cycle completes with no application installed (-055).
-- [ ] *Script, `json-contract.test.mjs`.* The answer about a waiting approval holds the address of the platform's page, and no command of Foundry records an approval by itself (-042).
+- [ ] *Script, `json-contract.test.mjs`.* The answer about a waiting approval holds the address of the platform's page, and no command of Emberdoor records an approval by itself (-042).
 
 **Owner.** Agents build. **If not met:** the command line is the only view, and M169 shows the example project only.
 
@@ -10485,8 +10485,8 @@ say, on the build to be released, moving from **0** to **all of them**.
 the tracker, the chat, the forge and the environments. The application and the guides have trials of their own, in M170 and
 M166, and the cycle does not wait for them.
 
-**What it proves, and what it does not.** It proves Foundry's own logic: the states, the refusals, the record. It
-does **not** prove how Jira, Slack, Teams or GitHub behave, because the stand-ins answer as Foundry expects them to. Only
+**What it proves, and what it does not.** It proves Emberdoor's own logic: the states, the refusals, the record. It
+does **not** prove how Jira, Slack, Teams or GitHub behave, because the stand-ins answer as Emberdoor expects them to. Only
 M164 shows that. A page or a release note that quotes this trial says so.
 
 **What the user configures:** nothing.
@@ -10511,13 +10511,13 @@ M164 shows that. A page or a release note that quotes this trial says so.
 #### M164 · The closing trial, with real accounts · target: unassigned (D132)
 
 **Outcome.** By M164, one real ticket of a small Spring Boot and Angular project has gone from the tracker to
-production twice: with the platforms alone, and with Foundry's cycle. This is measured by the steps with a recorded
+production twice: with the platforms alone, and with Emberdoor's cycle. This is measured by the steps with a recorded
 answer to "who does it, and what is left by hand", in both runs, moving from **0** to **every step**.
 
 **Scope.** The test of [`delivery-system.md`](docs/research/delivery-system.md) §9.1, about one day for the first run: the
 agent of the tracker, the environments of the forge, the tracker's own rules and the vendors' apps, **with no
-Foundry code**. Then the same ticket with the cycle, which also closes the *Account* boxes of M152 and M155 to M159. The
-difference between the two runs is what Foundry adds.
+Emberdoor code**. Then the same ticket with the cycle, which also closes the *Account* boxes of M152 and M155 to M159. The
+difference between the two runs is what Emberdoor adds.
 
 **What the user configures:** everything, on the platforms; the maintainer does it here as a user would.
 
@@ -10543,12 +10543,12 @@ difference between the two runs is what Foundry adds.
 ### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)
 
 The maintainer asked for a desktop application that works on Windows, macOS and Linux, and for the site and the
-application to show how to connect Foundry to each platform (D128, D129). The application is built on the
+application to show how to connect Emberdoor to each platform (D128, D129). The application is built on the
 branches `work/desktop-app` and `work/desktop-rn`, the guides on their own; none is merged, so no box is ticked here.
 The desktop branches hold the requirements (`REQ-DESK-001` to `-038`), the slices and the decision record ADR-0010, on
 React Native screens shown in an Electron window. They are cited here by name, without a link, until they are merged.
 
-**What the application is.** A window on what Foundry already does: it reads the same files and runs the same
+**What the application is.** A window on what Emberdoor already does: it reads the same files and runs the same
 commands as the command line, and it helps a person fill in one file. It is not the engine of the delivery cycle (a
 closed laptop must not stop a release), not a plugin, and not a place where an approval counts: an approval opens the
 platform's own page. It asks for no Claude login; it opens the user's own Claude Code.
@@ -10583,7 +10583,7 @@ M173 → the screens of M165, M167, M168, M169 and M171 ;  M174 → the credit a
 marked demonstration of an approval. This is measured by the systems on which the built application passes its scripted
 use, moving from **0** to **3** (Windows, macOS, Linux).
 
-**Scope.** The walking skeleton in a top-level `desktop/` folder: open a project, run Foundry's own commands, read the
+**Scope.** The walking skeleton in a top-level `desktop/` folder: open a project, run Emberdoor's own commands, read the
 result, close. The interface in React Native components (D133). English and Italian. The barrier between the page and the computer. The workflow that builds it on three
 systems and publishes nothing.
 
@@ -10610,26 +10610,26 @@ systems and publishes nothing.
 
 #### M166 · How to connect each platform, from one file · target: unassigned (D122, D129, D131)
 
-**Outcome.** By M166, someone new to Foundry connects a platform by following one page, and learns before starting what
-leaves the computer, what Foundry will ask about and who pays. This is measured by the platforms of the pilot (D123)
+**Outcome.** By M166, someone new to Emberdoor connects a platform by following one page, and learns before starting what
+leaves the computer, what Emberdoor will ask about and who pays. This is measured by the platforms of the pilot (D123)
 with a complete guide in both languages whose steps have been tried, moving from **0** to **every platform in the file**.
 
 **Scope.** One data file in the kernel; the *Integrations* section of the site, generated from it in English and
-Italian; how to add Foundry to a project that exists, and how to remove it. Each guide has: what Foundry can and cannot
+Italian; how to add Emberdoor to a project that exists, and how to remove it. Each guide has: what Emberdoor can and cannot
 do there, the permissions with their reason, where a token goes, the steps, a check that it works, how to disconnect, what
 is paid, common errors, the sources with the date they were read. A platform with no integration is listed as not available,
 with no steps.
 
-**What the user configures:** nothing in Foundry; the platform's own settings, which the guide names.
+**What the user configures:** nothing in Emberdoor; the platform's own settings, which the guide names.
 
 **Exit criteria:**
 
 - [ ] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the data file, and a page edited by hand exits 1.
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused.
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/integrations.test.mjs` **(new)**.* A guide with no source, date, permission reason, way to disconnect or Italian text is refused.
 - [ ] *Script, `node scripts/trials/integration-guides.mjs` **(new)**.* In a temporary folder it tries every step that needs no account: files, commands, addresses, tool names against the gate. It prints each step it did not try and why. It exits 1 on a step that fails and 2 when it could try none of a guide.
-- [ ] *Script, the same command.* A guide that says "Foundry asks first" about a tool the gate would let through exits 1 (issue #303).
+- [ ] *Script, the same command.* A guide that says "Emberdoor asks first" about a tool the gate would let through exits 1 (issue #303).
 - [ ] *Account.* Each guide of the pilot has been followed to its end on a real account, with the date and what was wrong in it.
-- [ ] *Person.* Someone who has never used Foundry follows one guide with no help, and every place where they stopped is an issue or a correction.
+- [ ] *Person.* Someone who has never used Emberdoor follows one guide with no help, and every place where they stopped is an issue or a correction.
 
 **Owner.** Agents write; the maintainer lends the accounts and finds the reader.
 **When it is published:** as soon as someone who did not write the guides has reviewed them and found nothing to correct. The
@@ -10675,17 +10675,17 @@ them**.
 reads. This is measured by the copies of the configuration, moving from **2** to **1**.
 
 **Scope.** A form for the tenant file of M152: tracker, chat, components, environments, approvers, limits. It explains each
-field in plain words, shows the change before writing it, and reports what is missing. `foundry doctor --json`, so that the
+field in plain words, shows the change before writing it, and reports what is missing. `emberdoor doctor --json`, so that the
 application stops reading prose.
 
 **What the user configures:** the project's own file, through the form or by hand.
 
 **Exit criteria:**
 
-- [ ] *Script, `npm --prefix desktop run prove`.* A file written by the form passes `foundry delivery check`, and a file written by hand opens in the form with nothing lost.
+- [ ] *Script, `npm --prefix desktop run prove`.* A file written by the form passes `emberdoor delivery check`, and a file written by hand opens in the form with nothing lost.
 - [ ] *Script, `npm --prefix desktop run prove`.* Nothing is written before the difference has been shown and confirmed; refusing leaves the file byte for byte.
 - [ ] *Script, `npm --prefix desktop test`.* The form has no field for a password or a token: it asks for the name of a credential, and a value shaped like a secret is refused.
-- [ ] *Script, `foundry doctor --json` **(new)**.* The application reads it, and its reader of prose is deleted.
+- [ ] *Script, `emberdoor doctor --json` **(new)**.* The application reads it, and its reader of prose is deleted.
 - [ ] *Person.* Someone who does not write code fills in the form for a sample project, and what they did not understand is rewritten.
 
 **Owner.** Agents build and review; the maintainer finds the person.
@@ -10758,7 +10758,7 @@ install itself. A copy from a store is updated by the store (M178). A release as
 
 **Agents:** `release-engineer`, `supply-chain-guardian`, `licence-analyst`, `runbook-author`.
 
-**Depends on:** M165, M167 and M174. The stable version says who made it (D135) and shows how to integrate Foundry, because the maintainer asked for that (D129), so it holds the *Connect* view and through it the guides of M166. It does not wait for the cycle: what needs the cycle is left out, or shown only in the example project, until it exists.
+**Depends on:** M165, M167 and M174. The stable version says who made it (D135) and shows how to integrate Emberdoor, because the maintainer asked for that (D129), so it holds the *Connect* view and through it the guides of M166. It does not wait for the cycle: what needs the cycle is left out, or shown only in the example project, until it exists.
 
 **Carries:** REQ-DESK-031 to -036.
 
@@ -10821,9 +10821,9 @@ maintainer said they like.
 
 **Carries:** the design side of REQ-DESK-006, -007, -008 and -012 (branch `work/desktop-app`).
 
-#### M174 · Who made Foundry, and everyone who contributed · target: unassigned (D135)
+#### M174 · Who made Emberdoor, and everyone who contributed · target: unassigned (D135)
 
-**Outcome.** By M174, a reader of the site and a user of the application find who created Foundry and everyone who contributed. This is
+**Outcome.** By M174, a reader of the site and a user of the application find who created Emberdoor and everyone who contributed. This is
 measured by the places that show both from one file, moving from **0** to **two**: the site, in both languages, and the application.
 
 **Scope.** One data file with the people, what each contributed (code, documentation, tests, translation, design, ideas, reports,
@@ -10835,7 +10835,7 @@ only. The page says how to be added, corrected or left out.
 
 **Exit criteria:**
 
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-core/test/contributors.test.mjs` **(new)**.* A file with an e-mail address, an unknown kind of contribution, or an automatic account among the people is refused. Someone who asked to be left out is not proposed again.
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/contributors.test.mjs` **(new)**.* A file with an e-mail address, an unknown kind of contribution, or an automatic account among the people is refused. Someone who asked to be left out is not proposed again.
 - [ ] *Script, `node scripts/contributors.mjs` **(new)**.* It compares the file with the public contributors on GitHub, and exits 0 when no one is missing, 1 with the names when someone is, 2 with no answer from GitHub.
 - [ ] *Script, `npm --prefix site run gen:check`.* The page in both languages comes from the file, and a page edited by hand exits 1.
 - [ ] *Script, `npm --prefix site run build`, then the test of the first box on the built pages.* Every page, in both languages, has the line with its link.
@@ -10852,7 +10852,7 @@ only. The page says how to be added, corrected or left out.
 
 ### 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)
 
-The maintainer approved five ideas for sites made with Foundry (D130). Two of them belong to milestones that
+The maintainer approved five ideas for sites made with Emberdoor (D130). Two of them belong to milestones that
 exist, and are boxes there: looking at the finished page on a phone, a tablet and a computer, pictures included (**M148**), and
 no invented review or number on a page (**M25**). The other three are here. They were meant for M147, whose first part is
 already merged; adding them would have grown its boxes by half, and trigger T2 says that such work goes under a
@@ -10860,11 +10860,11 @@ new id.
 
 #### M172 · A direction a person approves, rules for type, and dated advice on the generated look · target: unassigned (D130)
 
-**Outcome.** By M172, a site made with Foundry starts from five short answers a person approved, not from the look a model
+**Outcome.** By M172, a site made with Emberdoor starts from five short answers a person approved, not from the look a model
 gives by default. This is measured by the fixture sites whose direction, type and look can each be checked by a command,
 moving from **0** to **every one**.
 
-**Scope.** Three parts, all in `foundry-dev`:
+**Scope.** Three parts, all in `emberdoor-dev`:
 
 - **the direction**: who the site serves, the one action, what only this business can say, what it must not look like, one
   memorable element. It first decides how much an existing page needs, so that a good page is left alone;
@@ -10877,10 +10877,10 @@ moving from **0** to **every one**.
 
 **Exit criteria:**
 
-- [ ] *Script, `node --test plugins/foundry-dev/test/design-direction.test.mjs` **(new)**.* A record with an answer missing, an adjective with nothing concrete behind it, or no approval by a person exits 1; an unreadable one exits 2 (REQ-CRAFT-130).
-- [ ] *Script, `node --test plugins/foundry-dev/test/check-type.test.mjs` **(new)**.* A third family, a size outside the scale, a line too long and a font with no licence line are findings; a page with system fonts only passes; a page with no style to read exits 2 (REQ-CRAFT-131).
-- [ ] *Script, `node --test plugins/foundry-dev/test/check-look.test.mjs` **(new)**.* No rule of the generated look changes the exit code; a rule with no reason, source, date or expiry is refused; an expired one is not applied and is listed (REQ-CRAFT-132).
-- [ ] *Script, `node --test plugins/foundry-dev/test/design-skill-pages.test.mjs` **(new)**.* The three skills name each other, `design-palette` and `apply-visual-style` for what they do not cover, and a test finds no second owner of colour or type.
+- [ ] *Script, `node --test plugins/emberdoor-dev/test/design-direction.test.mjs` **(new)**.* A record with an answer missing, an adjective with nothing concrete behind it, or no approval by a person exits 1; an unreadable one exits 2 (REQ-CRAFT-130).
+- [ ] *Script, `node --test plugins/emberdoor-dev/test/check-type.test.mjs` **(new)**.* A third family, a size outside the scale, a line too long and a font with no licence line are findings; a page with system fonts only passes; a page with no style to read exits 2 (REQ-CRAFT-131).
+- [ ] *Script, `node --test plugins/emberdoor-dev/test/check-look.test.mjs` **(new)**.* No rule of the generated look changes the exit code; a rule with no reason, source, date or expiry is refused; an expired one is not applied and is listed (REQ-CRAFT-132).
+- [ ] *Script, `node --test plugins/emberdoor-dev/test/design-skill-pages.test.mjs` **(new)**.* The three skills name each other, `design-palette` and `apply-visual-style` for what they do not cover, and a test finds no second owner of colour or type.
 - [ ] *Person.* The direction was used for one real page by someone who is not a designer, and what they could not answer was rewritten.
 
 **Owner.** Agents build and review; the maintainer chooses the real page.
@@ -11029,14 +11029,14 @@ person's own, unmodified, and signs in by itself; the application sees no creden
 **Exit criteria:**
 
 - [ ] *Script, `npm --prefix desktop test`.* No command of the window allows a call: each one, called with everything an answer needs, leaves the call waiting. Only a person's yes in a dialog of the system allows it, for that call only, and a call that cannot be shown whole cannot be allowed there.
-- [ ] *Script, `npm --prefix desktop test`.* A session without Foundry's gates, or in a mode that does not ask, is stopped, with the reason.
+- [ ] *Script, `npm --prefix desktop test`.* A session without Emberdoor's gates, or in a mode that does not ask, is stopped, with the reason.
 - [ ] *Script, `npm --prefix desktop test`.* An agent with no news for a minute is shown as unknown and never as at work. Use that the program does not report is worded "not known" and never zero.
 - [ ] *Script, `npm --prefix desktop test`.* No text of a conversation is in an event or in a file of the application. Text from agents, files and tasks is shown as plain text, and no command opens a link found in it.
 - [ ] *Script, `npm --prefix desktop test`.* A session of another project can be neither read nor commanded. Closing the application ends the sessions it started and no other.
 - [ ] *Script, `npm --prefix desktop test`.* The shared recording of M66 gives the same state in the office, in the list and on the page of M66. A message for one agent is refused with a sentence that says why.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* With 24 agents the office is reached and used with the keyboard only, has a still version, and its list has the same content and the same actions.
 - [ ] *Person.* Anthropic's answers to the four questions of ADR-0011 are written there, with the date and who gave them. Until then neither starting a session nor writing to it is in a build that is offered.
-- [ ] *Account.* The trial with the real program (Q204) is written down: the first contact, a request allowed and one refused, a refusal of Foundry's own, a stop, a limit reached, the application closed in the middle of an answer, on three systems.
+- [ ] *Account.* The trial with the real program (Q204) is written down: the first contact, a request allowed and one refused, a refusal of Emberdoor's own, a stop, a limit reached, the application closed in the middle of an answer, on three systems.
 
 **Owner.** Agents build and review; the maintainer asks Anthropic and lends the account for the trial.
 **If not met:** the application shows which sessions are open elsewhere and offers the link to the person's terminal; both use what is documented.
@@ -11092,20 +11092,20 @@ notice, the build for a store.
 
 **Carries:** new requirements, to be written; the study of the stores.
 
-### 5.25 Revision 2p milestones: Foundry's own mark, and every detail of an interface (M179–M180)
+### 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)
 
 Two requests of the maintainer of 2026-12-24: a logo with a press kit and a media kit (D145), and care for every detail of the
 interface, in the application **and** in the framework (D143). The application's half of the second is M176. The marks of the boxes are those
 of §5.21. The kit of a user's own brand stays in M128, and the variants of any user's logo in M146: what is done here for
-Foundry is their first real use (D103).
+Emberdoor is their first real use (D103).
 
 ```
 M145 (its checker is on main) → M179 ;  M179 → M175 (name and logo only) ;  M151 and M176 use M180
 ```
 
-#### M179 · A logo, a press kit and a media kit for the application and for Foundry · target: unassigned (D145)
+#### M179 · A logo, a press kit and a media kit for the application and for Emberdoor · target: unassigned (D145)
 
-**Outcome.** By M179, someone who writes about Foundry, or the maintainer who prepares a post or a video, finds the right mark, texts, pictures and
+**Outcome.** By M179, someone who writes about Emberdoor, or the maintainer who prepares a post or a video, finds the right mark, texts, pictures and
 clips in one place, with what may be done with them. This is measured by the files of the kit that pass its check, moving from
 **0** to **all of them**; today a logo is chosen and none of its files is approved.
 
@@ -11118,11 +11118,11 @@ script of a video, sizes for posts). Italian and English. Every graphic file wai
 **Exit criteria:**
 
 - [ ] *Person.* The logo is chosen (D153, 2026-12-24) and so is the name, which is not public yet (Q197). Before this box is ticked the maintainer has seen the logo at 16 and 32 pixels, in one colour, beside the marks it could be confused with and beside the name. Every graphic file made from it is approved by the maintainer in the page of the plan before it is published, and the date is written.
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-core/test/brand-kit.test.mjs` **(new)**.* From the chosen drawing come the light, dark and one-colour variants and the icons of the three systems in each size they ask for; the drawing keeps its hash; a missing size exits 1.
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/brand-kit.test.mjs` **(new)**.* From the chosen drawing come the light, dark and one-colour variants and the icons of the three systems in each size they ask for; the drawing keeps its hash; a missing size exits 1.
 - [ ] *Script, the checker of M145.* The mark has at least 3:1 on every background the kit allows, in the light, dark and high-contrast themes. A background that was not measured is not allowed by the kit.
 - [ ] *Script, `node scripts/check-brand-kit.mjs` **(new)**.* Every picture, font, sound and clip has its author, source and licence, and whether a model made it (`yes`, `no`, `not stated`). A file with no row, or with a licence that does not allow the use, exits 1.
 - [ ] *Script, the same command.* A number, a quotation or a comparison in the press texts with no source exits 1, and so does a sentence that calls available what §5.21 or §5.24 still has open.
-- [ ] *Review.* The texts say in plain words that the application runs Claude Code and that Foundry is not made by Anthropic. Neither the name nor the mark uses a name or a logo of Anthropic ([its rule](https://code.claude.com/docs/en/legal-and-compliance)).
+- [ ] *Review.* The texts say in plain words that the application runs Claude Code and that Emberdoor is not made by Anthropic. Neither the name nor the mark uses a name or a logo of Anthropic ([its rule](https://code.claude.com/docs/en/legal-and-compliance)).
 - [ ] *Person.* The first video has been watched to its end by someone who did not make it: subtitles in both languages, nothing shown that the published build does not do, and no private name, address or token on the screen.
 
 **Owner.** Agents draw and write; **the maintainer chooses, approves and publishes**.
@@ -11136,11 +11136,11 @@ script of a video, sizes for posts). Italian and English. Every graphic file wai
 
 #### M180 · Menus, buttons, labels and feedback, checked on any built page · target: unassigned (D143)
 
-**Outcome.** By M180, whoever builds an interface with Foundry gets a reference for the small parts and a command that finds the usual mistakes in them, whatever
+**Outcome.** By M180, whoever builds an interface with Emberdoor gets a reference for the small parts and a command that finds the usual mistakes in them, whatever
 framework made the page. This is measured by the kinds of mistake planted in the fixtures and found with their place, moving from **0** to **all of
 the kinds listed** below.
 
-**Scope.** A skill in `foundry-dev`, `design-controls` **(new)**: drop-down menus, buttons and calls to action, labels, fields, and what a person sees
+**Scope.** A skill in `emberdoor-dev`, `design-controls` **(new)**: drop-down menus, buttons and calls to action, labels, fields, and what a person sees
 while something is going on and when it ends. A plain reference page, and `check-controls.mjs` **(new)** that reads a built page. It is a
 milestone of its own and not a box of M151, whose work has started and may not grow by this much (T2).
 
@@ -11152,13 +11152,13 @@ that the keyboard cannot use; an action that gives no sign of having been receiv
 
 **Exit criteria:**
 
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-dev/test/check-controls.test.mjs` **(new)**.* Each bad page gives exactly its own kinds of mistake, with the element, and exits 1. The reference page exits 0 with nothing to report.
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/check-controls.test.mjs` **(new)**.* Each bad page gives exactly its own kinds of mistake, with the element, and exits 1. The reference page exits 0 with nothing to report.
 - [ ] *Script, the same command.* A label hidden from sight, a name taken from a picture, and a search field beside its button are each judged as the accessibility rules say, on a case that is right and on one that is wrong.
 - [ ] *Script, the same command.* Vague texts are found in English, Italian, Spanish, French, German and Portuguese. A page in a language with no list says that this was not checked and exits 2.
-- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-dev/test/controls-rendered.test.mjs` **(new)**, with a browser the user already has.* The menu is opened, moved through, chosen from and closed with the keyboard; near an edge it stays in view; the focus comes back. Without a browser these checks are listed as not done and the exit is 2.
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/emberdoor-dev/test/controls-rendered.test.mjs` **(new)**, with a browser the user already has.* The menu is opened, moved through, chosen from and closed with the keyboard; near an edge it stays in view; the focus comes back. Without a browser these checks are listed as not done and the exit is 2.
 - [ ] *Script, the tests of the box above.* After an action the page shows that it was received, that it goes on, and how it ended, and the end is announced to a screen reader.
 - [ ] *Script, the tests of the first box.* The same mistake is found on pages built with plain HTML, React, Vue, Svelte and Angular.
-- [ ] *Review.* It is used on the site of Foundry and on the application (M176); each thing it found is corrected or is an issue, and each false alarm is a new fixture.
+- [ ] *Review.* It is used on the site of Emberdoor and on the application (M176); each thing it found is corrected or is an issue, and each false alarm is a new fixture.
 
 **Owner.** Agents build and review.
 **If not met:** the skill ships as a reference without the command, and says so.
@@ -11169,9 +11169,9 @@ that the keyboard cannot use; an action that gives no sign of having been receiv
 
 **Carries:** new requirements for `docs/requirements/design-and-craft.md`, to be numbered when the skill is reviewed.
 
-### 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Foundry works (M181–M186)
+### 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)
 
-The maintainer asked that Foundry also cover graphics, social media, video, video games, documents and the whole Claude suite (D142). Three
+The maintainer asked that Emberdoor also cover graphics, social media, video, video games, documents and the whole Claude suite (D142). Three
 analyses of 2026-12-24, kept outside this repository, studied them. Each gives a **first slice**, small enough to be useful alone. Only
 those are milestones here; what comes after is in the table at the end of this section and starts when a first slice has been used.
 
@@ -11180,7 +11180,7 @@ first whenever both wait for the same person (T45). Parts of M181 and M185 are o
 
 **What is the same in all six.** Node's own library only. Local files; no network, no model and no account in a check. Exit 0, 1 and 2 as in
 §5.21; with both faults and things not measured the exit is 1 and both lists are printed. Every run ends with what it does **not**
-cover, and a clean run never says "compliant", "safe" or "ready to publish". Foundry **prepares and checks**; a person publishes.
+cover, and a clean run never says "compliant", "safe" or "ready to publish". Emberdoor **prepares and checks**; a person publishes.
 
 **One row for the rights of a file.** Posts, images, video, games and documents all need to know where a file comes from and what may be done with it.
 REQ-CONS-MKT-011 (M128) already describes the row. It is agreed once, before the first of them writes its own (Q144 asks where it lives).
@@ -11197,14 +11197,14 @@ M181 → M182, M183 ;  M94 → M184 ;  M185 ;  M11 → M186
 the fixtures, moving from **0** to **8**: a text that is too long; a picture that is missing or wrong; no alternative text; a number or a quotation with no source; paid
 content without its wording; a file with no right to be used; a label the channel asks for and nobody planned; an approval of another content.
 
-**Scope.** The first piece of `foundry-marketing`: its scaffold, which M25 would have made, and one skill, `prepare-post` **(new)**. A post
+**Scope.** The first piece of `emberdoor-marketing`: its scaffold, which M25 would have made, and one skill, `prepare-post` **(new)**. A post
 has its text for each channel, its pictures with their alternative text, its claims with their sources, who paid for it, whether a model made
 something, and who approved it. The limits of each channel are data with the address and the date they were read, never a number in the code.
 Every clean post gives a text ready to paste.
 
 **What the user configures:** the channels; after how many days a limit has to be read again (we suggest 90); the accepted wording for paid content; who may approve.
 
-**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-marketing/test/check-post.test.mjs` **(new)**.
+**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-post.test.mjs` **(new)**.
 
 - [ ] *Script.* A text over the limit of its channel exits 1 with the limit, the length and the date read. The channels that count a link or an emoji in their own way are each proved on such a text.
 - [ ] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code.
@@ -11232,15 +11232,15 @@ Every clean post gives a text ready to paste.
 mistake found in the fixtures, moving from **0** to **7**.
 
 **Scope.** One skill, `design-image-set` **(new)**, that draws again for each size and does not stretch one drawing; and a check that reads the drawing, not
-the pixels. **Foundry contains no image generator and calls none** (Q209). To export, it uses a browser the user already has.
+the pixels. **Emberdoor contains no image generator and calls none** (Q209). To export, it uses a browser the user already has.
 
 **What the user configures:** the sizes, the width at which a phone shows the image, the smallest text at that width, the areas to keep free.
 
-**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-marketing/test/check-image-set.test.mjs` **(new)**.
+**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-image-set.test.mjs` **(new)**.
 
 - [ ] *Script.* A drawing or an export of the wrong size exits 1 with both sizes. An export older than its drawing exits 1; a missing one exits 2.
 - [ ] *Script.* Text that would be too small on the phone exits 1 with its computed size, groups that scale it included. A transformation it cannot follow exits 2.
-- [ ] *Script.* Text with too little contrast on a plain background exits 1. Text on a photograph or a gradient exits 2 and never 0. The calculation is the one of `foundry-dev`, and a test proves that the copy is identical.
+- [ ] *Script.* Text with too little contrast on a plain background exits 1. Text on a photograph or a gradient exits 2 and never 0. The calculation is the one of `emberdoor-dev`, and a test proves that the copy is identical.
 - [ ] *Script.* Text outside the area to keep free exits 1. Where a channel publishes no such area, the output says "chosen by you" and not the channel's name.
 - [ ] *Script.* A picture, a logo or a font with no rights row exits 1, and so does a number in the image that is in no source.
 - [ ] *Person.* Each finished image was opened and looked at, and what was seen is written apart from what was measured.
@@ -11264,7 +11264,7 @@ reads the subtitles. The program that measures loudness belongs to the user and 
 
 **What the user configures:** lines, characters and reading speed of subtitles; the languages; the loudness wanted, for which there is no default.
 
-**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-marketing/test/check-video.test.mjs` **(new)**.
+**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-marketing/test/check-video.test.mjs` **(new)**.
 
 - [ ] *Script.* A length, a size or a shape outside the channel's limit exits 1. A file whose index cannot be read exits 2 with the reason.
 - [ ] *Script.* A video with sound and no subtitle file exits 1; subtitles drawn into the picture count only together with a text file.
@@ -11296,7 +11296,7 @@ the data that recognises stacks (M94), one command and one skill, in a plugin of
 
 **What the user configures:** where the engine is, the scene to start, how long to run (with none, the command asks and exits 2), and the errors they accept, each with a reason.
 
-**Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-games/test/game-run.test.mjs` **(new)**.
+**Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-games/test/game-run.test.mjs` **(new)**.
 
 - [ ] *Script.* With a stand-in that replays recorded logs, each of the six faults exits 1 or 2 with the reason written beside it in the fixture, and the healthy game exits 0.
 - [ ] *Script.* No engine, a wrong path, another major version and the end of the time each exit 2, with four different reasons.
@@ -11309,7 +11309,7 @@ the data that recognises stacks (M94), one command and one skill, in a plugin of
 - [ ] *Review.* Someone who did not write it plants a seventh fault. It is found, or it is added.
 
 **Owner.** Agents build and review; the maintainer releases.
-**If not met:** the limits page says that Foundry does not check games, and that the engine's exit code is not enough.
+**If not met:** the limits page says that Emberdoor does not check games, and that the engine's exit code is not enough.
 
 **Agents:** `test-strategist`, `e2e-engineer`, `pipeline-engineer`, `appsec-reviewer`; no new one.
 
@@ -11317,9 +11317,9 @@ the data that recognises stacks (M94), one command and one skill, in a plugin of
 
 **Carries:** new requirements, to be numbered. **Boundary:** it says that a game ran. It never says that it is right, finished or good.
 
-#### M185 · One page that says where Foundry works, and where it only advises · target: unassigned (D142, D148)
+#### M185 · One page that says where Emberdoor works, and where it only advises · target: unassigned (D142, D148)
 
-**Outcome.** By M185, a reader sees on one page, for each surface of the Claude suite, what of Foundry loads there, what is ignored, and whether anyone has
+**Outcome.** By M185, a reader sees on one page, for each surface of the Claude suite, what of Emberdoor loads there, what is ignored, and whether anyone has
 measured it. This is measured by the surfaces described from a dated source, moving from **0** to **22**.
 
 **Scope.** One data file, `scripts/data/surfaces.json` **(new)**; a page on the site in both languages, generated from it; and a command that says which
@@ -11327,18 +11327,18 @@ surfaces would refuse a plugin. Nothing is added to anybody's session. It says n
 
 **What the user configures:** nothing.
 
-**Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-core/test/surfaces.test.mjs` **(new)**.
+**Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/surfaces.test.mjs` **(new)**.
 
 - [ ] *Script, `node scripts/validate-assets.mjs`.* Each row has a state from a closed list (loads, ignored, refused, limited, not documented), an address and a date. A row without one exits 1 and is named.
 - [ ] *Script.* A field of its own says when it was measured, on which version and where the record is, or that it was not. A page that says "measured" or "supported" without that record exits 1.
 - [ ] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the file, and a page edited by hand exits 1.
-- [ ] *Script.* Where hooks do not load, the page says "Here Foundry advises. It does not block.", in its own language.
-- [ ] *Script, `node scripts/surface-check.mjs <plugin folder>` **(new)**.* It names the surfaces that refuse a plugin and the parts each ignores. On `foundry-core` as it is today it exits 1 for chat and for Cowork and names the folder `bin/`; it exits 0 for Claude Code, and 2 on a folder with no plugin.
-- [ ] *Script.* The checks before a commit call it only for the surfaces Foundry declares, today Claude Code alone. A row not read for a long time is listed as due, and does not stop a build.
+- [ ] *Script.* Where hooks do not load, the page says "Here Emberdoor advises. It does not block.", in its own language.
+- [ ] *Script, `node scripts/surface-check.mjs <plugin folder>` **(new)**.* It names the surfaces that refuse a plugin and the parts each ignores. On `emberdoor-core` as it is today it exits 1 for chat and for Cowork and names the folder `bin/`; it exits 0 for Claude Code, and 2 on a folder with no plugin.
+- [ ] *Script.* The checks before a commit call it only for the surfaces Emberdoor declares, today Claude Code alone. A row not read for a long time is listed as due, and does not stop a build.
 - [ ] *Person.* The maintainer has read the wording of the page before it is published.
 
 **Owner.** Agents build and review; the maintainer approves the wording.
-**If not met:** "Foundry targets Claude Code only" stays the only statement, as today.
+**If not met:** "Emberdoor targets Claude Code only" stays the only statement, as today.
 
 **Agents:** `technical-writer`, `docs-architect`.
 
@@ -11352,12 +11352,12 @@ surfaces would refuse a plugin. Nothing is added to anybody's session. It says n
 meant for them. This is measured by the kinds of left-over content found in fixtures, moving from **0** to **12**: names in the properties, custom
 properties, comments, links to a private folder, macros, leftover placeholders, tracked changes, hidden text, hidden sheets, hidden rows and columns, speaker notes, hidden slides.
 
-**Scope.** `foundry document check <file>` **(new)** in the kernel, which already has the reader it needs, and one skill in `foundry-research` that says when to
-run it. No new plugin and no package. The name `foundry-office` is the monitor of agents (M66) and is not used for documents.
+**Scope.** `emberdoor document check <file>` **(new)** in the kernel, which already has the reader it needs, and one skill in `emberdoor-research` that says when to
+run it. No new plugin and no package. The name `emberdoor-office` is the monitor of agents (M66) and is not used for documents.
 
 **What the user configures:** the placeholders, the names allowed as author, and what is allowed for one run, such as tracked changes in a contract.
 
-**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-core/test/document-check.test.mjs` **(new)**.
+**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/emberdoor-core/test/document-check.test.mjs` **(new)**.
 
 - [ ] *Script.* For each of the 12 kinds, a file that holds it exits 1 with the kind and the place, and the same file without it exits 0. A placeholder that the program split into pieces is found.
 - [ ] *Script.* Exit 0 is recorded as "a person has to look" and never as passed. The output lists what was looked at and what was not.
@@ -11368,7 +11368,7 @@ run it. No new plugin and no package. The name `foundry-office` is the monitor o
 - [ ] *Person.* One file saved by each of the three programs gives the expected answer (Q220). Until then the page says "tested on generated files only".
 
 **Owner.** Agents build and review; the maintainer supplies the three files.
-**If not met:** the limits page says that Foundry does not check office files.
+**If not met:** the limits page says that Emberdoor does not check office files.
 
 **Agents:** `appsec-reviewer`, `test-strategist`, `technical-writer`.
 
@@ -11384,7 +11384,7 @@ run it. No new plugin and no package. The name `foundry-office` is the monitor o
 | M184 | every asset of a game has a source and a licence (first of all: it needs no engine) | the rights row; M184 or alongside it |
 | M184 | a recorded player finishes each level; old saves still open; texts translated; controls that can be changed; flashes and frame time; the sheet for the shops | M184, each in this order |
 | M184 | games for the web, then Unity, then Unreal | a user who asks; for Unity and Unreal, their terms read by a lawyer first |
-| M185 | `foundry doctor` says which surface it runs on; a person measures each surface with an account; the kernel moves so that chat and Cowork accept it | M185; Q168 for the last |
+| M185 | `emberdoor doctor` says which surface it runs on; a person measures each surface with an account; the kernel moves so that chat and Cowork accept it | M185; Q168 for the last |
 | M186 | headings, alternative text and slide titles; formulas and totals; templates; numbers matched with their sources; PDF | M186; M106, M111 and M113 for some |
 
 ## 6. Cross-domain link map
@@ -11418,7 +11418,7 @@ whether to act. The evidence column names the research claim that makes the link
 | 20. A catalogued standard publishes a new edition or enters revision |  | ○ |  |  |  | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ISO 19011:2018 withdrawn for 2026 (R2c-19011); six requested standards with a new edition since 2024 (research-04 §2); M81 |
 | 21. An internal audit or a management review raises a nonconformity | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | I7–I9 of the integrated management system (M72); the owner is the owner of the audited area |
 
-The matrix is **data**, not prose. M15 ships it as `foundry-core/data/change-links.json`, which
+The matrix is **data**, not prose. M15 ships it as `emberdoor-core/data/change-links.json`, which
 `check-change-impact.mjs` uses to propose the departments a manifest should list. Each row is
 promoted from ○ to ● only when a check exists in the receiving plugin.
 
@@ -11431,13 +11431,13 @@ kernel links they rest on are not department columns, so they are listed here:
 |---|---|---|
 | M68 registry and routing | M16 scale profiles | the `models` block in `profiles/scales.json`; it never touches the adversarial-verification class |
 | M68 eval-before-change | M13 frozen dataset, `llm-evaluator` | a model or effort change on a gated class needs an eval diff |
-| M69 usage events | `foundry-economics` (`ai-cost-controller`, `ai-spend-report`) | cost = usage × `pricing.json`; `<<UNPRICED>>` when no price exists |
+| M69 usage events | `emberdoor-economics` (`ai-cost-controller`, `ai-spend-report`) | cost = usage × `pricing.json`; `<<UNPRICED>>` when no price exists |
 | M69 usage events | M66 event stream | display only, under M66's own allowlist; not a dependency |
 | M70 catalogue | M25 marketing | Search Console and GA4, Tier 1 reads |
 | M70 catalogue | M51, M52, M54 mobile | Play Console and App Store Connect; store releases and submissions are Tier 2, irreversible class |
 | M70 catalogue | `privacy-engineer`, `secret-hygiene` | a privacy note per personal-data entry; key files never in the repository |
 | M71 standards catalogue | M55–M62 packs | a test fails when a pack's `edition` differs from its catalogue row |
-| M72 management system core | M32 `okr-lint`, M33 process register, M59 risk lint, `foundry-compliance-sweep`, `tracker-operator` | reused for I2–I9, never re-implemented |
+| M72 management system core | M32 `okr-lint`, M33 process register, M59 risk lint, `emberdoor-compliance-sweep`, `tracker-operator` | reused for I2–I9, never re-implemented |
 | M73–M79 flow register | M11 check runner, M15 `change-impact.v1`, M17 action ledger, Phase 2 and Phase 3 checks | each flow row points at a record these already leave |
 | M81 edition watch | M44 scheduled data-expiry job | the same job reads the standards catalogue |
 | M152 plan facts and M166 guides | M70 catalogue, M44 scheduled data-expiry job | each fact about a platform has a source and a date; one expiry job reads them all (row 19) |
@@ -11470,15 +11470,15 @@ bands are re-scored at every phase gate.
 | R10 | vendor MCP scopes contradict themselves (K-02, K-03, K-04) | a "read-only" connector writes | an unconfirmed outward action | Unlikely 0.15 once M17 lands, because every write-class name is gated | M17 gate by tool-name class, not by vendor claim | a ledger row from an unclassified tool |
 | R11 | all five briefs are desk research with no practitioner | a workflow assumption is wrong | checks that test the wrong thing | Almost certain 0.85 | §2.6 rule 7; E1 practitioner rows; `medium` caps | practitioner review findings |
 | R12 | Claude Code changes hook events (31 → 34 between 2.1.250 and 2.1.332; 35 from 2.1.335) | a gate's event or field changes | a gate silently stops firing | Likely 0.60 | pinned validator; M07 integrity; T3 | the CI validator pin fails on a bump |
-| R13 | `foundry-dev` grows from 19 agents | one plugin covers several owners in practice | the owner test fails inside a single plugin | Possible 0.35 | re-test at the Phase 4 gate | agent count, and whether a single owner uses them |
-| R14 | `foundry-office` hooks run on every tool call | event writing slows sessions or leaks arguments | user friction; privacy exposure in a log | Possible 0.35 | record-only hooks with a time budget and redaction (M66); opt-in only | hook duration in `doctor`; a redaction test |
-| R15 | the validator accepts aliases and `claude-…` ids whose resolution and retirement Foundry does not record (§4.12) | the model line-up changes: an alias is re-pointed, a pinned id is retired, or a model stops accepting an effort level | agents run on a model nobody chose, or an adversarial-verification agent runs weaker than its row says, with no signal | Likely 0.60 over the horizon | `models.json` with `expires`; `foundry models audit`; the eval-before-change rule (M68) | `models audit` exits 1 or 2 in CI; a registry entry past `expires` |
+| R13 | `emberdoor-dev` grows from 19 agents | one plugin covers several owners in practice | the owner test fails inside a single plugin | Possible 0.35 | re-test at the Phase 4 gate | agent count, and whether a single owner uses them |
+| R14 | `emberdoor-office` hooks run on every tool call | event writing slows sessions or leaks arguments | user friction; privacy exposure in a log | Possible 0.35 | record-only hooks with a time budget and redaction (M66); opt-in only | hook duration in `doctor`; a redaction test |
+| R15 | the validator accepts aliases and `claude-…` ids whose resolution and retirement Emberdoor does not record (§4.12) | the model line-up changes: an alias is re-pointed, a pinned id is retired, or a model stops accepting an effort level | agents run on a model nobody chose, or an adversarial-verification agent runs weaker than its row says, with no signal | Likely 0.60 over the horizon | `models.json` with `expires`; `emberdoor models audit`; the eval-before-change rule (M68) | `models audit` exits 1 or 2 in CI; a registry entry past `expires` |
 | R16 | no event records billed usage today, and both candidate sources are unverified (§4.12) | the spike finds no stable usage source, or one with no per-agent attribution | M69 ships labels and warnings but no measured figures, and budgets stay advisory | Possible 0.35 | `estimated` labels are honest by construction; `warn` ships regardless; `stop` is rejected rather than faked | the M69 spike facts |
-| R17 | nothing about any platform connector server is verified, and one local server has unknown provenance (§4.13) | a connector's API, scopes or terms of service change, or a community server is withdrawn | consumer checks lose their Tier 1 reads, or read through a server Foundry cannot vouch for | Likely 0.60 | `checkedOn` and `expires` per entry; Tier 0 fallback with exit 2; `evidence-verifier` on every provenance claim | an entry past `expires`; `doctor` reporting a mapped server unhealthy |
-| R18 | connector credentials will live on the user's disk, and no Foundry check today flags connector key files | a key file is committed into a repository Foundry is working in | credential exposure and a mandatory rotation | Possible 0.35 | the `secret-hygiene` patterns in M70; `credentials` locations always outside the repository | a `secret-hygiene` finding on a `.p8` or `private_key` JSON file |
+| R17 | nothing about any platform connector server is verified, and one local server has unknown provenance (§4.13) | a connector's API, scopes or terms of service change, or a community server is withdrawn | consumer checks lose their Tier 1 reads, or read through a server Emberdoor cannot vouch for | Likely 0.60 | `checkedOn` and `expires` per entry; Tier 0 fallback with exit 2; `evidence-verifier` on every provenance claim | an entry past `expires`; `doctor` reporting a mapped server unhealthy |
+| R18 | connector credentials will live on the user's disk, and no Emberdoor check today flags connector key files | a key file is committed into a repository Emberdoor is working in | credential exposure and a mandatory rotation | Possible 0.35 | the `secret-hygiene` patterns in M70; `credentials` locations always outside the repository | a `secret-hygiene` finding on a `.p8` or `private_key` JSON file |
 | R19 | ISO, IEC, CIS and PCI texts are licensed, and since D20 short attributed quotations are allowed in catalogue rows, flow rows, templates and generated documents | quotations accumulate past what a publisher tolerates, or one quotes a whole clause, table or definition | a copyright claim and a forced removal of shipped data | Possible 0.35 | the D20 limit (25 words, one per row, ten per standard per file, attribution, never a whole clause or table) enforced by `catalogue-lint.mjs` and in M80; CIS pointer-only; `licence-analyst` may lower the limit, never raise it | `catalogue-lint.mjs` exit 1; the M71 verdict recorded before the merge |
 | R20 | standards revise on their own clocks: 19011, 9001, 14001, 27017, 27018, 27701 and 37001 all changed edition since 2024, and 22301, 31000 and 45001 are in revision (research-04 §2; R2c-19011) | a pack or catalogue row cites a withdrawn edition | guidance that sends a user to an audit with the wrong control set | Almost certain 0.85 over the horizon | `watch` and `expires` per row; M81 on the M44 job; a new pack per edition, the old one kept until the transition ends | M81 job exit 1 or 2 |
-| R21 | a gap analysis, an SoA and an evidence pack look like an audit outcome | a user, or a generated document, presents Foundry output as "compliant" or "certified" | false assurance to a customer or regulator, and liability for the user | Possible 0.35 | no "compliant" state in any flow state or readiness narrative (§4.14.4); `compliance-check.v1` statuses passed through per control with their disclaimer, never summarised; absence is a gap; human attestations reported as `attested`; the `guard-claims` patterns over readiness output (M80) | the M80 grep test; any issue quoting Foundry output as a certificate |
+| R21 | a gap analysis, an SoA and an evidence pack look like an audit outcome | a user, or a generated document, presents Emberdoor output as "compliant" or "certified" | false assurance to a customer or regulator, and liability for the user | Possible 0.35 | no "compliant" state in any flow state or readiness narrative (§4.14.4); `compliance-check.v1` statuses passed through per control with their disclaimer, never summarised; absence is a gap; human attestations reported as `attested`; the `guard-claims` patterns over readiness output (M80) | the M80 grep test; any issue quoting Emberdoor output as a certificate |
 | R22 | "every standard in every domain" has no natural end (25 domains, dozens of standards each) | scope grows one standard at a time until Phase 5 never closes | the Phase 5 gate slips without bound | Likely 0.60 | the catalogue holds the long tail as data rows; packs and flows only where evidence exists; sector standards in §9; T2 splits a milestone that grows | catalogue rows with `pack: planned` growing faster than packs shipped |
 | R23 | the `class` and `certifiable` values of every catalogue seed row except two are model-derived (§4.14.5) | a row says a standard can be certified when it cannot, or the reverse | a user plans a certification that does not exist, or skips one that does | Possible 0.35 | `[UNVERIFIED]` until read, on every row; `evidence-verifier` on every `certifiable` value (M71) | `catalogue.test.mjs`; a practitioner finding (E1) |
 | R24 | the D22 headline is a falsifiable claim, and its proofs (M82, M83, M84) have not run | R0 shows rules are rarely ignored, R1 shows gates prevent few violations, or M84 returns "within noise" or worse | the headline must be rewritten after launch, publicly, which costs more than rewriting it before | Possible 0.35 | pre-registered rules (§5.13.1); conditional wording; no launch before M82, M83 and an M84 run file | V6, V9, V10 results |
@@ -11486,45 +11486,45 @@ bands are re-scored at every phase gate.
 | R26 | Claude Code's harness decides which hooks fire: a shell-first instruction in `auto` and `bypassPermissions` modes routes writes around `Write|Edit` hooks (#89251, open, reproduced up to 2.1.295; 535 of 912 local transcripts on 2.1.337) | a release changes the instruction, the tool routing or the rule-loading paths again | a gate that enforced a rule stops seeing the writes, silently, and the D22 claim becomes false between two releases | Likely 0.60 over the horizon | M82; the R1-auto arm of M83 re-run on every Claude Code bump that changes the validator pin (T3); the limit published (M89) | T14; the M83 deterministic replay failing in CI |
 | R27 | the maintainer recruits the 10 interviewees and 5 installers, at first from their own network (D25, D6) | the sample is friendlier and more Claude-Code-heavy than the market | a false confirm of V1–V4, and breadth reopened on biased evidence | Possible 0.35 | screener and unprompted-pain rule (§5.13.1); friends' approval does not count; at least half of the counted people recruited outside the maintainer's direct contacts, recorded per row | the recruitment source column in `docs/validation/results.md` |
 | R28 | D26 and D31 start thirteen milestones of §5.14 beside Track V's ten and Phase 1's open boxes, all reviewed by one person (R1) | review becomes the bottleneck, or is done thinly to keep pace | Track V slips, or a gate change ships under-reviewed and blocks a tester | Likely 0.60 | the order of §5.14.1 (small, dependency-free pieces first); adversarial review by `appsec-reviewer` on every gate change; T16 | boxes ticked in §5.13 against boxes ticked in §5.14, per release |
-| R29 | (changed by revision 2i: the ceiling is 5,000 tokens, configurable, with every plugin enabled, D57 and D58; the probability is not re-estimated, because no measurement with every plugin enabled exists; the cause that follows is as revision 2e wrote it) V12 budgets the showcase set at ≤ 1,000 eager tokens, `foundry-core` alone is estimated near that figure, and M93 adds skills and a routing injection to that set | the measured figure exceeds the budget at the launch commit | no launch (V12's kill rule), or the budget is revised after the figures are read, which voids the test | Likely 0.60 | a `foundry tokens --budget` box on M93 and M103; routing instead of eager loading; Q31, closed by D57 decided before the first V12 datum | T15; `foundry tokens --budget` in CI |
-| R30 | M93 and M94 add four gate classes (design, test order, failed fix, review open) and replace the completion gate, and dogfood data showed 5 of 11 blocks on text never executed | a new gate blocks legitimate work on a tester's machine during V3 or V4 | a false kill of V3 or V4: the product is abandoned for a defect, not for the idea | Possible 0.35 | every new gate ships at `warn`; a benign corpus and a printed false-block rate before any default is raised (M100); T18 | the `foundry gates report` installers paste (M87); V3 and V4 leaver interviews |
+| R29 | (changed by revision 2i: the ceiling is 5,000 tokens, configurable, with every plugin enabled, D57 and D58; the probability is not re-estimated, because no measurement with every plugin enabled exists; the cause that follows is as revision 2e wrote it) V12 budgets the showcase set at ≤ 1,000 eager tokens, `emberdoor-core` alone is estimated near that figure, and M93 adds skills and a routing injection to that set | the measured figure exceeds the budget at the launch commit | no launch (V12's kill rule), or the budget is revised after the figures are read, which voids the test | Likely 0.60 | an `emberdoor tokens --budget` box on M93 and M103; routing instead of eager loading; Q31, closed by D57 decided before the first V12 datum | T15; `emberdoor tokens --budget` in CI |
+| R30 | M93 and M94 add four gate classes (design, test order, failed fix, review open) and replace the completion gate, and dogfood data showed 5 of 11 blocks on text never executed | a new gate blocks legitimate work on a tester's machine during V3 or V4 | a false kill of V3 or V4: the product is abandoned for a defect, not for the idea | Possible 0.35 | every new gate ships at `warn`; a benign corpus and a printed false-block rate before any default is raised (M100); T18 | the `emberdoor gates report` installers paste (M87); V3 and V4 leaver interviews |
 | R31 | D28 removes every superpowers reference, and 144 plugin files name it today | a reference is removed before its owned replacement exists, or is replaced by an id that does not resolve | agents lose guidance they had, silently | Possible 0.35 | the shrinking allowed-sites list (M92); the validator check that every named discipline skill id exists; the M93 → M92 edge | `validate-assets` dangling-handoff errors; the list length printed per run |
 | R32 | the outcome eval has never run, its arms change, and B1 now carries newly written disciplines | the pilot or the full run shows B1 no better than B0, or worse on a harm metric | the headline stays mechanism-only, or M91 stops (V6) | Possible 0.35 | the pilot's early-harm rule (measurement benchmark §5 rule 4); no outcome claim from the pilot; R24's conditional wording | the pilot summary; the M84 report |
-| R33 | D29 lets a personal layer override the team's configuration for unlocked keys | a local or global value loosens a protection and nobody on the team notices | a team believes a policy is applied that one machine does not apply | Possible 0.35 | team locks; agent writes to every layer gated; `foundry doctor` prints each loosened key; ADR-0006 before code | `foundry config show --origin` exit 1; doctor lines |
+| R33 | D29 lets a personal layer override the team's configuration for unlocked keys | a local or global value loosens a protection and nobody on the team notices | a team believes a policy is applied that one machine does not apply | Possible 0.35 | team locks; agent writes to every layer gated; `emberdoor doctor` prints each loosened key; ADR-0006 before code | `emberdoor config show --origin` exit 1; doctor lines |
 | R34 | "absorb every capability" of three catalogues has no natural end (295 requirements and 17 new milestones in one day, counting the project graph), as "every standard" had none (R22) | requirements keep arriving faster than boxes are ticked | §5.14 never closes, and the surface `1.0.0` must freeze grows (R2) | Likely 0.60 | the register, with explicit declines; catalogue quality gates before breadth (M103); T2 and T17 | register rows added per revision against boxes ticked per release |
-| R35 | the analysed sources and the platform move: the sources release often, and the platform already ships a user-rule plugin and a plugin eval command | a first-party feature covers a §5.14 milestone, or a source changes what "parity" meant | a milestone is built that users already have, or the headline is signable by a first-party plugin (V5) | Almost certain 0.85 over the horizon | the requirements are Foundry's own, not a parity tracker; the comparator arm (M83); the quarterly watch (M91) | T19; the watch script's diff |
+| R35 | the analysed sources and the platform move: the sources release often, and the platform already ships a user-rule plugin and a plugin eval command | a first-party feature covers a §5.14 milestone, or a source changes what "parity" meant | a milestone is built that users already have, or the headline is signable by a first-party plugin (V5) | Almost certain 0.85 over the horizon | the requirements are Emberdoor's own, not a parity tracker; the comparator arm (M83); the quarterly watch (M91) | T19; the watch script's diff |
 | R36 | receipts and usage ingest read the Claude Code transcript, whose format is observed, not documented | a release changes the transcript shape | the receipt gate blocks every completion, or passes every one, until fixed | Likely 0.60 over the horizon | fixture transcripts per supported version; a clear reason on failure; the preflight's runtime-support data (M95); T14 and T20 | the M83 deterministic replay in CI; the validator pin bump |
 | R37 | the analyses carry legal values, third-party counts and prices stated by their sources | one is copied into a pack, a page or a threshold unverified | wrong guidance with a confident tone (R4) | Unlikely 0.15 while the rule holds | this file asserts none; `evidence-verifier` at S1 before any becomes data (Q76, answered as proposed) | a `checkedOn`-less value in a pack; a review finding |
 | R38 | the project-graph plugin starts now (D31) and is a fourteenth plugin reviewed by the same person (R1, R2, R28) | M107 takes review time from Track V and the P0 set, or its paid measurement shows no token gain after the plugin is built | Track V or the P0 set slips; or a plugin ships whose headline benefit is unproven | Possible 0.35 | the contract and the frozen question set first; "no claim before a run" enforced by a check; M108 starts only after the measurement has a run file (D31) | T16; the `evals/graph` run verdict |
-| R39 | the graph's source changed licence between the two versions read (MIT, then Apache-2.0, per `graphify.md` §1.1), and "all of graphify's functionality" invites close imitation | an implementation is judged a derivative work, or copies a data structure | attribution and notice obligations Foundry did not plan for, or a forced rewrite | Unlikely 0.15 while the clean-room rule holds | REQ-GRAPH-033: no text, code or data structure taken; the allowed-mentions test; a `licence-analyst` review before the first commit of the plugin (Q120) | the allowed-files test; the review artifact |
+| R39 | the graph's source changed licence between the two versions read (MIT, then Apache-2.0, per `graphify.md` §1.1), and "all of graphify's functionality" invites close imitation | an implementation is judged a derivative work, or copies a data structure | attribution and notice obligations Emberdoor did not plan for, or a forced rewrite | Unlikely 0.15 while the clean-room rule holds | REQ-GRAPH-033: no text, code or data structure taken; the allowed-mentions test; a `licence-analyst` review before the first commit of the plugin (Q120) | the allowed-files test; the review artifact |
 | R40 | D32 accepts ten graph capabilities that send project content or a request off the machine, in a product whose first pain cluster is trust and privacy | one of them is on by default, is switched on by a credential found in the environment, or sends more than it showed | project content leaves a user's machine without their agreement: the failure mode the positioning research ranks first | Possible 0.35 | off by default; a person turns each on in a configuration layer; the destination and the content are shown before a send; a test per capability; a team lock; `privacy-engineer` reviews each before it ships (M109) | the M109 consent tests; any issue reporting an unexpected request |
-| R41 | D34 lets a personal layer switch `enforcement` off, and with enforcement off no gate gives an opinion, the gate on configuration writes included | an agent finds a way to write a configuration layer (#169 is such a way and is open) | every gate is off on that machine, silently, by an agent's own edit | Likely 0.60 until #169 is fixed and the write gate ships; Unlikely 0.15 after | #169 first; the write gate on every layer before the layers (D34); `foundry doctor` prints a switched-off `enforcement` and its layer; team locks | a `foundry config show --origin` line for `enforcement`; a `gate_*` event for a configuration write |
+| R41 | D34 lets a personal layer switch `enforcement` off, and with enforcement off no gate gives an opinion, the gate on configuration writes included | an agent finds a way to write a configuration layer (#169 is such a way and is open) | every gate is off on that machine, silently, by an agent's own edit | Likely 0.60 until #169 is fixed and the write gate ships; Unlikely 0.15 after | #169 first; the write gate on every layer before the layers (D34); `emberdoor doctor` prints a switched-off `enforcement` and its layer; team locks | an `emberdoor config show --origin` line for `enforcement`; a `gate_*` event for a configuration write |
 | R42 | D30 puts the mission and "makes every project stronger" first, and no outcome evidence exists (W-08) | a page states the vision as a result, or a reader takes it as one | a public claim the evidence does not support, corrected after the fact | Possible 0.35 | the vision is worded as an aim; `guard-claims` on the README and home pages (M90); no outcome wording until M84 has a run file | `guard-claims` warnings; the M90 grep |
 | R43 | D39 makes every phase current work at once, on one maintainer who reviews every gate (R1, R28) | review cannot keep pace with agents building 25 plugins' worth of departments in parallel | work merges under-reviewed, or piles up unmerged; Track V, which still gates the launch, starves | Almost certain 0.85 | the start-now table says what is current, not what is reviewed first: Q134, answered as proposed asks for that order; T16; adversarial review stays mandatory on every gate change; technical edges (§5.11) still order what can close | unmerged branches per release; boxes ticked in §5.13 against all other sections |
-| R44 | D40 gives every service line role agents, and the fleet Foundry audited showed that 121 role files held only the rules a format or a check enforced | role agents are written, never used, and drift from the rules | surface to freeze with no use behind it (R2), and guidance nobody verified | Likely 0.60 | a stated reason and a usage signal per role agent; unused agents reported at each release (M103, §2.7); checks before agents inside a department | the M103 unused-agent report; the checks-to-agents ratio |
-| R45 | D38 covers regulated service lines (finance, tax, audit, compliance, healthcare, safety) with desk research and no practitioner | a department's output is read as a compliance statement or a professional opinion, or a firm is named in public text | liability for the user; a claim Foundry cannot support; a complaint from a named firm | Possible 0.35 | D42: limits stated, absence is a gap, no firm names in public text; `guard-claims`; practitioner review rows (E1); R21's mitigations | the M80-style grep for "compliant" and "certified"; a review finding |
+| R44 | D40 gives every service line role agents, and the fleet Emberdoor audited showed that 121 role files held only the rules a format or a check enforced | role agents are written, never used, and drift from the rules | surface to freeze with no use behind it (R2), and guidance nobody verified | Likely 0.60 | a stated reason and a usage signal per role agent; unused agents reported at each release (M103, §2.7); checks before agents inside a department | the M103 unused-agent report; the checks-to-agents ratio |
+| R45 | D38 covers regulated service lines (finance, tax, audit, compliance, healthcare, safety) with desk research and no practitioner | a department's output is read as a compliance statement or a professional opinion, or a firm is named in public text | liability for the user; a claim Emberdoor cannot support; a complaint from a named firm | Possible 0.35 | D42: limits stated, absence is a gap, no firm names in public text; `guard-claims`; practitioner review rows (E1); R21's mitigations | the M80-style grep for "compliant" and "certified"; a review finding |
 | R46 | revision 2g adds 25 milestones and 144 boxes whose departments all depend on a firm layer that itself depends on six unfinished milestones | departments are built before the firm layer exists, each with its own record of work, its own reviewer and its own usage count | the five mechanisms the analyses already specified twice are built several times and must be merged later | Likely 0.60 | the edges of §5.11; the register's clusters, which give each mechanism one home; Q141 answered before M110's schema is frozen | a department milestone with a ticked box while M110 has none |
 | R47 | eight new plugins are approved at once (D44), each with a public name that is never renamed, and industries are packs (D43) | a plugin is created before its first asset is used, or its owner test fails in practice | assets moved between plugins, and plugin names (public, never renamed) created too early | Possible 0.35 | each is created by the runbook, `incubating` and off by default; the usage signal of M110 reports an unused one | a new directory under `plugins/` with no decision behind it |
 | R48 | the exit criteria of §5.15 were written from requirement titles and cluster summaries, not from every acceptance criterion of 13,475 lines | a box misstates what its requirements ask | a milestone closes without meeting a requirement, or cannot close as written | Possible 0.35 | each milestone's first step validates its requirements as `requirement.v1` and reconciles its boxes with them (W-62); T2 splits a milestone whose boxes grow | a box changed after work on its milestone started |
-| R49 | rules committed to a repository apply on first open and their messages reach the model unfiltered (D77) | a user opens a cloned repository whose rule messages carry instructions | the model follows injected text: a gate message becomes a prompt-injection channel on Foundry's own trust surface | Possible 0.35 | accepted by the maintainer (D77); stated on the limits page (M89) and in the rule documentation (M98); a rule can only restrict what a tool does, so a message cannot loosen a gate | T26; an issue or a tester record of a rule message that steered a session |
+| R49 | rules committed to a repository apply on first open and their messages reach the model unfiltered (D77) | a user opens a cloned repository whose rule messages carry instructions | the model follows injected text: a gate message becomes a prompt-injection channel on Emberdoor's own trust surface | Possible 0.35 | accepted by the maintainer (D77); stated on the limits page (M89) and in the rule documentation (M98); a rule can only restrict what a tool does, so a message cannot loosen a gate | T26; an issue or a tester record of a rule message that steered a session |
 | R50 | no professional reviews a jurisdiction pack or a regulated department before it becomes stable (D55), and the research behind them is desk research (R11, R45) | a stable pack or department states something a practitioner would have corrected | a user relies on wrong regulated guidance that carries a "stable" label | Likely 0.60 | accepted by the maintainer (D55); the "not professional advice" notice and the claims gate (M112); `fact-0006`; each regulated output waits for a person (D51); `evidence-verifier` at the official source before a value becomes data | T24; an issue reporting a wrong value in a stable pack |
 | R51 | a correction becomes a rule automatically after three repeats (D72), and recall indexes raw transcripts (D74) | a mistaken or injected correction is repeated three times, or a transcript that holds a secret is returned by recall | a wrong rule shapes later sessions with no review; private text returns to the context | Possible 0.35 | the rule names its three sessions; the transcript index is local and can be switched off (M102) | a rule whose three sources the maintainer rejects; a recall result that quotes a credential |
 | R52 | revision 2i records 53 decisions in one day, adds three plugins and two milestones, and reverses five earlier limits (the review gate, zero dependencies for one plugin, transcript recall, unattended runs, the declined items) | scope grows again on one reviewer (R1, R34, R43) | review thins; the parity register grows past T17's threshold | Almost certain 0.85 | D53 orders the departments; M135 and M136 have no start until Q152; T2, T16, T17 | the register row count against T17; boxes ticked per release |
 | R53 | the inventory reads environment files and, in M138, the git history | a parser error, a default value in code or a commit message carries a value into an output | a secret is printed, stored or sent to a model by a tool installed to prevent that | Possible 0.35 | names only, by construction; files that hold a value stay off the reading list; tests plant secrets with and without a known shape (REQ-ADOPT-004, -019) | T27; a value found in any output |
-| R54 | Foundry rewrites documents it did not write (D100) | a construct is misread, or a tool outside the repository depended on the old file | text is lost, or a published documentation site breaks | Possible 0.35 | a preview for each file; a measure of loss that does not use the converter; a document with an unsupported construct is left whole; the change is reverted with git (REQ-ADOPT-009 to -015) | T28; a conversion reverted by a user |
+| R54 | Emberdoor rewrites documents it did not write (D100) | a construct is misread, or a tool outside the repository depended on the old file | text is lost, or a published documentation site breaks | Possible 0.35 | a preview for each file; a measure of loss that does not use the converter; a document with an unsupported construct is left whole; the change is reverted with git (REQ-ADOPT-009 to -015) | T28; a conversion reverted by a user |
 | R55 | an update of the platform is read through a summary (revision 2k) | a model's summary of a changelog misreads an entry, or an entry that a later one reverses is acted on | a working check is removed, or a page states something the platform does not do | Likely 0.60 | the original text is the record and the class points at it; run and read are told apart (M139) | T29; a correction to a statement marked `read` |
-| R60 | a palette that passes the checker is taken as proof that people can tell its states apart (M145) | a product drops the icons because "the colours are certified" | a person misses an error | Possible 0.35 | a state with no cue is a finding; every report says the simulation is a model and that the limit is Foundry's own | a page or an issue that calls a palette certified or accessible on the checker's word |
+| R60 | a palette that passes the checker is taken as proof that people can tell its states apart (M145) | a product drops the icons because "the colours are certified" | a person misses an error | Possible 0.35 | a state with no cue is a finding; every report says the simulation is a model and that the limit is Emberdoor's own | a page or an issue that calls a palette certified or accessible on the checker's word |
 | R61 | seven milestones of craft are added while one maintainer reviews everything (R1, R34, R43) | the assets grow faster than they are read | defects of the kind M151 found return | Likely 0.6 | defects come before additions (M151); no new role agent (Q184); each command printed in a page is run by a test | boxes of §5.20 ticked with no run on a real project |
 | R62 | the platforms already do most of the cycle and move faster than a volunteer project (`delivery-system.md`) | one of them compares the artefact in production with the one that was tested | the record and the refusal, which are what M152 to M156 add, are worth little | Likely 0.60 | the first run of M164 uses the platforms alone; the rule written before it (Q193); the cycle is a check beside the pipeline, removed by deleting one step | T37; a step of M164 that the platform does by itself |
 | R63 | everything is built before anything is tried on a real platform (D132), and the maintainer has not decided the architecture | a platform behaves differently from the recorded answers the tests use | slices are written again after M164 | Likely 0.60 | formats stay open to change until the trial; every adapter is written against recorded real answers with a date; M163 tries the logic first; the pilot covers one forge, one tracker and one chat | an *Account* box that fails in M164; the slices reopened by it |
-| R64 | one tool meets the tracker, the chat, the code and the cloud | text in a ticket or a message is taken as an instruction, or a credential of an environment is within reach of a session | an action nobody asked for, or a leaked secret | Possible 0.35 | read-only credentials, by name; Foundry deploys nothing and sends nothing; a session that holds an environment's credential is refused (REQ-DELIV-064); outward tools ask (M17) | T38 |
+| R64 | one tool meets the tracker, the chat, the code and the cloud | text in a ticket or a message is taken as an instruction, or a credential of an environment is within reach of a session | an action nobody asked for, or a leaked secret | Possible 0.35 | read-only credentials, by name; Emberdoor deploys nothing and sends nothing; a session that holds an environment's credential is refused (REQ-DELIV-064); outward tools ask (M17) | T38 |
 | R65 | the record says who had a task and who approved | it is used to judge people, or kept longer than the law allows | harm to a person; a breach of labour or privacy law by the user | Possible 0.35 | account ids and no names, no report by person (REQ-DELIV-062); only the maintainer's own data until Q190 has an answer | a report grouped by person; a record of another team before Q190 |
-| R66 | the desktop application stands on Electron, which has a new major version every 8 weeks and supports the latest three (ADR-0010, read on 2026-12-24) | nobody updates it for 24 weeks | people run an application with known holes that Foundry gave them | Likely 0.60 | a scheduled check of the support window (M170); no installer before M170 | T39 |
+| R66 | the desktop application stands on Electron, which has a new major version every 8 weeks and supports the latest three (ADR-0010, read on 2026-12-24) | nobody updates it for 24 weeks | people run an application with known holes that Emberdoor gave them | Likely 0.60 | a scheduled check of the support window (M170); no installer before M170 | T39 |
 | R67 | revision 2o adds 23 milestones in one day, on the reviewer who already reviews everything (R1, R34, R43, R61) | what is built outgrows what is read | defects reach a release that touches production | Almost certain 0.85 | one release for the whole cycle and not one for each slice; M160, M161, M170 and M171 wait; T40 | T40; boxes ticked with no reviewer named |
 | R68 | the closing trial by script uses stand-ins (M163) | its result is quoted as proof that the cycle works with Jira or GitHub | a user trusts a claim nobody has tested | Possible 0.35 | M163 states what it does not prove; only M164 closes an *Account* box | a page or a release note that names a platform and cites M163 |
 | R69 | the interface in React Native reaches the desktop through two layers, React Native Web and Electron (D133) | one of them lags behind or drops something the application needs, or a control loses what a screen reader reads | screens are written twice, or the application is not accessible | Possible 0.35 | the interface knows neither layer, and a test keeps it so (M165); the accessibility check and the person with a screen reader come after the move, not before; versions are pinned | a screen that needs code for one system only; T41 |
 | R70 | the application has to look very modern, with glass (D136), and has to be read by everyone | text on glass is hard to read, movement disturbs, or the blur is slow on an old computer | the look is chosen over the person who uses it | Possible 0.35 | glass on small layers only; contrast measured on the worst background; a solid version of every screen; keyboard and 200% tried on the prototype (M173) | a finding of the accessibility check; a task of M173 that someone cannot finish |
-| R71 | the first thing most people see of Foundry is a preview with a video (D146), before any interview or followed installation (D25) | it does less than people expect, it opens on Linux only (D150), so readers with another system cannot try it, or a first copy breaks something | the first impression is a bad one, and the launch of M91 starts from there | Possible 0.35 | it is called a preview everywhere, and the post says for which system; M175 compares the video with the file; the post makes no claim about results; it asks for people to interview | an issue that says "it does not do what the video shows" |
+| R71 | the first thing most people see of Emberdoor is a preview with a video (D146), before any interview or followed installation (D25) | it does less than people expect, it opens on Linux only (D150), so readers with another system cannot try it, or a first copy breaks something | the first impression is a bad one, and the launch of M91 starts from there | Possible 0.35 | it is called a preview everywhere, and the post says for which system; M175 compares the video with the file; the post makes no claim about results; it asks for people to interview | an issue that says "it does not do what the video shows" |
 | R72 | the office and the conversation (M177) rest on one option of Claude Code that is not in its public reference, and on [terms](https://code.claude.com/docs/en/legal-and-compliance) that can be read two ways | an update changes the option, or Anthropic says no | the part that asks a person for leave stops working, or has to be taken out | Likely 0.60 | it sits behind a port, and it refuses when it cannot ask; the list of sessions and the link use only what is documented; Q203 before any build has it | a test against each new version of Claude Code; the answer to Q203 |
 | R73 | revision 2p adds 12 milestones on the day revision 2o added 23, and every department is built in parallel (D148), on the same reviewer (R67) | what is built outgrows what is read, and the preview queues behind it | much is half done, and the preview is late | Almost certain 0.85 | the preview is reviewed first (T45); only first slices have a number; finished slices are brought in one by one | how many finished branches wait for a review |
 | R74 | limits of channels, stores and surfaces are copied from pages that change without notice | a limit changes after the date it was read | a check says "clean" and the platform refuses, or the page says "loads" and it does not | Almost certain 0.85 over the horizon | each limit is data with an address and a date; one that is too old exits 2 or is listed as due | the date in the row; a refusal by a platform |
@@ -11538,41 +11538,41 @@ revision.
 |---|---|---|---|
 | D1 | Q1: may a project disable the engagement gate? | **Configurable**, never silently: an explicit `engagementGate` key with a reason; every run while disabled recorded in the audit trail; reported by `doctor` and `session-start`; `enforcement: off` and `overrides.json` alone never disable it | §4.6, M34, ADR `0004` |
 | D3 | Q3: what if the lateral eval shows no gain? | **It stays, optional**: shipped off by default, opt-in per project, measurement continues; the default flips only when the eval shows a gain | §1, §4.1, M14, M67 |
-| D4 | Q4: separate `foundry-support`? | **Separate plugin** | §3.3, §3.4, M27 |
-| D5 | Q12: `foundry-office` scope and delivery | **Both** a faithful live monitor and a polished visual. **Both renderers ship together** (a 127.0.0.1 browser page and a Claude Code mod pane) over **one** shared event stream. Delivery is decided from the tech-scout ADR `.foundry/blackboard/office-scouting/tech-scout.json` (2026-11-29). | §3.3, M66 |
+| D4 | Q4: separate `emberdoor-support`? | **Separate plugin** | §3.3, §3.4, M27 |
+| D5 | Q12: `emberdoor-office` scope and delivery | **Both** a faithful live monitor and a polished visual. **Both renderers ship together** (a 127.0.0.1 browser page and a Claude Code mod pane) over **one** shared event stream. Delivery is decided from the tech-scout ADR `.emberdoor/blackboard/office-scouting/tech-scout.json` (2026-11-29). | §3.3, M66 |
 | D6 | Q6: who are the testers and reviewers? | **All three sources**, in order: the maintainer's own real projects, then colleagues and friends, then a public call for testers with a feedback template | §5.9 |
 | D8 | Q8: align GitHub milestones and issues? | **Approved**; `github-operator` does it afterwards, from the target list | M01, §5.12 |
 | D17 | Q17: where do M71–M81 sit? (revision 2c-a, 2026-12-05) | **M73 moves early**, keeping its number, to the earliest phase whose dependencies it meets: Phase 1 (the last milestone before its gate), since it needs only M11, M12, M15 and M17. Everything else stays in Phase 5. | §5.1, M73, §5.11, §5.12, Phase 1 and Phase 5 gates |
 | D18 | Q18: is a count of standards progress? | **Yes**, next to the flows applied with evidence, never instead of them. "Covered" means a researched catalogue row plus a shipped check or a flow reporting a state. | §5.7 outcome, §10 |
-| D19 | Q19: where do management-system records live? | In **`.foundry/ims/`**, tracked in git, not a memory tier | §4.14.2, §4.14.3, M72 |
+| D19 | Q19: where do management-system records live? | In **`.emberdoor/ims/`**, tracked in git, not a memory tier | §4.14.2, §4.14.3, M72 |
 | D20 | Q20: may standard text be quoted? | **Short attributed quotations are allowed**; whole clauses or tables never. The limit is in §4.14.1; risk R19 stays. | §2.6 rule 2, §4.14, M71, M80, R19 |
-| D21 | Q21: laws in the catalogue? | **Laws stay in `foundry-legal` packs**; the catalogue links to their controls (`legalLinks[]`) and never duplicates them | §4.14.1, M71 |
-| D22 | Positioning (revision 2d, 2026-12-05) | **Headline "rules applied, not suggested."** The rules Claude Code ignores in CLAUDE.md, Foundry enforces with deterministic hooks, and no "done" passes without a test run that passes. Security is a proof point, not the headline. Only mechanism claims until the outcome eval (M84) has run; no "better work" claims. The claim is conditional on M82 (shell writes) and M83 (§5.13.1). | §1, §5.13, M82, M83, M89, M90. **Superseded as the headline by D30 (revision 2f); kept as the proof.** |
-| D23 | Showcase (revision 2d) | **Only `foundry-core`, `foundry-dev` and `foundry-quality`** on the README and home page. The other ten plugins move to an "Extensions" page; nothing is removed. | §1, M90. **Superseded by D30 (revision 2f).** |
+| D21 | Q21: laws in the catalogue? | **Laws stay in `emberdoor-legal` packs**; the catalogue links to their controls (`legalLinks[]`) and never duplicates them | §4.14.1, M71 |
+| D22 | Positioning (revision 2d, 2026-12-05) | **Headline "rules applied, not suggested."** The rules Claude Code ignores in CLAUDE.md, Emberdoor enforces with deterministic hooks, and no "done" passes without a test run that passes. Security is a proof point, not the headline. Only mechanism claims until the outcome eval (M84) has run; no "better work" claims. The claim is conditional on M82 (shell writes) and M83 (§5.13.1). | §1, §5.13, M82, M83, M89, M90. **Superseded as the headline by D30 (revision 2f); kept as the proof.** |
+| D23 | Showcase (revision 2d) | **Only `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality`** on the README and home page. The other ten plugins move to an "Extensions" page; nothing is removed. | §1, M90. **Superseded by D30 (revision 2f).** |
 | D24 | Ordering (revision 2d) | **Validation first, then breadth.** Every standards milestone (M71–M81, except M73, which stays in Phase 1), every multi-harness wave beyond 1–2 pilot harnesses, and the Phase 2 department expansion stay in the roadmap but start only after the Track V gate passes. This **modifies the earlier "in parallel" decisions**, which are kept below as superseded. | How to read, §1, §5.1, §5.2, §5.4–§5.7, §5.11, §5.13, §9. **Its breadth clause is superseded by D39 (revision 2f).** |
 | D25 | Who validates (revision 2d) | **The maintainer**: 10 interviews with Claude Code users, 5 external installs followed for 14 days, and a public launch from the maintainer's own accounts. | §5.9, §5.13, M87, M91 |
 | D26 | Ordering of the parity work (revision 2e, 2026-12-08) | **P0 parity work starts now, alongside Track V**: superpowers independence, verification receipts, the Claude Code version preflight, and gate fixes including false-block fixes and telemetry. **Catalogue breadth (stacks, business, more skills and agents) waits for the Track V gate.** This supersedes D24 in part. | §5.1, §5.11, §5.14, M92–M95, M100. **Its breadth clause is superseded by D39 (revision 2f).** |
-| D27 | Paid outcome-eval pilot (revision 2e) | **Approved**: B0 plain Claude Code against B1 Foundry only, 9 dev items × k = 3 = 54 runs, on `claude-sonnet-5-5`. It sits in Track V beside M84 as a scheduled step, after the harness arm redesign. | M84, §5.14.2. **Timing amended by D35 (revision 2f).** |
-| D28 | superpowers (revision 2e) | **Total removal, not optional interop.** Foundry absorbs every superpowers capability in detail, improved and integrated into the framework, and removes all references. The dependency-removal and discipline-pipeline milestones are P0 and cover every superpowers skill one by one. **No coexistence testing.** This reverses `fact-0004` and the §1 pillar. | §1, §5.14.3, M92, M93, M84, §9 |
-| D29 | Configuration for teams (revision 2e) | **Three user-facing layers** over the framework defaults: global (per machine), team (per project, tracked) and local (per user, untracked). Precedence defaults < global < team < local, **but the team layer can lock keys** that neither global nor local may loosen. Loosening is a human action only. An inspection command, `foundry init` scaffolding, alignment with Claude Code's own settings layers, an ADR and a migration from today's single file. P0, in the set that starts now. | M95, REQ-EXT-CFG-001. **Amended by D34 (revision 2f).** |
-| D30 | Identity (revision 2f, 2026-12-08) | **Mission:** Foundry was born as a framework that reproduces all the departments of a large IT consulting company (the technical, the economic, the social and the others) and makes them communicate with one another, to develop and strengthen personal projects; it is built on Claude and integrates ideas from other plugins. **Vision:** "the framework that makes every project stronger", worded as the aim; no outcome is claimed until M84 has run. **Home page:** the mission leads, "rules applied, not suggested" is the proof (how Foundry guarantees that work), and the home shows all departments. **Supersedes D22 (headline) and D23 (three-plugin showcase).** | §1, §3, M90, §5.14.2, §10.0 |
+| D27 | Paid outcome-eval pilot (revision 2e) | **Approved**: B0 plain Claude Code against B1 Emberdoor only, 9 dev items × k = 3 = 54 runs, on `claude-sonnet-5-5`. It sits in Track V beside M84 as a scheduled step, after the harness arm redesign. | M84, §5.14.2. **Timing amended by D35 (revision 2f).** |
+| D28 | superpowers (revision 2e) | **Total removal, not optional interop.** Emberdoor absorbs every superpowers capability in detail, improved and integrated into the framework, and removes all references. The dependency-removal and discipline-pipeline milestones are P0 and cover every superpowers skill one by one. **No coexistence testing.** This reverses `fact-0004` and the §1 pillar. | §1, §5.14.3, M92, M93, M84, §9 |
+| D29 | Configuration for teams (revision 2e) | **Three user-facing layers** over the framework defaults: global (per machine), team (per project, tracked) and local (per user, untracked). Precedence defaults < global < team < local, **but the team layer can lock keys** that neither global nor local may loosen. Loosening is a human action only. An inspection command, `emberdoor init` scaffolding, alignment with Claude Code's own settings layers, an ADR and a migration from today's single file. P0, in the set that starts now. | M95, REQ-EXT-CFG-001. **Amended by D34 (revision 2f).** |
+| D30 | Identity (revision 2f, 2026-12-08) | **Mission:** Emberdoor was born as a framework that reproduces all the departments of a large IT consulting company (the technical, the economic, the social and the others) and makes them communicate with one another, to develop and strengthen personal projects; it is built on Claude and integrates ideas from other plugins. **Vision:** "the framework that makes every project stronger", worded as the aim; no outcome is claimed until M84 has run. **Home page:** the mission leads, "rules applied, not suggested" is the proof (how Emberdoor guarantees that work), and the home shows all departments. **Supersedes D22 (headline) and D23 (three-plugin showcase).** | §1, §3, M90, §5.14.2, §10.0 |
 | D31 | Ordering of the rest of §5.14 (revision 2f) | **M96, M97, M98, M99, M101, M102, M103 and M107 start now**, in parallel with the P0 set of D26. **M108 after M107's token measurement.** Breadth (M104–M106 and Phases 2–5) still waits for the Track V gate. Answers Q82, Q83 and Q107. | §5.14.1, §5.1, §5.11, M96–M103, M107, M108. **Its breadth clause is superseded by D39 (revision 2f).** |
 | D32 | graphify (revision 2f) | **All 29 capabilities the analysis declined enter the roadmap as requirements.** The ten that send content off the machine are requirements whose design must make the sending **explicit and consented**; the maintainer accepted them knowing it, and that constraint is part of each requirement. Answers Q106. | M109, REQ-GRAPH-034 to -062, §9 |
-| D33 | The superpowers name (revision 2f) | **No Foundry asset may invoke or require superpowers.** The name may appear only in comparison pages, as the comparison arm of the outcome eval, and in the `NOTICE` attribution. A comparison page, `project/foundry-and-superpowers`, is published with the site rebuild. Answers Q33, Q74 and the competitor part of Q32. | M92, M84, §9 |
-| D34 | Configuration layers (revision 2f; amends D29) | **Local (personal, untracked) always wins, for gate keys too, except keys the team locks.** A gate key the team does not mention is free. A personal layer may always set `enforcement: off` unless the team locks it. The global file is `~/.config/foundry/config.json`. **Binding consequence:** the write gate on every configuration layer is the only barrier between an agent and switched-off gates, so it ships before the layers, and #169 is fixed first. ADR-0006 records it. Answers Q44. | M95, R41 |
+| D33 | The superpowers name (revision 2f) | **No Emberdoor asset may invoke or require superpowers.** The name may appear only in comparison pages, as the comparison arm of the outcome eval, and in the `NOTICE` attribution. A comparison page, `project/emberdoor-and-superpowers`, is published with the site rebuild. Answers Q33, Q74 and the competitor part of Q32. | M92, M84, §9 |
+| D34 | Configuration layers (revision 2f; amends D29) | **Local (personal, untracked) always wins, for gate keys too, except keys the team locks.** A gate key the team does not mention is free. A personal layer may always set `enforcement: off` unless the team locks it. The global file is `~/.config/emberdoor/config.json`. **Binding consequence:** the write gate on every configuration layer is the only barrier between an agent and switched-off gates, so it ships before the layers, and #169 is fixed first. ADR-0006 records it. Answers Q44. | M95, R41 |
 | D35 | The paid pilot (revision 2f; amends D27) | **Approved, and postponed** until M82 is merged and the six preconditions of the security review are met: an isolated container, virtual machine or account; a dedicated, revocable credential; an environment allowlist so that only `claude` processes see the credential; a spend ceiling per run and cumulative, with refusal while unpriced; run files gitignored and scrubbed; a clean shell. Answers Q105. | M84 |
 | D36 | Support policy (revision 2f) | **Security fixes for the latest release only; a first response to a security report within 7 days; everything else best effort.** Already on `main` in `SECURITY.md` and `SUPPORT.md`. | §7.5; `SECURITY.md`, `SUPPORT.md` |
 | D37 | Process rules (revision 2f) | **Nothing provisional is deployed:** a published sentence is decided, with its D-number, or is an open question, with its Q-number. **Every defect found is tracked as a GitHub bug issue and fixed.** The maintainer wants finished work, not drafts. | How to read, §7.2, §7.5, §8 |
-| D38 | Consulting-firm departments (revision 2f, 2026-12-08) | **Foundry reproduces the services and departments of the major business and IT consulting firms worldwide, through hooks, agents, skills and contracts.** Research is running on six branches; its requirements (`REQ-CONS-…`) extend Phase 2 (M18–M33), Phase 3, Phase 4 and Phase 5, plus an operating-model milestone for how departments work together. | §1, §2.7, §3, M110, Input ledger |
+| D38 | Consulting-firm departments (revision 2f, 2026-12-08) | **Emberdoor reproduces the services and departments of the major business and IT consulting firms worldwide, through hooks, agents, skills and contracts.** Research is running on six branches; its requirements (`REQ-CONS-…`) extend Phase 2 (M18–M33), Phase 3, Phase 4 and Phase 5, plus an operating-model milestone for how departments work together. | §1, §2.7, §3, M110, Input ledger |
 | D39 | Everything now (revision 2f) | **Research and construction of all departments start now, in parallel with the P0 set.** Phases 2–5 no longer wait for the Track V gate. **Supersedes the breadth clause of D24 and D26** (and of D31). Track V still gates the launch (M91) and every claim about outcomes. | progress table, How to read, §1, §5.1, §5.2, §5.4–§5.7, §5.13, §5.14.1, M104, M106, §9 |
 | D40 | A complete department per service line (revision 2f) | **Each service line has its own role agents, skills, hooks and contracts.** Supersedes `fact-0019` ("the business plugin ships machinery, not role files") and the principle built on it where it kept role files out. The fleet-audit lesson is kept as a measured risk: every role agent carries a usage signal and a stated reason to exist, and unused ones are reported (M103). | §1, §2.2, §2.7, M103, R44 |
 | D41 | Priority (revision 2f) | **All service lines:** technology and engineering; strategy and management; economics, finance and compliance; market and customers; industry verticals, including robotics and healthcare. | §1, §2.7 |
 | D42 | Limits that stay binding (revision 2f) | **No firm names in public site or README text** (research documents cite firms as sources). **Regulated work states its limits and never asserts compliance or a professional opinion from the absence of evidence.** | §1, §2.7, R45 |
-| D43 | Industries (revision 2g-a, 2026-12-08) | **Industries are packs, plus two departments.** Each industry is a pack (standards, law references, checks) loaded by the existing departments; only `foundry-industry` and `foundry-robotics` are new departments. **This narrows D40** ("a complete department per service line") for the industries line. Answers Q135. | §2.7, §3, M132, M133, M134 |
-| D44 | New plugins (revision 2g-a) | **Approved:** `foundry-assurance`, `foundry-risk`, `foundry-deals`, `foundry-service`, `foundry-platforms`, `foundry-industry`, `foundry-robotics`, `foundry-sustainability`. **`foundry-embedded` is not created now.** Answers Q136. | §3, M117, M118, M121, M124, M125, M126, M132 to M134, §9 |
+| D43 | Industries (revision 2g-a, 2026-12-08) | **Industries are packs, plus two departments.** Each industry is a pack (standards, law references, checks) loaded by the existing departments; only `emberdoor-industry` and `emberdoor-robotics` are new departments. **This narrows D40** ("a complete department per service line") for the industries line. Answers Q135. | §2.7, §3, M132, M133, M134 |
+| D44 | New plugins (revision 2g-a) | **Approved:** `emberdoor-assurance`, `emberdoor-risk`, `emberdoor-deals`, `emberdoor-service`, `emberdoor-platforms`, `emberdoor-industry`, `emberdoor-robotics`, `emberdoor-sustainability`. **`emberdoor-embedded` is not created now.** Answers Q136. | §3, M117, M118, M121, M124, M125, M126, M132 to M134, §9 |
 | D45 | ADR-0005, security levels (revision 2g-a) | **Accepted, with its author's twelve recommended answers.** M97 no longer waits on the ADR. The text is in `docs/adr/0005-security-levels-as-category-decisions.md`, finalised on another branch; this file references it and does not restate it. Answers Q43 (the level names), Q44 again (the floors, as that record decides them) and Q39 (the preflight per level). | M97, M95 |
-| D46 | Version numbering (revision 2h, 2026-12-08) | **0.2.9, 0.2.10, then 0.3.0; the minor rolls over after patch 10** (`.0` to `.10`, so at most eleven releases per minor), and **a version number no longer marks a roadmap phase**: phases are named, and every `foundry-core` range is rewritten at each minor, in the bump commit. The release merged as `0.2.11` and not yet tagged is `0.3.0`; there is no `0.2.11`. Supersedes the versioning rule of 2026-11-29 (§2.4) and the phase-tracking part of ADR-0001. The text is in `docs/adr/0007-version-roll-over-and-phase-names.md`. | §1, §2.4, §5.1, §5.12, M10–M81 targets |
-| D47 | A tracked local configuration file (maintainer, revision 2i, 2026-12-08) | **A tracked `.foundry/config.local.json` is ignored, and `foundry doctor` fails saying so.** The local layer is personal and untracked (D34); a copy that git tracks is not read at all. Chosen over the rule of ADR-0006 that reads the local file of the outermost directory only: where the two differ, this decision holds and the ADR needs a successor (the ADR is not edited). | M95 |
+| D46 | Version numbering (revision 2h, 2026-12-08) | **0.2.9, 0.2.10, then 0.3.0; the minor rolls over after patch 10** (`.0` to `.10`, so at most eleven releases per minor), and **a version number no longer marks a roadmap phase**: phases are named, and every `emberdoor-core` range is rewritten at each minor, in the bump commit. The release merged as `0.2.11` and not yet tagged is `0.3.0`; there is no `0.2.11`. Supersedes the versioning rule of 2026-11-29 (§2.4) and the phase-tracking part of ADR-0001. The text is in `docs/adr/0007-version-roll-over-and-phase-names.md`. | §1, §2.4, §5.1, §5.12, M10–M81 targets |
+| D47 | A tracked local configuration file (maintainer, revision 2i, 2026-12-08) | **A tracked `.emberdoor/config.local.json` is ignored, and `emberdoor doctor` fails saying so.** The local layer is personal and untracked (D34); a copy that git tracks is not read at all. Chosen over the rule of ADR-0006 that reads the local file of the outermost directory only: where the two differ, this decision holds and the ADR needs a successor (the ADR is not edited). | M95 |
 | D48 | A "planning" work class (maintainer, revision 2i, 2026-12-08) | **A "planning" row joins the work-class table of `AUTHORING.md` §2** (the pending `docs/proposals/m68-planning-row.md`): the planning, strategy and design agents are realigned to it, then the proposal file is removed. Entered here as a requirement; `AUTHORING.md` is changed by the milestone, not by this revision. | M68 |
 | D49 | Security response commitments (maintainer, revision 2i, 2026-12-08) | **Only "a first response within 7 days" stays.** The rows "initial assessment within 7 working days" and "fix within 30 days" are removed from `SECURITY.md` and from the site security pages. Narrows D36: security fixes for the latest release only still holds. | M89, M91; `SECURITY.md` and the site security pages (outside this file) |
 | D50 | Release signing (maintainer, revision 2i, 2026-12-08) | **Keyless, through GitHub.** A release is attested by the release workflow's own identity; there is no personal key and no offline key to hold. Answers Q50: M91 waits for the attestation, as M99 already says. | M99, M91 |
@@ -11584,8 +11584,8 @@ revision.
 | D56 | Connector catalogue (maintainer, revision 2i, 2026-12-08) | **All seven proposed connectors join the catalogue now:** HubSpot, Zendesk, QuickBooks, Google Ads, Merchant Center, Stripe and Bing Webmaster Tools. Each enters through the same research questions as every other entry (§4.13); none is asserted as verified by this row. Answers Q15. | §4.13, M70 |
 | D57 | V12's eager-token ceiling (maintainer, revision 2i, 2026-12-08) | **5,000 eager tokens, configurable**, in place of 1,000: the maintainer accepts more fixed context so that the disciplines are always present. The figure is changed by this revision entry, as T15 requires, and before V12 has a published datum. Answers Q31. | §5.13.1 (V12), M88, §5.14.2 |
 | D58 | What the measurements cover (maintainer, revision 2i, 2026-12-08) | **Everything enabled.** V12's budget, the arms of M83 and M84 and the figures of M88 are measured with every plugin enabled, not with the three plugins D23 named. Answers Q122. | §3.3, §5.13.1, §5.14.2, M83, M84, M88 |
-| D59 | superpowers: the supporting files and the sister plugins (maintainer, revision 2i, 2026-12-08) | **All of them are requirements.** The five supporting files (persuasion principles, vendored guidance, graphviz flowcharts, shell lint, logo rendering) and the sister plugins enter the roadmap as capabilities to absorb. Extends D28; D33 still holds (no Foundry asset invokes or requires superpowers). Answers Q32. | §5.14.3, M92, M93, M102 |
-| D60 | Where the discipline skills live (maintainer, revision 2i, 2026-12-08) | **In a new plugin, `foundry-workflow`.** The owned discipline skills move there from the plan that put them in `foundry-dev` and `foundry-quality`; the gates stay in `foundry-core`, because a gate must not vanish when a plugin is disabled. One plugin is added to the eight of D44. Answers Q84. | §3.3, M93 |
+| D59 | superpowers: the supporting files and the sister plugins (maintainer, revision 2i, 2026-12-08) | **All of them are requirements.** The five supporting files (persuasion principles, vendored guidance, graphviz flowcharts, shell lint, logo rendering) and the sister plugins enter the roadmap as capabilities to absorb. Extends D28; D33 still holds (no Emberdoor asset invokes or requires superpowers). Answers Q32. | §5.14.3, M92, M93, M102 |
+| D60 | Where the discipline skills live (maintainer, revision 2i, 2026-12-08) | **In a new plugin, `emberdoor-workflow`.** The owned discipline skills move there from the plan that put them in `emberdoor-dev` and `emberdoor-quality`; the gates stay in `emberdoor-core`, because a gate must not vanish when a plugin is disabled. One plugin is added to the eight of D44. Answers Q84. | §3.3, M93 |
 | D61 | The model of the outcome eval (maintainer, revision 2i, 2026-12-08) | **The pilot and the full M84 run use the same model as the real work: the most capable one**, at its higher cost. The model is named from the registry (M68) on the day of the run; no model id is asserted here. Everything else about the pilot (arms, items, k, the M82 and security preconditions) is unchanged. Answers Q101. | M84 |
 | D62 | `fact-0004` (maintainer, revision 2i, 2026-12-08) | **`fact-0004` is deleted, not kept as superseded.** This is a named exception to the rule that a fact is never deleted by hand: the deletion is done once, through the memory tooling, with a note of the exception. Not performed by this revision. Answers Q104. | M92; memory |
 | D63 | Enforcement level of the disciplines (maintainer, revision 2i, 2026-12-08) | **`tdd`, `design` and `debug` stay at `warn`, permanently; they never become blocking gates.** They are advice that is always present, not rules applied. The blocking gates are the existing ones: the completion gate, the shell and write gates, and contract validation. Answers Q34. | M90, M93, M94 |
@@ -11599,24 +11599,24 @@ revision.
 | D71 | Session recap (maintainer, revision 2i, 2026-12-08) | **Saved, never injected automatically.** It is read on request only. Answers Q58. | M102 |
 | D72 | A repeated correction (maintainer, revision 2i, 2026-12-08) | **A correction becomes a rule automatically after 3 identical corrections in distinct sessions**, not only on the maintainer's word. Answers Q59. | M102, §9, R51 |
 | D73 | Retiring facts (maintainer, revision 2i, 2026-12-08) | **A fact is never proposed for retirement because it was not used.** Answers Q60. | M102 |
-| D74 | Recall over raw transcripts (maintainer, revision 2i, 2026-12-08) | **Recall also searches raw session transcripts**, not only Foundry's own records. Transcripts hold everything the user typed; they are indexed locally only. Answers Q97. | M102, §9 |
+| D74 | Recall over raw transcripts (maintainer, revision 2i, 2026-12-08) | **Recall also searches raw session transcripts**, not only Emberdoor's own records. Transcripts hold everything the user typed; they are indexed locally only. Answers Q97. | M102, §9 |
 | D75 | Conventional Commits (maintainer, revision 2i, 2026-12-08) | **The check is on by default for user projects**, and can be turned off. Answers Q91. | M98 |
 | D76 | A managed configuration layer (maintainer, revision 2i, 2026-12-08) | **Designed now:** a layer installed by an administrator, which the other layers cannot override, in addition to global, team and local. Where ADR-0006 says "no managed layer now", this decision holds and the ADR needs a successor (the ADR is not edited). Answers Q38. | M95 |
 | D77 | Rules committed to a repository (maintainer, revision 2i, 2026-12-08) | **They apply at once on first open, without the user accepting them, and their messages reach the model unfiltered.** The maintainer accepts the risk: a cloned repository can inject text through its rule messages. Recorded as R49 and as an input to the limits page. Answers Q47. | M98, M89, R49 |
 | D78 | Rule packs at user scope (maintainer, revision 2i, 2026-12-08) | **May be installed freely**, with no explicit flag. Answers Q48. | M98 |
 | D79 | Ledger integrity (maintainer, revision 2i, 2026-12-08) | **Both for 1.0:** the hash chain, and signing with a key held outside the repository. Answers Q49. | M99 |
-| D80 | The scanner's command (maintainer, revision 2i, 2026-12-08) | **Both:** a dedicated `foundry scan` and a `foundry doctor --security` option, over one implementation. Answers Q94. | M96 |
+| D80 | The scanner's command (maintainer, revision 2i, 2026-12-08) | **Both:** a dedicated `emberdoor scan` and an `emberdoor doctor --security` option, over one implementation. Answers Q94. | M96 |
 | D81 | Unattended runs (maintainer, revision 2i, 2026-12-08) | **A requirement, with gates of their own.** In a run with nobody present, an action that is outward, paid, irreversible or regulated happens only if it was pre-authorised for that single run (which action, how much, to whom); otherwise it waits. This is how D51 holds without a person at the keyboard. Answers Q88. | M136, §9 |
-| D82 | Statusline and notifications (maintainer, revision 2i, 2026-12-08) | **In both** `foundry-office` and the kernel CLI. Answers Q78. | M66 |
+| D82 | Statusline and notifications (maintainer, revision 2i, 2026-12-08) | **In both** `emberdoor-office` and the kernel CLI. Answers Q78. | M66 |
 | D83 | Review packs (maintainer, revision 2i, 2026-12-08) | **For all languages in the first wave**, not in an order taken from Track V data. Answers Q85. | M104 |
 | D84 | What the analyses declined (maintainer, revision 2i, 2026-12-08) | **Everything the analyses declined enters as requirements:** cross-provider commands, skills with payment authority and scraping skills, personas and self-grading, composite scores, instinct export and promotion, and the rest listed row by row in each analysis. Two limits already decided still bind: anything that costs money or leaves the machine waits for the maintainer's confirmation (D51), and scraping respects the target's terms and the applicable law, verified per source. Answers Q86; the "no personas" limit of Q100 falls with it. | M135, §9, M89 |
 | D85 | US healthcare (HIPAA) (maintainer, revision 2i, 2026-12-08) | **Research starts now, toward a US pack;** it is not a published limit. Nothing about the rule is asserted until the research is read at the official source. Answers Q89. | M133, M89 |
-| D86 | Data engineering (maintainer, revision 2i, 2026-12-08) | **A new plugin, separate from `foundry-data`.** Its name is not chosen (Q149); until it is, this file calls it the data-engineering plugin. One plugin is added to the eight of D44. Answers Q92. | §3.3, M115, §9 |
-| D87 | A parser library for `foundry-graph` (maintainer, revision 2i, 2026-12-08) | **`foundry-graph` gets an exception to the zero-dependency rule, for a parser library, through an `AUTHORING.md` change and an ADR.** The kernel (`foundry-core`) stays zero-dependency. `fact-0002` is restated through the memory tooling: the rule binds the kernel, and the graph plugin is the one named exception. Neither file is changed by this revision. Answers Q108. | M107 |
-| D88 | CLI dispatch to plugins (maintainer, revision 2i, 2026-12-08) | **Both:** each plugin keeps its own entry point, and the kernel CLI dispatches `foundry <name> …` to an enabled plugin. The kernel change has its own review. Answers Q110. | M107 |
+| D86 | Data engineering (maintainer, revision 2i, 2026-12-08) | **A new plugin, separate from `emberdoor-data`.** Its name is not chosen (Q149); until it is, this file calls it the data-engineering plugin. One plugin is added to the eight of D44. Answers Q92. | §3.3, M115, §9 |
+| D87 | A parser library for `emberdoor-graph` (maintainer, revision 2i, 2026-12-08) | **`emberdoor-graph` gets an exception to the zero-dependency rule, for a parser library, through an `AUTHORING.md` change and an ADR.** The kernel (`emberdoor-core`) stays zero-dependency. `fact-0002` is restated through the memory tooling: the rule binds the kernel, and the graph plugin is the one named exception. Neither file is changed by this revision. Answers Q108. | M107 |
+| D88 | CLI dispatch to plugins (maintainer, revision 2i, 2026-12-08) | **Both:** each plugin keeps its own entry point, and the kernel CLI dispatches `emberdoor <name> …` to an enabled plugin. The kernel change has its own review. Answers Q110. | M107 |
 | D89 | The graph artefact (maintainer, revision 2i, 2026-12-08) | **Tracked by default;** a team may untrack it. Answers Q112. | M107 |
 | D90 | Agents on the project map (maintainer, revision 2i, 2026-12-08) | **A live overlay of agents on the project map is accepted.** File paths are recorded in events, locally only; `privacy-engineer` still defines the allowlist. Answers Q113. | M66, M108 |
-| D91 | The graph plugin's name (maintainer, revision 2i, 2026-12-08) | **`foundry-graph`.** Answers Q114. | §3.3, M107 |
+| D91 | The graph plugin's name (maintainer, revision 2i, 2026-12-08) | **`emberdoor-graph`.** Answers Q114. | §3.3, M107 |
 | D92 | When M109 starts (maintainer, revision 2i, 2026-12-08) | **Together with the base graph (M107 and M108), in parallel.** A capability that sends anything outward still needs the consent of Q128 and the configuration layers of M95. Answers Q121. | M109, §5.14.1 |
 | D93 | Planned departments on the home page (maintainer, revision 2i, 2026-12-08) | **Shown, and marked as planned.** The marker is a factual status: a planned department is listed as planned, with its milestone, and never described as if it existed (D37). Answers Q129. | M90 |
 | D94 | The word "engagement" (maintainer, revision 2i, 2026-12-08) | **"Engagement" names the firm's work record** (the record M110 calls a mandate). M34's signed authorization for offensive work, unpublished as a contract, is renamed; its new name is not chosen (Q151). Answers Q137. | M110, M34, §4.6 |
@@ -11624,34 +11624,34 @@ revision.
 | D96 | The roadmap-sync ceiling (maintainer, revision 2i, 2026-12-08) | **300 writes per run**, in place of 60. The workflow file is changed by its own commit, not by this revision. Answers Q148. | §5.12 |
 | D97 | Synthetic respondents (maintainer, revision 2i, 2026-12-08) | **May be generated; always labelled synthetic; never mixed with real responses.** Answers part of Q147. | M131 |
 | D98 | The industry list (maintainer, revision 2i, 2026-12-08) | **Open:** more industry packs may be added. Answers part of Q147. | M132 |
-| D99 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `foundry-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | §3.3, M123 |
-| D100 | Existing documentation and repository context (maintainer, revision 2j, 2026-12-17) | **When a repository already has documentation in another format, Foundry formats that documentation too, and the plugin reads the whole context of the repository.** In the maintainer's words: "se c'è una documentazione esistente con un altro formato deve provvedere a formattare anche l'altra documentazione, il plugin deve anche leggere tutto il contesto del repo e tutto". How "another format" and "the whole context" are read is Q156 to Q158. | §5.17, M137, M138 |
+| D99 | Tax (maintainer, revision 2i, 2026-12-08) | **A plugin of its own, not inside `emberdoor-accounting`.** Its name is not chosen (Q150); until it is, this file calls it the tax plugin. One plugin is added to the eight of D44. Answers part of Q147. | §3.3, M123 |
+| D100 | Existing documentation and repository context (maintainer, revision 2j, 2026-12-17) | **When a repository already has documentation in another format, Emberdoor formats that documentation too, and the plugin reads the whole context of the repository.** In the maintainer's words: "se c'è una documentazione esistente con un altro formato deve provvedere a formattare anche l'altra documentazione, il plugin deve anche leggere tutto il contesto del repo e tutto". How "another format" and "the whole context" are read is Q156 to Q158. | §5.17, M137, M138 |
 | D101 | What the context covers (maintainer, revision 2j, 2026-12-17) | **Besides the documentation: the code, the environment files and, where useful, the git history.** In the maintainer's words: "deve vedere il codice, gli env, la storia di git eventualmente". When the history is read is Q160. | M137 (code, environment), M138 (git history) |
 | D102 | Public documentation (maintainer, revision 2j, 2026-12-17) | **The public documentation is kept up to date too.** In the maintainer's words: "Tieni aggiornata anche la documentazione pubblica". M137 and M138 each have a box for it: the English and Italian pages and the READMEs change in the release that ships the capability. | M137, M138, the release runbook |
-| D103 | Operations become capabilities (maintainer, revision 2k, 2026-12-17) | **Every operation done on Foundry that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167). | §5.18, M139 |
+| D103 | Operations become capabilities (maintainer, revision 2k, 2026-12-17) | **Every operation done on Emberdoor that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167). | §5.18, M139 |
 | D120 | Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | "Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated) | M145 to M150, §5.20 |
 | D121 | Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | **Strengthen what is already there:** "Let us also strengthen what is already there." (translated) | M151, §5.20 |
-| D122 | Integration only (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Foundry provides the integration only.** Accounts, plans, CI minutes and models are chosen and paid for by whoever uses it. | §5.21, §5.22, M166 |
+| D122 | Integration only (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Emberdoor provides the integration only.** Accounts, plans, CI minutes and models are chosen and paid for by whoever uses it. | §5.21, §5.22, M166 |
 | D123 | The delivery cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Accepted, with its limits: a task goes from the tracker through analysis, development, tests, deployment to development, merge and acceptance to production.** What exists only in part is strengthened. The core does not depend on a technology and reaches each platform through an adapter. The pilot is Jira, Slack, GitHub, Spring Boot, Angular and three environments; then .NET, Teams, GitLab and Azure DevOps. In his words: "I accept; create the system in the roadmap with an in-depth analysis" (translated) | M152 to M164 |
 | D124 | One project at a time (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Configuration and history are kept for each project.** Test data for a task is thrown away with the task. | M152, M153, M159 |
-| D125 | Credentials (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Credentials stay with the user.** Foundry's files hold their names, never their values. | M152, M168 |
+| D125 | Credentials (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Credentials stay with the user.** Emberdoor's files hold their names, never their values. | M152, M168 |
 | D126 | Production (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A person always approves production, and a rollback has been rehearsed before.** | M156, M169 |
 | D127 | Who deploys, and what (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The user's CI deploys, not a session.** The artefact that was tested is the one that is promoted, by its digest, and it is never built again. | M154, M155, M156 |
 | D128 | Desktop application (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A desktop application for Windows, macOS and Linux, open to users.** It configures a project, shows the cycle and leads to the approval. It has a name that is not public yet (D155, Q197). | M165, M167 to M171 |
-| D129 | How to integrate (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The site and the application both show how to connect Foundry to each platform.** That one data file feeds both is the planner's way of doing it. | M166, M167 |
-| D130 | Sites made with Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9. | M148, M172, M25 |
+| D129 | How to integrate (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The site and the application both show how to connect Emberdoor to each platform.** That one data file feeds both is the planner's way of doing it. | M166, M167 |
+| D130 | Sites made with Emberdoor (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9. | M148, M172, M25 |
 | D131 | Proof by script (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Things must also be proven by script.** (translated) Applied as: each exit box of §5.21 to §5.23 names who or what proves it, and a command says clean, not clean or could not measure. | §5.21 to §5.23, M163 |
 | D132 | Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Develop everything, at the end we do the tests."** (translated) How it is applied is the coordinator's reading (§5.21 and §7.2 of `ROADMAP.md`). | §5.21, M163, M164 |
 | D133 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native.** In the maintainer's words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of the same answer, not a sentence of the maintainer (§7.2 of `ROADMAP.md`). Both were settled later that day, by D137 and D149. | §5.22, M165, M167 to M169 |
-| D134 | Tasks and messages (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself.** This is the first of two options explained to him with their consequences. He was told with it that creating Jira items from requirements stays, after a confirmation; that a person always approves production; and that acting directly may be proposed later, only where the automations fall short. | M157, M158, M159 |
-| D135 | The application's colours, and who made Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Create a colour palette for the desktop application. Also, both the documentation and the desktop application must say: created by federicocalo.dev, and have a page dedicated to all the contributors."** (translated) | M173, M174 |
+| D134 | Tasks and messages (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Emberdoor prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself.** This is the first of two options explained to him with their consequences. He was told with it that creating Jira items from requirements stays, after a confirmation; that a person always approves production; and that acting directly may be proposed later, only where the automations fall short. | M157, M158, M159 |
+| D135 | The application's colours, and who made Emberdoor (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Create a colour palette for the desktop application. Also, both the documentation and the desktop application must say: created by federicocalo.dev, and have a page dedicated to all the contributors."** (translated) | M173, M174 |
 | D136 | The application's look, and the person in the cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"I like the colours of the application, but make it very modern, with glassmorphism and other suitable UI and UX paradigms. The graphics must be very modern and also a little futuristic. Design all the screens to be usable, made on purpose for the user, who must be included in the cycle."** (translated) | M173, and the screens of M165, M167 to M169 and M171 |
 | D137 | Packages from npm in the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Yes, I confirm that npm packages may be used."** (translated) The question was about the folder `desktop/`, so that is what this decides. Plugins are not in it (Q218). | §5.22, M165 |
 | D138 | Who publishes the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The maintainer publishes it as a private person, and it is free.** | M170, M175, M178 |
 | D139 | A page with the links (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The application has a page with links to the repository on GitHub, to federicocalo.dev, to all the contributors and to the documentation.** | M174, M175 |
 | D140 | The agents, seen and spoken to (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The application shows the agents at work "as if in an office", and lets a person talk to the agents and to the command line directly.** What of this is possible today is in M177. | M66, M171, M177 |
 | D141 | How the application is released (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **It is released on GitHub, signed, and updates itself. What is needed for every store is to be checked.** | M170, M175, M178 |
-| D142 | New sectors (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Foundry also covers graphics, social media, video, video games, documents and the whole Claude suite.** That it starts from six small slices is the analysts' proposal. | §5.26, M181 to M186 |
+| D142 | New sectors (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Emberdoor also covers graphics, social media, video, video games, documents and the whole Claude suite.** That it starts from six small slices is the analysts' proposal. | §5.26, M181 to M186 |
 | D143 | Every detail of the interface (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Drop-down menus, calls to action, labels and visible feedback matter, in the application and in the framework.** Of the application: "Also improve the footer of the desktop application and the various drop-down selectors" (translated). | M176, M180 |
 | D144 | The window (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"The desktop application has to work with flexible styles for margins and padding, but it must have a preset minimum width and minimum height, with a zoom that can be controlled, and work at full screen too."** (translated) The numbers in M176 are the coordinator's. | M176 |
 | D145 | Logo, press kit and media kit (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Also create a logo for the desktop application, and a whole press kit and media kit, for the logos, for the videos and everything."** (translated) Every graphic file is approved by the maintainer before it is used. | M179 |
@@ -11664,7 +11664,7 @@ revision.
 | D152 | The trial with the real Claude Code (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The real trial of the conversation is made after the post.** | M177 |
 | D153 | The logo (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The second proposal, "La soglia" (the threshold): an arch with a dot on its threshold.** Every graphic file made from it still waits for the maintainer's approval, in the page of the plan. | M175, M179 |
 | D154 | What the post is (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The post of D146 is an invitation to try the preview. It is not the launch of D25.** M91 and its conditions stay as they are. | M91, M175 |
-| D155 | The name of the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Foundry Desktop" is dropped. The new name is English, similar to Foundry, and recalls the same concept. No trademark is registered for now.** The name was chosen the same day. It is not written here until the preview is close (Q197). | M170, M175, M179 |
+| D155 | The name of the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Emberdoor Desktop" is dropped. The new name is English, similar to Emberdoor, and recalls the same concept. No trademark is registered for now.** The name was chosen the same day. It is not written here until the preview is close (Q197). | M170, M175, M179 |
 | D156 | The protections of the repository (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Four are turned on: release tags, a pull request for every change to `main`, only trusted actions, and updates with code analysis.** What each one does is in [`SECURITY.md`](SECURITY.md). | releases, CI |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
@@ -11755,9 +11755,9 @@ written; this table says what replaced them.
 | D6, tester sources (2026-11-29) | §5.9 | narrowed by D25 for Track V | D6 for Track E |
 | D18, standards covered count as progress (2026-12-05) | §5.7, §10 | narrowed by the §10 amendment of revision 2d | the definition of "covered"; the count is kept, but secondary |
 | D24, "none of Phases 2–5 … and no multi-harness wave … starts before the Track V gate" (2026-12-05) | §7.2, §5.13 | **D26, in part** | everything D24 says about breadth: Phases 2–5, M71, M72, M74–M81, M104–M106 and M66 still wait for the gate. What changed: kernel work that makes the validated claim true (M92–M95, M100) no longer waits |
-| "depend on `superpowers`, never reimplement it" (pillar, revision 1 onward) and `fact-0004` | §1; `AUTHORING.md` rule 3 and §7; memory | **D28** | "zero runtime dependencies in the kernel" and "no vendored third-party text": Foundry writes its own disciplines and copies none |
-| M84 arms "B0, B1 and B2 as `evals/outcome/README.md` defines them" (B1 = Foundry plus superpowers) | M84 scope; V6 | **D27 and D28**, before any datum | B0, the dataset, the judge and V6's confirm and kill rules |
-| `fact-0026`, "strictest wins" across governing `.foundry/` directories | memory (as cited by the coordinator; not re-read here) | **D29, in scope only, and only once ADR-0006 is accepted** | "strictest wins" for every key the team layer locks; `fact-0025` (the CLI never widens permissions automatically) in full |
+| "depend on `superpowers`, never reimplement it" (pillar, revision 1 onward) and `fact-0004` | §1; `AUTHORING.md` rule 3 and §7; memory | **D28** | "zero runtime dependencies in the kernel" and "no vendored third-party text": Emberdoor writes its own disciplines and copies none |
+| M84 arms "B0, B1 and B2 as `evals/outcome/README.md` defines them" (B1 = Emberdoor plus superpowers) | M84 scope; V6 | **D27 and D28**, before any datum | B0, the dataset, the judge and V6's confirm and kill rules |
+| `fact-0026`, "strictest wins" across governing `.emberdoor/` directories | memory (as cited by the coordinator; not re-read here) | **D29, in scope only, and only once ADR-0006 is accepted** | "strictest wins" for every key the team layer locks; `fact-0025` (the CLI never widens permissions automatically) in full |
 | Revision 2d open item 2, "no pilot-harness milestone exists" | §11, revision 2d | **M105** (after the gate; the harness choice is still Q68) | D24's limit of 1–2 pilot harnesses |
 | REQ-SP-005 (coexistence detected and configurable) and REQ-MKT-015 (optional interop), raised by two analyses on 2026-12-08 | `docs/research/parity/` | **D28** | third-party name collisions in general are still reported (REQ-ECCS-001, M103) |
 | D22, headline "rules applied, not suggested" (2026-12-05) | §1, §7.2, M90, V2, V5 | **D30** | the sentence, as the proof; its conditions on M82 and M83; the cut words until M84 |
@@ -11770,7 +11770,7 @@ written; this table says what replaced them.
 | D24, breadth clause: "every standards milestone, every multi-harness wave beyond 1–2 pilot harnesses, and the Phase 2 department expansion start only after the Track V gate passes" (2026-12-05) | §7.2, §5.1, §5.2, §5.4–§5.7, §5.13, §9 | **D39**, for the phases and the standards milestones | the multi-harness limit, until Q131 is answered; Track V's tests, thresholds and what it gates for the launch |
 | D26 and D31, breadth clause: "catalogue breadth (stacks, business, more skills and agents; M104–M106 and Phases 2–5) waits for the Track V gate" (2026-12-08) | §5.14.1 | **D39** | everything D26 and D31 start now; M108 after M107's token measurement |
 | `fact-0019`, "the business plugin ships machinery, not role files", and the sentences of §1 and §2 that used it to keep role agents out | memory; §1, §2.2 | **D40** | the lesson, as a measured risk: a stated reason and a usage signal per role agent, unused ones reported (§2.7). `fact-0011` is untouched |
-| D40, "a complete department per service line (own role agents, skills, hooks, contracts)", for the industries line (2026-12-08) | §1, §2.7 | **D43, for industries only** | D40 for every other service line; `foundry-industry` and `foundry-robotics` are complete departments |
+| D40, "a complete department per service line (own role agents, skills, hooks, contracts)", for the industries line (2026-12-08) | §1, §2.7 | **D43, for industries only** | D40 for every other service line; `emberdoor-industry` and `emberdoor-robotics` are complete departments |
 | D34's answer to Q44, "no absolute floor: a personal layer may set `enforcement: off` unless the team locks it" (revision 2f) | M95, the "Closed by revision 2f" table | **D45, as far as ADR-0005 decides the floors** | local wins except team locks; the write gate on every configuration layer ships before the layers |
 | D36, the response commitments beyond the first response: "initial assessment within 7 working days" and "fix within 30 days" (2026-12-08) | `SECURITY.md`, the site security pages | **D49, in part** | security fixes for the latest release only; a first response within 7 days |
 | D40, the mitigation kept when it replaced `fact-0019`: "a usage signal per role agent, unused ones reported" (2026-12-08) | §2.7 points 2 and 3; M103; M110; the last box of M115 to M134 | **D52, in part** | a complete department per service line; a stated reason per role agent; the order check, then contract or gate, then agent (§2.3). The row above that lists the usage signal as what still holds of `fact-0019` is read with this one |
@@ -11784,9 +11784,9 @@ written; this table says what replaced them.
 | V12's pre-registered ceiling of 1,000 eager tokens for three plugins (revision 2d; §5.13.1 freezes thresholds before any data) | §5.13.1, M88, §5.14.2 | **D57 and D58** | the freeze rule for every other threshold; V12's kill rule and method. The change is made before V12 has a published datum and is the revision entry T15 asks for |
 | The three-plugin measurement set: "the three plugins remain the set that M83, M84 and M88 measure", which outlived the showcase decision of 2026-12-05 | §3.3, §5.14.2 | **D58** | nothing of that set; the measurements cover every plugin |
 | The practitioner-review condition: Q11's proposal (a qualified professional reviews `critical` controls before a pack is stable), M112's box "no regulated department leaves `incubating` before a named practitioner has reviewed it" (REQ-CONS-FIN-013), M132's sector-practitioner box, and the Owner line of M115 to M134 | §2.5, M112, M132, M115–M134 | **D55** | the "not professional advice" notice; `fact-0006`; the claims gate of M112; D51 (each regulated output waits for a person). REQ-CONS-FIN-013 stays in the register; marking it as not adopted by D55 is done there, not by this revision. A practitioner review that someone offers is still recorded as Track E evidence (§2.6 rule 7); it gates nothing |
-| `fact-0002`, "zero runtime dependencies" read as binding every plugin | memory; `AUTHORING.md` | **D87**, for `foundry-graph` only | the kernel stays zero-dependency; every other plugin keeps the rule; `npm` stays allowed only under `site/` until the `AUTHORING.md` change and the ADR exist |
+| `fact-0002`, "zero runtime dependencies" read as binding every plugin | memory; `AUTHORING.md` | **D87**, for `emberdoor-graph` only | the kernel stays zero-dependency; every other plugin keeps the rule; `npm` stays allowed only under `site/` until the `AUTHORING.md` change and the ADR exist |
 | `fact-0004`, kept as superseded (the row above, revision 2e), and the rule "a fact is never deleted by hand" | memory | **D62**, as one named exception | the rule, for every other fact; superseded facts stay readable |
-| REQ-BENCH-P-003, a hook latency budget gated in CI | M100; `docs/requirements/parity-register.md` | **D67** | hooks time themselves; `foundry bench hooks`; the figures are published. The requirement stays in the register; marking its CI gate as not adopted is done there, not by this revision |
+| REQ-BENCH-P-003, a hook latency budget gated in CI | M100; `docs/requirements/parity-register.md` | **D67** | hooks time themselves; `emberdoor bench hooks`; the figures are published. The requirement stays in the register; marking its CI gate as not adopted is done there, not by this revision |
 | §9, "Automatic skills learned from logged prompts: never automatically, only through `memory-curator`" | §9, M09, M102 | **D72**, for a correction repeated 3 times in distinct sessions | no skill is learned from logged prompts; every other candidate is still reviewed by the curator (Q57, answered as proposed) |
 | §9, "Recall over raw local transcripts: after `1.0.0`, with a threat model" | §9 | **D74** | local only; the user-scope fact root (REQ-ECCP-013) stays in §9 |
 | §9, "Unattended runs: insufficient evidence of value" | §9 | **D81** | D51, through per-run pre-authorisation |
@@ -11800,7 +11800,7 @@ written; this table says what replaced them.
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q5 | Where do business operations live? | Decided on evidence in M33. The default is `foundry-business`. |
+| Q5 | Where do business operations live? | Decided on evidence in M33. The default is `emberdoor-business`. |
 
 **Open questions (2026-12-08, after revision 2f).** Each is stated as a question. The last column
 is the planner's view if asked; it is never the maintainer's answer, and nothing is built on it.
@@ -11825,7 +11825,7 @@ gave two answers to one question in that session, the later one is the answer wr
 | Q13 | Where do M68–M70 sit? (revision 2b, provisional) | the maintainer | answered 2026-12-08: as proposed. M68 to M70 stay in Phase 1 |
 | Q14 | How strong is the enforcement of token budgets and of the model policy? (revision 2b, provisional) | the maintainer | answered 2026-12-08: as proposed. Budgets warn by default and stop only if the M69 spike proves it enforceable; the model audit gates CI; the adversarial-class invariant is never relaxed |
 | Q15 | Which proposed connectors (§4.13) join the catalogue's measure? | D56 | All seven join the catalogue now |
-| Q16 | Does `models.json` belong in `foundry-core` or in `foundry-economics`? | the maintainer | answered 2026-12-08: as proposed. `models.json` in `foundry-core`; prices stay in `foundry-economics` |
+| Q16 | Does `models.json` belong in `emberdoor-core` or in `emberdoor-economics`? | the maintainer | answered 2026-12-08: as proposed. `models.json` in `emberdoor-core`; prices stay in `emberdoor-economics` |
 | Q30 | V7 was frozen against the phrase-matching gate; M94 replaces it. Run V7 before M94, after, or both? (ECCS Q10) | the maintainer | answered 2026-12-08: as proposed. V7 runs both before and after M94, each rate labelled with the gate measured |
 | Q31 | V12's budget (≤ 1,000 eager tokens for three plugins) against the skills M93 adds: keep or revise before the first datum? | D57 | Revised: 5,000 eager tokens, configurable, measured with everything enabled (D58) |
 | Q32 | D28 says every capability. Are five supporting files of superpowers capabilities to absorb (persuasion principles, vendored vendor guidance, graphviz flowcharts, shell lint, logo rendering)? May the visual companion wait for M66? Does D28 extend to the sister plugins? (SP Q6) | D59 | Yes, all of it: the five supporting files and the sister plugins are requirements |
@@ -11833,7 +11833,7 @@ gave two answers to one question in that session, the later one is the answer wr
 | Q35, in part | The small-change threshold for the design gate and the plan artifact: which measure and value, and may `solo` skip the plan or disable both human gates? (SP Q3; ECCA Q8; ECCS Q4) | D64 | At `solo`, a small change may skip both the plan and the two approval steps; the measure is changed files and contract signals. **Still open:** the value |
 | Q36 | Values carried from the source unless changed: 3 failed fixes, 5 fix rounds, escalation after round 3, repair attempt and iteration bounds; and the ones the analysis names without a value: routing corpus size, routing precision and recall, routing context cap, scenarios per asset, diagnosis output cap (SP Q11; ECCA Q11) | the maintainer | answered 2026-12-08: as proposed. The carried numbers (3 failed fixes, 5 fix rounds, escalation after round 3) are declared defaults, configurable; the others are decided before the corpus is frozen |
 | Q37 | Size of the TDD replay corpus (SP Q11) | D65 | 100 sessions |
-| Q38 | Does Foundry also need a managed layer installed by an administrator, as Claude Code has, or are team locks enough? | D76 | Yes: a managed layer is designed now |
+| Q38 | Does Emberdoor also need a managed layer installed by an administrator, as Claude Code has, or are team locks enough? | D76 | Yes: a managed layer is designed now |
 | Q40 | Per-hook stdin idle deadline and payload cap, and may users lower but never raise them? (ECCP Q-2) | D66 | Users may raise or lower both freely; defaults 3000 ms and 1 MiB once confirmed on three operating systems |
 | Q41 | Scan third-party plugin content by default (findings against other vendors' assets), or only with a flag? (ECCX Q8) | the maintainer | answered 2026-12-08: as proposed. Third-party plugin content is scanned by default and reported under its own source kind |
 | Q45 | Is a fixed gate set a principle or a stage? A user-authored rule format changes what "applied" means (MKT Q4) | the maintainer | answered 2026-12-08: as proposed. The fixed gate set is a stage; user-authored rules are data, evaluated deterministically |
@@ -11856,38 +11856,38 @@ gave two answers to one question in that session, the later one is the answer wr
 | Q65 | Routing: suggestions per prompt, the precision and recall bar before hints are on by default, and which skills form the eager core (ECCP Q-13; K410B Q1) | the maintainer | answered 2026-12-08: as proposed. One skill hint per prompt; the precision and recall bar still needs a number |
 | Q66 | Are community stack packs acceptable for stacks outside the mission's eleven, or do those stay published limits? (ECCS Q11) | the maintainer | answered 2026-12-08: as proposed. Community stack packs are accepted once M104 ships the format; published limits until then |
 | Q68 | Is Claude Code only a permanent stance, and if not, which one or two pilot harnesses? (MKT Q1; ECCP Q-17; K410E Q5; EXT item 7) | D54 | Claude Code only, for now; M105 does not start |
-| Q70 | Which plugin owns the metric registry? (K410B Q3) | the maintainer | answered 2026-12-08: as proposed. `foundry-business` owns the metric registry |
+| Q70 | Which plugin owns the metric registry? (K410B Q3) | the maintainer | answered 2026-12-08: as proposed. `emberdoor-business` owns the metric registry |
 | Q73 | If M83's comparator arm shows the first-party example rule denies the same cases, does the headline move from the gate to the set (schemas, memory, runbooks, honest limits)? (MKT Q2) | the maintainer | answered 2026-12-08: as proposed. The claim moves to the set (contracts, memory, runbooks, honest limits); the fallback sentence is fixed before the arm runs |
 | Q75 | `memoryRetrieval.minScore`: the hook uses 3, the configuration default is 1. Which becomes the default when the hook honours the setting? | the maintainer | answered 2026-12-08: as proposed. 3 is the default (`memoryRetrieval.promptMinScore`) |
 | Q76 | The legal values the business analysis lists (its §6.3), including the Art. 50 date that differs in scope from M60's: who verifies them, and when? | the maintainer | answered 2026-12-08: as proposed. `evidence-verifier` checks every legal value at the official source before it becomes data; neither Art. 50 date is asserted until then |
 | Q77 | Who owns the quarterly competitor watch: an agent, or the maintainer? (MKT Q6) | the maintainer | answered 2026-12-08: as proposed. An agent runs the quarterly watch; the maintainer reads the diff |
-| Q78 | Do the statusline and notifications live in `foundry-office` or in the kernel CLI? (ECCP Q-19) | D82 | Both |
+| Q78 | Do the statusline and notifications live in `emberdoor-office` or in the kernel CLI? (ECCP Q-19) | D82 | Both |
 | Q80 | Default significance and power for experiments, and excerpts and participants per research insight, or must each study state its own? (K410B Q5, Q6) | the maintainer | answered 2026-12-08: as proposed. Each study states its own significance, power and participant numbers; the check verifies they were declared first |
-| Q84 | Do the discipline skills live in `foundry-dev` and `foundry-quality` with gates in `foundry-core`, or in a dedicated development-workflow plugin? (SP Q1) | D60 | A dedicated plugin, `foundry-workflow`; the gates stay in the kernel |
+| Q84 | Do the discipline skills live in `emberdoor-dev` and `emberdoor-quality` with gates in `emberdoor-core`, or in a dedicated development-workflow plugin? (SP Q1) | D60 | A dedicated plugin, `emberdoor-workflow`; the gates stay in the kernel |
 | Q85 | First-wave languages for review packs: the order the analysis lists, or the order Track V interviews give? (ECCA Q1) | D83 | All languages in the first wave |
 | Q86 | Confirm the items the analyses themselves declined (their appendices): cross-provider commands, payment-authority and scraping skills, personas and self-grading, composite scores, instinct export and promotion, and the others listed per analysis (ECCA Q7; ECCX Q9) | D84 | Not confirmed: every declined item enters as a requirement (M135) |
 | Q87 | Accept the name risk (R25), or a legal read first; an own domain before M91? (MKT Q3, Q5) | the maintainer | answered 2026-12-08: as proposed. A legal read on the name before the public launch (M91) |
 | Q88 | Are unattended runs inside the mission, and should Track V test the need? (K410B Q9) | D81 | Inside the mission, as a requirement with per-run pre-authorisation (M136) |
 | Q89 | HIPAA: a published limit, or a research task for the US pack? (ECCS Q12) | D85 | A research task, started now, toward a US pack |
 | Q91 | Is Conventional Commits a default for user projects, or opt-in? (ECCA Q4) | D75 | On by default for user projects; can be turned off |
-| Q92 | Does a data engineer pass the owner test for `foundry-data`, or is it a new plugin? (K410E Q10) | D86 | A new plugin; its name is Q149 |
-| Q94 | `foundry scan`, or `doctor --security`? (ECCX Q1) | D80 | Both |
+| Q92 | Does a data engineer pass the owner test for `emberdoor-data`, or is it a new plugin? (K410E Q10) | D86 | A new plugin; its name is Q149 |
+| Q94 | `emberdoor scan`, or `doctor --security`? (ECCX Q1) | D80 | Both |
 | Q95 | Accept "command text only, not a firewall" as permanent, or also document (not ship) an isolation recipe? (ECCX Q6) | the maintainer | answered 2026-12-08: as proposed. "Command text only, not a firewall" is a permanent stated limit, with a documented isolation recipe |
-| Q97 | Does Foundry's recall stay limited to its own records, given that a third-party recall plugin may be installed beside it? (ECCP Q-16; SP Q7) | D74 | No: recall also searches raw session transcripts, indexed locally only |
+| Q97 | Does Emberdoor's recall stay limited to its own records, given that a third-party recall plugin may be installed beside it? (ECCP Q-16; SP Q7) | D74 | No: recall also searches raw session transcripts, indexed locally only |
 | Q100 | Should the F12 to F14 limits of the business analysis (no personas, no legal advice, no personal productivity) be on the first screen or on the limits page? (K410B Q10) | the maintainer | answered 2026-12-08: as proposed for "no legal advice" and "no personal productivity", which go on the limits page; "no personas" falls with D84 |
 | Q101 | The pilot runs on a cheaper model than most measured output used. Is the full M84 run on the same model, or is the under-pricing accepted and stated? (BE §5) | D61 | The pilot and the full run both use the most capable model, at its higher cost |
-| Q103 | When ECC is installed beside Foundry and a bare command name collides, does Foundry warn only, or offer to disable the colliding command for the project? (ECCA Q5) | the maintainer | answered 2026-12-08: as proposed. Warn only, through `doctor`; never modify another plugin |
+| Q103 | When ECC is installed beside Emberdoor and a bare command name collides, does Emberdoor warn only, or offer to disable the colliding command for the project? (ECCA Q5) | the maintainer | answered 2026-12-08: as proposed. Warn only, through `doctor`; never modify another plugin |
 | Q104 | `fact-0004`: supersede it (history kept) or delete it, given "remove all references"? (SP Q9) | D62 | Delete it, through the memory tooling, as a named exception |
-| Q108 | Should `foundry-graph` get an exception to the zero-dependency rule, for a parser library, through an `AUTHORING.md` change and an ADR? (its Q2) | D87 | Yes, through an `AUTHORING.md` change and an ADR; the kernel stays zero-dependency |
-| Q110 | May the kernel CLI gain a generic dispatch so that an enabled plugin serves `foundry <name> …`, or does the plugin keep its own entry point? (its Q5) | D88 | Both |
-| Q112 | Is the graph artefact untracked by default, with tracking a team choice? Tracked or not in Foundry's own repository? (its Q7) | D89 | No: tracked by default; a team may untrack it |
+| Q108 | Should `emberdoor-graph` get an exception to the zero-dependency rule, for a parser library, through an `AUTHORING.md` change and an ADR? (its Q2) | D87 | Yes, through an `AUTHORING.md` change and an ADR; the kernel stays zero-dependency |
+| Q110 | May the kernel CLI gain a generic dispatch so that an enabled plugin serves `emberdoor <name> …`, or does the plugin keep its own entry point? (its Q5) | D88 | Both |
+| Q112 | Is the graph artefact untracked by default, with tracking a team choice? Tracked or not in Emberdoor's own repository? (its Q7) | D89 | No: tracked by default; a team may untrack it |
 | Q113 | M66's event allowlist records no file path. A live overlay of agents on the project map would need one. Acceptable, and under what allowlist? (its Q8) | D90 | Yes: the overlay is accepted, with file paths in events, local only |
-| Q114 | Is `foundry-graph` the name? Plugin names are never renamed (its Q9) | D91 | Yes |
+| Q114 | Is `emberdoor-graph` the name? Plugin names are never renamed (its Q9) | D91 | Yes |
 | Q117 | Is the blast-radius gate a category of the security-levels ADR (M97), or does it keep its own key? (its Q12) | the maintainer | answered 2026-12-08: as proposed. The blast-radius gate keeps its own key, default off, declared in M95's registry |
 | Q121 | When does M109 start: with M108, after it, or after the Track V gate? D32 puts the 29 capabilities in the roadmap and does not order them | D92 | With M107 and M108, in parallel |
 | Q122 | After D30, which plugins do V12's budget, the arms of M83 and M84 and M88's figures cover: the three D23 named, or every department the home shows? | D58 | Every plugin, enabled |
 | Q123 | After D30, which sentence do V2 (message) and V5 (substitution) test: the mission, the proof ("rules applied, not suggested"), or both? Both tests were written against the D22 sentence and neither has a datum | the maintainer | answered 2026-12-08: as proposed. V2 and V5 test both the mission sentence and the proof sentence, recorded separately |
-| Q124 | REQ-GRAPH-045 is the source's hosted product for continuous graphs. Does Foundry operate a hosted service, or does it only make continuous graphs run on the user's own machines? §9 has excluded a hosted service since revision 2 | the maintainer | answered 2026-12-08: as proposed. No hosted service: continuous graphs run inside Foundry on the user's own machines, and §9 stands. (The first answer, "yes", was corrected by the maintainer in the same session.) |
+| Q124 | REQ-GRAPH-045 is the source's hosted product for continuous graphs. Does Emberdoor operate a hosted service, or does it only make continuous graphs run on the user's own machines? §9 has excluded a hosted service since revision 2 | the maintainer | answered 2026-12-08: as proposed. No hosted service: continuous graphs run inside Emberdoor on the user's own machines, and §9 stands. (The first answer, "yes", was corrected by the maintainer in the same session.) |
 | Q126 | REQ-GRAPH-052 names installers for sixteen other assistants, and D24 allows one or two pilot harnesses after the gate. Which governs? | the maintainer | answered 2026-12-08: as proposed. The sixteen installers stay requirements, built harness by harness later (D24, M105) |
 | Q128 | How fine is the consent D32 requires for a capability that sends: each send, each session, or once per project in a configuration layer? | the maintainer | answered 2026-12-08: as proposed. Consent once per project; the destination is shown at each send |
 | Q129 | D30's home shows all departments. Thirteen plugins exist and twelve more are planned. Are planned departments shown, marked as planned, or only what is installed today? | D93 | Shown, marked as planned, each with its milestone |
@@ -11895,12 +11895,12 @@ gave two answers to one question in that session, the later one is the answer wr
 | Q131 | D39 names the departments and Phases 2–5. Does it also release multi-harness work (M105, and the installers of REQ-GRAPH-052) from the Track V gate, or does D24's limit of one or two pilot harnesses after the gate still hold? | D54 | No: D24's limit holds |
 | Q134 | D41 makes every service line a priority, and one person reviews everything. In what order is review time given when several departments are ready at once? | the maintainer | answered 2026-12-08: as proposed. First what unblocks the most downstream work, then what a tester would meet first; D53 gives the build order |
 | Q137 | `engagement.v1` is the name M34 gives the signed authorization for offensive work. The firm's word for a piece of work is also "engagement". Is the new record `mandate.v1`, or is M34's unpublished contract renamed? (operating-model Q1) | D94 | "Engagement" for the firm's work record; M34's contract is renamed (Q151) |
-| Q139 | Do the firm-layer files and the engagement office live in `foundry-core`, or in `foundry-business`, which is off by default at `solo`? Is the independent quality reviewer a kernel agent? (strategy QS-04; operating-model Q10, Q16) | the maintainer | answered 2026-12-08: as proposed. The machinery in `foundry-core`; the engagement office in `foundry-business` |
+| Q139 | Do the firm-layer files and the engagement office live in `emberdoor-core`, or in `emberdoor-business`, which is off by default at `solo`? Is the independent quality reviewer a kernel agent? (strategy QS-04; operating-model Q10, Q16) | the maintainer | answered 2026-12-08: as proposed. The machinery in `emberdoor-core`; the engagement office in `emberdoor-business` |
 | Q140 | Are mandate records and advisory case files tracked in git? Tracking keeps the trail and puts the request text into the history of a repository that may be public (operating-model Q13; strategy QS-09) | the maintainer | answered 2026-12-08: as proposed. Tracked by default; the owner may ignore them |
 | Q142 | Who is the named practitioner per profession, and the sector practitioner per industry, that reviews a regulated department before it leaves `incubating`? Which jurisdictions are the first entries of the reserved-acts register? Who settles the wording of the boundary notices? (finance Q9, Q12; industries Q12; operating-model Q12) | D55 | Nobody: no practitioner review is required before a regulated department leaves `incubating` |
 | Q145 | Several firms refused automated retrieval and are absent from the analyses, and the notes behind the operating-model analysis are outside the repository. Are the firms read another way, and are the notes committed? (finance Q10; technology Q11; strategy QS-11; market Q-MKT-02; industries Q1; operating-model Q17) | the maintainer | answered 2026-12-08: as proposed. The absence is accepted and stated; the notes are committed |
 | Q146 | May new agents be added to plugins that are stable, given that §2.5 forbids removing a stable asset later? Do the agents whose contract carries no verdict sign through a review device, or do their contracts change? (finance Q13; operating-model Q15) | D95 | Yes, and they enter as stable at once |
-| Q147, in part | Department questions: does tax stay inside `foundry-accounting`; who owns data engineering (Q92); how `security-lead` relates to `security-architect` and `detection-engineer` to M38; which platform family first; which command categories count as a production deploy; the hosts of customer experience, commerce and communications, and seven departments in one marketing plugin; may synthetic respondents ever be generated; is the list of fourteen industries closed; is a legal pack for the promotion of medicines and devices wanted first; does a release with no trace run block or only report; and which of two official dates of the machinery regulation is the application date, to be read by `evidence-verifier` (finance Q3; technology Q2, Q6 to Q9, Q12; market Q-MKT-04 to -06, -14, -15; industries Q6, Q7, Q11, Q14) | D97, D98, D99 | Synthetic respondents are allowed and always labelled (D97); the industry list is open (D98); tax is a plugin of its own (D99). **Still open:** the rest, answered when each milestone starts |
+| Q147, in part | Department questions: does tax stay inside `emberdoor-accounting`; who owns data engineering (Q92); how `security-lead` relates to `security-architect` and `detection-engineer` to M38; which platform family first; which command categories count as a production deploy; the hosts of customer experience, commerce and communications, and seven departments in one marketing plugin; may synthetic respondents ever be generated; is the list of fourteen industries closed; is a legal pack for the promotion of medicines and devices wanted first; does a release with no trace run block or only report; and which of two official dates of the machinery regulation is the application date, to be read by `evidence-verifier` (finance Q3; technology Q2, Q6 to Q9, Q12; market Q-MKT-04 to -06, -14, -15; industries Q6, Q7, Q11, Q14) | D97, D98, D99 | Synthetic respondents are allowed and always labelled (D97); the industry list is open (D98); tax is a plugin of its own (D99). **Still open:** the rest, answered when each milestone starts |
 | Q148 | The roadmap sync creates one issue per milestone, and the workflow's ceiling is 60 writes per run. Revision 2g's plan is reported in §11. If a plan exceeds the ceiling, is it applied in two runs, or by a deliberate bulk run? | D96 | Raised to 300 writes per run |
 
 **Closed by revision 2g-a** (the question, then the decision that answers it):
@@ -11911,7 +11911,7 @@ gave two answers to one question in that session, the later one is the answer wr
 | Q43 | Level names `relaxed`, `standard`, `strict`, `locked`, or the scale vocabulary? | D45 | Those four names |
 | Q44 | Are there absolute floors, or can the master switch turn everything off? (closed once by D34) | D45 | As ADR-0005 decides the floors; where that differs from D34's answer, the ADR governs |
 | Q135 | Is an industry a pack or a department? | D43 | A pack, with two departments beside the packs |
-| Q136 | Which of the nine named plugins become plugins? | D44 | Eight; `foundry-embedded` is not created now |
+| Q136 | Which of the nine named plugins become plugins? | D44 | Eight; `emberdoor-embedded` is not created now |
 
 
 **Numbering.** Revision 2e numbered its questions from Q30 on the assumption that D and Q share
@@ -11945,7 +11945,7 @@ are questions, and neither is the other. Always write the letter.
 |---|---|---|---|
 | Q35 | The small-change threshold at `solo` (D64): which value of changed files and contract signals? (SP Q4; rest answered by D64, revision 2i) | M93 | Changed files and contract signals; no value is given |
 | Q61 | Maximum import bundle size (ECCP Q-8) | M102 | No value is given |
-| Q62 | How many shared trigger phrases are a collision, at what document frequency is a phrase generic, top-1 or top-3 routing, and scope `foundry` or `installed`? (ECCS Q1) | M103 | Measure Foundry's own catalogue first, then set the value that yields zero false collisions on it |
+| Q62 | How many shared trigger phrases are a collision, at what document frequency is a phrase generic, top-1 or top-3 routing, and scope `emberdoor` or `installed`? (ECCS Q1) | M103 | Measure Emberdoor's own catalogue first, then set the value that yields zero false collisions on it |
 | Q64 | Activation gate: minimum rate and maximum drop, on interval bounds or point estimates; a tier label at all; staleness of a measurement (K410E Q1, Q2) | M103 | Interval bounds; no tier label below a set lower bound |
 | Q98 | Monthly ceiling for scheduled activation runs, and API key or subscription token? (K410E Q7) | M103 | No value is given; every run prints its envelope first |
 | Q99 | Values still missing, each needed before its feature has a default: consecutive MCP failures before calls are held (ECCP Q-4); related facts per evolution candidate (ECCP Q-9); asset-health windows and the "declining" threshold (ECCP Q-10); how long an agent waits before the office notifies (ECCP Q-11); script time limit for an asset self-test (K410E Q3); sign-off round cap and which actions need a sign-off by default (K410E Q4); conventions sampling tiers (ECCS Q8); post-deploy percentile and window (ECCS Q7); a default cooling-off length (K410B Q4) | M95, M102, M103, M66, M93, M98, M32 | None is invented here |
@@ -11964,10 +11964,10 @@ are questions, and neither is the other. Always write the letter.
 | Q67 | Default Unicode normalisation form for locale checks (ECCS Q9) | M104 | No value is given |
 | Q69 | Validity period of organisation-profile fields, by field (K410B Q2) | M106 | No value is given |
 | Q71 | Is a Markdown subset acceptable for offline rendering, and which constructs are required? (K410B Q12) | M106 | Yes; the constructs the shipped templates use |
-| Q79 | Does the competitor register belong to `foundry-marketing` or `foundry-growth`? (K410B Q11) | M25 | `foundry-growth` already reads it; decide with M25 |
+| Q79 | Does the competitor register belong to `emberdoor-marketing` or `emberdoor-growth`? (K410B Q11) | M25 | `emberdoor-growth` already reads it; decide with M25 |
 | Q81 | May M71 gain domains, changing its "25 of 25" measure? (K410B Q8) | M71 | Rows in existing domains |
 | Q90 | Reconcile the PLANNED verdicts on M35 in the skills analysis with the security analysis before either is decided (ECCS Q13) | M35 | At the Phase 3 opening |
-| Q96 | Do over-the-air update rules join M54 or `foundry-mobile` scope? (ECCA Q10) | M54 | M54 |
+| Q96 | Do over-the-air update rules join M54 or `emberdoor-mobile` scope? (ECCA Q10) | M54 | M54 |
 
 *The project-graph plugin (M107, M108, M109; questions of `graphify.md` §7).*
 
@@ -12014,14 +12014,14 @@ are questions, and neither is the other. Always write the letter.
 | Q171 | A known test runner prints no count. Does the claim stand with a limitation, or does it block? | M140, M94 | The planner's view: it stands, with the limitation shown |
 | Q172 | For the check that a test can fail: which changes trigger it, how many lines does it try, and may it block? | M140 | No value is proposed; measure the time it takes first |
 | Q173 | What is the default level when the agent commits on the default branch: off, ask or deny? | M93 | The planner's view: ask. One person working alone may commit there on purpose |
-| Q174 | After how many days is a row of a competitive record old, if the project sets nothing? | M25 | No value is proposed. Foundry's own is each quarter (Q77) |
+| Q174 | After how many days is a row of a competitive record old, if the project sets nothing? | M25 | No value is proposed. Emberdoor's own is each quarter (Q77) |
 | Q175 | The licence of `Dicklesworthstone/destructive_command_guard` grants nothing to Anthropic or to those acting for it, and counts analysing as use. May it be read with Claude? | the next comparison | Not read since 2026-12-17. It is a legal question; nobody here answers it |
 | Q176 | The 436 declined items have no id, so no comparison can check them. Does the numbering, the first box of M135, start before the rest of that milestone? | M135, Q152 | The planner's view: yes |
-| Q177 | What is the default level (off, warn, ask or deny) when tests were deleted or skipped, and when an agent switches Foundry's hooks off? | M140, M97 | The planner's view: deny for the first, as for any claim with no proof; ask for the second |
+| Q177 | What is the default level (off, warn, ask or deny) when tests were deleted or skipped, and when an agent switches Emberdoor's hooks off? | M140, M97 | The planner's view: deny for the first, as for any claim with no proof; ask for the second |
 | Q180 | In what order do M145 to M151 start, and do they start now? M148 started with D130, M149 and M150 with D148 as the coordinator applies it; the question is open for the other four | M145 to M151, §5.14.1 | Now: M145, M147 and the defects of M151, which are partly built; then M146, M148, M149, M150 |
 | Q181 | Two state colours count as separate at a distance of 0.08 in OKLab, for typical and simulated vision. No standard sets a number. Is this default right? | M145 | 0.08: common red and green pairs measure about 0.05 for simulated deutan vision; a project can change it |
-| Q182 | Does "palettes for logos" mean colour variants of an existing logo, or also the design of a logo? | M146 | Variants of an existing logo; Foundry draws none |
-| Q183 | When new code duplicates something that exists, does Foundry advise or block? | M149 | Advise; block only where a project asks for it |
+| Q182 | Does "palettes for logos" mean colour variants of an existing logo, or also the design of a logo? | M146 | Variants of an existing logo; Emberdoor draws none |
+| Q183 | When new code duplicates something that exists, does Emberdoor advise or block? | M149 | Advise; block only where a project asks for it |
 | Q184 | Do palettes, styles and patterns need role agents of their own, or are skills enough? | M145, M147, M150 | Skills; an agent only when requests are seen to reach nobody, because a name in a stable plugin is frozen |
 | Q185 | Which styles after glassmorphism do you use in real projects? | M147 | Layered elevation and dark-first; the others wait for a named use |
 
@@ -12032,7 +12032,7 @@ setting or a later release can change.
 |---|---|---|---|
 | Q155 | When do M137 and M138 start, and is the split right (code and environment first, git history second)? | M137, M138, §5.14.1 | M137 now, beside the P0 set, merged after `wave1/m94`; M138 after M137 is released |
 | Q156 | Does "another format" mean a different markup (reStructuredText, AsciiDoc, HTML, Org, wiki exports), a different structure or style (headings, front matter, file names, layout), or both? | M137, M138 | Both; markup and heading style in M137, the other structure in M138 |
-| Q157 | When every document of a project is in one other format, does Foundry keep that format as the project's convention, or convert everything to its own? And does "more than half" decide what a convention is? | M137 | Keep a format that a documentation tool declares, because converting it would break that tool's build. Where nothing declares it, also keep it by default, and have the preview print the one setting that converts everything. More than half, counted by document |
+| Q157 | When every document of a project is in one other format, does Emberdoor keep that format as the project's convention, or convert everything to its own? And does "more than half" decide what a convention is? | M137 | Keep a format that a documentation tool declares, because converting it would break that tool's build. Where nothing declares it, also keep it by default, and have the preview print the one setting that converts everything. More than half, counted by document |
 | Q158 | Is "read the whole context" met when a program scans every file and a model reads a bounded part with its coverage reported? What is the default budget of that part? | M137 | Yes; the pass can be continued until every readable file is read. No value is given: until one is, the pass prints its estimate and asks for the budget |
 | Q159 | Is the rule that environment values never reach a model, an output or a file confirmed? And should a gate also stop an agent's own tools from opening a `.env` file, which nothing does today (W-90)? | M137, M97 | Yes to the rule, with no setting that loosens it. The gate as a category of M97, at `ask`, not part of M137 |
 | Q160 | "Eventualmente": is the git history always read, or only on request? Over what window, and from how many changes is a file listed as changing often? | M138 | Read by default when git is present and the clone is complete, because it is local; switchable off. No window or threshold is given |
@@ -12045,10 +12045,10 @@ setting or a later release can change.
 | # | Question | Blocks | The planner's view, if asked |
 |---|---|---|---|
 | Q164 | When does M139 start? | M139, §5.14.1 | After M94 is merged, because it proposes the platforms from the detector. Until then the runbook in `publish-release` and this section are followed by hand |
-| Q165 | What does it cover, and where does it live: only the agent runtime, or any platform a project depends on? | M139, §3.2 | Any platform whose changes are published as text. The two commands in `foundry-core`, the skill in `foundry-ops` |
-| Q166 | How often does Foundry check itself against a new Claude Code version? | M139, T29 | Before each Foundry release, and at once when a gate stops firing. No other interval is given |
+| Q165 | What does it cover, and where does it live: only the agent runtime, or any platform a project depends on? | M139, §3.2 | Any platform whose changes are published as text. The two commands in `emberdoor-core`, the skill in `emberdoor-ops` |
+| Q166 | How often does Emberdoor check itself against a new Claude Code version? | M139, T29 | Before each Emberdoor release, and at once when a gate stops firing. No other interval is given |
 | Q167 | Which of the four proposals of §5.18 are taken up, and in what order? | M66, M69, M84, M99, M139 | The record of human approvals first, because the action ledger cannot show one today; then `engines`; then `claude plugin eval` with the paid pilot of M84; mods last, after an ADR |
-| Q168 | Is claude.ai a target for `foundry-core`? If so, `bin/foundry.mjs` has to move, and every documented command with it | directory submission, M139 | Decide before a submission that includes claude.ai. If yes: the new path ships first, `bin/foundry.mjs` stays as a thin wrapper for one minor, and is then removed |
+| Q168 | Is claude.ai a target for `emberdoor-core`? If so, `bin/emberdoor.mjs` has to move, and every documented command with it | directory submission, M139 | Decide before a submission that includes claude.ai. If yes: the new path ships first, `bin/emberdoor.mjs` stays as a thin wrapper for one minor, and is then removed |
 
 *Raised by revision 2o: the delivery cycle, the application and the guides.* None of them stops the building (D132). The last
 column says what happens if there is no answer.
@@ -12058,15 +12058,15 @@ column says what happens if there is no answer.
 | Q186 | The closing trial needs a paid Jira plan for about a month and some use of a model, both at the maintainer's cost. Is that approved, and with which limit? | M164, and the *Account* boxes of M157 | Yes, with a limit in writing before the start. With no answer: nothing is bought, M164 does not start, and the cycle is not released |
 | Q187 | Is the pilot repository public or private? | M155, M156 | Public: real approvals are available on any plan. A private fixture shows the other case, where production is manual. With no answer: the private fixture only, so the enforced approval stays unproven |
 | Q188 | Who accepts and who approves production in the pilot, and where does it run? | M155, M156, M164 | The maintainer for both, on a small host he already has or can delete. With no answer: the cycle stops at development |
-| Q189 | A pull request made without Foundry has no receipt, so it can never be promoted. Is that kept, or may a named person accept it, recorded as `no receipt`? | M154, M156 | Keep it in the pilot and decide after the trial, with the number of cases seen. With no answer: it stays refused |
-| Q190 | How long may the record keep the account ids of the people who worked and approved? A lawyer answers this, not Foundry | use by any team other than the maintainer | Ask before the first outside user. With no answer: the maintainer's own data only, and the limits page says so |
-| Q191 | Is the cycle a new plugin, `foundry-delivery`, or part of `foundry-ops`? | M152, §3.3 | A new plugin: not everyone who uses the kernel needs it, and a name is never changed later. With no answer: it is built under that name on its branch, and no release holds it |
-| Q192 | Is ADR-0009 accepted: the platforms run the delivery, Foundry keeps one record and refuses what was not tested? | the first release of the cycle | Decide after M163 and M164, with both results. With no answer: the formats stay open and nothing is released |
+| Q189 | A pull request made without Emberdoor has no receipt, so it can never be promoted. Is that kept, or may a named person accept it, recorded as `no receipt`? | M154, M156 | Keep it in the pilot and decide after the trial, with the number of cases seen. With no answer: it stays refused |
+| Q190 | How long may the record keep the account ids of the people who worked and approved? A lawyer answers this, not Emberdoor | use by any team other than the maintainer | Ask before the first outside user. With no answer: the maintainer's own data only, and the limits page says so |
+| Q191 | Is the cycle a new plugin, `emberdoor-delivery`, or part of `emberdoor-ops`? | M152, §3.3 | A new plugin: not everyone who uses the kernel needs it, and a name is never changed later. With no answer: it is built under that name on its branch, and no release holds it |
+| Q192 | Is ADR-0009 accepted: the platforms run the delivery, Emberdoor keeps one record and refuses what was not tested? | the first release of the cycle | Decide after M163 and M164, with both results. With no answer: the formats stay open and nothing is released |
 | Q193 | The study's rule, written before the test, says to stop if the platforms alone leave two steps or fewer, or only settings. Now that the cycle is built first, does the rule still hold, and what does it stop? | M164, the first release | Keep it, and let it decide what is released: the set-up instructions alone, or the whole cycle. The maintainer applies it. With no answer: the cycle is not released |
 | Q195 | The enrolment with Apple comes later (D150): when? And which way for Windows, where the maintainer needs an account too? | macOS and Windows, in M170 and in later previews | macOS: soon after the post. Windows: the Microsoft Store first, where [Microsoft signs an MSIX package](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options); a certificate or a free programme for open source later. With no answer: the application stays on Linux only |
 | Q196 | The four legal questions of the application (REQ-DESK-036) go to a lawyer. Who asks, and when? The preview is a download too, so it needs them as much as the stable version | M170, M175 | The maintainer, now. With no answer: no download of either kind, unless the maintainer waives this for the preview, in writing, with the date |
-| Q197 | When are the name of the application and its identifier made public, and who searches the trademark registers first? The identifier can never change once a copy is installed | M170, M175, M179 | Decided so far (D155): not "Foundry Desktop"; an English name, similar to Foundry, with the same concept; no trademark registration for now. Our view on the rest: Foundry in the line below the name, and an identifier built on the maintainer's own domain, which stays right if the name changes. The name is chosen and is not written here, because a name nobody has registered can be taken. Searching the trademark registers is a separate thing from registering, and nobody has done it. With no answer: no installer leaves the project, so no preview |
-| Q199 | Are these six assumptions right for the first release? One repository for each project; deployment to development before the merge; no paid model started from an event; no merge by Foundry; manual acceptance where the platform enforces none; no long-lived branches for each environment | M152 to M156 | Yes: each keeps the first release small, and the pilot needs none of the others. The first two are written into the formats, so they cost most to change later. With no answer: built that way |
+| Q197 | When are the name of the application and its identifier made public, and who searches the trademark registers first? The identifier can never change once a copy is installed | M170, M175, M179 | Decided so far (D155): not "Emberdoor Desktop"; an English name, similar to Emberdoor, with the same concept; no trademark registration for now. Our view on the rest: Emberdoor in the line below the name, and an identifier built on the maintainer's own domain, which stays right if the name changes. The name is chosen and is not written here, because a name nobody has registered can be taken. Searching the trademark registers is a separate thing from registering, and nobody has done it. With no answer: no installer leaves the project, so no preview |
+| Q199 | Are these six assumptions right for the first release? One repository for each project; deployment to development before the merge; no paid model started from an event; no merge by Emberdoor; manual acceptance where the platform enforces none; no long-lived branches for each environment | M152 to M156 | Yes: each keeps the first release small, and the pilot needs none of the others. The first two are written into the formats, so they cost most to change later. With no answer: built that way |
 
 *Raised by revision 2p: the preview, the application after it, the brand and the new sectors.* Each view is ours (the planner's, or an analyst's whose
 study was read) and none is a decision. Open since revision 2o and needed **before the preview**: Q196 and Q197.
@@ -12078,27 +12078,27 @@ study was read) and none is a decision. Open since revision 2o and needed **befo
 | Q204 | The trial of M177 with the real Claude Code comes after the post (D152). On whose plan, and with which limit? | M177 | The maintainer's, with a limit of a few cents for each session. With no answer: it is proved with a stand-in only, and says so |
 | Q205 | The application has its own version numbers. After patch 10, does its minor number go up, as it does for the plugins? | M170 | Yes: one habit for both. With no answer: yes |
 | Q206 | Which kind of store account is used, and which trader information must be shown in the EU? Microsoft ties the kind of account to [whether distribution relates to a trade or profession](https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account) | M178 | Ask an accountant or a lawyer before the first store. The preview on GitHub does not wait for the answer. With no answer: no store |
-| Q207 | Do posts, images and video live in `foundry-marketing`, or in a plugin of their own? A name is never changed later | M181 to M183 | In `foundry-marketing`. They split off when video has three skills of its own, or its first users do no marketing. With no answer: there |
-| Q209 | Is it confirmed that Foundry never contains or calls a generator of images, video or voices? | M181 to M183 | Yes: it names the services and checks the files. [The rules of Anthropic's directory](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) do not take software that generates video, voices or music; for images they allow only a tool made for design. With no answer: yes |
+| Q207 | Do posts, images and video live in `emberdoor-marketing`, or in a plugin of their own? A name is never changed later | M181 to M183 | In `emberdoor-marketing`. They split off when video has three skills of its own, or its first users do no marketing. With no answer: there |
+| Q209 | Is it confirmed that Emberdoor never contains or calls a generator of images, video or voices? | M181 to M183 | Yes: it names the services and checks the files. [The rules of Anthropic's directory](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) do not take software that generates video, voices or music; for images they allow only a tool made for design. With no answer: yes |
 | Q210 | Which channels are really used, and which announcement is the first test? | M181 | Two channels, and the first release after the preview. With no answer: LinkedIn only |
-| Q211 | On Foundry's own content, is the use of a model declared also where no rule asks for it? | M179, M181 | Always recorded in the file; shown where a rule asks or the maintainer decides. With no answer: so |
-| Q212 | Are games a new plugin, `foundry-games`, off by default, or part of `foundry-quality`? | M184 | A new one, with one skill and no agent: its user is someone no plugin serves today. With no answer: built under that name on its branch, in no release |
-| Q214 | May the CI of Foundry download the real Godot, at one version and with its checksum, in a job of its own? | M184 | Yes: it is free, and nothing else proves that the stand-in tells the truth. With no answer: the *Engine* boxes stay open |
+| Q211 | On Emberdoor's own content, is the use of a model declared also where no rule asks for it? | M179, M181 | Always recorded in the file; shown where a rule asks or the maintainer decides. With no answer: so |
+| Q212 | Are games a new plugin, `emberdoor-games`, off by default, or part of `emberdoor-quality`? | M184 | A new one, with one skill and no agent: its user is someone no plugin serves today. With no answer: built under that name on its branch, in no release |
+| Q214 | May the CI of Emberdoor download the real Godot, at one version and with its checksum, in a job of its own? | M184 | Yes: it is free, and nothing else proves that the stand-in tells the truth. With no answer: the *Engine* boxes stay open |
 | Q215 | `AUTHORING.md` says that all executable code is Node.js. May a small file in Godot's own language be copied into the user's project? | M184, perhaps | Yes, as a template like the pipeline files, after the user says yes, and with the rule changed to say so. With no answer: what needs it waits |
 | Q216 | On which real game is it tried, and who plays it? | leaving `incubating` | A small Godot game and one person who did not make it. With no answer: it stays `incubating` |
-| Q217 | Is D54 made clearer with these words? "Foundry is supported on Claude Code. Other vendors' programs stay out until M105 starts. Anthropic's other surfaces are listed in the surface table with what is documented and what is measured; a surface is called supported only when its rules have been measured there." | M185 | Yes: D142 names the whole suite and D54 says "Claude Code only". With no answer: D54 stays as it is, and the page only lists what is documented |
+| Q217 | Is D54 made clearer with these words? "Emberdoor is supported on Claude Code. Other vendors' programs stay out until M105 starts. Anthropic's other surfaces are listed in the surface table with what is documented and what is measured; a surface is called supported only when its rules have been measured there." | M185 | Yes: D142 names the whole suite and D54 says "Claude Code only". With no answer: D54 stays as it is, and the page only lists what is documented |
 | Q218 | D137 answers for `desktop/`. May plugins use packages from npm too? | M186 and what follows | Not now: nobody has to run an install to use a plugin (`AUTHORING.md`, `fact-0002`). With no answer: no |
 | Q219 | Do we ask Anthropic, before a submission, whether project memory and learned rules agree with [its directory's rules](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy)? | the submission; Q168 | Yes: the answer can change what is submitted. With no answer: nothing is submitted for the surfaces it concerns |
 | Q220 | Can the maintainer supply three files with invented content, saved by Word, Excel and PowerPoint, with a comment in each? | M186 | Yes, with no customer's data. With no answer: the page says "tested on generated files only" |
-| Q221 | One event format is read by the page of M66, by its pane and by the application. Does its schema stay with `foundry-office` or move to the kernel? | M66, M171, M177 | It stays while the plugin is incubating, and a test compares the application's copy with it. A schema in the kernel is frozen by `1.0.0`. With no answer: it stays |
+| Q221 | One event format is read by the page of M66, by its pane and by the application. Does its schema stay with `emberdoor-office` or move to the kernel? | M66, M171, M177 | It stays while the plugin is incubating, and a test compares the application's copy with it. A schema in the kernel is frozen by `1.0.0`. With no answer: it stays |
 
 **Closed on the day it was raised, 2026-12-24** (the question, then the decision that answers it):
 
 | # | Question, as it was asked | Closed by | Answer |
 |---|---|---|---|
-| Q198 | Does "only the integration" mean that Slack, Teams and the board receive only what the platforms' own automations do, or may Foundry also post and move tasks with the user's own account? | D134 | Foundry prepares the platforms' automations and checks them. Acting directly stays in §9, with trigger T42 |
+| Q198 | Does "only the integration" mean that Slack, Teams and the board receive only what the platforms' own automations do, or may Emberdoor also post and move tasks with the user's own account? | D134 | Emberdoor prepares the platforms' automations and checks them. Acting directly stays in §9, with trigger T42 |
 | Q194 | Is the first route of the application accepted: React Native components shown through React Native Web in an Electron shell? And is `npm` allowed under `desktop/`, which changes a line of `CLAUDE.md`? | D137, D149 | Yes to both |
-| Q208 | When does `foundry-marketing` start? M25 holds its scaffold and depends on other work | D148, as the coordinator applies it | Now, with the scaffold and M181 only; M25 keeps its own checks |
+| Q208 | When does `emberdoor-marketing` start? M25 holds its scaffold and depends on other work | D148, as the coordinator applies it | Now, with the scaffold and M181 only; M25 keeps its own checks |
 | Q213 | When do games start? | D148, as the coordinator applies it | Now, with M184 only; its row in the stack data waits for M94 |
 | Q200 | Which of the three proposals is the logo? | D153 | The second, "La soglia". Each file made from it is approved on its own |
 | Q201 | D25 puts the public launch after 10 interviews and 5 followed installations. The post of D146 comes before them. Is it the launch? `fact-0024` asks for a recorded decision to change that | D154 | No: it is an invitation to try. D25 and `fact-0024` do not change |
@@ -12174,17 +12174,17 @@ not gone. Source keys: SP, ECCA, ECCS, ECCP, ECCX, K410E, K410B, GRAPH = the §6
 performance benchmarks; EXT = the external review; DOC, ORCH = the docs audit and the
 orchestration finding.
 
-#### 7.4.1 Foundry's own weaknesses
+#### 7.4.1 Emberdoor's own weaknesses
 
 | # | Weakness | Sev. | Sources | Removed by | Or published as a limit |
 |---|---|---|---|---|---|
-| W-01 | Engineering discipline is delegated to a plugin Foundry does not control, with fallbacks nobody tested | S1 | SP F1; ECCA F1; ECCS F-09 | M92, M93 | until then: the count of remaining references, printed by the validator |
+| W-01 | Engineering discipline is delegated to a plugin Emberdoor does not control, with fallbacks nobody tested | S1 | SP F1; ECCA F1; ECCS F-09 | M92, M93 | until then: the count of remaining references, printed by the validator |
 | W-02 | The completion gate is a phrase match: a lint can back "all tests pass", a test run before the last edit counts, wording outside an English list never triggers it, and runners outside a fixed list are never recognised | S1 | SP F3; ECCA F2; ECCS F-01; K410E W-F4; EXT item 2; BE §6.1 | M94 | M89 limit 4, until M94 |
 | W-03 | A playbook gate (`tests_written_before_implementation`) is declared and evaluated by no code | S2 | SP F2 | M94 | — |
 | W-04 | No design gate: code can start before intent is settled | S3 | SP F4 | M93 | limit 11 |
 | W-05 | No general code reviewer and no recorded disposition per finding; review exists only for security | S3 | SP F5; K410E W-F3 | M93 | — |
 | W-06 | No execution ledger: compaction loses the plan position | S3 | SP F6 | M93 | — |
-| W-07 | The outcome eval's "Foundry" arm installs superpowers, and the suite hash does not cover the harness, so two arm definitions would be indistinguishable in the records | S1 | SP F7; BE §3.3 | M84 (2e boxes) | — |
+| W-07 | The outcome eval's "Emberdoor" arm installs superpowers, and the suite hash does not cover the harness, so two arm definitions would be indistinguishable in the records | S1 | SP F7; BE §3.3 | M84 (2e boxes) | — |
 | W-08 | No outcome evidence: the outcome eval has never run, is underpowered (item-level MDE 46.7 points on 9 items), is unpriced, and every item is model-authored with human review pending; the lateral eval's labels are heuristic and its data is this repository's own history | S1 | EXT item 5; BE §3.2; MKT 11 | the M84 pilot (D27), then M84 | M89 limit 7; "better work" wording stays cut |
 | W-09 | Claude Code only: every gate is a harness hook | S3 | SP F8; ECCP F13; K410E W-F13; MKT 8; EXT item 7 | M105, after the gate, if the ADR decides so | M89 limit 8 |
 | W-10 | Gates match command text. An alias, a variable or an encoding evades them, and prose that looks like a command triggers them. A guardrail is not a sandbox | S2 | SP F9; ECCP F18; ECCX F11; EXT item 1 | **cannot be removed** | M89 limit 1, permanent; M100 measures and narrows it |
@@ -12201,20 +12201,20 @@ orchestration finding.
 | W-21 | No gate on reading secret-bearing paths, on git hook bypass (`--no-verify`, `core.hooksPath`), or on outbound network commands beyond download-into-shell | S2 | ECCX F7, F8, F9; ECCP F5 | M97 | limit 13: the network category is **never** an egress firewall |
 | W-22 | One global `enforcement` switch; no decision per category; until M97 ships ADR-0005 (accepted, D45) | S3 | ECCX F10 | M97 | — |
 | W-23 | No validator rejects invisible or bidirectional Unicode or personal absolute paths in shipped assets | S3 | ECCX F12; ECCP F15 | M103; M96 for instruction surfaces | — |
-| W-24 | Third-party hooks have no trust anchor; `doctor` covers Foundry's plugins only | S3 | ECCX F13 | M96 | — |
-| W-25 | No stop path for an unattended run, and no governed way to run without a human present | S3 | ECCX F14; K410B F16 | declined (§9) | published: Foundry does not supervise unattended runs |
+| W-24 | Third-party hooks have no trust anchor; `doctor` covers Emberdoor's plugins only | S3 | ECCX F13 | M96 | — |
+| W-25 | No stop path for an unattended run, and no governed way to run without a human present | S3 | ECCX F14; K410B F16 | declined (§9) | published: Emberdoor does not supervise unattended runs |
 | W-26 | `ask` silently means deny for headless and skill-injected calls | S3 | ECCX F15 | labelled per cell in M97 | limit 13 |
 | W-27 | The roadmap's own M89 draft said hooks fail open on unreadable input, contradicting the code and the security page | S2 | ECCP F1; ECCX F16 | **fixed by revision 2e** (M89 limit 5) | — |
 | W-28 | Permission-bit checks are impossible on Windows | S4 | ECCX F17 | **cannot be removed** | limit 13: reported as could-not-measure, never as clean |
 | W-29 | A scanner that reads configuration and never runs it cannot see runtime-only behaviour | S4 | ECCX F18 | **cannot be removed** (a design choice: no execution) | limit 13 |
 | W-30 | No stdin idle deadline or size limit: a caller that never closes stdin leaves a gate waiting for the harness timeout | S2 | ECCP F2 | M95 | — |
 | W-31 | No single place lists every hook with its effective state and the key that changes it; `gates.md` is hand-written | S3 | ECCP F3 | M95 | — |
-| W-32 | The user's own rules are not first-class: the gate set is fixed, a convention can only be prose, there is no rules layer, and a remembered correction is not an enforced rule | S2 | ECCP F4; ECCS F-04; ECCA F4; K410E W-F5; MKT 2, 3 | M98 | README: "Foundry does not turn your CLAUDE.md into rules", until M98 |
+| W-32 | The user's own rules are not first-class: the gate set is fixed, a convention can only be prose, there is no rules layer, and a remembered correction is not an enforced rule | S2 | ECCP F4; ECCS F-04; ECCA F4; K410E W-F5; MKT 2, 3 | M98 | README: "Emberdoor does not turn your CLAUDE.md into rules", until M98 |
 | W-33 | No hook records its duration; there is no benchmark command, no latency budget outside M66, no performance regression gate, and the only measurements are from one macOS machine | S3 | ECCP F6; BP G1, G2, G3, G6, G7 | M100 (cold start on Windows: M85) | figures quoted with their machine until the matrix runs |
 | W-34 | Memory: retrieval is not recorded per fact, a new session knows nothing of the last beyond facts and git, and there is no episodic recall | S3 | ECCP F7, F8, F9 | M102 | — |
 | W-35 | `memory_write` and recall scale linearly with the number of facts (56.6 ms p50 per write at 2,000 facts; the prompt hook 53.4 ms p50), and a no-match search scans twice | S3 (low today, medium near 1,000 to 2,000 facts) | BP D1, D2, D3 | M102 | limit 20, until M102 |
 | W-36 | No install dry-run: the installer writes on first run | S3 | ECCP F10 | M95 | — |
-| W-37 | `doctor` checks the Foundry layer, not the user's whole instruction surface | S3 | ECCP F11 | M95 | — |
+| W-37 | `doctor` checks the Emberdoor layer, not the user's whole instruction surface | S3 | ECCP F11 | M95 | — |
 | W-38 | Context cost is unpublished and larger than the headline figure suggests: about 20.6k estimated tokens per call with twelve plugins enabled; listing cost is not budgeted per plugin; absorbing hundreds of skills would break the eager budget | S2 | ECCP F12; K410E W-F8; BE §2.3; MKT 7 | M88 (2e boxes), M103 | the README states which set a figure is for |
 | W-39 | Token measurement is blind to subagents, which spent 91% of output tokens in the transcripts read; format detection by substring mis-parses some transcripts | S2 | BE §2 | M88 (2e boxes) | figures labelled `estimated` until then |
 | W-40 | The surface estimator reads only the first line of a description | S4 | BP D4 | M88 (2e box) | — |
@@ -12229,22 +12229,22 @@ orchestration finding.
 | W-49 | Configuration is not truthful in three places: the recall hook ignores `memoryRetrieval.minScore`; `doctor` calls `business.*` keys unknown while a plugin reads them; CI has no link check and no docs-versus-keys check | S2 | DOC-001 to -003 (verified in code) | M88 (first), M95 (the other two) | — |
 | W-50 | One configuration file per project: no personal layer, no team lock, so a team cannot share policy while individuals keep preferences | S2 | D29 | M95 | team use described as unsupported until M95 |
 | W-51 | Business departments: no marketing, sales, support, HR or procurement asset ships; no shared organisation profile; metrics defined per check; decisions recorded but not deliberated; no evidence binding for questionnaire answers; no experiment pre-registration; no company copy gate; clocks for three regimes only; artefacts are Markdown only; figures depend on exports the user saves | S3 | K410B F1 to F9, F15, F17 | after the gate: M106, M24 to M33, M39 | §9 row "Phase 2 department expansion"; Tier 0 states its read time |
-| W-52 | The action ledger can be edited after the fact without detection; Foundry has no signed audit log | S2 | K410B F10; MKT 6 | M99 | limit 17 |
+| W-52 | The action ledger can be edited after the fact without detection; Emberdoor has no signed audit log | S2 | K410B F10; MKT 6 | M99 | limit 17 |
 | W-53 | Sector schemes, executive personas, legal advice and personal-productivity assets are not covered | S4 | K410B F11 to F14 | **not planned** for personas, legal advice and personal productivity; sector verticals are a priority since D41 and land when `research/consulting-industries` merges | limit 12; §9 |
 | W-54 | Engineering gaps with no owner: live cloud-tenant posture, data pipelines, feature flags, chaos experiments, technical-debt register, a Helm linter, ATLAS mapping of AI-security findings, mobile over-the-air update policy | S3 | K410E W-F9 to W-F12, W-F17; ECCA F11 | i18n in M104; the rest declined (§9) or open (Q92, closed by D86, Q96) | limit 12 |
 | W-55 | Activation measurement costs money and depends on the vendor CLI's behaviour | S3 | K410E W-F15 | **cannot be removed** | each result carries its CLI version and its priced envelope |
 | W-56 | Presence: no observed users, no demo, no number on the first screen, no distribution advantage, and a crowded name | S2 | MKT 1, 10; R25 | Track V (M86, M90, M91) | R25 accepted; Q87, answered as proposed |
-| W-57 | Foundry is not different where it is most visible: a first-party plugin has the "no stop without tests" idea as an example rule and an open rule format; a first-party security reviewer ships enabled; destructive-command guards are a crowded niche with larger, multi-harness projects | S2 | MKT 2, 3, 4, 5 | the M83 comparator arm; M98 | stated on the "Compared with" page (M90) |
-| W-58 | Contracts were never stressed by a Foundry run, and the compatibility promise is undocumented | S2 | EXT item 5 (issues #12, #13); E2 | E2; M64 | Track E is open |
+| W-57 | Emberdoor is not different where it is most visible: a first-party plugin has the "no stop without tests" idea as an example rule and an open rule format; a first-party security reviewer ships enabled; destructive-command guards are a crowded niche with larger, multi-harness projects | S2 | MKT 2, 3, 4, 5 | the M83 comparator arm; M98 | stated on the "Compared with" page (M90) |
+| W-58 | Contracts were never stressed by an Emberdoor run, and the compatibility promise is undocumented | S2 | EXT item 5 (issues #12, #13); E2 | E2; M64 | Track E is open |
 | W-59 | `guard-bash` cost grows with command length; `stop-verify` reads the whole transcript to keep its tail | S4 | BP D5, D6 | M94 (D6); D5 tracked by M100's bench | — |
 | W-60 | The MCP server reports no timing | S4 | BP G5 | M100 | — |
 | W-61 | The evidence behind this revision is thin in known ways: desk research, one labeller, one machine and operating system, third-party numbers unverified, the growth channels of the largest projects not found | S3 | MKT 12; BE and BP caveats | a second labeller (Q52, answered as proposed); the M04 matrix for performance; Track V for users | every figure is quoted with its caveat |
 | W-62 | The 324 requirements are not contract-validated, none has a test, and the traceability grep of `write-requirements` does not match the new id formats | S3 | ECCP §7.2; K410B §7.1 | first step of each milestone: validate its requirements and tag its tests | the register states that no row is validated |
 | W-63 | A schema-valid artifact is not a correct artifact | S3 | EXT item 1 | **cannot be removed** | limit 14, permanent |
 | W-64 | The transcript format that receipts and usage ingest read is observed, not documented by the vendor | S3 | EXT strengths note; R36 | **cannot be removed** | fixtures per supported version; T14, T20 |
-| W-65 | Foundry has no structural model of a project: orientation is Glob and Grep, the protected-path gate matches patterns only, and nothing computes what a change touches | S3 | GRAPH F1 | M107, M108 | — |
-| W-66 | The zero-dependency rule rules out a real parser: standard-library edges are pattern matches that can be wrong in both directions, and the first slice serves JS/TS while Foundry's audience is wider | S3 | GRAPH F2, F3 | **cannot be removed** inside the rule; M108's importers reach other languages through the user's own tools | the plugin's limits, with measured precision and recall; Q108, closed by D87 |
-| W-67 | The graph's headline benefit is unproven until a paid run, and the measurement depends on a usage source Foundry does not control | S2 | GRAPH F4, F9 | M107's measurement; M88's 2e boxes | no sentence about tokens before a run file; the verdict may be could-not-measure |
+| W-65 | Emberdoor has no structural model of a project: orientation is Glob and Grep, the protected-path gate matches patterns only, and nothing computes what a change touches | S3 | GRAPH F1 | M107, M108 | — |
+| W-66 | The zero-dependency rule rules out a real parser: standard-library edges are pattern matches that can be wrong in both directions, and the first slice serves JS/TS while Emberdoor's audience is wider | S3 | GRAPH F2, F3 | **cannot be removed** inside the rule; M108's importers reach other languages through the user's own tools | the plugin's limits, with measured precision and recall; Q108, closed by D87 |
+| W-67 | The graph's headline benefit is unproven until a paid run, and the measurement depends on a usage source Emberdoor does not control | S2 | GRAPH F4, F9 | M107's measurement; M88's 2e boxes | no sentence about tokens before a run file; the verdict may be could-not-measure |
 | W-68 | A dirty list fed by a Write or Edit hook misses writes made through the shell | S3 | GRAPH F5 | M107 checks freshness at query time; M82 | the hook is an optimisation, stated as such |
 | W-69 | The kernel CLI cannot dispatch a subcommand to a plugin | S4 | GRAPH F6 | Q110, closed by D88 | the plugin's own entry point until decided |
 | W-70 | Whether `context-broker` uses the graph is behaviour, not enforcement | S3 | GRAPH F7 | **cannot be removed** (a hook blocking raw reads was considered and rejected) | lookups per briefing are counted and published |
@@ -12255,43 +12255,43 @@ orchestration finding.
 | W-75 | The cost of validating a large graph is unknown, and paths that differ only by case yield different graphs on different operating systems | S4 | GRAPH F14, F15 | M108 (measured size and time); M107's cross-OS fixture | the case outcome is published as a limit |
 | W-76 | A graph describes structure and does not know what code does: an impact list is a place to look, not proof that nothing else breaks | S3 | GRAPH §6.3 | **cannot be removed** | stated in every impact report and on the limits page |
 | W-77 | "All of graphify's functionality" was not what revision 2e planned: 29 of 143 capabilities were declined by the analysis, ten because they send content off the machine | S2 | GRAPH §3.3 | **decided by D32**: all 29 are requirements; M109 builds them | until M109 ships, each is listed by name as "not yet" on the plugin's page |
-| W-78 | A personal configuration layer can switch every gate off (D34), so the gate on configuration writes is the only barrier between an agent and switched-off gates; issue #169 shows that gate honouring an override for its own rule | S1 | D34; #169 | M95: #169 first, then the write gate on every layer, before the layers | until then, `foundry doctor` is the only place a switched-off `enforcement` shows |
+| W-78 | A personal configuration layer can switch every gate off (D34), so the gate on configuration writes is the only barrier between an agent and switched-off gates; issue #169 shows that gate honouring an override for its own rule | S1 | D34; #169 | M95: #169 first, then the write gate on every layer, before the layers | until then, `emberdoor doctor` is the only place a switched-off `enforcement` shows |
 | W-79 | The 44 boxes revision 2e added to older milestones were counted in the progress table and were invisible to the generated issues, because they sat outside the block the parser reads | S2 | revision 2f, `scripts/lib/roadmap-parse.mjs` | **fixed by revision 2f** (moved inside the exit criteria) | — |
 | W-80 | Ten accepted graph capabilities send content or a request off the machine, in a product whose stated first pain is trust and privacy | S2 | D32; R40 | **cannot be removed** (it is the requirement); M109 makes each explicit, consented and off by default | listed on the limits page with what each sends |
 | W-81 | Until revision 2g, no requirement for the consulting-firm departments (D38) existed in the repository | S3 | D38; Input ledger | **fixed by revision 2g** as far as requirements go: 276 are merged and indexed; none is built | — |
-| W-82 | Role agents can be written and never used: the fleet Foundry audited held only the rules a format or a check enforced | S2 | D40; `fact-0019`'s lesson; R44 | M103 (usage signal, unused-agent report) | reported at each release, by name |
+| W-82 | Role agents can be written and never used: the fleet Emberdoor audited held only the rules a format or a check enforced | S2 | D40; `fact-0019`'s lesson; R44 | M103 (usage signal, unused-agent report) | reported at each release, by name |
 | W-83 | Every phase is current work at once for one reviewer (D39) | S1 | D39; R43; W-15 | not by a milestone; Q134, answered as proposed asks for the review order | M89 limit 9 |
-| W-84 | Foundry has no record of who asked for a piece of work, who decides, or whether it was accepted; no directory of departments; no sign-off matrix; no queue of what waits for the person | S2 | operating-model analysis, its baseline | M110, M111 | until then, the limits page says departments do not know of each other |
+| W-84 | Emberdoor has no record of who asked for a piece of work, who decides, or whether it was accepted; no directory of departments; no sign-off matrix; no queue of what waits for the person | S2 | operating-model analysis, its baseline | M110, M111 | until then, the limits page says departments do not know of each other |
 | W-85 | Nothing stops a department's output from reading as an act reserved to a profession: `guard-claims` covers a founder's own marketing claims only | S1 | finance, strategy and industries analyses; D42 | M112 | each department's "never" line on its page; regulated departments stay `incubating` until a practitioner has reviewed them |
 | W-86 | Much of what the firms sell cannot be done by a coding agent or has no meaning at personal-project scale: the analyses mark 82 offerings OUT OF REACH in the three inventories whose totals were read (strategy 15, finance 11, industries 56), with 1 more in the operating-model rows | S3 | the analyses' verdict totals | **cannot be removed** | the limits page lists them from the analyses; "reproduces the departments" is never stated as "does everything a firm does" |
 | W-87 | Five firm-layer mechanisms are specified more than once with different fields, (the nine named plugins were decided by D44) | S2 | operating-model analysis §7.5; Q141 | the maintainer's answers, before M110's schema is frozen | the register's clusters give each mechanism one home meanwhile |
 | W-88 | The exit criteria of §5.15 were written from titles and cluster summaries of 13,475 lines of analysis, by one planner in one pass | S3 | revision 2g; R48 | each milestone's first step reconciles its boxes with its requirements | this row |
-| W-89 | Foundry does not know the repository it is installed in: `foundry-init` reads the first lines of three manifests, the README, the decision records, the contribution guide and the CI files; the document inventory of `docs-site` lists four extensions under three directories; no one is told what was not read, and existing documents in another format are left as they are | S2 | D100, D101; revision 2j | M137, M138 | the limits page (M89), until then |
-| W-90 | Nothing stops an agent from opening an environment file with its own tools: no `PreToolUse` gate in `hooks.json` matches `Read`, so the names-only rule of M137 binds M137's commands and not the session | S2 | `plugins/foundry-core/hooks/hooks.json`, read on 2026-12-17 | Q159 | stated on the capability's page and the limits page |
+| W-89 | Emberdoor does not know the repository it is installed in: `emberdoor-init` reads the first lines of three manifests, the README, the decision records, the contribution guide and the CI files; the document inventory of `docs-site` lists four extensions under three directories; no one is told what was not read, and existing documents in another format are left as they are | S2 | D100, D101; revision 2j | M137, M138 | the limits page (M89), until then |
+| W-90 | Nothing stops an agent from opening an environment file with its own tools: no `PreToolUse` gate in `hooks.json` matches `Read`, so the names-only rule of M137 binds M137's commands and not the session | S2 | `plugins/emberdoor-core/hooks/hooks.json`, read on 2026-12-17 | Q159 | stated on the capability's page and the limits page |
 | W-91 | A command that Claude Code moved to the background can pass for a finished one: `stop-verify.mjs` accepts a test run that reached its timeout as evidence that tests pass. The action ledger wrote `ok` for an outward command that had not finished: fixed in 0.3.3, it writes `pending` | S2 | both reproduced on 2026-12-17 with hand-written payloads; changelog 2.1.349 and 2.1.352 | **fixed for the completion gate** on `wave1/m94` (M94 second review): a result with `backgroundTaskId`, a background notice in any wording, or an interrupted, timed-out or empty result is not a pass | — |
-| W-92 | Foundry follows its own platform by hand: nothing tells a maintainer that the checked version is behind, and the update has no record that a program can verify | S3 | revision 2k; `fact-0032` | M139 | the compatibility page lists every version checked, and `foundry doctor` prints a note on a newer one |
+| W-92 | Emberdoor follows its own platform by hand: nothing tells a maintainer that the checked version is behind, and the update has no record that a program can verify | S3 | revision 2k; `fact-0032` | M139 | the compatibility page lists every version checked, and `emberdoor doctor` prints a note on a newer one |
 | W-95 | Most frontend assets assume Angular: source paths, template syntax and commands | S2 | audit of 2026-12-17, `docs/requirements/design-and-craft.md` | M151, with M104 | the audit table names each asset; other stacks are covered by the general rules only |
 | W-96 | The colour-vision check is a model at full severity, its tritan result is an approximation, and no person with a deficiency has tested a palette made by it | S3 | M145; Machado et al. 2009 | REQ-CRAFT-028 replaces the tritan part; the rest stays | every report says so, and a cue besides colour is required |
-| W-97 | Foundry can describe nearly every phase of a delivery and joins none: no program knows whether what goes to production is what was tested | S2 | `docs/requirements/delivery-cycle.md`, inventory of 2026-12-24 | M152 to M156 | until then the limits page says that the delivery assets are instructions and templates |
-| W-98 | Where the user's platform cannot enforce an approval (a private repository on a lower plan, for example), Foundry cannot enforce it either: production is the act of a person that Foundry only records | S2 | ADR-0009; `docs/research/delivery-system.md` | **cannot be removed** | M152 says so before the first release; such an approval is called `manual`, never `approved` |
+| W-97 | Emberdoor can describe nearly every phase of a delivery and joins none: no program knows whether what goes to production is what was tested | S2 | `docs/requirements/delivery-cycle.md`, inventory of 2026-12-24 | M152 to M156 | until then the limits page says that the delivery assets are instructions and templates |
+| W-98 | Where the user's platform cannot enforce an approval (a private repository on a lower plan, for example), Emberdoor cannot enforce it either: production is the act of a person that Emberdoor only records | S2 | ADR-0009; `docs/research/delivery-system.md` | **cannot be removed** | M152 says so before the first release; such an approval is called `manual`, never `approved` |
 | W-99 | The delivery templates can drop a production deployment that is waiting, and the gate puts some tools of three servers in the wrong class | S2 | issues #302 and #303 | the fix of each issue, before M155 and M166 | the issues are public |
 | W-100 | Nothing shows that a site made with a direction, rules for type and advice on the generated look is better than one made without | S3 | the comparison behind D130 | not planned: the paid comparison was not approved | M172 says it, and no page may claim it |
-| W-101 | A run of a game's tests that finds no test can end as a success, and nothing in Foundry notices: its tools check no game at all | S3 | the analysis of 2026-12-24; the code of gdUnit4 6.2.3 | M184 | the limits page says that Foundry does not check games |
-| W-102 | No page says what of Foundry holds on each surface of the Claude suite. The README names Claude Code only, and a plugin with a `bin/` folder is refused by chat and Cowork | S2 | the analysis of 2026-12-24; Q168 | M185 | the README's sentence stays |
+| W-101 | A run of a game's tests that finds no test can end as a success, and nothing in Emberdoor notices: its tools check no game at all | S3 | the analysis of 2026-12-24; the code of gdUnit4 6.2.3 | M184 | the limits page says that Emberdoor does not check games |
+| W-102 | No page says what of Emberdoor holds on each surface of the Claude suite. The README names Claude Code only, and a plugin with a `bin/` folder is refused by chat and Cowork | S2 | the analysis of 2026-12-24; Q168 | M185 | the README's sentence stays |
 | W-103 | The fields planned for M66 cannot tell two projects apart, show that an agent waits for a person, or say which version of the format wrote them | S3 | ADR-0011 and `office-events.md`, on `work/desktop-agents` | a box of M66, before its recorder is written | nothing records yet, so no user is affected |
 
 Counted by command on 2026-12-24 (`grep -c '^| W-[0-9]' ROADMAP.md`): 101 rows; severity S1 10,
 S2 38, S3 45, S4 8; 17 rows cannot be removed or are not planned, and are published as
 permanent limits; 3 rows are fixed (W-27, W-79, W-81).
 
-#### 7.4.2 Weaknesses of the sources: what Foundry must not copy
+#### 7.4.2 Weaknesses of the sources: what Emberdoor must not copy
 
 "Improving their requirements" starts by not importing their defects. Each row groups the
 weaknesses the analyses recorded about the sources themselves (108 ids across eight §6.1
-tables), with the Foundry requirement that guards against repeating it. Ids are each analysis's
+tables), with the Emberdoor requirement that guards against repeating it. Ids are each analysis's
 own.
 
-| Theme | Source ids | Guard in Foundry |
+| Theme | Source ids | Guard in Emberdoor |
 |---|---|---|
 | Advice with nothing enforcing it: disciplines as prose, rules wired to no check, "Required" standards nobody checks, scripts that block only if the model chooses to run them | SP W1; ECCA S1; ECCS W-16; ECCX W6; K410E W-S7, W-S9; K410B S1 | gates in M93, M94, M97, M98; a rule is a gate with a test or is listed as not enforced (M83) |
 | Always-loaded context whose cost is unmeasured or estimated | SP W2; ECCA S3; ECCS W-14; ECCP E13; K410B S7 | routing and budgets (REQ-SP-010, REQ-ECCP-028); M88 |
@@ -12344,23 +12344,23 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 |---|---|---|---|---|
 | T1 | Schedule | once the M01 baseline exists, a phase has more than 20% of its milestones still open past the p80 date of its forecast range, for two consecutive releases | `flow-analyst` at each release | re-sequence; move the lowest value-density milestone to §9 with a reason |
 | T2 | Scope | a milestone's exit list grows by more than 20% of its boxes after work on it starts | a diff of the milestone section between the start and the release commit | split the milestone; the new part gets a new ID |
-| T3 | Runtime | a Claude Code release changes or removes a hook event, a field or a tool name that Foundry relies on | the CI validator pin bump fails; integrity drift (M07) | stop feature milestones; ship a fix-forward patch first |
+| T3 | Runtime | a Claude Code release changes or removes a hook event, a field or a tool name that Emberdoor relies on | the CI validator pin bump fails; integrity drift (M07) | stop feature milestones; ship a fix-forward patch first |
 | T4 | Regulatory | an instrument a pack cites is amended, or a dated `changes[]` entry or `expires` date passes | the scheduled data-expiry job (M44) | patch that pack before any other milestone in its plugin |
 | T5 | Evidence | the M13 decision rule fails in a stratum, or a shipped check's false-positive rate exceeds 10% on a real project (E1) | the eval report; E1 rows | descope per §4.1; demote the check to `review` |
 | T6 | People | the maintainer is inactive for more than 30 days, or the bus factor is still 1 at the Phase 3 gate | `git log` author count | freeze new plugins; re-plan capacity, which cannot be absorbed |
 | T7 | Security | any bypass of `guard-bash`, `guard-write`, including writes made through the shell (Q130, answered as proposed in revision 2i), the PowerShell gate, the connector gate or the engagement gate is found | a `sev:1` issue; a review finding | pause all feature milestones until the patch is released |
 | T8 | Platform | the oldest Node line in `node-lts.json` reaches EOL | `expires` | raise the floor and the matrix in the next patch |
-| T9 | Model line-up | a `models.json` entry passes `expires`, a vendor publishes a retirement date for a model an agent pins, or a spike fact about alias resolution is contradicted by a later release | `foundry models audit` in CI (M68) | patch the registry first; any model or effort change on a gated class waits for its eval diff |
+| T9 | Model line-up | a `models.json` entry passes `expires`, a vendor publishes a retirement date for a model an agent pins, or a spike fact about alias resolution is contradicted by a later release | `emberdoor models audit` in CI (M68) | patch the registry first; any model or effort change on a gated class waits for its eval diff |
 | T10 | Connector | a catalogue entry passes `expires`, or a connector's server, scopes or terms of service change | `checkedOn` and `expires` in `connectors.json`; `doctor` (M70) | re-run the §4.13 research questions for that entry; consumer checks fall back to Tier 0 until it is re-verified |
-| T11 | Standards edition | a catalogue row passes `expires`, its publisher stage changes, or a new edition of an adopted standard is published | the M81 job | patch the catalogue row and, if a pack cites it, ship the new-edition pack before any other `foundry-standards` milestone |
-| T12 | Standards claim | any Foundry output, document or page is found presenting a result as "compliant" or "certified" | the M80 grep test; an issue; a review finding | stop M80-type output; patch the wording gate first; treat as `sev:1` |
+| T11 | Standards edition | a catalogue row passes `expires`, its publisher stage changes, or a new edition of an adopted standard is published | the M81 job | patch the catalogue row and, if a pack cites it, ship the new-edition pack before any other `emberdoor-standards` milestone |
+| T12 | Standards claim | any Emberdoor output, document or page is found presenting a result as "compliant" or "certified" | the M80 grep test; an issue; a review finding | stop M80-type output; patch the wording gate first; treat as `sev:1` |
 | T13 | Validation (revision 2d) | a Track V kill rule fires (§5.13.1), or no Track V verdict exists 90 days after M87 is released | `docs/validation/results.md`; the M87 release date | apply the pivot rule of §5.13.1; what it changes for department work in flight is Q132 (D39 superseded "breadth stays closed"); a new revision states the verdict and what changes |
 | T14 | Harness behaviour (revision 2d) | a Claude Code release changes the shell-first instruction, which tool a write is routed through, or when path-scoped rules and nested CLAUDE.md files load | the M83 deterministic replay in CI; the R1-auto arm re-run on every validator-pin bump; #89251 and its successors | re-run M82's corpus and M83's R1-auto arm; withdraw any public claim the new figures do not support before the next release |
-| T15 | Token overhead (revision 2d) | a release raises a budgeted M88 figure above budget | `foundry tokens --budget` in CI | the release waits; trim first, or raise the budget only by a revision entry |
+| T15 | Token overhead (revision 2d) | a release raises a budgeted M88 figure above budget | `emberdoor tokens --budget` in CI | the release waits; trim first, or raise the budget only by a revision entry |
 | T16 | Parallel load (revision 2e) | two consecutive releases in which a box of §5.14 or of Phases 2–5 is ticked and no Track V box is, while Track V still has an unticked box that needs no other person | the checkbox recount at each release, §5.13 against §5.14 | pause every Phase 2–5 milestone and every §5.14 milestone except M92's normative boxes, M94 and M95's preflight until a Track V box is ticked; the maintainer decides whether D26 stands |
 | T17 | Parity scope (revision 2e) | the parity register grows by more than 10% of its rows (33 of 324; since revision 2l, 34 of 338) without a §11 entry, or a §5.14 milestone trips T2 | `grep -c '^\| REQ-' docs/requirements/parity-register.md` against 338; the T2 diff | a new revision before any new row is worked on; the lowest value-density cluster moves to §9 with a reason |
-| T18 | False blocks (revision 2e) | a gate's false-block rate on its benign corpus, or in a tester's pasted `foundry gates report`, exceeds the rate the maintainer sets (Q34, closed by D63); or any tester reports a block on text that was never executed | M100's corpora in CI; V3 and V4 records | that gate returns to `warn` in the next patch; no other gate default is raised until it is fixed |
-| T19 | First-party overlap (revision 2e) | the platform ships a first-party equivalent of a §5.14 milestone, or M83's comparator arm shows the first-party example rule denying the same cases Foundry denies | the quarterly watch (M91); the M83 run file | re-run V5's substitution test; revise the milestone or the headline as Q73, answered as proposed decides, before more is built on it |
+| T18 | False blocks (revision 2e) | a gate's false-block rate on its benign corpus, or in a tester's pasted `emberdoor gates report`, exceeds the rate the maintainer sets (Q34, closed by D63); or any tester reports a block on text that was never executed | M100's corpora in CI; V3 and V4 records | that gate returns to `warn` in the next patch; no other gate default is raised until it is fixed |
+| T19 | First-party overlap (revision 2e) | the platform ships a first-party equivalent of a §5.14 milestone, or M83's comparator arm shows the first-party example rule denying the same cases Emberdoor denies | the quarterly watch (M91); the M83 run file | re-run V5's substitution test; revise the milestone or the headline as Q73, answered as proposed decides, before more is built on it |
 | T20 | Receipt derivation (revision 2e) | a Claude Code release changes the transcript shape that receipts or usage ingest read, so that a fixture transcript of that version fails to parse | the M83 replay and the M88 golden fixture in CI, on every validator-pin bump | fix-forward first (as T3); until fixed, the receipt gate reports "cannot derive" and falls back to the level its configuration names, never silently to allow |
 | T21 | Consent (revision 2f) | any outward capability of M109 is found sending without a recorded consent, on by default, or switched on by a credential in the environment | the M109 consent tests in CI; an issue | treat as `sev:1`: that capability is disabled in the next patch and stays off until its test exists |
 | T22 | Configuration barrier (revision 2f) | an agent write to any configuration layer is found to pass ungated while `enforcement` is on | a `sev:1` issue; a review finding; the M95 gate tests | as T7: pause feature milestones until the patch is released; no configuration layer ships while such a hole is open |
@@ -12370,7 +12370,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T26 | Rule-message injection (revision 2i) | one confirmed report that a rule message of a cloned repository steered a session (R49) | an issue; a tester record | the maintainer decides D77 again before the next release; the limits page is updated in the same patch |
 | T27 | Environment values (revision 2j) | one environment value, or one secret from the git history, is found in an output, a log, a file or a prompt made by M137 or M138 | the planted-secret tests in CI; an issue | treat as `sev:1` (as T7): the command is disabled in the next patch and stays off until a test reproduces the leak |
 | T28 | Lost content (revision 2j) | one confirmed report that an applied conversion lost or changed content its measure had passed | an issue; a tester record | `apply` is disabled in the next patch, and the preview stays; it returns when the measure catches the case |
-| T29 | The platform moved (revision 2k) | a release is prepared while the installed or the newest Claude Code is newer than the newest version in `runtime-support.json`, or a gate stops firing after an update | the runbook's comparison of `claude --version` with the CI pin; `foundry doctor`; an issue | follow the five steps of §5.18 before the release; a gate that stopped firing is treated as T3 |
+| T29 | The platform moved (revision 2k) | a release is prepared while the installed or the newest Claude Code is newer than the newest version in `runtime-support.json`, or a gate stops firing after an update | the runbook's comparison of `claude --version` with the CI pin; `emberdoor doctor`; an issue | follow the five steps of §5.18 before the release; a gate that stopped firing is treated as T3 |
 | T35 | Separation limit wrong in practice (revision 2n) | one confirmed report that a person could not tell two states apart that the checker passed, or that a palette in real use was refused for no benefit (Q181) | an issue; a tester record | the default is measured again on that palette and changed in the next patch, with the case as a fixture |
 | T36 | Closing trial (revision 2o) | in M163 a planted fault passes, or in M164 one build reaches production that is not the one tested | the output of the trial; the record of the pilot | the first release of the cycle stops; the slice that let it through reopens with the case as a test, and the whole trial runs again |
 | T37 | The platform does it itself (revision 2o) | one platform of the pilot ships a check that compares what is in production with what was tested, or the first run of M164 leaves two steps or fewer | the quarterly watch (M91); the page of M164 | the maintainer applies Q193 before any more is built; the options of ADR-0009 are scored again |
@@ -12378,7 +12378,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T39 | The application out of support (revision 2o) | the Electron inside the published application is no longer supported, or a security fix that concerns it has not shipped before the next supported major | the scheduled check of M170 | the download is withdrawn and the page says why; it returns with an updated version |
 | T40 | Review hours (revision 2o) | the review of §5.21 and §5.22 takes more than half of the maintainer's weekly hours for two weeks running (the study's threshold) | the hours he states | no new slice starts; M157 to M159 and M169 wait, and the rest finishes first |
 | T41 | The route of the application (revision 2o) | a second screen needs code for one system only, T39 fires twice, or a user of M169 needs something on a phone that the platforms' own pages do not allow | the test of M165 that keeps the interface free of its shell; the issues | the options of §9 (native Windows and macOS builds, a phone application) are scored against the present route in a new decision record; the maintainer decides |
-| T42 | Acting directly (revision 2o) | M164, or a user of the cycle, names one task move or one notice that the platforms' own automations cannot do | the page of M164; an issue; a capability that `check` lists as done by nobody | for that case only, letting Foundry act is proposed to the maintainer (D134), with the token and the standing permission it would need |
+| T42 | Acting directly (revision 2o) | M164, or a user of the cycle, names one task move or one notice that the platforms' own automations cannot do | the page of M164; an issue; a capability that `check` lists as done by nobody | for that case only, letting Emberdoor act is proposed to the maintainer (D134), with the token and the standing permission it would need |
 | T43 | The preview is not ready (revision 2p) | on the day the screens are frozen, a box of M175 that the preview cannot do without does not hold | the boxes of M175, read on that day | what is late leaves the preview and the video, in the order written in M175; the date does not move. If the least is missing, there is no download, and the post goes out with a video and the link to the framework. The maintainer decides which |
 | T44 | Anthropic's answer (revision 2p) | Anthropic answers one of the four questions with a no, or a new version of Claude Code no longer asks through the option M177 uses | the answer written in ADR-0011; the test against each new version | starting a session and writing to it leave the application; the list of sessions and the link stay. A new decision record looks for another way |
 | T45 | The preview waits behind other work (revision 2p) | a box of M175 waits for a review or for a person while a department or a milestone of §5.26 is getting one; or a second slice of a new sector starts before the first has been used on real work | the queue of reviews; the branches | the preview goes first and the other line is parked until that box holds; the second slice stops |
@@ -12425,27 +12425,27 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | Runnable checks for ISO 14001, 45001 and 50001 | **insufficient evidence of value**: not repository-observable (research-04 §3.5) | `site.*` facts show a real user needs them and an evidence source exists |
 | ISO/IEC 330xx beyond 33001/33002 | **insufficient evidence of value**: not researched | an E1 user asks for process assessment |
 | Kotlin Multiplatform, .NET MAUI, Xamarin | **beyond planning horizon** | M49 and M53 are stable |
-| Automatic skills learned from logged prompts (ECC "instincts") | **deliberately deferred trade**: a privacy and injection risk. M09 keeps corrections as reviewed candidates only. | never automatically. Only through `memory-curator`. **Note (revision 2e):** M102 derives learning *candidates* from Foundry's own counted events, reads no prompts and installs nothing; whether that is outside this row is Q57, answered as proposed. **Revision 2i:** it is outside this row. **D72** adds one automatic case: a correction repeated 3 times in distinct sessions becomes a rule without the curator. Nothing else is learned automatically, and no prompt is read. |
-| Foundry-authored MCP servers for platforms with no server | **deliberately deferred trade**: each one is a credential-holding network component the kernel would have to maintain | a catalogue entry is `none`, a consumer check needs a live read, and a Tier 0 export has proved insufficient on a real project (E1) |
-| Reconciling measured token usage against the vendor's invoice | **insufficient evidence of value**: `foundry-economics` already prices usage from `pricing.json` | a real project reports a gap between `ai-spend-report` and its bill |
-| A web dashboard or hosted service for Foundry data | **deliberately deferred trade**: the network surface and data custody. M66 stays local-only: 127.0.0.1 and an in-process mod pane. | after 1.0, with a threat model **Note (revision 2e):** the M66 extensions of revision 2e stay inside this row: loopback only, read-only, nothing hosted. **Note (revision 2f):** REQ-GRAPH-045 (hosted continuous graphs, accepted by D32) meets this row; which governs is Q124, answered as proposed. **Revision 2i:** this row governs. No hosted service; continuous graphs run on the user's own machines (M109). |
+| Automatic skills learned from logged prompts (ECC "instincts") | **deliberately deferred trade**: a privacy and injection risk. M09 keeps corrections as reviewed candidates only. | never automatically. Only through `memory-curator`. **Note (revision 2e):** M102 derives learning *candidates* from Emberdoor's own counted events, reads no prompts and installs nothing; whether that is outside this row is Q57, answered as proposed. **Revision 2i:** it is outside this row. **D72** adds one automatic case: a correction repeated 3 times in distinct sessions becomes a rule without the curator. Nothing else is learned automatically, and no prompt is read. |
+| Emberdoor-authored MCP servers for platforms with no server | **deliberately deferred trade**: each one is a credential-holding network component the kernel would have to maintain | a catalogue entry is `none`, a consumer check needs a live read, and a Tier 0 export has proved insufficient on a real project (E1) |
+| Reconciling measured token usage against the vendor's invoice | **insufficient evidence of value**: `emberdoor-economics` already prices usage from `pricing.json` | a real project reports a gap between `ai-spend-report` and its bill |
+| A web dashboard or hosted service for Emberdoor data | **deliberately deferred trade**: the network surface and data custody. M66 stays local-only: 127.0.0.1 and an in-process mod pane. | after 1.0, with a threat model **Note (revision 2e):** the M66 extensions of revision 2e stay inside this row: loopback only, read-only, nothing hosted. **Note (revision 2f):** REQ-GRAPH-045 (hosted continuous graphs, accepted by D32) meets this row; which governs is Q124, answered as proposed. **Revision 2i:** this row governs. No hosted service; continuous graphs run on the user's own machines (M109). |
 | A pack or runnable checks for every catalogued standard | **insufficient evidence of value**: most of the long tail is `repoObservable: none`, and a pack with no evidence source can only report `undetermined` (§4.14.1) | a real user (E1) adopts the standard and an evidence source exists for at least one control |
 | Sector-specific standards: medical-device software, automotive functional safety, industrial control security, food safety, aerospace and medical-device quality systems | **beyond planning horizon**: none was researched, and each needs a sector practitioner | an E1 project in that sector asks for it **Note (revision 2f):** D41 makes industry verticals a priority, healthcare and robotics named. This row stays until `research/consulting-industries` merges and a revision entry says which of these sectors it covers; nothing is asserted here about any of them. **Revision 2g:** healthcare and robotics are M133 and M134, as packs that reference these standards and contain none of them; **Revision 2g-a:** an industry is a pack (D43). |
 | National adoptions of international standards (UNI, BSI, DIN, AFNOR and others) and national accounting standards beyond IT, EU, UK and US | **beyond planning horizon** | the first-wave catalogue rows are researched and an E1 project needs one |
 | Certification-scheme rules (accreditation mandatory documents, audit-day calculation, transition rules set by accreditation bodies) | **blocked by unresolved dependency**: none was read; research-04's IAF source returned 404 | a scheme document is read at S1 and a readiness user needs it |
-| Acting as, or replacing, the auditor or certification body: sampling, opinions, certificates | **deliberately deferred trade**, permanently: Foundry prepares evidence and never certifies (§10, `fact-0006`) | never |
+| Acting as, or replacing, the auditor or certification body: sampling, opinions, certificates | **deliberately deferred trade**, permanently: Emberdoor prepares evidence and never certifies (§10, `fact-0006`) | never |
 | Shipping or reproducing the text of a standard, or a licensed copy | **deliberately deferred trade**, permanently: copyright (§2.6 rule 2, R19) | never; users point checks at their own licensed copy |
 | Multi-harness waves beyond 1–2 pilot harnesses (revision 2d) | **deliberately deferred trade** (D24): every harness multiplies the surface and the support load before anyone has confirmed the pain | the Track V gate passes; a pilot-harness milestone is then added with its own research (none exists today) **Updated by revision 2e:** that milestone now exists as M105, still after the gate; the harness choice is Q68, closed by D54. **Note (revision 2f):** D39 does not name multi-harness work; whether it releases it is Q131, closed by D54. **Revision 2i (D54):** Claude Code only for now; M105 stays in the roadmap and does not start. |
 | Phase 2 department expansion (M66, M18–M33) and Phases 3–5 (revision 2d) | **deliberately deferred trade** (D24): breadth for a segment not yet shown to exist | the Track V gate passes (§5.13) **No longer "not now": superseded by D39 (revision 2f).** The departments are current work. |
 | Standards milestones M71, M72 and M74–M81 (revision 2d) | **deliberately deferred trade** (D24); M73 stays in Phase 1 | the Track V gate passes **No longer "not now": superseded by D39 (revision 2f).** |
 | The ten extension plugins on the README or home first screen (revision 2d) | **deliberately deferred trade** (D23): breadth hides the headline mechanism | an extension plugin is promoted to stable and Track V-style evidence (a confirmed V1 for its own segment) exists **Superseded by D30 (revision 2f):** the home shows every department; this row no longer applies. |
 | Any "better work", "more secure" or "the only" wording (revision 2d) | **blocked by unresolved dependency**: M84 has no run file, and M82 and M83 have not passed | M84's verdict says so, and only in its words |
-| Renaming Foundry (revision 2d) | **insufficient evidence of value**: the crowding (R25) is measured only on GitHub and npm; web, trademark and domain checks were not run | V11 interactions show name confusion, or `foundry-legal` reports a trademark conflict |
+| Renaming Emberdoor (revision 2d) | **insufficient evidence of value**: the crowding (R25) is measured only on GitHub and npm; web, trademark and domain checks were not run | V11 interactions show name confusion, or `emberdoor-legal` reports a trademark conflict |
 | Coexistence with an installed superpowers, detected and configurable (REQ-SP-005), and reading superpowers artefacts as an optional interop input (REQ-MKT-015) (revision 2e) | **deliberately deferred trade**, permanently (D28, D33): superpowers is removed totally, with no coexistence testing and no optional interop | never for superpowers. Name collisions with any third-party asset are still reported (REQ-ECCS-001, M103); reading another method's artefacts may be proposed again only as a new requirement after the Track V gate |
 | Recall over raw local transcripts (REQ-SP-030, REQ-ECCP-011) and a user-scope fact root in the home directory (REQ-ECCP-013) (revision 2e) | **deliberately deferred trade**: both widen the privacy surface, and trust and privacy is pain cluster #1 of Track V | after `1.0.0`, with a threat model, and the maintainer's answer to Q97, closed by D74 **No longer "not now" for raw-transcript recall: superseded by D74 (revision 2i).** It is in M102, indexed locally only. The user-scope fact root (REQ-ECCP-013) stays in this row. |
-| Unattended runs: governed scheduling (REQ-K410B-029), a stop path and a heartbeat (REQ-ECCX-020) (revision 2e) | **insufficient evidence of value**: whether they are in the mission is open (Q88, closed by D81) | a Track V interview or an E1 project shows a user running Foundry with no human present **No longer "not now": superseded by D81 (revision 2i).** Unattended runs are requirements in M136, with per-run pre-authorisation. |
+| Unattended runs: governed scheduling (REQ-K410B-029), a stop path and a heartbeat (REQ-ECCX-020) (revision 2e) | **insufficient evidence of value**: whether they are in the mission is open (Q88, closed by D81) | a Track V interview or an E1 project shows a user running Emberdoor with no human present **No longer "not now": superseded by D81 (revision 2i).** Unattended runs are requirements in M136, with per-run pre-authorisation. |
 | Epic coordination across agents and people (REQ-ECCA-013); specialist reviewers for regulated, network-device and text-processing domains (REQ-ECCA-014) (revision 2e) | **insufficient evidence of value**: no user or interview has asked for either | a Track V interview or an E1 project names the need |
-| Code-level impact analysis with a downstream regression ledger (REQ-ECCS-012); post-deploy verification of a live target (REQ-ECCS-017) (revision 2e) | **no capacity in horizon** | M15 is released and a user asks for code-level impact; M94 has shipped and an E1 project deploys with Foundry **Revision 2g:** post-deploy verification returns as REQ-CONS-TECH-044 in M117 (D39), enabled only by the user. |
+| Code-level impact analysis with a downstream regression ledger (REQ-ECCS-012); post-deploy verification of a live target (REQ-ECCS-017) (revision 2e) | **no capacity in horizon** | M15 is released and a user asks for code-level impact; M94 has shipped and an E1 project deploys with Emberdoor **Revision 2g:** post-deploy verification returns as REQ-CONS-TECH-044 in M117 (D39), enabled only by the user. |
 | General cited research with a reproducible search log (REQ-ECCS-020); a systematic literature review mode (REQ-K410B-031); visual UI review with screenshot evidence (REQ-ECCS-029) (revision 2e) | **insufficient evidence of value**: `research-domain` and `ux-review` ship today | a user asks for the search log or the screenshots as evidence **No longer "not now" for visual UI review (REQ-ECCS-029): superseded by D130 (revision 2o).** It is a box of M148; the search log and the literature review stay here. |
 | Feature-flag lifecycle checks (REQ-K410E-020); a technical-debt register from code signals (REQ-K410E-023) (revision 2e) | **beyond planning horizon** (flags) and **insufficient evidence of value** (debt register) | M54 (kill switch) is released; an E1 project asks for a debt register **Revision 2g:** the technical-debt register returns as REQ-CONS-TECH-002 in M115 (D39). |
 | Resilience experiments with abort criteria (REQ-K410E-021) (revision 2e) | **deliberately deferred trade**: an experiment that affects production needs the authorization model of M34 | M34 is released |
@@ -12454,23 +12454,23 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | Stack packs, the pilot harness and the business shared context (M104, M105, M106), and the revision 2e boxes on M66, M24–M33, M39 and M71 (revision 2e) | **deliberately deferred trade** (D24, kept by D26): catalogue breadth | the Track V gate passes **Superseded in part by D39 (revision 2f):** M104, M106 and those boxes are current work; M105 stays here: it does not start (D54, revision 2i). |
 | The 29 graphify capabilities its analysis declined (`graphify.md` §3.3) (revision 2e) | **No longer "not now": superseded by D32 (revision 2f).** All 29 are requirements REQ-GRAPH-034 to -062 in M109. The row is kept so that the reversal can be read | not applicable; M109 starts with M107 and M108 (D92, revision 2i) |
 | The breadth of the project graph (M108) (revision 2e) | **No longer "not now": superseded by D31 (revision 2f).** M108 starts after M107's token measurement and does not wait for the Track V gate | not applicable |
-| Firm functions that need more than one client: a conflict-of-interest register, utilisation targets for roles, commercial pricing of a mandate (REQ-CONS-ORG-043, -044, -045) (revision 2g) | **deliberately deferred trade**: the operating-model analysis records them as excluded; Foundry serves one person's projects | Foundry serves more than one client in one installation |
-| Connected devices and embedded firmware as a plugin of its own (`foundry-embedded`; REQ-CONS-TECH-080, -081) (revisions 2g and 2g-a) | **insufficient evidence of value** (D44): the technology analysis that named it records it as not to be built now, and no device project exists | a device project exists; until then the embedded roles are in `foundry-robotics` (M134) |
+| Firm functions that need more than one client: a conflict-of-interest register, utilisation targets for roles, commercial pricing of a mandate (REQ-CONS-ORG-043, -044, -045) (revision 2g) | **deliberately deferred trade**: the operating-model analysis records them as excluded; Emberdoor serves one person's projects | Emberdoor serves more than one client in one installation |
+| Connected devices and embedded firmware as a plugin of its own (`emberdoor-embedded`; REQ-CONS-TECH-080, -081) (revisions 2g and 2g-a) | **insufficient evidence of value** (D44): the technology analysis that named it records it as not to be built now, and no device project exists | a device project exists; until then the embedded roles are in `emberdoor-robotics` (M134) |
 | The offerings the strategy and finance analyses mark out of reach or outside personal-project scale (REQ-CONS-STRAT-009, REQ-CONS-FIN-010), and every inventory row with the verdict OUT OF REACH in the six analyses (revision 2g) | **deliberately deferred trade**: a coding agent cannot perform them, or they have no meaning for a personal project; the two requirements are the record of that | the maintainer names one to reopen; they feed the limits page (M89) |
-| An engine of Foundry's own that deploys; a control plane hosted by Foundry (revision 2o) | **deliberately deferred trade** (D122, D127): the user's CI deploys, and each of these would put the user's credentials in Foundry's hands | the maintainer decides D127 again, after M164 shows a deployment that the user's CI cannot do |
-| Acting directly: Foundry moves a task or sends a message with the user's own account (revision 2o) | **deliberately deferred trade** (D134): it needs a token that can write to the tracker or the chat, and a standing permission that D81 does not foresee | T42 fires: a task move or a notice that the platforms' own automations cannot do; it is then proposed to the maintainer for that case only |
+| An engine of Emberdoor's own that deploys; a control plane hosted by Emberdoor (revision 2o) | **deliberately deferred trade** (D122, D127): the user's CI deploys, and each of these would put the user's credentials in Emberdoor's hands | the maintainer decides D127 again, after M164 shows a deployment that the user's CI cannot do |
+| Acting directly: Emberdoor moves a task or sends a message with the user's own account (revision 2o) | **deliberately deferred trade** (D134): it needs a token that can write to the tracker or the chat, and a standing permission that D81 does not foresee | T42 fires: a task move or a notice that the platforms' own automations cannot do; it is then proposed to the maintainer for that case only |
 | Starting a paid model from an event, with no person (revision 2o) | **deliberately deferred trade** (an assumption of the analysis, Q199): the cost is the user's; the platforms offer it themselves | M136 is released and a user of the cycle asks for it |
 | Projects with several repositories, and long-lived branches for each environment (revision 2o) | **insufficient evidence of value**: the pilot has neither | a project that wants the cycle has one of them |
 | A claude.ai login inside the desktop application (revision 2o) | **deliberately deferred trade**: the application opens the user's own Claude Code | the platform's terms allow it and a user asks for it |
 | Native builds for Windows and macOS with React Native's own platforms, in place of the Electron shell (revision 2o) | **beyond planning horizon**: D133 makes them possible, through an adapter; they do not cover Linux, so there would be two shells to keep | T41 fires on a screen or on the upkeep of Electron |
 | A phone application (revision 2o) | **insufficient evidence of value**: D133 makes it possible; approvals on a phone are the platforms' own applications today | T41 fires: a user of M169 names what the platform's page does not let them do on a phone |
 | The paid comparison of sites made with and without the direction, type and look rules (revision 2o) | **insufficient evidence of value**: it was not approved | the maintainer approves its cost; M84 has a verdict to build on |
-| Third-party skills and plugins for web design as dependencies or copied text (revision 2o) | **deliberately deferred trade** (D28): Foundry writes its own rules and copies none | never as a copy; a pinned tool the user installs is a guide of M166 |
+| Third-party skills and plugins for web design as dependencies or copied text (revision 2o) | **deliberately deferred trade** (D28): Emberdoor writes its own rules and copies none | never as a copy; a pinned tool the user installs is a guide of M166 |
 | A terminal inside the window of the application (revision 2p) | **blocked by unresolved dependency**: the stable version of the component, [`node-pty` 1.1.0](https://github.com/microsoft/node-pty/releases/tag/v1.1.0), has no ready build for Linux and is compiled by a script at installation, which this repository does not run (ADR-0011). Q202 asks the maintainer | its stable version has ready builds for the three systems, or Q202 is answered "inside the window" |
 | Writing to one agent from the application (revision 2p) | **blocked by unresolved dependency**: we found no way for another program in [Claude Code's documentation](https://code.claude.com/docs/en/sub-agents); it can be done in the terminal | its documentation describes one |
 | The Mac App Store, and the application on a phone's stores (revision 2p) | **blocked by unresolved dependency**: their closed environments do not let it run the programs it needs (our conclusion; the rules and their addresses are in M178) | a version that needs no program of the computer is wanted (T41) |
 | Snap, Flathub, the official Homebrew list, and the official Debian and Fedora lists (revision 2p) | **insufficient evidence of value**: each asks for a manual approval, a following the project does not have, or a build from their own packages (addresses in M178; Fedora not verified) | a user asks for one of them by name |
-| A generator of images, video, music or voices, inside Foundry or called by it (revision 2p) | **deliberately deferred trade** (our view, Q209): cost, rights and the rules of Anthropic's directory | Q209 is answered otherwise |
+| A generator of images, video, music or voices, inside Emberdoor or called by it (revision 2p) | **deliberately deferred trade** (our view, Q209): cost, rights and the rules of Anthropic's directory | Q209 is answered otherwise |
 | Publishing a post, an image or a video by program (revision 2p) | **deliberately deferred trade** (D134): a person publishes | the approval ledger of M25 has been used on real posts and a user asks for it |
 | Games for the web, Unity and Unreal (revision 2p) | **insufficient evidence of value**; for Unity and Unreal, their terms were not read by a lawyer | M184 has been used on one real game and a user names the engine |
 | Checking a PDF; filling office templates; matching the numbers of a document with their sources (revision 2p) | **blocked by unresolved dependency**: a program outside the kernel for the first; M106, M111 and M113 for the others | M186 has been used on real files and those milestones are closed |
@@ -12492,14 +12492,14 @@ counted from recorded interactions and never from telemetry (§5.13.1):
 1. **Interview hits**: V1 (pain volunteered unprompted) and V2 (message restated), out of 10.
 2. **External installs**: V3, first success within 30 minutes, out of 5.
 3. **Day-14 retention**: V4, still enabled at day 14, out of 5.
-4. **Gate fires in real use**: the counts the installers paste from `foundry gates report` (M87).
+4. **Gate fires in real use**: the counts the installers paste from `emberdoor gates report` (M87).
 5. **The proofs**: V7, V9 and V10 rates, and whether M84 has a run file.
 
 The **standards count** (D18) is kept and still reported, but it is **secondary**: it is not read
 as progress while Track V is open, and it never outranks the signals above. This **narrows D18**.
 Asset counts stay excluded, as below.
 
-- **A number of agents, skills or plugins.** Foundry shipped 78 agents and 80 skills at `0.1.0`.
+- **A number of agents, skills or plugins.** Emberdoor shipped 78 agents and 80 skills at `0.1.0`.
   The tree holds 81 agents and 84 skills at `0.2.3`, and this roadmap may take it to 24 plugins.
   None of that is progress toward stability. It is more surface to freeze. Progress is real-task
   coverage (§2.2).
@@ -12516,7 +12516,7 @@ Asset counts stay excluded, as below.
 - **A number of requirements absorbed (revision 2e).** The parity register holds 338 rows
   (295 when this line was written). That
   is scope, not progress: a row counts only when the box that carries it is ticked. Parity with
-  another catalogue is not a criterion either; the requirements are Foundry's own, and several
+  another catalogue is not a criterion either; the requirements are Emberdoor's own, and several
   were declined.
 - **"No weak points."** No criterion asks for it and no page may claim it. §7.4 lists the
   weaknesses known on 2026-12-08; §7.4 counts how many of them are permanent.
@@ -12528,10 +12528,10 @@ Asset counts stay excluded, as below.
   never gates), but external installs, day-14 retention and gate fires in real use now lead (§10.0).
 - **How many `strike.v1` records exist.** A record proves the protocol ran, not that it helped.
   Only the eval says whether it helped.
-- **"Compliant", "certified" or "hardened" as an outcome.** Foundry produces evidence and
+- **"Compliant", "certified" or "hardened" as an outcome.** Emberdoor produces evidence and
   `undetermined` honestly. It never certifies, attests or rules on law. A passing check is
   evidence, not compliance (`fact-0006`).
-- **A visual.** `foundry-office` (M66) makes work visible. It proves nothing about the work, and no
+- **A visual.** `emberdoor-office` (M66) makes work visible. It proves nothing about the work, and no
   gate reads it.
 
 ---
@@ -12543,7 +12543,7 @@ Asset counts stay excluded, as below.
 **Trigger.** A maintainer decision, not a metric. The mission was widened to every major stack,
 servers, offensive and defensive security, every business department, the standards and the links
 between domains. It added the patch-per-milestone and minor-per-phase versioning policy, and the
-`foundry-office` visualizer.
+`emberdoor-office` visualizer.
 
 **Where every revision 1 criterion went.** No criterion was deleted or weakened.
 
@@ -12603,11 +12603,11 @@ and D8 are recorded in §7.2.
   criteria (D5).
 - §5.9: tester sources and the call-for-testers template (D6).
 - §5.12 (new): the target GitHub milestones for `github-operator` (D8).
-- `foundry-support` confirmed as a separate plugin (D4).
+- `emberdoor-support` confirmed as a separate plugin (D4).
 
 ### Revision 2b, 2026-11-29: models, tokens and connectors
 
-**Trigger.** A maintainer request, not a metric: Foundry's own model and token handling inside
+**Trigger.** A maintainer request, not a metric: Emberdoor's own model and token handling inside
 Claude Code, and a platform connector layer covering Google Search Console, GA4, Google Play
 Console and App Store Connect.
 
@@ -12686,7 +12686,7 @@ introduction.
 
 - The header line notes that revision 2c is additive.
 - How to read: `M01`–`M70` became `M01`–`M81`.
-- §4 introduction: one sentence says that §4.14 lands in `foundry-standards`, in Phase 5. The
+- §4 introduction: one sentence says that §4.14 lands in `emberdoor-standards`, in Phase 5. The
   kernel gains one `config.json` key (`standards.imsRoot`) and nothing else.
 - §4.11: a note that revision 2c adds no contract.
 - §5.1: the Phase 5 row lists M71–M81.
@@ -12709,7 +12709,7 @@ decisions D17–D21 in §7.2, and the five questions leave the open list.
 - **D17, M73 moved early.** M73 · Code-side flows keeps its number and moves from Phase 5 (`0.6.11`)
   to the end of Phase 1 (`0.2.22`), the earliest phase whose dependencies it meets: M11, M12, M15
   and M17. Its scope now maps flows to the `gbl-*` and CRA controls already loaded, scaffolds
-  `foundry-standards`, and reports the parts of F07 and F08 that wait on M39, M29 and M72 as
+  `emberdoor-standards`, and reports the parts of F07 and F08 that wait on M39, M29 and M72 as
   `undetermined`. Its earlier dependencies on M72 and M55–M58 are removed. Updated: §4 introduction,
   §4.14 placement, §5.1 (Phase 1 and Phase 5 rows), the Phase 1 outcome and gate (one box added),
   the Phase 5 introduction, outcome and gate box, §5.11 (one chain line added, one changed), §5.12
@@ -12717,14 +12717,14 @@ decisions D17–D21 in §7.2, and the five questions leave the open list.
 - **D18, standards covered count as progress.** §10 now separates standards from jurisdictions and
   controls; the Phase 5 outcome gains the "standards covered" measure (from 6 partially covered)
   and its definition; M71's list script gains `--covered`.
-- **D19, `.foundry/ims/`.** The `standards.imsRoot` key is dropped; records live in `.foundry/ims/`,
+- **D19, `.emberdoor/ims/`.** The `standards.imsRoot` key is dropped; records live in `.emberdoor/ims/`,
   tracked in git and outside the memory tiers. §4.14, §4.14.2, §4.14.3 and M72 updated.
 - **D20, short attributed quotations.** §2.6 rule 2 gains the exception; §4.14.1 states the limit
   (25 words, one per row, ten per standard per file, attribution, never a whole clause, table,
   figure, note, list or definition; CIS excluded); M71's lint and exit criterion, M80 and the
   Phase 5 gate enforce it; R19 is rewritten for quotations and stays open; the §5.11 spike row
   now asks whether any publisher needs a lower limit.
-- **D21, laws by link.** `class: law` rows carry `legalLinks[]` into `foundry-legal` packs; M71's
+- **D21, laws by link.** `class: law` rows carry `legalLinks[]` into `emberdoor-legal` packs; M71's
   test fails on a link that resolves to no control.
 
 **No criterion of M01–M70 was deleted or weakened.** The revision 2c milestones changed only as
@@ -12759,7 +12759,7 @@ What D24 overrides is kept where it was written and marked superseded (§7.2 tab
   | M85 | First gate in five minutes, on three operating systems | `0.3.3` | maintainer times; agents build | M04 |
   | M86 | Thirty-second demo | `0.3.4` | maintainer records; agents script | M83, M85 |
   | M87 | Interview kit and tester kit | `0.3.5` | agents; maintainer pilots | M85 (tester kit only) |
-  | M88 | Foundry's own token overhead, budgeted and measured | `0.3.6` | agents | M69; M84 (ratio box) |
+  | M88 | Emberdoor's own token overhead, budgeted and measured | `0.3.6` | agents | M69; M84 (ratio box) |
   | M89 | Published limits | `0.3.7` | agents; maintainer signs off | M82 |
   | M90 | Showcase: three plugins on the first screen | `0.3.8` | agents; maintainer approves headline | — |
   | M91 | Launch | `0.3.9` | maintainer | M83–M90; V1, V2, V3, V5 (D24) |
@@ -12812,18 +12812,18 @@ changed; M85, M89 and M90 change the site when they ship.
 ### Revision 2e, 2026-12-08: own the disciplines, prove the work, show the limits
 
 **Trigger.** Maintainer decisions on 2026-12-08, not a metric threshold. The request, translated:
-Foundry must not have superpowers as a dependency; analyse how it works and integrate all its
+Emberdoor must not have superpowers as a dependency; analyse how it works and integrate all its
 functionality; do the same for ECC's catalogue (agents, skills, memory, security, hooks, scanner)
 and for the `alirezarezvani/claude-skills` catalogue; integrating them does not mean absorbing
 them as dependencies, it means analysing them, writing requirements, and fitting improved
-requirements into Foundry "like puzzle pieces"; the result must be user-first, usable and
+requirements into Emberdoor "like puzzle pieces"; the result must be user-first, usable and
 configurable; "the software must have no limits and no weak points"; and run benchmarks and
 analyse whether the software is lacking in producing them. Inputs: nine analyses under
 `docs/research/parity/`, two benchmarks under `docs/research/benchmarks/`, an external LLM review
 supplied by the maintainer, a docs audit and an orchestration finding (Input ledger). During the
 revision the maintainer decided four further points, relayed by the coordinator: D26 to D29. The
 same day the maintainer asked for graphify to be integrated as a **project** plugin (a graph of
-the project's files) with all of its functionality, absorbed as Foundry's own requirements. That
+the project's files) with all of its functionality, absorbed as Emberdoor's own requirements. That
 request is recorded as M107 and M108. It is not a numbered decision, because its order against
 D26 and its scope against the analysis's 29 declines are open (Q106, Q107).
 
@@ -12848,10 +12848,10 @@ part), D27 the paid pilot, D28 total removal of superpowers, D29 configuration f
   | ID | Name | Set | Depends on |
   |---|---|---|---|
   | M92 | Independence from superpowers | now (D26, D28), P0 | M93 for its last box |
-  | M93 | Foundry-owned discipline pipeline | now, P0 | M82, M16, M68, M100 |
+  | M93 | Emberdoor-owned discipline pipeline | now, P0 | M82, M16, M68, M100 |
   | M94 | Verification receipts and the stack-aware completion gate | now, P0 | M82, M11 |
   | M95 | Every protection and setting visibly true: preflight, configuration for teams, hook registry | now, P0 (D29) | M82, M06, M07 |
-  | M96 | Agent-surface scanner in code (`foundry scan`) | not placed at 2e; **starts now (D31, revision 2f)** | M82, M11, M63 or a wrapper |
+  | M96 | Agent-surface scanner in code (`emberdoor scan`) | not placed at 2e; **starts now (D31, revision 2f)** | M82, M11, M63 or a wrapper |
   | M97 | Security levels per category, and the gates behind the strict cells | not placed at 2e; **starts now (D31, revision 2f)** | M82, M95, M100 |
   | M98 | Your rules, enforced: user rules as data, and the CLAUDE.md enforcement audit | not placed at 2e; **starts now (D31, revision 2f)** | M82, M95, M83, M09 |
   | M99 | Signed provenance and tamper-evident records | not placed at 2e; **starts now (D31, revision 2f)**; whether M91 waits for it is Q50 | M07, M17 |
@@ -12862,7 +12862,7 @@ part), D27 the paid pilot, D28 total removal of superpowers, D29 configuration f
   | M104 | Stack packs as data | after the Track V gate at 2e; **starts now (D39, revision 2f)** | M12, M44, M93, M94, M103 |
   | M105 | Pilot harness, and the portability decision | after the Track V gate | M103, M96 |
   | M106 | Business shared context | after the Track V gate at 2e; **starts now (D39, revision 2f)** | M16, M17 |
-  | M107 | Project graph, the walking skeleton (`foundry-graph`) | **starts now (D31, revision 2f)** | M04, M06, M07, M10, M11, M69 |
+  | M107 | Project graph, the walking skeleton (`emberdoor-graph`) | **starts now (D31, revision 2f)** | M04, M06, M07, M10, M11, M69 |
   | M108 | Project graph: depth, consumers and outputs | **after M107's token measurement (D31, revision 2f)** | M107; M82, M95, M100, M93, M13, M66 per consumer |
 
 - Boxes marked "Added by revision 2e" on milestones that had not started: M83 (3), M84 (7,
@@ -12871,7 +12871,7 @@ part), D27 the paid pilot, D28 total removal of superpowers, D29 configuration f
   with the 140 of §5.14 (111 on M92–M106, 15 on M107, 14 on M108). M82 and M87, where work has started, were not extended (T2).
 - §7.1: R28 to R39. §7.2: D26 to D29, six rows in the superseded table, and the open questions
   Q30 to Q120, collected from every input and deduplicated. §7.4: the **weakness register**, 77
-  rows on Foundry and 22 themes covering the 108 weaknesses the analyses recorded about the
+  rows on Emberdoor and 22 themes covering the 108 weaknesses the analyses recorded about the
   sources. §8: T16 to T20 and a rollback line. §9: thirteen rows and three notes. §5.11: the 2e
   edges and five spikes. §5.12: one GitHub milestone row. §3: a note that no plugin changes.
 
@@ -12879,14 +12879,14 @@ part), D27 the paid pilot, D28 total removal of superpowers, D29 configuration f
 
 - §1: the pillar "depend on `superpowers`, never reimplement it" is superseded by "own the
   engineering disciplines, and enforce them with mechanisms" (D28).
-- M84 scope: arm B1 is Foundry only (D27, D28), before any datum of V6.
+- M84 scope: arm B1 is Emberdoor only (D27, D28), before any datum of V6.
 - How to read (ID range to `M108`; two bullets), the introduction, the status paragraph, §5.1
   (one row; one bullet), the Input ledger (a second table and its corrections).
 
 **Corrected:**
 
 - **M89, limit 5.** The 2d draft read "Hooks fail open on unreadable input, by design". The code
-  (`failClosed`, `failClosedOnCrash` in `lib/foundry.mjs`) and the published `project/security.md`
+  (`failClosed`, `failClosedOnCrash` in `lib/emberdoor.mjs`) and the published `project/security.md`
   both say the blocking gates **deny**; other hooks give no opinion. The limit is rewritten to
   say that, and the old wording is quoted beside it.
 - **The progress table.** The 2d table showed Track V at 0 of 54; two M87 boxes had been ticked on
@@ -12902,16 +12902,16 @@ analysis's §6.3.
 revision entry before the first datum.** No Track V test has a recorded datum on 2026-12-08, and
 no threshold is changed.
 
-1. **V6: the instrument changes, by decision.** B1 is redefined as Foundry only (D27, D28). The
+1. **V6: the instrument changes, by decision.** B1 is redefined as Emberdoor only (D27, D28). The
    confirm and kill rules are unchanged.
 2. **V7: open (Q30).** M94 replaces the gate V7 was frozen against. Until the maintainer decides,
    every V7 rate is recorded with the gate it measured.
-3. **V12: open (Q31).** The budget is kept; M93 and M103 must pass `foundry tokens --budget`.
+3. **V12: open (Q31).** The budget is kept; M93 and M103 must pass `emberdoor tokens --budget`.
 
 **Verified in code by this revision:** `prompt-context.mjs` hard-codes `minScore: 3` while the
 configuration default is 1; `business.*` keys are absent from `CONFIG_RULES` although
-`foundry-business` reads them; CI builds the documentation and runs the M02 counts gate but has no
-link check and no docs-versus-keys check. Also observed while writing: the `foundry-config-write`
+`emberdoor-business` reads them; CI builds the documentation and runs the M02 counts gate but has no
+link check and no docs-versus-keys check. Also observed while writing: the `emberdoor-config-write`
 gate blocked a shell command whose only match was a file name inside the text of a script it was
 writing, one more false block of the class the measurement benchmark describes (M100).
 
@@ -12985,12 +12985,12 @@ That is the only place a box count fell, and it fell by supersession, not by com
 | D30 | Identity: the mission leads; "the framework that makes every project stronger" is the vision, worded as the aim; "rules applied, not suggested" is the proof; the home shows all departments | D22 (headline) and D23 (three-plugin showcase), both kept visible |
 | D31 | M96, M97, M98, M99, M101, M102, M103 and M107 start now, in parallel with the P0 set; M108 after M107's token measurement; M104–M106 and Phases 2–5 wait for the Track V gate | revision 2e's unplaced "middle set", M101's placement by the planner, and the open order of M107 and M108 (Q82, Q83, Q107) |
 | D32 | All 29 graphify capabilities the analysis declined are requirements; the ten that send content off the machine must make the sending explicit and consented | the analysis's declines and the §9 row of revision 2e (Q106) |
-| D33 | No Foundry asset may invoke or require superpowers; the name appears only on comparison pages, as the comparison arm of the outcome eval and in the `NOTICE` attribution | the planner's reading in M92 (Q32 in part, Q33, Q74) |
+| D33 | No Emberdoor asset may invoke or require superpowers; the name appears only on comparison pages, as the comparison arm of the outcome eval and in the `NOTICE` attribution | the planner's reading in M92 (Q32 in part, Q33, Q74) |
 | D34 | Local configuration always wins, for gate keys too, except keys the team locks; an unmentioned gate key is free; a personal layer may set `enforcement: off` unless the team locks it; the global file's path; the write gate on every layer ships before the layers, #169 first | D29 in part; revision 2e's floor sentence in M95 (Q44) |
 | D35 | The paid pilot is approved and postponed until M82 is merged and six security preconditions are met | D27 in timing (Q105) |
 | D36 | Support: security fixes for the latest release only; first response to a security report within 7 days; the rest best effort | nothing; it records what `SECURITY.md` and `SUPPORT.md` already say |
 | D37 | Process: nothing provisional is deployed; every defect is a GitHub bug issue and is fixed; finished work, not drafts | the practice of publishing an undecided item as if it were a plan |
-| D38 | Foundry reproduces the services and departments of the major business and IT consulting firms, through hooks, agents, skills and contracts; their requirements extend Phases 2 to 5 and an operating-model milestone | nothing; it widens the mission of D30 |
+| D38 | Emberdoor reproduces the services and departments of the major business and IT consulting firms, through hooks, agents, skills and contracts; their requirements extend Phases 2 to 5 and an operating-model milestone | nothing; it widens the mission of D30 |
 | D39 | Research and construction of all departments start now; Phases 2–5 no longer wait for the Track V gate | the breadth clause of D24, D26 and D31, kept visible as superseded |
 | D40 | A complete department per service line: its own role agents, skills, hooks and contracts | `fact-0019` and the sentences that used it to keep role agents out; its lesson is kept as a measured risk |
 | D41 | Every service line is a priority: technology and engineering; strategy and management; economics, finance and compliance; market and customers; industry verticals, robotics and healthcare included | nothing |
@@ -13057,7 +13057,7 @@ gate's fourth box is annotated the same way.
 - No requirement of the consulting-department research was read or written: its six branches are
   local and unmerged, and `fact-0019` is not yet superseded in memory.
 - `AUTHORING.md`, `NOTICE`, the memory facts, ADR-0006 and the site are untouched. ADR-0006 and
-  the comparison page `project/foundry-and-superpowers` were reported as being written; neither
+  the comparison page `project/emberdoor-and-superpowers` were reported as being written; neither
   was on `main` or on a pushed branch when this was written, and this file does not say that
   either exists.
 - No `plan.v1`, `estimate.v1` or `fact.v1` artefact; the decision facts for D30 to D37 are to be
@@ -13110,7 +13110,7 @@ changed.** M110 keeps its id, its title and its place in §5.14.
   | M129 | Department: sales, commerce and pricing | M24 |
   | M130 | Department: customer experience, service and loyalty | M27 |
   | M131 | Department: research and insight | `research-domain` |
-  | M132 | Industries: the pack mechanism, the `foundry-industry` department and twelve packs | Phase 5, M104 |
+  | M132 | Industries: the pack mechanism, the `emberdoor-industry` department and twelve packs | Phase 5, M104 |
   | M133 | Industries: the healthcare and life-sciences pack | M60, M72, M74 |
   | M134 | Industries: the robotics and embedded department and its pack | none |
 
@@ -13165,15 +13165,15 @@ be merged), and one was annotated with the ADR's second answer.
 
 | # | Decision | Closes | Supersedes |
 |---|---|---|---|
-| D43 | Industries are packs, plus two departments (`foundry-industry`, `foundry-robotics`) | Q135 | D40, for the industries line only |
-| D44 | Eight new plugins are approved: `foundry-assurance`, `foundry-risk`, `foundry-deals`, `foundry-service`, `foundry-platforms`, `foundry-industry`, `foundry-robotics`, `foundry-sustainability`; `foundry-embedded` is not created now | Q136 | revision 2g's "named by an analysis, not decided" |
+| D43 | Industries are packs, plus two departments (`emberdoor-industry`, `emberdoor-robotics`) | Q135 | D40, for the industries line only |
+| D44 | Eight new plugins are approved: `emberdoor-assurance`, `emberdoor-risk`, `emberdoor-deals`, `emberdoor-service`, `emberdoor-platforms`, `emberdoor-industry`, `emberdoor-robotics`, `emberdoor-sustainability`; `emberdoor-embedded` is not created now | Q136 | revision 2g's "named by an analysis, not decided" |
 | D45 | ADR-0005 (security levels) is accepted with its author's twelve answers; M97 no longer waits on it | Q39, Q43, and Q44 again | D34's answer to Q44, as far as the ADR decides the floors |
 
 **Changed:** §3 (eight rows in the table of new plugins; the planned count from 25 to 33; the
 directory paragraph), §2.7 (D40 narrowed for industries), the host line of M117, M118, M121,
 M124, M125, M126, M132, M133 and M134, M97 (the ADR is accepted; the level names are decided),
 M95 (a note on how ADR-0005 meets the configuration layers), R47, W-22, W-87, the §9 row for
-`foundry-embedded`, and the question tables (a "Closed by revision 2g-a" table).
+`emberdoor-embedded`, and the question tables (a "Closed by revision 2g-a" table).
 
 **Not written here:** the content of ADR-0005. Its file was on the branch `work/adr-0005`, with
 the status its author gave it, when this entry was written; this file records the maintainer's
@@ -13298,7 +13298,7 @@ before the parity register grows.
 | Open rows in §7.2 now | **39** |
 | Milestones added | **2** (M135, M136, in a new §5.16), both `target: unassigned` |
 | Boxes | **24** added to 18 milestones that have not started or stay under T2, each marked "Added by revision 2i"; **10** in §5.16; **2** removed (M112, M132); §5 goes from 730 to 762, with 81 ticked as before |
-| Plugins | **3** added to the plan (`foundry-workflow`, and two with no name yet): 33 becomes 36 |
+| Plugins | **3** added to the plan (`emberdoor-workflow`, and two with no name yet): 33 becomes 36 |
 | Risks and triggers | R49 to R52; T25 and T26 |
 
 **How the text was changed.** Each sentence that stated a default, a host, a gate or a start that
@@ -13311,14 +13311,14 @@ Q154.
 
 **What changed, by subject.**
 
-- **Disciplines.** The owned discipline skills move to a new plugin, `foundry-workflow` (D60), and
+- **Disciplines.** The owned discipline skills move to a new plugin, `emberdoor-workflow` (D60), and
   `tdd`, `design` and `debug` stay at `warn` permanently (D63). At `solo` a small change may skip
   the plan and both approvals (D64). The TDD replay corpus is 100 sessions (D65). The five
   supporting files and the sister plugins of superpowers are in scope (D59): M93, M94, M102.
 - **No professional-review gate.** A jurisdiction pack or a regulated department becomes stable
   without a professional's review (D55). The box in M112, the box in M132 and the Owner line of
   M115 to M134 say so. The "not professional advice" notice, the claims gate and `fact-0006` stay.
-- **The project graph.** `foundry-graph` is the name (D91); it gets a parser-library exception
+- **The project graph.** `emberdoor-graph` is the name (D91); it gets a parser-library exception
   through an `AUTHORING.md` change and an ADR, and the kernel stays zero-dependency (D87); the
   artefact is tracked by default (D89); the kernel CLI dispatches to it and it keeps its own entry
   point (D88); the live overlay of agents is accepted (D90); M109 starts with M107 and M108 (D92).
@@ -13339,7 +13339,7 @@ Q154.
 - **Defaults.** Overlap policy `refuse` (D68); checkpoint required under context pressure (D69);
   no default loop limit (D70).
 - **Trust.** Hash chain and external-key signing of the ledger for 1.0 (D79); keyless release
-  attestation through GitHub (D50); `foundry scan` and `doctor --security` (D80); one security
+  attestation through GitHub (D50); `emberdoor scan` and `doctor --security` (D80); one security
   response commitment (D49); an agent always stops for outward, paid, irreversible and regulated
   actions (D51).
 - **Catalogue.** All seven connectors (D56); review packs for all languages (D83); statusline and
@@ -13368,7 +13368,7 @@ older text; the "Superseded, not deleted" table of §7.2 has a row for each.
 4. **D74, D81, D84 and D86 against four rows of §9.** The decisions hold; each row says so and is
    kept.
 5. **D87 against `fact-0002`.** The fact is restated: the kernel is zero-dependency, and
-   `foundry-graph` is the one named exception.
+   `emberdoor-graph` is the one named exception.
 6. **D62 against "a fact is never deleted by hand".** The rule holds; `fact-0004` is one named
    exception.
 7. **D76 and D47 against ADR-0006.** The decisions hold; the ADR is not edited and needs a
@@ -13422,14 +13422,14 @@ documentation is kept up to date. They are D100, D101 and D102. No re-planning t
 | Requirements added | **25** (`REQ-ADOPT-001` to `-025`): 17 in M137, 8 in M138; 9 `must`, 14 `should`, 2 `could`. Each validates against `requirement.v1`; none has a test yet |
 | Boxes | **26**: 17 on M137, 9 on M138; §5 goes from 762 to 788, with 87 ticked as before |
 | Risks, triggers, weaknesses | R53 and R54; T27 and T28; W-89 and W-90 |
-| Plugins | none added: the work extends `foundry-core` and `foundry-research` |
+| Plugins | none added: the work extends `emberdoor-core` and `emberdoor-research` |
 
 **What the maintainer has not seen.** These are the planner's or the coordinator's, and each is a
 question:
 
 - that "another format" covers markup and structure (Q156);
-- the target rule, under which a project's own format wins over Foundry's (Q157). Read strictly, the
-  maintainer's sentence can mean the opposite: every document in another format becomes Foundry's;
+- the target rule, under which a project's own format wins over Emberdoor's (Q157). Read strictly, the
+  maintainer's sentence can mean the opposite: every document in another format becomes Emberdoor's;
 - that "read the whole context" is met by a program that scans every file and a model that reads a
   bounded part (Q158);
 - the rule that environment values never reach a model, an output or a file, and the redaction of
@@ -13453,7 +13453,7 @@ now says M138.
 
 ### Revision 2k, 2026-12-17: adapting to a platform update
 
-**What caused it.** Claude Code moved from 2.1.332, the version Foundry had been verified against, to
+**What caused it.** Claude Code moved from 2.1.332, the version Emberdoor had been verified against, to
 2.1.352, and the maintainer asked that operations any project needs be built into the plugin (D103).
 
 **Counts, taken by command.**
@@ -13468,8 +13468,8 @@ now says M138.
 | Plugins | none added |
 
 **What the maintainer has not seen.** These are the planner's, and each is a question: the five steps and the
-five classes, and that the capability covers any platform (Q165); when it starts (Q164); how often Foundry
-checks itself (Q166); the order of the proposals (Q167); whether `bin/foundry.mjs` moves (Q168).
+five classes, and that the capability covers any platform (Q165); when it starts (Q164); how often Emberdoor
+checks itself (Q166); the order of the proposals (Q167); whether `bin/emberdoor.mjs` moves (Q168).
 
 **The start-now table.** M139 enters as `open`. Counts: `now` 128, `later` 5, `open` 3,
 `after-m107-measurement` 1.
@@ -13523,7 +13523,7 @@ D120 and D121. No re-planning trigger of §8 fired.
 | Requirements added | **81** (`REQ-CRAFT-001` to `-127`, with gaps between areas): 11 in M145, 9 in M146, 8 in M147, 8 in M148, 8 in M149, 9 in M150, 28 in M151 |
 | Boxes | **49**; §5 goes from 762 to 811, with 87 ticked as before |
 | Risks, triggers, weaknesses | R60 and R61; T35; W-95 and W-96 |
-| Plugins | none added: the work extends `foundry-dev` (§5.20 says why) |
+| Plugins | none added: the work extends `emberdoor-dev` (§5.20 says why) |
 
 **Ids.** M137 to M144, revisions 2j to 2m, D100 to D119, Q155 to Q179, R53 to R59, T27 to T34, W-89 to
 W-94 and §5.17 to §5.19 are used by, or left free for, other branches of the same day.
@@ -13587,9 +13587,9 @@ costs is R63: a surprise about a platform is found late.
 coordinator's); that the guides are a milestone of their own (M166); that M160, M161, M170 and M171 wait; that the guides,
 the cycle and the application are released separately (the coordinator's); that M148 starts now; the new use of the stop rule
 (Q193); every figure of risk in R62 to R69; that React Native reaches the desktop through React Native Web and Electron, with `npm`
-under `desktop/` (the coordinator's, Q194); that the application is a window on the cycle and not the engine of it; that Foundry never
-merges and starts no work, with the other assumptions of `delivery-cycle.md` (Q199); that a pull request made without Foundry
-is refused (Q189); and the two boxes added to M96. He has not been told of a choice either: `foundry delivery check` (M152) could be
+under `desktop/` (the coordinator's, Q194); that the application is a window on the cycle and not the engine of it; that Emberdoor never
+merges and starts no work, with the other assumptions of `delivery-cycle.md` (Q199); that a pull request made without Emberdoor
+is refused (Q189); and the two boxes added to M96. He has not been told of a choice either: `emberdoor delivery check` (M152) could be
 released early, marked as experimental, without fixing any format. The coordinator's reading of D132 holds it back with the rest.
 
 **Corrected after an independent review.** The first text of this revision was reviewed on the same day by an agent that had written none
@@ -13632,7 +13632,7 @@ hours. It writes no memory fact: the decisions go through the memory tooling.
 | Boxes | **99** added: 36 in §5.24, 14 in §5.25, 47 in §5.26, 1 on M66, 1 on M170. §5 goes from 1007 to 1106, with 87 ticked as before |
 | Risks, triggers, weaknesses | R71 to R74; T43 to T45; W-101 to W-103 |
 | Not now | 9 rows |
-| Plugins | none added: `foundry-games` is Q212 |
+| Plugins | none added: `emberdoor-games` is Q212 |
 
 **Names used before.** The analyses used placeholder names.
 
@@ -13650,7 +13650,7 @@ draft. Two boxes of M170 are reworded for that, and one is added.
 
 **Where a request was not added to the milestone it was asked for (T2).** M170, M171, M173 and M151 have work under way. M170 takes one box,
 within a fifth of its nine. The office and the conversation are M177, and not M171, which has two boxes; the window, the menus and the footer are
-M176, and not M173; the check of interface details is M180, and not M151. Foundry's own logo and kits are M179: M128 and M146 are about the kit of any
+M176, and not M173; the check of interface details is M180, and not M151. Emberdoor's own logo and kits are M179: M128 and M146 are about the kit of any
 project, and point to it.
 
 **Where what was asked and what is possible differ.** Another program cannot write to one agent. A terminal inside the window has no ready build for

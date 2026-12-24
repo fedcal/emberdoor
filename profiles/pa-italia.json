@@ -2,8 +2,8 @@
   "id": "pa-italia",
   "name": "Pubblica amministrazione italiana",
   "description": "Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.",
-  "plugins": ["foundry-core", "foundry-legal", "foundry-dev", "foundry-quality", "foundry-pmo", "foundry-oss", "foundry-economics"],
-  "foundryConfig": {
+  "plugins": ["emberdoor-core", "emberdoor-legal", "emberdoor-dev", "emberdoor-quality", "emberdoor-pmo", "emberdoor-oss", "emberdoor-economics"],
+  "emberdoorConfig": {
     "enforcement": "gate",
     "indexTokenBudget": 5000,
     "protectedPaths": [".github/workflows/**", "**/*.lock", "**/accessibility-statement*", "docs/adr/**"]
@@ -15,7 +15,7 @@
     "deny": ["Read(./.env)", "Read(./.env.*)", "Read(**/dati-personali/**)"],
     "defaultMode": "default"
   },
-  "recommendedMcpServers": ["foundry", "filesystem", "git"],
+  "recommendedMcpServers": ["emberdoor", "filesystem", "git"],
   "notes": [
     "Accessibility is a legal obligation here, not a quality goal: the accessibility statement is a protected file.",
     "ADRs are protected because procurement and audit rely on the decision trail.",

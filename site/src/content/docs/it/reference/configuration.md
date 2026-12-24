@@ -1,21 +1,21 @@
 ---
 title: Configurazione
-description: "Ogni chiave di .foundry/config.json con tipo, default, valori ammessi e hook che la legge, più il messaggio che foundry doctor stampa per ogni errore."
+description: "Ogni chiave di .emberdoor/config.json con tipo, default, valori ammessi e hook che la legge, più il messaggio che emberdoor doctor stampa per ogni errore."
 sidebar:
   order: 2
 last_reviewed: "2026-12-08"
 ---
 
-`.foundry/config.json` è l'unico file di configurazione che Foundry legge. Lo crea [`foundry init`](/foundry/it/reference/cli/#foundry-init).
+`.emberdoor/config.json` è l'unico file di configurazione che Emberdoor legge. Lo crea [`emberdoor init`](/it/reference/cli/#emberdoor-init).
 Ogni chiave è facoltativa: una chiave mancante assume il valore predefinito della tabella qui sotto.
 
-Le tabelle di questa pagina sono generate da `plugins/foundry-core/lib/foundry.mjs` con
+Le tabelle di questa pagina sono generate da `plugins/emberdoor-core/lib/emberdoor.mjs` con
 `site/scripts/gen-configuration.mjs`. Esegui `node site/scripts/gen-configuration.mjs --check` per verificare
 che coincidano ancora con il codice.
 
 :::caution[Claude Code chiede conferma prima di scrivere questo file]
-Una scrittura su `.foundry/config.json`, `overrides.json` o `approvals.json` da una sessione di Claude Code
-è sempre confermata da una persona, e la regola `foundry-config-write` di `guard-bash` nega un comando di
+Una scrittura su `.emberdoor/config.json`, `overrides.json` o `approvals.json` da una sessione di Claude Code
+è sempre confermata da una persona, e la regola `emberdoor-config-write` di `guard-bash` nega un comando di
 shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 :::
 
@@ -24,29 +24,29 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 <!-- gen:keys -->
 | Chiave | Tipo | Predefinito | Valori ammessi | Letta da |
 |---|---|---|---|---|
-| `indexTokenBudget` | `number` | `4000` | a positive number | hook session-start (dimensione dell'indice); `foundry doctor`, `foundry tokens`; `token_report` |
+| `indexTokenBudget` | `number` | `4000` | a positive number | hook session-start (dimensione dell'indice); `emberdoor doctor`, `emberdoor tokens`; `token_report` |
 | `handoffSummaryTokenBudget` | `number` | `300` | a positive number | hook subagent-firewall (limite rigido); testo di risposta di `blackboard_write` |
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | ogni hook bloccante |
 | `protectedPaths` | `string[]` | 41 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
-| `hookTiming` | `boolean` | `true` | true or false | ogni hook (evento hook_timing, lib/foundry.mjs) |
+| `hookTiming` | `boolean` | `true` | true or false | ogni hook (evento hook_timing, lib/emberdoor.mjs) |
 | `secretScan` | `boolean` | `true` | true or false | hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali) |
 | `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | hook session-end (solo avviso) |
-| `scale` | `string` | non impostata (si risolve in `solo`) | a scale id such as "solo", "sme" or "enterprise" | hook connector-gate; `foundry doctor`, `foundry profile --scale` |
+| `scale` | `string` | non impostata (si risolve in `solo`) | a scale id such as "solo", "sme" or "enterprise" | hook connector-gate; `emberdoor doctor`, `emberdoor profile --scale` |
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | hook lateral-inject e strike-check |
 | `lateralStrike` | `string` | `"off"` | one of "off", "warn", "block" | hook strike-check |
 | `connectors` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } } | hook connector-gate |
-| `diagnose` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000) | `foundry transcript slice` e `foundry transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`) |
-| `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `foundry doctor` |
-| `verify` | `object` | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","subagents":true}` | an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims"|"edits", "subagents": true|false } | hook stop-verify (`gate`, `claims`, `unrecognised`, `refuse`, `subagents`) e hook receipt-relay; `foundry doctor` (`profiles`, la riga `verify profile`) |
+| `diagnose` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000) | `emberdoor transcript slice` e `emberdoor transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`) |
+| `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `emberdoor doctor` |
+| `verify` | `object` | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","subagents":true}` | an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims"|"edits", "subagents": true|false } | hook stop-verify (`gate`, `claims`, `unrecognised`, `refuse`, `subagents`) e hook receipt-relay; `emberdoor doctor` (`profiles`, la riga `verify profile`) |
 | `tdd` | `object` | `{"level":"warn","failFirst":true}` | an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks) | hook stop-verify, tramite `lib/receipt-build.mjs` (registrato nella ricevuta; non blocca mai) |
 <!-- /gen:keys -->
 
 `handoffSummaryTokenBudget` limita il testo che un subagente può restituire; `indexTokenBudget` limita
 l'indice di memoria sempre caricato. Nessuno dei due è un limite di contesto del modello. Vedi
-[Contabilità dei token](/foundry/it/reference/token-accounting/).
+[Contabilità dei token](/it/reference/token-accounting/).
 
 ### `enforcement`
 
@@ -54,7 +54,7 @@ l'indice di memoria sempre caricato. Nessuno dei due è un limite di contesto de
 |---|---|
 | `"gate"` (predefinito) | Ogni hook bloccante agisce: `guard-bash` nega, `guard-write` nega o chiede, `connector-gate` chiede, `subagent-firewall` e `stop-verify` bloccano. |
 | `"warn"` | Cambia solo `guard-bash`: una regola che negherebbe il comando chiede invece conferma. Un comando iniettato da una skill durante il caricamento non può chiedere, quindi viene comunque negato. In `guard-write` il rilevamento dei segreti continua a negare e i gate sui percorsi continuano a chiedere. |
-| `"off"` | Ogni hook bloccante non esprime alcun parere. `foundry uninstall --apply` lo richiede (vedi la [CLI](/foundry/it/reference/cli/#foundry-uninstall-e-foundry-repair)). |
+| `"off"` | Ogni hook bloccante non esprime alcun parere. `emberdoor uninstall --apply` lo richiede (vedi la [CLI](/it/reference/cli/#emberdoor-uninstall-e-emberdoor-repair)). |
 
 ### `memoryRetrieval`
 
@@ -66,18 +66,18 @@ l'indice di memoria sempre caricato. Nessuno dei due è un limite di contesto de
 `minScore` (predefinito `1`) appartiene allo strumento `memory_search` e `promptMinScore`
 (predefinito `3`) a `hooks/prompt-context.mjs`: lo strumento risponde a una domanda posta dal
 modello, l'hook aggiunge contesto a ogni prompt, quindi richiede una corrispondenza più forte.
-L'hook non legge `minScore`. `foundry profile` scrive in `config.json` la configurazione effettiva,
+L'hook non legge `minScore`. `emberdoor profile` scrive in `config.json` la configurazione effettiva,
 quindi la maggior parte dei file contiene `"minScore": 1` senza che nessuno l'abbia scelto; un hook
 che la leggesse richiamerebbe a `1` invece che a `3`. Abbassa `promptMinScore` per far richiamare
 all'hook corrispondenze più deboli (`0` inietta qualunque fatto che condivida una parola con il
-prompt), alzala per renderlo più silenzioso. Un valore che `foundry doctor` rifiuta (un numero
+prompt), alzala per renderlo più silenzioso. Un valore che `emberdoor doctor` rifiuta (un numero
 negativo, una stringa) lascia il valore predefinito.
 :::
 
 ### `tokenBudgets`
 
 Ogni voce nomina una wave o un workflow e dà un tetto di token. L'hook `SessionEnd` confronta l'uso misurato
-(da [`foundry usage ingest`](/foundry/it/reference/token-accounting/#ingestione)) con il tetto e scrive un campo
+(da [`emberdoor usage ingest`](/it/reference/token-accounting/#ingestione)) con il tetto e scrive un campo
 `budgetWarnings` sul proprio evento di telemetria. Un budget non ferma mai una wave: `"mode": "stop"` viene
 rifiutato perché nessun hook è verificato nel fermare una wave in corso.
 
@@ -101,16 +101,16 @@ inietti la scheda del protocollo negli agenti pilota. `lateralStrike` governa il
 
 ### `scale`
 
-`scale` non ha un valore predefinito: una scala non impostata è segnalata da `foundry doctor` come nota e si
+`scale` non ha un valore predefinito: una scala non impostata è segnalata da `emberdoor doctor` come nota e si
 risolve in `solo`. Un id che nessuna scala definisce si risolve nella scala più rigida, mai nel predefinito.
-Impostala con `foundry profile <id> --scale solo|sme|enterprise`, che abilita anche i plugin elencati da quella scala.
+Impostala con `emberdoor profile <id> --scale solo|sme|enterprise`, che abilita anche i plugin elencati da quella scala.
 
 ## Chiavi di proprietà dei plugin
 
-Un plugin che legge le proprie impostazioni da `.foundry/config.json` le dichiara in
+Un plugin che legge le proprie impostazioni da `.emberdoor/config.json` le dichiara in
 `data/config-keys.json` nella propria radice: una chiave di primo livello (il suo namespace) e, per
 ogni chiave al suo interno, un tipo tra `boolean`, `string`, `number`, `object`, `array`.
-`foundry doctor` carica le dichiarazioni dei plugin abilitati e controlla quelle chiavi insieme a
+`emberdoor doctor` carica le dichiarazioni dei plugin abilitati e controlla quelle chiavi insieme a
 quelle del kernel. Il kernel si limita a segnalare: il valore resta nel file così com'è, perché è
 l'hook del plugin a leggerlo. Una dichiarazione non può appropriarsi di una chiave del kernel né di
 un namespace già dichiarato da un altro plugin; in quel caso doctor fallisce con `every enabled
@@ -120,16 +120,16 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 <!-- gen:pluginKeys -->
 | Chiave | Tipo | Dichiarata da | Letta da | Messaggio per un tipo sbagliato (valore di prova: `null`) |
 |---|---|---|---|---|
-| `business.actionLedger` | `boolean` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by foundry-business` |
-| `business.actionClasses` | `object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by foundry-business` |
-| `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |
-| `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
+| `business.actionLedger` | `boolean` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by emberdoor-business` |
+| `business.actionClasses` | `object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by emberdoor-business` |
+| `business.authorisation` | `string or object` | `emberdoor-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by emberdoor-business` |
+| `growth.claimGuard` | `boolean` | `emberdoor-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by emberdoor-growth` |
 <!-- /gen:pluginKeys -->
 
 ## Percorsi protetti predefiniti
 
 `protectedPaths` sostituisce questo elenco quando lo imposti, quindi copia le voci da mantenere. I tre file
-`.foundry/` richiedono conferma a prescindere dall'elenco. I glob supportano `*` (dentro un segmento),
+`.emberdoor/` richiedono conferma a prescindere dall'elenco. I glob supportano `*` (dentro un segmento),
 `**` (attraverso i segmenti) e `?`. Non c'è espansione delle graffe: scrivi un glob per riga. Su macOS e
 Windows il confronto ignora le maiuscole, e legge come lettere semplici i caratteri simili che macOS tratta così.
 
@@ -139,9 +139,9 @@ Windows il confronto ignora le maiuscole, e legge come lettere semplici i caratt
 **/*.lock
 package-lock.json
 db/migrations/**
-**/.foundry/config.json
-**/.foundry/overrides.json
-**/.foundry/approvals.json
+**/.emberdoor/config.json
+**/.emberdoor/overrides.json
+**/.emberdoor/approvals.json
 **/.eslintrc
 **/.eslintrc.*
 **/eslint.config.*
@@ -181,7 +181,7 @@ db/migrations/**
 I tre file della cartella di stato sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.
 <!-- /gen:protected -->
 
-## Cosa scrive `foundry init`
+## Cosa scrive `emberdoor init`
 
 <!-- gen:init -->
 ```json
@@ -198,37 +198,37 @@ I tre file della cartella di stato sono protetti anche se il tuo elenco non li c
 ```
 <!-- /gen:init -->
 
-## Quando si applicano più directory `.foundry/`
+## Quando si applicano più directory `.emberdoor/`
 
-Un gate non legge un solo file di configurazione. Legge ogni `.foundry/` dalla directory di lavoro fino alla
-directory più esterna che contiene un `.git` (senza alcun `.git` sopra, solo il `.foundry/` più vicino). L'unione
+Un gate non legge un solo file di configurazione. Legge ogni `.emberdoor/` dalla directory di lavoro fino alla
+directory più esterna che contiene un `.git` (senza alcun `.git` sopra, solo il `.emberdoor/` più vicino). L'unione
 non indebolisce mai un gate:
 
 | Impostazione | Valore unito |
 |---|---|
-| `enforcement` | il voto più rigido (`gate` su `warn` su `off`); un `.foundry/` senza `config.json` vota `gate` |
+| `enforcement` | il voto più rigido (`gate` su `warn` su `off`); un `.emberdoor/` senza `config.json` vota `gate` |
 | `secretScan`, `readBeforeWrite`, `connectors.gate` | attiva a meno che ogni configurazione la spenga |
 | `protectedPaths` | l'unione di tutti gli elenchi |
 | `connectors.toolClasses.outward` e `.irreversible` | l'unione |
 | `connectors.toolClasses.read` e `.local` | solo i pattern che ogni configurazione elenca |
 | `scale` | il valore, se tutte le configurazioni concordano; altrimenti un id che nessuna scala definisce, che si risolve nella più rigida |
-| override e approvazioni | una voce conta solo se ogni `.foundry/` che governa la ha attiva |
+| override e approvazioni | una voce conta solo se ogni `.emberdoor/` che governa la ha attiva |
 
-Un `.foundry/` piantato in una sottodirectory non può quindi allentare il progetto sopra di essa.
+Un `.emberdoor/` piantato in una sottodirectory non può quindi allentare il progetto sopra di essa.
 
-## Errori che `foundry doctor` segnala
+## Errori che `emberdoor doctor` segnala
 
 Un valore del tipo sbagliato viene rifiutato e si usa il predefinito, così un errore di battitura non disarma
-mai un gate. `foundry doctor` stampa il controllo `every setting in config.json has the right type` e, sotto,
+mai un gate. `emberdoor doctor` stampa il controllo `every setting in config.json has the right type` e, sotto,
 un messaggio per ogni errore. Il valore di prova è quello che il generatore ha scritto per ottenere il messaggio.
 
 <!-- gen:messages -->
 | Situazione | Messaggio esatto |
 |---|---|
-| `.foundry/config.json` non esiste | `config.json missing — running on built-in defaults; run `foundry init`` |
+| `.emberdoor/config.json` non esiste | `config.json missing — running on built-in defaults; run `emberdoor init`` |
 | il file non è JSON valido | `config.json is not valid JSON — every setting in it is being ignored` |
 | il file contiene un valore JSON che non è un oggetto | `config.json must contain a JSON object, not array — every setting in it is being ignored` |
-| una chiave che Foundry non legge | `config.json: unknown setting "protectedPath" — Foundry reads none of it` |
+| una chiave che Emberdoor non legge | `config.json: unknown setting "protectedPath" — Emberdoor reads none of it` |
 | `indexTokenBudget` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "indexTokenBudget" must be a positive number, got null — using the built-in default instead` |
 | `handoffSummaryTokenBudget` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "handoffSummaryTokenBudget" must be a positive number, got null — using the built-in default instead` |
 | `enforcement` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "enforcement" must be one of "gate", "warn", "off", got null — using the built-in default instead` |
@@ -246,7 +246,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `runtime` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "runtime" must be an object of the form { "unsupported": "warn" } or { "unsupported": "block" }, got null — using the built-in default instead` |
 | `verify` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verify" must be an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims"|"edits", "subagents": true|false }, got null — using the built-in default instead` |
 | `tdd` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "tdd" must be an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks), got null — using the built-in default instead` |
-| una chiave sconosciuta sotto `memoryRetrieval` | `config.json: unknown setting "memoryRetrieval.maxFact" — Foundry reads none of it` |
+| una chiave sconosciuta sotto `memoryRetrieval` | `config.json: unknown setting "memoryRetrieval.maxFact" — Emberdoor reads none of it` |
 | `memoryRetrieval.maxFacts` fuori intervallo (valore di prova: `-1`) | `config.json: "memoryRetrieval.maxFacts" must be a positive number, got -1 — using the built-in default instead` |
 | `memoryRetrieval.minScore` fuori intervallo (valore di prova: `-1`) | `config.json: "memoryRetrieval.minScore" must be a number >= 0, got -1 — using the built-in default instead` |
 | `memoryRetrieval.promptMinScore` fuori intervallo (valore di prova: `-1`) | `config.json: "memoryRetrieval.promptMinScore" must be a number >= 0, got -1 — using the built-in default instead` |

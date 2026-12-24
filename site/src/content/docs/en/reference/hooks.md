@@ -1,13 +1,13 @@
 ---
 title: Hooks and gates
-description: Every Foundry hook — event, matcher, what it blocks, the exact message it returns and the documented override path.
+description: Every Emberdoor hook — event, matcher, what it blocks, the exact message it returns and the documented override path.
 sidebar:
   order: 3
 last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
-`foundry-core` registers 15 hook scripts on 12 events in `plugins/foundry-core/hooks/hooks.json`, in 18 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`emberdoor-core` registers 15 hook scripts on 12 events in `plugins/emberdoor-core/hooks/hooks.json`, in 18 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 All entries use hook *exec form* (`command` + `args`, never a shell pipeline), so they run unmodified on Linux, macOS and Windows.
@@ -43,25 +43,25 @@ metric.
 | `PermissionDenied` | all | `permission-denied.mjs` | 10 s | — |
 <!-- /gen:events -->
 
-Every guard reads `.foundry/config.json`. When `enforcement` is `off`, every guard returns no
+Every guard reads `.emberdoor/config.json`. When `enforcement` is `off`, every guard returns no
 opinion immediately. When it is `warn`, `guard-bash` downgrades a denial to an `ask` on
 `PreToolUse` — but not on `PreSkillShellCommand`, where an injected command cannot prompt and
 Claude Code treats `ask` as deny, so it denies and says why. The secret detectors still deny. `subagent-firewall` and `stop-verify` are governed by their own settings —
 `handoffSummaryTokenBudget` and `verifyOnStop` — and are switched off only by `enforcement: off`.
 
 **Unreadable input is denied.** `guard-bash`, `guard-write`, `connector-gate` and
-`foundry-growth`'s `guard-claims` fail closed. Once `foundry init` has run and the gate is on, they
+`emberdoor-growth`'s `guard-claims` fail closed. Once `emberdoor init` has run and the gate is on, they
 deny a call whose hook input is empty, not valid JSON, not a JSON object, or missing the field the
 gate reads (`tool_input.command`, the file path, or `tool_name`). The reason starts
-``Foundry gate `<name>` denied this tool call because its hook input was unreadable:``. It lists at
+``Emberdoor gate `<name>` denied this tool call because its hook input was unreadable:``. It lists at
 most twelve top-level field names to help diagnose a payload from another tool that imports
 `.claude/` hooks, and never a value. `enforcement: "warn"` does not soften this deny. To work without
 the gates, set `"enforcement": "off"`. The other hooks never block on unreadable input.
 
 **Which project a gate obeys.** A gate does not stop at the first `.git` above the working
 directory: a nested clone, a submodule or a `mkdir x/.git` used to resolve to a root with no
-`.foundry/` and switch every gate off. Every `.foundry/` up to the outermost repository governs the
-gate, and combining them never weakens a gate, because a nested `.foundry/` may have been planted by
+`.emberdoor/` and switch every gate off. Every `.emberdoor/` up to the outermost repository governs the
+gate, and combining them never weakens a gate, because a nested `.emberdoor/` may have been planted by
 anyone who can create a directory:
 
 - the strictest `enforcement` applies, and a gate's own switch (`secretScan`, `readBeforeWrite`,
@@ -75,21 +75,21 @@ anyone who can create a directory:
 - an override in `overrides.json`, or an attestation in `approvals.json`, counts only when every one
   of them has it.
 
-A project that never ran `foundry init` inside a repository that did is therefore gated.
+A project that never ran `emberdoor init` inside a repository that did is therefore gated.
 
 **When a gate fails.** Every gate entry in `hooks.json` sets `onFailure: "block"`, so a gate that
 crashes or times out blocks the call instead of letting it through (Claude Code 2.1.295 or later).
-Before `foundry init` or under `enforcement: "off"` a crashing gate still gives no opinion.
+Before `emberdoor init` or under `enforcement: "off"` a crashing gate still gives no opinion.
 
 :::caution[If `node` cannot start, every gated call is blocked]
 The gates run `node` from your `PATH`. If it is missing, broken or too old to start, the hook
-itself fails before any Foundry code runs, and `onFailure: "block"` then blocks **every Bash, Write,
+itself fails before any Emberdoor code runs, and `onFailure: "block"` then blocks **every Bash, Write,
 Edit, NotebookEdit and MCP call in every project on the machine**, including projects that never ran
-`foundry init`. This is deliberate: a gate that fails open protects nothing. To recover, disable
-the plugin: run `/plugin`, open the **Installed** tab and disable `foundry-core` (and
-`foundry-growth`), or run `/plugin disable`. Slash commands are not tool calls, so the gates do not
+`emberdoor init`. This is deliberate: a gate that fails open protects nothing. To recover, disable
+the plugin: run `/plugin`, open the **Installed** tab and disable `emberdoor-core` (and
+`emberdoor-growth`), or run `/plugin disable`. Slash commands are not tool calls, so the gates do not
 block them. Then fix `node` (Node 22 is the tested floor) and enable the plugin again.
-`foundry doctor` reports the `node` path and version as its first check.
+`emberdoor doctor` reports the `node` path and version as its first check.
 :::
 
 **How a deny is sent.** A deny is exit code 2 with the reason on stderr and nothing on stdout. Claude
@@ -113,28 +113,28 @@ older versions injected commands run ungated. Commands from the `Bash` tool and 
 <!-- gen:rules -->
 | Rule id | Reason shown to the model | Gate page |
 |---|---|---|
-| `foundry-config-write` | This command writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [gate page](/foundry/en/reference/gates/foundry-config-write/) |
-| `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [gate page](/foundry/en/reference/gates/rm-recursive-force/) |
-| `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [gate page](/foundry/en/reference/gates/git-push-force/) |
-| `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [gate page](/foundry/en/reference/gates/git-reset-hard-remote/) |
-| `git-clean-force` | Deletes untracked and ignored files, including .env files. List them with `git clean -n` first. | [gate page](/foundry/en/reference/gates/git-clean-force/) |
-| `db-drop` | Destructive schema change. Route it through a reviewed migration. | [gate page](/foundry/en/reference/gates/db-drop/) |
-| `chmod-777` | World-writable permissions. Grant the narrowest mode that works. | [gate page](/foundry/en/reference/gates/chmod-777/) |
-| `curl-pipe-shell` | Executes code nobody has read: a download piped into a shell or evaluator, or (PowerShell) an encoded command that cannot be decoded. Download or decode it, read it, then run it. | [gate page](/foundry/en/reference/gates/curl-pipe-shell/) |
-| `history-rewrite` | Rewrites the whole repository history. Coordinate with every collaborator first. | [gate page](/foundry/en/reference/gates/history-rewrite/) |
+| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [gate page](/en/reference/gates/emberdoor-config-write/) |
+| `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [gate page](/en/reference/gates/rm-recursive-force/) |
+| `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [gate page](/en/reference/gates/git-push-force/) |
+| `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [gate page](/en/reference/gates/git-reset-hard-remote/) |
+| `git-clean-force` | Deletes untracked and ignored files, including .env files. List them with `git clean -n` first. | [gate page](/en/reference/gates/git-clean-force/) |
+| `db-drop` | Destructive schema change. Route it through a reviewed migration. | [gate page](/en/reference/gates/db-drop/) |
+| `chmod-777` | World-writable permissions. Grant the narrowest mode that works. | [gate page](/en/reference/gates/chmod-777/) |
+| `curl-pipe-shell` | Executes code nobody has read: a download piped into a shell or evaluator, or (PowerShell) an encoded command that cannot be decoded. Download or decode it, read it, then run it. | [gate page](/en/reference/gates/curl-pipe-shell/) |
+| `history-rewrite` | Rewrites the whole repository history. Coordinate with every collaborator first. | [gate page](/en/reference/gates/history-rewrite/) |
 <!-- /gen:rules -->
 
 The message is always the same shape:
 
 ```
-Foundry gate `git-push-force` blocked this command.
+Emberdoor gate `git-push-force` blocked this command.
 Force push rewrites shared history. Use --force-with-lease, and never on the default branch.
 
-If it is genuinely required, add an override to `.foundry/overrides.json`:
+If it is genuinely required, add an override to `.emberdoor/overrides.json`:
 {"overrides":[{"gate":"git-push-force","reason":"<why>","expires":"<YYYY-MM-DD>"}]}
 ```
 
-When the command came from a skill, the first line names it — ``Foundry gate `git-push-force`
+When the command came from a skill, the first line names it — ``Emberdoor gate `git-push-force`
 blocked a shell command that skill `acme-tools:deploy` injected while loading.`` — with the
 skill name reduced to letters, digits, `_`, `:`, `.` and `-` and capped at 80 characters, since it
 is third-party text that Claude reads.
@@ -152,7 +152,7 @@ The same two rules, from the same list (`lib/write-rules.mjs`), are applied by `
 the files a `Bash` or `PowerShell` command writes, when the command string names the target and
 the content: a secret in inline content is denied with no override, and a protected target
 escalates under `protected-path` (a deny for a skill-injected command, which cannot prompt).
-Read-before-write is not applied there. [Gates](/foundry/en/concepts/gates/) lists what was
+Read-before-write is not applied there. [Gates](/en/concepts/gates/) lists what was
 measured and every form that is not judged, child processes first among them.
 
 ### Credential detection — hard deny
@@ -183,7 +183,7 @@ Values allowed by exact match at any path (`DOCUMENTED_EXAMPLES`): `AKIAIOSFODNN
 <!-- /gen:secrets -->
 
 ```
-Foundry blocked this write: it contains what looks like a GitHub token.
+Emberdoor blocked this write: it contains what looks like a GitHub token.
 Move the value to an environment variable or a secret manager and reference it by name.
 If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .example file.
 ```
@@ -193,7 +193,7 @@ a `.example` file; if it is real, it should not be in a tracked file at all.
 
 ### Protected paths — escalate
 
-Paths matching `config.protectedPaths` escalate to the user rather than denying. The defaults are the full list in [Configuration](/foundry/en/reference/configuration/#default-protected-paths): CI workflows, lockfiles, applied migrations, lint, formatter and coverage-threshold configs, and Foundry's own switchboard. Those three Foundry files are always
+Paths matching `config.protectedPaths` escalate to the user rather than denying. The defaults are the full list in [Configuration](/en/reference/configuration/#default-protected-paths): CI workflows, lockfiles, applied migrations, lint, formatter and coverage-threshold configs, and Emberdoor's own switchboard. Those three Emberdoor files are always
 asked, even when a project's own `protectedPaths` leaves them out or a `protected-path` override is
 active: they decide whether every gate is on and what it lets through.
 
@@ -207,31 +207,31 @@ Overridable with the gate id `protected-path`.
 ## Gate: connector actions (Tier 2)
 
 `connector-gate.mjs` runs on `PreToolUse` with the regex matcher `mcp__.*` (ROADMAP M17). It
-classifies the MCP tool **name** with `plugins/foundry-core/data/outward-tools.json`, never its
+classifies the MCP tool **name** with `plugins/emberdoor-core/data/outward-tools.json`, never its
 arguments:
 
 | Class | Example | What happens |
 |---|---|---|
-| `local` | `mcp__plugin_foundry-core_foundry__memory_write` (Foundry's own server) | nothing |
+| `local` | `mcp__plugin_emberdoor-core_emberdoor__memory_write` (Emberdoor's own server) | nothing |
 | `read` | `mcp__acme__list_invoices` (a leading read verb) | nothing: a Tier 1 read |
 | `outward` | `mcp__acme__send_invoice`, and **every name the table does not know** | `ask` |
 | `irreversible` | `mcp__stripe__create_refund`, a delete, a publish or a release | `ask` |
 
-When an outward or irreversible call runs, `foundry-business` writes one row to
-`.foundry/audit/actions.jsonl` with the tool name, the server, the class and the outcome. It never
+When an outward or irreversible call runs, `emberdoor-business` writes one row to
+`.emberdoor/audit/actions.jsonl` with the tool name, the server, the class and the outcome. It never
 records the tool's input or output. A call that was denied or declined never runs and leaves no row.
 
 **Headless mode.** Measured on Claude Code 2.1.337 (2026-12-05): in `claude -p`, both the
 `default` and the `dontAsk` permission modes turn this `ask` into a denial. The reason reaches the
 model in the tool result, and the call appears under `permission_denials`. `bypassPermissions` was
-not measured. To let a tool that only reads run unattended, classify it in `.foundry/config.json`:
+not measured. To let a tool that only reads run unattended, classify it in `.emberdoor/config.json`:
 
 ```json
 { "connectors": { "toolClasses": { "read": ["^mcp__analytics__run_report$"] } } }
 ```
 
 **`scale: enterprise`.** The call also needs an approver who is not the preparer. The hook payload
-carries no user identity, so the approver is an attestation in `.foundry/approvals.json`:
+carries no user identity, so the approver is an attestation in `.emberdoor/approvals.json`:
 
 ```json
 { "approvals": [{ "tool": "mcp__acme__send_invoice", "preparer": "alice", "approver": "bob",
@@ -243,7 +243,7 @@ Without an active entry (unexpired, preparer and approver named and different) t
 authentication.
 
 **Switches.** Off only under `enforcement: "off"` or `connectors.gate: false`. `enforcement: "warn"`
-still asks (fact-0009). `foundry doctor` prints a connector-tier line: Tier 1 reads and Tier 2 tools
+still asks (fact-0009). `emberdoor doctor` prints a connector-tier line: Tier 1 reads and Tier 2 tools
 per healthy MCP server, `FAIL` when the gate is unregistered or off while Tier 2 tools are exposed,
 `could-not-measure` when the table cannot be read.
 
@@ -256,10 +256,10 @@ the hard limit at which it denies is **three times** that, so 900 tokens by defa
 is recorded as a `subagent_return` metric regardless of whether it passed.
 
 ```
-Foundry context firewall: this subagent returned ~1420 tokens, over the 900-token hard limit
+Emberdoor context firewall: this subagent returned ~1420 tokens, over the 900-token hard limit
 (target: 300).
 
-Write the full output to the blackboard with the `blackboard_write` tool of the `foundry` MCP
+Write the full output to the blackboard with the `blackboard_write` tool of the `emberdoor` MCP
 server, then reply with only:
 - the artifact path
 - a summary of at most 300 tokens
@@ -268,12 +268,12 @@ server, then reply with only:
 Do not paste file contents, diffs or long listings into your reply.
 ```
 
-There is no per-rule override. Raise `handoffSummaryTokenBudget` in `.foundry/config.json`, or set
+There is no per-rule override. Raise `handoffSummaryTokenBudget` in `.emberdoor/config.json`, or set
 `enforcement` to `off`.
 
 ## Gate: verify before claiming
 
-`Stop` and `SubagentStop`, no matcher. Active when `verifyOnStop` is `true` and `enforcement` is not `off`. The [gate page](/foundry/en/reference/gates/verify-before-claiming/) states the full rule and its limits.
+`Stop` and `SubagentStop`, no matcher. Active when `verifyOnStop` is `true` and `enforcement` is not `off`. The [gate page](/en/reference/gates/verify-before-claiming/) states the full rule and its limits.
 
 The hook rebuilds a `receipt.v1` from the end of the transcript and from git; the agent cannot assert a command it did not run. A turn is a completion claim when its last message makes a known claim (tests pass, build green, lint clean, types clean, fixed, ready to merge), or, whatever the wording, when the turn edited a file that is not documentation (`verify.unrecognised: "claim"`).
 
@@ -289,21 +289,21 @@ Anything else is not verified. The refusal names the command, says why it does n
 
 If the transcript cannot be read, the hook gives no opinion and records `gate_could_not_measure`.
 
-Disable with `"verifyOnStop": false` in `.foundry/config.json`.
+Disable with `"verifyOnStop": false` in `.emberdoor/config.json`.
 
 ## Contract validation
 
 `PostToolUse` on `Write` and `Edit`. Non-blocking by event type: it returns
 `additionalContext`, which the model reads and acts on.
 
-It only inspects `.json` files under `.foundry/blackboard/`. Four messages, in order of checking:
+It only inspects `.json` files under `.emberdoor/blackboard/`. Four messages, in order of checking:
 
 | Situation | Message |
 |---|---|
-| Not parseable JSON | `Foundry: <file> is not valid JSON (<error>). Blackboard artifacts must be parseable JSON — rewrite it.` |
-| No `schema` field | `Foundry: this blackboard artifact has no \`schema\` field. Every artifact must declare its contract id (e.g. "finding.v1") and \`producedBy\`.` |
-| Unknown contract | `Foundry: unknown contract "<id>". Available contracts: adr.v1, compliance-check.v1, …` |
-| Fails validation | `Foundry: <file> violates <schema>. Fix it before continuing:` followed by one `- ` line per violation |
+| Not parseable JSON | `Emberdoor: <file> is not valid JSON (<error>). Blackboard artifacts must be parseable JSON — rewrite it.` |
+| No `schema` field | `Emberdoor: this blackboard artifact has no \`schema\` field. Every artifact must declare its contract id (e.g. "finding.v1") and \`producedBy\`.` |
+| Unknown contract | `Emberdoor: unknown contract "<id>". Available contracts: adr.v1, compliance-check.v1, …` |
+| Fails validation | `Emberdoor: <file> violates <schema>. Fix it before continuing:` followed by one `- ` line per violation |
 
 Violations are recorded as a `contract_violation` metric; a clean artifact records
 `contract_valid`. This is the loop that lets an agent correct itself with no human involved.
@@ -312,12 +312,12 @@ Violations are recorded as a `contract_violation` metric; a clean artifact recor
 
 ### `SessionStart`
 
-Matcher `startup|resume|clear|compact|fork`. Does nothing if `.foundry/` does not exist. Otherwise injects, in
+Matcher `startup|resume|clear|compact|fork`. Does nothing if `.emberdoor/` does not exist. Otherwise injects, in
 this order: the compatibility warning, when a protection that is on is not active or not measured on
 your Claude Code version; the memory index; the list of runbooks with their triggers and the instruction to
 follow rather than improvise; the git branch and the last commit;
 and a closing line telling the model to retrieve full facts through `memory_search` rather than
-reading `.foundry/memory/facts/`.
+reading `.emberdoor/memory/facts/`.
 
 If the assembled context exceeds `indexTokenBudget` — 4000 tokens by default — it is truncated to
 `indexTokenBudget * 4` characters (16000 by default) with
@@ -349,7 +349,7 @@ Does not block; it instructs. Compaction summarises the transcript, and anything
 as a fact is effectively forgotten.
 
 ```
-Foundry compaction instruction (auto trigger; project memory holds 16 facts).
+Emberdoor compaction instruction (auto trigger; project memory holds 16 facts).
 Preserve verbatim in the summary, because they cannot be recovered from the code afterwards:
 every decision taken in this session and the reasoning behind it; every constraint or convention
 agreed; every risk identified; every approach that was tried and rejected, with why it failed.
@@ -368,7 +368,7 @@ than the agent.
 Appends one `session_end` metric line with the end reason and session id. `SessionEnd` hooks share
 a 1.5-second budget across all plugins, so this does the minimum and never touches the network.
 When a `tokenBudgets` entry is exceeded it also adds a `budgetWarnings` field to that line and prints one
-line to stderr; it never blocks. See [Token accounting](/foundry/en/reference/token-accounting/).
+line to stderr; it never blocks. See [Token accounting](/en/reference/token-accounting/).
 
 ### `PostModelSwitch`
 
@@ -377,16 +377,16 @@ nothing. It makes no claim about the prompt cache.
 
 ## Environment hooks
 
-Foundry registers none. The `WorktreeCreate` event exists and Foundry deliberately leaves it alone:
+Emberdoor registers none. The `WorktreeCreate` event exists and Emberdoor deliberately leaves it alone:
 a hook there aborts worktree creation on any non-zero exit, which is a heavy failure mode for a
 convenience. What that means in practice for worktrees is in
-[Orchestration](/foundry/en/concepts/orchestration/).
+[Orchestration](/en/concepts/orchestration/).
 
 ---
 
 ## What each script reads and writes
 
-Paths are relative to the project root. "Metric" means one line appended to `.foundry/metrics/events.jsonl`
+Paths are relative to the project root. "Metric" means one line appended to `.emberdoor/metrics/events.jsonl`
 (gitignored, rolled to `events.1.jsonl` at its size cap); a metric write never fails a hook.
 
 **Names in the log.** A name (tool, agent, skill, session, wave, workflow, model) is stored whole or as `other`:
@@ -396,32 +396,32 @@ Paths are relative to the project root. "Metric" means one line appended to `.fo
 | tool, agent, skill, plugin, session, tool-use id, wave, workflow | up to 128 letters, digits, `.`, `_`, `:`, `-`; also `@scope/name` | an e-mail address, a path, an encoded project folder (`-Users-anna-prj`), text with spaces, and `team/reviewer`, which looks exactly like `Users/anna` |
 | model | the same characters, `anthropic/claude-…`, `claude-…@<date>`, and a `[1m]` at the end | an e-mail address, a path, and `vendor/model` for any other vendor |
 
-`foundry usage` keeps a refused model as `other`, so its totals by model add up; any other refused name is left out of
+`emberdoor usage` keeps a refused model as `other`, so its totals by model add up; any other refused name is left out of
 the usage event. A pattern cannot recognise an address or a folder already written with allowed characters, such as
 `anna.rossi` or `mcp__gmail_anna_example_com__send`: those are stored. A `memory_search` event stores its query as typed.
 
 | Script | Reads | Writes |
 |---|---|---|
-| `session-start.mjs` | `.foundry/memory/INDEX.md`, runbooks, the correction-candidate count, `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |
-| `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.foundry/scratch/corrections/candidates.jsonl` (the matched sentence only); context on stdout |
-| `guard-bash.mjs` | the command, `.foundry/config.json` and `overrides.json` of every governing `.foundry/` | metrics `gate_blocked`, `gate_override_used` |
-| `guard-write.mjs` | the written text, the target path, `.foundry/config.json` and `overrides.json`, the session read ledger | metrics `gate_blocked`, `gate_escalated`, `gate_override_used` |
-| `connector-gate.mjs` | the MCP tool name (never its input), `data/outward-tools.json`, `profiles/scales.json`, `.foundry/approvals.json` | metrics `gate_escalated`, `gate_blocked` |
-| `validate-contract.mjs` | the written `.json` under `.foundry/blackboard/` | metrics `contract_valid`, `contract_violation` |
-| `track-read.mjs` | the tool input path | `.foundry/scratch/<session>/read-ledger.txt`: a sha256 of the normalised path, no content, no path |
+| `session-start.mjs` | `.emberdoor/memory/INDEX.md`, runbooks, the correction-candidate count, `profiles/scales.json` (for the model-override line), `git` branch, status and last commit | `INDEX.md` only when it is missing; context on stdout |
+| `prompt-context.mjs` | the prompt (ignored under 12 characters), memory facts, runbook triggers | correction candidates to `.emberdoor/scratch/corrections/candidates.jsonl` (the matched sentence only); context on stdout |
+| `guard-bash.mjs` | the command, `.emberdoor/config.json` and `overrides.json` of every governing `.emberdoor/` | metrics `gate_blocked`, `gate_override_used` |
+| `guard-write.mjs` | the written text, the target path, `.emberdoor/config.json` and `overrides.json`, the session read ledger | metrics `gate_blocked`, `gate_escalated`, `gate_override_used` |
+| `connector-gate.mjs` | the MCP tool name (never its input), `data/outward-tools.json`, `profiles/scales.json`, `.emberdoor/approvals.json` | metrics `gate_escalated`, `gate_blocked` |
+| `validate-contract.mjs` | the written `.json` under `.emberdoor/blackboard/` | metrics `contract_valid`, `contract_violation` |
+| `track-read.mjs` | the tool input path | `.emberdoor/scratch/<session>/read-ledger.txt`: a sha256 of the normalised path, no content, no path |
 | `lateral-inject.mjs` | `data/lateral-pilot.json`, the protocol card | context on stdout; nothing unless `lateral.enabled` is `true` |
 | `subagent-firewall.mjs` | the subagent's last message | metric `subagent_return` (agent, estimated tokens) |
 | `strike-check.mjs` | the subagent's last message, `data/lateral-pilot.json` | metric `strike_trace` |
 | `stop-verify.mjs` | the last 64 KiB of the transcript, up to 4 MiB before it blocks | metric `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | nothing | plain text on stdout, handed to the compaction summariser |
-| `session-end.mjs` | `.foundry/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
+| `session-end.mjs` | `.emberdoor/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
 | `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch` |
 
-Under `enforcement: "off"`, or before `foundry init`, the blocking hooks return no opinion and write nothing.
+Under `enforcement: "off"`, or before `emberdoor init`, the blocking hooks return no opinion and write nothing.
 
 ## Overrides
 
-Rule-based gates read `.foundry/overrides.json`, created by `foundry init`:
+Rule-based gates read `.emberdoor/overrides.json`, created by `emberdoor init`:
 
 ```json
 {
@@ -434,15 +434,15 @@ Rule-based gates read `.foundry/overrides.json`, created by `foundry init`:
 
 - `gate` is the rule id from the tables above, or `protected-path`.
 - An override with an `expires` date in the past stops applying. It does not need to be removed to
-  become inert, but `foundry doctor` will flag it as clutter.
+  become inert, but `emberdoor doctor` will flag it as clutter.
 - Using an override records a `gate_override_used` metric with the reason, so the audit trail
   survives the session.
-- When several `.foundry/` directories govern the working directory (a project inside an initialised
+- When several `.emberdoor/` directories govern the working directory (a project inside an initialised
   repository), an override applies only when every one of them has it active.
 - Writing `overrides.json` is always confirmed on Write and Edit, and denied from the shell by
-  `foundry-config-write`.
+  `emberdoor-config-write`.
 
-Overridable gate ids in `foundry-core`: the nine Bash rules, `protected-path`, `read-before-write` and
+Overridable gate ids in `emberdoor-core`: the nine Bash rules, `protected-path`, `read-before-write` and
 `runtime-unsupported`.
 
 Not overridable per rule: credential detection (fix the value instead), the context firewall

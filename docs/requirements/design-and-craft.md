@@ -34,8 +34,8 @@ None of these was said by the maintainer. Each is a question in `ROADMAP.md` §7
 | Assumption | Whose | Question |
 |---|---|---|
 | The order: colour, then styles and the existing assets, then mobile, reuse and patterns | planner | Q180 |
-| Two state colours are "separate" at a distance of 0.08 or more. No standard sets a value; the default is Foundry's own and a project can change it | planner | Q181 |
-| "Palettes for logos" means colour variants of a logo that exists. Foundry does not draw a logo | planner | Q182 |
+| Two state colours are "separate" at a distance of 0.08 or more. No standard sets a value; the default is Emberdoor's own and a project can change it | planner | Q181 |
+| "Palettes for logos" means colour variants of a logo that exists. Emberdoor does not draw a logo | planner | Q182 |
 | The check before writing new code advises; it does not block | planner | Q183 |
 | Skills first, no new role agent until one is shown to be needed, because a name in a stable plugin is frozen (D95) | planner | Q184 |
 | Which styles after glassmorphism have a real use | planner | Q185 |
@@ -72,7 +72,7 @@ where they are used.
 | [CSS Color 4](https://www.w3.org/TR/css-color-4/), Candidate Recommendation Draft of 2026-12-17 | sRGB transfer function, OKLab and OKLCH matrices, colour difference, gamut mapping |
 | [Björn Ottosson, "A perceptual color space for image processing"](https://bottosson.github.io/posts/oklab/) | definition of OKLab and its published XYZ test pairs |
 | [Machado, Oliveira and Fernandes, IEEE TVCG 15(6), 2009, pp. 1291-1298](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html) | matrices that simulate protan, deutan and tritan vision |
-| [DaltonLens, review of simulation methods](https://daltonlens.org/opensource-cvd-simulation/) and [how they work](https://daltonlens.org/understanding-cvd-simulation/) | Foundry applies the matrices to linear RGB, which the authors' page does not state and the review thinks they did not; the paper, as quoted there, calls its tritan simulation an approximation; the review advises the model for milder forms rather than full dichromacy |
+| [DaltonLens, review of simulation methods](https://daltonlens.org/opensource-cvd-simulation/) and [how they work](https://daltonlens.org/understanding-cvd-simulation/) | Emberdoor applies the matrices to linear RGB, which the authors' page does not state and the review thinks they did not; the paper, as quoted there, calls its tritan simulation an approximation; the review advises the model for milder forms rather than full dichromacy |
 | [Filter Effects 2](https://drafts.csswg.org/filter-effects-2/), Working Draft | `backdrop-filter` |
 | [Media Queries 5](https://www.w3.org/TR/mediaqueries-5/), Working Draft of 2026-02-19 | reduced motion, reduced transparency, contrast and forced-colours preferences |
 | [CSS Color Adjustment 1](https://www.w3.org/TR/css-color-adjust-1/) | what forced colours changes, and when `forced-color-adjust: none` is right |
@@ -173,7 +173,7 @@ Priority: should · Milestone: M145 · State: built
 
 As a keyboard or pointer user, I want to see which control is hovered, pressed, selected, focused or disabled.
 
-- **Given** a generated palette, **when** it is read, **then** default, hover and active differ by at least 0.02 in OKLab, a value Foundry chose (CSS Color 4 uses 0.02 for gamut mapping, not as a limit of what people can see), and the focus ring reaches 3:1 on every surface it is drawn on.
+- **Given** a generated palette, **when** it is read, **then** default, hover and active differ by at least 0.02 in OKLab, a value Emberdoor chose (CSS Color 4 uses 0.02 for gamut mapping, not as a limit of what people can see), and the focus ring reaches 3:1 on every surface it is drawn on.
 - **Given** the disabled pair, **when** it is checked, **then** its ratio is reported and not judged, because SC 1.4.3 and SC 1.4.11 exempt inactive controls.
 
 ### REQ-CRAFT-010 · The palette can be seen before it is chosen
@@ -767,7 +767,7 @@ Priority: must · Milestone: M151 · State: built
 
 Priority: should · Milestone: M151 · State: built
 
-`ux-architect`. It declares visual language "out of Foundry's scope", which is no longer true.
+`ux-architect`. It declares visual language "out of Emberdoor's scope", which is no longer true.
 
 - **Check:** the table names both skills
 
@@ -875,7 +875,7 @@ before the change and passes after it, or, for wording, fails if the old wording
 | 120 | `frontend-performance-engineer` | No budget for blur, layers or animation. | its budget tables | A frame budget, fed by REQ-CRAFT-034 | a page over the budget is a finding | M151 | planned |
 | 121 | `accessibility-engineer` | It says clause 9.2 covers "the Level AA set as a whole". In V3.2.1 clause 9.2 is "Operable"; the conformance requirements are 9.6. | EN 301 549 V3.2.1, contents and pp. 45 to 51 | Correct the sentence and name the version read | a test that fails if the old sentence returns | M151 | fixed here |
 | 122 | `frontend-performance-engineer` | On an empty or wrong directory it prints 0 kB and exits 0, and it ignores files in subdirectories. | run on an empty directory: exit 0 | Walk the tree; no JavaScript found is exit 2 | the gate, taken from the page and run: 0, 1 and 2 | M151 | fixed here |
-| 123 | `ux-architect` | It declares visual language "out of Foundry's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | fixed here |
+| 123 | `ux-architect` | It declares visual language "out of Emberdoor's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | fixed here |
 | 124 | `frontend-performance-engineer` | Its sample asserts `uses-responsive-images`, which Lighthouse 13 removed in favour of `image-delivery-insight`. The page itself warns that a wrong id asserts nothing. | "What is new in Lighthouse 13"; the file is gone from the 13.9.0 source, while `server-response-time` is still defined and run, hidden from the report | Assert the current ids, and say which belong to which major version | the sample holds no removed id without its version | M151 | fixed here |
 | 125 | `solution-architect, integration-architect` | Both say it is not theirs, and name nobody. | their "does not cover" lists | Point to the chooser of M150 when it ships; no change of model or effort | a routing test after M150 | M151 | planned |
 | 126 | `audit-accessibility, accessibility-engineer` | Both are done by hand with a console snippet; the result is typed in. | steps 4 and 5 | Use the page check of M148 when a browser exists | the audit record cites the check's output | M151 | planned |

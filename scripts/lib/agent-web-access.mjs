@@ -1,5 +1,5 @@
 /**
- * Web access of a Foundry agent (AUTHORING.md section 1.3): every agent can search the web and
+ * Web access of an Emberdoor agent (AUTHORING.md section 1.3): every agent can search the web and
  * open a source, so that what it states can be cited. Pure; Node standard library only.
  */
 export const WEB_TOOLS = Object.freeze(['WebSearch', 'WebFetch']);

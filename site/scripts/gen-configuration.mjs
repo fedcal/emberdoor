@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates the tables of reference/configuration.md (EN and IT) from lib/foundry.mjs.
+ * Generates the tables of reference/configuration.md (EN and IT) from lib/emberdoor.mjs.
  *
  * CONFIG_RULES and configDefaults() are not exported, so the generator reads the key list from
  * the source text and obtains everything else by running the public `readConfig()` against
@@ -15,27 +15,27 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { CORE, code, fence, run, table } from './lib/b3.mjs';
-import { readConfig, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } from '../../plugins/foundry-core/lib/foundry.mjs';
-import { STATE_DIRS } from '../../plugins/foundry-core/lib/names.mjs';
-import { ALWAYS_PROTECTED } from '../../plugins/foundry-core/lib/write-rules.mjs';
-import { loadPluginConfigKeys } from '../../plugins/foundry-core/lib/plugin-config.mjs';
+import { readConfig, DEFAULT_PROTECTED_PATHS, KERNEL_CONFIG_KEYS } from '../../plugins/emberdoor-core/lib/emberdoor.mjs';
+import { STATE_DIRS } from '../../plugins/emberdoor-core/lib/names.mjs';
+import { ALWAYS_PROTECTED } from '../../plugins/emberdoor-core/lib/write-rules.mjs';
+import { loadPluginConfigKeys } from '../../plugins/emberdoor-core/lib/plugin-config.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(CORE, rel), 'utf8');
-const foundrySrc = read('lib/foundry.mjs');
+const emberdoorSrc = read('lib/emberdoor.mjs');
 
 /** Top-level keys of `const CONFIG_RULES = { ... }`, in source order. */
 function ruleKeys() {
-  const m = /const CONFIG_RULES = \{\n([\s\S]*?)\n\};/.exec(foundrySrc);
-  if (!m) throw new Error('CONFIG_RULES not found in lib/foundry.mjs');
+  const m = /const CONFIG_RULES = \{\n([\s\S]*?)\n\};/.exec(emberdoorSrc);
+  if (!m) throw new Error('CONFIG_RULES not found in lib/emberdoor.mjs');
   return [...m[1].matchAll(/^  (\w+): /gm)].map((x) => x[1]);
 }
 
 function withConfig(text, fn) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-cfg-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-cfg-'));
   try {
     if (text !== null) {
-      fs.mkdirSync(path.join(dir, '.foundry'));
-      fs.writeFileSync(path.join(dir, '.foundry', 'config.json'), text);
+      fs.mkdirSync(path.join(dir, '.emberdoor'));
+      fs.writeFileSync(path.join(dir, '.emberdoor', 'config.json'), text);
     }
     return fn(dir);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -53,24 +53,24 @@ for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a ty
 
 /** Readers per key. Each file is checked to mention its key; the words are the only hand-written part. */
 const READERS = {
-  indexTokenBudget: { files: ['hooks/session-start.mjs', 'mcp/server.mjs', 'bin/foundry.mjs'], en: 'session-start hook (index size); `foundry doctor`, `foundry tokens`; `token_report`', it: 'hook session-start (dimensione dell\'indice); `foundry doctor`, `foundry tokens`; `token_report`' },
+  indexTokenBudget: { files: ['hooks/session-start.mjs', 'mcp/server.mjs', 'bin/emberdoor.mjs'], en: 'session-start hook (index size); `emberdoor doctor`, `emberdoor tokens`; `token_report`', it: 'hook session-start (dimensione dell\'indice); `emberdoor doctor`, `emberdoor tokens`; `token_report`' },
   handoffSummaryTokenBudget: { files: ['hooks/subagent-firewall.mjs', 'mcp/server.mjs'], en: 'subagent-firewall hook (hard cap); `blackboard_write` reply text', it: 'hook subagent-firewall (limite rigido); testo di risposta di `blackboard_write`' },
   enforcement: { files: ['hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs', 'hooks/subagent-firewall.mjs', 'hooks/stop-verify.mjs'], en: 'every blocking hook', it: 'ogni hook bloccante' },
   protectedPaths: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (protected-path gate)', it: 'hook guard-write (gate protected-path)' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
   verifyOnStop: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs'], en: 'stop-verify and receipt-relay hooks', it: 'hook stop-verify e receipt-relay' },
-  verify: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs', 'lib/receipt-build.mjs', 'lib/stacks.mjs'], en: 'stop-verify hook (`gate`, `claims`, `unrecognised`, `refuse`, `subagents`) and receipt-relay hook; `foundry doctor` (`profiles`, the `verify profile` line)', it: 'hook stop-verify (`gate`, `claims`, `unrecognised`, `refuse`, `subagents`) e hook receipt-relay; `foundry doctor` (`profiles`, la riga `verify profile`)' },
+  verify: { files: ['hooks/stop-verify.mjs', 'hooks/receipt-relay.mjs', 'lib/receipt-build.mjs', 'lib/stacks.mjs'], en: 'stop-verify hook (`gate`, `claims`, `unrecognised`, `refuse`, `subagents`) and receipt-relay hook; `emberdoor doctor` (`profiles`, the `verify profile` line)', it: 'hook stop-verify (`gate`, `claims`, `unrecognised`, `refuse`, `subagents`) e hook receipt-relay; `emberdoor doctor` (`profiles`, la riga `verify profile`)' },
   tdd: { files: ['lib/receipt-build.mjs'], en: 'stop-verify hook, through `lib/receipt-build.mjs` (recorded in the receipt; never blocks)', it: 'hook stop-verify, tramite `lib/receipt-build.mjs` (registrato nella ricevuta; non blocca mai)' },
-  hookTiming: { files: ['lib/foundry.mjs'], en: 'every hook (hook_timing event, lib/foundry.mjs)', it: 'ogni hook (evento hook_timing, lib/foundry.mjs)' },
+  hookTiming: { files: ['lib/emberdoor.mjs'], en: 'every hook (hook_timing event, lib/emberdoor.mjs)', it: 'ogni hook (evento hook_timing, lib/emberdoor.mjs)' },
   secretScan: { files: ['lib/write-rules.mjs'], en: 'guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials)', it: 'hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali)' },
   memoryRetrieval: { files: ['hooks/prompt-context.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
   tokenBudgets: { files: ['hooks/session-end.mjs'], en: 'session-end hook (warn only)', it: 'hook session-end (solo avviso)' },
-  scale: { files: ['hooks/connector-gate.mjs', 'bin/foundry.mjs'], en: 'connector-gate hook; `foundry doctor`, `foundry profile --scale`', it: 'hook connector-gate; `foundry doctor`, `foundry profile --scale`' },
+  scale: { files: ['hooks/connector-gate.mjs', 'bin/emberdoor.mjs'], en: 'connector-gate hook; `emberdoor doctor`, `emberdoor profile --scale`', it: 'hook connector-gate; `emberdoor doctor`, `emberdoor profile --scale`' },
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },
   lateralStrike: { files: ['hooks/strike-check.mjs'], en: 'strike-check hook', it: 'hook strike-check' },
   connectors: { files: ['hooks/connector-gate.mjs'], en: 'connector-gate hook', it: 'hook connector-gate' },
-  diagnose: { files: ['lib/diagnose-session.mjs'], en: '`foundry transcript slice` and `foundry transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`)', it: '`foundry transcript slice` e `foundry transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`)' },
-  runtime: { files: ['lib/preflight.mjs', 'hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs'], en: 'session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `foundry doctor`', it: 'hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `foundry doctor`' },
+  diagnose: { files: ['lib/diagnose-session.mjs'], en: '`emberdoor transcript slice` and `emberdoor transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`)', it: '`emberdoor transcript slice` e `emberdoor transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`)' },
+  runtime: { files: ['lib/preflight.mjs', 'hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs'], en: 'session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `emberdoor doctor`', it: 'hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `emberdoor doctor`' },
 };
 for (const [k, r] of Object.entries(READERS)) {
   for (const f of r.files) if (!new RegExp(`\\b${k}\\b`).test(read(f))) throw new Error(`gen-configuration: ${f} no longer mentions "${k}"`);
@@ -121,10 +121,10 @@ const L = {
     key: 'Key', type: 'Type', def: 'Default', allowed: 'Allowed values', readBy: 'Read by',
     situation: 'Situation', message: 'Exact message',
     s: {
-      absent: '`.foundry/config.json` does not exist',
+      absent: '`.emberdoor/config.json` does not exist',
       invalid: 'the file is not valid JSON',
       notObject: 'the file holds a JSON value that is not an object',
-      unknown: 'a key Foundry does not read',
+      unknown: 'a key Emberdoor does not read',
       wrong: (k) => `\`${k}\` has the wrong type (probe value: \`null\`)`,
       memUnknown: 'an unknown key under `memoryRetrieval`',
       memWrong: (k) => `\`memoryRetrieval.${k}\` out of range (probe value: \`-1\`)`,
@@ -134,17 +134,17 @@ const L = {
       tbScope: '`tokenBudgets.<name>.scope` is not `wave` or `workflow`',
       tbObj: '`tokenBudgets` is not an object',
     },
-    doctorAbsent: '`foundry doctor` when the file is absent',
-    doctorType: '`foundry doctor` check line, one per run',
+    doctorAbsent: '`emberdoor doctor` when the file is absent',
+    doctorType: '`emberdoor doctor` check line, one per run',
   },
   it: {
     key: 'Chiave', type: 'Tipo', def: 'Predefinito', allowed: 'Valori ammessi', readBy: 'Letta da',
     situation: 'Situazione', message: 'Messaggio esatto',
     s: {
-      absent: '`.foundry/config.json` non esiste',
+      absent: '`.emberdoor/config.json` non esiste',
       invalid: 'il file non è JSON valido',
       notObject: 'il file contiene un valore JSON che non è un oggetto',
-      unknown: 'una chiave che Foundry non legge',
+      unknown: 'una chiave che Emberdoor non legge',
       wrong: (k) => `\`${k}\` ha il tipo sbagliato (valore di prova: \`null\`)`,
       memUnknown: 'una chiave sconosciuta sotto `memoryRetrieval`',
       memWrong: (k) => `\`memoryRetrieval.${k}\` fuori intervallo (valore di prova: \`-1\`)`,
@@ -154,14 +154,14 @@ const L = {
       tbScope: '`tokenBudgets.<name>.scope` non è `wave` né `workflow`',
       tbObj: '`tokenBudgets` non è un oggetto',
     },
-    doctorAbsent: '`foundry doctor` quando il file manca',
-    doctorType: 'riga di controllo di `foundry doctor`',
+    doctorAbsent: '`emberdoor doctor` quando il file manca',
+    doctorType: 'riga di controllo di `emberdoor doctor`',
   },
 };
 
-// Strings printed by bin/foundry.mjs doctor: verified present in the source so they cannot drift.
-const binSrc = read('bin/foundry.mjs');
-const DOCTOR_ABSENT = 'config.json missing — running on built-in defaults; run `foundry init`';
+// Strings printed by bin/emberdoor.mjs doctor: verified present in the source so they cannot drift.
+const binSrc = read('bin/emberdoor.mjs');
+const DOCTOR_ABSENT = 'config.json missing — running on built-in defaults; run `emberdoor init`';
 const DOCTOR_TYPE = 'every setting in config.json has the right type';
 for (const s of [DOCTOR_ABSENT, DOCTOR_TYPE]) if (!binSrc.includes(s)) throw new Error(`gen-configuration: doctor string changed: ${s}`);
 
@@ -218,7 +218,7 @@ function protectedBlock(lang) {
     : 'The three files of the state folder are protected even when your list leaves them out, under every name the folder has had.'}`;
 }
 
-/** `foundry init` writes this file; capture it by reading the literal from bin/foundry.mjs behaviour. */
+/** `emberdoor init` writes this file; capture it by reading the literal from bin/emberdoor.mjs behaviour. */
 function initBlock() {
   const m = /safeWrite\(ROOT, P\.config, JSON\.stringify\(\{([\s\S]*?)\}, null, 2\)/.exec(binSrc);
   if (!m) throw new Error('gen-configuration: init config literal not found');

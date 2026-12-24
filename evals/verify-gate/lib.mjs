@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const CORE = path.join(HERE, '..', '..', 'plugins', 'foundry-core');
+export const CORE = path.join(HERE, '..', '..', 'plugins', 'emberdoor-core');
 export const HOOK = path.join(CORE, 'hooks', 'stop-verify.mjs');
 
 export function expand(steps) {
@@ -39,9 +39,9 @@ export function expand(steps) {
 
 /** An initialised project with a detected stack (`npm test`), configured as given. */
 export function project(config = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-verify-gate-'));
-  for (const dir of ['scratch', 'memory/facts', 'runbooks', 'blackboard', 'metrics']) fs.mkdirSync(path.join(root, '.foundry', dir), { recursive: true });
-  fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(config));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-verify-gate-'));
+  for (const dir of ['scratch', 'memory/facts', 'runbooks', 'blackboard', 'metrics']) fs.mkdirSync(path.join(root, '.emberdoor', dir), { recursive: true });
+  fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(config));
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test' } }));
   return root;
 }

@@ -1,4 +1,8 @@
-# Foundry session-local state
+# Emberdoor session-local state
+.emberdoor/scratch/
+.emberdoor/metrics/
+.emberdoor/blackboard/
+.emberdoor/install-state.json
 .foundry/scratch/
 .foundry/metrics/
 .foundry/blackboard/

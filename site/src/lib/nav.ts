@@ -14,7 +14,7 @@ export interface NavLink {
   isSection: boolean;
 }
 
-const BASE = '/foundry';
+const BASE = '';
 
 export const langOf = (locale: string | undefined): Lang => (locale === 'it' ? 'it' : 'en');
 
@@ -26,9 +26,9 @@ export function topicOf(id: string): string | undefined {
 
 export const topicDirs = (topic: string): string[] => (nav.topics as Record<string, string[]>)[topic] ?? [];
 
-/** The version of foundry-core, read from its manifest when the site is built (cwd is site/). */
-export function foundryVersion(): string {
-  const file = resolve(process.cwd(), '..', 'plugins', 'foundry-core', '.claude-plugin', 'plugin.json');
+/** The version of emberdoor-core, read from its manifest when the site is built (cwd is site/). */
+export function emberdoorVersion(): string {
+  const file = resolve(process.cwd(), '..', 'plugins', 'emberdoor-core', '.claude-plugin', 'plugin.json');
   return JSON.parse(readFileSync(file, 'utf8')).version as string;
 }
 
@@ -44,7 +44,7 @@ export function navLinks(lang: Lang, pathname: string, topic: string | undefined
     isPage: trim(href(i.path)) === here,
     isSection: i.topic === topic,
   }));
-  const v = foundryVersion();
+  const v = emberdoorVersion();
   const versionHref = href(nav.version.path);
   return {
     links,

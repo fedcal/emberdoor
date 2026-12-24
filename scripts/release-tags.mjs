@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Release consistency gate and per-plugin tags.
 //
-// Why this exists: a plugin dependency range such as `foundry-core ^0.3.0` resolves against git tags
+// Why this exists: a plugin dependency range such as `emberdoor-core ^0.3.0` resolves against git tags
 // named `<plugin-name>--v<version>` on the repository that hosts the plugin (Claude Code docs,
 // https://code.claude.com/docs/en/plugins/dependencies, retrieved 2026-12-07). This marketplace
 // uses relative-path sources, so those tags live in this repository, next to the `vX.Y.Z` tag.
@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { onlyStubs, pluginFolders } from '../plugins/foundry-core/lib/plugins.mjs';
+import { onlyStubs, pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const MARKETPLACE = '.claude-plugin/marketplace.json';
@@ -215,7 +215,7 @@ function applyPlan(root, plan, commit, { push, dryRun, version }) {
   const lines = plan.map((p) => `${p.create ? (dryRun ? 'would create' : 'create') : 'skip (exists at this commit)'}: ${p.tag}`);
   if (!dryRun) {
     for (const p of plan.filter((x) => x.create)) {
-      git(root, ['tag', '-a', p.tag, commit, '-m', `Foundry ${p.tag.split('--v')[0]} v${version}`]);
+      git(root, ['tag', '-a', p.tag, commit, '-m', `Emberdoor ${p.tag.split('--v')[0]} v${version}`]);
     }
     if (push) git(root, ['push', REMOTE, ...plan.map((p) => `refs/tags/${p.tag}:refs/tags/${p.tag}`)]);
   }
