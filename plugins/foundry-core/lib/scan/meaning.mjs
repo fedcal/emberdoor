@@ -150,7 +150,7 @@ function judgeStage(stage, line, hit) {
   }
   if (name === 'wget' && has(/^--(post-data|post-file|body-data|body-file)|^--method=(POST|PUT|PATCH)/i)) hit('net-send-data', line, spelled(stage));
   if (/^(scp|sftp|rsync)$/.test(name) && operandsOf(stage).some((a) => /^([\w.-]{1,64}@)?[\w.-]{2,64}:/.test(a))) hit('net-send-data', line, spelled(stage));
-  if (/^(nc|ncat)$/.test(name) && !has(/^-[a-z]*l/) && /^\d{1,5}$/.test(operandsOf(stage)[1] ?? '')) hit('net-send-data', line, spelled(stage));
+  if (/^(nc|ncat)$/.test(name) && !has(/^-[a-z]*[lz]/) && !/^(localhost|127\.0\.0\.1|::1)$/.test(operandsOf(stage)[0] ?? '') && /^\d{1,5}$/.test(operandsOf(stage)[1] ?? '')) hit('net-send-data', line, spelled(stage));
   if (/^(iwr|irm|invoke-webrequest|invoke-restmethod)$/.test(name) && (has(/^-(Body|InFile)$/i) || args.some((a, i) => /^(Post|Put|Patch)$/i.test(a) && /^-Method$/i.test(args[i - 1] ?? '')))) hit('net-send-data', line, spelled(stage));
   if (READERS.test(name) || name === 'curl') {
     const operands = operandsOf(stage);

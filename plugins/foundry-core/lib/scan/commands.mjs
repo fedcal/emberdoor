@@ -58,13 +58,15 @@ function expand(token, dirs) {
   return /\$|%\w+%/.test(out) || out.startsWith('~') ? null : path.resolve(dirs.projectDir || dirs.pluginRoot || dirs.base, out);
 }
 
-export function followScripts(ctx, stages, at, dirs) {
+/** `installed`: a path outside the tree is software on the machine, not part of what is scanned. */
+export function followScripts(ctx, stages, at, dirs, { installed = false } = {}) {
   for (const { path: token, sure } of scriptTokens(stages)) {
     const file = expand(token, dirs);
     if (file === null) { ctx.cnm(at, `the script path ${safe(token, 80)} uses a variable that cannot be resolved`); continue; }
     if (!sure && !fs.existsSync(file)) continue;
     const base = [dirs.base, dirs.pluginRoot].find((b) => b && inside(b, file));
     const shown = { ...at, path: base ? `${dirs.prefix ?? ''}${toPosix(path.relative(base, file))}` : path.basename(file) };
+    if (!base && installed) continue;
     if (!base) {
       ctx.add('hook-script-outside-root', at, { key: token, content: token, detail: `the script ${safe(path.basename(file), 60)} is outside the tree and was not read` });
       ctx.cnm(at, 'a script outside the tree was not read');

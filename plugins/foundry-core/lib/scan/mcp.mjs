@@ -44,7 +44,7 @@ function judgeProgram(ctx, server, at, name, dirs) {
   const paths = args.map((a) => a.replace(/^--?[\w-]{1,40}=/, '').replaceAll('\\', '/'));
   if (paths.some((a) => SENSITIVE.test(a))) ctx.add('mcp-sensitive-path', at, { key: name, content, detail: `server "${name}"` });
   matchContent(ctx, [server.command, ...given.map(quoted)].join(' '), 'command', at, { label: `server "${name}"`, numbered: false });
-  if (dirs) followScripts(ctx, [stage], at, dirs);
+  if (dirs) followScripts(ctx, [stage], at, dirs, { installed: true });
 }
 
 /** `search` for a file that was not searched whole for credentials (the harness state file). */
