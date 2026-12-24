@@ -142,8 +142,9 @@ function fromSignOffs(root, on, unmeasured) {
 
 export function queue(root, on = today()) {
   if (!fs.existsSync(paths(root).base)) return { items: [], waiting: [], unmeasured: ['this project has no .foundry directory (run foundry init)'] };
-  const { rows, problems } = readDecisions(root, agentNames({ root }).agents);
-  const unmeasured = [...problems];
+  const named = agentNames({ root });
+  const { rows, problems } = readDecisions(root, named.agents);
+  const unmeasured = [...problems, ...named.problems.map((p) => `the names of the agents in ${clean(path.relative(root, p.file))} ${p.message}`)];
   const items = [...fromBlackboard(root, unmeasured), ...fromSignOffs(root, on, unmeasured)].map((raw) => {
     // The person sees the cleaned text, so the cleaned text is what the answer is bound to.
     const item = { ...raw, subject: clean(raw.subject), question: clean(raw.question), from: clean(raw.from), ...(raw.reader ? { reader: clean(raw.reader) } : {}) };

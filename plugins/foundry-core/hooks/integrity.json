@@ -3,7 +3,7 @@
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
     "hooks/connector-gate.mjs": "42f514a3a0719b2ed6c0253fda3808616978139299f24daaec53ba631f61010b",
-    "hooks/guard-bash.mjs": "57e134870436cbdbb0b5e7e7f551eeae0336d7c1bf00a712ce622f9f5e2a43d9",
+    "hooks/guard-bash.mjs": "0953907642b4406cdfee0eb8a9ad624626c33e431ac69a91d9c5349ffd6f7559",
     "hooks/guard-write.mjs": "7f062a1f4e4086cdcc5028703311c87975ee8c22b1c1592523ec6038897549d7",
     "hooks/hooks.json": "0bbebac2faf01f7acbc7df601f910ed8836df945b063068bdc28b3bfa55950f5",
     "hooks/lateral-inject.mjs": "4fca5d4358a5c242d51144b3639954720d5420b075b5ab97fe31860ef7882770",
@@ -22,7 +22,7 @@
     "lib/coexistence.mjs": "3bf6c618f13faadb764356a7eb78c4a189d41a379e586687983ca3caf80f9742",
     "lib/connector-tiers.mjs": "22b8a6239c58190e6ed6be22cf5985c365f33cac475620e4d91491c48bc3628c",
     "lib/corrections.mjs": "ad491ed2400c52065e247ba59cddebf3e473ffc08060783758c24382852b3a93",
-    "lib/decide-call.mjs": "3d6b928c81751fa380816b5174b3305c28a84a489592ddd3502313f33dec4768",
+    "lib/decide-call.mjs": "ad9ce040a794887d2c0a50d7ff5279414b2761656c9bb0cad3b0cb0c4345fbbd",
     "lib/doctor-checks.mjs": "6552cc9900df7c4510b848aa74d02054fd957b4ffe2d32b8525e2101e3f68975",
     "lib/foundry.mjs": "2d3cdbda6303fab525ffbd53a8133f7a3c07f4c8305af857b3c2d0677e05eb73",
     "lib/heredoc-data.mjs": "f3b230a08b3fd2835fb57983d6779ca72a1b01cfb694d69dd394c1345dc1600a",

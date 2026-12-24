@@ -27,10 +27,12 @@ export function project({ handoff = false, adr = false, sign = false } = {}) {
   if (sign) { put(root, 'docs/terms.md', 'v1'); signOffs(root, ROW); }
   return root;
 }
+/** The environment without the marks of an agent's shell, so that a test says the same in CI and inside Claude Code. */
+export const plainEnv = (more = {}) => Object.fromEntries(Object.entries({ ...process.env, ...more }).filter(([k]) => !['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'].includes(k)));
 /** A person at a terminal who types `typed`. */
 export const io = (typed, more = {}) => ({ interactive: true, now: NOW, ask: async () => typed, ...more });
 export function run(root, ...args) {
-  const r = spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', input: '', timeout: 20_000, env: { ...process.env, FOUNDRY_PROJECT_DIR: root } });
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd: root, encoding: 'utf8', input: '', timeout: 20_000, env: plainEnv({ FOUNDRY_PROJECT_DIR: root }) });
   return { code: r.status, out: r.stdout, err: r.stderr, all: r.stdout + r.stderr };
 }
 export const ledger = (root) => path.join(root, '.foundry', 'decisions.jsonl');

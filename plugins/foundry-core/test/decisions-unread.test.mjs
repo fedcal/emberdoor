@@ -42,6 +42,8 @@ const cases = {
   ...(root0 ? {
     'a registers folder nobody may open': (r) => { signOffs(r, ROW); fs.chmodSync(path.join(r, '.foundry/registers'), 0); },
     'a blackboard folder nobody may open': (r) => { put(r, '.foundry/blackboard/w1/a.json', HANDOFF); fs.chmodSync(path.join(r, '.foundry/blackboard/w1'), 0); },
+    'a document nobody may open': (r) => { fs.chmodSync(put(r, 'docs/terms.md', 'v1'), 0); signOffs(r, ROW); },
+    'a folder of agents nobody may open, so that no name can be told from theirs': (r) => { put(r, '.claude/agents/x.md', ''); fs.chmodSync(path.join(r, '.claude/agents'), 0); },
     'a file of decisions nobody may open': (r) => fs.chmodSync(put(r, '.foundry/decisions.jsonl', ''), 0),
   } : {}),
 };
@@ -50,7 +52,7 @@ for (const [name, make] of Object.entries(cases)) {
     const root = project();
     make(root);
     const r = run(root, 'decisions');
-    for (const d of ['.foundry/registers', '.foundry/blackboard/w1']) { try { fs.chmodSync(path.join(root, d), 0o755); } catch { /* not there */ } }
+    for (const d of ['.foundry/registers', '.foundry/blackboard/w1', '.claude/agents']) { try { fs.chmodSync(path.join(root, d), 0o755); } catch { /* not there */ } }
     assert.equal(r.code, 2, r.all);
     assert.match(r.err, /could not measure: /);
     assert.doesNotMatch(r.all, /nothing waits/);

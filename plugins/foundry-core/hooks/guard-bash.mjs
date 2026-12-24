@@ -346,9 +346,12 @@ function protectedQuestion() {
   return { gate: 'protected-path', why, wayOut: PROTECTED_OVERRIDE };
 }
 
-/** The decision of a person this command would record, or null. Naming the command is not running it. */
+/**
+ * The decision of a person this command would record, or null. Naming the command is not running it,
+ * unless a process substitution runs it: `cat <(foundry decide …)` is one harmless `cat` to isMentionOnly.
+ */
 function personQuestion() {
-  const call = mentionOnly ? null : decideCall(text);
+  const call = mentionOnly && !/[<>]\(/.test(text) ? null : decideCall(text);
   if (!call) return null;
   recordMetric(root, { kind: 'gate_escalated', gate: 'person-decision', tool, ...skillFields });
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };

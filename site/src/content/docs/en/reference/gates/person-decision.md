@@ -20,7 +20,7 @@ Asks you before a shell command runs `foundry decide`, which records your decisi
 
 ## When it fires
 
-A Bash or PowerShell command holds the word `decide` together with the `foundry` command, the id of an item (`d-…`) or `--choose`; or `--choose` with one of the first two; or a call of `decide` from `lib/decisions.mjs`. The words are looked for anywhere: inside `bash -c`, behind `npx` or `script`, in a heredoc given to Python. The question comes from `foundry decisions --json`, stopped after 3 seconds; if it cannot be read, you are asked without it. If the same command also writes a protected path, one prompt holds both questions. A command a skill injects while loading cannot prompt, so there it is a deny.
+A Bash or PowerShell command holds the word `decide` right after the `foundry` command, or together with the id of an item (`d-…`) or `--choose`; or `--choose` with the command or an id; or a call of `decide` from `lib/decisions.mjs`. The words are looked for anywhere: inside `bash -c`, behind `npx` or `script`, in a heredoc given to Python. The question comes from `foundry decisions --json`, stopped after 3 seconds; if it cannot be read, you are asked without it. If the same command also writes a protected path, one prompt holds both questions. A command a skill injects while loading cannot prompt, so there it is a deny.
 
 ## Example
 

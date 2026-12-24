@@ -20,7 +20,7 @@ Chiede conferma prima che un comando di shell esegua `foundry decide`, che regis
 
 ## Quando scatta
 
-Un comando Bash o PowerShell contiene la parola `decide` insieme al comando `foundry`, all'id di una voce (`d-…`) o a `--choose`; oppure `--choose` con uno dei primi due; oppure una chiamata a `decide` di `lib/decisions.mjs`. Le parole sono cercate ovunque: dentro `bash -c`, dietro `npx` o `script`, in un heredoc passato a Python. La domanda viene da `foundry decisions --json`, fermato dopo 3 secondi; se non si riesce a leggerla, la conferma viene chiesta senza. Se lo stesso comando scrive anche un percorso protetto, una sola richiesta contiene entrambe le domande. Un comando che una skill inietta mentre si carica non può chiedere conferma, quindi lì è un diniego.
+Un comando Bash o PowerShell contiene la parola `decide` subito dopo il comando `foundry`, oppure insieme all'id di una voce (`d-…`) o a `--choose`; oppure `--choose` con il comando o un id; oppure una chiamata a `decide` di `lib/decisions.mjs`. Le parole sono cercate ovunque: dentro `bash -c`, dietro `npx` o `script`, in un heredoc passato a Python. La domanda viene da `foundry decisions --json`, fermato dopo 3 secondi; se non si riesce a leggerla, la conferma viene chiesta senza. Se lo stesso comando scrive anche un percorso protetto, una sola richiesta contiene entrambe le domande. Un comando che una skill inietta mentre si carica non può chiedere conferma, quindi lì è un diniego.
 
 ## Esempio
 

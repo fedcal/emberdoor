@@ -31,9 +31,10 @@ export function decideCall(text) {
   for (const reading of [text.replace(/\\/g, ''), text.replace(/\\/g, '/')]) {
     const words = wordsOf(reading);
     const id = words.find((w) => ITEM.test(w)) ?? null;
-    const command = words.some((w) => COMMAND.test(w));
     const chooses = words.includes('--choose');
-    const hit = (words.includes('decide') && (command || id || chooses)) || (chooses && (command || id))
+    // The command and the word beside it: a folder may be named foundry too (`cd ~/foundry && grep decide .`).
+    const spelled = words.some((w, i) => w === 'decide' && COMMAND.test(words[i - 1] ?? ''));
+    const hit = spelled || (words.includes('decide') && (id || chooses)) || (chooses && (id || words.some((w) => COMMAND.test(w))))
       || (words.some((w) => MODULE.test(w)) && words.some((w) => CALLED.test(w)));
     if (hit) return { id, choice: CHOICE.exec(text)?.[1].replace(/^(["'])([\s\S]*)\1$/, '$2') ?? null };
   }

@@ -33,6 +33,9 @@ test('H4: wrappers, quotes and other spellings are the same call', () => {
     `V=decide; foundry $V ${id} --choose sign`,
     `echo "$(foundry decide ${id} --choose sign)"`,
     `echo ${id} | foundry decide ${id} --choose sign`,
+    `cat <(foundry decide ${id} --choose sign)`,
+    '/usr/local/bin/foundry decide $ID',
+    'foundry decide $ID --choose sign',
     `python3 - <<'EOF'\nimport pty\npty.spawn(['node', c, 'decide', '${id}', '--choose', 'sign'])\nEOF`,
     `node -e "import('./lib/decisions.mjs').then((m) => m.decide('.', i, a, io))"`,
   ]) assert.notEqual(bash(root, c).decision, 'none', c);
@@ -42,6 +45,7 @@ test('H4: talking about it, and the commands beside it, are not stopped', () => 
   for (const c of [
     'foundry decisions', 'foundry decisions --json', 'foundry signoff check docs/terms.md', 'foundry register check sign-offs',
     'grep -rn "foundry decide" docs', 'git commit -m "docs: explain foundry decide"', `echo "run: foundry decide ${id} --choose sign"`,
+    'cd /home/x/prj/foundry && grep -rn decide lib', 'cd ~/emberdoor && npm test -- decide', 'git -C /x/foundry log --grep decide',
     'node --test plugins/foundry-core/test/decide-gate.test.mjs', 'npm test -- decide', 'node --test test/decisions.test.mjs',
     "cat > notes.md <<'EOF'\nThe person runs foundry decide.\nEOF",
   ]) assert.equal(bash(root, c).decision, 'none', c);
