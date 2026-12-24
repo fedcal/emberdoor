@@ -68,7 +68,9 @@ Declarations are read from `.foundry/registers/asset-rights.json` or `.csv` (the
 in capital letters, and answers 2 for a file type it does not know.
 
 In a register row, `licence.title` counts as the licence only when it is an SPDX identifier such as
-`CC-BY-4.0`. With any other title, the identifier has to be in a `.license` file.
+`CC-BY-4.0`. With any other title, the identifier has to be in a `.license` file. Identifiers are checked
+against the SPDX list that ships with the plugin, so a word such as `unknown` or `NOASSERTION` is a defect; an
+end date that is not written `YYYY-MM-DD` answers 2.
 
 The credits page is written only when the answer is 0. Whether AI made an asset is `yes`, `no` or
 `not stated`, for the person who answers a store's questionnaire.

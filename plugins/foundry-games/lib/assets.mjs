@@ -1,22 +1,20 @@
 // Who made each asset, where it came from and under which licence: from the rights register, else
 // from the REUSE files. A clean answer says it was declared, never that the declaration is true.
 import { reuseFor } from './reuse.mjs';
+import { identifiers, isExpression } from './spdx.mjs';
 import { defect, note, unmeasured } from './report.mjs';
+
+const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
-/** The identifiers in a licence expression such as `GPL-3.0-or-later OR Apache-2.0`. */
-const identifiers = (licence) => [licence, ...licence.split(/\s+(?:OR|AND|WITH)\s+|[()]/)].map((s) => s.trim().toLowerCase()).filter(Boolean);
-
 // The register's `licence.title` is a free title ("Licence page" in its own example). It is read as a
-// licence only when it is shaped like an SPDX identifier or expression.
-const IDENTIFIER = /^[A-Za-z0-9.+-]+(?: (?:OR|AND|WITH) [A-Za-z0-9.+-]+)*$/;
-
+// licence only when it is an SPDX expression.
 function fromRow(row, reuse) {
   const own = row.origin === 'made-here';
   const generated = row.origin === 'generated';
   const title = text(row.licence?.title);
-  const licence = title && IDENTIFIER.test(title) ? title : null;
+  const licence = title && isExpression(title) ? title : null;
   const source = own ? 'made here' : text(row.licence?.url) ?? text(row.licence?.path);
   return {
     by: 'register',
@@ -76,12 +74,14 @@ export function judgeAsset(report, asset, { root, tomls, rows, refused, today })
     return { ...asset, ai: reuse.ai ?? 'not stated' };
   }
   const d = mine.length ? fromRow(mine[0], reuse) : fromReuse(reuse);
-  if (!d.licence) say(d.title ? `"${d.title}" is not a licence identifier: write one in licence.title, or add a .license file` : `no licence in the ${d.by}`);
+  if (!d.licence) say(d.title ? `"${d.title}" is not an SPDX identifier: write one in licence.title, or add a .license file` : `no licence in the ${d.by}`);
+  for (const found of reuse.licences.filter((l) => !isExpression(l))) say(`"${found}" in the REUSE files is not an SPDX identifier`);
   if (!d.author) say(`no author or rights holder in the ${d.by}`);
   if (!d.source) say('no source in the register: the page or file that gives the permission');
   if (d.conflict) say(d.conflict);
   if (d.aiConflict) say('the register says it was generated and the side file says AI-Made: no');
-  if (d.expires && d.expires < today) say(`the permission ended on ${d.expires}`);
+  if (d.expires && !isDay(d.expires)) unmeasured(report, asset.file, `the end of the permission, "${d.expires}", is not a day written YYYY-MM-DD`);
+  else if (d.expires && d.expires < today) say(`the permission ended on ${d.expires}`);
   if (d.notCommercial) note(report, `${asset.file}: recorded as not for commercial use`);
   judgeRefused(report, asset.file, d, refused);
   return { ...asset, ...d };

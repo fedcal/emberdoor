@@ -15,6 +15,18 @@ import { startedDirectly } from '../lib/entry.mjs';
 const NOT_LOOKED_AT = 'whether the game is right, finished or fun; anything drawn on screen (headless draws nothing); paths through the game that this run did not take.';
 const DEFAULT_TIMEOUT = 600;
 
+/** Inside double quotes a shell reads none of these; a path with anything else is not put in a command. */
+const PLAIN_PATH = /^[\p{L}\p{N}_./\\: +@,=()'[\]-]+$/u;
+
+export function consentAsk(program, root, engine) {
+  const paths = [program, root, engine];
+  if (!paths.every((p) => PLAIN_PATH.test(p))) {
+    return 'a path holds characters a shell would read, so no command is printed: rename the folder or the engine, then run the check again';
+  }
+  const [script, project, godot] = paths.map((p) => `"${p}"`);
+  return `a person runs this once, in their own terminal: node ${script} ${project} --engine ${godot} --allow-this-project`;
+}
+
 const positive = (v) => Number.isInteger(v) && v > 0;
 
 function findTests(root, asked) {
@@ -86,7 +98,7 @@ export async function main(argv) {
     return answer.allowed ? 0 : 2;
   }
   if (!isAllowed(root, settings.engine)) {
-    unmeasured(report, 'first run', `not allowed yet: opening a project runs its code. A person runs this once, in their own terminal: node ${path.resolve(process.argv[1])} ${root} --engine ${settings.engine} --allow-this-project`);
+    unmeasured(report, 'first run', `not allowed yet: opening a project runs its code. ${consentAsk(path.resolve(process.argv[1]), root, settings.engine)}`);
     return done();
   }
   await verifyRun(report, settings);

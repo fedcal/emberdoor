@@ -82,7 +82,8 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-assets.mjs <project> [--credits CREDITS
 
 An asset is declared in one of two places, and nothing here invents a third. In a register row
 `licence.title` is read as a licence only when it is an SPDX identifier (`CC-BY-4.0`, `MIT OR Apache-2.0`);
-any other title needs a `.license` file for the identifier:
+any other title needs a `.license` file for the identifier. The identifier must be in the SPDX list that ships
+with the plugin, or be a `LicenseRef-` of your own, and `expires` is a day written `YYYY-MM-DD`:
 
 - A row of `.foundry/registers/asset-rights.json` (or `.csv`), the register of `foundry-marketing`:
   `file`, `origin`, `holder`, `licence` (`title`, `url` or `path`, `checkedOn`), `attribution`,

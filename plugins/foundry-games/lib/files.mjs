@@ -3,15 +3,50 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+const TOKENS = /(\\\*|\*\*\/|\*\*|\*)/;
+
+/** Which positions of the name can be reached after one star token, from the positions before it. */
+function afterStar(token, name, reached) {
+  const next = new Uint8Array(name.length + 1);
+  let open = false;
+  for (let i = 0; i <= name.length; i += 1) {
+    if (token === '**/') {
+      // Nothing, or anything that ends with a slash.
+      next[i] = reached[i] || (open && name[i - 1] === '/') ? 1 : 0;
+      open ||= Boolean(reached[i]);
+    } else {
+      open ||= Boolean(reached[i]);
+      next[i] = open ? 1 : 0;
+      if (token === '*' && name[i] === '/') open = false;
+    }
+  }
+  return next;
+}
+
+/**
+ * A matcher with the `test` of a regular expression and none of its backtracking: the time grows with
+ * the length of the pattern times the length of the name, whatever the pattern says.
+ */
 export function globToRegExp(glob) {
-  const source = glob.split(/(\\\*|\*\*\/|\*\*|\*)/).map((part) => {
-    if (part === '**/') return '(?:.*/)?';
-    if (part === '**') return '.*';
-    if (part === '*') return '[^/]*';
-    if (part === '\\*') return '\\*';
-    return part.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
-  }).join('');
-  return new RegExp(`^${source}$`);
+  const tokens = glob.split(TOKENS).flatMap((part, i) => {
+    if (i % 2) return [part === '\\*' ? { literal: '*' } : { star: part }];
+    return [...part.split('')].map((literal) => ({ literal }));
+  });
+  return {
+    test(name) {
+      let reached = new Uint8Array(name.length + 1);
+      reached[0] = 1;
+      for (const { star, literal } of tokens) {
+        if (star) reached = afterStar(star, name, reached);
+        else {
+          const next = new Uint8Array(name.length + 1);
+          for (let i = 0; i < name.length; i += 1) if (reached[i] && name[i] === literal) next[i + 1] = 1;
+          reached = next;
+        }
+      }
+      return reached[name.length] === 1;
+    },
+  };
 }
 
 /** { files, links } with paths relative to root, written with forward slashes. */

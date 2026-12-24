@@ -71,7 +71,9 @@ registro dei diritti di `foundry-marketing`) e dai file [REUSE](https://reuse.so
 conosce.
 
 In una riga del registro, `licence.title` vale come licenza solo se è un identificativo SPDX, per
-esempio `CC-BY-4.0`. Con un titolo diverso, l'identificativo deve stare in un file `.license`.
+esempio `CC-BY-4.0`. Con un titolo diverso, l'identificativo deve stare in un file `.license`. Gli
+identificativi sono confrontati con l'elenco SPDX distribuito con il plugin, quindi una parola come `unknown` o
+`NOASSERTION` è un difetto; una data di scadenza non scritta `AAAA-MM-GG` risponde 2.
 
 La pagina dei crediti si scrive solo quando la risposta è 0. Se una risorsa è stata fatta con l'IA è
 `yes`, `no` o `not stated`, per chi compila il questionario di un negozio.

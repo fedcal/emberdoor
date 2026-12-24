@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const MAX_OUTPUT = 16 * 1024 * 1024;
+const GRACE_MS = 1000;
 const PASSED_ON = ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'windir', 'TEMP', 'TMP', 'TMPDIR', 'LANG', 'LC_ALL'];
 
 export function engineEnv(home, source = process.env) {
@@ -65,11 +66,18 @@ export function runEngine(engine, args, { home, timeoutMs, maxOutput = MAX_OUTPU
     child.stdout.on('data', take);
     child.stderr.on('data', take);
     child.on('error', (e) => { clearTimeout(timer); resolve({ error: e.message, output: '' }); });
-    child.on('close', (code, signal) => {
+    let grace;
+    const finish = (code, signal) => {
       clearTimeout(timer);
+      clearTimeout(grace);
       // eslint-disable-next-line no-control-regex
-      const output = Buffer.concat(chunks).toString('utf8').replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/\r\n/g, '\n');
+      const output = Buffer.concat(chunks).toString('utf8').replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/\r\n/g, '\n');
       resolve({ code, signal, output, timedOut: stopped === 'timeout', tooBig: stopped === 'output' });
+    };
+    // A process the engine left behind can hold the output open for as long as it lives.
+    child.on('exit', (code, signal) => {
+      grace = setTimeout(() => { child.stdout.destroy(); child.stderr.destroy(); finish(code, signal); }, GRACE_MS);
     });
+    child.on('close', finish);
   });
 }

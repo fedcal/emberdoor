@@ -97,7 +97,7 @@ describe('a register title that is not a licence identifier', () => {
   const rows = [{ ...ROWS[0], licence: { ...ROWS[0].licence, title: 'Licence page' } }];
   test('is never read as a licence: with nothing else it is a defect and cannot be checked against the list', () => {
     const r = run(project({ rows }));
-    is(r, 1, /"Licence page" is not a licence identifier/);
+    is(r, 1, /"Licence page" is not an SPDX identifier/);
   });
   test('with a side file the identifier is taken there, refused or not, with no false conflict', () => {
     const clean = project({ rows, files: { 'art/hero.png.license': side() } });
