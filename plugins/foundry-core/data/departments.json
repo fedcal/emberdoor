@@ -435,6 +435,14 @@
       "accepts": []
     },
     {
+      "id": "foundry-games",
+      "line": "industries",
+      "owner": "game developer",
+      "status": "shipped",
+      "emits": [],
+      "accepts": []
+    },
+    {
       "id": "foundry-industry",
       "line": "industries",
       "owner": "the person accountable for a regulated product's evidence",
