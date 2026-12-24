@@ -1,4 +1,4 @@
-/** Nothing of the window leaves the computer, by any way that Chromium has. Only this computer is asked, never another. */
+/** Nothing of the window leaves the computer, by any way that Chromium has, and no window is outside the sandbox. Only this computer is asked, never another. */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSocket } from 'node:dgram';
@@ -16,7 +16,7 @@ const CALL = ({ udp, tcp }) => `(async () => {
   return true;
 })()`;
 
-describe('the network', () => {
+describe('the network and the sandbox', () => {
   let s;
   let ports;
   const heard = { udp: 0, tcp: 0 };
@@ -47,6 +47,18 @@ describe('the network', () => {
     assert.ok(heard.udp > 0, JSON.stringify(heard));
     // The rule about names is for the whole app: without it this window is heard over TCP too.
     assert.equal(heard.tcp, 0);
+  });
+
+  test('a window that asks to be outside the sandbox is inside it all the same', { skip: process.platform === 'linux' && 'the system does not say it there' }, async () => {
+    const sandboxed = await s.app.evaluate(async ({ app, BrowserWindow }) => {
+      const other = new BrowserWindow({ show: false, webPreferences: { sandbox: false, partition: 'other' } });
+      await other.loadURL('data:text/html,y');
+      const pid = other.webContents.getOSProcessId();
+      const { sandboxed: inside } = app.getAppMetrics().find((one) => one.pid === pid);
+      other.destroy();
+      return inside;
+    });
+    assert.equal(sandboxed, true);
   });
 
   test('even without its filter the session goes nowhere, and no name is looked up', async () => {

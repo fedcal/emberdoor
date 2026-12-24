@@ -22,10 +22,11 @@ import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
 import { createAskPerson } from './confirm.mjs';
-import { isTrustedSender, lockContents, lockSession, refusedSwitch, resolverRules, windowPreferences } from './hardening.mjs';
+import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
+import { startOf } from './start.mjs';
 import { createWindowControl } from './window.mjs';
 import { assemble, connect, createNews } from './wiring.mjs';
 
@@ -33,13 +34,12 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, screen
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOW = path.join(SOURCE, '..', 'build', 'window');
 const REFUSED = 3;
-const checking = process.argv.includes('--self-check');
+const { checking, refused, alone, data } = startOf({ argv: process.argv, env: process.env, platform: process.platform, packaged: app.isPackaged });
 const developerTools = !app.isPackaged;
 
-/** Tests use their own data directory; a packaged app does not read this variable. */
+/** Its own for a self-check, and gone after it. */
 function chooseDataDirectory() {
-  const test = app.isPackaged ? undefined : process.env.FOUNDRY_DESKTOP_DATA;
-  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : test;
+  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : data;
   if (directory) app.setPath('userData', directory);
   // The system empties its temporary folder later where a file is still in use.
   if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
@@ -167,11 +167,10 @@ async function start() {
   return undefined;
 }
 
-const refused = app.isPackaged ? refusedSwitch(process.argv, process.platform) : null;
 if (refused !== null) {
   console.error(`refused: ${refused}`);
   app.exit(REFUSED);
-} else if (!checking && app.isPackaged && !app.requestSingleInstanceLock()) {
+} else if (alone && !app.requestSingleInstanceLock()) {
   app.exit(0);
 } else {
   chooseDataDirectory();

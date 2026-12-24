@@ -8,6 +8,7 @@ import { claudeLink } from '../../src/computer/claude-link.mjs';
 import { createAskPerson } from '../../src/main/confirm.mjs';
 import { isAllowedRequest, isTrustedSender, lockContents, lockSession, NOWHERE, refusedSwitch, resolverRules, windowPreferences } from '../../src/main/hardening.mjs';
 import { menuTemplate } from '../../src/main/menu.mjs';
+import { startOf } from '../../src/main/start.mjs';
 import { CONTENT_SECURITY_POLICY, createPageHandler, PAGES } from '../../src/main/protocol.mjs';
 import { translator } from '../../src/locales/index.mjs';
 
@@ -29,6 +30,15 @@ test('a finished app accepts no switch but its own check, with every prefix Chro
   assert.equal(refusedSwitch(['C:\\app', '/'], 'win32'), '/');
   assert.equal(refusedSwitch(['--inspect'], 'linux'), null, 'the first item is the program itself');
   assert.equal(refusedSwitch(['/app', '--self-check', '/Users/maria/project', '-psn_0_1'], 'darwin'), null);
+});
+
+test('a finished app is alone, takes no folder from its surroundings and refuses switches; one being built does not', () => {
+  const start = (packaged, ...argv) => startOf({ argv: ['/app', ...argv], env: { FOUNDRY_DESKTOP_DATA: '/elsewhere' }, platform: 'linux', packaged });
+  assert.deepEqual(start(true), { checking: false, refused: null, alone: true, data: null });
+  assert.deepEqual(start(true, '--self-check'), { checking: true, refused: null, alone: false, data: null });
+  assert.deepEqual(start(true, '-'), { checking: false, refused: '-', alone: true, data: null });
+  assert.deepEqual(start(false, '--inspect'), { checking: false, refused: null, alone: false, data: '/elsewhere' });
+  assert.equal(startOf({ argv: ['/app'], env: { FOUNDRY_DESKTOP_DATA: '' }, platform: 'linux', packaged: false }).data, null);
 });
 
 test('only the pages of the app are reachable', () => {
