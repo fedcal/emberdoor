@@ -96,7 +96,8 @@ export function serversAndHooks(ctx, manifest, base, at, pluginRoot, projectDir 
     hooks: (v) => judgeHooks(ctx, v.hooks ?? v, at, dirs),
     mcpServers: (v) => judgeMcp(ctx, v.mcpServers ?? v, at, { dirs }),
     lspServers: (v) => judgeLsp(ctx, v.lspServers ?? v, at, dirs),
-    monitors: (v) => judgeMonitors(ctx, v, at, dirs),
+    // A list written in the manifest arrives here one monitor at a time.
+    monitors: (v) => judgeMonitors(ctx, Array.isArray(v) || 'monitors' in v ? v : [v], at, dirs),
   };
   for (const [key, judge] of Object.entries(judges)) {
     for (const value of [manifest[key]].flat().filter(Boolean)) {
