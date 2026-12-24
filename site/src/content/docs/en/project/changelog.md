@@ -135,6 +135,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   the same marketplace and version, and say so when one is not installed (#384).
 - `emberdoor packs list` says why there is no pack, and which plugin to enable or install. It printed
   nothing (#385).
+- The install record lists a server of ours under the name it has in `.mcp.json`, and `emberdoor uninstall`
+  removes that one only. `emberdoor migrate` keeps the record in the same way.
+- In local mode the installer names each settings file that limits one of our skills under its former name,
+  and the entry to add under the present one. It does not change that file for you.
 
 ## [0.3.5] — 2026-12-24
 

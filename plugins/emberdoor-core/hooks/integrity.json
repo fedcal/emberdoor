@@ -35,7 +35,7 @@
     "lib/names.mjs": "71a459d882c8921cca0cd25997f4769b51e61a254cca6c50915f4e69bba726ad",
     "lib/nested-commands.mjs": "591dfc02b8f4f9e3886a3344453c032fde1d025ef2b0f0aadcdc2891ab09c6e9",
     "lib/outward-tools.mjs": "3591acfa20f2af8b449b811ca0a4dd8197eb5e79d223cad024bb6a707e67445c",
-    "lib/own-entries.mjs": "af8902a3c8b13733ffebeb9e9a28a04ea0c8eb613b9c592390ae16cbee667e79",
+    "lib/own-entries.mjs": "8f98c767d9c89b1da19a1be92c9fedafc8d24e3b4612d652cc8fbc49a19d534e",
     "lib/plugins.mjs": "5e67b235bf9eae1e90d2acd4c4b57242a4268b4754a5d9bb6c6e8e8684d6f712",
     "lib/preflight.mjs": "8f93a12dccd011e5a2806d2e7c3e9788111c61c147f3553a67ae6088e132eeea",
     "lib/profiles-dir.mjs": "5d24cc70dd8b3576b1f80593790f68bdfff7bbc8fac9cc2b0db1fff4463a73c7",
