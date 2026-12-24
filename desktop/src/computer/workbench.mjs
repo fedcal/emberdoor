@@ -78,5 +78,5 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
     return result.refused ? notChecked(result.refused) : parseCheck(result);
   }
 
-  return { inspect, doctor, checkDelivery, describe: () => describeMachine({ again: false }) };
+  return { inspect, doctor, checkDelivery, describe: ({ again = false } = {}) => describeMachine({ again }) };
 }

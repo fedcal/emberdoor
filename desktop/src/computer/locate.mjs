@@ -89,17 +89,23 @@ function chooseInstall(list, project) {
   return found.find(({ enabled, ours }) => enabled && ours) ?? found[0] ?? null;
 }
 
+/** Asks Claude Code which plugins are installed: how the program ended, and its `list`, or null when it gave none. */
+export async function askForPlugins(machine, program, folder, signal) {
+  const { code, reason, stdout } = await machine.run(program, ['plugin', 'list', '--json'], { cwd: folder, env: machine.env, timeoutMs: VERSION_BUDGET_MS, signal });
+  let list = null;
+  try { list = JSON.parse(stdout); } catch { /* It is no list: null says so. */ }
+  return { code, reason, list: code === 0 && Array.isArray(list) ? list : null };
+}
+
 /**
- * Asks Claude Code which plugins are installed. The answer names a directory; it is accepted only
- * inside Claude Code's own plugin directory, so a project cannot point the app at its own code.
+ * The answer of Claude Code names a directory; it is accepted only inside Claude Code's own plugin directory, so a
+ * project cannot point the app at its own code.
  */
 export async function locateFoundry(machine, claude, project) {
   if (claude.state !== 'found') return unknown('no-claude');
   if (!claude.program) return unknown('cannot-ask');
-  const result = await machine.run(claude.program, ['plugin', 'list', '--json'], { cwd: project, env: machine.env, timeoutMs: VERSION_BUDGET_MS });
-  let list;
-  try { list = JSON.parse(result.stdout); } catch { return unknown(result.reason ?? 'no-list'); }
-  if (result.code !== 0 || !Array.isArray(list)) return unknown(result.reason ?? 'no-list');
+  const { list, reason } = await askForPlugins(machine, claude.program, project);
+  if (!list) return unknown(reason ?? 'no-list');
   const chosen = chooseInstall(list, project);
   if (!chosen) return absent();
   const { install, command, ...known } = chosen;

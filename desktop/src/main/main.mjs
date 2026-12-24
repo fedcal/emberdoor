@@ -15,6 +15,7 @@ import { createDeliveryWriter } from '../computer/delivery-writer.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
+import { createPlugins } from '../computer/plugins.mjs';
 import { createRemote } from '../computer/remote.mjs';
 import { run } from '../computer/run.mjs';
 import { readUpdateConfig } from '../computer/update/assemble.mjs';
@@ -148,6 +149,7 @@ async function start() {
     workbench,
     connections: createConnections({ describe: workbench.describe, env: process.env }),
     remote: createRemote({ describe: workbench.describe, env: process.env }),
+    plugins: createPlugins({ describe: workbench.describe }),
     openClaude,
     guides: await loadOwn(readGuidesHere, 'data/guides.json'),
     contributors: await loadOwn((text) => readContributors(JSON.parse(text)), 'data/contributors.json', 'data/contributors.fixture.json'),
