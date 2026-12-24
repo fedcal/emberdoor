@@ -44,7 +44,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **The Node and Angular pipeline says how one build serves every environment** (#316): the build
   is packed into one file with a digest, and `runtime-settings.md` shows settings read at start,
   what a browser must never get, and a step that refuses in production a build acceptance is not
-  running. Never run on GitHub.
+  running. That step is shown, not run by any template, so #316 stays open. Never run on GitHub.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

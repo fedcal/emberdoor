@@ -1,4 +1,5 @@
 # Node / Angular CI.
+# This template has never been run on GitHub: it is checked by tests on the file.
 # Every <PLACEHOLDER> must be resolved before use:
 #   SHA        -> gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha'
 #   NODE-MAJOR -> read from .nvmrc or package.json "engines.node"; do not guess
