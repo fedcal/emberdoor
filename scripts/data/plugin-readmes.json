@@ -255,6 +255,52 @@
     ],
     "config": { "keys": [], "note": "Packs are JSON files under the plugin; the project profile chooses which apply." }
   },
+  "foundry-assurance": {
+    "summary": "foundry-assurance is a plugin that prepares work for an examination: the documents an examiner asked for, the control tests and the audit plan, each a list with a check.",
+    "forWho": [
+      "An auditor, a grant examiner or a customer sent a list of documents and nobody knows what is still missing.",
+      "A control is written down and nobody has checked that it really ran.",
+      "Nobody has decided which part of the business to examine first."
+    ],
+    "notFor": [
+      "Audit opinions, certificates or any conclusion about controls.",
+      "Choosing or sizing a sample.",
+      "Assessing code against a law (`foundry-legal`)."
+    ],
+    "example": {
+      "skill": "foundry-assurance:prepare-audit-file",
+      "text": "Turn the request list into rows, find each document and record its fingerprint. The check then names what is still missing."
+    },
+    "limits": [
+      "It does not judge whether a document is right, a sample large enough or a rating correct.",
+      "A file recorded without a fingerprint passes, and later changes to it are not seen.",
+      "No role agents, `review.v1` or workpaper output yet."
+    ],
+    "config": { "keys": [], "note": "It reads no keys. Rows live in `.foundry/registers/`." }
+  },
+  "foundry-risk": {
+    "summary": "foundry-risk is a plugin that keeps the risks, the obligations and the continuity of a whole business as lists with an owner, a date and a check.",
+    "forWho": [
+      "The risks of the business are in somebody's head and nobody looks at them again.",
+      "Rules apply to the business and nobody can say what is done about each one.",
+      "Something could stop the business and nobody has tried to bring it back."
+    ],
+    "notFor": [
+      "The delivery risks of one project (`foundry-pmo`).",
+      "Saying that a business complies, or that a rule applies to it.",
+      "Security threats in a system (`foundry-dev`)."
+    ],
+    "example": {
+      "skill": "foundry-risk:keep-risk-register",
+      "text": "Go through eight areas of the business one question at a time, write each risk with its cause, its owner and the day to look again, then check the list."
+    },
+    "limits": [
+      "It cannot see a risk, a rule or an activity that nobody wrote down.",
+      "The financial-crime programme file, the investigation file and the model registers are not built yet.",
+      "No role agents yet."
+    ],
+    "config": { "keys": ["risk.exerciseIntervalDays"], "note": "It has no default: while it is absent, the check of `critical-activities` answers 2." }
+  },
   "foundry-oss": {
     "summary": "foundry-oss is a plugin that adds governance, issue triage, release communication and community agents for maintainers of open-source projects hosted on GitHub.",
     "forWho": [

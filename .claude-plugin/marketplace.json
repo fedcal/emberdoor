@@ -181,6 +181,30 @@
       ]
     },
     {
+      "name": "foundry-assurance",
+      "source": "./plugins/foundry-assurance",
+      "description": "[incubating] Prepares work for an examination: the requested files, the control tests, the audit plan. It gives no opinion.",
+      "category": "governance",
+      "tags": [
+        "audit",
+        "internal-audit",
+        "controls",
+        "evidence"
+      ]
+    },
+    {
+      "name": "foundry-risk",
+      "source": "./plugins/foundry-risk",
+      "description": "[incubating] Risks, obligations and continuity of the whole business, as records with an owner and a date a check can read.",
+      "category": "governance",
+      "tags": [
+        "risk",
+        "obligations",
+        "continuity",
+        "register"
+      ]
+    },
+    {
       "name": "foundry-oss",
       "source": "./plugins/foundry-oss",
       "description": "Open source governance: contribution workflow, RFC process, issue triage, security policy, semantic versioning and release communication.",
