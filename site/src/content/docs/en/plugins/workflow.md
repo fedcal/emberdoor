@@ -48,7 +48,7 @@ At `solo` scale, the default, a small change may skip the written plan and the h
 
 A person's comments add findings, but they do not count as a review of any commit.
 
-It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it, two commits in one round directory, no commit between base and head, or a Git older than 2.38 where a merge has to be recomputed. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects and runs any merge driver the repository configures.
+It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it but carries the same branch name or reviewed a commit of this branch, two commits in one round directory, no commit between base and head, or a Git older than 2.38 where a merge has to be recomputed. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects and runs any merge driver the repository configures.
 
 ## Agents
 
@@ -110,3 +110,7 @@ This plugin registers no hooks.
 - No prompt is routed to a skill, no write is checked against a design record and nothing counts failed fixes.
 - There is no per-discipline level setting. To stop using the skills, disable the plugin.
 - A disposition is what the file says. `review-status.mjs` does not run the test a `fixed` entry names.
+- `review-status.mjs` trusts `base` and `head` as each review file states them.
+- A round deleted from disk is not detected.
+- A round is not detected as left out after its branch was both renamed and rewritten.
+- A merge driver configured in the repository counts as part of Git's automatic merge: what it writes passes without review.

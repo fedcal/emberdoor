@@ -57,16 +57,15 @@ describe('review-package', () => {
   });
   test('7: each round is given a wave of its own, within what the blackboard keeps', () => {
     git('checkout', '-q', '-B', `feat/${'long-'.repeat(20)}`);
-    const name = `feat-${'long-'.repeat(11)}`.slice(0, 60);
-    fs.rmSync(path.join(repo, '.foundry', 'blackboard'), { recursive: true, force: true });
-    // Each call reserves its directory, so two packages built before either review differ.
-    const one = waveOf(pkg(first, 'HEAD'));
-    assert.equal(one, `${name}-${second.slice(0, 7)}`);
-    assert.equal(waveOf(pkg(first, 'HEAD')), `${one}-r2`);
-    const three = pkg(first, 'HEAD');
-    assert.equal(waveOf(three), `${one}-r3`);
-    assert.ok(fs.readFileSync(fileOf(three), 'utf8').includes(`wave: ${one}-r3`));
-    fs.rmSync(path.join(repo, '.foundry', 'blackboard'), { recursive: true, force: true });
+    const waves = Array.from({ length: 5 }, () => waveOf(pkg(first, 'HEAD')));
+    assert.equal(new Set(waves).size, waves.length, waves.join(' '));
+    const shape = new RegExp(`^feat-${'long-'.repeat(9)}-${second.slice(0, 7)}-r\\d{16}$`);
+    for (const wave of waves) {
+      assert.match(wave, shape);
+      assert.ok(wave.length <= 80, `${wave.length} characters`);
+      assert.ok(Number.isSafeInteger(Number(wave.split('-r').at(-1))));
+    }
+    assert.ok(fs.readFileSync(fileOf(pkg(first, 'HEAD')), 'utf8').includes('\nwave: '));
   });
   test('5: a configured external diff driver is not run', () => {
     git('config', 'diff.external', 'no-such-driver-anywhere');
@@ -119,6 +118,56 @@ describe('review-package', () => {
 
 // From here on the files sit where the skills put them: one directory per round, named
 // <branch>-<head7>[-rN], holding the review and, beside it, the copy that records dispositions.
+// blackboard_write stores under the project root, which need not be the git top level. A wave name
+// must therefore differ from the last one without looking at any directory.
+describe('a second round where the state folder is not at the top of the work tree', () => {
+  let dir;
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const commit = (cwd, name) => {
+    fs.writeFileSync(path.join(cwd, name), `${name}\n`);
+    git(cwd, 'add', name);
+    git(cwd, 'commit', '-q', '-m', name);
+    return git(cwd, 'rev-parse', 'HEAD');
+  };
+  before(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'review-root-')); });
+  after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  /** Two rounds on one commit, stored where the session's project root is. */
+  function twoRounds(work, projectRoot, base, head) {
+    const finding = { id: 'h-1', severity: 'high', title: 'open' };
+    const files = [[finding], []].map((findings) => {
+      const wave = /^wave: (.+)$/m.exec(run('review-package.mjs', [base, head], work).stdout)[1];
+      const folder = path.join(projectRoot, '.foundry', 'blackboard', wave);
+      fs.mkdirSync(folder, { recursive: true });
+      const file = path.join(folder, 'code-reviewer.json');
+      fs.writeFileSync(file, JSON.stringify({ schema: 'review.v2', base, head, mergeVerdict: 'ready', findings, declinedToJudge: [] }));
+      return file;
+    });
+    assert.notEqual(files[0], files[1], 'the second round took the directory of the first');
+    const r = run('review-status.mjs', ['--head', head, '--base', base, ...files], work);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /open h-1/);
+  }
+
+  test('a project in a subfolder of the repository, with its own state folder', () => {
+    const repo = path.join(dir, 'mono');
+    const project = path.join(repo, 'project');
+    fs.mkdirSync(path.join(project, '.foundry'), { recursive: true });
+    git(dir, 'init', '-q', repo);
+    const base = commit(project, 'a.txt');
+    twoRounds(project, project, base, commit(project, 'b.txt'));
+  });
+  test('a session in the main checkout working in a linked worktree', () => {
+    const main = path.join(dir, 'main');
+    const linked = path.join(dir, 'linked');
+    git(dir, 'init', '-q', main);
+    const base = commit(main, 'a.txt');
+    fs.mkdirSync(path.join(main, '.foundry'));
+    git(main, 'worktree', 'add', '-q', '-b', 'feat', linked);
+    twoRounds(linked, main, base, commit(linked, 'b.txt'));
+  });
+});
+
 describe('review-status', () => {
   let repo;
   const c = {};

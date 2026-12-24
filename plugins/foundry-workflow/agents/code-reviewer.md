@@ -31,7 +31,7 @@ from the diff into a URL or a search query.
 with `target` (the branch), `base` and `head` copied from the package, `dimension`
 `spec-and-quality`, `mergeVerdict`, `findings`, `declinedToJudge` and `summary`. Each finding is a
 complete `finding.v1`: its own `schema` and `producedBy` (only the top level gets them for you),
-`id` the wave's part after the branch plus a number (`1a2b3c4-1`, or `1a2b3c4-r2-1`), `severity`, `title`, `summary`, `failureScenario`, `confidence`. Leave `dispositions` out: it is not yours to fill.
+`id` the wave's part after the branch plus a number (`1a2b3c4-r1766570000000042-1`), `severity`, `title`, `summary`, `failureScenario`, `confidence`. Leave `dispositions` out: it is not yours to fill.
 Return only the path, the verdict and a summary of at most 300 tokens.
 
 ## Procedure

@@ -48,7 +48,7 @@ Con la scala `solo`, quella predefinita, una modifica piccola può saltare il pi
 
 I commenti di una persona aggiungono finding, ma non valgono come revisione di alcun commit.
 
-Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a leggere, un giro che non gli è stato passato, due commit nella directory di uno stesso giro, nessun commit tra base e testa, oppure un Git precedente alla 2.38 quando occorre ricalcolare un merge. Legge ciò che c'è nel repository e nei file di revisione. Non esegue nessuno dei tuoi test. Per ricalcolare un merge, Git scrive oggetti tree ed esegue gli eventuali merge driver configurati nel repository.
+Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a leggere, un giro che non gli è stato passato ma porta lo stesso nome di branch o ha revisionato un commit di questo branch, due commit nella directory di uno stesso giro, nessun commit tra base e testa, oppure un Git precedente alla 2.38 quando occorre ricalcolare un merge. Legge ciò che c'è nel repository e nei file di revisione. Non esegue nessuno dei tuoi test. Per ricalcolare un merge, Git scrive oggetti tree ed esegue gli eventuali merge driver configurati nel repository.
 
 ## Agenti
 
@@ -110,3 +110,7 @@ Questo plugin non registra hook.
 - Nessun prompt viene indirizzato a una skill, nessuna scrittura è confrontata con un record di design e nulla conta le correzioni fallite.
 - Non esiste un'impostazione di livello per singola disciplina. Per non usare le skill, disabilita il plugin.
 - Una disposizione è ciò che il file dichiara. `review-status.mjs` non esegue il test nominato in una voce `fixed`.
+- `review-status.mjs` si fida di `base` e `head` come li dichiara ciascun file di revisione.
+- Un giro cancellato dal disco non viene rilevato.
+- Un giro omesso non viene rilevato se il suo branch è stato sia rinominato sia riscritto.
+- Un merge driver configurato nel repository conta come parte del merge automatico di Git: ciò che scrive passa senza revisione.

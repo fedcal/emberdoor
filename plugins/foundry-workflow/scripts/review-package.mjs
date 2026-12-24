@@ -14,12 +14,12 @@
  *   6. The file holds the diff as it is, secrets included: it is readable by its owner only, and
  *      an existing file or link at that path is replaced, never followed.
  *   7. It prints the file it wrote, then "wave: <name>": the blackboard directory for this round,
- *      <branch>-<head7>[-r<N>], the first that does not exist, and creates it when the repository has
- *      .foundry, so no round overwrites another.
+ *      <branch>-<head7>-r<time in ms><3 random digits>, so that no round takes another's directory.
  * The default file is .foundry/scratch/review/<base>-<head>.diff, or a new directory under the OS
  * temp directory when the repository has no .foundry. Node standard library only.
  */
 import { execFileSync } from 'node:child_process';
+import { randomInt } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -64,12 +64,11 @@ const dirty = git('status', '--porcelain', '--untracked-files=all', '--', ':(top
 const defaultDir = () => (fs.existsSync(path.join(root, '.foundry'))
   ? path.join(root, '.foundry', 'scratch', 'review')
   : fs.mkdtempSync(path.join(os.tmpdir(), 'review-package-')));
-// The branch part keeps the whole name inside the 80 characters blackboard_write keeps.
-const branch = git('rev-parse', '--abbrev-ref', 'HEAD').trim().replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 60);
-const taken = (name) => fs.existsSync(path.join(root, '.foundry', 'blackboard', name));
-let wave = `${branch}-${head.slice(0, 7)}`;
-for (let r = 2; taken(wave); r += 1) wave = `${branch}-${head.slice(0, 7)}-r${r}`;
-if (fs.existsSync(path.join(root, '.foundry'))) fs.mkdirSync(path.join(root, '.foundry', 'blackboard', wave), { recursive: true });
+// Unique without looking at any directory: blackboard_write stores under the session's project
+// root, which need not be this work tree. The digits after -r also order rounds on one commit.
+// The branch part is cut so that the whole name stays inside the 80 characters that are kept.
+const branch = git('rev-parse', '--abbrev-ref', 'HEAD').trim().replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 50);
+const wave = `${branch}-${head.slice(0, 7)}-r${Date.now()}${String(randomInt(1000)).padStart(3, '0')}`;
 const file = out ? path.resolve(out) : path.join(defaultDir(), `${base.slice(0, 7)}-${head.slice(0, 7)}.diff`);
 
 fs.mkdirSync(path.dirname(file), { recursive: true });
