@@ -19,6 +19,13 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
+  holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
+  no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
+  can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
+
 ## [0.3.5] — 2026-12-24
 
 ### Changed
