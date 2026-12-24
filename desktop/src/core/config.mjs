@@ -6,72 +6,40 @@
  * one anyway is refused as well. It returns errors as `{ field, code }`: the codes are worded in the window's
  * language, and a value is never repeated in an error (it may be a credential pasted by mistake).
  */
-
-export const ENVIRONMENTS = Object.freeze(['development', 'acceptance', 'production']);
+import { nameIn } from './credential-stores.mjs';
+import { KINDS, PLATFORMS } from './platforms.mjs';
+import { isSecretAddress, looksLikeSecret } from './secrets.mjs';
 
 const MAX_TEXT = 80;
 const MAX_URL = 2000;
-const MAX_APPROVERS = 50;
+const MAX_ITEMS = 50;
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
-const JIRA_PROJECT = /^[A-Z][A-Z0-9_]{1,19}$/;
-/** A name or an id of a channel. No address: the address a message is posted to is itself a secret. */
-const SLACK_CHANNEL = /^(?:#?[\p{Ll}\p{N}][\p{Ll}\p{M}\p{N}_-]{0,79}|[CG][A-Z0-9]{8,11})$/u;
 const PLAIN_NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,'’&()_-]{0,79}$/u;
 const EMAIL_OR_ACCOUNT = /^(?:[\w.+-]{1,64}@[A-Za-z0-9.-]{1,100}\.[A-Za-z]{2,24}|@?[A-Za-z0-9](?:[-_.]?[A-Za-z0-9]){0,38})$/;
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-/**
- * Where a credential is kept, chosen from a list, and the strict form of its name there. A word is
- * letters with at most four digits after them, and a name has two words or more: a generated token or
- * a single password does not fit. What still fits is a secret made of plain words with separators.
- */
-const WORD = '(?:[A-Za-z]{1,32}[0-9]{0,4}|[0-9]{1,4})';
-const ENTRY = new RegExp(`^${WORD}(?:[-_./]${WORD})+$`);
-const VARIABLE = /^[A-Z]{1,32}[0-9]{0,4}(?:_(?:[A-Z]{1,32}[0-9]{0,4}|[0-9]{1,4}))+$/;
-const ONE_PASSWORD_ITEM = new RegExp(`^${WORD}(?:[ ._-]${WORD})*(?:/${WORD}(?:[ ._-]${WORD})*){2,3}$`);
-const NAME_IN = Object.freeze({ keychain: ENTRY, env: VARIABLE, op: ONE_PASSWORD_ITEM, vault: ENTRY, 'aws-sm': ENTRY, 'azure-kv': ENTRY, 'gcp-sm': ENTRY });
-export const STORES = Object.freeze(Object.keys(NAME_IN));
-
-/** Addresses that let whoever knows them post a message or read a file. */
-const SECRET_HOSTS = /(?:^|\.)(?:hooks\.slack\.com|webhook\.office\.com|logic\.azure\.com|hooks\.zapier\.com)$/i;
-const SECRET_PATH = /\/webhooks?\//i;
-
-const SECRET_SHAPES = [
-  /\bgh[pousr]_[A-Za-z0-9]{20,}/, /\bgithub_pat_[A-Za-z0-9_]{20,}/, /\bgl(?:pat|dt|ptt|rt|soat)-[\w-]{16,}/, /\bx(?:ox[a-z]|app)-[\w-]{10,}/,
-  /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/, /\bsk-[\w-]{20,}/, /\b[rs]k_(?:live|test)_\w{10,}/, /\bAIza[\w-]{30,}/, /\bnpm_\w{20,}/, /\bhv[sbr]\.[\w-]{20,}/,
-  /\bATATT[\w=-]{20,}/, /-----BEGIN [A-Z ]*PRIVATE KEY/, /\beyJ[\w-]{6,}\.eyJ[\w-]{6,}\.[\w-]{6,}/, /\b(?:Bearer|Basic) +\S{8,}/i,
-  /\b(?:access_token|token|sig|signature|password|secret|api_?key)=\S/i, /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/i,
-];
-const LONG_RUN = /[A-Za-z0-9+/=]{16,}/g;
-const MIXED = 3;
-
-/** Long, with no separator, and going back and forth between letters and digits: generated, not written. */
-const looksGenerated = (text) => (text.match(LONG_RUN) ?? []).some((run) => run.split('/').some((part) => part.length >= 16 && (part.match(/[A-Za-z](?=\d)|\d(?=[A-Za-z])/g) ?? []).length >= MIXED));
-
-/** A second barrier, after the form of each field: a help, not a guarantee. */
-export const looksLikeSecret = (text) => SECRET_SHAPES.some((shape) => shape.test(String(text))) || looksGenerated(String(text));
-
 const isRecord = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const record = (v) => (isRecord(v) ? v : {});
+const noCredential = () => ({ store: '', name: '' });
 
-export function emptyConfig() {
-  const credential = () => ({ store: '', name: '' });
-  const environment = () => ({ url: '', credential: credential() });
+export const emptyEnvironment = (name = '', needsApproval = false) => ({ name, url: '', needsApproval, credential: noCredential() });
+export const emptyApprover = () => ({ name: '', contact: '' });
+
+/** What a new project starts from. The environments are a first proposal: a person names, adds, orders and removes them. */
+export function emptyConfig(platforms = PLATFORMS) {
+  const fields = (platform) => Object.fromEntries(platform.fields.map(({ id }) => [id, '']));
   return {
-    schema: 1,
     tenant: { name: '', id: '' },
-    tools: {
-      jira: { site: '', project: '', credential: credential() },
-      slack: { channel: '', credential: credential() },
-      teams: { channel: '', credential: credential() },
-      repository: { url: '', credential: credential() },
-    },
-    environments: { development: environment(), acceptance: environment(), production: environment() },
+    tools: Object.fromEntries(platforms.map((platform) => [platform.id, { ...fields(platform), credential: noCredential() }])),
+    environments: [emptyEnvironment('development'), emptyEnvironment('acceptance'), emptyEnvironment('production', true)],
     approvers: [],
   };
 }
 
-/** One reader per validation, so every field reports into the same list. */
+/** Where the project's code is, or an empty text. */
+export const repositoryAddress = (config) => config?.tools?.repository?.url ?? '';
+
+/** One reader per validation, so every field reports into the same list. What is wrong is read as empty. */
 function reader() {
   const errors = [];
   const fail = (field, code) => { errors.push({ field, code }); return ''; };
@@ -92,92 +60,123 @@ function reader() {
     if (!value) return '';
     if (!URL.canParse(value)) return fail(field, 'url');
     const parsed = new URL(value);
-    if (parsed.username || parsed.password || SECRET_HOSTS.test(parsed.hostname) || SECRET_PATH.test(parsed.pathname)) return fail(field, 'secret');
+    if (isSecretAddress(parsed)) return fail(field, 'secret');
     if (parsed.search || parsed.hash || /[?#]/.test(value)) return fail(field, 'address-only');
     const local = localHttp && parsed.protocol === 'http:' && LOCAL_HOSTS.has(parsed.hostname);
     return parsed.protocol === 'https:' || local ? value : fail(field, 'https');
   };
 
-  const channel = (raw, field, pattern) => {
-    const address = typeof raw === 'string' && /:\/\/|^\w+(?:\.\w+)+\//.test(raw);
-    return address ? fail(field, 'channel-address') : text(raw, field, { pattern, code: 'channel' });
+  /** A field of a platform, by its kind. */
+  const ofKind = (raw, field, kind) => {
+    if (kind === 'address') return url(raw, field);
+    const { pattern, code, noAddress } = KINDS[kind];
+    if (noAddress && typeof raw === 'string' && /:\/\/|^\w+(?:\.\w+)+\//.test(raw)) return fail(field, 'channel-address');
+    return text(raw, field, { pattern, code });
   };
 
   /** Both parts or neither: a place without a name says nothing, and a name without a place is not checked. */
   const credential = (raw, field) => {
     const { store = '', name = '' } = record(raw);
-    if (store !== '' && !STORES.includes(store)) fail(`${field}.store`, 'store');
-    const known = STORES.includes(store);
-    if (!known && name !== '') fail(`${field}.store`, 'store');
-    return { store: known ? store : '', name: text(name, `${field}.name`, known ? { required: true, pattern: NAME_IN[store], code: store === 'env' ? 'variable' : store === 'op' ? 'item' : 'entry' } : { pattern: /^$/, code: 'entry' }) };
+    const place = nameIn(store);
+    if (!place && (store !== '' || name !== '')) fail(`${field}.store`, 'store');
+    if (!place) { text(name, `${field}.name`, { pattern: /^$/, code: 'entry' }); return noCredential(); }
+    return { store, name: text(name, `${field}.name`, { required: true, pattern: place.form, code: place.code }) };
   };
-  return { errors, fail, text, url, channel, credential };
+
+  /** Each item of a list, or none when it is not a list or has too many. */
+  const list = (raw, field, one) => {
+    if (raw === undefined) return [];
+    if (!Array.isArray(raw)) { fail(field, 'type'); return []; }
+    if (raw.length > MAX_ITEMS) { fail(field, 'long'); return []; }
+    return raw.map((item, i) => one(record(item), `${field}.${i}`));
+  };
+
+  /** Says when a value was already there. Empty ones do not count. */
+  const once = () => {
+    const seen = new Set();
+    return (key, field) => {
+      if (key && seen.has(key)) fail(field, 'duplicate');
+      seen.add(key);
+    };
+  };
+  return { errors, fail, text, url, ofKind, credential, list, once };
 }
 
-function readTools(raw, read) {
-  const tools = record(raw);
-  const [jira, slack, teams, repository] = ['jira', 'slack', 'teams', 'repository'].map((k) => record(tools[k]));
-  return {
-    jira: {
-      site: read.url(jira.site, 'tools.jira.site'),
-      project: read.text(jira.project, 'tools.jira.project', { pattern: JIRA_PROJECT, code: 'jira-project' }),
-      credential: read.credential(jira.credential, 'tools.jira.credential'),
-    },
-    slack: { channel: read.channel(slack.channel, 'tools.slack.channel', SLACK_CHANNEL), credential: read.credential(slack.credential, 'tools.slack.credential') },
-    teams: { channel: read.channel(teams.channel, 'tools.teams.channel', PLAIN_NAME), credential: read.credential(teams.credential, 'tools.teams.credential') },
-    repository: { url: read.url(repository.url, 'tools.repository.url'), credential: read.credential(repository.credential, 'tools.repository.credential') },
-  };
-}
-
-function readEnvironments(raw, read) {
-  const seen = new Set();
-  return Object.fromEntries(ENVIRONMENTS.map((name) => {
-    const env = record(record(raw)[name]);
-    const field = `environments.${name}`;
-    const url = read.url(env.url, `${field}.url`, { localHttp: name === 'development' });
-    if (url) {
-      const { href } = new URL(url);
-      if (seen.has(href)) read.fail(`${field}.url`, 'duplicate');
-      seen.add(href);
-    }
-    return [name, { url, credential: read.credential(env.credential, `${field}.credential`) }];
+function readTools(raw, read, platforms) {
+  return Object.fromEntries(platforms.map(({ id, fields }) => {
+    const tool = record(record(raw)[id]);
+    const values = fields.map((field) => [field.id, read.ofKind(tool[field.id], `tools.${id}.${field.id}`, field.kind)]);
+    return [id, { ...Object.fromEntries(values), credential: read.credential(tool.credential, `tools.${id}.credential`) }];
   }));
 }
 
-function readApprovers(raw, read) {
-  if (raw === undefined) return [];
-  if (!Array.isArray(raw)) { read.fail('approvers', 'type'); return []; }
-  if (raw.length > MAX_APPROVERS) { read.fail('approvers', 'long'); return []; }
-  const seen = new Set();
-  return raw.map((entry, i) => {
-    const person = {
-      name: read.text(record(entry).name, `approvers.${i}.name`, { required: true, pattern: PLAIN_NAME, code: 'name' }),
-      contact: read.text(record(entry).contact, `approvers.${i}.contact`, { required: true, max: 200, pattern: EMAIL_OR_ACCOUNT, code: 'contact' }),
+/** In the order in which a version goes through them. */
+function readEnvironments(raw, read) {
+  const [name, address] = [read.once(), read.once()];
+  return read.list(raw, 'environments', (item, field) => {
+    const needsApproval = item.needsApproval === true;
+    const environment = {
+      name: read.text(item.name, `${field}.name`, { required: true, pattern: PLAIN_NAME, code: 'name' }),
+      url: read.url(item.url, `${field}.url`, { localHttp: !needsApproval }),
+      needsApproval,
+      credential: read.credential(item.credential, `${field}.credential`),
     };
-    const key = person.contact.toLowerCase();
-    if (key && seen.has(key)) read.fail(`approvers.${i}.contact`, 'duplicate');
-    seen.add(key);
+    name(environment.name.toLowerCase(), `${field}.name`);
+    address(environment.url && new URL(environment.url).href, `${field}.url`);
+    return environment;
+  });
+}
+
+function readApprovers(raw, read) {
+  const contact = read.once();
+  return read.list(raw, 'approvers', (item, field) => {
+    const person = {
+      name: read.text(item.name, `${field}.name`, { required: true, pattern: PLAIN_NAME, code: 'name' }),
+      contact: read.text(item.contact, `${field}.contact`, { required: true, max: 200, pattern: EMAIL_OR_ACCOUNT, code: 'contact' }),
+    };
+    contact(person.contact.toLowerCase(), `${field}.contact`);
     return person;
   });
 }
 
-/** `{ value, errors }`: `value` is a clean copy, or null when anything is wrong. */
-export function validateConfig(input) {
+function readConfig(input, platforms) {
   const read = reader();
-  if (!isRecord(input)) return { value: null, errors: [{ field: '', code: 'type' }] };
-  const tenant = record(input.tenant);
+  if (!isRecord(input)) read.fail('', 'type');
+  const raw = record(input);
+  const tenant = record(raw.tenant);
   const value = {
-    schema: 1,
     tenant: {
       name: read.text(tenant.name, 'tenant.name', { required: true, pattern: PLAIN_NAME, code: 'name' }),
       id: read.text(tenant.id, 'tenant.id', { required: true, pattern: SLUG, code: 'slug' }),
     },
-    tools: readTools(input.tools, read),
-    environments: readEnvironments(input.environments, read),
-    approvers: readApprovers(input.approvers, read),
+    tools: readTools(raw.tools, read, platforms),
+    environments: readEnvironments(raw.environments, read),
+    approvers: readApprovers(raw.approvers, read),
   };
-  if (value.environments.production.url && Array.isArray(input.approvers ?? []) && value.approvers.length === 0) {
-    read.fail('approvers', 'approver-needed');
-  }
-  return { value: read.errors.length ? null : value, errors: read.errors };
+  const waits = value.environments.some(({ url, needsApproval }) => url && needsApproval);
+  if (waits && value.approvers.length === 0 && !read.errors.some(({ field }) => field === 'approvers')) read.fail('approvers', 'approver-needed');
+  return { value, errors: read.errors };
+}
+
+/** `{ value, errors }`: `value` is a clean copy, or null when anything is wrong. */
+export function validateConfig(input, platforms = PLATFORMS) {
+  const { value, errors } = readConfig(input, platforms);
+  return { value: errors.length ? null : value, errors };
+}
+
+/** What can be kept of a configuration that is not valid: each wrong field is empty, the rest is as it was. */
+export const withoutWrong = (input) => readConfig(input, PLATFORMS).value;
+
+/** A credential was one text, `keychain:jira-token` or `op://Team/Jira/token`. */
+function credentialFromText(raw) {
+  if (typeof raw !== 'string') return raw;
+  const [, store, name] = /^([a-z-]+):(?:\/\/)?(.*)$/.exec(raw) ?? [];
+  return store ? { store, name } : noCredential();
+}
+
+/** From the first format, with three fixed environments, to the one above. It does not check: the caller does. */
+export function migrateConfig(old) {
+  const renewed = (part) => ({ ...record(part), credential: credentialFromText(record(part).credential) });
+  const environments = ['development', 'acceptance', 'production'].map((name) => ({ ...renewed(record(old.environments)[name]), name, needsApproval: name === 'production' }));
+  return { tenant: old.tenant, tools: Object.fromEntries(Object.entries(record(old.tools)).map(([id, tool]) => [id, renewed(tool)])), environments, approvers: old.approvers };
 }

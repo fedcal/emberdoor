@@ -1,27 +1,43 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { noticesInside } from '../../src/core/about.mjs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { copyOf, SOURCE } from '../../scripts/bundle-contributors.mjs';
 import { readContributors } from '../../src/core/contributors.mjs';
 
+const COPY = new URL('../../src/data/contributors.json', import.meta.url);
 const fixture = () => JSON.parse(readFileSync(new URL('../../src/data/contributors.fixture.json', import.meta.url), 'utf8'));
 const broken = (change) => { const raw = fixture(); change(raw.people[0], raw); return () => readContributors(raw); };
 
-test('the list says when it is an example, and another version asks for an update', () => {
-  const { fixture: marked, people } = readContributors(fixture());
-  assert.deepEqual([marked, people.length, people[1].page], [true, 2, null]);
+test('the list says when it is an example, who made Foundry, and what each person did', () => {
+  const { fixture: marked, people, automations } = readContributors(fixture());
+  assert.deepEqual([marked, people.map((p) => p.name), people.map((p) => p.isCreator), automations.length], [true, ['example-one', 'Example Person'], [true, false], 1]);
+  assert.deepEqual([people[0].did[0].it, people[0].pages.map((p) => p.id)], ['codice', ['example-one/profile', 'example-one/link']]);
   assert.equal(readContributors({ schema: 'contributors.v2' }).newer, true);
 });
 
-test('a missing language, a repeated person or an address that is not https is refused', () => {
-  assert.throws(broken((p) => { delete p.did.it; }), /language is missing/);
-  assert.throws(broken((p, raw) => raw.people.push(p)), /same identifier/);
-  assert.throws(broken((p) => { p.id = 'author'; }), /not an identifier/);
-  for (const page of ['http://example.com', 'javascript:alert(1)', 'https://a:b@example.com']) assert.throws(broken((p) => { p.page = page; }), /not an https/, page);
+test('a missing language, a repeated account or an address that may not be opened is refused', () => {
+  assert.throws(broken((p, raw) => { delete raw.kinds.code.it; }), /a language of it/);
+  assert.throws(broken((p) => { p.contributions = ['constructor']; }), /what this person did/);
+  assert.throws(broken((p, raw) => raw.people.push(p)), /twice/);
+  assert.throws(broken((p) => { p.github = 'a/b'; }), /not one/);
+  for (const link of ['http://example.com', 'javascript:alert(1)', 'https://a:b@example.com']) assert.throws(broken((p) => { p.link = link; }), /not an address/, link);
+  assert.throws(broken((p) => { p.profile = 'https://example.com/example-one'; }), /not an address/, 'a profile is on GitHub');
 });
 
-test('the notices in the window are those of what is inside, with each licence whole', () => {
-  const shown = noticesInside(readFileSync(new URL('../../THIRD-PARTY-NOTICES.md', import.meta.url), 'utf8'));
-  for (const name of ['react-native-web', 'react-dom', 'scheduler']) assert.match(shown, new RegExp(`### ${name} [\\d.]+ \\(MIT\\)`));
-  assert.ok(shown.split('Permission is hereby granted').length > 6 && !shown.includes('playwright-core'));
+test('the copy for the app is the shared file without the people who asked to be left out', async (t) => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'foundry-people-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const source = path.join(directory, 'contributors.json');
+  assert.equal(copyOf(source), null);
+  const { fixture: _, ...real } = fixture();
+  writeFileSync(source, JSON.stringify({ ...real, leftOut: ['0123abcd'] }));
+  const { _README, ...shown } = real;
+  assert.deepEqual(JSON.parse(copyOf(source)), shown);
+  assert.doesNotMatch(copyOf(source), /leftOut|0123abcd/);
+});
+
+test('the copy that is here is the one made from the shared file', { skip: !existsSync(COPY) && 'no copy here: the shared file is not on this branch' }, () => {
+  assert.equal(readFileSync(COPY, 'utf8'), copyOf(SOURCE));
 });

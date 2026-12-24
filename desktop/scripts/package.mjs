@@ -17,7 +17,7 @@ import { readGuides } from '../src/core/guides.mjs';
 const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
 /** Only these go into the package; everything else in desktop/ stays out. The screens are in build/window. */
-const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|computer|locales|data)($|\/)|^\/build\/window($|\/)/;
+const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data)($|\/)|^\/build\/window($|\/)/;
 export const isShipped = (file) => SHIPPED.test(file);
 /** What Electron's own app asks macOS for, and this one never uses. */
 const NOT_NEEDED = ['NSAppTransportSecurity', 'NSAudioCaptureUsageDescription', 'NSBluetoothAlwaysUsageDescription', 'NSBluetoothPeripheralUsageDescription', 'NSCameraUsageDescription', 'NSMicrophoneUsageDescription'];
@@ -75,10 +75,11 @@ function askForLess(directory) {
   for (const key of NOT_NEEDED) execFileSync('/usr/bin/plutil', ['-remove', key, list]);
 }
 
-/** `--distribute` refuses the example guides, and guides this app cannot show: both are for development. */
+/** `--distribute` refuses the examples, and guides this app cannot show: they are for development. */
 async function build() {
   const guides = path.join(APP, 'src', 'data', 'guides.json');
   if (process.argv.includes('--distribute') && (!existsSync(guides) || readGuides(JSON.parse(readFileSync(guides, 'utf8'))).newer)) throw new Error('the real integration guides are not here, or this app cannot show them');
+  if (process.argv.includes('--distribute') && !existsSync(path.join(APP, 'src', 'data', 'contributors.json'))) throw new Error('the real list of contributors is not here');
   const [directory] = await packager({
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: process.platform, arch: process.arch, name: manifest.productName, executableName: manifest.productName,

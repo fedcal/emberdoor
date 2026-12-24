@@ -31,7 +31,7 @@ after(() => rm(directory, { recursive: true, force: true }));
 const cycle = createDemoCycle();
 const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
-  'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
+  'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
   'cycle.read': cycle.read(), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
@@ -65,12 +65,12 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   await session.changeSetting('language', 'it');
   pages.push(...look());
   session.toggleNotices();
-  for (const view of MORE_VIEWS) { session.show(view); pages.push(drawing.draw(session, ask)); }
-  assert.match(pages.at(-2), /persone sono inventate[\s\S]*Example Person/);
+  for (const view of MORE_VIEWS) { await session.show(view); pages.push(drawing.draw(session, ask)); }
+  assert.match(pages.at(-2), /persone sono inventate[\s\S]*Ha creato Foundry[\s\S]*codice, documentazione[\s\S]*Example Person/);
   assert.match(pages.at(-1), /Non è affiliato ad Anthropic[\s\S]*Creata da federicocalo\.dev[\s\S]*MIT/);
   for (const page of pages) {
     assert.deepEqual(textsOutsideText(page), []);
-    assert.doesNotMatch(page, /\b(app|project|connect|config|approvals|doctor|invalid|error|limit|about|contributors)\.[a-z]+[\w.-]*\b(?=<)/, 'a missing text shows its key');
+    assert.doesNotMatch(page, /\b(app|project|connect|config|approvals|doctor|invalid|error|limit|about|contributors|log)\.[a-z]+[\w.-]*\b(?=<)/, 'a missing text shows its key');
   }
   assert.match(pages[7], /Version 1\.8\.0: acceptance to production/);
   assert.match(pages[10], /id="config-errors"/);

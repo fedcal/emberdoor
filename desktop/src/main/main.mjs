@@ -10,11 +10,13 @@ import { readContributors } from '../core/contributors.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
-import { createProjectStore } from '../computer/project-store.mjs';
+import { createJsonStore } from '../computer/json-store.mjs';
 import { run } from '../computer/run.mjs';
-import { createSettings } from '../computer/settings.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
 import { translator } from '../locales/index.mjs';
+import { createLog } from '../services/log.mjs';
+import { createProjects } from '../services/projects.mjs';
+import { createSettings } from '../services/settings.mjs';
 import { createAskPerson } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
@@ -74,7 +76,9 @@ async function start() {
   protocol.handle('app', createPageHandler(WINDOW));
   lockSession(session.defaultSession);
 
-  const settings = createSettings(path.join(app.getPath('userData'), 'settings.json'), app.getLocale());
+  const store = createJsonStore(app.getPath('userData'));
+  const log = createLog(store);
+  const settings = createSettings(store, app.getLocale());
   await settings.load();
   const translate = () => translator(settings.get().language);
   const applySettings = () => {
@@ -92,7 +96,8 @@ async function start() {
     about: { version: app.getVersion(), person },
     settings,
     onSettings: applySettings,
-    store: createProjectStore(path.join(app.getPath('userData'), 'projects')),
+    store: createProjects(store),
+    log,
     workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
     openClaude,
     guides: await loadOwn(readGuidesHere, 'data/guides.json', 'data/guides.fixture.json'),
@@ -108,6 +113,7 @@ async function start() {
     ipc: ipcMain,
     commands,
     isTrusted: (event) => Boolean(window) && isTrustedSender(event, window.webContents),
+    note: log.note,
     log: (name, error) => console.error(`${name}: ${error.name}: ${error.code ?? 'no code'}`),
   });
 

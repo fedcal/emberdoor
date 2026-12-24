@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyConfig, looksLikeSecret, STORES, validateConfig } from '../../src/core/config.mjs';
+import { emptyConfig, validateConfig } from '../../src/core/config.mjs';
+import { STORES } from '../../src/core/credential-stores.mjs';
+import { PLATFORMS } from '../../src/core/platforms.mjs';
+import { looksLikeSecret } from '../../src/core/secrets.mjs';
 import { replaceAt } from '../../src/core/session.mjs';
 
 const none = { store: '', name: '' };
@@ -12,11 +15,11 @@ const good = () => ({
     teams: { channel: '', credential: none },
     repository: { url: 'https://github.com/acme/payments', credential: { store: 'env', name: 'GITHUB_TOKEN' } },
   },
-  environments: {
-    development: { url: 'http://localhost:8080', credential: none },
-    acceptance: { url: 'https://uat.acme.example', credential: { store: 'vault', name: 'kv/uat' } },
-    production: { url: 'https://acme.example', credential: { store: 'op', name: 'Prod vault/deploy/token' } },
-  },
+  environments: [
+    { name: 'development', url: 'http://localhost:8080', needsApproval: false, credential: none },
+    { name: 'collaudo', url: 'https://uat.acme.example', needsApproval: false, credential: { store: 'vault', name: 'kv/uat' } },
+    { name: 'production', url: 'https://acme.example', needsApproval: true, credential: { store: 'op', name: 'Prod vault/deploy/token' } },
+  ],
   approvers: [{ name: 'Bianca Neri', contact: 'bianca@acme.example' }],
 });
 const codes = (r) => Object.fromEntries(r.errors.map((e) => [e.field, e.code]));
@@ -24,7 +27,7 @@ const codes = (r) => Object.fromEntries(r.errors.map((e) => [e.field, e.code]));
 test('a complete configuration is valid and comes back unchanged', () => {
   const r = validateConfig(good());
   assert.deepEqual(r.errors, []);
-  assert.deepEqual(r.value, { schema: 1, ...good() });
+  assert.deepEqual(r.value, good());
 });
 
 test('an empty configuration names every required field', () => {
@@ -55,18 +58,31 @@ test('the tenant identifier is a plain slug', () => {
   }
 });
 
-test('acceptance and production need https; http is accepted only for this computer in development', () => {
-  const env = (development, acceptance, production) => codes(validateConfig({
-    ...good(),
-    environments: {
-      development: { url: development, credential: none }, acceptance: { url: acceptance, credential: none }, production: { url: production, credential: none },
-    },
-  }));
+test('an address needs https; http is accepted only for this computer, where no approval is needed', () => {
+  const env = (...urls) => codes(validateConfig({ ...good(), environments: urls.map((url, i) => ({ name: `env ${i}`, url, needsApproval: i === 2 })) }));
   assert.deepEqual(env('http://127.0.0.1:3000', 'https://a.example', 'https://b.example'), {});
-  assert.equal(env('http://dev.example', 'https://a.example', 'https://b.example')['environments.development.url'], 'https');
-  assert.equal(env('', 'http://localhost', 'https://b.example')['environments.acceptance.url'], 'https');
-  assert.equal(env('', '', 'javascript:alert(1)')['environments.production.url'], 'https');
-  assert.equal(env('', '', 'not a url')['environments.production.url'], 'url');
+  assert.equal(env('http://dev.example', 'https://a.example', 'https://b.example')['environments.0.url'], 'https');
+  assert.equal(env('', '', 'http://localhost')['environments.2.url'], 'https');
+  assert.equal(env('', '', 'javascript:alert(1)')['environments.2.url'], 'https');
+  assert.equal(env('', '', 'not a url')['environments.2.url'], 'url');
+});
+
+test('environments can be any number with any names, kept in their order', () => {
+  const names = ['sviluppo', 'collaudo', 'pre-produzione', 'produzione Italia', 'produzione UE'];
+  const environments = names.map((name, i) => ({ name, url: `https://e${i}.example`, needsApproval: i > 2, credential: none }));
+  assert.deepEqual(validateConfig({ ...good(), environments }).value.environments, environments);
+  assert.deepEqual(validateConfig({ ...good(), environments: [] }).value.environments, []);
+  assert.equal(codes(validateConfig({ ...good(), environments: [environments[0], { name: 'Sviluppo' }] }))['environments.1.name'], 'duplicate');
+  assert.equal(codes(validateConfig({ ...good(), environments: Array(51).fill({ name: 'x' }) })).environments, 'long');
+});
+
+test('a new platform is one entry: its fields are read, checked and kept with no other change', () => {
+  const linear = { id: 'linear', fields: [{ id: 'workspace', kind: 'address' }, { id: 'team', kind: 'jira-key' }] };
+  const platforms = [...PLATFORMS, linear];
+  assert.deepEqual(emptyConfig(platforms).tools.linear, { workspace: '', team: '', credential: none });
+  const values = { workspace: 'https://linear.example/acme', team: 'PAY', credential: { store: 'env', name: 'LINEAR_TOKEN' } };
+  assert.deepEqual(validateConfig({ ...good(), tools: { ...good().tools, linear: values } }, platforms).value.tools.linear, values);
+  assert.deepEqual(codes(validateConfig({ ...good(), tools: { ...good().tools, linear: { workspace: 'http://x', team: 'no' } } }, platforms)), { 'tools.linear.workspace': 'https', 'tools.linear.team': 'jira-project' });
 });
 
 test('an address that carries a user name or a password is refused', () => {
@@ -77,11 +93,11 @@ test('an address that carries a user name or a password is refused', () => {
 
 test('two environments cannot share one address', () => {
   const c = good();
-  c.environments.acceptance.url = 'https://acme.example/';
-  assert.equal(codes(validateConfig(c))['environments.production.url'], 'duplicate');
+  c.environments[1].url = 'https://acme.example/';
+  assert.equal(codes(validateConfig(c))['environments.2.url'], 'duplicate');
 });
 
-test('production needs at least one approver', () => {
+test('an environment that needs an approval needs at least one approver', () => {
   assert.equal(codes(validateConfig({ ...good(), approvers: [] })).approvers, 'approver-needed');
 });
 
@@ -113,8 +129,8 @@ const SECRETS = {
   'Discord webhook': join('https://discord.com/api/', 'webhooks/123/', MIX), 'address with a token': join('https://acme.example/?access_', 'token=abc'), 'signed address': join('https://acme.blob.core.windows.net/c/f?si', 'g=abc'), 'address with a user': 'https://me:pw@acme.example',
   'random letters and digits': MIX, 'random, lower case': MIX.toLowerCase(), identifier: '1b4e28ba-2fa1-41d2-883f-0016d3cca427',
 };
-const NAMES = ['tools.jira', 'tools.slack', 'tools.teams', 'tools.repository', 'environments.development', 'environments.acceptance', 'environments.production'].map((at) => `${at}.credential.name`);
-const TEXTS = ['tenant.name', 'tenant.id', 'tools.jira.site', 'tools.jira.project', 'tools.slack.channel', 'tools.teams.channel', 'tools.repository.url', 'environments.development.url', 'environments.acceptance.url', 'environments.production.url', 'approvers.0.name', 'approvers.0.contact'];
+const NAMES = ['tools.jira', 'tools.slack', 'tools.teams', 'tools.repository', 'environments.0', 'environments.1', 'environments.2'].map((at) => `${at}.credential.name`);
+const TEXTS = ['tenant.name', 'tenant.id', 'tools.jira.site', 'tools.jira.project', 'tools.slack.channel', 'tools.teams.channel', 'tools.repository.url', 'environments.0.name', 'environments.0.url', 'environments.1.url', 'environments.2.url', 'approvers.0.name', 'approvers.0.contact'];
 const typed = (field, text, store = 'keychain') => {
   const c = NAMES.includes(field) ? replaceAt(good(), field.replace(/name$/, 'store'), store) : good();
   return validateConfig(replaceAt(c, field, text));

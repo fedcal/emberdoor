@@ -132,6 +132,16 @@ function screens(s, watched) {
       assert.equal((await watched.opened()).at(-1), 'https://example.com/invented-release');
       assert.equal(await page.locator('[data-status=waiting]').count(), 3, 'opening the page decides nothing');
     }],
+    ['contributors', async () => {
+      await view('contributors');
+      assert.ok((await page.locator('[data-contributor]').count()) > 0);
+    }],
+    ['about', async () => {
+      await view('about');
+      await page.locator('#about-documentation').click();
+      assert.equal((await watched.opened()).at(-1), 'https://fedcal.github.io/foundry/en/');
+      await page.locator('[data-log=done]').first().waitFor();
+    }],
   ];
 }
 

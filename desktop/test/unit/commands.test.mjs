@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createApprovals } from '../../src/core/approvals.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { answer, CommandError, createCommands } from '../../src/main/commands.mjs';
+import { NewerFormat } from '../../src/services/records.mjs';
 
 function setup({ says = false, folder = '/work/payments' } = {}) {
   const opened = [];
@@ -11,14 +12,15 @@ function setup({ says = false, folder = '/work/payments' } = {}) {
   const cycle = createDemoCycle();
   const commands = createCommands({
     about: { version: '0.0.0', person: 'maria' },
-    settings: { get: () => ({ language: 'en', theme: 'system' }), change: async (c) => c },
+    settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c },
     onSettings: () => {},
     store: { load: async (p) => ({ from: p }), save: async (p, c) => { saved.push([p, c]); return { errors: [] }; } },
     cycle: { read: cycle.read },
     approvals: createApprovals({ ...cycle, person: 'maria', askPerson: async () => says }),
     workbench: { inspect: async (p) => p, doctor: async (p) => p },
     guides: { fixture: true, guides: [{ id: 'foundry', links: [{ id: 'page', url: 'https://example.com/' }] }] },
-    contributors: { people: [{ id: 'ada', page: 'https://ada.example/' }, { id: 'bo', page: null }] },
+    contributors: { people: [{ id: 'ada', pages: [{ id: 'ada/profile', url: 'https://github.com/ada' }] }], automations: [] },
+    log: { read: async () => [], clear: async () => {} },
     notices: 'licences',
     openClaude: async () => ({ outcome: 'opened' }),
     openPage: async (page) => { opened.push(page); },
@@ -69,9 +71,9 @@ test('a page is opened by its id; an address from the window is refused', async 
 
 test('the author, the source and a contributor are opened by id, from the list only', async () => {
   const { commands, opened } = setup();
-  for (const id of ['author', 'source', 'ada']) await commands['about.open']({ id });
-  assert.deepEqual(opened, ['https://federicocalo.dev/', 'https://github.com/fedcal/foundry', 'https://ada.example/']);
-  for (const id of ['bo', 'nobody', 'constructor', '__proto__', 'https://evil.example', undefined]) assert.equal((await answer(commands['about.open'], { id }, quiet)).ok, false, String(id));
+  for (const id of ['author', 'source', 'documentation', 'ada/profile']) await commands['about.open']({ id });
+  assert.deepEqual(opened, ['https://federicocalo.dev/', 'https://github.com/fedcal/foundry', 'https://fedcal.github.io/foundry/it/', 'https://github.com/ada']);
+  for (const id of ['ada', 'nobody', 'constructor', '__proto__', 'https://evil.example', undefined]) assert.equal((await answer(commands['about.open'], { id }, quiet)).ok, false, String(id));
 });
 
 test('a promotion that a platform holds is decided there: the app opens its page and decides nothing', async () => {
@@ -94,4 +96,5 @@ test('an unexpected error reaches the log, not the window', async () => {
   const reply = await answer(async () => { throw new Error('/secret/path'); }, undefined, (e) => logged.push(e.message));
   assert.deepEqual([reply, logged], [{ ok: false, error: 'unexpected' }, ['/secret/path']]);
   assert.deepEqual(await answer(async () => { throw new CommandError('no-project'); }, undefined, quiet), { ok: false, error: 'no-project' });
+  assert.deepEqual(await answer(async () => { throw new NewerFormat('projects'); }, undefined, quiet), { ok: false, error: 'newer' });
 });

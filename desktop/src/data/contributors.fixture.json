@@ -1,24 +1,47 @@
 {
   "schema": "contributors.v1",
-  "_README": "Invented people, for the tests and the screen of the desktop app until the shared file exists.",
+  "_README": "Invented people, for the tests and for a build of the desktop app without the shared file.",
   "fixture": true,
+  "creator": {
+    "name": "example.com",
+    "url": "https://example.com",
+    "github": "example-one"
+  },
+  "kinds": {
+    "code": {
+      "en": "code",
+      "it": "codice"
+    },
+    "documentation": {
+      "en": "documentation",
+      "it": "documentazione"
+    }
+  },
   "people": [
     {
-      "id": "example-one",
-      "name": "Example Person",
-      "did": {
-        "en": "Example text: what this person did.",
-        "it": "Testo di esempio: che cosa ha fatto questa persona."
-      },
-      "page": "https://example.com/"
+      "github": "example-one",
+      "profile": "https://github.com/example-one",
+      "link": "https://example.com",
+      "contributions": [
+        "code",
+        "documentation"
+      ],
+      "since": "2026-01-01"
     },
     {
-      "id": "example-two",
-      "name": "Another Example",
-      "did": {
-        "en": "Example text: what this person did.",
-        "it": "Testo di esempio: che cosa ha fatto questa persona."
-      }
+      "github": "example-two",
+      "profile": "https://github.com/example-two",
+      "name": "Example Person",
+      "contributions": [
+        "documentation"
+      ],
+      "since": "2026-02-01"
+    }
+  ],
+  "automations": [
+    {
+      "github": "example-robot[bot]",
+      "profile": "https://github.com/apps/example-robot"
     }
   ]
 }

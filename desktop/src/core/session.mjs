@@ -5,16 +5,19 @@
  * Two things are answers for the interface to act on: `status`, the text to announce, kept as a key so
  * that it follows the language, and `focus`, a new object each time the reader has to be moved.
  */
-import { emptyConfig } from './config.mjs';
+import { emptyApprover, emptyConfig, emptyEnvironment } from './config.mjs';
+import { defaultPreferences } from './preferences.mjs';
 
 export const VIEWS = Object.freeze(['project', 'connect', 'config', 'approvals']);
 /** Pages about the app itself, reached from the foot of the page. */
 export const MORE_VIEWS = Object.freeze(['contributors', 'about']);
 const NEW_PROJECT = Object.freeze({ programs: null, doctor: null, draft: null, saved: null, unsaved: false, leaving: false, errors: [] });
 const START = Object.freeze({
-  ready: false, busy: false, status: null, focus: null, view: 'project', settings: { language: 'en', theme: 'system' }, person: '',
-  project: null, cycle: null, limits: [], guides: null, openGuide: null, about: null, version: '', contributors: null, openNotices: false, ...NEW_PROJECT,
+  ready: false, busy: false, status: null, focus: null, view: 'project', settings: defaultPreferences('en'), person: '',
+  project: null, cycle: null, limits: [], guides: null, openGuide: null, about: null, version: '', contributors: null, openNotices: false, log: [], ...NEW_PROJECT,
 });
+/** The lists a person makes longer and shorter, and what a new item is. */
+const NEW_ITEM = Object.freeze({ approvers: emptyApprover, environments: emptyEnvironment });
 const DECISION_SAID = Object.freeze({ decided: 'approvals.done', cancelled: 'approvals.cancelled' });
 
 /** A copy of `value` with the text at a dotted name replaced: `tools.jira.site`, `approvers.0.name`. */
@@ -60,10 +63,16 @@ export function createSession(ask) {
     await look();
   }
   const edit = (draft, next) => change({ draft, unsaved: true, leaving: false, ...next });
-  const setApprovers = (next, focus) => {
-    edit({ ...state.draft, approvers: next(state.draft.approvers) }, { errors: [] });
+  /** The errors name an item by its place, so they go when the places change. */
+  const setList = (name, next, focus) => {
+    edit({ ...state.draft, [name]: next(state.draft[name]) }, { errors: [] });
     moveTo(focus);
   };
+  async function loadLog() {
+    const reply = await request('log.read');
+    if (reply.ok) change({ log: reply.data.toReversed() });
+    else say(`error.${reply.error}`);
+  }
 
   return Object.freeze({
     getState: () => state,
@@ -80,7 +89,11 @@ export function createSession(ask) {
       if (app.ok) await loadProject(app.data.project);
     },
     /** What was said about the page before is gone; work that is still going on is said again. */
-    show(view) { change({ view, status: state.busy ? { key: 'app.working' } : null }); moveTo('title'); },
+    async show(view) {
+      change({ view, status: state.busy ? { key: 'app.working' } : null });
+      moveTo('title');
+      if (view === 'about') await loadLog();
+    },
     moveTo,
     /** Not held up by other work: a check can take a minute, and the language is needed to read it. */
     async changeSetting(name, value) {
@@ -105,14 +118,16 @@ export function createSession(ask) {
     toggleGuide: (id) => change({ openGuide: state.openGuide === id ? null : id }),
     openGuidePage: (id) => act('guides.open', { id }),
     toggleNotices: () => change({ openNotices: !state.openNotices }),
+    clearLog: () => act('log.clear', undefined, async () => { await loadLog(); moveTo('log'); say('log.cleared'); }),
     openAddress: (id) => act('about.open', { id }),
     openLimitPage: (id) => act('limits.open', { id }),
 
     setField: (name, text) => edit(replaceAt(state.draft, name, text)),
     /** Without a place the name means nothing, and it would stay in the file unseen. */
     setStore: (name, store) => edit(replaceAt(state.draft, name, { store, name: store === '' ? '' : valueAt(state.draft, `${name}.name`) })),
-    addApprover: () => setApprovers((list) => [...list, { name: '', contact: '' }], `approvers.${state.draft.approvers.length}.name`),
-    removeApprover: (index) => { setApprovers((list) => list.filter((_, i) => i !== index), 'approvers'); say('config.approvers.removed'); },
+    addItem: (name) => setList(name, (list) => [...list, NEW_ITEM[name]()], `${name}.${state.draft[name].length}.name`),
+    removeItem: (name, index) => { setList(name, (list) => list.filter((_, i) => i !== index), name); say(`config.${name}.removed`); },
+    moveEarlier: (name, index) => { setList(name, (list) => list.with(index - 1, list[index]).with(index, list[index - 1]), `${name}.${index - 1}.name`); say('config.moved', { number: index }); },
     save: () => act('config.save', { ...emptyConfig(), ...state.draft }, ({ errors }) => {
       change({ errors, saved: errors.length === 0 ? 'saved' : state.saved, unsaved: errors.length > 0 });
       if (errors.length === 0) say('config.saved');

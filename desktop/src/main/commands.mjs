@@ -8,6 +8,7 @@
 import path from 'node:path';
 import { addressOf } from '../core/about.mjs';
 import { linkOf } from '../core/guides.mjs';
+import { NewerFormat } from '../services/records.mjs';
 import { PLATFORM_LIMITS, pageOf } from '../core/platform-limits.mjs';
 
 const MAX_REQUEST = 64 * 1024;
@@ -15,7 +16,7 @@ const MAX_REQUEST = 64 * 1024;
 /** A problem the window can explain; its message is a code, worded in src/locales. */
 export class CommandError extends Error {}
 
-export function createCommands({ about, settings, store, cycle, approvals, workbench, guides, contributors, notices, chooseFolder, openClaude, openPage, onSettings }) {
+export function createCommands({ about, settings, store, cycle, approvals, workbench, guides, contributors, notices, log, chooseFolder, openClaude, openPage, onSettings }) {
   // Only the approvals may hold it, so a mistake in the wiring stops the app instead of opening a way around.
   if ('decide' in cycle) throw new Error('the commands were given the function that decides');
   let project = null;
@@ -47,10 +48,12 @@ export function createCommands({ about, settings, store, cycle, approvals, workb
     'about.read': async () => (notices ? { notices } : null),
     'contributors.read': async () => contributors,
     'about.open': async (request) => {
-      const page = addressOf(request?.id, contributors);
+      const page = addressOf(request?.id, { contributors, language: settings.get().language });
       if (!page) throw new CommandError('unexpected');
       await openPage(page);
     },
+    'log.read': async () => log.read(),
+    'log.clear': async () => log.clear(),
     'limits.read': async () => PLATFORM_LIMITS.map(({ id, platform, read }) => ({ id, platform, read })),
     'limits.open': async (request) => {
       const page = pageOf(request?.id);
@@ -74,6 +77,7 @@ export async function answer(command, input, log) {
     return { ok: true, data: await command(input) };
   } catch (error) {
     if (error instanceof CommandError) return { ok: false, error: error.message };
+    if (error instanceof NewerFormat) return { ok: false, error: 'newer' };
     log(error);
     return { ok: false, error: 'unexpected' };
   }

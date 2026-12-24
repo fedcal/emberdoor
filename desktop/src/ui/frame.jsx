@@ -1,13 +1,13 @@
 /** What is around every page: the header with the choices and the pages, the foot, and the line that says what is going on. */
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { LANGUAGES, THEMES } from '../core/preferences.mjs';
 import { MORE_VIEWS, VIEWS } from '../core/session.mjs';
+import { languageName } from '../locales/index.mjs';
 import { Button, Heading, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
 import { styles } from './theme.mjs';
 
-const LANGUAGES = [{ value: 'en', text: 'English', language: 'en' }, { value: 'it', text: 'Italiano', language: 'it' }];
-const THEMES = ['system', 'light', 'dark'];
 
 function SkipLink() {
   const { t, session, colour } = useInterface();
@@ -43,7 +43,7 @@ function Header() {
       <View style={styles.bar}>
         <Words strong>{t('app.name')}</Words>
         <View style={styles.choices}>
-          <Preference name="language" options={LANGUAGES} />
+          <Preference name="language" options={LANGUAGES.map((value) => ({ value, language: value, text: languageName(value) }))} />
           <Preference name="theme" options={THEMES.map((value) => ({ value, text: t(`app.theme.${value}`) }))} />
         </View>
       </View>

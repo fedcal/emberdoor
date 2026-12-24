@@ -1,22 +1,25 @@
-import { ENVIRONMENTS, STORES } from '../core/config.mjs';
+import { STORES } from '../core/credential-stores.mjs';
+import { PLATFORMS } from '../core/platforms.mjs';
 import { valueAt } from '../core/session.mjs';
 import { Button, Choice, Field, Frame, Heading, InnerLink, List, Message, Problem, Section, Stack, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
 
-const TOOL_FIELDS = [
-  'repository.url', 'repository.credential', 'jira.site', 'jira.project', 'jira.credential',
-  'slack.channel', 'slack.credential', 'teams.channel', 'teams.credential',
-];
-const isCredential = (name) => name.endsWith('.credential');
+/** The words for a field, by its dotted name: one of a list says which, and a credential says whose. */
+function labelOf(t, field) {
+  const [, credential, part] = /^(.+\.credential)\.(store|name)$/.exec(field) ?? [];
+  if (credential) return t(`config.credential.${part}`, { credential: labelOf(t, credential) });
+  const [, list, index, name] = /^(\w+)\.(\d+)\.(\w+)$/.exec(field) ?? [];
+  return list ? t(`config.${list}.${name}`, { number: Number(index) + 1 }) : t(`config.${field}`);
+}
 
 const problemOf = (state, field) => state.errors.find((e) => e.field === field)?.code;
 
 /** One field of the configuration, by its dotted name. Enter saves, as in any form. */
-function Setting({ name, label, hint, required = false }) {
+function Setting({ name, hint, required = false }) {
   const { t, session, state } = useInterface();
   const code = problemOf(state, name);
   return (
-    <Field name={name} label={label ?? t(`config.${name}`)} hint={hint && t(hint)} problem={code && t(`invalid.${code}`)} required={required}
+    <Field name={name} label={labelOf(t, name)} hint={hint && t(hint)} problem={code && t(`invalid.${code}`)} required={required}
       value={valueAt(state.draft, name)} onChange={(text) => session.setField(name, text)} onSubmit={session.save} />
   );
 }
@@ -24,43 +27,69 @@ function Setting({ name, label, hint, required = false }) {
 /** Where a credential is kept, and its name there. There is no field for the credential itself. */
 function Credential({ name }) {
   const { t, session, state } = useInterface();
-  const credential = t(`config.${name}`);
   const store = valueAt(state.draft, `${name}.store`);
   const code = problemOf(state, `${name}.store`);
   const options = [{ value: '', text: t('config.store.none') }, ...STORES.map((value) => ({ value, text: t(`config.store.${value}`) }))];
   return (
     <>
-      <Choice name={`${name}.store`} label={t('config.credential.store', { credential })} problem={code && t(`invalid.${code}`)} value={store} options={options} onChange={(value) => session.setStore(name, value)} />
-      {store !== '' && <Setting name={`${name}.name`} label={t('config.credential.name', { credential })} hint={`config.store.${store}.hint`} required />}
+      <Choice name={`${name}.store`} label={labelOf(t, `${name}.store`)} problem={code && t(`invalid.${code}`)} value={store} options={options} onChange={(value) => session.setStore(name, value)} />
+      {store !== '' && <Setting name={`${name}.name`} hint={`config.store.${store}.hint`} required />}
     </>
   );
 }
-
-const Any = ({ name, hint }) => (isCredential(name) ? <Credential name={name} /> : <Setting name={name} hint={hint} />);
 
 function Fieldset({ id, title, help, children }) {
   return <Frame role="group" labelledBy={`group-${id}`}><Heading level={2} id={`group-${id}`}>{title}</Heading>{help && <Words quiet>{help}</Words>}{children}</Frame>;
 }
 
-function Approvers() {
+/** People or environments: as many as there are, each with its fields and a way to take it out. */
+function ItemList({ name, children, ordered = false }) {
   const { t, session, state } = useInterface();
-  const code = problemOf(state, 'approvers');
-  const person = (_, i) => ({
+  const code = problemOf(state, name);
+  const items = state.draft[name];
+  const item = (_, i) => ({
     key: i,
     content: (
       <Stack>
-        <Setting name={`approvers.${i}.name`} label={t('config.approvers.name', { number: i + 1 })} required />
-        <Setting name={`approvers.${i}.contact`} label={t('config.approvers.contact', { number: i + 1 })} required />
-        <Button onPress={() => session.removeApprover(i)}>{t('config.approvers.remove', { number: i + 1 })}</Button>
+        {children(`${name}.${i}`)}
+        {ordered && i > 0 && <Button id={`${name}.${i}.earlier`} onPress={() => session.moveEarlier(name, i)}>{t(`config.${name}.earlier`, { number: i + 1 })}</Button>}
+        <Button id={`${name}.${i}.remove`} onPress={() => session.removeItem(name, i)}>{t(`config.${name}.remove`, { number: i + 1 })}</Button>
       </Stack>
     ),
   });
   return (
-    <Fieldset id="approvers" title={t('config.approvers')} help={t('config.approvers.explain')}>
-      {code && <Problem id="approvers-error">{t(`invalid.${code}`)}</Problem>}
-      {state.draft.approvers.length > 0 && <List kind="lines" items={state.draft.approvers.map(person)} />}
-      <Button id="approvers" meaning={{ describedBy: code ? 'approvers-error' : undefined }} onPress={session.addApprover}>{t('config.approvers.add')}</Button>
+    <Fieldset id={name} title={t(`config.${name}`)} help={t(`config.${name}.explain`)}>
+      {code && <Problem id={`${name}-error`}>{t(`invalid.${code}`)}</Problem>}
+      {items.length > 0 && <List kind="lines" items={items.map(item)} />}
+      <Button id={name} meaning={{ describedBy: code ? `${name}-error` : undefined }} onPress={() => session.addItem(name)}>{t(`config.${name}.add`)}</Button>
     </Fieldset>
+  );
+}
+
+function Approver({ at }) {
+  return <><Setting name={`${at}.name`} required /><Setting name={`${at}.contact`} required /></>;
+}
+
+function Environment({ at }) {
+  const { t, session, state } = useInterface();
+  const name = `${at}.needsApproval`;
+  const options = ['yes', 'no'].map((value) => ({ value, text: t(`config.approval.${value}`) }));
+  return (
+    <>
+      <Setting name={`${at}.name`} required />
+      <Setting name={`${at}.url`} />
+      <Choice name={name} label={labelOf(t, name)} value={valueAt(state.draft, name) === true ? 'yes' : 'no'} options={options} onChange={(value) => session.setField(name, value === 'yes')} />
+      <Credential name={`${at}.credential`} />
+    </>
+  );
+}
+
+function Platform({ platform: { id, fields } }) {
+  return (
+    <>
+      {fields.map((field) => <Setting key={field.id} name={`tools.${id}.${field.id}`} hint={field.hint} />)}
+      <Credential name={`tools.${id}.credential`} />
+    </>
   );
 }
 
@@ -87,13 +116,7 @@ function Limits() {
 /** Every problem in one place, each a link to its field (WCAG 2.2 SC 3.3.1). */
 function ErrorSummary() {
   const { t, session, state } = useInterface();
-  const nameOf = (field) => {
-    const person = /^approvers\.(\d+)\.(name|contact)$/.exec(field);
-    if (person) return t(`config.approvers.${person[2]}`, { number: Number(person[1]) + 1 });
-    const [, credential, part] = /^(.+\.credential)\.(store|name)$/.exec(field) ?? [];
-    return credential ? t(`config.credential.${part}`, { credential: t(`config.${credential}`) }) : t(`config.${field}`);
-  };
-  const item = ({ field, code }) => ({ key: field, content: <InnerLink tone="danger" onPress={() => session.moveTo(field)}>{`${nameOf(field)}: ${t(`invalid.${code}`)}`}</InnerLink> });
+  const item = ({ field, code }) => ({ key: field, content: <InnerLink tone="danger" onPress={() => session.moveTo(field)}>{`${labelOf(t, field)}: ${t(`invalid.${code}`)}`}</InnerLink> });
   return (
     <Message id="config-errors" tone="danger" role="group" labelledBy="config-errors-title" focusable
       body={<><Words id="config-errors-title" tone="danger" label>{t('config.errors', { count: state.errors.length })}</Words><List items={state.errors.map(item)} /></>} />
@@ -104,24 +127,24 @@ function Form() {
   const { t, session, state } = useInterface();
   if (!state.project) return <><Words>{t('error.no-project')}</Words><Button id="choose" primary onPress={session.chooseProject}>{t('project.choose')}</Button></>;
   if (!state.draft) return <Words quiet>{t('app.working')}</Words>;
+  if (state.saved === 'newer') return <Message tone="warning">{t('error.newer')}</Message>;
   return (
     <>
       <Words>{t('config.explain')}</Words>
       <Words quiet>{t('config.guard')}</Words>
       {state.unsaved && <Message tone="info">{t('config.unsaved')}</Message>}
       {state.saved === 'unreadable' && <Message tone="warning">{t('config.unreadable')}</Message>}
+      {state.saved === 'migrated' && <Message tone="info">{t('config.migrated')}</Message>}
       {state.errors.length > 0 && <ErrorSummary />}
       <Stack id="config" role="form" labelledBy="title">
         <Fieldset id="tenant" title={t('config.tenant')}>
           <Setting name="tenant.name" hint="config.tenant.name.hint" required />
           <Setting name="tenant.id" hint="config.tenant.id.hint" required />
         </Fieldset>
-        <Fieldset id="environments" title={t('config.environments')}>
-          {ENVIRONMENTS.flatMap((name) => ['url', 'credential'].map((part) => <Any key={name + part} name={`environments.${name}.${part}`} />))}
-        </Fieldset>
-        <Approvers />
+        <ItemList name="environments" ordered>{(at) => <Environment at={at} />}</ItemList>
+        <ItemList name="approvers">{(at) => <Approver at={at} />}</ItemList>
         <Fieldset id="tools" title={t('config.tools')} help={t('config.tools.explain')}>
-          {TOOL_FIELDS.map((name) => <Any key={name} name={`tools.${name}`} hint={name === 'teams.channel' ? 'config.tools.teams.hint' : undefined} />)}
+          {PLATFORMS.map((platform) => <Platform key={platform.id} platform={platform} />)}
         </Fieldset>
         <Button id="save" primary onPress={session.save}>{t('config.save')}</Button>
       </Stack>

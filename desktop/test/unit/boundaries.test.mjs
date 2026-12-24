@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STORES } from '../../src/core/credential-stores.mjs';
+import { PLATFORMS } from '../../src/core/platforms.mjs';
+import { LANGUAGES } from '../../src/core/preferences.mjs';
 
+/** Functions that only hold a list of smaller ones, each short. */
+const FACTORIES = new Set(['createSession', 'createCommands', 'reader', 'start', 'screens']);
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 const ROOT = path.dirname(path.resolve(APP));
 
@@ -27,11 +32,12 @@ test('no plugin imports from the app, and the app imports from no plugin', () =>
 /** Which folders and packages each layer may use. React Native can replace the screens' platform only while this holds. */
 const LAYERS = {
   core: { folders: ['core'], packages: [] },
+  services: { folders: ['services', 'core'], packages: [] },
   locales: { folders: ['locales'], packages: [] },
   ui: { folders: ['ui', 'core', 'locales'], packages: ['react', 'react-native'] },
   web: { folders: ['web', 'ui', 'core'], packages: ['react', 'react-dom/client'] },
   computer: { folders: ['computer', 'core'], packages: ['node:'] },
-  main: { folders: ['main', 'computer', 'core', 'locales'], packages: ['node:', 'electron'] },
+  main: { folders: ['main', 'computer', 'services', 'core', 'locales'], packages: ['node:', 'electron'] },
   preload: { folders: [], packages: ['electron'] },
 };
 /** Names and spellings that exist in a browser, in Electron or in Node.js, and not in React Native. */
@@ -53,7 +59,31 @@ test('each layer uses only what it may: the screens know no DOM, no Electron and
 
 test('the logic and the screens name nothing that only a browser, Electron or Node.js has', () => {
   for (const wrong of ['window.foundry', 'document.title', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"']) assert.match(wrong, FOREIGN);
-  for (const layer of ['core', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
+  for (const layer of ['core', 'services', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
+});
+
+test('no screen names a platform, an environment, a language or a place for credentials: they are data', () => {
+  const ids = [...PLATFORMS.map((p) => p.id), ...STORES, ...LANGUAGES, 'development', 'acceptance', 'production'];
+  const named = new RegExp(`['"\`.](?:${ids.join('|')})['"\`.]`);
+  for (const wrong of ["platform === 'jira'", "t('config.tools.slack.channel')", "['production']"]) assert.match(wrong, named);
+  // `language: 'en'` marks the words of a program, for a screen reader.
+  const screens = sources(path.join(APP, 'src', 'ui')).filter((f) => f.endsWith('.jsx') && path.basename(f) !== 'kit.jsx');
+  assert.ok(screens.length > 6);
+  for (const file of screens) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')).replaceAll("language: 'en'", ''), named, file);
+});
+
+test('a file has at most 400 lines and a function at most 50', () => {
+  const files = ['src', 'scripts', 'test'].flatMap((folder) => sources(path.join(APP, folder))).filter((f) => !f.includes(`${path.sep}locales${path.sep}`));
+  for (const file of files) {
+    const lines = readFileSync(file, 'utf8').split('\n');
+    assert.ok(lines.length <= 400, `${file}: ${lines.length} lines`);
+    // A function that starts at the edge of the file ends at the first line that closes it there.
+    lines.forEach((line, start) => {
+      if (!/^(?:export )?(?:default )?(?:async )?function\b/.test(line)) return;
+      const length = lines.slice(start).findIndex((l) => l === '}') + 1;
+      if (!FACTORIES.has(/function\*? (\w+)/.exec(line)?.[1])) assert.ok(length <= 50, `${file}: ${line.slice(0, 60)} has ${length} lines`);
+    });
+  }
 });
 
 test('how things look is in the theme only: a new design changes no screen and no logic', () => {

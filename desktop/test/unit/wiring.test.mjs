@@ -4,16 +4,17 @@ import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { assemble, connect } from '../../src/main/wiring.mjs';
 
 /** The real commands over the real cycle, reached as the window reaches them. */
-function setup({ says = false, isTrusted = () => true, inspect = async () => ({}) } = {}) {
+function setup({ says = false, isTrusted = () => true, inspect = async () => ({}), note, save = async () => ({ errors: [] }), doctor = async () => ({ verdict: 'passed' }) } = {}) {
+  const noted = [];
   const cycle = createDemoCycle();
   const handlers = new Map();
   const commands = assemble({
     cycle, person: 'maria', askPerson: async () => says, about: {}, guides: null, onSettings: () => {}, settings: { get: () => ({}), change: async (c) => c },
-    store: { load: async () => ({}), save: async () => ({ errors: [] }) }, workbench: { inspect, doctor: async () => ({}) },
+    store: { load: async () => ({}), save }, workbench: { inspect, doctor }, log: { read: async () => [], clear: async () => {} },
     chooseFolder: async () => '/p', openClaude: async () => ({}), openPage: async () => {},
   });
-  connect({ ipc: { handle: (name, handler) => handlers.set(name, handler) }, commands, isTrusted, log: () => {} });
-  return { handlers, ask: (name, input) => handlers.get(name)({}, input), standing: () => cycle.read().promotions.map((p) => p.status) };
+  connect({ ipc: { handle: (name, handler) => handlers.set(name, handler) }, commands, isTrusted, log: () => {}, note: note ?? (async (entry) => { noted.push(entry); }) });
+  return { handlers, noted, ask: (name, input) => handlers.get(name)({}, input), standing: () => cycle.read().promotions.map((p) => p.status) };
 }
 
 test('no command decides: called with everything a decision needs, each one leaves all of them waiting', async () => {
@@ -46,4 +47,26 @@ test('a command that is still running is not started again', async () => {
   assert.deepEqual(await ask('project.inspect'), { ok: false, error: 'busy' });
   finish({});
   assert.equal((await first).ok, true);
+});
+
+test('every operation is noted with how it ended, and nothing of what was typed or found', async () => {
+  const { ask, noted } = setup({ save: async () => ({ errors: [{ field: 'tenant.name', code: 'required' }] }), inspect: async () => { throw new Error('/home/maria/secret'); }, doctor: async () => ({ verdict: 'not-run', reason: 'too-old', checks: [] }) });
+  await ask('project.doctor');
+  await ask('project.choose');
+  await ask('config.save', { tenant: { name: 'A private customer' } });
+  await ask('project.inspect');
+  await ask('project.doctor');
+  await ask('cycle.ask', { id: 'promo-3', decision: 'approve' });
+  await ask('cycle.read');
+  await ask('log.clear');
+  assert.deepEqual(noted, [
+    { operation: 'project.doctor', outcome: 'refused', reason: 'no-project' }, { operation: 'project.choose', outcome: 'done', reason: null },
+    { operation: 'config.save', outcome: 'refused', reason: 'to-correct' }, { operation: 'project.inspect', outcome: 'unknown', reason: null },
+    { operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }, { operation: 'cycle.ask', outcome: 'refused', reason: 'cancelled' },
+  ]);
+});
+
+test('a note that cannot be written does not take the answer away', async () => {
+  const { ask } = setup({ note: async () => { throw new Error('the disk is full'); } });
+  assert.deepEqual(await ask('project.choose'), { ok: true, data: { name: 'p', path: '/p' } });
 });

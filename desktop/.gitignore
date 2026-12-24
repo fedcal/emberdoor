@@ -1,4 +1,5 @@
 node_modules/
 out/
 src/data/guides.json
+src/data/contributors.json
 build/

@@ -8,6 +8,7 @@ import { FuseState, FuseV1Options, getCurrentFuseWire } from '@electron/fuses';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { copyOf, SOURCE } from './bundle-contributors.mjs';
 import { PAGES } from '../src/main/protocol.mjs';
 import { isShipped, outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
 
@@ -40,6 +41,10 @@ if (process.platform === 'darwin') {
   const list = JSON.parse(execFileSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', path.join(resources, '..', 'Info.plist')], { encoding: 'utf8' }));
   expect('it asks macOS for no camera, microphone, Bluetooth or open network', Object.keys(list).filter((k) => /UsageDescription$|TransportSecurity$/.test(k)).join(' '), '');
 }
+const people = copyOf(SOURCE);
+const inside = files.includes('/src/data/contributors.json') ? extractFile(archive, path.join('src', 'data', 'contributors.json')).toString('utf8') : null;
+expect('the contributors inside are those of the shared file', inside === people, true);
+expect('nobody who asked to be left out is inside', Boolean(inside?.includes('leftOut')), false);
 expect('no runtime dependency inside', JSON.parse(extractFile(archive, 'package.json').toString('utf8')).dependencies, undefined);
 for (const file of ['LICENSE', 'LICENSES.chromium.html', 'LICENSE.foundry.txt', 'THIRD-PARTY-NOTICES.md']) expect(`${file} is beside the app`, existsSync(path.join(outputDirectory(), file)), true);
 

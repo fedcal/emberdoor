@@ -68,7 +68,7 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('[id="tools.repository.credential.store"]').selectOption('keychain');
     await s.page.locator(credential).fill(secret);
     await s.page.locator('[id="tools.slack.channel"]').fill('https://hooks.slack.com/services/T0/B0/x');
-    await s.page.locator('[id="environments.production.url"]').fill('http://example.com');
+    await s.page.locator('[id="environments.2.url"]').fill('http://example.com');
     await s.page.locator('#save').click();
     await s.page.locator('#config-errors').waitFor();
     assert.equal(await s.page.locator('#config-errors').evaluate((e) => e === document.activeElement), true, 'focus went to the errors');
@@ -82,7 +82,7 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('[id="tools.repository.credential.store"]').selectOption('env');
     await s.page.locator('[id="tools.repository.credential.name"]').fill('GITHUB_TOKEN');
     await s.page.locator('[id="tools.slack.channel"]').fill('#payments');
-    await s.page.locator('[id="environments.production.url"]').fill('https://pay.example.com');
+    await s.page.locator('[id="environments.2.url"]').fill('https://pay.example.com');
     await s.page.locator('#approvers').click();
     await s.page.locator('[id="approvers.0.name"]').fill('Bianca Neri');
     await s.page.locator('[id="approvers.0.contact"]').fill('bianca@example.com');
@@ -92,7 +92,7 @@ describe('a project, from opening it to a decision', () => {
     assert.equal(await s.page.locator('#status').innerText(), '', 'nothing of it stays on another page');
     const loaded = await s.script("window.foundry.ask('config.load')");
     assert.equal(loaded.data.state, 'saved');
-    assert.equal(loaded.data.config.environments.production.url, 'https://pay.example.com');
+    assert.equal(loaded.data.config.environments[2].url, 'https://pay.example.com');
     assert.deepEqual(await readdir(s.project), [], 'nothing was written in the project');
   });
 
@@ -113,6 +113,17 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('#view-contributors').click();
     assert.match(await s.page.locator('main').innerText(), /these people are invented/);
     assert.equal(await s.page.locator('img').count(), 0);
+  });
+
+  test('the app keeps a list of what it did, without what was typed, and the person deletes it', async () => {
+    await s.page.locator('#view-about').click();
+    await s.page.locator('[data-log=refused]').first().waitFor();
+    const text = await s.page.locator('main').innerText();
+    assert.match(text, /Save the configuration: done/);
+    assert.doesNotMatch(text, /Payments|payments|GITHUB|ghp|hooks\.slack|\/Users|\/home/);
+    await s.page.locator('#clear-log').click();
+    await s.page.locator('[data-log]').first().waitFor({ state: 'detached' });
+    assert.equal(await s.page.locator('#log').evaluate((e) => e === document.activeElement), true, 'focus went to the title of the list');
   });
 
   test('invented data is marked as a demo, and a decision as not enforced', async () => {

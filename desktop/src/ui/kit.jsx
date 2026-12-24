@@ -26,10 +26,10 @@ export function Heading({ children, level, id, focusable }) {
 }
 
 /** A part of a page, named by its own heading. */
-export function Section({ children, id, title, level = 2 }) {
+export function Section({ children, id, title, level = 2, focusable }) {
   return (
     <View role="region" aria-labelledby={id} style={styles.stack}>
-      <Heading level={level} id={id}>{title}</Heading>
+      <Heading level={level} id={id} focusable={focusable}>{title}</Heading>
       {children}
     </View>
   );

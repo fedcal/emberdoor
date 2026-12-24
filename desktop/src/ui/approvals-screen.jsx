@@ -1,5 +1,5 @@
 import { hostOf, isEnforced } from '../core/approvals.mjs';
-import { valueAt } from '../core/session.mjs';
+import { repositoryAddress } from '../core/config.mjs';
 import { Badge, Button, Facts, Frame, Heading, List, Message, Row, Section, Table, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
 
@@ -27,7 +27,7 @@ function OnPlatform({ item, names, demo }) {
   const { t, session, state } = useInterface();
   const platform = item.enforcedBy;
   const host = hostOf(item.page);
-  const repository = hostOf(valueAt(state.draft, 'tools.repository.url'));
+  const repository = hostOf(repositoryAddress(state.draft));
   return (
     <>
       <Words>{t('approvals.onPlatform', { platform })}</Words>

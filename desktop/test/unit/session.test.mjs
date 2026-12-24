@@ -7,7 +7,7 @@ import { createSession, replaceAt, valueAt } from '../../src/core/session.mjs';
 function setup(answers = {}) {
   const asked = [];
   const defaults = {
-    'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': [], 'guides.read': null, 'about.read': null, 'contributors.read': null, 'cycle.read': { promotions: [] },
+    'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': [], 'guides.read': null, 'about.read': null, 'contributors.read': null, 'log.read': [], 'cycle.read': { promotions: [] },
     'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'new', config: emptyConfig() }, 'project.inspect': { claude: { state: 'absent' } },
   };
   const session = createSession(async (command, input) => {
@@ -103,4 +103,27 @@ test('a decision is read back from the cycle, never assumed', async () => {
   await session.askFor('promo-4', 'approve');
   assert.deepEqual(asked, ['cycle.ask', 'cycle.read']);
   assert.deepEqual([state().status.key, state().focus.id], ['approvals.refused.blocked', 'title-promo-4']);
+});
+
+test('an item is added, moved and removed, and the reader goes with it', async () => {
+  const { session, state } = setup();
+  await session.start();
+  await session.chooseProject();
+  const names = () => state().draft.environments.map((e) => e.name);
+  session.addItem('environments');
+  assert.equal(state().focus.id, 'environments.3.name');
+  session.setField('environments.3.name', 'pre-production');
+  session.moveEarlier('environments', 3);
+  assert.deepEqual([names(), state().focus.id], [['development', 'acceptance', 'pre-production', 'production'], 'environments.2.name']);
+  session.removeItem('environments', 0);
+  assert.deepEqual([names(), state().focus.id, state().status.key], [['acceptance', 'pre-production', 'production'], 'environments', 'config.environments.removed']);
+});
+
+test('the log is read when its page is shown, the last first, and read again once deleted', async () => {
+  let kept = [{ operation: 'a' }, { operation: 'b' }];
+  const { session, state } = setup({ 'log.read': () => kept, 'log.clear': () => { kept = []; } });
+  await session.show('about');
+  assert.deepEqual(state().log.map((e) => e.operation), ['b', 'a']);
+  await session.clearLog();
+  assert.deepEqual([state().log, state().status.key, state().focus.id], [[], 'log.cleared', 'log']);
 });
