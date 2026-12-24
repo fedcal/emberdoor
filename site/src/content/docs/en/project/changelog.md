@@ -31,6 +31,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   response or a fixed `temperature`, and say when earlier turns must not be rewritten. Shipped without
   an eval comparison: the repository has no eval for these texts.
 
+### Added
+
+- `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It exits 2 when no test ran
+  or any was skipped, where Node's own runner reports success.
+
 ### Fixed
 
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
