@@ -123,6 +123,30 @@ describe('REQ-ADOPT-001: every file is accounted for once', () => {
     assert.ok(!fs.existsSync(proof));
   });
 
+  test('a git setting that names another work tree neither hides a file nor brings one in', () => {
+    const other = materialise(tmpDir('inventory-other-'), { 'foreign.md': 'x' });
+    const root = repository({ 'src/a.js': '1\n', '.gitignore': 'out/\n', 'out/x': '1' });
+    fs.writeFileSync(path.join(root, 'untracked.md'), 'x');
+    git(root, 'config', 'core.worktree', other);
+    const r = run(root, 'build');
+    assert.equal(r.code, 0, r.err);
+    assert.deepEqual(stored(root).entries.map((e) => `${e.path} ${e.state}`), ['.foundry/config.json scanned', '.gitignore scanned', 'src/a.js scanned', 'untracked.md scanned']);
+    assert.deepEqual(stored(root).ignored.filter((p) => !p.startsWith('.foundry/')), ['out/']);
+  });
+
+  test('a project in a folder of a repository, and one in a linked work tree, list their own files', () => {
+    const root = repository({ 'top.md': 'x\n', 'app/.foundry/config.json': {}, 'app/a.md': 'a\n' });
+    const app = path.join(root, 'app');
+    fs.writeFileSync(path.join(app, 'new.md'), 'x');
+    assert.equal(run(app, 'build').code, 0);
+    assert.deepEqual(stored(app).entries.map((e) => e.path), ['.foundry/config.json', 'a.md', 'new.md']);
+    const linked = path.join(tmpDir('inventory-linked-'), 'tree');
+    git(root, 'worktree', 'add', '-q', linked);
+    fs.writeFileSync(path.join(linked, 'only-here.md'), 'x');
+    assert.equal(run(linked, 'build').code, 0);
+    assert.deepEqual(stored(linked).entries.map((e) => e.path), ['.foundry/config.json', 'app/.foundry/config.json', 'app/a.md', 'only-here.md', 'top.md']);
+  });
+
   test('a project that was never initialised is told so, and nothing is created', () => {
     const root = materialise(tmpDir('inventory-raw-'), { 'a.md': 'a\n' });
     assert.equal(run(root, 'build').code, 2);
