@@ -149,3 +149,24 @@ test('with nothing said otherwise, the organisation’s file is the system’s o
   assert.equal(organisationFile('win32', { ProgramData: 'D:\\Data' }), `D:\\Data\\${APP.name}\\policy.json`);
   assert.match(text('src/main/updates.mjs'), /organisationForbids\(organisationPath \?\? organisationFile\(process\.platform, process\.env\)\)/);
 });
+
+/** The addresses installed copies will keep: a repository renamed and not followed here would cut them off. */
+function addressesOf(repository) {
+  const [owner, name] = repository.split('/');
+  return {
+    feedBase: `https://${owner.toLowerCase()}.github.io/${name}/desktop/`,
+    downloadBase: `https://github.com/${owner}/${name}/releases/download/`,
+    page: `https://github.com/${owner}/${name}/releases?q=desktop-v`,
+  };
+}
+
+test('the updater’s addresses are those of this repository', () => {
+  const config = JSON.parse(text('src/data/update.json'));
+  const declared = new URL(JSON.parse(text('../plugins/foundry-core/.claude-plugin/plugin.json')).repository).pathname.slice(1);
+  // In CI GitHub says where this runs, which a rename changes before any file does.
+  for (const repository of [declared, process.env.GITHUB_REPOSITORY].filter(Boolean)) {
+    const { feedBase, downloadBase, page } = config;
+    assert.deepEqual({ feedBase, downloadBase, page }, addressesOf(repository), repository);
+    assert.ok(config.hosts.includes(new URL(feedBase).hostname));
+  }
+});
