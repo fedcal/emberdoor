@@ -92,8 +92,8 @@ test('the predicates follow the party the text binds', () => {
 });
 
 test('limits that a reader needs while collecting evidence stand in the steps', () => {
-  assert.match(hints('na-state-privacy-patchwork'), /Connecticut.*since 1 July 2026.*sensitive data of consumers \(residents of the state.*only to complete a payment.*§ 42-517/);
-  assert.match(hints('ca-accessibility'), /5 December 2027.*staff training there and in private entities with 100 or more employees; 5 December 2028.*accessibility statement of those private entities; broadcasting, telecommunications and transport providers are outside/);
+  assert.match(hints('na-state-privacy-patchwork'), /Connecticut.*since 1 July 2026.*sensitive data of consumers \(residents of the state, except people whose dealings.*only in a job or business role\).*only to complete a payment.*for sale in trade or commerce.*§ 42-517/);
+  assert.match(hints('ca-accessibility'), /5 December 2027.*averaging 100 or more employees, for training the employees who develop, maintain or procure ICT; 5 December 2028.*public mobile apps launched and public documents made available from then on.*averaging 500 or more.*accessibility statement of those private entities, if they have a duty under these rules; band councils and some bodies acting for them are exempt until 31 December 2033; broadcasting, telecommunications and transport providers are outside/);
   assert.match(hints('jp-appi-third-party-and-transfers'), /for a recipient abroad.*Art\. 28\(1\)/);
   for (const id of ['in-dpdp-fiduciary-duties', 'in-dpdp-children']) assert.match(control(id).instrument, /S\.O\. 5458\(E\) of 5 October 2026/, id);
 });

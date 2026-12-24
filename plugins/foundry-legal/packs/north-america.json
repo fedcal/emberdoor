@@ -106,7 +106,7 @@
       {
         "instrument": "Connecticut General Statutes § 42-515 to 42-526",
         "url": "https://www.cga.ct.gov/2026/sup/chap_743jj.htm",
-        "note": "Read by software for na-state-privacy-patchwork: the 2026 supplement, with the scope of § 42-516 in force since 1 July 2026.",
+        "note": "Read by software for na-state-privacy-patchwork: the 2026 supplement, with the scope of § 42-516 in force since 1 July 2026. Public Act 26-64 (https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00064-R00SB-00004-PA.pdf), in force since 1 October 2026, changes § 42-515, 42-518(a), 42-520(a), 42-521(a) and 42-524(a); that page does not show it and this control does not cover it yet.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -184,13 +184,13 @@
       {
         "instrument": "Accessible Canada Regulations, SOR/2021-241",
         "url": "https://gazette.gc.ca/rp-pr/p2/2021/2021-12-22/html/sor-dors241-eng.html",
-        "note": "Read by software for ca-accessibility: section 3, as published in the Gazette.",
+        "note": "Read by software for ca-accessibility: sections 2 and 3, as published in the Gazette.",
         "checkedOn": "2026-12-24"
       },
       {
         "instrument": "Regulations amending the Accessible Canada Regulations, SOR/2025-255",
         "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors255-eng.html",
-        "note": "Read by software for ca-accessibility: digital requirements by reference to CAN/ASC - EN 301 549, staff training (s. 19.8), and section 18 on coming into force.",
+        "note": "Read by software for ca-accessibility: digital requirements by reference to CAN/ASC - EN 301 549, staff training (s. 19.8), the exemption of bands (section 2), and section 18 on coming into force.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -301,7 +301,7 @@
       "evidenceHints": [
         "doc: which state laws the organisation has determined apply, on what threshold analysis and with which exemptions",
         "code: whether the rights implementation includes an appeal path where the state requires one",
-        "doc: for Connecticut, the scope in force since 1 July 2026, which also covers anyone who processes sensitive data of consumers (residents of the state, outside a job or business context), other than only to complete a payment, or offers their personal data for sale, whatever the number of people and subject to the exemptions of § 42-517",
+        "doc: for Connecticut, the scope in force since 1 July 2026, which also covers anyone who processes sensitive data of consumers (residents of the state, except people whose dealings with the organisation are only in a job or business role), other than only to complete a payment, or offers their personal data for sale in trade or commerce, whatever the number of people and subject to the exemptions of § 42-517",
         "code: for Utah, a notice and an opt-out before sensitive data is processed",
         "doc: data protection assessments for targeted advertising, sale, profiling and sensitive data",
         "ask: have the Oregon text, which was not opened, and the Colorado text, of which only the bill summary was read, been checked"
@@ -744,7 +744,7 @@
       },
       "evidenceHints": [
         "doc: the published accessibility plan and feedback process, where the entity is federally regulated; private entities averaging fewer than 10 employees are exempt",
-        "ask: which federal date applies — 5 December 2027 for the accessibility statement of the federal public sector and its web pages created or updated from then on, and for staff training there and in private entities with 100 or more employees; 5 December 2028 for web pages created or updated from then on by private entities with 100 or more employees, for new mobile apps and documents of the federal public sector and of private entities with 500 or more, and for the accessibility statement of those private entities; broadcasting, telecommunications and transport providers are outside the rules on public web pages, apps and documents, and some transport providers also outside those on staff web pages and training",
+        "ask: which federal date applies — 5 December 2027 for the accessibility statement of federal public sector entities with a duty under these rules and for their web pages created or updated from then on, and, there and in private entities averaging 100 or more employees, for training the employees who develop, maintain or procure ICT; 5 December 2028 for web pages created or updated from then on by private entities averaging 100 or more employees, for public mobile apps launched and public documents made available from then on by the federal public sector and by private entities averaging 500 or more, and for the accessibility statement of those private entities, if they have a duty under these rules; band councils and some bodies acting for them are exempt until 31 December 2033; broadcasting, telecommunications and transport providers are outside the rules on public web pages, apps and documents, and some transport providers also outside those on staff web pages and training",
         "cmd: audit result against the WCAG level referenced by the applicable provincial regime",
         "doc: whether the organisation meets the employee-count or sector trigger in the applicable province",
         "ask: has the consolidated federal text been checked; it was not opened, only the two Gazette publications were"
