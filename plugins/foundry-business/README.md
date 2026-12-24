@@ -80,9 +80,9 @@ Declared input → output: `docs/adr + parked items -> measured outcomes and dis
 <!-- gen:hooks:start -->
 | Event | Matcher | Script | What it does |
 |---|---|---|---|
-| `PostToolUse` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUse` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUse` | `mcp__.*` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
-| `PostToolUseFailure` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUseFailure` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUseFailure` | `mcp__.*` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PreSkillShellCommand` | `Bash\|PowerShell` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 <!-- gen:hooks:end -->
@@ -96,7 +96,7 @@ foundry-business has no configuration file of its own. It reads `business.action
 ## Limits
 
 - The hook reads the command text, not its effect. `./deploy.sh` is routine until you add it to `business.actionClasses`.
-- The ledger under `.foundry/audit/` is not gitignored by `foundry init`, so it is committed unless you ignore it. Redaction is best-effort.
+- The ledger under `.foundry/audit/` is not gitignored by `foundry init`, so it is committed unless you ignore it. Credentials are masked in the usual shapes; a value with nothing beside it that says what it is stays. Rows written by earlier versions may hold one: the [plugin page](https://fedcal.github.io/foundry/en/plugins/business/#credentials-in-the-ledger) says how to check.
 - `evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right.
 
 ## Documentation

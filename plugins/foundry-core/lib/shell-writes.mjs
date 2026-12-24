@@ -21,6 +21,9 @@
  *  - nested shell: the string of `sh -c '…'` and a heredoc or here-string a shell reads as its
  *    script are judged as commands of their own, MAX_DEPTH deep.
  *
+ * A target with a variable in it is judged as typed and with every value the command gives the variable
+ * (lib/shell-values.mjs).
+ *
  * What cannot be read is not guessed silently. A target that is only a substitution (`> "$OUT"`)
  * names no path: nothing is matched, but inline content written to it is still scanned. A
  * target with a leading variable directory, or after a `cd` that cannot be followed, is judged
@@ -47,7 +50,12 @@ import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './switchboard-write.mjs';
-import { writeNames, secretExempt, findSecret, protectedGlob } from './write-rules.mjs';
+import { writeNames, secretExempt, secretIn, protectedGlob } from './write-rules.mjs';
+import { everyCommand } from './run-options.mjs';
+import { shellReadings } from './shell-comments.mjs';
+import { STATE_DIRS } from './names.mjs';
+import { secondFolder } from './state-folder-rules.mjs';
+import { filledIn, valuesOf, withValues } from './shell-values.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -56,17 +64,22 @@ const PASSTHROUGH = new Set(['', 'cat', 'tee', 'dd', 'sponge']);
 const PWSH_CONTENT = new Set(['set-content', 'sc', 'add-content', 'ac', 'out-file', 'new-item', 'ni', 'tee-object',
   'echo', 'write-output', 'write', 'write-host']);
 const NOT_FILES = new Set(['mkdir', 'rmdir', 'md']);
+const MAKES_FOLDERS = new Set(['mkdir', 'md']);
+const DELETES = new Set(['rm', 'unlink', 'remove-item', 'ri', 'del', 'erase', 'rd']);
 const GIT_PATH_WRITERS = new Set(['checkout', 'restore', 'rm', 'mv', 'apply']);
 const DEVICE = /^(?:\/dev\/|(?:nul|con|\$null)$)/i;
 const GLOB_CHARS = /[*?[]/;
 // A private-use character marks where a heredoc body was lifted out; it is removed from the
 // command first, so a marker can only be one this module wrote.
 const MARK = '\uE000';
+const MARKED = new RegExp(`<<${MARK}\\d+`, 'g');
 const HEREDOC_WORD = new RegExp(`^<<${MARK}(\\d+)$`);
 const HEREDOC_OPEN = /^<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([^\s;&|<>()'"`]+))/;
 const HEREDOC_LOOKAHEAD = 256;
 const MAX_DEPTH = 3;
 const MAX_TARGETS = 64;
+// Names made from the values of variables, counted apart: several values make several names.
+const MAX_FILLED_TARGETS = 256;
 const MAX_GLOB_DIRS = 256;
 const MAX_GLOB_RESULTS = 1024;
 
@@ -240,10 +253,13 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
     contents.push(...stdin);
   }
   const skip = new Set(scriptArgs);
+  const everywhere = (t) => [state.cwd, ...state.places].map((c) => [t, c]);
   const targets = fileTargets(seg, state)
     .filter(([t]) => t && !skip.has(t))
-    .map(([t, cwd]) => [t, cwd === undefined ? state.cwd : cwd]);
-  return { targets, contents, scripts };
+    .flatMap(([t, cwd]) => [[t, cwd, false], ...filledIn(t, state.values).map((name) => [name, cwd, true])])
+    .flatMap(([t, cwd, filled]) => (cwd === undefined ? everywhere(t).map(([x, c]) => [x, c, filled]) : [[t, cwd, filled]]));
+  const folders = MAKES_FOLDERS.has(name) ? operands.flatMap(everywhere) : [];
+  return { targets, contents, scripts, created: DELETES.has(name) ? folders : [...targets, ...folders] };
 }
 
 /* ------------------------------------------------------------------ one command */
@@ -253,10 +269,10 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
  * and the inline content they are fed. A redirection with no command (`{ …; } > f`, `( … ) > f`)
  * is fed everything the command has produced so far.
  */
-function collect(cmd, cwd, dialect, depth, out, reading) {
+function collect(cmd, cwd, dialect, depth, out, reading, values = new Map()) {
   const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
   const { segments, meta } = tokenize(text, reading);
-  const state = { cwd, cdMentionedFoundry: false, real: new Map(), mentionsSwitchboard: false };
+  const state = { cwd, cdMentionedFoundry: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [], values: withValues(values, valuesOf(segments, meta)) };
   const subshells = [];
   const produced = [];
   let group = null;
@@ -267,17 +283,40 @@ function collect(cmd, cwd, dialect, depth, out, reading) {
     }
     if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [] }; out.groups.push(group); }
     const seg = parse(ws);
-    if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
+    if (i && meta[i - 1].end !== '&&') state.places = state.waiting;
+    if (CD.has(seg.name)) {
+      const before = state.cwd;
+      changeDirectory(seg.operands[0], state);
+      state.waiting = placesAfter(state, before);
+      state.places = [];
+    }
     const piece = readSegment(ws, seg, { meta: meta[i], bodies, dialect, state });
     group.targets.push(...piece.targets);
     group.contents.push(...piece.contents);
+    out.created.push(...piece.created);
     produced.push(...piece.contents);
     if (!seg.name && piece.targets.length) group.contents.push(...produced);
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
-      else collect(script, state.cwd, dialect, depth + 1, out, reading);
+      else collect(script, state.cwd, dialect, depth + 1, out, reading, state.values);
     }
   });
+}
+
+/** What the tokenizer does not split off: a command inside "…", one an option starts, the words after a `$(…)`. */
+function hiddenCommands(cmd, pwsh) {
+  const text = liftHeredocs(cmd.replaceAll(MARK, ' ')).text.replace(MARKED, ' ');
+  return everyCommand(text, { pwsh, quotedOnly: true }).filter((t) => t !== text);
+}
+
+/**
+ * A folder that is not there: the `cd` fails and the shell stays where it was, so both places count. Not for what
+ * follows with `&&`, which then does not run: `mkdir a && cd a && …`.
+ */
+const MAX_PLACES = 8;
+function placesAfter(state, before) {
+  const places = [...new Set([...state.places, ...state.waiting, before])];
+  return state.cwd === null || isDirectory('.', state.cwd) ? [] : places.slice(0, MAX_PLACES);
 }
 
 /* ------------------------------------------------------------------ resolution */
@@ -381,6 +420,23 @@ function resolveTarget(word, cwd, ctx) {
 
 /* ------------------------------------------------------------------ judgement */
 
+const NAMES_STATE = new RegExp(STATE_DIRS.map((d) => d.replace('.', '\\.')).join('|'), 'i');
+
+/**
+ * The second state folder a command would create (lib/state-folder-rules.mjs), or null. Only where
+ * the command says so plainly: a path under a variable or after a `cd` that cannot be followed is
+ * left alone, because the folder may belong to another project, and nothing is loosened by it.
+ */
+function secondFolderOf(created, where) {
+  const ctx = { ...where, budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
+  for (const [word, dir] of created) {
+    if (dir === null || !NAMES_STATE.test(word) || withSubst(clean(word)).includes(SUBST)) continue;
+    const hit = (resolveTarget(word, dir, ctx)?.files ?? []).map(secondFolder).find(Boolean);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 /**
  * Judge every write `cmd` makes by the rules of lib/write-rules.mjs.
  *
@@ -390,27 +446,46 @@ function resolveTarget(word, cwd, ctx) {
  *        working directory
  * @returns {{ secret: { detector: object, rel: string|null }|null,
  *             protected: { rel: string, realRel: string|null, hit: string }|null,
- *             unchecked: boolean }}
+ *             second: { own: string, other: string }|null, unchecked: boolean }}
  *          `secret`: inline content written to a non-exempt file trips a detector (the scan runs
  *          only when `secretScan` is on). `protected`: a target matches a protected glob.
+ *          `second`: the command would create a state folder beside the one the project has.
  *          `unchecked`: something was too wide or too deep to read; the gate asks.
  */
 export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash' }) {
-  const found = { groups: [], overflow: false };
+  const found = { groups: [], created: [], overflow: false };
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
-  for (const reading of quoteReadings(cmd)) collect(String(cmd), cwd ? toPosix(cwd) : '', dialect, 0, found, reading);
+  const typed = String(cmd);
+  // And every text the shell may read in it (lib/shell-comments.mjs): where a backslash joins two lines, `<\`
+  // and `<<` are a here-string, and the lines below it commands.
+  const pwsh = dialect === 'powershell';
+  const readings = shellReadings(typed, { pwsh });
+  const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
+  const values = valuesOf(whole.segments, whole.meta);
+  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading, values);
   const ctx = { dialect, fallback: toPosix(policy.root), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
-  const verdict = { secret: null, protected: null, unchecked: found.overflow };
+  const filledCtx = { ...ctx, budget: { targets: MAX_FILLED_TARGETS, dirs: MAX_GLOB_DIRS } };
+  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx) };
+  const judged = new Set();
+  const known = new Map();
   for (const group of found.groups) {
-    const resolved = group.targets.map(([word, dir]) => resolveTarget(word, dir, ctx)).filter(Boolean);
+    const key = JSON.stringify([group.targets, group.contents]);
+    if (judged.has(key)) continue;
+    judged.add(key);
+    // One word is met many times and in several texts: it is judged once, and counts once against the budget.
+    const resolved = [...new Set(group.targets.map((target) => JSON.stringify(target)))].map((name) => {
+      const [word, from, filled] = JSON.parse(name);
+      if (!known.has(name)) known.set(name, resolveTarget(word, from, filled ? filledCtx : ctx));
+      return known.get(name);
+    }).filter(Boolean);
     if (!resolved.length) continue;
     const named = resolved.flatMap((r) => r.files.map((file) => writeNames({ policy, stateRoot, cwd: stateRoot, file })));
     const opaque = resolved.some((r) => r.unknown || r.overflow);
     verdict.unchecked ||= resolved.some((r) => r.overflow);
     // The exemptions hold only when every target of the pipeline is provably exempt.
-    if (!verdict.secret && policy.cfg.secretScan && group.contents.length && (opaque || !named.every(secretExempt))) {
-      const detector = findSecret(group.contents.join('\n'));
+    if (!verdict.secret && group.contents.length && (opaque || !named.every(secretExempt))) {
+      const detector = secretIn(policy.cfg, group.contents.join('\n'));
       if (detector) verdict.secret = { detector, rel: named[0]?.rel ?? null };
     }
     for (const n of verdict.protected ? [] : named) {

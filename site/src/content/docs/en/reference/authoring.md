@@ -26,89 +26,89 @@ The script has 62 error checks and 15 warning checks. Line numbers refer to `scr
 
 | Line | Severity | Message |
 |---|---|---|
-| 78 | error | missing or unparseable |
-| 81 | error | missing required field "${field}" |
-| 93 | error | metadata.pluginRoot "${declaredRoot}" must be a relative path inside the marketplace (e.g. "./plugins") |
-| 96 | error | plugin entry needs name and source |
-| 104 | error | plugin "${entry.name}": bare source name "${entry.source}" requires metadata.pluginRoot. Use a "./relative/path" source, or set metadata.pluginRoot... |
-| 106 | error | plugin "${entry.name}": source "${entry.source}" does not resolve (${rel(dir)}) |
-| 108 | error | plugin "${entry.name}": ${rel(dir)} has no .claude-plugin/plugin.json |
-| 176 | error | agent: "${ref}" is a bare name; a plugin agent is registered as "<plugin>:<agent>" and a bare name resolves elsewhere or not at all |
-| 179 | error | agent: "${ref}" does not match any agent shipped by this marketplace |
-| 184 | error | names the MCP tool prefix "mcp__foundry__", which does not exist; a plugin server is addressed as "mcp__plugin_foundry-core_foundry__<tool>" |
-| 222 | error | body calls "${tool}" but "${field}" is an explicit allowlist that does not admit it (omit "${field}" to inherit every tool, or add "${tool}") |
-| 250 | error | missing or unparseable plugin.json |
-| 253 | error | name "${manifest.name}" does not match directory "${name}" |
-| 255 | error | missing "${field}" |
-| 257 | error | license must be Apache-2.0, found "${manifest.license}" |
-| 261 | error | every vertical plugin must declare a dependency on foundry-core |
-| 264 | error | plugin exists on disk but is not listed in marketplace.json |
-| 312 | error | contains a raw NUL byte at offset ${nul} — write it as the escape \\x00 so the file stays text to git, grep and file(1) |
-| 330 | error | no YAML frontmatter |
-| 331 | error | missing required frontmatter field "name" |
-| 333 | error | name "${data.name}" must be lowercase letters, digits and hyphens |
-| 334 | error | name "${data.name}" does not match filename |
-| 336 | error | missing required frontmatter field "description" |
-| 337 | warning | description is very short; it is the routing key Claude uses to pick this agent |
-| 339 | error | missing "model" — every Foundry agent declares its model (AUTHORING.md §2) |
-| 340 | error | missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2) |
-| 344 | error | no access to ${lostWeb.join(' and ')}: every agent can research and cite (AUTHORING.md §1.3); add to "tools" or drop from "disallowedTools" |
-| 351 | error | isolation "${data.isolation}" is not one of ${ISOLATIONS.join(', ')} |
-| 357 | error | color "${data.color}" is not a subagent colour; Claude Code silently drops anything outside ${COLORS.join(', ')} |
-| 364 | error | "${dead}" is ignored for plugin agents and makes the loader warn on every load; remove it (AUTHORING.md §1.3) |
-| 368 | error | missing "## Input contract" section (AUTHORING.md §4) |
-| 369 | error | missing "## Output contract" section (AUTHORING.md §4) |
-| 372 | warning | does not state what it deliberately does NOT cover (AUTHORING.md §5) |
-| 374 | warning | body is thin — likely generic filler rather than a specific agent |
-| 391 | error | skill directory has no SKILL.md |
-| 396 | error | no YAML frontmatter |
-| 397 | error | missing "name" |
-| 398 | error | name "${data.name}" does not match directory "${entry.name}" |
-| 399 | error | missing "description" — it is how Claude decides to invoke the skill |
-| 401 | warning | description says what the skill does but not WHEN to use it |
-| 409 | error | ${lines} lines exceeds the ${SKILL_MAX_LINES}-line limit; move depth into references/ |
-| 410 | warning | body is thin — likely filler |
-| 415 | error | line ${line}: ${token} is replaced by a skill argument; write \\${token}, or $(${token.slice(1)}) in awk, or $ARGUMENTS[${token.slice(1)}] if an ar... |
-| 447 | error | references "${ref}", which exists neither in the skill nor at the plugin root |
-| 465 | error | unparseable hooks.json |
-| 469 | error | "${event}" is not a Claude Code hook event |
-| 474 | error | ${event}: command hooks must use exec form (command + args) for cross-platform safety |
-| 488 | warning | SessionEnd timeout ${hook.timeout}s exceeds 60s; a plugin-declared timeout never raises the shared SessionEnd budget (1.5s unless CLAUDE_CODE_SESSI... |
-| 515 | warning | hook integrity: manifest changed in working tree — ${cmp.changed.length} pin(s) differ from HEAD (${cmp.changed.join(', ')}); a match against a reg... |
-| 517 | warning | hook integrity: manifest not committed at HEAD — nothing anchors it yet, so a match proves only that it was regenerated |
-| 519 | warning | hook integrity: the manifest at HEAD or in the working tree does not parse; cannot compare them |
-| 521 | warning | hook integrity: no git repository, so the manifest could not be compared with HEAD; a match is against the working-tree manifest only |
-| 542 | error | ${event}: hook script "${arg}" must be written as "\${CLAUDE_PLUGIN_ROOT}/..."; a bare or relative path resolves against the user's working directo... |
-| 546 | error | ${event}: hook script not found at ${rel(script)} |
-| 558 | error | workflow must begin with `export const meta = {` |
-| 559 | error | meta.name is required |
-| 560 | error | meta.description is required |
-| 562 | error | Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead |
-| 565 | error | workflow does not parse as the Workflow tool runs it (body of an async function): ${syntax} |
-| 577 | error | output style needs a "name" |
-| 578 | error | output style needs a "description" |
-| 589 | error | unparseable JSON |
-| 594 | error | missing "pack" header |
-| 596 | error | pack header missing "${field}" |
-| 598 | error | pack header must carry "lastReviewed" (null until a human confirms it) |
-| 599 | error | pack header must carry a "sources" array, even when empty |
-| 601 | error | pack header must state that law changes and controls must be confirmed against the current official text |
-| 604 | error | pack has no controls |
-| 608 | error | ${where}: control missing "${field}" |
-| 610 | warning | ${where}: no appliesWhen — the control will be assessed for every project |
-| 611 | warning | ${where}: no evidenceHints — the engine has nothing to look for |
-| 616 | warning | ${where}: cites a specific article, but the pack lists no official source. Add one to pack.sources, or set unverifiedCitation:true |
-| 627 | error | unparseable JSON |
-| 635 | warning | looks like it contains Italian; plugin assets must be English (AUTHORING.md §0) |
-| 657 | error | plugin config keys: ${p.message} |
-| 669 | error | foundry-core', 'data', 'models.json |
-| 672 | warning | foundry-core', 'data', 'models.json |
+| 79 | error | missing or unparseable |
+| 82 | error | missing required field "${field}" |
+| 94 | error | metadata.pluginRoot "${declaredRoot}" must be a relative path inside the marketplace (e.g. "./plugins") |
+| 97 | error | plugin entry needs name and source |
+| 105 | error | plugin "${entry.name}": bare source name "${entry.source}" requires metadata.pluginRoot. Use a "./relative/path" source, or set metadata.pluginRoot... |
+| 107 | error | plugin "${entry.name}": source "${entry.source}" does not resolve (${rel(dir)}) |
+| 109 | error | plugin "${entry.name}": ${rel(dir)} has no .claude-plugin/plugin.json |
+| 177 | error | agent: "${ref}" is a bare name; a plugin agent is registered as "<plugin>:<agent>" and a bare name resolves elsewhere or not at all |
+| 180 | error | agent: "${ref}" does not match any agent shipped by this marketplace |
+| 185 | error | names the MCP tool prefix "mcp__foundry__", which does not exist; a plugin server is addressed as "mcp__plugin_foundry-core_foundry__<tool>" |
+| 223 | error | body calls "${tool}" but "${field}" is an explicit allowlist that does not admit it (omit "${field}" to inherit every tool, or add "${tool}") |
+| 251 | error | missing or unparseable plugin.json |
+| 254 | error | name "${manifest.name}" does not match directory "${name}" |
+| 256 | error | missing "${field}" |
+| 258 | error | license must be Apache-2.0, found "${manifest.license}" |
+| 262 | error | every vertical plugin must declare a dependency on foundry-core |
+| 265 | error | plugin exists on disk but is not listed in marketplace.json |
+| 313 | error | contains a raw NUL byte at offset ${nul} — write it as the escape \\x00 so the file stays text to git, grep and file(1) |
+| 331 | error | no YAML frontmatter |
+| 332 | error | missing required frontmatter field "name" |
+| 334 | error | name "${data.name}" must be lowercase letters, digits and hyphens |
+| 335 | error | name "${data.name}" does not match filename |
+| 337 | error | missing required frontmatter field "description" |
+| 338 | warning | description is very short; it is the routing key Claude uses to pick this agent |
+| 340 | error | missing "model" — every Foundry agent declares its model (AUTHORING.md §2) |
+| 341 | error | missing "effort" — every Foundry agent declares its effort (AUTHORING.md §2) |
+| 345 | error | no access to ${lostWeb.join(' and ')}: every agent can research and cite (AUTHORING.md §1.3); add to "tools" or drop from "disallowedTools" |
+| 352 | error | isolation "${data.isolation}" is not one of ${ISOLATIONS.join(', ')} |
+| 358 | error | color "${data.color}" is not a subagent colour; Claude Code silently drops anything outside ${COLORS.join(', ')} |
+| 365 | error | "${dead}" is ignored for plugin agents and makes the loader warn on every load; remove it (AUTHORING.md §1.3) |
+| 369 | error | missing "## Input contract" section (AUTHORING.md §4) |
+| 370 | error | missing "## Output contract" section (AUTHORING.md §4) |
+| 373 | warning | does not state what it deliberately does NOT cover (AUTHORING.md §5) |
+| 375 | warning | body is thin — likely generic filler rather than a specific agent |
+| 392 | error | skill directory has no SKILL.md |
+| 397 | error | no YAML frontmatter |
+| 398 | error | missing "name" |
+| 399 | error | name "${data.name}" does not match directory "${entry.name}" |
+| 400 | error | missing "description" — it is how Claude decides to invoke the skill |
+| 402 | warning | description says what the skill does but not WHEN to use it |
+| 410 | error | ${lines} lines exceeds the ${SKILL_MAX_LINES}-line limit; move depth into references/ |
+| 411 | warning | body is thin — likely filler |
+| 416 | error | line ${line}: ${token} is replaced by a skill argument; write \\${token}, or $(${token.slice(1)}) in awk, or $ARGUMENTS[${token.slice(1)}] if an ar... |
+| 448 | error | references "${ref}", which exists neither in the skill nor at the plugin root |
+| 466 | error | unparseable hooks.json |
+| 470 | error | "${event}" is not a Claude Code hook event |
+| 475 | error | ${event}: command hooks must use exec form (command + args) for cross-platform safety |
+| 489 | warning | SessionEnd timeout ${hook.timeout}s exceeds 60s; a plugin-declared timeout never raises the shared SessionEnd budget (1.5s unless CLAUDE_CODE_SESSI... |
+| 516 | warning | hook integrity: manifest changed in working tree — ${cmp.changed.length} pin(s) differ from HEAD (${cmp.changed.join(', ')}); a match against a reg... |
+| 518 | warning | hook integrity: manifest not committed at HEAD — nothing anchors it yet, so a match proves only that it was regenerated |
+| 520 | warning | hook integrity: the manifest at HEAD or in the working tree does not parse; cannot compare them |
+| 522 | warning | hook integrity: no git repository, so the manifest could not be compared with HEAD; a match is against the working-tree manifest only |
+| 543 | error | ${event}: hook script "${arg}" must be written as "\${CLAUDE_PLUGIN_ROOT}/..."; a bare or relative path resolves against the user's working directo... |
+| 547 | error | ${event}: hook script not found at ${rel(script)} |
+| 559 | error | workflow must begin with `export const meta = {` |
+| 560 | error | meta.name is required |
+| 561 | error | meta.description is required |
+| 563 | error | Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead |
+| 566 | error | workflow does not parse as the Workflow tool runs it (body of an async function): ${syntax} |
+| 578 | error | output style needs a "name" |
+| 579 | error | output style needs a "description" |
+| 590 | error | unparseable JSON |
+| 595 | error | missing "pack" header |
+| 597 | error | pack header missing "${field}" |
+| 599 | error | pack header must carry "lastReviewed" (null until a human confirms it) |
+| 600 | error | pack header must carry a "sources" array, even when empty |
+| 602 | error | pack header must state that law changes and controls must be confirmed against the current official text |
+| 605 | error | pack has no controls |
+| 609 | error | ${where}: control missing "${field}" |
+| 611 | warning | ${where}: no appliesWhen — the control will be assessed for every project |
+| 612 | warning | ${where}: no evidenceHints — the engine has nothing to look for |
+| 617 | warning | ${where}: cites a specific article, but the pack lists no official source. Add one to pack.sources, or set unverifiedCitation:true |
+| 628 | error | unparseable JSON |
+| 636 | warning | looks like it contains Italian; plugin assets must be English (AUTHORING.md §0) |
+| 658 | error | plugin config keys: ${p.message} |
+| 670 | error | foundry-core', 'data', 'models.json |
+| 673 | warning | foundry-core', 'data', 'models.json |
 
 ## The contract
 
 
 **This file is normative.** Every agent, skill, hook, workflow and command in this repository
-MUST comply with it. It is the single source of truth that keeps thirteen plugins written by
+MUST comply with it. It is the single source of truth that keeps fourteen plugins written by
 different authors behaving like one system.
 
 Read this file if you write or change an asset: an agent, a skill, a hook, a workflow or a
@@ -812,7 +812,7 @@ Every agent declares, verbatim, in its body:
 Schemas live in `plugins/foundry-core/schemas/*.schema.json` (JSON Schema 2020-12) and are
 versioned by filename: `finding.v1`, `adr.v1`, `plan.v1`, `requirement.v1`, `risk.v1`,
 `estimate.v1`, `compliance-check.v1`, `review.v1`, `handoff.v1`, `handoff.v2`, `fact.v1`, `tracker-item.v1`,
-`check-result.v1`, `pack.v2`, `pack.v3`, `strike.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
+`check-result.v1`, `pack.v2`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
 by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the kernel loader (`lib/packs.mjs`).
 `pack.v3` is the same for a pack with no legal text, today a stack pack: its rules are in
 `plugins/foundry-dev/packs/STACK-PACK.md`.

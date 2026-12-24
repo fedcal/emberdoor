@@ -9,6 +9,69 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- **`foundry scan`** (M96, first slice): an offline, read-only scanner that reports what a coding-agent
+  configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
+  run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
+  or instruction-shaped content. `--path <dir>` reads a repository or plugin before it is installed.
+  Exit 0 says no known pattern was found, 1 is a finding at or above `--fail-on`, 2 could not measure. Rules are data
+  (`--list-rules`), accepted findings are owned, reasoned and expiring, and output comes as text, JSON
+  or SARIF 2.1.0. It runs nothing it reads and prints no credential or environment value.
+  Exit 0 says that no known pattern was found and nothing met was left unread, not that the tree is
+  safe. Every file and reference ends judged, not judged or not read, and the report counts them; what
+  was not read is named and exits 2, as does a target with no agent configuration. An acceptance is bound
+  to the content accepted; a credential only to one value in a test or example folder, for at most 90
+  days. The scanned project's decision files apply only when named.
+  On Windows mode bits do not say who may write or run a file: the report says once that file
+  permissions were not checked, and exits 2.
+  Limits: see the how-to and the Limits page. Not done in this slice (M96): the exit-code box awaits an
+  independent review, SARIF is not validated against a committed schema, the self-scan in CI is
+  non-blocking, nothing has run on Windows, and there is no `foundry doctor --security`.
+- The `audit-agent-surface` skill now runs the scanner and interprets its report.
+- A how-to page, "Scan your agent configuration", in English and Italian.
+- `foundry-dev`: the `check-rendered-page` skill. A built file or a URL is opened at phone, tablet and
+  desktop widths in a Chromium-family browser already on the machine, and hidden, covered or cut text,
+  broken images, script errors, failed requests and sideways scroll are named with their element. One
+  picture per width is saved and the skill writes what it sees apart from what was measured. Exit 0 clean,
+  1 findings, 2 not measured: also when the page was still loading or sent the browser to another address. Nothing is installed and no debugging port is opened. See the
+  [how-to](https://fedcal.github.io/foundry/en/how-to/check-a-page/).
+- `foundry-growth`: the `check-claim-sources` skill. A number offered as proof, a customer quotation, a
+  customer logo or a rating that `claims.json` does not cover is a finding with its place, in English and
+  Italian; each review needs a source of its own, and marked empty slots are listed for the owner. It does not verify that a claim is true.
+- **`/foundry-dev:design-direction`** settles what a site or page is for before any code: who it serves, the
+  one action, what only this business can say, what it must not look like, one memorable element. It asks only
+  for what the person has not said, in one message, and offers two concrete directions.
+  `check-direction.mjs` finds an empty answer, an answer made only of generic words (English and Italian; a
+  project can add a language), more than one action, and a record that no person approved. On an existing page
+  the skill first says how much must change, and `compare-words.mjs` shows that a refinement kept the words.
+- **`check-look.mjs`** lists four signs of a default generated look as advice. The rules are data with a reason,
+  sources, a date and an expiry. An expired rule is reported and not applied, a rule with no source or no
+  expiry fails the build, a project switches one off with a reason, and no sign changes the exit code.
+- **`/foundry-dev:design-typography`** and **`check-type.mjs`** set and measure type on any stack: at most two
+  families, visible steps between sizes, line length in characters, headings close to their own text, and
+  a licence row for each font sent to visitors. System fonts are a complete choice. The limits are house rules
+  that a project can change, and each run says what stays a matter of taste.
+- A how-to page, "Give a site a direction before the code", in English and Italian.
+- A tutorial for people who are not designers, "From 'I want a site' to a checked page", in English and
+  Italian. A test runs its example files and compares each output it prints.
+- A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
+  one list meant for both the site and the desktop app. `scripts/contributors.mjs` proposes additions from
+  GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the
+  README files credit [federicocalo.dev](https://federicocalo.dev) as the creator.
+- **Integration guides for GitHub, Jira Cloud, Slack, GitLab and Linear**, in English and Italian, from
+  one data file, `plugins/foundry-core/data/integrations.json`, which the documentation site and the
+  desktop app can both read. Each says what Foundry can and cannot do, permissions, steps, a check, how
+  to revoke, paid features, sources with the date read and what was not verified. A new page covers
+  adding Foundry to an existing project. No step was run against a real account. Teams, Azure DevOps and
+  the automatic delivery cycle are listed as not available.
+- **Roadmap revision 2o** (2026-12-24): milestones M152 to M174 for a delivery cycle run on the user's own
+  platforms, guides to connect them, a desktop application and a direction for type and look (§5.21 to
+  §5.23 of `ROADMAP.md`). Its inputs are ADR-0009, still `proposed`, the research in
+  `docs/research/delivery-system.md` and the requirements in `docs/requirements/delivery-cycle*.md`. No
+  plugin behaviour changes with it.
+- `foundry-workflow`, a new plugin (`incubating`, off by default): seven skills for shaping, planning,
+  test-first work, debugging, review and finishing a branch, and the `code-reviewer` agent. They are
+  advice: the plugin registers no hook (M93, first slice).
+- Contracts `design.v1`, `plan.v2`, `debug.v1` and `review.v2`. `plan.v1` and `review.v1` are unchanged.
 - **`foundry eol check|query|list`: is a version still supported, and until when?** It reads the versions a
   project declares and compares them with a table of 23 products, each with the vendor's own page, the day it
   was read and an expiry of 90 days. A range is judged by its lowest version; a Dart or Flutter constraint only
@@ -27,12 +90,110 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - A monthly workflow reads the vendors' pages again and proposes the new table on a branch, with an issue.
   It never writes to `main`, stops when a page no longer says what it said, and opens an issue when it fails. It
   has not run on GitHub yet.
+- **M100, gate telemetry and runtime cost.** Every `gate_*` event carries `session`, `agentType`,
+  `toolUseId`, `rulesetVersion` and `enforcement`. A new `PermissionDenied` hook records
+  `gate_decision denied` when the auto-mode classifier denies a call; the payload fixture is the
+  documentation example, not a live capture. Every hook times itself (`hook_timing`, on by default,
+  `hookTiming: false` switches it off).
+- **`foundry transcript stats | slice | diagnose`** and the `/foundry-core:diagnose-session` skill:
+  a cited diagnosis of one session, without its text (first failing call, last success, gate decisions, measured cost,
+  repeated calls, unverified claims), with the dimensions it could not measure listed apart.
+  `--out` writes a file only when `diagnose.export` is true.
+- **`foundry bench hooks | compare | noise`**: hook latency measured and published; there is no
+  latency budget and no CI gate on it.
+- **`foundry gates corpus`** and **`foundry gates report --labels`**: false-block rate of a benign
+  corpus with its Wilson interval, and gate precision from human labels.
+- `read-before-write` credits a file read in a sibling worktree, and an unread exact-span Edit is a
+  warning (`gate_warned`), not a question. An Edit with `replace_all`, or with an empty `old_string`, is
+  still a question.
+
+### Security
+
+- Security corrections: details in the advisory published after the release.
+
+Fixes from the independent review of M100, before release:
+
+- **Transcript commands printed credentials** (F1 and N1, critical). Redaction alone does not solve this:
+  two rounds of fixes still let through shapes nobody had listed. So the default changed.
+  `foundry transcript stats` and `diagnose` now print no text of the transcript: only `file:line`, names
+  from closed lists, error classes, exit codes, counts, times and token figures.
+- **Text prints only on request**, from `transcript slice` and the new `transcript diagnose --excerpts`,
+  under a warning (a field in `--json`). There the redactor takes the whole value after a credential
+  name. **It is not a guarantee**: of made-up credentials it had never been tested on, 7 of 52 still printed
+  when its author chose them and 10 of 24 when an independent reviewer did.
+- A second check withholds one excerpt, not the whole report (N4), and shares no code with the redactor.
+- **Redaction could hang** (F2, high): three patterns were cubic or quadratic on hostile text; a
+  32 KB transcript did not finish in 60 s. 64 KiB of adversarial input
+  now redacts and audits in under 500 ms. A pattern added later for command wrappers was exponential: a
+  command of 281 bytes hung `diagnose` (third review B1). Commands are now split into words, and a test
+  runs every pattern of `diagnose-facts.mjs` on hostile 64 KiB text with a time budget. The write gate's JWT check was quadratic too, 27 s on a 683 KiB
+  write (N3); it now reads the text once, with the same verdicts.
+- **`foundry-config-write` let through commands 0.3.4 blocks** (F3 and N2, high). An exemption for
+  inline code that only prints the configuration path was added in M100, narrowed once, and still let
+  through code that writes the file. It is removed: verdicts for inline code are those of 0.3.4, so
+  `python3 -c 'print(…)'` naming that path is blocked again. `foundry gates corpus` counts it as one
+  false block in 40 and exits 1.
+- Gate, session and timing events in the metrics log hold ids only (F4; a `memory_search` event still
+  stores its query): paths become a hash, an override reason its length and hash,
+  and a name (tool, agent, skill, session, wave, model) is stored whole or as `other`, never with
+  characters removed (B3), in foundry-core and in foundry-growth's `guard-claims`. An e-mail address, a
+  path or an encoded project folder in a name field becomes `other` (B4). A name holds up to 128 letters,
+  digits, `.`, `_`, `:` and `-`, with `/` and `@` only as `@scope/name`, so `team/reviewer` becomes `other`
+  too. A model may also be `anthropic/claude-…`, `claude-…@<date>` and end in `[1m]`; `vendor/model`
+  becomes `other`. A pattern cannot see an address or a folder already rewritten with those characters
+  (`anna.rossi`, `mcp__gmail_anna_example_com__send`): it is stored. A `session_end` reason outside the
+  documented list becomes `other` (N5). A FIFO or link in place of `events.jsonl`, or a link in place of the metrics directory (N6), is
+  skipped, never followed and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).
+- `diagnose` reports compactions, API errors and the largest prompt, and lists the context window as not
+  measured (F4 of the third review). With `--json --excerpts` the warning comes before any text (F5), and
+  `--out` creates a file only its owner can read (F6).
+- `bench compare` and `bench noise` exit 2 instead of reporting "no regression" or `NaN` when nothing
+  is comparable (F5); `bench hooks` and `gates corpus` exit 2 when a hook cannot load, and the corpus
+  runs a must-block control first (F6); `bench hooks --out` refuses an existing file unless `--force` is given, and always refuses a link (F12).
+- `gates report` and `diagnose` count `gate_warned` and `gate_decision` (`gates report --json` gains the
+  keys `warned` and `classifierDecisions`; its `version` stays 1), and `diagnose` says when it
+  shows part of a list (F8). `permission-denied` stores a fixed reason class and nothing for an
+  unreadable payload (F9). The recovery advice never says to
+  repeat a call that reads as refused or interrupted, or whose failure matches no known class (F10, N7,
+  B2). The refusal wordings were not checked against captured sessions; the skill says where each is from. `slice`
+  quotes its excerpts, removes bidi and zero-width characters, and no cut splits `[REDACTED]` (F11).
+  The label report rejects duplicate ids and prints no kappa from fewer than 10 pairs (F13).
+  Verification means a test, build, lint or check runner, not a command containing "test" (F14); a runner
+  behind `uv run`, `bundle exec`, `timeout` or a workspace flag counts, `--help` does not (N8).
 
 ### Changed
 
+- **`foundry doctor` and `foundry memory prune` only read.** They no longer create folders or rebuild the
+  memory index; doctor prints a note when the index is old, and `foundry memory index` rebuilds it.
+- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "If you used the earlier name" of the documentation says what keeps working.
+- **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
+  exist, both are read, the strictest value of each setting applies, and an override or an approval
+  counts only when both have it. Both folders are protected, and a write that would create the second
+  one is refused with the name of the right one (gate `second-state-folder`).
+- **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
+  command `migrate` previews what a project keeps under the earlier name; with `--apply` it
+  adds one equal rule per `deny` and `ask`, in the same file. `allow` rules are only printed, ready to
+  paste: nothing is allowed until a person adds it. Rules it cannot translate, rules in folders inside
+  the project, and hooks and agents that name an earlier tool are listed first, with file and line. The
+  memory folders of our agents are listed with both names and never copied.
+- The earlier command and variables work until 0.5.0.
+- **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
+  files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each
+  plugin and the number of commands.
+- **Contributing and releasing under the new GitHub protections**: `CONTRIBUTING.md`, the release runbook
+  and the site say that `main` takes pull requests, that release tags cannot be moved or deleted and that
+  workflows from outside contributors wait for approval.
 - `stack-versions.json` is now `resolverVersion` 2: it says how to find the version of 17 more products,
   points at the support table, and has `verifiedBy`, the CI run behind `verifiedOn`. Every earlier key is
   kept. Both fields are `null` until the first CI run is merged.
+- ROADMAP: M100's box "each blocking gate has a benign corpus" is unticked. The corpus covers the
+  guard-bash rules only, and `foundry gates corpus` now says so.
+- `apply-visual-style` answers a named effect only. "Something modern" now starts with `design-direction`.
+  `design-tokens`, `ux-review` and `ux-architect` name the new owners.
+- `design-direction`, `design-palette`, `design-typography`, `check-rendered-page` and `check-claim-sources` name
+  the step that comes next. The line length limit is written in `design-typography` only; `ux-review` gave
+  another figure.
+- `npm run refresh:tests` prints the name, the place and the error of each test that failed.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
@@ -49,6 +210,20 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- Documentation site: the header no longer cuts the title and the links at tablet width. Below 80rem the
+  links have a row of their own, and the home page menu closes when focus leaves it. The footer no
+  longer joins words and links. `site/scripts/check-header.mjs` pins the rules in the build (#308).
+- No instruction puts a credential on a command line: the Jira, Slack, Linear and session-cookie
+  `curl` calls read it on standard input, escaped, and stop before `curl` if the variable is missing
+  or the escaping fails; `psql` and `pg_dump` connect by service name; GitLab calls go through `glab`.
+  A test knows the forms an asset could use to pass one. `jira-setup` states the scopes of its write
+  calls and what about them is not verified (#305). Known limits: a value containing a line break is
+  sent wrong; the test has no case for a literal password inside a database address.
+- A Jira search that returns nothing is no longer read as an empty board: a wrong token can get `200`
+  and no issues. `sync-tracker` reads through a new script that first proves the token and the project,
+  and reports "could not read" otherwise.
+- The Jira instructions use `/rest/api/3/search/jql` with explicit fields and `nextPageToken`, never
+  report a truncated read as complete, and no longer say API tokens cannot be scoped (#301).
 - **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
   silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
   private repository can attest, and without it provenance is reported as NOT PROVEN; where no
@@ -61,6 +236,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
   is packed into one file with a digest, and `runtime-settings.md` shows settings read at start,
   what a browser must never get, and a step that refuses in production a build acceptance is not
   running. That step is shown, not run by any template, so #316 stays open. Never run on GitHub.
+- **The refusal of `foundry-config-write` says what to do instead** (#272). It also stops harmless commands whose
+  text only names Foundry's configuration. The message now sends you to the Write or Edit tool for an ordinary
+  file, and to `--body-file` or `git commit -F` for an issue, a pull request or a commit. Fewer such commands are
+  stopped: other work goes on beside a plain read, and beside a saved text that names the files. 99 of them are
+  now tests: 12 go on and 87 are still refused.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

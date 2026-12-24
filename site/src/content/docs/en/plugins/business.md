@@ -121,9 +121,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 <!-- gen:hooks:start -->
 | Event | Matcher | Script | Timeout | On failure | What it does |
 |---|---|---|---|---|---|
-| `PostToolUse` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUse` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUse` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
-| `PostToolUseFailure` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUseFailure` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUseFailure` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PreSkillShellCommand` | `Bash\|PowerShell` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 <!-- gen:hooks:end -->
@@ -213,7 +213,7 @@ this is not a gate.
 
 Each row has these keys, in this order: `ts`, `agent`, `agentId`, `sessionId`, `class`, `tool`,
 `action`, `target`, `permissionMode`, `outcome`, `authorisedBy`. `action` and `target` are capped
-at 300 characters, and credentials are removed on a best-effort basis.
+at 300 characters. Credentials are masked, as [below](#credentials-in-the-ledger).
 
 - `agent` and `agentId` are the payload's `agent_type` and `agent_id`, or `"main"` and `null`.
   They are never guessed from anything else.
@@ -320,6 +320,28 @@ repository refers to it. Its only reader is `review-due.mjs`, which treats pendi
 chase. Read it as a record of what happened, and as input for a person or a sweep. Do not read it
 as a memory an agent can rely on.
 
+### Credentials in the ledger
+
+The hook masks the value in the usual shapes: a variable or an option named like a credential
+(`DB_PASSWORD=…`, `--token …`), `curl -u`, `mysql -p`, `gh secret set --body`, headers, cookies and web
+addresses. When a command may hold a credential in a shape it cannot mask, such as a pipe into
+`docker login`, the row keeps the names of the programs and says that the arguments were not recorded.
+
+A value with nothing beside it that says what it is, such as `login <value>`, a variable with a neutral
+name (`export A=<value>`) or a header with a name of your own, is still recorded.
+
+**Rows written by versions before this one may hold a credential.** They are not rewritten. To check:
+
+1. In your own terminal, not through Claude, because the output shows the values, run
+   `grep -nEi '(token|secret|passw|api.?key|-u |-p|--body)' .foundry/audit/actions.jsonl`.
+2. If a row holds a real credential, revoke it and create a new one. Do this first: removing the text
+   does not make the old value safe.
+3. `git log --oneline -- .foundry/audit/actions.jsonl` says whether the file was ever committed. If the
+   commit left your computer, treat the value as public.
+4. To stop committing the ledger, add `.foundry/audit/` to `.gitignore` and run
+   `git rm --cached -r .foundry/audit`. Whether to edit the old rows is your decision: the ledger is a
+   trail, so say what you removed and when.
+
 ## Limits
 
 - The hook reads the command text, not its effect. `./deploy.sh` is routine until you add it to
@@ -329,8 +351,7 @@ as a memory an agent can rely on.
   `local` or `read` connector call is not recorded.
 - `foundry init` adds `.foundry/scratch/`, `.foundry/metrics/` and `.foundry/blackboard/` to
   `.gitignore`, but not `.foundry/audit/`. The ledger is therefore committed unless you ignore
-  it. Redaction is best-effort. Keep secrets off command lines, and decide about the ledger before
-  the first outward action.
+  it. Keep secrets off command lines, and decide about the ledger before the first outward action.
 - The one-day pending default, the 90-day and 30-day decision horizons used by `decision-steward`,
   and the 15% dormant-text threshold used by `fleet-architect` are working defaults. The sources
   label them as assumptions or working thresholds, not as measurements.

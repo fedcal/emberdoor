@@ -37,7 +37,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { runGit } from './safe-git.mjs';
 
 export const MANIFEST = 'integrity.json';
 export const ALGORITHM = 'sha256';
@@ -273,15 +273,14 @@ export function compareToCommitted(workingText, committed) {
 }
 
 /**
- * The plugin's manifest as committed at HEAD, read with git. Any `GIT_*` variable is dropped so
+ * The plugin's manifest as committed at HEAD, read with git. `runGit` drops any `GIT_*` variable, so
  * an outer hook or worktree cannot point the read at another repository.
  */
 export function readCommittedManifest(root) {
   const cwd = path.join(root, 'hooks');
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
-  const git = (args) => execFileSync('git', args, { cwd, env: { ...env, LC_ALL: 'C' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const git = (args) => runGit(cwd, args);
   try { git(['rev-parse', '--is-inside-work-tree']); } catch { return { absent: 'no-git' }; }
   try { git(['rev-parse', '--verify', '-q', 'HEAD']); } catch { return { absent: 'no-head' }; }
   try { git(['cat-file', '-e', `HEAD:./${MANIFEST}`]); } catch { return { absent: 'not-in-head' }; }
-  try { return { text: git(['show', `HEAD:./${MANIFEST}`]) }; } catch { return { absent: 'not-in-head' }; }
+  try { return { text: git(['cat-file', 'blob', `HEAD:./${MANIFEST}`]) }; } catch { return { absent: 'not-in-head' }; }
 }

@@ -17,10 +17,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { stateBase, stateFiles, stateName } from './lib/state-folders.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const root = path.resolve(args.root || process.env.CLAUDE_PROJECT_DIR || process.cwd());
-const eventsFile = path.join(root, '.foundry', 'metrics', 'events.jsonl');
+const eventsFile = path.join(stateBase(root), 'metrics', 'events.jsonl');
 
 if (!fs.existsSync(eventsFile)) {
   process.stderr.write(
@@ -278,7 +279,7 @@ function round(n, digits = 1) {
 function loadPricing(projectRoot, explicit) {
   const candidates = [
     explicit,
-    path.join(projectRoot, '.foundry', 'economics', 'pricing.json'),
+    ...stateFiles(projectRoot, 'economics', 'pricing.json'),
     path.join(projectRoot, 'pricing.json'),
   ].filter(Boolean);
   for (const p of candidates) {
@@ -299,7 +300,7 @@ function loadPricing(projectRoot, explicit) {
     path: null,
     data: null,
     warnings: [
-      'No pricing.json found (.foundry/economics/pricing.json or ./pricing.json). Token counts only; no monetary figures.',
+      `No pricing.json found (${stateName(projectRoot)}/economics/pricing.json or ./pricing.json). Token counts only; no monetary figures.`,
     ],
   };
 }
@@ -310,7 +311,7 @@ function renderMarkdown(r) {
   if (!r.pricing.found) {
     L.push(
       '> **No `pricing.json` found in this project.** All figures below are token counts only;',
-      '> monetary values are `<<UNPRICED>>`. Create `.foundry/economics/pricing.json` from',
+      `> monetary values are \`<<UNPRICED>>\`. Create \`${stateName(root)}/economics/pricing.json\` from`,
       '> `references/pricing.template.json` and fill it from your provider\'s current published',
       '> pricing to get costs.',
       '',
