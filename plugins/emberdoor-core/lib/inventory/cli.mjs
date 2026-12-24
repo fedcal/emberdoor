@@ -2,7 +2,7 @@
  * `emberdoor inventory`: what is in this repository, file by file (ROADMAP M137).
  *
  *   build [--budget <tokens>]   scan every file, write the inventory, print the reading list
- *   status                      is the inventory still true?
+ *   status [--all]              is the inventory still true? --all names every file it cannot compare
  *   show [modules|env|reading|files|ignored] [--json]
  *
  * Exit codes. build: 0 everything was read, 2 something was not (named; the rest is written and marked
@@ -23,7 +23,7 @@ import { initialised, readInventory, relOf, writeInventory } from './store.mjs';
 const PROGRAM = 'emberdoor';
 const COMMAND = `${PROGRAM} inventory`;
 const VIEWS = ['modules', 'env', 'reading', 'files', 'ignored'];
-export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status | show [${VIEWS.join('|')}] [--json]
+export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status [--all] | show [${VIEWS.join('|')}] [--json]
 build: 0 everything was read, 2 something could not be read whole (named) or nothing could be established
 status: 0 fresh for what git can compare, 1 a file changed, 2 no git, no usable inventory, or one that is not complete
 show: 0 printed, 2 not complete or none usable`;
@@ -61,7 +61,8 @@ function readingLines(r, { all = false } = {}) {
   const line = (f) => `    ${show(f.path)}  (${f.reason ?? `about ${f.tokens} tokens, ${f.group}`})`;
   const rows = (list) => (all ? list.map(line) : some(list, line, `${COMMAND} show reading`));
   return [`Reading list: ${plural(r.read.length, 'file')}, about ${r.tokens} of ${r.budget} tokens (estimated). Order: ${ORDER.join(', ')}.`,
-    '  Will be read:', ...rows(r.read), `  Will not be read (${r.leftOut.length}):`, ...rows(r.leftOut)];
+    '  Will be read:', ...rows(r.read), `  Will not be read (${r.leftOut.length}):`, ...rows(r.leftOut),
+    ...(r.skipped?.length ? [`  Skipped, so not on it (${r.skipped.length}):`, ...rows(r.skipped)] : [])];
 }
 
 function moduleLines(inv) {
@@ -147,7 +148,8 @@ function load(root, errOut) {
 }
 
 function status(root, args, { out, errOut }) {
-  if (args.length) { errOut(USAGE); return 2; }
+  const all = args[0] === '--all';
+  if (args.length > (all ? 1 : 0)) { errOut(USAGE); return 2; }
   const inv = load(root, errOut);
   if (!inv) return 2;
   const d = compare(root, inv);
@@ -164,7 +166,7 @@ function status(root, args, { out, errOut }) {
   out(d.uncompared.length === 0 ? `The inventory is fresh: ${plural(compared, 'file')} unchanged.` : [
     `Fresh for the ${plural(compared, 'file')} git can compare.`,
     `Not compared: ${plural(d.uncompared.length, 'file')} with no id of git kept: not committed as they are, or not for the reading list. A change inside them can go unseen:`,
-    ...some(d.uncompared, (p) => `    ${show(p)}`),
+    ...(all ? d.uncompared.map((p) => `    ${show(p)}`) : some(d.uncompared, (p) => `    ${show(p)}`, `${COMMAND} status --all`)),
   ].join('\n'));
   return 0;
 }

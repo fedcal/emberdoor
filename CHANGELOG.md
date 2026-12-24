@@ -78,9 +78,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   inventory says "not complete", when a file or folder could not be opened, was too large, had an unusable name or
   was cut by a limit. Pictures, sound, video, fonts and archives are named and out of scope. The limit for one file is
   4,000,000 bytes. `--budget` makes a reading list of the files git tracks, without
-  environment files, files named like a credential store and files in which the secret scanner finds something, and
-  names what it leaves out. A password in a form the scanner does not know is not recognised. `status` exits 0 when no
-  file git can compare changed, naming the others, 1 naming what changed, 2 with no git, or no usable or complete
+  environment files, files whose name is on a fixed list of credential files and files in which the secret scanner finds
+  something, and names what it leaves out. Any other name is not recognised. A password in a form the scanner does not know is not recognised. `status` exits 0 when no
+  file git can compare changed, naming the first 20 of the others, or all with `--all`, 1 naming what changed, 2 with no git, or no usable or complete
   inventory. `show` prints it, and `emberdoor doctor` has one line about it. Two settings: `inventory.readingBudget` (no
   default) and `inventory.maxFileBytes`. Existing documents are listed and not converted. Not done in this
   slice: public interfaces, commands outside `package.json`, a reading pass that can be continued, and the

@@ -62,15 +62,15 @@ of a file, and it makes no hash of its own:
 
 - a file that can be on the reading list, and is the same as in the last commit, has the id git already gave it;
 - a file that cannot be on the list has no id, no size and no token estimate, whether git tracks it or not. That
-  id is a hash of the contents, and a short password can be found again from it. Environment files, files named
-  like a credential store and files in which the secret scanner finds something are in this group;
+  id is a hash of the contents, and a short password can be found again from it. Environment files, files with a
+  name on the fixed list below and files in which the secret scanner finds something are in this group;
 - a tracked file that differs from the last commit is marked `changed` or `staged`, with no id. When it can be on
   the reading list it still has a token estimate, which tells its size roughly;
 - with no git, no file has an id, a size or a token estimate.
 
 To find the names of variables, the command opens files on your computer, `.env` files included. It stores, prints
-and logs the names, their lines and whether a value is there, not the value. Files with the name of a credential
-store, such as `id_rsa`, `.npmrc` or `.pgpass`, are not opened.
+and logs the names, their lines and whether a value is there, not the value. Files whose name is on the
+fixed list of credential files, such as `id_rsa`, `.npmrc` or `.pgpass`, are not opened.
 
 A name is kept only from a line the reader understands. Any other line gives its number and nothing else, and the
 file is marked as partly understood. This has a limit: a piece of a value that is written exactly like a
@@ -86,15 +86,19 @@ emberdoor inventory build --budget 60000
 ```
 
 The list takes instructions for agents first, then the README, decision records, contribution rules,
-manifests, entry points, and the rest. It stops at the budget, and names every file it leaves out with
-the reason.
+manifests, entry points, and the rest. It stops at the budget. `emberdoor inventory show reading`
+names every file that is not on it, with the reason, the skipped files included.
 
 Only files that git tracks can be on the list, so with no git there is no list. Three kinds of tracked files are
 left out because of what they may hold:
 
 - environment files, such as `.env` or `.env.example`;
-- files with the name of a credential store;
+- files whose name is on a fixed list of names of credential files;
 - files in which the secret scanner of [`emberdoor scan`](/en/how-to/scan-agent-surface/) finds something.
+
+The fixed list of names holds files such as `id_rsa`, `.npmrc`, `.pgpass`, `.docker/config.json` and `auth.json`, and
+data files with the word `credentials`, `secret` or `password` in their name, such as `credentials.prod.json` or
+`secret.yml`. Any other name is not recognised. Source files, such as `credentials.ts`, stay on the reading list.
 
 Files that are not text, and files larger than the limit, cannot be read and are left out too.
 
@@ -119,12 +123,13 @@ emberdoor inventory status
 | 2 | There is no git repository, or no usable inventory, or it is not complete |
 
 The comparison uses git. A file with no id, because it is not committed as it is or because it cannot be on the
-reading list, is not compared in full: a change inside it can go unseen. With exit 0, `status` names these files. An
-`.env` is one of them, ignored or not.
+reading list, is not compared in full: a change inside it can go unseen. With exit 0, `status` gives their number
+and names the first 20; `emberdoor inventory status --all` names them all. An `.env` is one of them, ignored or not.
 
 With no git, freshness is not measured. `status` names the paths that came and went, and exits 2.
 
-A submodule is compared by its commit, once that is part of the last commit of this repository. A change inside
+A submodule is compared by the commit git has recorded for it, once that is part of the last commit of this
+repository. One that moved to another commit, and is not staged, is not seen as changed. A change inside
 another repository in this one is not seen. Some changes git knows are not seen either: a file made executable on
 disk, and new content staged for a file that is not on disk.
 

@@ -273,7 +273,7 @@ export function buildInventory(root, { budget = null, maxFileBytes, stacksIn }) 
     counts: { entries: entries.length, scanned: scanned.length, skipped: entries.length - scanned.length, skippedBy: count(entries.filter((e) => e.state === 'skipped'), 'reason'), classes: count(entries, 'class'), languages, leftOut: count(entries.filter((e) => e.leftOut), 'leftOut'), partlyUnderstood: entries.filter((e) => e.partlyUnderstood).length },
     failures, ignored, modules, manifestProblems: problems,
     environment: joinVariables(facts, gapsOf(entries, failures)),
-    reading: { ...readingList({ entries, modules, budget, rules, basis }), mayBeIncomplete: failures.length ? [notCompleteLine(failures)] : [] },
+    reading: { ...readingList({ entries, modules, budget, rules, basis }), skipped: entries.filter((e) => e.state === 'skipped').map((e) => ({ path: e.path, reason: SKIPPED[e.reason] })), mayBeIncomplete: failures.length ? [notCompleteLine(failures)] : [] },
     entries,
   };
 }

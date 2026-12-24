@@ -220,7 +220,7 @@ describe('REQ-ADOPT-002: modules and entry points of a workspace with two langua
 describe('REQ-ADOPT-005: the reading list', () => {
   const files = {
     'CLAUDE.md': 'a'.repeat(400), 'README.md': 'b'.repeat(400), 'docs/adr/0001-x.md': 'c'.repeat(400), 'CONTRIBUTING.md': 'd'.repeat(400),
-    'package.json': { main: 'src/index.js' }, 'src/index.js': `// ${'e'.repeat(397)}\n`, 'docs/guide.md': 'f'.repeat(400), 'huge.md': 'g'.repeat(40_000), 'pic.png': '\x7fPNG\0\0\0\0binary', '.env': 'A=1\n',
+    'package.json': { main: 'src/index.js' }, 'src/index.js': `// ${'e'.repeat(397)}\n`, 'docs/guide.md': 'f'.repeat(400), 'huge.md': 'g'.repeat(40_000), 'pic.png': '\x7fPNG\0\0\0\0binary', '.env': 'A=1\n', id_rsa: 'x\n',
   };
   test('stays inside the budget, in the written order, and names each file left out', () => {
     const root = repository(files);
@@ -235,9 +235,11 @@ describe('REQ-ADOPT-005: the reading list', () => {
     assert.match(reason('huge.md'), /larger than the whole budget/);
     assert.match(reason('src/index.js'), /after the budget/);
     assert.match(reason('pic.png'), /is not text/);
-    assert.match(reason('.env'), /is an environment file/);
     const shown = run(root, 'show', 'reading').out;
-    for (const f of reading.leftOut) assert.ok(shown.includes(f.path), f.path);
+    for (const e of entries) assert.ok(shown.includes(e.path), `${e.path} is read, or left out with its reason`);
+    assert.match(shown, /Skipped, so not on it \(1\):\n +id_rsa  \(has the name of a credential file; not opened\)/);
+    assert.deepEqual(JSON.parse(run(root, 'show', 'reading', '--json').out).skipped.map((f) => f.path), ['id_rsa']);
+    assert.match(reason('.env'), /is an environment file/);
   });
 
   test('the budget of config.json is used, and --budget wins', () => {
