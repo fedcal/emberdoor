@@ -77,6 +77,7 @@
   "foundry-marketing:design-image-set": "social/release-card",
   "foundry-marketing:prepare-post": "social/post-2027-01-12",
   "foundry-marketing:prepare-video": "social/demo-video",
+  "foundry-games:verify-game": "./my-game",
   "foundry-oss:bootstrap-oss": ". --band B1 --dry-run",
   "foundry-oss:rfc": "new retry-budget",
   "foundry-oss:security-advisory": "intake report-2026-014",

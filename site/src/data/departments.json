@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "ops", "ai", "data", "security", "service", "platforms"]
+      "plugins": ["dev", "quality", "ops", "ai", "data", "security", "service", "platforms", "games"]
     },
     {
       "id": "economic",
@@ -84,6 +84,10 @@
     "data": {
       "en": "Data science and classical machine learning: analysis, training, evaluation and MLOps.",
       "it": "Data science e machine learning classico: analisi, addestramento, valutazione e MLOps."
+    },
+    "games": {
+      "en": "Checks for a Godot game: a run that can be believed and a licence for every asset.",
+      "it": "Controlli per un gioco Godot: un avvio a cui si può credere e una licenza per ogni risorsa."
     },
     "economics": {
       "en": "Cash forecast, cost engineering, business cases, AI spend and funding.",
