@@ -3,7 +3,7 @@ title: Principles
 description: The principles Foundry holds itself to, each with the check, gate or CI job that enforces it today, or a plain statement that no mechanism enforces it.
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry applies its own rule to itself: a principle counts as held only when something other than the maintainer's memory enforces it. This page lists each principle with that something, named. Where nothing enforces it, the table says so.
@@ -18,7 +18,7 @@ The principles come from sections 1 and 2 of [`ROADMAP.md`](https://github.com/f
 | **Mechanisms over prompts.** A rule is a hook or a schema, not a sentence in a prompt. | The twenty gates listed under [Gates](/foundry/en/reference/gates/). Each has a page that states what it does not catch. |
 | **Versioned contracts.** Agents hand each other artifacts that validate against a versioned schema, and a published schema is never edited; `vN+1` is added. | `blackboard_write` validates against the schema before writing ([Contracts](/foundry/en/concepts/contracts/)). The rule never to edit a published schema is not enforced by a mechanism; `CODEOWNERS` routes schema changes to review, and with one maintainer that routing does not add a second reviewer. |
 | **Zero runtime dependencies in the kernel.** Node standard library only. | No plugin has a `package.json`, and the unit-test job runs without an install step for the plugins, so a third-party import fails the run. No check lists imports. |
-| **Own the engineering disciplines, and enforce them with mechanisms** (decision D28). | Not enforced by a mechanism yet. The work is planned in milestones M92 and M93, and neither has started. |
+| **Own the engineering disciplines, and enforce them with mechanisms** (decision D28). | Partly. `validate-assets.mjs` fails on an asset that names the superpowers plugin or cites a `foundry-<plugin>:<id>` that does not exist (M92, shipped in 0.3.1). The discipline pipeline itself (M93) is not built. |
 
 ## How work is ordered
 

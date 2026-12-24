@@ -3,7 +3,7 @@ title: Aggiornare Foundry
 description: "Come ricevere una nuova release di Foundry, attivare l'aggiornamento automatico, fissare il marketplace a un tag e cosa significano i tag per plugin."
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry è un marketplace Claude Code ospitato in git. Pubblicare una release significa spingerla su
@@ -71,7 +71,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/foundry#v0.2.9
+claude plugin marketplace add fedcal/foundry#v0.3.4
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il

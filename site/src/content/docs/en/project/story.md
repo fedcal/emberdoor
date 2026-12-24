@@ -1,9 +1,9 @@
 ---
 title: Project history
-description: How Foundry started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.2.10 and the two turning points of December 2026.
+description: How Foundry started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.3.4 and the two turning points of December 2026.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 ## Where it started
@@ -40,6 +40,11 @@ Dates are the git tag dates (`git tag --sort=creatordate`). Each row gives the o
 | 2026-12-05 | 0.2.8 | Connector tiers classify which MCP tools act outward. |
 | 2026-12-05 | 0.2.9 | Seven security reviews of the gates in one day. Profiles and the installer no longer write settings through symbolic links, and the CLI has no trust path that loosens a gate from inside Claude Code. |
 | 2026-12-08 | 0.2.10 | Most reference pages are generated from code and checked in CI, every plugin has a generated README, and `SUPPORT.md` and documentation issue forms exist. |
+| 2026-12-08 | 0.3.0 | The site gains a top navigation bar, a roadmap page and a decision log. A compatibility preflight says which protections an older Claude Code does not run. Every plugin now requires `foundry-core` `^0.3.0`. |
+| 2026-12-08 | 0.3.1 | Foundry no longer names or depends on the superpowers plugin. |
+| 2026-12-17 | 0.3.2 | `/foundry-research:docs-site` ships a document consistency check. |
+| 2026-12-18 | 0.3.3 | Every agent can search the web and cite what it finds. Checked on Claude Code 2.1.352. |
+| 2026-12-18 | 0.3.4 | `/foundry-dev:design-palette` and `/foundry-dev:apply-visual-style`, with checkers for contrast, colour-vision distance and translucent surfaces. |
 
 Per-plugin tags (`foundry-core--v0.2.9` and the twelve like it) were created on 2026-12-07 and again for 0.2.10 on 2026-12-08, so that dependency ranges resolve against them.
 
@@ -60,7 +65,7 @@ Release 0.2.10 shipped on this day. Roadmap revision 2e recorded four more decis
 - D28: the dependency on another plugin is removed and its capabilities become Foundry's own. See [Foundry and superpowers](/foundry/en/project/foundry-and-superpowers/).
 - D29: team configuration in three layers, with locks the team layer sets.
 
-Also on 2026-12-08 the maintainer restated the mission and put it first in the project's presentation: the departments, communicating, as the lead, with "rules applied, not suggested" as the proof of how their work is guaranteed. `ROADMAP.md` does not yet record this restatement.
+Also on 2026-12-08 the maintainer restated the mission and put it first in the project's presentation: the departments, communicating, as the lead, with "rules applied, not suggested" as the proof of how their work is guaranteed.
 
 ## Where the facts are
 
