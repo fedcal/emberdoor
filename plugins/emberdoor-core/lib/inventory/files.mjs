@@ -7,14 +7,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { STATE_DIRS } from '../names.mjs';
+import { runGit } from '../safe-git.mjs';
 import { walk } from '../scan/safe-fs.mjs';
 
 export class CouldNotMeasure extends Error {}
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GIT_TIMEOUT_MS = 60_000;
 const SUBMODULE = '160000';
 const ENVIRONMENT_FILES = [':(glob)**/.env', ':(glob)**/.env.*', ':(glob)**/*.env', ':(glob)**/.envrc', ':(exclude,glob)**/node_modules/**'];
@@ -32,18 +30,17 @@ function gitTop(root) {
 }
 
 /**
- * One read-only git listing. The repository's own configuration is untrusted: the settings that
- * make `ls-files` run a program are forced off, `core.worktree` cannot make git list another folder,
- * the variables that point git elsewhere are dropped, and git starts in this folder so that Windows
- * cannot pick a `git.exe` out of the project. Ignore rules, `core.excludesFile` included, are the
- * user's: what they hide is still printed in the list of ignored paths.
+ * One read-only git listing, through the kernel's only way to run git (lib/safe-git.mjs). Beyond what
+ * it forces off, `core.worktree` cannot make git list another folder and the untracked cache is not
+ * used. git runs from the folder that holds `.git`, so that no program inside the project is taken for
+ * git. Ignore rules, `core.excludesFile` included, are the user's: what they hide is still printed in
+ * the list of ignored paths.
  */
 function gitList(root, args) {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
+  const top = gitTop(root);
   try {
-    return execFileSync('git', ['-C', root, `--work-tree=${gitTop(root)}`, '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.untrackedCache=false', 'ls-files', '-z', ...args], {
-      cwd: HERE, env: { ...env, GIT_OPTIONAL_LOCKS: '0' }, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: GIT_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'],
-    }).split('\0').filter(Boolean);
+    return runGit(top, ['-C', root, `--work-tree=${top}`, '-c', 'core.untrackedCache=false', 'ls-files', '-z', ...args], { timeoutMs: GIT_TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 })
+      .split('\0').filter(Boolean);
   } catch {
     throw new CouldNotMeasure('this is a git repository and git could not list its files');
   }
