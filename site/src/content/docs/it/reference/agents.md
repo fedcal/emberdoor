@@ -3,7 +3,7 @@ title: Agenti
 description: "Ogni agente Foundry: modello, effort, limite di turni, strumenti, contratto di output e percorso sulla blackboard, generati dai file degli agenti."
 sidebar:
   order: 11
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 81 agenti sono distribuiti nei tredici plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
@@ -283,6 +283,16 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | `launch-strategist` | Use when a project, release, paper, product or side project is about to be shown to people outside the team, or when a previous launch landed flat and the cause is disputed. Do not use to write the positioning, to produce revenue or cost projections, or to run the contributor funnel inside the repository. | `plan.v1` → `.foundry/blackboard/<wave>/launch-strategist.json` |
 | `personal-brand-strategist` | Use when someone needs to be taken seriously by employers, collaborators, funders or conference committees, when a profile or portfolio no longer matches the work, before applying or submitting a talk, or when self-promotion feels dishonest and the honest version needs writing. Do not use to position a project rather than a person, to write the CV or bio prose itself, to build a contact list or send outreach, or to make a claim survive scrutiny that the evidence does not support. | `review.v1` → `.foundry/blackboard/<wave>/personal-brand-strategist.json` |
 | `positioning-strategist` | Use before a landing page, a launch plan, a README rewrite, a pitch deck or a funding narrative is written, when two people on the project describe it differently, or when the current description would be equally true of three competitors. Do not use to write the copy itself, to pick channels, or to produce financial projections. | `adr.v1` → `.foundry/blackboard/<wave>/positioning-strategist.json` |
+
+## foundry-marketing
+
+0 agenti. [Pagina del plugin](/foundry/it/plugins/marketing/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
 
 ## foundry-oss
 

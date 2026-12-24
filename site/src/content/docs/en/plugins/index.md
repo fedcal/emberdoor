@@ -3,10 +3,10 @@ title: "Plugins"
 description: "Every Foundry plugin presented as the department it is, grouped by kind, with its status, default enablement and the agents and skills it ships."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
-Foundry ships 13 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Foundry ships 14 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -45,6 +45,7 @@ Position the project and run it with other people.
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
 | [`foundry-growth`](/foundry/en/plugins/growth/) | Positioning, launch, audience and fundraising for the project around the code. | stable | no | 6 | 6 |
+| [`foundry-marketing`](/foundry/en/plugins/marketing/) | Checks for posts, images and videos before a person publishes them. | incubating | no | 0 | 3 |
 | [`foundry-oss`](/foundry/en/plugins/oss/) | Open source governance: contribution workflow, RFCs, issue triage, versioning, security advisories. | stable | no | 4 | 5 |
 
 ## Knowledge and compliance departments

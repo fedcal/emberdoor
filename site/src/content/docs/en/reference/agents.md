@@ -3,7 +3,7 @@ title: Agents
 description: "Every Foundry agent: model, effort, turn limit, tool restrictions, output contract and blackboard path, generated from the agent files."
 sidebar:
   order: 11
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 81 agents ship in the thirteen plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
@@ -283,6 +283,16 @@ Agents write their artifact with the `blackboard_write` tool of the `foundry` MC
 | `launch-strategist` | Use when a project, release, paper, product or side project is about to be shown to people outside the team, or when a previous launch landed flat and the cause is disputed. Do not use to write the positioning, to produce revenue or cost projections, or to run the contributor funnel inside the repository. | `plan.v1` → `.foundry/blackboard/<wave>/launch-strategist.json` |
 | `personal-brand-strategist` | Use when someone needs to be taken seriously by employers, collaborators, funders or conference committees, when a profile or portfolio no longer matches the work, before applying or submitting a talk, or when self-promotion feels dishonest and the honest version needs writing. Do not use to position a project rather than a person, to write the CV or bio prose itself, to build a contact list or send outreach, or to make a claim survive scrutiny that the evidence does not support. | `review.v1` → `.foundry/blackboard/<wave>/personal-brand-strategist.json` |
 | `positioning-strategist` | Use before a landing page, a launch plan, a README rewrite, a pitch deck or a funding narrative is written, when two people on the project describe it differently, or when the current description would be equally true of three competitors. Do not use to write the copy itself, to pick channels, or to produce financial projections. | `adr.v1` → `.foundry/blackboard/<wave>/positioning-strategist.json` |
+
+## foundry-marketing
+
+0 agents. [Plugin page](/foundry/en/plugins/marketing/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
 
 ## foundry-oss
 

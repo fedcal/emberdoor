@@ -116,6 +116,19 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `business.actionClasses` | `object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by foundry-business` |
 | `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
+| `marketing.limitMaxAgeDays` | `number` | `foundry-marketing` | `lib/publication.mjs` | `config.json: "marketing.limitMaxAgeDays" must be a number, got null — declared by foundry-marketing` |
+| `marketing.disclosureWording` | `array` | `foundry-marketing` | `lib/publication.mjs` | `config.json: "marketing.disclosureWording" must be an array, got null — declared by foundry-marketing` |
+| `marketing.approvers` | `array` | `foundry-marketing` | `scripts/check-post.mjs`, `scripts/check-video.mjs` | `config.json: "marketing.approvers" must be an array, got null — declared by foundry-marketing` |
+| `marketing.assetFiles` | `array` | `foundry-marketing` | `registers/asset-rights.json` | `config.json: "marketing.assetFiles" must be an array, got null — declared by foundry-marketing` |
+| `marketing.phoneWidth` | `number` | `foundry-marketing` | `scripts/check-image-set.mjs` | `config.json: "marketing.phoneWidth" must be a number, got null — declared by foundry-marketing` |
+| `marketing.minTextPx` | `number` | `foundry-marketing` | `scripts/check-image-set.mjs` | `config.json: "marketing.minTextPx" must be a number, got null — declared by foundry-marketing` |
+| `marketing.maxLineChars` | `number` | `foundry-marketing` | `scripts/check-subtitles.mjs` | `config.json: "marketing.maxLineChars" must be a number, got null — declared by foundry-marketing` |
+| `marketing.maxLines` | `number` | `foundry-marketing` | `scripts/check-subtitles.mjs` | `config.json: "marketing.maxLines" must be a number, got null — declared by foundry-marketing` |
+| `marketing.maxCps` | `number` | `foundry-marketing` | `scripts/check-subtitles.mjs` | `config.json: "marketing.maxCps" must be a number, got null — declared by foundry-marketing` |
+| `marketing.languages` | `array` | `foundry-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.languages" must be an array, got null — declared by foundry-marketing` |
+| `marketing.loudnessTarget` | `number` | `foundry-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTarget" must be a number, got null — declared by foundry-marketing` |
+| `marketing.loudnessTolerance` | `number` | `foundry-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTolerance" must be a number, got null — declared by foundry-marketing` |
+| `marketing.truePeakMax` | `number` | `foundry-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.truePeakMax" must be a number, got null — declared by foundry-marketing` |
 <!-- /gen:pluginKeys -->
 
 ## Default protected paths
