@@ -28,6 +28,19 @@ Older versions receive no fixes.
 This is a personal open source project, not a funded security team. These are honest targets, not
 a contractual SLA.
 
+## How this repository is protected
+
+These settings are on in GitHub. They were read with `gh api` on 2026-12-24.
+
+| What | How it works |
+|---|---|
+| Release tags | the tags of the releases (`v*`, `<plugin>--v*`, `desktop-v*`) cannot be moved or deleted |
+| `main` | a change enters only through a pull request, on which the required checks run; the branch cannot be deleted and its history cannot be rewritten |
+| GitHub Actions | only actions published by GitHub run, and each one is pinned by its commit SHA |
+| Code analysis | GitHub's code scanning reads the JavaScript, the TypeScript and the workflows |
+| Dependencies | GitHub opens a pull request when a dependency has a known vulnerability and a fix |
+| Secrets | secret scanning is on, and a push that contains a secret it recognises is refused |
+
 ## Scope
 
 In scope:
