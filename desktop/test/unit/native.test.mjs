@@ -134,7 +134,7 @@ test('every state that a page can be in has its words, in both languages', async
   const drawn = [];
   const states = [
     ...['absent', 'unreadable', 'newer'].map((state) => ({ 'delivery.read': { ...readDelivery(null), state } })),
-    { 'delivery.read': { ...ANSWERS['delivery.read'], pages: [], environments: ['development', 'other', 'their-own'].map((role) => ({ id: role, name: role, role, approval: 'ticket', url: '', opens: false })) } },
+    { 'delivery.read': { ...ANSWERS['delivery.read'], pages: [], environments: ['development', 'other', 'their-own'].map((role) => ({ id: role, name: role, role, approval: 'ticket', url: 'https://xn--gthub-n2e.com/', opens: true, unusual: true })) } },
     { 'delivery.read': { ...ANSWERS['delivery.read'], environments: [] } },
     ...['new', 'proposed', 'saved', 'more', 'aside', 'migrated', 'unreadable', 'newer'].map((state) => ({ 'config.load': { state, config: emptyConfig() } })),
     ...['passed', 'failed', 'not-measured', 'unreadable'].map((verdict) => ({ 'project.inspect': { claude: found, foundry: found, node: found }, 'project.doctor': { verdict, checks: ['ok', 'fail', 'cnm', 'note'].map((status) => ({ status, label: status, detail: '' })), unparsed: [], examined: { folder: '/work/above', here: false } } })),
@@ -159,6 +159,7 @@ test('every state that a page can be in has its words, in both languages', async
   }
   assert.equal(drawn.length, 2 * states.length * (VIEWS.length + MORE_VIEWS.length));
   assert.match(drawn.join(), /their-own/);
+  assert.match(drawn.join(), /has letters that can look like others/);
   assert.match(drawn.join(), /All checks passed, but on another folder: \/work\/above\./);
 });
 

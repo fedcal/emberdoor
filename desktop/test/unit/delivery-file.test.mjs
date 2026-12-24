@@ -56,6 +56,26 @@ test('only an address that is safe and seen whole can be opened, and only by an 
   for (const id of ['produzione', 'environment.collaudo', 'environment.nowhere', 'https://a.example', 'constructor', undefined]) assert.equal(addressIn(facts, id), null, String(id));
 });
 
+test('an address is shown as the one that opens, and marked when its letters can look like others', () => {
+  const read = (url) => { const { url: shown, unusual, opens } = change((f) => { f.environments[0].url = url; }).environments[2]; return [shown, unusual, opens]; };
+  assert.deepEqual(read('https://g\u0456thub.com/login'), ['https://xn--gthub-n2e.com/login', true, true]);
+  assert.deepEqual(read('https://xn--gthub-n2e.com'), ['https://xn--gthub-n2e.com', true, true]);
+  assert.deepEqual(read('https://github.com\\@evil.example/'), ['https://github.com/@evil.example/', false, true]);
+  assert.deepEqual(read('https://github.com%2eevil.example/'), ['https://github.com.evil.example/', false, true]);
+  assert.deepEqual(read('https://rooms.example.com'), ['https://rooms.example.com', false, true], 'an ordinary one stays as the team wrote it');
+  assert.deepEqual(read('not an address'), ['not an address', false, false]);
+  const facts = change((f) => { f.environments[0].url = 'https://g\u0456thub.com/login'; });
+  assert.equal(addressIn(facts, 'environment.produzione'), 'https://xn--gthub-n2e.com/login', 'what opens is what was shown');
+});
+
+test('a project cannot hold the app up with a very long name', () => {
+  const started = performance.now();
+  const facts = change((f) => { f.environments[0].label = 'eyJ-'.repeat(60_000); });
+  configFrom(facts);
+  environmentsOf(facts);
+  assert.ok(performance.now() - started < 200);
+});
+
 test('the pages of a platform exist only for a repository the app knows how to find', () => {
   const pages = (forge) => change((f) => { f.forge = forge; }).pages.length;
   assert.equal(pages({ provider: 'github', site: 'https://github.com/', repository: 'a/b' }), 2);
