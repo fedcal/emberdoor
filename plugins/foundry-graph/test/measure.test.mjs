@@ -57,6 +57,11 @@ test('REQ-GRAPH-011: a token claim with no run behind it is named by file and li
   assert.deepEqual(unbackedClaims(root, ['README.md']), ['README.md:1']);
 });
 
+test('REQ-GRAPH-011: a claim wrapped over two lines is one sentence; two sentences are not one claim', () => {
+  const root = project({ 'README.md': 'Intro. With the project graph a session\nspends far fewer tokens.\n\nThe graph is new. Fewer tokens is another goal.\n- the graph\n- fewer tokens\n' });
+  assert.deepEqual(unbackedClaims(root, ['README.md']), ['README.md:1']);
+});
+
 test('REQ-GRAPH-011: no README, site or plugin page of this repository claims a saving', checkout, () => {
   assert.deepEqual(unbackedClaims(ROOT, repositoryTexts(ROOT)), []);
 });

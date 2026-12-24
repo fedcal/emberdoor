@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * No sentence may say the project graph saves tokens until a measured run exists, and then only with
- * a link to it. A sentence is judged line by line: "graph" with a saving word and "token".
+ * a link to it. A sentence is a claim when it holds "graph", a saving word and "token".
  *
  *   node claims.mjs [--root <repository>]     exit 0 none · 1 claims named by file:line · 2 nothing read
  */
@@ -22,15 +22,46 @@ function measured(file) {
   }
 }
 
+/**
+ * Sentences with the line each starts on. Pages here wrap at about a hundred characters, so a claim
+ * is judged by sentence, not by line: wrapped lines are joined; a blank line, a heading, a list item
+ * and a table row end one.
+ */
+function sentences(text) {
+  const units = [];
+  let unit = null;
+  text.split('\n').forEach((line, n) => {
+    const alone = /^\s*(?:#|\|)/.test(line);
+    if (!line.trim() || alone || /^\s*(?:[-*+]|\d+\.)\s/.test(line)) unit = null;
+    if (!line.trim()) return;
+    if (!unit) units.push(unit = []);
+    unit.push({ line, n: n + 1 });
+    if (alone) unit = null;
+  });
+  return units.flatMap((lines) => {
+    const out = [];
+    let open = null;
+    for (const { line, n } of lines) {
+      for (const [i, part] of line.split(/(?<=[.!?])\s+/).entries()) {
+        if (i > 0) open = null;
+        if (!part.trim()) continue;
+        if (!open) out.push(open = { text: part, n });
+        else open.text += ` ${part}`;
+      }
+      if (/[.!?]\s*$/.test(line)) open = null;
+    }
+    return out;
+  });
+}
+
 export function unbackedClaims(root, files) {
   const out = [];
   for (const rel of files) {
-    const lines = fs.readFileSync(path.join(root, rel), 'utf8').split('\n');
-    lines.forEach((line, n) => {
-      if (!CLAIM.test(line)) return;
-      const run = RUN.exec(line)?.[0];
-      if (!run || !measured(path.join(root, run))) out.push(`${rel}:${n + 1}`);
-    });
+    for (const s of sentences(fs.readFileSync(path.join(root, rel), 'utf8'))) {
+      if (!CLAIM.test(s.text)) continue;
+      const run = RUN.exec(s.text)?.[0];
+      if (!run || !measured(path.join(root, run))) out.push(`${rel}:${s.n}`);
+    }
   }
   return out;
 }

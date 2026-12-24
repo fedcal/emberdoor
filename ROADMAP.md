@@ -134,7 +134,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 7 of 192 | 4% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 13 of 192 | 7% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 1 of 138 | 1% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
@@ -151,7 +151,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 88 of 1007 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. |
+| **All of §5** | 94 of 1007 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. |
 
 
 ---
@@ -7728,12 +7728,12 @@ single-file rendering of artefacts under the zero-dependency rule: REQ-K410B-002
 
 - [ ] A profile field past its `expires` is reported by the existing `review-due` sweep and is not
       used silently.
-- [ ] A fixture with two checks naming one metric with different definitions exits 1.
+- [x] A fixture with two checks naming one metric with different definitions exits 1.
 - [ ] A sensitive profile field raises a question before an outward connector call (M17).
 - [ ] A rendered artefact opens from a single file with the network disabled.
 - [ ] Added by revision 2l: a check that reads a connected source stops when the account is not the one
       the profile names, and exits 2 when the source cannot say which account it is (REQ-CMP-006).
-- [ ] Added by revision 2l: an empty or truncated field gives `not measured`, never 0, and a rate whose
+- [x] Added by revision 2l: an empty or truncated field gives `not measured`, never 0, and a rate whose
       two sets differ exits 1 (REQ-CMP-008).
 
 **Owner.** Agents. **If not met:** M24–M32 define metrics per check, and the inconsistency is a
@@ -7826,16 +7826,16 @@ the plugin's own entry point):
       `foundry validate graph.v1 .foundry/graph/graph.json` exits 0 on the fixture `js-small`
       built with `foundry graph build` **(new)**, and exits 1 naming the edge's index when one
       edge has no `evidence` (REQ-GRAPH-001, -006).
-- [ ] Node ids come from the full root-relative path: a fixture with `a/util/x.mjs` and
+- [x] Node ids come from the full root-relative path: a fixture with `a/util/x.mjs` and
       `b/util/x.mjs` yields two nodes, and a test finds no string value in any built graph that
       starts with `/`, a drive letter or `~` (REQ-GRAPH-001).
-- [ ] Extractors for JS/TS imports, JSON manifests, Markdown and YAML ship, each with a written
+- [x] Extractors for JS/TS imports, JSON manifests, Markdown and YAML ship, each with a written
       statement of what it cannot see that `build` prints, and a test fails if an extractor has
       none. Every edge carries a basis (`matched` or `declared`) and an evidence line; no edge
       carries a score (REQ-GRAPH-002, -006).
 - [ ] An incremental rebuild after an edit is byte-identical to a full build of the same tree
       (REQ-GRAPH-004).
-- [ ] A file matching a sensitive-file rule or an `exclude` pattern produces no node, and a
+- [x] A file matching a sensitive-file rule or an `exclude` pattern produces no node, and a
       fixture whose files hold a marker string in a literal, a comment and a JSON value produces a
       graph that does not contain the marker: the graph holds names, not contents
       (REQ-GRAPH-005, -029).
@@ -7859,7 +7859,7 @@ the plugin's own entry point):
       spawns nothing; the maintainer's approval of that envelope is a `decision` fact before any
       paid run (Q109); a run whose share of items without usage events is above the configured
       maximum reports `could-not-measure` and exits 2 (REQ-GRAPH-011).
-- [ ] **No claim before a run.** A check **(new)** exits 1 on any README, site or plugin page
+- [x] **No claim before a run.** A check **(new)** exits 1 on any README, site or plugin page
       sentence that says the graph reduces tokens while no file exists under
       `evals/runs/graph-*`, and exits 0 when the sentence links to a run file (REQ-GRAPH-011).
 - [ ] The same fixture built on the three operating-system legs of the M04 matrix gives one

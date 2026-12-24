@@ -29,6 +29,7 @@ test('REQ-GRAPH-005: ignored, sensitive, oversize and outside-root files are cou
   const { ignored, sensitive, oversize, 'outside-root': out } = skips(g);
   assert.deepEqual([ignored, sensitive, oversize, out], [1, 1, 1, 1]);
   assert.ok(files(g).includes('exact.js'));
+  assert.ok(!files(g).some((f) => f.startsWith('.foundry/')), 'an exclude pattern produces no node');
   assert.ok(!files(g).some((f) => ['.env', 'big.js', 'out.txt', 'dist/x.js'].includes(f)));
   assert.match(r.text, /skipped dist/);
   assert.doesNotMatch(r.text, /\.env|MARKER/);

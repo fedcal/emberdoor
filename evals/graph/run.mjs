@@ -75,6 +75,8 @@ function main(argv) {
   const run = { model: p.model, claudeVersion: execFileSync('claude', ['--version'], { encoding: 'utf8' }).trim(), date, items: [] };
   try {
     execFileSync(process.execPath, [GRAPH_CLI, 'build', '--root', dirs.A1]);
+    // The graph is asked through its command; its file must not turn up in A1's own searches.
+    fs.appendFileSync(path.join(dirs.A1, '.git', 'info', 'exclude'), '.foundry/graph/\n');
     fs.mkdirSync(path.dirname(out), { recursive: true });
     for (const q of p.questions) {
       const item = { id: q.id, expected: q.expected.length };
