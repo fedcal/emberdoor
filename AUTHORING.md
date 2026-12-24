@@ -508,7 +508,8 @@ Available: `agent(prompt, opts)`, `parallel(thunks)`, `pipeline(items, ...stages
 Prefer `pipeline()` over `parallel()`: use a barrier only when a stage genuinely needs every
 prior result at once.
 
-The body runs inside an async function, so a top-level `return` is legal. `node --check` reads the
+The Workflow tool's authoring reference states that the body runs in an async context, and its
+examples use a top-level `return`. `node --check` reads the
 file as a module and reports `Illegal return statement`; that is not a defect. `validate-assets.mjs`
 compiles each workflow the way it runs (`scripts/lib/workflow-syntax.mjs`), without executing it.
 
