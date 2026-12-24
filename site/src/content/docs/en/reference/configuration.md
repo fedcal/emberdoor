@@ -31,7 +31,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `readBeforeWrite` | `boolean` | `true` | true or false | guard-write hook (read-before-write gate) |
 | `hookTiming` | `boolean` | `true` | true or false | every hook (hook_timing event, lib/emberdoor.mjs) |
 | `secretScan` | `boolean` | `true` | true or false | guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials) |
-| `verifyOnStop` | `boolean` | `true` | true or false | stop-verify hook |
+| `verifyOnStop` | `boolean` | `true` | true or false | stop-verify and receipt-relay hooks |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | session-end hook (warn only) |
 | `scale` | `string` | unset (resolves to `solo`) | a scale id such as "solo", "sme" or "enterprise" | connector-gate hook; `emberdoor doctor`, `emberdoor profile --scale` |
@@ -40,6 +40,8 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `connectors` | `object` | unset (gate on, no custom tool classes) | an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } } | connector-gate hook |
 | `diagnose` | `object` | unset (gate on, no custom tool classes) | an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000) | `emberdoor transcript slice` and `emberdoor transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`) |
 | `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `emberdoor doctor` |
+| `verify` | `object` | `{"gate":"receipt","profiles":{},"stacks":[],"claims":{},"unrecognised":"claim","refuse":"phrases","warnings":false,"subagents":true}` | an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "warnings": true|false, "subagents": true|false } | stop-verify hook (`gate`, `claims`, `unrecognised`, `refuse`, `warnings`, `subagents`) and receipt-relay hook; `emberdoor doctor` (`profiles`, the `verify profile` line) |
+| `tdd` | `object` | `{"level":"warn","failFirst":true}` | an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks) | stop-verify hook, through `lib/receipt-build.mjs` (recorded in the receipt; never blocks) |
 <!-- /gen:keys -->
 
 The `handoffSummaryTokenBudget` key limits the text a subagent may return; `indexTokenBudget` limits the
@@ -49,7 +51,7 @@ always-loaded memory index. Neither is a model context limit. See [Token account
 
 | Value | Effect |
 |---|---|
-| `"gate"` (default) | Every blocking hook acts: `guard-bash` denies, `guard-write` denies or asks, `connector-gate` asks, `subagent-firewall` and `stop-verify` block. |
+| `"gate"` (default) | Every blocking hook acts: `guard-bash` denies, `guard-write` denies or asks, `connector-gate` asks, `subagent-firewall` blocks, `stop-verify` blocks a short list of phrases, and more with `verify.refuse`. |
 | `"warn"` | Only `guard-bash` changes: a rule that would deny the command asks instead. A command that a skill injects while loading cannot be asked, so it is still denied. `guard-write` secret detection still denies and its path gates still ask. |
 | `"off"` | Every blocking hook returns no opinion. `emberdoor uninstall --apply` requires this (see the [CLI](/en/reference/cli/#emberdoor-uninstall-and-emberdoor-repair)). |
 
@@ -238,6 +240,8 @@ one of these messages per mistake. The probe value is what the generator wrote t
 | `connectors` has the wrong type (probe value: `null`) | `config.json: "connectors" must be an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }, got null — using the built-in default instead` |
 | `diagnose` has the wrong type (probe value: `null`) | `config.json: "diagnose" must be an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000), got null — using the built-in default instead` |
 | `runtime` has the wrong type (probe value: `null`) | `config.json: "runtime" must be an object of the form { "unsupported": "warn" } or { "unsupported": "block" }, got null — using the built-in default instead` |
+| `verify` has the wrong type (probe value: `null`) | `config.json: "verify" must be an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "warnings": true|false, "subagents": true|false }, got null — using the built-in default instead` |
+| `tdd` has the wrong type (probe value: `null`) | `config.json: "tdd" must be an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks), got null — using the built-in default instead` |
 | an unknown key under `memoryRetrieval` | `config.json: unknown setting "memoryRetrieval.maxFact" — Emberdoor reads none of it` |
 | `memoryRetrieval.maxFacts` out of range (probe value: `-1`) | `config.json: "memoryRetrieval.maxFacts" must be a positive number, got -1 — using the built-in default instead` |
 | `memoryRetrieval.minScore` out of range (probe value: `-1`) | `config.json: "memoryRetrieval.minScore" must be a number >= 0, got -1 — using the built-in default instead` |

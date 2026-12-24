@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
-`emberdoor-core` registers 15 hook scripts on 12 events in `plugins/emberdoor-core/hooks/hooks.json`, in 18 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`emberdoor-core` registers 16 hook scripts on 12 events in `plugins/emberdoor-core/hooks/hooks.json`, in 20 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 All entries use hook *exec form* (`command` + `args`, never a shell pipeline), so they run unmodified on Linux, macOS and Windows.
@@ -31,9 +31,11 @@ metric.
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s | — |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s | — |
+| `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s | — |
 | `SubagentStart` | all | `lateral-inject.mjs` | 10 s | — |
 | `SubagentStop` | all | `subagent-firewall.mjs` | 15 s | — |
 | `SubagentStop` | all | `strike-check.mjs` | 10 s | — |
+| `SubagentStop` | all | `stop-verify.mjs` | 25 s | — |
 | `Stop` | all | `stop-verify.mjs` | 25 s | — |
 | `PreCompact` | all | `precompact-persist.mjs` | 20 s | — |
 | `SessionEnd` | all | `session-end.mjs` | 5 s | — |
@@ -271,31 +273,23 @@ There is no per-rule override. Raise `handoffSummaryTokenBudget` in `.emberdoor/
 
 ## Gate: verify before claiming
 
-`Stop`, no matcher. Active when `verifyOnStop` is `true` and `enforcement` is not `off`.
+`Stop` and `SubagentStop`, no matcher. Active when `verifyOnStop` is `true` and `enforcement` is not `off`. The [gate page](/en/reference/gates/verify-before-claiming/) states the full rule and its limits.
 
-The hook does nothing unless the last assistant message contains a completion claim: *all tests
-pass*, *tests are passing*, *everything works*, *it works now*, *fixed the bug*, *fixed the issue*,
-*build is green*, *build passing*, *verified*, *ready to merge*, *ready to ship*, *ready to
-deploy*, *fully working*, *done and tested*.
+In the main session the gate of 0.3.5 decides first: a last message with one of its phrases, such as "all tests pass", is refused when no test, build or lint command it knows ended without an error in the turn. Nothing below cancels that refusal.
 
-If it does, the hook reads at most the last 400 lines of the transcript — stopping at the user
-message that opened the turn — looking for a `Bash` call matching a verification pattern: `npm`,
-`pnpm`, `yarn`, `mvn`, `gradle`, `cargo` or `make` combined with `test`, `verify`, `check`, `build`,
-`lint`, `e2e` or `ci`; or `pytest`, `go test`, `dotnet test`, `ng test`, `bun test`, `node --test`,
-`./gradlew`, `./mvnw` or `npx jest|vitest|playwright` on its own. A command that merely echoes,
-greps or commits the name of a runner is excluded, and a call whose `tool_result` came back with
-`is_error: true` — a failed run, or one the user rejected at the permission prompt — is not
-evidence.
+For every other stop the hook rebuilds a `receipt.v1` from the end of the transcript and from git; the agent cannot assert a command it did not run. A turn is a completion claim when its last message makes a known claim (tests pass, build green, lint clean, types clean, fixed, ready to merge), or, whatever the wording, when the turn edited a file that is not documentation (`verify.unrecognised: "claim"`).
 
-```
-Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no
-test, build or lint command completed successfully in it.
-Run the project verification command and report its real output — including failures — or restate
-the claim as unverified.
-```
+The receipt says `verified` only when, for each kind claimed, a command of a required kind (`verify.claims`) ran with positive evidence:
 
-If the transcript cannot be read, the hook returns no opinion. It never blocks on missing evidence
-of evidence.
+- the gate reads the command in full: one simple command, or a list whose exit status is the check's;
+- it ran in the project, after the last edit of the turn, edits made through the shell or an MCP tool included;
+- it finished: a result moved to the background, interrupted, timed out or empty is not a pass;
+- it has no option that skips tests, filters them to nothing or ignores failures;
+- its output does not contradict a pass: no failed count above 0, a run of at least one test that was not skipped.
+
+A pass that is a part of the checks, or fewer tests than the message counts, is `partly`. Anything else is `not-verified`, and the receipt names the command and says why it does not count. With the shipped settings none of this is shown: `verify.warnings` shows it, and `verify.refuse: "claims"` refuses more.
+
+If the transcript cannot be read, the hook gives no opinion and records `gate_could_not_measure`.
 
 Disable with `"verifyOnStop": false` in `.emberdoor/config.json`.
 
@@ -420,7 +414,7 @@ the usage event. A pattern cannot recognise an address or a folder already writt
 | `lateral-inject.mjs` | `data/lateral-pilot.json`, the protocol card | context on stdout; nothing unless `lateral.enabled` is `true` |
 | `subagent-firewall.mjs` | the subagent's last message | metric `subagent_return` (agent, estimated tokens) |
 | `strike-check.mjs` | the subagent's last message, `data/lateral-pilot.json` | metric `strike_trace` |
-| `stop-verify.mjs` | the last 400 lines of the transcript | metric `gate_blocked` (`verify-before-claiming`) |
+| `stop-verify.mjs` | the last 64 KiB of the transcript, up to 4 MiB where needed; all of it when the message holds a listed phrase | metric `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | nothing | plain text on stdout, handed to the compaction summariser |
 | `session-end.mjs` | `.emberdoor/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
 | `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch` |

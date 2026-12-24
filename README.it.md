@@ -34,7 +34,7 @@ Ogni plugin è un reparto con i propri agenti e le proprie skill; tutti condivid
 
 ## Per chi è, e per chi non è
 
-**Per:** chi usa Claude Code su un repository con test, oggi rivede a mano il lavoro dell'agente e vuole che un hook neghi un «fatto» non verificato.
+**Per:** chi usa Claude Code su un repository con test, oggi rivede a mano il lavoro dell'agente e vuole che un hook rifiuti "all tests pass" quando nessun test è stato eseguito.
 
 **Non per:**
 
@@ -51,11 +51,11 @@ Regole applicate, non suggerite: così è garantito il lavoro dei reparti. I gat
 
 | Gate | Scatta quando | Non rileva |
 |---|---|---|
-| [`verify-before-claiming`](https://emberdoor.federicocalo.dev/it/reference/gates/verify-before-claiming/) | Un messaggio finale contiene una frase di un elenco fisso di dichiarazioni in inglese («all tests pass», «ready to ship») e nel turno nessun comando di test, build o lint è andato a buon fine | Se i test eseguiti coprono la modifica; un semplice «Done.»; dichiarazioni in altre lingue; runner come `bazel` o `rspec` |
+| [`verify-before-claiming`](https://emberdoor.federicocalo.dev/it/reference/gates/verify-before-claiming/) | Un messaggio finale contiene una frase di un elenco fisso di dichiarazioni in inglese («all tests pass», «ready to ship») e nel turno nessun comando di test, build o lint è andato a buon fine | Se i test eseguiti coprono la modifica; dichiarazioni con altre parole o in altre lingue, e quelle dei subagent: sono scritte in una ricevuta e non rifiutate. Un'esecuzione riuscita di uno strumento che non conosce, come `tox`, viene rifiutata una volta |
 | Le nove regole Bash, da [`rm-recursive-force`](https://emberdoor.federicocalo.dev/it/reference/gates/rm-recursive-force/) a [`git-push-force`](https://emberdoor.federicocalo.dev/it/reference/gates/git-push-force/) | Un comando Bash o PowerShell corrisponde nel testo a un pattern distruttivo | Indirezione tramite variabile, alias o heredoc; ciò che fa un processo figlio |
 | [`secrets`](https://emberdoor.federicocalo.dev/it/reference/gates/secrets/) | Il contenuto di Write, Edit o NotebookEdit, o il contenuto che un comando di shell scrive in linea (`echo`, `printf`, un heredoc, uno script di `sed -i`), corrisponde a uno di dieci formati di segreto | Un segreto in un altro formato; il contenuto che un comando di shell prende da una variabile, da un file o da un processo figlio |
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/it/reference/gates/subagent-firewall/) | La risposta di un subagente supera 900 token stimati (tre volte `handoffSummaryTokenBudget`, predefinito 300) | Una risposta sotto quella soglia, per quanto lunga sembri |
-| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (ventuno schemi) | Se un artefatto valido è vero |
+| [Validazione dei contratti](https://emberdoor.federicocalo.dev/it/concepts/contracts/) | `blackboard_write` riceve un artefatto che non rispetta il suo JSON Schema versionato (ventidue schemi) | Se un artefatto valido è vero |
 
 Tutti i 21 gate sono elencati in [Gate](https://emberdoor.federicocalo.dev/it/reference/gates/). Leggi i [Limiti](https://emberdoor.federicocalo.dev/it/start/limits/) prima di affidarti a uno di essi: le regole Bash cercano nel testo grezzo del comando, e le modalità auto e bypassPermissions di Claude Code instradano molte modifiche tramite Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), aperta). Un file scritto tramite la shell è giudicato dalle regole dei segreti e dei percorsi protetti solo quando il comando stesso nomina la destinazione e il contenuto (`sed -i`, un heredoc, `tee`, una redirezione, `cp`, `mv`); una scrittura fatta da un processo figlio (`npm install`, uno script, `make`), dal codice in linea di un altro programma o tramite una variabile non è giudicata.
 
@@ -116,7 +116,7 @@ Senza nome elenca i cinque profili. Il comando rifiuta di girare fuori da un rep
 
 ## Che cosa c'è nel repository
 
-Quindici plugin, 82 agenti, 99 skill e ventuno schemi di contratto. `emberdoor-core` è il kernel: gate, contratti, memoria governata, server MCP e CLI. Gli altri sono reparti, elencati nella [pagina Plugin](https://emberdoor.federicocalo.dev/it/plugins/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
+Quindici plugin, 82 agenti, 99 skill e ventidue schemi di contratto. `emberdoor-core` è il kernel: gate, contratti, memoria governata, server MCP e CLI. Gli altri sono reparti, elencati nella [pagina Plugin](https://emberdoor.federicocalo.dev/it/plugins/). Ogni plugin dichiara `dependencies: [emberdoor-core]`.
 
 Dalla radice del repository, ogni comando produce il numero accanto:
 
@@ -124,7 +124,7 @@ Dalla radice del repository, ogni comando produce il numero accanto:
 ls -d plugins/*/.claude-plugin | wc -l # 15 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
 ls -d plugins/*/skills/* | wc -l        # 99 skills
-ls plugins/emberdoor-core/schemas | wc -l # 21 schemas
+ls plugins/emberdoor-core/schemas | wc -l # 22 schemas
 node --test 'plugins/*/test/*.test.mjs' # 6136 tests, 0 failures
 ```
 

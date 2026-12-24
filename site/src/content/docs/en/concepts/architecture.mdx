@@ -20,7 +20,7 @@ kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-one contract schemas, the MCP server, the CLI, all fifteen hooks, three workflows, three output styles |
+| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-two contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
 | Vertical | the other fourteen | Agents and skills in one domain. No schemas and no state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
 `emberdoor-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
@@ -87,7 +87,7 @@ four exist for work.
     - server.mjs stdio JSON-RPC server exposing nine tools and three resource kinds
   - .mcp.json Registers the server under the name `emberdoor`
   - hooks/
-    - hooks.json Fifteen hook scripts across twelve events
+    - hooks.json Sixteen hook scripts across twelve events
     - session-start.mjs
     - prompt-context.mjs
     - guard-bash.mjs
@@ -97,12 +97,13 @@ four exist for work.
     - stop-verify.mjs
     - precompact-persist.mjs
     - session-end.mjs
+    - receipt-relay.mjs
     - connector-gate.mjs
     - track-read.mjs
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Twenty-one JSON Schema 2020-12 contracts, versioned by filename
+  - schemas/ Twenty-two JSON Schema 2020-12 contracts, versioned by filename
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -119,7 +120,7 @@ answer you get from `emberdoor memory search` on the command line and the answer
 
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
-Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-one
+Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-two
 contracts use.
 
 ## The repository

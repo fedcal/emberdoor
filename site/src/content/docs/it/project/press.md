@@ -62,7 +62,7 @@ I test mostrano che i controlli fanno quello per cui sono scritti, non che i pro
 
 - nega i comandi distruttivi che riconosce, come un push forzato;
 - blocca la scrittura di segreti nei formati che conosce;
-- rifiuta la risposta che dichiara, in inglese, che i test passano, se in quel turno nessun test, build o lint è riuscito;
+- rifiuta la risposta che usa una frase di un breve elenco in inglese, come "all tests pass", se in quel turno nessun test, build o lint è riuscito;
 - controlla il formato dei passaggi di consegne tra agenti.
 
 **Emberdoor Desktop, l’app**, apre un progetto, mostra che cosa è installato, tiene la configurazione sul computer e lancia i controlli del framework.

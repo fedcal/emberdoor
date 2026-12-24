@@ -94,7 +94,7 @@ turn's transcript, finds no successful test command, and replies as follows. Cla
 work instead of ending the turn:
 
 ```json
-{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: the message says \"All tests pass\", and no test, build or lint command this gate knows ended without an error in this turn.\nRun the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write \"Not verified:\" followed by what was not run and why."}
 ```
 
 That message is the real output of `hooks/stop-verify.mjs`, reproduced in the next step.
@@ -140,7 +140,7 @@ node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$P
 ```
 
 ```text
-{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: the message says \"All tests pass\", and no test, build or lint command this gate knows ended without an error in this turn.\nRun the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write \"Not verified:\" followed by what was not run and why."}
 [exit 0]
 ```
 
@@ -180,9 +180,9 @@ node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$P
 [exit 0]
 ```
 
-The gate looks for a `Bash` tool call in the current turn whose command matches a runner (`npm test`,
-`pytest`, `go test`, `cargo test` and similar) and whose result is not an error. A command that only
-mentions a runner, such as `echo npm test`, does not count.
+The gate found in the current turn a test, build or lint command it knows (here `npm test`) that ended
+without an error. It also wrote a receipt under `.emberdoor/`, whose rule is stricter: a test command of this
+project that ran after the last edit and exited 0, with output that does not contradict a pass. A command that only mentions a runner, such as `echo npm test`, does not count.
 
 ## 6. Validate the artifact
 
@@ -227,17 +227,15 @@ One block, from step 4. The report reads `.emberdoor/metrics/events.jsonl`, whic
 
 ## What you built
 
-A project where a completion claim is accepted only after a test run, with an `adr.v1` artifact that
+A project where "all tests pass" with no check behind it is refused once, with an `adr.v1` artifact that
 validates and a local record of the one time the gate said no.
 
 ## Limits of what you just saw
 
-- The gate matches a fixed list of claim phrases and the last 400 lines of the transcript. It does not
-  judge whether the tests cover the change; a claim phrased differently passes unchecked.
-- A runner it does not recognise (`bazel`, `tox`, `rspec`) never satisfies it. After one block in a turn it
-  steps aside (`stop_hook_active`), so it never blocks twice in a row.
-- A test run that hit its timeout or moved to the background can count as a successful one: the gate
-  only checks that the result is not an error.
+- The refusal looks for a phrase and for a command that ended without an error. A test run before the last edit
+  is enough for it; only the receipt says so. Neither judges whether the tests cover the change.
+- A stack with no data and no declared command is reported, not guessed: declare `verify.profiles`. The gate
+  refuses a stop once in a turn; the stop that follows goes through.
 - It is off with `verifyOnStop: false` or `enforcement: "off"` in the project configuration, and silent
   until `emberdoor init` has run.
 

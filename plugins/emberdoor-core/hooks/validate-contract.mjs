@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readHookInput, projectRoot, validate, loadSchema, emit, noOpinion, recordMetric } from '../lib/emberdoor.mjs';
+import { contractProblems } from '../lib/contract-rules.mjs';
 import { readPlain } from '../lib/safe-write.mjs';
 import { STATE_DIRS } from '../lib/names.mjs';
 
@@ -49,7 +50,7 @@ if (!loaded) {
     `Emberdoor: unknown contract "${payload.schema}". Available contracts: ${available.join(', ')}.` } });
 }
 
-const errors = validate(loaded.schema, payload, { schemaDir: loaded.dir });
+const errors = [...validate(loaded.schema, payload, { schemaDir: loaded.dir }), ...contractProblems(payload.schema, payload)];
 if (errors.length) {
   recordMetric(root, { kind: 'contract_violation', schema: payload.schema, count: errors.length });
   emit({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext:

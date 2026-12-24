@@ -1,0 +1,269 @@
+{
+  "node": {
+    "files": {
+      "package.json": "{\"scripts\":{\"test\":\"node --test\",\"build\":\"tsc -p .\",\"lint\":\"eslint .\"}}"
+    },
+    "expect": {
+      "test": [
+        "npm test"
+      ],
+      "build": [
+        "npm run build"
+      ],
+      "lint": [
+        "npm run lint"
+      ]
+    }
+  },
+  "node-pnpm": {
+    "files": {
+      "package.json": "{\"scripts\":{\"test\":\"vitest run\"}}",
+      "pnpm-lock.yaml": "lockfileVersion: 9\n"
+    },
+    "expect": {
+      "test": [
+        "pnpm test"
+      ]
+    }
+  },
+  "python": {
+    "files": {
+      "pyproject.toml": "[tool.pytest.ini_options]\n[tool.ruff]\n[tool.mypy]\n"
+    },
+    "expect": {
+      "test": [
+        "python -m pytest"
+      ],
+      "lint": [
+        "ruff check ."
+      ],
+      "typecheck": [
+        "mypy ."
+      ]
+    }
+  },
+  "tox": {
+    "files": {
+      "tox.ini": "[tox]\n"
+    },
+    "expect": {
+      "test": [
+        "tox"
+      ]
+    }
+  },
+  "go": {
+    "files": {
+      "go.mod": "module example.com/x\n"
+    },
+    "expect": {
+      "test": [
+        "go test ./..."
+      ],
+      "build": [
+        "go build ./..."
+      ],
+      "lint": [
+        "go vet ./..."
+      ]
+    }
+  },
+  "rust": {
+    "files": {
+      "Cargo.toml": "[package]\nname = \"x\"\n"
+    },
+    "expect": {
+      "test": [
+        "cargo test"
+      ],
+      "build": [
+        "cargo build"
+      ],
+      "lint": [
+        "cargo clippy"
+      ],
+      "typecheck": [
+        "cargo check"
+      ]
+    }
+  },
+  "maven": {
+    "files": {
+      "pom.xml": "<project/>\n"
+    },
+    "expect": {
+      "test": [
+        "mvn test"
+      ],
+      "build": [
+        "mvn package"
+      ]
+    }
+  },
+  "gradle": {
+    "files": {
+      "build.gradle.kts": "\n"
+    },
+    "expect": {
+      "test": [
+        "gradle test"
+      ],
+      "build": [
+        "gradle build"
+      ]
+    }
+  },
+  "dotnet": {
+    "files": {
+      "App.csproj": "<Project/>\n"
+    },
+    "expect": {
+      "test": [
+        "dotnet test"
+      ],
+      "build": [
+        "dotnet build"
+      ]
+    }
+  },
+  "ruby": {
+    "files": {
+      "Gemfile": "source 'https://rubygems.org'\n",
+      ".rspec": "--color\n"
+    },
+    "expect": {
+      "test": [
+        "bundle exec rspec"
+      ]
+    }
+  },
+  "swift": {
+    "files": {
+      "Package.swift": "// swift-tools-version:5.9\n"
+    },
+    "expect": {
+      "test": [
+        "swift test"
+      ],
+      "build": [
+        "swift build"
+      ]
+    }
+  },
+  "dart": {
+    "files": {
+      "pubspec.yaml": "name: x\nenvironment:\n  sdk: ^3.0.0\n",
+      "test/a_test.dart": "void main() {}\n"
+    },
+    "expect": {
+      "test": [
+        "dart test"
+      ],
+      "lint": [
+        "dart analyze"
+      ]
+    }
+  },
+  "flutter": {
+    "files": {
+      "pubspec.yaml": "name: x\ndependencies:\n  flutter:\n    sdk: flutter\n",
+      "test/a_test.dart": "void main() {}\n"
+    },
+    "expect": {
+      "test": [
+        "flutter test"
+      ],
+      "lint": [
+        "flutter analyze"
+      ]
+    }
+  },
+  "cpp": {
+    "files": {
+      "CMakeLists.txt": "project(x C)\nenable_testing()\nadd_test(NAME a COMMAND a)\n"
+    },
+    "expect": {
+      "test": [
+        "ctest --test-dir build"
+      ],
+      "build": [
+        "cmake --build build"
+      ]
+    }
+  },
+  "cpp-meson": {
+    "files": {
+      "meson.build": "project('x', 'c')\ntest('a', exe)\n"
+    },
+    "expect": {
+      "test": [
+        "meson test -C build"
+      ],
+      "build": [
+        "meson compile -C build"
+      ]
+    }
+  },
+  "bazel": {
+    "files": {
+      "MODULE.bazel": "\n"
+    },
+    "expect": {
+      "test": [
+        "bazel test //..."
+      ],
+      "build": [
+        "bazel build //..."
+      ]
+    }
+  },
+  "php": {
+    "files": {
+      "composer.json": "{\"scripts\":{\"test\":\"phpunit\"}}"
+    },
+    "expect": {
+      "test": [
+        "composer test"
+      ]
+    }
+  },
+  "elixir": {
+    "files": {
+      "mix.exs": "defmodule X do\nend\n"
+    },
+    "expect": {
+      "test": [
+        "mix test"
+      ],
+      "build": [
+        "mix compile"
+      ]
+    }
+  },
+  "deno": {
+    "files": {
+      "deno.json": "{}"
+    },
+    "expect": {
+      "test": [
+        "deno test"
+      ],
+      "lint": [
+        "deno lint"
+      ]
+    }
+  },
+  "make": {
+    "files": {
+      "Makefile": "test:\n\t./run-tests\nbuild:\n\tcc main.c\n"
+    },
+    "expect": {
+      "test": [
+        "make test"
+      ],
+      "build": [
+        "make build"
+      ]
+    }
+  }
+}

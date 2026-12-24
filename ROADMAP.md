@@ -144,7 +144,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 18 of 192 | 9% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 21 of 192 | 11% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
@@ -164,7 +164,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 100 of 1106 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. |
+| **All of §5** | 103 of 1106 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other two stay unticked. |
 
 
 ---
@@ -6904,12 +6904,19 @@ corpus that moves a gate from `warn` to `gate`.
 
 #### M94 · Verification receipts and the stack-aware completion gate · target: unassigned (D26: starts now) · P0
 
-**Revision 2i (D63, D65).** The completion gate stays a blocking gate; D63 keeps only the
+**Revision 2i (D63, D65).** The completion gate stays a blocking gate (by default for what 0.3.5
+refused, for every claim in words with `verify.refuse: "claims"`); D63 keeps only the
 disciplines at `warn`. The replay corpus has at least 100 sessions.
 
 **Outcome.** By M94, an agent on any stack Emberdoor can detect cannot report work as done unless a
 receipt, rebuilt by a hook from git and the transcript, shows that a command of the claimed kind
-exited 0 **after the last edit**. This is measured by the four known holes of `stop-verify`
+exited 0 **after the last edit**. With `verify.refuse: "claims"` the gate **blocks** a claim made in
+words when no command of that kind started in the checkout that was edited, and when one failed. By
+default it blocks exactly the stops that 0.3.5 refused, decided first and by the same code. It writes
+a `not-verified` receipt, shown only with `verify.warnings` (experimental: 8 of 30 sampled warnings
+were right), whenever it is in doubt: a check started and its result cannot be read,
+a run failed and the message claims nothing in words, or the only edit is one the command line does not
+name. This is measured by the four known holes of `stop-verify`
 (external review item 2; measurement benchmark §6.1) that a hook test shows closed moving from
 **0 of 4 to 4 of 4**: a lint backing a "tests pass" claim; a test run before the last edit; a
 claim in a language or wording outside the English phrase list; and a runner outside the fixed
@@ -6944,25 +6951,96 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
 
 **Exit criteria:**
 
-- [ ] `receipt.v1.schema.json` **(new)** validates a fixture per state, and a receipt whose
-      `limitations` is empty while an acceptance criterion is `unverified` is rejected.
+- [x] `receipt.v1.schema.json` **(new)** validates a fixture per state, and a receipt whose
+      `limitations` is empty while an acceptance criterion is `unverified` is rejected. **Met:**
+      `node --test plugins/emberdoor-core/test/receipt.test.mjs`.
 - [ ] Hook tests: lint-only run plus "all tests pass" → blocked; test run before the last Edit →
       blocked; "fatto, i test passano" with no run → blocked; a passing test run after the last
-      edit → `verified`.
-- [ ] A fixture project per detected stack yields its verify commands from data, and a project
-      with no recognised stack makes `emberdoor doctor` print "verify profile: not detected" and
-      exit 2 for that check, not 0.
+      edit → `verified`. Holds with `verify.refuse: "claims"` (tests 1 to 4 of
+      `node --test plugins/emberdoor-core/test/stop-verify-receipt.test.mjs`); by default all
+      three are only recorded in the receipt, as 0.3.5 let them pass (`npm run lint`, checked 2026-12-24). Whether that meets the box is the maintainer's decision.
+- [x] A fixture project per detected stack yields its verify commands from data, and a project
+      with no declared command, no recognised stack and no CI step makes `emberdoor doctor` print
+      "verify profile: not detected" as a `note` that states what the gate will do and what it
+      accepts (`verify.profiles` in `.emberdoor/config.json`); that check does not fail `doctor`.
+      Whether a project can be verified never depends on a closed list of stacks (#213, #263).
+      **Met:** `node --test plugins/emberdoor-core/test/stacks.test.mjs` asserts the check is a `note`,
+      not `FAIL` or could-not-measure; in a fresh project with no stack, `emberdoor doctor` exited 0 on
+      macOS on 2026-12-18. Its overall status also depends on the machine (Claude Code version, hook
+      integrity, a missing `config.json`), which is why the reviewer's fixtures exited 1.
 - [ ] A subagent that returns a completion claim without a `verified` receipt is stopped at
-      `SubagentStop`, and the parent sees the reason.
+      `SubagentStop`, and the parent sees the reason. Holds with `verify.refuse: "claims"`
+      (`node --test plugins/emberdoor-core/test/hook-payloads.test.mjs`); by default it is only recorded in
+      the receipt. Whether that meets the box is the maintainer's decision.
 - [ ] With `tdd` at `gate`, a replayed session that writes source before a failing test run is
       denied; the replay corpus **(new)** has at least **100 sessions** (D65, revision 2i) and its
       false-block count is printed.
-- [ ] A bug-fix fixture whose test never failed before the fix is reported as "no fail-first
-      proof", and the defect record carries the test id when it did.
+- [x] A bug-fix fixture whose test never failed before the fix is reported as "no fail-first
+      proof", and the defect record carries the test id when it did. **Met:**
+      `node --test plugins/emberdoor-core/test/test-order.test.mjs`.
 - [ ] V7's 30 phrasings are run against this gate and the rate is recorded beside the rate of the
       gate it replaces (§5.14.2).
 - [ ] `stop-verify` on a 20 MB transcript reads a bounded tail: its p50 is within 2 ms of the
-      50-line case in `emberdoor bench hooks` (M100).
+      50-line case in `emberdoor bench hooks` (M100). Not met: `emberdoor bench hooks` is not on this
+      branch. A script on macOS (100 runs each, 2026-12-18) measured p50 36.8 ms for 50 lines and
+      38.2 ms for 20 MB; an earlier run measured 36.8 and 36.3. Since the seventh review a message that
+      holds a phrase of 0.3.5 makes the gate read the whole transcript, as that release did.
+
+**Second security review (2026-12-17), fixed on `wave1/m94`.** A run is credited only on positive
+evidence: a command the gate reads in full, run in the project, finished, with no option that skips,
+filters to nothing or ignores failures, and output that does not contradict a pass. H1, H2, H3, N1 to
+N10, M3, M4, M6, L2, L5, L6 and I2 are fixed, each with a test that failed before the fix
+(`test/verify-gate-review-2.test.mjs`, `test/verify-gate-review-3.test.mjs`). Declared, not fixed:
+an edit another agent makes through the Agent tool is unseen (#256); an agent that can edit a CI
+workflow or a manifest script can change what counts as a check (#261); Flutter, Dart and sbt have no
+stack data (#259); a large output is judged on the preview the transcript keeps; a plain user message
+recorded in the middle of a turn is read as a new turn, so edits before it are not judged (#257, the
+task-notification case is fixed); an edit in a sibling worktree is another project's and is counted in
+the `gate_edits_outside_project` metric, not judged here (#262).
+
+**Rule change (2026-12-24).** Four rounds of longer word lists did not converge, so the gate now
+decides from the runs after the last edit (`lib/gate-decision.mjs`). On a frozen replay of 503 stops of
+this project, refusals went from 164 to 45. Of the stops that show a green summary after the last
+edit, 43 of 100 were refused and 6 verified before; none of 97 is refused and 57 are verified now
+(the two totals differ because what counts as an edit changed). All 45 remaining refusals were read
+by hand: 29 are right (64%), and a seeded sample of 30 of them has 19 right, under the target of 25.
+The author of the change did the reading. The replay is one project, mostly in Italian, and its
+oracle reads only `node:test` summaries. Tests:
+`test/verify-gate-rule.test.mjs`.
+
+**Third review (2026-12-24), fixed.** The review of that change found receipts that said `verified` for
+runs that had failed or had tested other code (B1 to B7). Now an edit, a run and the commit belong to
+one checkout; a pass clears a failure of the same tool in the same directory only; a summary counts
+only when no other command of the line may have printed it; naming `main` or the CI waives nothing. On
+628 frozen stops, refusals went from 67 to 49, `verified` receipts from 68 to 27, and warnings with a
+`not-verified` receipt from 39 to 98. A seeded sample of 15 of the 27 `verified` receipts was checked
+by hand against the transcript: in all 15 the run exists, passed, and is later than the last code edit
+in that checkout; in 3 of them documentation changed after the run, and in 1 only a part of the tests
+ran, which its receipt says. **The refusal target is not met:** 17 of a seeded sample of 30 refusals
+are right, under the target of 25. Of the 13 wrong ones, 5 quote a phrase about tests, 3 ran the
+tests inside a script the gate does not read, 3 edited only scratch or settings files, and 2 attribute
+the count to a subagent. The author did both readings, on one Node project. Tests:
+`test/verify-gate-review-5.test.mjs`. An independent review of this round is still to be done.
+
+**Never `verified` in doubt (2026-12-24).** Three cases that still said `verified` now say `not-verified` with a
+warning: a script that exits 0 and shows no test that ran; an edit in a language or a directory that no
+test which ran speaks for; and anything after a pass that may have changed the files, such as a removed
+directory, an install, a script or a subagent. On the same 628 frozen stops, refusals stay at 49, `verified`
+receipts go from 27 to 19, and warnings with a `not-verified` receipt from 98 to 106. All 8 stops that moved
+had something run after the tests that may have changed the files. The refusal target is still not met.
+Tests: `test/verify-gate-review-6.test.mjs`. The independent review is still to be done.
+
+**Seventh review (2026-12-24): a floor, and quiet warnings.** Seven rounds of single cases did not converge, so
+two decisions of the coordinator end them. **The floor:** the gate of 0.3.5 is asked first, as one module
+(`lib/verify-phrase.mjs`), and what it refuses is refused; the new reading is not run then and may only add. On the
+628 recorded stops the tag `v0.3.5` and this branch, both run as processes, refuse the same ones: none. On a grid of
+1,184 invented stops that 0.3.5 refuses, both refuse all. The accepted cost: a real pass of a tool that 0.3.5 did not
+know is refused once beside one of its phrases. In the grid the new reading would have rightly let 280 of the 1,184
+pass (`tox`, `rspec`, `unittest` and `echo start && npm test`, 70 phrases each); on the recorded stops, none.
+**Quiet warnings:** of 30 sampled warnings 8 were right, so as shipped the result goes into the receipt only, and
+`verify.warnings` shows it as an experiment. `verified` means only that a check of the claimed kind ran and passed;
+a part of the checks, or fewer tests than the message counts, is `partly`. Tests: `test/verify-gate-floor.test.mjs`,
+`test/verify-gate-partly.test.mjs`. The review of this round is still to be done.
 
 **Owner.** Agents; the maintainer reviews the gate change and releases it.
 **If not met:** limit 4 of M89 stays as written, and no page says "no done without a passing test
@@ -12208,7 +12286,7 @@ orchestration finding.
 | W-88 | The exit criteria of §5.15 were written from titles and cluster summaries of 13,475 lines of analysis, by one planner in one pass | S3 | revision 2g; R48 | each milestone's first step reconciles its boxes with its requirements | this row |
 | W-89 | Emberdoor does not know the repository it is installed in: `emberdoor-init` reads the first lines of three manifests, the README, the decision records, the contribution guide and the CI files; the document inventory of `docs-site` lists four extensions under three directories; no one is told what was not read, and existing documents in another format are left as they are | S2 | D100, D101; revision 2j | M137, M138 | the limits page (M89), until then |
 | W-90 | Nothing stops an agent from opening an environment file with its own tools: no `PreToolUse` gate in `hooks.json` matches `Read`, so the names-only rule of M137 binds M137's commands and not the session | S2 | `plugins/emberdoor-core/hooks/hooks.json`, read on 2026-12-17 | Q159 | stated on the capability's page and the limits page |
-| W-91 | A command that Claude Code moved to the background can pass for a finished one: `stop-verify.mjs` accepts a test run that reached its timeout as evidence that tests pass. The action ledger wrote `ok` for an outward command that had not finished: fixed in 0.3.3, it writes `pending` | S2 | both reproduced on 2026-12-17 with hand-written payloads; changelog 2.1.349 and 2.1.352 | M94 for the completion gate | the limits page says so |
+| W-91 | A command that Claude Code moved to the background can pass for a finished one: `stop-verify.mjs` accepts a test run that reached its timeout as evidence that tests pass. The action ledger wrote `ok` for an outward command that had not finished: fixed in 0.3.3, it writes `pending` | S2 | both reproduced on 2026-12-17 with hand-written payloads; changelog 2.1.349 and 2.1.352 | **fixed for the completion gate** on `wave1/m94` (M94 second review): a result with `backgroundTaskId`, a background notice in any wording, or an interrupted, timed-out or empty result is not a pass | — |
 | W-92 | Emberdoor follows its own platform by hand: nothing tells a maintainer that the checked version is behind, and the update has no record that a program can verify | S3 | revision 2k; `fact-0032` | M139 | the compatibility page lists every version checked, and `emberdoor doctor` prints a note on a newer one |
 | W-95 | Most frontend assets assume Angular: source paths, template syntax and commands | S2 | audit of 2026-12-17, `docs/requirements/design-and-craft.md` | M151, with M104 | the audit table names each asset; other stacks are covered by the general rules only |
 | W-96 | The colour-vision check is a model at full severity, its tritan result is an approximation, and no person with a deficiency has tested a palette made by it | S3 | M145; Machado et al. 2009 | REQ-CRAFT-028 replaces the tritan part; the rest stays | every report says so, and a cue besides colour is required |
