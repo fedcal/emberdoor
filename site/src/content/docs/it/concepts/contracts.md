@@ -1,9 +1,9 @@
 ---
 title: Contratti tra agenti
-description: "I diciannove schemi versionati che gli agenti si passano, come un errore di validazione raggiunge chi lo ha causato, come leggere un JSON pointer."
+description: "I diciannove schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Quando un agente passa a un altro un paragrafo di prosa, chi riceve deve interpretarlo, e ogni
@@ -63,7 +63,7 @@ Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 | `risk.v1` | Un rischio con esposizione quantificata e una mitigazione con un responsabile | `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` |
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker | `provider`, `sourceId`, `title` (≤200), `type`, `state`, `nativeState` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in `pass`, `review`, `fail` o `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
-| `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto della lavagna; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
+| `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto del blackboard; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow" (pilota opzionale, M13): skip o scan, gli angoli, quello scelto, i controlli di inversione | `mode`, `class`, `why` |
 | `design.v1` | Un record di design scritto prima del codice: intento, opzioni valutate, chi ha deciso, e il comportamento esistente etichettato come osservato | `intent`, `why`, `size`, `goals`, `approaches` |
 | `plan.v2` | Task ordinati con file, interfacce e passi di test; `plan.v1` (ondate e gate) resta valido e immutato | `goal`, `reuseSearch`, `tasks` |
@@ -131,7 +131,7 @@ INVALID against finding.v1:
   - #: missing required property "failureScenario"
 ```
 
-Codice di uscita `1`. In sessione, lo strumento `contract_validate` fa lo stesso per un oggetto in
+Codice di uscita `1`. È `0` per un file valido e `2` quando il file non si può leggere. In sessione, lo strumento `contract_validate` fa lo stesso per un oggetto in
 linea oppure per un percorso di file.
 
 ## Leggere un errore con JSON pointer
@@ -158,10 +158,15 @@ Il validatore copre il sottoinsieme di parole chiave usato dai diciannove contra
 `minLength`/`maxLength`/`pattern`/`format` (`date`, `date-time`, `uri`), `minimum`/`maximum`,
 `minItems`/`maxItems`/`items` e `$ref` risolto per nome di file nella stessa directory di schemi.
 
-Le parole chiave fuori da quel sottoinsieme — `oneOf`, `anyOf`, `allOf`, `if`/`then`,
-`patternProperties`, `uniqueItems`, `dependentRequired` — vengono **ignorate, non rifiutate**. Uno
-schema che le usa sembrerà validare qualsiasi cosa. Non scriverne uno: ogni schema Foundry è scritto
-di proposito contro il sottoinsieme supportato.
+Uno schema che usa qualunque altra parola chiave (`oneOf`, `anyOf`, `allOf`, `if`/`then`,
+`patternProperties`, `uniqueItems`, `dependentRequired` compresi) viene **rifiutato, non
+controllato in parte**. Lo stesso vale per `additionalProperties` con un valore diverso da `false` e
+per la forma a tupla di `items`. Le annotazioni come `title`, `description` e `$defs` sono accettate
+e ignorate. Per `oneOf` la prima riga della risposta del validatore è:
+
+```text
+#: unsupported schema keyword "oneOf" — ignoring it would let this schema validate anything
+```
 
 Un'altra conseguenza del sottoinsieme: quando un controllo di `type` fallisce, la validazione di
 quel sottoalbero si ferma. Passare una stringa dove è atteso un oggetto produce un errore, non
@@ -180,14 +185,14 @@ un'affermazione su un documento che non esiste più.
 
 Le regole pratiche:
 
-- **Additivo e non rompente** — una nuova proprietà facoltativa o un `maxLength` allargato — può entrare in `v1`. Un nuovo valore di enum va in `v2`, come dice `AUTHORING.md` §4: un consumatore che rifiuta valori ignoti si rompe.
-- **Tutto ciò che potrebbe invalidare un artefatto esistente** — un nuovo campo `required`, un enum
-  ristretto, un `pattern` più stringente, una proprietà rimossa — è `v2`.
+- **Non modificare mai un file `vN` pubblicato.** Lo dice `CONTRIBUTING.md`: aggiungi `vN+1` e
+  migra chi lo consuma. Un nuovo campo `required`, un enum ristretto, un `pattern` più stringente,
+  una proprietà rimossa o un nuovo valore di enum richiedono tutti il file nuovo.
 - La versione sta nel nome del file, quindi `v1` e `v2` convivono nella directory degli schemi e si
   risolvono entrambe.
 - Migrare significa aggiornare il contratto di output dichiarato da ciascun agente a `v2`, in una
   modifica che puoi rivedere, lasciando validi contro `v1` gli artefatti vecchi.
 
 `foundry-core` registra la famiglia che distribuisce in `plugin.json` come
-`metadata.foundry.contracts: "v1"`, così un verticale può sapere quale generazione di contratti
+`metadata["foundry.contracts"]: "v1"`, così un verticale può sapere quale generazione di contratti
 fornisce il kernel installato.

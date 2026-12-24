@@ -26,7 +26,7 @@ Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.m
 | [`protected-path`](/foundry/en/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask at `gate` and at `warn` |
 | [`read-before-write`](/foundry/en/reference/gates/read-before-write/) | `guard-write.mjs` | ask at `gate` and at `warn` |
 | [`foundry-config`](/foundry/en/reference/gates/foundry-config/) | `guard-write.mjs` | ask at `gate` and at `warn` |
-| [`verify-before-claiming`](/foundry/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block (strike-check: add context at `warn`) |
-| [`subagent-firewall`](/foundry/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block (strike-check: add context at `warn`) |
+| [`verify-before-claiming`](/foundry/en/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block at `gate` and at `warn` |
+| [`subagent-firewall`](/foundry/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block at `gate` and at `warn` |
 | [`connector`](/foundry/en/reference/gates/connector/) | `connector-gate.mjs` | ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver |
-| [`strike-check`](/foundry/en/reference/gates/strike-check/) | `strike-check.mjs` | block (strike-check: add context at `warn`) |
+| [`strike-check`](/foundry/en/reference/gates/strike-check/) | `strike-check.mjs` | by `lateralStrike`: `block` blocks, `warn` adds context |

@@ -104,6 +104,12 @@ Only now, when asset names are final. Update all thirteen places in trap 5. Find
 
 Add the new plugin's page to the docs site in both `en` and `it`.
 
+The generators added since this run need two more things (read from the code on 2026-12-24, not
+exercised on a new plugin). Add the plugin's entry to `scripts/data/plugin-readmes.json`, then run
+`node scripts/gen-plugin-readmes.mjs`; without the entry it exits 2. Then run `(cd site && npm run gen)`,
+which names any other missing data entry. If the plugin has hooks, also run
+`node scripts/hook-integrity.mjs --write` after reading them.
+
 ### 7. Run the full gate list
 
 ```bash

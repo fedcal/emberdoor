@@ -154,7 +154,9 @@ docker buildx imagetools inspect <REGISTRY>/<IMAGE>:<ENV-TAG> --format '{{ .Mani
   are published between staging and prod).
 - Carry provenance and SBOM with the artefact and verify at the gate:
   `gh attestation verify oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST> --repo <OWNER>/<REPO>`.
-  A promotion gate that does not verify provenance is decoration.
+  A promotion gate that does not verify provenance is decoration. Private and internal
+  repositories have attestations only on GitHub Enterprise Cloud: elsewhere state "provenance
+  NOT PROVEN" in the handoff and have a person accept it; do not report the gate as passed.
 
 ## Feature flags as a release-decoupling tool
 

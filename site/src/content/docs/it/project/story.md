@@ -1,6 +1,6 @@
 ---
 title: Storia del progetto
-description: Come Foundry è nato da un audit di una flotta di agenti, poi una cronologia datata di ogni rilascio da 0.1.0 a 0.2.10 e i due punti di svolta di dicembre 2026.
+description: Come Foundry è nato da un audit di una flotta di agenti, poi una cronologia datata di ogni rilascio da 0.1.0 a 0.3.4 e i due punti di svolta di dicembre 2026.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
@@ -40,6 +40,11 @@ Le date sono quelle dei tag git (`git tag --sort=creatordate`). Ogni riga riport
 | 2026-12-05 | 0.2.8 | I livelli dei connettori classificano quali strumenti MCP agiscono verso l'esterno. |
 | 2026-12-05 | 0.2.9 | Sette revisioni di sicurezza dei gate in un giorno. Profili e installer non scrivono più impostazioni attraverso collegamenti simbolici e la CLI non ha un percorso di fiducia che allenti un gate dall'interno di Claude Code. |
 | 2026-12-08 | 0.2.10 | La maggior parte delle pagine di riferimento è generata dal codice e controllata in CI, ogni plugin ha un README generato, ed esistono `SUPPORT.md` e i moduli di issue sulla documentazione. |
+| 2026-12-08 | 0.3.0 | Il sito guadagna una barra di navigazione, una pagina della roadmap e un registro delle decisioni. Un controllo di compatibilità dice quali protezioni un Claude Code più vecchio non esegue. Ogni plugin richiede ora `foundry-core` `^0.3.0`. |
+| 2026-12-08 | 0.3.1 | Foundry non nomina più il plugin superpowers e non ne dipende. |
+| 2026-12-17 | 0.3.2 | `/foundry-research:docs-site` include un controllo di coerenza dei documenti. |
+| 2026-12-18 | 0.3.3 | Ogni agente può cercare sul web e citare ciò che trova. Controllato su Claude Code 2.1.352. |
+| 2026-12-18 | 0.3.4 | `/foundry-dev:design-palette` e `/foundry-dev:apply-visual-style`, con verificatori di contrasto, distanza per daltonismo e superfici traslucide. |
 
 I tag per plugin (`foundry-core--v0.2.9` e gli altri dodici analoghi) sono stati creati il 2026-12-07 e di nuovo per 0.2.10 il 2026-12-08, così che gli intervalli di dipendenza si risolvano su di essi.
 
@@ -60,7 +65,7 @@ In questo giorno è stato rilasciato 0.2.10. La revisione 2e della roadmap ha re
 - D28: la dipendenza da un altro plugin è rimossa e le sue capacità diventano di Foundry. Vedi [Foundry e superpowers](/foundry/it/project/foundry-and-superpowers/).
 - D29: configurazione per i team su tre livelli, con blocchi impostati dal livello del team.
 
-Sempre il 2026-12-08 il maintainer ha riformulato la missione e l'ha messa in testa alla presentazione del progetto: i dipartimenti, che comunicano, come guida, con «regole applicate, non suggerite» come prova di come il loro lavoro è garantito. `ROADMAP.md` non registra ancora questa riformulazione.
+Sempre il 2026-12-08 il maintainer ha riformulato la missione e l'ha messa in testa alla presentazione del progetto: i dipartimenti, che comunicano, come guida, con «regole applicate, non suggerite» come prova di come il loro lavoro è garantito.
 
 ## Dove sono i fatti
 

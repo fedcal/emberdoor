@@ -3,7 +3,7 @@ title: Update Foundry
 description: How to receive a new Foundry release, turn on auto-update, pin the marketplace to a tag, and what the per-plugin tags mean for dependency ranges.
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry is a git-hosted Claude Code marketplace. Publishing a release means pushing it to
@@ -70,7 +70,7 @@ blocked. The [changelog](/foundry/en/project/changelog/) says what each release 
 Append `#<ref>` to the marketplace source to pin it to a branch or tag:
 
 ```bash
-claude plugin marketplace add fedcal/foundry#v0.2.9
+claude plugin marketplace add fedcal/foundry#v0.3.4
 ```
 
 You then read the catalog as it stood at that tag, and install the versions it lists. Foundry's own
@@ -80,7 +80,7 @@ that the tag installs. To change the pin, remove the marketplace with
 
 ## What the per-plugin tags are for
 
-Thirteen of the fourteen plugins declare a dependency on the kernel with a version range:
+Every plugin but the kernel declares a dependency on the kernel with a version range:
 `foundry-core` `^0.3.0`. Claude Code resolves a range against git tags named
 `<plugin-name>--v<version>` on the repository that hosts the plugin. Foundry's plugins use
 relative-path sources, so those tags live in `fedcal/foundry`, beside the release tag `vX.Y.Z`:

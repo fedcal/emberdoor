@@ -3,7 +3,7 @@ title: Profiles
 description: What each of the five profiles selects, exactly what applying one changes on disk, and how to write your own.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 A profile answers one question: for this kind of project, which plugins, which permission rules and
@@ -63,9 +63,11 @@ What a scale does today, and what it does not:
 - **`sme` and `enterprise` also enable `foundry-business`**, because that plugin writes the action
   ledger these scales make mandatory. `foundry doctor` fails when such a scale is set and the ledger
   is off (`business.actionLedger: false`, `enforcement: "off"` or the plugin disabled).
-- **The two-person rule is not enforced by any hook yet.** The kernel resolves it, and a test shows
-  that a Tier 2 fixture action needs a distinct approver under `enterprise` and not under `solo`.
-  The `PreToolUse` gate that applies it to MCP connector calls is M17.
+- **The two-person rule applies to MCP connector calls.** Under `enterprise`, the
+  [connector gate](/foundry/en/reference/gates/connector/) denies an `outward` or `irreversible` call
+  unless an approval record names an approver different from the preparer. The record is an
+  attestation in the approvals file under `.foundry/`: the hook receives no user identity, so it cannot
+  prove who wrote it.
 - The other six dimensions are resolved from the key and shown by `foundry doctor`. The verticals
   named in the last column read them once they ship.
 - **An unset scale** resolves to `solo`, which is what Foundry did before scales existed, and
@@ -130,7 +132,7 @@ it writes. `protectedPaths` in a profile cannot remove a built-in default.
 - It does not install or download plugins. It records which plugins should be enabled; the
   marketplace still has to be reachable.
 - It never removes anything. Permissions and enabled plugins are merged in, so switching from
-  `full` to `startup-mvp` leaves the other eight plugins enabled. To narrow, edit <!-- count-exempt -->
+  `full` to `startup-mvp` leaves the other nine plugins enabled. To narrow, edit <!-- count-exempt -->
   `.claude/settings.json` by hand.
 - `foundry profile <id>` applies `plugins`, `permissions` and `foundryConfig`, then prints
   `notes`, `recommendedMcpServers` and `jurisdictionPacks` for you to act on. Those three are

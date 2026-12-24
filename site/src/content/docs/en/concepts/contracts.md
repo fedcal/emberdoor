@@ -3,7 +3,7 @@ title: Contracts between agents
 description: "The nineteen versioned schemas agents hand each other, how a validation failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 When one agent hands another a paragraph of prose, the receiver has to interpret it, and any
@@ -131,7 +131,7 @@ INVALID against finding.v1:
   - #: missing required property "failureScenario"
 ```
 
-Exit code `1`. In-session, the `contract_validate` tool does the same for either an inline object
+Exit code `1`. It is `0` for a valid file and `2` when the file cannot be read. In-session, the `contract_validate` tool does the same for either an inline object
 or a file path.
 
 ## Reading a JSON-pointer error
@@ -157,10 +157,14 @@ The validator covers the keyword subset the nineteen contracts use: `const`, `en
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.
 
-Keywords outside that subset — `oneOf`, `anyOf`, `allOf`, `if`/`then`, `patternProperties`,
-`uniqueItems`, `dependentRequired` — are **ignored, not rejected**. A schema that relies on them
-will appear to validate anything. Do not author one; every Foundry schema is written against the
-supported subset on purpose.
+A schema that uses any other keyword (`oneOf`, `anyOf`, `allOf`, `if`/`then`, `patternProperties`,
+`uniqueItems`, `dependentRequired` included) is **rejected, not partly checked**. So is
+`additionalProperties` with any value but `false`, and the tuple form of `items`. Annotations such as
+`title`, `description` and `$defs` are accepted and ignored. For `oneOf` the first line of the validator's answer is:
+
+```text
+#: unsupported schema keyword "oneOf" — ignoring it would let this schema validate anything
+```
 
 One more consequence of the subset: when a `type` check fails, validation of that subtree stops.
 Passing a string where an object is expected produces one error, not a list of every field the
@@ -178,12 +182,12 @@ version as their output contract; runs are rerun months later and expected to be
 
 The practical rules:
 
-- **Additive and non-breaking** — a new optional property or a widened `maxLength` — may go into `v1`. A new enum value goes into `v2`, as `AUTHORING.md` §4 says: a consumer that rejects unknown values breaks on it.
-- **Anything that could invalidate an existing artifact** — a new `required` field, a narrowed enum,
-  a tightened `pattern`, a removed property — is `v2`.
+- **Never edit a published `vN` file.** `CONTRIBUTING.md` says so: add `vN+1` and migrate the
+  consumers. A new `required` field, a narrowed enum, a tightened `pattern`, a removed property or a
+  new enum value all need the new file.
 - Version lives in the filename, so `v1` and `v2` coexist in the schema directory and both resolve.
 - Migrating means updating each agent's declared output contract to `v2`, in a change you can
   review, and leaving old artifacts valid against `v1`.
 
-`foundry-core` records the family it ships in `plugin.json` as `metadata.foundry.contracts: "v1"`,
+`foundry-core` records the family it ships in `plugin.json` as `metadata["foundry.contracts"]: "v1"`,
 so a vertical can tell which contract generation the installed kernel provides.

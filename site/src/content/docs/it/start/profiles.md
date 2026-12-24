@@ -3,7 +3,7 @@ title: Profili
 description: Che cosa seleziona ciascuno dei cinque profili, che cosa cambia davvero su disco applicarne uno e come scriverne uno tuo.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Un profilo risponde a una sola domanda: per questo tipo di progetto, quali plugin, quali regole di
@@ -66,9 +66,11 @@ Che cosa fa oggi una scala, e che cosa non fa:
   registro delle azioni che queste scale rendono obbligatorio. `foundry doctor` fallisce quando una
   di queste scale è impostata e il registro è spento (`business.actionLedger: false`,
   `enforcement: "off"` o il plugin disabilitato).
-- **La regola dei quattro occhi non è ancora applicata da nessun hook.** Il kernel la risolve, e un
-  test mostra che un'azione Tier 2 di fixture richiede un approvatore distinto con `enterprise` e non
-  con `solo`. Il gate `PreToolUse` che la applica alle chiamate dei connettori MCP è M17.
+- **La regola dei quattro occhi vale per le chiamate dei connettori MCP.** Con `enterprise` il
+  [gate dei connettori](/foundry/it/reference/gates/connector/) nega una chiamata `outward` o
+  `irreversible` se nessuna approvazione registra un approvatore diverso da chi l'ha preparata. La
+  registrazione è un'attestazione nel file delle approvazioni sotto `.foundry/`: l'hook non riceve
+  l'identità dell'utente, quindi non può provare chi l'abbia scritta.
 - Le altre sei dimensioni sono risolte dalla chiave e mostrate da `foundry doctor`. Le verticali
   nominate nell'ultima colonna le leggeranno quando usciranno.
 - **Una scala non impostata** vale `solo`, cioè ciò che Foundry faceva prima che le scale esistessero,
@@ -135,7 +137,7 @@ non possono rimuovere un default integrato.
 - Non installa e non scarica plugin. Registra quali plugin vanno abilitati; il marketplace deve
   comunque essere raggiungibile.
 - Non rimuove mai nulla. Permessi e plugin abilitati vengono uniti, quindi passare da `full` a
-  `startup-mvp` lascia gli altri sei plugin abilitati. Per restringere, modifica <!-- count-exempt -->
+  `startup-mvp` lascia abilitati gli altri nove plugin. Per restringere, modifica <!-- count-exempt -->
   `.claude/settings.json` a mano.
 - `foundry profile <id>` applica `plugins`, `permissions` e `foundryConfig`, poi stampa `notes`,
   `recommendedMcpServers` e `jurisdictionPacks` perché tu vi dia seguito. Quei tre campi sono

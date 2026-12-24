@@ -3,7 +3,7 @@ title: Community and support
 description: Where to ask each kind of question, what to include in a report, the support policy, how to become a tester, and what will not be merged.
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry is a personal open source project. There is no support contract and no on-call. One maintainer answers, so every route below is best effort unless this page says otherwise.
@@ -23,7 +23,7 @@ Search the documentation first, in particular [Troubleshoot a Foundry error](/fo
 
 ## What to include
 
-Run `foundry doctor` and paste the whole output. There is no bare `foundry` command on `PATH`. Inside Claude Code's Bash tool, run `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor`. In a checkout of this repository, run `node plugins/foundry-core/bin/foundry.mjs doctor`. Add:
+Run `foundry doctor` and paste the whole output. There is no bare `foundry` command. Inside a Claude Code session, ask Claude to run `foundry.mjs doctor`: the plugin's `bin/` directory is on the `PATH` of its Bash tool only. In a checkout of this repository, run `node plugins/foundry-core/bin/foundry.mjs doctor`. Add:
 
 - the output of `node --version` and `claude --version`;
 - your operating system;

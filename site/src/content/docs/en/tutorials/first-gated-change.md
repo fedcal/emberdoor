@@ -3,7 +3,7 @@ title: Make your first gated change
 description: "Install core, dev and quality, record a decision, watch the stop-verify gate refuse an unproven \"all tests pass\", then pass it by running the tests."
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 By the end of this tutorial you will have a project where Foundry refused a completion claim, accepted
@@ -234,6 +234,8 @@ validates and a local record of the one time the gate said no.
   judge whether the tests cover the change; a claim phrased differently passes unchecked.
 - A runner it does not recognise (`bazel`, `tox`, `rspec`) never satisfies it. After one block in a turn it
   steps aside (`stop_hook_active`), so it never blocks twice in a row.
+- A test run that hit its timeout or moved to the background can count as a successful one: the gate
+  only checks that the result is not an error.
 - It is off with `verifyOnStop: false` or `enforcement: "off"` in the project configuration, and silent
   until `foundry init` has run.
 

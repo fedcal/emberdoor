@@ -3,7 +3,7 @@ title: Security
 description: What is in scope for a Foundry security report, what is not, and how to report it.
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 [`SECURITY.md`](https://github.com/fedcal/foundry/blob/main/SECURITY.md) in the repository is the
@@ -70,16 +70,12 @@ be about whether the trade-off is right, rather than about whether it exists.
 
 ## Current release and response targets
 
-The current release is 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; all fourteen plugins share it). `SECURITY.md` states no list of supported versions: fixes land on the current release only. It states these targets, which it calls honest targets and not a contractual SLA:
+The current release is 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; all fourteen plugins share it). Security fixes land in the latest released version only; there is no long-term-support branch. `SECURITY.md` states these targets, which it calls honest targets and not a contractual SLA:
 
 | Stage | Target |
 |---|---|
 | First response | within 7 days |
 | Public advisory | after a fix is available |
-
-## Supported versions
-
-Fixes land on the current release; there is no long-term-support branch.
 
 ## Disclosure
 

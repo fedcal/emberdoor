@@ -136,7 +136,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    ```
    {/* /gen:prompt */}
 
-   I parametri dell'hook sono fissi nel codice. Salta i prompt sotto i 12 caratteri, inietta al massimo `min(5, memoryRetrieval.maxFacts)` fatti e tiene solo quelli con punteggio 3 o superiore. `memoryRetrieval.minScore` in `config.json` **non** cambia questo hook: lo legge il tool `memory_search`, l'hook lo ignora. Il recupero è per parole chiave, non per embedding.
+   L'hook salta i prompt sotto i 12 caratteri, inietta al massimo `min(5, memoryRetrieval.maxFacts)` fatti e tiene solo quelli che raggiungono `memoryRetrieval.promptMinScore` (predefinito 3). `memoryRetrieval.minScore` in `config.json` **non** cambia questo hook: lo legge il tool `memory_search`, l'hook lo ignora. Il recupero è per parole chiave, non per embedding.
 
    La ricerca da shell usa una soglia più bassa (punteggio 1), quindi restituisce corrispondenze più deboli di quelle che l'hook inietta:
 

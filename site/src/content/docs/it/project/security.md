@@ -3,7 +3,7 @@ title: Sicurezza
 description: Che cosa rientra nel perimetro di una segnalazione di sicurezza per Foundry, che cosa no, e come segnalare.
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 [`SECURITY.md`](https://github.com/fedcal/foundry/blob/main/SECURITY.md) nel repository è la
@@ -70,17 +70,12 @@ possa riguardare se il compromesso sia quello giusto, e non se esista.
 
 ## Release corrente e tempi di risposta
 
-La release corrente è la 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; tutti e quattordici i plugin la condividono). `SECURITY.md` non elenca versioni supportate: le correzioni arrivano solo sulla release corrente. Indica questi obiettivi, che definisce onesti e non uno SLA contrattuale:
+La release corrente è la 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; tutti e quattordici i plugin la condividono). Le correzioni di sicurezza arrivano solo nell'ultima versione rilasciata; non esiste un ramo con supporto a lungo termine. `SECURITY.md` indica questi obiettivi, che definisce onesti e non uno SLA contrattuale:
 
 | Fase | Obiettivo |
 |---|---|
 | Prima risposta | entro 7 giorni |
 | Advisory pubblico | dopo che una correzione è disponibile |
-
-## Versioni supportate
-
-Le correzioni arrivano sulla release corrente; non esiste un ramo con
-supporto a lungo termine.
 
 ## Divulgazione
 

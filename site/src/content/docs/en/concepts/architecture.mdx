@@ -3,7 +3,7 @@ title: Architecture
 description: One kernel and thirteen verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
@@ -54,7 +54,7 @@ working against the old kernel.
 | `foundry-research` | 5 | 5 | Domain research, technology evaluation, evidence verification, documentation engineering |
 | `foundry-ai` | 4 | 4 | Retrieval pipelines measured on labelled query sets, LLM evaluation suites, agent and tool architecture, prompt engineering |
 | `foundry-data` | 4 | 4 | Exploratory analysis with a verdict, baselines before models, evaluation beyond accuracy, notebook-to-production MLOps |
-| `foundry-dev` | 19 | 17 | Architecture, domain modelling, protocols, integrations, identity, security, supply chain, UX and accessibility, Angular, Spring Boot, databases and migrations, API versioning |
+| `foundry-dev` | 19 | 19 | Architecture, domain modelling, protocols, integrations, identity, security, supply chain, UX and accessibility, Angular, Spring Boot, databases and migrations, API versioning, colour palettes and visual styles |
 | `foundry-quality` | 6 | 5 | Test strategy, contract and E2E testing, performance, observability, SRE practice |
 | `foundry-workflow` | 1 | 7 | Design before code, plans with test steps, test-first, root-cause debugging, review with dispositions, finishing a branch |
 | `foundry-ops` | 6 | 5 | GitHub Actions, containers, Kubernetes, Terraform, cloud and PaaS targets, release engineering |
@@ -77,9 +77,9 @@ four exist for work.
 
 - plugins/foundry-core/
   - .claude-plugin/
-    - plugin.json Kernel manifest; `defaultEnabled: true`, `metadata.foundry.contracts: v1`
+    - plugin.json Kernel manifest; `defaultEnabled: true`, `metadata["foundry.contracts"]: "v1"`
   - lib/
-    - foundry.mjs The whole kernel: paths, config, memory, index, validator, token estimate, hook plumbing
+    - foundry.mjs The shared core: paths, config, memory, index, validator, token estimate, hook plumbing; the other modules in `lib/` sit beside it
   - bin/
     - foundry.mjs CLI — `init`, `doctor`, `memory`, `tokens`, `usage ingest`, `models audit`, `gates report`, `packs`, `runbooks`, `validate`, `profile`, `uninstall`, `repair`
   - mcp/
@@ -96,9 +96,14 @@ four exist for work.
     - stop-verify.mjs
     - precompact-persist.mjs
     - session-end.mjs
+    - connector-gate.mjs
+    - track-read.mjs
+    - lateral-inject.mjs
+    - strike-check.mjs
+    - model-switch.mjs
   - schemas/ Nineteen JSON Schema 2020-12 contracts, versioned by filename
   - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
-  - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init
+  - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
   - playbooks/ feature-delivery.yaml, audit.yaml
   - output-styles/ foundry-senior-engineer, foundry-pmo, foundry-analyst
@@ -107,14 +112,14 @@ four exist for work.
 
 </FileTree>
 
-Every hook, the CLI and the MCP server import the same `lib/foundry.mjs`. That is deliberate: the
+The kernel hooks, the CLI and the MCP server share `lib/foundry.mjs`. That is deliberate: the
 answer you get from `foundry memory search` on the command line and the answer an agent gets from
 `memory_search` come from one implementation, so they cannot drift.
 
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
-Foundry, including the JSON Schema validator, which is roughly 100 lines covering the keyword
-subset the nineteen contracts actually use.
+Foundry, including the JSON Schema validator, which implements only the keyword subset the nineteen
+contracts use.
 
 ## The repository
 
@@ -155,8 +160,8 @@ edited. `scripts/validate-assets.mjs` runs in CI, so an asset that ignores it do
 
 </FileTree>
 
-`foundry init` appends three entries to `.gitignore`: `.foundry/scratch/`, `.foundry/metrics/` and
-`.foundry/blackboard/`. Wave artifacts hold intermediate output — code excerpts, raw findings — so
+`foundry init` appends four entries to `.gitignore`: `.foundry/scratch/`, `.foundry/metrics/`,
+`.foundry/blackboard/` and `.foundry/install-state.json` (machine-local). Wave artifacts hold intermediate output — code excerpts, raw findings — so
 they stay local to the machine and the session rather than arriving in a pull request. Everything
 else under `.foundry/` is meant to be committed: memory and runbooks are project knowledge, and
 reviewing a change to them in a pull request is the point.

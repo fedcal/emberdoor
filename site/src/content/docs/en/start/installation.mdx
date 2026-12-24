@@ -3,7 +3,7 @@ title: Install Foundry
 description: Requirements, marketplace installation, individual plugins, profiles, and how to read a failing foundry doctor.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
@@ -40,7 +40,7 @@ syntax or import error, check `node --version` before anything else.
    /plugin install foundry-core@foundry
    ```
 
-   `foundry-core` ships `defaultEnabled: true`; the thirteen verticals ship `defaultEnabled: false`
+   `foundry-core` ships `defaultEnabled: true`; every other plugin ships `defaultEnabled: false`
    and must be enabled deliberately, for example `/plugin enable foundry-dev@foundry`.
 
 3. Restart Claude Code, or run `/reload-plugins`, so the hooks, the MCP server and the `bin/`
