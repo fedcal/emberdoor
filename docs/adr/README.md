@@ -17,6 +17,7 @@ supersedes the old one.
 | [0006](0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted (four statements superseded in part by ADR-0008) | 2026-12-08 | — |
 | [0007](0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
 | [0008](0008-add-managed-layer-amend-configuration-layers.md) | Add a managed layer above the team's locks and amend four rules of the configuration layers | accepted | 2026-12-08 | — (ADR-0006, in part) |
+| [0009](0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Foundry keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 
 ## Status values
 
