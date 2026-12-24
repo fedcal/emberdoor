@@ -1,8 +1,8 @@
 /**
  * `emberdoor records` — the hash chain over a project's records and the verifying half of its
- * signature (ROADMAP M99). No key is created here: the signature primitive is checked against the
- * published test vector 2 of RFC 8032 section 7.1 (https://www.rfc-editor.org/rfc/rfc8032.txt),
- * which holds a public key, a message and a signature.
+ * signature (ROADMAP M99). The signature primitive is checked against the published test vector 2 of
+ * RFC 8032 section 7.1 (https://www.rfc-editor.org/rfc/rfc8032.txt), which holds a public key, a
+ * message and a signature. One test makes a throwaway key pair; the private half stays in memory.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -200,6 +200,7 @@ test('the chain committed in git is an anchor, only when asked', (t) => {
   git('init', '-q');
   git('add', '-f', CHAIN);
   git('commit', '-qm', 'anchor');
+  const kept = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, env, encoding: 'utf8' }).trim();
   fs.appendFileSync(path.join(dir, LEDGER), `${row(4)}\n`);
   assert.equal(run(dir, 'seal').code, 0);
   assert.equal(run(dir, 'check', '--anchor-commit', 'HEAD').code, 0, 'a longer chain still starts with the committed one');
@@ -208,6 +209,10 @@ test('the chain committed in git is an anchor, only when asked', (t) => {
   run(dir, 'seal');
   const r = run(dir, 'check', '--anchor-commit', 'HEAD');
   assert.equal(r.code, 1, r.out);
+  git('add', '-f', CHAIN);
+  git('commit', '-qm', 'rewritten on top, no history changed');
+  assert.equal(run(dir, 'check', '--anchor-commit', 'HEAD').code, 0, 'HEAD follows whoever commits');
+  assert.equal(run(dir, 'check', '--anchor-commit', kept).code, 1, 'the id kept elsewhere does not');
   assert.equal(run(dir, 'check', '--anchor-commit', 'no-such-rev').code, 2);
   assert.equal(run(dir, 'check', '--anchor-commit', '--output=x').code, 2);
 });
@@ -239,7 +244,7 @@ test('a bad signature over a sound chain fails verification, exit 1', (t) => {
   assert.equal(run(dir, ...args).code, 1, 'and a broken chain fails too');
 });
 
-test('a good signature is tied to its link (the verifier is replaced: nothing here can sign)', (t) => {
+test('a good signature is tied to its link (with the verifier replaced, to see what it is given)', (t) => {
   const dir = sealed(t);
   const { links } = parseChain(fs.readFileSync(path.join(dir, CHAIN)));
   const files = signatureFiles(t, dir, { v: 1, seq: 2, head: links[1].hash, algorithm: 'ed25519', signature: 'AAAA' });
@@ -290,7 +295,7 @@ const unread = (r, rel) => { assert.equal(r.code, 2, r.out); assert.match(r.out,
 test('an option given empty, or given twice, is an error and never a check that was skipped', (t) => {
   const dir = sealed(t);
   const anchor = anchorIn(dir);
-  for (const args of [['--anchor', ''], ['--anchor-commit', ''], ['--signature', '', '--public-key', ''], ['--include', ''],
+  for (const args of [['--anchor', ''], ['--anchor-commit', ''], ['--signature', '', '--public-key', ''], ['--public-key', ''], ['--signature', ''], ['--include', ''],
     ['--anchor', anchor, '--anchor', anchor], ['--anchor-commit', 'HEAD', '--anchor-commit', 'HEAD']]) {
     const r = run(dir, 'check', ...args);
     assert.equal(r.code, 2, `${JSON.stringify(args)}: ${r.out}`);

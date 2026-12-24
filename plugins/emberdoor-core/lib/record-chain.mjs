@@ -14,13 +14,13 @@
  * checkout with core.autocrlf rewrites them, and the chain is meant to be kept in git).
  *
  * ONE RULE for what stands where a record should be. Only nothing at all is passed over in silence.
- * Anything else that is not a readable file (a link, a folder, a permission refused) is a break where
- * a link names that path, and "not read" where none does. A chain in a second state folder is not
- * verified, so it is "not read" too.
+ * A link or a folder there is a break where a link names that path, and "not read" where none does. A
+ * file that may not be read is "not read" either way, and so is a chain in a second state folder.
  *
  * WHAT THIS CANNOT PROVE. Somebody who can write the chain can rewrite a record and then the whole
  * chain, or cut its last links; both verify. Only a copy of a link kept somewhere that person
- * cannot write (an anchor) shows it, and only up to the link it names. And a record altered before it was sealed was never seen.
+ * cannot write (an anchor) shows it, and only up to the link it names. And a record altered before it was
+ * sealed was never seen.
  */
 import fs from 'node:fs';
 import path from 'node:path';
