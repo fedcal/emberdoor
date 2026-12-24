@@ -1,7 +1,7 @@
-import { hostOf, isEnforced } from '../core/approvals.mjs';
-import { repositoryAddress } from '../core/config.mjs';
-import { Badge, Button, Facts, Frame, Heading, List, Message, Row, Section, Table, Words } from './kit.jsx';
-import { useInterface } from './platform.mjs';
+import { hostOf, isEnforced } from '../../core/approvals.mjs';
+import { repositoryAddress } from '../../core/config.mjs';
+import { Badge, Button, Facts, Frame, Heading, List, Message, Row, Section, Table, Words } from '../../ui/kit.jsx';
+import { useInterface } from '../../ui/platform.mjs';
 
 const EVIDENCE_TONE = { passed: 'success', failed: 'danger', missing: 'warning' };
 
@@ -74,7 +74,7 @@ function Promotion({ item, demo }) {
   );
 }
 
-export function ApprovalsScreen() {
+export default function ApprovalsScreen() {
   const { t, state: { cycle } } = useInterface();
   if (!cycle) return <Words quiet>{t('app.working')}</Words>;
   const demo = cycle.source === 'demo';

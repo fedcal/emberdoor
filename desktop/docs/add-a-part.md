@@ -1,0 +1,94 @@
+# Add a part to the app
+
+A part is a folder in `src/parts` and one line in `src/parts/index.mjs`. The page, the texts, the commands,
+the state and the tests that look at every page are put together from that list. No other file changes.
+
+```
+src/parts/updates/
+  part.mjs       what the part is, and what the window does with it
+  words.mjs      its texts, in both languages
+  screen.jsx     what it draws
+  computer.mjs   what it does on the computer
+```
+
+## 1. `part.mjs`
+
+```js
+import { definePart } from '../../core/part.mjs';
+import words from './words.mjs';
+
+async function load(kit) {
+  const reply = await kit.request('updates.read');
+  if (reply.ok) kit.change({ updates: reply.data });
+}
+
+export default definePart({
+  id: 'updates', place: 'about', words, screen: () => import('./screen.jsx'),
+  commands: ['updates.read', 'updates.check'],
+  state: { updates: null },
+  onStart: load,
+  onNews: { updates: load },
+  actions: (kit) => ({ checkForUpdates: () => kit.act('updates.check') }),
+});
+```
+
+- **`place`**: `main` is a page in the navigation, `more` a page at the foot, `about` a piece of the About page, `foot` a piece of the foot. A part that draws nothing has neither `place` nor `screen`.
+- **`state`** and **`actions`** join those of the other parts. Two parts with the same name for something stop the app at its start, and the tests. Begin with one key named after the part.
+- **`perProject`** is the state that goes away when another project is opened. `onProject(kit, project, here)` loads it; after each wait, ask `here()` before you use the answer.
+- **`quiet`** lists commands that would fill the log, such as a move or a key. They are noted only when they fail. What is only read is quiet by its name: `.read`, `.load`, `.state`.
+
+`kit` has `get()`, `change(state)`, `say(key, values)`, `moveTo(id)`, and three ways to ask:
+
+| Call | For |
+|---|---|
+| `kit.request(command, input)` | reading, with no word to the person. Always answers `{ ok, data }` or `{ ok, error }` |
+| `kit.act(command, input, use, working)` | what a person starts. It says that it is working, then calls `use` or says what went wrong |
+| `kit.settled(command)` | waiting for one that may be going on |
+
+Different commands go on side by side; the same one twice does not, and the person is told. An answer
+about a project that is no longer open never reaches `use`. Give `starts="updates.check"` to the button, and it shows that it is working.
+
+## 2. `words.mjs`
+
+`export default { en: {…}, it: {…} }`, with the same keys. A key begins with the name of the part. Each
+command needs `log.<command>`, because "What the app did" shows it.
+
+## 3. `screen.jsx`
+
+A default export, made only of `src/ui/kit.jsx`, `useInterface()` and `Pieces`. It has no size, no colour, no address and nothing of a
+browser: a test refuses them. A page is named `<id>.title` and its button `<id>.view`.
+
+## 4. `computer.mjs`
+
+```js
+export const commands = async ({ dataStore, tell, onQuit, project, electron }) => ({
+  'updates.read': async () => …,
+  'updates.check': async () => …,
+});
+```
+
+It returns exactly the commands that `part.mjs` declares, or the app does not start. It does not import Electron: it is given it.
+
+| Given | What it is |
+|---|---|
+| `project` | `folder()`, or null; `need()`, which answers "open a project first"; `describe()` |
+| `dataStore` | where the app keeps data. Use it through `createRecords` in `src/services/records.mjs`, with a format number |
+| `tell(name)` | the window is told that `name` has changed, and asks |
+| `onQuit(finish)` | the app waits for `finish()` before it leaves |
+| `isWorking(except)` | whether another command is going on |
+| `openListed(page)` | opens an address of a list of ours; nothing means a refusal |
+| `electron`, `window()`, `translate()`, `source`, `checking` | the system, the window or null, the texts, the folder of the code, and whether this is `--self-check` |
+
+`throw new CommandError('code')` (`src/core/command-error.mjs`) is a problem the window explains with
+`error.code`. Any other error is logged and said as "something went wrong".
+
+- **Never answer the window in another way.** `wiring.mjs` checks who asks, runs a command once at a time and keeps the log. A test refuses a second place.
+- **Never keep a question open to wait for news.** Call `tell`. It carries a name and a number, never what changed, so data has one way in and is checked there. News that comes in a storm is asked for once more, not once for each.
+- **A decision that needs a person** is a dialog of the system opened here. The window never sends the answer.
+- Longer logic goes where it was: rules in `src/core/<part>`, programs and files in `src/computer/<part>`, with their own tests.
+
+## 5. Check it
+
+`npm test`, then `npm run test:e2e`. The pages are taken from the list, so a new one is drawn without a browser, in both
+languages, and looked at for accessibility and for 320 pixels without adding it anywhere. In
+`test/unit/native.test.mjs`, give an answer for each command that your screen reads.

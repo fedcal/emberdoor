@@ -7,9 +7,11 @@ import { STORES } from '../../src/core/credential-stores.mjs';
 import { KINDS, PLATFORMS } from '../../src/core/platforms.mjs';
 import { LANGUAGES, THEMES } from '../../src/core/preferences.mjs';
 import { PLATFORM_LIMITS } from '../../src/core/platform-limits.mjs';
-import en from '../../src/locales/en.mjs';
-import it from '../../src/locales/it.mjs';
-import { languageName, translator } from '../../src/locales/index.mjs';
+import { commandsOf } from '../../src/core/part.mjs';
+import { languageName, TEXTS, translator } from '../../src/locales/index.mjs';
+import { PARTS } from '../../src/parts/index.mjs';
+
+const { en, it } = TEXTS;
 
 const read = (file) => readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8');
 const names = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
@@ -24,10 +26,16 @@ test('a missing key shows itself, and an unknown language falls back to English'
   assert.equal(translator('xx')('config.save'), 'Save');
 });
 
+/** What a key can begin with: a part without any text yet is there too. */
+const beginnings = () => [...new Set([...Object.keys(en).map((key) => key.split('.')[0]), ...PARTS.map(({ id }) => id)])];
+
 /** Every fixed key in the code, and the keys built from the values a field, a code or a state can have. */
 test('every key the app uses exists', () => {
-  const files = [...readdirSync(new URL('../../src/ui/', import.meta.url)).filter((f) => f.endsWith('.jsx')).map((f) => `ui/${f}`), 'core/session.mjs', 'main/main.mjs', 'main/confirm.mjs', 'main/menu.mjs'];
-  const fixed = files.flatMap((f) => [...read(f).matchAll(/(?:\b(?:t|say)\(|key: |, |hint=)['"]((?:app|error|project|doctor|connect|config|limits|approvals|about|contributors|log|confirm|menu)\.[a-zA-Z.-]*[a-zA-Z])['"]/g)].map((m) => m[1]));
+  const inside = (folder) => readdirSync(new URL(`../../src/${folder}/`, import.meta.url), { recursive: true }).map((f) => `${folder}/${f.replaceAll('\\', '/')}`).filter((f) => /\.(?:mjs|jsx)$/.test(f) && !f.endsWith('/words.mjs'));
+  const files = [...inside('ui'), ...inside('parts'), ...inside('main'), 'core/session.mjs'];
+  // Every text in the code that begins as a key does. The list of beginnings is made from the parts and their texts.
+  const KEY = new RegExp(`['"\`]((?:${beginnings().join('|')})\\.[a-zA-Z.-]*[a-zA-Z])['"\`]`, 'g');
+  const fixed = files.flatMap((f) => [...read(f).matchAll(KEY)].map((m) => m[1]));
   const paths = (value, prefix) => (Array.isArray(value) ? [] : typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => paths(v, `${prefix}.${k}`)) : [prefix]);
   const fields = paths(emptyConfig(), 'config').map((key) => key.replace(/\.credential\.(?:store|name)$/, '.credential'));
   const places = STORES.flatMap((store) => [`config.store.${store}`, `config.store.${store}.hint`]);
@@ -38,13 +46,13 @@ test('every key the app uses exists', () => {
   const limits = PLATFORM_LIMITS.flatMap(({ id }) => [`limit.${id}.needs`, `limit.${id}.without`]);
   assert.ok(fixed.length > 50 && codes.length > 8 && refusals.length > 5 && reasons.length > 5);
   const used = new Set([...fixed, ...fields, ...places, ...reasons, ...codes, ...where, ...refusals, ...limits]);
-  const commands = [...read('preload/preload.cjs').matchAll(/'([a-z]+\.[a-zA-Z]+)'/g)].map((m) => m[1]);
+  const commands = commandsOf(PARTS);
   const lists = ['approvers', 'environments'].flatMap((list) => ['', '.explain', '.add', '.remove', '.removed'].map((part) => `config.${list}${part}`));
   const items = ['name', 'url', 'needsApproval', 'credential', 'earlier'].map((part) => `config.environments.${part}`);
   const hints = PLATFORMS.flatMap(({ fields: all }) => all.flatMap(({ hint }) => hint ?? []));
   const notes = commands.filter((name) => name !== 'log.clear').map((name) => `log.${name}`);
   for (const key of [...lists, ...items, ...hints, ...notes, 'config.approvers.name', 'config.approvers.contact', 'config.approval.yes', 'config.approval.no', ...PAGE_IDS.map((id) => `about.${id}`), ...THEMES.map((name) => `app.theme.${name}`)]) used.add(key);
-  // The session also names commands, which look like keys.
+  // Commands are named in the code too, and look like keys.
   assert.deepEqual([...used].filter((key) => !(key in en) && !commands.includes(key)), []);
 });
 

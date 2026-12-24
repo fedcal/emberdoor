@@ -1,22 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { emptyConfig } from '../../src/core/config.mjs';
-import { createSession, replaceAt, valueAt } from '../../src/core/session.mjs';
+import { replaceAt, valueAt } from '../../src/core/at.mjs';
+import { definePart } from '../../src/core/part.mjs';
+import { createSession, isWorking } from '../../src/core/session.mjs';
+import { PARTS } from '../../src/parts/index.mjs';
 
 /** A window's logic with scripted answers; `asked` is every question it put. */
-function setup(answers = {}) {
+function setup(answers = {}, parts = PARTS) {
   const asked = [];
   const defaults = {
     'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': [], 'guides.read': null, 'about.read': null, 'contributors.read': null, 'log.read': [], 'cycle.read': { promotions: [] },
     'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'new', config: emptyConfig() }, 'project.inspect': { claude: { state: 'absent' } },
   };
-  const session = createSession(async (command, input) => {
+  const heard = new Map();
+  const listen = (name, hear) => { heard.set(name, hear); };
+  const session = createSession({ parts, listen, ask: async (command, input) => {
     asked.push(command);
     const answer = { ...defaults, ...answers }[command];
     const data = typeof answer === 'function' ? await answer(input) : answer;
     return data?.error ? { ok: false, error: data.error } : { ok: true, data };
-  });
-  return { session, asked, state: session.getState };
+  } });
+  return { session, asked, heard, state: session.getState };
 }
 
 test('a text is replaced in a copy, at any depth', () => {
@@ -126,4 +131,87 @@ test('the log is read when its page is shown, the last first, and read again onc
   assert.deepEqual(state().log.map((e) => e.operation), ['b', 'a']);
   await session.clearLog();
   assert.deepEqual([state().log, state().status.key, state().focus.id], [[], 'log.cleared', 'log']);
+});
+
+test('operations go on side by side: a save during the checks saves, and neither says that the other is over', async () => {
+  let finish;
+  const { session, asked, state } = setup({ 'project.doctor': () => new Promise((resolve) => { finish = resolve; }), 'config.save': { errors: [] } });
+  await session.start();
+  await session.chooseProject();
+  const checks = session.runDoctor();
+  session.setField('tenant.name', 'Payments');
+  await session.save();
+  assert.deepEqual([asked.at(-1), state().unsaved, state().status.key, state().busy], ['config.save', false, 'config.saved', true]);
+  assert.deepEqual([isWorking(state(), 'project.doctor'), isWorking(state(), 'config.save')], [true, false]);
+  await session.runDoctor();
+  assert.deepEqual([asked.filter((c) => c === 'project.doctor').length, state().status.key], [1, 'error.busy'], 'the same one twice is said, not dropped in silence');
+  session.show('config');
+  assert.equal(state().status.key, 'doctor.running', 'what is still going on is said on every page');
+  finish({ verdict: 'passed' });
+  await checks;
+  assert.deepEqual([state().status.key, state().busy], ['doctor.passed', false]);
+});
+
+test('an answer about a project that is no longer open is dropped, and the new one is looked at', async () => {
+  const answers = [];
+  let path = '/one';
+  const { session, state } = setup({ 'project.choose': () => ({ name: 'x', path }), 'project.doctor': () => new Promise((resolve) => { answers.push(resolve); }), 'project.inspect': () => ({ of: path }) });
+  await session.start();
+  await session.chooseProject();
+  const checks = session.runDoctor();
+  path = '/two';
+  await session.chooseProject();
+  assert.deepEqual([state().project.path, state().programs, state().doctor], ['/two', { of: '/two' }, null]);
+  answers[0]({ verdict: 'failed', checks: [] });
+  await checks;
+  assert.deepEqual([state().doctor, state().busy, state().status], [null, false, null]);
+});
+
+test('what is typed while a save is going on is still to be saved', async () => {
+  let finish;
+  const { session, state } = setup({ 'config.save': () => new Promise((resolve) => { finish = resolve; }) });
+  await session.start();
+  await session.chooseProject();
+  session.setField('tenant.name', 'One');
+  const saving = session.save();
+  session.setField('tenant.name', 'Two');
+  finish({ errors: [] });
+  await saving;
+  assert.deepEqual([state().unsaved, state().draft.tenant.name], [true, 'Two']);
+});
+
+test('two quick choices are both kept', async () => {
+  const { session, state } = setup({ 'settings.change': (s) => s });
+  await Promise.all([session.changeSetting('language', 'it'), session.changeSetting('theme', 'dark')]);
+  assert.deepEqual(state().settings, { language: 'it', theme: 'dark' });
+});
+
+/** A part that nobody else knows: what it adds is in its own declaration. */
+const invented = (more) => definePart({
+  id: 'invented', state: { count: 0 },
+  onNews: { invented: async (kit) => { const reply = await kit.request('invented.read'); if (reply.ok) kit.change({ count: reply.data }); } },
+  actions: (kit) => ({ countAgain: () => kit.act('invented.read', undefined, (count) => kit.change({ count })) }), ...more,
+});
+
+test('a part adds its state, its actions and its news, and hears what has changed by asking', async () => {
+  let count = 7;
+  let asks = 0;
+  const { session, heard, state } = setup({ 'invented.read': async () => { asks += 1; return count; } }, [...PARTS, invented()]);
+  await session.start();
+  assert.equal(state().count, 0);
+  heard.get('invented')(1);
+  await new Promise(setImmediate);
+  assert.equal(state().count, 7);
+  count = 9;
+  for (let i = 0; i < 50; i += 1) heard.get('invented')(i);
+  await new Promise(setImmediate);
+  assert.deepEqual([state().count, asks], [9, 3], 'a storm of news asks twice, not fifty times');
+  await session.countAgain();
+  assert.equal(state().status, null);
+});
+
+test('two parts cannot have the same name for something, and a part has to be whole', () => {
+  assert.throws(() => setup({}, [...PARTS, invented({ state: { cycle: 1 } })]), /same state: cycle/);
+  assert.throws(() => setup({}, [...PARTS, invented({ actions: () => ({ save() {} }) })]), /same action: save/);
+  for (const wrong of [{ id: 'Not a name' }, { place: 'main' }, { screen: () => {} }, { place: 'ceiling', screen: () => {} }, { quiet: ['x.y'] }]) assert.throws(() => invented(wrong), /the part /, JSON.stringify(wrong));
 });

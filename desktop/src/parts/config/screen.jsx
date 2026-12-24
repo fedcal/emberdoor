@@ -1,8 +1,8 @@
-import { STORES } from '../core/credential-stores.mjs';
-import { PLATFORMS } from '../core/platforms.mjs';
-import { valueAt } from '../core/session.mjs';
-import { Button, Choice, Field, Frame, Heading, InnerLink, List, Message, Problem, Section, Stack, Words } from './kit.jsx';
-import { useInterface } from './platform.mjs';
+import { STORES } from '../../core/credential-stores.mjs';
+import { PLATFORMS } from '../../core/platforms.mjs';
+import { valueAt } from '../../core/at.mjs';
+import { Button, Choice, Field, Frame, Heading, InnerLink, List, Message, Problem, Section, Stack, Words } from '../../ui/kit.jsx';
+import { useInterface } from '../../ui/platform.mjs';
 
 /** The words for a field, by its dotted name: one of a list says which, and a credential says whose. */
 function labelOf(t, field) {
@@ -146,10 +146,12 @@ function Form() {
         <Fieldset id="tools" title={t('config.tools')} help={t('config.tools.explain')}>
           {PLATFORMS.map((platform) => <Platform key={platform.id} platform={platform} />)}
         </Fieldset>
-        <Button id="save" primary onPress={session.save}>{t('config.save')}</Button>
+        <Button id="save" primary starts="config.save" onPress={session.save}>{t('config.save')}</Button>
       </Stack>
     </>
   );
 }
 
-export const ConfigScreen = () => <><Form /><Limits /></>;
+export default function ConfigScreen() {
+  return <><Form /><Limits /></>;
+}

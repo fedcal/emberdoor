@@ -1,5 +1,5 @@
-import { Button, List, Message, Section, Words } from './kit.jsx';
-import { useInterface } from './platform.mjs';
+import { Button, List, Message, Section, Words } from '../../ui/kit.jsx';
+import { useInterface } from '../../ui/platform.mjs';
 
 /** The pages of one account, each opened in the browser by its id. */
 function Pages({ name, pages }) {
@@ -7,7 +7,7 @@ function Pages({ name, pages }) {
   return pages.map(({ id, kind }) => <Button key={id} id={`open-${id}`} name={t(`contributors.${kind}.name`, { name })} onPress={() => session.openAddress(id)}>{t(`contributors.${kind}`)}</Button>);
 }
 
-export function ContributorsScreen() {
+export default function ContributorsScreen() {
   const { t, state: { contributors, settings: { language } } } = useInterface();
   if (!contributors) return <Message tone="warning">{t('contributors.unreadable')}</Message>;
   if (contributors.newer) return <Message tone="info">{t('contributors.newer')}</Message>;

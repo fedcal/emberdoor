@@ -27,3 +27,6 @@ export function parseDoctor({ stdout, code }) {
   const consistent = worst !== undefined && EXPECTED_CODE[worst] === code && unparsed.length === 0;
   return { verdict: consistent ? VERDICT[code] : 'unreadable', checks, unparsed };
 }
+
+/** The sentence that sums up a run. */
+export const doctorSummary = ({ verdict, reason }) => (verdict === 'not-run' ? `doctor.not-run.${reason}` : `doctor.${verdict}`);

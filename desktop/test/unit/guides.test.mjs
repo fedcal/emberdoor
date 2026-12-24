@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { FIRST, guidesFor, linkOf, readGuides, systemOf } from '../../src/core/guides.mjs';
-import en from '../../src/locales/en.mjs';
+import { TEXTS } from '../../src/locales/index.mjs';
+
+const { en } = TEXTS;
 import { connectionOf } from '../../src/core/connection.mjs';
 
 const SHARED = new URL('../../../plugins/foundry-core/data/integrations.json', import.meta.url);

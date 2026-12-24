@@ -4,7 +4,7 @@ import { emptyConfig, validateConfig } from '../../src/core/config.mjs';
 import { STORES } from '../../src/core/credential-stores.mjs';
 import { PLATFORMS } from '../../src/core/platforms.mjs';
 import { looksLikeSecret } from '../../src/core/secrets.mjs';
-import { replaceAt } from '../../src/core/session.mjs';
+import { replaceAt } from '../../src/core/at.mjs';
 
 const none = { store: '', name: '' };
 const good = () => ({

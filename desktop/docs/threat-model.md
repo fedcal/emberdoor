@@ -8,7 +8,8 @@ access to Claude. Out of scope: an attacker who already has administrator rights
 ```mermaid
 flowchart LR
   person((Person)) -->|answers| dialog[System dialog]
-  page[Window: sandboxed page] -->|one function, a fixed list| main[Main process]
+  page[Window: sandboxed page] -->|asks: one function, a fixed list| main[Main process]
+  main -->|says that something changed: a name and a number| page
   main --> dialog
   main -->|fixed arguments, no shell| tools[node and claude of the person]
   tools --> project[(Project folder)]

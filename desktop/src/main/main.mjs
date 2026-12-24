@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } from 'electron';
+import * as electron from 'electron';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -13,7 +13,9 @@ import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
 import { run } from '../computer/run.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
+import { commandsOf, newsOf } from '../core/part.mjs';
 import { translator } from '../locales/index.mjs';
+import { PARTS } from '../parts/index.mjs';
 import { createLog } from '../services/log.mjs';
 import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
@@ -22,8 +24,9 @@ import { isTrustedSender, lockContents, lockSession, refusedSwitch, windowPrefer
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
-import { assemble, connect } from './wiring.mjs';
+import { assemble, connect, createNews } from './wiring.mjs';
 
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } = electron;
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOW = path.join(SOURCE, '..', 'build', 'window');
 const REFUSED = 3;
@@ -42,7 +45,7 @@ function chooseDataDirectory() {
 function createWindow() {
   const window = new BrowserWindow({
     width: 1100, height: 760, minWidth: 320, minHeight: 400, show: false, title: app.getName(),
-    webPreferences: windowPreferences(path.join(SOURCE, 'preload', 'preload.cjs'), { developerTools }),
+    webPreferences: windowPreferences(path.join(SOURCE, 'preload', 'preload.cjs'), { developerTools, commands: commandsOf(PARTS), news: newsOf(PARTS) }),
   });
   if (!checking) window.once('ready-to-show', () => window.show());
   return window;
@@ -72,6 +75,19 @@ async function openClaude(project) {
   return { outcome: 'opened' };
 }
 
+/** What parts have to finish before the app leaves. It leaves all the same when one of them fails. */
+function createLeaving() {
+  const last = [];
+  let left = false;
+  app.on('will-quit', (event) => {
+    if (left || last.length === 0) return;
+    event.preventDefault();
+    left = true;
+    Promise.allSettled(last.map((finish) => finish())).finally(() => app.quit());
+  });
+  return (finish) => { last.push(finish); };
+}
+
 async function start() {
   protocol.handle('app', createPageHandler(WINDOW));
   lockSession(session.defaultSession);
@@ -81,15 +97,20 @@ async function start() {
   const settings = createSettings(store, app.getLocale());
   await settings.load();
   const translate = () => translator(settings.get().language);
+  let window = null;
   const applySettings = () => {
     nativeTheme.themeSource = settings.get().theme;
     Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools })));
   };
   applySettings();
 
-  let window = null;
+  const running = new Set();
   const person = os.userInfo().username;
-  const commands = assemble({
+  const commands = await assemble({
+    // For a part that needs more than the services below: the system, a place for data, and the ways to the window.
+    electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit: createLeaving(),
+    tell: createNews((name, count) => { if (window && !window.isDestroyed()) window.webContents.send('news', name, count); }),
+    isWorking: (except) => [...running].some((name) => name !== except),
     cycle: createDemoCycle(),
     person,
     askPerson: createAskPerson({ dialog, window: () => window, translate }),
@@ -111,6 +132,7 @@ async function start() {
   });
   connect({
     ipc: ipcMain,
+    running,
     commands,
     isTrusted: (event) => Boolean(window) && isTrustedSender(event, window.webContents),
     note: log.note,

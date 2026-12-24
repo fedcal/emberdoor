@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { LANGUAGES, THEMES } from '../core/preferences.mjs';
-import { MORE_VIEWS, VIEWS } from '../core/session.mjs';
+import { inPlace } from '../core/part.mjs';
 import { languageName } from '../locales/index.mjs';
 import { Button, Heading, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
@@ -30,10 +30,16 @@ function Preference({ name, options }) {
   );
 }
 
-function Pages({ views, label }) {
-  const { t, session, state } = useInterface();
+/** What the parts that draw in this place have to show. */
+export function Pieces({ place }) {
+  const { parts, screens } = useInterface();
+  return inPlace(parts, place).map((id) => { const Piece = screens[id]; return <Piece key={id} />; });
+}
+
+function Pages({ place, label }) {
+  const { t, session, state, parts } = useInterface();
   const page = (view) => <Button key={view} id={`view-${view}`} tab meaning={{ current: view === state.view }} onPress={() => session.show(view)}>{t(`${view}.view`)}</Button>;
-  return <View role="navigation" aria-label={label} style={styles.nav}>{views.map(page)}</View>;
+  return <View role="navigation" aria-label={label} style={styles.nav}>{inPlace(parts, place).map(page)}</View>;
 }
 
 function Header() {
@@ -47,7 +53,7 @@ function Header() {
           <Preference name="theme" options={THEMES.map((value) => ({ value, text: t(`app.theme.${value}`) }))} />
         </View>
       </View>
-      <Pages views={VIEWS} label={t('app.views')} />
+      <Pages place="main" label={t('app.views')} />
     </View>
   );
 }
@@ -56,7 +62,8 @@ function Footer() {
   const { t, session, colour } = useInterface();
   return (
     <View role="contentinfo" style={[styles.footer, { backgroundColor: colour('surface-sunken'), borderTopColor: colour('border-default') }]}>
-      <Pages views={MORE_VIEWS} label={t('app.more')} />
+      <Pages place="more" label={t('app.more')} />
+      <Pieces place="foot" />
       <Button id="author" onPress={() => session.openAddress('author')}>{t('about.author')}</Button>
     </View>
   );

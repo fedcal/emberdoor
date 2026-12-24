@@ -16,8 +16,10 @@ export function refusedSwitch(argv, platform) {
   return odd === undefined ? null : odd.replace(start, '').split('=')[0];
 }
 
-export const windowPreferences = (preload, { developerTools }) => ({
+/** `commands` and `news` are the names the window may use; the preload script reads them. */
+export const windowPreferences = (preload, { developerTools, commands = [], news = [] }) => ({
   preload,
+  additionalArguments: [`--foundry-commands=${commands.join()}`, `--foundry-news=${news.join()}`],
   contextIsolation: true,
   sandbox: true,
   nodeIntegration: false,

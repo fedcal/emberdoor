@@ -1,0 +1,24 @@
+import { definePart } from '../../core/part.mjs';
+import words from './words.mjs';
+
+async function loadLog(kit) {
+  const reply = await kit.request('log.read');
+  if (reply.ok) kit.change({ log: reply.data.toReversed() });
+  else kit.say(`error.${reply.error}`);
+}
+
+export default definePart({
+  id: 'about', place: 'more', words, screen: () => import('./screen.jsx'),
+  commands: ['about.read', 'about.open', 'log.read', 'log.clear'],
+  state: { about: null, openNotices: false, log: [] },
+  async onStart(kit) {
+    const reply = await kit.request('about.read');
+    if (reply.ok) kit.change({ about: reply.data });
+  },
+  onShow: loadLog,
+  actions: (kit) => ({
+    toggleNotices: () => kit.change({ openNotices: !kit.get().openNotices }),
+    clearLog: () => kit.act('log.clear', undefined, async () => { await loadLog(kit); kit.moveTo('log'); kit.say('log.cleared'); }),
+    openAddress: (id) => kit.act('about.open', { id }),
+  }),
+});

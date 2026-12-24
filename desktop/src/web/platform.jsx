@@ -6,13 +6,15 @@ import { useSyncExternalStore } from 'react';
 
 const MORE_CONTRAST = window.matchMedia('(prefers-contrast: more)');
 
-const semantics = ({ level, describedBy, invalid, required, current, controls, language, focusable, data }) => ({
+const semantics = ({ level, describedBy, invalid, required, current, controls, language, focusable, working, data }) => ({
   'aria-level': level,
   'aria-describedby': describedBy,
   'aria-invalid': invalid || undefined,
   'aria-required': required || undefined,
   'aria-current': current ? 'page' : undefined,
   'aria-controls': controls,
+  'aria-busy': working || undefined,
+  'aria-disabled': working || undefined,
   lang: language,
   tabIndex: focusable ? -1 : undefined,
   dataSet: data,
@@ -42,6 +44,7 @@ const watchContrast = (listener) => { MORE_CONTRAST.addEventListener('change', l
 
 export const platform = Object.freeze({
   ask: (command, input) => window.foundry.ask(command, input),
+  listen: (name, hear) => { window.foundry.listen(name, hear); },
   semantics,
   focus: (id) => document.getElementById(id)?.focus(),
   Select,

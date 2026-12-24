@@ -30,7 +30,7 @@ npm test                          # the rules, the screens without a browser, th
 npm run test:coverage             # the same, with a threshold for the core and the services
 npm run vulnerabilities           # asks the npm registry about the locked packages
 npm run window                    # builds the screens into build/window
-npm run test:e2e                  # starts the real app in a temporary home
+npm run test:e2e                  # uses the real app in a temporary home, with no window shown
 npm run licences                  # THIRD-PARTY-NOTICES.md is up to date
 npm run package                   # an unsigned app for this system, in out/
 node scripts/check-package.mjs    # starts the package and checks its hardening
@@ -46,16 +46,18 @@ as it is, then drives the same `app.asar` with the Electron it was built from.
 | Folder | What it holds | What it may use |
 |---|---|---|
 | `src/core` | the rules, and the lists of platforms, places for credentials, languages and guides | nothing outside itself |
-| `src/locales` | the texts, in English and Italian | nothing |
+| `src/locales` | the shared texts, in English and Italian, and those of the parts put together | `core`, `parts` |
 | `src/services` | what the app remembers, behind one port | `core` |
 | `src/ui` | the screens, in React Native. All of the look is in `theme.mjs`, `colours.mjs` and `kit.jsx` | `core`, `locales` |
 | `src/web` | the adapter that shows the screens in the window | `ui`, `core` |
 | `src/computer` | files and programs of this computer | `core`, Node.js |
 | `src/main` | Electron: the window, the system dialogs, the list of commands | all but the screens |
-| `src/preload` | the one function the page can call | Electron |
+| `src/parts` | one folder for each part of the app: its page, texts, state and commands | by file: see [how to add a part](docs/add-a-part.md) |
+| `src/preload` | the two functions the page has: one asks, one hears that something changed | Electron |
 
 `test/unit/boundaries.test.mjs` reads the imports and fails when a folder uses another it may not.
 
+- **To add a page, or anything with a command:** [one folder and one line](docs/add-a-part.md).
 - **To add a platform:** an entry in `src/core/platforms.mjs` and its texts in `src/locales`.
 - **To add a language:** `src/core/preferences.mjs`, a file of texts, and `src/locales/index.mjs`.
 - **To keep data in another way:** a store with the port described in `src/services/records.mjs`, and one line in `test/unit/data-store.test.mjs`.

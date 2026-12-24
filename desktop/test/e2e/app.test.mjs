@@ -4,11 +4,14 @@ import { readdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { launch, PLANTED } from './launch.mjs';
+import { commandsOf } from '../../src/core/part.mjs';
+import { MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mjs';
 
 const WINDOWS = process.platform === 'win32';
+/** Every page the app has, so that a new one is looked at too. */
+const VIEWS = [...MAIN_VIEWS, ...MORE_VIEWS];
 const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const VIEWS = ['project', 'connect', 'config', 'approvals', 'contributors', 'about'];
 
 const readAll = async (directory) => (await Promise.all((await readdir(directory)).map((f) => readFile(path.join(directory, f), 'utf8')))).join('\n');
 
@@ -96,6 +99,20 @@ describe('a project, from opening it to a decision', () => {
     assert.deepEqual(await readdir(s.project), [], 'nothing was written in the project');
   });
 
+  test('a save while the checks run is saved, and the button of the checks shows that they go on', async () => {
+    await s.page.locator('#view-project').click();
+    await s.page.locator('#run-doctor').click();
+    await s.page.locator('#run-doctor[aria-busy=true]').waitFor();
+    await s.page.locator('#view-config').click();
+    await s.page.getByLabel('Name', { exact: true }).first().fill('Payments by card');
+    await s.page.locator('#save').click();
+    await s.page.locator('#status', { hasText: 'Saved' }).waitFor();
+    assert.equal((await s.script("window.foundry.ask('config.load')")).data.config.tenant.name, 'Payments by card');
+    await s.page.locator('#view-project').click();
+    await s.page.locator('#run-doctor:not([aria-busy])').waitFor();
+    assert.equal(await s.page.locator('#doctor-result').getAttribute('data-verdict') !== null, true);
+  });
+
   test('the configuration says what needs a paid plan, and names no price', async () => {
     await s.page.locator('#view-config').click();
     const text = await s.page.locator('section[aria-labelledby=limits]').innerText();
@@ -154,14 +171,17 @@ describe('a project, from opening it to a decision', () => {
 
   test('a message from another window is refused, though it shows the same page with the same bridge', async () => {
     await s.answerDialogs(1);
-    const reply = await s.app.evaluate(async ({ app, BrowserWindow }) => {
-      const other = new BrowserWindow({ show: false, webPreferences: { preload: `${app.getAppPath()}/src/preload/preload.cjs`, sandbox: true, contextIsolation: true } });
+    const reply = await s.app.evaluate(async ({ app, BrowserWindow }, commands) => {
+      const other = new BrowserWindow({ show: false, webPreferences: { preload: `${app.getAppPath()}/src/preload/preload.cjs`, sandbox: true, contextIsolation: true, additionalArguments: [`--foundry-commands=${commands}`] } });
       await other.loadURL('app://desktop/index.html');
       const said = await other.webContents.executeJavaScript("Promise.all([window.foundry.ask('app.state'), window.foundry.ask('cycle.ask', { id: 'promo-4', decision: 'reject' })])");
       other.destroy();
       return said;
-    });
+    }, commandsOf(PARTS).join());
     assert.deepEqual(reply, [{ ok: false, error: 'unexpected' }, { ok: false, error: 'unexpected' }]);
+    // With its names the same message from our own window is answered: it was the window that was refused.
+    assert.equal((await s.script("window.foundry.ask('app.state')")).ok, true);
+    assert.equal(await s.script("window.foundry.listen('nothing.known', () => {})"), false);
     assert.equal(await s.page.locator('[data-promotion=promo-4]').getAttribute('data-status'), 'waiting');
   });
 

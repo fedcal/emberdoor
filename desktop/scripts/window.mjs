@@ -29,7 +29,7 @@ export async function buildWindow() {
     resolve: { alias: { 'react-native': 'react-native-web' } },
     transform: { define: { 'process.env.NODE_ENV': '"production"' } },
   });
-  const { output } = await bundle.write({ file: path.join(WINDOW, 'app.js'), format: 'esm', minify: true });
+  const { output } = await bundle.write({ file: path.join(WINDOW, 'app.js'), format: 'esm', minify: true, codeSplitting: false });
   await bundle.close();
   if (output.length !== 1) throw new Error(`expected one file, got ${output.length}`);
   const names = [...new Set(Object.entries(output[0].modules).filter(([, m]) => m.renderedLength > 0).map(([file]) => PACKAGE.exec(file)?.[1].replace('\\', '/')).filter(Boolean))].sort();

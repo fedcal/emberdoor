@@ -1,0 +1,53 @@
+import { replaceAt, valueAt } from '../../core/at.mjs';
+import { emptyApprover, emptyConfig, emptyEnvironment } from '../../core/config.mjs';
+import { definePart } from '../../core/part.mjs';
+import words from './words.mjs';
+
+/** The lists a person makes longer and shorter, and what a new item is. */
+const NEW_ITEM = Object.freeze({ approvers: emptyApprover, environments: emptyEnvironment });
+
+function actions(kit) {
+  const { change, moveTo, say } = kit;
+  const draft = () => kit.get().draft;
+  const edit = (next, more) => change({ draft: next, unsaved: true, leaving: false, ...more });
+  const set = (name, value) => edit(replaceAt(draft(), name, value));
+  /** The errors name an item by its place, so they go when the places change. */
+  const setList = (name, next, focus) => {
+    edit({ ...draft(), [name]: next(draft()[name]) }, { errors: [] });
+    moveTo(focus);
+  };
+  return {
+    setField: set,
+    /** Without a place the name means nothing, and it would stay in the file unseen. */
+    setStore: (name, store) => set(name, { store, name: store === '' ? '' : valueAt(draft(), `${name}.name`) }),
+    addItem: (name) => setList(name, (list) => [...list, NEW_ITEM[name]()], `${name}.${draft()[name].length}.name`),
+    removeItem: (name, index) => { setList(name, (list) => list.filter((_, i) => i !== index), name); say(`config.${name}.removed`); },
+    moveEarlier: (name, index) => { setList(name, (list) => list.with(index - 1, list[index]).with(index, list[index - 1]), `${name}.${index - 1}.name`); say('config.moved', { number: index }); },
+    save() {
+      const sent = draft();
+      return kit.act('config.save', { ...emptyConfig(), ...sent }, ({ errors }) => {
+        const good = errors.length === 0;
+        // What was typed while it was being saved is still to be saved.
+        change({ errors, saved: good ? 'saved' : kit.get().saved, unsaved: !good || draft() !== sent });
+        if (good) say('config.saved');
+        else moveTo('config-errors');
+      });
+    },
+    openLimitPage: (id) => kit.act('limits.open', { id }),
+  };
+}
+
+export default definePart({
+  id: 'config', place: 'main', words, screen: () => import('./screen.jsx'), actions,
+  commands: ['config.load', 'config.save', 'limits.read', 'limits.open'],
+  state: { limits: [] },
+  perProject: { draft: null, saved: null, unsaved: false, errors: [] },
+  async onStart(kit) {
+    const reply = await kit.request('limits.read');
+    if (reply.ok) kit.change({ limits: reply.data });
+  },
+  async onProject(kit, _project, here) {
+    const reply = await kit.request('config.load');
+    if (reply.ok && here()) kit.change({ draft: reply.data.config, saved: reply.data.state });
+  },
+});

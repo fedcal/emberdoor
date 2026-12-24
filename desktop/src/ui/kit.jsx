@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
+import { isWorking } from '../core/session.mjs';
 import { useInterface } from './platform.mjs';
 import { styles } from './theme.mjs';
 
@@ -49,11 +50,16 @@ export function Frame({ children, role, labelledBy, data, raised, card, space })
   return <View role={role} aria-labelledby={labelledBy} {...platform.semantics({ data })} style={[styles.stack, styles.box, look, space && styles[space], card && styles.card]}>{children}</View>;
 }
 
-export function Button({ children, id, onPress, primary, name, disabled = false, expanded, tab, meaning = {} }) {
-  const { platform, colour } = useInterface();
+/**
+ * `starts` is the command a button starts. While it goes on the button looks and says so, and keeps the focus:
+ * pressing it again says that it is still going on.
+ */
+export function Button({ children, id, onPress, primary, name, disabled = false, expanded, tab, starts, meaning = {} }) {
+  const { platform, colour, state } = useInterface();
+  const working = Boolean(starts) && isWorking(state, starts);
   const [over, setOver] = useState(false);
   const look = () => {
-    if (disabled) return { box: { backgroundColor: colour('action-disabled'), borderColor: colour('border-default') }, text: 'text-muted' };
+    if (disabled || working) return { box: { backgroundColor: colour('action-disabled'), borderColor: colour('border-default') }, text: 'text-muted' };
     if (primary) return { box: { backgroundColor: colour(over ? 'action-primary-hover' : 'action-primary'), borderColor: colour('action-primary') }, text: 'text-on-accent' };
     if (tab) return { box: { backgroundColor: colour(meaning.current ? 'surface-selected' : 'surface-sunken'), borderColor: colour(meaning.current ? 'border-selected' : 'surface-sunken') }, text: 'text-default' };
     return { box: { backgroundColor: colour('surface-raised'), borderColor: colour('border-strong') }, text: 'text-default' };
@@ -61,8 +67,8 @@ export function Button({ children, id, onPress, primary, name, disabled = false,
   const { box, text } = look();
   return (
     <Pressable role="button" id={id} aria-label={name} aria-expanded={expanded} disabled={disabled} onPress={onPress}
-      onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics(meaning)} style={[styles.button, tab && styles.tab, box]}>
-      <Text style={[styles.text, styles.label, { color: colour(text) }, over && !disabled && styles.underlined]}>{children}</Text>
+      onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics({ ...meaning, working })} style={[styles.button, tab && styles.tab, box]}>
+      <Text style={[styles.text, styles.label, { color: colour(text) }, over && !disabled && !working && styles.underlined]}>{children}</Text>
     </Pressable>
   );
 }

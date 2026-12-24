@@ -1,6 +1,7 @@
-import { doctorSummary } from '../core/session.mjs';
-import { Badge, Button, Code, Facts, Frame, Heading, List, Message, Row, Section, Stack, Words } from './kit.jsx';
-import { useInterface } from './platform.mjs';
+import { doctorSummary } from '../../core/doctor-output.mjs';
+import { isWorking } from '../../core/session.mjs';
+import { Badge, Button, Code, Facts, Frame, Heading, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { useInterface } from '../../ui/platform.mjs';
 
 const STATE_TONE = { found: 'success', old: 'warning', absent: 'warning', unknown: 'neutral' };
 /** The name this repository gives its marketplace. Anybody can use the same name, so it is a hint and no proof. */
@@ -27,18 +28,19 @@ function Program({ name, found, children }) {
 }
 
 function Programs() {
-  const { t, session, state: { programs, busy } } = useInterface();
-  if (!programs) return busy ? <Words quiet>{t('project.looking')}</Words> : <Button id="look-again" onPress={session.look}>{t('project.look')}</Button>;
+  const { t, session, state } = useInterface();
+  const { programs } = state;
+  if (!programs) return isWorking(state, 'project.inspect') ? <Words quiet>{t('project.looking')}</Words> : <Button id="look-again" starts="project.inspect" onPress={session.look}>{t('project.look')}</Button>;
   return (
     <>
       <Stack role="list" space="cards">
         <Program name="claude" found={programs.claude}>
-          {programs.claude.state === 'found' && <Button id="start-claude" onPress={session.openClaude}>{t('project.claude.start')}</Button>}
+          {programs.claude.state === 'found' && <Button id="start-claude" starts="project.startClaude" onPress={session.openClaude}>{t('project.claude.start')}</Button>}
         </Program>
         <Program name="foundry" found={programs.foundry} />
         <Program name="node" found={programs.node} />
       </Stack>
-      <Button id="look-again" onPress={session.look}>{t('project.look')}</Button>
+      <Button id="look-again" starts="project.inspect" onPress={session.look}>{t('project.look')}</Button>
     </>
   );
 }
@@ -58,7 +60,7 @@ function DoctorResult({ doctor }) {
   );
 }
 
-export function ProjectScreen() {
+export default function ProjectScreen() {
   const { t, session, state: { project, doctor } } = useInterface();
   const choose = <Button id="choose" primary={!project} onPress={session.chooseProject}>{t(project ? 'project.change' : 'project.choose')}</Button>;
   if (!project) return <><Words>{t('project.none')}</Words>{choose}</>;
@@ -69,7 +71,7 @@ export function ProjectScreen() {
       <Section id="installed" title={t('project.installed')}><Programs /></Section>
       <Section id="doctor" title={t('doctor.title')}>
         <Words quiet>{t('doctor.explain')}</Words>
-        <Button id="run-doctor" primary onPress={session.runDoctor}>{t('doctor.run')}</Button>
+        <Button id="run-doctor" primary starts="project.doctor" onPress={session.runDoctor}>{t('doctor.run')}</Button>
         {doctor && <DoctorResult doctor={doctor} />}
       </Section>
     </>

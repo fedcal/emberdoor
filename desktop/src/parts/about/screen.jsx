@@ -1,6 +1,7 @@
-import { PAGE_IDS } from '../core/about.mjs';
-import { Button, Code, Facts, List, Section, Words } from './kit.jsx';
-import { useInterface } from './platform.mjs';
+import { PAGE_IDS } from '../../core/about.mjs';
+import { Button, Code, Facts, List, Section, Words } from '../../ui/kit.jsx';
+import { Pieces } from '../../ui/frame.jsx';
+import { useInterface } from '../../ui/platform.mjs';
 
 /** What the app did, kept on this computer only: how each operation ended, and nothing about the project. */
 function Log() {
@@ -19,7 +20,7 @@ function Log() {
   );
 }
 
-export function AboutScreen() {
+export default function AboutScreen() {
   const { t, session, state: { about, version, openNotices } } = useInterface();
   return (
     <>
@@ -36,6 +37,7 @@ export function AboutScreen() {
         {!about && <Words>{t('about.notices.missing')}</Words>}
         {about && openNotices && <Code framed>{about.notices}</Code>}
       </Section>
+      <Pieces place="about" />
       <Log />
     </>
   );

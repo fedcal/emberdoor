@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
-import { assemble, connect } from '../../src/main/wiring.mjs';
+import { definePart } from '../../src/core/part.mjs';
+import { assemble, connect, createNews } from '../../src/main/wiring.mjs';
 
 /** The real commands over the real cycle, reached as the window reaches them. */
-function setup({ says = false, isTrusted = () => true, inspect = async () => ({}), note, save = async () => ({ errors: [] }), doctor = async () => ({ verdict: 'passed' }) } = {}) {
+async function setup({ says = false, isTrusted = () => true, inspect = async () => ({}), note, save = async () => ({ errors: [] }), doctor = async () => ({ verdict: 'passed' }) } = {}) {
   const noted = [];
   const cycle = createDemoCycle();
   const handlers = new Map();
-  const commands = assemble({
+  const commands = await assemble({
     cycle, person: 'maria', askPerson: async () => says, about: {}, guides: null, onSettings: () => {}, settings: { get: () => ({}), change: async (c) => c },
     store: { load: async () => ({}), save }, workbench: { inspect, doctor }, log: { read: async () => [], clear: async () => {} },
     chooseFolder: async () => '/p', openClaude: async () => ({}), openPage: async () => {},
@@ -18,7 +19,7 @@ function setup({ says = false, isTrusted = () => true, inspect = async () => ({}
 }
 
 test('no command decides: called with everything a decision needs, each one leaves all of them waiting', async () => {
-  const { handlers, ask, standing } = setup();
+  const { handlers, ask, standing } = await setup();
   assert.ok(handlers.size > 10);
   for (const name of handlers.keys()) for (const id of ['promo-3', 'promo-4', 'promo-5']) for (const decision of ['approve', 'reject']) {
     await ask(name, { id, revision: 1, decision, person: 'maria', answer: true, response: 1 });
@@ -27,21 +28,21 @@ test('no command decides: called with everything a decision needs, each one leav
 });
 
 test('with the yes of the person the same path does decide, so the test above can fail', async () => {
-  const { ask, standing } = setup({ says: true });
+  const { ask, standing } = await setup({ says: true });
   await ask('cycle.ask', { id: 'promo-3', decision: 'approve' });
   assert.deepEqual(standing(), ['approved', 'waiting', 'waiting']);
 });
 
 test('a message from anywhere else is refused before any command runs', async () => {
   let ran = 0;
-  const { handlers, ask, standing } = setup({ says: true, isTrusted: () => false, inspect: async () => { ran += 1; } });
+  const { handlers, ask, standing } = await setup({ says: true, isTrusted: () => false, inspect: async () => { ran += 1; } });
   for (const name of handlers.keys()) assert.deepEqual(await ask(name, { id: 'promo-3', decision: 'approve' }), { ok: false, error: 'unexpected' }, name);
   assert.deepEqual([ran, standing()], [0, ['waiting', 'waiting', 'waiting']]);
 });
 
 test('a command that is still running is not started again', async () => {
   let finish;
-  const { ask } = setup({ inspect: () => new Promise((resolve) => { finish = resolve; }) });
+  const { ask } = await setup({ inspect: () => new Promise((resolve) => { finish = resolve; }) });
   await ask('project.choose');
   const first = ask('project.inspect');
   assert.deepEqual(await ask('project.inspect'), { ok: false, error: 'busy' });
@@ -50,7 +51,7 @@ test('a command that is still running is not started again', async () => {
 });
 
 test('every operation is noted with how it ended, and nothing of what was typed or found', async () => {
-  const { ask, noted } = setup({ save: async () => ({ errors: [{ field: 'tenant.name', code: 'required' }] }), inspect: async () => { throw new Error('/home/maria/secret'); }, doctor: async () => ({ verdict: 'not-run', reason: 'too-old', checks: [] }) });
+  const { ask, noted } = await setup({ save: async () => ({ errors: [{ field: 'tenant.name', code: 'required' }] }), inspect: async () => { throw new Error('/home/maria/secret'); }, doctor: async () => ({ verdict: 'not-run', reason: 'too-old', checks: [] }) });
   await ask('project.doctor');
   await ask('project.choose');
   await ask('config.save', { tenant: { name: 'A private customer' } });
@@ -67,6 +68,25 @@ test('every operation is noted with how it ended, and nothing of what was typed 
 });
 
 test('a note that cannot be written does not take the answer away', async () => {
-  const { ask } = setup({ note: async () => { throw new Error('the disk is full'); } });
+  const { ask } = await setup({ note: async () => { throw new Error('the disk is full'); } });
   assert.deepEqual(await ask('project.choose'), { ok: true, data: { name: 'p', path: '/p' } });
+});
+
+test('news is a name of a part and a number, and a name nobody listens to is a mistake', () => {
+  const sent = [];
+  const tell = createNews((...news) => sent.push(news), [definePart({ id: 'invented', onNews: { invented: () => {} } })]);
+  tell('invented');
+  tell('invented');
+  assert.deepEqual(sent, [['invented', 1], ['invented', 2]]);
+  assert.throws(() => tell('other'), /no part listens/);
+});
+
+test('a quiet command is noted only when it fails', async () => {
+  const noted = [];
+  const handlers = new Map();
+  const commands = { 'invented.move': async (x) => { if (!x) throw new Error('no'); return x; } };
+  connect({ ipc: { handle: (name, handler) => handlers.set(name, handler) }, commands, isTrusted: () => true, log: () => {}, note: async (entry) => { noted.push(entry.outcome); }, parts: [definePart({ id: 'invented', commands: ['invented.move'], quiet: ['invented.move'] })] });
+  await handlers.get('invented.move')({}, 1);
+  await handlers.get('invented.move')({}, 0);
+  assert.deepEqual(noted, ['unknown']);
 });

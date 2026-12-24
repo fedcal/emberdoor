@@ -17,8 +17,8 @@ import { readGuides } from '../src/core/guides.mjs';
 const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
 /** Only these go into the package; everything else in desktop/ stays out. The screens are in build/window. */
-const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data)($|\/)|^\/build\/window($|\/)/;
-export const isShipped = (file) => SHIPPED.test(file);
+const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data|parts)($|\/)|^\/build\/window($|\/)/;
+export const isShipped = (file) => SHIPPED.test(file) && !file.endsWith('.jsx');
 /** What Electron's own app asks macOS for, and this one never uses. */
 const NOT_NEEDED = ['NSAppTransportSecurity', 'NSAudioCaptureUsageDescription', 'NSBluetoothAlwaysUsageDescription', 'NSBluetoothPeripheralUsageDescription', 'NSCameraUsageDescription', 'NSMicrophoneUsageDescription'];
 

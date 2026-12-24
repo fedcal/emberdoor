@@ -1,6 +1,6 @@
-import { connectionOf } from '../core/connection.mjs';
-import { Badge, Button, Code, Frame, Heading, List, Message, Section, Stack, Words } from './kit.jsx';
-import { useInterface } from './platform.mjs';
+import { connectionOf } from '../../core/connection.mjs';
+import { Badge, Button, Code, Frame, Heading, List, Message, Section, Stack, Words } from '../../ui/kit.jsx';
+import { useInterface } from '../../ui/platform.mjs';
 
 const TONE = { connected: 'success', 'not-connected': 'warning', unchecked: 'neutral' };
 
@@ -72,7 +72,7 @@ function PlatformCard({ guide }) {
   );
 }
 
-export function ConnectScreen() {
+export default function ConnectScreen() {
   const { t, state: { guides } } = useInterface();
   const say = useSay();
   if (!guides) return <Message tone="warning">{t('connect.unreadable')}</Message>;

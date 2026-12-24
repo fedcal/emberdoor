@@ -10,7 +10,7 @@ const read = (file) => readFileSync(new URL(file, ROOT), 'utf8');
 test('the About page leads to the source, the author and the documentation, and nowhere else', () => {
   const all = LANGUAGES.flatMap((language) => PAGE_IDS.map((id) => addressOf(id, { language })));
   assert.deepEqual([...new Set(all)].sort(), ['https://fedcal.github.io/foundry/en/', 'https://fedcal.github.io/foundry/it/', 'https://federicocalo.dev/', 'https://github.com/fedcal/foundry']);
-  const screen = read('desktop/src/ui/about-screen.jsx');
+  const screen = read('desktop/src/parts/about/screen.jsx');
   assert.doesNotMatch(screen, /https?:/, 'a screen has no address');
 });
 

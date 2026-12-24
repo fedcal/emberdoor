@@ -11,7 +11,9 @@ import { emptyConfig } from '../../src/core/config.mjs';
 import { readContributors } from '../../src/core/contributors.mjs';
 import { guidesFor, readGuides } from '../../src/core/guides.mjs';
 import { PLATFORM_LIMITS } from '../../src/core/platform-limits.mjs';
-import { createSession, MORE_VIEWS, VIEWS } from '../../src/core/session.mjs';
+import { createSession } from '../../src/core/session.mjs';
+import { MORE_VIEWS, PARTS, VIEWS } from '../../src/parts/index.mjs';
+import { TEXTS } from '../../src/locales/index.mjs';
 import { PLATFORM_PARTS } from '../../src/ui/platform.mjs';
 
 const at = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -22,7 +24,7 @@ let drawing;
 before(async () => {
   directory = await mkdtemp(path.join(os.tmpdir(), 'foundry-native-'));
   const bundle = await rolldown({ input: at('../native/entry.jsx'), platform: 'node', resolve: { alias: { 'react-native': at('../native/react-native.mjs') } }, onLog: () => {} });
-  await bundle.write({ file: path.join(directory, 'entry.mjs'), format: 'esm' });
+  await bundle.write({ file: path.join(directory, 'entry.mjs'), format: 'esm', codeSplitting: false });
   await bundle.close();
   drawing = await import(pathToFileURL(path.join(directory, 'entry.mjs')).href);
 });
@@ -39,6 +41,9 @@ const ANSWERS = {
 };
 const ask = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : ANSWERS[command] });
 
+/** A text that begins as a key does; made from the texts and the parts, so that a new one is looked for too. */
+const SHOWN_KEY = new RegExp(`\\b(${[...new Set([...Object.keys(TEXTS.en).map((key) => key.split('.')[0]), ...PARTS.map(({ id }) => id)])].join('|')})\\.[a-z]+[\\w.-]*\\b(?=<)`);
+
 /** React Native stops the app when a text is outside a Text. */
 function textsOutsideText(markup) {
   const open = [];
@@ -53,28 +58,28 @@ function textsOutsideText(markup) {
 test('there is no DOM here', () => assert.deepEqual([typeof document, typeof window], ['undefined', 'undefined']));
 
 test('every screen can be drawn with React Native alone, empty and full, in both languages', async () => {
-  const session = createSession(ask);
+  const session = createSession({ ask, parts: PARTS });
   await session.start();
-  const look = () => VIEWS.map((view) => { session.show(view); return drawing.draw(session, ask); });
-  const pages = [...look()];
+  const look = () => Object.fromEntries(VIEWS.map((view) => { session.show(view); return [view, drawing.draw(session, ask)]; }));
+  const empty = look();
   await session.chooseProject();
   await session.runDoctor();
   await session.save();
   session.toggleGuide('example');
-  pages.push(...look());
+  const full = look();
   await session.changeSetting('language', 'it');
-  pages.push(...look());
+  const italian = look();
   session.toggleNotices();
-  for (const view of MORE_VIEWS) { await session.show(view); pages.push(drawing.draw(session, ask)); }
-  assert.match(pages.at(-2), /persone sono inventate[\s\S]*Ha creato Foundry[\s\S]*codice, documentazione[\s\S]*Example Person/);
-  assert.match(pages.at(-1), /Non è affiliato ad Anthropic[\s\S]*Creata da federicocalo\.dev[\s\S]*MIT/);
-  for (const page of pages) {
+  for (const view of MORE_VIEWS) { await session.show(view); italian[view] = drawing.draw(session, ask); }
+  assert.match(italian.contributors, /persone sono inventate[\s\S]*Ha creato Foundry[\s\S]*codice, documentazione[\s\S]*Example Person/);
+  assert.match(italian.about, /Non è affiliato ad Anthropic[\s\S]*Creata da federicocalo\.dev[\s\S]*MIT/);
+  for (const page of [empty, full, italian].flatMap(Object.values)) {
     assert.deepEqual(textsOutsideText(page), []);
-    assert.doesNotMatch(page, /\b(app|project|connect|config|approvals|doctor|invalid|error|limit|about|contributors|log)\.[a-z]+[\w.-]*\b(?=<)/, 'a missing text shows its key');
+    assert.doesNotMatch(page, SHOWN_KEY, 'a missing text shows its key');
   }
-  assert.match(pages[7], /Version 1\.8\.0: acceptance to production/);
-  assert.match(pages[10], /id="config-errors"/);
-  assert.match(pages[11], /Approvazioni/);
+  assert.match(full.approvals, /Version 1\.8\.0: acceptance to production/);
+  assert.match(italian.config, /id="config-errors"/);
+  assert.match(italian.approvals, /Approvazioni/);
 });
 
 test('the page says what the app does not check, and where a link leads', async () => {
@@ -83,7 +88,7 @@ test('the page says what the app does not check, and where a link leads', async 
   const drawn = async ({ source, marketplace, repository = config }) => {
     const answers = { ...ANSWERS, 'cycle.read': { ...ANSWERS['cycle.read'], source, promotions }, 'config.load': { state: 'saved', config: repository }, 'project.inspect': { ...ANSWERS['project.inspect'], foundry: { ...found, marketplace } } };
     const answer = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : answers[command] });
-    const session = createSession(answer);
+    const session = createSession({ ask: answer, parts: PARTS });
     await session.start();
     await session.chooseProject();
     return Object.fromEntries(['project', 'approvals'].map((view) => { session.show(view); return [view, drawing.draw(session, answer)]; }));
