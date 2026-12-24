@@ -1,5 +1,12 @@
 // The text of the contributors page, in both languages. The list itself comes from the data.
-const text = (s) => String(s).replace(/[\\`*_[\]<>|]/g, '\\$&');
+// A name is one line: a line break would let it open a heading of its own. The renderer links a bare
+// address even when its dot is escaped, so an invisible word joiner splits `www.` and `://`.
+const text = (s) => String(s)
+  .replace(/[\s\u0000-\u001f\u007f]+/g, ' ')
+  .trim()
+  .replace(/[\\`*_[\]<>|]/g, '\\$&')
+  .replace(/www(?=\.)/gi, '$&\u2060')
+  .replace(/(?=:\/\/)/g, '\u2060');
 const link = (label, url) => `[${label}](${url})`;
 
 function person(p, data, L) {
@@ -63,13 +70,13 @@ Reports and translations count as code does. The kinds are: ${Object.values(data
 
 The maintainer runs \`node scripts/contributors.mjs\`, which proposes additions from public pull requests, issues and review comments, then checks them before writing. It runs by hand, so your name can take a while to appear.
 
-It cannot see design work, or a review with no comment on a line. If something is missing, say so on the pull request or issue.
+The script cannot see design work, or a review with no comment on a line. If something is missing, say so on the pull request or issue.
 
 ## Your name, your link, or no entry
 
 The list shows your public GitHub login and a link to your profile. It never shows an e-mail address. A name or a personal link appears only if you give it: write it in your pull request or issue.
 
-To be left out, write through the contact on [federicocalo.dev](https://federicocalo.dev), or [open an issue](${NEW}/choose) if you do not mind asking in public. You do not have to give a reason. The data file then keeps only a fingerprint (SHA-256) of your login, so that you are not proposed again. Earlier versions of the file stay in the Git history.
+To be left out, write through the contact on [federicocalo.dev](https://federicocalo.dev), or [open an issue](${NEW}/choose) if you do not mind asking in public. You do not have to give a reason. The maintainer removes your entry and notes your login in a file that is not part of the repository, so that you are not proposed again. The removal stays visible in the project's history: earlier versions of this page and of the data file still show your entry.
 `;
 
 export const pageIt = (data) => `${head('Collaboratori', 'Chi ha creato Foundry, chi vi contribuisce, come viene riconosciuto un contributo e come dare il primo.', data)}
@@ -107,11 +114,11 @@ Segnalazioni e traduzioni contano quanto il codice. I tipi sono: ${Object.values
 
 Il maintainer esegue \`node scripts/contributors.mjs\`, che propone le aggiunte da pull request, issue e commenti di revisione pubblici, poi le controlla prima di scriverle. Si esegue a mano, quindi il tuo nome può comparire dopo un po'.
 
-Non vede il lavoro di progettazione, né una revisione senza commenti su una riga. Se manca qualcosa, scrivilo nella pull request o nella issue.
+Lo script non vede il lavoro di progettazione, né una revisione senza commenti su una riga. Se manca qualcosa, scrivilo nella pull request o nella issue.
 
 ## Il tuo nome, il tuo link, o nessuna voce
 
 L'elenco mostra il tuo login pubblico di GitHub e il link al tuo profilo. Non mostra mai un indirizzo e-mail. Un nome o un link personale compare solo se lo dai tu: scrivilo nella tua pull request o issue.
 
-Per non comparire, scrivi tramite il contatto su [federicocalo.dev](https://federicocalo.dev), oppure [apri una issue](${NEW}/choose) se ti va bene chiederlo in pubblico. Non devi dare motivazioni. Il file dei dati conserva poi solo un'impronta (SHA-256) del tuo login, per non riproporti. Le versioni precedenti del file restano nella cronologia di Git.
+Per non comparire, scrivi tramite il contatto su [federicocalo.dev](https://federicocalo.dev), oppure [apri una issue](${NEW}/choose) se ti va bene chiederlo in pubblico. Non devi dare motivazioni. Il maintainer toglie la tua voce e annota il tuo login in un file che non fa parte del repository, per non riproporti. La rimozione resta visibile nella cronologia del progetto: le versioni precedenti di questa pagina e del file dei dati mostrano ancora la tua voce.
 `;

@@ -43,10 +43,10 @@ Segnalazioni e traduzioni contano quanto il codice. I tipi sono: codice, documen
 
 Il maintainer esegue `node scripts/contributors.mjs`, che propone le aggiunte da pull request, issue e commenti di revisione pubblici, poi le controlla prima di scriverle. Si esegue a mano, quindi il tuo nome può comparire dopo un po'.
 
-Non vede il lavoro di progettazione, né una revisione senza commenti su una riga. Se manca qualcosa, scrivilo nella pull request o nella issue.
+Lo script non vede il lavoro di progettazione, né una revisione senza commenti su una riga. Se manca qualcosa, scrivilo nella pull request o nella issue.
 
 ## Il tuo nome, il tuo link, o nessuna voce
 
 L'elenco mostra il tuo login pubblico di GitHub e il link al tuo profilo. Non mostra mai un indirizzo e-mail. Un nome o un link personale compare solo se lo dai tu: scrivilo nella tua pull request o issue.
 
-Per non comparire, scrivi tramite il contatto su [federicocalo.dev](https://federicocalo.dev), oppure [apri una issue](https://github.com/fedcal/foundry/issues/new/choose) se ti va bene chiederlo in pubblico. Non devi dare motivazioni. Il file dei dati conserva poi solo un'impronta (SHA-256) del tuo login, per non riproporti. Le versioni precedenti del file restano nella cronologia di Git.
+Per non comparire, scrivi tramite il contatto su [federicocalo.dev](https://federicocalo.dev), oppure [apri una issue](https://github.com/fedcal/foundry/issues/new/choose) se ti va bene chiederlo in pubblico. Non devi dare motivazioni. Il maintainer toglie la tua voce e annota il tuo login in un file che non fa parte del repository, per non riproporti. La rimozione resta visibile nella cronologia del progetto: le versioni precedenti di questa pagina e del file dei dati mostrano ancora la tua voce.

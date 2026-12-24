@@ -119,7 +119,9 @@ says how.
 
 The maintainer updates the list with `node scripts/contributors.mjs`: it prints what it would add and writes
 only with `--apply` (exit 0 nothing to change or written, 1 a difference not written, 2 GitHub or the file
-could not be read). For an opt-out, run `node scripts/contributors.mjs --leave-out <login> --apply`. Add
+could not be read). For an opt-out, run `node scripts/contributors.mjs --leave-out <login> --apply`: it removes
+the entry and notes the login in `scripts/data/contributors.leave-out`, which Git ignores. Keep that file, and
+do not name the person in the commit message; the removal itself stays visible in the history. Add
 design work, and reviews with no line comment, by hand. Then run `npm run gen` in `site/`.
 
 ## Reporting problems

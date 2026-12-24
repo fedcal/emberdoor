@@ -32,6 +32,8 @@ const problems = [];
 const rules = [
   [header, `@media (min-width: ${ONE_ROW_FROM})`, `Header.astro: the one-row header must start at ${ONE_ROW_FROM}`],
   [header, "grid-template-areas: 'title search right' 'nav nav nav'", 'Header.astro: below that width the links need a row of their own'],
+  [header, 'grid-area: nav;', 'Header.astro: the links must be placed in their row, or they push the selectors out'],
+  [header, '--sl-nav-height: 6rem;', 'Header.astro: the two-row header must be 6rem high, or both rows are cut'],
   [header, 'grid-template-columns: max-content max-content 1fr auto', 'Header.astro: the title and the links must not shrink in the one-row header'],
   [links, '.site-nav--bar ul {\n    flex-wrap: nowrap;', 'NavLinks.astro: the header links must not wrap inside a bar of fixed height'],
 ];

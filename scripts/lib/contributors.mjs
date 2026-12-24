@@ -1,14 +1,10 @@
 // Shape of scripts/data/contributors.json, shared by the proposal script and the page generator.
 // Node standard library only.
-import { createHash } from 'node:crypto';
 
 export const KINDS = ['code', 'documentation', 'tests', 'translation', 'design', 'ideas', 'reports', 'review'];
 export const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\[bot\])?$/;
 const EMAIL = /[^\s"'<>/@]+@[^\s"'<>/@]+\.[A-Za-z]{2,}/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-/** What `leftOut` stores instead of the login, so the file is not a readable list of who said no. */
-export const loginHash = (login) => createHash('sha256').update(login.toLowerCase()).digest('hex');
 
 const personErrors = (p) => [
   !LOGIN.test(p?.github ?? '') && 'bad login',
@@ -21,9 +17,9 @@ const personErrors = (p) => [
 
 /** Every reason the data cannot be published; an empty list means it can. */
 export function validate(data) {
-  const lists = ['people', 'automations', 'leftOut'];
+  const lists = ['people', 'automations'];
   if (data?.schema !== 'contributors.v1' || !lists.every((k) => Array.isArray(data[k]))) {
-    return ['not a contributors.v1 file with people, automations and leftOut lists'];
+    return ['not a contributors.v1 file with people and automations lists'];
   }
   const logins = [...data.people, ...data.automations].map((p) => String(p?.github).toLowerCase());
   return [
@@ -34,7 +30,8 @@ export function validate(data) {
     !data.people.some((p) => p.github === data.creator?.github) && 'the creator is not among the people',
     !KINDS.every((k) => data.kinds?.[k]?.en && data.kinds[k].it) && 'every kind needs an en and an it label',
     new Set(logins).size !== logins.length && 'a login appears twice',
-    data.people.some((p) => data.leftOut.includes(loginHash(String(p.github)))) && 'a listed person asked to be left out',
+    // Who asked not to be listed is never committed: that list would name them.
+    'leftOut' in data && 'leftOut does not belong here: see contributors.leave-out',
     ...data.people.flatMap((p) => personErrors(p).map((e) => `${p?.github}: ${e}`)),
     ...data.automations.filter((a) => !LOGIN.test(a?.github ?? '') || !/^https:\/\/github\.com\/[^\s()]+$/.test(a?.profile ?? '')).map((a) => `automation ${a?.github}: bad login or profile`),
   ].filter(Boolean);

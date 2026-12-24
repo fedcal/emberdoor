@@ -1,6 +1,6 @@
 {
   "schema": "contributors.v1",
-  "_README": "Who contributes to Foundry, one source for the documentation site (site/scripts/gen-contributors.mjs) and the desktop app. Only public GitHub data, except `name` and `link`, which are written when the person gives them. Never an e-mail address. `leftOut` holds the SHA-256 of the lower-cased login of people who asked not to be listed, and is never shown. Propose additions with `node scripts/contributors.mjs`.",
+  "_README": "Who contributes to Foundry, one source for the documentation site (site/scripts/gen-contributors.mjs) and the desktop app. Only public GitHub data, except `name` and `link`, which are written when the person gives them. Never an e-mail address. Propose additions with `node scripts/contributors.mjs`.",
   "repository": "fedcal/foundry",
   "checkedOn": "2026-12-24",
   "creator": {
@@ -69,6 +69,5 @@
       "github": "github-actions[bot]",
       "profile": "https://github.com/apps/github-actions"
     }
-  ],
-  "leftOut": []
+  ]
 }

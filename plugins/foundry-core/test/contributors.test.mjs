@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { run, merge, leaveOut } from '../../../scripts/contributors.mjs';
-import { validate, loginHash } from '../../../scripts/lib/contributors.mjs';
+import { validate } from '../../../scripts/lib/contributors.mjs';
 import { kindsOfFiles } from '../../../scripts/lib/contributors-github.mjs';
 import { pageEn, pageIt } from '../../../site/scripts/lib/contributors-pages.mjs';
 
@@ -111,16 +111,46 @@ describe('contributors proposal', () => {
     assert.deepEqual(data.people[1], old);
   });
 
-  test('a person left out is removed, not proposed again, and not named in the file', async (t) => {
+  test('a person left out is removed and not proposed again, with no trace of who in the data file', async (t) => {
     const listed = { ...REAL, people: [...REAL.people, { github: 'ada', profile: 'https://github.com/ada', contributions: ['code'], since: '2027-01-02' }] };
-    const out = await go(t, fake(), ['--leave-out', 'Ada', '--apply'], listed);
+    const file = copy(t, listed);
+    const local = path.join(path.dirname(file), 'contributors.leave-out');
+    const at = async (argv, world = fake(EVERYONE)) => {
+      const out = [];
+      const code = await run(['--data', file, ...argv], { gh: world.gh, log: (l) => out.push(l), today: () => '2027-02-01' });
+      return { code, text: out.join('\n'), data: fs.readFileSync(file, 'utf8') };
+    };
+    assert.equal((await at(['--leave-out', 'Ada'])).code, 1);
+    assert.equal(fs.existsSync(local), false, 'a dry run writes nothing');
+    const out = await at(['--leave-out', 'Ada', '--apply']);
     assert.equal(out.code, 0);
-    assert.deepEqual(out.data.leftOut, [loginHash('ada')]);
-    assert.doesNotMatch(JSON.stringify(out.data), /ada"/i);
-    const again = await go(t, fake(EVERYONE), [], out.data);
-    assert.doesNotMatch(again.text, /\bada\b/);
-    assert.equal((await go(t, fake(), ['--leave-out', 'ada'], out.data)).code, 0);
-    assert.throws(() => leaveOut(REAL, 'FedCal'), /creator/);
+    assert.doesNotMatch(out.data, /ada|leftOut/i);
+    assert.equal(fs.readFileSync(local, 'utf8'), 'ada\n');
+    assert.doesNotMatch((await at([])).text, /\bada\b/);
+    assert.equal((await at(['--leave-out', 'ada', '--apply'])).code, 0);
+    assert.equal(fs.readFileSync(local, 'utf8'), 'ada\n');
+    assert.throws(() => leaveOut(REAL, [], 'FedCal'), /creator/);
+  });
+
+  test('the local list takes comments and any case; an unreadable one is exit 2, never "nobody"', async (t) => {
+    const file = copy(t);
+    const local = path.join(path.dirname(file), 'contributors.leave-out');
+    const out = [];
+    const at = () => run(['--data', file], { gh: fake(EVERYONE).gh, log: (l) => out.push(l) });
+    fs.writeFileSync(local, '# asked by mail\r\nADA\r\n\r\n');
+    assert.equal(await at(), 1);
+    assert.doesNotMatch(out.join('\n'), /\bada\b/);
+    fs.writeFileSync(local, 'two words\n');
+    assert.equal(await at(), 2);
+    fs.rmSync(local);
+    fs.mkdirSync(local);
+    assert.equal(await at(), 2);
+  });
+
+  test('the repository keeps no list of who said no', () => {
+    assert.equal('leftOut' in REAL, false);
+    assert.match(validate({ ...REAL, leftOut: [] }).join('; '), /leftOut/);
+    assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^scripts\/data\/contributors\.leave-out$/m);
   });
 
   test('an unreadable answer is exit 2, never "nobody"', async (t) => {
@@ -158,7 +188,6 @@ describe('contributors proposal', () => {
     says({ people: [{ ...fed, name: 'a@example.org' }] }, /e-mail/);
     says({ people: [fed, fed] }, /twice/);
     says({ people: [] }, /creator is not among/);
-    says({ leftOut: [loginHash('fedcal')] }, /asked to be left out/);
     says({ people: [{ ...fed, profile: 'http://x', link: 'ftp://x', contributions: [], since: '', name: ' ' }] }, /profile.*kind.*since.*link.*name/);
     says({ automations: [{ github: 'x y' }] }, /automation/);
     says({ repository: 'x', creator: {}, kinds: {} }, /repository.*creator.*label/);
@@ -175,6 +204,16 @@ describe('contributors proposal', () => {
       assert.match(page, new RegExp(`Ada \\\\\\[x\\\\\\]\\(y\\).*${word}`));
       assert.match(page, /https:\/\/federicocalo\.dev/);
       assert.doesNotMatch(page, /!\[|<img|avatars\./);
+    }
+  });
+
+  test('a name with line breaks adds no heading and no link of its own', () => {
+    const name = 'Ada\n\n## Injected\r\n\u2028www.evil.example\thttps://evil.example';
+    const data = { ...REAL, people: [...REAL.people, { github: 'ada', profile: 'https://github.com/ada', name, contributions: ['reports'], since: '2027-01-02' }] };
+    for (const page of [pageEn(data), pageIt(data)]) {
+      const line = page.split('\n').find((l) => l.includes('@ada'));
+      assert.ok(line.startsWith('- **Ada ## Injected www\u2060.evil.example https\u2060://evil.example ([@ada]'), line);
+      assert.doesNotMatch(page, /^## Injected|www\.evil|https:\/\/evil/m);
     }
   });
 });

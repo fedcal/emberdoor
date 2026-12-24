@@ -43,10 +43,10 @@ Reports and translations count as code does. The kinds are: code, documentation,
 
 The maintainer runs `node scripts/contributors.mjs`, which proposes additions from public pull requests, issues and review comments, then checks them before writing. It runs by hand, so your name can take a while to appear.
 
-It cannot see design work, or a review with no comment on a line. If something is missing, say so on the pull request or issue.
+The script cannot see design work, or a review with no comment on a line. If something is missing, say so on the pull request or issue.
 
 ## Your name, your link, or no entry
 
 The list shows your public GitHub login and a link to your profile. It never shows an e-mail address. A name or a personal link appears only if you give it: write it in your pull request or issue.
 
-To be left out, write through the contact on [federicocalo.dev](https://federicocalo.dev), or [open an issue](https://github.com/fedcal/foundry/issues/new/choose) if you do not mind asking in public. You do not have to give a reason. The data file then keeps only a fingerprint (SHA-256) of your login, so that you are not proposed again. Earlier versions of the file stay in the Git history.
+To be left out, write through the contact on [federicocalo.dev](https://federicocalo.dev), or [open an issue](https://github.com/fedcal/foundry/issues/new/choose) if you do not mind asking in public. You do not have to give a reason. The maintainer removes your entry and notes your login in a file that is not part of the repository, so that you are not proposed again. The removal stays visible in the project's history: earlier versions of this page and of the data file still show your entry.

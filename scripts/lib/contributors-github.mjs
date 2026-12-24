@@ -2,7 +2,7 @@
 // account types, dates, file paths and labels are read: never commit authors or e-mail addresses
 // (no `anon=1`, no user profile lookups). Anything unreadable throws; it is never "nobody".
 // Node standard library only.
-import { KINDS, LOGIN, loginHash } from './contributors.mjs';
+import { KINDS, LOGIN } from './contributors.mjs';
 
 const MAX_COMMITS_READ = 30;
 // A tool named in commit trailers is not a contributor.
@@ -44,7 +44,7 @@ function collector(leftOut) {
       throw new Error('unreadable answer: a user without a login and a profile URL');
     }
     const { login, html_url: profile, type } = user;
-    if (TOOLS.has(login.toLowerCase()) || leftOut.has(loginHash(login))) return;
+    if (TOOLS.has(login.toLowerCase()) || leftOut.has(login.toLowerCase())) return;
     if (type === 'Bot' || login.endsWith('[bot]')) { bots.set(login, { github: login, profile }); return; }
     const seen = people.get(login) ?? { github: login, profile, kinds: new Set(), days: [] };
     people.set(login, {
@@ -64,7 +64,7 @@ function collector(leftOut) {
 
 const counts = (user, creator, leftOut) =>
   Boolean(user?.login) && user.type !== 'Bot' && user.login !== creator
-  && !TOOLS.has(user.login.toLowerCase()) && !leftOut.has(loginHash(user.login));
+  && !TOOLS.has(user.login.toLowerCase()) && !leftOut.has(user.login.toLowerCase());
 
 async function fromPulls(gh, base, pulls, creator, leftOut, add) {
   for (const pull of pulls) {
@@ -114,7 +114,7 @@ export async function readGitHub({ gh, repository, creator, leftOut }) {
   const pulls = await list(gh, `${base}/pulls?state=all&per_page=100`);
   const issues = await list(gh, `${base}/issues?state=all&per_page=100`);
   const comments = await list(gh, `${base}/pulls/comments?per_page=100`);
-  const out = new Set(leftOut);
+  const out = new Set(leftOut.map((login) => login.toLowerCase()));
   const { add, result } = collector(out);
   await fromPulls(gh, base, pulls, creator, out, add);
   fromIssues(issues.filter((i) => i.user?.login !== creator), add);
