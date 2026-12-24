@@ -1,8 +1,10 @@
 /**
- * What a project says about its own delivery, in `.foundry/delivery.json` (tenant.v1 and environment.v1 of the
- * Foundry plugins). This is the only place that knows the format. The file states things; it does not prove them.
+ * What a project says about its own delivery, in `delivery.json` of the folder that keeps its state (tenant.v1 and
+ * environment.v1 of the plugins). This is the only place that knows the format. The file states things; it does not prove them.
  *
  *   { state: 'absent' | 'gone' | 'unreadable' | 'newer' | 'found', tenant, platform, environments, pages }
+ *
+ * Who reads it from the disk adds `folder`, the name of that folder, and `other` (computer/state-folder.mjs).
  *
  * An environment is { id, name, role, approval, url, opens, unusual }: `approval` is null when the file names none,
  * `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
@@ -11,7 +13,10 @@
 import { PRODUCT } from './identity.mjs';
 import { plain } from './plain.mjs';
 
-export const DELIVERY_FILE = `${PRODUCT.folder}/delivery.json`;
+export const DELIVERY_NAME = 'delivery.json';
+/** Where it is in a project that has no folder yet. */
+export const DELIVERY_FILE = `${PRODUCT.folder}/${DELIVERY_NAME}`;
+const NEW_PLACE = Object.freeze({ folder: PRODUCT.folder, other: null });
 /** The values the app has a word for. Any other one is shown as it is. */
 export const ROLES = Object.freeze(['development', 'acceptance', 'production', 'other']);
 export const APPROVALS = Object.freeze(['platform', 'manual', 'ticket']);
@@ -61,9 +66,9 @@ function pagesOf(forge) {
 }
 
 /** When the folder of the project itself is not there: this says nothing about its file. */
-export const GONE = Object.freeze(nothing('gone'));
+export const GONE = Object.freeze({ ...nothing('gone'), ...NEW_PLACE });
 /** What is known of a file that could not be read. */
-export const UNREAD = Object.freeze(nothing('unreadable'));
+export const UNREAD = Object.freeze({ ...nothing('unreadable'), ...NEW_PLACE });
 
 /** `text` is null when there is no file. A file that is wrong in part is not shown in part. */
 export function readDelivery(text) {

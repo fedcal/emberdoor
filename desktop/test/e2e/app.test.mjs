@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch, PLANTED } from './launch.mjs';
+import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mjs';
 
@@ -91,7 +92,7 @@ describe('a project, from opening it to a decision', () => {
   test('invented data is marked as a demo, and a decision as not enforced', async () => {
     await s.page.locator('#view-approvals').click();
     assert.equal(await s.page.locator('article').count(), 0, 'nothing invented until it is asked for');
-    assert.match(await s.page.locator('main').innerText(), /This project has no \.foundry\/delivery\.json/);
+    assert.ok((await s.page.locator('main').innerText()).includes(`This project has no ${DELIVERY_FILE}`));
     await s.page.locator('#open-example').click();
     await s.page.locator('#example').waitFor();
     assert.equal(await s.page.locator('#example').evaluate((e) => e === document.activeElement), true, 'focus went to the title of the example');
@@ -259,7 +260,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
 
 describe('with a Foundry plugin that is too old for the checks', { skip: WINDOWS }, () => {
   let s;
-  before(async () => { s = await launch({ foundry: '0.3.4' }); });
+  before(async () => { s = await launch({ foundry: '0.3.4', former: true }); });
   after(() => s?.close());
 
   test('the checks are not run, and the person is told to update', async () => {

@@ -3,33 +3,35 @@
  * new text is made here, from the file as it was read. It is written once, for the last difference that was shown, and
  * only after the person said so in a dialog that the window cannot answer.
  *
- * Every request names the project that the page shows, and the difference keeps the folder and the text it was made
- * from. Another project, or another text on the disk, and nothing is written.
+ * Every request names the project that the page shows, and the difference keeps the project, the folder that held its
+ * state and the text it was made from. When one of them is another by now, nothing is written.
  */
 import path from 'node:path';
 import { CommandError } from '../../core/command-error.mjs';
-import { DELIVERY_FILE } from '../../core/delivery-file.mjs';
+import { DELIVERY_NAME, UNREAD } from '../../core/delivery-file.mjs';
 import { closedForm, openForm } from '../../core/delivery-form.mjs';
 import { reviewOf } from '../../core/delivery-review.mjs';
 
-/** The form on what is on the disk now, and the text it was made from. */
+/** The form on what is on the disk now, with the names of the folders, and the text it was made from. */
 async function readWith(writer, folder) {
+  const { folder: usual, other: none } = UNREAD;
   let found;
-  try { found = await writer.read(folder); } catch { return { form: closedForm('failed'), text: null }; }
-  if (found.problem) return { form: closedForm('unreadable', { code: found.problem, line: null, field: null }), text: null };
-  return { form: openForm(found.text), text: found.text };
+  try { found = await writer.read(folder); } catch { return { form: { ...closedForm('failed'), folder: usual, other: none }, text: null }; }
+  const { text, problem, folder: inside, other } = found;
+  const form = problem ? closedForm('unreadable', { code: problem, line: null, field: null }) : openForm(text);
+  return { form: { ...form, folder: inside, other }, text };
 }
 
 /** A disk that says no is said in the window; the reason goes to the output of the app, without a path. */
-async function writeWith(writer, { folder, before, next }) {
-  try { return await writer.write(folder, before, next); } catch (error) {
+async function writeWith(writer, { folder, inside, before, next }) {
+  try { return await writer.write(folder, { folder: inside, before, next }); } catch (error) {
     console.error(`config.write: ${error.name}: ${error.code ?? 'no code'}`);
     throw new CommandError('not-written');
   }
 }
 
 export function formCommands({ project, delivery, writer, askToWrite }) {
-  /** What was read last, `{ folder, text }`, and the last difference, `{ id, folder, before, next, size }`. */
+  /** What was read last, `{ folder, inside, text }`, and the last difference, `{ id, folder, inside, before, next, size }`. */
   let opened = null;
   let shown = null;
   let count = 0;
@@ -37,7 +39,7 @@ export function formCommands({ project, delivery, writer, askToWrite }) {
   async function read(folder) {
     [opened, shown] = [null, null];
     const { form, text } = await readWith(writer, folder);
-    if (form.draft) opened = { folder, text };
+    if (form.draft) opened = { folder, inside: form.folder, text };
     return form;
   }
 
@@ -45,15 +47,15 @@ export function formCommands({ project, delivery, writer, askToWrite }) {
     shown = null;
     const folder = project.seen(request);
     if (opened?.folder !== folder) throw new CommandError('not-open');
-    const { text } = opened;
+    const { inside, text } = opened;
     const { errors, next, review: difference } = reviewOf(text, request.draft);
     if (errors.length > 0) return { outcome: 'wrong', errors };
     const now = await writer.read(folder);
-    if (now.problem !== null || now.text !== text) return { outcome: 'changed' };
+    if (now.problem !== null || now.folder !== inside || now.text !== text) return { outcome: 'changed' };
     if (!difference) return { outcome: 'nothing' };
     count += 1;
     const { creates, added, removed, lost } = difference;
-    shown = { id: count, folder, before: text, next, size: { creates, added, removed, lost } };
+    shown = { id: count, folder, inside, before: text, next, size: { creates, added, removed, lost } };
     return { outcome: 'shown', review: { id: count, ...difference } };
   }
 
@@ -66,7 +68,7 @@ export function formCommands({ project, delivery, writer, askToWrite }) {
 
   async function write(request) {
     const asked = need(request);
-    if (!await askToWrite({ name: path.basename(asked.folder), file: path.join(asked.folder, DELIVERY_FILE), ...asked.size })) return { outcome: 'cancelled' };
+    if (!await askToWrite({ name: path.basename(asked.folder), file: path.join(asked.folder, asked.inside, DELIVERY_NAME), ...asked.size })) return { outcome: 'cancelled' };
     // The question may have been there for long.
     need(request, asked);
     shown = null;

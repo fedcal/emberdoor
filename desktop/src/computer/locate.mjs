@@ -6,7 +6,7 @@
  */
 import path from 'node:path';
 import { searchDirectories } from './environment.mjs';
-import { PRODUCT } from '../core/identity.mjs';
+import { FORMER, MARKETPLACES, PRODUCT } from '../core/identity.mjs';
 
 const VERSION_BUDGET_MS = 10_000;
 const VERSION = /(\d{1,6}\.\d{1,6}\.\d{1,6})/;
@@ -62,12 +62,31 @@ export async function locateClaude(machine) {
   return version ? { state: 'found', version, program: null } : unknown('no-version');
 }
 
-/** How Claude Code names our plugin, before the name of the marketplace. */
-const INSTALLED = `${PRODUCT.plugin}@`;
+/**
+ * The plugin under each name it has had, the present one first, with the marketplaces it can come from. The present
+ * plugin is in the earlier marketplace too: Claude Code keeps the name a marketplace was added with, so that is where
+ * an updated plugin stays. The earlier plugin was never in the present one, and that pair is not ours.
+ */
+const PLUGINS = Object.freeze([
+  { plugin: PRODUCT.plugin, command: PRODUCT.command, former: false, marketplaces: MARKETPLACES },
+  { plugin: FORMER.plugin, command: FORMER.command, former: true, marketplaces: [FORMER.marketplace] },
+]);
+const isOn = (install) => install.enabled === true || install.projectEnabled === true;
 
+/** The installation of a plugin that counts in this project, or null. Claude Code writes its id as `<plugin>@<marketplace>`. */
+function installOf(list, project, { plugin, command, former, marketplaces }) {
+  const start = `${plugin}@`;
+  const mine = list.filter((p) => p && typeof p === 'object' && String(p.id ?? '').startsWith(start) && typeof p.installPath === 'string');
+  const install = mine.find((p) => p.projectPath === project) ?? mine.find((p) => p.enabled === true) ?? mine[0];
+  if (!install) return null;
+  const marketplace = install.id.slice(start.length);
+  return { install, plugin, command, former, marketplace, ours: marketplaces.includes(marketplace), enabled: isOn(install) };
+}
+
+/** Of the two names the one that is on and ours; so who is in the middle of the change is not told that it is off. */
 function chooseInstall(list, project) {
-  const mine = list.filter((p) => p && typeof p === 'object' && String(p.id ?? '').startsWith(INSTALLED) && typeof p.installPath === 'string');
-  return mine.find((p) => p.projectPath === project) ?? mine.find((p) => p.enabled === true) ?? mine[0] ?? null;
+  const found = PLUGINS.map((names) => installOf(list, project, names)).filter(Boolean);
+  return found.find(({ enabled, ours }) => enabled && ours) ?? found[0] ?? null;
 }
 
 /**
@@ -81,10 +100,10 @@ export async function locateFoundry(machine, claude, project) {
   let list;
   try { list = JSON.parse(result.stdout); } catch { return unknown(result.reason ?? 'no-list'); }
   if (result.code !== 0 || !Array.isArray(list)) return unknown(result.reason ?? 'no-list');
-  const install = chooseInstall(list, project);
-  if (!install) return absent();
-  const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', `${PRODUCT.command}.mjs`));
+  const chosen = chooseInstall(list, project);
+  if (!chosen) return absent();
+  const { install, command, ...known } = chosen;
+  const cli = await machine.files.resolveInside(machine.pluginsDirectory, path.join(install.installPath, 'bin', `${command}.mjs`));
   if (!cli) return unknown('no-cli');
-  const enabled = install.enabled === true || install.projectEnabled === true;
-  return { state: 'found', version: VERSION.exec(install.version ?? '')?.[1] ?? '', enabled, marketplace: install.id.slice(INSTALLED.length), cli };
+  return { state: 'found', version: VERSION.exec(install.version ?? '')?.[1] ?? '', ...known, cli };
 }

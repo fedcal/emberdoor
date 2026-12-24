@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
+import { FORMER } from '../../src/core/identity.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { launch } from './launch.mjs';
 
@@ -14,7 +16,8 @@ describe('a project that has a delivery file', () => {
   let file;
   before(async () => {
     s = await launch({ claude: false });
-    file = path.join(s.project, '.foundry', 'delivery.json');
+    // The folder of a project that was made before the change of name.
+    file = path.join(s.project, FORMER.folder, DELIVERY_NAME);
     await mkdir(path.dirname(file), { recursive: true });
     await cp(FIXTURE, file);
     await s.chooseFolder(s.project);

@@ -6,8 +6,9 @@ import { mkdir, mkdtemp, open, realpath, rm, symlink, writeFile } from 'node:fs/
 import os from 'node:os';
 import path from 'node:path';
 import { createDelivery } from '../../src/computer/delivery-file.mjs';
-import { addressIn, readDelivery } from '../../src/core/delivery-file.mjs';
+import { addressIn, DELIVERY_FILE, readDelivery } from '../../src/core/delivery-file.mjs';
 import { openForm } from '../../src/core/delivery-form.mjs';
+import { PRODUCT } from '../../src/core/identity.mjs';
 import { createCommands } from '../../src/main/commands.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { testHost } from '../host.mjs';
@@ -85,7 +86,7 @@ test('the pages of a platform exist only for a repository the app knows how to f
 test('the file is read only when it is a plain file inside the project', { skip: process.platform === 'win32' }, async () => {
   const { read } = createDelivery();
   assert.equal((await read(path.join(os.tmpdir(), 'nowhere-at-all'))).state, 'gone', 'the folder itself is not there');
-  const make = async (name) => { const project = path.join(root, name); await mkdir(path.join(project, '.foundry'), { recursive: true }); return [project, path.join(project, '.foundry', 'delivery.json')]; };
+  const make = async (name) => { const project = path.join(root, name); await mkdir(path.join(project, PRODUCT.folder), { recursive: true }); return [project, path.join(project, DELIVERY_FILE)]; };
   const [plainOne, file] = await make('plain');
   assert.equal((await read(plainOne)).state, 'absent');
   await writeFile(file, text);

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createWorkbench } from '../../src/computer/workbench.mjs';
 import { checkSummary, parseCheck } from '../../src/core/delivery-check.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
+import { PRODUCT } from '../../src/core/identity.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
 import { answer, createCommands } from '../../src/main/commands.mjs';
@@ -61,7 +62,7 @@ test('every answer has its sentence in both languages', () => {
 /** The page on a project whose file can be written; `check` answers for the plugin. */
 async function page(check, text = '{"schema":"tenant.v1","tenant":"pay","components":[{"id":"a","path":".","stack":"node"}],"environments":[{"schema":"environment.v1","id":"live","role":"production","order":1}]}') {
   let now = text;
-  const writer = { read: async () => ({ text: now, problem: null }), write: async (_project, _before, next) => { now = next; return 'written'; } };
+  const writer = { read: async () => ({ text: now, problem: null, folder: PRODUCT.folder, other: null }), write: async (_project, { next }) => { now = next; return 'written'; } };
   const commands = await createCommands(PARTS, testHost({ cycle: { read: createDemoCycle().read }, writer, askToWrite: async () => true, workbench: { inspect: async () => ({}), doctor: async () => ({}), checkDelivery: check }, chooseFolder: async () => '/work/pay' }));
   const session = createSession({ ask: (name, input) => answer(commands[name], input, () => {}), parts: PARTS });
   await session.start();

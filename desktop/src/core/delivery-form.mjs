@@ -1,5 +1,5 @@
 /**
- * Opens `.foundry/delivery.json` as a form, and says what is wrong with what a person typed. What would be written is in
+ * Opens the delivery file as a form, and says what is wrong with what a person typed. What would be written is in
  * delivery-review.mjs.
  *
  *   openForm(text)   { state, problem, draft, errors, kept, comments, strict }; `text` is null when there is no file

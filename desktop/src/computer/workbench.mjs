@@ -5,7 +5,6 @@
 import path from 'node:path';
 import { notChecked, parseCheck } from '../core/delivery-check.mjs';
 import { isNewEnough } from '../core/foundry-version.mjs';
-import { PRODUCT } from '../core/identity.mjs';
 import { visible } from '../core/plain.mjs';
 import { childEnvironment, readShell } from './environment.mjs';
 import { parseDoctor } from '../core/doctor-output.mjs';
@@ -20,7 +19,7 @@ const UNFINISHED = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too
 function whyNot(foundry, node) {
   if (foundry.state !== 'found') return foundry.reason === 'cannot-ask' ? 'cannot-ask' : 'foundry';
   if (!foundry.enabled) return 'disabled';
-  if (foundry.marketplace !== PRODUCT.marketplace) return 'other-marketplace';
+  if (!foundry.ours) return 'other-marketplace';
   if (!isNewEnough(foundry.version)) return 'too-old';
   if (node.state !== 'found') return node.state === 'old' ? 'node-old' : 'node';
   return null;
@@ -53,7 +52,7 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
   /** What the window shows: states and versions, no paths. */
   async function inspect(project) {
     const { node, claude, foundry } = await look(project, { again: true });
-    const show = ({ state, version, reason, enabled, marketplace }) => ({ state, version, reason, enabled, marketplace });
+    const show = ({ state, version, reason, enabled, marketplace, plugin, former }) => ({ state, version, reason, enabled, marketplace, plugin, former });
     return { node: show(node), claude: show(claude), foundry: show(foundry) };
   }
 

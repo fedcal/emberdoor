@@ -1,17 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorkbench } from '../../src/computer/workbench.mjs';
+import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { FIRST_GOOD, isNewEnough } from '../../src/core/foundry-version.mjs';
 
 const done = (stdout, code = 0) => ({ stdout, stderr: '', code, reason: null });
 /** A computer where everything is found; `started` keeps the program, its arguments and what it was given. */
-function setup({ version = '99.0.0', node = 'v24.0.0', doctor = done('  ok   one\nAll checks passed.\n'), env = {}, plugin = {} } = {}) {
+function setup({ version = '99.0.0', node = 'v24.0.0', doctor = done('  ok   one\nAll checks passed.\n'), env = {}, plugin = {}, names = PRODUCT } = {}) {
   const started = [];
   const run = async (file, args, options) => {
     started.push({ file, args, ...options });
     if (file === '/bin/zsh') return done('__foundry_path__\n.:/a:bin\n__foundry_path__\n\n__foundry_path__\n');
     if (args[0] === '--version') return done(file.endsWith('node') ? node : '2.1.358');
-    if (args[0] === 'plugin') return done(JSON.stringify([{ id: 'foundry-core@foundry', version, enabled: true, installPath: '/h/.claude/plugins/core', ...plugin }]));
+    if (args[0] === 'plugin') return done(JSON.stringify([{ id: `${names.plugin}@${names.marketplace}`, version, enabled: true, installPath: '/h/.claude/plugins/core', ...plugin }]));
     return doctor;
   };
   const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => a === b };
@@ -28,12 +29,12 @@ test('every program gets a full path, no token of the app, and a PATH of absolut
     assert.ok(!Object.values(env).includes('planted') && !('NODE_OPTIONS' in env), file);
     assert.deepEqual([env.NoDefaultCurrentDirectoryInExePath, env.PATH.split(':').every((d) => d.startsWith('/') || d === '')], ['1', true]);
   }
-  assert.deepEqual([started.at(-1).file, started.at(-1).args, started.at(-1).env.PATH], ['/a/node', ['/h/.claude/plugins/core/bin/foundry.mjs', 'doctor'], '/a']);
+  assert.deepEqual([started.at(-1).file, started.at(-1).args, started.at(-1).env.PATH], ['/a/node', [`/h/.claude/plugins/core/bin/${PRODUCT.command}.mjs`, 'doctor'], '/a']);
 });
 
 test('the checks of a plugin that is too old, or of an unknown version, are never started', async () => {
-  for (const version of ['0.3.4', '0.3.4-02e2', '0.2.10', '', 'latest']) {
-    const { started, workbench } = setup({ version });
+  for (const names of [PRODUCT, FORMER]) for (const version of ['0.3.4', '0.3.4-02e2', '0.2.10', '', 'latest']) {
+    const { started, workbench } = setup({ version, names });
     assert.deepEqual([(await workbench.doctor('/project')).reason, started.some(({ args }) => args.includes('doctor'))], ['too-old', false], version);
   }
   assert.deepEqual(['0.3.5', '0.4.0', '1.0.0', '0.3.4', '0.2.99', undefined].map(isNewEnough), [true, true, true, false, false, false]);
@@ -48,10 +49,18 @@ test('each way of not running has its own reason', async () => {
 });
 
 test('a plugin that is off, or from another marketplace, is never started', async () => {
-  for (const [plugin, reason] of [[{ enabled: false }, 'disabled'], [{ id: 'foundry-core@somebody-else' }, 'other-marketplace']]) {
+  for (const [plugin, reason] of [[{ enabled: false }, 'disabled'], [{ id: `${PRODUCT.plugin}@somebody-else` }, 'other-marketplace'], [{ id: `${FORMER.plugin}@${PRODUCT.marketplace}` }, 'other-marketplace']]) {
     const { started, workbench } = setup({ plugin });
     assert.deepEqual([(await workbench.doctor('/project')).reason, started.some(({ args }) => args.includes('doctor'))], [reason, false]);
   }
+});
+
+test('the window hears which name was found, and an earlier one that is new enough runs its own program', async () => {
+  const { started, workbench } = setup({ names: FORMER });
+  const { foundry } = await workbench.inspect('/project');
+  assert.deepEqual([foundry.plugin, foundry.former, foundry.marketplace, 'cli' in foundry], [FORMER.plugin, true, FORMER.marketplace, false]);
+  assert.equal((await workbench.doctor('/project')).verdict, 'passed');
+  assert.deepEqual(started.at(-1).args, [`/h/.claude/plugins/core/bin/${FORMER.command}.mjs`, 'doctor']);
 });
 
 test('the result says when the checks were run, and one that did not run says no time', async () => {
@@ -60,8 +69,8 @@ test('the result says when the checks were run, and one that did not run says no
 });
 
 test('the result says which folder was examined, and whether it is the one that is open', async () => {
-  const examined = async (folder) => (await setup({ doctor: done(`  ok   .foundry state directory exists\n         ${folder}\n\nAll checks passed.\n`) }).workbench.doctor('/work/inside')).examined;
-  assert.deepEqual(await examined('/work/.foundry'), { folder: '/work', here: false });
-  assert.deepEqual(await examined('/work/inside/.foundry'), { folder: '/work/inside', here: true });
+  const examined = async (folder) => (await setup({ doctor: done(`  ok   ${PRODUCT.folder} state directory exists\n         ${folder}\n\nAll checks passed.\n`) }).workbench.doctor('/work/inside')).examined;
+  assert.deepEqual(await examined(`/work/${PRODUCT.folder}`), { folder: '/work', here: false });
+  assert.deepEqual(await examined(`/work/inside/${FORMER.folder}`), { folder: '/work/inside', here: true });
   assert.equal(await examined('not a path'), null);
 });

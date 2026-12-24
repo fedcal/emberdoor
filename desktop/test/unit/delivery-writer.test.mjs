@@ -6,6 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { createDeliveryWriter } from '../../src/computer/delivery-writer.mjs';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
+import { PRODUCT } from '../../src/core/identity.mjs';
+
+/** Every project here has the present folder, or none; the other one is in state-folder.test.mjs. */
+const PLACE = { folder: PRODUCT.folder, other: null };
 
 const root = await mkdtemp(path.join(os.tmpdir(), 'delivery-writer-'));
 after(() => rm(root, { recursive: true, force: true }));
@@ -25,29 +29,29 @@ async function project(text) {
 const linkOrSkip = async (t, ...given) => { try { await symlink(...given); return true; } catch (error) { if (error.code !== 'EPERM') throw error; t.skip('this system makes no links without a right'); return false; } };
 
 test('it reads the exact text, and says when there is none', async () => {
-  for (const text of ['{}', '\uFEFF{ "a": "è" }\r\n', '']) assert.deepEqual(await writer.read((await project(text)).folder), { text, problem: null });
-  assert.deepEqual(await writer.read((await project()).folder), { text: null, problem: null });
+  for (const text of ['{}', '\uFEFF{ "a": "è" }\r\n', '']) assert.deepEqual(await writer.read((await project(text)).folder), { text, problem: null, ...PLACE });
+  assert.deepEqual(await writer.read((await project()).folder), { text: null, problem: null, ...PLACE });
 });
 
 test('a text that is not UTF-8, too long or not a file is not read', async () => {
-  assert.deepEqual(await writer.read((await project(Buffer.from([0x7b, 0xff, 0x7d]))).folder), { text: null, problem: 'text' });
-  assert.deepEqual(await writer.read((await project('x'.repeat(256 * 1024 + 1))).folder), { text: null, problem: 'size' });
+  assert.deepEqual(await writer.read((await project(Buffer.from([0x7b, 0xff, 0x7d]))).folder), { text: null, problem: 'text', ...PLACE });
+  assert.deepEqual(await writer.read((await project('x'.repeat(256 * 1024 + 1))).folder), { text: null, problem: 'size', ...PLACE });
   const { folder, file } = await project();
   await mkdir(file, { recursive: true });
-  assert.deepEqual(await writer.read(folder), { text: null, problem: 'link' });
+  assert.deepEqual(await writer.read(folder), { text: null, problem: 'link', ...PLACE });
 });
 
 test('it writes the whole file, leaves nothing beside it, and keeps who may read it', async () => {
   const { folder, file, inside } = await project('old');
   if (!windows) await chmod(file, 0o640);
-  assert.equal(await writer.write(folder, 'old', 'new'), 'written');
+  assert.equal(await writer.write(folder, { folder: PRODUCT.folder, before: 'old', next: 'new' }), 'written');
   assert.deepEqual([await readFile(file, 'utf8'), await inside()], ['new', [path.basename(file)]]);
   if (!windows) assert.equal((await stat(file)).mode & 0o777, 0o640);
 });
 
 test('a new file gets its folder, and the modes of any new file: it is shared, not private', async () => {
   const { folder, file } = await project();
-  assert.equal(await writer.write(folder, null, 'new'), 'written');
+  assert.equal(await writer.write(folder, { folder: PRODUCT.folder, before: null, next: 'new' }), 'written');
   assert.equal(await readFile(file, 'utf8'), 'new');
   const other = path.join(folder, 'other');
   await writeFile(other, '');
@@ -56,37 +60,37 @@ test('a new file gets its folder, and the modes of any new file: it is shared, n
 
 test('a file that changed, appeared or went away since it was read is left as it is', async () => {
   const changed = await project('theirs');
-  assert.equal(await writer.write(changed.folder, 'old', 'new'), 'changed');
+  assert.equal(await writer.write(changed.folder, { folder: PRODUCT.folder, before: 'old', next: 'new' }), 'changed');
   assert.deepEqual([await readFile(changed.file, 'utf8'), await changed.inside()], ['theirs', [path.basename(changed.file)]]);
   const appeared = await project('theirs');
-  assert.equal(await writer.write(appeared.folder, null, 'new'), 'changed');
+  assert.equal(await writer.write(appeared.folder, { folder: PRODUCT.folder, before: null, next: 'new' }), 'changed');
   assert.equal(await readFile(appeared.file, 'utf8'), 'theirs');
   const gone = await project();
-  assert.equal(await writer.write(gone.folder, 'old', 'new'), 'changed');
+  assert.equal(await writer.write(gone.folder, { folder: PRODUCT.folder, before: 'old', next: 'new' }), 'changed');
   assert.deepEqual(await readdir(gone.folder), [], 'not even its folder was made');
 });
 
 test('a change that comes while it is writing is seen too', async () => {
   const { folder, file, inside } = await project('old');
   const slow = createDeliveryWriter({ beforeReplacing: () => writeFile(file, 'theirs') });
-  assert.equal(await slow.write(folder, 'old', 'new'), 'changed');
+  assert.equal(await slow.write(folder, { folder: PRODUCT.folder, before: 'old', next: 'new' }), 'changed');
   assert.deepEqual([await readFile(file, 'utf8'), await inside()], ['theirs', [path.basename(file)]]);
 });
 
 test('when it cannot be written nothing changes, and nothing is left behind', async () => {
   const failing = createDeliveryWriter({ beforeReplacing: () => { throw Object.assign(new Error('no'), { code: 'ENOSPC' }); } });
   const old = await project('old');
-  await assert.rejects(failing.write(old.folder, 'old', 'new'), { code: 'ENOSPC' });
+  await assert.rejects(failing.write(old.folder, { folder: PRODUCT.folder, before: 'old', next: 'new' }), { code: 'ENOSPC' });
   assert.deepEqual([await readFile(old.file, 'utf8'), await old.inside()], ['old', [path.basename(old.file)]]);
   const none = await project();
-  await assert.rejects(failing.write(none.folder, null, 'new'), { code: 'ENOSPC' });
+  await assert.rejects(failing.write(none.folder, { folder: PRODUCT.folder, before: null, next: 'new' }), { code: 'ENOSPC' });
   assert.deepEqual(await readdir(none.folder), []);
 });
 
 test('a file that its owner closed to writing is not replaced', { skip: noModes }, async () => {
   const { folder, file } = await project('old');
   await chmod(file, 0o444);
-  await assert.rejects(writer.write(folder, 'old', 'new'), { code: 'EACCES' });
+  await assert.rejects(writer.write(folder, { folder: PRODUCT.folder, before: 'old', next: 'new' }), { code: 'EACCES' });
   assert.equal(await readFile(file, 'utf8'), 'old');
 });
 
@@ -100,8 +104,8 @@ test('a link is neither read nor written, wherever it goes', async (t) => {
   await mkdir(path.dirname(dangling.file));
   await symlink(path.join(root, 'nothing'), dangling.file);
   for (const { folder } of [byFile, byFolder, dangling]) {
-    assert.deepEqual(await writer.read(folder), { text: null, problem: 'link' });
-    for (const before of ['outside', null]) assert.equal(await writer.write(folder, before, 'new'), 'changed');
+    assert.deepEqual(await writer.read(folder), { text: null, problem: 'link', ...PLACE });
+    for (const before of ['outside', null]) assert.equal(await writer.write(folder, { folder: PRODUCT.folder, before: before, next: 'new' }), 'changed');
   }
   assert.equal(await readFile(outside.file, 'utf8'), 'outside');
   assert.ok((await lstat(byFile.file)).isSymbolicLink());
@@ -112,6 +116,6 @@ test('a second name for the same file elsewhere keeps the old text', { skip: win
   const { folder, file } = await project('old');
   const other = path.join(root, 'other-name');
   await link(file, other);
-  assert.equal(await writer.write(folder, 'old', 'new'), 'written');
+  assert.equal(await writer.write(folder, { folder: PRODUCT.folder, before: 'old', next: 'new' }), 'written');
   assert.deepEqual([await readFile(other, 'utf8'), await readFile(file, 'utf8')], ['old', 'new']);
 });

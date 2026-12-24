@@ -1,4 +1,5 @@
 import { readDelivery } from '../src/core/delivery-file.mjs';
+import { PRODUCT } from '../src/core/identity.mjs';
 import { createMemoryStore } from './memory-store.mjs';
 
 /**
@@ -12,7 +13,7 @@ export const testHost = (more = {}) => ({
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
   appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
   delivery: { read: async () => readDelivery(null) },
-  writer: { read: async () => ({ text: null, problem: null }), write: async () => 'changed' }, askToWrite: async () => false,
+  writer: { read: async () => ({ text: null, problem: null, folder: PRODUCT.folder, other: null }), write: async () => 'changed' }, askToWrite: async () => false,
   workbench: { inspect: async (p) => p, doctor: async (p) => p, checkDelivery: async () => ({ verdict: 'not-checked', reason: 'no-check', count: 0 }) },
   connections: { check: async () => null },
   log: { read: async () => [], clear: async () => {} },

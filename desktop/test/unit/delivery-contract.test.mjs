@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { replaceAt, valueAt } from '../../src/core/at.mjs';
 import { parseCheck } from '../../src/core/delivery-check.mjs';
-import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
+import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { FORM, KINDS, NEEDS } from '../../src/core/delivery-fields.mjs';
 import { addItem, moveItem, openForm, removeItem } from '../../src/core/delivery-form.mjs';
 import { reviewOf } from '../../src/core/delivery-review.mjs';
@@ -50,7 +50,8 @@ test('the fields have the forms and the limits of the published contract', { ski
 test('a real report of the command line is read, for a good file and for one with a mistake', { skip: without(`${cycle}/lib/cli.mjs`) }, () => {
   const home = mkdtempSync(path.join(os.tmpdir(), 'check-'));
   try {
-    const file = path.join(home, 'pay', DELIVERY_FILE);
+    // The folder that this command line knows: until the repository is renamed it is the earlier one.
+    const file = path.join(home, 'pay', HERE.folder, DELIVERY_NAME);
     mkdirSync(path.dirname(file), { recursive: true });
     const check = (text) => {
       writeFileSync(file, text);
