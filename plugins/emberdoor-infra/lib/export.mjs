@@ -14,6 +14,14 @@ export class NotMeasured extends Error {}
 export const LIMITS = Object.freeze({ line: 2000, file: 256 * 1024, total: 1024 * 1024 });
 const NEWLINE = 10;
 
+// Every output collect-host.sh saves, and what it puts in each folder. compose/ is the person's.
+export const SAVED = Object.freeze(['date.txt', 'host.txt', 'os-release.txt', 'sshd-effective.txt', 'etc-ssh.txt', 'ufw-status.txt', 'ufw-added.txt', 'docker-ports.txt', 'apt-config.txt', 'unattended-upgrades.txt', 'reboot.txt']);
+const MADE = {
+  '': (name) => SAVED.includes(name) || name === 'etc-ssh' || name === 'compose',
+  'etc-ssh': (name) => name === 'sshd_config' || name === 'sshd_config.d',
+  'etc-ssh/sshd_config.d': (name) => name.endsWith('.conf') && !name.startsWith('.'),
+};
+
 /** Why the file system refused, without the local path its own message carries. */
 const refusal = (name, e) => new NotMeasured(e.code === 'ENOENT' ? `${name} is not in the export` : `${name} cannot be read (${e.code ?? 'unknown error'})`);
 
@@ -115,5 +123,15 @@ export function openExport(dir, kernel) {
     });
   };
 
-  return { lines, sshEntries, composeFiles };
+  /** What the export holds and collect-host.sh does not make: one sentence for each entry. */
+  const strays = () => Object.entries(MADE).flatMap(([folder, made]) => {
+    let entries;
+    try { entries = fs.readdirSync(at(folder), { withFileTypes: true }); } catch (e) {
+      return e.code === 'ENOENT' || e.code === 'ENOTDIR' ? [] : [refusal(folder || 'the export folder', e).message];
+    }
+    return entries.filter((x) => x.name !== '.DS_Store' && !made(x.name)).map((x) => x.name).sort()
+      .map((name) => `${folder ? `${folder}/` : ''}${name} is not made by collect-host.sh, so it was not read`);
+  });
+
+  return { lines, sshEntries, composeFiles, strays };
 }

@@ -3,14 +3,22 @@
 // a not-measured result of that rule alone, so one missing file does not hide the findings of another.
 import { NotMeasured } from './export.mjs';
 import { composePorts, runningPorts } from './docker.mjs';
-import { opensEverything, portAnswer, readAdded, readStatus } from './firewall.mjs';
+import { openness, portAnswer, readAdded, readStatus } from './firewall.mjs';
 import { readSsh } from './ssh.mjs';
 
 const kept = (message) => [{ status: 'kept', message }];
 const finding = (message) => [{ status: 'finding', message }];
-// "noble-security", "${distro_codename}-security" or "Debian-Security", and not the extra archives of
-// Ubuntu Pro such as "noble-apps-security".
-const SECURITY_ARCHIVE = /(?<![-\w])(\$\{distro_codename\}|[a-z]+)-security\b/i;
+// The security archive of this release: "<codename>-security" or Debian-Security. Not the archive of
+// another release or vendor, and not the extra ones of Ubuntu Pro such as "noble-apps-security".
+function securityArchive(exported) {
+  const lines = exported.lines('os-release.txt') ?? [];
+  const value = (key) => lines.map((l) => new RegExp(`^${key}="?([a-z0-9.]+)"?$`).exec(l)?.[1]).find(Boolean);
+  const names = ['\\$\\{distro_codename\\}', value('VERSION_CODENAME')?.replace(/\./g, '\\.')].filter(Boolean);
+  const debian = value('ID') === 'debian' ? '|label=Debian-Security\\b' : '';
+  return new RegExp(`(?<![-\\w])(${names.join('|')})-security\\b${debian}`);
+}
+/** A period as apt writes one. Any other word is not read as "on". */
+const PERIOD = /^(always|\d+[smhd]?|)$/;
 const notMeasured = (message) => ({ status: 'not-measured', message });
 const NO_SSH = 'no OpenSSH server was found on this host';
 
@@ -87,6 +95,17 @@ function passwordLogin(s) {
   return yesNo(s, keywords, 'a password opens SSH') ?? kept(`passwords are refused, from ${s.from('passwordauthentication')}`);
 }
 
+function closedByDefault({ incoming, rules }) {
+  if (!['deny', 'reject'].includes(incoming)) return finding(`incoming is ${incoming} by default`);
+  const { open, unread, limited } = openness(rules);
+  const doubts = [
+    ...(unread ? ['a ufw rule could not be read, so it may open every port'] : []),
+    ...(limited.length ? [`rules limited ${limited.join(', and ')} open every port there, and it is not known how much that is`] : []),
+  ].map(notMeasured);
+  if (open) return [...finding('rules let in every port from everybody, so what no other rule names is open'), ...doubts];
+  return doubts.length ? doubts : kept(`incoming is ${incoming} by default`);
+}
+
 const EVALUATORS = {
   'ssh-password-login': ({ ssh }) => {
     const s = ssh();
@@ -105,8 +124,7 @@ const EVALUATORS = {
   'firewall-closed-by-default': ({ ufw }) => {
     const f = ufw();
     if (!f.active) return finding('ufw is inactive, so nothing is closed');
-    if (opensEverything(f.rules)) return finding('a rule lets in everything from everybody, so what no other rule names is open');
-    return ['deny', 'reject'].includes(f.incoming) ? kept(`incoming is ${f.incoming} by default`) : finding(`incoming is ${f.incoming} by default`);
+    return closedByDefault(f);
   },
   'firewall-lets-ssh-in': ({ ssh, ufw, exported }) => {
     const [s, f] = [ssh(), ufw()];
@@ -127,7 +145,8 @@ const EVALUATORS = {
       return lines === null ? null : runningPorts(lines);
     });
     const files = exported.composeFiles();
-    unread.push(...files.filter((f) => f.problem).map((f) => notMeasured(f.problem)));
+    // A compose file left beside compose/ was not read, so nothing here may say there is none.
+    unread.push(...[...exported.strays(), ...files.filter((f) => f.problem).map((f) => f.problem)].map(notMeasured));
     const whole = files.filter((f) => !f.problem);
     const open = [...(running ?? []), ...whole.flatMap((f) => read(() => composePorts(f)))];
     const results = [...open.flatMap((p) => openPort(p, exception(p))), ...unread];
@@ -145,11 +164,14 @@ const EVALUATORS = {
     const entries = (exported.lines('apt-config.txt') ?? []).map((l) => /^(\S+) "(.*)";$/.exec(l)).filter(Boolean).map(([, k, v]) => [k.toLowerCase(), v]);
     if (!entries.length) throw new NotMeasured('apt-config.txt does not look like the output of apt-config dump');
     const value = (key) => entries.findLast(([k]) => k === key)?.[1];
+    const odd = ['enable', 'update-package-lists', 'unattended-upgrade'].filter((k) => !PERIOD.test(value(`apt::periodic::${k}`) ?? ''));
+    if (odd.length) throw new NotMeasured(`apt-config.txt gives APT::Periodic a value this check does not know (${odd.join(', ')})`);
+    const archive = securityArchive(exported);
     const off = (v) => v === undefined || /^(0[smhd]?|)$/.test(v);
     const missing = [
       ...(value('apt::periodic::enable') === '0' ? ['APT::Periodic::Enable is 0'] : []),
       ...['Update-Package-Lists', 'Unattended-Upgrade'].filter((k) => off(value(`apt::periodic::${k.toLowerCase()}`))).map((k) => `APT::Periodic::${k} is off`),
-      ...(entries.some(([k, v]) => /^unattended-upgrade::(allowed-origins|origins-pattern)::/.test(k) && SECURITY_ARCHIVE.test(v)) ? [] : ['the security archive of the distribution is not among the allowed origins']),
+      ...(entries.some(([k, v]) => /^unattended-upgrade::(allowed-origins|origins-pattern)::/.test(k) && archive.test(v)) ? [] : ['the security archive of the distribution is not among the allowed origins']),
     ];
     return missing.length ? missing.flatMap(finding) : kept('unattended-upgrades is installed, on and reads the security archive');
   },

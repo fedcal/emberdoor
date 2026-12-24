@@ -71,7 +71,7 @@ controlla. Tieni la cartella fuori da git: aggiungi `host-export/` al tuo file d
 
 Ogni rilievo dà il motivo, la pagina su cui si basa e il giorno in cui è stata letta. Il controllo esce con 0, 1 o 2 come
 l'altro. Una regola è `kept` solo quando ciò su cui si basa è stato letto per intero. Un output che manca, è fallito, è stato tagliato o
-è di un altro tipo dà 2, come una cartella compose che contiene altro oltre a file `.yml` e `.yaml`, o una raccolta oltre i limiti
+è di un altro tipo dà 2, come qualsiasi cosa nella raccolta che `collect-host.sh` non crea, una regola ufw illeggibile, una cartella compose che contiene altro oltre a file `.yml` e `.yaml`, o una raccolta oltre i limiti
 di dimensione (2.000 byte per riga, 256 KiB per file, 1 MiB in tutto). Senza un `sshd -T` intero i file SSH danno ancora rilievi,
 e la risposta è 2. Una regola ufw che fa entrare SSH solo da un indirizzo o su un'interfaccia viene mostrata, e dà 2: il controllo
 non sa da dove ti colleghi.
@@ -153,6 +153,9 @@ Questo plugin non registra hook.
 - Un servizio Swarm può non mostrare porte pubblicate in `docker ps`: lo dice il suo file compose.
 - Legge ufw. Non legge le regole nftables, il firewall del fornitore, le regole nelle catene di Docker né una porta SSH
   impostata in un socket di systemd.
+- Nessun blocco in scrittura protegge `public-ports.json`: un agente che può modificare i file può scriverci una riga, quindi leggi le righe prima di fidarti di una porta accettata.
+- Un container con `network_mode: host` non pubblica porte nel senso di Docker: ufw vale anche per lui, e questo controllo non lo elenca.
+- Le regole `job-log` confrontano una registrazione solo con il `jobRecord` della stessa riga. Un solo file indicato come prova del ripristino e dell'avviso, o una registrazione fatta di una riga vuota, non vengono riconosciuti.
 - Una porta accettata è una decisione che qualcuno ha scritto. Non dice che la porta è sicura. Due server con lo stesso nome
   condividono le porte accettate.
 - Una risposta pulita riguarda queste nove regole nel giorno della raccolta. Non dice che il server è sicuro.
