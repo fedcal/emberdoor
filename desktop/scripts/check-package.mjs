@@ -70,9 +70,7 @@ atMost('size of what is ours', Math.round(statSync(archive).size / 1024), MAX_OW
 if (startsCopy) console.log('note it starts a copy that does not come to the front; in CI the finished app itself');
 const first = await run(['--self-check']);
 expect('it starts, shows its page and leaves', first.code, 0);
-console.log(`note the first start took ${first.ms} ms: the system looks at a new program before it lets it run`);
-const second = await run(['--self-check']);
-atMost('time to start again, show its page and leave', second.ms, MAX_START_MS, 'ms');
+atMost('time to start, show its page and leave', first.ms, MAX_START_MS, 'ms');
 expect('it refuses a debugger port', await start(['--remote-debugging-port=0', '--self-check']), 3);
 expect('it refuses a switch that nobody listed', await start(['--a-switch-nobody-knows', '--self-check']), 3);
 expect('it refuses the same with one dash', await start(['-remote-debugging-port=0', '--self-check']), 3);
