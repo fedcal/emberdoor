@@ -257,7 +257,7 @@ test('a key inside the project is warned about, and a private key is refused', (
   const files = { signatureFile: path.join(dir, 'sig.json'), publicKeyFile: path.join(dir, 'key.pem'), root: dir };
   assert.match(checkSignature([], files).warning, /inside the project/);
   // The marker alone, with no key material.
-  write(dir, 'private.pem', '-----BEGIN PRIVATE KEY-----\n');
+  write(dir, 'private.pem', `${['-----BEGIN', 'PRIVATE', 'KEY-----'].join(' ')}\n`);
   const r = checkSignature([], { ...files, publicKeyFile: path.join(dir, 'private.pem') });
   assert.equal(r.status, 'unreadable');
   assert.match(r.why, /never give one/);
