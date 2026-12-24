@@ -155,3 +155,24 @@ test('the log and the reasons never hold the credential', async () => {
     [{ operation: 'thing.read', method: 'GET', path: '/x', outcome: 'could-not-measure', attempts: 1 }],
   );
 });
+
+describe('a client for reading only', () => {
+  test('nothing but GET leaves it, even for an operation that may write', async () => {
+    const { client, server } = await setup({ 'GET /x': { json: 1 } }, { readOnly: true });
+    assert.equal((await client.request('thing.read', '/x')).status, 'ok');
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) await assert.rejects(client.request('check.write', '/c', { method }), /only reads/);
+    await assert.rejects(client.request('thing.read', '/x', { body: {} }), /only reads/);
+    assert.equal(server.calls.length, 1);
+  });
+
+  test('a used-up rate limit is final: no retry, no further call, and it says when it starts again', async () => {
+    for (const status of [403, 429]) {
+      const headers = { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1798110000' };
+      const { client, server } = await setup({ 'GET /x': { status, headers, json: {} }, 'GET /y': { json: 1 } });
+      const [x, y] = [await client.request('thing.read', '/x'), await client.request('thing.read', '/y')];
+      assert.match(x.reason, /rate limit of Example was reached; it starts again at 2026-12-24T/);
+      assert.equal(y.reason, x.reason);
+      assert.equal(server.calls.length, 1);
+    }
+  });
+});

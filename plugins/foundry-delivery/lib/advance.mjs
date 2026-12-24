@@ -62,7 +62,8 @@ function makeStep(input, steps, found) {
     seq: steps.length + 1, previous: last ? hashOf(bytesOf(last)) : null, from: last?.to ?? null, to: found.to,
     ...(input.kind === 'task' ? { assignment: (last?.assignment ?? 0) + raise } : {}),
     at, cause: { kind: found.cause[0], ref: found.cause[1].ref }, actor: input.actor,
-    evidence: found.uses.map(evidence),
+    // What a person stated is said once, on the first step that rests on it.
+    evidence: [...found.uses.map(evidence), ...(steps.length === input.steps.length ? input.stated ?? [] : [])],
   };
 }
 

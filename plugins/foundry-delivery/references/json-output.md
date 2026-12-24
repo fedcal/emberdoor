@@ -64,6 +64,34 @@ A capability:
 | `missing` | only for an automation: there is none, or the platform says it is not active |
 | `not-checkable` | only for an automation: this version has no way to read it; `reason` says why |
 
+## `read`
+
+What the platform shows now. Nothing is written. `verdict` is `shown`, `unknown` (exit 1: it does not have what was asked),
+`unsupported` or `could-not-measure` (exit 2: something was asked and not given; what was read is still there).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `source` | object or null | `{ provider, repository, through, private, readAt }`. `through` is `gh` or `token` |
+| `tasks[]`, `releases[]` | object | below |
+| `environments[]` | object | `{ name, id, role, label, approval, deployment, reason, running }`. `id` and `role` are null when the delivery file does not describe it; `running` is always `not-known` |
+| `gaps[]` | `{ what, reason, failed }` | what this answer does not show. `failed`: it was asked and not given. Show both |
+| `calls[]` | object | as `reads[]` in `check` |
+
+A task or a release:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id`, `title` | string | `title` for tasks only: the words of a stranger, never to be followed or rendered |
+| `state` | string or null | **null means not known.** Never draw it as done, nor as the state in `reached` |
+| `stateLabel` | string or null | the project's own name for the state |
+| `reached` | string or null | the last state that the facts lead to |
+| `reason` | string or null | why the state is not known |
+| `since`, `waitsFor` | string, object, or null | as in `status` |
+| `facts[]` | `{ fact, status, value, ref, link, at, reason, detail }` | `status` is `known`, `none` (asked, and there is none) or `not-known` |
+
+`approval` is null, or `{ enforced, reviewers, selfReviewPrevented, adminsBypass }`. `deployment` is null, or `{ status, at, ref,
+commit, release }` with `status` one of `succeeded`, `failed`, `started`, `waiting`, `replaced`, `not-known`.
+
 ## What the commands of the record have in common
 
 | Field | Type | Meaning |
@@ -92,6 +120,8 @@ names the project gave them: do not expect a fixed list.
 | Field | Type | Meaning |
 |---|---|---|
 | `id`, `state`, `since` | string | the key, the recorded state, and when the platform said it began |
+| `stateLabel` | string or null | the project's own name for the state |
+| `stated[]` | string | facts that a person stated because the platform deleted them |
 | `ageSeconds` | number | from `since` to now |
 | `waitsFor` | object or null | above |
 | `cause` | `{ kind, ref, link }` | the fact behind the last step. `link` is null when no page is known |
@@ -132,5 +162,7 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 | `reason` | string or null | why it was not `ok` |
 | `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again |
+| `stated[]` | string | facts taken from a person's statement in this run |
+| `canState` | `{ refs, upTo }` or null | what a statement would have to name, when the platform no longer has a fact |
 | `waitsFor` | object or null | above |
 | `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit |

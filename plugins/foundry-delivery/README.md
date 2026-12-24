@@ -74,6 +74,7 @@ foundry-delivery reads no key of its own from the project config under `.foundry
 
 ## Limits
 
+- `foundry delivery read` shows GitHub only, and keeps nothing. What GitHub does not show, such as how many tests ran, is `not known`.
 - No platform can be read into the record yet: `foundry delivery reconcile` answers `unsupported`, exit 2, on a real project.
 - A step of the record states a fact and does not prove it: whoever can write to the branch can add one.
 - Whether the automations of the tracker and the chat are active is reported as `not-checkable`: this version reads none.

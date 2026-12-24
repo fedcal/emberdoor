@@ -171,7 +171,9 @@ const VALID = {
     schema: 'tenant.v1', tenant: 'orders',
     tracker: { provider: 'jira', site: 'https://example.atlassian.net', project: 'ORD', credentials: { user: 'JIRA_EMAIL', token: 'JIRA_TOKEN' }, stateMap: { 'To Do': 'ready' } },
     components: [{ id: 'api', path: 'backend', stack: 'maven' }],
-    environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1 }],
+    environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1, label: 'Sviluppo' }],
+    stateLabels: [{ kind: 'task', state: 'planned', label: 'Da fare' }],
+    statements: [{ subject: { kind: 'task', id: 'ORD-142' }, refs: ['run/77'], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'deleted by the platform' }],
   },
 };
 
@@ -361,6 +363,9 @@ const INVALID = {
     ['unexpected property', (d) => ({ ...d, password: 'x' }), 'unexpected property "password"'],
   ],
   'tenant.v1': [
+    ['a label with no text', (d) => ({ ...d, stateLabels: [{ kind: 'task', state: 'planned', label: '' }] }), '#/stateLabels/0/label'],
+    ['a statement that nobody signs', (d) => ({ ...d, statements: [without(d.statements[0], 'by')] }), 'missing required property "by"'],
+    ['a statement that names no step', (d) => ({ ...d, statements: [{ ...d.statements[0], upTo: 'all' }] }), '#/statements/0/upTo'],
     ['missing environments', (d) => without(d, 'environments'), 'missing required property "environments"'],
     ['a value in place of a credential name', (d) => ({ ...d, tracker: { ...d.tracker, credentials: { token: 'a value, not a name' } } }), '#/tracker/credentials/token'],
     ['an address with user info', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://user:pass@example.com' } }), '#/tracker/site'],

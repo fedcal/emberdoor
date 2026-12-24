@@ -9,7 +9,7 @@ export const BASE_URL = 'https://api.github.com';
 export const headers = (token) => ({
   accept: 'application/vnd.github+json',
   'x-github-api-version': '2022-11-28',
-  authorization: `Bearer ${token}`,
+  ...(token ? { authorization: `Bearer ${token}` } : {}),
 });
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -17,7 +17,7 @@ const wrong = (what) => ({ status: 'could-not-measure', reason: `GitHub answered
 const account = (v) => (Number.isSafeInteger(v) && v > 0 ? String(v) : null);
 
 /** The neutral approval of one environment, or null when the answer cannot be read. */
-function approvalOf(data) {
+export function approvalOf(data) {
   // The list of rules is optional in the documented answer, the name is not: without it this is
   // some other object, and "no rules" would be a guess.
   if (!isObject(data) || typeof data.name !== 'string') return null;

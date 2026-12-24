@@ -38,16 +38,59 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
   calls, with your own token.
 - Says, for the tracker and the chat, whether the platform's own automation is configured, missing or not checkable, how to set it up and which
   permission that needs. In this version every one is `not-checkable`: you have to look at it yourself.
+- Shows [what GitHub shows now](#what-github-shows-now) of your items, changes, checks, releases and environments. It only reads.
 - Asks you before Claude writes `.foundry/delivery.json`, every time. An override does not remove the question.
 
 [Check a delivery](/foundry/en/how-to/check-a-delivery/) goes through it step by step.
 
 ## What it does not do yet
 
-- It cannot fill the record from a real platform: `foundry delivery reconcile` answers `unsupported`, exit code 2. The readers come next.
+- It cannot fill the record from a real platform: `foundry delivery reconcile` answers `unsupported`, exit code 2. `read` shows the platform, and keeps nothing.
 - It does not refuse a build that was not tested. Until it does, only the rules of your forge protect production.
 - It gives no database or files to each task.
-- `--online` reads GitHub only. GitLab and Azure DevOps are reported as unsupported, with exit code 2.
+- `--online` and `read` know GitHub only. GitLab and Azure DevOps are reported as unsupported, with exit code 2.
+
+## What GitHub shows now
+
+```bash
+foundry delivery read                             # the repository named in .foundry/delivery.json
+foundry delivery read --repository owner/name     # any repository you can see, with no file
+foundry delivery read 142                         # one item, or one release by its tag
+```
+
+It goes through your own `gh`, which keeps your credential to itself. When the delivery file names a variable for the forge's
+token and that variable is set, it uses that token instead. Foundry never asks for a credential, and never stores or prints one.
+Every call is a GET, and nothing is written: no record, no check, no file.
+
+For each item you see the assignee, the change that closes it, its checks and the release that holds it. For each release you see
+its commit, its items and where that commit was deployed.
+
+**Not known is not done.** GitHub does not show all that the cycle asks for. It says that a check passed, and not how many tests
+ran. It says that a deployment succeeded, and not which build is running now. When what happened goes further than what can be shown,
+the state is *not known*, with the reason. So a merged and closed item is not shown as delivered.
+
+| What you may see | Why |
+|---|---|
+| fewer checks than on the site | the last attempt of each check is counted. GitHub's page counts every attempt, and a skipped one as passed |
+| *no longer keeps them* | GitHub deletes old results. No result is not a pass |
+| *not looked at closely* | one run follows 15 items and 3 releases. Ask for another one by its key |
+| *reading stopped* | one run reads the 200 entries that changed last |
+| *not given*, exit code 2 | a missing right, the network, or the rate limit, with the time when it starts again |
+| a change *from a fork* | anyone can write "closes #1" in a change from a fork, so it counts only once it is merged |
+
+An item is linked to a change by GitHub's closing keywords in the change's description, such as `Closes #142`.
+
+## Your own names
+
+A project can give its own name to each state and to each environment. The name is shown beside the state and does not make a new one.
+
+```json
+{
+  "stateLabels": [{ "kind": "task", "state": "in_functional_test", "label": "Testing with the client" }]
+}
+```
+
+An environment takes a `label` of its own, next to its `id`.
 
 ## The record
 
@@ -70,6 +113,24 @@ GitHub lets only an app write a check, and the token of GitHub Actions counts as
 
 **When you rewrote the branch yourself.** This clone keeps reporting it, and nothing is added. Check the branch, then run
 `git update-ref -d refs/foundry/delivery`: the clone starts again from what the branch holds now.
+
+**When the platform deleted an old run.** A recorded step may name a run that no longer exists. `reconcile` then stops with exit code 2 and
+prints which facts are gone and the hash of the last step. If you know what happened, state it in the delivery file, in a reviewed commit:
+
+```json
+{
+  "statements": [{
+    "subject": { "kind": "task", "id": "ORD-142" },
+    "refs": ["run/77"],
+    "upTo": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "The runs are deleted after ninety days"
+  }]
+}
+```
+
+It covers those facts up to that step, and nothing after it. The next step in the record is marked `statement`, and `status` says that a person stated it.
 
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
 

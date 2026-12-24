@@ -7,6 +7,7 @@
 import { RECORD_BRANCH } from './record-git.mjs';
 import { openLedger } from './verify-ledger.mjs';
 import { waitsFor } from './states.mjs';
+import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
 import { clean } from './text.mjs';
 
@@ -16,9 +17,10 @@ function entry(kind, id, steps, { tenant, now }) {
   const assignee = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
   const item = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item') ?? null;
   return {
-    id, state: last.to, since: last.at, ageSeconds: Math.max(0, Math.floor((now - Date.parse(last.at)) / 1000)),
+    id, state: last.to, stateLabel: stateLabel(tenant, kind, last.to), since: last.at, ageSeconds: Math.max(0, Math.floor((now - Date.parse(last.at)) / 1000)),
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: steps.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
+    stated: steps.flatMap((s) => s.evidence).filter((e) => e.kind === 'statement').map((e) => e.ref.slice('statement/'.length)),
     ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee } : { items: steps[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)) }),
   };
 }

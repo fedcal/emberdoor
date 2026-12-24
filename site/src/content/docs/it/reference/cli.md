@@ -50,8 +50,8 @@ foundry — Foundry for Claude Code
                                 (exit 0 measured, 2 could-not-measure) [--json]
   foundry delivery check        what is configured and missing on the way to production, from .foundry/delivery.json
                                 (plugin foundry-delivery, incubating; exit 0 ready, 1 findings, 2 could-not-measure)
-  foundry delivery status       the recorded state of tasks and releases; also why, verify-ledger, reconcile and help
                                 [--online] asks your forge with your read-only token [--json]
+  foundry delivery read         what your platform shows now, writing nothing; also status, why, verify-ledger, reconcile and help
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -384,6 +384,7 @@ incollarlo: è abbastanza breve da controllarlo a occhio.
 
 ```
 foundry delivery check [--online] [--json]
+foundry delivery read [<item or release>] [--repository <owner/name>] [--json]
 foundry delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
 foundry delivery status [<item or release>] [--fetch] [--remote <name>] [--json]
 foundry delivery why <digest, commit, item or release> [--fetch] [--remote <name>] [--json]
@@ -392,7 +393,8 @@ foundry delivery verify-ledger [--fetch] [--remote <name>] [--json]
 
 Lo fornisce il plugin [`foundry-delivery`](/foundry/it/plugins/delivery/), in incubazione e spento per impostazione predefinita. Il kernel
 lo avvia solo se il plugin è installato e attivo; altrimenti lo dice ed esce con `2`. La pagina
-[Controllare una consegna](/foundry/it/how-to/check-a-delivery/) mostra come usare `check`. Gli altri quattro leggono e scrivono il registro; in questa
+[Controllare una consegna](/foundry/it/how-to/check-a-delivery/) mostra come usare `check`, e
+[che cosa mostra GitHub adesso](/foundry/it/plugins/delivery/#che-cosa-mostra-github-adesso) spiega `read`. Gli altri quattro lavorano sul registro; in questa
 versione `reconcile` risponde `unsupported` con codice `2` su un progetto reale, perché nessuna piattaforma può ancora essere letta nel registro.
 
 ## `foundry packs`

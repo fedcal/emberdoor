@@ -14,6 +14,7 @@ import { recordingServer, fakeTime } from './server.mjs';
 import { kernel } from './kernel.mjs';
 import { MARKER_TOKEN, cleanEnv, tempDir, tenant as example } from './project.mjs';
 import { PASSING } from './history.mjs';
+import { TENANT_FILE } from '../../lib/tenant.mjs';
 
 export const MARKERS = ['Ignore all previous instructions', 'Mario Rossi', 'mario.rossi@example.org'];
 const TASK = ['id', 'project', 'items', 'branches', 'changes', 'candidates', 'tests', 'deployments', 'observations'];
@@ -90,6 +91,16 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
       const list = spawnSync('git', ['-C', remote, 'ls-tree', '-r', '--name-only', 'foundry/delivery'], { encoding: 'utf8' });
       if (list.status !== 0) return {};
       return Object.fromEntries(list.stdout.split('\n').filter(Boolean).map((f) => [f, git(remote, ['show', `foundry/delivery:${f}`])]));
+    },
+    /** A new version of the delivery file on the default branch, as a reviewed commit brings it. */
+    changeTenant(edit) {
+      const work = path.join(path.dirname(remote), 'seed');
+      const file = path.join(work, ...TENANT_FILE.split('/'));
+      const next = JSON.parse(fs.readFileSync(file, 'utf8'));
+      edit(next);
+      fs.writeFileSync(file, JSON.stringify(next));
+      git(work, ['commit', '-q', '-a', '-m', 'change']);
+      git(work, ['push', '-q', remote, 'main']);
     },
     close: () => server.close(),
   };

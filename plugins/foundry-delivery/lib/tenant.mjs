@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadPlatforms } from './data.mjs';
+import { STATES } from './states.mjs';
 import { clean } from './text.mjs';
 
 export const TENANT_FILE = '.foundry/delivery.json';
@@ -53,6 +54,9 @@ function crossRules(t) {
   for (const v of Object.values(t.tracker?.stateMap ?? {})) {
     if (!ITEM_STATES.includes(v)) { add('tracker.stateMap', `every value must be one of ${ITEM_STATES.join(', ')}`); break; }
   }
+  const labels = t.stateLabels ?? [];
+  if (labels.some((l) => !STATES[l.kind].includes(l.state))) add('stateLabels', 'names a state the cycle does not have: a label does not make a new one');
+  if (repeated(labels.map((l) => `${l.kind} ${l.state}`)).length) add('stateLabels', 'one state has two labels');
   const e2e = t.endToEnd;
   if (e2e && e2e.skip === true && !e2e.reason) add('endToEnd', 'a skip needs a reason');
   if (e2e && e2e.skip === true && e2e.command) add('endToEnd', 'give a command or a skip, not both');

@@ -74,14 +74,14 @@ async function plan({ wanted, ledger, tenant, readFacts, seams, actor }) {
     if (!releases.has(id)) {
       const read = twinOf(ledger, 'release', id) ?? await readFacts('release', id);
       const steps = ledger.subjects.release.get(id) ?? [];
-      const r = read.outcome === 'ok' ? settle({ kind: 'release', id, tenant, facts: read.facts, steps, seams, actor }) : { ...read, added: [], steps, unconfirmed: [] };
+      const r = read.outcome === 'ok' ? settle({ kind: 'release', id, tenant, facts: read.facts, steps, seams, actor }) : { ...read, added: [], steps, unconfirmed: [], stated: [], canState: null };
       releases.set(id, { kind: 'release', id, ...r });
     }
     return releases.get(id);
   };
   const task = async (id) => {
     const steps = ledger.subjects.task.get(id) ?? [];
-    const none = (r) => ({ kind: 'task', id, outcome: r.outcome, reason: r.reason, added: [], steps, unconfirmed: [], facts: null });
+    const none = (r) => ({ kind: 'task', id, outcome: r.outcome, reason: r.reason, added: [], steps, unconfirmed: [], stated: [], canState: null, facts: null });
     const read = twinOf(ledger, 'task', id) ?? await readFacts('task', id);
     if (read.outcome !== 'ok') return none(read);
     const carriers = [];
@@ -165,7 +165,7 @@ function shown(r, check) {
   return {
     kind: r.kind, id: r.id, outcome, reason: r.reason ?? check.reason ?? null, state: last?.to ?? null,
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
-    unconfirmed: r.unconfirmed, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
+    unconfirmed: r.unconfirmed, stated: r.stated, canState: r.canState, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
   };
 }
 

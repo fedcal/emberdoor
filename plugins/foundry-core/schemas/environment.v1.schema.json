@@ -182,6 +182,13 @@
           "description": "how old the last rehearsal may be"
         }
       }
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+      "description": "the project's own name for it, shown to people. The id stays the same"
     }
   }
 }

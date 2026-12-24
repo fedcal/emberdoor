@@ -11,9 +11,11 @@
 import { clean, cleanDeep } from './text.mjs';
 import { check } from './check.mjs';
 import { reconcile } from './reconcile.mjs';
+import { read } from './read.mjs';
 import { status } from './status.mjs';
 import { why } from './why.mjs';
 import { verifyLedger } from './verify-ledger.mjs';
+import { renderRead } from './render-read.mjs';
 import { isRemoteName } from './record-git.mjs';
 import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
 
@@ -22,6 +24,9 @@ export const USAGE = `foundry delivery — check and record a delivery that your
   foundry delivery check [--online] [--json]
         what is configured, what is missing, what your plan does not enforce and what costs money.
         Offline by default; --online reads your forge with your own read-only token
+  foundry delivery read [<item or release>] [--repository <owner/name>] [--json]
+        what your platform shows now: items, changes, checks, releases, environments. It only reads,
+        through your own gh or the token your delivery file names, and writes nothing
   foundry delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
         read the platforms, compute the state again, and add what is new to the record (a branch of
         your repository) and to the check on the commit. No platform can be read yet: exit 2
@@ -38,6 +43,7 @@ export const USAGE = `foundry delivery — check and record a delivery that your
 /** `flags` stand alone, `values` take the next argument, `key` is the one word a command may take. */
 const COMMANDS = {
   check: { flags: ['online'], run: check, render: renderCheck },
+  read: { values: ['repository'], key: 'optional', run: read, render: renderRead },
   reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },

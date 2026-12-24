@@ -25,6 +25,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - `foundry delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
   `foundry/delivery` of the user's repository, computed from facts and never merged or forced. No platform can be read
   into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
+- `foundry delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
+  own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
+- A project can name the states and environments of the cycle in its own words, and state that a platform deleted an old
+  run; the record marks what follows as stated.
 - Three incubating contracts, `tenant.v1`, `environment.v1` and `delivery-step.v1`.
 - `scripts/run-box-tests.mjs` runs the tests of an exit box of the roadmap. It exits 2 when no test ran or any was
   skipped, which Node's own runner reports as a pass.

@@ -698,7 +698,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `delivery-step.v1` | `schemas/delivery-step.v1.schema.json` | `schema`, `tenant`, `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` | 12 |
-| `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 13 |
+| `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 14 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
@@ -710,7 +710,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
-| `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 11 |
+| `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 13 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -820,6 +820,7 @@ additional properties rejected.
 | `credentials` | `array<string>` | no | items 0–30 |
 | `approval` | `string` | no | `platform` \| `manual` |
 | `rollback` | `object` | no | — |
+| `label` | `string` | no | pattern `^[^\u0000-\u001f\u007f]+$`; length 1–60 |
 
 ### `estimate.v1` fields
 
@@ -1037,6 +1038,8 @@ additional properties rejected.
 | `approvers` | `object` | no | — |
 | `limits` | `object` | no | — |
 | `tasks` | `object` | no | — |
+| `stateLabels` | `array<object>` | no | items 0–60 |
+| `statements` | `array<object>` | no | items 0–200 |
 
 ### `tracker-item.v1` fields
 

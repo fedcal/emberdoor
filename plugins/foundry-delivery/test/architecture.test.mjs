@@ -61,11 +61,45 @@ describe('M153 · the engine knows no platform (-010, -015)', () => {
   });
 });
 
-test('M153 · programs are started in two files: git, the second way to the network, and Claude Code', () => {
-  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/git.mjs', 'lib/spend.mjs']);
+test('M153 · programs are started in three files: git and gh, two more ways to the network, and Claude Code', () => {
+  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/adapters/github-cli.mjs', 'lib/git.mjs', 'lib/spend.mjs']);
   const pushes = holding(/'push'/);
   assert.deepEqual(pushes, ['lib/record-git.mjs']);
   assert.deepEqual(holding(/--force|--mirror|'\+refs/), []);
+});
+
+describe('a real platform is only read', () => {
+  const adapters = files.filter((f) => f.rel.startsWith('lib/adapters/'));
+
+  test('no shipped adapter holds a write: no other method, no body, no query language that needs a POST', () => {
+    assert.ok(adapters.length >= 5);
+    assert.deepEqual(holding(/['"`](POST|PUT|PATCH|DELETE)['"`]|\bbody:|graphql|--(raw-)?field|--input|['"`]-[fFX]['"`]|\bwriteCheck\s*[(:=]/i, adapters), []);
+    const table = loadOperations();
+    const named = adapters.flatMap((f) => [...f.text.matchAll(/['"]([a-z]+\.[a-z]+)['"]/g)].map((m) => m[1])).filter((id) => table.has(id));
+    assert.ok(named.length > 5);
+    for (const id of named) assert.equal(table.get(id).tier, 'read', id);
+  });
+
+  test('the only call that could write is asked by reconcile, which has no adapter for a real platform', async () => {
+    assert.deepEqual(holding(/\.writeCheck\(/), ['lib/reconcile.mjs']);
+    const { ADAPTERS } = await import('../lib/adapters/index.mjs');
+    assert.deepEqual(ADAPTERS.facts, {});
+    assert.match(files.find((f) => f.rel === 'lib/adapters/index.mjs').text, /\.\.\.ctx\.http\?\.client, readOnly: true \}/);
+  });
+
+  test('read imports nothing that can reach git or the record', () => {
+    const seen = new Set();
+    const walk = (rel) => {
+      if (seen.has(rel)) return;
+      seen.add(rel);
+      const { text } = files.find((f) => f.rel === rel);
+      for (const s of importsOf(text).filter((x) => x.startsWith('.'))) walk(path.posix.normalize(path.posix.join(path.posix.dirname(rel), s)));
+    };
+    walk('lib/read.mjs');
+    assert.ok(seen.has('lib/adapters/github-reader.mjs'));
+    for (const rel of ['lib/git.mjs', 'lib/record-git.mjs', 'lib/reconcile.mjs']) assert.ok(!seen.has(rel), rel);
+    assert.deepEqual(holding(/writeFile|appendFile|mkdir|\brmSync|\bunlink|createWriteStream|renameSync/, files.filter((f) => seen.has(f.rel))), []);
+  });
 });
 
 describe('M153 · operations (-010)', () => {

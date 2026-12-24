@@ -38,16 +38,59 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
   lettura, con il tuo token.
 - Dice, per il tracker e la chat, se l'automazione della piattaforma è configurata, mancante o non verificabile, come attivarla e quale permesso
   serve. In questa versione sono tutte `not-checkable`: devi controllarle tu.
+- Mostra [che cosa mostra GitHub adesso](#che-cosa-mostra-github-adesso) di ticket, modifiche, controlli, rilasci e ambienti. Legge soltanto.
 - Chiede conferma prima che Claude scriva `.foundry/delivery.json`, ogni volta. Un override non elimina la domanda.
 
 [Controllare una consegna](/foundry/it/how-to/check-a-delivery/) lo spiega passo per passo.
 
 ## Che cosa non fa ancora
 
-- Non può riempire il registro da una piattaforma reale: `foundry delivery reconcile` risponde `unsupported`, codice di uscita 2. I lettori sono il prossimo passo.
+- Non può riempire il registro da una piattaforma reale: `foundry delivery reconcile` risponde `unsupported`, codice di uscita 2. `read` mostra la piattaforma e non conserva nulla.
 - Non rifiuta una build che non è stata provata. Finché non lo farà, la produzione è protetta solo dalle regole della tua forge.
 - Non dà un database o dei file separati a ogni attività.
-- `--online` legge solo GitHub. GitLab e Azure DevOps risultano non supportati, con codice di uscita 2.
+- `--online` e `read` conoscono solo GitHub. GitLab e Azure DevOps risultano non supportati, con codice di uscita 2.
+
+## Che cosa mostra GitHub adesso
+
+```bash
+foundry delivery read                             # il repository indicato in .foundry/delivery.json
+foundry delivery read --repository owner/nome     # un repository che puoi vedere, senza alcun file
+foundry delivery read 142                         # un solo ticket, oppure un rilascio con il suo tag
+```
+
+Passa dal tuo `gh`, che tiene per sé la tua credenziale. Se il file della consegna indica una variabile per il token della forge e la variabile
+è impostata, usa quel token. Foundry non chiede mai una credenziale, non la conserva e non la mostra.
+Ogni chiamata è una GET e non viene scritto nulla: né registro, né controlli, né file.
+
+Per ogni ticket vedi a chi è assegnato, la modifica che lo chiude, i suoi controlli e il rilascio che lo contiene. Per ogni rilascio vedi
+il commit, i ticket e dove quel commit è stato distribuito.
+
+**Non noto non vuol dire fatto.** GitHub non mostra tutto ciò che il ciclo chiede. Dice che un controllo è passato, non quanti test sono
+stati eseguiti. Dice che una distribuzione è riuscita, non quale build è in funzione adesso. Quando ciò che è successo va oltre ciò che si può
+mostrare, lo stato è *non noto*, con il motivo. Per questo un ticket chiuso con la modifica unita non risulta consegnato.
+
+| Che cosa puoi vedere | Perché |
+|---|---|
+| meno controlli che sul sito | conta l'ultimo tentativo di ogni controllo. La pagina di GitHub conta ogni tentativo, e considera passato quello saltato |
+| *no longer keeps them* | GitHub elimina i risultati vecchi. Nessun risultato non è un esito positivo |
+| *not looked at closely* | un'esecuzione segue 15 ticket e 3 rilasci. Chiedi gli altri con la loro chiave |
+| *reading stopped* | un'esecuzione legge le 200 voci cambiate per ultime |
+| *not given*, codice di uscita 2 | manca un permesso, manca la rete, oppure il limite di chiamate è finito, con l'ora in cui riparte |
+| una modifica *from a fork* | chiunque può scrivere "closes #1" in una modifica da un fork, quindi conta solo quando è stata unita |
+
+Un ticket è collegato a una modifica dalle parole chiave di GitHub nella descrizione della modifica, per esempio `Closes #142`.
+
+## I nomi del tuo progetto
+
+Un progetto può dare un proprio nome a ogni stato e a ogni ambiente. Il nome appare accanto allo stato e non ne crea uno nuovo.
+
+```json
+{
+  "stateLabels": [{ "kind": "task", "state": "in_functional_test", "label": "Prova con il cliente" }]
+}
+```
+
+Un ambiente ha una propria `label`, accanto al suo `id`.
 
 ## Il registro
 
@@ -70,6 +113,24 @@ Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions v
 
 **Se sei stato tu a riscrivere il branch.** Questo clone continua a segnalarlo e non viene aggiunto nulla. Controlla il branch, poi esegui
 `git update-ref -d refs/foundry/delivery`: il clone riparte da ciò che il branch contiene ora.
+
+**Quando la piattaforma ha eliminato una vecchia esecuzione.** Un passo registrato può indicare un'esecuzione che non esiste più. In quel caso `reconcile` si ferma
+con codice di uscita 2 e mostra quali fatti mancano e l'hash dell'ultimo passo. Se sai che cosa è successo, dichiaralo nel file della consegna, in un commit revisionato:
+
+```json
+{
+  "statements": [{
+    "subject": { "kind": "task", "id": "ORD-142" },
+    "refs": ["run/77"],
+    "upTo": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "by": { "provider": "github", "accountId": "1002" },
+    "at": "2026-12-24T10:00:00Z",
+    "reason": "Le esecuzioni vengono eliminate dopo novanta giorni"
+  }]
+}
+```
+
+Vale per quei fatti fino a quel passo, e per nulla di ciò che segue. Il passo successivo del registro è segnato `statement`, e `status` dice che lo ha dichiarato una persona.
 
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
 

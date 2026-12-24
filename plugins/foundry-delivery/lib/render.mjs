@@ -42,8 +42,9 @@ export function renderStatus(r) {
     out.push(title);
     for (const x of list) {
       const who = x.assignee ? `, assignee ${x.assignee.provider} ${x.assignee.accountId}` : '';
-      out.push(`  ${clean(x.id)}  ${x.state}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
+      out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${x.state})` : x.state}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
+      if (x.stated.length) out.push(`      stated by a person, not given by the platform: ${x.stated.map((s) => clean(s)).join(', ')}`);
       out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
     }
     out.push('');
@@ -84,6 +85,8 @@ export function renderReconcile(r) {
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
+    if (s.stated.length) out.push(`      stated by a person, not given by the platform: ${s.stated.map((x) => clean(x)).join(', ')}`);
+    if (s.canState) out.push(`      if the platform deleted it, a person can state so in the delivery file, under statements: refs ${s.canState.refs.map((x) => clean(x)).join(', ')}, upTo ${s.canState.upTo}`);
     if (s.waitsFor) out.push(`      next: ${s.waitsFor.actor}. Waits for ${s.waitsFor.needs}`);
   }
   out.push('', ending(r, { ok: 'Done', refused: 'Refused', 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));
