@@ -13,9 +13,9 @@ const NUMBER = /^-?(?:\d+|\d*\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /** Cells by "," or by ";" as the header says; quotes may hold separators and line breaks. */
 export function parseCsv(text) {
-  // Only the line ends that close the file are dropped: a blank line inside it is an empty cell of a
+  // Only the line end that closes the file is dropped: any other blank line is an empty cell of a
   // one-column export, and skipping it would count missing data as if it did not exist.
-  const src = text.replace(/^\uFEFF/, '').replace(/[\r\n]+$/, '');
+  const src = text.replace(/^\uFEFF/, '').replace(/(?:\r\n|\r|\n)$/, '');
   const head = src.slice(0, src.search(/[\r\n]|$/));
   const sep = !head.includes(',') && head.includes(';') ? ';' : ',';
   const table = [];
@@ -39,6 +39,8 @@ export function parseCsv(text) {
   const [header, ...rows] = table;
   if (!header) return { error: 'the file is empty' };
   const names = header.map((h) => h.trim());
+  // With more than one column a blank line cannot be a row of data, so trailing ones are ignored.
+  while (names.length > 1 && rows.length && rows.at(-1).length === 1 && rows.at(-1)[0] === '') rows.pop();
   if (new Set(names).size !== names.length) return { error: 'two columns have the same name' };
   const bad = rows.findIndex((r) => r.length !== names.length);
   if (bad !== -1) return { error: `data row ${bad + 1} has ${rows[bad].length} cells, the header has ${names.length}: the export may be cut` };
@@ -75,8 +77,11 @@ export function computeMetric(root, uses) {
   const csv = parseCsv(read.bytes.toString('utf8'));
   if (csv.error) return missing(`${def.export}: ${csv.error}`);
   const n = csv.rows.length;
-  const limit = Number(def.rowLimit);
-  if (limit > 0 && n >= limit) return missing(`partial export: ${n} rows, and the source returns at most ${limit}; no total is given`);
+  const declared = String(def.rowLimit ?? '').trim();
+  const limit = Number(declared);
+  // A limit that cannot be read would switch the check for a cut export off without saying so.
+  if (declared && !(Number.isInteger(limit) && limit > 0)) return missing(`rowLimit "${declared}" is not a whole number above 0`);
+  if (declared && n >= limit) return missing(`partial export: ${n} rows, and the source returns at most ${limit}; no total is given`);
   if (!n) return missing(`${def.export} has no data row`);
 
   const values = (name) => {

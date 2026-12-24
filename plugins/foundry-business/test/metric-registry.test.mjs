@@ -68,6 +68,26 @@ test('REQ-CMP-008: empty, missing, non-numeric and cut data is not measured, nev
   assert.equal(compute([row], 'converted,started\n0,4\n').value, 0);
 });
 
+test('REQ-CMP-008: a row limit that cannot be read is not measured, not ignored', () => {
+  for (const rowLimit of ['1000 rows', 'none', 0, -5, 2.5]) {
+    const r = compute([{ ...sum, rowLimit }], 'amount\n1\n2\n');
+    assert.equal(r.code, 2, String(rowLimit));
+    assert.match(r.reason, /rowLimit/);
+  }
+  assert.equal(compute([{ ...sum, rowLimit: '' }], 'amount\n1\n2\n').value, 3);
+  assert.equal(compute([{ ...sum, rowLimit: '3' }], 'amount\n1\n2\n').value, 3);
+});
+
+test('REQ-CMP-008: empty rows at the end of a one-column export are empty, not dropped', () => {
+  for (const csv of ['amount\n10\n\n', 'amount\r\n10\r\n\r\n\r\n']) {
+    const r = compute([sum], csv);
+    assert.equal(r.code, 2, JSON.stringify(csv));
+    assert.match(r.reason, /empty in data row 2/);
+  }
+  assert.equal(compute([sum], 'amount\r\n10\r\n').value, 10);
+  assert.equal(compute([sum], 'amount,n\n10,1\n\n\n').value, 10);
+});
+
 test('an export outside the project, by path or by link, is not read', { skip: process.platform === 'win32' }, () => {
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'out-'));
   fs.writeFileSync(path.join(outside, 'x.csv'), 'amount\n1\n');
