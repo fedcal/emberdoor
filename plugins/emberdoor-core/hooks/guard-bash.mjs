@@ -324,9 +324,10 @@ if (command.length > MAX_COMMAND_CHARS) {
     'This limit has no override: an override would let through a command no rule has read.');
 }
 
-// And one amount of work for all that follows: every loop that grows with the command asks for it.
+// And one amount of work for all that follows, under the same gate id: every loop that grows with the command
+// asks for it.
 startBudget((past) => {
-  recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-large', tool });
+  recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
   decide('PreToolUse', 'deny',
     `Emberdoor gate \`guard-bash\` denied this command without checking all of it: it is too large to judge ${past === 'time' ? 'in the time a gate has' : 'as one command'}.\n` +
     'Split it: run its parts in separate calls, with fewer files, variables or nested commands in each. Or write the commands to a script file, read it, and run the script instead.\n' +
