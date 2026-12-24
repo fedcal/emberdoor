@@ -95,16 +95,21 @@ start_app() { timeout -k 10 600 xvfb-run --auto-servernum --server-args='-screen
 
 if [ "${1:-}" = --see ]; then see_the_app; exit; fi
 
-if [ ! -f "${WINEPREFIX:-$HOME/.wine}/system.reg" ]; then
-  timeout 300 wineboot -i < /dev/null > "$PROOF/wineboot.log" 2>&1 || unmeasured 'Wine did not make its folder'
+# Step 1 needs no Wine: when Wine does not run, it is still made, and the others say why they were not.
+wine_runs() {
+  [ -f "${WINEPREFIX:-$HOME/.wine}/system.reg" ] || timeout 300 wineboot -i < /dev/null > "$PROOF/wineboot.log" 2>&1 || return 1
   wineserver -w
-fi
-echo "$(wine --version), on $(uname -m), Windows Node $(timeout 60 wine /opt/node-win/node.exe -p 'process.version + " " + process.platform + " " + require("os").release()' < /dev/null | tr -d '\r')"
+  timeout 120 wine /opt/node-win/node.exe -p 'process.version + " " + process.platform + " " + require("os").release()' < /dev/null > "$PROOF/wine-node.txt" 2>&1
+}
+if wine_runs; then WINE_RUNS=1; else WINE_RUNS=; fi
+echo "$(wine --version), on $(uname -m). Node for Windows under it: ${WINE_RUNS:+runs, }${WINE_RUNS:-does NOT run: }$(tail -n 3 "$PROOF/wine-node.txt" "$PROOF/wineboot.log" 2> /dev/null | grep -v '^==>' | grep . | tail -n 3 | tr -d '\r')"
+# Gives a step its result when Wine does not run.
+under_wine() { if [ -n "$WINE_RUNS" ]; then "$@"; else echo 'Wine does not run here:'; cat "$PROOF/wineboot.log"; return 2; fi; }
 
 step '1 the unsigned win32-x64 package, built and inspected without running it' package_and_inspect
-step '2 the unit tests with Node for Windows under Wine' unit_tests
-step '2b small programs without our code, for what Wine itself does' probes
-step '3 the packaged app, started under Wine on a virtual display' start_app
+step '2 the unit tests with Node for Windows under Wine' under_wine unit_tests
+step '2b small programs without our code, for what Wine itself does' under_wine probes
+step '3 the packaged app, started under Wine on a virtual display' under_wine start_app
 
 echo; echo 'Under Wine, which is not Windows:'
 printf '  %s\n' "${results[@]}"
