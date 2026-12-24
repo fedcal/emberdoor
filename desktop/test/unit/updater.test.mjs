@@ -4,19 +4,19 @@ import { UpdateProblem } from '../../src/core/update/problem.mjs';
 import { createUpdater } from '../../src/core/update/updater.mjs';
 
 const manifest = (over = {}) => ({
-  schema: 1, channel: 'stable', version: '1.2.0', released: '2027-01-02T00:00:00Z', rollout: 100, withdrawn: [],
+  schema: 1, channel: 'stable', version: '1.2.0', released: '2027-01-02T00:00:00Z', expires: '2027-04-02T00:00:00Z', rollout: 100, withdrawn: [],
   plugins: { from: '0.3.5' }, notes: { en: 'Fixes.', it: 'Correzioni.' },
   files: { 'darwin-arm64': { name: 'app-1.2.0.zip', size: 10, sha256: 'a'.repeat(64) } }, ...over,
 });
 
-function setup({ feeds = { stable: manifest() }, good = true, off = null, mode = 'restart', blocked = null, busy = false, prefs = null, fail = null, current = '1.1.0' } = {}) {
-  const calls = { fetched: [], downloaded: [], applied: [], cleared: 0 };
+function setup({ feeds = { stable: manifest() }, good = true, off = null, mode = 'restart', blocked = null, busy = false, today = '2027-01-02T12:00:00Z', intact = () => true, prefs = null, fail = null, current = '1.1.0' } = {}) {
+  const calls = { fetched: [], downloaded: [], applied: [], compared: [], cleared: 0 };
   let stored = prefs;
   const updater = createUpdater({
     current, target: 'darwin-arm64',
-    now: () => Date.parse('2027-01-02T12:00:00Z'),
+    now: () => Date.parse(today),
     off: () => off,
-    busy: () => busy,
+    busy: () => (typeof busy === 'function' ? busy() : busy),
     bucket: () => 0,
     store: { read: async () => stored, write: async (value) => { stored = value; } },
     feed: async (channel) => {
@@ -27,6 +27,7 @@ function setup({ feeds = { stable: manifest() }, good = true, off = null, mode =
     verify: () => good,
     downloads: {
       fetch: async (version, file) => { if (fail) throw new UpdateProblem(fail); calls.downloaded.push([version, file.name]); return `/d/${file.name}`; },
+      intact: async (file) => { calls.compared.push(file.name); return intact(); },
       clear: async () => { calls.cleared += 1; },
     },
     install: { mode, blocked: async () => blocked, apply: async (file) => { calls.applied.push(file); } },
@@ -138,12 +139,12 @@ test('where the app cannot install by itself the verified file is only kept', as
   await updater.check();
   assert.equal(updater.state().phase, 'downloaded');
   assert.equal((await updater.restart()).refused, 'not-ready');
-  assert.equal(updater.file(), '/d/app-1.2.0.zip');
+  assert.equal(await updater.file(), '/d/app-1.2.0.zip');
   assert.deepEqual(calls.applied, []);
 });
 
 test('a manifest dated in the future is refused, and never becomes the newest one seen', async () => {
-  const feeds = { stable: manifest({ released: '9999-01-01T00:00:00Z' }) };
+  const feeds = { stable: manifest({ released: '9999-01-01T00:00:00Z', expires: '9999-02-01T00:00:00Z' }) };
   const { updater, stored } = setup({ feeds });
   await updater.check();
   assert.deepEqual([updater.state().phase, updater.state().reason], ['failed', 'clock']);
@@ -154,4 +155,42 @@ test('a date in the future already stored does not block the honest ones', async
   const { updater } = setup({ prefs: { seen: { stable: '9999-01-01T00:00:00Z' } } });
   await updater.check();
   assert.equal(updater.state().phase, 'ready');
+});
+
+test('a list that is past its date is refused: the app does not say that it is up to date', async () => {
+  for (const [today, phase, reason] of [['2027-04-01T23:59:59Z', 'ready', null], ['2027-04-02T00:00:00Z', 'failed', 'expired'], ['2028-01-01T00:00:00Z', 'failed', 'expired']]) {
+    const { updater, calls } = setup({ today });
+    await updater.check();
+    assert.deepEqual([updater.state().phase, updater.state().reason, calls.downloaded.length], [phase, reason, phase === 'ready' ? 1 : 0], today);
+  }
+  const nothingNew = setup({ today: '2028-01-01T00:00:00Z', current: '1.2.0' });
+  await nothingNew.updater.check();
+  assert.equal(nothingNew.updater.state().reason, 'expired');
+});
+
+test('the file is compared again just before it is installed or shown, and one that changed is dropped', async () => {
+  for (const [mode, use, refusal] of [['restart', 'restart', { refused: 'not-ready' }], ['manual', 'file', null]]) {
+    let good = true;
+    const { updater, calls } = setup({ mode, intact: () => good });
+    await updater.check();
+    assert.equal(calls.compared.length, 0);
+    good = false;
+    assert.deepEqual(await updater[use](), refusal);
+    assert.deepEqual([updater.state().phase, updater.state().reason, updater.state().version, calls.applied, calls.compared, calls.cleared], ['failed', 'damaged', '1.2.0', [], ['app-1.2.0.zip'], 1]);
+    good = true;
+    assert.deepEqual(await updater[use](), refusal, 'it does not come back by itself');
+    await updater.check();
+    assert.notDeepEqual(await updater[use](), refusal);
+  }
+});
+
+test('what begins, or changes, while the file is compared still stops the restart', async () => {
+  let working = false;
+  const { updater, calls } = setup({ busy: () => working, intact: () => { working = true; return true; } });
+  await updater.check();
+  assert.deepEqual(await updater.restart(), { refused: 'busy' });
+  const other = setup({ intact: () => { other.updater.change({ channel: 'beta' }); return new Promise((resolve) => { setTimeout(() => resolve(true), 5); }); } });
+  await other.updater.check();
+  assert.deepEqual(await other.updater.restart(), { refused: 'not-ready' });
+  assert.deepEqual([...calls.applied, ...other.calls.applied], []);
 });

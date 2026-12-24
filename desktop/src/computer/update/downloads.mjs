@@ -69,5 +69,8 @@ export function createDownloads({ directory, open: openRemote, free = freeBytes,
     }
   }
 
-  return Object.freeze({ fetch, clear });
+  /** Whether the file that was downloaded is still the one of the signed manifest. */
+  const intact = (file) => matches(path.join(directory, file.name), file.sha256);
+
+  return Object.freeze({ fetch, intact, clear });
 }

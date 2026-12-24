@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes the manifest the app reads, from the packages of a release, or changes who is offered one that
- * is already out (a larger or smaller share, a withdrawal). It signs nothing: see sign.mjs.
+ * is already out (a larger or smaller share, a withdrawal), or only says that it still holds. It signs nothing: see sign.mjs.
  *
  *   manifest.mjs new <version> <folder of packages> <out.json> [rollout]
  *   manifest.mjs change <manifest.json> [--rollout N] [--withdraw X.Y.Z]
@@ -23,6 +23,10 @@ export const PACKAGES = Object.freeze([
   ['linux-x64', (v) => `${APP.slug}_${v}_amd64.deb`],
 ]);
 
+/** How long a manifest is believed. After that the app says that it cannot tell, so it has to be made again before. */
+const VALID_DAYS = 90;
+const dated = (now) => ({ released: now.toISOString(), expires: new Date(now.getTime() + VALID_DAYS * 24 * 60 * 60 * 1000).toISOString() });
+
 export async function newManifest({ version, folder, rollout = 100, now = new Date(), notes = readNotes(version) }) {
   const present = new Set(readdirSync(folder));
   const unsigned = [...present].find((name) => name.includes('UNSIGNED'));
@@ -34,13 +38,13 @@ export async function newManifest({ version, folder, rollout = 100, now = new Da
   }
   if (Object.keys(files).length === 0) throw new Error(`no package of ${version} in ${folder}`);
   const channel = version.includes('-') ? 'beta' : 'stable';
-  return { schema: 1, channel, version, released: now.toISOString(), rollout, withdrawn: [], plugins: { from: FIRST_GOOD }, notes, files };
+  return { schema: 1, channel, version, ...dated(now), rollout, withdrawn: [], plugins: { from: FIRST_GOOD }, notes, files };
 }
 
-/** A change keeps the list of what was withdrawn, and moves the date on so that the app believes it. */
+/** A change keeps the list of what was withdrawn, and moves both dates on so that the app believes it, and for longer. */
 export function changeManifest(manifest, { rollout, withdraw, now = new Date() }) {
   const withdrawn = withdraw ? [...new Set([...manifest.withdrawn, withdraw])] : manifest.withdrawn;
-  return { ...manifest, withdrawn, rollout: rollout ?? manifest.rollout, released: now.toISOString() };
+  return { ...manifest, withdrawn, rollout: rollout ?? manifest.rollout, ...dated(now) };
 }
 
 const checked = (manifest) => { const text = `${JSON.stringify(manifest, null, 2)}\n`; readManifest(text, manifest.channel); return text; };

@@ -1,4 +1,5 @@
 import { assembleUpdater, startClock } from '../../computer/update/assemble.mjs';
+import { limited } from '../../core/limit.mjs';
 import { createRecords } from '../../services/records.mjs';
 
 /** A choice that was made and cannot be read is not taken for a yes: then the app asks nobody until it is made again. */
@@ -17,6 +18,7 @@ export function createUpdateStore(dataStore) {
 
 /** What the window may ask. The addresses come from our own file: it sends none. */
 export function updateCommands(ready, { openPage, showFile }) {
+  const look = limited(async () => { (await ready()).updater.check({ manual: true }); });
   const state = async () => {
     const { updater, config } = await ready();
     const [feed, downloads] = [config.feedBase, config.downloadBase].map((address) => new URL(address).hostname);
@@ -25,10 +27,10 @@ export function updateCommands(ready, { openPage, showFile }) {
   return {
     'updates.read': state,
     /** Answers at once: each step is told as it comes. */
-    'updates.check': async () => { (await ready()).updater.check({ manual: true }); return state(); },
+    'updates.check': async () => { await look(); return state(); },
     'updates.settings': async (input) => { await (await ready()).updater.change({ enabled: input?.enabled, channel: input?.channel }); return state(); },
     'updates.restart': async (input) => (await ready()).updater.restart({ unsaved: input?.unsaved !== false }),
-    'updates.show': async () => { const file = (await ready()).updater.file(); if (file) await showFile(file); },
+    'updates.show': async () => { const file = await (await ready()).updater.file(); if (file) await showFile(file); },
     'updates.page': async () => openPage((await ready()).config.page),
   };
 }

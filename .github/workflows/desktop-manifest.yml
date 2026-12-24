@@ -1,8 +1,9 @@
 name: Desktop app manifest
 
 # Changes who is offered a released version of the desktop app: a larger share of a staged release, or a
-# withdrawal. It edits the manifest published on the site, signs it again and hands it back as an
-# artefact. A person reviews it in a pull request: nothing reaches anybody until that is merged.
+# withdrawal. With neither, it only moves the dates on: the app does not believe a list older than 90 days,
+# so this has to run at least that often. It edits the manifest published on the site, signs it again and
+# hands it back as an artefact. A person reviews it in a pull request: nothing reaches anybody until that is merged.
 
 on:
   workflow_dispatch:
@@ -53,8 +54,7 @@ jobs:
           change=()
           [ -n "$ROLLOUT" ] && change+=(--rollout "$ROLLOUT")
           [ -n "$WITHDRAW" ] && change+=(--withdraw "$WITHDRAW")
-          test ${#change[@]} -gt 0 || { echo "::error::nothing to change"; exit 1; }
-          node desktop/scripts/release/manifest.mjs change "$manifest" "${change[@]}"
+          node desktop/scripts/release/manifest.mjs change "$manifest" ${change[@]+"${change[@]}"}
           node desktop/scripts/release/sign.mjs "$manifest"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

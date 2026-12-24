@@ -31,7 +31,7 @@ const [RELEASE, STRANGER] = [keyPair(), keyPair()];
 
 function release(over = {}) {
   return JSON.stringify({
-    schema: 1, channel: 'stable', version: NEXT, released: new Date().toISOString(), rollout: 100, withdrawn: [],
+    schema: 1, channel: 'stable', version: NEXT, released: new Date().toISOString(), expires: new Date(Date.now() + 86_400_000).toISOString(), rollout: 100, withdrawn: [],
     plugins: { from: '0.3.5' }, notes: { en: 'A rehearsal.', it: 'Una prova.' },
     files: { [TARGET]: { name: NAME, size: PACKAGE.length, sha256: createHash('sha256').update(PACKAGE).digest('hex') } }, ...over,
   });
@@ -78,6 +78,7 @@ export const CASES = Object.freeze([
   { name: 'a manifest with no signature is refused', server: { signature: null }, reason: 'bad-signature' },
   { name: 'a signature of an unknown key is refused', server: { signature: STRANGER.sign(release()) }, reason: 'bad-signature' },
   { name: 'an earlier version is not installed over a later one', options: { current: '1.2.0' }, phase: 'current' },
+  { name: 'a list past its date is refused, though it is signed', server: { manifest: release({ released: '2026-01-01T00:00:00Z', expires: '2026-04-01T00:00:00Z' }) }, reason: 'expired' },
   { name: 'a withdrawn version is not offered', server: { manifest: release({ withdrawn: [NEXT] }) }, phase: 'current' },
   { name: 'a download cut half way is refused', server: { cut: true }, reason: 'interrupted' },
   { name: 'with too little disk nothing is downloaded', options: { free: 1024 }, reason: 'no-space' },

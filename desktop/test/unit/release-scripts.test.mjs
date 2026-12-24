@@ -40,6 +40,7 @@ test('the manifest lists the signed packages that are there, and reads back as t
   const manifest = await newManifest({ version: '0.2.0', folder, notes, rollout: 10 });
   assert.deepEqual(Object.keys(manifest.files), ['darwin-arm64', 'linux-x64']);
   assert.equal(readManifest(JSON.stringify(manifest), 'stable').rollout, 10);
+  assert.equal((Date.parse(manifest.expires) - Date.parse(manifest.released)) / 86_400_000, 90);
   await rm(folder, { recursive: true, force: true });
 });
 
@@ -55,6 +56,8 @@ test('withdrawing and widening a release keep what was withdrawn and move the da
   const first = { withdrawn: ['0.1.0'], rollout: 10, released: '2027-01-01T00:00:00.000Z' };
   const next = changeManifest(first, { withdraw: '0.2.0', now: new Date('2027-01-02T00:00:00Z') });
   assert.deepEqual([next.withdrawn, next.rollout, next.released], [['0.1.0', '0.2.0'], 10, '2027-01-02T00:00:00.000Z']);
+  assert.equal(next.expires, '2027-04-02T00:00:00.000Z');
+  assert.deepEqual(changeManifest(next, { now: new Date('2027-03-01T00:00:00Z') }), { ...next, released: '2027-03-01T00:00:00.000Z', expires: '2027-05-30T00:00:00.000Z' }, 'with nothing to change it only says that the list still holds');
   assert.equal(changeManifest(first, { rollout: 100 }).rollout, 100);
   assert.equal(first.rollout, 10);
 });

@@ -6,7 +6,7 @@ import { offerFrom } from '../../src/core/update/policy.mjs';
 
 const file = { name: 'Emberdoor-1.2.0-mac-arm64.zip', size: 10, sha256: 'a'.repeat(64) };
 const manifest = (over = {}) => ({
-  schema: 1, channel: 'stable', version: '1.2.0', released: '2027-01-02T00:00:00Z', rollout: 100, withdrawn: [],
+  schema: 1, channel: 'stable', version: '1.2.0', released: '2027-01-02T00:00:00Z', expires: '2027-04-02T00:00:00Z', rollout: 100, withdrawn: [],
   plugins: { from: '0.3.5' }, notes: { en: 'Fixes.', it: 'Correzioni.' }, files: { 'darwin-arm64': file }, ...over,
 });
 const read = (over) => readManifest(JSON.stringify(manifest(over)), 'stable');
@@ -25,7 +25,7 @@ test('versions have three numbers and an optional beta, and a beta comes before 
 test('a manifest that is not exactly as expected is refused, so that nothing in it can name a place', () => {
   assert.equal(read().version, '1.2.0');
   const wrong = [
-    { schema: 2 }, { channel: 'beta' }, { version: '1.2' }, { released: 'yesterday' }, { rollout: 101 }, { rollout: -1 },
+    { schema: 2 }, { channel: 'beta' }, { version: '1.2' }, { released: 'yesterday' }, { expires: undefined }, { expires: 'later' }, { expires: '2027-01-02T00:00:00Z' }, { expires: '2029-01-02T00:00:00Z' }, { rollout: 101 }, { rollout: -1 },
     { withdrawn: ['x'] }, { files: {} }, { files: { 'darwin-arm64': { ...file, name: '../evil.zip' } } },
     { files: { 'darwin-arm64': { ...file, name: 'https://evil.example/x.zip' } } }, { files: { 'darwin-arm64': { ...file, sha256: 'short' } } },
     { files: { 'darwin-arm64': { ...file, size: 0 } } }, { files: { 'darwin-arm64': { ...file, size: 2 ** 40 } } }, { notes: { en: 'only' } },

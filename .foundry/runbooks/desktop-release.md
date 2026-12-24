@@ -158,6 +158,14 @@ Set `DESKTOP_ROLLOUT` (for example `10`) before the tag. To widen it: run `deskt
 the channel and the new share, approve, download the artefact `manifest-<channel>` into
 `site/public/desktop/`, pull request, merge. "Check now" reaches any share above 0.
 
+## Keep the list of versions valid
+
+Each manifest says until when it holds: 90 days from its signature. After that the app says that it cannot tell whether
+there is a newer version. A release, a wider share and a withdrawal all start the 90 days again. **When 60 days pass
+with none of them**, run `desktop-manifest.yml` with the share and the version empty, approve, and merge the artefact as
+above. Do it for each channel that has a manifest: who follows the beta reads both, and one past its date is enough to
+stop the check. Put the date in a calendar at every release: nothing reminds you.
+
 ## Rollback: a bad version
 
 1. **Stop offering it** (minutes, the time of a pull request and a Pages deploy): run
@@ -216,6 +224,7 @@ the channel and the new share, approve, download the artefact `manifest-<channel
 - [ ] Each package installed and started on a computer that never had it.
 - [ ] Checksums and attestation verified from the downloaded files.
 - [ ] Published with `--latest=false`; the repository's latest release is still a plugin one.
+- [ ] The day on which the manifest has to be made again is in a calendar (60 days).
 - [ ] Manifest merged and served; an earlier version found the update (from the second release).
 - [ ] Release report: version, share, what is signed and what is not.
 - [ ] This runbook updated, `lastVerified` set.

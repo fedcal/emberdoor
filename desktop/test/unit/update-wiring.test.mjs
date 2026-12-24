@@ -18,6 +18,25 @@ import { createMemoryStore } from '../memory-store.mjs';
 
 const source = (name) => readFile(new URL(`../../src/${name}`, import.meta.url), 'utf8');
 
+test('asking to look for a newer version is limited, and what the app does by itself is not', async () => {
+  let looked = 0;
+  const updater = { check: async () => { looked += 1; }, state: () => ({}) };
+  const commands = updateCommands(async () => ({ updater, config: { feedBase: 'https://a.example/', downloadBase: 'https://b.example/' } }), {});
+  for (let i = 0; i < 5; i += 1) assert.deepEqual((await commands['updates.check']()).asks, { feed: 'a.example', downloads: 'b.example' });
+  await assert.rejects(commands['updates.check'](), { message: 'too-often' });
+  assert.equal(looked, 5);
+});
+
+test('a file is shown only when it is still the one that was checked', async () => {
+  const shown = [];
+  let file = '/d/app.deb';
+  const commands = updateCommands(async () => ({ updater: { file: async () => file } }), { showFile: async (one) => { shown.push(one); } });
+  await commands['updates.show']();
+  file = null;
+  await commands['updates.show']();
+  assert.deepEqual(shown, ['/d/app.deb']);
+});
+
 test('a restart is refused unless the window says that nothing is unsaved', async () => {
   const asked = [];
   const commands = updateCommands(async () => ({ updater: { restart: async (input) => { asked.push(input.unsaved); } } }), {});
@@ -112,7 +131,7 @@ test('there is a text for every reason the page can be given', async () => {
   const code = (await Promise.all(['core/update/check.mjs', 'core/update/updater.mjs', 'computer/update/transport.mjs', 'computer/update/downloads.mjs', 'core/update/manifest.mjs'].map(source))).join('\n');
   const failures = [...code.matchAll(/UpdateProblem\('([a-z-]+)'|[A-Z]: '([a-z-]+)'|: '(unexpected)'/g)].map((m) => `failed.${m[1] ?? m[2] ?? m[3]}`);
   const off = [...(await source('core/update/off.mjs')).matchAll(/'([a-z-]+)'/g)].map((m) => `off.${m[1]}`);
-  const refused = [...code.matchAll(/refused: '([a-z-]+)'/g)].map((m) => `refused.${m[1]}`);
+  const refused = [...new Set([...code.matchAll(/refused: '([a-z-]+)'/g)].map((m) => `refused.${m[1]}`))];
   const phases = [...code.matchAll(/phase: '([a-z]+)'|\? '(ready)' : '(downloaded)'/g)].flatMap((m) => m.slice(1).filter(Boolean)).filter((phase) => !['off', 'failed', 'blocked'].includes(phase)).map((phase) => `phase.${phase}`);
   assert.ok(failures.length > 8 && off.length === 5 && refused.length === 3 && phases.length > 6);
   for (const key of [...failures, ...off, ...refused, ...phases, 'blocked.read-only']) assert.ok(`updates.${key}` in TEXTS.en, key);

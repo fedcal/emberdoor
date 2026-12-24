@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createDownloads } from '../../src/computer/update/downloads.mjs';
@@ -48,6 +48,10 @@ test('a verified file is not downloaded again, and a failure leaves nothing behi
   await downloads.fetch('1.0.0', file);
   await downloads.fetch('1.0.0', file);
   assert.equal(asked, 1);
+  assert.equal(await downloads.intact(file), true);
+  await writeFile(path.join(directory, file.name), 'another one');
+  assert.equal(await downloads.intact(file), false);
+  assert.equal(await downloads.intact({ ...file, name: 'gone.zip' }), false);
   await assert.rejects(downloads.fetch('1.0.1', { ...file, name: 'b.zip', size: 2 }), { reason: 'damaged' });
   assert.deepEqual(await readdir(directory), []);
   const refusing = createDownloads({ directory, open, free: async () => { throw Object.assign(new Error('no'), { code: 'EROFS' }); } });

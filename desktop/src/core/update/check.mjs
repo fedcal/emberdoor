@@ -1,4 +1,4 @@
-/** One check, from the signed file to the file on disk. `set` publishes each step; the answer is the verified file. */
+/** One check, from the signed file to the file on disk. `set` publishes each step; the answer is `{ path, file }`, the verified file and what the list says of it. */
 import { CHANNELS, readManifest } from './manifest.mjs';
 import { offerFrom } from './policy.mjs';
 import { UpdateProblem } from './problem.mjs';
@@ -8,7 +8,8 @@ const AHEAD_MS = 48 * 60 * 60 * 1000;
 
 /**
  * Signature first, then the content; an older file than one already seen is not believed. One dated in
- * the future is refused too, or it would make every honest one after it look old, for good.
+ * the future is refused too, or it would make every honest one after it look old, for good. One that is past its own
+ * date says nothing any more: the app then does not claim to be up to date.
  */
 async function readFeed({ feed, verify, now = Date.now }, prefs, channel) {
   let answer;
@@ -23,6 +24,7 @@ async function readFeed({ feed, verify, now = Date.now }, prefs, channel) {
   if (Date.parse(manifest.released) > latest) throw new UpdateProblem('clock');
   const newest = Date.parse(seen[channel] ?? 0);
   if (Date.parse(manifest.released) < newest && newest <= latest) throw new UpdateProblem('stale');
+  if (now() >= Date.parse(manifest.expires)) throw new UpdateProblem('expired');
   await prefs.keep({ seen: { ...seen, [channel]: manifest.released } });
   return manifest;
 }
@@ -51,7 +53,8 @@ export async function runCheck(ports, prefs, { manual, set }) {
   const blocked = await install.blocked();
   if (blocked) { set({ ...about, phase: 'blocked', reason: blocked }); return null; }
   set({ ...about, phase: 'downloading' });
-  const file = await downloads.fetch(offer.version, offer.files[target]);
+  const file = offer.files[target];
+  const path = await downloads.fetch(offer.version, file);
   set({ ...about, phase: install.mode === 'restart' ? 'ready' : 'downloaded' });
-  return file;
+  return { path, file };
 }
