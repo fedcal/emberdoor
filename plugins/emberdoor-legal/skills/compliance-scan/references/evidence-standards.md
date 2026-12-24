@@ -19,10 +19,27 @@ status is `undetermined`. Not `non-compliant` (you have not proved a contradicti
 | `compliant` | You read an implementation, or ran a command whose output demonstrates the requirement is met, for **every element** of the requirement | ≥ 1 of `file`, `command`, `measurement`. `doc` and `url` may accompany but never suffice. |
 | `partial` | Some elements evidenced, at least one absent or contradicted. `gap` names precisely which. | as above, plus the gap statement |
 | `non-compliant` | You found an artefact that **contradicts** the requirement | the contradicting artefact, cited |
-| `not-applicable` | The `appliesWhen` predicate is decidably false | `standard` evidence naming the deciding profile fact |
+| `not-applicable` | The `appliesWhen` predicate is decidably false, **or** every duty of the control starts after today (next section) | `standard` evidence naming the deciding profile fact, or the article and the day |
 | `undetermined` | Everything else | whatever you have, plus the question that would resolve it |
 
 `undetermined` is the default. Every other status is an upgrade you must pay for.
+
+## Duties that start later: applies from <day>
+
+A pack may date a duty later than today. Before that day it is not due, so what is missing for it is not a
+gap. `pack.v1` has no field for the day: it stands in `requirement`, sometimes in a step, and the loader
+still prints `in-scope`. Compare it with today from `date -I`, for each duty of the control separately:
+
+| Case | What to emit |
+|---|---|
+| The day has come | assess the duty like any other |
+| Every duty starts later | `status: "not-applicable"`, with a `rationale` that begins `Applies from YYYY-MM-DD`, then names the article and any profile fact still unknown |
+| Only some start later | the status the duties already due have earned; `rationale` names each other one with `applies from YYYY-MM-DD` |
+| Several days are possible, at least one has come, and nothing tells which one holds | `undetermined`, with the question that decides the day |
+| Several days are possible and all are later | as "every duty starts later", with the first of them |
+
+A duty that starts later never goes in `gap`, in a `risk.v1` or in the ranking. The day comes from the pack,
+never from memory; if the pack calls it a reading or a latest day, say so too.
 
 ## Decomposing "every element"
 

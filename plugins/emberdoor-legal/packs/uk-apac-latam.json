@@ -33,7 +33,7 @@
       {
         "instrument": "United Kingdom — Data (Use and Access) Act 2025 (c. 18)",
         "url": "https://www.legislation.gov.uk/ukpga/2025/18/contents",
-        "note": "Read by software for uk-gdpr-reform: the parts on data protection, with commencement in S.I. 2026/82. Sections 66 to 120 were searched for provisions not yet in force, not read one by one.",
+        "note": "Read by software for uk-gdpr-reform: the parts on data protection, with commencement in S.I. 2026/82. Sections 66 to 120 were not read one by one: they were searched for provisions that were not in force on 24 December 2026.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -129,7 +129,7 @@
       {
         "instrument": "Japan — Act on the Protection of Personal Information",
         "url": "https://laws.e-gov.go.jp/law/415AC0000000057",
-        "note": "Read by software for jp-appi-purpose-and-consent, jp-appi-third-party-and-transfers, jp-appi-incident-report: Art. 17, 18, 20 to 22 and 26 to 30. Read in Japanese; the English words in this pack are ours.",
+        "note": "Read by software for jp-appi-purpose-and-consent, jp-appi-third-party-and-transfers, jp-appi-incident-report: Art. 17, 18, 20 to 22 and 26 to 30; and, in the version of 17 January 2027 with the first part of Act 56 of 2026, Art. 163 and 176 to 186. Read in Japanese; the English words in this pack are ours.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -390,7 +390,7 @@
       "controlId": "in-dpdp-notice-consent",
       "theme": "privacy",
       "instrument": "India — Digital Personal Data Protection Act, 2023, sections 4, 5 and 7, and Rules, 2025, rule 3",
-      "requirement": "Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; until then nothing missing is a gap. From that date personal data is processed for a lawful purpose on consent or on a legitimate use the Act lists. A request for consent comes with a notice of the data, the purpose, how to exercise rights and how to complain to the Board, with the option to read it in English or a language of the Eighth Schedule.",
+      "requirement": "Applies from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; before that day nothing missing is a gap. From that date personal data is processed for a lawful purpose on consent or on a legitimate use the Act lists. A request for consent comes with a notice of the data, the purpose, how to exercise rights and how to complain to the Board, with the option to read it in English or a language of the Eighth Schedule.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -408,7 +408,7 @@
       "controlId": "in-dpdp-fiduciary-duties",
       "theme": "privacy",
       "instrument": "India — Digital Personal Data Protection Act, 2023, sections 8, 10 and 17 (duties of a Data Fiduciary), as amended by Order S.O. 5458(E) of 5 October 2026, and Rules, 2025, rule 8",
-      "requirement": "Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; until then nothing missing is a gap. From that date Data Fiduciaries keep data accurate where it is likely to be used for a decision or disclosed, apply reasonable security safeguards, erase data when the purpose ends or consent is withdrawn unless a law requires retention, and offer grievance redressal. Entities notified as Significant Data Fiduciaries also appoint a data protection officer based in India and an independent data auditor, and carry out periodic data protection impact assessments and data audits.",
+      "requirement": "Applies from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; before that day nothing missing is a gap. From that date Data Fiduciaries keep data accurate where it is likely to be used for a decision or disclosed, apply reasonable security safeguards, erase data when the purpose ends or consent is withdrawn unless a law requires retention, and offer grievance redressal. Entities notified as Significant Data Fiduciaries also appoint a data protection officer based in India and an independent data auditor, and carry out periodic data protection impact assessments and data audits.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -426,7 +426,7 @@
       "controlId": "in-dpdp-children",
       "theme": "privacy",
       "instrument": "India — Digital Personal Data Protection Act, 2023, section 9 (personal data of children), as amended by Order S.O. 5458(E) of 5 October 2026, and Rules, 2025, rule 12 and Fourth Schedule",
-      "requirement": "Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; until then nothing missing is a gap. From that date processing a child's personal data requires verifiable consent of a parent or lawful guardian. Tracking, behavioural monitoring and advertising targeted at children are prohibited, except for the classes and purposes the rules exempt.",
+      "requirement": "Applies from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; before that day nothing missing is a gap. From that date processing a child's personal data requires verifiable consent of a parent or lawful guardian. Tracking, behavioural monitoring and advertising targeted at children are prohibited, except for the classes and purposes the rules exempt.",
       "appliesWhen": {
         "allOf": [
           "markets.india"
@@ -448,7 +448,7 @@
       "controlId": "in-dpdp-breach",
       "theme": "resilience",
       "instrument": "India — Digital Personal Data Protection Act, 2023, section 8(6) (personal data breach), and Rules, 2025, rule 7",
-      "requirement": "Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; until then nothing missing is a gap. From that date a Data Fiduciary informs each affected person and the Data Protection Board of any personal data breach without delay, and gives the Board detailed information within 72 hours unless it allows longer.",
+      "requirement": "Applies from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; before that day nothing missing is a gap. From that date a Data Fiduciary informs each affected person and the Data Protection Board of any personal data breach without delay, and gives the Board detailed information within 72 hours unless it allows longer.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -477,7 +477,7 @@
         "doc: a Japanese-language statement of the purpose of use",
         "code: any secondary use of data for analytics or model training beyond the announced purpose",
         "code: special care-required categories and the consent obtained to acquire them",
-        "ask: is Act 56 of 2026 in force; it adds exceptions to Art. 18 and 20 on a date set by cabinet order, at the latest 16 July 2028"
+        "ask: are the exceptions that Act 56 of 2026 adds to Art. 18 and 20 in force; they start on a date set by cabinet order, at the latest 16 July 2028; the penalties it changes (Art. 176 to 186) apply from 17 January 2027"
       ],
       "severity": "high"
     },

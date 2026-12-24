@@ -32,8 +32,8 @@ and the last line still says how many were not read. An image is recognised by i
 Two groups are printed and are not findings:
 
 - **A newer edition exists.** The publisher has not withdrawn the older one, and a law or a contract may name
-  it. EN 301 549 V3.2.1 is an example: V4.1.1 is published, and the Official Journal still names V3.2.1 for
-  the Web Accessibility Directive.
+  it. EN 301 549 V3.2.1 is an example: V4.1.1 is published, and on 24 December 2026 the Official Journal
+  named V3.2.1 for the Web Accessibility Directive.
 - **Named as old.** The sentence says so right beside the citation: "withdrawn", "replaced by" the newer edition,
   or "from" the old one "to" the newer one. With a "not", a "but" or a "still" in the sentence it is a finding.
 
