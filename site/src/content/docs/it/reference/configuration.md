@@ -29,6 +29,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `enforcement` | `string` | `"gate"` | one of "gate", "warn", "off" | ogni hook bloccante |
 | `protectedPaths` | `string[]` | 41 globs, [elenco sotto](#percorsi-protetti-predefiniti) | an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock") | hook guard-write (gate protected-path) |
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
+| `hookTiming` | `boolean` | `true` | true or false | ogni hook (evento hook_timing, lib/foundry.mjs) |
 | `secretScan` | `boolean` | `true` | true or false | hook guard-write (scansione dei segreti nel testo scritto). Non letta da guard-bash |
 | `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
@@ -37,6 +38,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | hook lateral-inject e strike-check |
 | `lateralStrike` | `string` | `"off"` | one of "off", "warn", "block" | hook strike-check |
 | `connectors` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } } | hook connector-gate |
+| `diagnose` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000) | `foundry transcript slice` e `foundry transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`) |
 | `runtime` | `object` | `{"unsupported":"warn"}` | an object of the form { "unsupported": "warn" } or { "unsupported": "block" } | hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `foundry doctor` |
 <!-- /gen:keys -->
 
@@ -228,6 +230,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `enforcement` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "enforcement" must be one of "gate", "warn", "off", got null — using the built-in default instead` |
 | `protectedPaths` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "protectedPaths" must be an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock"), got null — using the built-in default instead` |
 | `readBeforeWrite` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "readBeforeWrite" must be true or false, got null — using the built-in default instead` |
+| `hookTiming` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "hookTiming" must be true or false, got null — using the built-in default instead` |
 | `secretScan` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
 | `memoryRetrieval` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "memoryRetrieval" must be an object, got null — using the built-in default instead` |
@@ -235,6 +238,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `lateral` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateral" must be an object of the form { "enabled": true } or { "enabled": false }, got null — using the built-in default instead` |
 | `lateralStrike` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateralStrike" must be one of "off", "warn", "block", got null — using the built-in default instead` |
 | `connectors` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "connectors" must be an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }, got null — using the built-in default instead` |
+| `diagnose` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "diagnose" must be an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000), got null — using the built-in default instead` |
 | `runtime` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "runtime" must be an object of the form { "unsupported": "warn" } or { "unsupported": "block" }, got null — using the built-in default instead` |
 | una chiave sconosciuta sotto `memoryRetrieval` | `config.json: unknown setting "memoryRetrieval.maxFact" — Foundry reads none of it` |
 | `memoryRetrieval.maxFacts` fuori intervallo (valore di prova: `-1`) | `config.json: "memoryRetrieval.maxFacts" must be a positive number, got -1 — using the built-in default instead` |

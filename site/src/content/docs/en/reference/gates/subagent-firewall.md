@@ -3,7 +3,7 @@ title: subagent-firewall
 description: "Sends a subagent back when its final message is over three times handoffSummaryTokenBudget."
 sidebar:
   order: 19
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Sends a subagent back when its final message is over three times `handoffSummaryTokenBudget`.
@@ -14,7 +14,7 @@ Sends a subagent back when its final message is over three times `handoffSummary
 |---|---|
 | Hook script | `subagent-firewall.mjs` |
 | Registered on | `SubagentStop` (matcher `-`, 15 s) |
-| Decision | block (strike-check: add context at `warn`) |
+| Decision | block at `gate` and at `warn` |
 | Override id | none |
 | Config switch | `enforcement: "off"` |
 

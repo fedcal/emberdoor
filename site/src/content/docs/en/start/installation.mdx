@@ -3,7 +3,7 @@ title: Install Foundry
 description: Requirements, marketplace installation, individual plugins, profiles, and how to read a failing foundry doctor.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
@@ -40,7 +40,7 @@ syntax or import error, check `node --version` before anything else.
    /plugin install foundry-core@foundry
    ```
 
-   `foundry-core` ships `defaultEnabled: true`; the twelve verticals ship `defaultEnabled: false`
+   `foundry-core` ships `defaultEnabled: true`; every other plugin ships `defaultEnabled: false`
    and must be enabled deliberately, for example `/plugin enable foundry-dev@foundry`.
 
 3. Restart Claude Code, or run `/reload-plugins`, so the hooks, the MCP server and the `bin/`
@@ -76,7 +76,7 @@ and skills load until you enable it. Run `/plugin enable` for every vertical you
 ```
 
 Every installed plugin's agent and skill descriptions stay resident so Claude can route to them.
-Thirteen plugins is a modest but real standing cost — install narrowly once you know what you use.
+Fourteen plugins is a modest but real standing cost — install narrowly once you know what you use.
 
 ## Apply a profile instead
 
@@ -246,6 +246,8 @@ active/expired split at a glance.
 | `No profiles directory found next to this installation.` | None of the four places `foundry profile` searches exists: `$FOUNDRY_PROFILES_DIR`, the plugin's `profiles/`, the checkout's `profiles/`, `./profiles` | Set `FOUNDRY_PROFILES_DIR`, run from a checkout, or create `./profiles/` in a project that has not run `foundry init`. See [Profiles](/foundry/en/start/profiles/#write-your-own) |
 
 ## Next
+
+Adding Foundry to a project you already have? Follow [Add Foundry to an existing project](/foundry/en/integrations/add-to-existing-project/), then connect your platforms from [Integrations](/foundry/en/integrations/).
 
 [Quickstart](/foundry/en/start/quickstart/) walks a real project from `foundry init` to a gate
 firing. Its [timings](/foundry/en/start/quickstart/#how-long-it-takes) were measured on macOS; the interactive install steps were not timed.

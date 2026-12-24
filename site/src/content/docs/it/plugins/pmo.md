@@ -130,7 +130,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 /foundry-pmo:forecast-delivery --items 45 --periods 12 --trials 10000 --diagnose
 ```
 
-La skill gira in `flow-analyst` (modello `sonnet`). Flag: `--items` numero di voci rimanenti (richiesto se manca, mai supposto), `--periods` lunghezza dello storico di throughput (da 8 a 12 consigliati), `--trials` esecuzioni della simulazione (almeno 10 000), `--dora` riporta le cinque metriche di delivery di DORA, `--diagnose` spiega una board lenta.
+La skill viene eseguita da `flow-analyst` (modello `sonnet`). Flag: `--items` numero di voci rimanenti (richiesto se manca, mai supposto), `--periods` lunghezza dello storico di throughput (da 8 a 12 consigliati), `--trials` esecuzioni della simulazione (almeno 10 000), `--dora` riporta le cinque metriche di delivery di DORA, `--diagnose` spiega una board lenta.
 
 1. Carica `tracker-item.v1[]` da `.foundry/blackboard/<wave>/tracker-operator.json`, quindi esegui prima `tracker-operator`. Controlli: `flow.historyRead` vero sulla maggior parte delle voci (altrimenti il cycle time degrada a lead time, dichiarato); almeno 6 periodi completi (altrimenti l'intervallo si allarga e viene marcato `low-confidence`); un solo `provider` (altrimenti si segmenta); `done` e `cancelled` distinguibili (altrimenti si ferma). `cancelled` è escluso dal throughput.
 2. Descrive il presente: la serie di throughput stessa, il cycle time come p50, p85 e p95, il WIP rispetto alla dimensione del team, il WIP che invecchia oltre la linea p85.
@@ -145,7 +145,7 @@ Output: il report nella risposta. La skill non definisce un artefatto blackboard
 /foundry-pmo:write-requirements --from docs/notes/checkout-2026-11.md --kind nfr
 ```
 
-La skill gira in `requirements-analyst` (modello `opus`). `--check-only` verifica requisiti esistenti senza scrivere. Passi:
+La skill viene eseguita da `requirements-analyst` (modello `opus`). `--check-only` verifica requisiti esistenti senza scrivere. Passi:
 
 0. Legge gli `.foundry/blackboard/*/requirements-analyst.json` esistenti per non far collidere gli identificativi.
 1. Mappa il percorso utente prima di scomporlo.

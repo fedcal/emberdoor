@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cell, codeSpan } from './table-cell.mjs';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 export const PLUGINS_DIR = path.join(REPO, 'plugins');
@@ -148,9 +149,9 @@ export function loadHooks(plugin) {
 
 // ---- formatting --------------------------------------------------------------------------
 
-/** Table cell: no pipes, no newlines. */
-export const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
-export const code = (s) => `\`${String(s).replace(/`/g, "'")}\``;
+export { cell };
+/** Inline code; `table` escapes its pipes. */
+export const code = codeSpan;
 
 /** Split a description into what the asset is and when to use it. */
 export function splitDescription(desc) {

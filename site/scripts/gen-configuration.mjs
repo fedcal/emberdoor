@@ -44,8 +44,8 @@ const defaults = withConfig(null, (d) => readConfig(d).config);
 const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
-  readBeforeWrite: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
-  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object',
+  readBeforeWrite: 'boolean', hookTiming: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
+  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
 
@@ -56,6 +56,7 @@ const READERS = {
   enforcement: { files: ['hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs', 'hooks/subagent-firewall.mjs', 'hooks/stop-verify.mjs'], en: 'every blocking hook', it: 'ogni hook bloccante' },
   protectedPaths: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (protected-path gate)', it: 'hook guard-write (gate protected-path)' },
   readBeforeWrite: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (read-before-write gate)', it: 'hook guard-write (gate read-before-write)' },
+  hookTiming: { files: ['lib/foundry.mjs'], en: 'every hook (hook_timing event, lib/foundry.mjs)', it: 'ogni hook (evento hook_timing, lib/foundry.mjs)' },
   secretScan: { files: ['hooks/guard-write.mjs'], en: 'guard-write hook (secret scan of written text). Not read by guard-bash', it: 'hook guard-write (scansione dei segreti nel testo scritto). Non letta da guard-bash' },
   verifyOnStop: { files: ['hooks/stop-verify.mjs'], en: 'stop-verify hook', it: 'hook stop-verify' },
   memoryRetrieval: { files: ['hooks/prompt-context.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
@@ -64,6 +65,7 @@ const READERS = {
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },
   lateralStrike: { files: ['hooks/strike-check.mjs'], en: 'strike-check hook', it: 'hook strike-check' },
   connectors: { files: ['hooks/connector-gate.mjs'], en: 'connector-gate hook', it: 'hook connector-gate' },
+  diagnose: { files: ['lib/diagnose-session.mjs'], en: '`foundry transcript slice` and `foundry transcript diagnose` (`maxFieldChars` bounds every excerpt; `export` gates `--out`)', it: '`foundry transcript slice` e `foundry transcript diagnose` (`maxFieldChars` limita ogni estratto; `export` abilita `--out`)' },
   runtime: { files: ['lib/preflight.mjs', 'hooks/guard-bash.mjs', 'hooks/guard-write.mjs', 'hooks/connector-gate.mjs'], en: 'session-start hook (the preflight message); guard-bash, guard-write and connector-gate hooks (the block); `foundry doctor`', it: 'hook session-start (il messaggio del preflight); hook guard-bash, guard-write e connector-gate (il blocco); `foundry doctor`' },
 };
 for (const [k, r] of Object.entries(READERS)) {
@@ -83,6 +85,7 @@ const ALLOWED = {
   enforcement: () => `${expectedOf('enforcement')}`,
   protectedPaths: () => `${expectedOf('protectedPaths')}`,
   readBeforeWrite: () => expectedOf('readBeforeWrite'),
+  hookTiming: () => expectedOf('hookTiming'),
   secretScan: () => expectedOf('secretScan'),
   verifyOnStop: () => expectedOf('verifyOnStop'),
   memoryRetrieval: () => `${expectedOf('memoryRetrieval')}; sub-keys \`maxFacts\` (${memExpected('maxFacts')}), \`minScore\` (${memExpected('minScore')}), \`promptMinScore\` (${memExpected('promptMinScore')})`,
@@ -92,6 +95,7 @@ const ALLOWED = {
   lateralStrike: () => expectedOf('lateralStrike'),
   connectors: () => expectedOf('connectors'),
   runtime: () => expectedOf('runtime'),
+  diagnose: () => expectedOf('diagnose'),
 };
 function memExpected(sub) {
   const m = /must be (.*?), got/.exec(issuesFor({ memoryRetrieval: { [sub]: -1 } }).find((x) => x.includes(`memoryRetrieval.${sub}`)) ?? '');

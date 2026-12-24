@@ -3,7 +3,7 @@ title: verify-before-claiming
 description: "Blocks a Stop whose final message claims the work is done or passing when no verification command succeeded in the turn."
 sidebar:
   order: 18
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Blocks a Stop whose final message claims the work is done or passing when no verification command succeeded in the turn.
@@ -14,7 +14,7 @@ Blocks a Stop whose final message claims the work is done or passing when no ver
 |---|---|
 | Hook script | `stop-verify.mjs` |
 | Registered on | `Stop` (matcher `-`, 25 s) |
-| Decision | block (strike-check: add context at `warn`) |
+| Decision | block at `gate` and at `warn` |
 | Override id | none |
 | Config switch | `verifyOnStop: false` |
 

@@ -149,6 +149,6 @@ Ogni manifest di plugin dichiara il proprio stato (ROADMAP §2.5):
 - un plugin incubating non mantiene `defaultEnabled: false`;
 - la descrizione di un plugin stable inizia con `[incubating]`.
 
-Tutti e tredici i plugin attuali sono `stable`, come stabilisce il §2.5. Prima della `1.0.0`,
+Tutti i plugin tranne `foundry-workflow` sono `stable`, come stabilisce il §2.5; quello è `incubating`. Prima della `1.0.0`,
 «stable» significa *dentro il perimetro del congelamento*, non *collaudato*. Ogni plugin che la
 roadmap aggiunge parte come `incubating`.

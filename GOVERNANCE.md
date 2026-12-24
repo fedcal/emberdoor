@@ -4,6 +4,9 @@ Foundry has one maintainer, Federico Calò (`@fedcal`), who decides everything. 
 the same content in more detail, is
 [Governance](https://fedcal.github.io/foundry/en/project/governance/).
 
+Changes reach `main` through a pull request with green checks. No second person has to approve one,
+and the maintainer can merge before the checks end.
+
 ## What is not defined
 
 - **Succession.** There is no succession plan and no second person with commit rights. The
@@ -19,7 +22,7 @@ the same content in more detail, is
 | ADRs | [`docs/adr/`](./docs/adr/README.md) | Never edited after acceptance, except the status line. A change is a new record that supersedes the old one. |
 | Roadmap revisions | `ROADMAP.md` section 11 | Nothing is deleted or renumbered. |
 
-The re-planning triggers T1 to T20 in `ROADMAP.md` section 8 say what reopens a decision.
+The re-planning triggers (`T1` onwards) in `ROADMAP.md` section 8 say what reopens a decision.
 
 ## How to propose a change
 

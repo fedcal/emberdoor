@@ -7,7 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GATES, BASH_HEREDOC } from './gates-prose.mjs';
 import { HEREDOC_SAFE_COMMANDS, HEREDOC_MESSAGE_COMMANDS, HEREDOC_MESSAGE_TOOLS } from '../../plugins/foundry-core/lib/heredoc-data.mjs';
-import { reviewDate } from './lib/gen-util.mjs';
+import { reviewDate, yamlString } from './lib/gen-util.mjs';
+import { codeCell } from './lib/table-cell.mjs';
 import { DECISION, SWITCH, limitsRegion, fillRegion } from './lib/gates-table.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -83,7 +84,6 @@ const HEREDOC_SAFE = HEREDOC_SAFE_COMMANDS.map((c) => `\`${c}\``).join(', ');
 const HEREDOC_MESSAGE = HEREDOC_MESSAGE_COMMANDS.map((c) => `\`${c}\``).join(', ');
 const HEREDOC_TOOLS = Object.entries(HEREDOC_MESSAGE_TOOLS).map(([tool, subs]) => `\`${tool} ${subs.join('|')}\``);
 const scriptsOf = (g) => g.script.split(',').map((x) => x.trim().replace(/ \(.*/, ''));
-const q = (s) => `"${s.replace(/"/g, '\\"')}"`;
 const firstSentence = (s) => s.split(/(?<=\.)\s/)[0];
 
 function page(id, g, loc) {
@@ -91,7 +91,7 @@ function page(id, g, loc) {
   // Every script of the gate, each registration once: a gate two hooks apply is registered on both.
   const regs = scriptsOf(g).flatMap(registered)
     .filter((r, i, all) => all.findIndex((o) => o.event === r.event && o.matcher === r.matcher) === i);
-  const regLine = regs.length ? regs.map((r) => `\`${r.event}\` (${t.matcher} \`${r.matcher.replace(/\|/g, '\\|')}\`, ${r.timeout} s)`).join('; ') : '-';
+  const regLine = regs.length ? regs.map((r) => `\`${r.event}\` (${t.matcher} ${codeCell(r.matcher)}, ${r.timeout} s)`).join('; ') : '-';
   const ov = g.override ? (g.override.includes(' ') ? g.override : t.ovNote(g.override)) : t.none;
   const o = OUT[id];
   const rows = [
@@ -101,11 +101,11 @@ function page(id, g, loc) {
     [t.override, ov],
     ...(SWITCH[id] ? [[t.sw, SWITCH[id]]] : []),
   ];
-  let body = `---\ntitle: ${id}\ndescription: ${q(firstSentence(p.summary).replace(/`/g, ''))}\nsidebar:\n  order: ${Object.keys(GATES).indexOf(id) + 2}\nlast_reviewed: "${REVIEWED}"\n---\n\n${p.summary}\n\n`;
+  let body = `---\ntitle: ${id}\ndescription: ${yamlString(firstSentence(p.summary).replace(/`/g, ''))}\nsidebar:\n  order: ${Object.keys(GATES).indexOf(id) + 2}\nlast_reviewed: "${REVIEWED}"\n---\n\n${p.summary}\n\n`;
   body += `## ${t.summary}\n\n| | |\n|---|---|\n${rows.map(([a, b]) => `| ${a} | ${b} |`).join('\n')}\n\n`;
   body += `## ${t.fires}\n\n${p.fires}\n\n`;
   if (g.kind === 'secrets') {
-    body += `### ${t.det}\n\n| ${t.id} | ${t.pat} |\n|---|---|\n${secrets.map((s) => `| \`${s.id}\` (${s.label}) | \`${s.re.replace(/\|/g, '\\|')}\` |`).join('\n')}\n\n`;
+    body += `### ${t.det}\n\n| ${t.id} | ${t.pat} |\n|---|---|\n${secrets.map((s) => `| \`${s.id}\` (${s.label}) | ${codeCell(s.re)} |`).join('\n')}\n\n`;
   }
   body += `## ${t.example}\n\n${t.input}:\n\n\`\`\`text\n${g.input}\n\`\`\`\n\n${t.output} (${t.exit} ${o.exit}, ${o.ch}):\n\n\`\`\`text\n${o.text}\n\`\`\`\n\n`;
   body += `## ${t.miss}\n\n${p.miss}\n`;
@@ -117,7 +117,7 @@ function page(id, g, loc) {
 function index(loc) {
   const t = L[loc];
   const rows = Object.entries(GATES).map(([id, g]) => `| [\`${id}\`](/foundry/${loc}/reference/gates/${id}/) | ${scriptsOf(g).map((x) => `\`${x}\``).join(', ')} | ${DECISION[g.kind][loc]} |`);
-  return `---\ntitle: ${t.idx}\ndescription: ${q(t.idxDesc)}\nsidebar:\n  order: 1\nlast_reviewed: "${REVIEWED}"\n---\n\n${t.idxIntro}\n\n| ${t.gate} | ${t.kind} | ${t.decision} |\n|---|---|---|\n${rows.join('\n')}\n`;
+  return `---\ntitle: ${t.idx}\ndescription: ${yamlString(t.idxDesc)}\nsidebar:\n  order: 1\nlast_reviewed: "${REVIEWED}"\n---\n\n${t.idxIntro}\n\n| ${t.gate} | ${t.kind} | ${t.decision} |\n|---|---|---|\n${rows.join('\n')}\n`;
 }
 
 let stale = 0;

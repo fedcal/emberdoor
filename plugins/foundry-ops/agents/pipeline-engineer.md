@@ -123,11 +123,17 @@ concurrency:
 concurrency:
   group: deploy-${{ inputs.environment }}
   cancel-in-progress: false
+  queue: max      # without it a newer run cancels the one still waiting
 ```
 
 Cancelling a deploy mid-apply is how you get a half-migrated database or a Terraform state lock
 that outlives the run. The rule is absolute: `cancel-in-progress: true` on validation,
-`false` on anything that mutates a real system.
+`false` with `queue: max` on anything that mutates a real system.
+
+`queue: max` keeps waiting runs, with limits to state to the caller: 100 pending per group (the
+additional ones are cancelled), ordering not guaranteed, a person can still cancel by hand, an
+approval can be waited on for 30 days and a run lasts at most 35. Not documented for GitHub
+Enterprise Server.
 
 ## OIDC instead of long-lived secrets
 
@@ -147,7 +153,9 @@ The security lives in the **trust policy on the cloud side**, not in the workflo
 
 - Constrain the `sub` claim as tightly as possible:
   `repo:<ORG>/<REPO>:environment:production` — the environment form is the strongest, because it
-  can be combined with required reviewers on the GitHub environment.
+  can be combined with required reviewers on the GitHub environment. On Free, Pro and Team,
+  required reviewers exist only in public repositories: elsewhere the environment approves
+  nothing, so have a person start production by hand and say that no approval is enforced.
 - `repo:<ORG>/<REPO>:ref:refs/heads/main` is acceptable for a build-only role.
 - **`repo:<ORG>/<REPO>:*` is a finding, not a configuration.** It lets any branch, any fork PR
   with write triggers, and any tag assume the role.
@@ -254,6 +262,10 @@ gh api repos/<OWNER>/<REPO>/branches/<BRANCH>/protection --jq '.required_status_
 gh attestation verify oci://<REGISTRY>/<IMAGE>@sha256:<DIGEST> --repo <OWNER>/<REPO>
 ```
 
+- Attestations in a private or internal repository need GitHub Enterprise Cloud. Without it,
+  do not emit the attest and verify steps as if they ran: report provenance as NOT PROVEN in the
+  job summary and in the `finding.v1`, and never skip silently.
+
 - Artefact identity is the **digest**, not the tag. Downstream deploy jobs must consume the
   digest emitted by the build job as an output.
 
@@ -298,7 +310,9 @@ Do not report success unless every one holds, with the command output to prove i
 - [ ] **Zero** third-party actions referenced by tag or branch (`grep -rn 'uses:' .github/workflows | grep -v '@[0-9a-f]\{40\}'` returns only first-party allowlisted entries).
 - [ ] **Zero** long-lived cloud credentials in `secrets` for any provider that supports OIDC.
 - [ ] Every workflow declares a top-level `permissions:` block; no job holds `write` it does not use.
-- [ ] Every deploy job has `concurrency.cancel-in-progress: false` and an `environment:`.
+- [ ] Every deploy job has `concurrency.cancel-in-progress: false` with `queue: max`, and an `environment:`.
+- [ ] Production has an enforced required reviewer (read through `gh api`), or starts only by hand and says so.
 - [ ] The build artefact is produced once and consumed by digest downstream.
-- [ ] SBOM and provenance are published for every release artefact and verify from a clean shell.
+- [ ] SBOM and provenance are published for every release artefact and verify from a clean shell;
+  where attestations are unavailable this box stays unchecked and the report says NOT PROVEN.
 - [ ] The required-check list in the ruleset matches the aggregation jobs, verified via `gh api`.

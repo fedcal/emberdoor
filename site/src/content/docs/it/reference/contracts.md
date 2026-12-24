@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I quindici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I diciannove schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
 ```
 
-## I quindici contratti
+## I diciannove contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -626,6 +626,8 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `adr.v1` | `schemas/adr.v1.schema.json` | `schema`, `producedBy`, `number`, `title`, `status`, `date`, `context`, `options`, `decision` | 13 |
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
+| `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
+| `design.v1` | `schemas/design.v1.schema.json` | `schema`, `producedBy`, `intent`, `why`, `size`, `goals`, `approaches` | 15 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
@@ -633,8 +635,10 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
+| `plan.v2` | `schemas/plan.v2.schema.json` | `schema`, `producedBy`, `goal`, `reuseSearch`, `tasks` | 11 |
 | `requirement.v1` | `schemas/requirement.v1.schema.json` | `schema`, `producedBy`, `id`, `kind`, `title`, `acceptanceCriteria`, `priority` | 10 |
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
+| `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
@@ -707,6 +711,45 @@ proprietà aggiuntive rifiutate.
 | `evidence` | `array<object>` | no | — |
 | `assessedOn` | `string` | sì | format date |
 | `disclaimer` | `const "Automated technical assessment. Not legal advice."` | sì | — |
+
+### `debug.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "debug.v1"` | sì | — |
+| `producedBy` | `string` | sì | — |
+| `symptom` | `string` | sì | length 1–∞ |
+| `reproduction` | `object` | sì | — |
+| `hypotheses` | `array<object>` | sì | items 1–∞ |
+| `fixAttempts` | `array<object>` | no | — |
+| `status` | `string` | sì | `investigating` \| `root-caused` \| `fixed` \| `mitigated` \| `not-reproduced` \| `unresolved` |
+| `rootCause` | `string` | no | length 1–∞ |
+| `regressionTest` | `object` | no | — |
+| `layersValidated` | `array<string>` | no | — |
+
+### `design.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "design.v1"` | sì | — |
+| `producedBy` | `string` | sì | — |
+| `intent` | `string` | sì | length 1–∞ |
+| `why` | `string` | sì | length 1–∞ |
+| `size` | `string` | sì | `small` \| `full` |
+| `goals` | `array<string>` | sì | items 1–∞ |
+| `nonGoals` | `array<string>` | no | — |
+| `antiGoals` | `array<string>` | no | — |
+| `constraints` | `array<string>` | no | — |
+| `approaches` | `array<object>` | sì | items 2–∞ |
+| `decisions` | `array<object>` | no | — |
+| `observedBehaviour` | `array<object>` | no | — |
+| `openQuestions` | `array<string>` | no | — |
+| `approval` | `object` | no | — |
+| `draft` | `boolean` | no | — |
 
 ### `estimate.v1` campi
 
@@ -834,6 +877,24 @@ proprietà aggiuntive rifiutate.
 | `rollback` | `string` | no | — |
 | `outOfScope` | `array<string>` | no | — |
 
+### `plan.v2` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "plan.v2"` | sì | — |
+| `producedBy` | `string` | sì | — |
+| `goal` | `string` | sì | length 1–∞ |
+| `spec` | `array<string>` | no | — |
+| `globalConstraints` | `array<string>` | no | — |
+| `reviewFocus` | `array<object>` | no | items 0–5 |
+| `reuseSearch` | `array<object>` | sì | items 1–∞ |
+| `tasks` | `array<object>` | sì | items 1–∞ |
+| `closingChecks` | `array<object>` | no | — |
+| `rollback` | `string` | no | — |
+| `outOfScope` | `array<string>` | no | — |
+
 ### `requirement.v1` campi
 
 proprietà aggiuntive rifiutate.
@@ -864,6 +925,25 @@ proprietà aggiuntive rifiutate.
 | `verdict` | `string` | sì | `pass` \| `pass-with-comments` \| `block` |
 | `findings` | `array<$ref https://fedcal.github.io/foundry/schemas/finding.v1.schema.json>` | sì | — |
 | `metrics` | `object` | no | — |
+| `summary` | `string` | sì | length 0–900 |
+
+### `review.v2` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "review.v2"` | sì | — |
+| `producedBy` | `string` | sì | — |
+| `author` | `object` | sì | — |
+| `target` | `string` | sì | length 1–∞ |
+| `base` | `string` | sì | pattern `^[0-9a-f]{7,64}$` |
+| `head` | `string` | sì | pattern `^[0-9a-f]{7,64}$` |
+| `dimension` | `string` | sì | length 1–∞ |
+| `mergeVerdict` | `string` | sì | `ready` \| `ready-with-fixes` \| `not-ready` |
+| `findings` | `array<$ref https://fedcal.github.io/foundry/schemas/finding.v1.schema.json>` | sì | — |
+| `declinedToJudge` | `array<object>` | sì | — |
+| `dispositions` | `object` | no | — |
 | `summary` | `string` | sì | length 0–900 |
 
 ### `risk.v1` campi

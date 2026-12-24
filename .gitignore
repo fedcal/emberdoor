@@ -4,6 +4,9 @@
 .foundry/blackboard/
 .foundry/install-state.json
 
+# Who asked not to be listed as a contributor (scripts/contributors.mjs): never committed
+scripts/data/contributors.leave-out
+
 # Node
 node_modules/
 npm-debug.log*

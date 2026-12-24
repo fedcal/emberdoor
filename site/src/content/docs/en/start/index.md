@@ -1,12 +1,17 @@
 ---
 title: Documentation overview
-description: "Four ways into the Foundry documentation, by what you want to do: try it, judge it, do a task with it, or understand how it works."
+description: "Five ways into the Foundry documentation, by what you want to do: try it, judge it, do a task with it, or understand how it works."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
-The documentation has four doors. Pick the one that matches what you want to do now.
+The documentation has five doors. Pick the one that matches what you want to do now.
+
+## Add it to a project you already have
+
+- [Add Foundry to an existing project](/foundry/en/integrations/add-to-existing-project/) is the page to read first.
+- [Integrations](/foundry/en/integrations/) shows how to connect GitHub, Jira Cloud, Slack, GitLab and Linear.
 
 ## Try it on a project
 
