@@ -9,7 +9,7 @@ last_reviewed: "2026-12-08"
 Gli agenti non si passano prosa. Si passano JSON che valida su uno schema, e un hook `PostToolUse`
 rispedisce ciò che non valida all'agente che l'ha scritto, con l'elenco delle violazioni.
 
-Gli schemi stanno in `plugins/foundry-core/schemas/*.schema.json`, sono JSON Schema 2020-12 e sono
+Gli schemi stanno in `plugins/emberdoor-core/schemas/*.schema.json`, sono JSON Schema 2020-12 e sono
 versionati nel nome del file. **Rompere uno schema significa aggiungere `*.v2`, mai modificare
 `*.v1`.**
 
@@ -27,7 +27,7 @@ e non qualcosa di ignorato in silenzio.
 Puoi validare qualsiasi cosa in qualsiasi momento:
 
 ```bash
-node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
+node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
 ## I diciannove contratti
@@ -44,7 +44,7 @@ node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboar
 | `estimate.v1` | Una stima a tre punti con le assunzioni esplicitate | agenti di economia |
 | `compliance-check.v1` | Un controllo valutato su un pacchetto di giurisdizione | agenti legali |
 | `handoff.v1` | Ciò che un'ondata passa alla successiva; incarna il firewall di contesto | ogni confine fra ondate |
-| `handoff.v2` | Ciò che un agente passa al successivo, con un destinatario e uno stato come `awaiting-reply`; sostituisce `handoff.v1` per i nuovi emittenti | `foundry-orchestrator`, `context-broker` |
+| `handoff.v2` | Ciò che un agente passa al successivo, con un destinatario e uno stato come `awaiting-reply`; sostituisce `handoff.v1` per i nuovi emittenti | `emberdoor-orchestrator`, `context-broker` |
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker in una forma indipendente dal fornitore | `tracker-operator`, `github-operator` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in uno stato | il runner dei controlli del kernel, `lib/checks.mjs` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard: controlli, forza normativa, corrispondenze, controlli eseguibili, dati per i validatori | la cartella `packs/` di qualunque plugin, letta dal loader del kernel `lib/packs.mjs` |
@@ -394,12 +394,12 @@ facoltativamente `sizeBytes`. Facoltativi al livello superiore: `openQuestions`,
 ```json
 {
   "schema": "handoff.v1",
-  "producedBy": "foundry-orchestrator",
+  "producedBy": "emberdoor-orchestrator",
   "wave": "analysis",
   "status": "partial",
   "artifacts": [
-    { "path": ".foundry/blackboard/analysis/requirements-analyst.json", "schema": "requirement.v1", "sizeBytes": 4821 },
-    { "path": ".foundry/blackboard/analysis/security-architect.json", "schema": "risk.v1", "sizeBytes": 3109 }
+    { "path": ".emberdoor/blackboard/analysis/requirements-analyst.json", "schema": "requirement.v1", "sizeBytes": 4821 },
+    { "path": ".emberdoor/blackboard/analysis/security-architect.json", "schema": "risk.v1", "sizeBytes": 3109 }
   ],
   "summary": "Six requirements written, all with acceptance criteria. Threat model produced four risks; three have a mitigation and a test, one does not because the token store has not been chosen yet. Implementation can start on the frontend but not on the token flow.",
   "openQuestions": ["Redis or Postgres for the reset token store?"],
@@ -427,7 +427,7 @@ limitato a 1200 caratteri.
 Facoltativi: `cc`, `unit`, `inReplyTo`, `reviewBy`, `requestedAction`, `expectedOutput`,
 `assumptions`, `openQuestions`, `blockedBy` e `tokensSpent`. `reviewBy` è facoltativo di proposito:
 reso obbligatorio in un progetto reale, è stato fornito in 7 messaggi su 128. Nessuna scansione
-periodica lo legge ancora. `review-due.mjs` di `foundry-business` legge gli artefatti `blocked` e
+periodica lo legge ancora. `review-due.mjs` di `emberdoor-business` legge gli artefatti `blocked` e
 `partial`, e non legge `reviewBy`. Negli stessi 128 handoff, `awaiting-reply` copriva 74 casi e
 `blocked` 1.
 
@@ -441,7 +441,7 @@ periodica lo legge ancora. `review-due.mjs` di `foundry-business` legge gli arte
   "unit": "product",
   "status": "awaiting-reply",
   "artifacts": [
-    { "path": ".foundry/blackboard/analysis/requirements-analyst.json", "schema": "requirement.v1", "sizeBytes": 4821 },
+    { "path": ".emberdoor/blackboard/analysis/requirements-analyst.json", "schema": "requirement.v1", "sizeBytes": 4821 },
     { "path": "docs/requirements/password-reset.md" }
   ],
   "summary": "Six requirements written, all with Given/When/Then acceptance criteria. The token lifetime is the open question; the roadmap can sequence everything else.",
@@ -526,10 +526,10 @@ Facoltativi: `sourceUrl`, `nativeType`, `assignees`, `labels`, `estimate` (`{val
 ## `pack.v2`
 
 Un file di pacchetto che un plugin distribuisce nella propria cartella `packs/`, letto dal loader del
-kernel `plugins/foundry-core/lib/packs.mjs`. È un dato, non un artefatto della lavagna: porta `schema`
-ma non `producedBy`. `pack.v1` (senza chiave `schema`, `plugins/foundry-legal/packs/PACK-FORMAT.md`)
+kernel `plugins/emberdoor-core/lib/packs.mjs`. È un dato, non un artefatto della lavagna: porta `schema`
+ma non `producedBy`. `pack.v1` (senza chiave `schema`, `plugins/emberdoor-legal/packs/PACK-FORMAT.md`)
 resta congelato e caricabile (ADR-0003). Il formato completo è in
-`plugins/foundry-legal/packs/PACK-FORMAT.v2.md`.
+`plugins/emberdoor-legal/packs/PACK-FORMAT.v2.md`.
 
 Obbligatori: `schema`, `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`,
 `verificationRequired`) e `controls`. Ogni controllo richiede `controlId`, `theme`, `instrument`,
@@ -552,10 +552,10 @@ L'esempio valido è lo stesso della pagina inglese.
 ## `check-result.v1`
 
 Un'esecuzione di un controllo deterministico da parte del runner del kernel,
-`plugins/foundry-core/lib/checks.mjs`. Il codice di uscita del controllo diventa uno stato, e ogni
+`plugins/emberdoor-core/lib/checks.mjs`. Il codice di uscita del controllo diventa uno stato, e ogni
 terminazione anomala è `could-not-measure` con un `reason`, mai `pass`. La mappatura completa, i
 codici di `reason` e le regole che lo schema non può esprimere sono nella pagina
-[Controlli e copertura dei task](/foundry/it/reference/checks/).
+[Controlli e copertura dei task](/it/reference/checks/).
 
 **Obbligatori:** `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`,
 `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool`.
@@ -568,9 +568,9 @@ limitati a 600 caratteri.
 ```json
 {
   "schema": "check-result.v1",
-  "producedBy": "foundry-core/lib/checks.mjs",
+  "producedBy": "emberdoor-core/lib/checks.mjs",
   "checkId": "review-due",
-  "plugin": "foundry-business",
+  "plugin": "emberdoor-business",
   "kind": "script",
   "target": "scripts/review-due.mjs",
   "args": ["--root", "."],
@@ -584,14 +584,14 @@ limitati a 600 caratteri.
   "finishedAt": "2026-11-30T10:00:00.140Z",
   "durationMs": 140,
   "timeoutMs": 60000,
-  "tool": { "name": "foundry-core/lib/checks.mjs", "version": "0.2.3" },
+  "tool": { "name": "emberdoor-core/lib/checks.mjs", "version": "0.2.3" },
   "runtime": { "node": "v22.12.0", "platform": "linux" }
 }
 ```
 
 ## `strike.v1`
 
-La traccia di un passaggio "Scan wide, strike narrow" (`plugins/foundry-core/references/lateral-strike.md`). Il protocollo è un pilota M13 opzionale, spento per default, e nessuna eval lo ha ancora misurato. Obbligatori: `schema`, `producedBy`, `mode` (`skip` o `scan`), `class`, `why`. Le regole tra campi (uno scan ha 3 o più angoli, 2 con `effort: medium`; un angolo cross-domain ha `carriesOver` e `breaks`; `chosen` indica un angolo esistente) stanno in `lib/strike.mjs` `strikeProblems()`, perché il validatore non implementa parole chiave condizionali.
+La traccia di un passaggio "Scan wide, strike narrow" (`plugins/emberdoor-core/references/lateral-strike.md`). Il protocollo è un pilota M13 opzionale, spento per default, e nessuna eval lo ha ancora misurato. Obbligatori: `schema`, `producedBy`, `mode` (`skip` o `scan`), `class`, `why`. Le regole tra campi (uno scan ha 3 o più angoli, 2 con `effort: medium`; un angolo cross-domain ha `carriesOver` e `breaks`; `chosen` indica un angolo esistente) stanno in `lib/strike.mjs` `strikeProblems()`, perché il validatore non implementa parole chiave condizionali.
 
 ```json
 {
@@ -606,10 +606,10 @@ La traccia di un passaggio "Scan wide, strike narrow" (`plugins/foundry-core/ref
 
 ## Aggiungere un contratto
 
-1. Aggiungi `<sostantivo>.v<major>.schema.json` a `plugins/foundry-core/schemas/`, JSON Schema
+1. Aggiungi `<sostantivo>.v<major>.schema.json` a `plugins/emberdoor-core/schemas/`, JSON Schema
    2020-12, con `additionalProperties: false` e `schema`/`producedBy` obbligatori.
 2. Referenzialo alla lettera nella sezione `## Output contract` dell'agente.
-3. Diventa disponibile automaticamente per `foundry validate`, `contract_validate`,
+3. Diventa disponibile automaticamente per `emberdoor validate`, `contract_validate`,
    `blackboard_write` e il validatore `PostToolUse` - tutti e quattro enumerano la directory anziché
    un elenco fisso.
 
@@ -617,7 +617,7 @@ Non modificare mai un file `.v1` in modo che respinga un artefatto prima valido.
 
 ## Riferimento dei campi
 
-Generato da `plugins/foundry-core/schemas/*.schema.json` con `site/scripts/gen-contracts.mjs`. Sono elencati
+Generato da `plugins/emberdoor-core/schemas/*.schema.json` con `site/scripts/gen-contracts.mjs`. Sono elencati
 tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v2`.
 
 <!-- gen:index -->
@@ -1018,7 +1018,7 @@ proprietà aggiuntive rifiutate.
 
 ## Cosa verifica il validatore
 
-Il validatore in `lib/foundry.mjs` implementa un sottoinsieme di JSON Schema 2020-12. **Rifiuta uno schema che
+Il validatore in `lib/emberdoor.mjs` implementa un sottoinsieme di JSON Schema 2020-12. **Rifiuta uno schema che
 usa qualunque altra parola chiave** (`oneOf`, `allOf`, `not`, `uniqueItems`, `if`, `items` in forma di tupla e
 così via) invece di ignorarla, così un contratto non può mai validare più di quanto dichiara. È implementato solo
 `additionalProperties: false`, non un sottoschema.
@@ -1039,5 +1039,5 @@ Una `date`, `date-time` o `uri` malformata viene quindi rifiutata con `is not a 
 - `plan.v1.gate` e `review.v1.metrics` sono oggetti liberi. Il loro contenuto è una convenzione fra agenti, non
   una struttura validata.
 - Le regole fra più campi non sono esprimibili. `strike.v1` tiene le sue in `lib/strike.mjs` `strikeProblems()`.
-- `foundry validate` esce con `1` sia per un artefatto non valido sia per un file che non riesce a leggere; il
+- `emberdoor validate` esce con `1` sia per un artefatto non valido sia per un file che non riesce a leggere; il
   messaggio (`INVALID against <id>:` oppure `Cannot read <path>: ...`) li distingue.

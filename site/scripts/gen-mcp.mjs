@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Generates the schema tables, server facts and error captures of reference/mcp.md (EN and IT) by
- * starting plugins/foundry-core/mcp/server.mjs over stdio and asking it: initialize, tools/list,
+ * starting plugins/emberdoor-core/mcp/server.mjs over stdio and asking it: initialize, tools/list,
  * resources/list, and a fixed set of malformed calls whose replies are pasted verbatim.
  *
  *   node site/scripts/gen-mcp.mjs           rewrite the blocks
@@ -14,14 +14,14 @@ import path from 'node:path';
 import { CORE, fence, run, table } from './lib/b3.mjs';
 
 const SERVER = path.join(CORE, 'mcp', 'server.mjs');
-const project = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-mcp-'));
+const project = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-mcp-'));
 fs.mkdirSync(path.join(project, '.git'));
 
 /** Send newline-delimited JSON-RPC lines, return the parsed replies in order. */
 function talk(lines) {
   const r = spawnSync(process.execPath, [SERVER], {
     input: lines.join('\n') + '\n', encoding: 'utf8', timeout: 15000,
-    env: { ...process.env, FOUNDRY_PROJECT_DIR: project, CLAUDE_PROJECT_DIR: project },
+    env: { ...process.env, EMBERDOOR_PROJECT_DIR: project, CLAUDE_PROJECT_DIR: project },
   });
   if (r.status !== 0) throw new Error(`mcp server exited ${r.status}: ${r.stderr}`);
   return r.stdout.trim().split('\n').map((l) => JSON.parse(l));
@@ -40,7 +40,7 @@ const probes = [
   ['tools/call, `memory_search` with `limit: 99` and a wrong `type`', rpc(12, 'tools/call', { name: 'memory_search', arguments: { query: 'x', limit: 99, type: 'nope' } })],
   ['tools/call, `runbook_get` with an unknown slug', rpc(13, 'tools/call', { name: 'runbook_get', arguments: { slug: 'missing' } })],
   ['tools/call, `contract_validate` with neither `data` nor `path`', rpc(14, 'tools/call', { name: 'contract_validate', arguments: { schema: 'finding.v1' } })],
-  ['resources/read, unknown URI', rpc(15, 'resources/read', { uri: 'foundry://nope' })],
+  ['resources/read, unknown URI', rpc(15, 'resources/read', { uri: 'emberdoor://nope' })],
   ['unknown method', rpc(16, 'no/such', {})],
   ['a line that is not JSON', '{'],
   ['valid JSON that is not a request object', '1'],

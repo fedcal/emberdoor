@@ -1,5 +1,5 @@
 {
-  "_comment": "Agents that will never receive the \"Scan wide, strike narrow\" Card, each with a non-empty reason. Read by scripts/lib/lateral-gate.mjs. Binding only when plugins/foundry-core/data/lateral-pilot.json sets enforceAllAgents true, which stays false until the M13 eval decides the rollout. An entry must name a real agent that is not in the pilot set.",
+  "_comment": "Agents that will never receive the \"Scan wide, strike narrow\" Card, each with a non-empty reason. Read by scripts/lib/lateral-gate.mjs. Binding only when plugins/emberdoor-core/data/lateral-pilot.json sets enforceAllAgents true, which stays false until the M13 eval decides the rollout. An entry must name a real agent that is not in the pilot set.",
   "version": 1,
   "exempt": []
 }

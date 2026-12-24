@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-A Foundry check is a Node standard-library script that exits with one of three codes. The kernel
+An Emberdoor check is a Node standard-library script that exits with one of three codes. The kernel
 runs it, records what happened as `check-result.v1`, and never turns "could not look" into "looked
 and found nothing". This page covers the runner, the contract, the task catalogue that measures
 progress, and the status marker on each plugin.
@@ -38,17 +38,17 @@ No code path turns `review` into `pass`. The result records `heuristic: true`.
 
 ## The runner
 
-`plugins/foundry-core/lib/checks.mjs` runs a check and returns a `check-result.v1` object:
+`plugins/emberdoor-core/lib/checks.mjs` runs a check and returns a `check-result.v1` object:
 
 ```js
 import { runCheck, writeCheckResult } from './lib/checks.mjs';
 
 const result = await runCheck(
-  { plugin: 'foundry-business', checkId: 'review-due', kind: 'script',
+  { plugin: 'emberdoor-business', checkId: 'review-due', kind: 'script',
     target: 'scripts/review-due.mjs', args: ['--root', projectDir] },
   { pluginDir, timeoutMs: 60000 },
 );
-writeCheckResult(projectDir, result); // .foundry/blackboard/checks/foundry-business.review-due.json
+writeCheckResult(projectDir, result); // .emberdoor/blackboard/checks/emberdoor-business.review-due.json
 ```
 
 - The check runs as `node --import lib/check-preload.mjs <target> <args>`, through `execFile` with
@@ -100,9 +100,9 @@ Required fields: `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, 
 `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool`. Optional: `args`, `signal`,
 `heuristic`, `reasonDetail`, `timeoutMs`, `runtime`. `status` is `pass`, `review`, `fail` or
 `could-not-measure`. Every enum is closed. The field list is in
-[Contracts](/foundry/en/reference/contracts/).
+[Contracts](/en/reference/contracts/).
 
-`tool.version` is read from the `foundry-core` manifest at run time. `evidence` holds the command
+`tool.version` is read from the `emberdoor-core` manifest at run time. `evidence` holds the command
 that ran and the last 600 characters of stdout and stderr. The tail is kept because a check prints
 its verdict last.
 
@@ -123,29 +123,29 @@ four statuses. `check-result.v1` has shipped, so a change to its statuses needs 
 `checks[]` of a pack control run through the same runner:
 
 ```bash
-node plugins/foundry-core/bin/foundry.mjs packs check <ref> [--control <id>] [--plugins-dir <dir>]
+node plugins/emberdoor-core/bin/emberdoor.mjs packs check <ref> [--control <id>] [--plugins-dir <dir>]
 ```
 
 It prints a JSON array of `check-result.v1`. Exit `0` clean, `1` when a check failed, `2` when one could not measure or the pack is unknown (`no loaded pack "jurisdiction/nope"`). No shipped pack declares `checks[]` yet, so `packs check jurisdiction/it` prints `[]` and exits `0`.
 
 ## Task coverage
 
-Coverage is measured per real task, not per asset. See [How task coverage is measured](/foundry/en/concepts/task-coverage/).
+Coverage is measured per real task, not per asset. See [How task coverage is measured](/en/concepts/task-coverage/).
 
 ## Stable and incubating
 
 Every plugin manifest declares its status (ROADMAP §2.5):
 
 ```json
-"metadata": { "foundry": { "status": "stable" } }
+"metadata": { "emberdoor": { "status": "stable" } }
 ```
 
 `scripts/validate-assets.mjs` fails when:
 
-- a plugin has no `metadata.foundry.status`, or a value other than `stable` or `incubating`;
+- a plugin has no `metadata.emberdoor.status`, or a value other than `stable` or `incubating`;
 - an incubating plugin's marketplace description does not start with `[incubating]`;
 - an incubating plugin does not keep `defaultEnabled: false`;
 - a stable plugin's description starts with `[incubating]`.
 
-Every plugin but `foundry-workflow` is `stable`, as §2.5 decides; that one is `incubating`. Before `1.0.0`, "stable" means
+Every plugin but `emberdoor-workflow` is `stable`, as §2.5 decides; that one is `incubating`. Before `1.0.0`, "stable" means
 *inside the freeze scope*, not *proven*. Every plugin the roadmap adds starts `incubating`.
