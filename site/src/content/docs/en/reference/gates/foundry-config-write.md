@@ -19,7 +19,7 @@ Blocks a shell command that writes Foundry's own configuration: `.foundry/config
 
 ## When it fires
 
-A Bash or PowerShell command whose write target, after resolving `cd` and redirections, is inside `.foundry/` switchboard files. It runs before the "mention only" exemption, so `echo ... > file` is still read. A heredoc whose target is one of these files is denied (`cat > .foundry/config.json <<'EOF'`); a heredoc that only names them in its body, written elsewhere, is not. A command that names one of these files, or the directory itself, is also denied when the gate cannot prove that it only reads them: it must be a plain command such as `cat`, `grep`, `jq`, `ls` or `git diff`, with its options spelled out, and nothing the gate cannot read, such as a comment or a `$(( … ))`, may stand in the same call.
+A Bash or PowerShell command whose write target, after resolving `cd` and redirections, is inside `.foundry/` switchboard files. It runs before the "mention only" exemption, so `echo ... > file` is still read. A heredoc whose target is one of these files is denied (`cat > .foundry/config.json <<'EOF'`); a heredoc that only names them in its body, written elsewhere, is not. In the same call only `echo` or `printf` of one quoted text, `grep` with common options and `gh issue create`, `comment` or `edit` may stand beside such a heredoc: `cat > FILE <<'END'` with a plain text file elsewhere as its target. That list is closed, so honest commands stay refused too: with `cd`, `mkdir`, `tee`, a pipe, a variable, `git commit` or a line continued with a backslash. Put the text in a file with the Write tool and pass `--body-file`, or `-F` to `git commit`. A command that names one of these files, or the directory itself, is also denied when the gate cannot prove that it only reads them: it must be a plain command such as `cat`, `grep`, `jq`, `ls` or `git diff`, with its options spelled out, and nothing the gate cannot read, such as a comment or a `$(( … ))`, may stand in the same call.
 
 ## Example
 
@@ -33,7 +33,7 @@ Result (exit 2, stderr):
 
 ```text
 Foundry gate `foundry-config-write` blocked this command.
-Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names these files passes only when the gate can prove that it just reads them, so an ordinary command can be refused too. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.
+Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names these files passes only when the gate can prove that it just reads them, so an ordinary command can be refused too. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. To create a file whose text mentions one, use the Write tool, which judges the real path. For an issue, a pull request or a commit, put the text in a file with the Write tool and pass --body-file, or -F to git commit. A script given to python3, node or a shell is code, and the gate cannot tell what it writes.
 This rule has no override: the files it guards decide which rules can be overridden.
 ```
 

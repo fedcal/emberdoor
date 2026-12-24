@@ -80,6 +80,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Fixed
 
+- **A page or a list of test data stored by a command may name Foundry's configuration** (#272). `foundry-config-write`
+  read such a text as commands when `grep` or `gh issue` stood beside it. A few closed forms pass now: `cat > FILE <<'END'`
+  to a text file elsewhere, with `echo`, `printf '%s'`, `grep` and `gh issue create|comment|edit` around it. Every other
+  form is refused as before, a script given to `python3`, `node` or a shell included, and the message says what to do
+  instead: the Write tool for a file, `--body-file` for an issue, `git commit -F` for a message.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).
