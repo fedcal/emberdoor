@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-workflow",
   "displayName": "Emberdoor Workflow",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Engineering habits for any stack: shape a change, plan it, test first, find root causes, review and finish a branch.",
   "author": {
     "name": "Federico Calò",

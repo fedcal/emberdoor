@@ -9,6 +9,15 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
+  holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
+  no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
+  can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
+
+## [0.3.5] — 2026-12-24
+
+### Added
+
 - A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
   one list meant for both the site and the desktop app. `scripts/contributors.mjs` proposes additions from
   GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the
@@ -53,10 +62,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - `read-before-write` credits a file read in a sibling worktree, and an unread exact-span Edit is a
   warning (`gate_warned`), not a question. An Edit with `replace_all`, or with an empty `old_string`, is
   still a question.
-- `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
-  holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
-  no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
-  can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
 
 ### Security
 
