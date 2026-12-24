@@ -217,6 +217,8 @@ describe('without Claude Code, Foundry and Node.js', () => {
   test('at 320 pixels nothing is cut off sideways', async () => {
     // Narrower than the window can be made, and as narrow as a page becomes at 400% (WCAG 2.2 SC 1.4.10).
     await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(1, 1); w.setContentSize(320, 640); });
+    // The button is there on a wider window too, and the new size takes a moment to arrive.
+    await s.page.waitForFunction(() => innerWidth <= 340, null, { timeout: 5000 });
     await s.page.locator('#open-menu').waitFor();
     for (const view of VIEWS) {
       await goTo(s.page, view);
