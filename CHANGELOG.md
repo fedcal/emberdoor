@@ -7,6 +7,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`github-setup` and `github-operator` no longer start every ruleset in `evaluate` mode**, which GitHub
+  offers only with GitHub Enterprise. Elsewhere a new ruleset starts `disabled`, the open pull requests
+  it would stop are listed, then it is set `active`; an existing ruleset keeps its enforcement (#387).
+
 ## [0.3.5] — 2026-12-24
 
 ### Changed

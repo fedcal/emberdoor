@@ -180,8 +180,10 @@ Three rules that matter more than the JSON:
    gh api repos/{owner}/{repo}/commits/$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)/check-runs \
      --jq '.check_runs[].name' | sort -u
    ```
-2. **Start at `enforcement: evaluate`** on a repository with open PRs, review what would have
-   been blocked, then move to `active`. Going straight to `active` strands in-flight PRs.
+2. **Look before it bites** on a repository with open PRs. Create a new ruleset `disabled`, list the
+   open PRs it would stop, then set `active` (commands: `references/rulesets.md`). `evaluate`, which
+   records without blocking, exists only with GitHub Enterprise. A ruleset that already exists
+   keeps its enforcement.
 3. **Bypass actors are an audit finding, not a convenience.** If one is genuinely needed, record
    who and why as a `fact.v1` of type `decision`.
 
@@ -215,7 +217,7 @@ Labels        : 31 desired | 24 created | 7 unchanged | 3 extra (removal propose
 Milestones    :  4 desired |  2 created | 2 updated
 Templates     :  4 files   |  3 created | 1 unchanged
 Project       : "Delivery" #7 | fields Status,Size,Iteration,Blocked | 2 views | automation: MANUAL STEPS in docs/runbooks/github-governance.md
-Rulesets      : main.json applied as evaluate (12 open PRs) — promote to active after review
+Rulesets      : main.json created disabled (12 open PRs, 3 would be stopped) — set active after review
 Required chks : build, test, lint — all three confirmed present on the default branch
 Second run    : 0 changes  ✅ idempotent
 ```
@@ -231,7 +233,8 @@ action in `blockedBy[]` with the exact command to complete it.
 - [ ] Second full run produces zero changes — demonstrated, not asserted.
 - [ ] No label deleted without explicit confirmation.
 - [ ] Every required status-check name confirmed to be produced by an existing workflow.
-- [ ] Rulesets applied at `evaluate` first when open PRs exist, unless the user chose otherwise.
+- [ ] With open PRs, a new ruleset started `disabled` (`evaluate` with GitHub Enterprise) and the PRs it
+      would stop were listed before `active`, unless the user chose otherwise.
 - [ ] Any workflow written pins actions by SHA and declares least-privilege `permissions:`.
 - [ ] Non-scriptable steps (Projects automation) documented as manual steps, not reported as done.
 - [ ] `handoff.v1` validates and lists every skipped action with its reason and command.
