@@ -249,7 +249,7 @@
     "approvers": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Who is expected to approve. It enforces nothing: the online check compares it with the platform's reviewers and reports a difference.",
+      "description": "Who is expected to approve. Where it lists somebody, an approval that was only stated counts only from one of them. The platform stops a merge or a deployment, this file does not: the online check compares it with the platform's reviewers and reports a difference.",
       "properties": {
         "acceptance": {
           "type": "array",
