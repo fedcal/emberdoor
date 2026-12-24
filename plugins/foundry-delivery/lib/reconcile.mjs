@@ -199,7 +199,7 @@ function shown(r, check, tenant) {
   const decisions = decisionsIn(counting(r.steps), tenant);
   return {
     kind: r.kind, id: r.id, asked: r.asked ?? true, outcome, reason: r.reason ?? check.reason ?? null, state: last?.to ?? null, cause: last?.cause ?? null,
-    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) } : { production: r.production ?? [] }),
+    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) } : { production: r.production ?? [], missing: r.missing ?? [] }),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
     newResults: r.results.length, unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, problems: r.problems, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
   };
@@ -230,7 +230,7 @@ export async function reconcile(ctx, options = {}) {
   for (const r of w.results) {
     const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
     // What was not written is not shown as the state of the record.
-    subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], production: [] }, check, tenant));
+    subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], production: [], missing: [] }, check, tenant));
   }
   if (w.unusable) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task)) subjects.push(shown(r, check, tenant));
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];

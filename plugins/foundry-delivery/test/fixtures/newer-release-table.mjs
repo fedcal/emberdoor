@@ -12,7 +12,7 @@ import { platform } from './platform.mjs';
 import { look, newerRows, sourceIn } from './newer-release.mjs';
 
 /** The titles need no real commit: the rows are made again when the repository is there. */
-const NAMES = Object.fromEntries(['head', 'merge', 'repaired', 'reverted', 'inPart', 'other', 'nowhere'].map((k, i) => [k, String(i).repeat(40)]));
+const NAMES = Object.fromEntries(['head', 'merge', 'later', 'repaired', 'reverted', 'inPart', 'other', 'nowhere'].map((k, i) => [k, String(i).repeat(40)]));
 const taskIn = (report) => report.subjects.find((s) => s.kind === 'task');
 
 export function playRows(what, count, keep) {

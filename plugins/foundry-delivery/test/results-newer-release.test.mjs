@@ -11,7 +11,7 @@ import { cleanTemps, tempDir } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
 import { at, releaseFacts, sha } from './fixtures/history.mjs';
 import { resultOf } from './fixtures/results-table.mjs';
-import { SECOND, look, newerFacts, secondChangeIn, sourceIn, taskOf } from './fixtures/newer-release.mjs';
+import { SECOND, look, newerFacts, secondChangeIn, sourceClone, sourceIn, taskOf, withChange, withLines } from './fixtures/newer-release.mjs';
 
 let p;
 let root;
@@ -37,7 +37,7 @@ describe('after the newer release delivered the task', () => {
     await look(p, root, { release: 'r-901', facts: old(red) });
     const waiting = await look(p, root, { task: id, facts: { ...taskOf(commits), id } });
     assert.deepEqual([waiting.exitCode, taskIn(waiting).state], [1, 'in_release']);
-    await look(p, root, { release: 'r-902', facts: newerFacts({ id: 'r-902', commit: commits.repaired }) });
+    await look(p, root, { release: 'r-902', facts: newerFacts({ id: 'r-902', commit: commits.later }) });
     const report = await reconcile(p.ctx(root));
     assert.deepEqual([report.exitCode, checksNow()], [0, ['success']], JSON.stringify(report));
     assert.deepEqual(taskIn(report).added.map((s) => [s.to, s.at, s.cause.ref]), [['delivered', at(385), 'release/r-902']]);
@@ -61,10 +61,9 @@ describe('after the newer release delivered the task', () => {
     });
   }
 
-  test('a change of the same task that is merged later changes nothing', async () => {
-    const more = taskOf(commits, (f) => { f.changes.push({ ...f.changes[0], ref: 'change/400', at: at(500), heads: [{ commit: sha('late'), at: at(500) }], bases: [{ tree: sha('tree-late'), at: at(500) }], merged: { commit: commits.other, at: at(520) } }); });
-    const report = await look(p, root, { task: id, facts: { ...more, id } });
-    assert.deepEqual([taskIn(report).state, taskIn(report).unconfirmed], ['delivered', []], JSON.stringify(report));
+  test('a change of the same task that is merged later does not contradict the record', async () => {
+    const report = await look(p, root, { task: id, facts: withChange({ ...taskOf(commits), id }, commits.other, 520) });
+    assert.deepEqual([taskIn(report).state, taskIn(report).unconfirmed, taskIn(report).missing], ['delivered', [], [{ change: 'change/400', release: 'r-902' }]], JSON.stringify(report));
     await look(p, root, { task: id, facts: { ...taskOf(commits), id } });
   });
 
@@ -95,12 +94,12 @@ describe('which of the newer releases answers', () => {
     const facts = { ...taskOf(commits), id };
     const unread = await look(p, root, { task: id, facts });
     assert.deepEqual([unread.exitCode, taskIn(unread).problems.map((x) => [x.code, x.release])], [2, [['unread', 'r-913']]], JSON.stringify(unread));
-    assert.match(renderReconcile(unread), /release r-913 is live since .* cannot be told whether it holds the change/);
-    await look(p, root, newer('r-914', commits.repaired, 400));
-    await look(p, root, newer('r-914', commits.repaired, 400, (f) => { f.tests.push(inProduction(200, { skipped: 1 })); }));
+    assert.match(renderReconcile(unread), /release r-913 is live since .* cannot be told whether it still holds every change/);
+    await look(p, root, newer('r-914', commits.later, 400));
+    await look(p, root, newer('r-914', commits.later, 400, (f) => { f.tests.push(inProduction(200, { skipped: 1 })); }));
     const skipped = await look(p, root, { task: id });
     assert.deepEqual([skipped.exitCode, taskIn(skipped).problems.map((x) => [x.code, x.release])], [2, [['unproven', 'r-914']]], JSON.stringify(skipped));
-    await look(p, root, newer('r-915', commits.repaired, 600));
+    await look(p, root, newer('r-915', commits.later, 600));
     const good = await look(p, root, { task: id });
     assert.deepEqual([good.exitCode, taskIn(good).cause.ref], [0, 'release/r-915'], JSON.stringify(good));
   });
@@ -142,12 +141,49 @@ describe('a second change of the task, merged after the first release went wrong
   }
 });
 
+describe('the newer release was built from a revert of the merge', () => {
+  const CHANGES = {
+    'a file was edited': { 'a.txt': withLines({ 9: 'new' }) },
+    'a file was moved': { 'a.txt': null, 'b.txt': withLines({}) },
+    'a file was moved and edited': { 'a.txt': null, 'b.txt': withLines({ 9: 'new' }) },
+  };
+  for (const [n, [title, files]] of Object.entries(CHANGES).entries()) {
+    test(`${title}: the task stays in its release, and the text names the change`, async () => {
+      const own = await platform();
+      try {
+        const { write, run, on } = sourceClone(own.remote);
+        const start = write({ 'a.txt': withLines({}) });
+        on('topic', start);
+        const head = write(files);
+        on('main', start);
+        write({ 'aside.txt': 'aside\n' });
+        run('merge', '-q', '--no-ff', '-m', 'merge', 'topic');
+        const merge = run('rev-parse', 'HEAD');
+        on('back', merge);
+        run('revert', '--no-edit', '-m', '1', merge);
+        const commits = { head, merge };
+        const reverted = run('rev-parse', 'HEAD');
+        run('push', '-q', 'origin', 'main', 'back', 'topic');
+        const clone = own.clone();
+        const [id, one, two] = [`ORD-${9200 + n}`, `r-${960 + 2 * n}`, `r-${961 + 2 * n}`];
+        await look(own, clone, { release: one, facts: oldFacts(one, id, commits) });
+        await look(own, clone, { release: one, facts: oldFacts(one, id, commits, red) });
+        await look(own, clone, { release: two, facts: newerFacts({ id: two, commit: reverted }) });
+        const report = await look(own, clone, { task: id, facts: { ...taskOf(commits), id } });
+        assert.deepEqual([report.exitCode, taskIn(report).state, taskIn(report).missing], [1, 'in_release', [{ change: 'change/318', release: two }]], JSON.stringify(report));
+        assert.deepEqual(Object.values(own.state.checks).map((c) => c.conclusion), ['failure']);
+        assert.match(renderReconcile(report), new RegExp(`missing: change/318 is not proven to be in release ${two}`));
+      } finally { await own.close(); }
+    });
+  }
+});
+
 test('a release that went back sends nowhere a task that is in production with another one', async () => {
   const id = 'ORD-9003';
   const commits = of[2];
   await look(p, root, { release: 'r-921', facts: oldFacts('r-921', id, commits) });
   await look(p, root, { release: 'r-921', facts: oldFacts('r-921', id, commits, red) });
-  const facts = newerFacts({ id: 'r-922', items: [id], commit: commits.repaired, edit: (f) => { f.tests = f.tests.map((t) => (t.at === at(105) ? { ...t, status: 'fail' } : t)); f.deployments.length = 1; f.observations.length = 1; f.decisions = []; } });
+  const facts = newerFacts({ id: 'r-922', items: [id], commit: commits.later, edit: (f) => { f.tests = f.tests.map((t) => (t.at === at(105) ? { ...t, status: 'fail' } : t)); f.deployments.length = 1; f.observations.length = 1; f.decisions = []; } });
   assert.equal((await look(p, root, { release: 'r-922', facts })).subjects[0].state, 'rejected');
   const report = await look(p, root, { task: id, facts: { ...taskOf(commits), id } });
   assert.deepEqual([report.exitCode, taskIn(report).state], [1, 'in_release'], JSON.stringify(report));

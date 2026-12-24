@@ -21,11 +21,10 @@
  * something that holds what the result was about. `gone` and `unproven` are "could not measure", `failed`
  * says that a test is red. It asks nothing else: a test that the delivery file does not name counts too.
  *
- * For a task the results of a release count as well, from the moment it is in one: it is not `delivered`. They
- * are the ones of the release that it rests on: the newest live one that holds its merged change, or else the
- * first one that was live with it (lib/production.mjs). So a release that went wrong is answered by a newer
- * one with nothing against it, and by nothing else; what stands against the old one stays with the old one.
- *   unread     the newest one is live, and it cannot be told whether it holds the change: "could not measure"
+ * For a task the results of a release count as well, from the moment it is in one: it is not `delivered`. Which
+ * release that is, lib/production.mjs says. One that went wrong is answered by any later live one that holds every
+ * merged change of the task with nothing against it, and by nothing else; what stands against the old one stays there.
+ *   unread     a release is live, and it cannot be told whether it holds the changes: "could not measure"
  */
 import { createHash } from 'node:crypto';
 import { digestsKey, isAfter, passed, problemInTest, verdictOf } from './facts.mjs';

@@ -153,12 +153,20 @@ Il risultato negativo resta nel registro. `status` lo mostra nella storia dell'a
 
 | Il rilascio più recente in produzione | L'attività | Codice di uscita |
 |---|---|---|
-| contiene la modifica e non ha nulla contro | diventa `delivered` | 0 |
+| contiene la modifica e non ha nulla contro | diventa `delivered`, anche se un rilascio successivo va male | 0 |
 | contiene la modifica e un suo risultato non è buono | resta `in_release` | 1 se un test è fallito, altrimenti 2 |
-| non la contiene: la modifica è stata annullata, o il rilascio viene da un altro branch | resta `in_release` | quello del vecchio rilascio: 1 se lì un test è fallito, altrimenti 2 |
-| non si può leggere: c'è solo una parte della modifica, o il tuo clone non ha il commit | resta `in_release` | 2 |
+| non la contiene: la modifica è stata annullata, è stata unita dopo, o il rilascio viene da un altro branch | resta `in_release` | quello del vecchio rilascio: 1 se lì un test è fallito, altrimenti 2 |
+| non si può leggere: le righe della modifica sono state riscritte, ce n'è solo una parte, o il tuo clone non ha il commit | resta `in_release` | 2 |
 
-Quando un'attività ha più di una modifica unita, il rilascio più recente deve contenerle tutte. Se annulli la prima e rifai il lavoro in un altro modo, l'attività resta `in_release`: nessuno può distinguerla da un'attività a cui manca una parte.
+Un rilascio contiene una modifica quando ogni riga che la modifica ha scritto c'è ancora, com'era stata scritta, e nulla di ciò che ha tolto è tornato. Il lavoro in altri punti degli stessi file non conta.
+
+**Ripara un rilascio fallito con una modifica della stessa attività.** Quella modifica può riscrivere le righe della prima, e l'attività diventa `delivered` con il rilascio che le contiene entrambe. Quando a riscriverle è la modifica di un'altra attività, il codice di uscita è 2: git non può distinguere una riparazione da un annullamento con altro lavoro sopra.
+
+Quando un'attività ha più di una modifica unita, il rilascio deve contenerle tutte. Se annulli la prima e rifai il lavoro in un altro modo, l'attività resta `in_release`: nessuno può distinguerla da un'attività a cui manca una parte.
+
+**Conta anche una modifica che unisci dopo che il rilascio è andato in produzione.** L'attività non è `delivered` finché un rilascio senza nulla contro non contiene anche quella modifica, e `reconcile` dice quale manca. Un'attività già registrata come `delivered` prima di quell'unione mantiene lo stato. Se l'aveva consegnata un rilascio più recente dopo uno fallito, il codice di uscita torna quello del rilascio fallito e il suo controllo non è più `success`.
+
+`reconcile` non vede che sei tornato a un rilascio più vecchio dopo che questo era `live`.
 
 Per questo esegui `reconcile` in un clone con tutta la storia e con il commit del rilascio, fatto senza `--depth` e senza `--filter`. Una modifica che hai copiato su un altro branch, per esempio con `git cherry-pick`, per git è un commit diverso, quindi non viene riconosciuta.
 

@@ -152,12 +152,20 @@ The bad result stays in the record. `status` shows it in the history of the task
 
 | The newer release that is live | The task | Exit code |
 |---|---|---|
-| holds the change, and nothing stands against it | becomes `delivered` | 0 |
+| holds the change, and nothing stands against it | becomes `delivered`, also when a later release goes wrong | 0 |
 | holds the change, and one of its own results is bad | stays `in_release` | 1 when a test failed, otherwise 2 |
-| does not hold it: the change was reverted, or it comes from another branch | stays `in_release` | the one of the old release: 1 when a test failed there, otherwise 2 |
-| cannot be read: only a part of the change is there, or your clone has not the commit | stays `in_release` | 2 |
+| does not hold it: the change was reverted, was merged later, or the release comes from another branch | stays `in_release` | the one of the old release: 1 when a test failed there, otherwise 2 |
+| cannot be read: lines of the change were written again, only a part of it is there, or your clone has not the commit | stays `in_release` | 2 |
 
-When a task has more than one merged change, the newer release has to hold all of them. If you revert the first one and do the work in another way, the task stays `in_release`: nobody can tell that from a task with a part missing.
+A release holds a change when each line that the change wrote is there as it was written, and nothing that it took out is back. Work elsewhere in the same files does not matter.
+
+**Repair a failed release with a change of the same task.** That change may write on the lines of the first one, and the task becomes `delivered` with the release that holds both. When a change of another task writes on those lines, the answer is exit code 2: git cannot tell a repair from a revert with other work on top.
+
+When a task has more than one merged change, the release has to hold all of them. If you revert the first one and do the work in another way, the task stays `in_release`: nobody can tell that from a task with a part missing.
+
+**A change that you merge after the release went live counts too.** The task is not `delivered` until a release with nothing against it holds that change as well, and `reconcile` names the change that is missing. A task that was recorded as `delivered` before the merge keeps that state. If it was delivered by a newer release after a failed one, the exit code is again the one of the failed release, and its check is no longer `success`.
+
+`reconcile` does not see that you went back to an older release after this one was `live`.
 
 For this, run `reconcile` in a clone with the whole history and with the commit of the release, made without `--depth` and without `--filter`. A change that you copied to another branch, for example with `git cherry-pick`, is a different commit for git, so it is not recognised.
 

@@ -1,20 +1,24 @@
 /**
- * Which releases brought a task to production, and on which one it rests. Pure functions. Node standard
- * library only.
+ * Which releases brought a task to production, and whose results count for it. Pure functions. Node
+ * standard library only.
  *
- * The first release that goes live with the task delivers it. When a result stands against that one, a
- * newer release answers for the task: one that is live and holds the change that was merged. A task rests
- * on the newest live release that holds its change, or on the first one when there is no such release. What
- * stands against the release it rests on stands against the task, and nothing else does.
+ * THE RULE. A live release delivers a task when it holds every merged change of the task and nothing stands
+ * against it. The earliest such release does it, also when a later one goes wrong. While there is none, one
+ * release says what stands against the task: the latest live one that holds the changes or may hold them, or
+ * else the first one that was live with the task. What stands against the others stays with them.
  *
  * `releases` = [{ id, steps, problems, listed }]: `listed` is false for one that does not name the task.
- * `holds(fact, since)` -> 'yes' | 'no' | 'unknown' asks git whether the release of that fact has every change
- * that the task merged before it was live, and after `since` (lib/contains.mjs).
+ * `holds(fact, { since, first, then })` -> { has: 'yes' | 'no' | 'unknown', missing: [ref of a change] } says whether
+ * the release of that fact has every change that the task merged after `since` (lib/plan.mjs). `first` marks the
+ * first one that was live with the task. `then` asks only for what was merged before the release was live: a step
+ * that is recorded stays true when one more change is merged later.
  *
  *   lists(releaseSteps, id), deliveredBy(steps)   which releases concern a task, from the record
  *   inProduction(facts, { enteredAt, enteredBy }) -> { first, newer }   among the facts of lib/late.mjs
- *   standsAgainst(steps, releases, holds)  -> the problems of the release that the task rests on
- *   asksForNewer(steps, releases)          -> null | { at, since }   a newer release than this could answer
+ *   standsAgainst(steps, releases, holds)  -> the problems that keep the task from `delivered`
+ *   asksForNewer(steps, releases, holds)   -> null | { at, since }   a newer release than this could answer
+ *   missingFrom(steps, releases, holds, without) -> [{ change, release }]   what the live release that misses the least
+ *                                             does not have. `without` = [{ id, at }]: live ones that do not hold it all
  *   cannotTell(steps, releases, holds)     -> null | id   the release that delivered it, and its commit cannot be read
  *   storyOf(steps, releases, holds)        -> [{ release, at, delivered, problems }]   the ones that went live with it
  */
@@ -22,7 +26,8 @@ import { firstOf } from './facts.mjs';
 import { counting, reworkSince } from './history.mjs';
 import { releaseFacts, releaseRef } from './late.mjs';
 
-const NOBODY = () => 'unknown';
+/** Without git, only the first release is known to have the task. */
+export const NOBODY = (_, { first = false } = {}) => ({ has: first ? 'yes' : 'unknown', missing: [] });
 
 export function inProduction(facts, { enteredAt, enteredBy }) {
   const live = facts.filter((r) => r.to === 'live' && (r.at >= enteredAt || r.ref === enteredBy));
@@ -52,34 +57,54 @@ const problemsOf = (releases, ref) => {
   return (r?.problems ?? []).map((p) => ({ ...p, release: r.id }));
 };
 
+/** The release that the task stands on and the live ones after it, each with what it holds and what is wrong with it. */
+function candidatesOf({ line, base, first, since }, releases, holds) {
+  return line.slice(line.indexOf(base)).map((r) => ({ ...r, ...holds(r, { since, first: r === first }), problems: problemsOf(releases, r.ref) }));
+}
+const isGood = (r) => r.has === 'yes' && !r.problems.length;
+const unread = (r) => [{ code: 'unread', release: r.id, test: null, environment: null, ref: r.ref, at: r.at }];
+
 export function standsAgainst(steps, releases, holds = NOBODY) {
   const place = placeOf(steps, releases);
   if (!place) return [];
-  const { base, line, last, since } = place;
-  const own = problemsOf(releases, base?.ref ?? last.cause.ref);
-  if (!own.length || !base) return own;
-  const later = line.slice(line.indexOf(base) + 1).map((r) => ({ ...r, has: holds(r, since) })).filter((r) => r.has !== 'no');
-  if (later.some((r) => r.has === 'yes' && !problemsOf(releases, r.ref).length)) return [];
-  const top = later.at(-1);
-  if (!top) return own;
-  return top.has === 'yes' ? problemsOf(releases, top.ref) : [{ code: 'unread', release: top.id, test: null, environment: null, ref: top.ref, at: top.at }];
+  const { base, first, last } = place;
+  if (!base) return problemsOf(releases, last.cause.ref);
+  const [own, ...later] = candidatesOf(place, releases, holds);
+  if ([own, ...later].some(isGood)) return [];
+  const top = later.findLast((r) => r.has !== 'no');
+  if (top) return top.has === 'yes' ? top.problems : unread(top);
+  if (own.problems.length || base === first) return own.problems;
+  // It delivered the task, and one more change was merged since: it is no answer any more.
+  return own.has === 'unknown' ? unread(own) : problemsOf(releases, first.ref);
 }
 
-export function asksForNewer(steps, releases) {
+export function asksForNewer(steps, releases, holds = NOBODY) {
   const place = placeOf(steps, releases);
-  return place?.base && problemsOf(releases, place.base.ref).length ? { at: place.base.at, since: place.since } : null;
+  return place?.base && !isGood(candidatesOf(place, releases, holds)[0]) ? { at: place.base.at, since: place.since } : null;
+}
+
+export function missingFrom(steps, releases, holds, without = []) {
+  const place = placeOf(steps, releases);
+  if (!place?.base) return [];
+  const known = candidatesOf(place, releases, holds);
+  // Nothing is missing when a later release holds it all, also when a result stands against that one.
+  if (known.some(isGood) || known.slice(1).some((r) => r.has === 'yes')) return [];
+  // A release of another line misses everything, and says nothing about this task.
+  const all = [...known, ...without.map((r) => ({ ...r, ...holds(r, { since: place.since }) }))].filter((r) => r.missing.length);
+  const nearest = all.sort((a, b) => a.missing.length - b.missing.length || (a.at > b.at ? -1 : 1))[0];
+  return (nearest?.missing ?? []).map((change) => ({ change, release: nearest.id }));
 }
 
 export function cannotTell(steps, releases, holds) {
   const place = placeOf(steps, releases);
   if (!place?.by || !place.base || place.base === place.first) return null;
-  return holds(place.base, place.since) === 'unknown' ? place.base.id : null;
+  return holds(place.base, { since: place.since, then: true }).has === 'unknown' ? place.base.id : null;
 }
 
 export function storyOf(steps, releases, holds = NOBODY) {
   const place = placeOf(steps, releases);
   if (!place) return [];
   const { line, first, by, since } = place;
-  return line.filter((r) => r === first || r.ref === by || holds(r, since) === 'yes')
+  return line.filter((r) => r === first || r.ref === by || holds(r, { since }).has === 'yes')
     .map((r) => ({ release: r.id, at: r.at, delivered: r.ref === by, problems: problemsOf(releases, r.ref) }));
 }

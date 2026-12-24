@@ -4,15 +4,15 @@
  *
  *   nextTask(state, view, ctx) -> null | { to, cause: [kind, fact], uses: [[kind, fact], ...] }
  *
- * ctx = { required: [kind], development: [environment id], kinds, before, reworkSince, releases, holds, delivers, enteredAt, enteredBy, receipt }
+ * ctx = { required: [kind], development: [environment id], kinds, before, reworkSince, releases, delivers, enteredAt, enteredBy, receipt }
  *   required      the kinds of test a candidate needs, from the tenant file
  *   development   the environments with that role, in order: the task has to pass in each. None: it waits
  *   kinds         { environment id: [kind] }: the tests that each of them names. None named: any that passed
  *   before        the state a blocked task was in
  *   reworkSince   when a rejected release sent the task back; a change merged before it does not count
  *   releases      the steps of the releases that contain the task, as facts { id, to, at, ref, listed }
- *   holds         (release, since) => 'yes' | 'no' | 'unknown': whether it has the merged changes (lib/production.mjs)
- *   delivers      (release) => boolean: nothing stands against it, or the record already names it for this
+ *   delivers      (release, { since, first }) => boolean: it holds every merged change with nothing against it, or the
+ *                 record already names it for this (lib/production.mjs)
  *   enteredAt, enteredBy   when the present state began, and the reference of what caused it
  *   receipt       (candidate) => { status, ref?, at? }: lib/seams.mjs
  */
@@ -120,7 +120,7 @@ const RULES = {
     const { first, newer } = inProduction(c.releases, c);
     // Once a release is live with it, what becomes of another one that is not live sends the task nowhere.
     if (first) {
-      const by = [first, ...newer.filter((r) => c.holds(r, c.reworkSince) === 'yes')].find(c.delivers);
+      const by = [first, ...newer].find((r) => c.delivers(r, { since: c.reworkSince, first: r === first }));
       return by ? step('delivered', ['release', by]) : null;
     }
     const r = lastOf(c.releases);

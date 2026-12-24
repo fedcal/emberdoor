@@ -24,6 +24,7 @@
 import { advance, bytesOf, confirms, evidenceOf, hashOf, linkTo, sameContent } from './advance.mjs';
 import { RECONCILED, counting, isHeld, isReconciled } from './history.mjs';
 import { datedIn, lateEvidence, releaseFacts, requestIn, without } from './late.mjs';
+import { NOBODY } from './production.mjs';
 
 /** With more facts than this, nobody looks for the late one: the search computes the history once for each. */
 const MAX_CANDIDATES = 300;
@@ -81,12 +82,14 @@ function stretches(steps, files) {
 }
 
 /**
- * Which release may deliver a task: one with nothing against it. A result can come later, or be made up for,
- * so a recorded step goes on naming the release that did it. That it was live, and has the task, is asked again.
+ * Which release may deliver a task: one that holds every merged change of it, with nothing against it. A result or
+ * one more change can come later, so a recorded step goes on naming the release that did it. That it was live, and
+ * held what was merged by then, is asked again.
  */
-function deliversFor({ releases }, recorded) {
+function deliversFor({ releases, holds = NOBODY }, recorded) {
   const said = recorded.findLast((s) => s.to === 'delivered')?.cause.ref;
-  return (r) => (said ? r.ref === said : !releases.find((x) => x.id === r.id)?.problems?.length);
+  if (said) return (r, how) => r.ref === said && holds(r, { ...how, then: true }).has === 'yes';
+  return (r, how) => !releases.find((x) => x.id === r.id)?.problems?.length && holds(r, how).has === 'yes';
 }
 
 /** `recorded` are the steps that the record holds at these places, when it does. */

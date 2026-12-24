@@ -2,7 +2,7 @@
  * A task whose release is live with a result against it, and what a newer release changes for it: a
  * generated table, with real commits, because only git can say whether a release holds a change.
  *
- *   sourceIn(remote, copies)   -> [{ merge, repaired, ... }]   commits pushed to a bare repository, named by what
+ *   sourceIn(remote, copies)   -> [{ merge, later, ... }]   commits pushed to a bare repository, named by what
  *                         they hold. A story needs one of its own: a release answers for every task whose merge it holds
  *   newerRows(commitsOf)  ->[{ id, one, two, title, looks, expected }]
  *   look(p, root, { release | task, facts })   what `reconcile` answers to one look
@@ -41,12 +41,14 @@ export function sourceClone(remote) {
   return { dir, run, write, on: (name, from) => { run('checkout', '-q', '-B', name, from); } };
 }
 
+/** What was built on top of the merge. */
+const ON_TOP = ['later', 'repaired', 'reverted', 'inPart'];
+
 /** The same history again with a merge of its own: a release that holds one of them holds none of the others. */
 function copyOf(run, commits, n) {
   const make = (commit, ...parents) => run('commit-tree', `${commit}^{tree}`, ...parents.flatMap((x) => ['-p', x]), '-m', `copy ${n}`);
   const merge = make(commits.merge, `${commits.merge}^1`, `${commits.merge}^2`);
-  const [repaired, reverted, inPart] = [commits.repaired, commits.reverted, commits.inPart].map((c) => make(c, merge));
-  return { ...commits, merge, repaired, reverted, inPart };
+  return { ...commits, merge, ...Object.fromEntries(ON_TOP.map((k) => [k, make(commits[k], merge)])) };
 }
 
 export function sourceIn(remote, copies = 0) {
@@ -58,7 +60,9 @@ export function sourceIn(remote, copies = 0) {
   write({ 'price.txt': 'two\n' });
   run('merge', '-q', '--no-ff', '-m', 'merge', 'feature');
   const merge = run('rev-parse', 'HEAD');
-  // The repair is on the very line that the change brought.
+  on('later', merge);
+  const later = write({ 'order.txt': withLines({ ...CHANGE, 15: 'other work' }) });
+  // This work is on the very line that the change brought.
   on('fix', merge);
   const repaired = write({ 'order.txt': withLines({ ...CHANGE, 5: 'the change, repaired' }) });
   on('reverted', merge);
@@ -68,10 +72,10 @@ export function sourceIn(remote, copies = 0) {
   const inPart = write({ 'order.txt': withLines({ 5: CHANGE[5] }) });
   on('other', start);
   const other = write({ 'price.txt': 'four\n' });
-  const commits = { head, merge, repaired, reverted, inPart, other, nowhere: sha('nowhere') };
+  const commits = { head, merge, later, repaired, reverted, inPart, other, nowhere: sha('nowhere') };
   const more = Array.from({ length: copies }, (_, n) => copyOf(run, commits, n));
-  const refs = more.flatMap((c, n) => ['repaired', 'reverted', 'inPart'].map((k) => `${c[k]}:refs/heads/copy-${n}-${k}`));
-  run('push', '-q', 'origin', 'main', 'fix', 'reverted', 'in-part', 'other', 'feature', ...refs);
+  const refs = more.flatMap((c, n) => ON_TOP.map((k) => `${c[k]}:refs/heads/copy-${n}-${k}`));
+  run('push', '-q', 'origin', 'main', 'later', 'fix', 'reverted', 'in-part', 'other', 'feature', ...refs);
   return [commits, ...more];
 }
 
@@ -97,7 +101,7 @@ export function newerFacts({ id, items = [], commit, edit, back = null }) {
 const production = (minute, more) => resultOf('release', minute, { kind: 'verify', environment: 'production', ...more });
 const upTo = (minute) => (f) => { for (const list of ['deployments', 'observations', 'tests', 'decisions']) f[list] = f[list].filter((x) => x.at <= at(minute)); };
 const ended = (more) => (f) => { upTo(105)(f); more(f); };
-const bad = (what) => ({ from: 'repaired', live: true, edit: (f) => { f.tests.push(production(200, RESULTS[what])); }, exit: what === 'failed' ? 1 : 2 });
+const bad = (what) => ({ from: 'later', live: true, edit: (f) => { f.tests.push(production(200, RESULTS[what])); }, exit: what === 'failed' ? 1 : 2 });
 
 /**
  * What the newer release is. `exit` is the answer because of it. Without one it is no answer, and what
@@ -105,17 +109,18 @@ const bad = (what) => ({ from: 'repaired', live: true, edit: (f) => { f.tests.pu
  */
 const NEWER = {
   'does not exist': null,
-  'holds the change': { from: 'repaired', exit: 0 },
-  'holds it, and is not live yet': { from: 'repaired', edit: upTo(130) },
-  'holds it, and was rejected': { from: 'repaired', edit: ended((f) => { f.decisions.push({ kind: 'rejected', environment: 'acceptance', enforcement: 'enforced', by: person('1001'), at: at(110), ref: 'approval/110' }); }) },
-  'holds it, and was replaced before it was live': { from: 'repaired', edit: ended((f) => { f.successors.push({ at: at(110), ref: 'release/r-9999' }); }) },
-  'holds it, and was rolled back': { from: 'repaired', edit: (f) => { upTo(151)(f); f.tests.push(production(152, { status: 'fail' })); }, back: 160 },
+  'holds the change': { from: 'later', exit: 0 },
+  'holds it, and is not live yet': { from: 'later', edit: upTo(130) },
+  'holds it, and was rejected': { from: 'later', edit: ended((f) => { f.decisions.push({ kind: 'rejected', environment: 'acceptance', enforcement: 'enforced', by: person('1001'), at: at(110), ref: 'approval/110' }); }) },
+  'holds it, and was replaced before it was live': { from: 'later', edit: ended((f) => { f.successors.push({ at: at(110), ref: 'release/r-9999' }); }) },
+  'holds it, and was rolled back': { from: 'later', edit: (f) => { upTo(151)(f); f.tests.push(production(152, { status: 'fail' })); }, back: 160 },
   'holds it, and failed too': bad('failed'),
   'holds it, and skipped a test': bad('skipped'),
   'holds it, and could not be measured': bad('unmeasured'),
   'holds it, and ran no test': bad('none ran'),
   'holds it, and one of its results is gone': { ...bad('passed'), gone: true },
   'took the change back': { from: 'reverted' },
+  'has other work on the lines of the change': { from: 'repaired', exit: 2 },
   'is of another branch': { from: 'other' },
   'holds only a part of it': { from: 'inPart', exit: 2 },
   'was built from a commit that is not there': { from: 'nowhere', exit: 2 },
@@ -170,7 +175,8 @@ export function newerRows(commitsOf) {
 /**
  * A second change of the same task, merged after the first release went wrong, and what the newer release
  * was built from. All that the task merged counts: that one change took the other one back on purpose, or
- * that a part of the task is missing, looks the same from outside.
+ * that a part of the task is missing, looks the same from outside. Lines of the first change may be written
+ * again by the second one, because that one is asked for as well.
  */
 export function secondChangeIn(remote, first) {
   const { write, run, on } = sourceClone(remote);
@@ -192,10 +198,37 @@ export function secondChangeIn(remote, first) {
     'brings the first again after a revert': { second: again, from: again, answer: 'yes' },
     'does it in another way after a revert': { second: other, from: other, answer: 'no' },
     'takes one place of the first back': { second: oneBack, from: oneBack, answer: 'unknown' },
-    'is not in the newer release': { second: repair, from: first.repaired, answer: 'no' },
+    'is not in the newer release': { second: repair, from: first.later, answer: 'no' },
   };
 }
 export const SECOND = ['repairs the first', 'brings the first again after a revert', 'does it in another way after a revert', 'takes one place of the first back', 'is not in the newer release'];
+
+/** For each of `stories`, a change merged on top of what the newer release was built from. */
+export function lateChangesIn(remote, stories) {
+  const { run } = sourceClone(remote);
+  const made = stories.map(({ later }, n) => {
+    run('checkout', '-q', '--detach', later);
+    run('commit', '-q', '--allow-empty', '-m', 'aside');
+    run('rm', '-q', 'price.txt');
+    run('commit', '-q', '-m', `late ${n}`);
+    return run('rev-parse', 'HEAD');
+  });
+  run('push', '-q', 'origin', ...made.map((c, n) => `${c}:refs/heads/late-${n}`));
+  return made;
+}
+
+/** The same facts, some minutes later. */
+export function shifted(value, minutes) {
+  if (Array.isArray(value)) return value.map((v) => shifted(v, minutes));
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'at' ? new Date(Date.parse(v) + minutes * 60_000).toISOString().replace('.000Z', 'Z') : shifted(v, minutes)]));
+}
+
+/** One more change of the task, merged at that minute. */
+export const withChange = (facts, commit, minute) => ({
+  ...facts,
+  changes: [...facts.changes, { at: at(210), ref: 'change/400', closed: null, heads: [{ commit: sha(`second-${facts.id}`), at: at(210) }], bases: [{ tree: sha('tree-second'), at: at(210) }], merged: { commit, at: at(minute) } }],
+});
 
 export async function look(p, root, { release, task, facts }) {
   if (release && facts) p.state.releases[release] = facts;

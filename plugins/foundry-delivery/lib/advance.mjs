@@ -9,8 +9,8 @@
  * lost or killed changes nothing: the next one writes the same steps. The rules look only at the steps
  * that count (lib/history.mjs). `limit` is how many new steps are wanted at most: by default, all.
  *
- * `holds` and `delivers` are for a task whose release is live: the rule of lib/task-rules.mjs explains them.
- * Without them every release delivers what it lists, and none that does not list the task.
+ * `delivers` is for a task whose release is live: lib/task-rules.mjs explains it. Without it every release
+ * delivers what it lists, and none that does not list the task.
  */
 import { createHash } from 'node:crypto';
 import { allowed } from './states.mjs';
@@ -41,7 +41,7 @@ const withRole = (tenant, role) => tenant.environments.filter((e) => e.role === 
 const requiredKinds = (t) => [...new Set(['unit', ...t.components.flatMap((c) => (c.results ?? []).map((r) => r.kind)), ...(t.endToEnd?.skip === true ? [] : ['end-to-end'])])];
 
 /** What the rules need beside the facts, at one moment. */
-function context({ kind, tenant, releases, seams, holds, delivers }, steps, time) {
+function context({ kind, tenant, releases, seams, delivers }, steps, time) {
   const last = steps.at(-1);
   const began = entries(steps);
   const common = { enteredAt: began.at(-1)?.at ?? '', enteredBy: began.at(-1)?.cause.ref ?? null };
@@ -64,7 +64,7 @@ function context({ kind, tenant, releases, seams, holds, delivers }, steps, time
     before: last?.to === 'blocked' ? last.from : null,
     reworkSince: reworkSince(steps),
     releases: viewAt(releases, time),
-    holds, delivers,
+    delivers,
     receipt: seams.receipt,
   };
 }
@@ -96,7 +96,7 @@ function makeStep(input, steps, written, found, time) {
 export function advance(given) {
   const input = {
     ...given, limit: given.limit ?? MAX_STEPS + 1, releases: given.releases ?? [], seams: given.seams ?? SEAMS, actor: given.actor ?? { kind: 'engine' },
-    holds: given.holds ?? (() => 'unknown'), delivers: given.delivers ?? (() => true),
+    delivers: given.delivers ?? ((r) => r.listed !== false),
   };
   const nextState = input.kind === 'task' ? nextTask : nextRelease;
   let steps = counting(input.steps);

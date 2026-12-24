@@ -66,7 +66,8 @@ function storyLines(production) {
   });
   return [`      in production: ${parts.join('; ')}`];
 }
-const UNREAD = (p) => `      problem: release ${clean(p.release)} is live since ${p.at}, and it cannot be told whether it holds the change of this task: look at the release, or fetch the whole history`;
+const UNREAD = (p) => `      problem: release ${clean(p.release)} is live since ${p.at}, and it cannot be told whether it still holds every change of this task. Look at the release: somebody else wrote on the same lines, a part is gone, or this clone has not the whole history`;
+const MISSING = (m) => `      missing: ${clean(m.change)} is not proven to be in release ${clean(m.release)}, the live one that misses the least. The task is delivered with a release that holds every merged change`;
 const wrongLine = (p) => (p.code === 'unread' ? UNREAD(p) : badLine(p));
 const badLine = (p) => `      problem: ${p.release ? `release ${clean(p.release)}, ` : ''}${clean(p.ref)}${p.test ? ` (${clean(p.test)}${p.environment ? ` in ${clean(p.environment)}` : ''})` : ''} ${WRONG[p.code]}, ${p.at}`;
 /** Exit 1 of a run that did all its work: the words say what is red, and not that the command went wrong. */
@@ -131,7 +132,7 @@ export function renderReconcile(r) {
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
     if (s.canReconcile) out.push(askLine(s.canReconcile));
     // With one release, the lines of the problems say it all.
-    out.push(...s.problems.map(wrongLine), ...(s.production?.length > 1 ? storyLines(s.production) : []));
+    out.push(...s.problems.map(wrongLine), ...(s.production?.length > 1 ? storyLines(s.production) : []), ...(s.missing ?? []).map(MISSING));
     if (s.waitsFor) out.push(`      next: ${s.waitsFor.actor}. Waits for ${s.waitsFor.needs}`);
   }
   out.push('', ending(r, { ok: 'Done', refused: 'Refused', findings: redWords(r), 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));

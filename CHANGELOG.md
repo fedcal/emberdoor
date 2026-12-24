@@ -22,7 +22,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   not `mergeable`, while a recorded result is red (exit 1), proves nothing, or is no longer on the platform (exit 2), unless a
   later complete run made up for the first two. Exit 1 then says that a test is red, not that the command failed. A
   task is not `delivered` while such a result stands against its release, unless a newer release is live with nothing
-  against it and git shows that it holds the change; the history of the task then names both. A check loses its
+  against it and git proves that it holds every merged change; the history of the task then names both. A check loses its
   `success` also when the record cannot be written. For a fact that arrived late, a named person can ask to compute the state
   again; the old steps stay. No platform can be read into it yet, so `reconcile` answers unsupported,
   exit 2, on a real project.
