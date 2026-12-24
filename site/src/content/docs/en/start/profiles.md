@@ -86,7 +86,8 @@ What a scale does today, and what it does not:
 - `extraKnownMarketplaces.emberdoor` is set to the GitHub source `fedcal/emberdoor`, unless the project
   has an entry of that name.
 - `enabledPlugins` gains `<plugin>@emberdoor` for each plugin in the profile, as a set union. A plugin
-  that the project, or you in `.claude/settings.local.json`, switched off stays off and is named. On a
+  that the project switched off stays off and is named. One that you switched off in
+  `.claude/settings.local.json` is still written for the others, and the output says so. On a
   computer that has the marketplace under its earlier name, `foundry`, both the ids and the marketplace are
   written under both names, so the project works on other computers too. From
   Claude Code 2.1.349 this enables a plugin but does not install it: see

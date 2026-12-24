@@ -37,7 +37,7 @@ import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/pl
 import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
-import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offLines, pluginIdsToAdd } from '../lib/marketplace.mjs';
+import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd } from '../lib/marketplace.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
@@ -827,7 +827,7 @@ function profile(args) {
   // hooks, statusLine, env, model and every permission rule, while the docs promise the file is
   // "merged, never replaced". A file we cannot read is a file we must not overwrite. Claude Code
   // itself rejects a settings file with a trailing comma, so this is a state users really reach.
-  // The same holds for config.json. settings.local.json is only asked which plugins are off.
+  // The same holds for config.json. settings.local.json is only asked what to tell this person.
   const localPath = path.join(ROOT, '.claude', 'settings.local.json');
   for (const file of [settingsPath, localPath, P.config].filter((f) => fs.existsSync(f))) {
     const parsed = readJson(file);
@@ -857,7 +857,8 @@ function profile(args) {
   const guardedPerms = guardPermissions(prof.permissions, current.permissions);
   const { permissions, notices } = mergePermissions(current.permissions || {}, guardedPerms.permissions);
 
-  const { ids, off } = pluginIdsToAdd(plugins, marketplace.names, [current.enabledPlugins, readJson(localPath)?.enabledPlugins]);
+  const { ids, off } = pluginIdsToAdd(plugins, marketplace.names, current.enabledPlugins);
+  const person = offForPerson(plugins.filter((p) => !off.includes(p)), marketplace.names, readJson(localPath)?.enabledPlugins);
   const merged = {
     ...current,
     extraKnownMarketplaces: declareMarketplace(current.extraKnownMarketplaces, marketplace),
@@ -885,7 +886,7 @@ function profile(args) {
 
   console.log(`Applied profile "${prof.id}".`);
   console.log(`  plugins:  ${plugins.join(', ')}`);
-  for (const line of [...marketplaceLines(marketplace), ...offLines(off)]) console.log(`  ${line}`);
+  for (const line of [...marketplaceLines(marketplace), ...offLines(off, person)]) console.log(`  ${line}`);
   console.log(`  settings: ${path.relative(ROOT, settingsPath)}`);
   for (const line of notices) console.log(`  ${line}`);
   console.log(`  config:   ${path.relative(ROOT, P.config)} (enforcement: ${cfg.enforcement})`);

@@ -36,8 +36,10 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   claude plugin install <name>@foundry --scope project
   ```
 
-- A plugin that a project switched off, under either name or in `.claude/settings.local.json`, is no longer
-  turned on by `emberdoor profile` or the installer. The output names it.
+- A plugin that a project switched off, under either name, is no longer turned on by `emberdoor profile` or
+  the installer. The output names it. What one person switched off in `.claude/settings.local.json` changes
+  nothing for the others: the output says what stays off for that person only, and which line keeps it off
+  under both names (#388).
 - The installer brings ids of a former plugin name up to date and leaves the marketplace after the `@` as it
   is. An entry of the project for our marketplace is no longer overwritten, and only its address and `ref`
   are copied from Claude Code's registry. `emberdoor uninstall` removes only the marketplace names the

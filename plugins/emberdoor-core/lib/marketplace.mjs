@@ -97,21 +97,26 @@ export const declareMarketplace = (current, { id, names, source }) => ({
   ...Object.fromEntries(names.map((name) => [name, current?.[name] ?? { source: name === id ? source : DEFAULT_SOURCE }])),
 });
 
+const plain = (name) => ownPlugin(name) ?? name;
+
+/** The entries of our marketplace in an `enabledPlugins`, under any of the names. */
+const ownEntries = (enabled) => (Array.isArray(enabled) ? enabled.map((k) => [k, true]) : Object.entries(isObj(enabled) ? enabled : {}))
+  .map(([key, on]) => [String(key).split('@'), on])
+  .filter(([parts]) => parts.length === 2 && PRODUCT_NAMES.includes(parts[1]))
+  .map(([[name, marketplace], on]) => ({ plugin: plain(name), marketplace, on }));
+
 /**
- * Which `enabledPlugins` ids enabling `plugins` adds to a project, under each of `names`.
- * `scopes` are the `enabledPlugins` of the project, the file to write first, then settings.local.json.
- * Returns { ids, off }. `off` are the plugins somebody switched off in one of them, whatever name of
- * the plugin or the marketplace they used: none of their ids is added. A plugin the first file has
- * under a marketplace, by any of its names, is not added there again.
+ * Which ids enabling `plugins` adds, under each of `names`, to the `enabledPlugins` that the people
+ * of a project share. Only what that file says counts: one person's settings.local.json never decides
+ * for the others (issue #388).
+ * Returns { ids, off }. `off` are the plugins the file switches off, whatever name of the plugin or the
+ * marketplace it uses: none of their ids is added. A plugin it has under a marketplace, by any of its
+ * names, is not added there again.
  */
-export function pluginIdsToAdd(plugins, names, scopes) {
-  const plain = (name) => ownPlugin(name) ?? name;
-  const ours = (enabled) => (Array.isArray(enabled) ? enabled.map((k) => [k, true]) : Object.entries(isObj(enabled) ? enabled : {}))
-    .map(([key, on]) => [String(key).split('@'), on])
-    .filter(([parts]) => parts.length === 2 && PRODUCT_NAMES.includes(parts[1]))
-    .map(([[name, marketplace], on]) => ({ plugin: plain(name), marketplace, on }));
-  const switchedOff = new Set(scopes.flatMap(ours).filter((e) => e.on === false).map((e) => e.plugin));
-  const there = new Set(ours(scopes[0]).map((e) => `${e.plugin}@${e.marketplace}`));
+export function pluginIdsToAdd(plugins, names, enabled) {
+  const entries = ownEntries(enabled);
+  const switchedOff = new Set(entries.filter((e) => e.on === false).map((e) => e.plugin));
+  const there = new Set(entries.map((e) => `${e.plugin}@${e.marketplace}`));
   return {
     ids: plugins.filter((p) => !switchedOff.has(plain(p)))
       .flatMap((p) => names.filter((n) => !there.has(`${plain(p)}@${n}`)).map((n) => `${p}@${n}`)),
@@ -119,11 +124,35 @@ export function pluginIdsToAdd(plugins, names, scopes) {
   };
 }
 
-/** What a person is told about the plugins of `pluginIdsToAdd().off`. */
-export const offLines = (off) => (off.length ? [
-  `left off, because this project or you switched them off: ${off.join(', ')}`,
-  '  to turn one on, change its entry in .claude/settings.json or .claude/settings.local.json yourself',
-] : []);
+/**
+ * Which of `plugins` this person switched off in settings.local.json (`personal` is its
+ * `enabledPlugins`). Claude Code keeps an id off for them whatever the shared file says; `open` are
+ * the ids under `names` that their file does not mention, so that the shared file decides.
+ */
+export function offForPerson(plugins, names, personal) {
+  const entries = ownEntries(personal);
+  const off = plugins.filter((p) => entries.some((e) => e.plugin === plain(p) && e.on === false));
+  const said = new Set(entries.map((e) => `${e.plugin}@${e.marketplace}`));
+  return { off, open: off.flatMap((p) => names.filter((n) => !said.has(`${plain(p)}@${n}`)).map((n) => `${p}@${n}`)) };
+}
+
+/** What a person is told about the plugins of `pluginIdsToAdd().off` and of `offForPerson()`. */
+export function offLines(off, person) {
+  const lines = [];
+  if (off.length) {
+    lines.push(`left off, because this project switched them off: ${off.join(', ')}`);
+    lines.push('  to turn one on, change its entry in .claude/settings.json yourself');
+  }
+  if (person.off.length) {
+    lines.push(`left off for you only, by your .claude/settings.local.json: ${person.off.join(', ')} (the project file turns them on for the others)`);
+  }
+  if (person.open.length) {
+    lines.push('  another name of the marketplace can still turn them on for you; to keep them off, add to "enabledPlugins" in that file:');
+    lines.push(...person.open.map((id) => `    "${id}": false`));
+  }
+  if ([...off, ...person.off].some((p) => plain(p) === 'core')) lines.push('  where emberdoor-core is off, no gate runs');
+  return lines;
+}
 
 /** What a person is told about the name, one line each. */
 export function marketplaceLines({ id, names, registered, stale }) {

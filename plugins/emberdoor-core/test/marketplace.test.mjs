@@ -85,16 +85,34 @@ for (const [name, apply] of COMMANDS) describe(`${name} and the name of the mark
       assert.deepEqual([`${CORE}@${NOW}`, `${CORE}@${OLD}`, `${legal}@${NOW}`, `${ops}@${NOW}`].map((k) => enabledPlugins[k]), [true, true, true, false]);
       const values = Object.entries(enabledPlugins).filter(([k]) => k.includes('-economics@')).map(([, on]) => on);
       assert.deepEqual(values, [false], off);
-      assert.match(r.stdout, /left off.*economics/);
+      assert.match(r.stdout, /left off, because this project.*economics/);
     }
   });
-  test('switched off for this person only, in settings.local.json: not turned on under the other name', () => {
+  test('switched off for this person only: the project still gets it, and the personal file is left as it is', () => {
+    for (const plugin of [CORE, `${NOW}-economics`]) {
+      const dir = project();
+      const local = path.join(dir, '.claude', 'settings.local.json');
+      put(local, { enabledPlugins: { [`${plugin}@${NOW}`]: false } });
+      const before = fs.readFileSync(local, 'utf8');
+      const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) })));
+      assert.equal(r.status, 0, r.all);
+      const { enabledPlugins } = settingsOf(dir);
+      assert.deepEqual([enabledPlugins[`${plugin}@${OLD}`], enabledPlugins[`${plugin}@${NOW}`]], [true, true]);
+      assert.equal(fs.readFileSync(local, 'utf8'), before);
+      assert.match(r.stdout, new RegExp(`left off for you only.*${plugin}`));
+      assert.ok(r.stdout.includes(`"${plugin}@${OLD}": false`), 'the line that keeps it off under the other name');
+      assert.ok(!r.stdout.includes(`"${plugin}@${NOW}": false`), 'that one is there already');
+      assert.ok(!r.stdout.includes(`/plugin install ${plugin}@`), r.stdout);
+      assert.equal(/where emberdoor-core is off, no gate runs/.test(r.stdout), plugin === CORE);
+    }
+  });
+  test('switched off for this person under every name: nothing to add', () => {
     const dir = project();
-    put(path.join(dir, '.claude', 'settings.local.json'), { enabledPlugins: { [`${NOW}-economics@${NOW}`]: false } });
+    put(path.join(dir, '.claude', 'settings.local.json'), { enabledPlugins: { [`${OLD}-economics@${OLD}`]: false, [`${NOW}-economics@${NOW}`]: false } });
     const r = apply(dir, envOf(homeWith({ [OLD]: github(`fedcal/${OLD}`) })));
     assert.equal(r.status, 0, r.all);
-    assert.deepEqual(ownIds(settingsOf(dir)).filter((k) => k.includes('-economics@')), []);
-    assert.match(r.stdout, /left off.*economics/);
+    assert.match(r.stdout, /left off for you only.*economics/);
+    assert.doesNotMatch(r.stdout, /": false/);
   });
   test('the present name taken by somebody else here: no id points at theirs', () => {
     const dir = project();

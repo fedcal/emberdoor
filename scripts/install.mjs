@@ -30,7 +30,7 @@ import { safeWrite, safeMkdir, checkWritable, REFUSED } from '../plugins/emberdo
 import { ownPlugin, pluginNamed, profileConfig } from '../plugins/emberdoor-core/lib/names.mjs';
 import { NotAnObject, readObject } from '../plugins/emberdoor-core/lib/json-object.mjs';
 import {
-  MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offLines, pluginIdsToAdd,
+  MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines, offForPerson, offLines, pluginIdsToAdd,
 } from '../plugins/emberdoor-core/lib/marketplace.mjs';
 import { installHeldBy } from '../plugins/emberdoor-core/lib/migrate.mjs';
 import { withRejections } from '../plugins/emberdoor-core/lib/rule-twins.mjs';
@@ -117,11 +117,11 @@ for (const f of [settingsPath, mcpPath, configPath]) {
 }
 // A file that is there and cannot be read is not a missing one: writing would replace what it holds.
 const [mine, mcpBefore] = [settingsPath, mcpPath, configPath].map(readOrStop);
-// Only marketplace mode writes plugin ids, and has to know which of them this person switched off.
+// Only marketplace mode writes plugin ids, and tells this person which of them stay off for them.
 const local = marketplace ? readOrStop(path.join(claudeDir, 'settings.local.json')) : null;
 merged.settings.created = mine === null;
 const settings = mine ?? {};
-/** Plugins asked for that somebody switched off in this project: they stay off. */
+/** Plugins asked for that stay off for whoever runs this: no command to install them is printed. */
 let off = [];
 
 if (mode === 'marketplace') {
@@ -129,11 +129,12 @@ if (mode === 'marketplace') {
   settings.extraKnownMarketplaces = declareMarketplace(settings.extraKnownMarketplaces, marketplace);
   // Same record-vs-array mismatch as the CLI: read either shape, write the record.
   const enabled = presentPluginKeys(settings.enabledPlugins, PRODUCT);
-  const adding = pluginIdsToAdd(plugins, marketplace.names, [enabled, local?.enabledPlugins]);
-  off = adding.off;
+  const adding = pluginIdsToAdd(plugins, marketplace.names, enabled);
+  const person = offForPerson(plugins.filter((p) => !adding.off.includes(p)), marketplace.names, local?.enabledPlugins);
+  off = [...adding.off, ...person.off];
   merged.settings.enabledPlugins = adding.ids;
   settings.enabledPlugins = { ...enabled, ...Object.fromEntries(adding.ids.map((id) => [id, true])) };
-  for (const line of offLines(off)) console.log(`  ${line}`);
+  for (const line of offLines(adding.off, person)) console.log(`  ${line}`);
 } else {
   installLocally();
 }
