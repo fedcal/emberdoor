@@ -51,24 +51,24 @@ I numeri sono le fonti in fondo alla pagina; le lettere sono le note.
 | Claude Code, app desktop, sessione locale | si carica [1](https://claude.com/docs/plugins/platform-support) [2](https://code.claude.com/docs/en/desktop) | si carica [1](https://claude.com/docs/plugins/platform-support) [2](https://code.claude.com/docs/en/desktop) | si carica [1](https://claude.com/docs/plugins/platform-support) [2](https://code.claude.com/docs/en/desktop) |
 | Claude Code, VS Code | si carica [1](https://claude.com/docs/plugins/platform-support) [3](https://code.claude.com/docs/en/vs-code) | si carica [1](https://claude.com/docs/plugins/platform-support) [3](https://code.claude.com/docs/en/vs-code) | si carica [1](https://claude.com/docs/plugins/platform-support) [3](https://code.claude.com/docs/en/vs-code) |
 | Claude Code, JetBrains | si carica [1](https://claude.com/docs/plugins/platform-support) [4](https://code.claude.com/docs/en/jetbrains) | si carica [1](https://claude.com/docs/plugins/platform-support) [4](https://code.claude.com/docs/en/jetbrains) | si carica [1](https://claude.com/docs/plugins/platform-support) [4](https://code.claude.com/docs/en/jetbrains) |
-| Remote Control, da telefono o browser | si carica [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) | si carica [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) | si carica [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) |
-| GitHub Actions con Claude Code | si carica [6](https://code.claude.com/docs/en/github-actions) | si carica (a) [6](https://code.claude.com/docs/en/github-actions) [1](https://claude.com/docs/plugins/platform-support) | si carica (a) [6](https://code.claude.com/docs/en/github-actions) [1](https://claude.com/docs/plugins/platform-support) |
+| Remote Control, da telefono o browser | si carica (a) [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) | si carica (a) [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) | si carica (a) [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) |
+| GitHub Actions con Claude Code | si carica [6](https://code.claude.com/docs/en/github-actions) | si carica (b) [6](https://code.claude.com/docs/en/github-actions) [1](https://claude.com/docs/plugins/platform-support) | si carica (b) [6](https://code.claude.com/docs/en/github-actions) [1](https://claude.com/docs/plugins/platform-support) |
 | Agent SDK | si carica [7](https://code.claude.com/docs/en/agent-sdk/plugins) | si carica [7](https://code.claude.com/docs/en/agent-sdk/plugins) | si carica [7](https://code.claude.com/docs/en/agent-sdk/plugins) |
-| Claude Desktop con un fornitore di modelli terzo | si carica (b) [8](https://claude.com/docs/third-party/claude-desktop/hooks) | si carica (b) [8](https://claude.com/docs/third-party/claude-desktop/hooks) | limitato (c) [8](https://claude.com/docs/third-party/claude-desktop/hooks) |
-| App desktop, sessione SSH | non documentato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) [2](https://code.claude.com/docs/en/desktop) | non documentato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) [2](https://code.claude.com/docs/en/desktop) | limitato (e) [8](https://claude.com/docs/third-party/claude-desktop/hooks) |
-| Cowork e il pannello laterale di Chrome | si carica [1](https://claude.com/docs/plugins/platform-support) [9](https://support.claude.com/en/articles/12012173) | si carica [1](https://claude.com/docs/plugins/platform-support) [9](https://support.claude.com/en/articles/12012173) | si carica [1](https://claude.com/docs/plugins/platform-support) [9](https://support.claude.com/en/articles/12012173) |
+| Claude Desktop con un fornitore di modelli terzo | si carica (c) [8](https://claude.com/docs/third-party/claude-desktop/hooks) | si carica (c) [8](https://claude.com/docs/third-party/claude-desktop/hooks) | limitato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) |
+| App desktop, sessione SSH | limitato (e) [9](https://code.claude.com/docs/en/desktop-ssh) | limitato (e) [9](https://code.claude.com/docs/en/desktop-ssh) | limitato (f) [9](https://code.claude.com/docs/en/desktop-ssh) [8](https://claude.com/docs/third-party/claude-desktop/hooks) |
+| Cowork e il pannello laterale di Chrome | si carica [1](https://claude.com/docs/plugins/platform-support) [10](https://support.claude.com/en/articles/12012173) | si carica [1](https://claude.com/docs/plugins/platform-support) [10](https://support.claude.com/en/articles/12012173) | si carica [1](https://claude.com/docs/plugins/platform-support) [10](https://support.claude.com/en/articles/12012173) |
 | Esperienza Claude unificata | si carica [1](https://claude.com/docs/plugins/platform-support) | si carica [1](https://claude.com/docs/plugins/platform-support) | si carica [1](https://claude.com/docs/plugins/platform-support) |
-| Sessione cloud di Claude Code e attività pianificate | si carica (f) [10](https://code.claude.com/docs/en/plugins/install) [11](https://code.claude.com/docs/en/plugins/loading) | si carica (f) [10](https://code.claude.com/docs/en/plugins/install) [11](https://code.claude.com/docs/en/plugins/loading) | non documentato [12](https://code.claude.com/docs/en/cloud-environments) [11](https://code.claude.com/docs/en/plugins/loading) |
-| Projects, thread nel cloud | si carica (f) [13](https://code.claude.com/docs/en/claude-projects) [10](https://code.claude.com/docs/en/plugins/install) | si carica (f) [13](https://code.claude.com/docs/en/claude-projects) [10](https://code.claude.com/docs/en/plugins/install) | non documentato [13](https://code.claude.com/docs/en/claude-projects) |
+| Sessione cloud di Claude Code e attività pianificate | si carica (g) [11](https://code.claude.com/docs/en/plugins/install) [12](https://code.claude.com/docs/en/plugins/loading) | si carica (g) [11](https://code.claude.com/docs/en/plugins/install) [12](https://code.claude.com/docs/en/plugins/loading) | non documentato [13](https://code.claude.com/docs/en/cloud-environments) [12](https://code.claude.com/docs/en/plugins/loading) |
+| Projects, thread nel cloud | si carica (g) [14](https://code.claude.com/docs/en/claude-projects) [11](https://code.claude.com/docs/en/plugins/install) | si carica (g) [14](https://code.claude.com/docs/en/claude-projects) [11](https://code.claude.com/docs/en/plugins/install) | non documentato [14](https://code.claude.com/docs/en/claude-projects) |
 | Chat di Claude, classica | si carica [1](https://claude.com/docs/plugins/platform-support) | ignorato [1](https://claude.com/docs/plugins/platform-support) | ignorato [1](https://claude.com/docs/plugins/platform-support) |
-| Claude Tag in Slack | si carica (g) [14](https://claude.com/docs/claude-tag/admins/add-connections) | non documentato [15](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [14](https://claude.com/docs/claude-tag/admins/add-connections) | non documentato [15](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [14](https://claude.com/docs/claude-tag/admins/add-connections) |
-| Componenti di Claude per Microsoft 365 | limitato (h) [16](https://claude.com/docs/office-agents/connectors-and-skills) | non documentato [16](https://claude.com/docs/office-agents/connectors-and-skills) | non documentato [16](https://claude.com/docs/office-agents/connectors-and-skills) |
-| Componente di Claude per Google Workspace | limitato (i) [17](https://support.claude.com/en/articles/16951679) | non documentato [17](https://support.claude.com/en/articles/16951679) | non documentato [17](https://support.claude.com/en/articles/16951679) |
-| Claude Docs, Sheets, Slides e Design | limitato (j) [18](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) | non documentato [18](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) | non documentato [18](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) |
-| Messages API e Managed Agents | limitato (k) [19](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [20](https://platform.claude.com/docs/en/managed-agents/skills) | non documentato [19](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [20](https://platform.claude.com/docs/en/managed-agents/skills) | non documentato [19](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [20](https://platform.claude.com/docs/en/managed-agents/skills) |
-| Claude Duet | si carica (l) [21](https://support.claude.com/en/articles/17631495) | non documentato [21](https://support.claude.com/en/articles/17631495) | non documentato [21](https://support.claude.com/en/articles/17631495) |
-| Code Review | non documentato [22](https://code.claude.com/docs/en/code-review) | non documentato [22](https://code.claude.com/docs/en/code-review) | non documentato [22](https://code.claude.com/docs/en/code-review) |
-| App desktop, sessione WSL | rifiutato (m) [2](https://code.claude.com/docs/en/desktop) | rifiutato (m) [2](https://code.claude.com/docs/en/desktop) | rifiutato (m) [2](https://code.claude.com/docs/en/desktop) |
+| Claude Tag in Slack | si carica (h) [15](https://claude.com/docs/claude-tag/admins/add-connections) | non documentato [16](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [15](https://claude.com/docs/claude-tag/admins/add-connections) | non documentato [16](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [15](https://claude.com/docs/claude-tag/admins/add-connections) |
+| Componenti di Claude per Microsoft 365 | limitato (i) [17](https://claude.com/docs/office-agents/connectors-and-skills) | non documentato [17](https://claude.com/docs/office-agents/connectors-and-skills) | non documentato [17](https://claude.com/docs/office-agents/connectors-and-skills) |
+| Componente di Claude per Google Workspace | limitato (j) [18](https://support.claude.com/en/articles/16951679) | non documentato [18](https://support.claude.com/en/articles/16951679) | non documentato [18](https://support.claude.com/en/articles/16951679) |
+| Claude Docs, Sheets, Slides e Design | limitato (k) [19](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) | non documentato [19](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) | non documentato [19](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) |
+| Messages API e Managed Agents | limitato (l) [20](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [21](https://platform.claude.com/docs/en/managed-agents/skills) | non documentato [20](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [21](https://platform.claude.com/docs/en/managed-agents/skills) | non documentato [20](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [21](https://platform.claude.com/docs/en/managed-agents/skills) |
+| Claude Duet | si carica (m) [22](https://support.claude.com/en/articles/17631495) | non documentato [22](https://support.claude.com/en/articles/17631495) | non documentato [22](https://support.claude.com/en/articles/17631495) |
+| Code Review | non documentato [23](https://code.claude.com/docs/en/code-review) | non documentato [23](https://code.claude.com/docs/en/code-review) | non documentato [23](https://code.claude.com/docs/en/code-review) |
+| App desktop, sessione WSL | rifiutato (n) [2](https://code.claude.com/docs/en/desktop) | rifiutato (n) [2](https://code.claude.com/docs/en/desktop) | rifiutato (n) [2](https://code.claude.com/docs/en/desktop) |
 
 | Superficie | Server MCP locale | `bin/` al primo livello | Stili di output, temi, LSP |
 |---|---|---|---|
@@ -76,45 +76,46 @@ I numeri sono le fonti in fondo alla pagina; le lettere sono le note.
 | Claude Code, app desktop, sessione locale | si carica [1](https://claude.com/docs/plugins/platform-support) [2](https://code.claude.com/docs/en/desktop) | si carica [1](https://claude.com/docs/plugins/platform-support) [2](https://code.claude.com/docs/en/desktop) | si carica [1](https://claude.com/docs/plugins/platform-support) [2](https://code.claude.com/docs/en/desktop) |
 | Claude Code, VS Code | si carica [1](https://claude.com/docs/plugins/platform-support) [3](https://code.claude.com/docs/en/vs-code) | si carica [1](https://claude.com/docs/plugins/platform-support) [3](https://code.claude.com/docs/en/vs-code) | si carica [1](https://claude.com/docs/plugins/platform-support) [3](https://code.claude.com/docs/en/vs-code) |
 | Claude Code, JetBrains | si carica [1](https://claude.com/docs/plugins/platform-support) [4](https://code.claude.com/docs/en/jetbrains) | si carica [1](https://claude.com/docs/plugins/platform-support) [4](https://code.claude.com/docs/en/jetbrains) | si carica [1](https://claude.com/docs/plugins/platform-support) [4](https://code.claude.com/docs/en/jetbrains) |
-| Remote Control, da telefono o browser | si carica [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) | si carica [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) | si carica [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) |
-| GitHub Actions con Claude Code | si carica (a) [6](https://code.claude.com/docs/en/github-actions) [1](https://claude.com/docs/plugins/platform-support) | si carica (a) [6](https://code.claude.com/docs/en/github-actions) [1](https://claude.com/docs/plugins/platform-support) | non documentato [6](https://code.claude.com/docs/en/github-actions) |
-| Agent SDK | si carica [7](https://code.claude.com/docs/en/agent-sdk/plugins) | si carica (n) [7](https://code.claude.com/docs/en/agent-sdk/plugins) | non documentato [7](https://code.claude.com/docs/en/agent-sdk/plugins) |
-| Claude Desktop con un fornitore di modelli terzo | non documentato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) | non documentato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) | non documentato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) |
-| App desktop, sessione SSH | non documentato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) [2](https://code.claude.com/docs/en/desktop) | non documentato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) [2](https://code.claude.com/docs/en/desktop) | non documentato (d) [8](https://claude.com/docs/third-party/claude-desktop/hooks) [2](https://code.claude.com/docs/en/desktop) |
-| Cowork e il pannello laterale di Chrome | limitato (o) [1](https://claude.com/docs/plugins/platform-support) | rifiutato [1](https://claude.com/docs/plugins/platform-support) | ignorato [1](https://claude.com/docs/plugins/platform-support) |
-| Esperienza Claude unificata | limitato (p)(n) [1](https://claude.com/docs/plugins/platform-support) [23](https://claude.com/docs/cowork/surfaces) | rifiutato (n) [1](https://claude.com/docs/plugins/platform-support) | ignorato (n) [1](https://claude.com/docs/plugins/platform-support) |
-| Sessione cloud di Claude Code e attività pianificate | non documentato [12](https://code.claude.com/docs/en/cloud-environments) [11](https://code.claude.com/docs/en/plugins/loading) | rifiutato (q)(n) [10](https://code.claude.com/docs/en/plugins/install) [1](https://claude.com/docs/plugins/platform-support) | non documentato [12](https://code.claude.com/docs/en/cloud-environments) [11](https://code.claude.com/docs/en/plugins/loading) |
-| Projects, thread nel cloud | non documentato [13](https://code.claude.com/docs/en/claude-projects) | rifiutato (q)(n) [10](https://code.claude.com/docs/en/plugins/install) [1](https://claude.com/docs/plugins/platform-support) | non documentato [13](https://code.claude.com/docs/en/claude-projects) |
+| Remote Control, da telefono o browser | si carica (a) [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) | si carica (a) [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) | si carica (a) [1](https://claude.com/docs/plugins/platform-support) [5](https://code.claude.com/docs/en/remote-control) |
+| GitHub Actions con Claude Code | si carica (b) [6](https://code.claude.com/docs/en/github-actions) [1](https://claude.com/docs/plugins/platform-support) | si carica (b) [6](https://code.claude.com/docs/en/github-actions) [1](https://claude.com/docs/plugins/platform-support) | non documentato [6](https://code.claude.com/docs/en/github-actions) |
+| Agent SDK | si carica [7](https://code.claude.com/docs/en/agent-sdk/plugins) | si carica (a) [7](https://code.claude.com/docs/en/agent-sdk/plugins) | non documentato [7](https://code.claude.com/docs/en/agent-sdk/plugins) |
+| Claude Desktop con un fornitore di modelli terzo | non documentato (o) [8](https://claude.com/docs/third-party/claude-desktop/hooks) | non documentato (o) [8](https://claude.com/docs/third-party/claude-desktop/hooks) | non documentato (o) [8](https://claude.com/docs/third-party/claude-desktop/hooks) |
+| App desktop, sessione SSH | non documentato [9](https://code.claude.com/docs/en/desktop-ssh) | non documentato [9](https://code.claude.com/docs/en/desktop-ssh) | non documentato [9](https://code.claude.com/docs/en/desktop-ssh) |
+| Cowork e il pannello laterale di Chrome | limitato (p) [1](https://claude.com/docs/plugins/platform-support) | rifiutato [1](https://claude.com/docs/plugins/platform-support) | ignorato [1](https://claude.com/docs/plugins/platform-support) |
+| Esperienza Claude unificata | limitato (q)(a) [1](https://claude.com/docs/plugins/platform-support) [24](https://claude.com/docs/cowork/surfaces) | rifiutato (a) [1](https://claude.com/docs/plugins/platform-support) | ignorato (a) [1](https://claude.com/docs/plugins/platform-support) |
+| Sessione cloud di Claude Code e attività pianificate | non documentato [13](https://code.claude.com/docs/en/cloud-environments) [12](https://code.claude.com/docs/en/plugins/loading) | rifiutato (r)(a) [11](https://code.claude.com/docs/en/plugins/install) [1](https://claude.com/docs/plugins/platform-support) | non documentato [13](https://code.claude.com/docs/en/cloud-environments) [12](https://code.claude.com/docs/en/plugins/loading) |
+| Projects, thread nel cloud | non documentato [14](https://code.claude.com/docs/en/claude-projects) | rifiutato (r)(a) [11](https://code.claude.com/docs/en/plugins/install) [1](https://claude.com/docs/plugins/platform-support) | non documentato [14](https://code.claude.com/docs/en/claude-projects) |
 | Chat di Claude, classica | ignorato [1](https://claude.com/docs/plugins/platform-support) | rifiutato [1](https://claude.com/docs/plugins/platform-support) | ignorato [1](https://claude.com/docs/plugins/platform-support) |
-| Claude Tag in Slack | non documentato [15](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [14](https://claude.com/docs/claude-tag/admins/add-connections) | non documentato [15](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [14](https://claude.com/docs/claude-tag/admins/add-connections) | non documentato [15](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [14](https://claude.com/docs/claude-tag/admins/add-connections) |
-| Componenti di Claude per Microsoft 365 | non documentato [16](https://claude.com/docs/office-agents/connectors-and-skills) | non documentato [16](https://claude.com/docs/office-agents/connectors-and-skills) | non documentato [16](https://claude.com/docs/office-agents/connectors-and-skills) |
-| Componente di Claude per Google Workspace | non documentato [17](https://support.claude.com/en/articles/16951679) | non documentato [17](https://support.claude.com/en/articles/16951679) | non documentato [17](https://support.claude.com/en/articles/16951679) |
-| Claude Docs, Sheets, Slides e Design | non documentato [18](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) | non documentato [18](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) | non documentato [18](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) |
-| Messages API e Managed Agents | non documentato (r)(d) [20](https://platform.claude.com/docs/en/managed-agents/skills) | non documentato [19](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [20](https://platform.claude.com/docs/en/managed-agents/skills) | non documentato [19](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [20](https://platform.claude.com/docs/en/managed-agents/skills) |
-| Claude Duet | non documentato [21](https://support.claude.com/en/articles/17631495) | non documentato [21](https://support.claude.com/en/articles/17631495) | non documentato [21](https://support.claude.com/en/articles/17631495) |
-| Code Review | non documentato [22](https://code.claude.com/docs/en/code-review) | non documentato [22](https://code.claude.com/docs/en/code-review) | non documentato [22](https://code.claude.com/docs/en/code-review) |
-| App desktop, sessione WSL | rifiutato (m) [2](https://code.claude.com/docs/en/desktop) | rifiutato (m) [2](https://code.claude.com/docs/en/desktop) | rifiutato (m) [2](https://code.claude.com/docs/en/desktop) |
+| Claude Tag in Slack | non documentato [16](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [15](https://claude.com/docs/claude-tag/admins/add-connections) | non documentato [16](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [15](https://claude.com/docs/claude-tag/admins/add-connections) | non documentato [16](https://claude.com/docs/claude-tag/concepts/for-claude-code-users) [15](https://claude.com/docs/claude-tag/admins/add-connections) |
+| Componenti di Claude per Microsoft 365 | non documentato [17](https://claude.com/docs/office-agents/connectors-and-skills) | non documentato [17](https://claude.com/docs/office-agents/connectors-and-skills) | non documentato [17](https://claude.com/docs/office-agents/connectors-and-skills) |
+| Componente di Claude per Google Workspace | non documentato [18](https://support.claude.com/en/articles/16951679) | non documentato [18](https://support.claude.com/en/articles/16951679) | non documentato [18](https://support.claude.com/en/articles/16951679) |
+| Claude Docs, Sheets, Slides e Design | non documentato [19](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) | non documentato [19](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) | non documentato [19](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) |
+| Messages API e Managed Agents | non documentato (s)(o) [21](https://platform.claude.com/docs/en/managed-agents/skills) | non documentato [20](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [21](https://platform.claude.com/docs/en/managed-agents/skills) | non documentato [20](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) [21](https://platform.claude.com/docs/en/managed-agents/skills) |
+| Claude Duet | non documentato [22](https://support.claude.com/en/articles/17631495) | non documentato [22](https://support.claude.com/en/articles/17631495) | non documentato [22](https://support.claude.com/en/articles/17631495) |
+| Code Review | non documentato [23](https://code.claude.com/docs/en/code-review) | non documentato [23](https://code.claude.com/docs/en/code-review) | non documentato [23](https://code.claude.com/docs/en/code-review) |
+| App desktop, sessione WSL | rifiutato (n) [2](https://code.claude.com/docs/en/desktop) | rifiutato (n) [2](https://code.claude.com/docs/en/desktop) | rifiutato (n) [2](https://code.claude.com/docs/en/desktop) |
 
 ## Note
 
-- (a) L'azione esegue Claude Code sul runner; la sua pagina nomina gli input per i plugin, non ogni componente.
-- (b) Dipende da dove arriva il plugin; vedi la pagina.
-- (c) Con condizioni sulla versione dell'applicazione e su come viene distribuito il plugin.
-- (d) Non controllato: non è stata letta una pagina che risponda. Non significa che la pagina taccia.
-- (e) Gli hook dei plugin girano sull'host remoto, "within limits".
-- (f) Dai plugin attivati per il tuo account claude.ai.
-- (g) Skill di un plugin aggiunto da un amministratore.
-- (h) Skill attivate nelle impostazioni di Claude, o fornite da un amministratore. Skill dentro un plugin: non documentato.
-- (i) Skill secondo quanto consente l'amministratore. Skill dentro un plugin: non documentato.
-- (j) Docs può attingere alle tue skill; gli altri non sono stati controllati.
-- (k) Skill personalizzate caricate una per una, non come plugin.
-- (l) La pagina dice che Claude Duet "supports plugins", senza altri dettagli.
-- (m) La pagina dice: "Plugins aren't available in WSL sessions."
-- (n) Dedotto da un'altra pagina, non dichiarato per questa superficie.
-- (o) Solo quando la sessione gira sul tuo computer.
-- (p) Le attività girano nel cloud, quindi non ci si aspetta che raggiungano un server sul tuo computer.
-- (q) Queste sessioni prendono i plugin dal tuo account claude.ai, e chat e Cowork non possono installare un plugin con `bin/`.
-- (r) I Managed Agents accettano server remoti.
+- (a) Dedotto da un'altra pagina, non dichiarato per questa superficie.
+- (b) L'azione esegue Claude Code sul runner; la sua pagina nomina gli input per i plugin, non ogni componente.
+- (c) Dipende da dove arriva il plugin; vedi la pagina.
+- (d) Con condizioni sulla versione dell'applicazione e su come viene distribuito il plugin.
+- (e) L'applicazione desktop copia sulla macchina remota la maggior parte dei plugin attivi; la sessione elenca quelli esclusi.
+- (f) Gli hook dei plugin girano sull'host remoto, "within limits".
+- (g) Dai plugin attivati per il tuo account claude.ai.
+- (h) Skill di un plugin aggiunto da un amministratore.
+- (i) Skill attivate nelle impostazioni di Claude, o fornite da un amministratore. Skill dentro un plugin: non documentato.
+- (j) Skill secondo quanto consente l'amministratore. Skill dentro un plugin: non documentato.
+- (k) Docs può attingere alle tue skill; gli altri non sono stati controllati.
+- (l) Skill personalizzate caricate una per una, non come plugin.
+- (m) La pagina dice che Claude Duet "supports plugins", senza altri dettagli.
+- (n) La pagina dice: "Plugins aren't available in WSL sessions."
+- (o) Non controllato: non è stata letta una pagina che risponda. Non significa che la pagina taccia.
+- (p) Solo quando la sessione gira sul tuo computer.
+- (q) Le attività girano nel cloud, quindi non ci si aspetta che raggiungano un server sul tuo computer.
+- (r) Queste sessioni prendono i plugin dal tuo account claude.ai, e chat e Cowork non possono installare un plugin con `bin/`.
+- (s) I Managed Agents accettano server remoti.
 
 ## Fonti
 
@@ -128,18 +129,19 @@ Una lettura più vecchia di 90 giorni viene segnalata da `scripts/surface-check.
 6. <https://code.claude.com/docs/en/github-actions> — letto il 2026-12-24
 7. <https://code.claude.com/docs/en/agent-sdk/plugins> — letto il 2026-12-24
 8. <https://claude.com/docs/third-party/claude-desktop/hooks> — letto il 2026-12-24
-9. <https://support.claude.com/en/articles/12012173> — letto il 2026-12-24
-10. <https://code.claude.com/docs/en/plugins/install> — letto il 2026-12-24
-11. <https://code.claude.com/docs/en/plugins/loading> — letto il 2026-12-24
-12. <https://code.claude.com/docs/en/cloud-environments> — letto il 2026-12-24
-13. <https://code.claude.com/docs/en/claude-projects> — letto il 2026-12-24
-14. <https://claude.com/docs/claude-tag/admins/add-connections> — letto il 2026-12-24
-15. <https://claude.com/docs/claude-tag/concepts/for-claude-code-users> — letto il 2026-12-24
-16. <https://claude.com/docs/office-agents/connectors-and-skills> — letto il 2026-12-24
-17. <https://support.claude.com/en/articles/16951679> — letto il 2026-12-24
-18. <https://support.claude.com/en/articles/16923645-get-started-with-claude-docs> — letto il 2026-12-24
-19. <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> — letto il 2026-12-24
-20. <https://platform.claude.com/docs/en/managed-agents/skills> — letto il 2026-12-24
-21. <https://support.claude.com/en/articles/17631495> — letto il 2026-12-24
-22. <https://code.claude.com/docs/en/code-review> — letto il 2026-12-24
-23. <https://claude.com/docs/cowork/surfaces> — letto il 2026-12-24
+9. <https://code.claude.com/docs/en/desktop-ssh> — letto il 2026-12-24
+10. <https://support.claude.com/en/articles/12012173> — letto il 2026-12-24
+11. <https://code.claude.com/docs/en/plugins/install> — letto il 2026-12-24
+12. <https://code.claude.com/docs/en/plugins/loading> — letto il 2026-12-24
+13. <https://code.claude.com/docs/en/cloud-environments> — letto il 2026-12-24
+14. <https://code.claude.com/docs/en/claude-projects> — letto il 2026-12-24
+15. <https://claude.com/docs/claude-tag/admins/add-connections> — letto il 2026-12-24
+16. <https://claude.com/docs/claude-tag/concepts/for-claude-code-users> — letto il 2026-12-24
+17. <https://claude.com/docs/office-agents/connectors-and-skills> — letto il 2026-12-24
+18. <https://support.claude.com/en/articles/16951679> — letto il 2026-12-24
+19. <https://support.claude.com/en/articles/16923645-get-started-with-claude-docs> — letto il 2026-12-24
+20. <https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview> — letto il 2026-12-24
+21. <https://platform.claude.com/docs/en/managed-agents/skills> — letto il 2026-12-24
+22. <https://support.claude.com/en/articles/17631495> — letto il 2026-12-24
+23. <https://code.claude.com/docs/en/code-review> — letto il 2026-12-24
+24. <https://claude.com/docs/cowork/surfaces> — letto il 2026-12-24

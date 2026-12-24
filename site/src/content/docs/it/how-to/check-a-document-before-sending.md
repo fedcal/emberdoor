@@ -10,8 +10,8 @@ Usa questa pagina prima che un file Word, Excel o PowerPoint lasci il tuo comput
 file ed elenca ciò che il destinatario troverebbe e che forse non volevi inviare. Non modifica il file,
 non avvia altri programmi e non apre connessioni.
 
-È stato provato su file generati dai suoi stessi test e su un file Word scritto dal programma `textutil`
-di macOS. Non è ancora stato provato su file salvati da Microsoft Word, Excel o PowerPoint.
+È provato soltanto su file generati. Non è ancora stato provato su file salvati da Microsoft Word, Excel
+o PowerPoint.
 
 Prerequisiti: il plugin `foundry-core` e Node.js 22 o successivo.
 

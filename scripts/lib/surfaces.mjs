@@ -1,5 +1,5 @@
 /**
- * The table of where Foundry works (ROADMAP M167): read and validate scripts/data/surfaces.json and
+ * The table of where Foundry works (SUITE-1): read and validate scripts/data/surfaces.json and
  * check one plugin folder against it. Node standard library only, no network.
  *
  * A state is what a vendor page says about a component on a surface, never what Foundry measured;

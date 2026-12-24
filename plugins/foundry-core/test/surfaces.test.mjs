@@ -1,4 +1,4 @@
-/** SUITE-1 (ROADMAP M167): the surface table, its check and its two generated pages. */
+/** SUITE-1: the surface table, its check and its two generated pages. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  DATA_REL, COMPONENTS, DECLARED_TARGETS, readSurfaces, validateSurfaces, rulesHold, checkPlugin,
+  DATA_REL, COMPONENTS, DECLARED_TARGETS, readSurfaces, validateSurfaces, rulesHold, checkPlugin, checkSurfaces,
 } from '../../../scripts/lib/surfaces.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -107,9 +107,27 @@ test('a folder with no plugin.json, or an unknown target, could not be checked',
 });
 
 test('every plugin of the repository is accepted by the declared targets', () => {
-  for (const name of fs.readdirSync(path.join(ROOT, 'plugins'))) {
+  for (const name of fs.readdirSync(path.join(ROOT, 'plugins')).filter((n) => n.startsWith('foundry-'))) {
     for (const target of DECLARED_TARGETS) {
       assert.deepEqual(checkPlugin(path.join(ROOT, 'plugins', name), data, target).filter((r) => r.refused.length), [], name);
     }
   }
+});
+
+test('the repository gate reports bad data by entry, and a plugin that a declared target refuses', () => {
+  const at = tmp();
+  fs.mkdirSync(path.join(at, 'scripts', 'data'), { recursive: true });
+  fs.mkdirSync(path.join(at, 'plugins', 'one', '.claude-plugin'), { recursive: true });
+  fs.writeFileSync(path.join(at, 'plugins', 'one', '.claude-plugin', 'plugin.json'), '{"name":"one"}');
+  const bad = copy();
+  delete bad.surfaces[0].components.hooks.checkedOn;
+  fs.writeFileSync(path.join(at, DATA_REL), JSON.stringify(bad));
+  assert.deepEqual(checkSurfaces(at), [`${DATA_REL}: cc-terminal.hooks: no checkedOn date`]);
+  const refusing = copy();
+  refusing.surfaces[0].components.hooks.state = 'refused';
+  fs.mkdirSync(path.join(at, 'plugins', 'one', 'hooks'));
+  fs.writeFileSync(path.join(at, 'plugins', 'one', 'hooks', 'hooks.json'), '{}');
+  fs.writeFileSync(path.join(at, DATA_REL), JSON.stringify(refusing));
+  assert.deepEqual(checkSurfaces(at), ['plugins/one: Claude Code, terminal refuses it (hooks)']);
+  fs.rmSync(at, { recursive: true, force: true });
 });

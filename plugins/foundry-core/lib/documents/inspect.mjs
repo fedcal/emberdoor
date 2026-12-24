@@ -1,5 +1,5 @@
 /**
- * DOC-1 (ROADMAP M168): what an office file would show a recipient that its author may not have
+ * DOC-1: what an office file would show a recipient that its author may not have
  * meant to send. A heuristic check: finding nothing is never a pass.
  *
  *   inspectDocument(bytes, options)  { ok, value: { kind, findings, allowed, embedded } } or

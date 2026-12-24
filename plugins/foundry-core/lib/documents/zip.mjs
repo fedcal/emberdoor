@@ -120,12 +120,13 @@ function locate(buf, entry, directoryStart) {
 }
 
 function inflate(buf, entry, span, max) {
+  if (entry.size > max) return cnm('too-large', `a part is larger than ${max} bytes`);
   const packed = buf.subarray(span.start, span.stop);
   let bytes = packed;
   if (entry.method === 8) {
     try {
       // One byte past the declared size is enough to see that the entry lies about it.
-      bytes = zlib.inflateRawSync(packed, { maxOutputLength: Math.min(max, entry.size) + 1 });
+      bytes = zlib.inflateRawSync(packed, { maxOutputLength: entry.size + 1 });
     } catch (error) {
       return error.code === 'ERR_BUFFER_TOO_LARGE'
         ? cnm('grows-past-limit', 'a part grows beyond its declared size or the limit when opened')
@@ -133,7 +134,6 @@ function inflate(buf, entry, span, max) {
     }
   }
   if (bytes.length !== entry.size) return cnm('grows-past-limit', 'a part does not have its declared size when opened');
-  if (bytes.length > max) return cnm('too-large', `a part is larger than ${max} bytes`);
   if (crc32(bytes) !== entry.crc) return cnm('broken-entry', 'a part has the wrong CRC-32');
   return ok(bytes);
 }

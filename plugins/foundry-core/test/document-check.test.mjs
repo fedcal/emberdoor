@@ -1,14 +1,15 @@
-/** DOC-1 (ROADMAP M168): the check before sending, on files built here. */
+/** DOC-1: the check before sending, on files built here. */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectDocument, CLASSES } from '../lib/documents/inspect.mjs';
 import { isLocalTarget } from '../lib/documents/common.mjs';
+import { MAX_PART_BYTES } from '../lib/documents/tree.mjs';
 import { loadSchema, validate } from '../lib/foundry.mjs';
 import { checkResultProblems } from '../lib/checks.mjs';
 import {
@@ -257,4 +258,12 @@ test('two entries that share their bytes, and too many entries, are refused', ()
   assert.ok(['header-mismatch', 'overlapping-entries'].includes(inspectDocument(bytes).reason));
   assert.equal(inspectDocument(docx(), { limits: { entries: 2 } }).reason, 'too-many-entries');
   assert.equal(inspectDocument(docx(), { limits: { totalBytes: 100 } }).reason, 'too-large');
+});
+
+test('a part above the size the XML reader accepts is could-not-measure', () => {
+  const text = randomBytes(14 * 1024 * 1024).toString('base64');
+  assert.ok(text.length > MAX_PART_BYTES);
+  const r = check(docx({ body: word.p(word.run(text)) }));
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stdout, /could not measure \(too-large\)/);
 });
