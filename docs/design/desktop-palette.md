@@ -40,9 +40,6 @@ The tones are `success`, `danger`, `warning`, `info`, `neutral`, `unmeasured` an
 `env-development`, `env-acceptance` and `env-production`. `CUES` gives each one its mark: a sign for a
 state, and one, two or three filled bars for an environment. The word is always there too.
 
-The roles of `src/ui/colours.mjs` are all here with the same names, so `PALETTE` can take its place in one
-line. `scripts/colours.mjs` and the two files in `desktop/design/` then have no use.
-
 ## What was measured
 
 185 pairs and 28 couples of tones in each theme; each couple is measured four times, for typical vision
