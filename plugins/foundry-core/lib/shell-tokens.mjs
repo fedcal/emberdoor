@@ -276,7 +276,7 @@ export function parse(ws) {
   while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) k += 1;
   const name = commandName(rest[k] || '');
   const args = rest.slice(k + 1);
-  const operands = withoutExclusions(args).filter((a) => !isOption(a) && a !== '--');
+  const operands = args.filter((a) => !isOption(a) && a !== '--');
   return { name, args, operands, found, inputs, words: rest };
 }
 

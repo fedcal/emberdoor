@@ -46,11 +46,10 @@ import {
 } from './config-layers.mjs';
 import {
   QUOTED_GT, SUBST, quoteReadings, withoutArithmetic, tokenize, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, commandName, isOption,
-  parse, optionValues, quotedSubstitutions, GIT_EXCLUDE,
+  parse, optionValues, GIT_EXCLUDE,
 } from './shell-tokens.mjs';
 import { foldName } from './fold-name.mjs';
-import { withoutFindExclusions } from './find-removals.mjs';
-import { findReads, isJsonTool, onlyAsksAbout, onlyPrints, onlyUnstages } from './read-only-commands.mjs';
+import { onlyPrints } from './read-only-commands.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 export const DEST_LAST = new Set(['cp', 'install', 'ln', 'rsync', 'scp', 'ditto', 'copy-item', 'cpi', 'copy', 'cpp']);
@@ -66,7 +65,6 @@ const OUTPUT_OPTION = {
 export const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'php', 'perl',
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 // What runs its arguments, or its input, as a program.
-const EXECUTES = new Set([...INTERPRETERS, 'eval', 'source', '.', 'xargs', 'exec', 'env']);
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
 // The names come from lib/config-layers.mjs: the team and the local configuration, overrides.json
@@ -80,8 +78,6 @@ let ACTIVE = EVERYTHING;
 const SWITCHBOARD_WORD = /config|overrides|approvals/i;
 const MAX_CWD = 1024;
 // Substitutions nested deeper than this inside double quotes are not read: the command is a write.
-const MAX_SUBST_DEPTH = 2;
-const HAS_SUBSTITUTION = /\$\(|`/;
 const MAX_REALPATH = 64;
 
 /* ------------------------------------------------------------------ matching */
@@ -406,7 +402,7 @@ export function writeTargets(seg, state) {
     if (g.sub === 'mv' && g.operands.length) add(g.operands[g.operands.length - 1], g.cwd);
     // `clean` deletes the untracked paths it is given: `git clean -fdx .foundry` (issue #169).
     const dryRun = g.sub === 'clean' && g.rest.some((a) => a === '--dry-run' || /^-[A-Za-z]*n/.test(a));
-    if (['checkout', 'restore', 'rm', 'reset', 'clean'].includes(g.sub) && !dryRun && !onlyUnstages(g)) for (const t of g.operands.filter((o) => !GIT_EXCLUDE.test(o))) add(t, g.cwd);
+    if (['checkout', 'restore', 'rm', 'reset', 'clean'].includes(g.sub) && !dryRun) for (const t of g.operands.filter((o) => !GIT_EXCLUDE.test(o))) add(t, g.cwd);
     // git apply writes the paths inside the patch, below --directory when given.
     if (g.sub === 'apply') {
       // The patch's paths land below the working directory (or --directory): run inside
@@ -430,7 +426,6 @@ function linksSwitchboard(seg, state) {
 function opaqueWrite(seg, state) {
   const { name, args, operands } = seg;
   if (INTERPRETERS.has(name)) {
-    if (isJsonTool(args) || onlyAsksAbout(args)) return false;
     const fromStdin = !operands.length || operands[0] === '-';
     if (fromStdin && state.mentionsSwitchboard) return true;
     if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a)))) return true;
@@ -441,12 +436,7 @@ function opaqueWrite(seg, state) {
     return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(a) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
   }
   if (!state.mentionsSwitchboard) return false;
-  if (name === 'find') {
-    if (findReads(args)) return false;
-    // A pattern that leaves the directory alone is not a use of it; lib/layer-command.mjs asks what the search reaches.
-    const rest = withoutFindExclusions(args);
-    return rest.length === args.length || rest.some(namesSwitchboard);
-  }
+  if (name === 'find') return args.some((a) => /^-(exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls)$/.test(a));
   if (name === 'awk' || name === 'gawk') return args.some((a) => a.includes(QUOTED_GT) || /system\s*\(|^-i$|inplace/.test(a));
   if (name === 'xargs') {
     const inner = args.find((a) => !isOption(a));
@@ -610,34 +600,15 @@ function readingWritesSwitchboard(text, cwd, reading, personal, outer = null) {
     real: new Map(),
     personal,
     governing: outer?.governing ?? [],
-    mentionsPersonal: mentionsPersonalFile || Boolean(outer?.mentionsPersonal),
-    mentionsSwitchboard: mentionsPersonalFile || Boolean(outer?.mentionsSwitchboard) || namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
+    mentionsPersonal: mentionsPersonalFile,
+    mentionsSwitchboard: mentionsPersonalFile || namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
   };
-  // A command substitution inside double quotes is one word to the tokenizer. It used to make
-  // any command that names a configuration file a write (issue #230: `cat "$(echo FILE)"` was
-  // denied). Its body is now read as a command of its own, and the outer command is read with
-  // the substitution as an unknown: a target made of it is still a write, and so is a command
-  // word made of it, or text handed to something that executes it. What cannot be read stays a write.
-  let quoted = null;
-  if (dqSubst && state.mentionsSwitchboard) {
-    const depth = outer?.depth ?? 0;
-    quoted = depth >= MAX_SUBST_DEPTH ? null : quotedSubstitutions(text);
-    if (quoted === null) return true;
-    const inner = { mentionsPersonal: state.mentionsPersonal, mentionsSwitchboard: state.mentionsSwitchboard, depth: depth + 1, governing: state.governing };
-    if (quoted.some((body) => quoteReadings(body).some((r) => readingWritesSwitchboard(body, cwd, r, personal, inner)))) return true;
-  }
+  // A command substitution inside double quotes is one word to the tokenizer, and what it prints can
+  // be an option as well as a name. Beside a configuration file it passes only where the whole text
+  // is proven to do nothing but print (issue #230).
+  if (dqSubst && state.mentionsSwitchboard && !onlyPrints(text)) return true;
   for (const ws of segments) {
     const seg = parse(ws);
-    if (quoted) {
-      // The body ran from the directory the command started in: after a `cd` that is not known.
-      if (CD.has(seg.name) && !(state.onlyPrints ??= onlyPrints(text))) return true;
-      // The command word itself comes from a substitution (`"$(echo tee)" FILE`). A lone `)` is
-      // what the tokenizer leaves of a substitution nested in another one's quotes, not a command.
-      if (/[$`]/.test(seg.name) || (seg.name.length > 1 && seg.name.endsWith(')')) || seg.name.includes(SUBST)) return true;
-      // A write target that is, or holds, a substitution: where it lands cannot be read.
-      if (writeTargets(seg, state).some(([t]) => HAS_SUBSTITUTION.test(String(t)))) return true;
-      if (EXECUTES.has(seg.name) && seg.args.some((a) => HAS_SUBSTITUTION.test(a))) return true;
-    }
     if (removesContainer(seg, state)) return true;
     if (CD.has(seg.name)) { changeDirectory(seg.operands[0], state); changePersonalDir(seg.operands[0], state); }
     if (writeTargets(seg, state).some(([t, c]) => isProtected(t, state, c === undefined ? state.cwd : c))) return true;
