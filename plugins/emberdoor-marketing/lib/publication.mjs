@@ -8,12 +8,14 @@ export function context(report, args) {
   const config = readConfig(report, root);
   const maxAgeDays = Number.isFinite(config.limitMaxAgeDays) ? config.limitMaxAgeDays : DEFAULT_MAX_AGE_DAYS;
   if (!Number.isFinite(config.limitMaxAgeDays)) note(report, `limits older than ${maxAgeDays} days must be read again (a proposed default; set marketing.limitMaxAgeDays)`);
+  const on = args.on ?? today();
+  if (on !== today()) note(report, `this answer is about ${on}, not about today`);
   return {
     report,
     root,
     config,
     maxAgeDays,
-    on: args.on ?? today(),
+    on,
     rows: loadChannels(report, args.channels),
     wording: Array.isArray(config.disclosureWording) && config.disclosureWording.length ? config.disclosureWording : DEFAULT_WORDING,
   };

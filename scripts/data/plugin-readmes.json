@@ -402,7 +402,7 @@
       "text": "Scan the project against the EU, Italian and global-baseline packs, privacy theme only. The engine decides which controls apply from the project profile and returns one `compliance-check.v1` per control with citable repository evidence."
     },
     "limits": [
-      "Every pack shipped here is unverified: `lastReviewed` is `null` and `sources` is empty. The engine says so in every report.",
+      "Every pack shipped here is unverified: `lastReviewed` is `null`, because no qualified person has confirmed it. The notes in `sources` say which parts of the official texts software read, and on which day. The engine says so in every report.",
       "Coverage is uneven. The EU and global baseline packs are the deepest; APAC and LATAM share one pack of 26 controls.",
       "Obligations discharged outside the repository (a signed DPA, a completed DPIA) appear as `undetermined` unless you point the profile at them."
     ],
@@ -624,6 +624,35 @@
       "note": "Inside `alertQueue`: `maxOpenAgeHours`, `maxFalsePositives` and `escalationMaxHours`. Inside `incidents`: `maxTimelineGapMinutes`, `regimes` and, for the SEC, `businessHolidays`. None has a default. Inside `vulnerabilityLists`: `maxKevAgeDays` and `maxEpssAgeDays`, 7 when you write nothing."
     }
   },
+  "emberdoor-infra": {
+    "summary": "emberdoor-infra is a plugin for the servers a project runs on. It keeps a register in which a backup counts only after a restore somebody really tried, and says what is missing on a Linux host from output a person saved on it.",
+    "forWho": [
+      "Somebody says \"we have backups\" and nobody remembers the last restore.",
+      "A server was set up long ago, or by a cloud image, and nobody knows what SSH and the firewall really do.",
+      "You want to change SSH or the firewall of a remote server without locking yourself out."
+    ],
+    "notFor": [
+      "Connecting to a host. It has no way to do it: a person runs the commands and brings back the output.",
+      "Running backups or restores.",
+      "Windows Server, Kubernetes, or environments built with Terraform. `emberdoor-ops:provision-environment` does the last."
+    ],
+    "example": {
+      "skill": "emberdoor-infra:audit-linux-host",
+      "text": "Check the folder a colleague brought back from the web server. Each finding comes with its source, the day it was read, and a fix with the way back in."
+    },
+    "limits": [
+      "The host check was tried on invented output only, never on output of a real host.",
+      "It reads ufw, not nftables rules or a provider's firewall, on Ubuntu and Debian.",
+      "A container port accepted in the register `public-ports` is a decision somebody wrote down, not proof that it is safe.",
+      "A clean backup check says the records are there. It does not say they are true or that the next restore will work."
+    ],
+    "config": {
+      "keys": [
+        "infra.backups"
+      ],
+      "note": "Inside it: `maxRestoreAgeDays`, after how many days a restore must be tried again. It has no default."
+    }
+  },
   "emberdoor-service": {
     "summary": "emberdoor-service is a plugin for service management: what each running service promises, and a readiness review before it is declared in service.",
     "forWho": [
@@ -671,6 +700,32 @@
       "keys": []
       }
     },
+  "emberdoor-standards": {
+    "summary": "emberdoor-standards is a plugin that finds the files still citing a withdrawn edition of a standard, with a list that says when each edition was last read.",
+    "forWho": [
+      "Policies, tenders or contracts name standards, and nobody knows whether the editions are still in force.",
+      "Somebody has to say when an edition or an EU act was last read, and where."
+    ],
+    "notFor": [
+      "Saying that a standard applies, that somebody meets it or that somebody is certified.",
+      "Assessing a project against a standard or a law (`emberdoor-legal`).",
+      "The text of a standard, which is a protected work."
+    ],
+    "example": {
+      "skill": "emberdoor-standards:check-editions",
+      "text": "Search one folder and get each file and line that cites a withdrawn edition, with the edition that replaced it."
+    },
+    "limits": [
+      "It does not see an edition cited without its year, or a standard the list does not hold.",
+      "It reads plain text only: a Word, PDF or image file is named, and the answer is \"could not measure\", unless you accept the images with `--allow images`.",
+      "The list starts from the standards Emberdoor itself cites; it is not complete for any field.",
+      "Nothing reads the publishers' pages on a schedule yet, and there are no role agents."
+    ],
+    "config": {
+      "keys": [],
+      "note": "It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from [ISO Open Data](https://committee.iso.org/open-data.html), licence ODC-By 1.0."
+    }
+  },
   "emberdoor-games": {
     "summary": "emberdoor-games is a plugin that checks a Godot game before anyone says it works: a run judged by what the engine prints, and a source and a licence for every asset.",
     "forWho": [

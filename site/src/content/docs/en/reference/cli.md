@@ -548,7 +548,7 @@ enabled plugin. This is how `compliance-engine` reads packs.
 | Command | What it does |
 |---|---|
 | `emberdoor packs [list] [--json]` | every loaded pack (`kind/id`, format, plugin, control count, parent) and every load problem |
-| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | one resolved pack as JSON: parent data merged, inherited and subdivision controls listed, each control with `allowedStatuses` and, with a profile, its `applicability` |
+| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | one resolved pack as JSON: parent data merged, inherited and subdivision controls listed, each control with `allowedStatuses` and, with a profile, its `applicability`. `in-scope` means that the profile matches; when a duty starts on a later day, `applicability.start` says so, for example `scope only; from 2027-12-02` |
 | `emberdoor packs check <ref> [--control <id>]` | runs the controls' `checks[]` through the check runner and prints `check-result.v1` JSON |
 
 `<ref>` is `kind/id`, or `id` when only one kind has it. `--plugins-dir <dir>` reads a different

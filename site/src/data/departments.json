@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "service", "platforms", "games"]
+      "plugins": ["dev", "quality", "workflow", "ops", "delivery", "ai", "data", "security", "infra", "service", "platforms", "games"]
     },
     {
       "id": "economic",
@@ -43,10 +43,11 @@
         "en": "Establish what is true and what is allowed.",
         "it": "Stabiliscono che cosa è vero e che cosa è consentito."
       },
-      "plugins": ["research", "legal", "assurance", "risk"]
+      "plugins": ["research", "legal", "assurance", "risk", "standards"]
     }
   ],
   "plugins": {
+    "standards": { "en": "Which files still cite a withdrawn edition of a standard, with a dated list to check them against.", "it": "Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli." },
     "sales": {"en": "Checks prices and offers against the floor you set. Incubating: it sets no price.", "it": "Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo."},
     "support": {"en": "Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer.", "it": "Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente."},
     "core": {
@@ -60,6 +61,10 @@
     "security": {
       "en": "Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test.",
       "it": "Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo."
+    },
+    "infra": {
+      "en": "Servers: backups proven by a tried restore, and what is missing on a Linux host.",
+      "it": "Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux."
     },
     "service": {
       "en": "Service management: service definitions and the readiness review.",

@@ -164,8 +164,8 @@ prova o di una fonte si può chiedere solo se è compilata.
 | `kind` | Chiavi | Segnalazione quando |
 |---|---|---|
 | `need` | `when`, `fields` | una riga interessata lascia vuoto uno dei campi |
-| `forbid` | `when` | una riga corrisponde |
-| `due` | `field`, `when` | la data è precedente a oggi |
+| `forbid` | `when`, `permission` | una riga corrisponde |
+| `due` | `field`, `when`, `permission` | la data è precedente a oggi |
 | `age` | `field`, `max`, `unit`, `when` | la riga è più vecchia del limite in `days` o `hours` |
 | `compare` | `field`, `is`, `than`, `when` | il confronto non vale; `<`, `<=`, `>` e `>=` vogliono numeri o date da entrambe le parti |
 | `unique` | `fields`, `when` | due righe hanno gli stessi valori |
@@ -176,7 +176,9 @@ prova o di una fonte si può chiedere solo se è compilata.
 | `files` | `match`, `field` | un file che corrisponde agli schemi di ricerca (glob) non è nominato da nessuna riga; una riga può nominare una cartella. Ogni schema deve trovare qualcosa |
 
 Ogni regola ha un `id`, stampato come motivo, e un `why`, la frase che la persona legge. Un limite è un
-valore oppure `{ "setting": "name" }`; `than` accetta anche `{ "field": "name" }`. Una regola che non potrebbe
+valore oppure `{ "setting": "name" }`; `than` accetta anche `{ "field": "name" }`. `"permission": true`
+dice che la data chiude qualcosa che una persona ha permesso: passato quel giorno, `--on` con un giorno precedente non
+lo riporta in vigore. Una regola che non potrebbe
 mai scattare viene rifiutata quando la descrizione si carica, e `emberdoor register list` dice perché.
 
 ## Limiti

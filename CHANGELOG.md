@@ -70,6 +70,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
   no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
   can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
+- `emberdoor-standards`: finds files that cite a withdrawn edition of a standard, with a dated list of
+  standards and EU acts.
 - **Metric registry** in `emberdoor-business` (first slice of M106): one definition per metric, checked
   as a register, and a value computed from a CSV export or reported as not measured, never 0.
 - **Registers with a check** (`emberdoor register`). A plugin describes a list as data in
@@ -79,7 +81,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   empty, and so is anything it did not read: a file with a strange name, a glob that matches nothing, an
   empty register another one must cover, one id described by two plugins. The first two registers are the
   obligations calendar and `sign-offs`, both in `emberdoor-core`.
-- **Thirteen incubating departments**, each a plugin that is off until you enable it and is not part of the
+- **Fourteen incubating departments**, each a plugin that is off until you enable it and is not part of the
   `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
   no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
   or a web page is asked for.
@@ -91,6 +93,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
     not reachable with evidence, against saved copies of the KEV and EPSS lists; the record of an incident, checked
     for gaps in the timeline, evidence without a fingerprint, broken chains of hands and notification periods
     (GDPR, NIS2, SEC Form 8-K) missed or judged by nobody.
+  - `emberdoor-infra`: a backup register in which only a restore somebody tried counts, and a check that says what
+    is missing on an Ubuntu or Debian host from output a person saved. A container port meant to be public is
+    accepted only by a row with a person, a reason and an end date that has not passed. It connects to no host,
+    and was tried on invented output only.
   - `emberdoor-service`: service definitions and the readiness review.
   - `emberdoor-platforms`: vendor platform profile and customisation register.
   - `emberdoor-people`: what a plan needs, who can show it, what is missing. It never rates a person.
@@ -180,6 +186,19 @@ lockstep: one release number, one tag `vX.Y.Z`.
   the same marketplace and version, and say so when one is not installed (#384).
 - `emberdoor packs list` says why there is no pack, and which plugin to enable or install. It printed
   nothing (#385).
+- **Legal packs: 79 of 147 controls reworded** after software read official texts on 24 December 2026: who is
+  bound, from which day, with which exceptions, in which article. EU 19, Italy 13, global standards 12, United
+  States and Canada 14, United Kingdom, Brazil, India, Japan, Australia and China 21. For 58 controls the mark
+  `unverifiedCitation` is gone; 19 keep it, because at least one text was not opened. No qualified person has
+  confirmed the packs: `lastReviewed` stays `null`. This is not legal advice.
+- **Five of those controls are shown to different projects.** The one on the AgID accessibility guidelines is
+  also shown for web and mobile products on the Italian market, and the one on digital preservation for every
+  project on that market. The two OWASP ASVS controls on input checks and on secrets are shown for web, API and
+  mobile products only, no longer for example for a project that is just a command line tool. The one on Section
+  508, which binds US federal agencies, is shown to public bodies and to suppliers of those agencies on the US
+  market, no longer to every product with public sector users.
+- **A duty that starts later is no longer a gap.** The compliance scan reports it as "applies from" its day, in
+  a section of its own.
 - Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
   `emberdoor.mjs`.
 

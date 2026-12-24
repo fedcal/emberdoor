@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { stateBase } from './state-folders.mjs';
-import { defect, isDay, readJson, unmeasured } from './report.mjs';
+import { defect, isDay, readJson, today, unmeasured } from './report.mjs';
 
 /** The package's own asset-rights.json, else the project's register. */
 export function loadRights(report, { dir, root, named }) {
@@ -22,7 +22,8 @@ export function loadRights(report, { dir, root, named }) {
 
 /**
  * `use` is the channel family the file goes to ("social", "video"). `commercial` is the
- * publication's own declaration.
+ * publication's own declaration. A permission must cover the day of `on` and must not have ended today:
+ * an `on` in the past brings no ended one back.
  */
 export function checkRights(report, where, { rights, ref, file, use, commercial, on }) {
   if (rights.broken) return undefined;
@@ -35,7 +36,7 @@ export function checkRights(report, where, { rights, ref, file, use, commercial,
   for (const expires of [row.expires, row.licence?.expires]) {
     if (expires === undefined || expires === '') continue;
     if (!isDay(expires)) unmeasured(report, at, `expires is not a day: ${expires}`);
-    else if (expires < on) defect(report, at, `expired on ${expires}`);
+    else if (expires < on || expires < today()) defect(report, at, `expired on ${expires}`);
   }
   if (!Array.isArray(row.channels) || !row.channels.includes(use)) defect(report, at, `the permitted channels do not include "${use}"`);
   if (commercial === false) return undefined;

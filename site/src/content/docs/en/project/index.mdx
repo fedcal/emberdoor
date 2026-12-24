@@ -27,12 +27,12 @@ The list comes from the [README](https://github.com/fedcal/emberdoor/blob/main/R
 
 ## What exists today
 
-28 plugins ship, each one a department: 13 are stable and 15 are incubating. The stable ones and `emberdoor-workflow` have role agents. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
+30 plugins ship, each one a department: 13 are stable and 17 are incubating. The stable ones and `emberdoor-workflow` have role agents. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
 
 ```bash
-ls -d plugins/*/.claude-plugin | wc -l # 28
+ls -d plugins/*/.claude-plugin | wc -l # 30
 ls -d plugins/*/agents/* | wc -l  # 82
-ls -d plugins/*/skills/* | wc -l  # 131
+ls -d plugins/*/skills/* | wc -l  # 134
 ```
 
 | Plugin | Department | Agents | Skills |
@@ -53,6 +53,8 @@ ls -d plugins/*/skills/* | wc -l  # 131
 | `emberdoor-business` | Business governance for a company run as an agent fleet | 3 | 7 |
 | `emberdoor-delivery` | Incubating. A check of the way to production on the user's own platforms | 0 | 1 |
 | `emberdoor-security` | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. (incubating) | 0 | 4 |
+| `emberdoor-infra` | Servers: backups proven by a tried restore, and what is missing on a Linux host. (incubating) | 0 | 2 |
+| `emberdoor-standards` | Which files still cite a withdrawn edition of a standard, with a dated list to check them against. (incubating) | 0 | 1 |
 | `emberdoor-service` | Service management: service definitions and the readiness review. (incubating) | 0 | 1 |
 | `emberdoor-platforms` | Vendor platforms: platform profile and customisation register. (incubating) | 0 | 1 |
 | `emberdoor-people` | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. (incubating) | 0 | 1 |

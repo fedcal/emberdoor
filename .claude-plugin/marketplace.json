@@ -5,7 +5,7 @@
     "url": "https://federicocalo.dev"
   },
   "metadata": {
-    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow, and incubating departments (risk, assurance, security, service, platforms, people, accounting, tax, deals, sales, support, marketing, games).",
+    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow, and incubating departments (risk, assurance, security, standards, infra, service, platforms, people, accounting, tax, deals, sales, support, marketing, games).",
     "version": "0.3.5"
   },
   "plugins": [
@@ -320,6 +320,18 @@
       ]
     },
     {
+      "name": "emberdoor-infra",
+      "source": "./plugins/emberdoor-infra",
+      "description": "[incubating] Backups proven by a restore somebody really tried, and a read-only check of a Linux host from saved output.",
+      "category": "infrastructure",
+      "tags": [
+        "backup",
+        "restore-test",
+        "linux",
+        "hardening"
+      ]
+    },
+    {
       "name": "emberdoor-service",
       "source": "./plugins/emberdoor-service",
       "description": "[incubating] Service management: what each running service promises, and a readiness review before it is declared in service.",
@@ -337,6 +349,17 @@
       "tags": [
         "enterprise-platforms",
         "customisations"
+      ]
+    },
+    {
+      "name": "emberdoor-standards",
+      "source": "./plugins/emberdoor-standards",
+      "description": "[incubating] A dated list of standards and EU acts, and a search for files that still cite a withdrawn edition.",
+      "category": "governance",
+      "tags": [
+        "standards",
+        "editions",
+        "register"
       ]
     },
     {

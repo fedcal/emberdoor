@@ -34,7 +34,7 @@ dropping one JSON file into this directory — no agent, skill or code change.
 | `name` | string | human label |
 | `scope` | string | who it applies to **and** what it deliberately excludes |
 | `lastReviewed` | `null` \| `YYYY-MM-DD` | `null` in this repository. Only a human who has verified **every** control in the pack against the official text may set a date. |
-| `sources` | array | Entry points a verifier should start from: `{ "instrument": "...", "url": "...", "checkedOn": "YYYY-MM-DD" }`. `checkedOn` records only that the URL was reachable and is the right entry point — **not** that any control was verified against it. A populated `sources` array with `lastReviewed: null` therefore means "we know where to look, nobody has looked yet", and the engine must keep reporting the pack as unverified. |
+| `sources` | array | Entry points a verifier should start from: `{ "instrument": "...", "url": "...", "checkedOn": "YYYY-MM-DD", "note": "..." }`. `checkedOn` is the day the address was opened. With no `note` it says only that this is the right entry point. A `note` that begins "Read by software for" names the controls and the parts of the text that software compared with them on that day. That is not a confirmation by a qualified person: `lastReviewed` stays `null`, and the engine must keep reporting the pack as unverified. |
 | `verificationRequired` | string | mandatory warning sentence, present in every pack |
 
 `lastReviewed: null` is not decorative. The engine **must** surface it: every report says the packs
@@ -70,7 +70,7 @@ are unverified and every control needs confirmation against the current official
 | `appliesWhen` | yes | predicate, see §3 |
 | `evidenceHints` | yes | at least two, each prefixed `code:` `doc:` `cmd:` `config:` `ask:` |
 | `severity` | yes | `critical` \| `high` \| `medium` \| `low` — *exposure if unaddressed*, not effort |
-| `unverifiedCitation` | no | `true` when the citation (article, clause, deadline, threshold) has **not** been confirmed against the official text. Absent means `false`. |
+| `unverifiedCitation` | no | `true` when at least one text the control cites (article, clause, deadline, threshold) was **not** opened and compared with it. Absent means `false`; a source note that names the control says what was read and when. It never means a legal review. |
 
 ### Accuracy rules for pack authors
 
@@ -101,6 +101,10 @@ Evaluation, in order:
    naming the missing profile fact. It is **never** silently dropped.
 2. If the predicate is decidably false, emit `status: "not-applicable"` with the deciding fact.
 3. Otherwise the control is in scope and gets assessed against evidence.
+
+The predicate knows nothing of dates, and this format has no field for them. Write the start day of a duty in
+`requirement`, as "applies from <day>" and never as "not yet", which becomes false on that day. The engine
+compares it with today and keeps a later duty out of the gaps.
 
 Never collapse "unknown" into "false". That is the single most common way an automated compliance
 tool produces a confident wrong answer.

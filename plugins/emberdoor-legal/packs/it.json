@@ -14,9 +14,147 @@
         "instrument": "Normattiva (consolidated Italian law, including L. 4/2004 and the CAD)",
         "url": "https://www.normattiva.it/",
         "checkedOn": "2026-08-27"
+      },
+      {
+        "instrument": "Garante — guidelines on cookies and other tracking tools, 10 June 2021",
+        "url": "https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876",
+        "note": "Read by software for it-garante-cookie-guidance: par. 6.1, 6.2, 7.1 and 8.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Garante — measure on system administrators, 27 November 2008, as amended on 25 June 2009",
+        "url": "https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/1577499",
+        "note": "Read by software for it-garante-sysadmin-logs: points 4.1 to 4.5 and the operative part.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Garante — decision of 16 January 2025",
+        "url": "https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/10110241",
+        "note": "Read by software for it-garante-sysadmin-logs: the passage that treats the 2008 measure as still valid with the value of a guideline.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "D.Lgs. 101/2018 Art. 22(4) — earlier Garante measures apply as far as compatible with the GDPR",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2018-08-10;101~art22!vig=2026-12-24",
+        "note": "Read by software for it-garante-sysadmin-logs: Art. 22(4), text in force on that day.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Garante — guidance no. 364 of 6 June 2024 on email metadata",
+        "url": "https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/10026277",
+        "note": "Read by software for it-garante-email-metadata: par. 1 and 3.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "L. 300/1970 (Statuto dei lavoratori) Art. 4",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1970-05-20;300~art4!vig=2026-12-24",
+        "note": "Read by software for it-worker-monitoring, it-garante-email-metadata: Art. 4, text in force on that day.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "L. 4/2004 (Legge Stanca)",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2004-01-09;4~art3!vig=2026-12-24",
+        "note": "Read by software for it-stanca-accessibility, it-agid-accessibility-guidelines, it-accessibility-feedback-channel: Art. 3, 3-bis, 3-ter, 3-quater, 3-quinquies and 4, text in force on that day.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "D.Lgs. 82/2022 — accessibility of products and services (European Accessibility Act)",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2022-05-27;82~art25!vig=2026-12-24",
+        "note": "Read by software for it-stanca-accessibility, it-agid-accessibility-guidelines, it-accessibility-feedback-channel: Art. 1, 3, 24(1) and 25, text in force on that day.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "AgID — Linee guida sull'accessibilità degli strumenti informatici, public administrations, 21 December 2022",
+        "url": "https://www.agid.gov.it/sites/agid/files/2024-06/Linee%20Guida%20sull'accessibilit%C3%A0%20degli%20strumenti%20informatici%20-%20PA.pdf",
+        "note": "Read by software for it-agid-accessibility-guidelines: par. 1.5 and 4.1.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "AgID — Linee guida sull'accessibilità degli strumenti informatici, entities of Art. 3(1-bis), 26 April 2022",
+        "url": "https://www.agid.gov.it/sites/agid/files/2024-06/Linee%20guida%20sull%27accessibilit%C3%A0%20degli%20strumenti%20informatici%20-%20Soggetti%20privati.pdf",
+        "note": "Read by software for it-agid-accessibility-guidelines, it-accessibility-feedback-channel: par. 1.5, 4.1 and ch. 6.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "AgID — Linee guida su acquisizione e riuso di software, 9 May 2019",
+        "url": "https://www.agid.gov.it/sites/default/files/repository_files/lg-acquisizione-e-riuso-software-per-pa-docs_pubblicata.pdf",
+        "note": "Read by software for it-agid-software-acquisition-guidelines: par. 1.4, 3.4 and 3.8, with CAD Art. 68 and 69 on Normattiva.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "CAD (D.Lgs. 82/2005) Art. 50-ter — national digital data platform",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art50ter!vig=2026-12-24",
+        "note": "Read by software for it-agid-interoperability: Art. 2 and 50-ter, text in force on that day.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "AgID — Linee guida sull'interoperabilità tecnica (ModI), version 1.2 of 29 November 2023",
+        "url": "https://www.agid.gov.it/sites/agid/files/2024-05/linee_guida_interoperabilit_tecnica_pa.pdf",
+        "note": "Read by software for it-agid-interoperability: par. 1.1, 2.1, 4.2 and ch. 6. The operating documents with the single patterns were not read.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "D.Lgs. 36/2023 (Codice dei contratti pubblici)",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2023-03-31;36~art91!vig=2026-12-24",
+        "note": "Read by software for it-public-procurement-documentation: Art. 13(2), 21(3), 24, 52, 91, 108(4), 115 and 116, text in force on that day. The annexes were not read.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "L. 136/2010 Art. 3 — traceability of payments",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2010-08-13;136~art3!vig=2026-12-24",
+        "note": "Read by software for it-public-procurement-documentation: Art. 3(1), text in force on that day.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "ACN — regulation on digital infrastructure and cloud services for public administrations (decree 21007/24 of 27 June 2024)",
+        "url": "https://www.acn.gov.it/portale/documents/d/guest/regolamentocloud",
+        "note": "Read by software for it-agid-cloud-qualification: Art. 3, 7, 11, 12, 15, 17, 26, 27 and the EU location measure in the annexes. The number and date of the decree are on https://www.acn.gov.it/portale/cloud/regolamento-cloud-per-la-pa.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "D.L. 179/2012 Art. 33-septies",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2012-10-18;179~art33septies!vig=2026-12-24",
+        "note": "Read by software for it-agid-cloud-qualification: Art. 33-septies(1) to (4), text in force on that day.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "D.Lgs. 138/2024 (transposition of NIS2)",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2024-09-04;138~art25!vig=2026-12-24",
+        "note": "Read by software for it-nis2-transposition: Art. 3(14)-(15), 7, 23, 24(1), 25, 31, 32 and 42, text in force on that day.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "ACN — determination 379907/2025, baseline measures and incidents",
+        "url": "https://www.acn.gov.it/portale/documents/d/guest/detacn_obblighi_2511-v3_signed",
+        "note": "Read by software for it-nis2-transposition: Art. 1 to 6. Its annexes with the measures were not read.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "ACN — determination 127434/2026, start dates for entities first listed in 2026",
+        "url": "https://www.acn.gov.it/portale/documents/d/guest/detacn_misuresicurezza-v4_post",
+        "note": "Read by software for it-nis2-transposition: Art. 1 and 2.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "ACN — determination 314287/2026, registration on the platform",
+        "url": "https://www.acn.gov.it/portale/documents/d/guest/detacn_piattaforma_314287-2026_signeddg",
+        "note": "Read by software for it-nis2-transposition: Art. 11(1).",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Implementing Regulation (EU) 2024/2690",
+        "url": "https://publications.europa.eu/resource/celex/32024R2690",
+        "note": "Read by software for it-nis2-transposition: Art. 1. How it combines with ACN's baseline measures was not established.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "AgID — Linee guida sulla formazione, gestione e conservazione dei documenti informatici, May 2021",
+        "url": "https://www.agid.gov.it/sites/agid/files/2024-06/Linee_guida_sul_documento_informatico.pdf",
+        "note": "Read by software for it-digital-preservation: scope, binding nature and the chapter on preservation, with CAD Art. 2, 34(1-bis), 43, 44 and 71 on Normattiva. The annexes were not read.",
+        "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Italian law and Garante guidance move quickly, and AgID guidelines are revised on their own cadence. lastReviewed is null: no citation here has been confirmed against Normattiva, the Gazzetta Ufficiale or the AgID and Garante registers. Controls flagged unverifiedCitation carry a citation not checked at article level. Confirm every control against the current official text and have a qualified Italian lawyer or DPO confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Italian law and Garante guidance move quickly, and AgID guidelines are revised on their own cadence. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the articles or paragraphs listed there in the official text on that entry's checkedOn date; the other controls were not read again. None of this is legal advice. A duty that a control dates later is not due before that date, and its absence is not a gap until then; this does not change the control's other duties. Confirm every control against the current official text and have a qualified Italian lawyer or DPO confirm anything consequential."
   },
   "controls": [
     {
@@ -40,8 +178,8 @@
     {
       "controlId": "it-garante-cookie-guidance",
       "theme": "privacy",
-      "instrument": "Garante per la protezione dei dati personali — guidelines on cookies and other tracking tools",
-      "requirement": "The Garante has issued specific guidance on cookie banners and tracking technologies, addressing among other things the prominence of the refusal option, the treatment of scroll as consent, the reuse of identifiers and the re-presentation of the banner to users who refused.",
+      "instrument": "Garante per la protezione dei dati personali — guidelines on cookies and other tracking tools, 10 June 2021 (docweb 9677876), par. 6 to 8",
+      "requirement": "The Garante's guidelines of 10 June 2021 say that scrolling alone is not consent, that continuing without consent must be as immediate, usable and accessible as consenting, and that a user who has not consented is not asked again except in stated cases, such as when at least six months have passed. The notice states the criteria by which the site classifies its trackers.",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -53,17 +191,17 @@
       },
       "evidenceHints": [
         "cmd: load the site from a clean profile and record every write to terminal equipment before interaction",
-        "code: whether closing the banner without choosing is treated as consent",
-        "code: how often the banner reappears for a user who refused"
+        "code: whether scrolling, or closing the banner without choosing, is treated as consent",
+        "code: when the banner reappears for a user who refused: the guidelines accept it when the conditions of processing change significantly, when the site cannot know the earlier choice, or after at least six months",
+        "doc: the criteria in the notice that tell technical, analytics and profiling trackers apart"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "it-garante-sysadmin-logs",
       "theme": "security",
-      "instrument": "Garante — measure on system administrators (amministratori di sistema)",
-      "requirement": "Organisations must identify and designate system administrators individually, and maintain access logs for their activity with characteristics of completeness, integrity and a defined retention period, verifying their activity periodically.",
+      "instrument": "Garante — measure on system administrators (amministratori di sistema), 27 November 2008, amended 25 June 2009 (docweb 1577499), point 4",
+      "requirement": "A 2008 measure, which the Garante still treats as a guideline as far as it is compatible with the GDPR, expects controllers to designate system administrators individually, keep complete, tamper-proof records of their log-ins for at least six months and review their work at least once a year. Processing for ordinary administrative and accounting purposes is outside it.",
       "appliesWhen": {
         "allOf": [
           "markets.it",
@@ -71,18 +209,18 @@
         ]
       },
       "evidenceHints": [
-        "doc: the list of designated system administrators, with named individuals rather than roles",
-        "config: access logging on production infrastructure, and whether administrators can alter their own logs",
-        "doc: the retention period applied to those logs and the periodic verification record"
+        "doc: the list of designated system administrators, with named individuals and their functions rather than roles or shared accounts",
+        "config: log-in records on production systems and databases, and whether administrators can alter their own logs",
+        "doc: the retention period applied to those records and the yearly review",
+        "ask: is the processing only for ordinary administrative and accounting purposes, which the measure leaves out"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "it-worker-monitoring",
       "theme": "privacy",
       "instrument": "Statuto dei lavoratori (L. 300/1970) Art. 4 — remote monitoring of workers, read with the Codice privacy",
-      "requirement": "Tools from which remote monitoring of workers may derive can be used only for organisational, production, workplace safety or asset protection purposes, subject to union agreement or administrative authorisation, and workers must be adequately informed about how the tools are used and how checks are carried out.",
+      "requirement": "Tools that also allow remote monitoring of workers are used only for organisational, production, workplace safety or asset protection needs, after a collective agreement or, failing that, authorisation by the labour inspectorate (Art. 4(1)); this does not cover the tools workers use to do their job or recorders of access and attendance (Art. 4(2)). In both cases the data may be used for employment purposes only if workers were adequately informed and data protection law is respected (Art. 4(3)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -95,16 +233,16 @@
       "evidenceHints": [
         "code: application and infrastructure logs that reveal individual employee activity",
         "config: endpoint agents, productivity analytics, email metadata retention",
-        "doc: the union agreement or authorisation, and the worker information notice"
+        "ask: for each tool, does a worker need it to do the job, or does it record access or attendance (Art. 4(2))",
+        "doc: the collective agreement or authorisation where Art. 4(1) applies, and the worker information notice in every case"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "it-garante-email-metadata",
       "theme": "privacy",
-      "instrument": "Garante — guidance on the retention of employee email metadata",
-      "requirement": "The Garante has addressed how long metadata generated by corporate email systems may be retained before the retention itself amounts to monitoring of workers. Confirm the current position and any retention period stated in it before configuring mail infrastructure.",
+      "instrument": "Garante — guidance no. 364 of 6 June 2024 on the metadata of employee email (docweb 10026277), par. 3",
+      "requirement": "Non-binding guidance of the Garante says that email logs kept only so that the mail system works are normally retained for a few days and, as an orientation, not beyond 21 days. Longer retention for that purpose needs documented special conditions; generalised longer retention needs the safeguards of Art. 4(1) of Law 300/1970.",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -115,18 +253,17 @@
         ]
       },
       "evidenceHints": [
-        "config: the actual retention configured on the mail platform for logs and metadata",
+        "config: the actual retention configured on the mail platform for logs and metadata; the guidance covers the logs of the mail system, not the content of messages",
         "doc: the documented justification for the retention period chosen",
-        "ask: was the works council or a union representative involved"
+        "ask: if logs are kept longer for everyone, is there a collective agreement or an authorisation"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "it-stanca-accessibility",
       "theme": "accessibility",
-      "instrument": "Legge 9 gennaio 2004, n. 4 (Legge Stanca), as amended",
-      "requirement": "Public bodies and the private entities brought within scope by subsequent amendments must make their websites, mobile applications and, where applicable, other services accessible, and must publish the required accessibility declaration.",
+      "instrument": "Legge 9 gennaio 2004, n. 4 (Legge Stanca) Art. 3, 3-ter, 3-quater and 4; D.Lgs. 82/2022 Art. 25(3)",
+      "requirement": "Public bodies, the other bodies listed in Art. 3(1), and any other entity that serves the public through websites or apps with average turnover above EUR 500 million over three years make their websites and mobile apps accessible, unless the burden is disproportionate (Art. 3-ter), and publish an accessibility declaration (Art. 3-quater). Since 28 June 2025 the technical rules, the declaration and the contract clauses of that law do not apply to providers of services covered by Legislative Decree 82/2022, which has its own requirements (its Art. 25(3)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -139,41 +276,44 @@
         ]
       },
       "evidenceHints": [
-        "doc: whether the organisation falls in scope as a public body or as a covered private entity",
-        "doc: the published accessibility declaration and its date",
+        "ask: does the organisation fall in scope as a public body, as a body listed in Art. 3(1) (for example a private concessionaire of public services, a contractor for IT services or a recipient of public funds for the service), or by turnover (Art. 3(1-bis))",
+        "ask: is the service one of those in Art. 1(3) of Legislative Decree 82/2022, such as e-commerce, consumer banking or electronic communications",
+        "doc: the published accessibility declaration and its date, with the reasons for any disproportionate burden",
+        "doc: contracts to build or change a website or app that require accessibility (Art. 4(2))",
         "cmd: an audit against the technical requirements referenced by the AgID guidelines"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "it-agid-accessibility-guidelines",
       "theme": "accessibility",
-      "instrument": "AgID — Linee guida sull'accessibilità degli strumenti informatici",
-      "requirement": "Accessibility is assessed against the technical requirements set by the AgID guidelines, which reference EN 301 549, and the accessibility declaration must be produced through the procedure and template that AgID prescribes, including a self-assessment and a review cadence.",
+      "instrument": "AgID — Linee guida sull'accessibilità degli strumenti informatici: public administrations, 21 December 2022; entities of L. 4/2004 Art. 3(1-bis), 26 April 2022",
+      "requirement": "Accessibility is assessed against EN 301 549 as the AgID guidelines reference it. A covered body bases its declaration on its own or a third party's assessment, writes it on AgID's model and reviews it by 23 September each year; public bodies do so only through AgID's platform. Since 28 June 2025 this does not apply to providers of services covered by Legislative Decree 82/2022 (its Art. 25(3)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
         ],
         "anyOf": [
+          "product.web-ui",
+          "product.mobile-app",
           "org.public-body",
           "org.sells-to-eu-public-sector",
           "users.public-sector"
         ]
       },
       "evidenceHints": [
-        "doc: the declaration produced through the AgID form rather than a hand-written page",
-        "doc: the self-assessment questionnaire, where required",
-        "doc: the date of the last review — declarations go stale annually"
+        "ask: is the organisation bound by Law 4/2004 at all (see it-stanca-accessibility)",
+        "doc: the declaration on AgID's model rather than a hand-written page: the guidelines accept no other model",
+        "doc: the assessment behind it, the body's own or a third party's",
+        "doc: the date of the last review, due by 23 September each year"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "it-accessibility-feedback-channel",
       "theme": "accessibility",
-      "instrument": "Legge 9 gennaio 2004, n. 4 and AgID guidelines — feedback and enforcement route",
-      "requirement": "A working feedback mechanism must let any person report an accessibility barrier and request the content in an accessible form, and the declaration must state the enforcement route available if the response is unsatisfactory.",
+      "instrument": "Legge 9 gennaio 2004, n. 4 Art. 3-quater(2) and 3-quinquies; D.Lgs. 82/2022 Art. 25(3) — feedback and enforcement route",
+      "requirement": "In a body bound by Law 4/2004, a working feedback mechanism lets anyone report an accessibility fault and ask for information that is not accessible, and the declaration links to it and to the procedure before the digital ombudsman (difensore civico digitale) for an unsatisfactory answer or none within thirty days. Since 28 June 2025 this does not apply to providers of services covered by Legislative Decree 82/2022 (its Art. 25(3)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -184,8 +324,9 @@
         ]
       },
       "evidenceHints": [
+        "ask: is the organisation bound by Law 4/2004 at all (see it-stanca-accessibility)",
         "code: the feedback form or address published in the declaration — test that it delivers",
-        "doc: an internal owner and a response time for accessibility reports",
+        "doc: an internal owner for accessibility reports, and answers within thirty days",
         "doc: a log of reports received and how they were resolved"
       ],
       "severity": "medium"
@@ -237,8 +378,8 @@
     {
       "controlId": "it-agid-software-acquisition-guidelines",
       "theme": "governance",
-      "instrument": "AgID — Linee guida su acquisizione e riuso di software per le pubbliche amministrazioni",
-      "requirement": "The acquisition and reuse of software for public administrations follows the AgID guidelines, which govern the assessment procedure, the publication of source code, the licensing to be applied and the maintenance commitments expected from the publishing administration.",
+      "instrument": "AgID — Linee guida su acquisizione e riuso di software per le pubbliche amministrazioni, 9 May 2019, ch. 2 and 3 (CAD Art. 68, 69)",
+      "requirement": "Public administrations acquire and share software under the AgID guidelines, which govern the comparative assessment, the publication of source code and the open licence; the guidelines bind administrations, not their suppliers. The administration that shares software owes no warranty or support (par. 3.4.3), and does not share it where justified reasons of public order and security, national defence or elections apply (CAD Art. 69(1)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -251,17 +392,17 @@
       },
       "evidenceHints": [
         "doc: publiccode.yml present and valid in the published repository",
-        "doc: the maintenance and support commitment stated for the published software",
-        "doc: a reuse licence compatible with the third-party components actually used"
+        "doc: where the software is under active maintenance, who answers detailed fault reports (par. 3.8.3)",
+        "doc: a reuse licence compatible with the third-party components actually used",
+        "ask: which of these duties the contract passes on to the supplier"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "it-agid-interoperability",
       "theme": "governance",
-      "instrument": "AgID — interoperability guidelines for public administration (ModI) and the national digital data platform",
-      "requirement": "Interfaces exposed by or to public administrations follow the national interoperability model: registered API specifications, prescribed security profiles and the documented interaction patterns, rather than ad hoc integrations.",
+      "instrument": "Codice dell'Amministrazione Digitale (D.Lgs. 82/2005) Art. 50-ter — national digital data platform; AgID guidelines on technical interoperability (ModI), v1.2 of 29 November 2023",
+      "requirement": "Bodies subject to the CAD (its Art. 2(2)) join the national digital data platform and publish their interfaces in its API catalogue, developed under AgID's interoperability guidelines, whose patterns and profiles they should use; private parties follow the guidelines when their systems exchange data or services with a public administration. Interoperability systems already active may stay in use (Art. 50-ter(7)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -273,18 +414,19 @@
         ]
       },
       "evidenceHints": [
-        "code: OpenAPI specifications and whether they follow the required profile and metadata",
-        "config: the authentication and message security profile applied to the API",
-        "doc: registration of the interface in the national catalogue where required"
+        "code: OpenAPI or WSDL descriptions, and the interaction pattern each interface follows",
+        "config: the authentication and message security pattern applied to the interface",
+        "doc: registration of the interface in the catalogue of the platform",
+        "ask: by which date must this body join: the Government sets it under Art. 50-ter(2-bis), and the date was not established here",
+        "ask: do the data concern public order, defence or similar matters, which Art. 50-ter(3) limits"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "it-public-procurement-documentation",
       "theme": "records",
-      "instrument": "Codice dei contratti pubblici (D.Lgs. 36/2023) — documentation duties in public procurement",
-      "requirement": "Supplying software to a public administration carries documentation duties across the contract lifecycle, including technical documentation supporting the award criteria, evidence of the requirements claimed in the tender, and traceability of the contract execution.",
+      "instrument": "Codice dei contratti pubblici (D.Lgs. 36/2023) Art. 52, 91, 108(4), 115 and 116; L. 136/2010 Art. 3",
+      "requirement": "Suppliers in an Italian public tender declare that they meet the participation requirements and attach to the offer the documents the tender asks for (Art. 91); contractors make and receive the payments of the contract through traceable means (Law 136/2010 Art. 3). Checking performance is the contracting authority's task (Art. 115, 116).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -296,18 +438,19 @@
         ]
       },
       "evidenceHints": [
-        "doc: the technical documentation submitted with the tender, and whether the delivered product still matches it",
-        "doc: accessibility, security and privacy claims made in the tender, each traced to evidence",
-        "ask: which claims in the offer would you be unable to prove today"
+        "doc: the documents submitted with the tender, and whether the delivered product still matches them",
+        "doc: accessibility, security and privacy claims made in the tender, each traced to evidence; in IT purchases the authority always weighs cybersecurity (Art. 108(4))",
+        "doc: for direct awards below EUR 40,000, the self-declaration of the requirements (Art. 52)",
+        "doc: the bank account dedicated to public contracts",
+        "ask: is the contract free of charge, and so outside the code (Art. 13(2)); which claims in the offer could you not prove today"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "it-agid-cloud-qualification",
       "theme": "governance",
-      "instrument": "ACN and AgID — qualification of cloud services and classification of public administration data",
-      "requirement": "Public administrations classify their data and services and may use only cloud infrastructure and services qualified under the national scheme for the corresponding class, with consequences for where data may reside and which provider may host it.",
+      "instrument": "ACN — regulation on digital infrastructure and cloud services for public administrations, decree 21007/24 of 27 June 2024; D.L. 179/2012 Art. 33-septies",
+      "requirement": "Public administrations classify their data and digital services as ordinary, critical or strategic, and run them only on infrastructure and cloud services that meet ACN's requirements for that class. Cloud services of private providers are qualified (Art. 17); public ones go through ACN's conformity process (adeguamento, Art. 15). The administration's data stay on infrastructure in the EU, apart from documented exceptions.",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -321,16 +464,16 @@
       "evidenceHints": [
         "config: the actual hosting provider and region of every production component",
         "doc: the data and service classification performed by the administration",
-        "doc: qualification status of the services used under the national scheme"
+        "doc: the entry of each service and infrastructure in ACN's catalogue, and the level it reaches",
+        "doc: for services still on earlier infrastructure, the migration plan: that use was allowed until 30 June 2026 at the latest (Art. 11(10))"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "it-nis2-transposition",
       "theme": "security",
-      "instrument": "Italian transposition of the NIS2 Directive, supervised by ACN",
-      "requirement": "Entities in scope in Italy must register with the national authority, apply the national cybersecurity risk-management measures and follow the national incident notification procedure and deadlines, which are set by the transposing decree rather than by the Directive alone.",
+      "instrument": "D.Lgs. 138/2024 (transposition of the NIS2 Directive) Art. 7, 23, 24, 25 and 31, with ACN determinations 379907/2025 and 127434/2026",
+      "requirement": "Essential and important entities register with ACN and keep their data up to date (Art. 7), apply the cybersecurity measures, and report significant incidents to CSIRT Italia: within 24 hours and 72 hours of becoming aware, with a final report within one month of the 72-hour notification (Art. 25(5)). Entities in sectors 3 and 4 of Annex I that are subject to Regulation (EU) 2022/2554 (Art. 3(14)), and providers that only register domain names, which still keep a consistent level of security (Art. 32(3)), are exempt from these measures and reports, not from registration; the entities in Art. 3(15) are outside the decree. For entities listed in 2025 the reports start nine months and the baseline measures eighteen months after the listing notice. For entities first listed in 2026 the reports start on 1 January 2027 and the baseline measures are due by 31 July 2027. Before its own date a missing report or baseline measure is not a gap; registration does not wait for those dates: it is made or updated between 1 January and 28 February each year (Art. 7(1)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -347,35 +490,32 @@
         ]
       },
       "evidenceHints": [
-        "doc: registration with the national authority, where the entity is in scope",
-        "doc: an incident runbook naming the national reporting portal and the national deadlines",
-        "ask: has anyone determined in writing whether the entity is essential, important or out of scope"
+        "ask: has anyone determined in writing whether the entity is essential, important or out of scope, and in which year ACN first listed it",
+        "doc: registration with ACN in January and February; an entity already listed repeats it only if its data changed (determination 314287/2026, Art. 11)",
+        "doc: an incident runbook naming CSIRT Italia and the deadlines; trust service providers notify within 24 hours (Art. 25(6))",
+        "ask: was the entity identified before 16 October 2024 as an operator of essential services under Legislative Decree 65/2018, or is it a telecom operator with at least 1% of national users or one million users; for the systems behind those essential services, or for its critical network access systems of that same size, it keeps the measures adopted before that date under Decree 65/2018 or the ministerial decree of 12 December 2018, as far as they do not conflict with the law and the NIS decree (determination 379907/2025, Art. 1, 5 and 6)",
+        "doc: approval of the measures and training of the management body (Art. 23)",
+        "ask: is the entity a cloud, DNS, data centre, managed service or similar provider: Implementing Regulation (EU) 2024/2690 then sets technical requirements too"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "it-digital-preservation",
       "theme": "records",
-      "instrument": "AgID — Linee guida sulla formazione, gestione e conservazione dei documenti informatici",
-      "requirement": "Where the system produces documents that must be preserved with legal effect, formation, management and long-term preservation follow the AgID guidelines, including metadata, formats and the role of the preservation service.",
+      "instrument": "AgID — Linee guida sulla formazione, gestione e conservazione dei documenti informatici, May 2021 (CAD Art. 34, 43, 44, 71)",
+      "requirement": "Where a law requires documents to be kept and they are kept in digital form, they are formed, managed and preserved under the AgID guidelines, including metadata and formats, with a person responsible for preservation; an outside preservation service is optional. The guidelines also bind private parties (CAD Art. 2(3)), except in the parts written for public administrations.",
       "appliesWhen": {
         "allOf": [
           "markets.it"
-        ],
-        "anyOf": [
-          "org.public-body",
-          "org.sells-to-eu-public-sector",
-          "users.public-sector"
         ]
       },
       "evidenceHints": [
+        "ask: which documents does a law oblige this organisation to keep; with none, there is nothing to show",
         "code: the formats in which documents are generated and whether they carry the prescribed metadata",
-        "config: integration with a preservation service, if any",
-        "doc: which documents the organisation considers subject to preservation duties"
+        "doc: the person responsible for preservation and the preservation manual",
+        "config: integration with an outside preservation service, if one is used"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     }
   ]
 }
