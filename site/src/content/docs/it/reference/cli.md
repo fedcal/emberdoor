@@ -40,6 +40,8 @@ foundry — Foundry for Claude Code
                                 facts that fall outside the index token budget
   foundry tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
+  foundry tokens --budget       what Foundry itself adds to a session and to a prompt, against the ceilings of
+                                overheadBudget (exit 0 within, 1 over, 2 could-not-measure) [--enabled] [--json]
   foundry usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
   foundry models audit          check every agent's declared model and effort against the model
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
@@ -138,7 +140,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 46 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

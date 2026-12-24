@@ -33,6 +33,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | hook session-end (solo avviso) |
+| `overheadBudget` | `object` | `{"eagerTokens":5000,"recallTokens":150}` | an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers | `foundry tokens --budget` |
 | `scale` | `string` | non impostata (si risolve in `solo`) | a scale id such as "solo", "sme" or "enterprise" | hook connector-gate; `foundry doctor`, `foundry profile --scale` |
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | hook lateral-inject e strike-check |
 | `lateralStrike` | `string` | `"off"` | one of "off", "warn", "block" | hook strike-check |
@@ -231,6 +232,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `secretScan` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
 | `memoryRetrieval` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "memoryRetrieval" must be an object, got null — using the built-in default instead` |
+| `overheadBudget` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "overheadBudget" must be an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers, got null — using the built-in default instead` |
 | `scale` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "scale" must be a scale id such as "solo", "sme" or "enterprise", got null — using the built-in default instead` |
 | `lateral` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateral" must be an object of the form { "enabled": true } or { "enabled": false }, got null — using the built-in default instead` |
 | `lateralStrike` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateralStrike" must be one of "off", "warn", "block", got null — using the built-in default instead` |
