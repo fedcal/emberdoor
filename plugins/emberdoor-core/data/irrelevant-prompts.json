@@ -1,5 +1,5 @@
 {
-  "_comment": "Twenty prompts that no recorded project fact should answer. `emberdoor tokens --budget` sends each one through the same retrieval the UserPromptSubmit hook runs and averages the tokens it would inject. Written and committed on 2026-12-24 before the first measurement, so the set was not chosen to give a good figure. Frozen: test/token-overhead.test.mjs pins the hash. To change the set, add irrelevant-prompts.v2.json and say so beside the figure.",
+  "_comment": "Twenty prompts that no recorded project fact should answer. `foundry tokens --budget` sends each one through the same retrieval the UserPromptSubmit hook runs and averages the tokens it would inject. Written and committed on 2026-12-24 before the first measurement, so the set was not chosen to give a good figure. Frozen: test/token-overhead.test.mjs pins the hash. To change the set, add irrelevant-prompts.v2.json and say so beside the figure.",
   "version": 1,
   "frozen": "2026-12-24",
   "prompts": [

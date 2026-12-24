@@ -10,6 +10,9 @@
  * the same result as merging everything at once.
  */
 
+/** M88: the ceilings of `emberdoor tokens --budget`. 5,000 eager tokens is decision D57; 150 is the pre-registered recall figure. */
+export const OVERHEAD_BUDGET = Object.freeze({ eagerTokens: 5000, recallTokens: 150 });
+
 /** A scale id no scale has: lib/scales.mjs resolves an unknown id to the strictest scale. */
 const CONFLICTING = 'conflicting-scales';
 
@@ -55,6 +58,12 @@ function tokenBudgets(cfgs) {
   return Object.fromEntries(out);
 }
 
+/** The lower ceiling of each figure; a vote that names none keeps the built-in one. */
+function overheadBudget(cfgs) {
+  return Object.fromEntries(Object.entries(OVERHEAD_BUDGET)
+    .map(([k, built]) => [k, Math.min(...cfgs.map((c) => c.overheadBudget?.[k] ?? built))]));
+}
+
 /** The shortest excerpt any vote allows, and an export only when every vote switched it on. */
 function diagnose(cfgs) {
   const limits = cfgs.map((c) => c.diagnose?.maxFieldChars).filter(Number.isInteger);
@@ -81,6 +90,7 @@ export const STRICTEST = Object.freeze({
   verifyOnStop: onSomewhere((c) => c.verifyOnStop),
   memoryRetrieval,
   tokenBudgets,
+  overheadBudget,
   scale,
   lateral: (cfgs) => ({ enabled: cfgs.some((c) => c.lateral?.enabled === true) }),
   lateralStrike: highest('lateralStrike', ['off', 'warn', 'block']),

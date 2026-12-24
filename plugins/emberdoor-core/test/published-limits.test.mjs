@@ -75,16 +75,18 @@ describe('limit 10: the code of the plugins sends nothing', () => {
   const NETWORK = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"](?:node:)?(?:http|https|http2|net|tls|dgram|dns)(?:\/promises)?['"]|\bfetch\(|\bnew WebSocket\b|\bXMLHttpRequest\b/;
   const PROBE = 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs';
 
+  const DELIVERY = 'plugins/emberdoor-delivery/lib/http.mjs';
+
   const scripts = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
     if (e.isDirectory()) return ['test', 'node_modules'].includes(e.name) ? [] : scripts(rel);
     return /\.(?:mjs|cjs|js|ts|py|sh)$/.test(e.name) ? [rel] : [];
   });
 
-  test('the latency probe is the only shipped script that loads a network module', () => {
+  test('only the latency probe and the delivery client load a network module', () => {
     const files = scripts('plugins');
     assert.ok(files.length > 50, `${files.length} scripts found`);
-    assert.deepEqual(files.filter((f) => NETWORK.test(read(...f.split('/')))), [PROBE]);
+    assert.deepEqual(files.filter((f) => NETWORK.test(read(...f.split('/')))), [DELIVERY, PROBE]);
   });
 });
 

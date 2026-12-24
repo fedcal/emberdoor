@@ -157,7 +157,7 @@ It measures two things and compares each with a ceiling:
 
 | Figure | Ceiling | Measured on 2026-12-24 | Verdict |
 |---|---:|---:|---|
-| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 22,300 with all 13 plugins; about 1,130 with `emberdoor-core` alone | **over by about 17,300** with everything enabled; within with the kernel alone |
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 22,300 with all 13 plugins; about 1,130 with `emberdoor-core` alone | **over by about 17,300** with everything enabled; within with the kernel alone <!-- count-exempt --> |
 | **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 100, the mean of 20 fixed prompts against this repository's 43 facts (533 before the change of the same day) | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every

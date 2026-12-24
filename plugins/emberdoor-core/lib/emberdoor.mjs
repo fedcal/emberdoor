@@ -13,6 +13,7 @@ import { validConnectors } from './outward-tools.mjs';
 import { envValue } from './names.mjs';
 import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
 import { strictest } from './strictest.mjs';
+import { OVERHEAD_BUDGET } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
@@ -183,6 +184,8 @@ function isPlainObject(v) {
  * listed — package.json and pyproject.toml also carry those settings, but gating every manifest
  * edit would teach people to click through. `globMatch` has no brace expansion: one form per line.
  */
+export { OVERHEAD_BUDGET };
+
 export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '.github/workflows/**', '**/*.lock', 'package-lock.json', 'db/migrations/**',
   // Emberdoor's own switchboard: an edit here can turn every gate off. Listed for the reader of a new
@@ -199,9 +202,6 @@ export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '**/.nycrc', '**/.nycrc.*', '**/.c8rc', '**/.c8rc.*', '**/.coveragerc', '**/codecov.yml',
   '**/.codecov.yml', '**/jest.config.*', '**/vitest.config.*', '**/karma.conf.*',
 ]);
-
-/** M88: the ceilings of `emberdoor tokens --budget`. 5,000 eager tokens is decision D57; 150 is the pre-registered recall figure. */
-export const OVERHEAD_BUDGET = Object.freeze({ eagerTokens: 5000, recallTokens: 150 });
 
 function configDefaults() {
   return {

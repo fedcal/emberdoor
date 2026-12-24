@@ -19,11 +19,15 @@ import { activeFacts, config, estimateTokens, emberdoorInitialised, OVERHEAD_BUD
 import { eagerSurface } from './eager-surface.mjs';
 import { enabledPluginNames } from './plugins.mjs';
 import { recallText } from './prompt-recall.mjs';
+import { PRODUCT_NAMES } from './names.mjs';
+import { stateName } from './state-folders.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROMPTS_FILE = path.join(CORE, 'data', 'irrelevant-prompts.json');
 const RUNTIME_FILE = path.join(CORE, 'data', 'runtime-support.json');
 const HOOK_TIMEOUT_MS = 30_000;
+// A variable under any name we have had would change what the hook says.
+const OWN_VARIABLE = new RegExp(`^(CLAUDE|${PRODUCT_NAMES.join('|')})_`, 'i');
 const USAGE = 'usage: emberdoor tokens --budget [--enabled] [--json]';
 export const NOT_COUNTED = 'MCP tool names and schemas, and facts, runbooks and CLAUDE.md text of your own project';
 
@@ -42,7 +46,7 @@ export function sessionStartTokens(hook = path.join(CORE, 'hooks', 'session-star
   try {
     fs.mkdirSync(path.join(root, '.git'));
     fs.mkdirSync(path.join(root, '.emberdoor', 'memory', 'facts'), { recursive: true });
-    const inherited = Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR)_/.test(k));
+    const inherited = Object.entries(process.env).filter(([k]) => !OWN_VARIABLE.test(k));
     const r = spawnSync(process.execPath, [hook], {
       cwd: root, encoding: 'utf8', timeout: HOOK_TIMEOUT_MS,
       env: { ...Object.fromEntries(inherited), AI_AGENT: sessionAgent() },
@@ -102,7 +106,7 @@ function headline(name, f) {
   return `${label}~${count(f.tokens)} tokens  (budget ${count(f.budget)})  ${verdict} [${f.basis}]`;
 }
 
-export function renderOverhead(m) {
+export function renderOverhead(m, { stateDir = '.emberdoor' } = {}) {
   const lines = [`Emberdoor's own token overhead, ${m.date}\n`, headline('eager, once per session', m.eager)];
   if (m.eager.tokens !== null) {
     lines.push(
@@ -117,7 +121,7 @@ export function renderOverhead(m) {
       ? `      mean over ${m.recall.prompts} fixed prompts against this project's ${m.recall.facts} facts; ${m.recall.silent} prompts add nothing, the largest adds ~${count(m.recall.max)}`
       : '      this project has no facts yet, so there is nothing to recall: measure again once it has some');
   }
-  lines.push('', `Not counted: ${NOT_COUNTED}.`, 'Estimates use ~4 characters per token. Change the ceilings with `overheadBudget` in .emberdoor/config.json.');
+  lines.push('', `Not counted: ${NOT_COUNTED}.`, `Estimates use ~4 characters per token. Change the ceilings with \`overheadBudget\` in ${stateDir}/config.json.`);
   return lines.join('\n');
 }
 
@@ -126,6 +130,6 @@ export function overheadCommand(args, { root }) {
   const unknown = args.filter((a) => !['--budget', '--enabled', '--json'].includes(a));
   if (unknown.length || !args.includes('--budget')) { console.error(USAGE); return 2; }
   const m = measureOverhead(root, { enabledOnly: args.includes('--enabled') });
-  console.log(args.includes('--json') ? JSON.stringify(m, null, 2) : renderOverhead(m));
+  console.log(args.includes('--json') ? JSON.stringify(m, null, 2) : renderOverhead(m, { stateDir: stateName(root) }));
   return overheadExit(m);
 }

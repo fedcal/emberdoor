@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { config, readConfig, writeFact } from '../lib/emberdoor.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 import { eagerSurface, frontmatterText } from '../lib/eager-surface.mjs';
 import { measureOverhead, overheadExit, sessionStartTokens } from '../lib/token-overhead.mjs';
 import { recallText } from '../lib/prompt-recall.mjs';
@@ -116,6 +117,12 @@ describe('emberdoor tokens --budget', () => {
       assert.deepEqual(r.config.overheadBudget, { eagerTokens: 5000, recallTokens: 150 }, JSON.stringify(bad));
       assert.equal(r.issues.length, 1);
     }
+  });
+
+  test('a project set up under the earlier name is told its own state folder', () => {
+    const root = project({ overheadBudget: { eagerTokens: 1_000_000 } });
+    fs.renameSync(path.join(root, '.emberdoor'), path.join(root, STATE_DIRS[0]));
+    assert.match(run(root, ['--budget']).stdout, new RegExp(`in \\${STATE_DIRS[0]}/config\\.json`));
   });
 
   test('the command counts every plugin whatever this machine enables, prints JSON, and refuses other arguments', () => {

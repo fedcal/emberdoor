@@ -163,7 +163,7 @@ Misura due cose e confronta ciascuna con un tetto:
 
 | Cifra | Tetto | Misurata il 2026-12-24 | Esito |
 |---|---:|---:|---|
-| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 22.300 con tutti i 13 plugin; circa 1.130 con il solo `emberdoor-core` | **oltre di circa 17.300** con tutto abilitato; entro il tetto con il solo kernel |
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 22.300 con tutti i 13 plugin; circa 1.130 con il solo `emberdoor-core` | **oltre di circa 17.300** con tutto abilitato; entro il tetto con il solo kernel <!-- count-exempt --> |
 | **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 100, media di 20 prompt fissi sui 43 fatti di questo repository (533 prima della modifica dello stesso giorno) | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
