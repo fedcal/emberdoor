@@ -92,6 +92,13 @@ describe('discipline gate', () => {
     const r = checkDisciplines({ root: REPO });
     assert.deepEqual(r.errors, []);
   });
+  test('the fallback files are gone and no asset sends a reader to one', () => {
+    const files = list(path.join(REPO, 'plugins')).filter((f) => !f.endsWith('independence.test.mjs'));
+    assert.deepEqual(files.filter((f) => /-fallback\.md$/.test(f)).map(rel), []);
+    const citing = files.filter((f) => /\.(md|mjs|js|json|ya?ml)$/.test(f))
+      .filter((f) => /(?:tdd|brainstorm)-fallback|\bReduced rules?\b|reduced (?:rules?|checklist) (?:is|are) in/.test(fs.readFileSync(f, 'utf8'))).map(rel);
+    assert.deepEqual(citing, []);
+  });
 });
 
 describe('memory', () => {

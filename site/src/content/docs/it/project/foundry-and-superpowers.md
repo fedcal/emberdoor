@@ -58,7 +58,7 @@ Ogni sottosezione dice che cosa la skill fa fare all'agente, quando scatta, che 
 
 **Differenza di meccanismo.** Oggi nessuna. Quando M93 sarà rilasciata, l'approvazione sarà un artefatto che un hook legge, non una riga della chat.
 
-**Senza superpowers oggi.** Tieni la raccolta dei requisiti (`write-requirements`) e, per le flotte di ruoli, il file in quattro passi `plugins/foundry-business/skills/design-role-fleet/references/brainstorm-fallback.md`. Quel file chiede un intento in tre frasi, da tre a cinque non-obiettivi, al massimo cinque domande che cambiano il design e le assunzioni registrate. Perdi il confronto tra approcci, il controllo di chi realizza, il documento di design scritto e l'arresto prima di costruire.
+**Senza superpowers oggi.** Tieni la raccolta dei requisiti (`write-requirements`) e, per le flotte di ruoli, il file in quattro passi `plugins/foundry-business/skills/design-role-fleet/references/settle-intent.md`. Quel file chiede un intento in tre frasi, da tre a cinque non-obiettivi, al massimo cinque domande che cambiano il design e le assunzioni registrate. Perdi il confronto tra approcci, il controllo di chi realizza, il documento di design scritto e l'arresto prima di costruire.
 
 ### writing-plans
 
@@ -76,7 +76,7 @@ Ogni sottosezione dice che cosa la skill fa fare all'agente, quando scatta, che 
 
 **Differenza di meccanismo.** Pianificato: un piano è letto da un parser contro uno schema, mentre superpowers si affida alle intestazioni Markdown e all'autorevisione del modello.
 
-**Senza superpowers oggi.** La sezione "planning and elicitation" di `plugins/foundry-quality/references/tdd-fallback.md` dice di organizzare il lavoro in ondate, ciascuna con un gate che un revisore può eseguire come comando e una soglia numerica, e di mettere per primo il passo più probabile a invalidare il piano. Perdi le interfacce dei task, l'elenco del focus di revisione e l'autorevisione strutturata.
+**Senza superpowers oggi.** Gli agenti di pianificazione di `foundry-quality` dicono di organizzare il lavoro in ondate, ciascuna con un gate che un revisore può eseguire come comando e una soglia numerica, e di mettere per primo il passo meno costoso che potrebbe smentire il piano. Perdi le interfacce dei task, l'elenco del focus di revisione e l'autorevisione strutturata.
 
 ### executing-plans
 
@@ -94,7 +94,7 @@ Ogni sottosezione dice che cosa la skill fa fare all'agente, quando scatta, che 
 
 **Differenza di meccanismo.** Pianificato: il registro è scritto dal codice e riletto da un hook dopo la compattazione. In superpowers lo script esiste, ma è il modello a decidere di invocarlo.
 
-**Senza superpowers oggi.** Perdi il registro, la scansione preliminare dei conflitti, le schede per task e il registro delle decisioni. Il file `plugins/foundry-quality/references/tdd-fallback.md` non ha un equivalente.
+**Senza superpowers oggi.** Perdi il registro, la scansione preliminare dei conflitti, le schede per task e il registro delle decisioni. In Foundry niente li sostituisce ancora.
 
 ### test-driven-development
 
@@ -106,7 +106,7 @@ Ogni sottosezione dice che cosa la skill fa fare all'agente, quando scatta, che 
 
 **Requisiti.** REQ-SP-014 (gate sulle prove di test-first), REQ-SP-032 (controlli sulla qualità dei test).
 
-**In Foundry oggi.** La sezione "Test-first, reduced" di `plugins/foundry-quality/references/tdd-fallback.md`: sei passi dal criterio di accettazione al refactoring, più una checklist. Il playbook `plugins/foundry-core/playbooks/feature-delivery.yaml` nomina un flag `tests_written_before_implementation`; nessun file `.js` o `.mjs` sotto `plugins/` lo legge.
+**In Foundry oggi.** La regola test-first e la sua checklist, scritte in `plugins/foundry-quality/agents/test-strategist.md` e `plugins/foundry-quality/skills/test-plan/SKILL.md`. Il playbook `plugins/foundry-core/playbooks/feature-delivery.yaml` nomina un flag `tests_written_before_implementation`; nessun file `.js` o `.mjs` sotto `plugins/` lo legge.
 
 **Pianificato.** M93 rilascia una skill `test-first` e M94 rilascia il gate. I criteri di uscita di M94 richiedono che, con la disciplina test-first a `gate`, una sessione riprodotta che scrive il sorgente prima di un'esecuzione di test fallita sia negata, che la riproduzione stampi il numero di falsi blocchi e che una correzione di prova il cui test non è mai fallito sia segnalata come "no fail-first proof".
 
@@ -124,7 +124,7 @@ Ogni sottosezione dice che cosa la skill fa fare all'agente, quando scatta, che 
 
 **Requisiti.** REQ-SP-016.
 
-**In Foundry oggi.** La sezione "Debugging without superpowers" di `plugins/foundry-quality/references/tdd-fallback.md`: sette passi (riprodurre, convinzione falsificabile, esperimento più economico, una modifica registrata in un file, bisezione, dimostrare la causa due volte, test di regressione prima della correzione). L'attesa su condizioni è coperta da `plugins/foundry-quality/skills/quarantine-flaky/SKILL.md` e da `plugins/foundry-quality/agents/e2e-engineer.md`.
+**In Foundry oggi.** La regola di analisi delle cause in `plugins/foundry-quality/skills/postmortem/SKILL.md`: riprodurre, scrivere una causa che si possa smentire, fare l'esperimento meno costoso cambiando una cosa alla volta, provare la causa facendo comparire e sparire il guasto, scrivere il test di regressione prima della correzione. L'attesa su condizioni è coperta da `plugins/foundry-quality/skills/quarantine-flaky/SKILL.md` e da `plugins/foundry-quality/agents/e2e-engineer.md`.
 
 **Pianificato.** M93: una skill `debug-root-cause`, un record `debug.v1` e un contatore di correzioni fallite. I criteri di uscita richiedono che, con la disciplina di debug a `gate`, il quarto tentativo dopo tre correzioni fallite sia fermato dall'hook e che esista un record `debug.v1` con almeno un'ipotesi.
 
@@ -166,7 +166,7 @@ Ogni sottosezione dice che cosa la skill fa fare all'agente, quando scatta, che 
 
 **Differenza di meccanismo.** Pianificato: il pacchetto di revisione è costruito dal codice con un intervallo di commit fisso e i rilievi sono record strutturati.
 
-**Senza superpowers oggi.** La tabella in `tdd-fallback.md` nomina le skill di revisione come quelle delegate e il file non contiene una procedura di revisione ridotta. Tieni i revisori di sicurezza. Perdi un passaggio di revisione generale.
+**Senza superpowers oggi.** Tieni i revisori di sicurezza. Perdi un passaggio di revisione generale.
 
 ### receiving-code-review
 
@@ -394,9 +394,9 @@ Nella cache del `superpowers-marketplace` sono presenti in locale due plugin: `s
 
 **`double-shot-latte` (https://github.com/obra/double-shot-latte, scaricato il 2026-12-08).** Versione 1.2.0, MIT. Un hook Stop intercetta il tentativo dell'agente di fermarsi e un'istanza separata di Claude giudica, dal contesto recente, se il lavoro debba proseguire. Richiede Claude Code e `jq`. Verdetto: pianificato. REQ-SP-020 in M93 offre un'esecuzione continua con condizioni di arresto deterministiche invece di una decisione giudicata da un modello.
 
-## Dove Foundry delega oggi
+## Dove Foundry delegava l'8 dicembre 2026
 
-Contato il 2026-12-08 su `plugins/`. M92 deve sostituire ognuna di queste righe, e il suo criterio di uscita è che il conteggio arrivi a 0.
+Contato il 2026-12-08 su `plugins/`, prima che M92 sostituisse queste righe. Il 2026-12-24 il primo comando qui sotto stampa 0, e il validatore fallisce se una riga ritorna. Le tabelle restano come registro di che cosa è stato sostituito.
 
 ```bash
 grep -rn 'superpowers:' plugins | wc -l                       # 211 righe
@@ -410,7 +410,7 @@ Per plugin di Foundry:
 | Plugin | Righe | File | Percorsi rappresentativi |
 |---|---|---|---|
 | `foundry-dev` | 54 | 33 | `plugins/foundry-dev/agents/fastapi-engineer.md`, `plugins/foundry-dev/agents/domain-modeler.md` |
-| `foundry-quality` | 33 | 12 | `plugins/foundry-quality/agents/test-strategist.md`, `plugins/foundry-quality/references/tdd-fallback.md` |
+| `foundry-quality` | 33 | 12 | `plugins/foundry-quality/agents/test-strategist.md` |
 | `foundry-growth` | 26 | 13 | `plugins/foundry-growth/agents/audience-builder.md`, `plugins/foundry-growth/agents/launch-strategist.md` |
 | `foundry-pmo` | 16 | 9 | `plugins/foundry-pmo/agents/risk-manager.md`, `plugins/foundry-pmo/skills/roadmap/SKILL.md` |
 | `foundry-ops` | 14 | 12 | `plugins/foundry-ops/agents/cloud-architect.md`, `plugins/foundry-ops/skills/containerise/SKILL.md` |
@@ -447,7 +447,7 @@ Ogni riga lega un requisito al testo della sezione 4 di `docs/research/parity/su
 |---|---|---|
 | REQ-SP-001 | I testi che governano i contributori dicono che Foundry possiede le proprie discipline, invece di dichiarare una dipendenza. | Pianificato, M92 |
 | REQ-SP-002 | Nessun asset nomina una skill `superpowers:` e il validatore fallisce se lo fa. | Pianificato, M92 |
-| REQ-SP-003 | I due file di ripiego sono cancellati quando esistono le skill proprie, quindi non resta alcun percorso ridotto. | Pianificato, M92 |
+| REQ-SP-003 | I due file di ripiego non ci sono più, quindi non resta alcun percorso ridotto: ogni asset scrive la regola che applica. | Realizzato, M92 |
 | REQ-SP-004 | La valutazione di esito confronta Foundry con e senza se stesso, non Foundry più superpowers. | Pianificato, M84 |
 | REQ-SP-005 | Rifiutato: nessun rilevamento della convivenza (D28). | Non ripreso |
 | REQ-SP-006 | Sito, README e NOTICE descrivono Foundry come autosufficiente. | Pianificato, M92 |
@@ -511,10 +511,10 @@ Questa pagina confronta quindi meccanismi e requisiti, non risultati.
 
 ## Usare Foundry oggi senza superpowers
 
-Foundry rileva superpowers a runtime. Quando è installato, gli asset di qualità gli delegano il lavoro. Quando manca, seguono checklist ridotte e dicono quale percorso hanno preso. Esistono due file di ripiego:
+Foundry non cerca superpowers e non gli delega nulla. Ogni agente e ogni skill scrive nel proprio testo la disciplina che applica, e i due file di ripiego che Foundry conteneva non ci sono più:
 
-- `plugins/foundry-quality/references/tdd-fallback.md`. Contiene una tabella di delega e quattro procedure ridotte: test-first (sei passi e una checklist), debug (sette passi), verifica prima di dichiarare il completamento (sei controlli, con una consegna `partial` quando uno fallisce) e pianificazione e raccolta dei requisiti (domande con esempio concreto, criteri given/when/then, ondate con gate eseguibili). È più sottile delle skill di superpowers e lo dichiara.
-- `plugins/foundry-business/skills/design-role-fleet/references/brainstorm-fallback.md`. Contiene una procedura in quattro passi per fissare l'intento prima di disegnare una flotta di ruoli: tre frasi di intento, da tre a cinque non-obiettivi, al massimo cinque domande che cambiano il design e le assunzioni registrate. Non sostituisce una sessione completa di brainstorming, e il rapporto della skill lo dice.
+- la checklist condivisa di `foundry-quality` è ora scritta, una parte ciascuno, negli agenti e nelle skill che la citavano;
+- i quattro passi per fissare l'intento prima di disegnare una flotta di ruoli restano nell'unica skill che li usa, in `plugins/foundry-business/skills/design-role-fleet/references/settle-intent.md`.
 
 Mantieni memoria, contratti, ogni gate, orchestrazione, isolamento in worktree per gli agenti e ogni verticale. Perdi la profondità dei metodi completi di test-first e debug, l'arresto per l'approvazione del design, i piani per task con interfacce, il registro di esecuzione, i cicli di revisione e la diagnosi di sessione, finché non saranno rilasciate le milestone indicate sopra. Le [FAQ](/foundry/it/project/faq/) rispondono alla stessa domanda in breve.
 

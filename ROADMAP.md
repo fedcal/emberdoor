@@ -6687,8 +6687,11 @@ not edit `AUTHORING.md`, `NOTICE` or `fact-0004`: changing them is this mileston
       `superpowers:test-driven-development`, naming the file and the line **(new rule)**.
 - [x] The allowed-sites list **(new)** is pinned by a test that fails if it grows, and its length is
       printed by `node scripts/validate-assets.mjs`.
-- [ ] `grep -rn 'superpowers:' plugins/` prints nothing, the allowed-sites list is empty, and both
-      fallback files are deleted. **This box waits on M93.**
+- [x] `grep -rn 'superpowers:' plugins/` prints nothing, the allowed-sites list is empty, and both
+      fallback files are deleted. It did not have to wait for M93: `AUTHORING.md` §7 lets an asset state
+      the rule inline, and each asset that cited a fallback file now does (test:
+      `plugins/foundry-core/test/independence.test.mjs`). The four steps for settling a role fleet's
+      intent stay with the one skill that uses them, as `references/settle-intent.md`.
 - [x] **The name rule (D33).** No Foundry asset invokes or requires superpowers:
       `grep -rn -i 'superpowers' plugins/` prints nothing. In `README.md`, `README.it.md`,
       `CONTRIBUTING.md`, `NOTICE`, `evals/` and `site/src/content/docs` the name appears in three

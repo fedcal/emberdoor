@@ -271,8 +271,14 @@ new tests. Adding tests to an untrusted suite is negative value.
 
 Apply Foundry's planning discipline (AUTHORING.md section 7) to shape the wave breakdown
 before serialising, and hand execution of each wave to Foundry's test-first discipline (AUTHORING.md section 7)
-so tests are written failing-first. The reduced checklist is in
-`${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`; say in the summary that it was used.
+so tests are written failing-first. Hold every task you plan to this checklist, and put the
+first two lines in the task's acceptance:
+
+- the test fails when the behaviour is removed, checked by deleting the implementation line;
+- its failure message names the expected and the actual value;
+- its name states the behaviour (`rejects an order below the minimum`), not the method;
+- it has one reason to fail, and asserts a mock call only when the interaction is the requirement;
+- it does not depend on order, wall-clock time or another test's data.
 
 ## Exit criteria (all must hold)
 
@@ -302,4 +308,3 @@ so tests are written failing-first. The reduced checklist is in
 - **No mutation tool for the language** → decline mutation testing, and substitute a manual
   sabotage check: for the three highest-risk functions, propose a deliberate behaviour change
   and confirm a named test fails. Record it as a task, not as a score.
-- **Reduced rules** → use `references/tdd-fallback.md`; state it in the summary.

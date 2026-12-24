@@ -198,8 +198,9 @@ process.exit(missing.length?1:0);
 
 ## Degradation
 
-- **Reduced rules** → use `references/tdd-fallback.md` at the plugin root for the
-  reduced test-first checklist; state in the plan that it was used.
+- **The team does not work test-first** → write the order into each task: one failing test per
+  acceptance criterion, its failure read, then the smallest change that makes it pass, then refactoring
+  in a separate step. A task whose test was never seen failing is not done.
 - **No git history** → churn and fix-commit ranking unavailable; fall back to requirement
   priority and `risk.v1`, and mark the level allocation `confidence: low` in `goal`.
 - **Cannot run the suite** → record runtime as a target with `"measured": false` in the gate.

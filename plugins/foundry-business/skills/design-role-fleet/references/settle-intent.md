@@ -1,8 +1,7 @@
-# Reduced design rule: settling intent before any role shape
+# Settling what the fleet is for, before any role is drawn
 
-This is Foundry's reduced design rule (AUTHORING.md section 7: elicit intent, list options, get
-approval before building). It is a short procedure: four steps that settle the intent before any
-role shape is drawn.
+Four steps, from Foundry's design discipline (AUTHORING.md section 7: elicit intent, list options, get
+approval before building). They come before any role shape.
 
 ## Step 1 — State the intent in three sentences
 
@@ -37,7 +36,7 @@ resolved. It is `UNKNOWN`, and the role it affects is not created until it is an
 
 ## Output
 
-The reduced procedure produces three things, and the report names it as "reduced intent":
+The procedure produces three things, and the report names them:
 
 - the three intent sentences;
 - the non-goals;

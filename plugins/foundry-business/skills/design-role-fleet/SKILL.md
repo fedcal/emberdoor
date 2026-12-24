@@ -57,8 +57,10 @@ A zero from a directory that should exist is `UNKNOWN`, not "no work of that kin
 ## Step 1 — Settle intent
 
 Apply Foundry's design discipline (AUTHORING.md section 7) to settle the functions
-and their boundaries before any role shape is drawn: `references/brainstorm-fallback.md` states
-the reduced intent procedure.
+and their boundaries before any role shape is drawn. `references/settle-intent.md` has the four
+steps: the intent in three sentences, the non-goals, at most five questions that would change the
+roster, and the assumptions left open. Without the third sentence (the outcome a person would miss
+if the fleet stopped) do not go on to Step 2.
 
 ## Step 2 — Inventory the work
 
@@ -186,4 +188,4 @@ the design is not verified.
 - `references/dormancy-contract.md` — the three parts of a dormant role and the trigger rules.
 - `references/write-perimeter-example.md` — a worked plan with perimeters and the overlap check.
 - `references/anti-inflation-test.md` — the artifact-and-command test, with a pass and a fail.
-- `references/brainstorm-fallback.md` — Foundry's reduced design rule for settling intent.
+- `references/settle-intent.md` — how to settle what the fleet is for, before any role is drawn.

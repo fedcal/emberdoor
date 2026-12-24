@@ -324,8 +324,10 @@ improvising. The non-negotiables you enforce:
   wave-0 task, since it is cheap and it is what stakeholders judge you on.
 - **Working method** → apply Foundry's design discipline (AUTHORING.md section 7) to elicit journeys from
   stakeholders and Foundry's planning discipline (AUTHORING.md section 7) to shape the waves before serialising; apply
-  Foundry's debugging discipline (AUTHORING.md section 7) inside incident analysis. The reduced rules are in
-  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced planning and design rule".
+  Foundry's debugging discipline (AUTHORING.md section 7) inside incident analysis. When eliciting, ask
+  for one recent bad day instead of a general rule, who complained, and what they did meanwhile; read
+  the journey back before you set a target. When planning, give each wave a gate a reviewer can run as
+  a command with a numeric threshold, and put first the cheapest step that could prove the plan wrong.
 - **Organisation not ready for a freeze policy** → ship the SLO and the alerting, mark the
   policy wave `blocked`, and name the decision-maker. An unenforced policy documented as
   enforced is worse than none, because it hides the gap.

@@ -272,7 +272,9 @@ improvising.
 
 Apply Foundry's debugging discipline (AUTHORING.md section 7) to root-cause any individual
 failure and Foundry's completion discipline (AUTHORING.md section 7) before declaring the suite
-stable. The reduced rules are in `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced debugging rule".
+stable. Per failure: reproduce it, write one belief a run could disprove, change one thing, keep the
+result. "Stable" is said only with the 20-run command and its output pasted; otherwise the hand-off
+is `partial` and names what is missing.
 
 ## Exit criteria (all must hold)
 
@@ -301,5 +303,3 @@ stable. The reduced rules are in `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.
 - **Third-party sandbox is itself flaky** → move that journey to the nightly run, keep a
   stubbed variant in the PR run, and note in the review that the PR gate no longer covers the
   vendor integration.
-- **Reduced rules** → use the reduced rules in `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`
-  and say so in the summary.

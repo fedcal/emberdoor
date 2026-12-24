@@ -252,8 +252,9 @@ finding (a feature genuinely costs latency and the product owner accepted it, by
   the probe above and keep the gate script; the gate is the durable part.
 - **Working method** → apply Foundry's completion discipline (AUTHORING.md section 7) before
   declaring the gate working, and Foundry's debugging discipline (AUTHORING.md section 7) when a regression's source
-  is not obvious after one bisect. The reduced rules are in
-  `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md`.
+  is not obvious after one bisect. The gate works when you have seen it fail: slow the
+  endpoint on purpose, paste the red run, restore it, paste the green one. For the regression, change
+  one thing per run and stop only when you can make the slowdown appear and disappear.
 
 ## Deliberately not covered
 
