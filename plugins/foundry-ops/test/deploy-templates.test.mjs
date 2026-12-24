@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { existsSync } from 'node:fs';
 import { delimiter, dirname, join, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseYaml } from '../../foundry-core/lib/parse/yaml.mjs';
 
@@ -450,5 +451,55 @@ describe('approval that the plan cannot enforce', () => {
     const silent = prose().filter((f) => /required reviewers|require reviewers|combine with required/i.test(read(f))
       && !/public repositor/i.test(read(f)));
     assert.deepEqual(silent, []);
+  });
+});
+
+/* ---------------------------------------------------------------- one build, several environments */
+
+describe('one build for every environment (#316)', () => {
+  const GUIDE = `${REFS}/runtime-settings.md`;
+  const NODE = `${REFS}/node-angular.yml`;
+
+  function acceptedCheck() {
+    const blocks = [...read(GUIDE).matchAll(/```yaml\n([\s\S]*?)```/g)].map((m) => parse(m[1], GUIDE));
+    const step = blocks.flat().find((s) => s?.id === 'accepted');
+    assert.ok(step?.run, `${GUIDE} shows no step with id "accepted"`);
+    return step;
+  }
+
+  test('the Node build is made once, packed once and identified by its digest', () => {
+    const { jobs } = template(NODE);
+    const all = Object.values(jobs).flatMap((j) => j.steps ?? []);
+    assert.equal(all.filter((s) => /npm run build/.test(s.run ?? '')).length, 1);
+    assert.equal(jobs.build.outputs.digest, '${{ steps.pack.outputs.digest }}');
+    assert.equal(jobs.build.steps.find((s) => /upload-artifact/.test(s.uses ?? '')).with.path, 'app.tar');
+    assert.ok(jobs.sbom.steps.some((s) => /tar -xf app\.tar/.test(s.run ?? '')), 'the SBOM must read what was packed');
+    assert.match(read(NODE), /references\/runtime-settings\.md/);
+  });
+
+  test('the guide reads settings at start and lists what a browser must never get', () => {
+    const text = read(GUIDE);
+    for (const needed of [/config\.json/, /process\.env/, /before the application starts/i, /client secret/i, /connection string/i, /private key/i]) {
+      assert.match(text, needed);
+    }
+  });
+
+  test('production refuses a build that acceptance is not running', shell, () => {
+    const { run: script } = acceptedCheck();
+    const tar = 'the bytes of the build';
+    const digest = `sha256:${createHash('sha256').update(tar).digest('hex')}`;
+    const check = (curl, files = { 'app.tar': tar }) => run(script, { ACCEPTED_URL: 'https://acceptance.example/release.json' }, 'exit 1', { curl }, files);
+    const says = (body) => `printf '%s' '${JSON.stringify(body)}'`;
+
+    const same = check(says({ digest }));
+    assert.equal(same.status, 0, same.log);
+    assert.match(same.summary, new RegExp(digest));
+    for (const [why, result] of [
+      ['another build', check(says({ digest: `sha256:${'0'.repeat(64)}` }))],
+      ['no record', check(says({}))],
+      ['acceptance unreachable', check('exit 22')],
+      ['not JSON', check("echo '<html>'")],
+      ['no artefact', check(says({ digest }), {})],
+    ]) assert.notEqual(result.status, 0, why);
   });
 });

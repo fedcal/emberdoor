@@ -98,7 +98,8 @@ Non-negotiables in everything you write — see `references/pinning-and-oidc.md`
 6. `timeout-minutes` on every job — the default is 6 hours of billed runner time.
 7. Deploy jobs carry `environment: <name>` so protection rules and environment secrets apply
    where the plan has them (next section).
-8. Artefacts flow by **digest**, from one build, to every downstream job.
+8. Artefacts flow by **digest**, from one build, to every downstream job and environment;
+   settings are read at start (`references/runtime-settings.md`), never built in per environment.
 
 ### What the plan allows
 
@@ -204,6 +205,8 @@ The pipeline is production for the development team.
 - `references/java-gradle.yml` — Gradle CI with the build cache and configuration cache notes.
 - `references/container-service.yml` — build, scan, SBOM, provenance, push by digest.
 - `references/reusable-deploy.yml` — `workflow_call` deploy with environment gate and rollback.
+- `references/runtime-settings.md` — one build for several environments: settings read at start,
+  what a browser must never get, and the check that production takes what acceptance runs.
 - `references/pinning-and-oidc.md` — resolving SHAs, OIDC trust policies per cloud, permission
   matrix, script-injection safe patterns.
 

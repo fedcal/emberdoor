@@ -136,6 +136,23 @@ eseguiti su GitHub.**
   protezione. Cancellale dall'ambiente: non è stato verificato se l'API le elenchi ancora, e in tal
   caso il workflow crederebbe che un revisore venga interpellato.
 
+## Una sola build per più ambienti
+
+Il template Node e Angular compila una volta, impacchetta il risultato in `app.tar` e ne registra
+il digest. Il riferimento `runtime-settings.md` di `scaffold-pipeline` mostra il resto:
+
+- Un'applicazione nel browser scarica `/config.json` prima di avviarsi; ogni ambiente serve la
+  propria copia da fuori dell'artefatto. Un server Node legge `process.env` all'avvio ed esce se
+  manca un valore.
+- Mai in un file leggibile dal browser: client secret, chiavi o token che concedono qualcosa,
+  password, stringhe di connessione, chiavi private, nomi di host interni.
+- Dopo che i suoi smoke test sono passati, l'ambiente di accettazione scrive `release.json` con il
+  digest, e un passo del job di produzione rifiuta qualsiasi altra build. Quel passo va aggiunto
+  al tuo job di deploy: il template di deploy non lo include. Dimostra cosa sta eseguendo
+  l'accettazione, non che una persona l'abbia approvato.
+
+Mai eseguito su GitHub.
+
 ## Interazione con gli hook di guardia
 
 `foundry-core` trasforma la scrittura su un percorso protetto in una richiesta di conferma

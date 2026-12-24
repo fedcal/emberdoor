@@ -128,6 +128,22 @@ documentation and checked by tests on the templates. **They have never been run 
   them from the environment: whether the API still lists them was not checked, and if it does the
   workflow would believe a reviewer is asked.
 
+## One build, several environments
+
+The Node and Angular template builds once, packs the result into `app.tar` and records its
+digest. The `runtime-settings.md` reference of `scaffold-pipeline` shows the rest:
+
+- A browser application fetches `/config.json` before it starts; each environment serves its own
+  copy from outside the artefact. A Node server reads `process.env` at startup and exits if a
+  value is missing.
+- Never in a file the browser can read: client secrets, keys or tokens that grant anything,
+  passwords, connection strings, private keys, internal host names.
+- Acceptance writes `release.json` with the digest after its smoke tests pass, and a step in the
+  production job refuses any other build. You add that step to your deploy job: the deploy
+  template does not include it. It shows what acceptance runs, not that a person approved it.
+
+Never run on GitHub.
+
 ## Interaction with the guard hooks
 
 `foundry-core` escalates a write to a protected path to a confirmation prompt (`PreToolUse`,
