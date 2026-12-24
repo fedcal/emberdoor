@@ -46,7 +46,9 @@ finish() {
   exit 1
 }
 
-with_display() { xvfb-run --auto-servernum "$@"; }
+# A display that nobody sees: there the tests show their windows (test/quiet/quiet.cjs). There is no message bus, so
+# Chromium writes lines about `dbus` that mean nothing here; on a person's computer there is one.
+with_display() { UNSEEN_DISPLAY=1 xvfb-run --auto-servernum "$@"; }
 allow_sandbox() { sudo chown root:root "$@" && sudo chmod 4755 "$@"; }
 
 dependencies() { npm ci --ignore-scripts --no-audit --no-fund; node node_modules/electron/install.js; }
@@ -72,7 +74,7 @@ self_check() { with_display "$INSTALLED/$APP_NAME" --self-check; }
 
 # Starts the installed app as a person does and looks at it from outside. Runs inside the virtual display.
 see_window() {
-  local home pid window='' renderer='' class icon
+  local home pid window='' renderer='' class icon others
   home=$(mktemp -d)
   HOME=$home XDG_CONFIG_HOME=$home/.config "$APP_SLUG" & pid=$!
   # shellcheck disable=SC2064 # the values of now
@@ -98,7 +100,8 @@ see_window() {
   if pgrep -af -- "$APP_SLUG|--type=" | grep -E -- '--no-sandbox( |$)'; then echo 'something was started without the sandbox'; return 1; fi
 
   [ -d "$home/.config/$APP_ID" ] || { echo "its data are not in .config/$APP_ID:"; ls -A "$home/.config"; return 1; }
-  if [ -e "$home/.config/$APP_NAME" ]; then echo 'it left a second folder, with its name'; return 1; fi
+  others=$(find "$home" -mindepth 1 -maxdepth 2 ! -path "$home/.config" ! -path "$home/.config/$APP_ID" ! -path "$home/.cache" ! -path "$home/.cache/mesa_shader_cache*" ! -path "$home/.cache/fontconfig" ! -path "$home/.cache/dconf")
+  if [ -n "$others" ]; then echo 'it left more than its own folder and what the system keeps for every program:'; echo "$others"; return 1; fi
   kill "$pid"
   for _ in $(seq 40); do kill -0 "$pid" 2>/dev/null || return 0; sleep 0.5; done
   echo 'it did not close in 20 seconds'; return 1
