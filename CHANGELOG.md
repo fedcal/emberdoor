@@ -7,6 +7,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.5] — 2026-12-24
+
 ### Added
 
 - A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
