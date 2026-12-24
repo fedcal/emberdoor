@@ -1,0 +1,119 @@
+name: Support data refresh
+
+# Reads every vendor's support page again and PROPOSES the new table: a branch, and an issue that links to it.
+# It never writes to main and never merges (ROADMAP M44).
+#   - read:    fetches the vendors with a token that can only read this repository. A page that no longer
+#              says what it said stops the run, names the page, and nothing is proposed.
+#   - propose: holds the write token, fetches no vendor page, and checks the two files again before pushing.
+# A person opens the pull request from the issue. This repository does not let Actions open one, and a pull
+# request opened with the workflow's own token would not start the Validate checks.
+# Actions are pinned by commit SHA with the version in a trailing comment: a moving tag is a supply-chain hole.
+
+on:
+  schedule:
+    - cron: '23 5 3 * *' # the 3rd of each month; the table's dates are valid for 90 days
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lifecycle-refresh
+  cancel-in-progress: false
+
+jobs:
+  read:
+    name: Read the vendors' pages
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      table: ${{ steps.pack.outputs.table }}
+      resolver: ${{ steps.pack.outputs.resolver }}
+      summary: ${{ steps.pack.outputs.summary }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Fetch, compare and record the day (exit 2 when a page changed shape)
+        run: |
+          set -euo pipefail
+          node scripts/refresh-lifecycle.mjs --write --record-verified --summary "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the table with the tests that read it
+        run: node --test plugins/foundry-dev/test/lifecycle-data.test.mjs
+      - name: Pack the two files for the next job
+        id: pack
+        run: |
+          set -euo pipefail
+          pack() { printf '%s=%s\n' "$1" "$(gzip -9 -c "$2" | base64 -w 0)" >> "$GITHUB_OUTPUT"; }
+          pack table plugins/foundry-dev/references/stack-lifecycle.json
+          pack resolver plugins/foundry-dev/references/stack-versions.json
+          pack summary "$RUNNER_TEMP/summary.md"
+
+  propose:
+    name: Propose the change for review
+    needs: read
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # contents: push one new branch. issues: say that it is there.
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Unpack the two files and check them again
+        env:
+          TABLE: ${{ needs.read.outputs.table }}
+          RESOLVER: ${{ needs.read.outputs.resolver }}
+          SUMMARY: ${{ needs.read.outputs.summary }}
+        run: |
+          set -euo pipefail
+          unpack() { printf '%s' "$1" | base64 -d | gzip -d > "$2"; }
+          unpack "$TABLE" plugins/foundry-dev/references/stack-lifecycle.json
+          unpack "$RESOLVER" plugins/foundry-dev/references/stack-versions.json
+          unpack "$SUMMARY" "$RUNNER_TEMP/summary.md"
+          node scripts/refresh-lifecycle.mjs --validate
+      - name: Push a new branch
+        run: |
+          set -euo pipefail
+          BRANCH="support-data/$(date -u +%Y-%m-%d)-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --create "$BRANCH"
+          git add plugins/foundry-dev/references/stack-lifecycle.json plugins/foundry-dev/references/stack-versions.json
+          git commit --message 'chore(foundry-dev): refresh the support dates from the vendors'
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"
+      - name: Open the issue, or add to the one already open
+        run: |
+          set -euo pipefail
+          TITLE='Support dates: a refresh is ready for review'
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          {
+            echo "The vendors' support pages were read again by [this run]($URL/actions/runs/$GITHUB_RUN_ID)."
+            echo
+            echo "Review the change and open the pull request: $URL/compare/main...$BRANCH?expand=1"
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+          } > "$RUNNER_TEMP/body.md"
+          NUMBER=$(gh issue list --state open --app github-actions --limit 100 --json number,title \
+            | TITLE="$TITLE" node -e 'const l = JSON.parse(require("fs").readFileSync(0, "utf8")); process.stdout.write(String(l.find((i) => i.title === process.env.TITLE)?.number ?? ""))')
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi
