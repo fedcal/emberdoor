@@ -90,8 +90,8 @@ Che cosa fa oggi una scala, e che cosa non fa:
 - `extraKnownMarketplaces.emberdoor` viene impostato alla sorgente GitHub `fedcal/emberdoor`, a meno che
   il progetto abbia già una voce con quel nome.
 - `enabledPlugins` acquisisce `<plugin>@emberdoor` per ogni plugin del profilo, come unione insiemistica.
-  Un plugin disattivato dal progetto, o da te in `.claude/settings.local.json`, resta disattivato e viene
-  indicato. Su un computer che ha il marketplace con il nome precedente, `foundry`, gli id e il marketplace
+  Un plugin disattivato dal progetto resta disattivato e viene indicato. Uno che hai disattivato tu in
+  `.claude/settings.local.json` viene comunque scritto per gli altri, e l'output lo dice. Su un computer che ha il marketplace con il nome precedente, `foundry`, gli id e il marketplace
   vengono scritti con entrambi i nomi, così il progetto funziona anche sugli altri computer.
   Dalla 2.1.349 di Claude Code questo abilita un plugin ma non lo installa: vedi
   [Installazione](/it/start/installation/).
