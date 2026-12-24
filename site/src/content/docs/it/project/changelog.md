@@ -33,7 +33,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   errors of the project's own TypeScript compiler and ESLint into `finding.v1` records. Nothing is downloaded and
   nothing is written into the project. Exit 0 nothing found, 1 a finding, 2 could not be measured. Six items no
   tool reports are listed for a reader and never counted. The pack is in `foundry-dev`, the engine in `foundry-core`;
-  the Limits page lists the 16 known stacks that have no pack
+  the Limits page lists the known stacks that have no pack
   ([how-to](https://fedcal.github.io/foundry/en/how-to/check-a-stack/)).
 - `pack.v3`, the contract for packs with no legal text, and the setting `stacks.packs`. `pack.v2` is unchanged.
 - A monthly workflow reads the vendors' pages again and proposes the new table on a branch, with an issue.

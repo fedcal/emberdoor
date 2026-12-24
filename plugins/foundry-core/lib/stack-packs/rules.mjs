@@ -13,6 +13,7 @@ import path from 'node:path';
 import { specProblem } from '../check-kinds.mjs';
 import { loadLifecycle } from '../eol/lifecycle.mjs';
 import { evidenceProblem } from './evidence.mjs';
+import { detectProblem } from './recognise.mjs';
 
 /** Blocks of pack.v3 that belong to the industry kind. */
 const INDUSTRY_ONLY = Object.freeze(['questions', 'references', 'records', 'scale', 'pendingStandards']);
@@ -28,7 +29,7 @@ function regexProblem(source, flags = '') {
 function evidenceLists(stack) {
   const needs = (items, what) => items.filter((x) => x.needs).map((x) => [`${what} ${x.id ?? x.command}`, x.needs]);
   return [
-    ['detect', stack.detect], ...needs(stack.verify, 'verify'), ...needs(stack.checks, 'check'), ...needs(stack.tools, 'tool'),
+    ...needs(stack.verify, 'verify'), ...needs(stack.checks, 'check'), ...needs(stack.tools, 'tool'),
     ...(stack.variables ?? []).flatMap((v) => v.when.map((w) => [`variable ${v.name}`, w.needs])),
   ];
 }
@@ -83,6 +84,8 @@ export function stackProblems(doc, { id = null, pluginRoot = null, today = new D
   for (const key of INDUSTRY_ONLY) if (doc[key] !== undefined) out.push(`"${key}" belongs to an industry pack`);
   if (!stack) return [...out, 'a stack pack needs a "stack" block'];
 
+  const unusable = detectProblem(stack.detect);
+  if (unusable) out.push(`detect: ${unusable}`);
   for (const [where, list] of evidenceLists(stack)) {
     for (const spec of list) {
       const problem = evidenceProblem(spec);

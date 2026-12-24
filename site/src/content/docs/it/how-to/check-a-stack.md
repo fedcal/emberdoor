@@ -27,7 +27,7 @@ node <foundry-core>/bin/foundry.mjs stacks
 
 ```text
 Stacks found here, and the files that show it:
-  Node.js and TypeScript: package.json, tsconfig.json
+  Node.js and TypeScript: package.json
     pack node-typescript, in the plugin foundry-dev
       try it:  foundry stacks check node-typescript
 To keep a pack for this project, add this to .foundry/config.json:  "stacks": {"packs":["node-typescript"]}
@@ -36,6 +36,9 @@ Nothing was switched on.
 
 Viene nominato anche uno stack riconosciuto che non ha un pacchetto. L'elenco completo è nella
 [pagina dei limiti](/foundry/it/start/limits/#stack-senza-pacchetto).
+
+Uno stack viene cercato in cima e fino a due cartelle più in basso. In un repository git l'elenco dei file è quello
+di git, quindi un file che git ignora non viene visto.
 
 ## Eseguire il pacchetto
 

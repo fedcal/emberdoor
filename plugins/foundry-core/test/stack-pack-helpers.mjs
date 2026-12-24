@@ -31,8 +31,9 @@ export function add(dir, files) {
   }
 }
 
-/** A project is the top of a repository, so that nothing above the temporary directory is read. */
-export const project = (files = {}) => tree({ '.git/HEAD': 'ref: refs/heads/main\n', ...files });
+/** The least git accepts as a repository. A project is the top of one, so that nothing above it is read. */
+const REPOSITORY = { '.git/HEAD': 'ref: refs/heads/main\n', '.git/objects/info/keep': '', '.git/refs/heads/keep/none': '' };
+export const project = (files = {}) => tree({ ...REPOSITORY, ...files });
 
 /** The files of a package whose command runs `body`. */
 export const npmTool = (name, body, bin = name) => ({
@@ -55,9 +56,9 @@ export const TOOL = Object.freeze({
 /** A valid stack pack; `over` replaces keys of its stack block. */
 export const stackPack = (over = {}, id = 'example') => ({
   schema: 'pack.v3',
-  pack: { id, kind: 'stack', name: 'Example', scope: 'Projects with an example.json.', lastReviewed: null },
+  pack: { id, kind: 'stack', name: 'Example', scope: 'Projects with a deno.json.', lastReviewed: null },
   boundary: { never: ['says that code is correct'], notCovered: [] },
-  stack: { detect: [{ kind: 'glob', target: 'example.json' }, { kind: 'glob', target: '*/example.json' }], verify: [], lifecycle: [], checks: [], tools: [], reading: [], ...over },
+  stack: { detect: { stacks: ['deno'] }, verify: [], lifecycle: [], checks: [], tools: [], reading: [], ...over },
 });
 
 /** A plugins directory with one plugin, `demo`, that ships `packs` and `files`. */

@@ -48,21 +48,36 @@
       "description": "kind stack only. A \"needs\" list holds when at least one entry does; without it the item always applies",
       "properties": {
         "detect": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 20,
-          "description": "each entry that holds is evidence that the project uses this technology; one is enough",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["kind", "target"],
-            "properties": {
-              "kind": { "type": "string", "enum": ["glob", "regex", "json-path"] },
-              "target": { "type": "string", "minLength": 1, "maxLength": 300, "description": "relative to the project root; may be a glob for every kind" },
-              "pattern": { "type": "string", "minLength": 1, "maxLength": 500, "description": "regex only" },
-              "flags": { "type": "string", "pattern": "^[imsu]*$", "description": "regex only" },
-              "path": { "type": "string", "minLength": 1, "maxLength": 300, "description": "json-path only: $ .key ['key'] [index]" },
-              "equals": { "description": "json-path only: the value the path must hold" }
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stacks"],
+          "description": "where a project of this technology is: a folder that holds a marker file of one of these stacks",
+          "properties": {
+            "stacks": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "description": "ids of the kernel's data/stacks.json, which holds the marker files; a pack never repeats them",
+              "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 60 }
+            },
+            "evidence": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "description": "for a framework that shares the marker of its language: at least one entry must hold in that folder too",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "target"],
+                "properties": {
+                  "kind": { "type": "string", "enum": ["glob", "regex", "json-path"] },
+                  "target": { "type": "string", "minLength": 1, "maxLength": 300, "description": "relative to the folder of the marker; may be a glob for every kind" },
+                  "pattern": { "type": "string", "minLength": 1, "maxLength": 500, "description": "regex only" },
+                  "flags": { "type": "string", "pattern": "^[imsu]*$", "description": "regex only" },
+                  "path": { "type": "string", "minLength": 1, "maxLength": 300, "description": "json-path only: $ .key ['key'] [index]" },
+                  "equals": { "description": "json-path only: the value the path must hold" }
+                }
+              }
             }
           }
         },

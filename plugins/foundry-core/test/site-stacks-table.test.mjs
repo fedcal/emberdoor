@@ -28,6 +28,7 @@ describe('start/limits stack table', () => {
   test('a pack that ships leaves the "no pack" rows, and one the list does not know gets a row', () => {
     const stacks = [{ id: 'go', name: 'Go', planned: 'M47', pack: { plugin: 'p', id: 'go' } }];
     assert.match(stacksRegion('en', stacks, []), /\| Go \| no pack \| {2}\| M47 \|/);
+    assert.match(stacksRegion('en', [{ id: 'x', name: 'X', planned: null, detect: null }], []), /\| X \| no pack, not recognised \| {2}\| not planned \|/);
     assert.match(stacksRegion('en', stacks, [{ plugin: 'p', id: 'go', name: 'Go' }]), /\| Go \| `go` \| `p` \| shipped \|/);
     assert.match(stacksRegion('en', stacks, [{ plugin: 'q', id: 'zig', name: 'Zig' }]), /1 of 2 known stacks[\s\S]*\| Zig \| `zig` \| `q` \|/);
   });

@@ -5,6 +5,12 @@ one. The fields are described in `pack.v3.schema.json`, the rules the schema can
 `foundry-core/lib/stack-packs/rules.mjs`, and `node-typescript.json` beside this page is a whole example. This page
 says only what those three do not: how to decide.
 
+## How a project is recognised
+
+`detect.stacks` names stacks of `foundry-core/data/stacks.json`, the only list of marker files. When the file you
+look for is missing there, add it there: a pack cannot hold one. A framework shares the marker of its language, so
+it adds `detect.evidence`, for example a dependency in `package.json`, asked in the folder of the marker.
+
 ## Where a check belongs
 
 Take the first that fits.

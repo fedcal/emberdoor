@@ -30,7 +30,8 @@ import { loadEnabledPacks } from './packs.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
 import { clean } from './eol/files.mjs';
 import { COMMAND, detectStacks, projectDirs, proposal, settingFor } from './stack-packs/detect.mjs';
-import { evidenceFor, projectFiles } from './stack-packs/evidence.mjs';
+import { projectFiles } from './stack-packs/evidence.mjs';
+import { recognise, stackFolders } from './stack-packs/recognise.mjs';
 import { runPack, verifyCommands } from './stack-packs/run.mjs';
 import { commandOf } from './stack-packs/tools.mjs';
 
@@ -138,8 +139,8 @@ function asText(o, pack, r) {
 
 /** A clean answer about a directory that holds no such project would mean nothing. */
 function notHere(o, pack) {
-  const { files } = projectFiles(o.at, [pack.stack.detect]);
-  const { found } = evidenceFor(pack.stack.detect, o.at, files);
+  const { files } = projectFiles(o.at);
+  const { found } = recognise(pack.stack.detect, o.at, files, stackFolders(o.at, files));
   const dirs = projectDirs(found).map((d) => path.posix.join(o.rel.split(path.sep).join('/'), d));
   if (found.length && !dirs.length) return null;
   return dirs.length ?`${pack.id}: nothing in ${o.rel}, but there is in ${dirs.join(', ')}: run it with --at ${dirs[0]}` : `${pack.id}: nothing in ${o.rel} shows this stack`;

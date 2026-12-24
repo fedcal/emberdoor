@@ -21,11 +21,7 @@
     ]
   },
   "stack": {
-    "detect": [
-      { "kind": "glob", "target": "{package.json,tsconfig.json}" },
-      { "kind": "glob", "target": "*/{package.json,tsconfig.json}" },
-      { "kind": "glob", "target": "*/*/{package.json,tsconfig.json}" }
-    ],
+    "detect": { "stacks": ["node"] },
     "variables": [
       {
         "name": "pm",

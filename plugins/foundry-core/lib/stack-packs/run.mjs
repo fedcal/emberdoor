@@ -17,11 +17,10 @@
 
 import path from 'node:path';
 
-import { globToRegExp } from '../check-kinds.mjs';
 import { runCheck } from '../checks.mjs';
 import { eolCommand } from '../eol-cli.mjs';
 import { clean } from '../eol/files.mjs';
-import { holds, projectFiles } from './evidence.mjs';
+import { holds, matching, projectFiles } from './evidence.mjs';
 import { runTool } from './tools.mjs';
 
 export const PRODUCED_BY = 'foundry-core/lib/stack-packs/run.mjs';
@@ -35,11 +34,7 @@ const fit = (text, max) => clean(text, max - 3);
 
 /* -------------------------------------------------------------- verify */
 
-const needsOf = (stack) => [
-  ...stack.verify, ...stack.checks, ...stack.tools, ...(stack.variables ?? []).flatMap((v) => v.when),
-].flatMap((x) => (x.needs ? [x.needs] : []));
-
-export function verifyCommands(stack, root, files = projectFiles(root, needsOf(stack)).files) {
+export function verifyCommands(stack, root, files = projectFiles(root).files) {
   const value = (v) => v.when.find((w) => holds(w.needs, root, files) === 'yes')?.value ?? v.default;
   const values = Object.fromEntries((stack.variables ?? []).map((v) => [v.name, value(v)]));
   const usable = stack.verify.filter((v) => holds(v.needs, root, files) === 'yes');
@@ -121,7 +116,7 @@ async function check(pack, item, { at, timeoutMs }) {
 
 /** Once, or once for each file of `forEach`. The same message from two runs is one message. */
 async function tool(pack, item, { at, top, timeoutMs, files }) {
-  const targets = item.forEach ? files.filter((f) => globToRegExp(item.forEach).test(f)) : [null];
+  const targets = item.forEach ? matching(item.forEach, at, files) : [null];
   if (!targets.length) return { item, status: 'not-applicable', why: `nothing here matches ${item.forEach}`, hits: [] };
   const runs = [];
   for (const file of targets) {
@@ -152,7 +147,7 @@ function exitCodeOf(items) {
 
 export async function runPack(pack, { at, top = at, timeoutMs, today } = {}) {
   const { stack } = pack;
-  const { files, problems } = projectFiles(at, [...needsOf(stack), stack.tools.flatMap((t) => (t.forEach ? [{ target: t.forEach }] : []))]);
+  const { files, problems } = projectFiles(at);
   const base = path.relative(top, at).split(path.sep).join('/');
   const results = stack.lifecycle.length ? [support(pack, { at, today })] : [];
   for (const [list, run] of [[stack.checks, check], [stack.tools, tool]]) {
