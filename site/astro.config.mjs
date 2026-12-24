@@ -70,6 +70,10 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'how-to' } }],
         },
         {
+          label: 'Emberdoor',
+          items: [{ autogenerate: { directory: 'app' } }],
+        },
+        {
           label: 'Concepts',
           translations: { it: 'Concetti' },
           items: [{ autogenerate: { directory: 'concepts' } }],
