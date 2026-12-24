@@ -10,12 +10,12 @@ Usa questa pagina prima di lasciare un agente a lavorare da solo, prima di insta
 di aprire un repository che non hai scritto tu. Serve Node.js 22 o successivo. Lo scanner non fa
 richieste di rete, non chiama modelli, non esegue nulla di ciò che legge e non modifica alcun permesso.
 
-Gli esempi scrivono `foundry`; il comando completo è nel [riferimento della CLI](/foundry/it/reference/cli/).
+Gli esempi scrivono `emberdoor`; il comando completo è nel [riferimento della CLI](/it/reference/cli/).
 
 ## Analizza questa macchina e il progetto
 
 ```bash
-foundry scan
+emberdoor scan
 ```
 
 Legge le impostazioni utente, quelle di progetto e locali, `.mcp.json`, i file di istruzioni, la memoria
@@ -52,7 +52,7 @@ parole.
 ## Controlla qualcosa prima di installarlo
 
 ```bash
-foundry scan --path ./un-plugin --rules strict
+emberdoor scan --path ./un-plugin --rules strict
 ```
 
 Viene letta solo quella cartella. Un collegamento che resta al suo interno è letto con il proprio nome;
@@ -71,8 +71,8 @@ indicata dal rilievo come un dato.
 ## Vedi quali regole girano
 
 ```bash
-foundry scan --list-rules
-foundry scan --list-rules --json
+emberdoor scan --list-rules
+emberdoor scan --list-rules --json
 ```
 
 Il primo comando stampa il numero delle regole e ciascuna con la sua gravità. Il secondo stampa anche,
@@ -90,9 +90,9 @@ qualsiasi altra parte di quel contenuto fa tornare il rilievo. Non copre i file 
 importa, né ciò che lo esegue. Un segreto breve scritto in altro modo fa parte dell'impronta: tratta la
 baseline o il SARIF di un albero che ne contiene uno come tratti l'albero.
 
-- **Baseline.** `foundry scan --write-baseline` registra i rilievi di oggi in
-  `.foundry/scan-baseline.json`. Nelle analisi successive passa
-  `--baseline .foundry/scan-baseline.json`.
+- **Baseline.** `emberdoor scan --write-baseline` registra i rilievi di oggi in
+  `.emberdoor/scan-baseline.json`. Nelle analisi successive passa
+  `--baseline .emberdoor/scan-baseline.json`.
 - **Soppressioni.** Un file che contiene `{"version": 2, "entries": [...]}`, passato con
   `--suppressions`. Ogni voce richiede `ruleId`, `fingerprint` (dal rapporto JSON), `reason`, `owner` ed
   `expires`, al massimo 180 giorni più avanti. Una voce con il solo percorso è rifiutata. Una voce
@@ -114,8 +114,8 @@ baseline o il SARIF di un albero che ne contiene uno come tratti l'albero.
 | File | Applicato |
 |---|---|
 | Indicato sulla riga di comando | Sì, a tutti i livelli |
-| `~/.foundry/scan.json`, `scan-baseline.json`, `scan-suppressions.json` | Sì, quando manca l'opzione di quel tipo |
-| `.foundry/` del progetto o della cartella analizzata | Solo se indicato sulla riga di comando |
+| `~/.emberdoor/scan.json`, `scan-baseline.json`, `scan-suppressions.json` | Sì, quando manca l'opzione di quel tipo |
+| `.emberdoor/` del progetto o della cartella analizzata | Solo se indicato sulla riga di comando |
 
 Un repository clonato non può quindi accettare rilievi che riguardano sé stesso o le tue impostazioni.
 Quando contiene un file di decisioni non indicato, il rapporto lo dice. Indicane uno solo per una copia
@@ -124,14 +124,14 @@ soglia, una regola disattivata o riclassificata sono stampati accanto al verdett
 `preset: minimal` e `failOn: critical` possono far passare un'analisi che ha trovato una credenziale.
 
 I file scritti da una versione precedente dello scanner (`"version": 1`) fermano l'analisi con uscita 2:
-rivedi i rilievi e riscrivili. Nessuna versione pubblicata di Foundry li ha scritti.
+rivedi i rilievi e riscrivili. Nessuna versione pubblicata di Emberdoor li ha scritti.
 
 Un file non valido ferma l'analisi con uscita 2 prima che giri qualsiasi regola.
 
 ## Usalo in CI
 
 ```bash
-foundry scan --path . --baseline "$RUNNER_TEMP/scan-baseline.json" --format sarif --out agent-surface.sarif
+emberdoor scan --path . --baseline "$RUNNER_TEMP/scan-baseline.json" --format sarif --out agent-surface.sarif
 ```
 
 Prendi la baseline da fuori l'albero analizzato, per esempio dal ramo di base, scritta in una cartella
@@ -224,7 +224,7 @@ non un tasso generale.
 
 Lo scanner è la prima parte della milestone M96. Restano aperti: il criterio di uscita sui codici di
 uscita, finché una revisione indipendente non conferma le ultime correzioni; la convalida del SARIF con uno
-schema versionato; l'analisi di Foundry stesso in CI, configurata come non bloccante; la regola sui bit
+schema versionato; l'analisi di Emberdoor stesso in CI, configurata come non bloccante; la regola sui bit
 di permesso su Windows, mai eseguita su una macchina Windows (come tutta la gestione dei percorsi Windows
-dello scanner); e `foundry doctor --security`, che non esiste. I soli numeri sul rilevamento sono quelli
+dello scanner); e `emberdoor doctor --security`, che non esiste. I soli numeri sul rilevamento sono quelli
 qui sopra; non c'è un tasso generale.

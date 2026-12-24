@@ -107,7 +107,7 @@ lines there are three macOS jobs, so three starts. The branch being run must con
 change that reads `MAC_RUNNER`.
 
 ```bash
-REPO=fedcal/foundry
+REPO=fedcal/emberdoor
 BRANCH=work/your-branch
 LABEL="mac-$(openssl rand -hex 6)"      # tidy routing, not protection
 
@@ -138,8 +138,8 @@ Limits: five minutes to be given a job, thirty in all, one start at a time.
 `Ctrl-C`, or from another terminal:
 
 ```bash
-node scripts/mac-runner.mjs stop --repo fedcal/foundry      # stops, removes runners and the folder
-node scripts/mac-runner.mjs status --repo fedcal/foundry
+node scripts/mac-runner.mjs stop --repo fedcal/emberdoor      # stops, removes runners and the folder
+node scripts/mac-runner.mjs status --repo fedcal/emberdoor
 ```
 
 Not yet verified, to settle at the first use: whether the check of a `workflow_dispatch` run
@@ -149,8 +149,8 @@ the variable again is also unverified.
 
 ## The way back
 
-1. `gh variable delete MAC_RUNNER --repo fedcal/foundry` (an error saying it is absent is fine).
-2. `node scripts/mac-runner.mjs stop --repo fedcal/foundry`.
+1. `gh variable delete MAC_RUNNER --repo fedcal/emberdoor` (an error saying it is absent is fine).
+2. `node scripts/mac-runner.mjs stop --repo fedcal/emberdoor`.
 3. `status` shows `runners registered: 0`, the folder `~/.ci-mac-runner` absent, no processes.
 4. To remove the capability: revert the commit that added it.
 

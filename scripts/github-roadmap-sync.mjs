@@ -118,7 +118,7 @@ function readOffline(file, opts) {
   let raw;
   try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { throw new MeasureError(`cannot read --existing ${file}: ${e.message}`); }
   return {
-    repo: { slug: opts.repo ?? raw.repo ?? 'fedcal/foundry', branch: raw.branch ?? 'main', permission: 'offline', fork: false, archived: false },
+    repo: { slug: opts.repo ?? raw.repo ?? 'fedcal/emberdoor', branch: raw.branch ?? 'main', permission: 'offline', fork: false, archived: false },
     existing: {
       ...normaliseExisting({ milestones: raw.milestones ?? [], labels: raw.labels ?? [], issues: raw.issues ?? [] }),
       trusted: opts.trustedAuthors.length ? trustedAuthors(null, opts.trustedAuthors) : null,

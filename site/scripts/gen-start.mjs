@@ -2,8 +2,8 @@
 /**
  * Generates the captured output on start/quickstart.mdx and start/updating.md (EN and IT).
  *
- * Runs plugins/foundry-core/bin/foundry.mjs, two of its hooks and scripts/install.mjs in
- * throwaway projects with an empty HOME and no CLAUDE_* or FOUNDRY_* variables, and pastes stdout,
+ * Runs plugins/emberdoor-core/bin/emberdoor.mjs, two of its hooks and scripts/install.mjs in
+ * throwaway projects with an empty HOME and no CLAUDE_* or EMBERDOOR_* variables, and pastes stdout,
  * stderr and the exit code. The throwaway directory becomes /home/me/acme-api; the Node path and
  * version in the doctor runtime line become placeholders.
  *
@@ -15,20 +15,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { CORE, REPO, fence, run, SESSION_AI_AGENT } from './lib/b3.mjs';
-import { writeFact } from '../../plugins/foundry-core/lib/foundry.mjs';
+import { writeFact } from '../../plugins/emberdoor-core/lib/emberdoor.mjs';
 
-const CLI = path.join(CORE, 'bin', 'foundry.mjs');
-const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-start-')));
+const CLI = path.join(CORE, 'bin', 'emberdoor.mjs');
+const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-start-')));
 const home = path.join(base, 'home');
 fs.mkdirSync(home);
 
 const env = (proj) => {
-  const e = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|FOUNDRY_)/.test(k)));
-  return Object.assign(e, { HOME: home, USERPROFILE: home, FOUNDRY_PROJECT_DIR: proj, NO_COLOR: '1', AI_AGENT: SESSION_AI_AGENT });
+  const e = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR_)/.test(k)));
+  return Object.assign(e, { HOME: home, USERPROFILE: home, EMBERDOOR_PROJECT_DIR: proj, NO_COLOR: '1', AI_AGENT: SESSION_AI_AGENT });
 };
 const norm = (proj) => (s) => s
   .split(proj).join('/home/me/acme-api')
-  .split(base).join('/tmp/foundry-docs')
+  .split(base).join('/tmp/emberdoor-docs')
   .replace(/node runtime v\d+\.\d+\.\d+ on PATH/, 'node runtime vXX.Y.Z on PATH')
   .replace(/^( {9})\S*node(\.exe)? — the gate hooks/m, '$1<path to node> — the gate hooks')
   .replace(/\n+$/, '');
@@ -42,9 +42,9 @@ function project(name) {
     return { out: n(`${r.stdout ?? ''}${r.stderr ?? ''}`), code: r.status };
   };
   const cli = (args) => spawn(CLI, args);
-  const cap = (args) => { const r = cli(args); return `$ foundry ${args.join(' ')}\n${r.out}\n[exit ${r.code}]`; };
+  const cap = (args) => { const r = cli(args); return `$ emberdoor ${args.join(' ')}\n${r.out}\n[exit ${r.code}]`; };
   // The form a reader types: the command, its output, then the shell's exit status.
-  const echo = (args) => { const r = cli(args); return `$ foundry ${args.join(' ')}\n${r.out}\n$ echo $?\n${r.code}`; };
+  const echo = (args) => { const r = cli(args); return `$ emberdoor ${args.join(' ')}\n${r.out}\n$ echo $?\n${r.code}`; };
   const hook = (script, payload) => {
     const r = spawn(path.join(CORE, 'hooks', script), [], JSON.stringify({ cwd: proj, session_id: 'demo-session', ...payload }));
     return `${r.out}\n[exit ${r.code}]`;
@@ -78,12 +78,12 @@ blocks.doctor = fence(q.echo(['doctor']), 'text');
 /* -------------------------------------------------------------- updating */
 const u = project('local-install');
 u.cli(['init']);
-const inst = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'install.mjs'), '--mode', 'local', '--plugins', 'foundry-core', '--target', u.proj],
+const inst = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'install.mjs'), '--mode', 'local', '--plugins', 'emberdoor-core', '--target', u.proj],
   { cwd: u.proj, env: env(u.proj), encoding: 'utf8' });
 if (inst.status !== 0) { console.error(inst.stdout + inst.stderr); process.exit(1); }
 const out = [];
 out.push(u.echo(['repair']));
-fs.unlinkSync(path.join(u.proj, '.claude/skills/foundry-init/SKILL.md'));
+fs.unlinkSync(path.join(u.proj, '.claude/skills/emberdoor-init/SKILL.md'));
 fs.appendFileSync(path.join(u.proj, '.claude/skills/runbook/SKILL.md'), '\nlocal note\n');
 out.push('', u.echo(['repair']), '', u.echo(['repair', '--apply']), '', u.echo(['uninstall']), '', u.echo(['uninstall', '--apply']));
 blocks.repair = fence(out.join('\n'), 'text');

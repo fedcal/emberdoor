@@ -9,9 +9,9 @@ last_reviewed: "2026-12-24"
 
 Read GitLab issues and their history into one common format, using GitLab's command-line tool glab.
 
-## What Foundry can do
+## What Emberdoor can do
 
-- Read issues with state and label history and normalise them (`/foundry-pmo:sync-tracker`).
+- Read issues with state and label history and normalise them (`/emberdoor-pmo:sync-tracker`).
 
 ## What it cannot do
 
@@ -22,15 +22,15 @@ Read GitLab issues and their history into one common format, using GitLab's comm
 ## How it connects
 
 - **CLI**: glab, signed in with your own GitLab account.
-- **MCP**: GitLab also has its own MCP server, which your group or instance must allow. Foundry's instructions do not use it.
+- **MCP**: GitLab also has its own MCP server, which your group or instance must allow. Emberdoor's instructions do not use it.
 
 ## Before you start
 
-- Foundry added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Foundry to an existing project](/foundry/en/integrations/add-to-existing-project/).
+- Emberdoor added to your project, with these plugins installed and enabled. Each installs switched off until you enable it. [Add Emberdoor to an existing project](/en/integrations/add-to-existing-project/).
 
   ```text title="Claude Code prompt"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
   /reload-plugins
   ```
 
@@ -47,13 +47,13 @@ Read GitLab issues and their history into one common format, using GitLab's comm
 
 | Permission | Why |
 |---|---|
-| `api, write_repository` | What GitLab's documentation requires for a personal access token used with glab. It allows writing, although Foundry only needs to read. The browser sign-in gives write access too. On your own GitLab server the built-in application asks for openid, profile, read\_user, write\_repository and api, so it can read and write. For gitlab.com GitLab's page does not say it separately; expect the same. |
+| `api, write_repository` | What GitLab's documentation requires for a personal access token used with glab. It allows writing, although Emberdoor only needs to read. The browser sign-in gives write access too. On your own GitLab server the built-in application asks for openid, profile, read\_user, write\_repository and api, so it can read and write. For gitlab.com GitLab's page does not say it separately; expect the same. |
 
-Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before you create one.
+Read [where a token goes](/en/integrations/#where-a-token-goes) before you create one.
 
 ## Steps
 
-1. Open a terminal and go to your project folder: a new terminal opens elsewhere, where Foundry is not set up and its gates stay silent. Do the steps that follow in this same window.
+1. Open a terminal and go to your project folder: a new terminal opens elsewhere, where Emberdoor is not set up and its gates stay silent. Do the steps that follow in this same window.
 
    ```bash title="Terminal"
    cd "/path/to/your/project"
@@ -86,8 +86,8 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
    ```
 
    ```text title="Claude Code prompt"
-   /foundry-pmo:sync-tracker --provider gitlab --dry-run
-   /foundry-pmo:sync-tracker --provider gitlab
+   /emberdoor-pmo:sync-tracker --provider gitlab --dry-run
+   /emberdoor-pmo:sync-tracker --provider gitlab
    ```
 
 ## Disconnect and revoke
@@ -107,7 +107,7 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
 
 Iterations (GitLab's sprints) need the Premium or Ultimate tier.
 
-**If missing.** On the Free tier Foundry's reports have no sprint data. Source: [GitLab: iterations](https://docs.gitlab.com/user/group/iterations/).
+**If missing.** On the Free tier Emberdoor's reports have no sprint data. Source: [GitLab: iterations](https://docs.gitlab.com/user/group/iterations/).
 
 ## Common errors
 
@@ -137,4 +137,4 @@ Iterations (GitLab's sprints) need the Premium or Ultimate tier.
 - [glab: installation options](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/installation_options.md), read on 2026-12-24
 - [GitLab: OAuth applications](https://docs.gitlab.com/integration/oauth_provider/), read on 2026-12-24
 
-Foundry is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/foundry-core/data/integrations.json`; do not edit it by hand.
+Emberdoor is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/emberdoor-core/data/integrations.json`; do not edit it by hand.

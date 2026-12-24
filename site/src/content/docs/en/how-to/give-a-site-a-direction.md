@@ -9,18 +9,18 @@ last_reviewed: "2026-12-24"
 Use this page when you want a site or a page built and you are not a designer. You answer a few plain
 questions, choose between two directions you can picture, and say yes before any code is written. The whole
 path, from here to the checked page, is in
-[From "I want a site" to a checked page](/foundry/en/tutorials/from-idea-to-checked-page/).
+[From "I want a site" to a checked page](/en/tutorials/from-idea-to-checked-page/).
 
-Prerequisites: the `foundry-dev` plugin, and Node.js 22 or later. Nothing is installed and nothing is sent
+Prerequisites: the `emberdoor-dev` plugin, and Node.js 22 or later. Nothing is installed and nothing is sent
 over the network.
 
 ## Settle the direction
 
 ```text title="Claude Code prompt"
-/foundry-dev:design-direction "a site for a bakery that takes orders by phone"
+/emberdoor-dev:design-direction "a site for a bakery that takes orders by phone"
 ```
 
-Foundry fills a short file from what you already said, and asks in one message only for what is missing:
+Emberdoor fills a short file from what you already said, and asks in one message only for what is missing:
 
 | Answer | The question behind it |
 |---|---|
@@ -45,7 +45,7 @@ your name, the date and your words.
 
 ## Change a page you already have
 
-Ask for `--refine` and the page. Foundry first says how much must change:
+Ask for `--refine` and the page. Emberdoor first says how much must change:
 
 - **leave it**: the page is clear and no check finds a fault. Nothing is changed;
 - **refine it**: some details are fixed, and your identity and your words stay. A script compares the text
@@ -55,11 +55,11 @@ Ask for `--refine` and the page. Foundry first says how much must change:
 ## Set the text and the fonts
 
 ```text title="Claude Code prompt"
-/foundry-dev:design-typography --check src/styles
+/emberdoor-dev:design-typography --check src/styles
 ```
 
 The fonts already on your visitors' devices are a sound first choice: they are fast and need no licence. If
-you want a font of your own, Foundry asks where its licence is before it uses it. Part of the real output for
+you want a font of your own, Emberdoor asks where its licence is before it uses it. Part of the real output for
 a stylesheet with five defects:
 
 ```text
@@ -74,7 +74,7 @@ It reads the CSS that visitors receive, whatever made it. A phone app lists its 
 
 ## Read the signs of a generated look
 
-After the build, Foundry can list a few signs that many generated pages share, such as a violet gradient or
+After the build, Emberdoor can list a few signs that many generated pages share, such as a violet gradient or
 emoji in the place of icons. Each sign comes with a reason, its sources and a question for you:
 
 ```text
@@ -102,7 +102,7 @@ reason, and the rule is switched off.
   from an invented one.
 - It records an approval. It does not stop anybody from writing code first, and it does not know who typed the
   name.
-- The limits for type are Foundry's own, and a project can change them. No standard requires them. Only the
+- The limits for type are Emberdoor's own, and a project can change them. No standard requires them. Only the
   finding about text that does not grow when a visitor zooms cites one (WCAG 2.2 SC 1.4.4).
 - Generic words are known in English and Italian. For another language the project gives a list.
 - The scripts read files, not the page in a browser. Look at the page on a phone too.

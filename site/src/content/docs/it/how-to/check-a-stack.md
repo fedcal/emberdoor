@@ -9,8 +9,8 @@ last_reviewed: "2026-12-24"
 Usa questa pagina per controllare come un progetto Node.js o TypeScript si installa, si compila e si pubblica, e
 per avere gli errori del suo compilatore e del suo linter come rilievi con file e riga.
 
-Prerequisiti: i plugin `foundry-core` e `foundry-dev`, Node.js 22 o successivo, e i pacchetti del progetto
-installati. Non si scarica nulla. Negli esempi `<foundry-core>` è la cartella del plugin installato.
+Prerequisiti: i plugin `emberdoor-core` e `emberdoor-dev`, Node.js 22 o successivo, e i pacchetti del progetto
+installati. Non si scarica nulla. Negli esempi `<emberdoor-core>` è la cartella del plugin installato.
 
 :::caution
 Il controllo esegue il compilatore TypeScript ed ESLint trovati in `node_modules` del progetto. ESLint carica la
@@ -19,23 +19,23 @@ configurazione del progetto, che è codice. Usalo su un progetto di cui eseguire
 
 ## Vedere che cosa è stato riconosciuto
 
-`foundry init` lo stampa alla fine; puoi chiederlo di nuovo quando vuoi:
+`emberdoor init` lo stampa alla fine; puoi chiederlo di nuovo quando vuoi:
 
 ```bash
-node <foundry-core>/bin/foundry.mjs stacks
+node <emberdoor-core>/bin/emberdoor.mjs stacks
 ```
 
 ```text
 Stacks found here, and the files that show it:
   Node.js and TypeScript: package.json
-    pack node-typescript, in the plugin foundry-dev
-      try it:  foundry stacks check node-typescript
-To keep a pack for this project, add this to .foundry/config.json:  "stacks": {"packs":["node-typescript"]}
+    pack node-typescript, in the plugin emberdoor-dev
+      try it:  emberdoor stacks check node-typescript
+To keep a pack for this project, add this to .emberdoor/config.json:  "stacks": {"packs":["node-typescript"]}
 Nothing was switched on.
 ```
 
 Viene nominato anche uno stack riconosciuto che non ha un pacchetto. L'elenco completo è nella
-[pagina dei limiti](/foundry/it/start/limits/#stack-senza-pacchetto).
+[pagina dei limiti](/it/start/limits/#stack-senza-pacchetto).
 
 Uno stack viene cercato in cima e fino a due cartelle più in basso. In un repository git l'elenco dei file è quello
 di git, quindi un file che git ignora non viene visto.
@@ -43,7 +43,7 @@ di git, quindi un file che git ignora non viene visto.
 ## Eseguire il pacchetto
 
 ```bash
-node <foundry-core>/bin/foundry.mjs stacks check node-typescript
+node <emberdoor-core>/bin/emberdoor.mjs stacks check node-typescript
 ```
 
 Questo è l'output del 24 dicembre 2026 per un piccolo progetto con quattro errori, abbreviato:
@@ -85,13 +85,13 @@ Result: at least one finding.
 - `--timeout 600` concede a ogni controllo e strumento fino a dieci minuti. Senza, uno strumento ne ha cinque, un
   controllo uno.
 
-Per eseguirlo senza nominare il pacchetto, aggiungi a `.foundry/config.json` la riga stampata da `foundry stacks`.
+Per eseguirlo senza nominare il pacchetto, aggiungi a `.emberdoor/config.json` la riga stampata da `emberdoor stacks`.
 
 ## Che cosa controlla
 
 | Controllo | Come viene misurato |
 |---|---|
-| versione di Node.js fuori supporto | la [tabella datata del supporto](/foundry/it/how-to/check-runtime-support/) |
+| versione di Node.js fuori supporto | la [tabella datata del supporto](/it/how-to/check-runtime-support/) |
 | dipendenze senza un lockfile | i file, fino alla cima del repository |
 | `npm install` in un workflow di CI | un pattern sul testo, quindi un risultato pulito è REVIEW |
 | un pacchetto pubblicato senza provenance | `package.json`, `.npmrc` e i workflow |
@@ -104,7 +104,7 @@ Altre sei voci restano a chi legge, per esempio una promise che nessuno attende.
 quindi il comando le elenca e non le conta mai come rilievi. Leggile, con il modo di cercarle, con:
 
 ```bash
-node <foundry-core>/bin/foundry.mjs stacks show node-typescript
+node <emberdoor-core>/bin/emberdoor.mjs stacks show node-typescript
 ```
 
 ## Quando la risposta è UNKNOWN

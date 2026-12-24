@@ -21,7 +21,7 @@ Never commit any of the following, to this file or anywhere else in the reposito
 - employers, teams, customers, repository names or URLs, or file paths from a person's project;
 - quotes that identify a person, their employer or their project, and any quote the person has not approved in writing;
 - raw interview notes, recordings, transcripts, screenshots, coding sheets, or the table that maps interaction ids to people;
-- the pasted output of a tester's `foundry gates report` beyond the counts defined below;
+- the pasted output of a tester's `emberdoor gates report` beyond the counts defined below;
 - secrets, code or file contents from a person's machine.
 
 Those items stay outside the repository, on the maintainer's own machine, under the retention terms in the consent text of the [interview kit](./interview-kit.md#consent-text). A person who withdraws is removed from the counts, and the counts are corrected here with a dated note that says only "count corrected", with no id and no reason.
@@ -56,16 +56,16 @@ Threshold (roadmap §5.13.1): confirm at ≥ 7 of 10 who restate "it enforces my
 
 ## V3. First success
 
-Threshold (roadmap §5.13.1): confirm at ≥ 4 of 5 who see a gate fire, or `foundry doctor` pass, in ≤ 30 minutes; kill at ≤ 2 of 5, or any install failure on Windows or macOS; 3 of 5: fix the step that failed, recruit 2 more installers (confirm at ≥ 5 of 7 overall).
+Threshold (roadmap §5.13.1): confirm at ≥ 4 of 5 who see a gate fire, or `emberdoor doctor` pass, in ≤ 30 minutes; kill at ≤ 2 of 5, or any install failure on Windows or macOS; 3 of 5: fix the step that failed, recruit 2 more installers (confirm at ≥ 5 of 7 overall).
 
-| Round | n | Gate fired or `foundry doctor` passed in ≤ 30 min | Needed > 30 min | Did not succeed | Install failures on Windows or macOS | Threshold applied | Verdict |
+| Round | n | Gate fired or `emberdoor doctor` passed in ≤ 30 min | Needed > 30 min | Did not succeed | Install failures on Windows or macOS | Threshold applied | Verdict |
 |---|---|---|---|---|---|---|---|
 | First 5 | not run | not run | not run | not run | not run | confirm ≥ 4 of 5, kill ≤ 2 of 5 or any Windows or macOS install failure | not run |
 | Re-run with 2 more | not run | not run | not run | not run | not run | confirm ≥ 5 of 7 overall | not run |
 
 ## V4. Retention
 
-Threshold (roadmap §5.13.1): confirm at ≥ 3 of 5 still enabled **and** pasting a `foundry gates report` with ≥ 1 gate fire in real use; kill at ≤ 1 of 5; 2 of 5: interview both leavers, re-run V4 with 3 new installers (confirm at ≥ 2 of the 3 new installers).
+Threshold (roadmap §5.13.1): confirm at ≥ 3 of 5 still enabled **and** pasting an `emberdoor gates report` with ≥ 1 gate fire in real use; kill at ≤ 1 of 5; 2 of 5: interview both leavers, re-run V4 with 3 new installers (confirm at ≥ 2 of the 3 new installers).
 
 | Round | n | Still enabled at day 14 | Pasted a report with ≥ 1 gate fire | Both (still enabled and report with ≥ 1 fire) | Threshold applied | Verdict |
 |---|---|---|---|---|---|---|

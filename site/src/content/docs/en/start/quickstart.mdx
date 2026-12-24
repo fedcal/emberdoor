@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-Do this on a project you already work on. Foundry has nothing to show on an empty directory: every
+Do this on a project you already work on. Emberdoor has nothing to show on an empty directory: every
 mechanism here operates on facts about a real codebase.
 
 The example below assumes a Spring Boot service with an Angular frontend, but nothing in the steps
@@ -16,13 +16,13 @@ depends on that stack.
 
 ## Set the command once
 
-There is no bare `foundry` command (see [Running the foundry command](/foundry/en/start/installation/#running-the-foundry-command)). Every command below uses a shell variable that points at the kernel's CLI. Replace the path with the location of `foundry-core` on your machine; in a repository checkout it is `plugins/foundry-core/bin/foundry.mjs`.
+There is no bare `emberdoor` command (see [Running the emberdoor command](/en/start/installation/#running-the-emberdoor-command)). Every command below uses a shell variable that points at the kernel's CLI. Replace the path with the location of `emberdoor-core` on your machine; in a repository checkout it is `plugins/emberdoor-core/bin/emberdoor.mjs`.
 
 ```bash
-CLI=/path/to/plugins/foundry-core/bin/foundry.mjs
+CLI=/path/to/plugins/emberdoor-core/bin/emberdoor.mjs
 ```
 
-The captured output blocks print `$ foundry <command>` as shorthand for `node "$CLI" <command>`.
+The captured output blocks print `$ emberdoor <command>` as shorthand for `node "$CLI" <command>`.
 
 ## How long it takes
 
@@ -31,12 +31,12 @@ directory with one seeded fact. Each command ran three times; every run finished
 
 | Step | Measured | Notes |
 |---|---|---|
-| 1. `foundry init` | 0.027 to 0.028 s | |
+| 1. `emberdoor init` | 0.027 to 0.028 s | |
 | 2. Seed a fact | 0.026 to 0.027 s | Timed through the library call behind `memory_write`, not through an agent |
-| 3. `foundry memory index` | 0.025 to 0.028 s | |
-| 4. `foundry memory search database` | 0.025 to 0.026 s | The prompt that triggers the hook was not timed |
-| 6. `foundry tokens` | 0.026 s | |
-| 7. `foundry doctor` | 0.025 to 0.027 s | |
+| 3. `emberdoor memory index` | 0.025 to 0.028 s | |
+| 4. `emberdoor memory search database` | 0.025 to 0.026 s | The prompt that triggers the hook was not timed |
+| 6. `emberdoor tokens` | 0.026 s | |
+| 7. `emberdoor doctor` | 0.025 to 0.027 s | |
 | Total of the commands above | 0.196 to 0.200 s | |
 
 Not timed: installing the plugins (the `/plugin` commands need the interactive Claude Code UI), the
@@ -53,15 +53,15 @@ commands run in well under a second, so the time you spend here is reading and c
    ```
 
    ```
-   Initialised Foundry state in .foundry
-   Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
+   Initialised Emberdoor state in .emberdoor
+   Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.
    ```
 
-   That single command creates `.foundry/{scratch,memory/facts,runbooks,blackboard,metrics}`, writes
-   a default `config.json` and an empty `overrides.json`, appends `.foundry/scratch/`,
-   `.foundry/metrics/` and `.foundry/blackboard/` to `.gitignore`, and builds an empty `INDEX.md`.
+   That single command creates `.emberdoor/{scratch,memory/facts,runbooks,blackboard,metrics}`, writes
+   a default `config.json` and an empty `overrides.json`, appends `.emberdoor/scratch/`,
+   `.emberdoor/metrics/` and `.emberdoor/blackboard/` to `.gitignore`, and builds an empty `INDEX.md`.
 
-   It is idempotent. Re-running it on an existing project prints `Repaired Foundry state in .foundry`
+   It is idempotent. Re-running it on an existing project prints `Repaired Emberdoor state in .emberdoor`
    and never overwrites a `config.json` or `overrides.json` that already exists — which also means
    editing those files by hand is safe.
 
@@ -71,10 +71,10 @@ commands run in well under a second, so the time you spend here is reading and c
    configuration, and proposes facts from what it finds:
 
    ```
-   /foundry-core:foundry-init
+   /emberdoor-core:emberdoor-init
    ```
 
-   Or write facts directly. This is the `memory_write` tool of the `foundry` MCP server, as an agent
+   Or write facts directly. This is the `memory_write` tool of the `emberdoor` MCP server, as an agent
    would call it:
 
    ```
@@ -102,7 +102,7 @@ commands run in well under a second, so the time you spend here is reading and c
 
    <Aside type="caution" title="decision and risk facts need reasoning">
    For `type: "decision"` and `type: "risk"`, the body must contain a literal `**Why:**` line.
-   `foundry doctor` searches for exactly that string and fails the run without it.
+   `emberdoor doctor` searches for exactly that string and fails the run without it.
    </Aside>
 
 3. ### Check what the index costs
@@ -113,13 +113,13 @@ commands run in well under a second, so the time you spend here is reading and c
 
    {/* gen:index */}
    ```text
-   $ foundry memory index
+   $ emberdoor memory index
    1/1 facts listed, ~76 tokens, 0 omitted.
    [exit 0]
    ```
    {/* /gen:index */}
 
-   The line reads `<listed>/<active> facts listed, ~<tokens> tokens, <omitted> omitted.` With no facts it prints `0/0 facts listed, ~49 tokens, 0 omitted.` Tokens are an estimate of 4 characters per token. `omitted` counts facts dropped to stay under `indexTokenBudget`, which defaults to 4000 and is between 2500 and 6000 in the profiles. A non-zero `omitted` means facts are being left out of every session; see [Memory](/foundry/en/concepts/memory/).
+   The line reads `<listed>/<active> facts listed, ~<tokens> tokens, <omitted> omitted.` With no facts it prints `0/0 facts listed, ~49 tokens, 0 omitted.` Tokens are an estimate of 4 characters per token. `omitted` counts facts dropped to stay under `indexTokenBudget`, which defaults to 4000 and is between 2500 and 6000 in the profiles. A non-zero `omitted` means facts are being left out of every session; see [Memory](/en/concepts/memory/).
 
 4. ### Ask something that hits memory
 
@@ -143,7 +143,7 @@ commands run in well under a second, so the time you spend here is reading and c
 
    {/* gen:search */}
    ```text
-   $ foundry memory search database
+   $ emberdoor memory search database
    fact-0001  [decision/high]  PostgreSQL 16 is the only supported database
    [exit 0]
    ```
@@ -163,12 +163,12 @@ commands run in well under a second, so the time you spend here is reading and c
    The `PreToolUse` hook inspects the write before it happens and denies it:
 
    ```
-   Foundry blocked this write: it contains what looks like a database URL with inline password.
+   Emberdoor blocked this write: it contains what looks like a database URL with inline password.
    Move the value to an environment variable or a secret manager and reference it by name.
    If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .example file.
    ```
 
-   Nothing was written. The block is recorded as one line in `.foundry/metrics/events.jsonl`.
+   Nothing was written. The block is recorded as one line in `.emberdoor/metrics/events.jsonl`.
 
    <Aside type="caution" title="The AWS documentation keys will not work as a demo">
    `AKIAIOSFODNN7EXAMPLE`, `AKIAI44QH8DHBEXAMPLE` and AWS's matching example secret key are
@@ -180,10 +180,10 @@ commands run in well under a second, so the time you spend here is reading and c
    The Bash gates work the same way and, unlike the secret scan, name the rule and the override:
 
    ```
-   Foundry gate `git-push-force` blocked this command.
+   Emberdoor gate `git-push-force` blocked this command.
    Force push rewrites shared history. Use --force-with-lease, and never on the default branch.
 
-   If it is genuinely required, add an override to `.foundry/overrides.json`:
+   If it is genuinely required, add an override to `.emberdoor/overrides.json`:
    {"overrides":[{"gate":"git-push-force","reason":"<why>","expires":"<YYYY-MM-DD>"}]}
    ```
 
@@ -191,7 +191,7 @@ commands run in well under a second, so the time you spend here is reading and c
    The secret detectors have no override path in the code — they deny at enforcement `gate` and
    `warn` alike. Files ending `.example`, `.sample` or `.template` are exempt from the scan, as are
    the three AWS documentation example values noted above. Full matrix in
-   [Gates](/foundry/en/concepts/gates/).
+   [Gates](/en/concepts/gates/).
    </Aside>
 
 6. ### Read the token report
@@ -202,8 +202,8 @@ commands run in well under a second, so the time you spend here is reading and c
 
    {/* gen:tokens */}
    ```text
-   $ foundry tokens
-   Foundry token accounting
+   $ emberdoor tokens
+   Emberdoor token accounting
 
      memory index (always loaded)   ~76 tokens  (budget 4000) [estimated]
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
@@ -216,19 +216,19 @@ commands run in well under a second, so the time you spend here is reading and c
      index-first costs              ~76 tokens per session [estimated]
      saving                         ~0 tokens per session (-25%) [estimated]
 
-     The saving above is about memory only. Foundry would add at most ~21888 tokens [estimated]
+     The saving above is about memory only. Emberdoor would add at most ~21888 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
 
    Measured usage (from OpenTelemetry metrics or transcripts you ingested)
      none recorded, so every figure above is [estimated]. Collect real counts with the file exporter in
-     docs/reference/token-accounting, then run: foundry usage ingest <file>
+     docs/reference/token-accounting, then run: emberdoor usage ingest <file>
    [exit 0]
    ```
    {/* /gen:tokens */}
 
-   With one fact the index costs more than loading the fact, so the saving is negative (`-25%`). The ratio turns positive as facts accumulate, because the index stays capped. Every figure is an estimate from a character count: use it to compare configurations. `/cost` and `/usage` give billed figures. The `Measured usage` block stays empty until you run `foundry usage ingest`; see [`foundry usage ingest`](/foundry/en/reference/cli/#foundry-usage-ingest).
+   With one fact the index costs more than loading the fact, so the saving is negative (`-25%`). The ratio turns positive as facts accumulate, because the index stays capped. Every figure is an estimate from a character count: use it to compare configurations. `/cost` and `/usage` give billed figures. The `Measured usage` block stays empty until you run `emberdoor usage ingest`; see [`emberdoor usage ingest`](/en/reference/cli/#emberdoor-usage-ingest).
 
 7. ### Confirm the state is healthy
 
@@ -239,11 +239,11 @@ commands run in well under a second, so the time you spend here is reading and c
 
    {/* gen:doctor */}
    ```text
-   $ foundry doctor
+   $ emberdoor doctor
      ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
             <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
      ok   project state directory exists
-            /home/me/acme-api/.foundry
+            /home/me/acme-api/.emberdoor
      ok   config.json present and parses as JSON
      ok   every setting in config.json has the right type
      ok   enforcement level is valid ("gate")
@@ -251,9 +251,9 @@ commands run in well under a second, so the time you spend here is reading and c
      ok   protection active: a gate that outlasts its timeout or cannot start denies the call (`onFailure: "block"`) — Claude Code 2.1.295 or later
      ok   protection active: shell commands that a skill injects while it loads are checked by guard-bash (`PreSkillShellCommand`) — Claude Code 2.1.332 or later
      ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
-    note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
+    note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
      ok   adversarial-verification: opus/xhigh; no scale override can change it
-     ok   nothing under .foundry is a link Foundry would have to write through
+     ok   nothing under .emberdoor is a link Emberdoor would have to write through
      ok   1 active facts (0 expired or superseded)
      ok   index within budget (~76/4000 tokens)
      ok   no duplicate fact titles
@@ -261,13 +261,13 @@ commands run in well under a second, so the time you spend here is reading and c
      ok   0 runbooks, all mutating ones document rollback
      ok   no expired gate overrides still in the file
      ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-     ok   hook integrity: match (foundry-core: 62 files, 18 entries)
-     ok   MCP server "foundry" answers: 9 tools
+     ok   hook integrity: match (emberdoor-core: 62 files, 18 entries)
+     ok   MCP server "emberdoor" answers: 9 tools
             memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
      ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
-            foundry: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
+            emberdoor: Tier 1 reads 0, local 9, Tier 2 outward 0, irreversible 0
      ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
-     ok   no rule files found (looked in /tmp/foundry-docs/home/.claude/rules, /home/me/acme-api/.claude/rules)
+     ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/acme-api/.claude/rules)
 
    All checks passed.
    $ echo $?
@@ -275,14 +275,14 @@ commands run in well under a second, so the time you spend here is reading and c
    ```
    {/* /gen:doctor */}
 
-   Exit code `0` means every check passed. `1` means a check failed and `2` means one could not measure. A `note` line never changes the exit code. The check count depends on scale, MCP servers and installed plugins. For each failure, see [Troubleshoot a Foundry error](/foundry/en/how-to/troubleshooting/).
+   Exit code `0` means every check passed. `1` means a check failed and `2` means one could not measure. A `note` line never changes the exit code. The check count depends on scale, MCP servers and installed plugins. For each failure, see [Troubleshoot an Emberdoor error](/en/how-to/troubleshooting/).
 
 </Steps>
 
 ## What to read next
 
-- [Profiles](/foundry/en/start/profiles/) — pick the plugin set and enforcement level for this kind
+- [Profiles](/en/start/profiles/) — pick the plugin set and enforcement level for this kind
   of project instead of assembling them by hand.
-- [Memory](/foundry/en/concepts/memory/) — the four tiers, deduplication, supersedes chains, and why
+- [Memory](/en/concepts/memory/) — the four tiers, deduplication, supersedes chains, and why
   facts expire rather than getting deleted.
-- [Gates](/foundry/en/concepts/gates/) — every gate, what it blocks, and the documented way past it.
+- [Gates](/en/concepts/gates/) — every gate, what it blocks, and the documented way past it.
