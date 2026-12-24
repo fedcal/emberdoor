@@ -601,6 +601,7 @@ export function writeTargets(seg, state) {
   }
   if (ALL_OPERANDS.has(name)) for (const t of operands) add(t);
   if (IN_PLACE.has(name) && args.some((a) => /^-[A-Za-z]*i/.test(a) || a.startsWith('--in-place'))) for (const t of operands) add(t);
+  if (name === 'find' && args.includes('-delete')) for (const t of deletedByFind(args)) add(t);
   if (name === 'dd') for (const a of args) if (a.startsWith('of=')) add(a.slice(3));
   if (Object.hasOwn(OUTPUT_OPTION, name)) for (const t of optionValues(args, OUTPUT_OPTION[name])) add(t);
   if (name === 'sort' || name === 'gsort') for (const t of sortOutputs(args)) add(t);
@@ -641,6 +642,19 @@ export function writeTargets(seg, state) {
     }
   }
   return list;
+}
+
+/** `find a -name b -delete`: `a` and `a/b`, as for `rm a a/b`; from here also the settings files and the workflows that `b` can be. */
+const FIND_NAME = /^-i?(?:name|path|wholename)$/;
+const HERE = /^(?:\.{1,2}|~|\$PWD|\$\{PWD\}|)\/*$/;
+const foundBelow = (name) => [...STATE_DIRS.flatMap((d) => SWITCHBOARD_FILES.filter((f) => globCouldBe(withSubst(name), f)).map((f) => `${d}/${f}`)),
+  ...(/(?:\.ya?ml|\*)$/.test(name) ? [`.github/workflows/${name}`] : [])];
+function deletedByFind(args) {
+  const first = args.findIndex((a) => /^[-(!]/.test(a) && !/^-[HLP]$/.test(a));
+  const named = args.slice(0, first).filter((a) => !/^-[HLP]$/.test(a));
+  const roots = named.length ? named : ['.'];
+  const names = args.filter((a, i) => FIND_NAME.test(args[i - 1] ?? '') && !/^(?:!|-not)$/.test(args[i - 2] ?? ''));
+  return [...named, ...roots.flatMap((r) => names.flatMap((n) => (n.includes('/') ? [n] : [n, ...(HERE.test(r) ? foundBelow(n) : [])].map((x) => `${r}/${x}`))))];
 }
 
 /** `ln SRC… DEST` makes a second name for SRC: a link to the switchboard is a write path to it. */
