@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { copyOf, SOURCE } from './bundle-contributors.mjs';
 import { PAGES } from '../src/main/protocol.mjs';
-import { isShipped, outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
+import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, startPackage } from './package.mjs';
 
 const BUDGET_MS = 60_000;
 /** Limits a change should not pass unseen. Measured on macOS arm64, 2026-12-24, with room for the other systems. */
@@ -50,7 +50,7 @@ const inside = files.includes('/src/data/contributors.json') ? extractFile(archi
 expect('the contributors inside are those of the shared file', inside === people, true);
 expect('nobody who asked to be left out is inside', Boolean(inside?.includes('leftOut')), false);
 expect('no runtime dependency inside', JSON.parse(extractFile(archive, 'package.json').toString('utf8')).dependencies, undefined);
-for (const file of ['LICENSE', 'LICENSES.chromium.html', 'LICENSE.foundry.txt', 'THIRD-PARTY-NOTICES.md']) expect(`${file} is beside the app`, existsSync(path.join(outputDirectory(), file)), true);
+for (const file of ['LICENSE', 'LICENSES.chromium.html', ...PAPERS.map(([, name]) => name)]) expect(`${file} is beside the app`, existsSync(path.join(outputDirectory(), file)), true);
 
 /** Links are not followed: a macOS framework points at its own files, and they would count twice. */
 const sizeOf = (directory) => readdirSync(directory, { withFileTypes: true }).reduce((sum, entry) => {

@@ -50,11 +50,29 @@ async function useEnglish(page) {
 }
 
 /**
+ * Closes the app and says how long it took, or null when it had to be stopped: this one process,
+ * nothing else. The limit is wide because on a busy computer a healthy app took over 5 seconds.
+ */
+async function stopApp(app, child) {
+  if (child.exitCode !== null) return 0;
+  // What a test left unsaved is lost, as a person would answer; the test of that question closes by itself.
+  await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; }).catch(() => {});
+  const from = Date.now();
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(resolve, CLOSE_MS, false); });
+  const closed = await Promise.race([app.close().then(() => true, () => false), late]);
+  clearTimeout(timer);
+  if (!closed && child.exitCode === null) child.kill('SIGKILL');
+  return closed ? Date.now() - from : null;
+}
+
+/**
  * `code` is what Electron runs: this folder, or the archive of a finished build. `again` is the home of an app
  * that was stopped, to start it a second time. No window is shown (test/quiet) unless `shown` asks for it: a
- * real window takes the keyboard from who is using the computer.
+ * real window takes the keyboard from who is using the computer. `usualData` leaves the app to choose its folder for
+ * data: where the system has a place for it, which is in the temporary home too, and on Windows cannot be moved.
  */
-export async function launch({ claude = true, code = APP, foundry = '99.0.0', again = null, shown = false } = {}) {
+export async function launch({ claude = true, code = APP, foundry = '99.0.0', again = null, shown = false, usualData = false } = {}) {
   const home = again ?? await realpath(await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-e2e-')));
   const [bin, project, data] = ['bin', 'payments', 'data'].map((name) => path.join(home, name));
   for (const directory of [bin, project, data]) await mkdir(directory, { recursive: true });
@@ -64,9 +82,11 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0', ag
     await writeClaude(bin, home, installed, foundry);
   }
   const { HOME, USERPROFILE, CLAUDE_CONFIG_DIR, ELECTRON_RUN_AS_NODE, SHELL, PATH, Path, ...rest } = process.env;
-  const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, FOUNDRY_PLANTED: PLANTED, HOME: home, USERPROFILE: home, FOUNDRY_DESKTOP_DATA: data, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
+  const place = { HOME: home, USERPROFILE: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), ...(usualData ? {} : { FOUNDRY_DESKTOP_DATA: data }) };
+  const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, FOUNDRY_PLANTED: PLANTED, ...place, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
   // The mock keychain keeps macOS from asking about a keychain that a temporary home does not have.
   const app = await _electron.launch({ executablePath: shown ? usualEngine() : await quietEngine(), args: [...(shown ? [] : ['-r', QUIET]), code, '--use-mock-keychain', '--lang=en-US'], env });
+  const child = app.process();
   // No test may open anything on the computer it runs on: `opened()` says what would have been.
   await app.evaluate(({ shell }) => { globalThis.opened = []; shell.openExternal = async (url) => { globalThis.opened.push(url); }; });
   const page = await app.firstWindow();
@@ -81,24 +101,17 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0', ag
     answerDialogs: (response) => app.evaluate(({ dialog }, r) => {
       dialog.showMessageBox = async (_window, options) => { globalThis.asked = options; return { response: r }; };
     }, response),
+    /** The same for the question asked while the window closes, which waits for its answer. */
+    answerClosing: (response) => app.evaluate(({ dialog }, r) => {
+      dialog.showMessageBoxSync = (_window, options) => { globalThis.asked = options; return r; };
+    }, response),
     asked: () => app.evaluate(() => globalThis.asked ?? null),
     chooseFolder: (folder) => app.evaluate(({ dialog }, f) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [f] }); }, folder),
     given: () => readFile(path.join(home, 'given.txt'), 'utf8'),
     questions: async () => (await readFile(path.join(home, 'asked.txt'), 'utf8').catch(() => '')).trim().split('\n').filter(Boolean),
-    /**
-     * Closes the app and says how long it took, or null when it had to be stopped: this one process,
-     * nothing else. The limit is wide because on a busy computer a healthy app took over 5 seconds.
-     */
-    async stop() {
-      const child = app.process();
-      const from = Date.now();
-      let timer;
-      const late = new Promise((resolve) => { timer = setTimeout(resolve, CLOSE_MS, false); });
-      const closed = await Promise.race([app.close().then(() => true, () => false), late]);
-      clearTimeout(timer);
-      if (!closed && child.exitCode === null) child.kill('SIGKILL');
-      return closed ? Date.now() - from : null;
-    },
+    stop: () => stopApp(app, child),
+    /** The code it leaves with, for a test that closes it in a way of its own. */
+    left: () => new Promise((resolve) => { if (child.exitCode === null) child.once('exit', resolve); else resolve(child.exitCode); }),
     remove: () => rm(home, { recursive: true, force: true, maxRetries: 5 }),
     async close() { await this.stop(); await this.remove(); },
   };
