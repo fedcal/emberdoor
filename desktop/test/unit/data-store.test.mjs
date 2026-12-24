@@ -25,7 +25,7 @@ function createFiles() {
     directory, store: createJsonStore(directory),
     async plant(collection, id, text) { await mkdir(path.dirname(fileOf(collection, id)), { recursive: true }); await writeFile(fileOf(collection, id), text); },
     raw: (collection, id) => readFile(fileOf(collection, id), 'utf8').catch(() => null),
-    aside: async () => (await readdir(directory, { recursive: true })).filter((name) => name.endsWith('.unreadable')),
+    aside: async () => Promise.all((await readdir(directory, { recursive: true })).filter((name) => name.endsWith('.kept')).map((name) => readFile(path.join(directory, name), 'utf8'))),
   };
 }
 
@@ -136,8 +136,31 @@ for (const [name, create] of Object.entries(STORES)) {
       assert.deepEqual(config.environments.map((e) => [e.name, e.url, e.needsApproval]), [['development', 'http://localhost:3000', false], ['acceptance', '', false], ['production', 'https://pay.example.com', true]]);
       assert.deepEqual(config.environments[2].credential, { store: 'vault', name: 'kv/pay/deploy' });
       const corrected = { ...config, tools: { ...config.tools, jira: { ...config.tools.jira, credential: { store: 'keychain', name: 'jira-token' } } } };
-      assert.deepEqual(await projects.save('/work/pay', corrected), { errors: [] });
+      assert.deepEqual(await projects.save('/work/pay', corrected), { errors: [], kept: true });
       assert.deepEqual(await projects.load('/work/pay'), { state: 'saved', config: corrected });
+    });
+
+    test('a saved configuration is never lost: what this version cannot keep whole stays beside the new one', async () => {
+      const good = { ...emptyConfig(), tenant: { name: 'Pay', id: 'pay' } };
+      const written = (value, format = 2) => JSON.stringify({ format, id: '/p', value });
+      const olds = {
+        'no longer valid': [written({ ...good, tenant: { name: 'Pay', id: 'NOT A SLUG ANY MORE' } }), 'unreadable'],
+        'with things this version does not know': [written({ ...good, region: 'eu', tools: { ...good.tools, gitea: { url: 'https://git.example' } } }), 'more'],
+        'with one unknown field in a list': [written({ ...good, environments: [{ ...good.environments[0], replicas: 3 }] }), 'more'],
+        'whose old form cannot be read': [JSON.stringify({ project: '/p' }), 'unreadable'],
+        'of an older version': [OLD_PROJECT, 'migrated'],
+      };
+      for (const [what, [text, state]] of Object.entries(olds)) {
+        const { store, plant, aside } = create();
+        const projects = createProjects(store);
+        await plant('projects', '/p', text);
+        assert.equal((await projects.load('/p')).state, state, what);
+        assert.deepEqual(await aside(), [], 'reading changes nothing');
+        assert.deepEqual(await projects.save('/p', good), { errors: [], kept: true }, what);
+        assert.deepEqual((await aside()).map(String), [text], what);
+        assert.deepEqual([await projects.save('/p', good), (await aside()).length], [{ errors: [], kept: false }, 1], 'one copy, not one for each save');
+        assert.equal((await projects.load('/p')).state, 'saved');
+      }
     });
 
     test('language and theme of the first version are kept, and unknown ones are not used', async () => {

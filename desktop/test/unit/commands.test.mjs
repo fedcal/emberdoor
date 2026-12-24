@@ -128,3 +128,9 @@ test('an unexpected error reaches the log, not the window', async () => {
   assert.deepEqual(await answer(async () => { throw new CommandError('no-project'); }, undefined, quiet), { ok: false, error: 'no-project' });
   assert.deepEqual(await answer(async () => { throw new NewerFormat('projects'); }, undefined, quiet), { ok: false, error: 'newer' });
 });
+
+test('what the cycle says reaches the window cleaned', async () => {
+  const part = PARTS.find(({ id }) => id === 'approvals');
+  const commands = await createCommands([part], testHost({ cycle: { read: async () => ({ source: 'forge', tasks: [], promotions: [{ to: 'live\u202Eeu' }] }) }, approvals: {} }));
+  assert.equal((await commands['cycle.read']()).promotions[0].to, 'live\uFFFDeu');
+});

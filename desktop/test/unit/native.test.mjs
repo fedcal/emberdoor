@@ -104,6 +104,18 @@ test('the page says what the app does not check, and where a link leads', async 
   assert.doesNotMatch(right.project, /not the usual marketplace/);
 });
 
+test('the names a team gives to its environments, stages and tests are shown as they are', async () => {
+  const { promotions: [first] } = ANSWERS['cycle.read'];
+  const own = { source: 'forge', tasks: [{ id: 'T-1', title: 'one', assignee: 'x', stage: 'security-review' }], promotions: [{ ...first, from: 'pre-production', to: 'live-eu', evidence: [{ kind: 'load', result: 'passed' }, { kind: 'chaos', result: 'half-done' }] }] };
+  const answer = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : { ...ANSWERS, 'cycle.read': own }[command] });
+  const session = createSession({ ask: answer, parts: PARTS });
+  await session.start();
+  session.show('approvals');
+  const page = drawing.draw(session, answer);
+  for (const name of ['pre-production', 'live-eu', 'security-review', 'load', 'chaos', 'half-done']) assert.match(page, new RegExp(`\\b${name}\\b`), name);
+  assert.doesNotMatch(page, /\b(?:environment|stage|evidence|approvals)\.[a-z]/);
+});
+
 test('the stand-in is strict', () => {
   for (const props of [{ className: 'x' }, { 'aria-current': 'page' }, { dataSet: {} }, { onClick() {} }, { role: 'paragraph' }, { style: { display: 'grid' } }, { style: { position: 'sticky' } }, { style: { color: 'red' } }, { style: { padding: '1rem' } }, { style: { backgroundColor: 'var(--x)' } }]) {
     assert.throws(() => drawing.drawWrong(props), undefined, JSON.stringify(props));
