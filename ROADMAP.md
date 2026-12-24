@@ -6957,8 +6957,8 @@ list (the hook's own comments name bazel, tox, rspec and `swift test`).
 - [ ] Hook tests: lint-only run plus "all tests pass" → blocked; test run before the last Edit →
       blocked; "fatto, i test passano" with no run → blocked; a passing test run after the last
       edit → `verified`. Holds with `verify.refuse: "claims"` (tests 1 to 4 of
-      `node --test plugins/emberdoor-core/test/stop-verify-receipt.test.mjs`); by default the third
-      is only recorded in the receipt. Whether that meets the box is the maintainer's decision.
+      `node --test plugins/emberdoor-core/test/stop-verify-receipt.test.mjs`); by default all
+      three are only recorded in the receipt, as 0.3.5 let them pass (`npm run lint`, checked 2026-12-24). Whether that meets the box is the maintainer's decision.
 - [x] A fixture project per detected stack yields its verify commands from data, and a project
       with no declared command, no recognised stack and no CI step makes `emberdoor doctor` print
       "verify profile: not detected" as a `note` that states what the gate will do and what it

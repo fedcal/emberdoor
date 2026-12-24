@@ -424,7 +424,7 @@ caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quel
 | `lateral-inject.mjs` | `data/lateral-pilot.json`, la scheda del protocollo | contesto su stdout; nulla se `lateral.enabled` non è `true` |
 | `subagent-firewall.mjs` | l'ultimo messaggio del subagente | metrica `subagent_return` (agente, token stimati) |
 | `strike-check.mjs` | l'ultimo messaggio del subagente, `data/lateral-pilot.json` | metrica `strike_trace` |
-| `stop-verify.mjs` | gli ultimi 64 KiB del trascritto, fino a 4 MiB prima di bloccare | metrica `gate_blocked` (`verify-before-claiming`) |
+| `stop-verify.mjs` | gli ultimi 64 KiB del trascritto, fino a 4 MiB dove serve; tutto quando il messaggio contiene una frase dell'elenco | metrica `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | niente | testo semplice su stdout, passato al riassuntore della compattazione |
 | `session-end.mjs` | gli eventi d'uso in `.emberdoor/metrics/`, `tokenBudgets` | metrica `session_end`, con `budgetWarnings` se un budget è superato; lo stesso avviso su stderr |
 | `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch` |

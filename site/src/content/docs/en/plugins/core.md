@@ -241,5 +241,5 @@ kept but reported as `unknown setting`. The table is generated from `readConfig(
   accurate enough to enforce budgets; for billed usage use `/cost` and `/usage`.
 - `memory_search` is keyword scoring, not semantic search. A fact whose title uses different words
   from your query may not surface.
-- The `Stop` gate reads the last 64 KiB of the transcript, and up to 4 MiB before it blocks. A claim
-  whose verification command ran further back is recorded as could-not-measure, not blocked.
+- The `Stop` gate reads the whole transcript when the last message holds one of its phrases. For the
+  receipt it reads the last 64 KiB, and up to 4 MiB where those do not settle it: a claim whose verification command ran further back is recorded as could-not-measure, not blocked.

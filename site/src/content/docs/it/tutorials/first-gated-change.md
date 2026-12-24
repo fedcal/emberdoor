@@ -178,9 +178,9 @@ node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$P
 [exit 0]
 ```
 
-Il gate cerca nel turno corrente un comando di test di questo progetto (qui `npm test`, da `package.json`)
-eseguito dopo l'ultima modifica, terminato e uscito con 0 con un output che non contraddice il successo. Un
-comando che si limita a nominare un runner, come `echo npm test`, non conta.
+Il gate ha trovato nel turno corrente un comando di test, build o lint che conosce (qui `npm test`) terminato
+senza errori. Ha anche scritto una ricevuta sotto `.emberdoor/`, con una regola più severa: un comando di test di
+questo progetto eseguito dopo l'ultima modifica e uscito con 0, con un output che non contraddice il successo. Un comando che si limita a nominare un runner, come `echo npm test`, non conta.
 
 ## 6. Valida l'artefatto
 
@@ -224,16 +224,15 @@ Un blocco, quello del passo 4. Il report legge `.emberdoor/metrics/events.jsonl`
 
 ## Cosa hai costruito
 
-Un progetto in cui "all tests pass" viene accettato solo dopo un'esecuzione dei test, con un artefatto
+Un progetto in cui "all tests pass" senza un controllo a sostegno viene rifiutato una volta, con un artefatto
 `adr.v1` che valida e una traccia locale dell'unica volta in cui il gate ha detto no.
 
 ## Limiti di ciò che hai visto
 
-- Il gate accetta un'esecuzione solo su una prova positiva: un comando che legge per intero, eseguito nel progetto
-  dopo l'ultima modifica, terminato, con un output che non contraddice il successo. Non giudica se i test coprono
-  la modifica.
+- Il rifiuto cerca una frase e un comando terminato senza errori. Gli basta un'esecuzione dei test prima
+  dell'ultima modifica; solo la ricevuta lo dice. Nessuno dei due giudica se i test coprono la modifica.
 - Uno stack senza dati e senza comandi dichiarati viene segnalato, non indovinato: dichiara `verify.profiles`. Il gate
-  rifiuta uno stop al massimo due volte per turno, poi lo rilascia con un avviso.
+  rifiuta uno stop una volta per turno; quello successivo passa.
 - Si spegne con `verifyOnStop: false` o `enforcement: "off"` nella configurazione del progetto, e tace finché non è stato
   eseguito `emberdoor init`.
 

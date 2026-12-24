@@ -414,7 +414,7 @@ the usage event. A pattern cannot recognise an address or a folder already writt
 | `lateral-inject.mjs` | `data/lateral-pilot.json`, the protocol card | context on stdout; nothing unless `lateral.enabled` is `true` |
 | `subagent-firewall.mjs` | the subagent's last message | metric `subagent_return` (agent, estimated tokens) |
 | `strike-check.mjs` | the subagent's last message, `data/lateral-pilot.json` | metric `strike_trace` |
-| `stop-verify.mjs` | the last 64 KiB of the transcript, up to 4 MiB before it blocks | metric `gate_blocked` (`verify-before-claiming`) |
+| `stop-verify.mjs` | the last 64 KiB of the transcript, up to 4 MiB where needed; all of it when the message holds a listed phrase | metric `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | nothing | plain text on stdout, handed to the compaction summariser |
 | `session-end.mjs` | `.emberdoor/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
 | `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch` |

@@ -180,9 +180,9 @@ node simulate-stop.mjs /path/to/plugins/emberdoor-core/hooks/stop-verify.mjs "$P
 [exit 0]
 ```
 
-The gate looks in the current turn for a test command of this project (here `npm test`, from
-`package.json`) that ran after the last edit, finished, and exited 0 with output that does not contradict a
-pass. A command that only mentions a runner, such as `echo npm test`, does not count.
+The gate found in the current turn a test, build or lint command it knows (here `npm test`) that ended
+without an error. It also wrote a receipt under `.emberdoor/`, whose rule is stricter: a test command of this
+project that ran after the last edit and exited 0, with output that does not contradict a pass. A command that only mentions a runner, such as `echo npm test`, does not count.
 
 ## 6. Validate the artifact
 
@@ -227,16 +227,15 @@ One block, from step 4. The report reads `.emberdoor/metrics/events.jsonl`, whic
 
 ## What you built
 
-A project where "all tests pass" is accepted only after a test run, with an `adr.v1` artifact that
+A project where "all tests pass" with no check behind it is refused once, with an `adr.v1` artifact that
 validates and a local record of the one time the gate said no.
 
 ## Limits of what you just saw
 
-- The gate credits a run only on positive evidence: a command it reads in full, run in the project after
-  the last edit, finished, with output that does not contradict a pass. It does not judge whether the tests
-  cover the change.
+- The refusal looks for a phrase and for a command that ended without an error. A test run before the last edit
+  is enough for it; only the receipt says so. Neither judges whether the tests cover the change.
 - A stack with no data and no declared command is reported, not guessed: declare `verify.profiles`. The gate
-  refuses a stop at most twice in a turn, then releases it with a warning.
+  refuses a stop once in a turn; the stop that follows goes through.
 - It is off with `verifyOnStop: false` or `enforcement: "off"` in the project configuration, and silent
   until `emberdoor init` has run.
 

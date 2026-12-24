@@ -87,7 +87,7 @@ In a receipt of `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` m
 - **Options with no rule.** Options that skip tests, filter them to nothing or ignore failures are read through a general pattern and a table. A runner option outside both is not recognised, and the output check is the only net.
 - **A live session on Windows or with PowerShell.** The path rules (drive letters, case, both separators) and the PowerShell write rules are tested with recorded payloads, not in a live session.
 
-It reads the last 64 KiB of the transcript, and up to 4 MiB before it blocks. A claim whose run lies further back is recorded as could-not-measure, not blocked, unless the gate of 0.3.5 refused it. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn; with `"claims"` at most twice, then it releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` leaves only the gate of 0.3.5, with no receipt.
+For the receipt it reads the last 64 KiB of the transcript, and up to 4 MiB where those do not settle it. A claim whose run lies further back is recorded as could-not-measure. A message with one of the listed phrases makes it read the whole transcript. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn; with `"claims"` at most twice, then it releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` leaves only the gate of 0.3.5, with no receipt.
 
 ## When a hook cannot run
 
