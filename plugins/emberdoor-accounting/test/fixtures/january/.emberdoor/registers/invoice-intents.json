@@ -1,0 +1,6 @@
+{
+  "register": "invoice-intents",
+  "rows": [
+    { "id": "stickers", "issuer": "Example Workshop", "customer": "Example Buyer", "number": "2026-1", "plannedOn": "2026-01-15", "description": "Stickers and pins", "basis": "documents/invoice-1.txt", "currency": "EUR", "decimals": 2, "net": "0.10", "tax": "0.20", "total": "0.30", "state": "draft" }
+  ]
+}

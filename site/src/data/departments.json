@@ -25,7 +25,7 @@
         "en": "Cost, plan and govern the work.",
         "it": "Calcolano i costi, pianificano e governano il lavoro."
       },
-      "plugins": ["economics", "tax", "deals", "pmo", "business", "people"]
+      "plugins": ["economics", "accounting", "tax","deals", "pmo", "business", "people"]
     },
     {
       "id": "social",
@@ -96,6 +96,10 @@
     "economics": {
       "en": "Cash forecast, cost engineering, business cases, AI spend and funding.",
       "it": "Previsione di cassa, ingegneria dei costi, business case, spesa per l'AI e finanziamenti."
+    },
+    "accounting": {
+      "en": "Bookkeeping checked to the last cent before the accountant sees it. It files nothing.",
+      "it": "Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla."
     },
     "tax": {
       "en": "Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice.",

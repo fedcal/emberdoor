@@ -242,6 +242,12 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | `finops-analyst` | Use when the bill is rising, when someone asks "why is our cloud spend up", "what does a request cost us", "should we buy reserved capacity", "can we cut this environment", or when cost per tenant is needed for pricing. Builds unit economics, identifies the real cost drivers per service class, evaluates commitment vs on-demand, detects waste, sets up tagging and showback, and prices the operational risk that each saving buys. | `estimate.v1` → `.emberdoor/blackboard/<wave>/finops-analyst.json` |
 | `funding-analyst` | Use when preparing a grant budget, structuring a project for a public call, setting up timesheets and evidence, planning milestone reporting, preparing for audit, or assessing whether work plausibly meets an R&D-type definition. Covers eligible vs ineligible cost structure, co-funding and aid intensity, audit trail and record retention. States the general principles and the questions to ask — never the current rates, thresholds or deadlines of any specific programme. | `compliance-check.v1` → `.emberdoor/blackboard/<wave>/funding-analyst.json` |
 
+## emberdoor-accounting
+
+0 agenti. [Pagina del plugin](/it/plugins/accounting/)
+
+Questo plugin non ha agenti.
+
 ## emberdoor-tax
 
 0 agenti. [Pagina del plugin](/it/plugins/tax/)

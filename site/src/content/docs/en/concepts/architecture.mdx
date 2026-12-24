@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor is one marketplace containing 27 plugins. One of them, `emberdoor-core`, owns all the
-state and all the mechanism. The other 26 own their own domain and no kernel state at all.
+Emberdoor is one marketplace containing 28 plugins. One of them, `emberdoor-core`, owns all the
+state and all the mechanism. The other 27 own their own domain and no kernel state at all.
 
 ## Kernel and verticals
 
@@ -21,7 +21,7 @@ kernel's gates.
 | Layer | Plugin | Owns |
 |---|---|---|
 | Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-one contract schemas, the MCP server, the CLI, all fifteen hooks, three workflows, three output styles |
-| Vertical | the other 26 | Agents, skills, registers and scripts of one domain. No contract schemas and no kernel state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
+| Vertical | the other 27 | Agents, skills, registers and scripts of one domain. No contract schemas and no kernel state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
 `emberdoor-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
 
@@ -71,6 +71,7 @@ working against the old kernel.
 | `emberdoor-people` | 0 | 1 | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |
 | `emberdoor-tax` | 0 | 1 | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. |
 | `emberdoor-deals` | 0 | 1 | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. |
+| `emberdoor-accounting` | 0 | 2 | Bookkeeping checked to the last cent before the accountant sees it. It files nothing. |
 | `emberdoor-assurance` | 0 | 3 | The file for an examination: requests, control tests, audit plan. |
 | `emberdoor-risk` | 0 | 3 | Risks, obligations and continuity of the whole business. |
 | `emberdoor-sales` | 0 | 1 | Checks prices and offers against the floor you set. Incubating: it sets no price. |

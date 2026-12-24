@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor è un solo marketplace con 27 plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
-e tutto il meccanismo. Gli altri 26 possiedono il proprio ambito, e nessuno stato del kernel.
+Emberdoor è un solo marketplace con 28 plugin. Uno di essi, `emberdoor-core`, possiede tutto lo stato
+e tutto il meccanismo. Gli altri 27 possiedono il proprio ambito, e nessuno stato del kernel.
 
 ## Kernel e verticali
 
@@ -21,7 +21,7 @@ kernel.
 | Livello | Plugin | Possiede |
 |---|---|---|
 | Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i ventuno schemi di contratto, il server MCP, la CLI, tutti i quindici hook, tre workflow, tre output style |
-| Verticale | gli altri 26 | Agenti, skill, registri e script di un dominio. Nessuno schema di contratto e nessuno stato del kernel; solo `emberdoor-growth` e `emberdoor-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
+| Verticale | gli altri 27 | Agenti, skill, registri e script di un dominio. Nessuno schema di contratto e nessuno stato del kernel; solo `emberdoor-growth` e `emberdoor-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
 
@@ -72,6 +72,7 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 | `emberdoor-people` | 0 | 1 | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |
 | `emberdoor-tax` | 0 | 1 | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. |
 | `emberdoor-deals` | 0 | 1 | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. |
+| `emberdoor-accounting` | 0 | 2 | Contabilità controllata al centesimo prima che la veda il commercialista. Non presenta nulla. |
 | `emberdoor-assurance` | 0 | 3 | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. |
 | `emberdoor-risk` | 0 | 3 | Rischi, obblighi e continuità dell'intera attività. |
 | `emberdoor-sales` | 0 | 1 | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. |

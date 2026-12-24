@@ -1,0 +1,1 @@
+{ "accounting": { "currency": "EUR", "decimals": 2, "tolerances": { "reconciliation": "0" } } }

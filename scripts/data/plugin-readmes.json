@@ -318,6 +318,31 @@
     ],
     "config": { "keys": ["finance.treasury", "finance.tolerances"], "note": "Neither has a default. `ai-spend-report` reads `events.jsonl` and `pricing.json`." }
   },
+  "emberdoor-accounting": {
+    "summary": "emberdoor-accounting is a plugin that checks your bookkeeping before the accountant sees it: every entry balances to the last cent, points to its document, and a later change of a final entry is found, as long as the last seal is kept somewhere else. It keeps no books of record and files nothing.",
+    "forWho": [
+      "You record invoices and receipts, or export them from an accounting program, and want to find the mistakes before the accountant does.",
+      "You close a month and want a later entry to be found. It is, as long as the last seal is kept somewhere else."
+    ],
+    "notFor": [
+      "Replacing the accounting program or the accountant. What it holds is a preparation.",
+      "Tax rates, invoice rules or filing for any country: none ships yet.",
+      "Several currencies in one journal."
+    ],
+    "example": {
+      "skill": "emberdoor-accounting:close-period",
+      "text": "Close January. The skill checks the journal first and stops there if it does not hold. Then it reports the trial balance and the reconciliations together. A person closes the period; a correction is then a new entry."
+    },
+    "limits": [
+      "A clean check says the figures agree with each other. It does not say an entry is right, complete or allowed.",
+      "Amounts are read as `1234.50`. Anything else is reported and never guessed, so an export that writes `1.234,50` has to be prepared first.",
+      "A change to a final entry is found. If the last seals are taken out, a closed period looks open again: only a seal you kept elsewhere shows it.",
+      "A register that is too large is not judged and answers 2. A document with a `sha256` is read again for each row that names it, and a register that is a link is read where it leads.",
+      "No gate protects the file of the seals: anybody who can edit the project can edit it.",
+      "The name on a seal is the one typed with the command. The name of an agent is refused, but a name is not a signature."
+    ],
+    "config": { "keys": ["accounting.currency", "accounting.decimals", "accounting.tolerances"], "note": "None has a default." }
+  },
   "emberdoor-tax": {
     "summary": "emberdoor-tax is a plugin that takes you to the tax adviser with a list: the facts, the official texts read today, the dates and the questions. It gives no tax advice and files nothing.",
     "forWho": [

@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Emberdoor ships 27 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Emberdoor ships 28 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -41,6 +41,7 @@ Cost, plan and govern the work.
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
 | [`emberdoor-economics`](/en/plugins/economics/) | Cash forecast, cost engineering, business cases, AI spend and funding. | stable | no | 5 | 6 |
+| [`emberdoor-accounting`](/en/plugins/accounting/) | Bookkeeping checked to the last cent before the accountant sees it. It files nothing. | incubating | no | 0 | 2 |
 | [`emberdoor-tax`](/en/plugins/tax/) | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. | incubating | no | 0 | 1 |
 | [`emberdoor-deals`](/en/plugins/deals/) | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. | incubating | no | 0 | 1 |
 | [`emberdoor-pmo`](/en/plugins/pmo/) | Project management: roadmap, backlog, requirements, risk, flow metrics and reporting. | stable | no | 10 | 12 |

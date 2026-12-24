@@ -49,6 +49,7 @@ Every plugin page lists its agents (model, effort, turn limit, tool restrictions
 | [`emberdoor-people`](/en/plugins/people/) | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |
 | [`emberdoor-tax`](/en/plugins/tax/) | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. |
 | [`emberdoor-deals`](/en/plugins/deals/) | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. |
+| [`emberdoor-accounting`](/en/plugins/accounting/) | Bookkeeping checked to the last cent before the accountant sees it. It files nothing. |
 | [`emberdoor-assurance`](/en/plugins/assurance/) | The file for an examination: requests, control tests, audit plan. |
 | [`emberdoor-risk`](/en/plugins/risk/) | Risks, obligations and continuity of the whole business. |
 | [`emberdoor-sales`](/en/plugins/sales/) | Checks prices and offers against the floor you set. Incubating: it sets no price. |

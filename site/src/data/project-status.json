@@ -16,8 +16,17 @@
     "seconds": 459
   },
   "gates": 22,
-  "pluginCount": 27,
+  "pluginCount": 28,
   "plugins": [
+    {
+      "id": "emberdoor-accounting",
+      "slug": "accounting",
+      "version": "0.3.5",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 2
+    },
     {
       "id": "emberdoor-ai",
       "slug": "ai",

@@ -1,0 +1,35 @@
+{
+  "format": "register.1",
+  "id": "journal",
+  "title": "Journal",
+  "purpose": "What moved, from which account to which, on what day, and which document shows it?",
+  "boundary": "A clean check of this register says each line is complete. Whether the entries balance is the answer of check-journal, and neither says an entry is right.",
+  "requirements": ["REQ-CONS-FIN-019"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "entry": { "type": "text", "about": "The number of the entry, never used again, not even in another year: 2026-12. Every line of one entry carries the same number; each line is a row.", "required": true },
+    "date": { "type": "date", "about": "The day the entry counts from. It decides the period.", "required": true },
+    "kind": { "type": "choice", "about": "from-document: it follows an invoice, a receipt or a statement. manual: somebody decided it. correction: it corrects an earlier entry. opening and closing: the balances at the start and the end of a year.", "required": true, "values": ["from-document", "manual", "correction", "opening", "closing"] },
+    "account": { "type": "ref", "about": "The code of the account in the chart of accounts.", "required": true, "to": "chart-of-accounts" },
+    "debit": { "type": "text", "about": "The amount in debit, as text with a point before the decimals and nothing between thousands: 1234.50. Leave out when the line is in credit.", "pattern": "[0-9]+([.][0-9]+)?" },
+    "credit": { "type": "text", "about": "The amount in credit, written the same way. Leave out when the line is in debit.", "pattern": "[0-9]+([.][0-9]+)?" },
+    "description": { "type": "text", "about": "What happened, in a few words.", "required": true },
+    "document": { "type": "evidence", "about": "The invoice, receipt, statement or signed note that shows it: a file of the project or a link. With path and sha256 the check also sees when the file changes.", "required": true },
+    "preparedBy": { "type": "person", "about": "The person who answers for this entry, also when an assistant typed it.", "required": true },
+    "approvedBy": { "type": "person", "about": "The other person who looked at it. Needed for every entry that does not simply follow a document." },
+    "corrects": { "type": "text", "about": "For a correction: the number of the entry it corrects." }
+  },
+  "rules": [
+    { "id": "one-entry-two-versions", "kind": "agree", "by": ["entry"], "fields": ["date", "kind", "document", "preparedBy", "approvedBy", "corrects"], "why": "The lines of one entry share its day, its kind, its document and its people." },
+    { "id": "debit-and-credit", "kind": "forbid", "when": { "debit": { "filled": true }, "credit": { "filled": true } }, "why": "A line is in debit or in credit, never both." },
+    { "id": "no-amount", "kind": "forbid", "when": { "debit": { "filled": false }, "credit": { "filled": false } }, "why": "A line with no amount moves nothing." },
+    { "id": "seen-by-nobody-else", "kind": "need", "when": { "kind": ["manual", "correction", "opening", "closing"] }, "fields": ["approvedBy"], "why": "An entry that follows no outside document needs a second person." },
+    { "id": "approved-by-its-author", "kind": "compare", "field": "approvedBy", "is": "!=", "than": { "field": "preparedBy" }, "why": "The person who looks at an entry cannot be the one who made it." },
+    { "id": "corrects-nothing", "kind": "need", "when": { "kind": "correction" }, "fields": ["corrects"], "why": "A correction names the entry it corrects." },
+    { "id": "correction-in-disguise", "kind": "forbid", "when": { "kind": { "not": "correction" }, "corrects": { "filled": true } }, "why": "An entry that corrects another has the kind correction." }
+  ],
+  "example": [
+    { "id": "1-a", "entry": "1", "date": "2026-01-02", "kind": "opening", "account": "1000", "debit": "5000.00", "description": "Capital paid in", "document": "documents/2026-01-02-deed.pdf", "preparedBy": "Ada Example", "approvedBy": "Bruno Example" },
+    { "id": "1-b", "entry": "1", "date": "2026-01-02", "kind": "opening", "account": "3000", "credit": "5000.00", "description": "Capital paid in", "document": "documents/2026-01-02-deed.pdf", "preparedBy": "Ada Example", "approvedBy": "Bruno Example" }
+  ]
+}

@@ -5,7 +5,7 @@
     "url": "https://federicocalo.dev"
   },
   "metadata": {
-    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow, and incubating departments (risk, assurance, security, service, platforms, people, tax, deals, sales, support, marketing, games).",
+    "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow, and incubating departments (risk, assurance, security, service, platforms, people, accounting, tax, deals, sales, support, marketing, games).",
     "version": "0.3.5"
   },
   "plugins": [
@@ -150,6 +150,17 @@
         "business-case",
         "budget",
         "funding"
+      ]
+    },
+    {
+      "name": "emberdoor-accounting",
+      "source": "./plugins/emberdoor-accounting",
+      "description": "[incubating] Check bookkeeping before the accountant sees it: balanced entries, closed periods, accounts that tie out.",
+      "category": "business",
+      "tags": [
+        "accounting",
+        "bookkeeping",
+        "double-entry"
       ]
     },
     {

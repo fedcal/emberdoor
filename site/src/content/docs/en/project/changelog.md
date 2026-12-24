@@ -87,7 +87,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   empty, and so is anything it did not read: a file with a strange name, a glob that matches nothing, an
   empty register another one must cover, one id described by two plugins. The first two registers are the
   obligations calendar and `sign-offs`, both in `emberdoor-core`.
-- **Twelve incubating departments**, each a plugin that is off until you enable it and is not part of the
+- **Thirteen incubating departments**, each a plugin that is off until you enable it and is not part of the
   `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
   no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
   or a web page is asked for.
@@ -102,6 +102,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   - `emberdoor-service`: service definitions and the readiness review.
   - `emberdoor-platforms`: vendor platform profile and customisation register.
   - `emberdoor-people`: what a plan needs, who can show it, what is missing. It never rates a person.
+  - `emberdoor-accounting`: a double-entry journal checked to the last cent, final entries and closed periods in
+    which a later change is found while the last seal is kept somewhere else, a trial balance and reconciliations that
+    tie out. No country's rules ship yet.
   - `emberdoor-tax`: facts, dated texts, dates and questions for the adviser. It gives no tax advice.
   - `emberdoor-deals`: the data room for a sale, a purchase or a funding round.
   - `emberdoor-sales`: prices and offers checked against the floor you set. It sets no price.
