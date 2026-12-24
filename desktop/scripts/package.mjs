@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGuides } from '../src/core/guides.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
@@ -36,6 +37,8 @@ export function programIn(directory, platform = process.platform) {
 export const outputDirectory = () => path.join(APP, 'out', `${manifest.productName}-${process.platform}-${process.arch}`);
 
 async function build() {
+  const guides = readGuides(JSON.parse(readFileSync(path.join(APP, 'src', 'data', 'guides.json'), 'utf8')));
+  if (guides.fixture) console.log('note: the integration guides in this build are a fixture');
   const [directory] = await packager({
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: process.platform, arch: process.arch, name: manifest.productName, executableName: manifest.productName,

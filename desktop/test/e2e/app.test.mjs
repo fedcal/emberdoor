@@ -8,7 +8,7 @@ import { launch } from './launch.mjs';
 const WINDOWS = process.platform === 'win32';
 const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const VIEWS = ['project', 'config', 'approvals'];
+const VIEWS = ['project', 'connect', 'config', 'approvals'];
 
 const readAll = async (directory) => (await Promise.all((await readdir(directory)).map((f) => readFile(path.join(directory, f), 'utf8')))).join('\n');
 
@@ -34,6 +34,19 @@ describe('a project, from opening it to a decision', () => {
     assert.ok(['passed', 'failed', 'not-measured'].includes(verdict), verdict);
     assert.ok((await s.page.locator('[data-check]').count()) > 3);
     assert.deepEqual([...new Set(await s.questions())].sort(), ['--version', 'plugin list --json'], 'Claude Code was asked nothing else');
+  });
+
+  test('the Connect view shows a state for each platform, and a guide with every part', async () => {
+    await s.page.locator('#view-connect').click();
+    assert.equal(await s.page.locator('[data-platform=foundry]').getAttribute('data-connection'), WINDOWS ? 'unchecked' : 'connected');
+    assert.equal(await s.page.locator('[data-connection=connected]').count(), WINDOWS ? 0 : 1);
+    await s.page.locator('#toggle-foundry').press('Enter');
+    assert.equal(await s.page.locator('#guide-foundry h4').count(), 7);
+    assert.equal(await s.page.locator('#toggle-foundry').evaluate((e) => e === document.activeElement), true, 'focus stayed on the button');
+    assert.equal(await s.page.locator('main input').count(), 0, 'no field asks for a value');
+    await s.app.evaluate(({ shell }) => { shell.openExternal = async (url) => { globalThis.opened = url; }; });
+    await s.page.locator('#link-foundry-page').click();
+    assert.equal(await s.app.evaluate(() => globalThis.opened), 'https://example.com/');
   });
 
   test('a password in a credential field is refused and is written nowhere', async () => {
@@ -145,6 +158,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
         for (const view of VIEWS) {
           await s.page.locator(`#view-${view}`).click();
           if (view === 'config') { await s.page.locator('#save').click(); await s.page.locator('#config-errors').waitFor(); }
+          if (view === 'connect' && !(await s.page.locator('.guide').count())) await s.page.locator('#toggle-example').click();
           const found = await s.script(`axe.run(document, { runOnly: ${JSON.stringify(TAGS)} }).then((r) => ({ checked: r.passes.length, wrong: r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target).join(' ')) }))`);
           assert.deepEqual(found.wrong, [], `${language} ${theme} ${view}`);
           assert.ok(found.checked > 10);

@@ -17,7 +17,7 @@ export async function selfCheck(contents) {
   const deadline = Date.now() + BUDGET_MS;
   for (;;) {
     const seen = await contents.executeJavaScript(LOOK);
-    const good = seen.heading !== '' && seen.views === 3 && seen.bridge.join() === 'ask' && seen.node === 'undefined,undefined';
+    const good = seen.heading !== '' && seen.views === 4 && seen.bridge.join() === 'ask' && seen.node === 'undefined,undefined';
     if (good || Date.now() > deadline) return { good, seen };
     await new Promise((resolve) => { setTimeout(resolve, 100); });
   }

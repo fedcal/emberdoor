@@ -1,0 +1,123 @@
+{
+  "fixture": true,
+  "guides": [
+    {
+      "id": "foundry",
+      "name": {
+        "en": "Foundry in an existing project",
+        "it": "Foundry in un progetto esistente"
+      },
+      "steps": [
+        {
+          "en": "Example text: step 1.",
+          "it": "Testo di esempio: passo 1."
+        },
+        {
+          "en": "Example text: step 2.",
+          "it": "Testo di esempio: passo 2."
+        },
+        {
+          "en": "Example text: step 3.",
+          "it": "Testo di esempio: passo 3."
+        }
+      ],
+      "permissions": [
+        {
+          "en": "Example text: the least permission.",
+          "it": "Testo di esempio: il permesso minimo."
+        }
+      ],
+      "check": [
+        {
+          "en": "Example text: how to check.",
+          "it": "Testo di esempio: come verificare."
+        }
+      ],
+      "disconnect": [
+        {
+          "en": "Example text: how to disconnect.",
+          "it": "Testo di esempio: come scollegare."
+        }
+      ],
+      "paid": [
+        {
+          "en": "Example text: what needs a paid plan.",
+          "it": "Testo di esempio: che cosa richiede un piano a pagamento."
+        }
+      ],
+      "missing": [
+        {
+          "en": "Example text: what is not available yet.",
+          "it": "Testo di esempio: che cosa non è ancora disponibile."
+        }
+      ],
+      "links": [
+        {
+          "id": "foundry-page",
+          "name": {
+            "en": "Example page",
+            "it": "Pagina di esempio"
+          },
+          "url": "https://example.com/"
+        }
+      ]
+    },
+    {
+      "id": "example",
+      "name": {
+        "en": "Example platform",
+        "it": "Piattaforma di esempio"
+      },
+      "steps": [
+        {
+          "en": "Example text: step 1.",
+          "it": "Testo di esempio: passo 1."
+        },
+        {
+          "en": "Example text: step 2.",
+          "it": "Testo di esempio: passo 2."
+        }
+      ],
+      "permissions": [
+        {
+          "en": "Example text: the least permission.",
+          "it": "Testo di esempio: il permesso minimo."
+        }
+      ],
+      "check": [
+        {
+          "en": "Example text: how to check.",
+          "it": "Testo di esempio: come verificare."
+        }
+      ],
+      "disconnect": [
+        {
+          "en": "Example text: how to disconnect.",
+          "it": "Testo di esempio: come scollegare."
+        }
+      ],
+      "paid": [
+        {
+          "en": "Example text: what needs a paid plan.",
+          "it": "Testo di esempio: che cosa richiede un piano a pagamento."
+        }
+      ],
+      "missing": [
+        {
+          "en": "Example text: what is not available yet.",
+          "it": "Testo di esempio: che cosa non è ancora disponibile."
+        }
+      ],
+      "links": [
+        {
+          "id": "example-page",
+          "name": {
+            "en": "Example page",
+            "it": "Pagina di esempio"
+          },
+          "url": "https://example.com/"
+        }
+      ]
+    }
+  ]
+}

@@ -1,16 +1,17 @@
 import { translator } from './locales/index.mjs';
 import { approvalsView } from './approvals-view.mjs';
 import { configView } from './config-view.mjs';
+import { connectView } from './connect-view.mjs';
 import { h } from './dom.mjs';
 import { projectView } from './project-view.mjs';
 
-const VIEWS = { project: projectView, config: configView, approvals: approvalsView };
+const VIEWS = { project: projectView, connect: connectView, config: configView, approvals: approvalsView };
 const NEW_PROJECT = { programs: null, doctor: null, draft: null, saved: null, errors: [] };
 
 const status = h('p', { role: 'status', id: 'status' });
 const page = h('div', { id: 'page' });
 
-let state = { view: 'project', settings: { language: 'en', theme: 'system' }, person: '', project: null, cycle: null, limits: [], ...NEW_PROJECT };
+let state = { view: 'project', settings: { language: 'en', theme: 'system' }, person: '', project: null, cycle: null, limits: [], guides: null, openGuide: null, ...NEW_PROJECT };
 
 /** What a view is given: the state, the words, and the few things it can do. */
 const app = {
@@ -101,9 +102,10 @@ function render() {
 
 async function start() {
   document.body.append(page, status);
-  const [about, limits] = await Promise.all([window.foundry.ask('app.state'), window.foundry.ask('limits.read')]);
+  const [about, limits, guides] = await Promise.all(['app.state', 'limits.read', 'guides.read'].map((name) => window.foundry.ask(name)));
   if (about.ok) app.keep({ settings: about.data.settings, person: about.data.person, project: about.data.project });
   if (limits.ok) app.keep({ limits: limits.data });
+  if (guides.ok) app.keep({ guides: guides.data });
   render();
   await loadCycle();
 }

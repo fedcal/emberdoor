@@ -5,7 +5,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const COMMANDS = new Set([
   'app.state', 'settings.change', 'project.choose', 'project.inspect', 'project.doctor', 'project.startClaude',
-  'config.load', 'config.save', 'limits.read', 'limits.open', 'cycle.read', 'cycle.ask',
+  'config.load', 'config.save', 'guides.read', 'guides.open', 'limits.read', 'limits.open', 'cycle.read', 'cycle.ask',
 ]);
 
 contextBridge.exposeInMainWorld('foundry', {

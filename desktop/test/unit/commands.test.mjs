@@ -17,6 +17,7 @@ function setup({ says = false, folder = '/work/payments' } = {}) {
     cycle: { read: cycle.read },
     approvals: createApprovals({ ...cycle, person: 'maria', askPerson: async () => says }),
     workbench: { inspect: async (p) => p, doctor: async (p) => p },
+    guides: { fixture: true, guides: [{ id: 'foundry', links: [{ id: 'page', url: 'https://example.com/' }] }] },
     openClaude: async () => ({ outcome: 'opened' }),
     openPage: async (page) => { opened.push(page); },
     chooseFolder: async () => folder,
@@ -54,6 +55,9 @@ test('a page is opened by its id; an address from the window is refused', async 
     assert.deepEqual(await answer(commands['limits.open'], bad, quiet), { ok: false, error: 'unexpected' });
   }
   assert.equal(opened.length, 1);
+  await commands['guides.open']({ id: 'page' });
+  assert.equal(opened[1], 'https://example.com/');
+  assert.equal((await answer(commands['guides.open'], { id: 'https://evil.example' }, quiet)).ok, false);
 });
 
 test('too much text is refused before the command runs', async () => {

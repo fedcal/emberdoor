@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } from 'electron';
 import { mkdtempSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ import { createApprovals } from '../core/approvals.mjs';
 import { claudeLink } from '../core/claude-link.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
 import * as files from '../core/files.mjs';
+import { readGuides } from '../core/guides.mjs';
 import { createProjectStore } from '../core/project-store.mjs';
 import { run } from '../core/run.mjs';
 import { createSettings } from '../core/settings.mjs';
@@ -74,6 +76,7 @@ async function start() {
     approvals: createApprovals({ read, decide, person, askPerson: createAskPerson({ dialog, window: () => window, translate }) }),
     workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
     openClaude,
+    guides: readGuides(JSON.parse(await readFile(path.join(SOURCE, 'data', 'guides.json'), 'utf8'))),
     openPage: (page) => shell.openExternal(page),
     async chooseFolder() {
       const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] });

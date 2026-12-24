@@ -23,6 +23,8 @@ export const PAGES = Object.freeze({
   '/app.mjs': 'renderer/app.mjs',
   '/dom.mjs': 'renderer/dom.mjs',
   '/project-view.mjs': 'renderer/project-view.mjs',
+  '/connect-view.mjs': 'renderer/connect-view.mjs',
+  '/connection.mjs': 'renderer/connection.mjs',
   '/config-view.mjs': 'renderer/config-view.mjs',
   '/approvals-view.mjs': 'renderer/approvals-view.mjs',
   '/locales/index.mjs': 'locales/index.mjs',

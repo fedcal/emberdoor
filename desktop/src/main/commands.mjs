@@ -6,6 +6,7 @@
  * Plain functions over injected services, so the whole list is tested without Electron.
  */
 import path from 'node:path';
+import { linkOf } from '../core/guides.mjs';
 import { PLATFORM_LIMITS, pageOf } from '../core/platform-limits.mjs';
 
 const MAX_REQUEST = 64 * 1024;
@@ -13,7 +14,7 @@ const MAX_REQUEST = 64 * 1024;
 /** A problem the window can explain; its message is a code, worded in src/locales. */
 export class CommandError extends Error {}
 
-export function createCommands({ about, settings, store, cycle, approvals, workbench, chooseFolder, openClaude, openPage, onSettings }) {
+export function createCommands({ about, settings, store, cycle, approvals, workbench, guides, chooseFolder, openClaude, openPage, onSettings }) {
   let project = null;
   const needProject = () => { if (!project) throw new CommandError('no-project'); return project; };
   const describeProject = () => (project ? { name: path.basename(project), path: project } : null);
@@ -34,6 +35,12 @@ export function createCommands({ about, settings, store, cycle, approvals, workb
     'project.startClaude': async () => openClaude(needProject()),
     'config.load': async () => store.load(needProject()),
     'config.save': async (config) => store.save(needProject(), config),
+    'guides.read': async () => guides,
+    'guides.open': async (request) => {
+      const page = linkOf(guides, request?.id);
+      if (!page) throw new CommandError('unexpected');
+      await openPage(page);
+    },
     'limits.read': async () => PLATFORM_LIMITS.map(({ id, platform, read }) => ({ id, platform, read })),
     'limits.open': async (request) => {
       const page = pageOf(request?.id);
