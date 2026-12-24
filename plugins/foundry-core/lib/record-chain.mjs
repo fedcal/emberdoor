@@ -177,7 +177,7 @@ function checkFile(rel, links, record, result) {
     return;
   }
   if (last.kind === 'gone') return;
-  const changed = (why) => result.breaks.push({ seq: last.seq, path: rel, why, file: true, gone: record.state === 'absent' });
+  const changed = (why) => result.breaks.push({ seq: last.seq, path: rel, why, file: record.state !== 'not-a-file', gone: record.state === 'absent' });
   if (record.state === 'absent') changed(`the file sealed on ${last.at} is gone`);
   else if (record.state === 'not-a-file') changed(record.why);
   else if (sha(lf(record.buffer)) !== last.digest) changed(`the file changed since it was sealed on ${last.at}`);
