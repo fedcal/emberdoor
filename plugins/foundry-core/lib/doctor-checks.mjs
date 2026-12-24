@@ -18,6 +18,7 @@ import { checkIntegrity } from './integrity.mjs';
 import { declaredServers, probeServer } from './mcp-probe.mjs';
 import { installedPlugins, hookOverlaps, ruleFileAgents, nameCollisions, isOwnPlugin } from './coexistence.mjs';
 import { connectorTierCheck, defaultFiles } from './connector-tiers.mjs';
+import { refusals, unexplained } from './learning.mjs';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -56,23 +57,37 @@ async function mcpChecks(pluginRoot, projectRoot, results = []) {
 
 function coexistenceCheck(ctx) {
   const r = hookOverlaps(ctx);
-  const unread = r.unread.length ? `not read (their hooks are not loaded either):\n${r.unread.join('\n')}` : '';
   if (r.status === 'could-not-measure') {
-    return { status: 'cnm', label: `hook coexistence: could-not-measure — ${r.reason}`, detail: [...r.overlaps, unread].filter(Boolean).join('\n') };
+    return { status: 'cnm', label: `hook coexistence: could-not-measure — ${r.reason}`, detail: r.overlaps.join('\n') };
   }
   if (r.overlaps.length) {
     const n = r.overlaps.length;
     return {
       status: 'note',
       label: `${n} hook event${n === 1 ? ' overlaps' : 's overlap'} with other plugins or settings — each runs; check they agree`,
-      detail: [...r.overlaps, unread].filter(Boolean).join('\n'),
+      detail: r.overlaps.join('\n'),
     };
   }
   return {
     status: 'ok',
     label: `no hook event overlaps another plugin or settings layer (${plural(r.otherPlugins, 'other plugin', 'other plugins')} read)`,
-    detail: unread,
   };
+}
+
+/**
+ * The file that keeps deleted rules deleted (M102). No line when the project has none. Unreadable, no
+ * correction can become a rule; with a hash nobody can explain, something may be silencing a correction.
+ */
+export function refusalChecks(root) {
+  const r = refusals(root);
+  if (r.status === 'absent') return [];
+  if (r.status === 'could-not-measure') return [{ status: 'cnm', label: `refused rules: could-not-measure — ${r.reason}; until it is repaired no repeated correction becomes a rule` }];
+  const odd = unexplained(root);
+  if (!odd.length) return [{ status: 'ok', label: `${plural(r.entries.length, 'rule', 'rules')} learned from repeated corrections, each with its trace` }];
+  return [{
+    status: 'note', label: `${plural(odd.length, 'refused rule', 'refused rules')} with no trace of the rule: not in the facts, not written on this machine, not in the git history`,
+    detail: `${odd.map((e) => `${e.fact ?? 'no fact named'}, ${e.on ?? 'no date'}, ${e.words.slice(0, 12)}`).join('\n')}\nIf nobody here refused it, remove the line from .foundry/memory/learned.jsonl.`,
+  }];
 }
 
 function ruleCheck(ctx) {
@@ -100,13 +115,10 @@ function nameChecks({ inventory, ...ctx }) {
     label: `name-collision: "${c.name}" is ${c.foundry.join(' and ')} and also ${c.others.length === 1 ? 'something else' : `${c.others.length} other things`}`,
     detail: [...c.others, `Use the full name, ${c.foundry[0].split(' ')[0]}, when you want Foundry's.`].join('\n'),
   }));
-  const blind = [...(['ok', 'absent'].includes(inventory.status) ? [] : [inventory.reason]), ...found.unread];
+  const blind = [...(['ok', 'absent'].includes(inventory.status) ? [] : [inventory.reason]), ...(inventory.pathless ?? []), ...found.unread];
   if (blind.length) return [...notes, { status: 'cnm', label: `name-collision: could-not-measure — ${blind.join('; ')}` }];
   if (notes.length) return notes;
-  return [{
-    status: 'ok', label: 'no other installed skill, command or agent has the name of a Foundry one (built-in commands are not compared)',
-    detail: found.absent.length ? `not compared, because the folder is missing and nothing of it is loaded: ${found.absent.join(', ')}` : '',
-  }];
+  return [{ status: 'ok', label: 'no other installed skill, command or agent has the name of a Foundry one (built-in commands are not compared)' }];
 }
 
 /**
@@ -134,6 +146,6 @@ export async function coexistenceChecks({ pluginRoot, projectRoot, home, enabled
     connectorTierCheck({ results: probed, cfg, ...defaultFiles(pluginRoot) }),
     coexistenceCheck({ pluginRoot, foundryName, inventory, home, projectRoot }),
     ruleCheck({ home, projectRoot, pluginRoots }),
-    ...nameChecks({ inventory, home, projectRoot, foundryRoots: foundryRoots.filter((p) => p.root === pluginRoot || isOwnPlugin(p)), otherPlugins: inventory.plugins.filter((p) => p.name !== foundryName && !isOwnPlugin(p)) }),
+    ...nameChecks({ inventory, home, projectRoot, foundryRoots: foundryRoots.filter((p) => p.root === pluginRoot || isOwnPlugin(p)), otherPlugins: inventory.plugins.filter((p) => !isOwnPlugin(p)) }),
   ];
 }

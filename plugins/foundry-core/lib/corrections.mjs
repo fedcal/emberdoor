@@ -5,22 +5,21 @@
  * `.foundry/scratch/corrections/candidates.jsonl`, which is gitignored (by the project's .gitignore
  * and by a `*` .gitignore written beside it, in case the project's lacks the entry). Each sentence
  * is capped and the file is capped. The userinfo of any URL (`scheme://user:pass@host`) is redacted
- * before a sentence is judged or stored; a sentence that still looks like it carries a credential
- * (lib/secrets.mjs shapes, or the broader heuristics below) is dropped. The ids of the sessions
- * that said it are kept with it. Nothing here writes a fact: the `memory-curator` agent turns a
- * candidate into one, through `memory_write`, and lib/learning.mjs does so for a standing instruction
+ * before a sentence is judged or stored; of a sentence that still looks like it carries a credential
+ * (`secretKind`) only the kind is kept, "password" or "API key", and none of its words. The ids of the
+ * sessions that said it are kept with it. Nothing here writes a fact: the `memory-curator` agent turns a
+ * candidate into one, through `memory_write`, and lib/learning.mjs does so for a harmless preference
  * repeated in enough distinct sessions (D72).
  *
  * MATCHING RULES (English and Italian). A sentence counts only if it is a statement (not a question),
  * is 12..MAX_SENTENCE_CHARS long, sits outside code fences and `>` quotes, comes from a prompt of at
  * most MAX_PROMPT_CHARS (longer prompts are pasted material, not corrections), and begins with or
- * contains one of the anchored cues below, or is a lasting instruction ("always use ...",
- * lib/lasting.mjs). See skills/memory/SKILL.md for the table.
+ * contains one of the anchored cues below. See skills/memory/SKILL.md for the table.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
-import { isLasting } from './lasting.mjs';
 import { SECRETS, redactUrlCredentials } from './secrets.mjs';
 
 export const MAX_SENTENCE_CHARS = 240;
@@ -29,8 +28,15 @@ export const MAX_PER_PROMPT = 3;
 export const MAX_CANDIDATES = 50;
 const MIN_SENTENCE_CHARS = 12;
 
+// "Usa sempre ..." is an instruction and "funziona sempre male" is a remark: Italian needs the verbs.
+const IT_VERB = `(?:usa|fai|scrivi|metti|esegui|lancia|controlla|verifica|rispondi|chiedi|aggiungi|aggiorna|crea|cancella|elimina|rimuovi|modifica|cambia|tocca|committa
+  |pubblica|unisci|testa|prova|formatta|leggi|tieni|lascia|preferisci|segui|mostra|spiega|passa|installa|importa|chiama|nomina|traduci|documenta|cita|genera|salva|ignora
+  |apri|chiudi|riavvia|rivedi|disattiva|disabilita|salta|accedi)`.replace(/\s+/g, '');
+
 // Anchored at the start of a sentence unless the cue is a fixed phrase that is unambiguous anywhere.
 const START = [
+  /^(please,?\s+)?(always|never)\s+(?!the\b|a\b|an\b)\S+\s+\S+/i,
+  new RegExp(`^(per (favore|piacere),?\\s+)?((${IT_VERB}|${IT_VERB}[mctv]i)\\s+sempre|non\\s+\\S+[aei]re\\s+mai|(mai|sempre)\\s+\\S+[aei]re)\\s+\\S+`, 'i'),
   /^(no|nope)\b[\s,.!:-]+(?!problem\b|worries\b|thanks\b)\S/i,
   /^(that'?s|that is|this is|it'?s|it is) (not|wrong|incorrect)\b/i,
   /^(don'?t|do not|never|stop)\s+\S+\s+\S+/i,
@@ -69,10 +75,41 @@ const SECRET = [
   /:\/\/\S*:\S*@/,
 ];
 
-/** True when `s` still looks like it carries a credential after URL userinfo was redacted. */
-function looksSecret(s) {
-  return SECRET.some((r) => r.test(s)) || SECRETS.some(({ re }) => re.test(s));
+// The names under which people say a secret in a sentence. `\w` stops at an accent, hence no `\b` after one.
+const NAMED_SECRETS = [
+  ['password', 'passwords?|passwd|pwd|pass ?phrases?|passcodes?|parol[ae] d\'ordine'],
+  ['PIN', '(?<=\\b(?:the|a|my|your|our|with|as|il|un|mio|tuo|con|come)\\s)pin|pin(?=\\s+(?:(?:is|code|è)\\s+)?\\d{3,})'],
+  ['API key', '(?:api|access|private|secret|license)[ _-]?keys?|chiav[ei]\\s+(?:api|privat[ae]|segret[ae]|di accesso)'],
+  ['token', '(?<!\\b(?:design|css|colou?r|spacing)\\s)tokens?(?!\\s+(?:budgets?|counts?|limits?|usage|costs?)\\b)'],
+  ['credential', 'secrets?|credentials?|segret[oi]|credenzial[ei]|(?<!\\b(?:status|error|exit|http|response)\\s)(?:key|code|codice|chiave)(?=\\s+\\S*\\d{3})'],
+].map(([kind, names]) => [kind, names, new RegExp(`\\b(?:${names})(?!\\w)`, 'iu')]);
+// After its name, a word of this list says that no value follows: "never print the password in the logs".
+const NO_VALUE = `(?:in|into|for|from|on|onto|at|of|and|or|nor|when|where|while|that|which|who|if|unless|by|anywhere|ever|again|here|there|directly|to\\s+(?:the|a|any|anyone|git|disk)
+  |nei|nel|nella|nelle|negli|per|da|dai|del|della|su|sui|sulla|e|o|né|quando|dove|che|se|mai|di nuovo|qui)`.replace(/\n\s*/g, '');
+const holdsValue = (s, names) => [
+  `\\b(?:${names})["'\`]?(?!\\w)\\s+(?!${NO_VALUE}(?![\\p{L}\\p{N}]))[^\\s.!]`, // "the password hunter2", "the password to X"
+  `\\b(?:as|for|come|per)\\s+(?:(?:the|a|an|my|your|our|la|il|lo|una?)\\s+)?(?:${names})(?!\\w)`, // "hunter2 as the password"
+  `\\b(?:${names})(?!\\w).*\\s(?:is|was|è|era|=)\\s+\\S`, // "the password for staging is X"
+].some((r) => new RegExp(r, 'iu').test(s)) || /["'`“‘]\S+["'`”’]|\p{L}\d|\d\p{L}|\d{3,}/u.test(s);
+const LOGIN = /\b(?:log(?:ging)?\s?in|sign(?:ing)?\s?in|authenticate|acced\w+|autentic\w+)\s+(?:\S+\s+){0,3}?(?:with|as|con|come)\s+\S/i;
+
+/**
+ * The kind of secret a sentence seems to hold, or null. Read after the userinfo of URLs was redacted. It errs
+ * on the side of "yes": words lost cost little, a stored password a lot.
+ */
+export function secretKind(s) {
+  const named = NAMED_SECRETS.find(([, , re]) => re.test(s));
+  const known = SECRETS.find(({ re }) => re.test(s));
+  if (known) return known.label;
+  if (SECRET.some((r) => r.test(s))) return named?.[0] ?? (/pass|pwd/i.test(s) ? 'password' : 'credential');
+  if (named && holdsValue(s, named[1])) return named[0];
+  return LOGIN.test(s) ? 'login' : null;
 }
+
+/** What is kept of such a sentence. The kinds are a closed list, so nobody's words can stand in it. */
+const withheld = (kind) => `[words not kept: the sentence held ${/^[aeio]/i.test(kind) ? 'an' : 'a'} ${kind}]`;
+const WITHHELD = new Set([...SECRETS.map((x) => x.label), ...NAMED_SECRETS.map(([kind]) => kind), 'login'].map(withheld));
+const storable = (s) => { const kind = WITHHELD.has(s) ? null : secretKind(s); return kind ? withheld(kind) : s; };
 
 function splitSentences(text) {
   return text
@@ -95,9 +132,9 @@ export function extractCorrections(prompt) {
     if (s.length < MIN_SENTENCE_CHARS || s.length > MAX_SENTENCE_CHARS) continue;
     if (s.endsWith('?')) continue;
     if (/^["'“‘`]/.test(s)) continue;
-    if (looksSecret(s)) continue;
-    if (!START.some((r) => r.test(s)) && !ANYWHERE.some((r) => r.test(s)) && !isLasting(s)) continue;
-    if (!out.includes(s)) out.push(s);
+    if (!START.some((r) => r.test(s)) && !ANYWHERE.some((r) => r.test(s))) continue;
+    const kept = storable(s);
+    if (!out.includes(kept)) out.push(kept);
     if (out.length >= MAX_PER_PROMPT) break;
   }
   return out;
@@ -134,8 +171,8 @@ export function recordCorrections(root, sentences, now = new Date(), session = n
   const existing = listCandidates(root);
   const at = now.toISOString();
   const seen = SESSION_ID.test(String(session ?? '')) ? [{ id: session, at }] : [];
-  const clean = new Map(sentences.map((s) => redactUrlCredentials(String(s)).slice(0, MAX_SENTENCE_CHARS))
-    .filter((s) => s && !looksSecret(s)).reverse().map((s) => [correctionKey(s), s]));
+  const clean = new Map(sentences.map((s) => storable(redactUrlCredentials(String(s))).slice(0, MAX_SENTENCE_CHARS))
+    .filter(Boolean).reverse().map((s) => [correctionKey(s), s]));
   if (!clean.size) return 0;
   const known = new Set(existing.map((c) => correctionKey(c.sentence)));
   const updated = existing.map((c) => {
@@ -162,5 +199,7 @@ function saveCandidates(root, all) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const ignore = path.join(paths(root).scratch, '.gitignore');
   if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, '*\n');
-  fs.writeFileSync(file, all.map((c) => `${JSON.stringify(c)}\n`).join(''));
+  // Another session may be reading: it finds the old list or the new one, never half of it.
+  const tmp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
+  try { fs.writeFileSync(tmp, all.map((c) => `${JSON.stringify(c)}\n`).join('')); fs.renameSync(tmp, file); } catch (e) { fs.rmSync(tmp, { force: true }); throw e; }
 }

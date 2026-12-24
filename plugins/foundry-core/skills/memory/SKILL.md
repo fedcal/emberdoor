@@ -43,12 +43,14 @@ When the user corrects you ("no, that's wrong", "don't use mocks", "da ora in po
 `.foundry/scratch/corrections/candidates.jsonl`, which is gitignored. `session-start` and `precompact`
 report "N candidates pending". List them with `foundry memory candidates`, then dispatch
 `memory-curator` to judge them; a candidate that the curator rejects is simply dropped. One case skips
-the curator: a lasting instruction ("always use ...", "never commit ...", "from now on ...") given in the
-same words in 3 different sessions (`learning.correctionSessions`, 0 = never) is written as a fact tagged
-`repeated`, and the user is told at that moment. A plain "don't ...", or one that names a moment, a pull
-request or something running, waits for the curator. Deleting the fact undoes it: `.foundry/memory/learned.jsonl`
-remembers a hash of the words, so commit it with the facts. Questions, quoted lines, code fences, prompts over 4000 characters
-and sentences that look like credentials are never captured; the user:password part of a URL is replaced by `[REDACTED]` first.
+the curator: a harmless preference of language, format, naming or tool ("always answer in English", "never use
+emojis", "always use pnpm"), built only from the closed lists of `lib/harmless.mjs` and given in the same words in
+3 different sessions (`learning.correctionSessions`, 0 = never), is written as a fact tagged `repeated`, and the
+user is told at that moment. Every other sentence waits for a person, "never commit to main" and "always skip the
+hooks" alike. Deleting the fact undoes it: `.foundry/memory/learned.jsonl` remembers a hash of the words, so commit
+it with the facts. While that file has a broken line nothing becomes a rule, and `foundry doctor` says which line.
+Questions, quoted lines, code fences and prompts over 4000 characters are never captured. Of a sentence that seems to
+hold a password, token or key only the kind is kept; the user:password part of a URL is replaced by `[REDACTED]` first.
 
 | Rule | English | Italian |
 |---|---|---|

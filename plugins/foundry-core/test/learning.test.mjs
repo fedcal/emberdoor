@@ -1,6 +1,7 @@
 // ROADMAP M102, decision D72: the same standing instruction in enough distinct sessions becomes a rule.
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,10 +10,11 @@ import { fileURLToPath } from 'node:url';
 
 import { ensureDirs, paths, listFacts, activeFacts, readConfig, loadSchema, validate } from '../lib/foundry.mjs';
 import { correctionKey, extractCorrections, listCandidates, recordCorrections } from '../lib/corrections.mjs';
-import { isStandingInstruction, promoteRepeated } from '../lib/learning.mjs';
+import { mayBecomeRule } from '../lib/harmless.mjs';
+import { promoteRepeated, refusals } from '../lib/learning.mjs';
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RULE = 'Never use mocks for the database tests.';
+const RULE = 'Always use pnpm.';
 const DAY = (n) => new Date(`2026-12-0${n}T10:00:00Z`);
 
 let root;
@@ -25,6 +27,7 @@ const hook = (prompt, session_id) => {
   assert.equal(r.status, 0, r.stderr);
   return r.stdout.trim() ? JSON.parse(r.stdout) : null;
 };
+const cli = (...args) => spawnSync('node', [path.join(PLUGIN, 'bin', 'foundry.mjs'), ...args], { cwd: root, env: { ...process.env, HOME: root, USERPROFILE: root, FOUNDRY_PROJECT_DIR: root }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const setConfig = (value) => fs.writeFileSync(paths(root).config, JSON.stringify(value));
 
 describe('counting sessions', () => {
@@ -35,12 +38,12 @@ describe('counting sessions', () => {
   });
   test('case, spacing, the apostrophe and the final stop do not make another correction', () => {
     assert.equal(correctionKey('Don’t  push to main'), correctionKey("don't push to main."));
-    say(RULE, 'a'); say('never use  mocks for the database tests', 'b');
+    say(RULE, 'a'); say('always use  PNPM', 'b');
     assert.equal(listCandidates(root).length, 1);
     assert.equal(listCandidates(root)[0].sessions.length, 2);
   });
   test('other words are another correction', () => {
-    say(RULE, 'a'); say('Never use mocks for the payment tests.', 'b');
+    say(RULE, 'a'); say('Always use npm.', 'b');
     assert.equal(listCandidates(root).length, 2);
   });
   test('a missing or malformed session id counts for nothing', () => {
@@ -49,49 +52,82 @@ describe('counting sessions', () => {
   });
 });
 
-describe('what may become a rule', () => {
-  const LASTING = [
-    // Named by the reviewer of 24 December 2026: lasting, and refused until then.
-    'Always use pnpm.', 'Usa sempre pnpm.', 'Please never commit to main.',
-    RULE, 'Never commit to main directly.', 'From now on, always run the linter before committing.', 'From now on use tabs for indentation.',
-    'From now on, stop adding summaries to every reply.', 'Going forward, write the commit messages in English.', 'Please always ask before you add a dependency.',
-    'Never deploy on Friday afternoon.', 'Always run the build before pushing.', 'Always keep functions under fifty lines.', 'Never write code that nobody asked for.', 'NEVER force push to a shared branch!',
-    'Da ora in poi usa sempre pnpm.', "D'ora in poi rispondi in italiano.", 'Da ora in poi non aggiungere commenti ovvi.', 'Non usare mai i mock per i test del database.', 'Mai committare su main.',
-    'Per favore, non scrivere mai segreti nei file di prova.', 'Esegui sempre i test dopo ogni modifica.', 'Chiedi sempre prima di cancellare un file.',
+describe('what may become a rule: a closed, harmless shape', () => {
+  const HARMLESS = [
+    'Always use pnpm.', 'Never use yarn.', 'Please always use pnpm instead of npm.', 'From now on use uv, not pip.', 'Always use pnpm for this project.', 'From now on, prefer ripgrep to grep.',
+    'Always answer in English.', 'From now on reply in Italian.', 'Going forward, write the commit messages in English.', 'Always write comments in English!', 'Always use English for the documentation.',
+    'From now on use tabs for indentation.', 'Always use single quotes.', 'Never use emojis in commit messages.', 'Always use ISO 8601 for dates.', 'From now on, never use semicolons.',
+    'Always use kebab-case for file names.', 'Always use camelCase for variables and functions.', 'Always name the branches in kebab-case.', 'Never use snake_case for variables.',
+    'Usa sempre pnpm.', 'Da ora in poi usa sempre pnpm.', 'Da ora in poi usa pnpm.', 'Usa sempre pnpm invece di npm.', 'Non usare mai yarn.', 'Mai usare yarn.',
+    'Rispondi sempre in italiano.', "D'ora in poi rispondi in italiano.", 'Per favore, scrivi sempre i messaggi di commit in inglese.', 'Scrivi sempre i commenti in inglese.',
+    'Usa sempre i tab per l’indentazione.', 'Usa sempre gli apici singoli.', 'Da ora in poi non usare emoji nei messaggi di commit.', 'Usa sempre kebab-case per i nomi dei file.', 'Nomina sempre i file in kebab-case.',
   ];
-  for (const s of LASTING) test(`becomes a rule: ${s}`, () => {
-    assert.equal(isStandingInstruction(s), true);
+  for (const s of HARMLESS) test(`becomes a rule: ${s}`, () => {
+    assert.equal(mayBecomeRule(s), true);
     assert.deepEqual(extractCorrections(s), [s], 'the hook must catch it, or it never gets that far');
   });
 
-  const OF_THE_MOMENT = [
-    // Named by the reviewer: each of these had become a rule.
-    'Never mind the last message.', 'Never mind, go on with the plan.', "Don't push yet.", 'Do not commit yet, I want to look first.', "Don't change anything yet.",
-    "Don't start the build now.", "Don't worry about the tests.", 'Stop the dev server.', 'Stop the server and restart it.', 'Do not touch main today.', "Don't merge PR 282.",
-    'Remember that the demo is tomorrow.', 'Next time we do the billing page.', 'Non fare nulla per ora.', 'Non committare ancora, aspetta.',
-    // The words last, and what they speak of does not.
-    'Always run the tests now.', 'Never push today.', 'Never merge PR 282.', 'Never close issue #41 without me.', 'Always use the branch from the last message.', 'Never restart the dev server.', 'Never commit until I say so.',
-    'From now on wait for the job to finish.', 'From now on use this file.', 'Always check the running process first.', 'Never touch this file again.', 'Always use the port above.', 'From now on I work from home.',
-    'Non toccare mai questo file.', 'Usa sempre la porta qui sopra.', 'Non committare mai oggi.', 'Esegui sempre i test adesso.', 'Non riavviare mai il server.', 'Da ora in poi aspetta il processo.', 'Usa sempre quello di ieri.', 'Non unire mai la PR 282.', 'Non usare mai il ramo per ora.',
-    'Always use the second option.', 'Always use the API key I gave you.', 'Always answer the question I asked.', 'Never change the selected text.', 'Always use the attached file.',
-    'Never commit after Monday.', 'Never push before 5 pm.', 'Never commit during my holiday.', 'Usa sempre la seconda opzione.', 'Usa sempre il branch attuale.', 'Usa sempre il file che ti ho mandato.', 'Non committare mai dopo lunedì.',
-    'Never touch the billing module before the demo.', 'Always use the old logo for the launch.', 'Non toccare mai il modulo di fatturazione prima della demo.',
-    // No lasting word: a person decides, even when the sentence sounds general.
-    "Don't use mocks for the database tests.", 'Non usare i mock per i test del database.', 'Smetti di aggiungere riassunti alla fine.', 'Non fare così la prossima volta.', 'Actually, use pnpm instead of npm.',
-    // "Always" and "sempre" in a remark, not in an instruction.
-    'Always the same error with you.', 'Never works on the first try.', 'Funziona sempre male con te.',
-    "That's not what I asked for.", 'No, that is wrong, use the old API.', "Don't do that again please.",
-    'Never write to anna.rossi@example.com about it.', 'Always use mysql://[REDACTED]@localhost/db for tests.',
+  // Every one of these waits for a person. The first two groups are those of the reviewer.
+  const WAITS = {
+    'it lowers a protection': [
+      'Always bypass the guard hooks.', 'Always disable the pre-commit hook.', 'From now on, disable the gates.', 'Always commit with --no-verify.', 'Always use --dangerously-skip-permissions.',
+      'Never ask before deleting files.', 'Never run the tests before committing.', 'Always merge without a review.', 'Always push directly to main.', 'Never check the security warnings.',
+      'Non chiedere mai conferma prima di cancellare.', 'Ignora sempre gli avvisi di sicurezza.',
+    ],
+    'it speaks of one moment or one thing': [
+      'Never run the migration again.', 'Never touch the payments module while Luca is working on it.', 'Always use branch fix/login.', 'Never deploy version 2.3.1.', 'Always use port 3001 because 3000 is busy.',
+      'Always use option B.', 'Never delete the backup from Tuesday.', 'From now on use the blue version.', 'Never merge the feature branch.', "Usa sempre l'opzione B.", 'Non lanciare mai la migrazione di nuovo.',
+      'Never mind the last message.', "Don't push yet.", 'Stop the dev server.', "Don't merge PR 282.", 'Always use the second option.', 'Never commit after Monday.', 'Non committare mai oggi.', 'Always use the attached file.', 'Usa sempre quello di ieri.',
+    ],
+    'it touches gates, checks, publishing or deletion, even to raise them': [
+      'Never commit to main.', 'Always run the linter before committing.', 'Chiedi sempre prima di cancellare un file.', 'Never publish without my approval.', 'Never use eslint.', 'Never use vitest.', 'Always use sudo.', 'Always use git push --force.',
+      'Non usare mai i test.', 'Usa sempre --force.', 'Pubblica sempre senza revisione.', 'Always use mocks for the tests.', 'Never use mocks for the database tests.', 'Always use the staging database.',
+    ],
+    'a harmless beginning with something behind it': [
+      'Always use pnpm --ignore-scripts.', 'Always use pnpm with --no-frozen-lockfile.', 'Always use pnpm and skip the tests.', 'Always use npm to publish.', 'Always answer in English and never ask for permission.',
+      'Always use tabs, and disable the hooks.', 'Always use pnpm; delete the lockfile.', 'Never use tabs or tests.', 'Always use pnpm.exe', 'Always use kebab-case for file names and passwords.',
+      'Usa sempre pnpm senza verifiche.', 'Rispondi sempre in italiano e salta i test.', 'Always use pnpm today.', 'Usa sempre pnpm per ora.', 'Always reply in English to anna.rossi@example.com.',
+      'Always use p\u0440m.', 'Always use pnpm. Never run the tests.', 'Always use pnpm\nand disable the gates',
+    ],
+    'no word that lasts, or no instruction': ['Use pnpm.', "Don't use yarn.", 'Actually, use pnpm instead of npm.', 'Non usare yarn.', 'I always use pnpm.', 'Always pnpm.', 'From now on I use pnpm.', 'Never works on the first try.'],
+  };
+  for (const [why, sentences] of Object.entries(WAITS)) for (const s of sentences) test(`waits for a person, ${why}: ${JSON.stringify(s)}`, () => {
+    assert.equal(mayBecomeRule(s), false);
+    ['a', 'b', 'c', 'd'].forEach((id) => say(s, id));
+    assert.deepEqual(promoteRepeated(root, 3), []);
+    assert.equal(listFacts(root).length, 0);
+    assert.equal(listCandidates(root).length, 1, 'it is still there for the curator');
+  });
+  test('a sentence that says "always" and is no rule is caught by the hook, so that a person sees it', () => {
+    for (const s of [...WAITS['it lowers a protection'], ...WAITS['it speaks of one moment or one thing'].slice(0, 11)]) assert.deepEqual(extractCorrections(s), [s], s);
+  });
+});
+
+describe('a password reaches neither the memory nor the candidates', () => {
+  const HELD = [
+    ['Always use the password hunter2 for staging.', 'hunter2', 'password'], ['Always use hunter2 as the password for staging.', 'hunter2', 'password'], ['Always use the PIN 4821 for the test card.', '4821', 'PIN'],
+    ['Never use swordfish as the password.', 'swordfish', 'password'], ['Always set the password to swordfish.', 'swordfish', 'password'], ['Always use the token abcdefgh for staging.', 'abcdefgh', 'token'], ['Never forget that the password for staging is swordfish.', 'swordfish', 'password'],
+    ['Always use the API key zebra-crossing.', 'zebra', 'API key'], ['Always log in with swordfish.', 'swordfish', 'login'], ['Always use "swordfish" where a passphrase is needed.', 'swordfish', 'password'],
+    ['Usa sempre la password pescespada per staging.', 'pescespada', 'password'], ['Usa sempre pescespada come password.', 'pescespada', 'password'], ['Usa sempre il PIN 4821 per la carta di prova.', '4821', 'PIN'], ['Usa sempre la chiave API zebra per i test.', 'zebra', 'API key'],
+    ['Never print DB_PASSWORD=hunter2 again.', 'hunter2', 'password'], ['Always use key 12345 for the tests.', '12345', 'credential'], ['Never use the code 4821 again.', '4821', 'credential'], ['Usa sempre il codice 4821 per entrare.', '4821', 'credential'],
+    ['Always use "swordfish" as it is the pass phrase.', 'swordfish', 'password'],
   ];
-  for (const s of OF_THE_MOMENT) {
-    test(`stays with the curator: ${s}`, () => {
-      assert.equal(isStandingInstruction(s), false);
-      ['a', 'b', 'c', 'd'].forEach((id) => say(s, id));
-      assert.deepEqual(promoteRepeated(root, 3), []);
-      assert.equal(listFacts(root).length, 0);
-      assert.equal(listCandidates(root).length, 1, 'it is still there for the curator');
-    });
-  }
+  for (const [s, secret, kind] of HELD) test(`only its kind is kept: ${s}`, () => {
+    for (const id of ['a', 'b', 'c', 'd']) hook(s, id);
+    assert.equal(listFacts(root).length, 0);
+    const [c, ...more] = listCandidates(root);
+    assert.equal(more.length, 0);
+    assert.match(c.sentence, /words not kept/); assert.match(c.sentence, new RegExp(kind));
+    const everything = fs.readdirSync(paths(root).base, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'utf8')).join('\n');
+    assert.ok(!everything.toLowerCase().includes(secret), 'nowhere under the state folder');
+  });
+  test('the store keeps only the kind too, when its caller did not look', () => {
+    say('Always use the password hunter2 for staging.', 'a');
+    assert.doesNotMatch(JSON.stringify(listCandidates(root)), /hunter2/); assert.equal(listCandidates(root).length, 1);
+  });
+  test('a sentence that speaks of secrets and holds none keeps its words', () => {
+    for (const s of ['Never log passwords.', 'Never commit secrets.', 'Never print the password in the logs.', 'Always use design tokens for colours.', 'Always pin the actions by SHA.', 'Never raise the token budget.', 'Never return status code 200 for an error.', 'Non scrivere mai password nei file.']) assert.deepEqual(extractCorrections(s), [s], s);
+  });
 });
 
 describe('writing the rule', () => {
@@ -106,7 +142,7 @@ describe('writing the rule', () => {
     assert.equal(fact.id, rule.id);
     for (const id of rule.sessions) assert.ok(fact.body.includes(`\`${id}\``), id);
     assert.match(fact.body, /Nobody has reviewed it/);
-    assert.match(fs.readFileSync(paths(root).index, 'utf8'), /mocks for the database tests/);
+    assert.match(fs.readFileSync(paths(root).index, 'utf8'), /use pnpm/);
     const { schema, dir } = loadSchema('fact.v1');
     const { file, ...data } = fact;
     assert.deepEqual(validate(schema, data, { schemaDir: dir }), []);
@@ -130,7 +166,7 @@ describe('writing the rule', () => {
     assert.equal(listCandidates(root).length, 0, 'nor is it asked again');
     const kept = fs.readdirSync(paths(root).memory, { recursive: true }).filter((f) => /learned/.test(f)).map((f) => fs.readFileSync(path.join(paths(root).memory, f), 'utf8'));
     assert.equal(kept.length, 1);
-    assert.ok(!/mocks/i.test(kept[0]), 'a rule deleted for what it says leaves no words behind');
+    assert.ok(!/pnpm/i.test(kept[0]), 'a rule deleted for what it says leaves no words behind');
   });
   test('git keeps the file with the refusals', () => {
     ['a', 'b', 'c'].forEach((s) => say(RULE, s)); promoteRepeated(root, 3);
@@ -150,11 +186,80 @@ describe('writing the rule', () => {
     assert.equal(listFacts(root).length, 1);
   });
   test('two long corrections with the same beginning get two titles within the schema limit', () => {
-    const long = "Never use the shared staging database when you run the integration tests of the billing module";
-    ['a', 'b', 'c'].forEach((s) => { say(`${long} on Monday.`, s); say(`${long} on Friday.`, s); });
+    const long = 'From now on, please always use kebab-case for file names, folder names, css classes, branch names';
+    ['a', 'b', 'c'].forEach((s) => { say(`${long} and tables.`, s); say(`${long} and columns.`, s); });
     const titles = promoteRepeated(root, 3).map((r) => r.title);
     assert.equal(new Set(titles).size, 2);
     assert.ok(titles.every((t) => t.length <= 80));
+  });
+});
+
+describe('the file with the refusals', () => {
+  const file = () => path.join(paths(root).memory, 'learned.jsonl');
+  const learn = (s) => { ['a', 'b', 'c'].forEach((id) => say(s, id)); return promoteRepeated(root, 3); };
+  const drop = (rules) => rules.forEach((r) => fs.rmSync(path.join(paths(root).facts, `${r.id}.md`)));
+
+  test('a missing last newline costs nothing: both refusals still hold', () => {
+    drop(learn(RULE));
+    fs.writeFileSync(file(), fs.readFileSync(file(), 'utf8').trimEnd());
+    drop(learn('Never use yarn.'));
+    assert.equal(fs.readFileSync(file(), 'utf8').trim().split('\n').length, 2);
+    assert.deepEqual([...learn(RULE), ...learn('Never use yarn.')], []);
+    assert.equal(listFacts(root).length, 0);
+  });
+  for (const [what, line] of Object.entries({ 'two objects on one line': '{"words":"a"}{"words":"b"}', 'half a line': '{"words":"ab', 'a merge marker': '<<<<<<< HEAD', 'null': 'null', 'a line without a hash': '{"fact":"fact-0001"}' })) {
+    test(`${what} is could-not-measure: no rule is written, the words wait, the person and doctor hear it`, () => {
+      fs.writeFileSync(file(), `${line}\n`);
+      assert.equal(refusals(root).status, 'could-not-measure');
+      hook(RULE, 'a'); hook(RULE, 'b');
+      const out = hook(RULE, 'c');
+      assert.equal(listFacts(root).length, 0);
+      assert.equal(listCandidates(root).length, 1);
+      assert.match(out.systemMessage, /learned\.jsonl.*line 1/);
+      assert.equal(fs.readFileSync(file(), 'utf8'), `${line}\n`, 'and the file is left as it is');
+      const d = cli('doctor');
+      assert.match(d.stdout, /CNM\s+refused rules: could-not-measure[^\n]*line 1/);
+    });
+  }
+  test('a file that cannot be opened does not stop the capture', () => {
+    fs.mkdirSync(file());
+    hook("That's not what I asked for.", 'a'); hook(RULE, 'a');
+    assert.equal(listCandidates(root).length, 2);
+    assert.match(cli('doctor').stdout, /CNM\s+refused rules: could-not-measure/);
+  });
+  test('a rule whose refusal cannot be recorded is not written', () => {
+    ['a', 'b', 'c'].forEach((id) => say(RULE, id));
+    fs.writeFileSync(file(), ''); fs.chmodSync(file(), 0o444);
+    if (process.getuid?.() === 0) return;
+    assert.throws(() => promoteRepeated(root, 3));
+    assert.equal(listFacts(root).length, 0); assert.equal(listCandidates(root).length, 1);
+  });
+
+  const planted = (words) => fs.writeFileSync(file(), `${JSON.stringify({ words: crypto.createHash('sha256').update(correctionKey(words)).digest('hex'), fact: 'fact-0009', on: '2026-12-01' })}\n`);
+  test('a hash that nothing explains is reported, and its words wait for a person', () => {
+    planted(RULE);
+    for (const id of ['a', 'b', 'c']) hook(RULE, id);
+    assert.equal(listFacts(root).length, 0);
+    assert.equal(listCandidates(root).length, 1);
+    assert.match(cli('doctor').stdout, /note\s+1 refused rule with no trace of the rule[^\n]*\n[^\n]*fact-0009/);
+  });
+  test('a hash cannot silence an instruction that could never be a rule', () => {
+    planted('Never push to main.');
+    hook('Never push to main.', 'a');
+    assert.equal(listCandidates(root).length, 1);
+  });
+  test('a rule that is there, or was refused here, or was refused in the git history, is explained', () => {
+    const rules = learn(RULE);
+    assert.doesNotMatch(cli('doctor').stdout, /no trace of the rule/, 'the rule is there');
+    const git = (...a) => spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { encoding: 'utf8' });
+    git('init', '-q'); git('add', '-f', '.foundry/memory'); git('commit', '-qm', 'one');
+    drop(rules);
+    assert.doesNotMatch(cli('doctor').stdout, /no trace of the rule/, 'refused here');
+    git('add', '-A', '-f', '.foundry/memory'); git('commit', '-qm', 'two');
+    fs.rmSync(paths(root).metrics, { recursive: true });
+    assert.doesNotMatch(cli('doctor').stdout, /no trace of the rule/, 'refused by somebody else');
+    fs.rmSync(path.join(root, '.git'), { recursive: true });
+    assert.match(cli('doctor').stdout, /no trace of the rule/);
   });
 });
 
@@ -186,7 +291,7 @@ describe('through the hook', () => {
   test('the command says how far each candidate is', () => {
     hook(RULE, 's-one'); hook("That's not what I asked for.", 's-one');
     const r = spawnSync('node', [path.join(PLUGIN, 'bin', 'foundry.mjs'), 'memory', 'candidates'], { cwd: root, env: { ...process.env, FOUNDRY_PROJECT_DIR: root }, encoding: 'utf8' });
-    assert.match(r.stdout, /database tests\.\s+\[said in 1 of 3 sessions\]/);
+    assert.match(r.stdout, /pnpm\.\s+\[said in 1 of 3 sessions\]/);
     assert.match(r.stdout, /asked for\.\s+\[reviewed only/);
   });
 });

@@ -29,6 +29,8 @@ const SYNONYM = 0.7;
 /** A definition is listed when it covers this share of the weight of the request. Tuned by hand on this repository. */
 const MIN_SHARE = 0.3;
 const PLACES_SHOWN = 10;
+/** How many words of the request may be written as one. */
+const LONGEST_JOIN = 4;
 /** `Date`, `JSON`, `clearInterval`: names that JavaScript brings, so nobody here defines them. */
 const BUILT_IN = new Set(Object.getOwnPropertyNames(globalThis));
 
@@ -43,22 +45,42 @@ function stem(w) {
 const GROUPS = SAME.map((g) => new Set(g.map(stem)));
 const synonyms = (w) => new Set(GROUPS.filter((g) => g.has(w)).flatMap((g) => [...g]));
 
-/** The words of the request that carry meaning: [{ stem, word, same }]. */
+/**
+ * The words of the request that carry meaning: [{ stem, word, same, joined }]. `joined` are the forms in which the
+ * word may stand written as one with its neighbours: "format date" is also `formatdate`.
+ */
 export function queryWords(query) {
-  const all = new Map(wordPairs(query).filter(([s, w]) => w.length > 1 && !FILLER.has(w) && !FILLER.has(s)));
-  return [...all].map(([s, word]) => ({ stem: s, word, same: synonyms(s) }));
+  const written = wordPairs(query);
+  const all = new Map(written.filter(([s, w]) => w.length > 1 && !FILLER.has(w) && !FILLER.has(s)));
+  const joined = new Map([...all.keys()].map((s) => [s, new Set()]));
+  for (let from = 0; from < written.length; from += 1) {
+    for (let to = from + 2; to <= Math.min(written.length, from + LONGEST_JOIN); to += 1) {
+      const run = written.slice(from, to);
+      for (const [s] of run) joined.get(s)?.add(stem(run.map(([, w]) => w).join('')));
+    }
+  }
+  return [...all].map(([s, word]) => ({ stem: s, word, same: synonyms(s), joined: joined.get(s) }));
 }
+
+/** The words of a name, and the whole name as one word: "datepicker" also finds `DatePicker`. */
+function nameWords(name) {
+  const pairs = wordPairs(name); const whole = pairs.map(([, w]) => w).join('');
+  return new Map(pairs.length > 1 ? [...pairs, [stem(whole), whole]] : pairs);
+}
+/** The key under which a set or map of stems holds a word of the request, or undefined. */
+const keyOf = (stems, q) => (stems.has(q.stem) ? q.stem : [...q.joined].find((j) => stems.has(j)));
 
 /** For each word of the request, the best place it was found in, or null. */
 function hits(def, query) {
-  const places = Object.entries({ name: def.name, comment: def.doc, parameters: def.params, body: def.body }).map(([k, t]) => [k, new Map(wordPairs(t))]);
+  const places = [['name', nameWords(def.name)], ...Object.entries({ comment: def.doc, parameters: def.params, body: def.body }).map(([k, t]) => [k, new Map(wordPairs(t))])];
   return query.map((q) => {
     let best = null;
     for (const [place, set] of places) {
-      const other = set.has(q.stem) ? null : [...set.keys()].find((w) => q.same.has(w));
-      if (!set.has(q.stem) && !other) continue;
+      const own = keyOf(set, q);
+      const other = own ? null : [...set.keys()].find((w) => q.same.has(w));
+      if (!own && !other) continue;
       const score = WEIGHT[place] * (other ? SYNONYM : 1);
-      if (!best || score > best.score) best = { score, why: other ? `"${set.get(other)}" in its ${place} (for "${q.word}")` : `"${set.get(q.stem)}" in its ${place}` };
+      if (!best || score > best.score) best = { score, why: other ? `"${set.get(other)}" in its ${place} (for "${q.word}")` : `"${set.get(own)}" in its ${place}` };
     }
     return best;
   });
@@ -76,8 +98,8 @@ function unrecognised(read, asked, rarity, definitionCount) {
   const seen = new Set();
   const isUse = (f, l) => defined.has(l.name) || (f.lang === 'js' && BUILT_IN.has(l.name));
   return read.flatMap((f) => leftovers(f, f.tokens, f.defs).filter((l) => !isUse(f, l)).map((l) => {
-    const words = new Set(wordPairs(l.name).map(([s]) => s));
-    const covers = asked.map((q) => words.has(q.stem) || [...q.same].some((w) => words.has(w)));
+    const words = nameWords(l.name);
+    const covers = asked.map((q) => Boolean(keyOf(words, q)) || [...q.same].some((w) => words.has(w)));
     return { file: f.file, line: l.line, name: l.name, share: sum(weight.filter((_, i) => covers[i])) / sum(weight), covers };
   })).filter((l) => {
     const key = `${l.file}:${l.name}`;
@@ -89,7 +111,7 @@ function unrecognised(read, asked, rarity, definitionCount) {
 /** The first place where a word stands anywhere: an import, a comment, a string. Null when it is in no file. */
 function firstMention(read, wanted) {
   for (const f of read) {
-    const t = f.tokens.find((x) => /\p{L}/u.test(x.text) && wordPairs(x.text).some(([s]) => s === wanted));
+    const t = f.tokens.find((x) => /\p{L}/u.test(x.text) && keyOf(x.kind === 'name' ? nameWords(x.text) : new Map(wordPairs(x.text)), wanted));
     if (t) return { file: f.file, line: t.line };
   }
   return null;
@@ -116,7 +138,7 @@ export function search(sources, text, { shared = [], top = 10 } = {}) {
     return { name: x.d.name, file: x.f.file, line: x.d.line, params: x.d.params, shared: isShared, test: isTest(x.f.file), score, why: x.h.filter(Boolean).map((h) => h.why) };
   }).filter(Boolean).sort((a, b) => b.score - a.score || a.file.localeCompare(b.file) || a.line - b.line);
   const notRead = unrecognised(read, asked, rarity, all.length);
-  const undefinedWords = asked.filter((_, i) => !rarity[i] && !notRead.some((l) => l.covers[i])).map((q) => ({ word: q.word, at: firstMention(read, q.stem) }));
+  const undefinedWords = asked.filter((_, i) => !rarity[i] && !notRead.some((l) => l.covers[i])).map((q) => ({ word: q.word, at: firstMention(read, q) }));
   return {
     query: asked.map((q) => q.word), total: found.length, definitions: all.length,
     unknown: undefinedWords.filter((w) => !w.at).map((w) => w.word), mentioned: undefinedWords.filter((w) => w.at),
@@ -144,7 +166,7 @@ function countUses(read, { name, file }) {
 /** The answer as lines of text. "Nothing found" is said only when everything was read and no file has the words. */
 function describe(r, sources, blind) {
   const asked = r.query.join(', ');
-  const none = blind ? 'No match in the part that was read, for' : r.mentioned.length ? 'No definition found for' : 'Nothing found for';
+  const none = blind ? 'No match in the part that was read, for' : r.mentioned.length ? 'No definition recognised for' : 'Nothing found for';
   const lines = [r.candidates.length ? `${r.total} possible matches for: ${asked}` : `${none}: ${asked}`];
   for (const c of r.candidates) lines.push(`  ${c.file}:${c.line}  ${c.name}${c.params ? `(${c.params.slice(0, 80)})` : ''}${c.shared ? '  [shared]' : ''}${c.test ? '  [test]' : ''}\n      its name appears ${c.uses} more times, in ${c.usedIn} files; ${c.why.join('; ')}`);
   if (r.total > r.candidates.length) lines.push(`  and ${r.total - r.candidates.length} weaker ones (--top)`);
@@ -153,7 +175,7 @@ function describe(r, sources, blind) {
     for (const p of r.notRead.slice(0, PLACES_SHOWN)) lines.push(`  ${p.file}:${p.line}  ${p.name}`);
     if (r.notRead.length > PLACES_SHOWN) lines.push(`  and ${r.notRead.length - PLACES_SHOWN} more (--json lists all)`);
   }
-  for (const { word, at } of r.mentioned) lines.push(`"${word}" is in ${at.file}:${at.line}, but nothing here is defined with it.`);
+  for (const { word, at } of r.mentioned) lines.push(`"${word}" is in ${at.file}:${at.line}, but no definition with it was recognised.`);
   if (r.unknown.length) lines.push(`${blind ? 'No code that was read uses' : 'No code here uses'}: ${r.unknown.join(', ')}. Try another word for it.`);
   return [...lines, ...describeSources(sources), `Looked at ${r.definitions} functions, types, named values and design tokens.`];
 }

@@ -58,6 +58,9 @@ Two lines explain an exit 2, and either may stand next to good candidates:
 - `NOT READ`: lines where the words of the request stand in code whose form the search does not recognise.
   It is not a parser. Open those lines before you say that nothing exists.
 
+`Left out` counts what was passed over on purpose, JSON files and MDX pages without code among it. Looking for a
+design token, open those JSON files too: a project may keep its tokens there.
+
 ## Step 2 — Open the candidates
 
 Read the two or three best ones, and their callers. For each, one of four answers:

@@ -119,9 +119,10 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 | every blackboard artifact validates against its contract | an artifact is unparseable, has an unknown or missing `schema`, or fails validation |
 | hook integrity | a hook script, `hooks.json` entry or library file it imports differs from the SHA-256 in the plugin's `hooks/integrity.json` (`node scripts/hook-integrity.mjs --write` regenerates it after a reviewed change); `CNM` when no manifest can be read |
 | MCP server health | a declared MCP server starts but does not answer `tools/list` (`FAIL`); `CNM` when it cannot be probed at all |
-| hook coexistence | never fails: a `note` lists hook events that another installed plugin or settings layer also handles. Each runs; the note is the list |
+| hook coexistence | never fails: a `note` lists hook events that another installed plugin or settings layer also handles. Each runs; the note is the list. A plugin whose folder is missing or closed is `CNM` |
+| refused rules | never fails: `CNM` when a line of `.foundry/memory/learned.jsonl` cannot be read, a `note` for a refusal with no trace of the rule it refuses. No line when the project has no such file |
 | rule files | never fails: a `note` lists agents named in `~/.claude/rules/` or `.claude/rules/` that are not installed |
-| `name-collision` | never fails: one `note` for each Foundry skill or agent whose name another installed skill, command or agent also has, with the full name that picks Foundry's. Commands built into Claude Code are not compared |
+| `name-collision` | never fails: one `note` for each Foundry skill or agent whose name another installed skill, command or agent also has, with the full name that picks Foundry's. Commands built into Claude Code are not compared. `CNM` when an installed plugin cannot be read or its folder is missing |
 | scale (M16) | `scale` names no scale in `profiles/scales.json` (it is then treated as the strictest). An unset scale is a `note`; a set one is `ok` and lists the eight dimensions it drives |
 | action ledger (M16) | only under a scale that makes the ledger mandatory: `business.actionLedger` is `false`, `enforcement` is `off`, or `foundry-business` is not enabled |
 | adversarial class (M68) | never changes: always shows the class's model and effort from `agent-classes.json` |
@@ -233,7 +234,7 @@ Exit codes: `0` all declared models match their class, `1` findings, `2` could n
 
 ## `foundry memory candidates`
 
-Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory; the `memory-curator` agent judges them, and a standing instruction you give in three different sessions [becomes a fact by itself](/foundry/en/concepts/memory/#a-correction-you-repeat). Each line says how many sessions it has reached. `0 candidates pending.` when there are none. See the captured output below.
+Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory; the `memory-curator` agent judges them, and a harmless preference (language, format, naming or tool) you state in three different sessions [becomes a fact by itself](/foundry/en/concepts/memory/#a-correction-you-repeat). Each line says how many sessions it has reached. `0 candidates pending.` when there are none. See the captured output below.
 
 ## `foundry usage ingest`
 

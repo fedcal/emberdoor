@@ -16,9 +16,12 @@ export const LANGUAGES = {
 /** A better name than the extension, for the languages people ask about most. */
 const LABEL = { '.rb': 'Ruby', '.swift': 'Swift', '.c': 'C', '.h': 'C', '.cc': 'C++', '.cpp': 'C++', '.hpp': 'C++', '.sh': 'Shell', '.ps1': 'PowerShell', '.ipynb': 'Jupyter notebook', '.m': 'Objective-C', '.ex': 'Elixir', '.exs': 'Elixir', '.r': 'R', '.pl': 'Perl', '.fs': 'F#', '.vue': 'Vue', '.svelte': 'Svelte', '.astro': 'Astro' };
 /** Documents, data, pictures, fonts and settings. Any other extension counts as code that nobody read. */
-const NOT_CODE = words(`.md .mdx .markdown .rst .adoc .txt .text .log .csv .tsv .json .jsonl .json5 .jsonc .ndjson .geojson .webmanifest .map .xml .xsd .xsl .xlf .plist .yml .yaml .toml .ini .cfg .conf .config .properties .env .example .sample .template .lock .lockb .sum .mod .work
-  .po .pot .mo .arb .strings .resx .srt .vtt .ics .bib .tex .diff .patch .snap .tsbuildinfo .editorconfig .gitignore .gitattributes .dockerfile .dockerignore.npmrc .nvmrc .csproj .fsproj .sln .slnx .props .targets .iml .gradle-wrapper .pem .crt .cer .key .pub .asc .sig .sha256 .rtf .doc .docx .xls .xlsx .ppt .pptx .odt .ods .pdf .eps .ai .psd .fig .sketch .drawio .excalidraw .puml .mmd .dot
+const NOT_CODE = words(`.md .markdown .rst .adoc .txt .text .log .csv .tsv .jsonl .ndjson .geojson .webmanifest .map .xml .xsd .xsl .xlf .plist .yml .yaml .toml .ini .cfg .conf .config .properties .env .example .sample .template .lock .lockb .sum .mod .work
+  .po .pot .mo .arb .strings .resx .srt .vtt .ics .bib .tex .diff .patch .snap .tsbuildinfo .editorconfig .gitignore .gitattributes .dockerfile .dockerignore .npmrc .nvmrc .csproj .fsproj .sln .slnx .props .targets .iml .gradle-wrapper .pem .crt .cer .key .pub .asc .sig .sha256 .rtf .doc .docx .xls .xlsx .ppt .pptx .odt .ods .pdf .eps .ai .psd .fig .sketch .drawio .excalidraw .puml .mmd .dot
   .png .jpg .jpeg .gif .webp .avif .bmp .ico .icns .svg .tif .tiff .heic .mp3 .mp4 .m4a .mov .avi .webm .wav .ogg .flac .aiff .woff .woff2 .ttf .otf .eot .zip .gz .tgz .tar .bz2 .xz .7z .rar .jar .war .class .pyc .so .dylib .dll .exe .bin .wasm .o .a .db .sqlite .sqlite3 .parquet .avro .pkl .npy .onnx .pt .orig .bak .keep .gitkeep .license .notice .cff .cast .tape`.replace(/\s+/g, ' '));
+/** Not code either, but a project may keep its design tokens or a component there: counted by name in the answer. */
+const MAY_HOLD_SOME = words('.json .json5 .jsonc .mdx');
+const definesInMdx = (text) => /^export\b/m.test(text.replace(/^(```|~~~)[\s\S]*?^\1/gm, ''));
 /** Files that are code although their name says no extension. */
 const NAMED_CODE = words('Rakefile Gemfile Guardfile Capfile Fastfile Podfile Brewfile Vagrantfile Jenkinsfile SConstruct SConscript Tiltfile');
 const INTERPRETER = [[/\b(node|deno|bun|tsx)\b/, 'js'], [/\bpython[\d.]*\b/, 'python'], [/\bphp\b/, 'php'], [/\b(ba|z|da|k|fi)?sh\b/, null, 'Shell']];
@@ -76,10 +79,12 @@ function head(file, size = 8192) {
   try { const b = Buffer.alloc(size); return b.subarray(0, readSync(fd, b, 0, size, 0)); } finally { closeSync(fd); }
 }
 
-/** { lang } when we can read it, { unread } with the name of what it is, or {} when it is not source code. */
+/** { lang } when we can read it, { unread } with the name of what it is, { data } with its extension, or {} when it is not source code. */
 function kindOf(full, file) {
   const base = path.basename(file); const ext = path.extname(base).toLowerCase();
   if (LANGUAGES[ext]) return { lang: LANGUAGES[ext] };
+  if (ext === '.mdx' && definesInMdx(readFileSync(full, 'utf8'))) return { unread: 'MDX with code inside' };
+  if (MAY_HOLD_SOME.has(ext)) return { data: ext };
   if (NAMED_CODE.has(base)) return { unread: base };
   if (NOT_CODE.has(ext)) return {};
   const start = head(full);
@@ -116,6 +121,7 @@ export function readSources(root, { exclude = [], includeFixtures = false } = {}
     if (!stat.isFile()) continue;
     try {
       const kind = kindOf(full, file);
+      if (kind.data && !skip) out.left[kind.data] = (out.left[kind.data] ?? 0) + 1;
       if (!kind.lang && !kind.unread) continue;
       if (skip) { out.left[skip] += 1; continue; }
       if (kind.unread) { unread(kind.unread, file); continue; }

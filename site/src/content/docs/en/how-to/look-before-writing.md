@@ -39,6 +39,9 @@ could not read everything it exits with 2 and says where to look by hand:
   or another repository inside this one. `--exclude` leaves them out on purpose.
 - `NOT READ` names lines where your words stand in code whose form the search does not recognise.
 
+`Left out` counts what was passed over on purpose. JSON files and MDX pages without code are among it: if your
+project keeps its design tokens in JSON, open those files yourself.
+
 ## Find copies
 
 ```text title="Claude Code prompt"

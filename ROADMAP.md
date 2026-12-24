@@ -140,7 +140,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
-| **Revision 2n milestones** (§5.20, M145–M151) | 3 of 50 | 6% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
+| **Revision 2n milestones** (§5.20, M145–M151) | 3 of 51 | 6% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
 | **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 0 of 85 | 0% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
 | **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 0 of 50 | 0% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the application when M170 is met, neither waits for the cycle; part of M165, M166 and M167 is built on branches that are not merged |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 0 of 5 | 0% | added by revision 2o (D130); built on a branch that is not merged |
@@ -151,7 +151,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 93 of 1007 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 93 once one box of M92, two of M103, two of M149 and one of M150 were ticked on 2026-12-24. |
+| **All of §5** | 93 of 1008 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 93 once one box of M92, two of M103, two of M149 and one of M150 were ticked on 2026-12-24. 93 of 1008 once REQ-CRAFT-051 had a box of its own in M149. |
 
 
 ---
@@ -9831,7 +9831,8 @@ published package.
 **Exit criteria:**
 
 - [x] A date formatter planted under another name is in the list with `path:line`; with no match the output says what was searched; an unreadable language exits 2 (REQ-CRAFT-050)
-      (`plugins/foundry-dev/test/find-existing-code.test.mjs`; code whose form is not recognised is named with its place, also exit 2. REQ-CRAFT-051 is not part of this box: no index is built, it waits for M137 or M107).
+      (`plugins/foundry-dev/test/find-existing-code.test.mjs`; code whose form is not recognised is named with its place, also exit 2).
+- [ ] Where the inventory of M137 or the graph of M107 exists, the index of what can be reused is built from it and not from a second walk, and after a file changed it says that it is out of date (REQ-CRAFT-051).
 - [x] An exact copy and a copy with renamed identifiers are found, two unrelated functions are not, and generated and vendored files are counted apart (REQ-CRAFT-052)
       (`plugins/foundry-dev/test/find-existing-code.test.mjs`).
 - [ ] On six written cases, three to extract and three to leave, the skill gives the expected answer with its reason (REQ-CRAFT-053, -054).

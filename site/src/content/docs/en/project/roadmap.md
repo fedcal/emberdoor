@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 
 ## Progress
 
-93 of 1007 exit-criteria boxes are ticked (9%).
+93 of 1008 exit-criteria boxes are ticked (9%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -49,11 +49,11 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 0 | 26 | 0% | 0 / 26 |
 | 5.18 Revision 2k milestone: adapting to a platform update (M139) | 0 | 10 | 0% | 0 / 10 |
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
-| 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 3 | 50 | 6% | 3 / 50 |
+| 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 3 | 51 | 6% | 3 / 51 |
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 85 | 0% | 0 / 85 |
 | 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 50 | 0% | 0 / 50 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
-| **All of section 5** | **93** | **1007** | **9%** | **87 / 950** |
+| **All of section 5** | **93** | **1008** | **9%** | **87 / 951** |
 
 ## Being worked on now
 
@@ -333,7 +333,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)
 
-7 milestones; 3 of 50 milestone boxes ticked.
+7 milestones; 3 of 51 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -341,7 +341,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m146"></a>**M146** | The rest of colour: logos, briefs, chart series, domain states | not started, 0 of 8 | order is an open question | unassigned (D120; order: Q180) | [M145](#m145), [M94](#m94), [M128](#m128) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M146+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m146--the-rest-of-colour-logos-briefs-chart-series-domain-states--target-unassigned-d120-order-q180) |
 | <a id="m147"></a>**M147** | Visual styles as recipes, glassmorphism first | not started, 0 of 6 | order is an open question | unassigned (D120; order: Q180) | [M145](#m145) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M147+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m147--visual-styles-as-recipes-glassmorphism-first--target-unassigned-d120-order-q180) |
 | <a id="m148"></a>**M148** | Mobile first and responsive, checked on a page | not started, 0 of 7 | current work | unassigned (D120; order: Q180) | [M94](#m94), [M151](#m151) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M148+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m148--mobile-first-and-responsive-checked-on-a-page--target-unassigned-d120-order-q180) |
-| <a id="m149"></a>**M149** | Reuse before writing | in progress, 2 of 6 | order is an open question | unassigned (D120; order: Q180) | [M94](#m94), [M137](#m137), [M107](#m107) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-order-q180) |
+| <a id="m149"></a>**M149** | Reuse before writing | in progress, 2 of 7 | order is an open question | unassigned (D120; order: Q180) | [M94](#m94), [M137](#m137), [M107](#m107) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-order-q180) |
 | <a id="m150"></a>**M150** | Choosing a software pattern | in progress, 1 of 7 | order is an open question | unassigned (D120; order: Q180) | [M149](#m149) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M150+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m150--choosing-a-software-pattern--target-unassigned-d120-order-q180) |
 | <a id="m151"></a>**M151** | The existing design and frontend assets, strengthened | not started, 0 of 8 | order is an open question | unassigned (D121; order: Q180) | [M147](#m147), [M150](#m150), [M94](#m94), [M104](#m104) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M151+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m151--the-existing-design-and-frontend-assets-strengthened--target-unassigned-d121-order-q180) |
 

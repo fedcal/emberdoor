@@ -139,7 +139,7 @@ export function definitions({ file = '', lang, text }, tokens = tokenise(text, l
 }
 
 /** Calls whose quoted argument is the name of something new. In any other call a quoted word is a value. */
-const GIVES_A_NAME = /define|register|declare|provide|install|component|directive|filter|helper|factory|service|mixin|macro|command|export/i;
+const GIVES_A_NAME = /define|register|declare|provide|install|component|directive|filter|helper|factory|service|mixin|macro|command|export|setattr|shortcode/i;
 
 /**
  * Names in code that belong to no definition: [{ name, line }]. Left out, because they define nothing: imports
@@ -161,7 +161,8 @@ export function leftovers({ lang, text }, tokens, defs) {
     if (t.text === '{') depth += 1; else if (t.text === '}') depth -= 1;
     if ((t.text === '#' && lang === 'rust') || (t.text === '[' && lang === 'csharp' && code[i - 1]?.line !== t.line)) { note = lang === 'rust' ? 0 : 1; if (lang === 'rust' && next === '[') { note = 1; i += 1; } continue; }
     if (t.text === '(') calls.push(before ?? ''); else if (t.text === ')') calls.pop();
-    const quoted = t.kind === 'string' && (next === ':' || GIVES_A_NAME.test(calls.at(-1) ?? '')) ? /^["'`]([\p{L}_$][\p{L}\p{N}_$-]*)["'`]$/u.exec(t.text)?.[1] : null;
+    const assigned = before === '[' && next === ']' && code[i + 2]?.text === '=' && code[i + 3]?.text !== '='; // table["name"] = ...
+    const quoted = t.kind === 'string' && (next === ':' || assigned || GIVES_A_NAME.test(calls.at(-1) ?? '')) ? /^["'`]([\p{L}_$][\p{L}\p{N}_$-]*)["'`]$/u.exec(t.text)?.[1] : null;
     if (quoted && lang !== 'css' && !inside(t.at)) { out.push({ name: quoted, line: t.line }); continue; }
     if (t.kind !== 'name' || imports.has(t.line) || inside(t.at) || brought.has(t.text)) continue;
     if (before === '@' && lang !== 'css') { if (next === '(') { note = 1; i += 1; } continue; }

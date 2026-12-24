@@ -6,50 +6,86 @@
  *
  *  - the same words, in `learning.correctionSessions` DISTINCT sessions (default 3, 0 = never).
  *    "Same" ignores case, spacing, the kind of apostrophe and the final full stop, nothing else;
- *  - an instruction whose words LAST ("never use mocks", "from now on ..."), as lib/lasting.mjs decides.
- *    A plain "don't ...", a reaction ("that's wrong") or anything about this moment stays a candidate
- *    for the curator, and a person approves it;
- *  - never a sentence holding an e-mail address or a redacted credential: the fact file is meant to be
- *    committed, the candidate store is not;
+ *  - a harmless preference of language, format, naming or tool, built only from the closed lists of
+ *    lib/harmless.mjs. Every other sentence stays a candidate, and a person decides;
  *  - once. A rule a person deleted, replaced or let expire is not written again. The memory keeps the
  *    refusal in `learned.jsonl`, beside the facts and committed with them, so emptying the scratch
  *    folder does not bring the rule back. It holds a hash and no words: whoever deletes a rule for
  *    what it says finds nothing left. Any fact that ever carried the title counts too.
  *
+ * `learned.jsonl` is trusted only when all of it can be read. A broken line may be the refusal of the
+ * very rule about to be written, so nothing is written until a person repairs the file. A hash with no
+ * trace of a rule behind it refuses nothing silently: its words stay a candidate, and doctor names it.
+ *
  * lib/corrections.mjs captures and counts, and still never writes a fact. This module writes.
  */
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths, listFacts, writeFact, buildIndex, recordMetric } from './foundry.mjs';
 import { listCandidates, removeCandidates, correctionKey } from './corrections.mjs';
-import { isLasting } from './lasting.mjs';
+import { mayBecomeRule } from './harmless.mjs';
 import { checkoutInfo, highestFactNumber } from './worktrees.mjs';
 
 const TITLE_MAX = 80; // fact.v1
-
-const PERSONAL = [/[\w.+-]+@[\w-]+\.\w/, /\[REDACTED\]/];
-
-/** Whether a sentence may become a rule with nobody asked: it lasts, and it names nobody. */
-export const isStandingInstruction = (sentence) => isLasting(sentence) && !PERSONAL.some((r) => r.test(String(sentence)));
+const GIT_TIMEOUT_MS = 3000;
+const LEARNED = '.foundry/memory/learned.jsonl';
 
 const hashOf = (sentence) => crypto.createHash('sha256').update(correctionKey(sentence)).digest('hex');
 const learnedFile = (root) => path.join(paths(root).memory, 'learned.jsonl');
 
-/**
- * The hashes of what was a rule once. No file means none yet. A line that cannot be read (a merge marker)
- * is skipped, the others hold. A file that cannot be opened throws: guessing "none" would undo an undo.
- */
-function learnedBefore(root) {
+/** What was a rule once: { status: 'absent' | 'ok' | 'could-not-measure', reason?, entries: [{ words, fact, on }] }. */
+export function refusals(root) {
   let text;
-  try { text = fs.readFileSync(learnedFile(root), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return new Set(); throw e; }
-  return new Set(text.split('\n').flatMap((l) => { try { return [JSON.parse(l).words]; } catch { return []; } }).filter((h) => typeof h === 'string'));
+  try { text = fs.readFileSync(learnedFile(root), 'utf8'); } catch (e) {
+    if (e.code === 'ENOENT') return { status: 'absent', entries: [] };
+    return { status: 'could-not-measure', reason: `${LEARNED} could not be opened (${e.code ?? e.message})`, entries: [] };
+  }
+  const read = text.split('\n').map((line, i) => ({ line, n: i + 1 })).filter(({ line }) => line.trim()).map(({ line, n }) => {
+    try {
+      const entry = JSON.parse(line);
+      return /^[0-9a-f]{64}$/.test(entry?.words) ? { entry } : { broken: n };
+    } catch { return { broken: n }; }
+  });
+  const broken = read.filter((r) => r.broken).map((r) => r.broken);
+  if (broken.length) return { status: 'could-not-measure', reason: `${LEARNED} cannot be read at line ${broken.join(', ')}`, entries: [] };
+  return { status: 'ok', entries: read.map((r) => r.entry) };
 }
 
-/** The sentences that have not been a rule before: saying one again is not a new candidate. */
-export function notYetRules(root, sentences) {
-  const done = learnedBefore(root);
-  return sentences.filter((s) => !done.has(hashOf(s)));
+const HIS_WORDS = /The user's words: "(.*)"$/gm;
+const holds = (text, words) => [...String(text).matchAll(HIS_WORDS)].some((m) => hashOf(m[1]) === words);
+
+function inMetrics(root, words) {
+  return ['events.jsonl', 'events.1.jsonl'].some((name) => {
+    let text;
+    try { text = fs.readFileSync(path.join(paths(root).metrics, name), 'utf8'); } catch { return false; } // no log: the other two traces decide
+    return text.split('\n').some((l) => l.includes(words) && l.includes('"correction_rule"'));
+  });
+}
+function inHistory(root, { fact, words }) {
+  if (!/^fact-\d+$/.test(fact)) return false;
+  const r = spawnSync('git', ['-C', root, 'log', '--all', '--no-color', '--no-ext-diff', '-p', '--format=', '--', `:(glob)**/.foundry/memory/facts/${fact}.md`],
+    { encoding: 'utf8', timeout: GIT_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'] });
+  return r.status === 0 && holds(r.stdout, words);
+}
+
+/**
+ * Whether there was such a rule: the fact is there, this machine wrote it, or the git history has it. A line
+ * that somebody added by hand has none of the three, and must not silence a correction unseen.
+ */
+const isExplained = (root, entry) => listFacts(root).some((f) => holds(f.body, entry.words)) || inMetrics(root, entry.words) || inHistory(root, entry);
+
+/** The refusals with no trace of the rule they refuse. */
+export const unexplained = (root) => refusals(root).entries.filter((e) => !isExplained(root, e));
+
+/** The entry that refuses this sentence, or undefined. Only what may become a rule can have been refused as one. */
+const refusalOf = (sentence, entries) => (mayBecomeRule(sentence) ? entries.find((e) => e.words === hashOf(sentence)) : undefined);
+
+/** The sentences to keep as candidates: all but those of a rule that was refused, with its trace. */
+export function notRefused(root, sentences) {
+  const { entries } = refusals(root);
+  return sentences.filter((s) => { const e = refusalOf(s, entries); return !e || !isExplained(root, e); });
 }
 
 function titleOf(sentence) {
@@ -66,36 +102,61 @@ function bodyOf(candidate, sessions, today) {
     `**Why:** the user gave this same correction in ${sessions.length} different sessions, so Foundry wrote it down on ${today} without asking. Nobody has reviewed it.`,
     `**Sessions:** ${seen}.`,
     '**How to apply:** follow it. If it contradicts a newer fact or the request at hand, say so before acting.',
-    '**To undo:** delete this file, or set `expires`. The same words will not write it again as long as `.foundry/memory/learned.jsonl` is kept.',
+    `**To undo:** delete this file, or set \`expires\`. The same words will not write it again as long as \`${LEARNED}\` is kept.`,
   ].join('\n');
 }
 
+/** One line in one write at the end of the file, on a line of its own even when an editor removed the last newline. */
+function appendRefusal(root, entry) {
+  const file = learnedFile(root);
+  const fd = fs.openSync(file, 'a+');
+  try {
+    const size = fs.fstatSync(fd).size;
+    const last = Buffer.alloc(1);
+    if (size) fs.readSync(fd, last, 0, 1, size - 1);
+    const line = Buffer.from(`${size && last.toString() !== '\n' ? '\n' : ''}${JSON.stringify(entry)}\n`);
+    if (fs.writeSync(fd, line) !== line.length) throw new Error(`${LEARNED} was written in part`);
+  } finally { fs.closeSync(fd); }
+}
+
+/** The fact and the line that will refuse it later: both, or neither. */
+function writeRule(root, c, title, today) {
+  const idFloor = checkoutInfo(root).others.reduce((max, w) => Math.max(max, highestFactNumber(w.path)), 0);
+  const res = writeFact(root, {
+    title, body: bodyOf(c, c.sessions, today), type: 'convention', tags: ['correction', 'repeated'],
+    confidence: 'medium', source: `the same correction in ${c.sessions.length} sessions`,
+  }, today, null, { idFloor });
+  const words = hashOf(c.sentence);
+  try { appendRefusal(root, { words, fact: res.id, on: today }); } catch (e) {
+    if (res.action === 'created') fs.rmSync(res.file, { force: true });
+    throw e;
+  }
+  recordMetric(root, { kind: 'correction_rule', id: res.id, words, sessions: c.sessions.length });
+  return { id: res.id, title, sessions: c.sessions.map((s) => s.id) };
+}
+
 /**
- * Turn every candidate that reached `minSessions` into a fact. Returns the rules written now:
- * [{ id, title, sessions: string[] }]. Writes nothing when `minSessions` is 0.
+ * Turn every candidate that reached `minSessions` and may become a rule into a fact. Returns the rules
+ * written now: [{ id, title, sessions: string[] }]. Writes nothing when `minSessions` is 0, and throws,
+ * having written nothing, when a rule is due and the refusals cannot be read.
  */
 export function promoteRepeated(root, minSessions, now = new Date()) {
   if (!(minSessions > 0)) return [];
-  const ready = listCandidates(root).filter((c) => (c.sessions || []).length >= minSessions && isStandingInstruction(c.sentence));
+  const ready = listCandidates(root).filter((c) => (c.sessions || []).length >= minSessions && mayBecomeRule(c.sentence));
   if (!ready.length) return [];
+  const known = refusals(root);
+  if (known.status === 'could-not-measure') throw new Error(`${known.reason}. It may refuse this rule, so nothing was written; repair the file`);
 
   const today = now.toISOString().slice(0, 10);
-  const done = learnedBefore(root);
   const titles = new Set(listFacts(root).map((f) => String(f.title)));
   const written = [];
   const settled = [];
   for (const c of ready) {
-    settled.push(correctionKey(c.sentence));
+    const refusal = refusalOf(c.sentence, known.entries);
+    if (refusal && !isExplained(root, refusal)) continue; // it stays a candidate, for a person
     const title = titleOf(c.sentence);
-    if (done.has(hashOf(c.sentence)) || titles.has(title)) continue;
-    const idFloor = checkoutInfo(root).others.reduce((max, w) => Math.max(max, highestFactNumber(w.path)), 0);
-    const res = writeFact(root, {
-      title, body: bodyOf(c, c.sessions, today), type: 'convention', tags: ['correction', 'repeated'],
-      confidence: 'medium', source: `the same correction in ${c.sessions.length} sessions`,
-    }, today, null, { idFloor });
-    fs.appendFileSync(learnedFile(root), `${JSON.stringify({ words: hashOf(c.sentence), fact: res.id, on: today })}\n`);
-    recordMetric(root, { kind: 'correction_rule', id: res.id, sessions: c.sessions.length });
-    written.push({ id: res.id, title, sessions: c.sessions.map((s) => s.id) });
+    if (!refusal && !titles.has(title)) written.push(writeRule(root, c, title, today));
+    settled.push(correctionKey(c.sentence));
   }
   removeCandidates(root, settled);
   if (written.length) buildIndex(root);

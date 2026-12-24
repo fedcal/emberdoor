@@ -40,6 +40,9 @@ ha potuto leggere tutto esce con 2 e dice dove guardare a mano:
   può aprire, un altro repository dentro questo. Con `--exclude` li lasci fuori di proposito.
 - `NOT READ` indica le righe in cui le tue parole compaiono in codice di forma che la ricerca non riconosce.
 
+`Left out` conta ciò che è stato saltato di proposito. Ci sono anche i file JSON e le pagine MDX senza codice: se
+il tuo progetto tiene i design token in JSON, apri tu quei file.
+
 ## Trova le copie
 
 ```text title="Prompt di Claude Code"

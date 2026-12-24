@@ -172,8 +172,26 @@ describe('find-existing: every form in which code gets a name', () => {
   });
   test('a word that is only in text or in an import is shown with its place, not called absent', () => {
     const r = run(existing, repo({ 'a.js': 'import tooltip from "tooltip-lib";\nexport function f() {}\n' }), 'tooltip');
-    assert.match(r.out, /^No definition found for: tooltip\n"tooltip" is in a\.js:1, but nothing here is defined with it/);
+    assert.match(r.out, /^No definition recognised for: tooltip\n"tooltip" is in a\.js:1, but no definition with it was recognised/);
     assert.ok(!r.out.includes('No code here uses'));
+  });
+  for (const [file, text, query, name] of [
+    ['a.js', 'export function formatdate(d) { return d; }\n', 'format date', 'formatdate'], ['a.js', 'export class Datepicker {}\n', 'date picker', 'Datepicker'],
+    ['a.js', 'export function toslugtext(d) { return d; }\n', 'to slug text', null], ['a.js', 'export class DatePicker {}\n', 'datepicker', 'DatePicker'], ['a.py', 'def formatdatetime(d):\n    return d\n', 'format date time', 'formatdatetime'],
+  ]) test(`words written as one: "${query}" and ${name ?? 'a name with a word the search ignores'}`, () => {
+    const r = run(existing, repo({ [file]: text }), query);
+    assert.equal(r.code, 0, r.out);
+    if (name) assert.match(r.out, new RegExp(`${file}:1 {2}${name}`)); else assert.doesNotMatch(r.out, /No code here uses/);
+  });
+  test('words written as one in code that was not recognised', () => {
+    const r = run(existing, repo({ 'a.js': 'registerFilter(formatdate);\n' }), 'format date');
+    assert.equal(r.code, 2, r.out); assert.match(r.out, /NOT READ[^]*a\.js:1 {2}formatdate/);
+  });
+  test('a name set through a string or a bracket is said', () => {
+    for (const [file, text] of [['a.py', 'setattr(lib, "format_date", make())\n'], ['a.py', 'globals()["format_date"] = make()\n'], ['a.php', '<?php\nadd_shortcode("format_date", make());\n']]) {
+      const r = run(existing, repo({ [file]: text }), 'format date');
+      assert.equal(r.code, 2, r.out); assert.match(r.out, /NOT READ[^]*format_date/);
+    }
   });
   test('a quoted word handed to any other call is a value, not a name', () => {
     const r = run(existing, repo({ 'a.js': 'git("rev-parse", "date-order");\n' }), 'date order');
@@ -227,6 +245,16 @@ describe('what was not read is said, and is never exit 0', () => {
   });
   test('a file over the size limit', () => refused(both({ 'big.js': `export function formatDate() {}\n${'// x\n'.repeat(260000)}` }), /over 1 MB.*big\.js/));
   test('a page with a script inside', () => refused(both({ 'p.html': '<script>function formatDate() {}</script>' }), /p\.html/));
+  test('an MDX page that defines something', () => {
+    refused(both({ 'a.mdx': '# Dates\n\nexport function FormatDate({ d }) {\n  return <b>{d}</b>;\n}\n' }), /MDX with code.*a\.mdx/);
+    refused(both({ 'a.mdx': 'export const formatDate = (d) => d;\n' }), /a\.mdx/);
+  });
+  test('an MDX page without code and a JSON file are named as left out, and do not make the answer incomplete', () => {
+    const results = both({ 'a.mdx': 'import X from "./x";\n\nText.\n\n```js\nexport const y = 1;\n```\n', 'tokens.json': '{"color": 1}\n' });
+    assert.deepEqual(results.map((r) => r.code), [0, 0]);
+    for (const r of results) assert.match(r.out, /Left out: .*1 \.mdx/);
+    for (const r of results) assert.match(r.out, /Left out: .*1 \.json/);
+  });
   test('a git submodule or a repository inside this one', () => {
     const git = (cwd, ...a) => assert.equal(spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { cwd }).status, 0, a.join(' '));
     refused(both({}, (root) => {

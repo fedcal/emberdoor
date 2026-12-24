@@ -26,8 +26,8 @@ facts and were never written to memory. List them with `foundry memory candidate
 the dispatch prompt) and judge each one against the three tests below. A correction that states a
 durable, non-derivable rule becomes a fact written through `memory_write` with `source: correction
 candidate <date>`; a one-off instruction ("not that file, this one") is rejected. You are the only
-path from a candidate to a fact, with one exception: a standing instruction the user gave in
-`learning.correctionSessions` different sessions (3 by default) is written by the hook, tagged
+path from a candidate to a fact, with one exception: a harmless preference (language, format,
+naming, tool) the user stated in `learning.correctionSessions` different sessions (3 by default) is written by the hook, tagged
 `repeated`, and says that nobody reviewed it. Review those facts too: set `expires` on one that a
 newer decision contradicts, and never write the words of a deleted one again.
 

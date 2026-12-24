@@ -81,9 +81,9 @@ rejected because no hook is verified to stop a running wave.
 
 ### `learning`
 
-`correctionSessions` is the number of different sessions in which you must give the same standing
-instruction ("never use mocks for the database tests") before Foundry writes it to project memory
-without a review. The default is `3`. `0` switches this off: every correction then waits for the
+`correctionSessions` is the number of different sessions in which you must state the same harmless
+preference, of language, format, naming or tool ("always use pnpm"), before Foundry writes it to project
+memory without a review. The default is `3`. `0` switches this off: every correction then waits for the
 `memory-curator` agent. `1` is refused. What counts as the same instruction, and which ones never become
 a rule on their own, is on the [memory page](/foundry/en/concepts/memory/#a-correction-you-repeat).
 

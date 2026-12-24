@@ -84,9 +84,9 @@ rifiutato perché nessun hook è verificato nel fermare una wave in corso.
 
 ### `learning`
 
-`correctionSessions` è il numero di sessioni diverse in cui devi dare la stessa istruzione permanente
-("non usare mai i mock per i test del database") prima che Foundry la scriva nella memoria del progetto senza
-una revisione. Il valore predefinito è `3`. Con `0` la funzione è spenta: ogni correzione aspetta l'agente
+`correctionSessions` è il numero di sessioni diverse in cui devi esprimere la stessa preferenza innocua, di
+lingua, formato, nomi o strumento ("usa sempre pnpm"), prima che Foundry la scriva nella memoria del progetto
+senza una revisione. Il valore predefinito è `3`. Con `0` la funzione è spenta: ogni correzione aspetta l'agente
 `memory-curator`. `1` viene rifiutato. Che cosa conta come la stessa istruzione, e quali non diventano mai
 una regola da sole, è nella [pagina sulla memoria](/foundry/it/concepts/memory/#una-correzione-che-ripeti).
 

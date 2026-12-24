@@ -6,7 +6,7 @@
  */
 import { readHookInput, projectRoot, searchFacts, listRunbooks, config, emit, noOpinion, foundryInitialised } from '../lib/foundry.mjs';
 import { extractCorrections, recordCorrections } from '../lib/corrections.mjs';
-import { notYetRules, promoteRepeated } from '../lib/learning.mjs';
+import { notRefused, promoteRepeated } from '../lib/learning.mjs';
 
 const input = await readHookInput();
 // UserPromptSubmit delivers the text as `prompt`; `user_prompt` was never populated,
@@ -17,17 +17,18 @@ if (prompt.length < 12) noOpinion();
 const root = projectRoot(input.cwd);
 const cfg = config(root);
 // Correction candidates: store only the matched sentence in gitignored scratch, never a fact.
-// `memory-curator` promotes one (M09), and lib/learning.mjs promotes a standing instruction given in
+// `memory-curator` promotes one (M09), and lib/learning.mjs promotes a harmless preference given in
 // `learning.correctionSessions` distinct sessions (D72). Failure here must never block the prompt.
 let rules = [];
+let stuck = '';
 if (foundryInitialised(root)) {
   try {
-    const said = notYetRules(root, extractCorrections(prompt));
+    const said = notRefused(root, extractCorrections(prompt));
     if (said.length) {
       recordCorrections(root, said, new Date(), input.session_id);
       rules = promoteRepeated(root, cfg.learning.correctionSessions);
     }
-  } catch { /* best effort */ }
+  } catch (e) { stuck = `Foundry could not turn a repeated correction into a rule: ${e.message}. It still waits in \`foundry memory candidates\`.`; }
 }
 // The hook's own threshold, `memoryRetrieval.promptMinScore` (default 3), not `minScore` (default
 // 1), which belongs to the memory_search tool and is already on disk in most projects (#163).
@@ -40,7 +41,7 @@ const books = listRunbooks(root).filter((b) => {
   return trigger.split(/[,;]/).some((t) => t.trim().length > 3 && words.includes(t.trim()));
 });
 
-if (!facts.length && !books.length && !rules.length) noOpinion();
+if (!facts.length && !books.length && !rules.length && !stuck) noOpinion();
 
 const out = [];
 if (facts.length) {
@@ -58,5 +59,5 @@ if (rules.length) {
   out.push('Foundry wrote it without a review. Tell the user, and that deleting the file in `.foundry/memory/facts/` undoes it.');
 }
 // Memory changed with nobody asked, so the person is told directly and not only through the model.
-const notice = rules.map((r) => `Foundry saved a rule you have given in ${r.sessions.length} sessions: "${r.title}" (${r.id}). Delete .foundry/memory/facts/${r.id}.md to undo.`).join('\n');
+const notice = stuck || rules.map((r) => `Foundry saved a rule you have given in ${r.sessions.length} sessions: "${r.title}" (${r.id}). Delete .foundry/memory/facts/${r.id}.md to undo.`).join('\n');
 emit({ ...(notice && { systemMessage: notice }), hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: out.join('\n').trim() } });

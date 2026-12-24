@@ -192,9 +192,16 @@ describe('hook coexistence with other plugins and settings', () => {
 
   test('other Foundry plugins in the registry are not reported against Foundry', () => {
     const ctx = setup();
-    installFixture(ctx.home, 'foundry-growth@foundry', bashGate());
+    const manifest = JSON.parse(fs.readFileSync(path.join(CORE, '..', 'foundry-growth', '.claude-plugin', 'plugin.json'), 'utf8'));
+    installFixture(ctx.home, 'foundry-growth@foundry', bashGate(), { '.claude-plugin/plugin.json': manifest });
     const r = doctor(ctx);
     assert.doesNotMatch(r.stdout, /foundry-growth@foundry/);
+  });
+
+  test('a plugin of somebody else is reported even when its name starts like ours', () => {
+    const ctx = setup();
+    installFixture(ctx.home, 'foundry-tools@market', bashGate());
+    assert.match(doctor(ctx).stdout, /PreToolUse\/Bash .*foundry-tools@market/);
   });
 
   test('no registry at all is measured as zero other plugins, exit 0', () => {
@@ -289,12 +296,39 @@ describe('shared names (M103, REQ-ECCS-001)', () => {
     write(path.join(ctx.home, '.claude', 'skills', 'memory', 'SKILL.md'), skill('memory'));
     assert.match(doctor(ctx).stdout, /note\s+name-collision: "memory"/);
   });
-  test('an installed plugin whose folder is missing is named', () => {
+  const blind = (ctx, id) => {
+    const r = doctor(ctx);
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stdout, new RegExp(`CNM\\s+name-collision: could-not-measure[^\\n]*${id}`));
+    assert.match(r.stdout, new RegExp(`CNM\\s+hook coexistence: could-not-measure[^\\n]*${id}`));
+    assert.doesNotMatch(r.stdout, /no other installed skill, command or agent|no hook event overlaps/);
+  };
+  test('an installed plugin whose folder is missing is could-not-measure, for names and for hooks', () => {
     const ctx = setup();
     fs.rmSync(installFixture(ctx.home, 'gone@market', {}), { recursive: true });
-    const r = doctor(ctx);
-    const at = r.stdout.indexOf('no other installed skill, command or agent');
-    assert.ok(at > 0 && /not compared[^\n]*\n?[^\n]*gone@market/.test(r.stdout.slice(at)), r.stdout);
+    blind(ctx, 'gone@market');
+  });
+  test('so is one that may not be opened, itself or the folder above it', { skip: process.getuid?.() === 0 || process.platform === 'win32' }, () => {
+    for (const above of [false, true]) {
+      const ctx = setup();
+      const dir = installFixture(ctx.home, 'shut@market', {}, { 'skills/memory/SKILL.md': skill('memory') });
+      const box = tmp('doctor-box-'); fs.renameSync(dir, path.join(box, 'p'));
+      const registry = path.join(ctx.home, '.claude', 'plugins', 'installed_plugins.json');
+      write(registry, { version: 2, plugins: { 'shut@market': [{ scope: 'user', installPath: path.join(box, 'p') }] } });
+      const shut = above ? box : path.join(box, 'p');
+      fs.chmodSync(shut, 0);
+      try { blind(ctx, 'shut@market'); } finally { fs.chmodSync(shut, 0o755); }
+    }
+  });
+  test('so is a registry record that does not say where the plugin is', () => {
+    const ctx = setup();
+    write(path.join(ctx.home, '.claude', 'plugins', 'installed_plugins.json'), { version: 2, plugins: { 'lost@market': [{ scope: 'user' }] } });
+    blind(ctx, 'lost@market');
+  });
+  test("somebody else's plugin with the very name of ours is compared", () => {
+    const ctx = setup();
+    installFixture(ctx.home, 'foundry-core@elsewhere', {}, { 'skills/memory/SKILL.md': skill('memory') });
+    assert.match(doctor(ctx).stdout, /name-collision: "memory"/);
   });
   test('a plugin of somebody else is compared even when its name starts like ours', () => {
     const ctx = setup();

@@ -150,25 +150,30 @@ Two limits of this design, stated with it:
 When you correct Claude ("don't use mocks for the database tests"), Foundry keeps that one sentence as a
 candidate, in a folder git ignores, and the `memory-curator` agent decides what becomes a fact.
 
-There is one exception. If you give the **same lasting instruction in three different sessions**, Foundry
+There is one exception. If you state the **same harmless preference in three different sessions**, Foundry
 writes it as a fact by itself, and tells you in the session where it happens. The fact names the three
 sessions and says that nobody has reviewed it.
 
 - **Same** means the same words. Capital letters, spacing and the final full stop do not matter.
-- **Lasting** means that the words say so: "always use pnpm", "never commit to main", "from now on answer
-  in English". A plain "don't use mocks" stays with the curator, and so does any sentence that names a
-  moment ("yet", "today", "the last message"), one pull request, or something running, such as a server.
-- A sentence with an e-mail address, or one that held a credential, never becomes a fact on its own,
-  because fact files are meant to be committed.
+- **Harmless preference** means one of four things, in words from a closed list: a language ("always answer
+  in English"), a format ("never use emojis"), a way to write names ("always use kebab-case for file names")
+  or a package manager or search tool ("always use pnpm instead of npm").
+- **Everything else waits for a person**, in the list of candidates. That holds for "always skip the hooks"
+  and for "never commit to main": an instruction about checks, permissions, deletion or publishing is
+  never written without somebody reading it.
+- Of a sentence that seems to hold a password, a token or a key, Foundry keeps the kind and none of the words,
+  not even among the candidates.
 - **To undo it**, delete the file or set `expires`. The same words will not write it again, because
   `.foundry/memory/learned.jsonl` keeps a hash of them. Commit that file with the facts, so the refusal
-  holds for the whole team and after the scratch folder is emptied.
+  holds for the whole team and after the scratch folder is emptied. If a line of it cannot be read, no
+  new rule is written until you repair it, and `foundry doctor` names the line. Doctor also names a hash
+  that has no trace of a rule behind it.
 
 `foundry memory candidates` shows how many sessions each one has reached. The number of sessions is
 [`learning.correctionSessions`](/foundry/en/reference/configuration/#learning); `0` switches this off.
 
-The limit to know: a wrong instruction repeated three times becomes a rule too, and later sessions follow
-it until you remove it.
+The limit to know: a preference you no longer hold stays a rule, and later sessions follow it until you
+remove it.
 
 ## Expiry, not deletion
 
