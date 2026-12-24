@@ -8,7 +8,7 @@ import { claudeLink } from '../../src/computer/claude-link.mjs';
 import { createAskPerson } from '../../src/main/confirm.mjs';
 import { isAllowedRequest, isTrustedSender, lockContents, lockSession, NOWHERE, refusedArgument, resolverRules, windowPreferences } from '../../src/main/hardening.mjs';
 import { menuTemplate } from '../../src/main/menu.mjs';
-import { startOf } from '../../src/main/start.mjs';
+import { startOf, tellRefused } from '../../src/main/start.mjs';
 import { CONTENT_SECURITY_POLICY, createPageHandler, PAGES } from '../../src/main/protocol.mjs';
 import { translator } from '../../src/locales/index.mjs';
 
@@ -41,6 +41,20 @@ test('a finished app is alone, takes no folder from its surroundings and refuses
   assert.deepEqual(start(true, '-'), { checking: false, refused: '-', alone: true, data: null });
   assert.deepEqual(start(false, '--inspect'), { checking: false, refused: null, alone: false, data: '/elsewhere' });
   assert.equal(startOf({ argv: ['/app'], env: { FOUNDRY_DESKTOP_DATA: '' }, platform: 'linux', packaged: false }).data, null);
+});
+
+test('who starts the app with something it refuses is told why, in their language, and a check of the package is not', () => {
+  const told = (argv, languages) => {
+    const boxes = [];
+    tellRefused(startOf({ argv: ['/app', ...argv], env: {}, platform: 'win32', packaged: true }), { languages, box: (...texts) => boxes.push(texts) });
+    return boxes;
+  };
+  const [[title, text]] = told(['C:\\project\u202e\nPress OK'], ['it-IT', 'en-US']);
+  assert.equal(title, 'Emberdoor non si è aperta');
+  assert.ok(text.includes('C:\\project\ufffd\ufffdPress OK\n\nPer sicurezza'), text);
+  assert.match(told(['--inspect'], [])[0][1], /^It was started with something it does not accept: --inspect\n/);
+  assert.ok(told(['x'.repeat(5000)], ['en'])[0][1].length < 500);
+  assert.deepEqual(told(['--inspect', '--self-check'], ['en']), []);
 });
 
 test('only the pages of the app are reachable', () => {

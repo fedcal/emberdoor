@@ -22,6 +22,8 @@ export default {
   'app.unsaved.explain': 'La configurazione ha modifiche non salvate. Se chiudi adesso, vanno perse.',
   'app.unsaved.stay': 'Torna indietro',
   'app.unsaved.leave': 'Chiudi senza salvare',
+  'start.refused': '{app} non si è aperta',
+  'start.refused.explain': 'È stata avviata con qualcosa che non accetta: {argument}\n\nPer sicurezza {app} non prende nulla all’avvio, nemmeno una cartella trascinata sulla sua icona. Aprila da sola, poi scegli il progetto dal suo interno.',
   'error.unexpected': 'Qualcosa è andato storto e non è cambiato nulla. Riprova.',
   'error.no-project': 'Prima apri un progetto.',
   'error.too-large': 'Il testo è troppo lungo. Non è stato salvato nulla.',

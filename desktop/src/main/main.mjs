@@ -30,7 +30,7 @@ import { isTrustedSender, lockContents, lockSession, resolverRules, windowPrefer
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
-import { startOf } from './start.mjs';
+import { startOf, tellRefused } from './start.mjs';
 import { createWindowControl } from './window.mjs';
 import { assemble, connect, createNews } from './wiring.mjs';
 
@@ -38,7 +38,8 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, screen
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOW = path.join(SOURCE, '..', 'build', 'window');
 const REFUSED = 3;
-const { checking, refused, alone, data } = startOf({ argv: process.argv, env: process.env, platform: process.platform, packaged: app.isPackaged });
+const begun = startOf({ argv: process.argv, env: process.env, platform: process.platform, packaged: app.isPackaged });
+const { checking, refused, alone, data } = begun;
 const developerTools = !app.isPackaged;
 
 /** The person's own, which follows the app's id and not its name. Another for a self-check, gone after it. */
@@ -184,6 +185,8 @@ async function start() {
 
 if (refused !== null) {
   console.error(`refused: ${JSON.stringify(refused)}`);
+  // No port for a debugger is open while the box waits: Chromium opens it after this file has run.
+  tellRefused(begun, { languages: app.getPreferredSystemLanguages(), box: (...texts) => dialog.showErrorBox(...texts) });
   app.exit(REFUSED);
 } else if (!isOnlyOne()) {
   app.exit(0);

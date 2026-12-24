@@ -22,6 +22,8 @@ export default {
   'app.unsaved.explain': 'The configuration has changes that are not saved. If you close now, they are lost.',
   'app.unsaved.stay': 'Go back',
   'app.unsaved.leave': 'Close without saving',
+  'start.refused': '{app} did not open',
+  'start.refused.explain': 'It was started with something it does not accept: {argument}\n\nFor safety {app} takes nothing at the start, not even a folder dropped on its icon. Open it on its own, then choose the project inside it.',
   'error.unexpected': 'Something went wrong and nothing was changed. Try again.',
   'error.no-project': 'Open a project first.',
   'error.too-large': 'That is too much text. Nothing was saved.',
