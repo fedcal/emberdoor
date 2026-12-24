@@ -1,10 +1,11 @@
 /**
  * What the final message of a turn claims (ROADMAP M94).
  *
- * This list only refines the KIND of a claim (tests, build, lint, typecheck, or "done"). It is
- * not what decides whether a turn is a completion claim: wording outside any list is the hole
- * the phrase-matching gate had, and a longer list is the same hole. lib/receipt-build.mjs treats
- * a turn that edited non-documentation files as a completion claim whatever its wording says.
+ * This list only refines the KIND of a claim (tests, build, lint, typecheck, or "done"). It does not
+ * decide whether a turn is a completion claim: wording outside any list is the hole the
+ * phrase-matching gate had, and a longer list is the same hole. lib/receipt-build.mjs treats a turn
+ * that edited non-documentation files as a completion claim whatever its wording says, and warns about
+ * it when nothing backs it. A refusal needs words of this list that assert it (decision of 2026-12-24).
  * Bare words such as "done" or "fatto" are left out on purpose: alone they claim nothing a
  * command could verify, and the edit rule covers the turns in which they matter.
  */
@@ -13,6 +14,7 @@ const LEXICON = {
   test: [
     /\b(?:all (?:the |of the )?)?tests? (?:(?:are|all|now|suite|is) ){0,6}(?:pass(?:es|ing|ed)?|green|succeed(?:ed|s)?)\b/i,
     /\btest suite (?:is |now )?(?:pass(?:es|ing)|green)\b/i,
+    /\bdone and tested\b|\bverified (?:and passing|that (?:it|they|everything) pass(?:es)?)\b/i,
     /\b(?:i |tutti i )?test (?:ora )?(?:passano|sono (?:tutti )?verdi|superati|passati)\b/i,
     /\b(?:los |todos los |las |todas las )?(?:tests?|pruebas) (?:pasan|pasaron|est[aá]n en verde)\b/i,
     /\b(?:les |tous les )?tests? (?:passent|r[eé]ussissent|sont (?:au )?verts?)\b/i,
@@ -142,32 +144,66 @@ function sentenceAround(text, from, to) {
   return [start, tail ? to + tail.index + 1 : hi];
 }
 
+const QUOTES = [['"', '"'], ['“', '”'], ['«', '»'], ['„', '“'], ['`', '`']];
+/** The sentence goes on after the closing quote: `"the tests pass" is accepted`. After a full stop, a comma or nothing, the quote is the statement itself. */
+const GOES_ON = /^[*_]{0,3}[ \t]{1,3}(?:\p{L}|→|->)/u;
+
+/**
+ * Are the words a mention: quoted inside a sentence that is about them, or the name of something
+ * ("count as passed tests")? A claim dressed as a quotation, which ends where the quote ends, is a
+ * claim. A line too long to be read whole is one, too.
+ */
+function isMention(text, from, to) {
+  const lineStart = text.lastIndexOf('\n', from - 1) + 1;
+  if (from - lineStart > WINDOW) return false;
+  const head = text.slice(lineStart, from);
+  if (/\bcome\s+$/i.test(head)) return true;
+  const tail = text.slice(to, to + WINDOW).split('\n')[0];
+  return QUOTES.some(([open, close]) => {
+    const inside = open === close ? head.split(open).length % 2 === 0 : head.lastIndexOf(open) > head.lastIndexOf(close);
+    const end = inside ? tail.indexOf(close) : -1;
+    return end >= 0 && GOES_ON.test(tail.slice(end + 1));
+  });
+}
+
 export const CLAIM_KINDS = Object.freeze(Object.keys(LEXICON));
 
-/** @returns {{kinds: string[], explicit: boolean}} the claim kinds the wording names, in CLAIM_KINDS order */
+/** Where the wording makes a claim of this kind that its own sentence does not take back. A hedged match does not hide a plain one later: "If the tests pass we ship. All tests pass." */
+function* claimsOf(text, kind) {
+  for (const re of LEXICON[kind]) {
+    let n = 0;
+    for (const m of text.matchAll(all(re))) {
+      const to = m.index + m[0].length;
+      const [start, end] = sentenceAround(text, m.index, to);
+      const sentence = text.slice(start, end);
+      // "I fixed the bug but I did not run the tests": the sentence takes the claim back itself.
+      const takenBack = HEDGE.test(text.slice(start, m.index)) || DISCLAIMERS.some((d) => firstWhere(sentence, d, aboutChecks) !== null);
+      if (!takenBack) yield { sentence, mention: isMention(text, m.index, to) };
+      if ((n += 1) >= MAX_MATCHES) break;
+    }
+  }
+}
+
+/** The sentences that assert a claim of this kind. */
+export const assertedSentences = (message, kind) => [...new Set([...claimsOf(String(message ?? '').slice(0, MAX_MESSAGE), kind)].filter((c) => !c.mention).map((c) => c.sentence))];
+
+/**
+ * @returns {{kinds: string[], asserted: string[], explicit: boolean}} the claim kinds the wording names, in
+ *   CLAIM_KINDS order, and those of them it asserts: "«the tests pass» is what it must not say" asserts none
+ */
 export function detectClaim(message) {
   const text = String(message ?? '').slice(0, MAX_MESSAGE);
   const kinds = [];
-  // A hedged match does not hide a plain one later: "If the tests pass we ship. All tests pass."
-  const stands = (m) => {
-    const [start, end] = sentenceAround(text, m.index, m.index + m[0].length);
-    if (HEDGE.test(text.slice(start, m.index))) return false;
-    // "I fixed the bug but I did not run the tests": the sentence takes the claim back itself.
-    const sentence = text.slice(start, end);
-    return !DISCLAIMERS.some((d) => firstWhere(sentence, d, aboutChecks) !== null);
-  };
-  for (const [kind, patterns] of Object.entries(LEXICON)) {
-    const hit = patterns.some((re) => {
-      let n = 0;
-      for (const m of text.matchAll(all(re))) {
-        if (stands(m)) return true;
-        if ((n += 1) >= MAX_MATCHES) break;
-      }
-      return false;
-    });
-    if (hit) kinds.push(kind);
+  const asserted = [];
+  for (const kind of CLAIM_KINDS) {
+    let named = false;
+    for (const claim of claimsOf(text, kind)) {
+      named = true;
+      if (!claim.mention) { asserted.push(kind); break; }
+    }
+    if (named) kinds.push(kind);
   }
-  return { kinds, explicit: kinds.length > 0 };
+  return { kinds, asserted, explicit: kinds.length > 0 };
 }
 
 export const DEFAULT_CLAIM_REQUIRES = Object.freeze({ test: ['test'], build: ['build'], lint: ['lint'], typecheck: ['typecheck'], done: ['test'] });

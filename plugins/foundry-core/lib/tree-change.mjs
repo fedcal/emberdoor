@@ -6,9 +6,10 @@
  * is never `verified`, and nothing is refused either. The question is asked the other way round from
  * a list of writers: a program of the project, a package tool or a build tool may change files unless
  * its subcommand only reads (`programs` in data/stacks.json). An option makes a program read only when
- * it is the program's own: `node gen.js --version 1.2` runs gen.js. A check the gate knows never comes
- * here, and neither does an edit it can name. Not asked: a system program with a name of its own
- * (`curl`, `protoc`), which the Limits page says. Node standard library only.
+ * it is the program's own: `node gen.js --version 1.2` runs gen.js, and what `./gen.sh --version` does
+ * with its argument is for gen.sh to say. A check the gate knows never comes here, and neither does an
+ * edit it can name. Not asked: a system program with a name of its own (`curl`, `protoc`), which the
+ * Limits page says. Node standard library only.
  */
 import { REMOVERS, INTERPRETERS, NOT_FILES } from './shell-edits.mjs';
 import { parse, IN_PLACE } from './switchboard-write.mjs';
@@ -69,6 +70,9 @@ function innerWords({ name, args }) {
 const writesGiven = (seg) => WRITERS.has(seg.name) || (seg.name === 'git' && GIT_WRITES.has(seg.operands[0]))
   || (IN_PLACE.has(seg.name) && seg.args.some((a) => /^-[a-z]{0,3}i/.test(a))) || seg.args.some((a) => /^--(?:write|fix|in-place)\b/.test(a));
 
+/** Is it a program the line gives by its place (`./gen.sh`, `scripts/gen`) or by a variable (`$CMD`, which may be anything)? */
+const ofTheProject = (raw) => /^(?:\$|\uFFFE)/.test(raw) || (/\//.test(raw) && !SYSTEM_DIR.test(raw));
+
 /** Does a program of the project, a package tool or a build tool run here, with a subcommand that is not known to only read? */
 function runsProgram(seg, ctx, depth = 0) {
   const { name, args, operands, raw = '' } = seg;
@@ -82,14 +86,15 @@ function runsProgram(seg, ctx, depth = 0) {
     return (given && writesGiven(next)) || runsProgram(next, given ? { ...ctx, piped: false, fed: false } : ctx, depth + 1);
   }
   if (INTERPRETERS.has(name) || SHELLS.has(name)) return runsScript(seg, ctx);
+  if (name === 'java') return args.some((a) => !a.startsWith('-')); // a class or an archive; `java -version` names none
   if (name === 'git') return GIT_CHANGES.has(operands[0]);
   const { tools = [], tasks = [], reads = [] } = ctx.data.programs ?? {};
-  if (args.length === 1 && ONLY_READS.has(args[0])) return false;
+  // `npm --version` is a tool that answers. A program of the project does with the same word what it likes.
+  if (args.length === 1 && ONLY_READS.has(args[0])) return ofTheProject(raw);
   if (tasks.includes(name)) return true; // the names of their targets say nothing
   if (RUNS_NAMED.has(name)) return !(args.length === 2 && args[0] === operands[0] && ONLY_READS.has(args[1])); // `npx tsc --version`
   if (tools.includes(name)) return !reads.includes(operands[0] ?? '');
-  // `./gen.sh`, `scripts/gen`, and `$CMD`, which may be anything.
-  return /^(?:\$|\uFFFE)/.test(raw) || (/\//.test(raw) && !SYSTEM_DIR.test(raw));
+  return ofTheProject(raw);
 }
 
 /**

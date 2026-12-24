@@ -1,16 +1,17 @@
 /**
  * What the completion gate says about each claimed kind, from the runs after the last code edit
- * (ROADMAP M94, rule of 2026-12-24):
+ * (ROADMAP M94, rules of 2026-12-24):
  *
  *   verified  a check of the kind passed, it backs every edit, and nothing beside it speaks against it
  *   failing   a failure stands
  *   unread    a check of the kind started, and what it says of this work is in doubt
  *   absent    no check of the kind started, or what ran proves nothing (skipped, interrupted, …)
  *
- * `absent` blocks whatever the wording is. `failing` blocks a kind the wording claims; when only the
- * edit claims it, the stop goes through and the person is told which run fails. `unread` never blocks and
- * never verifies: the person is told what could not be read. The rule asks what happened, not how
- * the message is worded, because four rounds of longer word lists did not converge.
+ * `absent` and `failing` refuse the stop when the message itself asserts that kind and the kind is a check: tests,
+ * build, lint, types. "I fixed the bug" and an edit nobody spoke about assert no check, so the stop
+ * goes through and the person is told what is missing or which run fails. `unread` never refuses and
+ * never verifies: the person is told what could not be read. lib/refusal-rule.mjs then looks at each
+ * refusal once more, and lib/earlier-refusals.mjs keeps what the gate before M94 refused.
  *
  * A project can hold several checkouts (a linked worktree, a clone). Each one with an edit is
  * judged on the runs made in it, and the claim is as good as the worst of them.
@@ -87,14 +88,14 @@ function overCheckouts(kind, claim, requires, runs, edits, data) {
 }
 
 /**
- * Which claimed kinds block, and which end the turn as not verified.
- * @param {{kinds: string[], explicit: string[]}} claim  `explicit`: the kinds the wording names
+ * Which claimed kinds refuse the stop, and which end the turn as not verified.
+ * @param {{kinds: string[], explicit: string[]}} claim  `explicit`: the kinds the wording asserts
  * @param {Array} edits  the edits of code of the turn: `{checkout, rel, soft}`
  * @returns {{verdicts: object, blocking: string[], open: string[]}}
  */
 export function decideClaim(claim, requiresOf, runs, edits = [], data = loadStacks()) {
   const verdicts = Object.fromEntries(claim.kinds.map((k) => [k, overCheckouts(k, claim, requiresOf[k], runs, edits, data)]));
-  const blocks = (k) => verdicts[k].verdict === 'absent' || (verdicts[k].verdict === 'failing' && claim.explicit.includes(k));
+  const refuses = (k) => k !== 'done' && claim.explicit.includes(k) && ['absent', 'failing'].includes(verdicts[k].verdict);
   const unproved = claim.kinds.filter((k) => verdicts[k].verdict !== 'verified');
-  return { verdicts, blocking: unproved.filter(blocks), open: unproved.filter((k) => !blocks(k)) };
+  return { verdicts, blocking: unproved.filter(refuses), open: unproved.filter((k) => !refuses(k)) };
 }

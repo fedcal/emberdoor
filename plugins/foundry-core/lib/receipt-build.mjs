@@ -8,9 +8,10 @@
  * stack (lib/stacks.mjs) and `verify.claims`. A claim is verified when, for every kind it claims, a
  * command of a required kind exited 0 after the last edit of the turn, in a form whose exit status
  * is its own, and its output does not contradict the pass; or its runner's complete summary says so.
- * When no such command started, or one failed and the message claims that kind, the stop is blocked.
- * When one started and its result cannot be read, or one failed and only the edit claims the work is
- * done, the stop goes through as `not-verified` and the person is told (lib/gate-decision.mjs), unless
+ * The stop is blocked when the message itself claims that tests, build or checks passed and no such
+ * command started, or one failed (lib/gate-decision.mjs). When the record leaves room for the claim
+ * (lib/refusal-rule.mjs), when a result cannot be read, or when only the edit claims that the work is
+ * done, the stop goes through as `not-verified` and the person is told, unless
  * the gate of 0.3.4 refused that stop (lib/earlier-refusals.mjs). A step of the CI whose kind nothing
  * names (`check`) is recorded and never verifies: what it proves is not known. An edit of
  * documentation after a passing run does not make the run stale.
@@ -31,6 +32,7 @@ import { MAX_BLOCKS } from './receipt.mjs';
 import { detectDisclaimer, detectOfferedAnswer, detectReportedFailure, detectClaim, DEFAULT_CLAIM_REQUIRES } from './claims.mjs';
 import { passed, endedWell, standingFailure, isNarrow } from './run-verdict.mjs';
 import { decideClaim, unread } from './gate-decision.mjs';
+import { weigh } from './refusal-rule.mjs';
 import { refusedBefore } from './earlier-refusals.mjs';
 import { withoutSecrets } from './shown-command.mjs';
 import { testOrder, failFirst, tddDecision, looksLikeBugFix, defectRecords } from './test-order.mjs';
@@ -137,9 +139,6 @@ function whereOf(claim, decision, events, data) {
   return { checkout, others: [...new Set(edited)].filter((c) => c !== checkout) };
 }
 
-/** The decision with every refusal turned into a warning, for one reason. */
-const opened = ({ verdicts, blocking, open }, doubt) => ({ verdicts: Object.fromEntries(Object.entries(verdicts).map(([k, v]) => [k, blocking.includes(k) ? { ...v, verdict: 'unread', doubt } : v])), blocking: [], open: [...open, ...blocking] });
-
 /**
  * How often the gate already refused this stop in this turn. The runtime writes every refusal into
  * the transcript as hook feedback, which no agent can write; the stored receipt keeps the count
@@ -152,6 +151,15 @@ function refusalsSoFar(input, turn, previous, priorBlocks) {
   const sameTurn = previous && (!turn.turnKey || previous.turnStart === turn.turnKey);
   const stored = sameTurn && Number.isInteger(previous.blocks) ? previous.blocks : 0;
   return Math.max(turn.refusals ?? 0, stored);
+}
+
+/** What the turn claims: the kinds its words name, and `done` for the edit of code; null when it claims nothing. */
+function claimOf(lexical, fromEdits) {
+  if (!lexical.explicit) return fromEdits ? { kinds: ['done'], explicit: [], source: 'edits', mentioned: [] } : null;
+  return {
+    kinds: fromEdits ? [...new Set([...lexical.kinds, 'done'])] : lexical.kinds, explicit: lexical.asserted, source: 'lexicon',
+    mentioned: lexical.kinds.filter((k) => !lexical.asserted.includes(k) && !(fromEdits && k === 'done')),
+  };
 }
 
 /**
@@ -198,10 +206,7 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     const editedCode = events.some((e) => e.type === 'edit' && !e.soft && !isDoc(e.file, data));
     // The edit makes its own claim; wording adds to it and never replaces it ("Lint is clean."
     // after an edit still claims the edit is done).
-    const fromEdits = editedCode && settings.unrecognised !== 'silent';
-    const claim = lexical.explicit ? { kinds: fromEdits ? [...new Set([...lexical.kinds, 'done'])] : lexical.kinds, explicit: lexical.kinds, source: 'lexicon' }
-      : fromEdits ? { kinds: ['done'], explicit: [], source: 'edits' }
-        : null;
+    const claim = claimOf(lexical, editedCode && settings.unrecognised !== 'silent');
     // An edit makes the runs of its own checkout stale; one whose place is not known, all of them.
     const edits = events.map((e, i) => ({ ...e, i })).filter((e) => e.type === 'edit' && (e.soft || !isDoc(e.file, data)));
     const together = (a, b) => typeof a !== 'string' || typeof b !== 'string' || a === b;
@@ -211,11 +216,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     const runsAfter = (own) => events.map((e, i) => (e.type === 'run' ? { ...e, startedAfterLastEdit: !own.some((x) => x.i > i && together(x.checkout, e.checkout)), changedBy: changedAfter(e, i), declared: byProfile(e) } : null)).filter(Boolean);
     const runs = runsAfter(edits);
     // `check`: a step of the CI whose kind nothing names. It is recorded, and never backs a claim (review finding N5).
-    let decision = claim ? decideClaim(claim, requiresOf, runs, edits, data) : { verdicts: {}, blocking: [], open: [] };
-    // Only an edit the line does not place stands between the claim and its proof, and no word claims anything.
-    const placed = edits.filter((e) => !e.placeless);
-    if (claim?.source === 'edits' && decision.blocking.length && placed.length < edits.length
-      && (!placed.some((e) => !e.soft) || !decideClaim(claim, requiresOf, runsAfter(placed), placed, data).blocking.length)) decision = opened(decision, 'a command wrote a file its line does not name, and no check ran after it');
+    const decide = (own) => decideClaim(claim, requiresOf, runsAfter(own), own, data);
+    const decision = claim ? weigh(decide(edits), { message, lines: tail.lines, runs, edits, requiresOf, isMention: (k) => claim.mentioned.includes(k), decide }) : { verdicts: {}, blocking: [], open: [] };
     // Stack-neutral: did any command at all end without an error after the last edit?
     // Only a command the gate could not classify, or a CI step of no known kind: one it knows to be a lint run is not a maybe-test.
     const ranClean = events.some((e, i) => i > lastEditAt && (e.type === 'shell' || (e.type === 'run' && e.kind === 'check' && !e.masked)) && e.exitCode === 0);
@@ -230,8 +232,9 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   // A claim is settled by the small window only when that window holds the last edit and what
   // followed it: before the edit, nothing counts. Anything else — a block, a turn that seems to
   // claim nothing, a pass with no edit in sight, which an older failure may outrank — is decided
-  // only after the wide window was read.
-  if (!turn.reachedTurnStart && tail.truncated && !(judged.claim && judged.lastEdit && !judged.unbacked.length)) {
+  // only after the wide window was read. So is a refusal of a whole turn: what another agent
+  // reported may stand before it.
+  if (tail.truncated && (judged.decision.blocking.length || (!turn.reachedTurnStart && !(judged.claim && judged.lastEdit && !judged.unbacked.length)))) {
     try { tail = readTail(transcript, { maxBytes: TAIL_BYTES_WIDE }); } catch { return unmeasured(); }
     turn = read(tail);
     adopt(turn);
@@ -248,9 +251,12 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
   if (!claim) return quiet(!complete && settings.unrecognised !== 'silent' ? 'could-not-measure' : 'silent');
   // "The issue has been fixed upstream": work said to be done, in a whole turn where the gate saw no
   // edit and no check. It may be a report of other work, so it is not refused; nobody checked it either.
-  if (complete && claim.source === 'lexicon' && claim.kinds.every((k) => k === 'done') && !events.some((e) => e.type === 'edit' || e.type === 'run')) decision = opened(decision, 'the gate saw no edit and no check in this turn');
+  if (complete && claim.source === 'lexicon' && decision.verdicts.done?.verdict === 'absent' && claim.kinds.length === 1 && !events.some((e) => e.type === 'edit' || e.type === 'run')) {
+    decision = { ...decision, verdicts: { done: { ...decision.verdicts.done, verdict: 'unread', doubt: 'the gate saw no edit and no check in this turn' } } };
+  }
   // Work done in another checkout: what was edited is not of this project, and neither is what ran.
-  const asked = runs.filter((r) => claim.kinds.some((k) => requiresOf[k].includes(r.kind)));
+  // A command that was told to run nothing (`make -n test`) says nothing about where the work is.
+  const asked = runs.filter((r) => claim.kinds.some((k) => requiresOf[k].includes(r.kind)) && r.maskedBy !== 'neutral');
   if (complete && !judged.editedCode && asked.length && asked.every((r) => r.maskedBy === 'elsewhere')) return quiet('could-not-measure');
   // A claim whose run may lie before the window read, in a window with no edit: nothing here can say (review finding M4).
   if (!complete && unbacked.length && !events.some((e) => e.type === 'edit') && !runs.length) return quiet('could-not-measure');
@@ -308,7 +314,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
     const needed = KINDS.filter((k) => unbacked.some((c) => requiresOf[c].includes(k)));
     // Nothing is known that could back this claim: no stack, or a stack with no command of the kind.
     const noKnown = profile.status === 'not-detected' || (!profile.checks.some((c) => needed.includes(c.kind)) && needed.every((k) => !profile.commands[k].length));
-    if (blocking.length && noKnown && !failedAfter && (claim.source === 'edits' || ranClean)) {
+    const nothingRan = blocking.length > 0 || unbacked.some((k) => decision.verdicts[k].verdict === 'absent');
+    if (nothingRan && noKnown && !failedAfter && (claim.source === 'edits' || ranClean)) {
       // Nothing says what a check is in this project. An explicit claim after which no command at
       // all ended cleanly is still blocked below — "nothing ran" needs no knowledge of the stack.
       // Past that the gate cannot tell a check from any other command: it warns, it does not block.
@@ -317,8 +324,8 @@ export function evaluate({ input, root, cfg, now = new Date(), git = true, tddLe
       note = nothingKnown(profile, needed);
       limitations.push(`The claim could not be verified: ${note}. It is reported, not verified.`);
     } else if (!blocking.length || disclaimer) {
-      // Nothing to refuse: a run that cannot be read, a failure nobody claimed away, or the honest
-      // answer the block asks for. It is accepted, said aloud, recorded and never called verified.
+      // Nothing to refuse: no check is claimed, a run that cannot be read, a failure nobody claimed away,
+      // or the honest answer the block asks for. It is accepted, said aloud, recorded and never called verified.
       state = 'not-verified';
       note = explain(unbacked);
       unmeasuredRun = unbacked.some((k) => decision.verdicts[k].verdict === 'unread');
