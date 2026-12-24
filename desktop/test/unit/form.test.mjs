@@ -256,6 +256,17 @@ test('only the last difference counts: a newer one, a refused one or reading aga
   assert.deepEqual([s.asked.length, await s.text()], [0, HAND]);
 });
 
+test('a page that asks without end gets five questions', async () => {
+  const s = await open(HAND, { answers: [] });
+  const draft = { ...s.form().draft, tenant: 'cards' };
+  let last;
+  for (let n = 0; n < 20; n++) {
+    const { data } = await s.ask('config.review', { project: s.folder, draft });
+    last = await s.ask('config.write', { project: s.folder, id: data.review.id });
+  }
+  assert.deepEqual([s.asked.length, last.error, await s.text()], [5, 'too-often', HAND]);
+});
+
 test('a difference is used once, also when the disk said no', async () => {
   const real = createDeliveryWriter();
   let full = true;
