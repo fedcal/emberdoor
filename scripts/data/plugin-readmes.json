@@ -499,14 +499,17 @@
     "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.emberdoor/overrides.json` overrides it once." }
   },
   "emberdoor-security": {
-    "summary": "emberdoor-security is a plugin for defensive security operations. Its first part is an alert queue where every alert ends in one disposition and every escalation is complete.",
+    "summary": "emberdoor-security is a plugin for defensive security operations. It holds an alert queue, a triage of reported vulnerabilities, the record of an incident and a check of the written permission for an active test.",
     "forWho": [
       "Alerts arrive from a host, a pipeline or a provider and nobody can tell the ignored ones from the judged ones.",
       "The same rule fires wrongly again and again.",
-      "An escalation reaches somebody who has to ask everything again."
+      "An escalation reaches somebody who has to ask everything again.",
+      "A report lists two hundred vulnerabilities and nobody can show which ones can be reached.",
+      "Somebody wants to test a running system and the permission is a sentence in a message.",
+      "Something is happening now, and later somebody will ask who knew what, when, and who was told."
     ],
     "notFor": [
-      "Offensive testing of any kind: this plugin ships none.",
+      "Carrying out an active test. The plugin checks the written permission for one and ships no testing tool.",
       "Watching a system. It reads what you saved and runs when you ask.",
       "Reviewing application code. `emberdoor-dev:security-review` does that."
     ],
@@ -516,14 +519,19 @@
     },
     "limits": [
       "A clean check does not say that a disposition is correct or that every alert reached the queue.",
+      "The permission check runs when you call it: it does not stop a command typed without it, and it does not judge the law.",
+      "The incident check computes notification periods from the texts it names. It never decides whether one applies, and national law was not read.",
+      "Vulnerability triage compares with two lists you download. It does not scan, and it leaves dependencies of your code to `emberdoor-dev`.",
       "It reads saved alerts and logs only, and never claims a system is secure.",
-      "The three limits have no default: until you choose them the check answers 2."
+      "The limits of the alert queue and of an incident have no default: until you choose them the check answers 2."
     ],
     "config": {
       "keys": [
-        "security.alertQueue"
+        "security.alertQueue",
+        "security.vulnerabilityLists",
+        "security.incidents"
       ],
-      "note": "Inside it: `maxOpenAgeHours`, `maxFalsePositives` and `escalationMaxHours`. None has a default."
+      "note": "Inside `alertQueue`: `maxOpenAgeHours`, `maxFalsePositives` and `escalationMaxHours`. Inside `incidents`: `maxTimelineGapMinutes`, `regimes` and, for the SEC, `businessHolidays`. None has a default. Inside `vulnerabilityLists`: `maxKevAgeDays` and `maxEpssAgeDays`, 7 when you write nothing."
     }
   },
   "emberdoor-service": {
