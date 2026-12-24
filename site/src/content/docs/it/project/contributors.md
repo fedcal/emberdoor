@@ -25,7 +25,7 @@ Questi account sono programmi, quindi stanno separati dalle persone.
 
 ## Come si lavora
 
-Il lavoro è svolto con l'aiuto di Claude Code, e i commit lo dichiarano in una riga `Co-Authored-By`. Il 2026-12-24, 504 dei 570 commit su `main` ne avevano una con il nome di Claude. Uno strumento non è elencato tra i collaboratori. Foundry non è affiliato, approvato o sponsorizzato da Anthropic.
+Il lavoro è svolto con l'aiuto di Claude Code, e i commit lo dichiarano in una riga `Co-Authored-By`. Dei 590 commit fino a `9fc9ff2` (2026-12-24, merge inclusi), 522 nominano Claude in una riga di questo tipo. Uno strumento non è elencato tra i collaboratori. Foundry non è affiliato, approvato o sponsorizzato da Anthropic.
 
 ## Il tuo primo contributo
 
@@ -41,7 +41,7 @@ Scegline uno. Non serve scrivere codice.
 
 Segnalazioni e traduzioni contano quanto il codice. I tipi sono: codice, documentazione, test, traduzione, progettazione, idee, segnalazioni, revisione.
 
-Un maintainer esegue `node scripts/contributors.mjs`, che propone le aggiunte da pull request, issue e commenti di revisione pubblici, poi le controlla prima di scriverle. Si esegue a mano, quindi il tuo nome può comparire dopo un po'.
+Il maintainer esegue `node scripts/contributors.mjs`, che propone le aggiunte da pull request, issue e commenti di revisione pubblici, poi le controlla prima di scriverle. Si esegue a mano, quindi il tuo nome può comparire dopo un po'.
 
 Non vede il lavoro di progettazione, né una revisione senza commenti su una riga. Se manca qualcosa, scrivilo nella pull request o nella issue.
 

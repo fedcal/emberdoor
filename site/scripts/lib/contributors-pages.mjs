@@ -45,7 +45,7 @@ ${automations(data)}
 
 ## How the work is done
 
-The work is done with the help of Claude Code, and commits say so in a \`Co-Authored-By\` line. On 2026-12-24, 504 of the 570 commits on \`main\` named Claude in one. A tool is not listed as a contributor. Foundry is not affiliated with, endorsed by, or sponsored by Anthropic.
+The work is done with the help of Claude Code, and commits say so in a \`Co-Authored-By\` line. Of the 590 commits up to \`9fc9ff2\` (2026-12-24, merge commits included), 522 name Claude in such a line. A tool is not listed as a contributor. Foundry is not affiliated with, endorsed by, or sponsored by Anthropic.
 
 ## Make your first contribution
 
@@ -61,7 +61,7 @@ Pick one of these. You do not need to write code.
 
 Reports and translations count as code does. The kinds are: ${Object.values(data.kinds).map((k) => k.en).join(', ')}.
 
-A maintainer runs \`node scripts/contributors.mjs\`, which proposes additions from public pull requests, issues and review comments, then checks them before writing. It runs by hand, so your name can take a while to appear.
+The maintainer runs \`node scripts/contributors.mjs\`, which proposes additions from public pull requests, issues and review comments, then checks them before writing. It runs by hand, so your name can take a while to appear.
 
 It cannot see design work, or a review with no comment on a line. If something is missing, say so on the pull request or issue.
 
@@ -89,7 +89,7 @@ ${automations(data)}
 
 ## Come si lavora
 
-Il lavoro è svolto con l'aiuto di Claude Code, e i commit lo dichiarano in una riga \`Co-Authored-By\`. Il 2026-12-24, 504 dei 570 commit su \`main\` ne avevano una con il nome di Claude. Uno strumento non è elencato tra i collaboratori. Foundry non è affiliato, approvato o sponsorizzato da Anthropic.
+Il lavoro è svolto con l'aiuto di Claude Code, e i commit lo dichiarano in una riga \`Co-Authored-By\`. Dei 590 commit fino a \`9fc9ff2\` (2026-12-24, merge inclusi), 522 nominano Claude in una riga di questo tipo. Uno strumento non è elencato tra i collaboratori. Foundry non è affiliato, approvato o sponsorizzato da Anthropic.
 
 ## Il tuo primo contributo
 
@@ -105,7 +105,7 @@ Scegline uno. Non serve scrivere codice.
 
 Segnalazioni e traduzioni contano quanto il codice. I tipi sono: ${Object.values(data.kinds).map((k) => k.it).join(', ')}.
 
-Un maintainer esegue \`node scripts/contributors.mjs\`, che propone le aggiunte da pull request, issue e commenti di revisione pubblici, poi le controlla prima di scriverle. Si esegue a mano, quindi il tuo nome può comparire dopo un po'.
+Il maintainer esegue \`node scripts/contributors.mjs\`, che propone le aggiunte da pull request, issue e commenti di revisione pubblici, poi le controlla prima di scriverle. Si esegue a mano, quindi il tuo nome può comparire dopo un po'.
 
 Non vede il lavoro di progettazione, né una revisione senza commenti su una riga. Se manca qualcosa, scrivilo nella pull request o nella issue.
 

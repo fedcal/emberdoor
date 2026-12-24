@@ -117,7 +117,7 @@ Reports and translations count as code does. Contributors are listed on the
 login; a name or a personal link appears only if you give it, and you can ask to be left out. The page
 says how.
 
-A maintainer updates the list with `node scripts/contributors.mjs`: it prints what it would add and writes
+The maintainer updates the list with `node scripts/contributors.mjs`: it prints what it would add and writes
 only with `--apply` (exit 0 nothing to change or written, 1 a difference not written, 2 GitHub or the file
 could not be read). For an opt-out, run `node scripts/contributors.mjs --leave-out <login> --apply`. Add
 design work, and reviews with no line comment, by hand. Then run `npm run gen` in `site/`.

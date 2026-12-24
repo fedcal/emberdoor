@@ -25,7 +25,7 @@ These accounts are programs, so they are listed apart from people.
 
 ## How the work is done
 
-The work is done with the help of Claude Code, and commits say so in a `Co-Authored-By` line. On 2026-12-24, 504 of the 570 commits on `main` named Claude in one. A tool is not listed as a contributor. Foundry is not affiliated with, endorsed by, or sponsored by Anthropic.
+The work is done with the help of Claude Code, and commits say so in a `Co-Authored-By` line. Of the 590 commits up to `9fc9ff2` (2026-12-24, merge commits included), 522 name Claude in such a line. A tool is not listed as a contributor. Foundry is not affiliated with, endorsed by, or sponsored by Anthropic.
 
 ## Make your first contribution
 
@@ -41,7 +41,7 @@ Pick one of these. You do not need to write code.
 
 Reports and translations count as code does. The kinds are: code, documentation, tests, translation, design, ideas, reports, review.
 
-A maintainer runs `node scripts/contributors.mjs`, which proposes additions from public pull requests, issues and review comments, then checks them before writing. It runs by hand, so your name can take a while to appear.
+The maintainer runs `node scripts/contributors.mjs`, which proposes additions from public pull requests, issues and review comments, then checks them before writing. It runs by hand, so your name can take a while to appear.
 
 It cannot see design work, or a review with no comment on a line. If something is missing, say so on the pull request or issue.
 
