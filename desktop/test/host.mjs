@@ -14,6 +14,7 @@ export const testHost = (more = {}) => ({
   appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
   delivery: { read: async () => readDelivery(null) },
   workbench: { inspect: async (p) => p, doctor: async (p) => p },
+  connections: { check: async () => null },
   log: { read: async () => [], clear: async () => {} },
   openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, chooseFolder: async () => null,
   ...more,

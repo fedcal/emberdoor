@@ -47,5 +47,5 @@ export function createWorkbench({ env, platform, home, files, run }) {
     return parseDoctor(result);
   }
 
-  return { inspect, doctor };
+  return { inspect, doctor, describe: () => describeMachine({ again: false }) };
 }

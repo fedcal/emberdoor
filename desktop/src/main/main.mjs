@@ -8,6 +8,7 @@ import { claudeLink } from '../computer/claude-link.mjs';
 import { noticesInside } from '../core/about.mjs';
 import { readContributors } from '../core/contributors.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
+import { createConnections } from '../computer/connections.mjs';
 import { createDelivery } from '../computer/delivery-file.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
@@ -116,6 +117,7 @@ async function start() {
 
   const running = new Set();
   const person = os.userInfo().username;
+  const workbench = createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run });
   const commands = await assemble({
     // For a part that needs more than the services below: the system, a place for data, and the ways to the window.
     electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit, tell, appWindow,
@@ -129,9 +131,10 @@ async function start() {
     store: createProjects(store),
     delivery: createDelivery(),
     log,
-    workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
+    workbench,
+    connections: createConnections({ describe: workbench.describe, env: process.env }),
     openClaude,
-    guides: await loadOwn(readGuidesHere, 'data/guides.json', 'data/guides.fixture.json'),
+    guides: await loadOwn(readGuidesHere, 'data/guides.json'),
     contributors: await loadOwn((text) => readContributors(JSON.parse(text)), 'data/contributors.json', 'data/contributors.fixture.json'),
     notices: await loadOwn(noticesInside, '../THIRD-PARTY-NOTICES.md'),
     openPage: (page) => shell.openExternal(page),
