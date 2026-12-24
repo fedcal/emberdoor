@@ -508,6 +508,11 @@ Available: `agent(prompt, opts)`, `parallel(thunks)`, `pipeline(items, ...stages
 Prefer `pipeline()` over `parallel()`: use a barrier only when a stage genuinely needs every
 prior result at once.
 
+The Workflow tool's authoring reference states that the body runs in an async context, and its
+examples use a top-level `return`. `node --check` reads the
+file as a module and reports `Illegal return statement`; that is not a defect. `validate-assets.mjs`
+compiles each workflow the way it runs (`scripts/lib/workflow-syntax.mjs`), without executing it.
+
 ### 1.7 Tests for executable assets (`plugins/<plugin>/test/*.test.mjs`)
 
 Every hook that ships to a user has a test. A hook is the one asset class that runs without
