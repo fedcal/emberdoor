@@ -319,7 +319,7 @@ Violations are recorded as a `contract_violation` metric; a clean artifact recor
 
 Matcher `startup|resume|clear|compact|fork`. Does nothing if `.foundry/` does not exist. Otherwise injects, in
 this order: the memory index; the list of runbooks with their triggers and the instruction to
-follow rather than improvise; the git branch, the number of uncommitted files and the last commit;
+follow rather than improvise; the git branch and the last commit;
 and a closing line telling the model to retrieve full facts through `memory_search` rather than
 reading `.foundry/memory/facts/`.
 

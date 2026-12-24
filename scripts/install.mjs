@@ -24,7 +24,9 @@ import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from 
 import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/foundry-core/lib/foundry.mjs';
 import {
   STATE_VERSION, STATE_REL, readState, sha256, toPosix, confined,
+  mkdirConfined,
 } from '../plugins/foundry-core/lib/install-record.mjs';
+import { safeWrite, safeMkdir, checkWritable, REFUSED } from '../plugins/foundry-core/lib/safe-write.mjs';
 
 // Set by runFoundry when a step fails, so the installer cannot end on "Done." after an error.
 let failed = false;
@@ -76,8 +78,15 @@ if (args['dry-run']) {
 }
 
 const claudeDir = path.join(target, '.claude');
-fs.mkdirSync(claudeDir, { recursive: true });
 const settingsPath = path.join(claudeDir, 'settings.json');
+// Before the first write, so a link in the target leaves nothing half installed.
+for (const f of [settingsPath, path.join(target, '.mcp.json'), path.join(target, '.foundry', 'config.json')]) {
+  try { checkWritable(target, f); } catch (err) {
+    if (err.code !== REFUSED) throw err;
+    console.error(`refusing to install: ${err.message} Nothing was written.`);
+    process.exit(1);
+  }
+}
 merged.settings.created = !fs.existsSync(settingsPath);
 const settings = readJson(settingsPath) || {};
 
@@ -162,8 +171,6 @@ if (profile?.notes?.length) {
 function installLocally() {
   const agentsDir = path.join(claudeDir, 'agents');
   const skillsDir = path.join(claudeDir, 'skills');
-  fs.mkdirSync(agentsDir, { recursive: true });
-  fs.mkdirSync(skillsDir, { recursive: true });
 
   let agents = 0;
   let skills = 0;
@@ -209,7 +216,7 @@ function installLocally() {
       // is redirected to a project-local directory rather than left as an unresolved literal.
       const raw = fs.readFileSync(mcpFile, 'utf8');
       const dataDir = path.join(target, '.foundry', 'plugin-data', plugin);
-      if (raw.includes('${CLAUDE_PLUGIN_DATA}')) fs.mkdirSync(dataDir, { recursive: true });
+      if (raw.includes('${CLAUDE_PLUGIN_DATA}')) safeMkdir(target, dataDir);
       const parsed = resolveMacros(JSON.parse(raw), { CLAUDE_PLUGIN_ROOT: root, CLAUDE_PLUGIN_DATA: dataDir });
       Object.assign(mcpServers, parsed.mcpServers || {});
     }
@@ -288,14 +295,19 @@ function wireClaudeMd() {
     console.log('  CLAUDE.md already references Foundry, left unchanged');
     return;
   }
-  fs.writeFileSync(file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`);
+  try { safeWrite(target, file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`); } catch (err) {
+    if (err.code !== REFUSED) throw err;
+    // A CLAUDE.md linked to another file is common and theirs: the rest of the install stands.
+    console.log(`  CLAUDE.md not changed: ${err.message}\n  To add the section yourself, append:\n\n${block}\n`);
+    return;
+  }
   merged.claudeMd = true;
   console.log(`  ${current ? 'updated' : 'created'} ${path.relative(target, file)}`);
 }
 
 function runFoundry(cliArgs) {
   try {
-    const out = execFileSync('node', [path.join(REPO, 'plugins', 'foundry-core', 'bin', 'foundry.mjs'), ...cliArgs], {
+    const out = execFileSync(process.execPath, [path.join(REPO, 'plugins', 'foundry-core', 'bin', 'foundry.mjs'), ...cliArgs], {
       cwd: target,
       encoding: 'utf8',
       env: { ...process.env, CLAUDE_PROJECT_DIR: target },
@@ -311,7 +323,6 @@ function runFoundry(cliArgs) {
 }
 
 function copyTree(from, to, plugin, rel) {
-  fs.mkdirSync(to, { recursive: true });
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     const src = path.join(from, entry.name);
     const dst = path.join(to, entry.name);
@@ -336,6 +347,7 @@ function copyRecorded(src, dst, plugin, rel) {
   }
   const before = previous?.files?.find((f) => f.path === recordedPath);
   const preexisting = before ? Boolean(before.preexisting) : fs.existsSync(dst);
+  mkdirConfined(target, path.dirname(dst));
   fs.copyFileSync(src, dst);
   recordedFiles.set(recordedPath, {
     path: recordedPath,
@@ -440,8 +452,7 @@ function mergePermissions(current, add) {
 function unique(list) { return [...new Set(list)]; }
 function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
 function writeJson(file, data) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+  safeWrite(target, file, JSON.stringify(data, null, 2) + '\n');
 }
 function parseArgs(argv) {
   const out = {};

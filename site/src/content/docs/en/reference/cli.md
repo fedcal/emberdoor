@@ -101,9 +101,33 @@ Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
 
 On a project that already had `.foundry/`, the first word is `Repaired` instead of `Initialised`.
 
+## Links in a project
+
+A project can arrive with symbolic links in it, so Foundry does not write through them.
+
+- `.foundry/` itself, or a folder of the project outside it, may be a link to another place **inside**
+  the project. One that leads outside is refused.
+- A folder below `.foundry/`, such as `.foundry/memory/`, is refused whenever it is a link: one that
+  leads back into the project could turn a write to the blackboard into a change to the settings.
+- The file itself, such as `INDEX.md`, `config.json` or `.gitignore`, is refused whenever it is a
+  link, wherever it leads.
+- A command names the path and exits `1`. A hook does not stop: the gates decide as before, and
+  the metric or the action-ledger row is lost. The session start and `foundry doctor` say so.
+- When the session's own folder under `.foundry/scratch/` cannot be written, the read-before-write
+  gate asks before every write to an existing file, and says why.
+
+Reading follows a link only inside the project. A fact, a runbook, an artifact or the index whose real
+place is outside is left out, as if it were not there. The settings are the exception: `config.json`,
+`overrides.json` and `approvals.json` are read through a link, because the gates need them.
+
+**If you linked `.foundry/` or a folder in it on purpose** (a memory shared between projects, or a
+git worktree that points at the main checkout), put a real folder in place of the link and copy the
+files into it. Until then their facts and runbooks do not reach your sessions. To share memory, commit `.foundry/memory/`: every clone and worktree then has it.
+There is no setting that allows the link, because a project could carry that setting too.
+
 ## `foundry doctor`
 
-No arguments.
+No arguments. It reads and reports: no file or folder of the project is created or changed.
 
 Runs the state checks (directory, `config.json`, setting types, enforcement level, facts, index budget, duplicate titles, reasoning, runbook rollback, expired overrides, blackboard artifacts), then the checks that look outside `.foundry`: the `node` runtime on PATH (printed first), hook integrity, MCP server health, connector tiers, hook coexistence, rule files, the scale lines and the model-class lines. It prints one line per check. Each line is prefixed `  ok  `, ` FAIL `, ` CNM  ` (could not measure) or ` note `. A failing check adds an indented second line with the detail. The exact set and wording are in the captured run below; the number of lines depends on how many MCP servers and model overrides the installation declares.
 
@@ -113,12 +137,14 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 | `config.json` present and parses as JSON | the file is missing, or is not valid JSON — in which case every setting in it is being ignored |
 | every setting in `config.json` has the right type | a setting parses but has the wrong type, e.g. `"protectedPaths": "**/*.lock"` where an array is expected |
 | enforcement level is valid | `enforcement` is not `gate`, `warn` or `off` |
+| links under `.foundry/` | Foundry would have to write through one. See [Links in a project](#links-in-a-project) |
 | active fact count | never — informational |
+| memory index | never fails: a `note` when `INDEX.md` is missing or old; `foundry memory index` rebuilds it |
 | index within budget | facts had to be dropped to fit `indexTokenBudget` |
 | no duplicate fact titles | two active facts share a title, case-insensitively |
 | every decision and risk records its reasoning | a `decision` or `risk` fact has no `**Why:**` line |
 | runbooks document rollback | a runbook mentioning deploy, migrate, release, delete or drop has no `## Rollback` section |
-| no expired gate overrides still in the file | an override in `.foundry/overrides.json` has an `expires` date in the past |
+| no expired gate overrides still in the file | an override in `.foundry/overrides.json` has an `expires` date in the past, or none in the form `YYYY-MM-DD` |
 | every blackboard artifact validates against its contract | an artifact is unparseable, has an unknown or missing `schema`, or fails validation |
 | hook integrity | a hook script, `hooks.json` entry or library file it imports differs from the SHA-256 in the plugin's `hooks/integrity.json` (`node scripts/hook-integrity.mjs --write` regenerates it after a reviewed change); `CNM` when no manifest can be read |
 | MCP server health | a declared MCP server starts but does not answer `tools/list` (`FAIL`); `CNM` when it cannot be probed at all |
@@ -145,6 +171,7 @@ $ foundry doctor
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
  note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
+  ok   nothing under .foundry is a link Foundry would have to write through
   ok   0 active facts (0 expired or superseded)
   ok   index within budget (~49/4000 tokens)
   ok   no duplicate fact titles
@@ -152,7 +179,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 47 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

@@ -5,12 +5,12 @@
  * point is that this replaces, not adds to, an expensive exploration phase.
  */
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { readHookInput, projectRoot, paths, config, gatePolicy, buildIndex, listRunbooks, estimateTokens, emit, noOpinion } from '../lib/foundry.mjs';
+import { readHookInput, projectRoot, paths, config, gatePolicy, indexText, refusedState, listRunbooks, estimateTokens, emit, noOpinion } from '../lib/foundry.mjs';
 import { runPreflight, sessionPreflightMessage, tellOncePerSession } from '../lib/preflight.mjs';
 import { pendingCount } from '../lib/corrections.mjs';
 import { sessionOverrideLine } from '../lib/model-routing.mjs';
 import { profilesDirs } from '../lib/profiles-dir.mjs';
+import { runGit } from '../lib/safe-git.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
@@ -20,8 +20,12 @@ const cfg = config(root);
 
 const parts = ['# Foundry project state'];
 
-if (!fs.existsSync(p.index)) buildIndex(root);
-const index = fs.readFileSync(p.index, 'utf8').trim();
+const refused = refusedState(root);
+if (refused.length) {
+  parts.push('', '## Foundry cannot store its state in this project', ...refused.map((r) => `- ${r}`),
+    'The gates still decide, but what they and the action ledger record there is lost, and facts and runbooks outside the project are not read. Tell the user.');
+}
+const index = indexText(root).trim();
 if (index) parts.push('', index);
 
 const books = listRunbooks(root);
@@ -41,10 +45,10 @@ const overrides = sessionOverrideLine({ root, cfg, profileDirs: profilesDirs({ i
 if (overrides) parts.push('', overrides);
 
 try {
-  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  const dirty = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').filter(Boolean).length;
-  const last = execFileSync('git', ['log', '-1', '--format=%h %s'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  parts.push('', `## Repository\nbranch \`${branch}\` · ${dirty} uncommitted file(s) · last commit ${last}`);
+  const branch = runGit(root, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+  const last = runGit(root, ['log', '-1', '--no-patch', '--format=%h %s']).trim();
+  // No count of changed files: `git status` can start a filter the project names (lib/safe-git.mjs).
+  parts.push('', `## Repository\nbranch \`${branch}\` · last commit ${last}`);
 } catch { /* not a git repo, or git unavailable */ }
 
 parts.push('', 'Retrieve full facts with the `foundry` MCP tool `memory_search`. Do not read `.foundry/memory/facts/` directly.');
@@ -58,7 +62,7 @@ parts.push('', 'Retrieve full facts with the `foundry` MCP tool `memory_search`.
 let preflightText = null;
 try {
   const policy = gatePolicy(input.cwd);
-  preflightText = sessionPreflightMessage(runPreflight({ cfg: policy ? policy.cfg : cfg }));
+  preflightText = sessionPreflightMessage(runPreflight({ cfg: policy ? policy.cfg : cfg, root }));
 } catch (err) {
   preflightText = `Foundry preflight: the check could not run (${err.message}), so Foundry cannot confirm that this project's protections are working on this Claude Code version.\nWhat to do: run \`foundry doctor\`.`;
 }

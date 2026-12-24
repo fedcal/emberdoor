@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readPlain } from './safe-write.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.join(HERE, '..', 'data');
@@ -244,7 +245,7 @@ export function readSettings(root) {
   for (const f of ['settings.json', 'settings.local.json']) {
     const file = path.join(root, '.claude', f);
     let raw;
-    try { raw = fs.readFileSync(file, 'utf8'); } catch { continue; }
+    try { raw = readPlain(file); } catch { continue; }
     try { out.push({ file: path.join('.claude', f), data: JSON.parse(raw.replace(/^\uFEFF/, '')) }); } catch { /* unparseable settings are not this audit's concern */ }
   }
   return out;

@@ -32,8 +32,48 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - A write to `.foundry/delivery.json`, by a file tool or by a shell command that names it, is always asked. A project's
   own `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
 
+### Security
+
+- **Foundry no longer writes outside a project through links the project carries.** Opening a session,
+  running a command or a hook in a project prepared by someone else could change a file of yours
+  outside it, or bring its text into the session. Foundry's writes to its state and to a project's
+  settings now check each folder on the way, never follow a link at the file itself, and name the path
+  they refuse. Facts, runbooks, artifacts and the index are read only when they really are in the project;
+  the settings are still read through a link, because the gates need them. If you linked `.foundry/` or a
+  folder in it to a place outside the project, [replace the link with a real folder](https://fedcal.github.io/foundry/en/reference/cli/#links-in-a-project).
+- **A link inside `.foundry/` no longer leads a Foundry tool to the project's settings.** `blackboard_write`
+  could replace `.foundry/config.json` or `.claude/settings.json` without a question. Below `.foundry/` no
+  folder may be a link for writing now, not even one that stays in the project; `.foundry/` itself still may.
+- **`memory_write` no longer creates or deletes its lock folder outside the project** through a linked folder.
+- **Foundry no longer starts a `git`, `node` or `claude` that belongs to the project.** It looks them up
+  outside it, also when it runs from a subfolder. Your home folder does not count as a project here, even
+  under git. `foundry doctor` still says which `node` the hooks find, and names one that belongs to the
+  project without starting it.
+- **Foundry's git calls no longer start programs that a project's own git configuration names.** Opening
+  a session in a project received as an archive, or in a folder that holds its own git data, could start
+  one. The session start still says the branch and the last commit, and no longer counts changed files.
+- **`memory_write` and `blackboard_write` refuse a credential**, with the same check as the write gate. The
+  answer names the kind of credential, never the value. Facts stored before are not checked again.
+- **The action ledger of `foundry-business` masks credentials in the shapes it used to record in clear**, such
+  as `DB_PASSWORD=…`, `--token …` or `curl -u`. When in doubt it keeps the program's name and not the
+  arguments. Rows already written are not changed: [check yours](https://fedcal.github.io/foundry/en/plugins/business/#credentials-in-the-ledger),
+  and revoke any credential you find.
+- **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
+  ran out. Such an entry no longer applies, and `foundry doctor` names it.
+- **A setting called `constructor` or `toString` no longer stops the hooks.** The shell gate refused every
+  command and the completion gate ended with an error. It is now reported like any unknown setting.
+- **A state file that is not a plain file, or is over 5 MB, is not read.** A pipe or a device in its place made
+  the hooks wait until their time ran out. The gates then use the built-in settings.
+- **Text from a project can no longer send control characters to the terminal**, nor add lines of its own to
+  the question about an outward tool.
+- **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
+  some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
+  `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.
+
 ### Changed
 
+- **`foundry doctor` and `foundry memory prune` only read.** They no longer create folders or rebuild the
+  memory index; doctor prints a note when the index is old, and `foundry memory index` rebuilds it.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and

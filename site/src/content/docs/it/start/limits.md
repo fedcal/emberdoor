@@ -132,6 +132,22 @@ Ogni limite indica dove il comportamento è documentato.
   esistono apposta. Un utente che spegne i propri gate è un comportamento documentato.
 - **Se `node` non parte, ogni chiamata sottoposta a gate viene bloccata.** I gate eseguono `node`
   dal tuo `PATH`. Gli [Hook](/foundry/it/reference/hooks/) descrivono il ripristino.
+- **È Claude Code a scegliere quale `node` avvia gli hook e il server MCP.** Foundry scrive `node`, e
+  il sistema lo trova dal `PATH`; Windows può guardare prima nella cartella corrente. Foundry non può
+  cambiarlo. `foundry doctor` nomina un `node` che appartiene al progetto, senza avviarlo.
+- **git obbedisce alla configurazione dentro il progetto.** Un progetto ricevuto come archivio può
+  portare un `.git/config` che nomina dei programmi, e git li avvia con comandi comuni come `git status`.
+  Le chiamate a git di Foundry non ne avviano nessuno: per questo l'avvio della sessione non conta i
+  file modificati. Un comando git lanciato da te o dal modello non è protetto.
+- **I collegamenti sono controllati appena prima di scrivere.** Foundry non scrive attraverso un
+  collegamento che un progetto [porta con sé](/foundry/it/reference/cli/#collegamenti-in-un-progetto).
+  Un programma già in esecuzione con il tuo utente potrebbe ancora scambiare una cartella con un
+  collegamento nell'istante tra il controllo e la scrittura.
+- **Un programma è del progetto in base alla cartella in cui si trova.** Foundry non avvia un `git` o un
+  `claude` preso dalla cartella corrente, o da una cartella superiore che contiene `.git` o `.foundry`. In
+  un progetto senza nessuna delle due, aperto da una sottocartella, una cartella accanto non viene
+  riconosciuta. La tua cartella home qui non conta mai come progetto, nemmeno sotto git, perché ciò che vi
+  è installato è tuo.
 - **Processi figli.** Un processo avviato da un comando può scrivere file che nessun hook vede. Per il gate `node build.js` è un solo comando, anche se lo script chiama `fs.rmSync` su un albero di directory.
 
 Gli hook sono una cintura di sicurezza, non una sandbox. Se ti serve isolamento, esegui Claude Code

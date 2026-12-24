@@ -50,7 +50,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  readGateInput, failClosedOnCrash, setGateCwd, payloadCwd, failClosed, gatePolicy, projectRoot, decide, noOpinion, recordMetric, paths,
+  readGateInput, failClosedOnCrash, setGateCwd, payloadCwd, failClosed, gatePolicy, projectRoot, decide, noOpinion, recordMetric, paths, oneLine,
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
@@ -129,7 +129,7 @@ function gate(input, root, cfg, chain) {
     }
     recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
     decide('PreToolUse', 'ask',
-      `${head}\nApprover attested in .foundry/approvals.json: ${String(ap.entry.approver).slice(0, 80)} (preparer ${String(ap.entry.preparer).slice(0, 80)}, expires ${ap.entry.expires}). ${HEADLESS}`);
+      `${head}\nApprover attested in .foundry/approvals.json: ${oneLine(ap.entry.approver).slice(0, 80)} (preparer ${oneLine(ap.entry.preparer).slice(0, 80)}, expires ${ap.entry.expires}). ${HEADLESS}`);
   }
   recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
   decide('PreToolUse', 'ask', `${head}\n${HEADLESS}`);

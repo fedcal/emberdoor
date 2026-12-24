@@ -324,7 +324,7 @@ Le violazioni vengono registrate come metrica `contract_violation`; un artefatto
 
 Matcher `startup|resume|clear|compact|fork`. Non fa nulla se `.foundry/` non esiste. Altrimenti inietta, in
 quest'ordine: l'indice di memoria; l'elenco dei runbook con i loro trigger e l'istruzione di
-seguirli anziché improvvisare; il branch git, il numero di file non committati e l'ultimo commit; e
+seguirli anziché improvvisare; il branch git e l'ultimo commit; e
 una riga finale che dice al modello di recuperare i fatti completi con `memory_search` invece di
 leggere `.foundry/memory/facts/`.
 

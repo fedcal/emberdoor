@@ -13,8 +13,10 @@
  * copies a field that is not named below.
  */
 import fs from 'node:fs';
+import path from 'node:path';
 import crypto from 'node:crypto';
-import { metricsFiles, recordMetric } from './foundry.mjs';
+import { metricsFiles, paths, recordMetric } from './foundry.mjs';
+import { checkWritable } from './safe-write.mjs';
 export { validateTokenBudgets, budgetWarnings, STOP_UNENFORCEABLE } from './token-budgets.mjs';
 
 export const USAGE_KEYS = ['session', 'agent', 'skill', 'plugin', 'model', 'source', 'wave', 'workflow',
@@ -177,6 +179,7 @@ export function ingestUsageFile(root, file, { wave, workflow } = {}) {
   if (readEvents(root).some((e) => e.kind === 'usage' && e.batch === batch)) {
     return { format, written: 0, duplicate: true };
   }
+  if (events.length) checkWritable(root, path.join(paths(root).metrics, 'events.jsonl')); // recordMetric never throws
   for (const e of events) {
     recordMetric(root, toUsageEvent({ ...e, batch, wave, workflow }));
   }
