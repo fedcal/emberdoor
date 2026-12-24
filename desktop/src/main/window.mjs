@@ -25,7 +25,10 @@ function fit(window, areas) {
 function follow(window, { kept, keep, full, gone, mayLeave }) {
   let closing = false;
   const place = () => ({ bounds: window.getNormalBounds(), maximized: window.isFullScreen() ? kept().maximized : window.isMaximized() });
-  for (const name of ['resize', 'move', 'maximize', 'unmaximize']) window.on(name, () => { if (!closing && !window.isFullScreen()) keep(place()); });
+  const hear = (names, what) => { for (const name of names) window.on(name, () => { if (!closing && !window.isFullScreen()) keep(what()); }); };
+  hear(['maximize', 'unmaximize'], place);
+  // On Linux these come also before the window is shown, and before the system has made it large again.
+  hear(['resize', 'move'], () => ({ ...place(), maximized: window.isMaximized() || kept().maximized }));
   window.on('enter-full-screen', () => { if (!closing) full(true); });
   window.on('leave-full-screen', () => { if (!closing) full(false); });
   window.on('close', () => {

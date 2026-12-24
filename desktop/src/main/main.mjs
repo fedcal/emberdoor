@@ -51,6 +51,12 @@ function chooseDataDirectory() {
   if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
 }
 
+/** Its mark is in the data folder: asked for before that is chosen, Chromium would make a second one with the app's name. */
+function isOnlyOne() {
+  chooseDataDirectory();
+  return !alone || app.requestSingleInstanceLock();
+}
+
 function createWindow(control) {
   const window = new BrowserWindow({
     ...control.opening(), show: false, title: app.getName(), icon: path.join(SOURCE, '..', 'build', 'icon.png'),
@@ -181,10 +187,9 @@ async function start() {
 if (refused !== null) {
   console.error(`refused: ${JSON.stringify(refused)}`);
   app.exit(REFUSED);
-} else if (alone && !app.requestSingleInstanceLock()) {
+} else if (!isOnlyOne()) {
   app.exit(0);
 } else {
-  chooseDataDirectory();
   // How Linux finds the entry and the icon of the app for its window: the package installs them under this name.
   if (process.platform === 'linux') app.setDesktopName(`${APP.id}.desktop`);
   app.enableSandbox();
