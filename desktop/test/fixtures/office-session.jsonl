@@ -1,0 +1,10 @@
+{"ts":"2026-12-24T09:00:00.000Z","event":"SessionStart","session_id":"s-1"}
+{"ts":"2026-12-24T09:00:05.000Z","event":"PreToolUse","session_id":"s-1","tool_name":"Agent","tool_use_id":"t-1"}
+{"ts":"2026-12-24T09:00:06.000Z","event":"SubagentStart","session_id":"s-1","agent_id":"a-1","agent_type":"foundry-dev:spring-engineer"}
+{"ts":"2026-12-24T09:00:07.000Z","event":"SubagentStart","session_id":"s-1","agent_id":"a-1","agent_type":"foundry-dev:spring-engineer"}
+{"ts":"2026-12-24T09:00:10.000Z","event":"PreToolUse","session_id":"s-1","agent_id":"a-1","agent_type":"foundry-dev:spring-engineer","tool_name":"Bash","tool_use_id":"t-2"}
+{"ts":"2026-12-24T09:00:20.000Z","event":"PostToolUse","session_id":"s-1","agent_id":"a-1","agent_type":"foundry-dev:spring-engineer","tool_name":"Bash","tool_use_id":"t-2","duration_ms":10000}
+{"ts":"2026-12-24T09:00:30.000Z","event":"SubagentStop","session_id":"s-1","agent_id":"x-9","agent_type":""}
+{"ts":"2026-12-24T09:00:40.000Z","event":"SubagentStop","session_id":"s-1","agent_id":"a-1","agent_type":"foundry-dev:spring-engineer"}
+{"ts":"2026-12-24T09:00:41.000Z","event":"PostToolUse","session_id":"s-1","tool_name":"Agent","tool_use_id":"t-1","duration_ms":36000}
+{"ts":"2026-12-24T09:00:50.000Z","event":"Stop","session_id":"s-1"}
