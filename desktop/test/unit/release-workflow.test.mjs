@@ -61,3 +61,15 @@ test('the workflow keeps the names that the manifest offers', () => {
     assert.ok(written, nameOf('#'));
   }
 });
+
+test('a dry run needs no real data files, and a release refuses the examples', () => {
+  const build = jobs(release).build;
+  assert.match(build, /if \[ "\$RELEASE" = true \]; then\n +npm run package -- --distribute\n +else\n +npm run package\n/);
+});
+
+test('with no update key pinned the release goes out without a manifest, and says so', () => {
+  const draft = jobs(release).draft;
+  assert.match(draft, /require\('\.\/src\/data\/update\.json'\)\.keys\.length/);
+  assert.match(draft, /if \[ "\$keys" -gt 0 \]; then\n +node scripts\/release\/manifest\.mjs new[^\n]*\n +node scripts\/release\/sign\.mjs/);
+  assert.match(draft, /does not tell you about newer versions/);
+});

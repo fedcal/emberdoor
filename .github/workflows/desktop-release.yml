@@ -11,7 +11,8 @@ name: Desktop app release
 #   draft          checksums, SBOM, attestation, signed manifest, DRAFT release; approval again
 #
 # Nothing is published here: a person publishes the draft and merges the manifest (see the runbook,
-# .foundry/runbooks/desktop-release.md). Without signing credentials it stops. A manual run is a dry run:
+# .foundry/runbooks/desktop-release.md). Without signing credentials it stops; with no update key pinned in
+# the app there is nothing to sign a manifest for, and the release goes out without one and says so. A manual run is a dry run:
 # its artefacts are named UNSIGNED, the app in them never updates itself, and no release is created.
 # Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
 
@@ -113,8 +114,16 @@ jobs:
         env:
           AUTO_INSTALL: ${{ vars.DESKTOP_AUTO_INSTALL == 'true' && 'auto' || 'notice' }}
         run: node scripts/release/mark.mjs "$([ "$RUNNER_OS" = Windows ] && echo store || echo direct)" "$AUTO_INSTALL"
+      # A release refuses the example data; a dry run is allowed to carry it.
       - name: Build the package and set its fuses
-        run: npm run package -- --distribute
+        env:
+          RELEASE: ${{ needs.guard.outputs.release }}
+        run: |
+          if [ "$RELEASE" = true ]; then
+            npm run package -- --distribute
+          else
+            npm run package
+          fi
       - name: Start the package and check its hardening, then use it screen by screen
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
@@ -318,8 +327,15 @@ jobs:
           ROLLOUT: ${{ vars.DESKTOP_ROLLOUT || '100' }}
         run: |
           set -euo pipefail
-          node scripts/release/manifest.mjs new "$VERSION" release "release/$CHANNEL.json" "$ROLLOUT"
-          node scripts/release/sign.mjs "release/$CHANNEL.json"
+          cp "release-notes/$VERSION.en.md" notes.md
+          keys=$(node -p "require('./src/data/update.json').keys.length")
+          if [ "$keys" -gt 0 ]; then
+            node scripts/release/manifest.mjs new "$VERSION" release "release/$CHANNEL.json" "$ROLLOUT"
+            node scripts/release/sign.mjs "release/$CHANNEL.json"
+          else
+            echo "::warning::no update key is pinned: this version goes out with no update manifest"
+            printf '\nThis version does not tell you about newer versions: look at the release page.\n' >> notes.md
+          fi
           npm sbom --sbom-format cyclonedx > "release/foundry-desktop-$VERSION.cdx.json"
           (cd release && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS .)
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -333,4 +349,4 @@ jobs:
           flags=(--draft --verify-tag --latest=false)
           [ "$CHANNEL" = beta ] && flags+=(--prerelease)
           gh release create "$GITHUB_REF_NAME" desktop/release/* --repo "$GITHUB_REPOSITORY" \
-            --title "Foundry Desktop $VERSION" --notes-file "desktop/release-notes/$VERSION.en.md" "${flags[@]}"
+            --title "Foundry Desktop $VERSION" --notes-file desktop/notes.md "${flags[@]}"

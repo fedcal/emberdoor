@@ -4,3 +4,4 @@ src/data/guides.json
 src/data/contributors.json
 build/
 src/data/build.json
+notes.md
