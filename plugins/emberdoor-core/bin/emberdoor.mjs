@@ -667,9 +667,6 @@ function validateCmd([schemaId, target]) {
   process.exitCode = 1;
 }
 
-/** Profiles ship at the repository root, which sits at different depths depending on
- *  whether Emberdoor runs from a clone or from an installed plugin. Try both rather than
- *  assuming one layout. */
 /** Whether a `.emberdoor/` governs this project: its own, or any governing one above it. */
 function projectInitialised() {
   return fs.existsSync(P.base) || gatePolicy(ROOT) !== null;

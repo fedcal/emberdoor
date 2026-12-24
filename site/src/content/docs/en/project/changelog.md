@@ -48,6 +48,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   the plugin, so an installed copy answered `No profiles directory found`, and with a `scale` set the
   connector gate asked `solo` and `sme` projects for a second approver. They are now in
   `plugins/emberdoor-core/profiles/`, the only place Emberdoor ships them from (#382).
+- The hook integrity check of `emberdoor doctor` also covers `profiles/scales.json` and
+  `data/outward-tools.json`, the two data files the connector gate reads.
 - The `emberdoor-init` skill no longer writes plugin ids by hand: they come from `emberdoor profile`.
 
 ## [0.3.5] — 2026-12-24

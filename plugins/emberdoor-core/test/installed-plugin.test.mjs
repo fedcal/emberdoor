@@ -11,6 +11,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { hookResult } from './hook-wire.mjs';
+import { checkIntegrity } from '../lib/integrity.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -86,6 +87,33 @@ describe('emberdoor-core used from the plugin cache', () => {
     assert.equal(solo.permissionDecision, 'ask', solo.permissionDecisionReason);
     enterpriseNeedsApprover();
     assert.match(cli(project({ scale: 'solo' }), 'doctor').stdout, /scale: solo \(set in config\.json\)/);
+  });
+  test('doctor names a changed file that a gate decides on', () => {
+    const dir = project({ enforcement: 'gate' });
+    assert.match(cli(dir, 'doctor').stdout, /hook integrity: match/);
+    for (const rel of ['profiles/scales.json', 'data/outward-tools.json']) {
+      const file = path.join(core, ...rel.split('/'));
+      const original = fs.readFileSync(file);
+      fs.appendFileSync(file, ' ');
+      const r = cli(dir, 'doctor');
+      fs.writeFileSync(file, original);
+      assert.equal(r.status, 1, rel);
+      assert.match(r.stdout, new RegExp(`hook integrity: drift[^]*emberdoor-core/${rel.replace('.', '\\.')}`));
+    }
+  });
+  test('a release whose manifest is older than the data list is not reported as changed; the repository check stays strict', (t) => {
+    const file = path.join(core, 'hooks', 'integrity.json');
+    const original = fs.readFileSync(file);
+    t.after(() => fs.writeFileSync(file, original));
+    const manifest = read(file);
+    const { 'data/outward-tools.json': a, 'profiles/scales.json': b, ...files } = manifest.files;
+    assert.ok(a && b, 'both are pinned in this release');
+    put(file, { ...manifest, files });
+    assert.match(cli(project({ enforcement: 'gate' }), 'doctor').stdout, /hook integrity: match/);
+    assert.deepEqual(checkIntegrity(core).unmeasured.filter((k) => !k.startsWith('scripts/')), ['data/outward-tools.json', 'profiles/scales.json']);
+    const strict = checkIntegrity(core, { repoRoot: REPO });
+    assert.equal(strict.status, 'drift');
+    assert.deepEqual(strict.problems.map((p) => p.file), ['data/outward-tools.json', 'profiles/scales.json']);
   });
   test('only the plugin\'s own folder counts', (t) => {
     const beside = path.resolve(core, '..', '..', 'profiles');
