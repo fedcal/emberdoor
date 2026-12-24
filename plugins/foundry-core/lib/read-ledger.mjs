@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { projectRoot, foundryInitialised } from './foundry.mjs';
 
 const LEDGER_NAME = 'read-ledger.txt';
 const SAFE_SESSION = /^[A-Za-z0-9_-]{1,128}$/;
@@ -91,4 +92,23 @@ export function isKnown(root, sessionId, file) {
   }
   const key = ledgerKey(file, root);
   return text.split('\n').includes(key);
+}
+
+/**
+ * The ledger roots a file belongs to: the session's own root, and the root of the project the
+ * file lives in when that is a different, initialised one (a sibling worktree, or a path the
+ * session reached after changing directory). Never creates a state directory in a root that has none.
+ */
+export function fileRoots(sessionRoot, absFile) {
+  const own = [sessionRoot];
+  try {
+    const fileRoot = projectRoot(path.dirname(absFile));
+    if (fileRoot !== sessionRoot && foundryInitialised(fileRoot)) own.push(fileRoot);
+  } catch { /* the session root alone */ }
+  return own;
+}
+
+/** Known in the session's ledger or in the ledger of the file's own project root. */
+export function isKnownAnywhere(sessionRoot, sessionId, absFile) {
+  return fileRoots(sessionRoot, absFile).some((r) => isKnown(r, sessionId, absFile));
 }

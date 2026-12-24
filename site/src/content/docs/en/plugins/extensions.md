@@ -34,6 +34,7 @@ Every plugin page lists its agents (model, effort, turn limit, tool restrictions
 | [`foundry-research`](/foundry/en/plugins/research/) | domain research, technology evaluation, documentation engineering |
 | [`foundry-ai`](/foundry/en/plugins/ai/) | RAG pipelines, LLM evaluation, agent architecture, prompt engineering |
 | [`foundry-data`](/foundry/en/plugins/data/) | exploratory analysis, model training and evaluation, MLOps |
+| [`foundry-workflow`](/foundry/en/plugins/workflow/) | design, planning, test-first, debugging, review, finishing a branch (incubating) |
 | [`foundry-ops`](/foundry/en/plugins/ops/) | GitHub Actions, containers, Kubernetes, Terraform, cloud and PaaS, releases |
 | [`foundry-pmo`](/foundry/en/plugins/pmo/) | roadmap, backlog, requirements, risk, GitHub operations, reporting |
 | [`foundry-business`](/foundry/en/plugins/business/) | agent-fleet governance: role design, action ledger, decision review, evidence grading |

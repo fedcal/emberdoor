@@ -1,6 +1,6 @@
 ---
 title: Architecture
-description: One kernel and twelve verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
+description: One kernel and thirteen verticals, why every vertical declares a dependency on the kernel, and what actually lives in each directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,20 +8,20 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Foundry is one marketplace containing 25 plugins. One of them, `foundry-core`, owns all the
-state and all the mechanism. The other twelve own agents and skills and own no state at all.
+Foundry is one marketplace containing 26 plugins. One of them, `foundry-core`, owns all the
+state and all the mechanism. The other 25 own their own domain and no kernel state at all.
 
 ## Kernel and verticals
 
 The split is not organisational tidiness. It exists so that a vertical can be written by someone
-who has never read the kernel, and still interoperate with the other 24: the vertical produces
+who has never read the kernel, and still interoperate with the other 25: the vertical produces
 JSON that satisfies a kernel schema, writes it where the kernel expects, and is subject to the
 kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `foundry-core` | `.foundry/` state, the fifteen contract schemas, the MCP server, the CLI, all fourteen hooks, three workflows, three output styles |
-| Vertical | the other 24 | Agents, skills, registers and scripts of one domain. No contract schemas and no kernel state; only `foundry-growth` and `foundry-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
+| Kernel | `foundry-core` | `.foundry/` state, the nineteen contract schemas, the MCP server, the CLI, all fifteen hooks, three workflows, three output styles |
+| Vertical | the other 25 | Agents, skills, registers and scripts of one domain. No contract schemas and no kernel state; only `foundry-growth` and `foundry-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
 `foundry-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
 
@@ -50,15 +50,16 @@ working against the old kernel.
 
 | Plugin | Agents | Skills | Focus |
 |---|---|---|---|
-| `foundry-core` | 4 | 9 | Orchestration, memory curation, context brokering, runbook authoring — plus the mechanism everything else runs on |
+| `foundry-core` | 4 | 10 | Orchestration, memory curation, context brokering, runbook authoring — plus the mechanism everything else runs on |
 | `foundry-research` | 5 | 7 | Domain research, technology evaluation, evidence verification, documentation engineering |
 | `foundry-ai` | 4 | 4 | Retrieval pipelines measured on labelled query sets, LLM evaluation suites, agent and tool architecture, prompt engineering |
 | `foundry-data` | 4 | 4 | Exploratory analysis with a verdict, baselines before models, evaluation beyond accuracy, notebook-to-production MLOps |
 | `foundry-dev` | 19 | 20 | Architecture, domain modelling, protocols, integrations, identity, security, supply chain, UX and accessibility, Angular, Spring Boot, databases and migrations, API versioning, colour palettes and visual styles |
 | `foundry-quality` | 6 | 5 | Test strategy, contract and E2E testing, performance, observability, SRE practice |
+| `foundry-workflow` | 1 | 7 | Design before code, plans with test steps, test-first, root-cause debugging, review with dispositions, finishing a branch |
 | `foundry-ops` | 6 | 5 | GitHub Actions, containers, Kubernetes, Terraform, cloud and PaaS targets, release engineering |
 | `foundry-pmo` | 10 | 12 | Roadmap, backlog, requirements, risk, GitHub operations, delivery reporting |
-| `foundry-business` | 3 | 6 | Role design with falsifiable dormancy, a machine-written ledger of outward and irreversible actions, decisions driven to their measured outcome, A-E evidence grading |
+| `foundry-business` | 3 | 7 | Role design with falsifiable dormancy, a machine-written ledger of outward and irreversible actions, decisions driven to their measured outcome, A-E evidence grading |
 | `foundry-economics` | 5 | 6 | Project cost engineering, FinOps, AI spend control, business cases, funding |
 | `foundry-legal` | 5 | 5 | Compliance engine plus five jurisdiction packs: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
 | `foundry-growth` | 6 | 6 | Positioning and messaging, launch and audience, fundraising narrative and funder targeting, personal reputation, finding collaborators — plus its own advisory claim-substantiation gate |
@@ -97,7 +98,7 @@ four exist for work.
     - server.mjs stdio JSON-RPC server exposing nine tools and three resource kinds
   - .mcp.json Registers the server under the name `foundry`
   - hooks/
-    - hooks.json Fourteen hook scripts across eleven events
+    - hooks.json Fifteen hook scripts across twelve events
     - session-start.mjs
     - prompt-context.mjs
     - guard-bash.mjs
@@ -112,7 +113,7 @@ four exist for work.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Fifteen JSON Schema 2020-12 contracts, versioned by filename
+  - schemas/ Nineteen JSON Schema 2020-12 contracts, versioned by filename
   - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -129,7 +130,7 @@ answer you get from `foundry memory search` on the command line and the answer a
 
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
-Foundry, including the JSON Schema validator, which implements only the keyword subset the fifteen
+Foundry, including the JSON Schema validator, which implements only the keyword subset the nineteen
 contracts use.
 
 ## The repository

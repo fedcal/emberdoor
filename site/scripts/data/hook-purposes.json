@@ -62,5 +62,9 @@
   "action-ledger.mjs": {
     "en": "Appends one ledger row for each outward or irreversible action; records only, never gates, never prints.",
     "it": "Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa."
+  },
+  "permission-denied.mjs": {
+    "en": "Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks.",
+    "it": "Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata a uno strumento (solo la categoria, mai il comando). Non stampa nulla e non blocca mai."
   }
 }

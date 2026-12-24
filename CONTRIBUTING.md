@@ -42,6 +42,18 @@ behaviour, add a test that fails without your change.
 
 If you changed documentation, see [Contributing documentation](#contributing-documentation).
 
+## What GitHub does with your pull request
+
+- If you are not a maintainer of this repository, the workflows on your pull request do not start
+  until a maintainer approves them. Expect no check results before that.
+- `main` accepts changes only through a pull request with green checks, the unit tests on every
+  operating system and Node line included. A macOS job can end as `cancelled` when GitHub has no
+  runner free; a maintainer re-runs it, you do not need to push again.
+- Only actions owned by GitHub may run in a workflow, each pinned by full commit SHA with the version
+  in a trailing comment. A third-party action is refused.
+- GitHub deletes the branch in this repository when the pull request is merged. A branch in your fork
+  is yours to delete.
+
 ## Contributing documentation
 
 The site in `site/` is English (`site/src/content/docs/en/`) and Italian (`site/src/content/docs/it/`).
@@ -106,8 +118,23 @@ contributor who submits it is accountable for it.
 Conventional commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`). Versioning is
 SemVer, and all plugins and the marketplace move in lockstep: one release number and one tag
 `vX.Y.Z` ([ADR-0001](./docs/adr/0001-lockstep-versioning.md), head of `CHANGELOG.md`). Do not bump a
-single plugin; maintainers bump all thirteen in a release. A change that alters an existing contract, gate behaviour or a frontmatter
+single plugin; maintainers bump all fourteen in a release. A change that alters an existing contract, gate behaviour or a frontmatter
 requirement is breaking, even when no code changes.
+
+## How a contribution is recognised
+
+Reports and translations count as code does. Contributors are listed on the
+[Contributors](https://fedcal.github.io/foundry/en/project/contributors/) page, from
+[`scripts/data/contributors.json`](./scripts/data/contributors.json). The list holds your public GitHub
+login; a name or a personal link appears only if you give it, and you can ask to be left out. The page
+says how.
+
+The maintainer updates the list with `node scripts/contributors.mjs`: it prints what it would add and writes
+only with `--apply` (exit 0 nothing to change or written, 1 a difference not written, 2 GitHub or the file
+could not be read). For an opt-out, run `node scripts/contributors.mjs --leave-out <login> --apply`: it removes
+the entry and notes the login in `scripts/data/contributors.leave-out`, which Git ignores. Keep that file, and
+do not name the person in the commit message; the removal itself stays visible in the history. Add
+design work, and reviews with no line comment, by hand. Then run `npm run gen` in `site/`.
 
 ## Reporting problems
 

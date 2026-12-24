@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-81 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
+82 agents ship with the plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
 
 Agents write their artifact with the `blackboard_write` tool of the `foundry` MCP server, which validates it against the contract before the file lands at `.foundry/blackboard/<wave>/<agent>.json`. Contracts are listed in [Contracts](/foundry/en/reference/contracts/). "Max turns" is the `maxTurns` value in the file at generation time.
 
@@ -421,3 +421,15 @@ Agents write their artifact with the `blackboard_write` tool of the `foundry` MC
 
 | Agent | Use it when | Writes |
 |---|---|---|
+
+## foundry-workflow
+
+1 agent. [Plugin page](/foundry/en/plugins/workflow/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+| `code-reviewer` | `sonnet` | `medium` | 40 | only `Read`, `Grep`, `Glob`, `Bash`, `WebSearch`, `WebFetch`, `mcp:blackboard_write`; disallowed tools: `Write`, `Edit`, `NotebookEdit`, `Agent` |  |
+
+| Agent | Use it when | Writes |
+|---|---|---|
+| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |

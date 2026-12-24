@@ -88,7 +88,7 @@ relative-path sources, so those tags live in `fedcal/foundry`, beside the releas
 | Tag | Meaning |
 |---|---|
 | `vX.Y.Z` | The release of the whole repository. The identity of a release; never moved. |
-| `foundry-core--vX.Y.Z` (and one per plugin, thirteen in all) | The same commit, named so a dependency range can find it. |
+| `foundry-core--vX.Y.Z` (and one per plugin, fourteen in all) | The same commit, named so a dependency range can find it. |
 
 What the documentation says happens, and why the tags matter:
 
@@ -129,13 +129,13 @@ The capture below runs against a throwaway project installed with `--mode local 
 <!-- gen:repair -->
 ```text
 $ foundry repair
-Foundry repair (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Foundry repair (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   Install matches its record.
 $ echo $?
 0
 
 $ foundry repair
-Foundry repair (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Foundry repair (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   restore .claude/skills/foundry-init/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   note: drift means modified since install; repair never overwrites it. Delete it and repair again to reset it.
@@ -143,7 +143,7 @@ $ echo $?
 1
 
 $ foundry repair --apply
-Foundry repair (apply), 16 recorded file(s), mode local
+Foundry repair (apply), 17 recorded file(s), mode local
   restore .claude/skills/foundry-init/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   note: drift means modified since install; repair never overwrites it. Delete it and repair again to reset it.
@@ -152,7 +152,7 @@ $ echo $?
 1
 
 $ foundry uninstall
-Foundry uninstall (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Foundry uninstall (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   remove .claude/agents/context-broker.md
   remove .claude/agents/foundry-orchestrator.md
   remove .claude/agents/memory-curator.md
@@ -161,6 +161,7 @@ Foundry uninstall (dry run: nothing is changed; pass --apply to act), 16 recorde
   remove .claude/skills/audit-agent-surface/references/threat-model.md
   remove .claude/skills/audit-agent-surface/SKILL.md
   remove .claude/skills/contracts/SKILL.md
+  remove .claude/skills/diagnose-session/SKILL.md
   remove .claude/skills/foundry-init/SKILL.md
   remove .claude/skills/handoff/SKILL.md
   remove .claude/skills/memory/SKILL.md
@@ -184,6 +185,7 @@ Foundry uninstall (dry run: nothing is changed; pass --apply to act), 16 recorde
   edit settings.json: remove PreCompact hook
   edit settings.json: remove SessionEnd hook
   edit settings.json: remove PostModelSwitch hook
+  edit settings.json: remove PermissionDenied hook
   edit .mcp.json: remove server "foundry"
   note: drift means modified since install, so kept; review it and delete it yourself.
 Left in place:

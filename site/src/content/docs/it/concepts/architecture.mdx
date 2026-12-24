@@ -1,6 +1,6 @@
 ---
 title: Architettura
-description: Un kernel e dodici verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
+description: Un kernel e tredici verticali, perché ogni verticale dichiara una dipendenza dal kernel e che cosa vive davvero in ciascuna directory.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -8,20 +8,20 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Foundry è un solo marketplace con 25 plugin. Uno di essi, `foundry-core`, possiede tutto lo stato
-e tutto il meccanismo. Gli altri dodici possiedono agenti e skill, e nessuno stato.
+Foundry è un solo marketplace con 26 plugin. Uno di essi, `foundry-core`, possiede tutto lo stato
+e tutto il meccanismo. Gli altri 25 possiedono il proprio ambito, e nessuno stato del kernel.
 
 ## Kernel e verticali
 
 La separazione non è ordine organizzativo. Esiste perché un verticale possa essere scritto da chi
-non ha mai letto il kernel e interoperare comunque con gli altri 24: il verticale produce JSON che
+non ha mai letto il kernel e interoperare comunque con gli altri 25: il verticale produce JSON che
 soddisfa uno schema del kernel, lo scrive dove il kernel se lo aspetta ed è soggetto ai gate del
 kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `foundry-core` | Lo stato `.foundry/`, i quindici schemi di contratto, il server MCP, la CLI, tutti i quattordici hook, tre workflow, tre output style |
-| Verticale | gli altri 24 | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `foundry-growth` e `foundry-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
+| Kernel | `foundry-core` | Lo stato `.foundry/`, i diciannove schemi di contratto, il server MCP, la CLI, tutti i quindici hook, tre workflow, tre output style |
+| Verticale | gli altri 25 | Agenti, skill, registri e script di un dominio. Nessuno schema di contratto e nessuno stato del kernel; solo `foundry-growth` e `foundry-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `foundry-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
 
@@ -51,15 +51,16 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 
 | Plugin | Agenti | Skill | Ambito |
 |---|---|---|---|
-| `foundry-core` | 4 | 9 | Orchestrazione, curatela della memoria, brokeraggio del contesto, scrittura di runbook — più il meccanismo su cui gira tutto il resto |
+| `foundry-core` | 4 | 10 | Orchestrazione, curatela della memoria, brokeraggio del contesto, scrittura di runbook — più il meccanismo su cui gira tutto il resto |
 | `foundry-research` | 5 | 7 | Ricerca di dominio, valutazione tecnologica, verifica delle evidenze, ingegneria della documentazione |
 | `foundry-ai` | 4 | 4 | Pipeline di retrieval misurate su set di query etichettate, suite di valutazione LLM, architettura di agenti e strumenti, prompt engineering |
 | `foundry-data` | 4 | 4 | Analisi esplorativa che arriva a un verdetto, baseline prima dei modelli, valutazione oltre l'accuratezza, MLOps dal notebook alla produzione |
 | `foundry-dev` | 19 | 20 | Architettura, modellazione del dominio, protocolli, integrazioni, identità, sicurezza, supply chain, UX e accessibilità, Angular, Spring Boot, database e migrazioni, versionamento delle API, palette di colori e stili visivi |
 | `foundry-quality` | 6 | 5 | Strategia di test, contract ed E2E testing, performance, observability, pratica SRE |
+| `foundry-workflow` | 1 | 7 | Design prima del codice, piani con passi di test, test-first, debug fino alla causa, revisione con disposizioni, chiusura del branch |
 | `foundry-ops` | 6 | 5 | GitHub Actions, container, Kubernetes, Terraform, target cloud e PaaS, release engineering |
 | `foundry-pmo` | 10 | 12 | Roadmap, backlog, requisiti, rischi, operazioni su GitHub, rendicontazione della delivery |
-| `foundry-business` | 3 | 6 | Progetto dei ruoli con dormienza falsificabile, registro scritto dalla macchina delle azioni verso l'esterno e irreversibili, decisioni portate al loro esito misurato, gradazione A-E delle evidenze |
+| `foundry-business` | 3 | 7 | Progetto dei ruoli con dormienza falsificabile, registro scritto dalla macchina delle azioni verso l'esterno e irreversibili, decisioni portate al loro esito misurato, gradazione A-E delle evidenze |
 | `foundry-economics` | 5 | 6 | Ingegneria dei costi di progetto, FinOps, controllo della spesa AI, business case, finanziamenti |
 | `foundry-legal` | 5 | 5 | Motore di compliance più cinque pacchetti di giurisdizione: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
 | `foundry-growth` | 6 | 6 | Posizionamento e messaggi, lancio e pubblico, narrativa per i finanziatori e loro targeting, reputazione personale, ricerca di collaboratori — più un proprio gate consultivo sulla sostenibilità delle affermazioni |
@@ -98,7 +99,7 @@ e gli altri quattro per lavorare.
     - server.mjs Server JSON-RPC su stdio che espone nove strumenti e tre tipi di risorsa
   - .mcp.json Registra il server con il nome `foundry`
   - hooks/
-    - hooks.json Quattordici script di hook su undici eventi
+    - hooks.json Quindici script di hook su dodici eventi
     - session-start.mjs
     - prompt-context.mjs
     - guard-bash.mjs
@@ -113,7 +114,7 @@ e gli altri quattro per lavorare.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Quindici contratti JSON Schema 2020-12, versionati nel nome del file
+  - schemas/ Diciannove contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -131,7 +132,7 @@ che ottieni da `foundry memory search` a riga di comando e quella che un agente 
 Il kernel ha **zero dipendenze a runtime**. Tutto è libreria standard di Node — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. In nessun punto dell'uso di Foundry esiste un passo
 `npm install`, incluso il validatore JSON Schema, che implementa solo il
-sottoinsieme di parole chiave usato dai quindici contratti.
+sottoinsieme di parole chiave usato dai diciannove contratti.
 
 ## Il repository
 

@@ -45,6 +45,10 @@ Foundry has no external users evidenced yet, and testers are the fastest way to 
 
 The form is public and tied to your GitHub handle. Do not paste secrets, private code or repository names. Foundry has no telemetry, so nothing is sent unless you paste it. The [tester kit](https://github.com/fedcal/foundry/blob/main/docs/validation/tester-kit.md) lists the day-0 and day-14 questions.
 
+## Who contributes
+
+Reports and translations count as code does. The [Contributors](/foundry/en/project/contributors/) page lists who has contributed and shows how to start.
+
 ## What will not be merged
 
 - Vendored or copied content from other projects, in any form.

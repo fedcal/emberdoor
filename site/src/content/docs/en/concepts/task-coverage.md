@@ -72,6 +72,7 @@ Real-task coverage (ROADMAP §2.2)
   foundry-service    no catalogue
   foundry-support    no catalogue
   foundry-tax        no catalogue
+  foundry-workflow   no catalogue
 ```
 
 <!-- gen:task-coverage:end -->

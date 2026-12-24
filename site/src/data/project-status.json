@@ -3,20 +3,20 @@
   "releaseDate": "2026-12-18",
   "preRelease": true,
   "roadmap": {
-    "ticked": 91,
-    "total": 1007,
+    "ticked": 99,
+    "total": 1106,
     "revised": "2026-12-24"
   },
   "tests": {
-    "passed": 3030,
+    "passed": 4424,
     "failed": 0,
     "date": "2026-12-24",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 67
+    "seconds": 100
   },
   "gates": 21,
-  "pluginCount": 25,
+  "pluginCount": 26,
   "plugins": [
     {
       "id": "foundry-ai",
@@ -52,7 +52,7 @@
       "status": "stable",
       "defaultEnabled": true,
       "agents": 4,
-      "skills": 9
+      "skills": 10
     },
     {
       "id": "foundry-data",
@@ -242,6 +242,15 @@
       "defaultEnabled": false,
       "agents": 0,
       "skills": 1
+    },
+    {
+      "id": "foundry-workflow",
+      "slug": "workflow",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 1,
+      "skills": 7
     }
   ]
 }

@@ -87,6 +87,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const GATE = 'growth-claim-substantiation';
 const MAX_SCAN = 200_000;   // chars actually pattern-matched; bounds worst-case work
@@ -366,6 +367,7 @@ async function readPayload() {
     const kind = parsed === null ? 'null' : Array.isArray(parsed) ? 'an array' : `a ${typeof parsed}`;
     return { input: {}, problem: `stdin is JSON ${kind}, not an object` };
   }
+  joinContext = parsed;
   return { input: parsed, problem: null };
 }
 
@@ -458,11 +460,64 @@ function claimPolicy(cwd) {
   return { root, chain, off };
 }
 
+// M100 join keys, as foundry-core's recordMetric adds them (REQ-BENCH-E-001); self-contained twin.
+let joinContext = {};
+// The NAME rule of foundry-core's recorder (lib/foundry.mjs says why): a name is kept whole, or stored
+// as `other`. An e-mail address or a path is never a name.
+const joinText = (v) => {
+  if (typeof v !== 'string' || v === '') return '';
+  return /^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?(?!-|[A-Za-z]--)[A-Za-z0-9_][A-Za-z0-9._:-]{0,127}$/.test(v) ? v : 'other';
+};
+function joinKeys(root) {
+  let enforcement = 'unknown';
+  let version = 'unknown';
+  try { enforcement = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'config.json'), 'utf8')).enforcement || 'gate'; } catch { enforcement = 'gate'; }
+  try { version = JSON.parse(fs.readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8')).version; } catch { /* unknown */ }
+  return {
+    session: joinText(joinContext.session_id) || 'none',
+    agentType: joinText(joinContext.agent_type) || 'main',
+    toolUseId: joinText(joinContext.tool_use_id) || 'none',
+    rulesetVersion: `foundry-growth@${version}`,
+    enforcement,
+  };
+}
+
+// M100: this hook times itself as foundry-core's hooks do (lib/foundry.mjs installHookTimer):
+// one `hook_timing` event, hook name, tool name, exit code and duration only.
+let timedRoot = '';
+process.once('exit', (code) => {
+  try {
+    if (!timedRoot) return;
+    let cfg = {};
+    try { cfg = JSON.parse(fs.readFileSync(path.join(timedRoot, '.foundry', 'config.json'), 'utf8')); } catch { /* defaults */ }
+    if (cfg.hookTiming === false) return;
+    recordMetric(timedRoot, {
+      kind: 'hook_timing', hook: 'guard-claims', event: joinText(joinContext.hook_event_name) || 'unknown',
+      tool: joinText(joinContext.tool_name) || 'none', exit: typeof code === 'number' ? code : 0,
+      duration_ms: Math.round(performance.now() * 10) / 10,
+    });
+  } catch { /* telemetry must never break a session */ }
+});
+
 function recordMetric(root, event) {
   try {
     const dir = path.join(root, '.foundry', 'metrics');
     fs.mkdirSync(dir, { recursive: true });
-    fs.appendFileSync(path.join(dir, 'events.jsonl'), `${JSON.stringify({ ts: new Date().toISOString(), ...event })}\n`);
+    if (!fs.lstatSync(dir).isDirectory()) return; // a link is not followed (M100 re-review N6)
+    const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
+    // Counts and ids only, as foundry-core's recordMetric (M100 review F4): a path becomes a hash.
+    if (typeof event.file === 'string') {
+      const { file: rel, ...rest } = event;
+      event = { ...rest, fileHash: crypto.createHash('sha256').update(rel).digest('hex').slice(0, 16) };
+    }
+    // As foundry-core's recordMetric (M100 review F7, F15): timings in their own file, and a log
+    // that is not a regular file (a FIFO, a link) is skipped, never followed or waited on.
+    const file = path.join(dir, event.kind === 'hook_timing' ? 'timings.jsonl' : 'events.jsonl');
+    const flags = fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
+    const fd = fs.openSync(file, flags, 0o644);
+    try {
+      if (fs.fstatSync(fd).isFile()) fs.writeSync(fd, `${JSON.stringify({ ts: new Date().toISOString(), ...keys, ...event })}\n`);
+    } finally { fs.closeSync(fd); }
   } catch {
     /* telemetry must never break a session */
   }
@@ -520,6 +575,7 @@ try {
   const policy = claimPolicy(typeof input.cwd === 'string' ? input.cwd : '');
   if (!policy || policy.off) silent();
   const { root } = policy;
+  timedRoot = root;
   // An override counts only when every governing .foundry/ has it: a planted nested
   // overrides.json must not suspend the gate on its own (review of c50b36c).
   if (policy.chain.every((d) => overridden(d, GATE))) silent();

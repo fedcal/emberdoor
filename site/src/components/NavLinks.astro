@@ -49,7 +49,11 @@ const { links, version, strings } = navLinks(lang, Astro.url.pathname, topicOf(r
     margin: 0;
     padding: 0;
   }
+  .site-nav--bar ul {
+    flex-wrap: nowrap;
+  }
   .site-nav a {
+    white-space: nowrap;
     color: var(--sl-color-gray-2);
     text-decoration: none;
     font-size: var(--sl-text-sm);
@@ -75,6 +79,13 @@ const { links, version, strings } = navLinks(lang, Astro.url.pathname, topicOf(r
     border-radius: 999px;
     padding: 0.0625rem 0.5rem;
   }
+  /* `.site-nav a` is more specific and would leave the pill open at the bottom. */
+  .site-nav a.site-nav__version {
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .site-nav a.site-nav__version[aria-current] {
+    border-color: var(--sl-color-accent);
+  }
   .site-nav--stack ul {
     flex-direction: column;
     align-items: stretch;
@@ -82,6 +93,7 @@ const { links, version, strings } = navLinks(lang, Astro.url.pathname, topicOf(r
   }
   .site-nav--stack a {
     display: block;
+    white-space: normal;
     padding: 0.5rem 0.25rem;
     font-size: var(--sl-text-base);
     border-bottom: 0;

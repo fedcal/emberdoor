@@ -1,7 +1,7 @@
 {
   "id": "full",
   "name": "Everything",
-  "description": "Every stable plugin; incubating ones are enabled one by one. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.",
+  "description": "Every stable plugin and foundry-workflow; the other incubating ones are enabled one by one. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.",
   "plugins": [
     "foundry-core",
     "foundry-research",
@@ -15,7 +15,8 @@
     "foundry-economics",
     "foundry-legal",
     "foundry-growth",
-    "foundry-oss"
+    "foundry-oss",
+    "foundry-workflow"
   ],
   "foundryConfig": {
     "enforcement": "gate",

@@ -173,7 +173,7 @@ describe('M7: EN 301 549 V3.2.1 has no clause for criteria new in WCAG 2.2', () 
   const text = fs.readFileSync(path.join(PLUGIN, 'agents', 'accessibility-engineer.md'), 'utf8');
   const section = text.slice(text.indexOf('## EN 301 549 mapping'));
   test('the mapping names every criterion that has no clause', () => {
-    for (const sc of ['2.4.11', '2.4.12', '2.4.13', '2.5.7', '2.5.8', '3.2.6', '3.3.7', '3.3.8', '3.3.9']) assert.match(section, new RegExp(sc.replace(/\./g, '\\.')), sc);
+    for (const sc of ['2.4.11', '2.4.12', '2.4.13', '2.5.7', '2.5.8', '3.2.6', '3.3.7', '3.3.8', '3.3.9']) assert.ok(section.includes(sc), sc);
     assert.match(section, /no clause in V3\.2\.1/);
   });
   test('twin: the mapping of a WCAG 2.1 criterion is kept', () => {
