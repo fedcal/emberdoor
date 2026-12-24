@@ -56,6 +56,15 @@ test('every key the app uses exists', () => {
   assert.deepEqual([...used].filter((key) => !(key in en) && !commands.includes(key)), []);
 });
 
+/** WCAG 2.2, 2.5.3: who speaks to the computer says the words that are on the button. */
+test('the full name of a control has the words that are seen on it', () => {
+  for (const texts of [en, it]) {
+    const pairs = Object.entries(texts).filter(([key, text]) => key.endsWith('.name') && key.slice(0, -5) in texts && /\{(?:name|version|title)\}/.test(text));
+    assert.ok(pairs.length >= 5);
+    for (const [key, text] of pairs) assert.ok(text.toLowerCase().includes(texts[key.slice(0, -5)].toLowerCase()), `${key}: ${text}`);
+  }
+});
+
 test('no price is written in the app', () => {
   for (const words of [en, it]) for (const [key, text] of Object.entries(words)) assert.doesNotMatch(text, /[$€£]|\b(USD|EUR)\b/, key);
   for (const { page } of PLATFORM_LIMITS) assert.match(page, /^https:\/\//);

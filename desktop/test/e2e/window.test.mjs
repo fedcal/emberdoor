@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
+import { WIDTHS } from '../../src/ui/layout.mjs';
 import { goTo, launch } from './launch.mjs';
 
 const WINDOWS = process.platform === 'win32';
@@ -25,6 +26,11 @@ const until = async (what, wanted) => {
   assert.equal(last, wanted);
 };
 const zoomIs = (s, zoom) => until(async () => (await read(s)).zoom, zoom);
+/** The page is drawn for its new size a moment after the window has it: until then the menu of before is still there. */
+const isDrawn = (s, zoom) => until(async () => {
+  const [width] = await inWindow(s, (w) => w.getContentSize());
+  return s.script(`Math.abs(innerWidth * ${zoom / 100} - ${width}) < 20 && (innerWidth < ${WIDTHS.medium}) === Boolean(document.getElementById('open-menu'))`);
+}, true);
 const fullScreenIs = (s, on) => until(async () => (await read(s)).fullScreen, on);
 /** Typed the way the system gives a key to the window, so that the main process sees it first. */
 const type = (s, keyCode, modifiers = [KEY]) => inWindow(s, (w, _screen, v) => { for (const kind of ['keyDown', 'keyUp']) w.webContents.sendInputEvent({ type: kind, ...v }); }, { keyCode, modifiers });
@@ -130,6 +136,7 @@ describe('the window', { skip: WINDOWS }, () => {
         }
         await ask(s, { zoom });
         await zoomIs(s, zoom);
+        await isDrawn(s, zoom);
         for (const view of [...VIEWS, ...MORE_VIEWS]) {
           const action = PRIMARY[view] ?? ANY_ACTION;
           await goTo(s.page, view);
