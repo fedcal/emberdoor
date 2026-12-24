@@ -29,12 +29,20 @@ export function kernelRoot(from = ROOT) {
 const root = kernelRoot();
 const load = (name) => import(pathToFileURL(path.join(root, 'lib', name)));
 
-const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'reserved-acts.mjs', 'plugins.mjs'];
+const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs',
+  'names.mjs', 'state-folders.mjs', 'read-whole.mjs', 'safe-write.mjs', 'printable.mjs'];
+/** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
+const USED = ['agentNames', 'brief', 'checkRegister', 'checkRows', 'clean', 'config', 'cut', 'defaultPluginsDir', 'isDate', 'isFilled', 'isObject',
+  'keptRegisters', 'loadDescriptions', 'normal', 'noticesFor', 'paths', 'printJson', 'readRows', 'readText', 'rowsFile', 'safeWrite', 'show',
+  'stateBase', 'stateBases', 'stateName', 'today', 'valueProblems'];
 
 async function loadKernel() {
   if (root === null) return { problem: `${KERNEL} is not installed beside this plugin, and it reads the registers: install it` };
   try {
-    return { parts: Object.assign({}, ...(await Promise.all(PARTS.map(load)))) };
+    const parts = Object.assign({}, ...(await Promise.all(PARTS.map(load))));
+    const missing = USED.filter((name) => typeof parts[name] !== 'function');
+    if (missing.length) throw new Error(`it has no ${missing.join(', ')}`);
+    return { parts };
   } catch (e) {
     return { problem: `${KERNEL} at ${root} does not fit this version of the plugin: update both (${e.message})` };
   }

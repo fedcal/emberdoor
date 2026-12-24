@@ -133,7 +133,7 @@ test('invoice intents: 0 when net and tax make the total, 1 when not or when a r
   assert.deepEqual(intents(rate).rules, ['rate-without-source']);
   const twice = month();
   twice.put('invoice-intents', [...twice.rows('invoice-intents'), { ...twice.rows('invoice-intents')[0], id: 'again', customer: 'Another Buyer' }]);
-  assert.deepEqual(new Set(intents(twice).rules), new Set(['one-number-two-invoices']));
+  assert.deepEqual(new Set(intents(twice).rules), new Set(['one-number-two-invoices', 'same-number-twice']));
   const none = month();
   none.remove('invoice-intents.json');
   assert.equal(intents(none).exit, 2);

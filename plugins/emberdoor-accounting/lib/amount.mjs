@@ -8,9 +8,15 @@
 
 const AMOUNT = /^(-?)(\d+)(?:\.(\d+))?$/;
 export const DECIMALS = Object.freeze([0, 2, 3]);
+/** The longest value a register may hold (see bounds.mjs). A longer text is no amount either. */
+export const MAX_TEXT = 10_000;
 
-/** "1234.5" with 2 decimals -> 123450n; null when the text is not an amount in that currency. */
+/**
+ * "1234.5" with 2 decimals -> 123450n; null when the text is not an amount in that currency. `decimals`
+ * can come from a row, and it decides how long the number gets: only the three known values are taken.
+ */
 export function parseAmount(text, decimals) {
+  if (!DECIMALS.includes(decimals) || text?.length > MAX_TEXT) return null;
   const m = typeof text === 'string' ? AMOUNT.exec(text.trim()) : null;
   if (!m || (m[3] ?? '').length > decimals) return null;
   const units = BigInt(m[2] + (m[3] ?? '').padEnd(decimals, '0'));
