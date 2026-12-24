@@ -224,7 +224,8 @@ describe('without Claude Code, Foundry and Node.js', () => {
     await s.page.locator('#close-menu').waitFor();
     await s.page.keyboard.press('Escape');
     await s.page.locator('#close-menu').waitFor({ state: 'detached' });
-    assert.equal(await s.script('document.activeElement.id'), 'open-menu', 'closed without a choice, it gives the focus back');
+    // The menu leaves the page first, and the focus is given back right after: asked in between, nothing has it.
+    await s.page.waitForFunction(() => document.activeElement?.id === 'open-menu', null, { timeout: 3000 });
   });
 
   test('nothing covers what has the focus, at 100% and at 200%, while something is being said', async () => {
