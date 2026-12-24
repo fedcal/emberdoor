@@ -28,7 +28,7 @@ function lines(findings, show) {
   return out;
 }
 
-export function report({ kind, findings, allowed, embedded }, { show = false, allow = [] } = {}) {
+export function report({ kind, findings, allowed, embedded, opaque = [] },{ show = false, allow = [] } = {}) {
   const out = [`document check: ${KIND[kind]}`];
   if (findings.length) out.push('', 'Found:', ...lines(findings, show));
   if (allowed.length) out.push('', 'Allowed for this run:', ...lines(allowed, show));
@@ -37,7 +37,8 @@ export function report({ kind, findings, allowed, embedded }, { show = false, al
     '',
     `Looked at: ${CLASSES_OF[kind].join(', ')}.`,
     `Not looked at: ${NOT_LOOKED_AT.join(', ')}.${embedded ? ` Embedded files not opened: ${embedded}.` : ''}`,
-    ...(allow.length ? [`Allowed: ${allow.join(', ')}.`] : []),
+    ...(opaque.length ? [`Parts not looked at: ${opaque.join(', ')}.`] : []),
+    ...(allow.length ?[`Allowed: ${allow.join(', ')}.`] : []),
     findings.length
       ? `Result: ${findings.length} item(s) in ${classes.length} class(es). Exit 1.`
       : 'Result: review. Nothing found in the classes looked at; a person still has to read the file. Exit 0.',

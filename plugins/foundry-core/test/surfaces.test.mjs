@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  DATA_REL, COMPONENTS, DECLARED_TARGETS, readSurfaces, validateSurfaces, rulesHold, checkPlugin, checkSurfaces,
+  DATA_REL, COMPONENTS, DECLARED_TARGETS, readSurfaces, validateSurfaces, verdictOf, checkPlugin, checkSurfaces,
 } from '../../../scripts/lib/surfaces.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -42,12 +42,23 @@ test('a cell older than the limit is due, and is not an error', () => {
   assert.deepEqual(validateSurfaces(data, { today: data.reviewed }).due, []);
 });
 
-test('every row where the rules do not hold carries the sentence, in both languages', () => {
+test('a row says it does not block only where a page says so, in both languages', () => {
   for (const locale of ['en', 'it']) {
     const rows = ruleRows(locale);
     assert.equal(rows.length, data.surfaces.length);
-    data.surfaces.forEach((s, i) => assert.equal(rows[i].includes(SENTENCE[locale]), !rulesHold(s), `${locale} ${s.id}`));
+    data.surfaces.forEach((s, i) => assert.equal(rows[i].includes(SENTENCE[locale]), verdictOf(s) === 'advises', `${locale} ${s.id}`));
   }
+});
+
+test('the verdict never says more than the sources', () => {
+  const of = (id) => verdictOf(data.surfaces.find((s) => s.id === id));
+  assert.equal(of('cc-terminal'), 'holds');
+  for (const id of ['cc-remote-control', 'cc-github-actions', 'agent-sdk']) assert.equal(of(id), 'inferred', id);
+  for (const id of ['chat', 'cowork']) assert.equal(of(id), 'advises', id);
+  assert.equal(of('cc-desktop-wsl'), 'unavailable');
+  for (const id of ['code-review', 'cc-cloud', 'cc-projects', 'claude-tag', 'unified', 'desktop-third-party', 'cc-desktop-ssh']) assert.equal(of(id), 'unknown', id);
+  const third = data.surfaces.find((s) => s.id === 'desktop-third-party').components;
+  assert.equal(third.skills.state, 'not-documented');
 });
 
 test('no row without a measurement says measured or supported', () => {

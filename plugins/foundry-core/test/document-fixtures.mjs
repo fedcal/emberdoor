@@ -6,19 +6,22 @@ import { crc32 } from '../lib/documents/zip.mjs';
  * entries: [{ name, data, method = 8, flags, declaredSize, declaredCrc, localName }]. The overrides
  * write a value that does not match the data, to build a hostile archive.
  */
-export function zip(entries) {
+export function zip(entries, { comment = '' } = {}) {
   const locals = [];
   const central = [];
   let offset = 0;
+  let listed = entries.length;
   for (const e of entries) {
     const data = Buffer.from(e.data ?? '');
     const method = e.method ?? 8;
-    const packed = method === 8 ? zlib.deflateRawSync(data) : data;
+    let packed = method === 8 ? zlib.deflateRawSync(data) : data;
+    if (e.trailing) packed = Buffer.concat([packed, Buffer.from(e.trailing)]);
     const name = Buffer.from(e.name);
     const localName = Buffer.from(e.localName ?? e.name);
     const common = Buffer.alloc(26);
     common.writeUInt16LE(20, 0);
-    common.writeUInt16LE(e.flags ?? 0, 2);
+    const flags = (e.flags ?? 0) | (e.descriptor ? 8 : 0);
+    common.writeUInt16LE(flags, 2);
     common.writeUInt16LE(method, 4);
     common.writeUInt32LE(e.declaredCrc ?? crc32(data), 10);
     common.writeUInt32LE(packed.length, 14);
@@ -26,24 +29,38 @@ export function zip(entries) {
     common.writeUInt16LE(localName.length, 22);
     const local = Buffer.alloc(4);
     local.writeUInt32LE(0x04034b50, 0);
-    locals.push(local, common, localName, packed);
+    const inLocal = Buffer.from(common);
+    if (e.localFlags !== undefined) inLocal.writeUInt16LE(e.localFlags, 2);
+    // A streamed entry leaves CRC and sizes empty in front and writes them after the data.
+    let after = Buffer.alloc(0);
+    if (e.descriptor) {
+      inLocal.fill(0, 10, 22);
+      after = Buffer.alloc(16);
+      after.writeUInt32LE(0x08074b50, 0);
+      common.copy(after, 4, 10, 22);
+      if (e.descriptorCrc !== undefined) after.writeUInt32LE(e.descriptorCrc, 4);
+      if (e.descriptor === 'bare') after = after.subarray(4);
+    }
+    locals.push(local, inLocal, localName, packed, after);
     const head = Buffer.alloc(46);
     head.writeUInt32LE(0x02014b50, 0);
     head.writeUInt16LE(20, 4);
     common.copy(head, 6, 0, 22);
     head.writeUInt16LE(name.length, 28);
     head.writeUInt32LE(offset, 42);
-    central.push(head, name);
-    offset += 30 + localName.length + packed.length;
+    if (e.unlisted) listed -= 1;
+    else central.push(head, name);
+    offset += 30 + localName.length + packed.length + after.length;
   }
   const directory = Buffer.concat(central);
   const end = Buffer.alloc(22);
   end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(entries.length, 8);
-  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt16LE(listed, 8);
+  end.writeUInt16LE(listed, 10);
   end.writeUInt32LE(directory.length, 12);
   end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...locals, directory, end]);
+  end.writeUInt16LE(Buffer.byteLength(comment), 20);
+  return Buffer.concat([...locals, directory, end, Buffer.from(comment)]);
 }
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -73,16 +90,21 @@ export const TYPES = {
 export const rels = (list) => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list
   .map(([id, type, target, external]) => `<Relationship Id="${id}" Type="${R}/${type}" Target="${target}"${external ? ' TargetMode="External"' : ''}/>`).join('')}</Relationships>`;
 
-/** parts: { path: [contentType, xml] }; extraRels: { relsPath: list }. */
-export function officeFile(main, parts, extraRels = {}) {
-  const overrides = Object.entries(parts).map(([name, [type]]) => `<Override PartName="/${name}" ContentType="${type}"/>`).join('');
+/** parts: { path: [contentType, data] }; extraRels: { relsPath: list }. A null type gives no Override. */
+export function officeEntries(main, parts, extraRels = {}) {
+  const overrides = Object.entries(parts).filter(([, [type]]) => type !== null)
+    .map(([name, [type]]) => `<Override PartName="/${name}" ContentType="${type}"/>`).join('');
   const types = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${overrides}</Types>`;
-  return zip([
+  return [
     { name: '[Content_Types].xml', data: types },
     { name: '_rels/.rels', data: rels([['rId1', 'officeDocument', main]]) },
     ...Object.entries(parts).map(([name, [, data]]) => ({ name, data })),
     ...Object.entries(extraRels).map(([name, list]) => ({ name, data: rels(list) })),
-  ]);
+  ];
+}
+
+export function officeFile(main, parts, extraRels = {}) {
+  return zip(officeEntries(main, parts, extraRels));
 }
 
 const run = (text, rPr = '') => `<w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ''}<w:t xml:space="preserve">${text}</w:t></w:r>`;

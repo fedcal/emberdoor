@@ -26,20 +26,19 @@ export function powerpointFindings(pkg) {
   const order = new Map();
   const list = child(pkg.tree(pkg.main), 'sldIdLst')?.children.filter((n) => n.local === 'sldId') ?? [];
   list.forEach((slide, i) => {
-    const link = pkg.relationships.find((r) => r.source === pkg.main && r.id === relationshipId(slide));
+    const link = pkg.rel(pkg.main, relationshipId(slide));
     if (link) order.set(link.target.toLowerCase(), `slide ${i + 1}`);
   });
   const slideOfNotes = (name) => {
-    const back = pkg.relationships.find((r) => r.source === name && r.type === 'slide' && !r.external);
+    const back = pkg.relsOf(name).find((r) => r.type === 'slide' && !r.external);
     return order.get(back?.target.toLowerCase()) ?? 'a slide';
   };
   for (const name of pkg.parts) {
     const root = pkg.tree(name);
     const isSlide = root.local === 'sld' && NS.powerpoint.includes(root.uri);
     const isNotes = root.local === 'notes' && NS.powerpoint.includes(root.uri);
-    const isChart = root.local === 'chartSpace' || root.local === 'dataModel';
-    if (!isSlide && !isNotes && !isChart) continue;
-    const label = isSlide ? order.get(name.toLowerCase()) ?? 'a slide not in the show list' : isNotes ? `notes of ${slideOfNotes(name)}` : 'a chart or diagram';
+    if (!isSlide && !isNotes) continue;
+    const label = isSlide ? order.get(name.toLowerCase()) ?? 'a slide not in the show list' : `notes of ${slideOfNotes(name)}`;
     if (isSlide && attr(root, 'show') !== undefined && !isOn(attr(root, 'show'))) findings.push(found('hidden-slides', name, label));
     if (isNotes) {
       const text = notesText(root);

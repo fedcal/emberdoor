@@ -9,6 +9,9 @@ import { MAX_INPUT_BYTES } from '../parse/text.mjs';
 
 export const MAX_PART_BYTES = MAX_INPUT_BYTES;
 const MAX_DEPTH = 256;
+/** For one file, across all its parts: what bounds the memory and the time of every later step. */
+export const MAX_ELEMENTS = 1_000_000;
+export const MAX_XML_BYTES = 96 * 1024 * 1024;
 
 const split = (name) => {
   const at = name.indexOf(':');
@@ -19,7 +22,8 @@ function element(token, inherited) {
   let ns = inherited;
   for (const [name, value] of Object.entries(token.attrs)) {
     if (name !== 'xmlns' && !name.startsWith('xmlns:')) continue;
-    if (ns === inherited) ns = Object.assign(dict(), inherited);
+    // Chained, not copied: a copy per element costs the product of declarations and elements.
+    if (ns === inherited) ns = Object.create(inherited);
     ns[name === 'xmlns' ? '' : name.slice(6)] = value;
   }
   const [prefix, local] = split(token.name);
@@ -30,13 +34,20 @@ function element(token, inherited) {
     const [p, l] = split(name);
     attrs.push({ uri: p ? (ns[p] ?? '') : '', local: l, value });
   }
+  if (attrs.length > 1 && new Set(attrs.map((a) => `${a.uri} ${a.local}`)).size !== attrs.length) return null;
   return { name: token.name, uri: ns[prefix] ?? '', local, attrs, children: [], text: '', ns };
 }
 
+/** What one file may still use. Every part of a file is parsed against the same budget. */
+export const newBudget = () => ({ elements: MAX_ELEMENTS, bytes: MAX_XML_BYTES });
+
 /** bytes -> root element, or could-not-measure. */
-export function parseTree(bytes) {
+export function parseTree(bytes, budget = newBudget()) {
   return guard(() => {
-    const tokens = tokenizeXml(bytes);
+    budget.bytes -= bytes.length;
+    if (budget.bytes < 0) return cnm('too-large', `the XML of the file is larger than ${MAX_XML_BYTES} bytes`);
+    const tokens = tokenizeXml(bytes, { maxTokens: 3 * budget.elements + 8 });
+    if (tokens.reason === 'too-many-tokens') return cnm('too-many-elements', `the file has more than ${MAX_ELEMENTS} XML elements`);
     if (!tokens.ok) return tokens;
     const top = { children: [], ns: Object.assign(dict(), { xml: 'http://www.w3.org/XML/1998/namespace' }) };
     const stack = [top];
@@ -48,7 +59,9 @@ export function parseTree(bytes) {
         if (stack.length > 1) parent.text += token.value;
       } else if (token.type === 'open' || token.type === 'selfclose') {
         const node = element(token, parent.ns);
-        if (!node) return cnm('bad-xml', 'an element uses a prefix that is not declared');
+        if (!node) return cnm('bad-xml', 'an element uses an undeclared prefix or repeats an attribute');
+        budget.elements -= 1;
+        if (budget.elements < 0) return cnm('too-many-elements', `the file has more than ${MAX_ELEMENTS} XML elements`);
         if (stack.length === 1 && top.children.length) return cnm('bad-xml', 'a part has two root elements');
         parent.children.push(node);
         if (token.type === 'open') stack.push(node);
@@ -74,8 +87,9 @@ export function* walk(node) {
 }
 
 export const all = (node, local) => [...walk(node)].filter((n) => n.local === local);
-export const child = (node, local) => node?.children.find((n) => n.local === local);
-/** An attribute by local name. `uri` narrows it when two namespaces use the same name. */
-export const attr = (node, local, uri) => node?.attrs.find((a) => a.local === local && (uri === undefined || a.uri === uri))?.value;
+/** A child of the parent's own namespace, so that a look-alike of another one does not win. */
+export const child = (node, local) => node?.children.find((n) => n.local === local && n.uri === node.uri);
+/** An attribute without a prefix, or with the element's own namespace. */
+export const attr = (node, local) => node?.attrs.find((a) => a.local === local && (a.uri === '' || a.uri === node.uri))?.value;
 /** An on/off value: present without a value means on. */
 export const isOn = (value) => !['0', 'false', 'off', 'none'].includes(value ?? '1');

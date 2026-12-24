@@ -6,7 +6,7 @@
 // Node standard library only.
 import { join } from 'node:path';
 import { emit, repoRoot, yamlString } from './lib/gen-util.mjs';
-import { DATA_REL, readSurfaces, validateSurfaces, rulesHold } from '../../scripts/lib/surfaces.mjs';
+import { DATA_REL, readSurfaces, validateSurfaces, verdictOf } from '../../scripts/lib/surfaces.mjs';
 import { T } from './data/surfaces-text.mjs';
 
 export function renderPage(data, loc) {
@@ -43,7 +43,7 @@ export function renderPage(data, loc) {
     `| ${[t.surface, t.verdict, t.measuredHead].join(' | ')} |`,
     '|---|---|---|',
     ...data.surfaces.map((s) => {
-      const verdict = rulesHold(s) ? t.hold : t.advises;
+      const verdict = t.verdicts[verdictOf(s)];
       const m = s.measured;
       const measured = m ? t.measuredRow(m, m.components.map((p) => t.parts[p]).join(', ')) : '—';
       return `| ${t.names[s.id] || s.name} | ${verdict} | ${measured} |`;

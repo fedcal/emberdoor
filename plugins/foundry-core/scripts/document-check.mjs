@@ -13,6 +13,7 @@ import { inspectDocument, CLASSES } from '../lib/documents/inspect.mjs';
 import { DEFAULT_PLACEHOLDERS } from '../lib/documents/common.mjs';
 import { LIMITS } from '../lib/documents/zip.mjs';
 import { report, printable } from '../lib/documents/report.mjs';
+import { decodeText } from '../lib/parse/text.mjs';
 
 function parse(argv) {
   const args = [...argv];
@@ -38,6 +39,15 @@ function parse(argv) {
   return options;
 }
 
+/** The terms of a list file, UTF-8 or UTF-16. An empty list would switch the class off unseen. */
+function readList(file) {
+  const text = decodeText(readBounded(file));
+  if (!text.ok) throw new Error(`the placeholder list cannot be read (${text.detail})`);
+  const list = text.value.split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!list.length) throw new Error('the placeholder list is empty; use --allow placeholders to accept them');
+  return list;
+}
+
 /** A regular file within the size limit, read once. */
 function readBounded(file) {
   const stat = fs.statSync(file);
@@ -48,9 +58,7 @@ function readBounded(file) {
 
 function main() {
   const options = parse(process.argv.slice(2));
-  const list = options.list === null
-    ? DEFAULT_PLACEHOLDERS
-    : readBounded(options.list).toString('utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+  const list = options.list === null ? DEFAULT_PLACEHOLDERS : readList(options.list);
   const result = inspectDocument(readBounded(options.files[0]), {
     allow: options.allow, allowNames: options.allowNames, placeholders: [...list, ...options.extra],
   });

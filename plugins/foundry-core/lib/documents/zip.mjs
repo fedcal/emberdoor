@@ -8,6 +8,8 @@
  * or growing entry is refused even when nothing later asks for it. Refused: ZIP64, several disks,
  * encryption, any method but stored (0) and deflate (8), names that climb or repeat, local headers
  * that disagree with the central directory, entries whose data overlaps, and a wrong CRC-32.
+ * Every byte before the directory must belong to a listed entry, and nothing may follow the end
+ * record, a deflate stream or a folder: content nobody lists is content nobody looked at.
  */
 import zlib from 'node:zlib';
 import { ok, cnm, guard } from '../parse/result.mjs';
@@ -19,13 +21,14 @@ export const LIMITS = Object.freeze({
   totalBytes: 256 * 1024 * 1024,
   /** Above ratioFloor bytes, an entry may not be more than `ratio` times its compressed size. */
   ratio: 200,
-  ratioFloor: 4 * 1024 * 1024,
+  ratioFloor: 1024 * 1024,
 });
 
 const EOCD = 0x06054b50;
 const CENTRAL = 0x02014b50;
 const LOCAL = 0x04034b50;
 const ZIP64_LOCATOR = 0x07064b50;
+const DESCRIPTOR = 0x08074b50;
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -69,6 +72,7 @@ function readDirectory(buf, limits) {
   }
   if (disk !== 0 || buf.readUInt16LE(end + 6) !== 0 || onDisk !== count) return cnm('unsupported-multi-disk', 'the archive spans several disks');
   if (count > limits.entries) return cnm('too-many-entries', `the archive holds more than ${limits.entries} entries`);
+  if (buf.readUInt16LE(end + 20) !== 0) return cnm('unlisted-bytes', 'the archive carries a comment, which is not read');
   if (offset + size !== end) return cnm('broken-archive', 'the central directory is not where the end record says');
   const entries = [];
   const seen = new Set();
@@ -111,12 +115,39 @@ function locate(buf, entry, directoryStart) {
   const start = at + 30 + nameLength + buf.readUInt16LE(at + 28);
   const stop = start + entry.packed;
   if (stop > directoryStart) return cnm('truncated-archive', 'the data of an entry is cut short');
+  if (flags & 0x2041) return cnm('encrypted', 'an entry is encrypted: the file is locked with a password');
+  if ((flags & 8) !== (entry.flags & 8)) return cnm('header-mismatch', 'a local header disagrees with the central directory');
   const described = (flags & 8) === 0
     && (buf.readUInt32LE(at + 14) !== entry.crc || buf.readUInt32LE(at + 18) !== entry.packed || buf.readUInt32LE(at + 22) !== entry.size);
   if (buf.readUInt16LE(at + 8) !== entry.method || described || !buf.subarray(at + 30, at + 30 + nameLength).equals(entry.nameBytes)) {
     return cnm('header-mismatch', 'a local header disagrees with the central directory');
   }
   return ok({ start, stop, from: at });
+}
+
+/** The length of the data descriptor at `at`, with or without its signature, or 0 when it is wrong. */
+function descriptorLength(buf, at, entry, limit) {
+  const matches = (from) => from + 12 <= limit
+    && buf.readUInt32LE(from) === entry.crc && buf.readUInt32LE(from + 4) === entry.packed && buf.readUInt32LE(from + 8) === entry.size;
+  if (at + 4 <= limit && buf.readUInt32LE(at) === DESCRIPTOR && matches(at + 4)) return 16;
+  return matches(at) ? 12 : 0;
+}
+
+/** Each entry starts where the one before it ends, and the last one ends at the directory. */
+function coverage(buf, ordered, directoryStart) {
+  let expected = 0;
+  for (const { entry, span } of ordered) {
+    if (span.from < expected) return cnm('overlapping-entries', 'two entries share the same bytes');
+    if (span.from > expected) return cnm('unlisted-bytes', 'the archive holds bytes that no listed entry accounts for');
+    expected = span.stop;
+    if (entry.flags & 8) {
+      const length = descriptorLength(buf, expected, entry, directoryStart);
+      if (!length) return cnm('header-mismatch', 'a data descriptor disagrees with the central directory');
+      expected += length;
+    }
+  }
+  if (expected !== directoryStart) return cnm('unlisted-bytes', 'the archive holds bytes that no listed entry accounts for');
+  return ok(null);
 }
 
 function inflate(buf, entry, span, max) {
@@ -126,7 +157,9 @@ function inflate(buf, entry, span, max) {
   if (entry.method === 8) {
     try {
       // One byte past the declared size is enough to see that the entry lies about it.
-      bytes = zlib.inflateRawSync(packed, { maxOutputLength: entry.size + 1 });
+      const opened = zlib.inflateRawSync(packed, { maxOutputLength: entry.size + 1, info: true });
+      if (opened.engine.bytesWritten !== packed.length) return cnm('unlisted-bytes', 'bytes follow the end of the compressed data of a part');
+      bytes = opened.buffer;
     } catch (error) {
       return error.code === 'ERR_BUFFER_TOO_LARGE'
         ? cnm('grows-past-limit', 'a part grows beyond its declared size or the limit when opened')
@@ -153,9 +186,11 @@ export function openZip(buf, overrides = {}) {
       spans.set(entry.name, { entry, span: span.value });
     }
     const ordered = [...spans.values()].sort((a, b) => a.span.from - b.span.from);
-    if (ordered.some((e, i) => i > 0 && e.span.from < ordered[i - 1].span.stop)) return cnm('overlapping-entries', 'two entries share the same bytes');
+    const covered = coverage(buf, ordered, directoryStart);
+    if (!covered.ok) return covered;
     let total = 0;
     for (const { entry, span } of ordered) {
+      if (entry.name.endsWith('/') && entry.size > 0) return cnm('unlisted-bytes', 'a folder entry holds data');
       total += entry.size;
       if (total > limits.totalBytes) return cnm('too-large', `the parts together are larger than ${limits.totalBytes} bytes`);
       const opened = inflate(buf, entry, span, limits.entryBytes);

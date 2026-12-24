@@ -7,7 +7,7 @@
  */
 import { ok, guard } from '../parse/result.mjs';
 import { openPackage } from './package.mjs';
-import { commonFindings, placeholderFindings, DEFAULT_PLACEHOLDERS } from './common.mjs';
+import { commonFindings, commonBlocks, placeholderFindings, DEFAULT_PLACEHOLDERS } from './common.mjs';
 import { wordFindings } from './word.mjs';
 import { excelFindings } from './excel.mjs';
 import { powerpointFindings } from './powerpoint.mjs';
@@ -34,6 +34,7 @@ export const CLASSES_OF = Object.freeze({
 });
 export const NOT_LOOKED_AT = Object.freeze([
   'white text on white', 'text inside pictures', 'data inside embedded objects', 'picture metadata', 'anything covered by another shape',
+  'VML drawings', 'custom XML data', 'values cached by charts and pivot tables', 'XML comments, comments and extra fields of ZIP entries',
 ]);
 
 const SPECIFIC = { word: wordFindings, excel: excelFindings, powerpoint: powerpointFindings };
@@ -44,13 +45,14 @@ export function inspectDocument(bytes, { placeholders = DEFAULT_PLACEHOLDERS, al
     if (!pkg.ok) return pkg;
     const specific = SPECIFIC[pkg.value.kind](pkg.value);
     const names = new Set(allowNames.map((n) => n.trim().toLowerCase()));
-    const everything = [...commonFindings(pkg.value), ...specific.findings, ...placeholderFindings(specific.blocks, placeholders)]
+    const everything = [...commonFindings(pkg.value), ...specific.findings, ...placeholderFindings([...specific.blocks, ...commonBlocks(pkg.value)], placeholders)]
       .filter((f) => !(f.class === 'author' && names.has(f.value.toLowerCase())));
     return ok({
       kind: pkg.value.kind,
       findings: everything.filter((f) => !allow.includes(f.class)),
       allowed: everything.filter((f) => allow.includes(f.class)),
-      embedded: pkg.value.names.filter((n) => /\/embeddings\//i.test(n)).length,
+      embedded: pkg.value.embedded,
+      opaque: pkg.value.opaque,
     });
   });
 }

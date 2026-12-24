@@ -103,6 +103,56 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 Questo plugin non registra hook.
 <!-- gen:hooks:end -->
 
+## Template di deployment: cosa dipende dal tuo piano GitHub
+
+I workflow copiati da `scaffold-pipeline` si comportano in modo diverso secondo il piano. Letto il
+2026-12-24 nella documentazione GitHub e verificato con test sui template. **Non sono mai stati
+eseguiti su GitHub.**
+
+- **Deployment in attesa.** I gruppi di deploy e pubblicazione impostano `queue: max`, quindi
+  un'esecuzione più recente non sostituisce quella in attesa. Possono attendere fino a 100
+  esecuzioni per gruppo e quelle in più vengono annullate; l'ordine non è garantito, perciò
+  controlla il digest prima di approvare; una persona può comunque annullare un'esecuzione;
+  un'approvazione si attende al massimo 30 giorni.
+  [Concorrenza](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency),
+  [limiti](https://docs.github.com/en/actions/reference/limits). GitHub non documenta `queue` per
+  Enterprise Server.
+- **Attestazioni.** I repository privati e interni le hanno solo con GitHub Enterprise Cloud
+  ([fonte](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)).
+  In quei repository imposta la variabile `ATTESTATIONS` a `enterprise-cloud` o `unavailable`; se
+  manca, l'esecuzione si ferma. Con `unavailable` la pipeline compila, scansiona e distribuisce, e
+  dichiara la provenienza **NOT PROVEN** (non dimostrata). Chiunque abbia accesso in scrittura può
+  cambiare quella variabile tramite API, vale anche una variabile di organizzazione con lo stesso
+  nome, e git non registra né l'una né l'altra.
+- **Approvazione.** Con i piani Free, Pro e Team i revisori obbligatori esistono solo nei
+  repository pubblici
+  ([fonte](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
+  Se l'ambiente non ne ha, si distribuisce da solo soltanto `staging` (l'elenco
+  `UNATTENDED_ENVIRONMENTS`). Per la produzione una persona apre **Actions**, `deploy`, **Run
+  workflow** e scrive in `confirm-digest` il digest da distribuire. Una chiamata da un altro
+  workflow viene rifiutata, anche se quell'esecuzione l'ha avviata una persona. Non è una seconda
+  revisione.
+- **Un repository pubblico reso privato con il piano Free.** GitHub ignora allora le regole di
+  protezione. Cancellale dall'ambiente: non è stato verificato se l'API le elenchi ancora, e in tal
+  caso il workflow crederebbe che un revisore venga interpellato.
+
+## Una sola build per più ambienti
+
+Il template Node e Angular compila una volta, impacchetta il risultato in `app.tar` e ne registra
+il digest. Il riferimento `runtime-settings.md` di `scaffold-pipeline` mostra il resto:
+
+- Un'applicazione nel browser scarica `/config.json` prima di avviarsi; ogni ambiente serve la
+  propria copia da fuori dell'artefatto. Un server Node legge `process.env` all'avvio ed esce se
+  manca un valore.
+- Mai in un file leggibile dal browser: client secret, chiavi o token che concedono qualcosa,
+  password, stringhe di connessione, chiavi private, nomi di host interni.
+- Dopo che i suoi smoke test sono passati, l'ambiente di accettazione scrive `release.json` con il
+  digest, e un passo del job di produzione rifiuta qualsiasi altra build. Quel passo va aggiunto
+  al tuo job di deploy: il template di deploy non lo include. Dimostra cosa sta eseguendo
+  l'accettazione, non che una persona l'abbia approvato.
+
+Mai eseguito su GitHub.
+
 ## Interazione con gli hook di guardia
 
 `foundry-core` trasforma la scrittura su un percorso protetto in una richiesta di conferma
