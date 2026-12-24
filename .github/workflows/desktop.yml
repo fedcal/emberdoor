@@ -9,9 +9,9 @@ name: Desktop app
 on:
   push:
     branches: [main]
-    paths: ['desktop/**', 'plugins/foundry-core/**', 'brand/kit/app-icons/**', 'site/public/desktop/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/foundry-core/**', 'brand/kit/app-icons/**', 'brand/source/palette.mjs', 'site/public/desktop/**', '.github/workflows/desktop.yml']
   pull_request:
-    paths: ['desktop/**', 'plugins/foundry-core/**', 'brand/kit/app-icons/**', 'site/public/desktop/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/foundry-core/**', 'brand/kit/app-icons/**', 'brand/source/palette.mjs', 'site/public/desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 permissions:

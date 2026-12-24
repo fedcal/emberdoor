@@ -30,6 +30,8 @@ test('no plugin imports from the app, and the app imports from no plugin', () =>
   assert.deepEqual(sources(path.join(APP, 'src')).filter((f) => reaches(f, plugins)), []);
 });
 
+/** The product's colours have one source, outside the app, and one file that reads it. */
+const KIT = { reader: path.join('ui', 'palette.mjs'), source: path.join(ROOT, 'brand', 'source', 'palette.mjs') };
 /** Which folders and packages each layer may use. React Native can replace the screens' platform only while this holds. */
 const LAYERS = {
   core: { folders: ['core'], packages: [] },
@@ -56,6 +58,7 @@ test('each layer uses only what it may: the screens know no DOM, no Electron and
   assert.deepEqual(readdirSync(src).sort(), [...Object.keys(LAYERS), 'data', 'parts'].sort());
   const check = (file, { folders, packages }) => {
     for (const name of imports(file)) {
+      if (path.relative(src, file) === KIT.reader && path.resolve(path.dirname(file), name) === KIT.source) continue;
       const fine = name.startsWith('.') ? folders.includes(path.relative(src, path.resolve(path.dirname(file), name)).split(path.sep)[0]) : packages.some((p) => (p.endsWith(':') ? name.startsWith(p) : name === p));
       assert.ok(fine, `${path.relative(src, file)} may not import ${name}`);
     }
