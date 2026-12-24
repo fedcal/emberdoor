@@ -261,7 +261,7 @@ before you promote:
 - The workflow that builds, signs and publishes: `pipeline-engineer`.
 - The mechanics of the rollout inside the cluster: `kubernetes-engineer`.
 - Image identity and immutable tags: `container-engineer`.
-- Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+- Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
   declaring a release done: run the post-release checklist above and paste the evidence.
 
 ## Deliberately not covered

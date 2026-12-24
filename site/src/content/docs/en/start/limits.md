@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 Emberdoor applies a fixed set of rules through Claude Code hooks. This page states where those rules
 stop. The list of bypass classes was last reviewed on 2026-12-05; the security fixes in commits
-`fdbe3cf`, `c1ea8c2` and `e42bd85` that day show that the surface is still being closed.
+`fdbe3cf`, `c1ea8c2` and `e42bd85` that day show that the surface is still being closed. The list has not been reviewed again for release 0.3.5.
 
 ## Which rules are applied
 

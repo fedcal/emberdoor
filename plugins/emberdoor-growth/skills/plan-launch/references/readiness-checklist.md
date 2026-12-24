@@ -59,7 +59,7 @@ the evidence; it is not a formality, it is the honest confidence level.
 
 ### B3 — the project's own gates pass at HEAD
 
-For this repository, the three checks `CLAUDE.md` declares mandatory before a commit:
+For the Emberdoor repository, the three checks `CLAUDE.md` declares mandatory before a commit:
 
 ```bash
 (cd "$tmp" && node scripts/validate-assets.mjs)

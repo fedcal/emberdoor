@@ -225,7 +225,7 @@ happen — put them in the definition of done for those changes:
 - any security incident, whether or not it was in the model
 
 Persist durable conclusions as `fact.v1` entries of type `risk` via the `memory_write` MCP
-tool — never by writing memory files by hand (AUTHORING §3).
+tool — never by writing memory files by hand ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §3).
 
 ## What this skill deliberately does not cover
 

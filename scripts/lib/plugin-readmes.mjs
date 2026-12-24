@@ -191,9 +191,10 @@ export async function renderReadme(root, plugin, spec, purposes, examples) {
   out.push('## Hooks', '', region('hooks', renderHooks(loadHooks(root, plugin), purposes, plugin)), '');
   out.push('## Configuration', '', region('config', await renderConfig(root, plugin, spec)), '');
   out.push('## Limits', '', bullets(spec.limits), '');
-  out.push('## Documentation', '', `- [${plugin} on the documentation site](${SITE}/plugins/${short}/): when to install it, per-agent guidance, worked examples.`, `- [Installation](${SITE}/start/installation/): prerequisites and profiles.`, '- [Repository root](../../README.md): the other plugins and the project overview.', '');
-  out.push('## Status and support', '', `Maturity: ${status}. Licence: ${manifest.license} (see [LICENSE](../../LICENSE)). Report a vulnerability as described in [SECURITY.md](../../SECURITY.md). Questions and bugs go to [GitHub issues](${REPO_URL}/issues); there is no support contract.`, '');
-  return out.join('\n');
+  out.push('## Documentation', '', `- [${plugin} on the documentation site](${SITE}/plugins/${short}/): when to install it, per-agent guidance, worked examples.`, `- [Installation](${SITE}/start/installation/): prerequisites and profiles.`, `- [Repository root](${REPO_URL}#readme): the other plugins and the project overview.`, '');
+  out.push('## Status and support', '', `Maturity: ${status}. Licence: ${manifest.license} (see [LICENSE](LICENSE)). Report a vulnerability as described in [SECURITY.md](${REPO_URL}/blob/main/SECURITY.md). Questions and bugs go to [GitHub issues](${REPO_URL}/issues); there is no support contract.`, '');
+  // The site's own pages use addresses without a host; in an installed plugin those are dead.
+  return out.join('\n').replace(/\]\(\/(?=(?:en|it)\/)/g, `](${new URL(SITE).origin}/`);
 }
 
 /** Map of plugin name to README text for every plugin in the marketplace. */

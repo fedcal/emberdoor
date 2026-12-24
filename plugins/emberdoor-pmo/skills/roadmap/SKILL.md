@@ -58,7 +58,7 @@ capacity are missing, stop and ask. A roadmap on two unknowns is theatre.
 
 If the input is still strategy rather than a set of needs, delegate first:
 
-> To turn the strategic intent into candidate outcomes, apply Emberdoor's design discipline (AUTHORING.md section 7): elicit
+> To turn the strategic intent into candidate outcomes, apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7): elicit
 > intent, list options and get approval before building. Work the prompts in
 > `references/outcome-framing.md`, then return here.
 

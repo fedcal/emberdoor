@@ -1029,7 +1029,7 @@ const ANNOTATIONS = new Set([
  * Ignoring an unimplemented keyword *is* silently passing something invalid: `oneOf`,
  * `allOf`, `not`, `uniqueItems` and friends returned no errors on data that violates them,
  * so the first contract to reach for one would validate everything, forever, while the
- * PostToolUse gate reported success. AUTHORING.md requires each breaking change to ship as
+ * PostToolUse gate reported success. A breaking change to a contract ships as
  * a new `*.vN+1` file, so that day is a matter of time. Failing here instead makes the
  * mistake unmissable the first time the author exercises the contract.
  */

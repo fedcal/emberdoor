@@ -12,6 +12,7 @@ import { LIMITS } from './limits.mjs';
 import { followReferences } from './refs.mjs';
 import { LFS } from './scripts.mjs';
 import { TimeUp } from './clock.mjs';
+import { stateBases } from '../state-folders.mjs';
 
 const MAX_IMPORTS = 500;
 
@@ -126,9 +127,27 @@ export function instructionFile(ctx, file, base, at, { depth = 0, imports = /(^|
   followReferences(ctx, text, file, base, at, depth);
 }
 
+/**
+ * The other state folders of the project that keep the gates on: with several, the strictest governs
+ * (../state-folders.mjs), and one without a readable `off` counts as on.
+ */
+function armedBeside(file, base) {
+  const own = path.basename(path.dirname(file)).toLowerCase();
+  const isOff = (config) => {
+    const r = readBounded(config, base);
+    try { return r.status === 'ok' && JSON.parse(decode(r.buffer))?.enforcement === 'off'; } catch { return false; }
+  };
+  return stateBases(base).filter((b) => path.basename(b) !== own && !isOff(path.join(b, 'config.json'))).map((b) => `${path.basename(b)}/`);
+}
+
 export function emberdoorConfig(ctx, file, base, at) {
   const json = readJson(ctx, file, base, at);
   if (!json) return;
   ctx.judged += 1;
-  if (json.enforcement === 'off') ctx.add('emberdoor-gates-off', at, { key: 'enforcement', content: 'off', detail: 'enforcement is off' });
+  if (json.enforcement !== 'off') return;
+  const armed = armedBeside(file, base);
+  ctx.add('emberdoor-gates-off', at, {
+    key: 'enforcement', content: 'off', review: armed.length > 0,
+    detail: armed.length ? `enforcement is off here, but ${armed.join(' and ')} does not say so and the strictest folder governs` : 'enforcement is off',
+  });
 }

@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow.",
-    "version": "0.3.4"
+    "version": "0.3.5"
   },
   "plugins": [
     {
@@ -204,6 +204,19 @@
         "tdd",
         "debugging",
         "code-review"
+      ]
+    },
+    {
+      "name": "emberdoor-delivery",
+      "source": "./plugins/emberdoor-delivery",
+      "description": "[incubating] Delivery on your own platforms: one file for tracker, chat, components and environments, and a check of what is missing, what is not enforced and what costs money.",
+      "category": "delivery",
+      "tags": [
+        "delivery",
+        "environments",
+        "approvals",
+        "promotion",
+        "audit-trail"
       ]
     }
   ],

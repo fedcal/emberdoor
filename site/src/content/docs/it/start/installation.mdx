@@ -68,6 +68,8 @@ il kernel.
 /plugin install emberdoor-growth@emberdoor      # posizionamento, lancio, pubblico, finanziatori, reputazione, collaboratori
 /plugin install emberdoor-oss@emberdoor         # governance, processo RFC, triage, versionamento semantico, advisory
 /plugin install emberdoor-business@emberdoor    # governance per un'azienda gestita come flotta di agenti: registro delle azioni, revisione delle decisioni, evidenza graduata
+/plugin install emberdoor-workflow@emberdoor    # definizione, pianificazione, test-first, debug, revisione, chiusura del branch (in incubazione)
+/plugin install emberdoor-delivery@emberdoor    # in incubazione: controlla la consegna che le tue piattaforme eseguono
 ```
 
 Installare un verticale non basta: ognuno è distribuito con `defaultEnabled: false`, quindi nessuno
@@ -79,7 +81,7 @@ ogni verticale installato:
 ```
 
 Le descrizioni di agenti e skill di ogni plugin installato restano residenti perché Claude possa
-instradare le richieste. Quattordici plugin sono un costo fisso modesto ma reale: una volta capito che
+instradare le richieste. Quindici plugin sono un costo fisso modesto ma reale: una volta capito che
 cosa usi davvero, installa in modo stretto.
 
 ## Oppure applicare un profilo
@@ -87,19 +89,37 @@ cosa usi davvero, installa in modo stretto.
 Un profilo sceglie insieme l'insieme di plugin, le regole di permesso e il livello di enforcement.
 Ce ne sono cinque, descritti in [Profili](/it/start/profiles/).
 
+Eseguilo dalla radice del repository, dalla copia del marketplace che Claude Code conserva. La copia
+dentro un plugin installato non ha la cartella `profiles/` e risponde `No profiles directory found`.
+Se hai aggiunto il marketplace quando il progetto si chiamava Foundry, la cartella è
+`marketplaces/foundry/`. Il comando scrive comunque nomi `@emberdoor`, che non corrispondono ai tuoi
+plugin `@foundry` installati (provato il 2026-12-24). Installa e abilita con `@foundry` ogni plugin che
+elenca.
+
 ```bash
-emberdoor profile angular-spring-enterprise
+node ~/.claude/plugins/marketplaces/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile angular-spring-enterprise
 ```
 
 Output:
 
 ```
 Applied profile "angular-spring-enterprise".
-  plugins: emberdoor-core, emberdoor-dev, emberdoor-quality, emberdoor-ops, emberdoor-pmo, emberdoor-legal
+  plugins:  emberdoor-core, emberdoor-dev, emberdoor-quality, emberdoor-ops, emberdoor-pmo, emberdoor-legal
   settings: .claude/settings.json
-
-Restart Claude Code, or run /reload-plugins, for the change to take effect.
+  + ask: Bash(git push:*)
+  + ask: Bash(docker push:*)
+  + ask: Bash(kubectl apply:*)
+  + ask: Bash(terraform apply:*)
+  + deny: Read(./.env)
+  + deny: Read(./.env.*)
+  + deny: Read(**/secrets/**)
+  + deny: Read(**/*.pem)
+  + deny: Read(**/*.p12)
+  config:   .emberdoor/config.json (enforcement: gate)
 ```
+
+Le prime righe dell'output, misurate il 2026-12-24. Il resto elenca ciò che il comando non ha
+applicato, da aggiungere tu, e chiude chiedendo di riavviare.
 
 Il comando scrive `.claude/settings.json` e `.emberdoor/config.json`. **Non** scarica né installa
 nulla: registra quali plugin vanno abilitati e aggiunge il marketplace `emberdoor` a
@@ -155,6 +175,8 @@ scrive `emberdoor <comando>` per leggibilità.
 
 ## Aggiornare i plugin installati
 
+Se hai aggiunto il marketplace quando il progetto si chiamava Foundry, scrivi `foundry` dove questi comandi dicono `emberdoor` dopo `@` o dopo `marketplace update` ([perché](/it/start/upgrade/)).
+
 Quando un plugin ha un aggiornamento disponibile, riscarica e applicalo in questo ordine:
 
 <Steps>
@@ -197,7 +219,7 @@ Quando un plugin ha un aggiornamento disponibile, riscarica e applicalo in quest
 
 ## Verificare con `emberdoor doctor`
 
-Eseguilo dalla radice del progetto, dopo `emberdoor init`. Stampa una riga per controllo (19 nella cattura qui sotto; il numero dipende da scala, server MCP e plugin installati) ed esce con `1` se un controllo fallisce, `2` se nessuno fallisce ma uno non è misurabile, `0` altrimenti.
+Eseguilo dalla radice del progetto, dopo `emberdoor init`. Stampa una riga per controllo (24 nella cattura qui sotto; il numero dipende da scala, server MCP e plugin installati) ed esce con `1` se un controllo fallisce, `2` se nessuno fallisce ma uno non è misurabile, `0` altrimenti.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" doctor
@@ -211,16 +233,21 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" doctor
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
   ok   enforcement level is valid ("gate")
+  ok   Claude Code 2.1.358 (read from AI_AGENT, which Claude Code sets for the hooks and tools it starts)
+  ok   protection active: a gate that outlasts its timeout or cannot start denies the call (`onFailure: "block"`) — Claude Code 2.1.295 or later
+  ok   protection active: shell commands that a skill injects while it loads are checked by guard-bash (`PreSkillShellCommand`) — Claude Code 2.1.332 or later
+  ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
  note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
+  ok   nothing under .emberdoor is a link Emberdoor would have to write through
   ok   0 active facts (0 expired or superseded)
-  ok   index within budget (~49/4000 tokens)
+  ok   index within budget (~51/4000 tokens)
   ok   no duplicate fact titles
   ok   every decision and risk records its reasoning
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (emberdoor-core: 37 files, 17 entries)
+  ok   hook integrity: match (emberdoor-core: 62 files, 18 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -241,7 +268,7 @@ fatti attivi e fatti scaduti o superati.
 
 | Che cosa vedi | Causa | Rimedio |
 |---|---|---|
-| `/plugin install` non risolve `emberdoor-core@emberdoor` | Il marketplace non è stato aggiunto, o è stato aggiunto con un altro nome | Riesegui `/plugin marketplace add fedcal/emberdoor` |
+| `/plugin install` non risolve `emberdoor-core@emberdoor` | Il marketplace non è mai stato aggiunto, oppure è stato aggiunto quando il progetto si chiamava Foundry e si chiama ancora `foundry` | Nel secondo caso scrivi `@foundry` ([perché](/it/start/upgrade/)); altrimenti esegui `/plugin marketplace add fedcal/emberdoor` |
 | Gli hook non scattano mai, `/mcp` non elenca `emberdoor` | La sessione è iniziata prima dell'installazione del plugin | Riavvia Claude Code oppure esegui `/reload-plugins` |
 | `emberdoor: command not found` | Non esiste un comando `emberdoor` nudo: Claude Code aggiunge la directory `bin/`, non un alias | Chiama `node <radice-plugin>/bin/emberdoor.mjs`, oppure crea un alias |
 | ` FAIL  project state directory exists` | Il progetto non è mai stato inizializzato | Esegui `emberdoor init` |

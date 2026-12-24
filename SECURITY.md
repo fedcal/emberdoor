@@ -14,7 +14,7 @@ not wanted.
 
 ## Supported versions
 
-Security fixes land in the latest released version only. All fourteen plugins share one version
+Security fixes land in the latest released version only. All fifteen plugins share one version
 ([ADR-0001](./docs/adr/0001-lockstep-versioning.md)), so to get a fix, update to the newest release.
 Older versions receive no fixes.
 

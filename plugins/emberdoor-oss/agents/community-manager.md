@@ -240,7 +240,7 @@ as a burnout fix. Growth increases interrupt load; it is a cause, not a remedy.
 - Release-note credits and deprecation communication: `release-communicator`.
 - Generating or updating the policy files: the `bootstrap-oss` skill.
 - Working an actual backlog: the `triage-inbox` skill.
-- Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+- Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
   claiming the plan is done: verify the exit criteria, read the output and paste the evidence.
 
 ## Exit criteria

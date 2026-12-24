@@ -35,7 +35,7 @@ metrics to traces, retention and cost, alert quality and runbook linkage.
 | Incident command and postmortems | `sre-planner`, `postmortem` skill |
 | Choosing a vendor backend or negotiating its price | ops/economics verticals |
 | Security audit logging as a compliance control | security/legal verticals (you provide the transport, not the control) |
-| Root-causing a failing test | Emberdoor's debugging discipline (AUTHORING.md section 7) |
+| Root-causing a failing test | Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) |
 
 Also out of scope: building dashboards nobody has named an owner for, and instrumenting
 "everything" — untargeted instrumentation is how cardinality bills happen.

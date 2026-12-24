@@ -27,6 +27,13 @@ major version. An unknown provider value becomes `unmapped`, with the native val
 
 ## tenant.v1
 
+> **What was built, 2026-12-24.** The schemas in `plugins/emberdoor-core/schemas/` are the authority. They differ from the example
+> below, after a review that tried the file on real projects: `approvers` is inside each environment; `chat` is a list; `artifact` is
+> `{ kind, name }`; every `results` is a list of `{ format, glob }`; an environment may have `label` and `components`; `notUsed` says which roles
+> the project does without; `ci` names a pipeline that is not the code platform's; `forge.site` and a path in `tracker.site` allow the company's own
+> servers; `format`, `approval` and `rollback.strategy` take any name, and the check knows the values; `extra` is free space.
+> What a person states about a deleted run will have a file of its own.
+
 `.emberdoor/delivery.json`, tracked by git, read by the engine from the default branch only.
 
 ```json
@@ -73,7 +80,7 @@ major version. An unknown provider value becomes `unmapped`, with the native val
 | `chat` | what the user connected with the vendor's app. Emberdoor holds no chat credential and calls no chat; the check prints the subscription to use |
 | `components` | at least one. `stack` is an id of `data/stacks.json` (M94), or `custom` with its own `verify` command |
 | `endToEnd` | a command as a list of arguments, or `{ "skip": true, "reason": "…" }` |
-| `approvers` | who is expected to approve. It enforces nothing: the check compares it with the platform's reviewers and reports a difference |
+| `approvers` | who is expected to approve. Where it lists somebody, an approval that was only stated counts only from one of them. The platform stops a merge or a deployment, this file does not: the check compares it with the platform's reviewers and reports a difference |
 | `limits` | `modelUsdPerRun` is passed to Claude Code. With no value, a headless paid run does not start. CI limits are set on the platform |
 | `tasks.overlap` | `warn` or `refuse`. M101's default for agents working in parallel is `refuse`; between people it is `warn`, because the source-tree rule already protects the merge |
 

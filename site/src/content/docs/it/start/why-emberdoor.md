@@ -44,7 +44,7 @@ Misurato:
 
 - I conteggi di asset e le date di revisione di questo sito. `node scripts/validate-assets.mjs`
   fallisce quando una cifra diverge.
-- Il meccanismo. La suite di test del repository contava 4912 test superati e 0 falliti il
+- Il meccanismo. La suite di test del repository contava 6136 test superati e 0 falliti il
   2026-12-24 (`node --test 'plugins/*/test/*.test.mjs'`, macOS). Dice che i gate fanno ciò per cui
   sono scritti. Non dice se aiutano.
 - La CI gira su Linux, Windows e macOS (`.github/workflows/validate.yml`).
@@ -55,7 +55,6 @@ Non misurato, al 2026-12-05:
   valutazione dei risultati è progettata e non è stata eseguita. È l'argomento più forte contro
   Emberdoor.
 - L'adozione. Nessun utente esterno è stato misurato.
-- I «dieci minuti» del quickstart su una macchina pulita per ciascun sistema operativo.
 
 ## Punti deboli
 

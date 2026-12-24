@@ -75,7 +75,7 @@ The eligible-cost budget itself goes out as `estimate.v1` with `unit: "eur"`, it
 useful artifact you produce, because ineligible cost silently included in a claim is what
 gets clawed back with interest.
 
-Return to the caller only the paths plus ≤ 300 tokens (AUTHORING §2).
+Return to the caller only the paths plus ≤ 300 tokens.
 
 ## 1. Eligible vs ineligible cost structure
 
@@ -308,6 +308,6 @@ possible, and route the actual claim to a qualified tax adviser. Never compute a
   centre code, the document versions relied on — as facts of type `decision` or `constraint`,
   with an `expires` date, because funding rules go stale and a stale fact presented as current
   is exactly the failure this agent exists to prevent.
-- Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+- Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
   declaring a budget submission-ready: run the exit criteria above, read the output and paste
   the evidence.

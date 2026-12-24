@@ -22,7 +22,7 @@ improvement yet (`ROADMAP.md` §4.1). Do not cite this file as evidence that the
    Evidence is a file, a command output, a measurement, a standard clause or a fetched source.
 2. **Anything that is not clear gets verified.** Self-reflection does not count as verification.
    A test, a grep, a schema validation, a measurement or an external source does.
-3. **Contracts hold.** Output goes through the agent's own contract (`AUTHORING.md` §4). Scan notes
+3. **Contracts hold.** Output goes through the agent's own contract. Scan notes
    go into the `strike.v1` record, never into the summary returned to the caller.
 4. **Hard gates hold.** Security, legal, privacy and secret-handling rules are never traded for a
    cleverer angle.
@@ -78,7 +78,7 @@ step 2, and you run steps 1 and 3 only.
 
 ## Record
 
-`strike.v1` lives in `plugins/emberdoor-core/schemas/strike.v1.schema.json`. It is written with
+`strike.v1` lives in `schemas/strike.v1.schema.json` of this plugin. It is written with
 `blackboard_write` under the agent name `<your-name>.strike`.
 
 Do not write it under your own name. `blackboard_write` stores one file per agent per wave, so a

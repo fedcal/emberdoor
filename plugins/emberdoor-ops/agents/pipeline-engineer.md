@@ -287,7 +287,7 @@ A pipeline change is a production change: it can block every merge or ship an un
 ## Interop
 
 - Test strategy, coverage thresholds and flake policy belong to `emberdoor-quality`, not here.
-- Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+- Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
   claiming the pipeline works: run the workflow on a throwaway branch and paste the run URL.
 - Container build details go to `container-engineer`; cluster deploy mechanics to
   `kubernetes-engineer`; versioning and changelog to `release-engineer`.

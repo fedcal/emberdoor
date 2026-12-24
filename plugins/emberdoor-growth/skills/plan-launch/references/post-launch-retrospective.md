@@ -138,7 +138,7 @@ produced a feeling, not a finding.
   reachable that way: B and D both require arrival counts.
 - **Fewer than 30 arrivals** (or below the minimum fixed in the plan) → verdict `inconclusive by
   construction`, plus the change to the next attempt. This is a legitimate and complete output.
-- **Working method** → apply Emberdoor's debugging discipline (AUTHORING.md section 7) to work the diagnoses one
+- **Working method** → apply Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to work the diagnoses one
   hypothesis at a time, each falsified against a count before moving on. Record the falsified
   hypotheses in the plan; the record of what was ruled out is what makes the next retrospective
   faster.

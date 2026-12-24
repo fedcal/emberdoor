@@ -6,6 +6,14 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { envNames } from '../lib/names.mjs';
+
+/** The environment of a person's shell with `home` as home, and no project named under any of our names. */
+export function shellEnv(home) {
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  for (const name of ['CLAUDE_PROJECT_DIR', ...envNames('PROJECT_DIR')]) delete env[name];
+  return env;
+}
 
 const roots = [];
 const modes = new Map();

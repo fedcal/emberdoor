@@ -1,0 +1,128 @@
+{
+  "_comment": "What each vendor's plan offers, as the vendor's own documentation said on the date beside each fact. A plan can change after that date, so the check prints source and date, and reads the platform's rule itself whenever the platform allows it. Never add a fact from memory: open the page, write the date. test/plans.test.mjs fails on a fact without a source or a date.",
+  "facts": [
+    {
+      "id": "github-required-reviewers",
+      "provider": "github",
+      "capability": "approval",
+      "statement": "Required reviewers on an environment are offered for public repositories on every current plan. On Free, Pro and Team they do not exist for private or internal repositories, which need GitHub Enterprise.",
+      "source": "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments",
+      "readOn": "2026-12-24",
+      "offeredBy": "GitHub Enterprise",
+      "appliesTo": "private"
+    },
+    {
+      "id": "github-environments",
+      "provider": "github",
+      "capability": "environment",
+      "statement": "Environments, their secrets and their branch rules exist for public repositories on every current plan. A private or internal repository needs Pro, Team or Enterprise.",
+      "source": "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments",
+      "readOn": "2026-12-24",
+      "offeredBy": "GitHub Pro, Team or Enterprise",
+      "appliesTo": "private"
+    },
+    {
+      "id": "github-self-review",
+      "provider": "github",
+      "capability": "approval",
+      "statement": "Self-review can be blocked for an environment, and administrators can bypass the protection rules unless the environment forbids it.",
+      "source": "https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments",
+      "readOn": "2026-12-24"
+    },
+    {
+      "id": "github-approval-limit",
+      "provider": "github",
+      "capability": "approval",
+      "statement": "A job waits for an environment approval for up to 30 days; a whole run ends after 35 days.",
+      "source": "https://docs.github.com/en/actions/reference/limits",
+      "readOn": "2026-12-24"
+    },
+    {
+      "id": "github-queue",
+      "provider": "github",
+      "capability": "ci",
+      "statement": "In a concurrency group only one run waits by default, and a newer one cancels and replaces it. With `queue: max` up to 100 wait. The order is not guaranteed.",
+      "source": "https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency",
+      "readOn": "2026-12-24"
+    },
+    {
+      "id": "github-attestations",
+      "provider": "github",
+      "capability": "provenance",
+      "statement": "Artifact attestations are offered for public repositories on every current plan. Private and internal repositories need GitHub Enterprise Cloud.",
+      "source": "https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations",
+      "readOn": "2026-12-24",
+      "offeredBy": "GitHub Enterprise Cloud",
+      "appliesTo": "private"
+    },
+    {
+      "id": "github-rulesets",
+      "provider": "github",
+      "capability": "record",
+      "statement": "Rulesets, which can forbid forced pushes to the record's branch, exist for public repositories on Free and for private ones on Pro, Team and Enterprise Cloud.",
+      "source": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+      "readOn": "2026-12-24",
+      "offeredBy": "GitHub Pro, Team or Enterprise Cloud",
+      "appliesTo": "private"
+    },
+    {
+      "id": "github-ci-price",
+      "provider": "github",
+      "capability": "ci",
+      "statement": "Standard hosted runners are free for public repositories. For private ones the minutes above the plan's included amount are paid; a standard Linux runner is listed at 0.006 USD a minute.",
+      "source": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+      "readOn": "2026-12-24"
+    },
+    {
+      "id": "github-ci-budget",
+      "provider": "github",
+      "capability": "ci-budget",
+      "statement": "A budget on Actions can be set to stop usage when the amount is reached.",
+      "source": "https://docs.github.com/en/billing/concepts/budgets-and-alerts",
+      "readOn": "2026-12-24"
+    },
+    {
+      "id": "gitlab-deployment-approvals",
+      "provider": "gitlab",
+      "capability": "approval",
+      "statement": "Deployment approvals are offered on GitLab Premium and Ultimate.",
+      "source": "https://docs.gitlab.com/ci/environments/deployment_approvals/",
+      "readOn": "2026-12-24",
+      "offeredBy": "GitLab Premium or Ultimate"
+    },
+    {
+      "id": "gitlab-protected-environments",
+      "provider": "gitlab",
+      "capability": "environment",
+      "statement": "Protected environments are offered on GitLab Premium and Ultimate.",
+      "source": "https://docs.gitlab.com/ci/environments/protected_environments/",
+      "readOn": "2026-12-24",
+      "offeredBy": "GitLab Premium or Ultimate"
+    },
+    {
+      "id": "azure-approvals",
+      "provider": "azure-devops",
+      "capability": "approval",
+      "statement": "Approvals and checks belong to the environment, outside the pipeline file, and can stop approvers from approving their own runs.",
+      "source": "https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals",
+      "readOn": "2026-12-24"
+    },
+    {
+      "id": "jira-approvals",
+      "provider": "jira",
+      "capability": "acceptance-in-tracker",
+      "statement": "Approval steps in a Jira workflow are listed under the Premium plan.",
+      "source": "https://www.atlassian.com/software/jira/pricing",
+      "readOn": "2026-12-24",
+      "offeredBy": "Jira Premium"
+    },
+    {
+      "id": "claude-code-budget",
+      "provider": "claude-code",
+      "capability": "model-budget",
+      "statement": "`--max-budget-usd` stops a print-mode run when the estimated spend reaches the amount. The estimate can differ from the bill, and the spend can pass the cap.",
+      "source": "https://code.claude.com/docs/en/cli-reference",
+      "readOn": "2026-12-24"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ const readmes = await renderAll(REPO);
 
 describe('committed READMEs', () => {
   test('every marketplace plugin has a committed README identical to the generator output', () => {
-    assert.equal(readmes.size, 14);
+    assert.equal(readmes.size, 15);
     for (const [plugin, text] of readmes) {
       const file = path.join(REPO, 'plugins', plugin, 'README.md');
       assert.ok(fs.existsSync(file), `${plugin} has no README.md`);

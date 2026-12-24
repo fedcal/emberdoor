@@ -2,7 +2,7 @@
 title: Publish an Emberdoor release to GitHub and Pages
 trigger: publish, release, pubblicare, deploy docs, ship emberdoor, tag a version, next release, cut a release, deploy runbook, bump version
 owner: maintainer
-lastVerified: 2026-12-08
+lastVerified: 2026-12-24
 risk: high
 ---
 
@@ -10,8 +10,9 @@ risk: high
 
 The routine release of `fedcal/emberdoor`, top to bottom: version number, release branch, lockstep
 bump, local gates, pull request, merge, tag, `Release` workflow, roadmap sync, board, local update.
-Executed on 2026-12-08 for 0.3.0 (which followed 0.2.10 on the same day); the routine path below is
-that run. Anything not seen running that day is marked **unverified** where it appears.
+The path below was first executed on 2026-12-08 for 0.3.0 and followed again on 2026-12-24 for 0.3.5
+(tag, `Release` workflow, roadmap sync, board). Anything never seen running is marked **unverified**
+or **not run** where it appears.
 
 The first publication (git init, repository creation, enabling Pages) happens once and lives in the
 separate runbook `first-publication`. Do not use it for a release.
@@ -69,6 +70,17 @@ Each must be independently confirmed before step 1.
 4. `claude --version` is not newer than the pin in `.github/workflows/validate.yml` unless the tree
    uses something newer and you move the pin in the same release (trap 12).
 
+## Rules that hold at every step
+
+- **Where the three checks run.** On a work branch, run only the tests you touched. Before anything
+  merges into `main`, all three checks must pass: `validate-assets`, all the tests, the site build.
+- **Read exit codes, not messages.** `git merge` and `git merge-tree` print in the user's language (on
+  an Italian system the word is `CONFLITTO`), so searching for `CONFLICT` finds nothing and looks clean.
+  `git merge-tree --write-tree <ref-a> <ref-b>` exits `0` when clean and `1` on a conflict.
+- **Job logs through the API.** `gh api repos/fedcal/emberdoor/actions/jobs/<job id>/logs` exits `1`
+  with "the response contains terminal escape sequences". Add `--allow-escape-sequences` and send the
+  output to a file.
+
 ## GitHub protections (in force since 2026-12-24)
 
 Read them again with `gh api repos/fedcal/emberdoor/rulesets` and
@@ -102,7 +114,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 **Gate 1.** Write `VERSION` down before the bump commit. Renumbering a merged release costs a second
 pull request (trap 5).
 
-At a minor bump (patch 0) the 12 verticals' `emberdoor-core` range is rewritten in the bump commit
+At a minor bump (patch 0) the 13 verticals' `emberdoor-core` range is rewritten in the bump commit
 (`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
@@ -113,8 +125,20 @@ git -C "$MAIN" worktree add -b "release/$VERSION" "$REL" origin/main
 git -C "$REL" merge --no-ff <work-branch>      # once per work branch; <work-branch> is a real branch name
 ```
 
-Expected: the worktree exists on branch `release/X.Y.Z` at `origin/main`, and each merge ends clean
-or with conflicts you resolve. Conflicting `## [Unreleased]` sections of `CHANGELOG.md` are merged by
+Expected: the worktree exists on branch `release/X.Y.Z` at `origin/main`, and each merge ends with
+exit `0`, or with exit `1` and conflicts you resolve. **Commit the merge first, then run the
+generators, then amend**: the generators read dates from git history, so they need the merge commit.
+The block below is **unverified** as a sequence: the order is the rule, these exact commands were not
+run together.
+
+```bash
+git -C "$REL" commit --no-edit                                 # only after resolving conflicts
+(cd "$REL/site" && npm ci && npm run gen)
+git -C "$REL" status --short                                   # STOP if anything but generated files is listed
+git -C "$REL" add -A && git -C "$REL" commit --amend --no-edit
+(cd "$REL/site" && npm run gen:check)                          # expect exit 0; it runs in site/
+```
+ Conflicting `## [Unreleased]` sections of `CHANGELOG.md` are merged by
 heading: keep one `## [Unreleased]` and every bullet that is new (trap 9). A worktree keeps the main
 checkout free for the later fast-forward.
 
@@ -123,12 +147,12 @@ If a sub-agent produced part of the work with `isolation: worktree`, it may have
 
 ### 3. Lockstep bump, in `$REL`
 
-All thirteen plugins and the marketplace move to `VERSION` in one commit.
+All fourteen plugins and the marketplace move to `VERSION` in one commit.
 
-1. `version` in each of the 13 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
+1. `version` in each of the 14 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
    lists them (skip the `emberdoor-core` dependency lines, which hold a range).
-2. **Only at a minor bump:** rewrite the 12 `"version": "^X.Y.0"` ranges in the verticals'
+2. **Only at a minor bump:** rewrite the 13 `"version": "^X.Y.0"` ranges in the verticals'
    `plugin.json`, and the places that print the range: `AUTHORING.md` (the manifest example),
    `site/src/content/docs/{en,it}/concepts/architecture.mdx`, `reference/authoring.md`,
    `reference/compatibility.md`, `start/updating.md`, `project/faq.md`, `project/releasing.md`, and the
@@ -182,7 +206,7 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "13 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "14 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
 - Site: `npm run gen` runs 26 generators; `gen:check` ends clean; the build ends with "Complete!". The
   build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
@@ -190,6 +214,31 @@ Expected, in order:
 Generators read review dates from git history, and the bump edits generator inputs such as
 `marketplace.json`. So after the `chore(release)` commit, run `npm run gen` in `site/` again, commit
 the drift, and repeat until `npm run gen:check` is clean **on a clean tree** (trap 10).
+
+**Two runs that reproduce what CI sees and a development machine hides.** Run each once before the
+push.
+
+The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner has none):
+
+```bash
+BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"
+(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin" sh -c \
+  "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test 'plugins/*/test/*.test.mjs'" </dev/null)
+```
+
+Expected: exit 0, `fail 0`. Exit 2 means `claude` is still reachable and nothing was measured. A test
+that fails only here depends on your machine: fix the test or the code. (This wrapper was tried on
+2026-12-24 with one test file, `release-tags.test.mjs`, 19 of 19; not yet with the whole suite.)
+
+Coverage, exactly as the Linux job of `.github/workflows/validate.yml` runs it (copy the floors from
+that file if they differ):
+
+```bash
+(cd "$REL" && node --test --experimental-test-coverage --test-coverage-lines=96 \
+  --test-coverage-branches=82 --test-coverage-functions=94 'plugins/*/test/*.test.mjs' </dev/null)
+```
+
+Expected: exit 0. Under 96% of lines it fails even with `fail 0` (trap 33).
 
 Credential scan, **carried over, not exercised on 0.3.0**: run the exact command of the `secrets` job
 in `.github/workflows/validate.yml` against the tree, with no pipe in front of the exit code (trap 13).
@@ -231,6 +280,9 @@ The second command is the one that counts: read it. At 0.3.0 the green state was
 gh pr merge "$PR" --repo "$REPO" --merge
 ```
 
+One merge into `main` at a time: `validate.yml` cancels the run in progress when another commit lands
+on the same branch, and the tag needs a finished, green run.
+
 Merge commit, never squash and never rebase: the tag must sit on the commit CI built. (The `gh` hint
 about `gh event listen` that follows is noise.)
 
@@ -249,8 +301,10 @@ Use the **full** SHA: a short one makes `gh run list --commit` return an empty l
 `success`. `Documentation` should also be `success`.
 
 **Gate 4.** Do not tag until `Validate` is `success` on this exact commit. If a macOS leg was
-cancelled, trap 3; the aggregate check then reads "an upstream job ended as 'abandoned'". Re-run it
-and wait again.
+cancelled, trap 3; the aggregate check then fails too. Re-run it and wait again. If it is red for a
+real reason, fix it through a new pull request and tag the **new** merge commit, the one with the green
+run (0.3.5 was tagged on `8f2d671f`, the merge of the fix in #378, not on the merge of the release
+pull request #376).
 
 `Roadmap sync` may be red or refusing at this point: it is handled in step 11 and does not block the tag.
 
@@ -293,18 +347,18 @@ Expected: four jobs, all `success`:
 | Job name | What it did |
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
-| Per-plugin tags | the thirteen annotated `<plugin>--vX.Y.Z` tags on the same commit |
+| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the fourteen plugins on the same commit |
 | GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
 
 ```bash
-git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 13
+git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 14
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
 ```
 
-At 0.3.0: 13 `<plugin>--v0.3.0` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.0`. Re-running is
+At 0.3.5: 14 `<plugin>--v0.3.5` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.5`. Re-running is
 idempotent: `gh workflow run release.yml --repo "$REPO" -f version="$TAG"`. A red `smoke-install` cannot
 be fixed by moving the tag: publish the next patch (Rollback).
 
@@ -375,13 +429,20 @@ claude plugin marketplace update emberdoor
 claude plugin update <plugin>@emberdoor          # once per installed plugin, e.g. emberdoor-core@emberdoor
 ```
 
+**Do this only when no agent or session is using the plugins.** A marketplace added from a folder is
+read live: moving that checkout to a new version (here the fast-forward) removes the hooks that running
+sessions are using. Wait until no agent is running, update, then restart Claude Code. On a machine
+that added the marketplace before the rename to Emberdoor, it is still registered under the earlier
+name: `claude plugin marketplace list` shows it. Use that name in these commands (`site/src/content/docs/en/start/updating.md`). This step was **not run**
+for 0.3.5 on the day of the release, for this reason.
+
 Expected: the fast-forward succeeds; the update prints the new version for each plugin (12 went
 0.2.10 to 0.3.0 on 2026-12-08). A plugin reported as "not installed" is not an error. Restart Claude
 Code to apply it.
 
 Trap (issue #255, cause found on 0.3.2): when the marketplace source is this checkout (a `directory`
 source), Claude Code resolves the verticals' `emberdoor-core` range against the checkout's **local** tags.
-The thirteen `<plugin>--vX.Y.Z` tags are created on GitHub by the Release workflow, after any earlier
+The `<plugin>--vX.Y.Z` tags are created on GitHub by the Release workflow, after any earlier
 fetch, so without `fetch --tags` the kernel stays one version behind: `already at the latest version
 satisfying ^0.3.0 (0.3.1 …)`. Check with `claude plugin list --json`: the kernel's `installPath` must
 end in the new version.
@@ -427,12 +488,14 @@ previous runbook, not exercised on 0.3.0**).
 Stop, and do not go on, unless the stated condition holds.
 
 1. **Before the bump commit:** `VERSION` follows the rule of step 1 and is greater than the newest tag.
-2. **Before the push (step 5):** step 4 green on a clean tree; `gen:check` clean after the last commit.
+2. **Before the push (step 5):** step 4 green on a clean tree, including the bare-environment run and
+   the coverage run; `gen:check` clean after the last commit. The same three checks gate every merge
+   into `main`.
 3. **Before `gh pr merge` (step 6):** the final `gh pr checks` table, read, has no failing, cancelled
    or pending row (18 pass + 2 skipping at 0.3.0). A watch that ended is not that table.
 4. **Before the tag (step 9):** `Validate` is `success` on the merge commit, and the site URLs of step 8
    return 200.
-5. **Before announcing:** the four `Release` jobs are `success` and 13 per-plugin tags exist.
+5. **Before announcing:** the four `Release` jobs are `success` and 14 per-plugin tags exist.
 
 ## Rollback
 
@@ -463,7 +526,7 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
    commit.
 2. **Noise is not a failure.** The `gh` message about `gh event listen` is noise in command output;
    it is not an error and needs no action.
-3. **macOS runners out of capacity.** Symptom: a job ends `cancelled` with zero steps and the
+3. **macOS runners out of capacity.** Symptom: after about 15 minutes a job ends `cancelled` with zero steps and the
    annotation "The job was not acquired by Runner of type hosted even after multiple attempts"; the
    aggregate check "Unit tests pass on every OS and Node line" then fails with "an upstream job ended
    as 'abandoned'". It happened four times in one day (PR #184, `main` after #184, PR #211, `main` after
@@ -474,7 +537,17 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
    gh api repos/fedcal/emberdoor/actions/jobs/<job id> --jq '"\(.conclusion) steps=\(.steps|length)"'
    ```
 
-   `cancelled steps=0` is the capacity outage, not a test failure. Remedy, once the run has ended:
+   `cancelled steps=0` is the capacity outage, not a test failure: GitHub had no machine. To find every
+   job to check (the aggregate job fails as a consequence and is left out):
+
+   ```bash
+   gh api --paginate "repos/fedcal/emberdoor/actions/runs/<run id>/jobs?per_page=100" \
+     --jq '.jobs[]|select(.conclusion!="success" and .conclusion!="skipped")|select(.name|startswith("Unit tests pass on every")|not)|"\(.id) \(.runner_name)"'
+   ```
+
+   Run again only when **every** listed job has an empty runner name and the "not acquired by Runner"
+   annotation. One job without it is a real failure: read its log first. A maintainer's own Mac can
+   stand in (`docs/maintainers/mac-runner.md`). Remedy, once the run has ended:
    `gh run rerun <run id> --failed`, which re-runs only the failed and cancelled jobs, then wait
    again. Keep one pull request in the queue for macOS runners at a time: do not push or re-run a
    second one until the first has its runners. Never merge or tag on it. `gh run view --log-failed` returns nothing
@@ -582,6 +655,26 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     check the commit before the push. `main` takes changes only through a pull request; read its
     checks before the merge.
 
+### Met releasing 0.3.5, on 2026-12-24
+
+31. **A test child cut the coverage file (0.3.5).** Symptom: the three Linux legs red, the run ending
+    in an error although every test passed. Cause: a test that limits the disk space of its child ran it
+    with coverage on, and the child left a truncated coverage file. Fix in `f5ab1c1b`: pass
+    `NODE_V8_COVERAGE: ''` in the child's `env`. In the log: `Could not report code coverage.
+    SyntaxError: Unterminated string in JSON`, with `# pass 5217` and `# fail 0`.
+32. **Removing `NODE_V8_COVERAGE` from `env` does not switch coverage off.** Node passes the variable on
+    to a child when it is missing from `env`. Set it to an empty string (checked on 2026-12-24).
+33. **A pull request reached CI under the coverage floor.** On 2026-12-24 the Linux job measured
+    95.96% of lines, under the 96% floor. Run the coverage command of step 4 before the push; add
+    tests, never lower the floor.
+34. **Code-scanning alerts are closed one at a time, after reading each one**, as `false positive` or
+    `used in tests`, with a written reason. Never dismiss in bulk or without a comment. List them:
+
+    ```bash
+    gh api repos/fedcal/emberdoor/code-scanning/alerts --paginate \
+      --jq '.[]|"\(.number) \(.state) \(.dismissed_reason) \(.dismissed_comment)"'
+    ```
+
 ## Definition of done
 
 A release is done when every box holds:
@@ -594,7 +687,7 @@ A release is done when every box holds:
       and the raw `marketplace.json` on `main` shows `X.Y.Z`.
 - [ ] The annotated tag `vX.Y.Z` is on `origin/main`'s merge commit.
 - [ ] `release.yml` ran four jobs, all `success`.
-- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 13 tags, each on the commit of `vX.Y.Z`.
+- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 14 tags, each on the commit of `vX.Y.Z`.
 - [ ] The GitHub release exists with this version's notes only, and `CHANGELOG.md` matches the tag; its
       new section holds no bullet an earlier section already carries.
 - [ ] The roadmap sync was applied with `DRIFT ... : 0`; a dry run says "Nothing to change".
@@ -607,6 +700,16 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-24 - Revised after releasing 0.3.5 (release pull request #376, fix #378, tag on `8f2d671f`,
+  `Validate` green on it, four `Release` jobs green, 14 plugin tags, roadmap sync with no writes, board
+  with nothing to change); `lastVerified` set to that day. The date covers the tag, the `Release`
+  workflow, the roadmap sync and the board (steps 9 to 12). Steps 2 to 6 were not followed as written
+  for this release, and step 14 was not run. Added: the rules on
+  where the three checks run, exit codes of `git merge-tree`, job logs through the API, merge commit
+  before `gen`, the bare-environment and coverage runs before a push, one merge into `main` at a time,
+  the live folder marketplace, traps 31 to 34, and how to recognise a macOS job that never got a
+  machine. Fourteen plugins and tags, not thirteen. No script was added for re-running macOS jobs: the
+  commands are in trap 3.
 - 2026-12-24 - Added the GitHub protections; `gen` moved before `refresh:tests` in step 3.5; trap 3
   now says to re-run only the failed jobs, one pull request at a time; trap 30 replaced. The
   protections were read with `gh api`; no release has been run under them yet.

@@ -1,6 +1,6 @@
 # Emberdoor's reduced test-first, debugging, completion and planning rules
 
-The assets in `emberdoor-quality` apply Emberdoor's own disciplines (AUTHORING.md section 7). This
+The assets in `emberdoor-quality` apply Emberdoor's own disciplines ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7). This
 file states the reduced rule for each, in the same order the assets cite them:
 
 | Need | Emberdoor discipline | Section in this file |

@@ -171,7 +171,7 @@ Then the human checks, which are the ones that matter:
 - Confirm both CoC contacts have agreed to be listed. Listing someone without asking is itself
   a conduct problem.
 
-Apply Emberdoor's completion discipline (AUTHORING.md section 7) over this list:
+Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) over this list:
 walk it, read the output and paste the evidence in the report.
 
 ## Exit criteria

@@ -19,7 +19,7 @@ Ogni dipartimento è un plugin con i propri agenti e le proprie skill. Quelli di
 - **Memoria governata.** Decisioni, convenzioni e fatti sono salvati con un tipo, una fonte e una scadenza, e in ogni sessione si carica solo un indice. Vedi [Memoria](/it/concepts/memory/).
 - **Gate.** Gli hook negano un'affermazione di completamento non verificata, un comando distruttivo e un segreto scritto in un file. Il lavoro di un dipartimento conta solo dopo che i gate l'hanno lasciato passare. Vedi [Gate](/it/concepts/gates/).
 
-La roadmap fissa un perimetro di lungo periodo più ampio di ciò che esiste: ogni stack, i server, la sicurezza offensiva e difensiva, ogni dipartimento aziendale e gli enti di standardizzazione. Dieci dipartimenti di quel perimetro sono pianificati e non costruiti, e aspettano la traccia di validazione descritta sotto.
+La roadmap fissa un perimetro di lungo periodo più ampio di ciò che esiste: ogni stack, i server, la sicurezza offensiva e difensiva, ogni dipartimento aziendale e gli enti di standardizzazione. Altri dipartimenti di quel perimetro sono pianificati e non costruiti, e aspettano la traccia di validazione descritta sotto.
 
 ## Visione
 

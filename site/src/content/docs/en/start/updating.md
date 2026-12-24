@@ -29,6 +29,8 @@ what to install and enable.
 
 ## Update
 
+If you added the marketplace when the project was called Foundry, type `foundry` wherever these commands say `emberdoor` after `@` or after `marketplace update` ([why](/en/start/upgrade/)).
+
 An update is not automatic. Run, in your shell:
 
 ```bash
@@ -37,7 +39,7 @@ claude plugin update emberdoor-dev@emberdoor     # one command per installed plu
 ```
 
 Claude Code installs a new copy **only when the `version` in that plugin's `plugin.json` changed**.
-Emberdoor bumps all fourteen plugins to the release number on every release, so every installed
+Emberdoor bumps all fifteen plugins to the release number on every release, so every installed
 plugin has a new version after each release. If you run the command and get
 `... is already at the latest version`, you already have it.
 
@@ -70,7 +72,7 @@ blocked. The [changelog](/en/project/changelog/) says what each release changed.
 Append `#<ref>` to the marketplace source to pin it to a branch or tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.4
+claude plugin marketplace add fedcal/emberdoor#v0.3.5
 ```
 
 You then read the catalog as it stood at that tag, and install the versions it lists. Emberdoor's own
@@ -88,7 +90,7 @@ relative-path sources, so those tags live in `fedcal/emberdoor`, beside the rele
 | Tag | Meaning |
 |---|---|
 | `vX.Y.Z` | The release of the whole repository. The identity of a release; never moved. |
-| `emberdoor-core--vX.Y.Z` (and one per plugin, fourteen in all) | The same commit, named so a dependency range can find it. |
+| `emberdoor-core--vX.Y.Z` (and one per plugin, fifteen in all) | The same commit, named so a dependency range can find it. |
 
 What the documentation says happens, and why the tags matter:
 
@@ -100,7 +102,7 @@ What the documentation says happens, and why the tags matter:
 - `claude plugin list` shows a tag-resolved dependency with a 12-character commit suffix on its
   version, such as `2.1.0-8713c5b11005`.
 
-The tags exist from release 0.2.9 onward, created by the release workflow (see
+The tags exist from release 0.2.9 onward (with the present names from 0.3.5), created by the release workflow (see
 [Release process](/en/project/releasing/)); the 0.2.9 tags were created by hand after the
 release. Releases before 0.2.9 have no per-plugin tags, and so fall under the second case.
 

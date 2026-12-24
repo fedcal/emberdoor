@@ -214,5 +214,5 @@ paths plus ≤ 300 tokens.
 Record measured baselines — cost per session, per-agent p80 tokens, cache reuse, zero-hit rate
 — with `memory_write` as facts of type `metric`, so the next report has a reference class.
 Hand any structural change with real implementation effort to `estimate-project`. Apply
-Emberdoor's completion discipline (AUTHORING.md section 7) before claiming a
+Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before claiming a
 saving: run the exit criteria above, read the output and paste the evidence.

@@ -62,8 +62,7 @@ in scope, the ones out of scope, and the expected behaviour when the corpus cann
 set size and the configuration hash they were measured under. Every unresolved problem becomes
 a `finding.v1` with a `failureScenario` naming a real query that fails.
 
-Return to the caller only the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall). Never paste retrieved chunks into the parent context.
+Return to the caller only the artifact path plus a summary of **≤ 300 tokens**. Never paste retrieved chunks into the parent context.
 
 ## Order of work — never reversed
 

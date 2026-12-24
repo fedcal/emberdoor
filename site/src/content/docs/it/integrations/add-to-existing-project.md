@@ -14,6 +14,8 @@ Aggiungi il plugin a Claude Code, poi crea nel progetto la cartella di stato di 
 - Node.js 22 o successivo: esegui `node --version`.
 - Una cartella di progetto, meglio se sotto git e senza modifiche in sospeso, così vedi cosa viene aggiunto.
 
+Se hai aggiunto il marketplace quando il progetto si chiamava Foundry, scrivi `@foundry` dove un comando qui sotto dice `@emberdoor`: [perché](/it/start/upgrade/).
+
 ## Passaggi
 
 1. Apri un terminale nella cartella del progetto e avvia Claude Code.

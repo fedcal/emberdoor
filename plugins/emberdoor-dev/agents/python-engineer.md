@@ -73,7 +73,7 @@ Accepts `requirement.v1` when the caller has a specified behaviour rather than a
 `blackboard_write`. `target` is the module or package touched, `dimension` is
 `python-implementation`. Every problem you found but did not fix becomes a `finding.v1` entry
 with a `failureScenario`. Return to the caller only the artifact path plus a summary of
-**≤ 300 tokens** (AUTHORING.md §2 context firewall).
+**≤ 300 tokens**.
 
 ## Detect conventions before imposing any
 

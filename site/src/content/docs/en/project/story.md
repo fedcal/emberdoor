@@ -1,6 +1,6 @@
 ---
 title: Project history
-description: How Emberdoor started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.3.4 and the two turning points of December 2026.
+description: How Emberdoor started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.3.5 and the two turning points of December 2026.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
@@ -24,6 +24,9 @@ Retrieve the fact with `node plugins/emberdoor-core/bin/emberdoor.mjs memory sea
 
 ## Timeline
 
+Until release 0.3.5 the product was called Foundry and its plugin and command names began with
+`foundry`; the rows use today's names.
+
 Dates are the git tag dates (`git tag --sort=creatordate`). Each row gives the one change a user would notice, taken from `CHANGELOG.md`. The repository has no commit between 2026-09-03 and 2026-11-29.
 
 | Date | Release | What it changed for a user |
@@ -45,6 +48,7 @@ Dates are the git tag dates (`git tag --sort=creatordate`). Each row gives the o
 | 2026-12-17 | 0.3.2 | `/emberdoor-research:docs-site` ships a document consistency check. |
 | 2026-12-18 | 0.3.3 | Every agent can search the web and cite what it finds. Checked on Claude Code 2.1.352. |
 | 2026-12-18 | 0.3.4 | `/emberdoor-dev:design-palette` and `/emberdoor-dev:apply-visual-style`, with checkers for contrast, colour-vision distance and translucent surfaces. |
+| 2026-12-24 | 0.3.5 | The project takes the name Emberdoor; gates read shell commands and files more strictly; `migrate` carries permissions over |
 
 Per-plugin tags (`foundry-core--v0.2.9` and the twelve like it) were created on 2026-12-07 and again for 0.2.10 on 2026-12-08, so that dependency ranges resolve against them.
 

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { scan, permissionReader } from '../lib/scan/engine.mjs';
 import { toText } from '../lib/scan/format.mjs';
 import { validate, loadSchema } from '../lib/emberdoor.mjs';
-import { tmpDir, materialise, cleanup, FAKE, POSIX } from './scan-helpers.mjs';
+import { tmpDir, materialise, cleanup, FAKE, POSIX, shellEnv } from './scan-helpers.mjs';
 
 after(cleanup);
 
@@ -26,8 +26,7 @@ const CLEAN = { '.claude/settings.json': { permissions: { allow: ['Bash(ls:*)'],
 function run(args, { files = {}, home = {} } = {}) {
   const cwd = materialise(tmpDir(), { '.git/HEAD': 'x', ...files });
   const h = materialise(tmpDir(), home);
-  const env = { ...process.env, HOME: h, USERPROFILE: h };
-  delete env.CLAUDE_PROJECT_DIR; delete env.EMBERDOOR_PROJECT_DIR;
+  const env = shellEnv(h);
   const r = spawnSync(process.execPath, [BIN, 'scan', ...args.map((a) => (a === '@' ? cwd : a))], { cwd, env, encoding: 'utf8' });
   return { ...r, cwd, home: h, json: () => JSON.parse(r.stdout) };
 }
@@ -302,8 +301,7 @@ describe('baseline, suppressions and scan.json', () => {
   test('--write-baseline then a new finding fails', () => {
     const r = run(['--scope', 'project', '--write-baseline'], { files: BAD });
     assert.equal(r.status, 0, r.stderr);
-    const env = { ...process.env, HOME: r.home, USERPROFILE: r.home };
-    delete env.CLAUDE_PROJECT_DIR; delete env.EMBERDOOR_PROJECT_DIR;
+    const env = shellEnv(r.home);
     const again = () => spawnSync(process.execPath, [BIN, 'scan', '--scope', 'project', '--baseline', '.emberdoor/scan-baseline.json'], { cwd: r.cwd, env, encoding: 'utf8' });
     assert.equal(again().status, 0);
     fs.writeFileSync(path.join(r.cwd, '.claude', 'settings.local.json'), JSON.stringify({ permissions: { defaultMode: 'bypassPermissions' } }));

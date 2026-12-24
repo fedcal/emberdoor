@@ -42,7 +42,7 @@ Measured:
 
 - Asset counts and review dates on this site. `node scripts/validate-assets.mjs` fails when a
   figure drifts.
-- The machinery. The repository's test suite held 4912 passing tests and 0 failures on 2026-12-24
+- The machinery. The repository's test suite held 6136 passing tests and 0 failures on 2026-12-24
   (`node --test 'plugins/*/test/*.test.mjs'`, macOS). That says the gates do what they are coded to
   do. It says nothing about whether they help.
 - CI runs on Linux, Windows and macOS (`.github/workflows/validate.yml`).
@@ -52,7 +52,6 @@ Not measured, as of 2026-12-05:
 - Task outcomes. No run compares an Emberdoor session with a session without it. The outcome
   evaluation is designed and has not been run. This is the strongest argument against Emberdoor.
 - Adoption. No outside user has been measured.
-- The quickstart's "ten minutes" on a clean machine for each operating system.
 
 ## Weaknesses
 

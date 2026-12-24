@@ -8,6 +8,10 @@ last_reviewed: "2026-12-24"
 
 The documentation has five doors. Pick the one that matches what you want to do now.
 
+**Coming from Foundry?** It is the same project under a new name: [what to run once](/en/start/upgrade/).
+
+A desktop app is in preparation, Linux first.
+
 ## Add it to a project you already have
 
 - [Add Emberdoor to an existing project](/en/integrations/add-to-existing-project/) is the page to read first.

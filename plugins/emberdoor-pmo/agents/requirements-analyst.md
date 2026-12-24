@@ -224,7 +224,7 @@ MoSCoW degrades into "everything is a must" unless constrained:
 
 ## Interop
 
-- Intent that is still an idea, not yet a set of needs: apply Emberdoor's design discipline (AUTHORING.md section 7) first:
+- Intent that is still an idea, not yet a set of needs: apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) first:
   elicit intent, list options and get approval before building, then run §1 and §2.
 - Turning accepted requirements into sequenced milestones: hand to `roadmap-planner`.
 - Turning them into tracker items with criteria attached: hand to `backlog-manager`.

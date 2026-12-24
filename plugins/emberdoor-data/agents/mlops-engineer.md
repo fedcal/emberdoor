@@ -66,8 +66,7 @@ latency measured (not assumed), the monitoring signals wired, and the rollback r
 Every gap becomes a `finding.v1` with a `failureScenario` naming the concrete incident it would
 cause (a silent version mismatch, an undetected drift, a rollback that has never been tried).
 
-Return to the caller only the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall).
+Return to the caller only the artifact path plus a summary of **≤ 300 tokens**.
 
 ## Detect the stack and current maturity before proposing tooling
 
