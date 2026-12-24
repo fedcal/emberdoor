@@ -3,8 +3,8 @@
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
     "hooks/connector-gate.mjs": "42f514a3a0719b2ed6c0253fda3808616978139299f24daaec53ba631f61010b",
-    "hooks/guard-bash.mjs": "2465d91e18de7a21dc020e0731308da359e5cae22ef8d7b2e098ee41080db219",
-    "hooks/guard-write.mjs": "7f062a1f4e4086cdcc5028703311c87975ee8c22b1c1592523ec6038897549d7",
+    "hooks/guard-bash.mjs": "92c16161f919bfd5fa667dd9c0c40577a9a2deeedcb8a8d5524f41244cbcb9d5",
+    "hooks/guard-write.mjs": "c60a9d3450bafb3679d7f2eb61e806a239c442e9919742787b0152f2dcb6915c",
     "hooks/hooks.json": "0bbebac2faf01f7acbc7df601f910ed8836df945b063068bdc28b3bfa55950f5",
     "hooks/lateral-inject.mjs": "4fca5d4358a5c242d51144b3639954720d5420b075b5ab97fe31860ef7882770",
     "hooks/model-switch.mjs": "872b4f8304b72921a26a697f458918f520c1c679d605b5910a8758ecc8bbfe5d",
@@ -39,12 +39,12 @@
     "lib/scales.mjs": "4cfc3b9b2cc30d336b3bbbfd16b86172e9457aa5ed17471f6110573308046307",
     "lib/secrets.mjs": "e18c677ca3bf707972a6148774c46aba88701de81a284134733f8bce10033997",
     "lib/shell-pwsh.mjs": "4f200b74bdd05c21349562f86a9da776dc593686d86f35bc4da9089813ff8011",
-    "lib/shell-writes.mjs": "821ccf2cd07dba8446959272dcf6f9fe1a01dacd094a596a0ff358af086be7e3",
+    "lib/shell-writes.mjs": "868176723d7bfc566871dc2a6ec073d358797895a1b0fc0bb62353caf2caf872",
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
     "lib/switchboard-write.mjs": "0d05372187de670ee53f84174b4f20210d64fe630f2d03839ff0379a40185930",
     "lib/token-budgets.mjs": "2d3ca8874c9c953056168d1bab5b0192db759f73b5437e621c66aea01b5979fe",
     "lib/usage.mjs": "2699a77d626bb3d8d09061021666bf90f8d1c2b5dfa46b304f8cf0dc4bd4f8bb",
-    "lib/write-rules.mjs": "cba14edd21e58bae09da80992ab5230300b87bf8ecb493e7d10d6643ecaddf2c",
+    "lib/write-rules.mjs": "cc73a1260cdb1f8158d1fbecf16f7c55138f54f1ea0c0cfe04ee4350dc806963",
     "scripts/win-spawn.mjs": "a7ffc3997513da4efca99db2b7ed7a0447ac2945ec9a00ec93cfbbd56f6ad80f"
   },
   "entries": {

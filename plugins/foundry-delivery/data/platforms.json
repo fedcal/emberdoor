@@ -1,0 +1,132 @@
+{
+  "_comment": "Everything the check says about a vendor, so that no provider's name is written in the code outside lib/adapters/. `needs` are the keys of .foundry/delivery.json without which the part is partial. Links are pages of the vendor.",
+  "tracker": {
+    "jira": {
+      "name": "Jira",
+      "needs": [
+        "site",
+        "project",
+        "credentials.user",
+        "credentials.token",
+        "stateMap"
+      ],
+      "account": "an Atlassian site with a read-only account",
+      "accountPage": "https://www.atlassian.com/software/jira"
+    },
+    "github": {
+      "name": "GitHub Issues",
+      "needs": [
+        "project",
+        "credentials.token",
+        "stateMap"
+      ],
+      "account": "a GitHub account with a read-only token",
+      "accountPage": "https://github.com/signup"
+    },
+    "gitlab": {
+      "name": "GitLab issues",
+      "needs": [
+        "project",
+        "credentials.token",
+        "stateMap"
+      ],
+      "account": "a GitLab account with a read-only token",
+      "accountPage": "https://gitlab.com/users/sign_up"
+    },
+    "azure-devops": {
+      "name": "Azure Boards",
+      "needs": [
+        "site",
+        "project",
+        "credentials.token",
+        "stateMap"
+      ],
+      "account": "an Azure DevOps organisation with a read-only token",
+      "accountPage": "https://azure.microsoft.com/en-us/products/devops"
+    }
+  },
+  "chat": {
+    "slack": {
+      "name": "Slack",
+      "needs": [
+        "channel",
+        "connectedBy"
+      ],
+      "account": "a Slack workspace",
+      "accountPage": "https://slack.com/get-started",
+      "subscribe": {
+        "github": {
+          "command": "/github subscribe {repository} workflows deployments",
+          "guide": "https://docs.github.com/en/integrations/how-tos/slack/customize-notifications"
+        }
+      }
+    },
+    "teams": {
+      "name": "Microsoft Teams",
+      "needs": [
+        "channel",
+        "connectedBy"
+      ],
+      "account": "a Microsoft Teams team",
+      "accountPage": "https://www.microsoft.com/en-us/microsoft-teams/group-chat-software",
+      "subscribe": {
+        "github": {
+          "command": "@GitHub subscribe {repository} workflows deployments",
+          "guide": "https://docs.github.com/en/integrations/how-tos/teams/customize-notifications"
+        }
+      }
+    }
+  },
+  "forge": {
+    "github": {
+      "name": "GitHub",
+      "needs": [
+        "repository",
+        "defaultBranch"
+      ],
+      "account": "a GitHub account",
+      "accountPage": "https://github.com/signup",
+      "ci": "GitHub Actions",
+      "budgetPage": "https://docs.github.com/en/billing/concepts/budgets-and-alerts",
+      "agentCost": "credits used by Copilot",
+      "links": {
+        "item": "https://github.com/{repository}/issues/{id}",
+        "change": "https://github.com/{repository}/pull/{id}",
+        "run": "https://github.com/{repository}/actions/runs/{id}",
+        "commit": "https://github.com/{repository}/commit/{id}",
+        "release": "https://github.com/{repository}/releases/tag/{id}"
+      }
+    },
+    "gitlab": {
+      "name": "GitLab",
+      "needs": [
+        "repository",
+        "defaultBranch"
+      ],
+      "account": "a GitLab account",
+      "accountPage": "https://gitlab.com/users/sign_up",
+      "ci": "GitLab CI/CD",
+      "budgetPage": "https://docs.gitlab.com/ci/pipelines/compute_minutes/",
+      "agentCost": "credits used by GitLab Duo",
+      "links": {}
+    },
+    "azure-devops": {
+      "name": "Azure DevOps",
+      "needs": [
+        "repository",
+        "defaultBranch"
+      ],
+      "account": "an Azure DevOps organisation",
+      "accountPage": "https://azure.microsoft.com/en-us/products/devops",
+      "ci": "Azure Pipelines",
+      "budgetPage": "https://learn.microsoft.com/en-us/azure/devops/organizations/billing/set-up-billing-for-your-organization-vs",
+      "agentCost": "credits used by a vendor's agent",
+      "links": {}
+    }
+  },
+  "trackerLinks": {
+    "jira": {
+      "item": "{site}/browse/{id}"
+    }
+  }
+}

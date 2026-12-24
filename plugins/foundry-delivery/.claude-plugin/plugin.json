@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-delivery",
+  "displayName": "Foundry Delivery",
+  "version": "0.3.4",
+  "description": "Checks and records a delivery that your own platforms run: what is missing, what a plan does not enforce.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "foundry", "delivery", "environments", "approvals", "promotion", "audit-trail"],
+  "metadata": {
+    "foundry.vertical": "delivery",
+    "foundry.contracts": "v1",
+    "foundry": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "foundry-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

@@ -47,7 +47,7 @@ import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './switchboard-write.mjs';
-import { writeNames, secretExempt, findSecret, protectedGlob } from './write-rules.mjs';
+import { writeNames, secretExempt, findSecret, protectedGlob, isAlwaysAsked } from './write-rules.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -413,9 +413,11 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
       const detector = findSecret(group.contents.join('\n'));
       if (detector) verdict.secret = { detector, rel: named[0]?.rel ?? null };
     }
-    for (const n of verdict.protected ? [] : named) {
+    // The first protected target is reported, except that an always-asked one replaces it: an
+    // override covers the first kind only, and must not hide the second.
+    for (const n of isAlwaysAsked(verdict.protected?.hit) ? [] : named) {
       const hit = protectedGlob(policy.cfg.protectedPaths, n.names);
-      if (hit) { verdict.protected = { rel: n.rel, realRel: n.realRel, hit }; break; }
+      if (hit && (!verdict.protected || isAlwaysAsked(hit))) verdict.protected = { rel: n.rel, realRel: n.realRel, hit };
     }
   }
   return verdict;

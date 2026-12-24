@@ -192,6 +192,19 @@
         "triage",
         "semver"
       ]
+    },
+    {
+      "name": "foundry-delivery",
+      "source": "./plugins/foundry-delivery",
+      "description": "[incubating] Delivery on your own platforms: one file for tracker, chat, components and environments, a check of what is missing or not enforced by your plan, and one record of tasks and releases.",
+      "category": "delivery",
+      "tags": [
+        "delivery",
+        "environments",
+        "approvals",
+        "promotion",
+        "audit-trail"
+      ]
     }
   ]
 }

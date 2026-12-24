@@ -46,7 +46,7 @@ import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
-import { secretReason, protectedReason } from '../lib/write-rules.mjs';
+import { secretReason, protectedReason, isAlwaysAsked } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
@@ -315,7 +315,8 @@ const dialect = tool === POWERSHELL ? 'powershell' : 'bash';
 const stateRoot = projectRoot(payloadCwd(input));
 const writeVerdicts = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect }));
 const secretWrite = writeVerdicts.map((v) => v.secret).find(Boolean) ?? null;
-const protectedWrite = writeVerdicts.map((v) => v.protected).find(Boolean) ?? null;
+const protectedWrites = writeVerdicts.map((v) => v.protected).filter(Boolean);
+const protectedWrite = protectedWrites.find((w) => isAlwaysAsked(w.hit)) ?? protectedWrites[0] ?? null;
 const uncheckedWrite = writeVerdicts.some((v) => v.unchecked);
 
 // A secret is denied first and never softened: `warn` turns the RULES below into ask, and a
@@ -332,14 +333,15 @@ if (secretWrite) {
 /** Escalate a write to a protected path as guard-write does; returns when there is nothing to ask. */
 function escalateProtectedWrite() {
   if (!protectedWrite && !uncheckedWrite) return;
-  if (policyOverride(policy, 'protected-path')) return;
+  const always = isAlwaysAsked(protectedWrite?.hit);
+  if (!always && policyOverride(policy, 'protected-path')) return;
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(protectedWrite && { file: protectedWrite.rel }), ...skillFields });
   const why = protectedWrite
     ? `This shell command writes to a protected path, so it is judged as a Write to that file is.\n${protectedReason(protectedWrite)}`
     : UNCHECKED_WRITE;
   if (!fromSkill) decide('PreToolUse', 'ask', `Foundry gate \`protected-path\`: ${why}`);
   decide('PreToolUse', 'deny',
-    `Foundry gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}\n\n${PROTECTED_OVERRIDE}`);
+    `Foundry gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}${always ? '' : `\n\n${PROTECTED_OVERRIDE}`}`);
 }
 const finish = () => { escalateProtectedWrite(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;

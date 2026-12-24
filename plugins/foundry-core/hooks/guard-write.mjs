@@ -20,7 +20,7 @@ import {
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { isKnown, sessionDirName } from '../lib/read-ledger.mjs';
 import {
-  SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
+  SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason, isAlwaysAsked,
 } from '../lib/write-rules.mjs';
 
 failClosedOnCrash('guard-write');
@@ -104,7 +104,7 @@ if (names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
 }
 
 const hit = protectedGlob(cfg.protectedPaths, names);
-if (hit && !policyOverride(policy, 'protected-path')) {
+if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
   decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
 }

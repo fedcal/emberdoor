@@ -1,0 +1,68 @@
+/**
+ * Throwaway projects and a runner for the tests of foundry-delivery. The command is started as a real
+ * process through the kernel's own `foundry` binary, because that is what a person and a pipeline run.
+ * HOME points to an empty directory, so the settings of the machine that runs the tests never matter.
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const PLUGIN = path.resolve(HERE, '..', '..');
+export const CORE = path.resolve(PLUGIN, '..', 'foundry-core');
+export const FOUNDRY = path.join(CORE, 'bin', 'foundry.mjs');
+export const EXAMPLE = path.join(PLUGIN, 'examples', 'spring-boot-angular', 'delivery.json');
+
+// Assembled at run time: a credential shape written out would trip the repository's own scan.
+export const MARKER_TOKEN = ['ghp_', 'a1B2c3D4'.repeat(5)].join('');
+export const MARKER_AWS = ['AKIA', '1234567890ABCDEF'].join('');
+
+const temps = [];
+export function tempDir(prefix = 'foundry-delivery-') {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
+  temps.push(dir);
+  return dir;
+}
+export function cleanTemps() {
+  for (const d of temps.splice(0)) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5 });
+}
+
+/** A fresh copy of the example tenant, changed by `edit` when given. */
+export function tenant(edit = (t) => t) {
+  const t = JSON.parse(fs.readFileSync(EXAMPLE, 'utf8'));
+  return edit(t) ?? t;
+}
+
+/** A project directory holding `file` (an object or raw text) as .foundry/delivery.json. */
+export function project(file) {
+  const dir = tempDir();
+  fs.mkdirSync(path.join(dir, '.foundry'));
+  if (file !== undefined) {
+    fs.writeFileSync(path.join(dir, '.foundry', 'delivery.json'), typeof file === 'string' ? file : JSON.stringify(file, null, 2));
+  }
+  return dir;
+}
+
+/** An environment with nothing of the machine's settings and no credential in it. */
+export function cleanEnv(extra = {}) {
+  const home = tempDir('foundry-home-');
+  const keep = Object.fromEntries(['PATH', 'Path', 'SystemRoot', 'ComSpec', 'PATHEXT', 'TEMP', 'TMP', 'TMPDIR']
+    .filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]));
+  return { ...keep, HOME: home, USERPROFILE: home, ...extra };
+}
+
+/** Run `foundry delivery ...` in `dir`. */
+export function foundry(dir, args, { env = {}, input } = {}) {
+  const r = spawnSync(process.execPath, [FOUNDRY, 'delivery', ...args], {
+    cwd: dir, env: cleanEnv({ FOUNDRY_PROJECT_DIR: dir, ...env }), encoding: 'utf8', input, timeout: 60_000,
+  });
+  return { status: r.status, out: r.stdout, err: r.stderr, all: `${r.stdout}\n${r.stderr}` };
+}
+export function foundryJson(dir, args, opts) {
+  const r = foundry(dir, [...args, '--json'], opts);
+  let data = null;
+  try { data = JSON.parse(r.out); } catch { /* the assertion on data says so */ }
+  return { ...r, data };
+}

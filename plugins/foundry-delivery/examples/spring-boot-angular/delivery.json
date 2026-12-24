@@ -1,0 +1,97 @@
+{
+  "schema": "tenant.v1",
+  "tenant": "orders",
+  "tracker": {
+    "provider": "jira",
+    "site": "https://example.atlassian.net",
+    "project": "ORD",
+    "credentials": { "user": "JIRA_EMAIL", "token": "JIRA_READ_TOKEN" },
+    "stateMap": { "To Do": "ready", "In Progress": "in-progress", "Blocked": "blocked", "Done": "done", "Won't Do": "cancelled" }
+  },
+  "chat": { "provider": "slack", "channel": "#orders-deploys", "connectedBy": "github-app" },
+  "forge": {
+    "provider": "github",
+    "repository": "example/orders",
+    "defaultBranch": "main",
+    "credentials": { "token": "FORGE_READ_TOKEN" }
+  },
+  "components": [
+    {
+      "id": "api",
+      "path": "backend",
+      "stack": "maven",
+      "artifact": "ghcr.io/example/orders-api",
+      "results": [{ "kind": "unit", "format": "junit-xml", "glob": "backend/target/surefire-reports/*.xml" }]
+    },
+    {
+      "id": "web",
+      "path": "frontend",
+      "stack": "node",
+      "artifact": "ghcr.io/example/orders-web",
+      "results": [{ "kind": "unit", "format": "junit-xml", "glob": "frontend/reports/*.xml" }]
+    }
+  ],
+  "endToEnd": { "command": ["node", "ci/e2e.mjs"], "results": "e2e/reports/*.xml" },
+  "environments": [
+    {
+      "schema": "environment.v1",
+      "id": "development",
+      "role": "development",
+      "order": 1,
+      "url": "https://dev.orders.example.com",
+      "forgeEnvironment": "development",
+      "commands": {
+        "deploy": ["node", "deploy/deploy.mjs"],
+        "observe": ["node", "deploy/observe.mjs"],
+        "verify": ["node", "deploy/smoke.mjs"]
+      },
+      "timeoutMinutes": 15,
+      "functional": { "command": ["node", "ci/functional.mjs"], "results": "functional/reports/*.xml", "dataPrefix": "run-" },
+      "credentials": ["DEV_DEPLOY_ROLE"]
+    },
+    {
+      "schema": "environment.v1",
+      "id": "acceptance",
+      "role": "acceptance",
+      "order": 2,
+      "url": "https://acceptance.orders.example.com",
+      "forgeEnvironment": "acceptance",
+      "commands": {
+        "deploy": ["node", "deploy/deploy.mjs"],
+        "observe": ["node", "deploy/observe.mjs"],
+        "verify": ["node", "deploy/smoke.mjs"]
+      },
+      "timeoutMinutes": 15,
+      "functional": { "command": ["node", "ci/functional.mjs"], "results": "functional/reports/*.xml", "dataPrefix": "run-" },
+      "credentials": ["ACC_DEPLOY_ROLE"],
+      "approval": "platform"
+    },
+    {
+      "schema": "environment.v1",
+      "id": "production",
+      "role": "production",
+      "order": 3,
+      "url": "https://orders.example.com",
+      "forgeEnvironment": "production",
+      "commands": {
+        "deploy": ["node", "deploy/deploy.mjs"],
+        "observe": ["node", "deploy/observe.mjs"],
+        "verify": ["node", "deploy/smoke.mjs"]
+      },
+      "timeoutMinutes": 20,
+      "observationMinutes": 30,
+      "credentials": ["PROD_DEPLOY_ROLE"],
+      "approval": "platform",
+      "rollback": { "strategy": "previous-digest", "runbook": ".foundry/runbooks/rollback-orders.md", "rehearsalMaxAgeDays": 90 }
+    }
+  ],
+  "approvers": {
+    "acceptance": [{ "provider": "github", "accountId": "1001" }],
+    "production": [{ "provider": "github", "accountId": "1002" }]
+  },
+  "limits": { "modelUsdPerRun": 5, "confirmPaidCi": true },
+  "tasks": {
+    "overlap": "warn",
+    "throwaway": { "databaseUrl": "TASK_DB_URL", "database": "orders_task_{item}", "files": ".foundry/scratch/tasks/{item}" }
+  }
+}
