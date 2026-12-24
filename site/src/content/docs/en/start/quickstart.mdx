@@ -16,11 +16,17 @@ depends on that stack.
 
 ## Set the command once
 
-There is no bare `emberdoor` command (see [Running the emberdoor command](/en/start/installation/#running-the-emberdoor-command)). Every command below uses a shell variable that points at the kernel's CLI. Replace the path with the location of `emberdoor-core` on your machine; in a repository checkout it is `plugins/emberdoor-core/bin/emberdoor.mjs`.
+There is no bare `emberdoor` command (see [Running the emberdoor command](/en/start/installation/#running-the-emberdoor-command)).
+Every command below uses a shell variable that points at the kernel's CLI. After an install from the
+marketplace, use the copy Claude Code keeps of it:
 
 ```bash
-CLI=/path/to/plugins/emberdoor-core/bin/emberdoor.mjs
+CLI=~/.claude/plugins/marketplaces/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs
 ```
+
+Claude Code lays out that folder (measured with 2.1.358). If you added the marketplace when the project
+was called Foundry, the folder is `marketplaces/foundry/`. If you set `CLAUDE_CONFIG_DIR`, it replaces
+`~/.claude`. In a repository checkout the file is `plugins/emberdoor-core/bin/emberdoor.mjs`.
 
 The captured output blocks print `$ emberdoor <command>` as shorthand for `node "$CLI" <command>`.
 
@@ -114,7 +120,7 @@ commands run in well under a second, so the time you spend here is reading and c
    {/* gen:index */}
    ```text
    $ emberdoor memory index
-   1/1 facts listed, ~76 tokens, 0 omitted.
+   1/1 facts listed, ~78 tokens, 0 omitted.
    [exit 0]
    ```
    {/* /gen:index */}
@@ -205,18 +211,18 @@ commands run in well under a second, so the time you spend here is reading and c
    $ emberdoor tokens
    Emberdoor token accounting
 
-     memory index (always loaded)   ~76 tokens  (budget 4000) [estimated]
+     memory index (always loaded)   ~78 tokens  (budget 4000) [estimated]
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
      runbooks, retrieved on demand  ~0 tokens [estimated]
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-     plugin surface (upper bound)    ~21888 tokens — 82 agent and 98 skill descriptions across all 14 plugins in the tree [estimated]
+     plugin surface (upper bound)    ~22033 tokens — 82 agent and 99 skill descriptions across all 15 plugins in the tree [estimated]
                                     no settings file names an enabled plugin, so this is a ceiling, not a measurement
 
      eager loading would cost       ~61 tokens per session [estimated]
-     index-first costs              ~76 tokens per session [estimated]
-     saving                         ~0 tokens per session (-25%) [estimated]
+     index-first costs              ~78 tokens per session [estimated]
+     saving                         ~0 tokens per session (-28%) [estimated]
 
-     The saving above is about memory only. Emberdoor would add at most ~21888 tokens [estimated]
+     The saving above is about memory only. Emberdoor would add at most ~22033 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -228,7 +234,7 @@ commands run in well under a second, so the time you spend here is reading and c
    ```
    {/* /gen:tokens */}
 
-   With one fact the index costs more than loading the fact, so the saving is negative (`-25%`). The ratio turns positive as facts accumulate, because the index stays capped. Every figure is an estimate from a character count: use it to compare configurations. `/cost` and `/usage` give billed figures. The `Measured usage` block stays empty until you run `emberdoor usage ingest`; see [`emberdoor usage ingest`](/en/reference/cli/#emberdoor-usage-ingest).
+   With one fact the index costs more than loading the fact, so the saving is negative (the percentage in the block above). The ratio turns positive as facts accumulate, because the index stays capped. Every figure is an estimate from a character count: use it to compare configurations. `/cost` and `/usage` give billed figures. The `Measured usage` block stays empty until you run `emberdoor usage ingest`; see [`emberdoor usage ingest`](/en/reference/cli/#emberdoor-usage-ingest).
 
 7. ### Confirm the state is healthy
 
@@ -256,7 +262,7 @@ commands run in well under a second, so the time you spend here is reading and c
      ok   adversarial-verification: opus/xhigh; no scale override can change it
      ok   nothing under .emberdoor is a link Emberdoor would have to write through
      ok   1 active facts (0 expired or superseded)
-     ok   index within budget (~76/4000 tokens)
+     ok   index within budget (~78/4000 tokens)
      ok   no duplicate fact titles
      ok   every decision and risk records its reasoning
      ok   0 runbooks, all mutating ones document rollback

@@ -34,7 +34,7 @@ criterion, and the E2E section of the CI pipeline.
 | Service-to-service and FE↔BE contracts | `contract-tester` |
 | Load, soak, spike, capacity | `performance-engineer` |
 | WCAG conformance auditing | accessibility owner (an axe check inside a journey is fine; a conformance audit is not) |
-| Root-causing a genuine product bug the suite found | Emberdoor's debugging discipline (AUTHORING.md section 7) |
+| Root-causing a genuine product bug the suite found | Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) |
 | Visual design review | UX owner |
 
 Also out of scope: using E2E to test business rules that an integration test can cover. Every

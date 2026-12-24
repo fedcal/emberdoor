@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-82 agents ship in the fourteen plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
+82 agents ship in the fifteen plugins. This page is generated from the frontmatter and the "Output contract" section of each `plugins/<plugin>/agents/*.md`; do not edit it by hand. Regenerate with `node site/scripts/gen-agents.mjs`; CI runs it with `--check`.
 
 Agents write their artifact with the `blackboard_write` tool of the `emberdoor` MCP server, which validates it against the contract before the file lands at `.emberdoor/blackboard/<wave>/<agent>.json`. Contracts are listed in [Contracts](/en/reference/contracts/). "Max turns" is the `maxTurns` value in the file at generation time.
 
@@ -313,3 +313,9 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | Agent | Use it when | Writes |
 |---|---|---|
 | `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.emberdoor/blackboard/<wave>/code-reviewer.json` |
+
+## emberdoor-delivery
+
+0 agents. [Plugin page](/en/plugins/delivery/)
+
+This plugin has no agents.

@@ -90,8 +90,8 @@ qualsiasi altra parte di quel contenuto fa tornare il rilievo. Non copre i file 
 importa, né ciò che lo esegue. Un segreto breve scritto in altro modo fa parte dell'impronta: tratta la
 baseline o il SARIF di un albero che ne contiene uno come tratti l'albero.
 
-- **Baseline.** `emberdoor scan --write-baseline` registra i rilievi di oggi in
-  `.emberdoor/scan-baseline.json`. Nelle analisi successive passa
+- **Baseline.** `emberdoor scan --write-baseline` registra i rilievi di oggi nella
+  cartella di stato del progetto, `.emberdoor/scan-baseline.json` in un progetto nuovo. Nelle analisi successive passa
   `--baseline .emberdoor/scan-baseline.json`.
 - **Soppressioni.** Un file che contiene `{"version": 2, "entries": [...]}`, passato con
   `--suppressions`. Ogni voce richiede `ruleId`, `fingerprint` (dal rapporto JSON), `reason`, `owner` ed
@@ -116,6 +116,12 @@ baseline o il SARIF di un albero che ne contiene uno come tratti l'albero.
 | Indicato sulla riga di comando | Sì, a tutti i livelli |
 | `~/.emberdoor/scan.json`, `scan-baseline.json`, `scan-suppressions.json` | Sì, quando manca l'opzione di quel tipo |
 | `.emberdoor/` del progetto o della cartella analizzata | Solo se indicato sulla riga di comando |
+
+Un progetto creato prima del cambio di nome tiene il suo stato in `.foundry/`: lo scanner legge anche
+quella cartella, entrambe quando ci sono entrambe, e ogni rilievo dice in quale si trova. Se una sola
+spegne i controlli, i controlli restano attivi, perché vale la cartella più severa, e il rilievo è
+elencato fra quelli da leggere. Lo stesso file di decisioni sia in `~/.foundry/` sia in `~/.emberdoor/`
+ferma l'analisi con uscita 2: tienine uno, o indica quale usare.
 
 Un repository clonato non può quindi accettare rilievi che riguardano sé stesso o le tue impostazioni.
 Quando contiene un file di decisioni non indicato, il rapporto lo dice. Indicane uno solo per una copia

@@ -1,6 +1,6 @@
 # Reduced design rule: settling intent before any role shape
 
-This is Emberdoor's reduced design rule (AUTHORING.md section 7: elicit intent, list options, get
+This is Emberdoor's reduced design rule ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7: elicit intent, list options, get
 approval before building). It is a short procedure: four steps that settle the intent before any
 role shape is drawn.
 

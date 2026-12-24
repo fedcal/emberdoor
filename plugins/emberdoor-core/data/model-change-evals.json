@@ -2,7 +2,7 @@
   "_README": "Data for the eval-before-change rule (ROADMAP M68, 4.12). `emberdoor models audit --diff <base>` lists every change of `model:` or `effort:` since <base> on an agent whose class (agent-classes.json) is in `gatedClasses`, and exits 1 when such a change has no entry in `runs`. This file only RECORDS that an eval was run; Emberdoor never runs it. An entry counts only when it names the agent, the exact change (from -> to), a run id and the dataset version the run used. No run has been recorded yet, so every gated change is currently refused.",
   "schema": "model-change-evals.v1",
   "gatedClasses": ["adversarial-verification", "architecture"],
-  "gatedClassesWhy": "AUTHORING.md 2 (Gated classes): adversarial-verification and the opus synthesis row. Rows are named by their agent-classes.json key; 'architecture' is the row that carries final synthesis.",
+  "gatedClassesWhy": "AUTHORING.md section 2, Gated classes (https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md): adversarial-verification and the opus synthesis row. Rows are named by their agent-classes.json key; 'architecture' is the row that carries final synthesis.",
   "requiredEval": {
     "evaluator": "emberdoor-ai:llm-evaluator",
     "dataset": "the M13 frozen dataset",

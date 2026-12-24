@@ -227,7 +227,7 @@ Write `.emberdoor/runbooks/provision-<env>.md` (frontmatter `title` and `trigger
 command sequence, the bootstrap order, and the traps you hit. Emberdoor's standing rule: after the
 work, update the runbook.
 
-Apply Emberdoor's planning discipline (AUTHORING.md section 7) before a multi-layer change and
+Apply Emberdoor's planning discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before a multi-layer change and
 Emberdoor's completion discipline (AUTHORING.md section 7) before
 claiming done: run the verification commands, read the output and paste the evidence.
 

@@ -58,11 +58,11 @@ threat modelling and legal analysis do. Every Emberdoor agent declares `model:` 
 an agent doing cheap work on an expensive model is a defect worth fixing.
 
 Run `emberdoor models audit`: it compares each agent's declared model and effort with its work class
-and with `plugins/emberdoor-core/data/models.json`, and lists pinned ids that are deprecated or retired.
+and with `${CLAUDE_PLUGIN_ROOT}/data/models.json`, and lists pinned ids that are deprecated or retired.
 Effort is a lever independent of the model, but only where the model accepts it: `haiku` is Haiku 5.5
 on the Anthropic API and Haiku 4.5 (no effort) on every other provider.
 `CLAUDE_CODE_SUBAGENT_MODEL` does not override an agent's own `model:`; only the `_FORCE` variant does
-(AUTHORING.md §2). Prices are not in the registry: they live only in `pricing.json`
+([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2). Prices are not in the registry: they live only in `pricing.json`
 (`emberdoor-economics:ai-spend-report`).
 
 ### 4. Progressive disclosure

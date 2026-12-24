@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { scan } from '../lib/scan/engine.mjs';
 import { toSarif } from '../lib/scan/sarif.mjs';
-import { tmpDir, materialise, cleanup, FAKE, POSIX } from './scan-helpers.mjs';
+import { tmpDir, materialise, cleanup, FAKE, POSIX, shellEnv } from './scan-helpers.mjs';
 
 after(cleanup);
 
@@ -386,9 +386,7 @@ describe('B6: a project cannot silence the scan', () => {
   });
   test('named on the command line, what it weakens is printed beside the verdict', () => {
     const root = project({ '.emberdoor/scan.json': { failOn: 'critical' } });
-    const env = { ...process.env, HOME: home(), USERPROFILE: tmpDir() };
-    env.USERPROFILE = env.HOME;
-    delete env.CLAUDE_PROJECT_DIR; delete env.EMBERDOOR_PROJECT_DIR;
+    const env = shellEnv(home());
     const r = spawnSync(process.execPath, [BIN, 'scan', '--config', '.emberdoor/scan.json'], { cwd: root, env, encoding: 'utf8' });
     assert.match(r.stdout, /verdict: .*fail on critical/);
   });

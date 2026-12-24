@@ -19,6 +19,7 @@ export const OWN_AGENTS = Object.freeze({
   data: [
     'data-analyst', 'ml-engineer', 'mlops-engineer', 'model-evaluator',
   ],
+  delivery: [],
   dev: [
     'accessibility-engineer', 'angular-engineer', 'appsec-reviewer', 'database-architect', 'domain-modeler',
     'fastapi-engineer', 'frontend-performance-engineer', 'identity-engineer', 'integration-architect',

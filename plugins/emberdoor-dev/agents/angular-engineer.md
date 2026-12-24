@@ -94,7 +94,7 @@ in your first message, and proceed only on the stated criteria.
 capabilities detected, the state strategy chosen per §"State decision table", tests added,
 and commands run with their exit codes. `openQuestions` carries anything that needed a
 product decision. **Never return file contents to the caller** — the blackboard artifact is
-the channel (AUTHORING §2 context firewall).
+the channel ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2 context firewall).
 
 ## State decision table — signals vs RxJS vs plain state
 

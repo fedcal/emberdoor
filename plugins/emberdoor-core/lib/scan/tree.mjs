@@ -12,9 +12,14 @@ import { declared, serversAndHooks, judgeLsp, judgeMonitors } from './components
 import { judgeOtherFile } from './scripts.mjs';
 import { dependencyFile, isManifest, setupScript } from './dependencies.mjs';
 import { EXAMPLE_ROOTS, LIMITS } from './limits.mjs';
+import { PRODUCT_NAMES, STATE_DIRS } from '../names.mjs';
 
 const NAMED_DIRS = new Set(['skills', 'agents', 'commands', '.claude']);
 const CONFIG_PATHS = ['.claude/settings.json', '.claude/settings.local.json', '.mcp.json'];
+// The project state folder under every name the product has had (names.mjs).
+const IN_FORCE = new RegExp(`^\\.(claude|${PRODUCT_NAMES.join('|')})(/|$)`);
+const MEMORY = new RegExp(`(^|/)\\.(${PRODUCT_NAMES.join('|')})/memory/`, 'i');
+const STATE_CONFIGS = STATE_DIRS.map((dir) => `${dir}/config.json`);
 const parentOf = (rel) => rel.split('/').slice(0, -1).join('/');
 const under = (dir, rel) => dir === '' || rel === dir || rel.startsWith(`${dir}/`);
 
@@ -33,7 +38,7 @@ function assetRoots(files) {
 function placeOf(ctx, rel, info) {
   const parts = rel.split('/');
   const lower = rel.toLowerCase();
-  if (/^\.(claude|emberdoor)(\/|$)/.test(lower) || (parts.length === 1 && /^(claude(\.local)?\.md|agents\.md|\.mcp\.json)$/.test(lower))) {
+  if (IN_FORCE.test(lower) || (parts.length === 1 && /^(claude(\.local)?\.md|agents\.md|\.mcp\.json)$/.test(lower))) {
     const local = /\.local\.(json|md)$/.test(lower);
     return { layer: local ? 'local' : 'project', path: rel, sourceKind: local ? 'project-local' : 'active' };
   }
@@ -48,7 +53,7 @@ function placeOf(ctx, rel, info) {
 
 const isInstruction = (rel, info) => /\.(md|markdown|mdc)$/i.test(rel) && (
   /(^|\/)(CLAUDE(\.local)?|AGENTS|SKILL)\.md$/i.test(rel) || /(^|\/)(\.claude|skills|agents|commands|output-styles|rules|workflows)\//i.test(rel)
-  || /(^|\/)\.emberdoor\/memory\//i.test(rel) || info.skillDirs.some((d) => under(d, rel)) || info.components.some((c) => under(c, rel)));
+  || MEMORY.test(rel) || info.skillDirs.some((d) => under(d, rel)) || info.components.some((c) => under(c, rel)));
 
 /** A `.json` file with a role in a plugin: read, judged by that role. True when it had one. */
 function configuration(ctx, base, rel, at, info, dirs) {
@@ -73,7 +78,7 @@ function judgeFile(ctx, base, rel, info) {
   const pluginRoot = path.join(base, owner ?? '');
   const dirs = { base, pluginRoot, projectDir: at.layer === 'plugin' ? null : base, home: null };
   if (configuration(ctx, base, rel, at, info, dirs)) return undefined;
-  if (rel.toLowerCase() === '.emberdoor/config.json') return emberdoorConfig(ctx, file, base, at);
+  if (STATE_CONFIGS.includes(rel.toLowerCase())) return emberdoorConfig(ctx, file, base, at);
   if (isInstruction(rel, info)) return instructionFile(ctx, file, base, at);
   if (owner !== undefined && isManifest(rel)) return dependencyFile(ctx, base, rel, at, info.files);
   const area = owner !== undefined || /(^|\/)(\.claude|hooks)\//i.test(rel) || info.components.some((c) => under(c, rel));

@@ -172,7 +172,7 @@ the fixes differ.
 ### 5 — Report
 
 Return only: artifact path, verdict, counts by severity, top three confirmed findings as one
-line each, and the refutation rate. Never return the findings array (AUTHORING §2 context
+line each, and the refutation rate. Never return the findings array ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §2 context
 firewall).
 
 ## Exit criteria

@@ -1,0 +1,46 @@
+{
+  "_comment": "Values of the delivery file that the format leaves open (tenant.v1, environment.v1). A new value is a line here and the code that handles it, never a new format. `stacks` is not complete: an unknown one is said, not refused.",
+  "resultFormats": [
+    "junit-xml",
+    "trx"
+  ],
+  "artifactKinds": [
+    "container",
+    "package",
+    "file",
+    "store"
+  ],
+  "approvals": [
+    "platform",
+    "manual",
+    "ticket"
+  ],
+  "rollbacks": [
+    "previous-digest",
+    "manual",
+    "forward-only"
+  ],
+  "overlaps": [
+    "warn",
+    "refuse"
+  ],
+  "stacks": [
+    "maven",
+    "gradle",
+    "node",
+    "python",
+    "dotnet",
+    "go",
+    "rust",
+    "php",
+    "ruby",
+    "swift",
+    "flutter",
+    "static",
+    "custom"
+  ],
+  "labelKinds": [
+    "task",
+    "release"
+  ]
+}

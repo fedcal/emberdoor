@@ -71,6 +71,9 @@ emberdoor — Emberdoor for Claude Code
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
+  emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
+                                (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
+                                [--online] asks your forge with your read-only token [--json]
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -195,7 +198,7 @@ $ emberdoor doctor
   ok   adversarial-verification: opus/xhigh; no scale override can change it
   ok   nothing under .emberdoor is a link Emberdoor would have to write through
   ok   0 active facts (0 expired or superseded)
-  ok   index within budget (~49/4000 tokens)
+  ok   index within budget (~51/4000 tokens)
   ok   no duplicate fact titles
   ok   every decision and risk records its reasoning
   ok   0 runbooks, all mutating ones document rollback
@@ -530,6 +533,16 @@ is", and a name in another language.
 | `1` | usage error |
 | `2` | could not measure: unreadable or over-size file, no JSON line, export off, or the finished output still matched a credential check |
 
+## `emberdoor delivery`
+
+```
+emberdoor delivery check [--online] [--plans] [--json]
+```
+
+Provided by the plugin [`emberdoor-delivery`](/en/plugins/delivery/), which is incubating and off by default. The kernel
+starts it only when the plugin is installed and enabled; otherwise it says so and exits `2`. The page
+[Check a delivery](/en/how-to/check-a-delivery/) shows how to use it.
+
 ## `emberdoor packs`
 
 Reads packs through the kernel loader (`lib/packs.mjs`), over the `packs/` directory of every
@@ -543,7 +556,7 @@ enabled plugin. This is how `compliance-engine` reads packs.
 
 `<ref>` is `kind/id`, or `id` when only one kind has it. `--plugins-dir <dir>` reads a different
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
-measure (no pack, an unknown ref, an unreadable profile, a check that could not measure).
+measure (no pack, with the reason on standard error, an unknown ref, an unreadable profile, a check that could not measure).
 
 ## `emberdoor eol`
 
@@ -619,10 +632,15 @@ Each action prints one line, `  <verb> <path>`:
 | `remove` | (`uninstall`) recorded, unchanged since install: deleted with `--apply` |
 | `keep` | (`uninstall`) the file existed before the install, so it is never deleted |
 | `missing` | (`uninstall`) already gone |
-| `restore` | (`repair`) deleted since install: copied back from the plugin tree the running `emberdoor` CLI belongs to (the record's `repo` field is ignored), only if the source still has the recorded hash |
+| `restore` | (`repair`) deleted since install: copied back from the release the running `emberdoor` CLI belongs to (the record's `repo` field is ignored), only if the source still has the recorded hash |
 | `unrestorable` | (`repair`) deleted, but the source is gone or has changed: re-run the installer |
 | `drift` | modified since install. **Never deleted and never overwritten.** Review it yourself |
-| `unsafe` | the record names a path outside the project or reached through a symlink, or `.claude/settings.json` / `.mcp.json` is a symlink: left untouched |
+| `unsafe` | the record names a path outside the project or reached through a symlink, or `.claude/settings.json` / `.mcp.json` is a symlink: left untouched. Also a file that the running release of our plugins does not ship |
+
+Both commands also work from an installed plugin. They then use the plugins of the same marketplace
+and the same version, and no other copy in the cache. If the project holds files of a plugin that is
+not installed in that version, they are `unsafe` and the line says so: install that plugin, or run
+the command from the clone the project was set up with.
 
 `uninstall --apply` also reverts exactly what the installer added to `.claude/settings.json` (its
 `enabledPlugins` keys, the `emberdoor` marketplace, its hook entries) and `.mcp.json` (its servers),
@@ -692,7 +710,7 @@ With no argument, lists the profiles found in `profiles/` with the id padded to 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All fourteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
+  full                       All fifteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.
@@ -712,7 +730,10 @@ Applied profile "angular-spring-enterprise".
 Restart Claude Code, or run /reload-plugins, for the change to take effect.
 ```
 
-An unknown name prints `No profile "<name>".` and exits `1`.
+An unknown name prints `No profile "<name>".` and exits `1`. If `.claude/settings.json`,
+`.claude/settings.local.json` or `config.json` is not a JSON object, the command names the file, writes
+nothing and exits `1`. If it cannot tell under which name the marketplace is registered on this
+computer, it writes nothing and exits `2`.
 
 `--scale <id>` (or `--scale=<id>`) also writes `scale` into `.emberdoor/config.json` and enables the
 plugins that scale lists in `profiles/scales.json` (`sme` and `enterprise` add `emberdoor-business`).
@@ -754,7 +775,7 @@ reached through a symlink, a variable, a glob or an escape, and the CLI does not
 | `oss-library` | core, oss, research, quality, dev | `gate` |
 | `pa-italia` | core, legal, dev, quality, pmo, oss, economics | `gate` |
 | `startup-mvp` | core, dev, economics, research | `warn` |
-| `full` | all fourteen | `gate`, with `indexTokenBudget: 6000` |
+| `full` | all fifteen | `gate`, with `indexTokenBudget: 6000` |
 
 ## Captured output
 
@@ -783,7 +804,7 @@ One fact and no correction candidates. `memory bogus` shows the usage line, whic
 <!-- gen:memory -->
 ```text
 $ emberdoor memory index
-1/1 facts listed, ~67 tokens, 0 omitted.
+1/1 facts listed, ~69 tokens, 0 omitted.
 [exit 0]
 
 $ emberdoor memory search flyway
@@ -844,7 +865,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

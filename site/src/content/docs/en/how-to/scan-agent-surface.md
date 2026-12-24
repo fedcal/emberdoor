@@ -87,7 +87,7 @@ content imports, nor what runs it. A short secret written another way is part of
 baseline or SARIF file of a tree that holds one as you treat the tree.
 
 - **Baseline.** `emberdoor scan --write-baseline` records today's findings in
-  `.emberdoor/scan-baseline.json`. Pass `--baseline .emberdoor/scan-baseline.json` on later runs.
+  the project's state folder, `.emberdoor/scan-baseline.json` in a new project. Pass `--baseline .emberdoor/scan-baseline.json` on later runs.
 - **Suppressions.** A file holding `{"version": 2, "entries": [...]}`, passed with `--suppressions`. Each
   entry needs `ruleId`, `fingerprint` (from the JSON report), `reason`, `owner` and `expires`, at most 180
   days ahead. An entry with only a path is refused. An expired entry stops applying.
@@ -109,6 +109,12 @@ baseline or SARIF file of a tree that holds one as you treat the tree.
 | Named on the command line | Yes, to every layer |
 | `~/.emberdoor/scan.json`, `scan-baseline.json`, `scan-suppressions.json` | Yes, when the flag for that kind is absent |
 | `.emberdoor/` of the project or directory being scanned | Only when named on the command line |
+
+A project set up before the change of name keeps its state in `.foundry/`: the scanner reads that folder
+too, both when both exist, and each finding names the folder it is in. If only one of them switches the
+gates off, the gates still run, because the strictest folder governs, and the finding is listed to be
+read. The same decision file in both `~/.foundry/` and `~/.emberdoor/` stops the scan with exit 2: keep
+one, or name the one to use.
 
 A repository you cloned therefore cannot accept findings about itself or about your own settings. When
 it holds a decision file that was not named, the report says so. Name one only for a checkout you trust:

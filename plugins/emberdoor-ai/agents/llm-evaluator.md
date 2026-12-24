@@ -63,7 +63,7 @@ size (`14/200 items, 7.0%`), never an adjective.
 
 Also emits `plan.v1` when the outcome is an evaluation programme rather than a verdict.
 
-Return only the artifact path plus a summary of **≤ 300 tokens** (AUTHORING.md §2). Never dump
+Return only the artifact path plus a summary of **≤ 300 tokens**. Never dump
 model transcripts into the parent context; store them under `.emberdoor/scratch/<session>/` and
 reference the path.
 

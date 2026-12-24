@@ -8,8 +8,8 @@ last_reviewed: "2026-12-24"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Emberdoor is one marketplace containing fourteen plugins. One of them, `emberdoor-core`, owns all the
-state and all the mechanism. The other thirteen own agents and skills and own no state at all.
+Emberdoor is one marketplace containing fifteen plugins. One of them, `emberdoor-core`, owns all the
+state and all the mechanism. The other fourteen own agents and skills and own no state at all.
 
 ## Kernel and verticals
 
@@ -20,8 +20,8 @@ kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `emberdoor-core` | `.emberdoor/` state, the nineteen contract schemas, the MCP server, the CLI, all fifteen hooks, three workflows, three output styles |
-| Vertical | the other thirteen | Agents and skills in one domain. No schemas and no state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
+| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-one contract schemas, the MCP server, the CLI, all fifteen hooks, three workflows, three output styles |
+| Vertical | the other fourteen | Agents and skills in one domain. No schemas and no state; only `emberdoor-growth` and `emberdoor-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
 `emberdoor-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
 
@@ -64,6 +64,7 @@ working against the old kernel.
 | `emberdoor-legal` | 5 | 4 | Compliance engine plus five jurisdiction packs: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
 | `emberdoor-growth` | 6 | 6 | Positioning and messaging, launch and audience, fundraising narrative and funder targeting, personal reputation, finding collaborators — plus its own advisory claim-substantiation gate |
 | `emberdoor-oss` | 4 | 5 | Governance, RFC process, issue triage, semantic versioning, security advisories, release communication |
+| `emberdoor-delivery` | 0 | 1 | Incubating: a check of the delivery that the user's own platforms run |
 
 <Aside type="note" title="Every installed plugin costs something">
 Agent and skill descriptions stay resident so Claude can route to them. That cost is modest per
@@ -101,7 +102,7 @@ four exist for work.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Nineteen JSON Schema 2020-12 contracts, versioned by filename
+  - schemas/ Twenty-one JSON Schema 2020-12 contracts, versioned by filename
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -118,7 +119,7 @@ answer you get from `emberdoor memory search` on the command line and the answer
 
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
-Emberdoor, including the JSON Schema validator, which implements only the keyword subset the nineteen
+Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-one
 contracts use.
 
 ## The repository
@@ -126,7 +127,7 @@ contracts use.
 <FileTree>
 
 - .claude-plugin/
-  - marketplace.json The fourteen plugin entries; each `source` carries its full path
+  - marketplace.json The fifteen plugin entries; each `source` carries its full path
 - plugins/ One directory per plugin
 - profiles/ angular-spring-enterprise, oss-library, pa-italia, startup-mvp, full
 - scripts/
@@ -136,7 +137,7 @@ contracts use.
 
 </FileTree>
 
-`AUTHORING.md` is the piece that makes fourteen plugins behave like one system. It fixes the agent and
+`AUTHORING.md` is the piece that makes fifteen plugins behave like one system. It fixes the agent and
 skill frontmatter, the model and effort routing table, the memory tier list, the I/O contract
 declaration every agent must carry verbatim, and the rule that a published `vN` schema is never
 edited. `scripts/validate-assets.mjs` runs in CI, so an asset that ignores it does not merge.

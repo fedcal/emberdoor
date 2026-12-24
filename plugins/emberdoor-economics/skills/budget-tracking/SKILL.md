@@ -222,7 +222,7 @@ numbers · `blackboard_write` returned VALID.
 
 ## Interop
 
-Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
 declaring a period green: run the exit criteria, read the output and paste the evidence. Record threshold decisions
 and re-baselines with `memory_write` as facts of type `decision`; a re-baseline that is not in
 project memory will be forgotten by the next review, which is exactly how a budget quietly

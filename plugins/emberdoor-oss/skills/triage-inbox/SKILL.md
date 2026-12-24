@@ -175,7 +175,7 @@ amount of triage fixes an unstaffed review queue.
 ## What this skill deliberately does not cover
 
 - **Fixing anything.** No patches, no PR pushes.
-- **Code review.** Delegate to Emberdoor's review discipline (AUTHORING.md section 7); if no review ran, say review was
+- **Code review.** Delegate to Emberdoor's review discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7); if no review ran, say review was
   not performed rather than approximating it.
 - **Merging or approving PRs.**
 - **Changing policy** — stale windows, response times, scope statements belong to
