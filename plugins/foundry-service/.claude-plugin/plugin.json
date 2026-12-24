@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-service",
+  "displayName": "Foundry Service",
+  "version": "0.3.4",
+  "description": "Service management: what each running service promises, and a readiness review before it is declared in service.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "foundry",
+    "service-management",
+    "readiness-review"
+  ],
+  "metadata": {
+    "foundry.vertical": "service",
+    "foundry.contracts": "v1",
+    "foundry": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "foundry-core",
+      "version": "^0.3.0"
+    },
+    {
+      "name": "foundry-dev",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

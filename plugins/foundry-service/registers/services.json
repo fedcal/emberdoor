@@ -1,0 +1,97 @@
+{
+  "format": "register.1",
+  "id": "services",
+  "title": "Service definitions",
+  "purpose": "What does each running service promise, when do we answer, how is it restored and what does it depend on?",
+  "boundary": "A clean check says each definition is filled, its files exist and each running system of the landscape has one. It does not say a promise is kept.",
+  "requirements": [
+    "REQ-CONS-TECH-040"
+  ],
+  "fields": {
+    "name": {
+      "type": "text",
+      "about": "What the people who use it call it.",
+      "required": true
+    },
+    "system": {
+      "type": "ref",
+      "about": "The id of the system in the landscape register.",
+      "required": true,
+      "to": "landscape"
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "preparing",
+        "in-service",
+        "retired"
+      ]
+    },
+    "hours": {
+      "type": "text",
+      "about": "The hours in which somebody answers.",
+      "required": true
+    },
+    "objectives": {
+      "type": "list",
+      "about": "The SLO files.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "path"
+      }
+    },
+    "supportPath": {
+      "type": "text",
+      "about": "How a user reaches support.",
+      "required": true
+    },
+    "restoreProcedure": {
+      "type": "path",
+      "about": "The runbook that restores it.",
+      "required": true
+    },
+    "dependsOn": {
+      "type": "list",
+      "about": "The services it needs.",
+      "of": {
+        "type": "ref",
+        "to": "services"
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "running-system-without-service",
+      "kind": "covered",
+      "register": "landscape",
+      "field": "system",
+      "when": {
+        "lifecycle": "run"
+      },
+      "why": "A system is running and nothing says what it promises."
+    }
+  ],
+  "example": [
+    {
+      "id": "shop-web",
+      "name": "Web shop",
+      "system": "shop",
+      "owner": "Ada Example",
+      "state": "preparing",
+      "hours": "Monday to Friday, 09:00 to 18:00 Europe/Rome",
+      "objectives": [
+        "docs/slo/shop.md"
+      ],
+      "supportPath": "support@example.com",
+      "restoreProcedure": ".foundry/runbooks/restore-shop.md"
+    }
+  ]
+}

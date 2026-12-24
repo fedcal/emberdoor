@@ -1,0 +1,90 @@
+{
+  "format": "register.1",
+  "id": "technology-roadmap",
+  "title": "Technology roadmap",
+  "purpose": "What do we adopt, hold and retire, by which month, and on which decision?",
+  "boundary": "A clean check says each entry points at a decision and none is past its review date. It does not say the choice is right, or that a month will be met.",
+  "requirements": [
+    "REQ-CONS-TECH-001"
+  ],
+  "fields": {
+    "technology": {
+      "type": "text",
+      "about": "The technology, with its version when the decision depends on it.",
+      "required": true
+    },
+    "stance": {
+      "type": "choice",
+      "about": "What you do with it.",
+      "required": true,
+      "values": [
+        "adopt",
+        "hold",
+        "retire"
+      ]
+    },
+    "month": {
+      "type": "text",
+      "about": "The target month, as YYYY-MM.",
+      "required": true,
+      "pattern": "\\d{4}-(0[1-9]|1[0-2])"
+    },
+    "decision": {
+      "type": "evidence",
+      "about": "The ADR or the record that decided it.",
+      "required": true
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "The day you will look at this entry again.",
+      "required": true
+    },
+    "supportEnds": {
+      "type": "date",
+      "about": "End of support of the technology, when it matters."
+    },
+    "supportSource": {
+      "type": "source",
+      "about": "Where that date was read, and the day."
+    }
+  },
+  "rules": [
+    {
+      "id": "review-overdue",
+      "kind": "due",
+      "field": "reviewBy",
+      "why": "The day you set to look at this again has passed."
+    },
+    {
+      "id": "support-date-without-source",
+      "kind": "need",
+      "when": {
+        "supportEnds": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "supportSource"
+      ],
+      "why": "An end of support date is a vendor fact: record where you read it and on which day."
+    },
+    {
+      "id": "one-entry-per-technology",
+      "kind": "unique",
+      "fields": [
+        "technology"
+      ],
+      "why": "Two entries for one technology can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "node-22",
+      "technology": "Node.js 22",
+      "stance": "adopt",
+      "month": "2099-03",
+      "decision": "docs/adr/0002-runtime.md",
+      "reviewBy": "2099-01-31"
+    }
+  ]
+}

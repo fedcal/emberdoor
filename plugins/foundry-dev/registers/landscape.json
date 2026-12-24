@@ -1,0 +1,154 @@
+{
+  "format": "register.1",
+  "id": "landscape",
+  "title": "System landscape register",
+  "purpose": "Which systems do we have, who owns each, what talks to what, and what do we intend to do with each?",
+  "boundary": "A clean check says the recorded rows agree with each other and every detected unit is named by one. It does not say a disposition is right, or that a system you never listed and never detected does not exist.",
+  "requirements": [
+    "REQ-CONS-TECH-003",
+    "REQ-CONS-TECH-010"
+  ],
+  "settings": {
+    "deployableUnits": {
+      "key": "architecture.deployableUnits",
+      "type": "list",
+      "ask": "Which files each mark something you deploy? Give globs, for example **/Dockerfile and .github/workflows/deploy-*.yml"
+    }
+  },
+  "fields": {
+    "name": {
+      "type": "text",
+      "about": "What people call the system.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "lifecycle": {
+      "type": "choice",
+      "about": "Where it is in its life.",
+      "required": true,
+      "values": [
+        "plan",
+        "build",
+        "run",
+        "retire"
+      ]
+    },
+    "disposition": {
+      "type": "choice",
+      "about": "What you intend to do with it.",
+      "required": true,
+      "values": [
+        "keep",
+        "rehost",
+        "replatform",
+        "refactor",
+        "rearchitect",
+        "replace",
+        "retire"
+      ]
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "The file or the command output the disposition rests on.",
+      "required": true
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "The day you will look at this row again.",
+      "required": true
+    },
+    "interfaces": {
+      "type": "list",
+      "about": "The ids of the systems it exchanges data with.",
+      "of": {
+        "type": "ref",
+        "to": "landscape"
+      }
+    },
+    "units": {
+      "type": "list",
+      "about": "The files or folders that are deployed as this system.",
+      "of": {
+        "type": "path"
+      }
+    },
+    "runsOn": {
+      "type": "list",
+      "about": "The runtimes and frameworks with their versions, for example \"node 22\".",
+      "of": {
+        "type": "text"
+      }
+    },
+    "supportEnds": {
+      "type": "date",
+      "about": "The earliest end of support among them."
+    },
+    "supportSource": {
+      "type": "source",
+      "about": "Where that date was read, and the day."
+    }
+  },
+  "rules": [
+    {
+      "id": "review-overdue",
+      "kind": "due",
+      "field": "reviewBy",
+      "why": "The day you set to look at this again has passed."
+    },
+    {
+      "id": "support-date-without-source",
+      "kind": "need",
+      "when": {
+        "supportEnds": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "supportSource"
+      ],
+      "why": "An end of support date is a vendor fact: record where you read it and on which day."
+    },
+    {
+      "id": "kept-past-support",
+      "kind": "forbid",
+      "when": {
+        "lifecycle": "run",
+        "disposition": "keep",
+        "supportEnds": {
+          "past": true
+        }
+      },
+      "why": "Something it runs on is out of support: keeping it as it is needs another decision."
+    },
+    {
+      "id": "unregistered-unit",
+      "kind": "files",
+      "match": {
+        "setting": "deployableUnits"
+      },
+      "field": "units",
+      "why": "Something is deployed and no system in the register names it."
+    }
+  ],
+  "example": [
+    {
+      "id": "shop",
+      "name": "Online shop",
+      "owner": "Ada Example",
+      "lifecycle": "run",
+      "disposition": "keep",
+      "evidence": "docs/adr/0001-shop.md",
+      "reviewBy": "2099-01-31",
+      "units": [
+        "Dockerfile"
+      ],
+      "runsOn": [
+        "node 22"
+      ]
+    }
+  ]
+}

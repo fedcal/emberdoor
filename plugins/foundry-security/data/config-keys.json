@@ -1,0 +1,13 @@
+{
+  "_comment": "The .foundry/config.json keys this plugin reads.",
+  "namespace": "security",
+  "keys": {
+    "alertQueue": {
+      "type": "object",
+      "readBy": [
+        "registers/alert-queue.json"
+      ],
+      "description": "maxOpenAgeHours: how many hours an alert may stay without a disposition. There is no default."
+    }
+  }
+}
