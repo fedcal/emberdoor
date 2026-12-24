@@ -6,6 +6,8 @@
   --sl-color-accent: #c2622f;
   --sl-color-accent-high: #f0b48a;
   --foundry-rule: color-mix(in srgb, var(--sl-color-gray-5) 60%, transparent);
+  /* 54ch stays under 80 rendered characters in proportional sans-serif fonts across EN and IT. */
+  --foundry-measure: 54ch;
 }
 
 :root[data-theme='light'] {
@@ -38,8 +40,15 @@
 
 .foundry-footer__note {
   margin: 0;
-  font-size: var(--sl-text-xs);
   color: var(--sl-color-gray-4);
+}
+
+/* Keep prose lines within 80 characters; tables, code blocks and grids keep the width they need. */
+.sl-markdown-content
+  :is(p, blockquote, dd, dt, figcaption, li:not(:has(pre, table, .expressive-code))):not(
+    :where(table *, pre *, .expressive-code *, .departments *, .not-content *)
+  ) {
+  max-width: var(--foundry-measure);
 }
 
 /* Wide tables and code blocks scroll inside their own box, never the page. */
