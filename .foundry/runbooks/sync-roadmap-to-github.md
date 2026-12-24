@@ -29,8 +29,8 @@ and workflow rules below.
 
 - Do not edit issue bodies or tick boxes on GitHub to record progress. They are overwritten. Tick the
   box in `ROADMAP.md`.
-- Not for Projects v2: the token needs `gh auth refresh -s project,read:project` first, and the sync
-  does not write projects.
+- Not for Projects v2: the sync does not write projects. `scripts/project-fill.mjs` does
+  (see `publish-release` step 12).
 - Not for deleting anything. The tool never deletes a milestone, label or issue and never sets a due date.
 
 ## Parameters
