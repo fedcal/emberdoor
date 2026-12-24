@@ -27,3 +27,4 @@ Reference pages describe what Foundry does and nothing else. Most are generated 
 | [Agents](/foundry/en/reference/agents/) | Every Foundry agent: model, effort, turn limit, tool restrictions, output contract and blackboard path, generated from the agent files. |
 | [Skills](/foundry/en/reference/skills/) | Every Foundry skill: the exact slash command with its argument hint, one concrete example, runtime settings and input to output, generated from the skill files. |
 | [Compliance packs](/foundry/en/reference/packs/) | Every compliance pack the kernel loader reads: scope, sources and every control with its theme, severity and applicability, generated from the pack JSON. |
+| [Where Foundry works](/foundry/en/reference/surfaces/) | For each Claude surface, whether Foundry can block an action there or only advise, with the source and the date of each statement. |

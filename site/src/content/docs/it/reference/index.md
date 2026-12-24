@@ -27,3 +27,4 @@ Le pagine di riferimento descrivono che cosa fa Foundry e nient'altro. La maggio
 | [Agenti](/foundry/it/reference/agents/) | Ogni agente Foundry: modello, effort, limite di turni, strumenti, contratto di output e percorso sulla blackboard, generati dai file degli agenti. |
 | [Skill](/foundry/it/reference/skills/) | Ogni skill Foundry: il comando slash con il suo argument hint, un esempio, impostazioni di esecuzione e input/output, generati dai file delle skill. |
 | [Pack di conformità](/foundry/it/reference/packs/) | Ogni pack di conformità letto dal loader del kernel: ambito, fonti e ogni controllo con tema, severità e applicabilità, generati dal JSON dei pack. |
+| [Dove funziona Foundry](/foundry/it/reference/surfaces/) | Per ogni superficie di Claude, se Foundry può bloccare un'azione o soltanto consigliare, con la fonte e la data di ogni affermazione. |
