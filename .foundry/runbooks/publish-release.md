@@ -157,7 +157,7 @@ All thirteen plugins and the marketplace move to `VERSION` in one commit.
 (cd "$REL" && node --test 'plugins/*/test/*.test.mjs' </dev/null)
 (cd "$REL" && node scripts/gen-plugin-readmes.mjs --check)
 (cd "$REL" && node scripts/release-tags.mjs --check)
-(cd "$REL/site" && npm ci && npm run gen && npm run gen:check && npm run build)
+(cd "$REL/site" && npm ci && npm run gen && npm run gen:check && npm run build && npm run check:links)
 ```
 
 Expected, in order:
@@ -169,7 +169,7 @@ Expected, in order:
 - `release-tags --check`: "13 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
 - Site: `npm run gen` runs 26 generators; `gen:check` ends clean; the build ends with "Complete!". The
-  build runs `check-meta` and `check:links` as part of it.
+  build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
 
 Generators read review dates from git history, and the bump edits generator inputs such as
 `marketplace.json`. So after the `chore(release)` commit, run `npm run gen` in `site/` again, commit
@@ -314,9 +314,8 @@ gh run view --repo "$REPO" <RUN_ID> --log | grep -E "WRITES|DRIFT|exceeds"
   Read the log line `WRITES: N (ceiling M)` and `DRIFT ... : 0`. On 0.3.0 it took two runs: 62 writes,
   then 85 (5 milestone retitles and 80 issue bodies).
 
-The push-trigger ceiling was 60 on 0.3.0 and is being raised to 300 in the following release (the
-change is not on `main` yet): this step works for both, because a run that fits applies by itself and
-a run that does not is re-run by hand with `max_writes`. Afterwards, confirm there is nothing left:
+The push-trigger ceiling is 300 (raised from 60 in 0.3.1): a run that fits applies by itself, and a
+run that does not is re-run by hand with `max_writes`, which takes at most 300. Afterwards, confirm there is nothing left:
 
 ```bash
 node "$MAIN/scripts/github-roadmap-sync.mjs" "$MAIN/ROADMAP.md"      # expect "Nothing to change", exit 0

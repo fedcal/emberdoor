@@ -3,7 +3,7 @@ title: Release process
 description: "How a Foundry release reaches users: lockstep bump, gates, release tag, per-plugin tags, GitHub release, smoke install, and Anthropic's directory."
 sidebar:
   order: 5
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 This page is for maintainers. The authoritative, step-by-step procedure is the `publish-release`
@@ -125,11 +125,12 @@ What the official documentation says (retrieved 2026-12-07):
 **Foundry is not listed in Anthropic's directory today.** Nothing has been submitted. What is known
 about whether it could be:
 
-- `claude plugin validate plugins/foundry-core --strict` fails on one warning: *"bin: claude.ai
-  refuses a plugin with files in its bin/ folder, though Claude Code loads it. To publish there, move
-  the files to another folder and run them by path."* `foundry-core` ships its CLI there
-  (`bin/foundry.mjs`). Claude Code is unaffected; the directory is. Moving it is a decision about the
-  `foundry` command on the path, and has not been taken. No other plugin has a `bin/` directory.
+- `claude plugin validate plugins/foundry-core --strict` passes on Claude Code 2.1.358 (run
+  2026-12-24), with one directory-check warning, a missing icon, and a note about `bin/`: *"Claude Code
+  loads plugins with files in bin/, but claude.ai refuses them. To publish there, move the files
+  elsewhere and run them by path."* `foundry-core` ships its CLI there (`bin/foundry.mjs`). Claude Code
+  is unaffected; the directory is. Moving it is a decision about the `foundry` command on the path, and
+  has not been taken. No other plugin has a `bin/` directory.
 - Which components load outside Claude Code is a question this project has **not answered**. The
   official [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app)
   lists it per app; it has not been compared against Foundry's hooks, MCP server and workflows, which

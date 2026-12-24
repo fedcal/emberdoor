@@ -69,7 +69,7 @@ them can deny a call or ask before it runs:
 
 | Script | Plugin | Event | What it gates |
 |---|---|---|---|
-| `guard-bash.mjs` | foundry-core | `PreToolUse` (Bash, PowerShell) | Nine destructive-command rules, including writes to Foundry's own configuration |
+| `guard-bash.mjs` | foundry-core | `PreToolUse` and `PreSkillShellCommand` (Bash, PowerShell) | Nine destructive-command rules, including writes to Foundry's own configuration |
 | `guard-write.mjs` | foundry-core | `PreToolUse` (Write, Edit, NotebookEdit) | Credentials in written content, protected paths, first write to a file never read |
 | `connector-gate.mjs` | foundry-core | `PreToolUse` (`mcp__.*`) | MCP tools classified outward or irreversible |
 | `subagent-firewall.mjs` | foundry-core | `SubagentStop` | Subagent replies over the token budget |
@@ -86,7 +86,8 @@ foundry-core, and `action-ledger.mjs` in foundry-business. Per-gate behaviour is
 ## Which gates have no override
 
 An entry in `.foundry/overrides.json` releases only these gates: the nine `guard-bash` rules,
-`protected-path`, `read-before-write` and `growth-claim-substantiation`. These have no override id:
+`protected-path`, `read-before-write`, `growth-claim-substantiation` and `runtime-unsupported` (the denial
+that `runtime.unsupported: "block"` turns on for an unchecked Claude Code version). These have no override id:
 credential detection in `guard-write`, `stop-verify`, `subagent-firewall`, `connector-gate`,
 `strike-check`, and the denial of unreadable hook input. Writes to Foundry's own configuration
 files are always escalated to you, and no override covers them.

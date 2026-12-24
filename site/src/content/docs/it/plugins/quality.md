@@ -104,7 +104,7 @@ La skill usa il modello `opus`. Richiede telemetria reale e lo dice quando manca
 2. Specificare l'SLI come rapporto e scrivere tutte e quattro le decisioni; la query viene eseguita prima di pubblicare e il risultato registrato.
 3. Giustificare l'obiettivo con tre elementi, tutti obbligatori: una baseline misurata su almeno 28 giorni, il punto in cui gli utenti si lamentano o se ne vanno, e il costo del "nove successivo" in denaro o mesi di ingegneria.
 4. Scrivere la policy dell'error budget prima che il budget sia speso: sotto il 50% consumato, funzionamento normale; dal 50 al 75%, lavoro di affidabilità nel ciclo successivo; dal 75 al 100%, si fermano i rilasci non essenziali e una persona con nome guida il ripristino; esaurito, blocco salvo affidabilità e sicurezza finché la finestra mobile non rientra nel budget; esaurito due volte in un trimestre, rinegoziare l'obiettivo. Servono un percorso di esenzione e le firme di un responsabile tecnico e di un responsabile di prodotto con nome.
-5. Definire alert di burn rate con `burn_rate = observed_error_ratio / (1 - target)`. Ogni alert rimanda a `.foundry/runbooks/<slug>.md` e nomina un responsabile; non si aggiunge un alert a soglia fissa sullo stesso sintomo; le pagine sono limitate a 2 per turno di 12 ore. `node ${CLAUDE_SKILL_DIR}/scripts/slo-calc.mjs --target 99.9 --window 28` verifica l'aritmetica.
+5. Definire alert di burn rate con `burn_rate = observed_error_ratio / (1 - target)`. Ogni alert rimanda a `.foundry/runbooks/<slug>.md` e nomina un responsabile; non si aggiunge un alert a soglia fissa sullo stesso sintomo; le chiamate di reperibilità sono limitate a 2 per turno di 12 ore. `node ${CLAUDE_SKILL_DIR}/scripts/slo-calc.mjs --target 99.9 --window 28` verifica l'aritmetica.
 6. Scrivere il documento.
 
 Output: `docs/slo/checkout.md` (data di revisione entro 90 giorni) e un `plan.v1` in `.foundry/blackboard/<wave>/define-slo.json` il cui `outOfScope` nomina ogni percorso lasciato senza SLO.
@@ -134,7 +134,7 @@ Questo plugin non registra hook.
 
 ## Hook e gate che toccano il lavoro di questo plugin
 
-Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla gli artefatti `plan.v1` e `finding.v1` in `.foundry/blackboard/`; `subagent-firewall` nega una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300); `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`. L'elenco predefinito comprende workflow CI e configurazioni delle soglie di coverage, quindi un gate CI aggiunto da queste skill è una modifica deliberata e confermata.
+Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `validate-contract` controlla gli artefatti `plan.v1` e `finding.v1` in `.foundry/blackboard/`; `subagent-firewall` rifiuta una risposta oltre 3 volte `handoffSummaryTokenBudget` (900 token con il default 300); `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`. L'elenco predefinito comprende workflow CI e configurazioni delle soglie di coverage, quindi un gate CI aggiunto da queste skill è una modifica deliberata e confermata.
 
 ## Configurazione
 
