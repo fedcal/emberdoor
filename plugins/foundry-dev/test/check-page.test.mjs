@@ -4,6 +4,7 @@
  * there is none.
  */
 import { test, describe, after } from 'node:test';
+import http from 'node:http';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -119,6 +120,20 @@ describe('the browser is found, never installed', () => {
     assert.ok(args.includes('--user-data-dir=/tmp/p'));
     assert.ok(args.includes('--remote-debugging-pipe'));
     assert.ok(!args.some((a) => /remote-debugging-port|remote-debugging-address|remote-allow-origins|no-sandbox|disable-web-security|load-extension/.test(a)));
+  });
+  test('a file with no --root gets a browser with no network; --root or a URL keeps it', () => {
+    assert.ok(browserArgs('/tmp/p', { offline: true }).includes('--host-resolver-rules=MAP * ~NOTFOUND'));
+    assert.ok(!browserArgs('/tmp/p').some((a) => a.startsWith('--host-resolver-rules')));
+    const page = write('net/index.html', 'x');
+    assert.equal(target(page).offline, true);
+    assert.equal(target(page, { root: path.dirname(page) }).offline, false);
+    assert.equal(target('https://example.org/').offline, undefined);
+  });
+  test('a blocked request is not a broken page, and the run is not clean', () => {
+    const r = judgeWidth(facts(), [{ kind: 'blocked', url: 'https://fonts.example/f.css' }]);
+    assert.equal(r.findings.length, 0);
+    assert.match(r.unmeasured[0], /--root/);
+    assert.equal(verdict([{ label: 'phone', result: r }]).code, 2);
   });
   test('the protocol client splits on NUL, matches ids, times out and fails when the pipe ends', async () => {
     const out = new PassThrough();
@@ -286,6 +301,9 @@ describe('a planted defect is found and named', { skip }, () => {
   test('text cut by the edge of a page that cannot scroll sideways', async () => {
     found1(await look(doc('<p id="long">A heading that never wraps and runs far past the edge of a phone</p>', 'html,body{overflow-x:hidden}#long{white-space:nowrap;font-size:24px}')), 'cut-text', /p#long/);
   });
+  test('a menu that wraps out of the top of a fixed bar', async () => {
+    found1(await look(doc('<header><nav><a href="#">Documentation</a></nav></header>', 'header{position:fixed;top:-10px;left:0;right:0;height:40px;background:#eee}')), 'cut-text', /a$|nav/);
+  });
   test('a broken image', async () => found1(await look(doc('<img src="gone.png" alt="our shop">')), 'broken-image', /img/));
   test('a script error', async () => found1(await look(doc('<script>undefinedThing.run();</script>')), 'script-error', /index\.html:\d+/));
   test('a stylesheet that does not load', async () => found1(await look(doc('<link rel="stylesheet" href="gone.css">')), 'failed-resource', /gone\.css/));
@@ -317,6 +335,8 @@ const CLEAN = doc(`
 <p class="reveal">This section appears when scrolled to</p>
 <img loading="lazy" src="dot.svg" alt="a green square" width="40" height="40">
 <div style="height:600px"></div>
+<table class="narrow"><tr><td>Short</td><td>A cell in a narrow column whose words wrap onto a great many lines, so that more lines are on the screen at once than a first handful, and every one of them has to be found clear at some point of the walk down the page and not only while it passes under the bar at the top of the window, which stays where it is while the rest of the page moves past it.</td></tr></table>
+<div style="height:900px"></div>
 <p>The last words of the page</p>
 </main>
 <script>
@@ -333,7 +353,7 @@ header{position:sticky;top:0;height:48px;background:#fff}
 .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .scroller{overflow-x:auto}
 .carousel{overflow:hidden}.track{display:flex;transform:translateX(0)}.track>div{flex:0 0 80%;white-space:nowrap}
-.faded{animation:fade .5s .3s both}@keyframes fade{from{opacity:0}to{opacity:1}}
+.narrow td+td{width:90px}.narrow td{vertical-align:top}.faded{animation:fade .5s .3s both}@keyframes fade{from{opacity:0}to{opacity:1}}
 .reveal{opacity:0;transition:opacity .6s}.reveal.in{opacity:1}`);
 
 describe('a clean page with things that only look like defects', { skip }, () => {
@@ -365,6 +385,24 @@ describe('what cannot be measured is 2', { skip }, () => {
 });
 
 describe('the command, end to end', { skip }, () => {
+  test('without --root nothing the page asks for leaves the machine; with --root it does', async () => {
+    let hits = 0;
+    const server = http.createServer((_, res) => { hits += 1; res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); res.end('ok'); });
+    await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+    try {
+      const { port } = server.address();
+      const ws = `new WebSocket('ws://127.0.0.1:${port}/w');`;
+      const page = write('egress/index.html', doc(`<img src="http://127.0.0.1:${port}/a.png" alt="" onerror="this.remove()"><script>fetch('http://localhost:${port}/b').catch(() => {}); ${ws}</script>`));
+      const closed = await run([page, '--widths', '390', '--out', path.join(tmp, 'egress-off')]);
+      assert.equal(hits, 0, closed.all);
+      assert.match(closed.all, /blocked, because a file opened without --root/);
+      await run([page, '--widths', '390', '--root', path.dirname(page), '--out', path.join(tmp, 'egress-on')]);
+      assert.ok(hits > 0, 'the control: the listener is reachable when the network is allowed');
+    } finally {
+      server.close();
+      server.closeAllConnections?.();
+    }
+  });
   test('exit 1 and one picture per width', async () => {
     const page = write('cli/index.html', doc('<img src="gone.png" alt="x">'));
     const out = path.join(tmp, 'cli-out');

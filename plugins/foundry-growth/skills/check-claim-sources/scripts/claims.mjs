@@ -7,7 +7,7 @@ import { walk, textOf, blocksOf, decode } from './read-page.mjs';
 
 export const LANGUAGES = ['en', 'it'];
 
-const NUM = String.raw`(?<![\w.,/-])\d{1,3}(?:[.,'\u00a0\u202f]\d{3})+|(?<![\w.,/-])\d+(?:[.,]\d+)?`;
+const NUM = String.raw`(?<![\w.,/#-])\d{1,3}(?:[.,'\u00a0\u202f]\d{3})+|(?<![\w.,/#-])\d+(?:[.,]\d+)?`;
 const COUNT = `(?:${NUM})(?:\\s?(?:k|K|M|mila|million|milioni|billion|miliardi))?\\s?\\+?`;
 const NOUNS = 'customers?|clients?|users?|companies|businesses|teams?|developers?|downloads?|installs?|installations?|subscribers?|members?|students?|patients?|families|reviews?|projects?|orders?|stars|clienti|utenti|aziende|imprese|sviluppatori|installazioni|iscritti|abbonati|soci|studenti|pazienti|famiglie|recensioni|progetti|ordini';
 const BETWEEN = String.raw`(?:(?:happy|satisfied|paying|active|loyal|new|more|of|di|delle|dei)\s+){0,2}`;
@@ -19,6 +19,9 @@ const CAPPED = /(?:\bup to|\bfino a)\s[^.;:!?]*$/i;
 const INCLUDED = /^\s*(?:included|inclusi|per (?:month|year|seat)|al (?:mese|anno))/i;
 const STARS_CONTEXT = /rated|rating|reviews?|stars?|recension|valutazion|voto|stelle|★/i;
 
+// "RFC 3227 order" and "ISO 9001 projects" name a document, they count nothing.
+const IDENTIFIER = /\b(?:RFC|ISO|IEC|CVE|EN|SC|art\.?|article|articolo|version|versione)[\s-]*$/i;
+
 const magnitude = (number, text, at) => {
   const value = Number(number.replace(/[.,'\u00a0\u202f](?=\d{3})/g, '').replace(',', '.'));
   return value >= 100 || /\+|\d\s?(k|M)\b|mila|milion|billion|miliard/.test(number) || /(?:over|more than|oltre|più di)\s*$/i.test(text.slice(Math.max(0, at - 12), at));
@@ -29,7 +32,7 @@ const RULES = [
   {
     kind: 'number', what: 'a count of people or things',
     pattern: new RegExp(`(${COUNT})\\s+${BETWEEN}(?:${NOUNS})(?![\\p{L}])`, 'giu'),
-    ignore: (m, text) => !magnitude(m[1], text, m.index) || LIMIT.test(text.slice(0, m.index)) || CAPPED.test(text.slice(0, m.index)) || INCLUDED.test(text.slice(m.index + m[0].length)),
+    ignore: (m, text) => !magnitude(m[1], text, m.index) || IDENTIFIER.test(text.slice(0, m.index)) || LIMIT.test(text.slice(0, m.index)) || CAPPED.test(text.slice(0, m.index)) || INCLUDED.test(text.slice(m.index + m[0].length)),
   },
   {
     kind: 'number', what: 'years of experience',
@@ -58,7 +61,7 @@ const RULES = [
   { kind: 'rating', what: 'a star score', pattern: /★{3,}|(?<!\d)[0-5][.,]\d\s?(?:-\s?)?(?:stars?|stelle|★)|\b(?:rated|valutat[oaie])\s+[0-5][.,]\d\b|(?<!\d)5[-\s](?:star|stelle)\s+(?:reviews?|ratings?|recensioni)|\brecensioni\s+a\s+5\s+stelle/gi },
   {
     kind: 'endorsement', what: 'a name lent as proof',
-    pattern: /\b(?:[Tt]rusted|[Uu]sed|[Ll]oved|[Cc]hosen) by (?=\p{Lu})[\p{L}\p{N}&.\- ]{2,40}|\b[Ss]celt[oaie] da (?=\p{Lu})[\p{L}\p{N}&.\- ]{2,40}/gu,
+    pattern: /\b(?:[Tt]rusted|[Ll]oved) by (?=\p{Lu})[\p{L}\p{N}&.\- ]{2,40}|\b[Ss]celt[oaie] da (?=\p{Lu})[\p{L}\p{N}&.\- ]{2,40}/gu,
   },
 ];
 

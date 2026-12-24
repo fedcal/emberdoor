@@ -45,7 +45,7 @@ const eventFinding = {
   resource: (e) => ({ kind: 'failed-resource', element: clean(e.url, 160), detail: `${clean(e.type || 'resource').toLowerCase()} did not load: ${clean(e.reason, 80)}` }),
 };
 
-/** One width: `{ findings, excused, notes, blank }`. */
+/** One width: `{ findings, excused, notes, unmeasured, blank }`. */
 export function judgeWidth(facts, events = []) {
   const raw = [
     ...facts.texts.flatMap(textFindings),
@@ -56,7 +56,10 @@ export function judgeWidth(facts, events = []) {
   const notes = events.filter((e) => e.kind === 'console').map((e) => `console error ${quoted(e.message, 160)}`);
   if (facts.hasViewportMeta === false && facts.mobile) notes.push('no viewport meta tag: a phone lays the page out 980 px wide and shrinks it');
   for (const [what, count] of Object.entries(facts.notMeasured ?? {})) if (count) notes.push(`NOT MEASURED  ${count} ${clean(what)}`);
+  const blocked = events.filter((e) => e.kind === 'blocked').map((e) => clean(e.url, 100));
+  const unmeasured = blocked.length ? [`blocked, because a file opened without --root gets no network: ${unique(blocked).join(', ')}. Name the build folder with --root to load them`] : [];
   return {
+    unmeasured,
     findings: raw.filter((f) => !f.excuse),
     excused: raw.filter((f) => f.excuse),
     notes,
@@ -85,5 +88,6 @@ export function verdict(perWidth, failures = []) {
   const findings = merge(perWidth);
   if (blank.length > 0 || perWidth.length === 0) return { code: 2, findings, blank };
   if (findings.length > 0) return { code: 1, findings, blank };
-  return { code: failures.length > 0 ? 2 : 0, findings, blank };
+  const partial = failures.length > 0 || perWidth.some((w) => w.result.unmeasured.length > 0);
+  return { code: partial ? 2 : 0, findings, blank };
 }

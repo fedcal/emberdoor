@@ -19,6 +19,18 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- `foundry-dev`: the `check-rendered-page` skill. A built file or a URL is opened at phone, tablet and
+  desktop widths in a Chromium-family browser already on the machine, and hidden, covered or cut text,
+  broken images, script errors, failed requests and sideways scroll are named with their element. One
+  picture per width is saved and the skill writes what it sees apart from what was measured. Exit 0 clean,
+  1 findings, 2 not measured. Nothing is installed and no debugging port is opened. See the
+  [how-to](https://fedcal.github.io/foundry/en/how-to/check-a-page/).
+- `foundry-growth`: the `check-claim-sources` skill. A number offered as proof, a customer quotation, a
+  customer logo or a rating that `claims.json` does not cover is a finding with its place, in English and
+  Italian; marked empty slots are listed for the owner. It does not verify that a claim is true.
+
 ### Fixed
 
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked

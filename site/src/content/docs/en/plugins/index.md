@@ -22,7 +22,7 @@ Build, test, ship and run the software.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`foundry-dev`](/foundry/en/plugins/dev/) | Engineering: architecture, API design, security, integrations, UX and accessibility. | stable | no | 19 | 19 |
+| [`foundry-dev`](/foundry/en/plugins/dev/) | Engineering: architecture, API design, security, integrations, UX and accessibility. | stable | no | 19 | 20 |
 | [`foundry-quality`](/foundry/en/plugins/quality/) | Test strategy, contract and end-to-end testing, performance, observability and reliability. | stable | no | 6 | 5 |
 | [`foundry-ops`](/foundry/en/plugins/ops/) | Delivery and deploy: pipelines, containers, Kubernetes, Terraform, cloud and releases. | stable | no | 6 | 5 |
 | [`foundry-ai`](/foundry/en/plugins/ai/) | AI engineering: retrieval pipelines, LLM evaluation, prompts and agent design. | stable | no | 4 | 4 |
@@ -44,7 +44,7 @@ Position the project and run it with other people.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`foundry-growth`](/foundry/en/plugins/growth/) | Positioning, launch, audience and fundraising for the project around the code. | stable | no | 6 | 6 |
+| [`foundry-growth`](/foundry/en/plugins/growth/) | Positioning, launch, audience and fundraising for the project around the code. | stable | no | 6 | 7 |
 | [`foundry-oss`](/foundry/en/plugins/oss/) | Open source governance: contribution workflow, RFCs, issue triage, versioning, security advisories. | stable | no | 4 | 5 |
 
 ## Knowledge and compliance departments

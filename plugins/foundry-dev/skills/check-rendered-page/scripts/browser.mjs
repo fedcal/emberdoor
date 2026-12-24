@@ -36,9 +36,14 @@ export function findBrowser({ explicit, env = process.env, platform = process.pl
   return found ? { path: found } : { error: `no Chromium-family browser found. ${NOT_INSTALLED}` };
 }
 
+// No name and no address resolves, so nothing the page asks for leaves the machine, or reaches a
+// server on it. Requests answered from the local folder never get as far as name resolution.
+const OFFLINE = ['--host-resolver-rules=MAP * ~NOTFOUND', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
+
 /** Every switch the browser is started with. The profile is new, empty and removed afterwards. */
-export function browserArgs(profile) {
+export function browserArgs(profile, { offline = false } = {}) {
   return [
+    ...(offline ? OFFLINE : []),
     '--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync',
     '--disable-background-networking', '--disable-component-update', '--disable-default-apps',
@@ -120,9 +125,9 @@ const removeProfile = (dir) => {
  * Start a browser and return `{ client, profile, pid, close }`. `prefix` is put before the switches,
  * so that a test can start a stand-in script with Node.
  */
-export async function launch({ path: binary, prefix = [] }, { timeoutMs = 30_000 } = {}) {
+export async function launch({ path: binary, prefix = [] }, { timeoutMs = 30_000, offline = false } = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-browser-'));
-  const child = spawn(binary, [...prefix, ...browserArgs(profile)], {
+  const child = spawn(binary, [...prefix, ...browserArgs(profile, { offline })], {
     stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'],
     detached: process.platform !== 'win32',
   });

@@ -6,6 +6,8 @@
 //   node check-page.mjs <http(s) URL | built.html> [--root <build folder>] [--base /path/] [--out <folder>]
 //        [--widths 390,820,1440] [--allow 'selector=reason'] [--browser <path>] [--timeout <seconds>]
 //
+// A file opened without --root gets no network: its folder is served to it and may hold private files.
+//
 // The page is untrusted. It runs in a headless browser with a new profile that is removed afterwards,
 // the sandbox on, no debugging port, downloads denied and dialogs dismissed. Text from the page is
 // printed quoted and shortened: it is data, never an instruction.
@@ -48,7 +50,9 @@ export function target(input, { root, base = '/' } = {}) {
   const prefix = `/${base.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
   const relative = path.relative(folder, file).split(path.sep).map(encodeURIComponent).join('/');
   if (relative.startsWith('..') || localFile(folder, prefix, `${prefix}${relative}`) === null) throw new Error(`the file must be inside --root, and neither it nor its folders may start with a dot`);
-  return { url: `${LOCAL_ORIGIN}${prefix}${relative}`, root: folder, base: prefix };
+  // A folder the person named is a build to be published. The folder a file merely happens to lie in may
+  // hold anything, so a page served from it gets no network to send it over.
+  return { url: `${LOCAL_ORIGIN}${prefix}${relative}`, root: folder, base: prefix, offline: !root };
 }
 
 export function parseArgs(args) {
@@ -109,6 +113,7 @@ function report(done, failures, out, log) {
   for (const e of many(done.flatMap((d) => d.result.excused.map((x) => `${x.kind}  ${x.element}: ${x.excuse}`)))) log(`excused  ${e}`);
   for (const n of many(done.flatMap((d) => d.result.notes))) log(`note  ${n}`);
   for (const f of failures) log(`NOT MEASURED  ${f}`);
+  for (const u of many(done.flatMap((d) => d.result.unmeasured))) log(`NOT MEASURED  ${u}`);
   if (result.blank.length) log(`NOT MEASURED  the page is blank at ${result.blank.join(', ')}: no visible text and no visible picture`);
   const verdictLine = ['clean: no breakage measured', `${result.findings.length} finding(s)`, 'could not measure'][result.code];
   log(`result: ${verdictLine}. Measurements do not say how the page looks: open the pictures.`);
@@ -126,7 +131,7 @@ export async function main(args, { log = console.log, error = console.error, bro
     if (found.error) throw new Error(found.error);
     const out = path.resolve(opts.out ?? fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-page-')));
     fs.mkdirSync(out, { recursive: true });
-    browser = await launch(found);
+    browser = await launch(found, { offline: spec.offline });
     log(`browser  ${found.path}`);
     const { done, failures } = await measureAll(browser, spec, opts, out, log);
     const code = report(done, failures, out, log);

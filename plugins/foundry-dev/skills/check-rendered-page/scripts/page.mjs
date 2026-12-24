@@ -46,6 +46,7 @@ async function serve(client, sessionId, { root, base }, params) {
 
 /** Record script errors, failed requests and the main document's status, and keep count of what is in flight. */
 export function watch(client, sessionId, { site }) {
+  const outside = (url) => site.offline && !url.startsWith(LOCAL_ORIGIN) && /^(https?|wss?):/i.test(url);
   const events = [];
   const requests = new Map();
   const state = { loaded: false, status: null, inflight: new Set(), last: Date.now() };
@@ -53,7 +54,7 @@ export function watch(client, sessionId, { site }) {
   const failed = (id, reason) => {
     const request = requests.get(id);
     if (!request || /\/favicon\.ico$/.test(request.url.split('?')[0]) || request.url.startsWith('data:')) return;
-    push({ kind: 'resource', url: request.url.replace(LOCAL_ORIGIN, ''), type: request.type, reason });
+    push({ kind: outside(request.url) ? 'blocked' : 'resource', url: request.url.replace(LOCAL_ORIGIN, ''), type: request.type, reason });
   };
   const on = {
     'Page.loadEventFired': () => { state.loaded = true; },

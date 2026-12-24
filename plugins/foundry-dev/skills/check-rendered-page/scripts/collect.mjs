@@ -5,7 +5,7 @@
 // It returns facts only. judge.mjs decides what they mean.
 
 export async function collect(options) {
-  const { width, allow = [], maxElements = 4000, maxSteps = 60, settleMs = 200 } = options;
+  const { width, allow = [], maxElements = 4000, maxSteps = 150, settleMs = 150 } = options;
   const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
   const height = () => window.innerHeight;
   const style = (el) => getComputedStyle(el);
@@ -120,7 +120,7 @@ export async function collect(options) {
     const why = invisible(item.el);
     if (why) { item.how = why; return; }
     item.shown = true;
-    for (const { r, i } of inView.slice(0, 6)) {
+    for (const { r, i } of inView) {
       const y = r.top + r.height / 2;
       const cover = [0.15, 0.5, 0.85].map((f) => r.left + r.width * f).filter((x) => x >= 0 && x < width)
         .map((x) => coverAt(item.el, x, y)).find(Boolean);
@@ -161,6 +161,9 @@ export async function collect(options) {
   /** The first thing that cuts a line of `el` in two, or null. */
   const cutOf = (el) => {
     const lines = linesOf(el);
+    // Called with the page at the top: what sticks out above it can never be scrolled into view.
+    const above = Math.max(0, ...lines.map((r) => (r.top < -2 && r.bottom > 2 ? -r.top : 0)));
+    if (above > Math.min(...lines.map((r) => r.height)) * 0.3) return { px: above, axis: 'above', by: 'the top of the window', excused: excusedAs(el) };
     let transformed = false;
     for (const n of chain(el)) {
       if (n === document.body || n === root) break;
