@@ -20,7 +20,15 @@ const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
 /** Only these go into the package; everything else in desktop/ stays out. The screens are in build/window. */
 const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data|parts)($|\/)|^\/build\/(?:icon\.png$|window($|\/))/;
-export const isShipped = (file) => SHIPPED.test(file) && !file.endsWith('.jsx');
+/** By the name alone: no hidden file, and no kind of file that the app does not read. A name without an ending is a folder. */
+export const isShipped = (file) => SHIPPED.test(file) && !/\/\./.test(file) && (!file.startsWith('/src/') || /^(?:|\.mjs|\.cjs|\.json)$/.test(path.posix.extname(file)));
+/** Made when the app is built, so git does not have them. */
+const MADE = ['/src/data/guides.json', '/src/data/contributors.json', '/src/data/build.json'];
+/** What is inside `src` and nobody committed: `inside` are the paths in the package, `tracked` those that git has. */
+export function strays(inside, tracked) {
+  const known = new Set([...tracked, ...MADE]);
+  return inside.filter((file) => file.startsWith('/src/') && !known.has(file) && !inside.some((other) => other.startsWith(`${file}/`)));
+}
 /** Put beside the app: from here, and with which name there. Electron adds its own LICENSE and LICENSES.chromium.html. */
 export const PAPERS = Object.freeze([['../LICENSE', `LICENSE.${APP_IDENTITY.slug}.txt`], ['NOTICE', 'NOTICE.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]);
 /** What Electron's own app asks macOS for, and this one never uses. */
@@ -96,6 +104,14 @@ function askForLess(directory) {
   for (const key of NOT_NEEDED) execFileSync('/usr/bin/plutil', ['-remove', key, list]);
 }
 
+/**
+ * On Apple silicon a changed program needs a new signature with no identity, or the system does not start it. The
+ * fuse tool can make it, but finds the app by the first `.app` in the whole path, which may be a folder above.
+ */
+function signAgain(directory) {
+  execFileSync('/usr/bin/codesign', ['--sign', '-', '--force', '--preserve-metadata=entitlements,requirements,flags,runtime', '--deep', path.join(directory, `${manifest.productName}.app`)], { stdio: 'pipe' });
+}
+
 /** `--distribute` refuses the examples, and guides this app cannot show: they are for development. */
 async function build() {
   const guides = path.join(APP, 'src', 'data', 'guides.json');
@@ -108,8 +124,8 @@ async function build() {
     icon: systemIcon(process.platform), ignore: (file) => !isShipped(file),
   });
   if (process.platform === 'darwin') askForLess(directory);
-  // On Apple silicon a changed binary needs a new ad-hoc signature, or the system will not start it.
-  await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: process.platform === 'darwin' && process.arch === 'arm64' });
+  await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: false });
+  if (process.platform === 'darwin') signAgain(directory);
   for (const [from, to] of PAPERS) await cp(path.join(APP, from), path.join(directory, to));
   console.log(`built ${path.relative(APP, directory)}, unsigned`);
 }

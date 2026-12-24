@@ -15,6 +15,6 @@ export const testHost = (more = {}) => ({
   delivery: { read: async () => readDelivery(null) },
   workbench: { inspect: async (p) => p, doctor: async (p) => p },
   log: { read: async () => [], clear: async () => {} },
-  openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, chooseFolder: async () => null,
+  openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, showFile: () => {}, chooseFolder: async () => null,
   ...more,
 });

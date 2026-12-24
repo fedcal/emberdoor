@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, readdir, readFile, readlink, rm, writeFile } from 'node
 import os from 'node:os';
 import path from 'node:path';
 import { control, debArchitecture, debVersion, INSTALL_DIRECTORY, layOut, POSTINST } from '../../scripts/release/deb.mjs';
-import { isShipped, PAPERS } from '../../scripts/package.mjs';
+import { isShipped, PAPERS, strays } from '../../scripts/package.mjs';
 import { STORE_LOGOS, systemIcon, WINDOW_ICON } from '../../scripts/icons.mjs';
 import { LOGOS } from '../../scripts/release/msix.mjs';
 import { APP } from '../../src/core/identity.mjs';
@@ -107,4 +107,7 @@ test('every icon and every paper that a package takes is there', () => {
   assert.equal(systemIcon('linux'), undefined);
   for (const [from] of PAPERS) assert.ok(existsSync(new URL(`../../${from}`, import.meta.url)), from);
   assert.deepEqual(['/build/icon.png', '/build/window/app.js', '/build/packages.json', '/NOTICE', '/build/iconXpng'].map(isShipped), [true, true, false, false, false]);
+  const inside = ['/src/core/.env', '/src/.DS_Store', '/src/main/key.pem', '/src/core/a.mjs.orig', '/src/parts/x/screen.jsx', '/src/parts/x', '/src/preload/preload.cjs', '/src/data/update.json'];
+  assert.deepEqual(inside.map(isShipped), [false, false, false, false, false, true, true, true]);
+  assert.deepEqual(strays(['/src/core', '/src/core/a.mjs', '/src/core/secrets.json', '/src/core/id_rsa', '/src/data/guides.json', '/build/icon.png'], ['/src/core/a.mjs']), ['/src/core/secrets.json', '/src/core/id_rsa']);
 });

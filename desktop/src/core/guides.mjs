@@ -13,6 +13,8 @@
  * The window gets `sections`: lists of `{ texts, code, commands }`, whose titles are `connect.part.<part>`.
  * A command is `{ run, where, os }`; `guidesFor` keeps those of one kind of system.
  */
+import { hidesSomething } from './plain.mjs';
+
 const LANGUAGES = ['en', 'it'];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SCHEMA = 'integrations.v1';
@@ -30,6 +32,7 @@ function fields(value, at, names, optional = []) {
 }
 function plain(value, at) {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`${at}: expected text`);
+  if (hidesSomething(value)) throw new Error(`${at}: a character that is not seen`);
   return value;
 }
 function words(value, at) {

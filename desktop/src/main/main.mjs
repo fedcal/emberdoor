@@ -139,6 +139,7 @@ async function start() {
     contributors: await loadOwn((text) => readContributors(JSON.parse(text)), 'data/contributors.json', 'data/contributors.fixture.json'),
     notices: await loadOwn(noticesInside, '../THIRD-PARTY-NOTICES.md'),
     openPage: (page) => shell.openExternal(page),
+    showFile: (file) => shell.showItemInFolder(file),
     async chooseFolder() {
       const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] });
       return chosen.canceled ? null : chosen.filePaths[0] ?? null;
@@ -181,6 +182,8 @@ if (refused !== null) {
   // How Linux finds the entry and the icon of the app for its window: the package installs them under this name.
   if (process.platform === 'linux') app.setDesktopName(`${APP.id}.desktop`);
   app.enableSandbox();
+  // Chromium would write the keys of its connections there, for whoever started the app with it.
+  delete process.env.SSLKEYLOGFILE;
   app.commandLine.appendSwitch('host-resolver-rules', resolverRules(readUpdateConfig(SOURCE).hosts));
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
   app.on('web-contents-created', (_event, contents) => lockContents(contents));

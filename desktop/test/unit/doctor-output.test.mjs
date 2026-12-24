@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDoctor } from '../../src/core/doctor-output.mjs';
+import { doctorSummary, parseDoctor } from '../../src/core/doctor-output.mjs';
 
 const OK = `  ok   config.json present and parses as JSON
  note  scale: not set
@@ -35,4 +35,24 @@ test('a line in an unknown shape is kept and makes the result unreadable', () =>
   const r = parseDoctor({ stdout: `${OK} WAT   something new\n`, code: 0 });
   assert.equal(r.verdict, 'unreadable');
   assert.deepEqual(r.unparsed, [' WAT   something new']);
+});
+
+test('the folder that was examined is read from the first check, and what is not seen is marked', () => {
+  const r = parseDoctor({ stdout: '  ok   .foundry state directory exists\n         /work/a\u202eb/.foundry\n  ok   a\u200b\tb\n\nAll checks passed.\n', code: 0 });
+  assert.equal(r.stateFolder, '/work/a\u202eb/.foundry', 'as it is, to compare it');
+  assert.deepEqual([r.checks[0].detail, r.checks[1].label], ['/work/a\ufffdb/.foundry', 'a\ufffd b']);
+  assert.equal(parseDoctor({ stdout: OK, code: 0 }).stateFolder, null);
+});
+
+test('the sentence names the folder when it is not the one that is open', () => {
+  const sum = (verdict, here) => doctorSummary({ verdict, examined: { folder: '/work', here } });
+  assert.deepEqual([sum('passed', true)[0], sum('passed', false)[0], sum('passed', false)[1].folder], ['doctor.passed', 'doctor.passed.elsewhere', '/work']);
+  assert.equal(sum('unreadable', false)[0], 'doctor.unreadable');
+  assert.equal(doctorSummary({ verdict: 'not-run', reason: 'disabled', examined: null })[0], 'doctor.not-run.disabled');
+});
+
+test('a very long output is read at once', () => {
+  const started = performance.now();
+  parseDoctor({ stdout: `  ok   x\n${'         a line of detail\n'.repeat(100_000)}`, code: 0 });
+  assert.ok(performance.now() - started < 500);
 });

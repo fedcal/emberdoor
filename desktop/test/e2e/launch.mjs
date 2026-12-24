@@ -67,7 +67,7 @@ export async function launch({ claude = true, code = APP, foundry = '99.0.0', ag
   }
   const { HOME, USERPROFILE, CLAUDE_CONFIG_DIR, ELECTRON_RUN_AS_NODE, SHELL, PATH, Path, ...rest } = process.env;
   const place = { HOME: home, USERPROFILE: home, CFFIXED_USER_HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), ...(usualData ? {} : { FOUNDRY_DESKTOP_DATA: data }) };
-  const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, FOUNDRY_PLANTED: PLANTED, ...place, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
+  const env = { ...rest, GITHUB_TOKEN: PLANTED, ANTHROPIC_API_KEY: PLANTED, FOUNDRY_PLANTED: PLANTED, SSLKEYLOGFILE: path.join(home, 'keys.txt'), ...place, PATH: claude ? [bin, path.dirname(process.execPath)].join(path.delimiter) : bin };
   // The mock keychain keeps macOS from asking about a keychain that a temporary home does not have.
   const app = await _electron.launch({ executablePath: shown ? usualEngine() : await quietEngine(), args: [...(shown ? [] : ['-r', QUIET]), code, '--use-mock-keychain', '--lang=en-US'], env });
   const child = app.process();

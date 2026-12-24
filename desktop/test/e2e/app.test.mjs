@@ -36,6 +36,8 @@ describe('a project, from opening it to a decision', () => {
     if (WINDOWS) { assert.equal(verdict, 'not-run'); return; }
     assert.ok(['passed', 'failed', 'not-measured'].includes(verdict), verdict);
     assert.ok((await s.page.locator('[data-check]').count()) > 3);
+    const said = await s.page.locator('#doctor-result').innerText();
+    assert.ok(said.includes(`Folder examined: ${s.project}`) && !said.includes('another folder'), said);
     assert.deepEqual([...new Set(await s.questions())].sort(), ['--version', 'plugin list --json'], 'Claude Code was asked nothing else');
   });
 

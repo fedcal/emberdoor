@@ -1,5 +1,6 @@
 import { doctorSummary } from '../../core/doctor-output.mjs';
 import { PRODUCT } from '../../core/identity.mjs';
+import { visible } from '../../core/plain.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { Badge, Button, Code, Facts, Frame, Heading, List, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -20,7 +21,7 @@ function Program({ name, found, children }) {
       <Heading level={3}>{t(`project.${name}`)}</Heading>
       <Row><Badge tone={STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
       {help && <Words quiet>{help}</Words>}
-      {found.marketplace && <Words quiet>{t('project.foundry.marketplace', { marketplace: found.marketplace })}</Words>}
+      {found.marketplace && <Words quiet>{t('project.foundry.marketplace', { marketplace: visible(found.marketplace) })}</Words>}
       {found.marketplace && found.marketplace !== PRODUCT.marketplace && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
       {children}
     </Frame>
@@ -54,6 +55,7 @@ function DoctorResult({ doctor }) {
   return (
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
       <Message tone={VERDICT_TONE[doctor.verdict]}>{t(...doctorSummary(doctor))}</Message>
+      {doctor.verdict !== 'not-run' && <Words quiet>{doctor.examined ? t('doctor.examined', { folder: doctor.examined.folder }) : t('doctor.examined.unknown')}</Words>}
       {doctor.checks.length > 0 && <><Words quiet>{t('doctor.english')}</Words><List kind="lines" items={doctor.checks.toSorted((a, b) => FIRST.indexOf(a.status) - FIRST.indexOf(b.status)).map(line)} /></>}
       {doctor.unparsed.length > 0 && <><Heading level={3}>{t('doctor.unparsed')}</Heading><Code>{doctor.unparsed.join('\n')}</Code></>}
     </Stack>
@@ -66,7 +68,7 @@ export default function ProjectScreen() {
   if (!project) return <><Words>{t('project.none')}</Words>{choose}</>;
   return (
     <>
-      <Facts pairs={[[t('project.folder'), <><Words strong>{project.name}</Words><Words quiet>{project.path}</Words></>]]} />
+      <Facts pairs={[[t('project.folder'), <><Words strong>{visible(project.name)}</Words><Words quiet>{visible(project.path)}</Words></>]]} />
       {choose}
       <Section id="installed" title={t('project.installed')}><Programs /></Section>
       <Section id="doctor" title={t('doctor.title')}>

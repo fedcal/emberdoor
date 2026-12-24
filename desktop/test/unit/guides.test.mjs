@@ -98,3 +98,10 @@ test('every reason has its words', () => {
   assert.ok(reasons.length >= 8);
   for (const reason of reasons) assert.ok(`connect.why.${reason}` in en, reason);
 });
+
+test('a command or a text that hides something stops the build', () => {
+  for (const hidden of ['\n', '\u202e', '\u200b', '\u2028']) {
+    assert.throws(broken((_, raw) => { raw.common.plugins.check += hidden; }), /not seen/);
+    assert.throws(broken((platform) => { platform.name = `a${hidden}b`; }), /not seen/);
+  }
+});

@@ -18,6 +18,7 @@ export default {
   'error.unexpected': 'Something went wrong and nothing was changed. Try again.',
   'error.no-project': 'Open a project first.',
   'error.too-large': 'That is too much text. Nothing was saved.',
+  'error.too-often': 'That was asked too many times in a row. Wait ten seconds, then try again.',
   'error.busy': 'That is still going on. Wait for it to finish.',
   'error.newer': 'This was saved by a newer version of this app. Nothing was read or changed. Update the app.',
 
