@@ -284,6 +284,16 @@ Agents write their artifact with the `blackboard_write` tool of the `foundry` MC
 | `personal-brand-strategist` | Use when someone needs to be taken seriously by employers, collaborators, funders or conference committees, when a profile or portfolio no longer matches the work, before applying or submitting a talk, or when self-promotion feels dishonest and the honest version needs writing. Do not use to position a project rather than a person, to write the CV or bio prose itself, to build a contact list or send outreach, or to make a claim survive scrutiny that the evidence does not support. | `review.v1` → `.foundry/blackboard/<wave>/personal-brand-strategist.json` |
 | `positioning-strategist` | Use before a landing page, a launch plan, a README rewrite, a pitch deck or a funding narrative is written, when two people on the project describe it differently, or when the current description would be equally true of three competitors. Do not use to write the copy itself, to pick channels, or to produce financial projections. | `adr.v1` → `.foundry/blackboard/<wave>/positioning-strategist.json` |
 
+## foundry-people
+
+0 agents. [Plugin page](/foundry/en/plugins/people/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+
 ## foundry-oss
 
 4 agents. [Plugin page](/foundry/en/plugins/oss/)

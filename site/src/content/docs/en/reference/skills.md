@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-17"
 ---
 
-86 skills ship in the thirteen plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
+89 skills ship in the thirteen plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
 
 A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.
 
@@ -318,27 +318,33 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 ## foundry-business
 
-4 skills. [Plugin page](/foundry/en/plugins/business/)
+6 skills. [Plugin page](/foundry/en/plugins/business/)
 
 | Skill | Invocation | Example |
 |---|---|---|
 | `audit-agent-fleet` | `/foundry-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/foundry-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
 | `design-role-fleet` | `/foundry-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/foundry-business:design-role-fleet --wave w1 --functions functions.json` |
+| `frame-strategy` | `/foundry-business:frame-strategy "<question>" \| <case-id> [--check]` | `/foundry-business:frame-strategy "Which customers do we build the first paid version for?"` |
 | `grade-evidence` | `/foundry-business:grade-evidence <claims.json>` | `/foundry-business:grade-evidence claims.json` |
+| `map-process` | `/foundry-business:map-process "<process>" \| <process-id> [--check]` | `/foundry-business:map-process "Send the monthly invoices"` |
 | `review-decisions` | `/foundry-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/foundry-business:review-decisions --root . --on 2026-12-08` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use foundry-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
 | `design-role-fleet` | Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet). | work inventory -> plan.v1 (roles, perimeters, dormancy) |
+| `frame-strategy` | Use when someone asks which market, customer, product or direction to pick, whether to stop something, or wants to see an earlier choice and its reason. Never chooses, and never signs for the person. Not for choosing a technology (foundry-research evaluate-technology), a full financial plan (foundry-economics business-plan), positioning text (foundry-growth), or reviewing decisions already past their date (review-decisions). | a question + the project's evidence -> strategy-cases, strategy-options and strategy-scores, checked |
 | `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the foundry-growth guard-claims hook), statistical analysis (foundry-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
+| `map-process` | Use when a recurring task stalls, takes longer than anyone can explain, depends on one person's memory, or before automating it. Not for writing the runbook itself (foundry-core runbook), measuring a delivery board (foundry-pmo flow-analyst), or designing agent roles (design-role-fleet). | a recurring task as people describe it -> processes and process-steps, checked |
 | `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (foundry-dev write-adr), legal conclusions (foundry-legal) or financial verification (foundry-economics). | docs/adr + parked items -> measured outcomes and dispositions |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `audit-agent-fleet` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`; Disallowed tools: `Write`, `Edit` |  | no |
 | `design-role-fleet` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `mcp:blackboard_write`; Disallowed tools: `Write`, `Edit` |  | no |
+| `frame-strategy` | `opus` | `high` | you or Claude | all tools |  | no |
 | `grade-evidence` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`; Disallowed tools: `Write`, `Edit` |  | no |
+| `map-process` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `review-decisions` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:memory_write` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -430,6 +436,24 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `plan-launch` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:launch-strategist` | no |
 | `position-project` | `sonnet` | `medium` | you or Claude | all tools | `foundry-growth:positioning-strategist` | no |
 | `prepare-fundraise` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search` | `foundry-growth:fundraising-strategist` | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+
+## foundry-people
+
+1 skills. [Plugin page](/foundry/en/plugins/people/)
+
+| Skill | Invocation | Example |
+|---|---|---|
+| `plan-capacity` | `/foundry-people:plan-capacity [--plan <path>] [--check]` | `/foundry-people:plan-capacity --plan ROADMAP.md` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `plan-capacity` | Use before committing to a milestone, when a plan leans on one person, or when someone asks what is missing to deliver it. Never rates, ranks or compares people, and never says who to hire, keep or let go. Not for finding a collaborator (foundry-growth find-collaborators), forecasting a date (foundry-pmo forecast-delivery), or designing agent roles (foundry-business design-role-fleet). | a plan + what holders can show -> skill-needs, skill-holders and skills-held, checked |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `plan-capacity` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 

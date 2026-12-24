@@ -61,6 +61,17 @@ foundry — Foundry for Claude Code
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry register list         every register the enabled plugins describe, and which this project keeps
+  foundry register show|example <id>   its fields and rules, or a starting file [--csv]
+  foundry register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
+                                2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  foundry notice check <file>   find phrases only a professional may write, and missing notices
+                                [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
+  foundry decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
+  foundry decide <id>           record your own answer, in your own terminal; an agent is refused
+                                --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
+  foundry signoff check [file]  was each document put forward signed by a person, as it is now?
+  foundry departments           the departments, and which are on in this project [--json]
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -149,7 +160,10 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+ FAIL  hook integrity: drift — a hook script changed since its manifest was written
+         foundry-core/lib/check-kinds.mjs: file sha256 differs from hooks/integrity.json
+         foundry-core/lib/switchboard-write.mjs: file sha256 differs from hooks/integrity.json
+         foundry-core/lib/write-rules.mjs: file sha256 differs from hooks/integrity.json
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -157,8 +171,8 @@ $ foundry doctor
   ok   no hook event overlaps another plugin or settings layer (0 other plugins read)
   ok   no rule files found (looked in /tmp/foundry-docs/home/.claude/rules, /home/me/project/.claude/rules)
 
-All checks passed.
-[exit 0]
+1 check(s) failed.
+[exit 1]
 ```
 <!-- /gen:doctor -->
 

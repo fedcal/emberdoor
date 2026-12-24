@@ -15,7 +15,7 @@ Ci sono 5 profili di contesto e un asse di scala. Per applicarne uno vedi [Appli
 | Profilo | Plugin | `enforcement` | `indexTokenBudget` | `verifyOnStop` | `defaultMode` |
 |---|---|---|---|---|---|
 | `angular-spring-enterprise` | 6 | `gate` | 4000 | default (`true`) | `default` |
-| `full` | 13 | `gate` | 6000 | default (`true`) | `default` |
+| `full` | 14 | `gate` | 6000 | default (`true`) | `default` |
 | `oss-library` | 5 | `gate` | 3000 | default (`true`) | `default` |
 | `pa-italia` | 7 | `gate` | 5000 | default (`true`) | `default` |
 | `startup-mvp` | 4 | `warn` | 2500 | `true` | `acceptEdits` |
@@ -40,7 +40,7 @@ Full-stack enterprise product: Angular frontend, Spring Boot services, relationa
 
 All thirteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
 
-- Plugin: `foundry-core`, `foundry-research`, `foundry-dev`, `foundry-quality`, `foundry-ai`, `foundry-data`, `foundry-ops`, `foundry-pmo`, `foundry-business`, `foundry-economics`, `foundry-legal`, `foundry-growth`, `foundry-oss`
+- Plugin: `foundry-core`, `foundry-research`, `foundry-dev`, `foundry-quality`, `foundry-ai`, `foundry-data`, `foundry-ops`, `foundry-pmo`, `foundry-business`, `foundry-people`, `foundry-economics`, `foundry-legal`, `foundry-growth`, `foundry-oss`
 - protectedPaths scritti nella configurazione: non impostato (valgono i default)
 - Pack di giurisdizione: —
 - Server MCP consigliati: `foundry`, `filesystem`, `git`, `github`

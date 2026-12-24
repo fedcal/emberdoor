@@ -3,7 +3,7 @@ title: Gate reference
 description: "One page per Foundry gate: when it fires, what it decides, how to configure or override it, and what it does not catch."
 sidebar:
   order: 1
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` and `gates-prose.mjs` by `site/scripts/gen-gates.mjs`; the example output is captured from the real hook. The concept page [Gates](/foundry/en/concepts/gates/) explains how they fit together.

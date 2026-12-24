@@ -48,7 +48,7 @@ Output di `node scripts/task-coverage.mjs` (exit 0), generato dai cataloghi in `
 Real-task coverage (ROADMAP §2.2)
 
   foundry-ai         no catalogue
-  foundry-business   2/7 covered (29%)  R 2/4 · H 0/3
+  foundry-business   4/9 covered (44%)  R 2/4 · H 2/5
   foundry-core       no catalogue
   foundry-data       no catalogue
   foundry-dev        no catalogue
@@ -57,6 +57,7 @@ Real-task coverage (ROADMAP §2.2)
   foundry-legal      no catalogue
   foundry-ops        no catalogue
   foundry-oss        no catalogue
+  foundry-people     1/3 covered (33%)  R 0/1 · H 1/2
   foundry-pmo        no catalogue
   foundry-quality    no catalogue
   foundry-research   no catalogue
