@@ -48,6 +48,10 @@ Then no version is shown, and `later` is null too. With `more` false, `last` nul
 succeeded and was then reported as failed counts as failed. `later` is the newest one that does not count as succeeded, when it was made
 after the last one or when there is no last one.
 
+Each deployment read is one call, and a reading makes 150 at most. Five environments with thirty deployments each need more: four of them
+get their version, the fifth is `unfinished`, and so are the checks of all, because they are asked for last. `ended` says it, and reading
+again gives the same.
+
 ## When something goes wrong
 
 A failure of the first question, about the repository, is the state of the whole reading. After that each part has its own, and

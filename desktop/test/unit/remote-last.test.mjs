@@ -1,6 +1,7 @@
 /** Which deployment succeeded last, when a reading stops, and how much one reading may ask. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import words from '../../src/parts/remote/words.mjs';
 import { ANSWERS, deployment, ended, NOW, PATHS, platform, printed, REPOSITORY, status } from '../github.mjs';
 
 const FACTS = { repository: REPOSITORY, environments: [{ id: 'live', remoteName: 'production' }] };
@@ -78,6 +79,25 @@ test('one reading has a most of questions, and asks none twice', async () => {
   const same = platform();
   await same.read({ repository: REPOSITORY, environments: names.map((name) => ({ id: name, remoteName: 'production' })) });
   assert.equal(new Set(same.asked()).size, same.started.length);
+});
+
+test('five environments with thirty deployments each: every one says a version that is right, or that it was not read to the end', async () => {
+  const names = ['e0', 'e1', 'e2', 'e3', 'e4'];
+  const changes = Object.assign({}, ...names.map((name, i) => {
+    const list = Array.from({ length: 30 }, (_, n) => deployment(1000 * (i + 1) + n, name, 'a', at(10, `10:00:${10 + n}`)));
+    return { [PATHS.deployments(name)]: list, ...Object.fromEntries(list.map(({ id, created_at: when }) => [PATHS.statuses(id), [status(id, 'success', when)]])) };
+  }));
+  const it = platform({ changes });
+  const reading = await it.read({ repository: REPOSITORY, environments: names.map((name) => ({ id: name, remoteName: name })) });
+  assert.equal(it.started.length, 150);
+  assert.deepEqual([reading.state, reading.ended, reading.release.state], ['read', 'unfinished', 'read']);
+  const seen = reading.environments.map(({ state, last, checks }) => [state, last && last.at, checks && checks.state]);
+  const whole = seen.filter(([state]) => state === 'read');
+  assert.ok(whole.length >= 1 && whole.length < 5, `${whole.length} read to the end`);
+  for (const [, when, checks] of whole) assert.deepEqual([when, checks], [at(10, '10:00:39'), 'unfinished'], 'the checks are asked for last, so they are the first to be missing');
+  for (const one of seen.filter(([state]) => state !== 'read')) assert.deepEqual(one, ['unfinished', null, null]);
+  assert.match(words.en[`remote.ended.${reading.ended}`], /^Read in part: there was too much to ask/);
+  assert.match(words.it[`remote.ended.${reading.ended}`], /^Letto in parte: le domande erano troppe/);
 });
 
 test('what waits belongs to every environment with that name', async () => {
