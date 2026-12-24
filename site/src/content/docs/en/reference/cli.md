@@ -61,6 +61,17 @@ foundry — Foundry for Claude Code
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry register list         every register the enabled plugins describe, and which this project keeps
+  foundry register show|example <id>   its fields and rules, or a starting file [--csv]
+  foundry register check [id]   check the rows a project keeps (exit 0 every rule holds, 1 findings,
+                                2 could-not-measure) [--file <path>] [--on YYYY-MM-DD] [--json]
+  foundry notice check <file>   find phrases only a professional may write, and missing notices
+                                [--acts <id>,...]; 'stamp' adds the notices, 'list' names the acts
+  foundry decisions             what waits for you (exit 0 nothing, 1 something, 2 could-not-measure) [--json]
+  foundry decide <id>           record your own answer, in your own terminal; an agent is refused
+                                --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
+  foundry signoff check [file]  was each document put forward signed by a person, as it is now?
+  foundry departments           the departments, and which are on in this project [--json]
   foundry runbooks              list available runbooks
   foundry validate <id> <file>  validate a JSON artifact against a contract
   foundry profile [name]        list or apply a project profile
@@ -396,6 +407,56 @@ enabled plugin. This is how `compliance-engine` reads packs.
 `<ref>` is `kind/id`, or `id` when only one kind has it. `--plugins-dir <dir>` reads a different
 plugins directory. Exit codes: `0` clean, `1` a pack not loaded or a check that failed, `2` could not
 measure (no pack, an unknown ref, an unreadable profile, a check that could not measure).
+
+## `foundry register`
+
+Checks the lists a project keeps. The format, the fields and the rules are on
+[Registers](/foundry/en/reference/registers/).
+
+| Command | What it does |
+|---|---|
+| `foundry register [list]` | every register the enabled plugins describe, and which of them this project keeps |
+| `foundry register show <id>` | its fields and rules in plain words |
+| `foundry register example <id> [--csv]` | a starting file, or the header of a spreadsheet |
+| `foundry register check [<id>] [--file <path>] [--on YYYY-MM-DD] [--json]` | checks one register, or every register this project keeps |
+
+Exit codes: `0` clean, `1` findings, `2` could not measure. An empty or missing register is `2`.
+
+## `foundry decisions`, `foundry decide` and `foundry signoff`
+
+What waits for a person, the person's own answer, and the documents they signed. The steps are on
+[Answer what waits for you](/foundry/en/how-to/answer-what-waits/).
+
+| Command | Exit codes |
+|---|---|
+| `foundry decisions [--json]` | `0` nothing waits, `1` something waits, `2` a record could not be read |
+| `foundry decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]` | `0` recorded, `1` not confirmed, `2` refused: an unknown id, a missing answer, or no terminal with a person at it |
+| `foundry signoff check [<file>]` | `0` every document is signed as it is now, `1` one is not, `2` nothing was put forward or a record could not be read |
+
+## `foundry notice`
+
+Finds sentences that claim an act reserved to a profession, and stamps the notice that such work carries.
+
+| Command | What it does |
+|---|---|
+| `foundry notice [list] [--json]` | the reserved acts, who may perform them, and the notice for each |
+| `foundry notice check <file> [--acts <id,...>] [--json]` | `1` when a listed phrase is found or a notice is missing |
+| `foundry notice stamp <file> --acts <id,...>` | adds the notices, once |
+
+Exit code `0` of `check` means that no listed phrase was found. It is not a review.
+
+## `foundry departments`
+
+Prints the departments by line of work, each with its owner and whether its plugin is on, installed or
+planned. `--json` prints it for a program; `--plugins-dir <dir>` checks a source tree instead. A project
+adds its own in `.foundry/departments.json`:
+
+```json
+{ "departments": [{ "id": "night-shift", "owner": "Ada Example", "line": "people" }] }
+```
+
+Exit codes: `0` clean, `1` a problem, such as a row that redefines one of Foundry's departments, `2` an
+unreadable file.
 
 ## `foundry validate <schema-id> <path-to-json>`
 
