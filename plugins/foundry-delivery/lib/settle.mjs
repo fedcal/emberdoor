@@ -2,7 +2,7 @@
  * What to write for one task or release, given what the record holds and what the platforms say.
  * Pure functions. Node standard library only.
  *
- *   settle({ kind, id, tenant, actor, fileOf, facts, steps, releases, seams }) ->
+ *   settle({ kind, id, tenant, actor, fileOf, facts, steps, releases, holds, seams }) ->
  *     { outcome: 'ok' | 'refused' | 'could-not-measure', reason, added, steps, unconfirmed, canReconcile }
  *
  * `tenant` is the delivery file of today and `actor.tenantFileCommit` its commit; `fileOf(commit)` is the
@@ -80,11 +80,23 @@ function stretches(steps, files) {
   }, []);
 }
 
-const compute = (input, sources, tenant, steps, limit) => advance({ ...input, tenant, facts: sources.facts, releases: releaseFacts(sources.releases), steps, limit });
+/**
+ * Which release may deliver a task: one with nothing against it. A result can come later, or be made up for,
+ * so a recorded step goes on naming the release that did it. That it was live, and has the task, is asked again.
+ */
+function deliversFor({ releases }, recorded) {
+  const said = recorded.findLast((s) => s.to === 'delivered')?.cause.ref;
+  return (r) => (said ? r.ref === said : !releases.find((x) => x.id === r.id)?.problems?.length);
+}
+
+/** `recorded` are the steps that the record holds at these places, when it does. */
+const compute = (input, sources, tenant, steps, limit, recorded = []) => advance({
+  ...input, tenant, facts: sources.facts, releases: releaseFacts(sources.releases), delivers: deliversFor(input, recorded), steps, limit,
+});
 
 /** What the facts give at the places from `start` to `end`. The old form of a hold says only that a result was there: lib/results.mjs asks whether it is. */
 function giveStretch(input, sources, tenant, steps, { start, end }) {
-  return isHeld(steps[start]) ? [steps[start]] : compute(input, sources, tenant, steps.slice(0, start), end - start);
+  return isHeld(steps[start]) ? [steps[start]] : compute(input, sources, tenant, steps.slice(0, start), end - start, steps.slice(start, end));
 }
 
 /** The last step that counts and that the facts still give, with the late ones among them; null when none is. */

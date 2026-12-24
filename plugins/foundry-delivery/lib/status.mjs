@@ -11,6 +11,9 @@ import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
 import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
 import { counting, entries, reconciledIn } from './history.mjs';
+import { releaseRef } from './late.mjs';
+import { deliveredBy, lists, storyOf } from './production.mjs';
+import { recordedProblems } from './results.mjs';
 import { clean } from './text.mjs';
 
 /** What only a release has: its items, whose word it rests on, and whether that word is enough for production. */
@@ -22,7 +25,16 @@ function releasePart(steps, tenant) {
   };
 }
 
-function entry(kind, id, recorded, { tenant, now }) {
+/** The releases that were live with a task, and the bad results that the record holds against each. The platforms are not asked. */
+function productionPart(id, steps, { subjects, results }) {
+  if (!['in_release', 'delivered'].includes(counting(steps).at(-1).to)) return [];
+  const named = deliveredBy(steps);
+  const releases = [...subjects.release].filter(([rid, s]) => s.length && (lists(s, id) || named.has(releaseRef(rid))))
+    .map(([rid, s]) => ({ id: rid, steps: s, listed: lists(s, id), problems: recordedProblems(results.release.get(rid) ?? [], s) }));
+  return storyOf(steps, releases);
+}
+
+function entry(kind, id, recorded, { tenant, now, ledger }) {
   const steps = counting(recorded);
   const last = steps.at(-1);
   const since = entries(steps).at(-1).at;
@@ -34,7 +46,7 @@ function entry(kind, id, recorded, { tenant, now }) {
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: recorded.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
     reconciled: reconciledIn(recorded),
-    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee } : releasePart(steps, tenant)),
+    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee, production: productionPart(id, recorded, ledger) } : releasePart(steps, tenant)),
   };
 }
 
@@ -44,7 +56,7 @@ export function status(ctx, { key = null, ...options } = {}) {
   if (o.problem) return { ...base, ...o.problem, verdict: 'could-not-measure' };
   const now = ctx.now?.() ?? Date.now();
   const list = (kind) => [...o.ledger.subjects[kind]].filter(([id, s]) => s.length && (key === null || id === key))
-    .map(([id, steps]) => entry(kind, id, steps, { tenant: o.tenant, now }))
+    .map(([id, steps]) => entry(kind, id, steps, { tenant: o.tenant, now, ledger: o.ledger }))
     .sort((a, b) => (a.since < b.since ? 1 : a.since > b.since ? -1 : a.id < b.id ? -1 : 1));
   const problems = [...(o.rewritten ? [{ path: RECORD_BRANCH, message: 'the branch was rewritten or removed since this clone last read it' }] : []), ...o.ledger.problems]
     .map((p) => ({ path: clean(p.path), message: p.message }));

@@ -72,5 +72,7 @@ export function requestIn(tenant, { kind, id }, upTo) {
   return (tenant.reconciliations ?? []).find((r) => r.subject.kind === kind && r.subject.id === id && r.upTo === upTo) ?? null;
 }
 
+/** A release that does not list the task (lib/production.mjs) says one thing to it: that it is live. */
 export const releaseFacts = (releases) => [...releases].sort((a, b) => (a.steps[0].at < b.steps[0].at ? -1 : 1))
-  .flatMap((r) => entries(counting(r.steps)).map((s) => ({ id: r.id, to: s.to, at: s.at, ref: releaseRef(r.id) })));
+  .flatMap((r) => entries(counting(r.steps)).filter((s) => r.listed !== false || s.to === 'live')
+    .map((s) => ({ id: r.id, to: s.to, at: s.at, ref: releaseRef(r.id), listed: r.listed !== false })));

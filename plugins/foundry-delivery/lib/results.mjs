@@ -8,6 +8,7 @@
  *
  *   entriesOf(kind, facts, subject)  every result of these facts that is about the subject, as entries
  *   problemsIn(kind, facts, kept)    the one rule, below: [{ code, test, environment, ref, at }]
+ *   recordedProblems(kept, steps)    the same for a release from the record alone, so without what is gone
  *   standing(input, settled)         `settled` (lib/settle.mjs) with the rule applied: what may be written
  *   problemInEntry(entry)            null | what is wrong with the form of one entry of the record
  *   entryId(entry), entryBytes(entry)
@@ -19,12 +20,17 @@
  * and, for the last two, no later complete run of the same test in the same place made up for it, on
  * something that holds what the result was about. `gone` and `unproven` are "could not measure", `failed`
  * says that a test is red. It asks nothing else: a test that the delivery file does not name counts too.
- * For a task the results of its release count as well, from the moment it is in one: it is not `delivered`.
+ *
+ * For a task the results of a release count as well, from the moment it is in one: it is not `delivered`. They
+ * are the ones of the release that it rests on: the newest live one that holds its merged change, or else the
+ * first one that was live with it (lib/production.mjs). So a release that went wrong is answered by a newer
+ * one with nothing against it, and by nothing else; what stands against the old one stays with the old one.
+ *   unread     the newest one is live, and it cannot be told whether it holds the change: "could not measure"
  */
 import { createHash } from 'node:crypto';
 import { digestsKey, isAfter, passed, problemInTest, verdictOf } from './facts.mjs';
-import { counting, isHeld } from './history.mjs';
-import { releaseRef } from './late.mjs';
+import { isHeld } from './history.mjs';
+import { standsAgainst } from './production.mjs';
 import { isFinal } from './states.mjs';
 
 /** The states that say that all went well. Nothing enters them against the rule. */
@@ -114,48 +120,50 @@ function coverage(kind, facts) {
 const oldHolds = (steps) => steps.filter(isHeld).flatMap((s) => s.evidence.map((e) => ({ ...e, at: s.at, test: null, environment: e.environment ?? null })));
 const saysSo = (hold) => (t) => t.ref === hold.ref && (t.environment ?? null) === hold.environment && t.at <= hold.at && verdictOf(t) === hold.status;
 
+/** The entries that are not a pass, and that no later pass makes up for. */
+function openAmong(list, covers) {
+  const madeUp = (e) => list.some((p) => passed(p) && p.test === e.test && p.environment === e.environment && isAfter(p, e) && covers(p, e));
+  return list.filter((e) => !passed(e) && !madeUp(e));
+}
+const named = (code, list) => list.map(({ test, environment, ref, at }) => ({ code, release: null, test, environment, ref, at }))
+  .sort((a, b) => (`${a.at} ${a.ref} ${a.test}` < `${b.at} ${b.ref} ${b.test}` ? -1 : 1));
+
 export function problemsIn(kind, facts, kept, steps = []) {
   const there = new Set(kept.length ? facts.tests.map((t) => entryId(entryOf({ tenant: kept[0].tenant, ...kept[0].subject }, t))) : []);
   const present = kept.filter((e) => there.has(entryId(e)));
   const gone = [...kept.filter((e) => !there.has(entryId(e))), ...oldHolds(steps).filter((h) => !facts.tests.some(saysSo(h)))];
-  const covers = coverage(kind, facts);
-  const madeUp = (e) => present.some((p) => passed(p) && p.test === e.test && p.environment === e.environment && isAfter(p, e) && covers(p, e));
-  const open = present.filter((e) => !passed(e) && !madeUp(e));
-  const named = (code, list) => list.map(({ test, environment, ref, at }) => ({ code, release: null, test, environment, ref, at }))
-    .sort((a, b) => (`${a.at} ${a.ref} ${a.test}` < `${b.at} ${b.ref} ${b.test}` ? -1 : 1));
+  const open = openAmong(present, coverage(kind, facts));
   return [...named('failed', open.filter((e) => e.status === 'fail')), ...named('gone', gone), ...named('unproven', open.filter((e) => e.status !== 'fail'))];
 }
 
-/** What stands against the release that a task is in, or was delivered by, stands against the end of the task too. */
-function ofItsRelease(kind, steps, releases) {
-  const last = kind === 'task' ? counting(steps).at(-1) : null;
-  if (!last || !['in_release', 'delivered'].includes(last.to)) return [];
-  const carrier = releases.find((r) => releaseRef(r.id) === last.cause.ref);
-  return (carrier?.problems ?? []).map((p) => ({ ...p, release: carrier.id }));
+/** What the record alone can say against a release: the bad results that it holds, and that no later one of it makes up for. */
+export function recordedProblems(kept, steps) {
+  const { digests = [] } = steps[0]?.evidence.find((e) => e.kind === 'release') ?? {};
+  const open = openAmong(kept, coverage('release', { digests }));
+  return [...named('failed', open.filter((e) => e.status === 'fail')), ...named('unproven', open.filter((e) => e.status !== 'fail'))];
 }
 
 /** Which of the new steps may be written. What a task went through before the last one is history, and stays. */
-function allowedOf(kind, added, own, itsRelease) {
+function allowedOf(kind, added, own) {
   // Without what is gone nothing can be judged, but a subject may always end without success.
   if (own.some((p) => p.code === 'gone')) return endedOtherwise(kind, added.at(-1)?.to) ? added : [];
-  if (own.length) return added.slice(0, added.findLastIndex((s) => !isSuccess(kind, s.to)) + 1);
-  // That a release carries the task is so whatever its results say. Only the end needs them.
-  return itsRelease.length ? added.filter((s) => s.to !== 'delivered') : added;
+  return own.length ? added.slice(0, added.findLastIndex((s) => !isSuccess(kind, s.to)) + 1) : added;
 }
 
 /**
- * `input` = { kind, id, tenant, facts, kept, steps, releases }: `kept` are the entries of the record, `steps`
- * its steps, `releases` the ones that carry a task, each with its own `problems`. Gives back `settled` with
+ * `input` = { kind, id, tenant, facts, kept, steps, releases, holds }: `kept` are the entries of the record,
+ * `steps` its steps, `releases` the ones that concern a task, each with its own `problems` (lib/production.mjs
+ * says which of them count, and lib/settle.mjs lets none of them deliver against the rule). Gives back `settled` with
  *   results    the entries to add: they are written whatever the outcome is
  *   problems   what the rule found; `release` names the release for one that is not of the subject itself
  *   added, steps, outcome, reason    changed where the rule forbids what the steps alone would allow
  */
-export function standing({ kind, id, tenant, facts, kept, steps, releases = [] }, settled) {
+export function standing({ kind, id, tenant, facts, kept, steps, releases = [], holds }, settled) {
   const known = new Set(kept.map(entryId));
   const results = entriesOf(kind, facts, { tenant: tenant.tenant, kind, id }).filter((e) => !known.has(entryId(e)));
   const found = problemsIn(kind, facts, [...kept, ...results], steps);
-  const itsRelease = ofItsRelease(kind, settled.steps, releases);
-  const added = allowedOf(kind, settled.added, found, itsRelease);
+  const itsRelease = kind === 'task' ? standsAgainst(settled.steps, releases, holds) : [];
+  const added = allowedOf(kind, settled.added, found);
   const after = [...steps, ...added];
   const own = endedOtherwise(kind, after.at(-1)?.to) ? found.filter((p) => p.code === 'gone') : found;
   const out = { ...settled, added, steps: after, results, problems: [...own, ...itsRelease] };

@@ -128,6 +128,7 @@ names the project gave them: do not expect a fixed list.
 | `steps` | number | how many steps are recorded, also those that no longer count. Everything else here comes from the steps that count |
 | `link` | string or null | the page of the item or release |
 | `assignment`, `assignee` | number, object or null | tasks only. `assignee` is `{ provider, accountId }`; the record has no name |
+| `production[]` | `{ release, at, delivered, problems[] }` | tasks only: the releases that were live with the task, the oldest first. `delivered` is true for the one that delivered it, and `problems[]` has the form of `reconcile`, from the record alone. Show it as the history of the task: one release can have failed and a newer one delivered. Empty before the task is in a release |
 | `items[]` | string | releases only: the keys it carries |
 | `enforcement` | `enforced`, `stated`, `manual`, null | releases only: the weakest word it rests on. Show it beside the state: `accepted` and `live` alone say too much. `enforced`: a platform held the job until a person answered. `stated`: a person said so. `manual`: done by hand. null: nobody said yes yet |
 | `cannotPromote` | `stated-acceptance` or null | releases only: why the release will not reach production on the acceptance it has. `stated-acceptance`: a person only stated it, and that does not open production. Null does not mean that it can be promoted |
@@ -156,7 +157,7 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 ## `reconcile`
 
 `verdict` is `ok`, `refused`, `findings` (exit 1: a test is red, code `failed` in `problems[]`. With `reason` null and every `outcome` `ok` the command itself worked, and one open task with a red test is enough), `could-not-measure`
-(also when the only problems are `unproven` or `gone`) or `unsupported` (no adapter reads this platform: every real project today).
+(also when the only problems are `unproven`, `gone` or `unread`) or `unsupported` (no adapter reads this platform: every real project today).
 **Exit 0 is not the permission to go to production:** it says that the state was read, and that state can be `rejected`. No command of this version gives
 that permission. The text output opens with a line `REJECTED: ...` for each rejected release; in this document read `state` and `cause`. With no task and no release named, it looks at everything
 that has not ended and at the release that went live last.
@@ -165,6 +166,8 @@ that has not ended and at the release that went live last.
 | Field | Type | Meaning |
 |---|---|---|
 | `kind`, `id`, `state` | string | the task or release and its recorded state after the run |
+| `asked` | boolean | false for a release that was read only because a task needs it. What is wrong with it is listed, and does not change the exit code by itself: it counts through the task |
+| `production[]` | as in `status` | tasks only. Here the platforms were asked, so it also holds a newer live release that has the change |
 | `outcome` | `ok`, `refused`, `could-not-measure` | |
 | `reason` | string or null | why it was not `ok` |
 | `cause` | `{ kind, ref }` or null | the fact behind the last step |
@@ -172,7 +175,7 @@ that has not ended and at the release that went live last.
 | `newResults` | number | the test results that this run saw for the first time and recorded. They are recorded also when `outcome` is not `ok` |
 | `enforcement`, `cannotPromote` | as in `status` | releases only |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again. Empty with `ok` |
-| `problems[]` | `{ code, release, test, environment, ref, at }` | the recorded test results that stand against success, for tasks and releases. `release` is null for a result of the subject itself. For a task it can name its release: that result keeps the task from `delivered`, and from no other state. `code` is `failed`, `unproven` (skipped a test, ran none or could not be measured) or `gone` (the platform does not give it any more as it was recorded). The first two go away with a later complete run of the same test, `gone` never does. While there is one, a release does not become `live` and a task does not become `mergeable` or go further; a state recorded before stays, and the check on the commit is not `success`. `environment` and `test` can be null. A subject that ended without success lists only `gone` |
+| `problems[]` | `{ code, release, test, environment, ref, at }` | the recorded test results that stand against success, for tasks and releases. `release` is null for a result of the subject itself. For a task it can name a release, the one the task rests on now: that result keeps the task from `delivered`, and from no other state. `code` is `failed`, `unproven` (skipped a test, ran none or could not be measured), `gone` (the platform does not give it any more as it was recorded) or, for a task only, `unread` (the newer release `release` is live, and it cannot be told whether it holds the change; `ref` is that release). The first two go away with a later complete run of the same test, `gone` never does. While there is one, a release does not become `live` and a task does not become `mergeable` or go further; a state recorded before stays, and the check on the commit is not `success`. `environment` and `test` can be null. A subject that ended without success lists only `gone` |
 | `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
 | `waitsFor` | object or null | above |
 | `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit. When the record could not be written or used, `written` means that a `success` was taken away; then a task can be listed with `state` null |

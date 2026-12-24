@@ -28,6 +28,8 @@
  *   observations { environment, digests }                  what runs there, as the project's `observe` said
  * release = { id, commit, tree, digests, previous: digests|null, items: [key], at, ref,
  *             deployments[], observations[], tests[], decisions[], displaced[], successors[] }
+ *   commit       the very commit that the digests were built from: git is asked whether it holds a change
+ *                (lib/contains.mjs). `items` is only the platform's list, and proves nothing about that
  *   decisions    { kind, environment, enforcement, by: account|null }
  *                `enforced` only when the platform itself held the job until this account answered
  */

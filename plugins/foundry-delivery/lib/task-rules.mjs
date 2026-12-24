@@ -4,17 +4,21 @@
  *
  *   nextTask(state, view, ctx) -> null | { to, cause: [kind, fact], uses: [[kind, fact], ...] }
  *
- * ctx = { required: [kind], development: [environment id], kinds, before, reworkSince, releases, receipt }
+ * ctx = { required: [kind], development: [environment id], kinds, before, reworkSince, releases, holds, delivers, enteredAt, enteredBy, receipt }
  *   required      the kinds of test a candidate needs, from the tenant file
  *   development   the environments with that role, in order: the task has to pass in each. None: it waits
  *   kinds         { environment id: [kind] }: the tests that each of them names. None named: any that passed
  *   before        the state a blocked task was in
  *   reworkSince   when a rejected release sent the task back; a change merged before it does not count
- *   releases      the steps of the releases that contain the task, as facts { id, to, at, ref }
+ *   releases      the steps of the releases that contain the task, as facts { id, to, at, ref, listed }
+ *   holds         (release, since) => 'yes' | 'no' | 'unknown': whether it has the merged changes (lib/production.mjs)
+ *   delivers      (release) => boolean: nothing stands against it, or the record already names it for this
+ *   enteredAt, enteredBy   when the present state began, and the reference of what caused it
  *   receipt       (candidate) => { status, ref?, at? }: lib/seams.mjs
  */
 import { BEFORE_MERGE } from './states.mjs';
 import { firstOf, lastOf, outcomeOf, passed, sameDigests } from './facts.mjs';
+import { inProduction } from './production.mjs';
 
 const READY = ['ready', 'in-progress', 'done', 'accepted'];
 const step = (to, cause, ...uses) => ({ to, cause, uses: [cause, ...uses].filter(([, f]) => f) });
@@ -109,12 +113,17 @@ const RULES = {
     return now.candidate || !head ? null : step('in_verification', commitFact(head, base));
   },
   merged: (v, c) => {
-    const r = lastOf(c.releases);
+    const r = lastOf(c.releases, (x) => x.listed !== false);
     return r && !['superseded', 'approval_expired', 'rolled_back', 'rejected'].includes(r.to) ? step('in_release', ['release', r]) : null;
   },
   in_release: (v, c) => {
+    const { first, newer } = inProduction(c.releases, c);
+    // Once a release is live with it, what becomes of another one that is not live sends the task nowhere.
+    if (first) {
+      const by = [first, ...newer.filter((r) => c.holds(r, c.reworkSince) === 'yes')].find(c.delivers);
+      return by ? step('delivered', ['release', by]) : null;
+    }
     const r = lastOf(c.releases);
-    if (r?.to === 'live') return step('delivered', ['release', r]);
     if (r?.to === 'rejected') return step('in_development', ['release', r]);
     return ['superseded', 'approval_expired', 'rolled_back'].includes(r?.to) ? step('merged', ['release', r]) : null;
   },

@@ -141,7 +141,25 @@ that the platform gave after it. When you close a change without merging it, a l
 On the other change `success` is only ever taken away, so to merge that one after a bad result, open it again as a new change.
 
 **When a release is live and one of its results is bad,** its tasks stay `in_release` and do not become `delivered`. A task that was `delivered` before stays so, and its check is not `success` any more.
-What makes up for it is a later complete run on the same digests. An older release that is no longer the last one to go live is looked at only when you name it, or while one of its tasks is not `delivered`.
+Two things make up for it:
+
+- a later complete run of the same test on the same digests;
+- a newer release that holds the change of the task and is live, with every required result passed and none skipped or not measured. The task is then `delivered` with the newer one.
+
+The bad result stays in the record. `status` shows it in the history of the task, for example `release 1.5.0 failed verify in production (run/1200); delivered with release 1.5.1`. The old release still answers with exit code 1 or 2 when you name it.
+
+`reconcile` asks git whether the newer release holds the change. That the platform lists the task in it is not enough.
+
+| The newer release that is live | The task | Exit code |
+|---|---|---|
+| holds the change, and nothing stands against it | becomes `delivered` | 0 |
+| holds the change, and one of its own results is bad | stays `in_release` | 1 when a test failed, otherwise 2 |
+| does not hold it: the change was reverted, or it comes from another branch | stays `in_release` | the one of the old release: 1 when a test failed there, otherwise 2 |
+| cannot be read: only a part of the change is there, or your clone has not the commit | stays `in_release` | 2 |
+
+For this, run `reconcile` in a clone with the whole history and with the commit of the release. A change that you copied to another branch, for example with `git cherry-pick`, is a different commit for git, so it is not recognised.
+
+An older release that is no longer the last one to go live is looked at only when you name it, or while one of its tasks is not `delivered`.
 
 **When the record cannot be written or used,** no check becomes `success`. One that said `success` loses it when a result is bad, and always when the record was changed, was rewritten or is there only in part.
 The next run with the whole record gives it back. If you name no task and the branch of the record is gone, `reconcile` does not know the tasks: name them.

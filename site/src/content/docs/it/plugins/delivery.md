@@ -142,7 +142,25 @@ albero dei sorgenti che la piattaforma ha dato dopo. Se chiudi una modifica senz
 All'altra modifica `success` può solo essere tolto: per unirla dopo un risultato negativo, riaprila come modifica nuova.
 
 **Quando un rilascio è in produzione e un suo risultato non è buono,** le sue attività restano `in_release` e non diventano `delivered`. Un'attività che era già `delivered` resta così, e il suo controllo non è più `success`.
-Lo rimedia un'esecuzione completa successiva sugli stessi digest. Un rilascio più vecchio, che non è più l'ultimo andato in produzione, viene guardato solo se lo indichi, o finché una sua attività non è `delivered`.
+Lo rimediano due cose:
+
+- un'esecuzione completa successiva dello stesso test sugli stessi digest;
+- un rilascio più recente che contiene la modifica dell'attività ed è in produzione, con ogni risultato richiesto positivo e nessuno saltato o non misurato. L'attività diventa allora `delivered` con quello più recente.
+
+Il risultato negativo resta nel registro. `status` lo mostra nella storia dell'attività, per esempio `release 1.5.0 failed verify in production (run/1200); delivered with release 1.5.1`. Il vecchio rilascio risponde ancora con il codice di uscita 1 o 2 quando lo indichi.
+
+`reconcile` chiede a git se il rilascio più recente contiene la modifica. Non basta che la piattaforma elenchi l'attività in quel rilascio.
+
+| Il rilascio più recente in produzione | L'attività | Codice di uscita |
+|---|---|---|
+| contiene la modifica e non ha nulla contro | diventa `delivered` | 0 |
+| contiene la modifica e un suo risultato non è buono | resta `in_release` | 1 se un test è fallito, altrimenti 2 |
+| non la contiene: la modifica è stata annullata, o il rilascio viene da un altro branch | resta `in_release` | quello del vecchio rilascio: 1 se lì un test è fallito, altrimenti 2 |
+| non si può leggere: c'è solo una parte della modifica, o il tuo clone non ha il commit | resta `in_release` | 2 |
+
+Per questo esegui `reconcile` in un clone con tutta la storia e con il commit del rilascio. Una modifica che hai copiato su un altro branch, per esempio con `git cherry-pick`, per git è un commit diverso, quindi non viene riconosciuta.
+
+Un rilascio più vecchio, che non è più l'ultimo andato in produzione, viene guardato solo se lo indichi, o finché una sua attività non è `delivered`.
 
 **Quando il registro non si può scrivere o usare,** nessun controllo diventa `success`. Chi era `success` lo perde se un risultato non è buono, e lo perde sempre se il registro è stato modificato, riscritto o è presente solo in parte.
 La successiva esecuzione con il registro intero lo restituisce. Se non indichi un'attività e il branch del registro non c'è più, `reconcile` non conosce le attività: indicale.

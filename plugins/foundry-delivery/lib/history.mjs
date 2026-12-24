@@ -14,7 +14,8 @@
  *   isReconciled(step) -> boolean
  *   keptBy(step)       -> the number of the step it starts again from, or null
  *   counting(steps)    -> the steps that count, in order, without the reconciled ones themselves
- *   reconciledIn(steps) -> [{ step, keeps, late: [ref], account }]   what `status` shows
+ *   reworkSince(steps) -> the time of the last return from a release to development, or null
+ *   reconciledIn(steps) ->[{ step, keeps, late: [ref], account }]   what `status` shows
  */
 export const RECONCILED = 'reconciled';
 const STEP = /^step\/([1-9]\d{0,5})$/;
@@ -31,6 +32,9 @@ export function keptBy(step) {
 
 export const counting = (steps) => steps.reduce((kept, s) => (isReconciled(s) ? kept.filter((k) => k.seq <= keptBy(s)) : [...kept, s]), []);
 
-export const reconciledIn = (steps) => steps.filter(isReconciled).map((s) => ({
+/** When a rejected release last sent a task back: a change merged before that does not count any more. */
+export const reworkSince = (steps) => steps.findLast((s) => s.from === 'in_release' && s.to === 'in_development')?.at ?? null;
+
+export const reconciledIn =(steps) => steps.filter(isReconciled).map((s) => ({
   step: s.seq, keeps: keptBy(s), late: [...new Set(s.evidence.filter((e) => e.kind !== RECONCILED).map((e) => e.ref))], account: markOf(s)?.account ?? null,
 }));

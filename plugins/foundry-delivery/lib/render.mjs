@@ -52,7 +52,23 @@ const WRONG = {
   unproven: 'skipped a test, ran none or could not be measured, and no later complete run made up for it',
   gone: 'is in the record, and the platform does not give it any more as it was',
 };
-const wrongLine = (p) => `      problem: ${p.release ? `release ${clean(p.release)}, ` : ''}${clean(p.ref)}${p.test ? ` (${clean(p.test)}${p.environment ? ` in ${clean(p.environment)}` : ''})` : ''} ${WRONG[p.code]}, ${p.at}`;
+/** What went wrong in a release that was live with a task, in a few words: `failed verify in production (run/1200)`. */
+const STORY = { failed: 'failed', unproven: 'did not prove', gone: 'lost its result of' };
+const wentWrong = (p) => `${STORY[p.code]} ${p.test ? clean(p.test) : 'a test'}${p.environment ? ` in ${clean(p.environment)}` : ''} (${clean(p.ref)})`;
+/** The way of a task through production, only when there is more to say than its state: a release went wrong, or a newer one delivered. */
+function storyLines(production) {
+  if (production.length < 2 && !production.some((x) => x.problems.length)) return [];
+  const parts = production.map((x) => {
+    const name = `release ${clean(x.release)}`;
+    const wrong = x.problems.length ? `${wentWrong(x.problems[0])}${x.problems.length > 1 ? ` and ${x.problems.length - 1} more` : ''}` : null;
+    if (x.delivered) return `delivered with ${name}${wrong ? `, which ${wrong}` : ''}`;
+    return wrong ? `${name} ${wrong}` : `${name} is live and holds the change`;
+  });
+  return [`      in production: ${parts.join('; ')}`];
+}
+const UNREAD = (p) => `      problem: release ${clean(p.release)} is live since ${p.at}, and it cannot be told whether it holds the change of this task: look at the release, or fetch the whole history`;
+const wrongLine = (p) => (p.code === 'unread' ? UNREAD(p) : badLine(p));
+const badLine = (p) => `      problem: ${p.release ? `release ${clean(p.release)}, ` : ''}${clean(p.ref)}${p.test ? ` (${clean(p.test)}${p.environment ? ` in ${clean(p.environment)}` : ''})` : ''} ${WRONG[p.code]}, ${p.at}`;
 /** Exit 1 of a run that did all its work: the words say what is red, and not that the command went wrong. */
 const redWords = (r) => (r.reason || r.subjects.some((s) => s.outcome !== 'ok') ? 'A test is red' : 'A test is red, and no later complete run made up for it. The command itself worked: everything was read and written');
 const askLine = (c) => `      if ${factsLine(c.late.map((l) => `${l.ref} (${l.at})`))} arrived late, a person can ask in the delivery file, under reconciliations, to compute the state again from step ${c.keeps.seq} (${c.keeps.state}): late ${factsLine(c.late.map((l) => `${l.ref} at ${l.at}`))}, upTo ${c.upTo}`;
@@ -72,7 +88,7 @@ export function renderStatus(r) {
       out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${x.state})` : x.state}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
       out.push(...behind(x), ...(x.decisions ?? []).map(decisionLine));
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
-      out.push(...x.reconciled.map(againLine));
+      out.push(...storyLines(x.production ?? []), ...x.reconciled.map(againLine));
       out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
     }
     out.push('');
@@ -114,7 +130,8 @@ export function renderReconcile(r) {
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
     if (s.canReconcile) out.push(askLine(s.canReconcile));
-    out.push(...s.problems.map(wrongLine));
+    // With one release, the lines of the problems say it all.
+    out.push(...s.problems.map(wrongLine), ...(s.production?.length > 1 ? storyLines(s.production) : []));
     if (s.waitsFor) out.push(`      next: ${s.waitsFor.actor}. Waits for ${s.waitsFor.needs}`);
   }
   out.push('', ending(r, { ok: 'Done', refused: 'Refused', findings: redWords(r), 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));

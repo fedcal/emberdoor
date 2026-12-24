@@ -85,20 +85,20 @@ function makeCommit(git, tip, files) {
 }
 
 /** The commits at which a shallow clone ends. */
-function cutAt(git) {
+export function shallowAt(git) {
   const file = path.join(commonDir(git), 'shallow');
-  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/\r?\n/) : [];
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean) : [];
 }
 
 function readMainLine(git, commit) {
   const commits = text(must(git(['rev-list', '--first-parent', commit]), 'read the history')).split('\n');
-  return { commits, complete: !cutAt(git).includes(commits.at(-1)) };
+  return { commits, complete: !shallowAt(git).includes(commits.at(-1)) };
 }
 
 /** What the history itself shows: every commit may only add files, on top of one parent. */
 function readHistory(git, tip) {
   const commits = text(must(git(['rev-list', '--parents', tip]), 'read the history')).split('\n').map((l) => l.split(' '));
-  const cut = cutAt(git);
+  const cut = shallowAt(git);
   const problems = commits.filter((c) => c.length > 2).map(([id]) => ({ path: `commit ${id}`, message: 'a merge: the record has one line of history' }));
   const out = must(git(['diff-tree', '--stdin', '-r', '--root', '--no-renames', '--name-status', '-z'], { input: commits.map(([id]) => `${id}\n`).join('') }), 'read the history').out;
   let commit = null;

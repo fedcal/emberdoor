@@ -8,6 +8,9 @@
  * until none does. So the steps depend on what happened and not on when a run looked. A run that was
  * lost or killed changes nothing: the next one writes the same steps. The rules look only at the steps
  * that count (lib/history.mjs). `limit` is how many new steps are wanted at most: by default, all.
+ *
+ * `holds` and `delivers` are for a task whose release is live: the rule of lib/task-rules.mjs explains them.
+ * Without them every release delivers what it lists, and none that does not list the task.
  */
 import { createHash } from 'node:crypto';
 import { allowed } from './states.mjs';
@@ -15,7 +18,7 @@ import { timesIn, verdictOf, viewAt } from './facts.mjs';
 import { nextTask } from './task-rules.mjs';
 import { nextRelease } from './release-rules.mjs';
 import { SEAMS } from './seams.mjs';
-import { counting, entries } from './history.mjs';
+import { counting, entries, reworkSince } from './history.mjs';
 import { sameAccount } from './decisions.mjs';
 import { kindsIn } from './tenant.mjs';
 
@@ -38,10 +41,10 @@ const withRole = (tenant, role) => tenant.environments.filter((e) => e.role === 
 const requiredKinds = (t) => [...new Set(['unit', ...t.components.flatMap((c) => (c.results ?? []).map((r) => r.kind)), ...(t.endToEnd?.skip === true ? [] : ['end-to-end'])])];
 
 /** What the rules need beside the facts, at one moment. */
-function context({ kind, tenant, releases, seams }, steps, time) {
+function context({ kind, tenant, releases, seams, holds, delivers }, steps, time) {
   const last = steps.at(-1);
   const began = entries(steps);
-  const common = { enteredAt: began.at(-1)?.at ?? '' };
+  const common = { enteredAt: began.at(-1)?.at ?? '', enteredBy: began.at(-1)?.cause.ref ?? null };
   if (kind === 'release') {
     return {
       ...common,
@@ -59,8 +62,9 @@ function context({ kind, tenant, releases, seams }, steps, time) {
     development: development.map((e) => e.id),
     kinds: Object.fromEntries(development.map((e) => [e.id, kindsIn(e)])),
     before: last?.to === 'blocked' ? last.from : null,
-    reworkSince: steps.findLast((s) => s.from === 'in_release' && s.to === 'in_development')?.at ?? null,
+    reworkSince: reworkSince(steps),
     releases: viewAt(releases, time),
+    holds, delivers,
     receipt: seams.receipt,
   };
 }
@@ -90,7 +94,10 @@ function makeStep(input, steps, written, found, time) {
 }
 
 export function advance(given) {
-  const input = { ...given, limit: given.limit ?? MAX_STEPS + 1, releases: given.releases ?? [], seams: given.seams ?? SEAMS, actor: given.actor ?? { kind: 'engine' } };
+  const input = {
+    ...given, limit: given.limit ?? MAX_STEPS + 1, releases: given.releases ?? [], seams: given.seams ?? SEAMS, actor: given.actor ?? { kind: 'engine' },
+    holds: given.holds ?? (() => 'unknown'), delivers: given.delivers ?? (() => true),
+  };
   const nextState = input.kind === 'task' ? nextTask : nextRelease;
   let steps = counting(input.steps);
   const from = steps.at(-1)?.at ?? '';
