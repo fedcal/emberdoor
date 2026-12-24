@@ -15,7 +15,7 @@ test('a comment ends at the line, and a mark inside a word or a quote is not one
   same('echo a#b', "echo '# a'", 'echo "# a"', 'echo \\# a', 'echo ${#v} ${v#a} ${v# a}', "echo $'a\\' # b'", 'ls a');
 });
 
-test('descriptors, inputs, joined lines and a closing brace', () => {
+test('what the shell takes away from a command is not one of its words', () => {
   assert.equal(plainReading('ls a 0<b'), 'ls a  <b');
   assert.equal(plainReading('ls a<b'), 'ls a <b');
   assert.equal(plainReading('ls a {fd}>b'), 'ls a  >b');
