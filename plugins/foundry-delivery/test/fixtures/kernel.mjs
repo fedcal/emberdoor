@@ -5,6 +5,7 @@
  */
 import { validate, loadSchema } from '../../../foundry-core/lib/foundry.mjs';
 import { findSecret } from '../../../foundry-core/lib/write-rules.mjs';
+import { REFUSED, checkWritable, readInside, readPlain } from '../../../foundry-core/lib/safe-write.mjs';
 import { planSpawn } from '../../../foundry-core/scripts/win-spawn.mjs';
 
-export const kernel = { validate, loadSchema, findSecret, planSpawn };
+export const kernel = { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED };

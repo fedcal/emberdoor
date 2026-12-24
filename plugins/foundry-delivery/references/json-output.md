@@ -82,6 +82,7 @@ A capability:
 | Code | Values | Text |
 |---|---|---|
 | `file-missing` | `file` | there is no &lt;file> in this project |
+| `file-refused` | `file` | &lt;file> is not read: it, or its folder, is not an ordinary one inside the project, or it is far too large |
 | `file-too-large` | `file`, `bytes` | &lt;file> is larger than &lt;bytes> bytes |
 | `file-unreadable` | `file`, `error` | &lt;file> cannot be read (&lt;error>) |
 | `not-json` | `file` | &lt;file> is not valid JSON |

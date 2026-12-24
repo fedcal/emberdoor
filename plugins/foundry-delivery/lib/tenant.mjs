@@ -12,10 +12,10 @@
  * two fields are here, because the kernel's validator has no conditionals. So are the values a field may
  * have (data/known-values.json): a new one must not need a new format.
  */
+import fs from 'node:fs';
 import path from 'node:path';
 import { loadKnownValues, loadPlatforms } from './data.mjs';
 import { say } from './messages.mjs';
-import { readSmall } from './small-file.mjs';
 import { clean } from './text.mjs';
 
 export const TENANT_FILE = '.foundry/delivery.json';
@@ -177,11 +177,22 @@ export function parseTenant(text, kernel) {
   return problems.length ? refuse(problems) : { tenant: data, problems: [], unreadable: false };
 }
 
-export function readTenant(root, kernel) {
-  const { text, problem } = readSmall(path.join(root, ...TENANT_FILE.split('/')), MAX_BYTES);
-  if (problem === undefined) return parseTenant(text, kernel);
+/** The text of the file, or why there is none, as [code, values]. */
+function textOf(root, kernel) {
+  const at = path.join(root, ...TENANT_FILE.split('/'));
   const file = TENANT_FILE;
-  const code = { missing: 'file-missing', 'too-large': 'file-too-large' }[problem] ?? 'file-unreadable';
-  const values = { 'file-too-large': { file, bytes: MAX_BYTES }, 'file-unreadable': { file, error: problem } }[code] ?? { file };
-  return { tenant: null, unreadable: true, problems: [{ path: '', ...say(code, values) }] };
+  try {
+    kernel.checkWritable(root, at);
+    const text = kernel.readInside(root, at);
+    if (text === null) return { why: fs.existsSync(at) ? ['file-refused', { file }] : ['file-missing', { file }] };
+    return Buffer.byteLength(text) > MAX_BYTES ? { why: ['file-too-large', { file, bytes: MAX_BYTES }] } : { text };
+  } catch (err) {
+    return { why: err.code === kernel.REFUSED ? ['file-refused', { file }] : ['file-unreadable', { file, error: err.code ?? 'unknown error' }] };
+  }
+}
+
+export function readTenant(root, kernel) {
+  const { text, why } = textOf(root, kernel);
+  if (text !== undefined) return parseTenant(text, kernel);
+  return { tenant: null, unreadable: true, problems: [{ path: '', ...say(...why) }] };
 }

@@ -53,7 +53,7 @@ export async function check(ctx, { online = false } = {}) {
   const platforms = loadPlatforms();
   const reading = online ? await readOnline(t, ctx) : null;
   const files = { isFile: (p) => isFile(ctx.root, p), isFolder: (p) => isFolder(ctx.root, p) };
-  const capabilities = buildCapabilities(t, { platforms, facts, known: loadKnownValues(), files, remotes: remotesOf(ctx.root), online: reading });
+  const capabilities = buildCapabilities(t, { platforms, facts, known: loadKnownValues(), files, remotes: remotesOf(ctx.root, ctx.kernel), online: reading });
   return {
     ...base,
     ...verdictOf([], capabilities, false),

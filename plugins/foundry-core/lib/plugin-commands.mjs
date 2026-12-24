@@ -20,6 +20,7 @@ import { pathToFileURL } from 'node:url';
 
 import { loadSchema, validate } from './foundry.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
+import { REFUSED, checkWritable, readInside, readPlain } from './safe-write.mjs';
 import { findSecret } from './write-rules.mjs';
 import { planSpawn } from '../scripts/win-spawn.mjs';
 
@@ -36,5 +37,5 @@ export async function runPluginCommand({ plugin, module, args, root, pluginsDir 
     return 2;
   }
   const { run } = await import(pathToFileURL(file).href);
-  return run(args, { root, kernel: { validate, loadSchema, findSecret, planSpawn } });
+  return run(args, { root, kernel: { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED } });
 }

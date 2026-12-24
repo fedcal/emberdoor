@@ -1,29 +1,31 @@
 /**
  * The repositories this folder comes from, read from git's own configuration file.
  *
- *   remotesOf(root) -> ['owner/name', ...]   empty when there is no repository or nothing was understood
+ *   remotesOf(root, kernel) -> ['owner/name', ...]   empty when there is no repository or nothing was understood
  *   sameRepository(name, remotes)            whether one of them is `name`
  *
  * An address may hold a user and a password: only the path after the host leaves this file.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { readSmall } from './small-file.mjs';
 
-const MAX_BYTES = 1024 * 1024;
+/** The text of one of git's own files, or '' when it cannot be read. */
+function textOf(file, kernel) {
+  try { return kernel.readPlain(file); } catch { return ''; }
+}
 
 /** The folder that holds the configuration, for a clone, a worktree and a folder inside either. */
-function gitFolder(root) {
+function gitFolder(root, kernel) {
   for (let dir = path.resolve(root); ; dir = path.dirname(dir)) {
     const at = path.join(dir, '.git');
     let stat = null;
     try { stat = fs.statSync(at); } catch { /* look further up */ }
     if (stat?.isDirectory()) return at;
     if (stat?.isFile()) {
-      const link = /^gitdir: (.+?)\r?\n?$/.exec(readSmall(at, MAX_BYTES).text ?? '')?.[1];
+      const link = /^gitdir: (.+?)\r?\n?$/.exec(textOf(at, kernel))?.[1];
       if (!link) return null;
       const own = path.resolve(dir, link);
-      const common = readSmall(path.join(own, 'commondir'), MAX_BYTES).text?.trim();
+      const common = textOf(path.join(own, 'commondir'), kernel).trim();
       return common ? path.resolve(own, common) : own;
     }
     if (path.dirname(dir) === dir) return null;
@@ -45,9 +47,9 @@ function pathOf(address) {
   return parts.includes('/') ? parts : null;
 }
 
-export function remotesOf(root) {
-  const folder = gitFolder(root);
-  const { text } = folder ? readSmall(path.join(folder, 'config'), MAX_BYTES) : {};
+export function remotesOf(root, kernel) {
+  const folder = gitFolder(root, kernel);
+  const text = folder ? textOf(path.join(folder, 'config'), kernel) : '';
   if (!text) return [];
   const found = [];
   let inRemote = false;

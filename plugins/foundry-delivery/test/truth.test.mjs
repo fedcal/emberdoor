@@ -3,11 +3,12 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 import { run } from '../lib/cli.mjs';
 import { MESSAGES } from '../lib/messages.mjs';
 import { remotesOf } from '../lib/remotes.mjs';
-import { MARKER_TOKEN, PLUGIN, cleanTemps, foundry, foundryJson, project, tempDir, tenant } from './fixtures/project.mjs';
+import { FOUNDRY, MARKER_TOKEN, PLUGIN, cleanEnv, cleanTemps, foundry, foundryJson, project, tempDir, tenant } from './fixtures/project.mjs';
 import { recordingServer, fakeTime } from './fixtures/server.mjs';
 import { kernel } from './fixtures/kernel.mjs';
 
@@ -197,6 +198,37 @@ describe('a file that is not an ordinary one', () => {
     assert.equal(r.data.problems[0].code, 'too-deep');
   });
 
+  test('a folder in the place of the file gives exit 2', () => {
+    const dir = tempDir();
+    fs.mkdirSync(path.join(dir, '.foundry', 'delivery.json'), { recursive: true });
+    const r = foundryJson(dir, ['check']);
+    assert.deepEqual([r.status, r.data.problems[0].code], [2, 'file-refused'], r.all);
+  });
+
+  test('the file is read from the project only', (t) => {
+    const other = path.join(tempDir(), 'other.json');
+    fs.writeFileSync(other, '{"registryHost": "x"}');
+    const dir = tempDir();
+    fs.mkdirSync(path.join(dir, '.foundry'));
+    try { fs.symlinkSync(other, path.join(dir, '.foundry', 'delivery.json')); } catch (err) {
+      if (err.code === 'EPERM') { t.skip('this account may not create links'); return; }
+      throw err;
+    }
+    const r = foundryJson(dir, ['check']);
+    assert.deepEqual([r.status, r.data.problems[0].code], [2, 'file-refused'], r.all);
+    assert.ok(!r.all.includes('registryHost'));
+  });
+
+  // Windows keeps no named pipe in a folder, so there is nothing to test there.
+  if (process.platform !== 'win32') test('the check ends at once whatever is in the place of the file', () => {
+    const dir = tempDir();
+    fs.mkdirSync(path.join(dir, '.foundry'));
+    assert.equal(spawnSync('mkfifo', [path.join(dir, '.foundry', 'delivery.json')]).status, 0);
+    const r = spawnSync(process.execPath, [FOUNDRY, 'delivery', 'check', '--json'], { cwd: dir, env: cleanEnv({ FOUNDRY_PROJECT_DIR: dir }), encoding: 'utf8', timeout: 10_000, input: '' });
+    assert.equal(r.status, 2, String(r.signal));
+    assert.equal(JSON.parse(r.stdout).problems[0].code, 'file-refused');
+  });
+
   test('a key with a name that every object has is still unknown', () => {
     for (const key of ['constructor', 'toString']) {
       const r = foundryJson(project(tenant((t) => { t[key] = 'x'; })), ['check']);
@@ -221,7 +253,7 @@ test('a linked worktree, and a folder inside it, give the remotes of the reposit
   fs.writeFileSync(path.join(main, '.git', 'config'), '[remote "origin"]\n\turl = https://github.com/example/orders.git\n');
   fs.writeFileSync(path.join(own, 'commondir'), '../..\n');
   fs.writeFileSync(path.join(linked, '.git'), `gitdir: ${own}\n`);
-  assert.deepEqual([main, linked, path.join(linked, 'inner')].map(remotesOf), Array(3).fill(['example/orders']));
+  assert.deepEqual([main, linked, path.join(linked, 'inner')].map((d) => remotesOf(d, kernel)), Array(3).fill(['example/orders']));
 });
 
 test('a crash is never a finding: exit 2, in text and in JSON, and the message is cleaned', async () => {

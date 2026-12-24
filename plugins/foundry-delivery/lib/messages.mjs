@@ -12,6 +12,7 @@ const list = (v) => v.join(', ');
 export const MESSAGES = Object.freeze({
   // The file
   'file-missing': ({ file }) => `there is no ${file} in this project`,
+  'file-refused': ({ file }) => `${file} is not read: it, or its folder, is not an ordinary one inside the project, or it is far too large`,
   'file-too-large': ({ file, bytes }) => `${file} is larger than ${bytes} bytes`,
   'file-unreadable': ({ file, error }) => `${file} cannot be read (${error})`,
   'not-json': ({ file }) => `${file} is not valid JSON`,
