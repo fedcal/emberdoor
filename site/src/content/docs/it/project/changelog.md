@@ -29,6 +29,10 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - **Checked against Claude Code 2.1.358**: manifest validation passes on every plugin and on the
   marketplace. `AUTHORING.md` §1.5 records what changed for hooks after 2.1.352; no hook was run on the
   new version.
+- **`foundry-ai` prompt and agent guidance follows the Claude 5.6 API.** `prompt-engineer`,
+  `agent-architect` and `harden-prompt` no longer suggest forced tool calls, a reasoning field in the
+  response or a fixed `temperature`, and say when earlier turns must not be rewritten. Shipped without
+  an eval comparison: the repository has no eval for these texts.
 
 ## [0.3.4] — 2026-12-18
 
