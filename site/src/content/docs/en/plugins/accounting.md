@@ -37,7 +37,7 @@ The skill copies facts from your documents into registers, in JSON or in a sprea
 | `chart-of-accounts` | the accounts, each an asset, a liability, equity, income or an expense |
 | `accounting-periods` | the first and the last day of each period |
 | `journal` | one row for each line of an entry: day, account, debit or credit, document, people |
-| `journal-seals` | which entries and periods are final. The script writes it, you do not |
+| `journal-seals` | which entries and periods are final. The script writes it, you do not; no gate stops an edit |
 
 Choose the currency once, in `.emberdoor/config.json`:
 
@@ -64,7 +64,8 @@ When you have read the entries, seal them:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/seal-journal.mjs" entries --by "Ada Example"
 ```
 
-From then on the check names any sealed entry that was edited or deleted. A mistake is corrected by a new entry of kind
+The name must be the one of a person: the name of an agent is refused. From then on the check names any sealed entry that
+was edited or deleted, as long as its seal is there. A mistake is corrected by a new entry of kind
 `correction` that names the wrong one, dated in an open period.
 
 Each seal contains the one before it. Send the last one to your accountant: with `--kept-seal`, the check shows whether
@@ -78,7 +79,7 @@ command. It is not a signature.
 /emberdoor-accounting:close-period 2026-01
 ```
 
-The order is fixed, and it stops at the first step that does not hold:
+The order is fixed. The check stops after the journal if that does not hold, then reports the rest together:
 
 1. the journal check answers 0, and every entry up to the last day is sealed;
 2. the earlier periods are closed, and this one is over;
@@ -87,21 +88,24 @@ The order is fixed, and it stops at the first step that does not hold:
    the books, the balance of the last day, and a difference no larger than the one **you** accept;
 5. a person, by name, closes the period.
 
-There is no command that opens it again. An entry added later with a day inside it is a finding.
+There is no command that opens it again. An entry added later with a day inside it is found as long as the last seal is still
+there, or a copy of it was kept somewhere else and is given with `--kept-seal`. A clean close also prints the day it used
+and each difference you accepted.
 
 ## Planned invoices
 
 The register `invoice-intents` holds the invoices you mean to send, with the columns no country has to define. A tax rate
-is accepted only with the official table or the letter it was copied from. `check-invoice-intents.mjs` adds net and tax.
+is accepted only with the official table or the letter it was copied from. `check-invoice-intents.mjs` adds net and tax,
+and finds two rows with the same issuer, series, number and rate, also when the series or the rate was left out.
 An intent is not an invoice: nothing is issued.
 
 ## The three results
 
 | Exit | Meaning |
 |---|---|
-| `0` | every rule holds; read the closing sentence, which says what this does not prove |
+| `0` | every rule holds; read the closing sentences, which say what was compared and what this does not prove |
 | `1` | findings, each with its entry or account |
-| `2` | could not measure: a register is missing, or nobody chose the currency or the accepted difference |
+| `2` | could not measure: a register is missing, has a strange name or is over a limit (16 MiB for CSV, 64 MiB for JSON, 20,000 characters in a line of a CSV, 10,000 in a value, 200 columns), or nobody chose the currency or the accepted difference |
 
 ## Agents
 
@@ -148,5 +152,7 @@ This plugin registers no hooks.
 - The balance of an account is the sum of all its lines, so the journal must start from an opening entry.
 - Lines of a bank export are not matched with entries yet: you write the open items yourself.
 - A business of one person needs somebody else, for example the accountant, for the entries that follow no document.
-- The files name people and hold amounts. Keep them out of git unless you decide otherwise: see
+- The files name people and hold amounts and bank balances. Keep them out of git unless you decide otherwise.
+  `scripts/ignore-lines.mjs` prints the lines, which cover every register; the documents themselves, exports and the page for
+  the accountant are not covered, because only you know where they lie. See
   [Files that name people](/en/reference/registers/#files-that-name-people).

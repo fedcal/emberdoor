@@ -38,7 +38,7 @@ La skill copia i fatti dai tuoi documenti nei registri, in JSON o in un foglio d
 | `chart-of-accounts` | il piano dei conti: ogni conto è un'attività, una passività, patrimonio netto, un ricavo o un costo |
 | `accounting-periods` | il primo e l'ultimo giorno di ogni periodo |
 | `journal` | una riga per ogni riga di scrittura: giorno, conto, dare o avere, documento, persone |
-| `journal-seals` | quali scritture e quali periodi sono definitivi. Lo scrive lo script, non tu |
+| `journal-seals` | quali scritture e quali periodi sono definitivi. Lo scrive lo script, non tu; nessun controllo impedisce una modifica |
 
 Scegli la valuta una volta sola, in `.emberdoor/config.json`:
 
@@ -66,7 +66,8 @@ Quando hai letto le scritture, sigillale:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/seal-journal.mjs" entries --by "Ada Example"
 ```
 
-Da quel momento il controllo nomina ogni scrittura sigillata che è stata modificata o cancellata. Un errore si corregge
+Il nome deve essere quello di una persona: il nome di un agente viene rifiutato. Da quel momento il controllo nomina ogni
+scrittura sigillata che è stata modificata o cancellata, finché il suo sigillo è al suo posto. Un errore si corregge
 con una scrittura nuova di tipo `correction`, che nomina quella sbagliata e ha la data in un periodo aperto.
 
 Ogni sigillo contiene il precedente. Manda l'ultimo al tuo commercialista: con `--kept-seal` il controllo mostra se
@@ -80,7 +81,7 @@ comando. Non è una firma.
 /emberdoor-accounting:close-period 2026-01
 ```
 
-L'ordine è fisso e si ferma al primo passo che non regge:
+L'ordine è fisso. Il controllo si ferma dopo il giornale se quello non regge, poi segnala tutto il resto insieme:
 
 1. il controllo del giornale risponde 0 e ogni scrittura fino all'ultimo giorno è sigillata;
 2. i periodi precedenti sono chiusi e questo è finito;
@@ -89,21 +90,24 @@ L'ordine è fisso e si ferma al primo passo che non regge:
    che viene da fuori, il saldo dell'ultimo giorno e una differenza non più grande di quella che accetti **tu**;
 5. una persona, con il suo nome, chiude il periodo.
 
-Nessun comando lo riapre. Una scrittura aggiunta dopo, con un giorno al suo interno, viene segnalata.
+Nessun comando lo riapre. Una scrittura aggiunta dopo, con un giorno al suo interno, viene trovata finché l'ultimo sigillo è
+al suo posto, oppure se ne hai tenuto una copia altrove e la passi con `--kept-seal`. Una chiusura pulita stampa anche il
+giorno usato e ogni differenza che hai accettato.
 
 ## Fatture da emettere
 
 Il registro `invoice-intents` contiene le fatture che intendi inviare, con le colonne che nessun paese deve definire.
 Un'aliquota è accettata solo con la tabella ufficiale o la lettera da cui è copiata. `check-invoice-intents.mjs` somma
-imponibile e imposta. Un'intenzione non è una fattura: non viene emesso nulla.
+imponibile e imposta, e trova due righe con lo stesso emittente, serie, numero e aliquota, anche quando la serie o
+l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene emesso nulla.
 
 ## I tre risultati
 
 | Codice | Significato |
 |---|---|
-| `0` | ogni regola è rispettata; leggi la frase finale, che dice che cosa questo non dimostra |
+| `0` | ogni regola è rispettata; leggi le frasi finali, che dicono che cosa è stato confrontato e che cosa questo non dimostra |
 | `1` | segnalazioni, ciascuna con la sua scrittura o il suo conto |
-| `2` | non misurabile: manca un registro, oppure nessuno ha scelto la valuta o la differenza accettata |
+| `2` | non misurabile: un registro manca, ha un nome strano o supera un limite (16 MiB per il CSV, 64 MiB per il JSON, 20.000 caratteri in una riga di un CSV, 10.000 in un valore, 200 colonne), oppure nessuno ha scelto la valuta o la differenza accettata |
 
 ## Agenti
 
@@ -152,5 +156,7 @@ Questo plugin non registra hook.
 - Le righe di un estratto bancario non vengono ancora abbinate alle scritture: le partite aperte le scrivi tu.
 - Un'attività di una persona sola ha bisogno di qualcun altro, per esempio il commercialista, per le scritture che non
   seguono un documento.
-- I file nominano persone e contengono importi. Tienili fuori da git, salvo tua decisione diversa: vedi
+- I file nominano persone e contengono importi e saldi bancari. Tienili fuori da git, salvo tua decisione diversa.
+  `scripts/ignore-lines.mjs` stampa le righe, che coprono ogni registro; i documenti, le esportazioni e la pagina per il
+  commercialista non sono coperti, perché solo tu sai dove stanno. Vedi
   [File che nominano persone](/it/reference/registers/#file-che-nominano-persone).

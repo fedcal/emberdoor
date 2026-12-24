@@ -28,16 +28,18 @@ yourself, and never say that an entry is right, that a tax is due or that a cost
 ## 1. Ask
 
 1. **The currency** of the journal and how many decimals it has. Keep them as `accounting.currency` and
-   `accounting.decimals` in `.emberdoor/config.json`. One journal holds one currency.
+   `accounting.decimals` in the `config.json` of the state folder (`.emberdoor/`; an older project keeps its own). One journal holds one currency.
 2. **The chart of accounts.** Take the one the accountant or the accounting program uses. If there is none,
    ask the accountant for it; do not invent one.
 3. **Who answers** for the entries, by name, and who is the second person for those that follow no document.
 4. **Where the journal starts.** A company that already has a history starts with an entry of kind `opening`,
    copied from the last balance the accountant gave.
 
-These files hold names and amounts. Before writing, run `git check-ignore .emberdoor/registers/journal.csv`. If the path
-is not printed, say so and offer the lines `.emberdoor/registers/journal*` and `.emberdoor/registers/invoice-intents.*`
-for the ignore file. Never edit that file unasked, and send none of this to a web page.
+These files hold names, amounts and bank balances. Before writing, run
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/ignore-lines.mjs"`: it prints the lines for the ignore file, which cover every register
+under each name of the state folder, and a `git check-ignore` line. Run that one too. If a path does not come back, say so
+and offer the lines. They leave out the folder of the documents, exports and the page for the accountant: ask where those
+lie and offer a line for each. Never edit the ignore file unasked, and send none of this to a web page.
 
 ## 2. Record
 
@@ -67,7 +69,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-journal.mjs"
 
 | Result | Meaning | Do |
 |---|---|---|
-| 0 | every entry balances and nothing final changed | say how many entries, and the boundary sentence and notice it prints |
+| 0 | every entry balances, and what has a seal is as it was sealed | say how many entries, how many have no seal, and the sentences and the notice it prints |
 | 1 | findings, each with its entry | go back to the document with the person; never change an amount to make it balance |
 | 2 | could not measure | ask the question it prints; never call the journal clean |
 
@@ -79,7 +81,7 @@ When the person has read the entries, and says so, seal them:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/seal-journal.mjs" entries --by "<the person>"
 ```
 
-Ask first, each time, and use the name the person gives. The command prints the last seal: the person sends it
+Ask first, each time, and use the name the person gives. The name of an agent is refused. The command prints the last seal: the person sends it
 to the accountant, because only a copy kept elsewhere shows that the seals themselves were written again.
 
 ## 5. Correct
@@ -92,7 +94,8 @@ A sealed entry is never edited or deleted. To correct it:
 3. Check again. Which accounts it moves is a question for the accountant when you are not sure.
 
 If the check says `sealed-entry-changed`, put the entry back as it was. Never seal again to silence it, and never
-edit `journal-seals.json`.
+edit `journal-seals.json`. No gate protects that file: only a last seal kept somewhere else, given back with `--kept-seal`,
+shows that seals were taken out or written again.
 
 ## Planned invoices
 
