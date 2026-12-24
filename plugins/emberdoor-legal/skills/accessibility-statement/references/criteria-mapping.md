@@ -52,8 +52,10 @@ tells a buyer something about the rest of it.
 
 ## Instruments and what they add beyond WCAG
 
-Confirm each against the current text; these are the *kinds* of addition to look for, not verified
-citations.
+Confirm each against the current text; these are the *kinds* of addition to look for. On 24 December 2026
+software read parts of the texts behind every row except the United Kingdom one and the clauses of EN 301 549. The
+addresses, and the parts that were read, are in `sources` of `packs/eu.json`, `it.json`,
+`north-america.json` and `uk-apac-latam.json`.
 
 | Instrument | Typically references | Adds beyond WCAG |
 |---|---|---|

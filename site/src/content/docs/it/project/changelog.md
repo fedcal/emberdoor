@@ -82,8 +82,18 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
-- EU pack: articles, dates of application and reporting clocks of the AI Act, NIS2, DORA, CRA and
-  accessibility controls.
+- **Legal packs: 79 of 147 controls reworded** after software read official texts on 24 December 2026: who is
+  bound, from which day, with which exceptions, in which article. EU 19, Italy 13, global standards 12, United
+  States and Canada 14, United Kingdom, Brazil, India, Japan, Australia and China 21. For 58 controls the mark
+  `unverifiedCitation` is gone; 19 keep it, because at least one text was not opened. No qualified person has
+  confirmed the packs: `lastReviewed` stays `null`. This is not legal advice.
+- **Five of those controls apply to different projects.** The AgID accessibility guidelines also cover web and
+  mobile products for the Italian market, and digital preservation covers every project for that market. The two
+  OWASP ASVS controls on input checks and on secrets cover web, API and mobile products only, no longer a
+  project that is just a command line tool. Section 508 covers public bodies and suppliers of US federal
+  agencies, no longer every product with public sector users.
+- **A duty that starts later is no longer a gap.** The compliance scan reports it as "applies from" its day, in
+  a section of its own.
 - Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
   `emberdoor.mjs`.
 

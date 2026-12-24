@@ -28,7 +28,7 @@
       {
         "instrument": "Colorado SB26-189 (2026 ch. 131), C.R.S. 6-1-1701 to 6-1-1709",
         "url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
-        "note": "Read by software for na-state-ai-discrimination: sections 1 and 5. Whether the 2024 text it replaces is being enforced until then was not established.",
+        "note": "Read by software for na-state-ai-discrimination: sections 1 and 5. Whether the 2024 text it replaces was being enforced on 24 December 2026 was not established.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -106,7 +106,7 @@
       {
         "instrument": "Connecticut General Statutes § 42-515 to 42-526",
         "url": "https://www.cga.ct.gov/2026/sup/chap_743jj.htm",
-        "note": "Read by software for na-state-privacy-patchwork: the 2026 supplement, with the scope of § 42-516 in force since 1 July 2026. Public Act 26-64 (https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00064-R00SB-00004-PA.pdf), in force since 1 October 2026, changes § 42-515, 42-518(a), 42-520(a), 42-521(a) and 42-524(a); that page does not show it and this control does not cover it yet.",
+        "note": "Read by software for na-state-privacy-patchwork: the 2026 supplement, with the scope of § 42-516 in force since 1 July 2026. Public Act 26-64 (https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00064-R00SB-00004-PA.pdf), in force since 1 October 2026, changes § 42-515, 42-518(a), 42-520(a), 42-521(a) and 42-524(a); that page did not show it on 24 December 2026, and this control does not cover it.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -630,7 +630,7 @@
       "controlId": "na-state-ai-discrimination",
       "theme": "ai",
       "instrument": "Colorado SB26-189 (C.R.S. 6-1-1701 to 6-1-1709) — automated decision-making technology in consequential decisions, as an example of state legislation",
-      "requirement": "In Colorado, for consequential decisions made from 1 January 2027, developers of covered automated decision-making technology give deployers documentation, and deployers give notice, explain adverse outcomes within 30 days, and offer correction and, where commercially reasonable, human review; both keep records for three years. The 2024 text, whose duty of care and impact assessments started on 30 June 2026 (SB25B-004), is replaced from that date; whether it is enforced now was not established. Before 1 January 2027 nothing missing under the new text is a gap.",
+      "requirement": "In Colorado, for consequential decisions made from 1 January 2027, developers of covered automated decision-making technology give deployers documentation, and deployers give notice, explain adverse outcomes within 30 days, and offer correction and, where commercially reasonable, human review; both keep records for three years. The 2024 text, whose duty of care and impact assessments started on 30 June 2026 (SB25B-004), is replaced from that date; whether it was being enforced on 24 December 2026 was not established. Before 1 January 2027 nothing missing under the new text is a gap.",
       "appliesWhen": {
         "allOf": [
           "markets.us"

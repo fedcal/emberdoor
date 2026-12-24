@@ -8,7 +8,7 @@ const text = (id) => controls.find((c) => c.controlId === id).requirement;
 const DAY = '2026-12-24';
 const reread = pack.sources.filter((s) => s.checkedOn === DAY);
 const HIGH_RISK = ['risk-management', 'data-governance', 'technical-documentation', 'human-oversight'].map((n) => `eu-aiact-${n}`);
-const NOT_YET = /until that day (it is|they are) not applicable yet, and .*(nothing missing is a gap|not a gap)/;
+const NOT_YET = /before that day (it is|they are) not applicable, and .*(nothing missing is a gap|not a gap)/;
 
 /** Per control: whom it binds, the start date, and the conditions or exceptions it must not drop. */
 const CONDITIONS = {
