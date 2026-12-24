@@ -29,6 +29,9 @@ const UNPROVED = new Set(['absent', 'failing']);
 /** A claim about the whole: it covers every part that failed. */
 const WHOLE = /\b(?:all|every\w*|whole|full|entire|complete|tutt[ieao]|inter[ao]|complet[ao]|ogni|suite)\b/i;
 
+/** Nobody can say which file it is: the line does not name it, or a script in another directory wrote it. */
+const isPlaceless = (e) => e.placeless === true || (e.soft === true && e.file === null && e.checkout === null);
+
 /** The decision with this kind, refused or not, ending as a warning for the reason given. */
 function opened({ verdicts, blocking, open }, kind, doubt) {
   return {
@@ -109,7 +112,7 @@ function roomFor(kind, decision, ctx) {
  *          decide: (edits: Array) => object}} ctx  edits: those of code; decide: the decision as if only these had been made
  */
 export function weigh(decision, ctx) {
-  const placed = ctx.edits.filter((e) => !e.placeless);
+  const placed = ctx.edits.filter((e) => !isPlaceless(e));
   const again = placed.length < ctx.edits.length ? ctx.decide(placed) : null;
   const asked = ctx.refuse === 'edits' ? withEdits(decision, ctx.claim) : decision;
   const left = Object.keys(asked.verdicts).reduce((d, kind) => {

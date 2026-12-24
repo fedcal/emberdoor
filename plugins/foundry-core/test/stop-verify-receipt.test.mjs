@@ -1,6 +1,7 @@
 // The receipt gate (ROADMAP M94): a completion claim needs a receipt, rebuilt by the hook from
 // the transcript and git, in which a command of the claimed kind exited 0 after the last edit.
-// The four holes of the phrase-matching gate are the first four tests.
+// The four holes of the phrase-matching gate are the first four tests. The projects here have
+// `verify.refuse: "edits"`, the strictest level; the others are in verify-gate-refusals.test.mjs.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { hookResult } from './hook-wire.mjs';
+import { strict } from './gate-harness.mjs';
 import { ensureDirs, validate, loadSchema } from '../lib/foundry.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
 import { readTail, TAIL_BYTES } from '../lib/transcript.mjs';
@@ -26,7 +28,7 @@ function initRoot(cfg = null, files = { 'package.json': JSON.stringify({ scripts
   tmp.push(root);
   ensureDirs(root);
   for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(root, name), content);
-  if (cfg) fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(cfg));
+  fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(strict(cfg)));
   return root;
 }
 
@@ -194,8 +196,8 @@ describe('what counts as the last edit, and as a passing run', () => {
   test('verify.claims says which command kinds back which claim', () => {
     const root = initRoot({ verify: { claims: { done: ['test', 'build'] } } });
     assert.equal(stop(root, 'Fixed the bug, ready to merge.', [user('go'), edit('src/a.js'), sh('npm run build')]), null);
-    const strict = initRoot();
-    assert.equal(stop(strict, 'Fixed the bug, ready to merge.', [user('go'), edit('src/a.js'), sh('npm run build')])?.decision, 'block');
+    const plain = initRoot();
+    assert.equal(stop(plain, 'Fixed the bug, ready to merge.', [user('go'), edit('src/a.js'), sh('npm run build')])?.decision, 'block');
   });
 });
 

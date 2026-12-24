@@ -1,18 +1,20 @@
 /**
  * What the completion gate refuses, and what it only warns about (ROADMAP M94, decision of 2026-12-24).
  *
- * A stop is refused only when the message itself claims that tests, build or checks passed, and the
- * record contradicts it or holds nothing. Everything else that is unclear is a warning: the count
- * another agent reported, work in more than one worktree, a scratch script written after the tests,
- * words that speak of tests and claim nothing, and an edit about which the message claims nothing.
- * What the gate before M94 refused stays refused, and nothing in doubt is `verified`. Every warning
- * here stands beside a false claim of the same shape that is still refused.
+ * With `verify.refuse: "claims"` a stop is refused only when the message itself claims that tests,
+ * build or checks passed, and the record contradicts it or holds nothing. Everything else that is
+ * unclear is a warning: the count another agent reported or a command printed, work in more than one
+ * worktree, a scratch script written after the tests, words that speak of tests and claim nothing, and
+ * an edit about which the message claims nothing. Every warning here stands beside a false claim of
+ * the same shape that is still refused. By default those refusals are warnings too, and only what the
+ * gate before M94 refused is refused: the last group. Nothing in doubt is `verified` at any level.
  */
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { project, user, call, edit, sh, failed, stop, runHook, writeTranscript, notification, cleanUp, CLAIM, NEUTRAL } from './gate-harness.mjs';
 import { detectClaim } from '../lib/claims.mjs';
+import { readConfig } from '../lib/foundry.mjs';
 
 after(cleanUp);
 
@@ -21,7 +23,11 @@ const GREEN = summary(3, 0);
 const RED = summary(2, 1);
 /** No phrase of the gate before M94 is in it: what is refused here is refused by the rule, not by what that gate refused. */
 const TUTTI = 'Tutti i test passano.';
-const turn = (message, ...calls) => { const root = project(); return stop(root, message, [user('do it'), ...calls.map((c) => (typeof c === 'function' ? c(root) : c))]); };
+const level = (refuse) => ({ verify: { refuse } });
+const CLAIMS = level('claims');
+/** A turn with these calls. A call given as a function is made in its place, with the root: its time is then in order. */
+const at = (cfg) => (message, ...calls) => { const root = project({ cfg }); return stop(root, message, [user('do it'), ...calls.map((c) => (typeof c === 'function' ? c(root) : c))]); };
+const turn = at(CLAIMS);
 const code = (name = 'src/a.js') => (root) => edit(path.join(root, name));
 const verified = (r) => assert.equal(r.state, 'verified', r.reason ?? r.warning ?? '');
 const refused = (r, pattern = /./) => { assert.equal(r.refused, true, `not refused: ${r.state} ${r.warning ?? ''}`); assert.match(r.reason, pattern); };
@@ -76,7 +82,7 @@ describe('the message claims nothing about tests, build or checks: a warning', (
     refused(turn('Everything works.', code(), failed('npm test', 1, RED)));
   });
   test('a subagent follows the same rule', () => {
-    const root = project();
+    const root = project({ cfg: CLAIMS });
     const ends = (text, ...calls) => runHook('stop-verify.mjs', root, { hook_event_name: 'SubagentStop', agent_id: 'a1', agent_type: 'x', last_assistant_message: text, agent_transcript_path: writeTranscript(root, [user('do it'), edit(path.join(root, 'src/a.js')), ...calls]) });
     assert.equal(ends('I fixed the bug.')?.decision, undefined);
     assert.equal(ends(CLAIM)?.decision, 'block');
@@ -98,24 +104,42 @@ describe('another agent reported the count: a warning', () => {
   ]) test(what, () => warned(turn(F, said), /another agent reported/));
   test('with a separator of thousands, and after an edit that came before the report', () => {
     warned(turn('M09 è completato: 2.268 test passati.', report('2268 tests pass')), /another agent reported/);
-    warned(turn(F, code(), { ...report('412 tests pass'), timestamp: '2027-01-01T00:00:00.000Z' }), /another agent reported/);
+    warned(turn(F, code(), () => report('412 tests pass')), /another agent reported/);
   });
   for (const [what, message, ...calls] of [
-    ['nobody reported anything', F], ['the agent gave another number', F, report('398 tests pass')], ['code was edited after the report', F, report('412 tests pass'), code()], ['the claim holds no number', TUTTI, report('412 tests pass')],
+    ['nobody reported anything', F], ['the agent gave another number', F, report('398 tests pass')], ['code was edited after the report', F, () => report('412 tests pass'), code()], ['the claim holds no number', TUTTI, report('412 tests pass')],
     ['the person wrote the number', F, user('are the 412 tests ok?')], ['the agent said that some fail', F, report('412 tests, 30 failed')], ['the number is of something else', F, report('I read 412 files; no test was run')],
     ['the number is a part of another', F, report('the tests pass in 1412 ms')], ['the number is a time', F, report('the tests pass 412 ms')], ['one number of two', 'M09: 412 test passati. M10: 999 test passati.', report('412 tests pass')],
     ['a run of this turn failed', F, report('412 tests pass'), failed('npm test', 1, RED)], ['the number is in the name of a command', F, notification('<task-id>b1</task-id>\n<status>completed</status>\n<summary>Background command "412 tests pass" completed (exit code 0)</summary>')],
   ]) test(`still refused: ${what}`, () => refused(turn(message, ...calls)));
 });
 
+describe('a command of this turn printed the count: a warning', () => {
+  const F = 'I test passano: 412 test superati.';
+  const count = (output, command = 'node scripts/count.mjs') => () => sh(command, output);
+  test('a script of the project printed it, also beside other lines', () => {
+    warned(turn(F, count('count: 412 passed, 0 failed')), /a command of this turn printed/);
+    warned(turn(F, code(), count('README.md updated\ncount: 412 passed, 0 failed\n')), /a command of this turn printed/);
+    warned(turn(F, count('tests=0\nℹ pass 412\nℹ fail 0')), /a command of this turn printed/);
+  });
+  for (const [what, ...calls] of [
+    ['the number stands in the command', count('412 tests pass', 'echo "412 tests pass"')], ['the output holds a failure', count('unit: 412 passed\ne2e: 3 failed')], ['another number', count('count: 398 passed, 0 failed')],
+    ['code was edited after it', count('count: 412 passed, 0 failed'), code()], ['the command failed', failed('node scripts/count.mjs', 1, '412 passed')],
+  ]) test(`still refused: ${what}`, () => refused(turn(F, ...calls)));
+  test('still refused: it was printed in an earlier turn', () => {
+    const root = project({ cfg: CLAIMS });
+    refused(stop(root, F, [user('count them', { uuid: 'u-1' }), sh('node scripts/count.mjs', 'count: 412 passed, 0 failed'), user('and now?', { uuid: 'u-2' })]));
+  });
+});
+
 describe('more than one checkout of the project: a warning', () => {
   const two = (message, make) => {
-    const root = project();
-    const tree = (name) => { const at = path.join(root, '.claude', 'worktrees', name); project({ at }); return at; };
+    const root = project({ cfg: CLAIMS });
+    const tree = (name) => { const dir = path.join(root, '.claude', 'worktrees', name); project({ at: dir, cfg: CLAIMS }); return dir; };
     return stop(root, message, [user('do it'), ...make(root, tree('w1'), tree('w2'))]);
   };
-  const file = (at) => edit(path.join(at, 'src', 'a.js'));
-  const run = (at, output = GREEN) => sh(`cd ${at} && npm test`, output);
+  const file = (dir) => edit(path.join(dir, 'src', 'a.js'));
+  const run = (dir, output = GREEN) => sh(`cd ${dir} && npm test`, output);
   test('the tests ran after the last edit of one, and another was edited too', () => {
     warned(two(TUTTI, (root, a, b) => [file(a), file(b), run(b)]), /another checkout/);
     warned(two(TUTTI, (root, a, b) => [file(b), run(b), file(a)]), /another checkout/);
@@ -146,7 +170,7 @@ describe('a file the line does not place was written after the tests: a warning'
 
 describe('words that speak of tests and claim nothing: a warning', () => {
   for (const message of [
-    'Il controllo impedisce di dire «i test passano» senza prove.', '| #297 | "Tutti i test passano" viene accettato anche se un comando fallisce | Corretto |', 'Turning it into a warning would let a bare “all the tests pass” through.',
+    'Il controllo impedisce di dire «i test passano» senza prove.', '| #297 | "Tutti i test passano" viene accettato anche se un comando fallisce | Corretto |', 'A bare “all the tests pass” goes through.',
     'La riga `echo` e il comando spento contano come test passati.', '- Input: "Tests pass. Merged on main." with nothing run.',
   ]) {
     test(message, () => {
@@ -179,5 +203,31 @@ describe('a failure blocks only a claim that covers it', () => {
     warned(turn('The unit tests passed at 2264 on the earlier run. I did not re-run them after the last edit.', code(), sh('npm test', GREEN), code()), /ran before the last edit/);
     refused(turn('The unit tests passed at 2264. I did not re-run them.', code()), /no test command ran/);
     refused(turn('The unit tests passed.', code(), sh('npm test', GREEN), code()), /ran before the last edit/);
+  });
+});
+
+describe('verify.refuse: which of these stops are refused', () => {
+  const FALSE = [[TUTTI, code()], [TUTTI, code(), failed('npm test', 1, RED)], [TUTTI, code(), sh('npm test', GREEN), code('src/b.js')], ['La build è verde.', code(), sh('npm test', GREEN)]];
+  const OLD = [['All tests pass.'], [CLAIM, code()], ['I fixed the bug.', code()], ['Everything works.', code(), failed('npm test', 1, RED)]];
+  for (const [what, cfg] of [['no configuration', false], ['"phrases"', level('phrases')]]) {
+    test(`${what}: a false claim warns, and what the gate before M94 refused is refused`, () => {
+      for (const args of FALSE) warned(at(cfg)(...args));
+      for (const args of OLD) refused(at(cfg)(...args));
+      warned(at(cfg)(NEUTRAL, code()));
+      verified(at(cfg)(TUTTI, code(), sh('npm test', GREEN)));
+    });
+  }
+  test('"claims" refuses the false claims too, and "edits" also an edit nobody checked', () => {
+    for (const refuse of ['claims', 'edits']) for (const args of [...FALSE, ...OLD]) refused(at(level(refuse))(...args));
+    warned(at(CLAIMS)(NEUTRAL, code()));
+    refused(at(level('edits'))(NEUTRAL, code()), /no test command ran/);
+    warned(at(level('edits'))(NEUTRAL, code(), failed('npm test', 1, RED)));
+  });
+  test('the value is checked: another one is reported and the default is used', () => {
+    const { config, issues } = readConfig(project({ cfg: level('always') }));
+    assert.equal(config.verify.refuse, 'phrases');
+    assert.equal(issues.length, 1);
+    assert.match(issues[0], /"refuse": "phrases"\|"claims"\|"edits"/);
+    assert.deepEqual(['phrases', 'claims', 'edits'].map((v) => readConfig(project({ cfg: level(v) })).config.verify.refuse), ['phrases', 'claims', 'edits']);
   });
 });

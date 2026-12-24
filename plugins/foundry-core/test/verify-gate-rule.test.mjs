@@ -5,6 +5,9 @@
 //   3. no command of the kind started                  -> blocked, whatever the wording
 //   4. one started, shows no failure, cannot be read   -> not verified, with a warning
 //   5. a standing failure, and only the edit claims    -> not verified, a warning names the run
+// Cases 2 and 3 are blocked so at `verify.refuse: "edits"`, which the harness sets: what the other
+// levels make of them is in verify-gate-refusals.test.mjs. A file whose place the line does not give,
+// written after a pass, is a warning at every level.
 // What the gate before M94 refused stays refused in case 4 (fourth review, lib/earlier-refusals.mjs).
 // Every test here failed on 542247c. Where a condition has two sides, one test holds both.
 import { test, describe, after } from 'node:test';
@@ -30,6 +33,13 @@ function warned(r, run, what) {
   assert.equal(r.state, 'not-verified');
   assert.ok((r.warning ?? '').includes(`\`${run}`), `the warning names the run: ${r.warning}`);
   if (what) assert.match(r.warning, what);
+}
+
+/** After a pass, this line wrote a file whose place it does not give: the pass is stale, and it is said, not refused. */
+function placeless(line, root = project()) {
+  const r = turnIn(root, CLAIM, sh('npm test', GREEN), typeof line === 'string' ? sh(line, SILENT) : line);
+  assert.equal(r.state, 'not-verified', `${JSON.stringify(line)}\n${r.reason ?? ''}`);
+  assert.match(r.warning ?? '', /a command wrote a file its line does not name/);
 }
 
 describe('case 4: a check started, shows no failure, and its result cannot be attributed', () => {
@@ -291,9 +301,10 @@ describe('what a script writes, and where', () => {
     }
   });
   test('a script that names code, or does not say what it writes, makes the run stale', () => {
-    for (const body of ["open('src/a.js','w').write('x')", "for p in ['README.md', 'src/a.js']:\n  open(p,'w').write('x')", "import sys\nopen(sys.argv[1],'w').write('x')", "p='README.md'\nif x: p=q\nopen(p,'w').write('x')"]) {
+    for (const body of ["open('src/a.js','w').write('x')", "for p in ['README.md', 'src/a.js']:\n  open(p,'w').write('x')"]) {
       assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(py(body), SILENT)).refused, true, body);
     }
+    for (const body of ["import sys\nopen(sys.argv[1],'w').write('x')", "p='README.md'\nif x: p=q\nopen(p,'w').write('x')"]) placeless(py(body));
     const r = turn(CLAIM, sh('npm test', GREEN), sh(py("open('src/b.js','w').write('x')"), SILENT));
     assert.match(r.reason, /src\/b\.js/, 'and the refusal names the file');
   });
@@ -308,15 +319,20 @@ describe('what a script writes, and where', () => {
       "python3 - <<'X'\nimport tempfile, os\nwith tempfile.NamedTemporaryFile('w', delete=False) as f: f.write('x')\nos.unlink(f.name)\nX",
     ]) assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).state, 'verified', line);
   });
-  test('a name whose value is not certain is a file not known, which makes the run stale', () => {
+  test('a name that is a file of the project makes the run stale, and the claim is refused', () => {
     for (const line of [
-      'S=src; echo 1 > $S/a.js', 'S=/tmp/x; S=src; echo 1 > $S/a.js', 'S=src; false && S=/tmp/x; echo 1 > $S/a.js', 'S=src; S=/tmp/x | true; echo 1 > $S/a.js',
+      'S=src; echo 1 > $S/a.js', 'S=/tmp/x; S=src; echo 1 > $S/a.js', "sed -i '' -e 's/a/b/' -e 's/c/d/' src/a.js",
+      "python3 - docs/a.md src/a.js <<'X'\nimport sys\nf, s = sys.argv[1], sys.argv[2]\nopen(s,'w').write('x')\nX", "python3 - src/a.js <<'X'\nimport sys\nopen(sys.argv[1],'w').write('x')\nX",
+    ]) assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).refused, true, line);
+  });
+  test('a name whose value is not certain is a file not known: the run is stale, and it is a warning', () => {
+    for (const line of [
+      'S=src; false && S=/tmp/x; echo 1 > $S/a.js', 'S=src; S=/tmp/x | true; echo 1 > $S/a.js',
       'S=src; S=/tmp/x true; echo 1 > $S/a.js', 'S=/tmp/x; read S < where; echo 1 > $S/a.js', 'S=/tmp/x; for S in src; do :; done; echo 1 > $S/a.js', 'S=/tmp/x; . ./env.sh; echo 1 > $S/a.js',
       'S=/tmp/x; S+=/../../src; echo 1 > $S/a.js', 'S=$OTHER; echo 1 > $S/a.js', 'echo 1 > $S/a.js; S=/tmp/x', 'false && S=/tmp/x; echo 1 > ${S}src/a.js', 'S=/tmp/x; printf -v S src; echo 1 > $S/a.js',
-      'S=/tmp/x & echo 1 > $S/a.js', 'S=/tmp/x; bash -c \'echo 1 > ${S}src/a.js\'', 'S=/tmp/x; set_() { S=src; }; set_; echo 1 > $S/a.js', "sed -i '' -e 's/a/b/' -e 's/c/d/' src/a.js",
-      "python3 - docs/a.md src/a.js <<'X'\nimport sys\nf, s = sys.argv[1], sys.argv[2]\nopen(s,'w').write('x')\nX", "python3 - src/a.js <<'X'\nimport sys\nopen(sys.argv[1],'w').write('x')\nX",
+      'S=/tmp/x & echo 1 > $S/a.js', 'S=/tmp/x; bash -c \'echo 1 > ${S}src/a.js\'', 'S=/tmp/x; set_() { S=src; }; set_; echo 1 > $S/a.js',
       "python3 - docs/a.md <<'X'\nimport sys, tempfile\nt=tempfile.NamedTemporaryFile('w')\nopen(sys.argv[2],'w').write('x')\nX",
-    ]) assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).refused, true, line);
+    ]) placeless(line);
   });
   test('what is no code of the project makes no claim: a commit id, installed packages, a page of a content collection', () => {
     for (const line of ['git -C web checkout -q --detach f674d17', 'git -C web reset -q --keep 8faf139', 'ln -s /opt/x/node_modules web/node_modules', "cat > site/src/content/docs/a.mdx <<'X'\nhi\nX"]) {
@@ -328,10 +344,10 @@ describe('what a script writes, and where', () => {
     assert.equal(only(memory).state, null, 'the source of a note is not a file');
   });
   test('a file named in a directory that is not known claims nothing, and leaves the run stale', () => {
-    for (const line of ['D=$(node where.mjs) && cd $D && echo 1 > a.js', 'D=$(node where.mjs); echo 1 > $D/a.js', 'N=$(node where.mjs); echo 1 > $N']) {
-      assert.equal(only(sh(line, SILENT)).state, null, line);
-      assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).refused, true, line);
-    }
+    const lines = ['D=$(node where.mjs) && cd $D && echo 1 > a.js', 'D=$(node where.mjs); echo 1 > $D/a.js', 'N=$(node where.mjs); echo 1 > $N'];
+    for (const line of lines) assert.equal(only(sh(line, SILENT)).state, null, line);
+    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(lines[0], SILENT)).refused, true, 'the line names the file, and not the directory');
+    for (const line of lines.slice(1)) placeless(line);
     for (const dir of ['$PWD', '${PWD}', '$CLAUDE_PROJECT_DIR', '"$CLAUDE_PROJECT_DIR"']) assert.equal(only(sh(`echo 1 > ${dir}/src/a.js`, SILENT)).refused, true, dir);
     assert.equal(only(sh('echo 1 > $HOME/a.js', SILENT)).state, null, 'outside the project');
     assert.equal(only(sh('for f in src/*.js; do sed -i "" s/a/b/ $f; done', SILENT)).refused, true, 'the pattern says which code it is, and nothing was run (fourth review, M1)');
@@ -348,7 +364,7 @@ describe('what a script writes, and where', () => {
     assert.equal(stop(root, NEUTRAL, [user('x'), there(py("open('src/a.js','w').write('x')")), there('git apply fix.patch'), there('npm test | tail -3')]).out, null, 'nothing of this project was touched');
     const blind = there(py("import sys\nopen(sys.argv[1],'w').write('x')"));
     assert.equal(stop(root, NEUTRAL, [user('x'), blind]).out, null, 'on its own it claims nothing here');
-    assert.equal(turnIn(root, CLAIM, sh('npm test', GREEN), blind).refused, true, 'after a pass, the pass is stale');
+    placeless(blind, root); // after a pass, the pass is stale
   });
 });
 
@@ -408,7 +424,7 @@ describe('what the gate reads', () => {
   });
   test('names built from names do not grow without a bound', () => {
     const chain = ['v0=/tmp/x', ...Array.from({ length: 38 }, (_, i) => `v${i + 1}=$v${i}$v${i}`)].join('; ');
-    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(`${chain}; echo 1 > $v38/a.js`, SILENT)).refused, true);
+    placeless(`${chain}; echo 1 > $v38/a.js`);
     assert.equal(turn(CLAIM, sh('npm test', GREEN), sh('v0=/tmp/x; v1=$v0$v0; echo 1 > $v1/a.js', SILENT)).state, 'verified', 'honest twin');
   });
   test('a variable set for the shell reaches what the shell runs', () => {

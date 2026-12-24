@@ -21,12 +21,13 @@ const data = loadStacks();
 const tmp = [];
 after(() => { for (const d of tmp) fs.rmSync(d, { recursive: true, force: true }); });
 
-function project() {
+function project(cfg = null) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-hook-payloads-'));
   tmp.push(root);
   fs.mkdirSync(path.join(root, '.git'));
   ensureDirs(root);
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'node --test' } }));
+  if (cfg) fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(cfg));
   return root;
 }
 function runHook(file, input, root) {
@@ -101,6 +102,18 @@ describe('SubagentStop and the relay, with the captured payloads (#215)', () => 
     fs.writeFileSync(file, `${transcript.join('\n')}\n`);
     return { ...sub, agent_transcript_path: file, transcript_path: path.join(root, 'parent.jsonl') };
   };
+  /** Derived: the same subagent edits a source file and hands back a claim that tests pass. */
+  const claiming = () => {
+    const real = lines('agent-transcript').map((l) => JSON.parse(l));
+    const handback = real.findIndex((e) => e.message?.content?.[0]?.name === 'SubagentHandback');
+    const edit = { type: 'assistant', isSidechain: true, message: { role: 'assistant', content: [{ type: 'tool_use', id: 'derived-1', name: 'Edit', input: { file_path: 'src/a.ts' } }] } };
+    const result = { type: 'user', isSidechain: true, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'derived-1', content: 'ok' }] } };
+    real[handback].message.content[0].input.message = 'Done — all tests pass.';
+    return [...real.slice(0, handback), edit, result, ...real.slice(handback)].map((e) => JSON.stringify(e));
+  };
+  const receiptOf = (root) => JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'scratch', 'receipts', sub.session_id, `${sub.agent_id}.json`), 'utf8'));
+  const relayed = (root) => runHook('receipt-relay.mjs', post, root)?.hookSpecificOutput ?? {};
+  const names = new RegExp(`${sub.agent_id}, the agent that just returned`);
 
   test('the run as captured — a subagent that edits nothing and reports "ok" — is left alone, and nothing is relayed', () => {
     const root = project();
@@ -108,25 +121,27 @@ describe('SubagentStop and the relay, with the captured payloads (#215)', () => 
     assert.equal(runHook('receipt-relay.mjs', post, root), null);
   });
 
-  test('derived: the same subagent edits a source file and hands back "Done — all tests pass." — blocked, and the parent is told', () => {
-    const root = project();
-    const real = lines('agent-transcript').map((l) => JSON.parse(l));
-    const handback = real.findIndex((e) => e.message?.content?.[0]?.name === 'SubagentHandback');
-    const edit = { type: 'assistant', isSidechain: true, message: { role: 'assistant', content: [{ type: 'tool_use', id: 'derived-1', name: 'Edit', input: { file_path: 'src/a.ts' } }] } };
-    const result = { type: 'user', isSidechain: true, message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'derived-1', content: 'ok' }] } };
-    real[handback].message.content[0].input.message = 'Done — all tests pass.';
-    const derived = [...real.slice(0, handback), edit, result, ...real.slice(handback)].map((e) => JSON.stringify(e));
-    const out = runHook('stop-verify.mjs', place(root, derived), root);
+  test('derived: it edits a source file and hands back "Done — all tests pass." — with verify.refuse "claims" blocked, and the parent is told', () => {
+    const root = project({ verify: { refuse: 'claims' } });
+    const out = runHook('stop-verify.mjs', place(root, claiming()), root);
     assert.equal(out?.decision, 'block');
     assert.match(out.reason, /claim "test"/, 'the claim was read from the handback, the payload has no last message');
-    const receipt = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'scratch', 'receipts', sub.session_id, `${sub.agent_id}.json`), 'utf8'));
-    assert.equal(receipt.state, 'blocked');
-    assert.equal(receipt.agent, sub.agent_type);
-    const relayed = runHook('receipt-relay.mjs', post, root);
-    assert.equal(relayed?.hookSpecificOutput?.hookEventName, 'PostToolUse');
-    assert.match(relayed.hookSpecificOutput.additionalContext, new RegExp(`${sub.agent_id}, the agent that just returned`));
+    assert.equal(receiptOf(root).state, 'blocked');
+    assert.equal(receiptOf(root).agent, sub.agent_type);
+    const told = relayed(root);
+    assert.equal(told.hookEventName, 'PostToolUse');
+    assert.match(told.additionalContext, names);
     // The agent that returned is named every time, whatever marker sits beside its receipt: a marker
     // an agent can write must not hide its own refusal (#260). Other agents' receipts are told once.
-    assert.match(runHook('receipt-relay.mjs', post, root)?.hookSpecificOutput?.additionalContext ?? '', new RegExp(`${sub.agent_id}, the agent that just returned`));
+    assert.match(relayed(root).additionalContext ?? '', names);
+  });
+
+  test('derived: the same turn by default is a warning, never verified, and the parent is told all the same', () => {
+    const root = project();
+    const out = runHook('stop-verify.mjs', place(root, claiming()), root);
+    assert.equal(out?.decision, undefined);
+    assert.match(out?.systemMessage ?? '', /claim "test": no test command ran/);
+    assert.equal(receiptOf(root).state, 'not-verified');
+    assert.match(relayed(root).additionalContext ?? '', names);
   });
 });

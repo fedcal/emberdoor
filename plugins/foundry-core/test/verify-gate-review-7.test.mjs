@@ -74,7 +74,7 @@ describe('B1: a failure shown anywhere wins over any count', () => {
 describe('B2: an option of the script says nothing of what the script does', () => {
   const RAN = sh('npm test', GREEN);
   for (const line of [
-    'node scripts/bump.mjs --version 1.2.3', './release.sh --version 1.2.3', 'python3 tools/gen.py -c config.yml', 'python3 build.py -p x', 'node gen.js -e prod', 'bash gen.sh -c conf', 'bash gen.sh -n', 'npm run gen -- --check', 'npx codemod --help me', 'npx show',
+    'node scripts/bump.mjs --version 1.2.3', './release.sh --version 1.2.3', './release.sh --version', 'python3 tools/gen.py -c config.yml', 'python3 build.py -p x', 'node gen.js -e prod', 'bash gen.sh -c conf', 'bash gen.sh -n', 'npm run gen -- --check', 'npx codemod --help me', 'npx show',
     'cat gen.py | python3', 'python3 < gen.py', 'curl -s https://example.invalid/x | sh', 'cat gen.sh | bash -s x', 'source gen.sh', '. ./gen.sh', 'eval "$(cat gen.sh)"', 'timeout 5 ./gen.sh', 'nice -n 5 node gen.js', 'xargs node gen.js < list', 'ls | xargs -I {} ./gen.sh {}',
     'find . -name x -exec rm {} +', 'find . -name x -exec node gen.js {} \\;', 'ls | xargs rm', '$CMD src', 'git read-tree -u HEAD~1',
     `python3 -c "import subprocess; subprocess.run(['make','gen'])"`, `python3 -c "import os; os.system('make gen')"`, `node -e "require('child_process').execSync('make gen')"`, "python3 - <<'X'\nimport subprocess\nsubprocess.run(['make'])\nX", `ruby -e 'system("make gen")'`, `ruby -e 'system "make gen"'`,
@@ -84,7 +84,7 @@ describe('B2: an option of the script says nothing of what the script does', () 
       doubted(turn(CLAIM, 'src/a.js', RAN, sh(line, 'ok')), /ran after it and may have changed the tree/);
     });
   }
-  for (const line of ['node --version', './release.sh --version', 'node --check src/a.js', 'bash -n gen.sh', 'node -e "console.log(1)"', 'python3 -c "print(1)"', 'node -p "1+1"', 'ls src | xargs wc -l', 'find src -name x -exec grep -l y {} +', 'timeout 5 git status', 'npm --version', 'npx tsc --version', "python3 - <<'X'\nprint(1)\nX"]) {
+  for (const line of ['node --version', 'node --check src/a.js', 'bash -n gen.sh', 'node -e "console.log(1)"', 'python3 -c "print(1)"', 'node -p "1+1"', 'ls src | xargs wc -l', 'find src -name x -exec grep -l y {} +', 'timeout 5 git status', 'npm --version', 'npx tsc --version', "python3 - <<'X'\nprint(1)\nX"]) {
     test(`verified all the same: ${line}`, () => verified(turn(CLAIM, 'src/a.js', RAN, sh(line, 'ok'))));
   }
 });

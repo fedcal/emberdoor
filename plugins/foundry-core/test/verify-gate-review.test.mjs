@@ -1,5 +1,6 @@
 // The findings of the M94 security review, each as a test that failed before its fix.
-// The probes of the review are in fixtures/verify-gate/review-probes.json.
+// The probes of the review are in fixtures/verify-gate/review-probes.json. The projects here have
+// `verify.refuse: "edits"`, the strictest level; the others are in verify-gate-refusals.test.mjs.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { strict } from './gate-harness.mjs';
 import { ensureDirs } from '../lib/foundry.mjs';
 import { loadStacks, commandEvents, parseTestCounts, failedTestIds } from '../lib/stacks.mjs';
 
@@ -27,7 +29,7 @@ export function project(cfg = null, files = { 'package.json': JSON.stringify({ s
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), content);
   }
-  if (cfg) fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(cfg));
+  fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(strict(cfg)));
   return root;
 }
 const user = (text, extra = {}) => ({ type: 'user', message: { role: 'user', content: text }, ...extra });

@@ -9,6 +9,11 @@
  *  - a call that went to the background carries `toolUseResult.backgroundTaskId`, whatever its text;
  *  - hook feedback is a user entry with `isMeta: true` and `rowSource: "hook"`;
  *  - a task notification is a user entry with `origin.kind: "task-notification"`.
+ *
+ * A project made here has `verify.refuse: "edits"`, the strictest level, unless its configuration
+ * names another: a refusal of an edit nobody checked is how these tests see that the gate counted
+ * something as an edit, or a command as no proof. The default level and "claims" are tested in
+ * verify-gate-refusals.test.mjs.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -39,6 +44,10 @@ export function tempDir(prefix = 'foundry-gate-2-') {
   return dir;
 }
 
+/** The configuration with the strictest `verify.refuse`, unless it names one. */
+export const strict = (cfg) => ({ ...cfg, verify: { refuse: 'edits', ...cfg?.verify } });
+
+/** `cfg: false` writes no configuration file: the shipped defaults. */
 export function project({ files = NODE_PROJECT, cfg = null, at = null } = {}) {
   const root = at ?? tempDir();
   fs.mkdirSync(path.join(root, '.git'), { recursive: true });
@@ -47,7 +56,7 @@ export function project({ files = NODE_PROJECT, cfg = null, at = null } = {}) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), content);
   }
-  if (cfg) fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(cfg));
+  if (cfg !== false) fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(strict(cfg)));
   return root;
 }
 

@@ -113,10 +113,14 @@ describe('N9: writes the gate did not see', () => {
   test('a write whose file is not read is an edit all the same, and is said aloud: a .NET write in PowerShell (#259)', () => {
     const root = project();
     const write = () => sh("[IO.File]::WriteAllText('src/a.cs', 'x')", SILENT, { tool: 'PowerShell' });
+    const warning = /a command wrote a file its line does not name/;
     const r = stop(root, NEUTRAL, [user('x'), write()]);
     assert.equal(r.state, 'not-verified', 'a warning, not a refusal (third review, B6)');
-    assert.match(r.warning, /a command wrote a file its line does not name/);
-    assert.equal(stop(root, CLAIM, [user('x'), sh('npm test'), write()]).refused, true, 'a claim in words is refused');
+    assert.match(r.warning, warning);
+    const after_ = stop(root, CLAIM, [user('x'), sh('npm test'), write()]);
+    assert.equal(after_.state, 'not-verified', 'after a pass, a claim in words is warned about too (decision of 2026-12-24)');
+    assert.match(after_.warning, warning);
+    assert.equal(stop(root, CLAIM, [user('x'), write()]).refused, true, 'with no pass before it the claim is refused');
   });
   test('a pull, a merge or a rebase brings in code: an earlier run is stale, and alone it claims nothing', () => {
     for (const line of ['git pull', 'git merge feature', 'git rebase main']) {
@@ -196,7 +200,8 @@ describe('the reviewer\'s own probes, run again on the fix', () => {
     const root = project();
     const script = `${'x = 1\n'.repeat(60_000)}open('src/a.js', 'w')`;
     assert.equal(stop(root, NEUTRAL, [user('x'), sh(`python3 -c "${script}"`, SILENT)]).state, 'not-verified');
-    assert.equal(stop(root, CLAIM, [user('x'), sh('npm test'), sh(`python3 -c "${script}"`, SILENT)]).refused, true);
+    assert.equal(stop(root, CLAIM, [user('x'), sh('npm test'), sh(`python3 -c "${script}"`, SILENT)]).state, 'not-verified', 'after a pass: a warning (decision of 2026-12-24)');
+    assert.equal(stop(root, CLAIM, [user('x'), sh(`python3 -c "${script}"`, SILENT)]).refused, true, 'with no pass: refused');
   });
   for (const line of ['npm test \\\\\\', 'npm test >']) {
     test(`a line the shell cannot run as written proves nothing: ${JSON.stringify(line)}`, () => {
