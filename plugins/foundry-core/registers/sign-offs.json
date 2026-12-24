@@ -1,0 +1,21 @@
+{
+  "format": "register.1",
+  "id": "sign-offs",
+  "title": "Work that waits for a person's signature",
+  "purpose": "Which finished documents must a person read before anyone uses them?",
+  "boundary": "A clean check says each request is complete. Whether a person signed is answered only by foundry signoff check.",
+  "requirements": ["REQ-CONS-ORG-019", "REQ-CONS-ORG-020", "REQ-CONS-FIN-007"],
+  "fields": {
+    "file": { "type": "path", "about": "The document to read.", "required": true },
+    "question": { "type": "text", "about": "What the person is asked to confirm, in one sentence.", "required": true },
+    "reader": { "type": "text", "about": "What kind of person should read it, for example a tax practitioner.", "required": true },
+    "preparedBy": { "type": "text", "about": "The agent or the person who prepared it. That person cannot sign it.", "required": true },
+    "askedOn": { "type": "date", "about": "The day it was put in the queue.", "required": true, "notFuture": true }
+  },
+  "rules": [
+    { "id": "one-request-per-file", "kind": "unique", "fields": ["file"], "why": "Two requests for one document can ask different things." }
+  ],
+  "example": [
+    { "id": "terms-draft", "file": "docs/terms.md", "question": "May we publish these terms?", "reader": "a qualified lawyer", "preparedBy": "compliance-engine", "askedOn": "2026-12-24" }
+  ]
+}

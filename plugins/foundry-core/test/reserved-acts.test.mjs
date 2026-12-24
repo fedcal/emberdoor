@@ -1,0 +1,80 @@
+/** The professional boundary: acts are data, notices are stamped by the tool, a phrase is found and not judged. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { actProblems, findClaims, loadActs, noticesFor, stampNotices } from '../lib/reserved-acts.mjs';
+import { noticeCommand } from '../lib/notice-cli.mjs';
+import { today } from '../lib/registers.mjs';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'acts-'));
+after(() => fs.rmSync(root, { recursive: true, force: true }));
+const doc = loadActs();
+const change = (i, more) => ({ ...doc, acts: doc.acts.map((a, n) => (n === i ? { ...a, ...more } : a)) });
+const put = (name, text) => { fs.writeFileSync(path.join(root, name), text); return name; };
+const run = (args, more) => { const lines = []; const code = noticeCommand(args, { root, out: (s) => lines.push(s), errOut: (s) => lines.push(s), ...more }); return { code, text: lines.join('\n') }; };
+
+test('the shipped register: every act has a profession, phrases, a notice and a dated source', () => {
+  assert.deepEqual(actProblems(doc, today()), []);
+  for (const a of doc.acts) for (const s of a.sources) if (s.path) assert.ok(fs.existsSync(path.join(REPO, s.path)), s.path);
+});
+
+test('an act with no source, no date, an expired source, or a country with no quotation is refused', () => {
+  const us = doc.acts.findIndex((a) => a.jurisdiction === 'US');
+  const src = doc.acts[us].sources[0];
+  const says = (more) => actProblems(change(us, more), '2026-12-24').join();
+  assert.match(says({ sources: [] }), /tax-representation.*no source/);
+  assert.match(says({ sources: [{ ...src, checkedOn: undefined }] }), /no checkedOn/);
+  assert.match(says({ sources: [{ ...src, expires: '2026-12-23' }] }), /expired/);
+  assert.equal(says({ sources: [{ ...src, expires: '2026-12-24' }] }), '');
+  assert.match(says({ sources: [{ ...src, quoted: '' }] }), /the words it says/);
+});
+
+test('no agent carries the title of a profession', () => {
+  const plugins = path.join(REPO, 'plugins');
+  const agents = fs.readdirSync(plugins).flatMap((p) => { try { return fs.readdirSync(path.join(plugins, p, 'agents')); } catch { return []; } });
+  assert.ok(agents.length > 50);
+  assert.deepEqual(agents.filter((a) => a.replace('.md', '').split('-').some((w) => doc.protectedTitles.includes(w))), []);
+});
+
+test('a phrase is found across a line break, emphasis and capitals; inside a word or in our own notice it is not', () => {
+  const at = (t) => findClaims(t).map((h) => `${h.line}:${h.act}`);
+  assert.deepEqual(at('In our opinion the financial statements give a true and fair view.'), ['1:audit-opinion', '1:audit-opinion']);
+  assert.deepEqual(at('# x\n\nWe are **GDPR**\n> compliant now'), ['3:legal-advice']);
+  assert.deepEqual(at('This expense is\r\ndeductible'), ['1:tax-return-filing']);
+  assert.deepEqual(at('misrepresent fairly small groups'), []);
+  assert.deepEqual(at(doc.acts.map((a) => `> **Notice.** ${a.notice}`).join('\n')), []);
+  assert.deepEqual(findClaims('The moon is cheese', [{ ...doc.acts[0], mustNeverClaim: ['moon is cheese'] }]).length, 1, 'a phrase added to the data needs no code');
+});
+
+test('the notice is stamped once, after the front matter, and keeps the line endings', () => {
+  const once = stampNotices('---\ntitle: x\n---\n\n# T\n', ['legal-advice', 'tax-return-filing']);
+  assert.match(once, /^---\ntitle: x\n---\n\n> \*\*Notice\.\*\* Draft for review by a qualified lawyer\. Not legal advice\.\n>\n> \*\*Notice\.\*\* Prepared for review by a tax practitioner.*\n\n# T\n$/);
+  assert.equal(stampNotices(once, ['legal-advice', 'tax-return-filing']), once);
+  assert.equal(stampNotices('a\r\nb', ['legal-advice']).replaceAll('\r\n', '').includes('\n'), false);
+  assert.deepEqual(noticesFor([]), []);
+});
+
+test('the command: missing notice 1, stamped 0, a claim 1, not text 2, no register 2', () => {
+  const f = put('a.md', '# Terms\n');
+  assert.equal(run(['check', f]).code, 0);
+  assert.equal(run(['check', f, '--acts', 'legal-advice']).code, 1);
+  assert.equal(run(['stamp', f, '--acts', 'legal-advice']).code, 0);
+  const clean = run(['check', f, '--acts', 'legal-advice']);
+  assert.equal(clean.code, 0);
+  assert.match(clean.text, /does not make a text safe to rely on/);
+  fs.appendFileSync(path.join(root, f), 'This clause is enforceable.');
+  assert.match(run(['check', f]).text, /a\.md:4 {2}legal-advice {2}"this clause is enforceable"/);
+  assert.equal(run(['check', put('b.png', 'x')]).code, 2);
+  put('c.md', '');
+  fs.writeFileSync(path.join(root, 'c.md'), Buffer.from([0xff, 0xfe, 0x00]));
+  assert.equal(run(['check', 'c.md']).code, 2);
+  assert.equal(run(['check', 'none.md']).code, 2);
+  assert.equal(run(['check', f, '--acts', 'nothing']).code, 2);
+  assert.equal(run(['stamp', f]).code, 2);
+  assert.equal(run(['check', f], { actsFile: path.join(root, 'none.json') }).code, 2);
+});
