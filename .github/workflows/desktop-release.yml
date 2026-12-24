@@ -1,0 +1,381 @@
+name: Desktop app release
+
+# Releases the desktop app (desktop/) from a `desktop-vX.Y.Z` tag. Apart from the plugins' release.yml:
+# other tags, other concurrency group, and its GitHub release is never the repository's "latest".
+#
+#   guard          the tag, package.json and the notes agree; the tag is on main; approval is enforced
+#   build          tests, rehearsal and package on the systems that are delivered, with no secret
+#   sign-macos     signs and notarises, in an environment a person approves
+#   linux          a .deb, installed and started
+#   windows-store  an unsigned MSIX for the Store, which signs it
+#   draft          checksums, SBOM, attestation, signed manifest, DRAFT release; approval again
+#
+# Nothing is published here: a person publishes the draft and merges the manifest (see the runbook,
+# .foundry/runbooks/desktop-release.md). Without signing credentials it stops; with no update key pinned in
+# the app there is nothing to sign a manifest for, and the release goes out without one and says so. A manual run is a dry run:
+# its artefacts are named UNSIGNED, the app in them never updates itself, and no release is created.
+# Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
+
+on:
+  push:
+    tags: ['desktop-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELEASING: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/desktop-v') }}
+
+jobs:
+  guard:
+    name: Tag, version, notes and approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # to read the protection of the environment
+    outputs:
+      release: ${{ steps.say.outputs.release }}
+      approval: ${{ steps.say.outputs.approval }}
+      version: ${{ steps.say.outputs.version }}
+      channel: ${{ steps.say.outputs.channel }}
+      name: ${{ steps.say.outputs.name }}
+      slug: ${{ steps.say.outputs.slug }}
+      file: ${{ steps.say.outputs.file }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # A workflow that names an environment that does not exist creates one with no protection, so the
+      # protection is checked here, before any job names it.
+      - id: say
+        name: Check the tag, the version, the notes and the approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node desktop/scripts/release/guard.mjs > said.txt
+          cat said.txt >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Test and build (${{ matrix.os }})
+    needs: guard
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    strategy:
+      fail-fast: true
+      matrix:
+        # Only the systems that this release delivers: another one that fails cannot hold it back. desktop.yml tries all three.
+        os: ${{ fromJSON(format('["ubuntu-latest"{0}{1}]', vars.DESKTOP_RELEASE_MACOS == 'true' && ',"macos-latest"' || '', vars.MSIX_IDENTITY_NAME != '' && ',"windows-latest"' || '')) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The same script as in desktop.yml and on a computer with Docker: it installs what is missing, tests the app on a
+      # display of its own, makes the .deb, installs it as a person would, and removes it.
+      - name: Everything that has to be true on Linux
+        if: runner.os == 'Linux'
+        run: scripts/linux/check.sh
+      - name: Install the locked dependencies without running their install scripts
+        if: runner.os != 'Linux'
+        run: npm ci --ignore-scripts
+      - name: Licences, known vulnerabilities and unit tests
+        if: runner.os != 'Linux'
+        run: npm run licences && npm run vulnerabilities && npm test
+      - name: Fetch the Electron binary (checked against the checksums in the locked package)
+        if: runner.os != 'Linux'
+        run: node node_modules/electron/install.js
+      - name: End-to-end test
+        if: runner.os != 'Linux'
+        run: npm run test:e2e
+      - name: Rehearse an update with throwaway keys
+        run: node scripts/rehearse-update.mjs
+      # Windows is delivered by the Store only, which updates it: that is fixed into the build here.
+      - name: Mark the build as a release, and say who delivers it
+        if: needs.guard.outputs.release == 'true'
+        env:
+          AUTO_INSTALL: ${{ vars.DESKTOP_AUTO_INSTALL == 'true' && 'auto' || 'notice' }}
+        run: |
+          case "$RUNNER_OS" in
+            Windows) node scripts/release/mark.mjs store ;;
+            macOS) node scripts/release/mark.mjs direct "$AUTO_INSTALL" ;;
+            *) node scripts/release/mark.mjs direct ;;
+          esac
+      # A release refuses the example data; a dry run is allowed to carry it.
+      - name: Build the package and set its fuses
+        env:
+          RELEASE: ${{ needs.guard.outputs.release }}
+        run: |
+          if [ "$RELEASE" = true ]; then
+            npm run package -- --distribute
+          else
+            npm run package
+          fi
+      - name: Start the package and check its hardening, then use it screen by screen
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo chown root:root out/*/chrome-sandbox
+            sudo chmod 4755 out/*/chrome-sandbox
+            UNSEEN_DISPLAY=1 xvfb-run --auto-servernum node scripts/check-package.mjs
+            UNSEEN_DISPLAY=1 xvfb-run --auto-servernum node scripts/prove.mjs
+          else
+            node scripts/check-package.mjs
+            node scripts/prove.mjs
+          fi
+      - name: Keep the built app for the next jobs, with its links and modes
+        run: tar -czf "built-$RUNNER_OS.tar.gz" -C out --exclude=proof --exclude='*.deb' .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-${{ runner.os }}
+          path: desktop/built-${{ runner.os }}.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+
+  sign-macos:
+    name: Sign and notarise (macOS)
+    needs: [guard, build]
+    if: needs.guard.outputs.release == 'true' && vars.DESKTOP_RELEASE_MACOS == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    environment: desktop-release
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      APP_NAME: ${{ needs.guard.outputs.name }}
+      APP_FILE: ${{ needs.guard.outputs.file }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-macOS
+          path: desktop/out
+      - run: tar -xzf out/built-macOS.tar.gz -C out && rm out/built-macOS.tar.gz
+      - name: Sign, notarise, staple and ask the system what it thinks
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: node scripts/release/sign-mac.mjs "$VERSION"
+      - name: Install the archive as a person would, and start it
+        env:
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: |
+          set -euo pipefail
+          place="$RUNNER_TEMP/Applications"
+          mkdir -p "$place"
+          ditto -x -k "out/$APP_FILE-$VERSION-mac-arm64.zip" "$place"
+          xattr -w com.apple.quarantine "0081;00000000;ci;" "$place/$APP_NAME.app"
+          codesign --verify --deep --strict "$place/$APP_NAME.app"
+          spctl --assess --type execute --verbose=4 "$place/$APP_NAME.app"
+          "$place/$APP_NAME.app/Contents/MacOS/$APP_NAME" --self-check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-macos
+          path: desktop/out/*-mac-arm64.zip
+          if-no-files-found: error
+
+  linux:
+    name: Debian package, installed and started
+    needs: [guard, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      APP_NAME: ${{ needs.guard.outputs.name }}
+      APP_SLUG: ${{ needs.guard.outputs.slug }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-Linux
+          path: desktop/out
+      - run: tar -xzf out/built-Linux.tar.gz -C out && rm out/built-Linux.tar.gz
+      - name: Build the package
+        env:
+          DEB_MAINTAINER: ${{ vars.DESKTOP_DEB_MAINTAINER || 'Dry run <dry-run@example.com>' }}
+          RELEASE: ${{ needs.guard.outputs.release }}
+        run: |
+          set -euo pipefail
+          if [ "$RELEASE" = true ] && [ "$DEB_MAINTAINER" = 'Dry run <dry-run@example.com>' ]; then
+            echo "::error::set the repository variable DESKTOP_DEB_MAINTAINER"; exit 1
+          fi
+          node scripts/release/deb.mjs
+          if [ "$RELEASE" != true ]; then
+            for file in out/*.deb; do mv "$file" "${file%.deb}-UNSIGNED.deb"; done
+          fi
+      - name: Install it, start it with its sandbox, and remove it
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          # People get the x64 package: on a machine of another kind this stops here.
+          sudo apt-get install -y ./out/*_amd64*.deb xvfb
+          test "$(dpkg-query -W -f '${Architecture}' "$APP_SLUG")" = amd64
+          xvfb-run --auto-servernum "/opt/$APP_SLUG/$APP_NAME" --self-check
+          sudo apt-get remove -y "$APP_SLUG"
+          test ! -e "/opt/$APP_SLUG/$APP_NAME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ needs.guard.outputs.release == 'true' && 'release-linux' || 'UNSIGNED-linux' }}
+          path: desktop/out/*_amd64*.deb
+          if-no-files-found: error
+
+  windows-store:
+    name: MSIX for the Store (the Store signs it)
+    needs: [guard, build]
+    if: vars.MSIX_IDENTITY_NAME != ''
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      APP_NAME: ${{ needs.guard.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-Windows
+          path: desktop/out
+      - run: tar -xzf out/built-Windows.tar.gz -C out && rm out/built-Windows.tar.gz
+      - name: Lay out the package and pack it
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+        run: node scripts/release/msix.mjs
+      - name: The layout registers and the app in it starts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-AppxPackage -Register "out\msix\AppxManifest.xml"
+          if (-not (Get-AppxPackage -Name $env:MSIX_IDENTITY_NAME)) { throw 'the package did not register' }
+          $program = Start-Process "out\msix\$env:APP_NAME.exe" -ArgumentList '--self-check' -Wait -PassThru
+          if ($program.ExitCode -ne 0) { throw "self-check exit $($program.ExitCode)" }
+          Get-AppxPackage -Name $env:MSIX_IDENTITY_NAME | Remove-AppxPackage
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-windows
+          path: desktop/out/*.msix
+          if-no-files-found: error
+
+  draft:
+    name: Checksums, SBOM, attestation, signed manifest, DRAFT release
+    needs: [guard, linux, sign-macos]
+    # macOS is left out of a release only when the maintainer says so; a failed signature stops it.
+    # A dry run comes through here too, as far as an approved environment exists, and publishes nothing.
+    if: ${{ !cancelled() && needs.guard.outputs.approval == 'true' && needs.linux.result == 'success' && (needs.sign-macos.result == 'success' || (needs.sign-macos.result == 'skipped' && (needs.guard.outputs.release != 'true' || vars.DESKTOP_RELEASE_MACOS != 'true'))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: desktop-release
+    permissions:
+      contents: write # creates the draft release
+      id-token: write # signs the attestation
+      attestations: write
+    env:
+      RELEASE: ${{ needs.guard.outputs.release }}
+      VERSION: ${{ needs.guard.outputs.version }}
+      CHANNEL: ${{ needs.guard.outputs.channel }}
+      APP_NAME: ${{ needs.guard.outputs.name }}
+      APP_SLUG: ${{ needs.guard.outputs.slug }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install the locked dependencies, for the SBOM
+        working-directory: desktop
+        run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ${{ needs.guard.outputs.release == 'true' && 'release-*' || 'UNSIGNED-*' }}
+          merge-multiple: true
+          path: desktop/release
+      - id: assemble
+        name: Notes, manifest (rehearsed only, in a dry run) and SBOM
+        working-directory: desktop
+        env:
+          ROLLOUT: ${{ vars.DESKTOP_ROLLOUT || '100' }}
+        run: |
+          set -euo pipefail
+          node scripts/release/assemble.mjs > said.txt
+          cat said.txt >> "$GITHUB_OUTPUT"
+          npm sbom --sbom-format cyclonedx > "release/$APP_SLUG-$VERSION.cdx.json"
+      # The only step that sees an update key, and it runs one script. The app wants a second signature, which a person
+      # makes elsewhere with a key that is not here.
+      - name: Sign the manifest
+        if: needs.guard.outputs.release == 'true' && steps.assemble.outputs.manifest == 'true'
+        working-directory: desktop
+        env:
+          DESKTOP_UPDATE_SIGNING_KEY: ${{ secrets.DESKTOP_UPDATE_SIGNING_KEY }}
+        run: node scripts/release/sign.mjs "release/$CHANNEL.json"
+      - name: Checksums
+        working-directory: desktop/release
+        run: |
+          set -euo pipefail
+          sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS .
+          cat SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: needs.guard.outputs.release == 'true'
+        with:
+          subject-path: desktop/release/*
+      - name: Create the draft release, never as the latest of the repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          flags=(--draft --verify-tag --latest=false)
+          [ "$CHANNEL" = beta ] && flags+=(--prerelease)
+          if [ "$RELEASE" != true ]; then
+            echo "::notice::dry run: a release would be drafted here with ${flags[*]} from these files:"
+            ls desktop/release
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" desktop/release/* --repo "$GITHUB_REPOSITORY" \
+            --title "$APP_NAME $VERSION" --notes-file desktop/notes.md "${flags[@]}"
