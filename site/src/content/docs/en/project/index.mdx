@@ -32,13 +32,13 @@ Fourteen plugins ship, each one a department with its own agents and skills. Eve
 ```bash
 ls -d plugins/*/.claude-plugin | wc -l # 14
 ls -d plugins/*/agents/* | wc -l  # 82
-ls -d plugins/*/skills/* | wc -l  # 94
+ls -d plugins/*/skills/* | wc -l  # 98
 ```
 
 | Plugin | Department | Agents | Skills |
 |---|---|---|---|
 | `emberdoor-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 9 |
-| `emberdoor-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 19 |
+| `emberdoor-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 22 |
 | `emberdoor-quality` | Quality: test strategy, contract and end-to-end testing, performance, observability, SRE | 6 | 5 |
 | `emberdoor-workflow` | Workflow: design, plan, test first, debugging, review, finishing a branch (incubating) | 1 | 7 |
 | `emberdoor-research` | Research and documentation: domain research, technical discovery, docs engineering | 5 | 5 |
@@ -49,7 +49,7 @@ ls -d plugins/*/skills/* | wc -l  # 94
 | `emberdoor-economics` | Economics: cost engineering, business cases, AI cost, public funding | 5 | 5 |
 | `emberdoor-legal` | Legal: compliance engine with jurisdiction packs, licences, IP | 5 | 4 |
 | `emberdoor-oss` | Open source: contribution workflow, RFCs, triage, releases | 4 | 5 |
-| `emberdoor-growth` | Growth: positioning, launch, audience, fundraising, reputation | 6 | 6 |
+| `emberdoor-growth` | Growth: positioning, launch, audience, fundraising, reputation | 6 | 7 |
 | `emberdoor-business` | Business governance for a company run as an agent fleet | 3 | 4 |
 
 The table counts files by directory; each plugin page under [Plugins](/en/plugins/extensions/) lists them. More departments are planned and not built, among them accounting, marketing, sales, support, people, procurement, security, infrastructure, mobile and standards. They wait on the Track V gate and are described in section 3.3 of the [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).

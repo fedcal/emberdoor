@@ -1,7 +1,7 @@
 # `.emberdoor/metrics/events.jsonl` — what it proves and what it does not
 
 One JSON object per line, append-only, written by `recordMetric()` in
-`plugins/emberdoor-core/lib/emberdoor.mjs`. Every line has an ISO-8601 `ts` and a `kind`.
+`lib/emberdoor.mjs` of the `emberdoor-core` plugin. Every line has an ISO-8601 `ts` and a `kind`.
 Telemetry failures are swallowed by design, so **absence of an event is not proof the thing
 did not happen** — treat counts as lower bounds.
 

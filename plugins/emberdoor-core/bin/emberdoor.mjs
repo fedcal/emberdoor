@@ -42,6 +42,7 @@ import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
+import { scanCommand } from '../lib/scan/cli.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -89,6 +90,7 @@ const commands = {
   gates: (args) => { process.exitCode = gatesCommand(args, { root: ROOT }); },
   transcript: (args) => { process.exitCode = transcriptCommand(args, { root: ROOT }); },
   bench: (args) => { process.exitCode = benchCommand(args); },
+  scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -1116,11 +1118,14 @@ function help() {
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
-  emberdoor eol check             is each version this project declares still supported, and until when
+  emberdoor eol check            is each version this project declares still supported, and until when
                                 [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
+                                repository or plugin not yet installed (exit 0 no known pattern found,
+                                1 findings, 2 could-not-measure)
   emberdoor runbooks              list available runbooks
   emberdoor validate <id> <file>  validate a JSON artifact against a contract
   emberdoor profile [name]        list or apply a project profile

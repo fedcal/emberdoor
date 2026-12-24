@@ -114,4 +114,4 @@ estimate in this project. Skipping it guarantees that the next estimate repeats 
 omission, and that the same argument is had again with no evidence.
 
 Never write these files by hand — `memory_write` deduplicates, assigns ids and maintains
-`supersedes` chains (AUTHORING §3).
+`supersedes` chains ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §3).

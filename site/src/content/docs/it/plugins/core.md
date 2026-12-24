@@ -66,7 +66,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `audit-agent-surface` | `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/emberdoor-core:audit-agent-surface --scope project --json` |
+| `audit-agent-surface` | `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | `/emberdoor-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/emberdoor-core:contracts list \| validate <schema> <path> \| new <name>` | `/emberdoor-core:contracts validate adr.v1 .emberdoor/blackboard/w1/solution-architect.json` |
 | `diagnose-session` | `/emberdoor-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/emberdoor-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
 | `emberdoor-init` | `/emberdoor-core:emberdoor-init [profile]` | `/emberdoor-core:emberdoor-init angular-spring-enterprise` |
@@ -78,7 +78,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
-| `audit-agent-surface` | Use before trusting a machine with autonomous work, after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
+| `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |

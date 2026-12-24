@@ -1,5 +1,5 @@
 {
-  "_README": "Maps each agent to one row of AUTHORING.md section 2 (ROADMAP M68). Seeded from the declarations on 2026-11-30 and reviewed by hand; an entry with `borderline` is a judgement call, listed by `emberdoor models audit` and not changed without an eval. An agent with no entry is reported could-not-measure.",
+  "_README": "Maps each agent to one row of AUTHORING.md section 2 (https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md; ROADMAP M68). Seeded from the declarations on 2026-11-30 and reviewed by hand; an entry with `borderline` is a judgement call, listed by `emberdoor models audit` and not changed without an eval. An agent with no entry is reported could-not-measure.",
   "schema": "agent-classes.v1",
   "checkedOn": "2026-11-30",
   "expires": "2027-02-28",

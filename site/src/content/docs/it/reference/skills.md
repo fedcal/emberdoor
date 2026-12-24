@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-94 skill sono distribuite nei quattordici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
+98 skill sono distribuite nei quattordici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
 
 Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazione `<x>` è obbligatorio e `[x]` è opzionale. Le skill che non impostano `model` o `effort` li ereditano dalla sessione.
 
@@ -16,7 +16,7 @@ Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazi
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `audit-agent-surface` | `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/emberdoor-core:audit-agent-surface --scope project --json` |
+| `audit-agent-surface` | `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | `/emberdoor-core:audit-agent-surface --scope project --json` |
 | `contracts` | `/emberdoor-core:contracts list \| validate <schema> <path> \| new <name>` | `/emberdoor-core:contracts validate adr.v1 .emberdoor/blackboard/w1/solution-architect.json` |
 | `diagnose-session` | `/emberdoor-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/emberdoor-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
 | `emberdoor-init` | `/emberdoor-core:emberdoor-init [profile]` | `/emberdoor-core:emberdoor-init angular-spring-enterprise` |
@@ -28,7 +28,7 @@ Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazi
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
-| `audit-agent-surface` | Use before trusting a machine with autonomous work, after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
+| `audit-agent-surface` | Use before trusting a machine with autonomous work, before or after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
@@ -84,7 +84,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## emberdoor-dev
 
-19 skill. [Pagina del plugin](/it/plugins/dev/)
+22 skill. [Pagina del plugin](/it/plugins/dev/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
@@ -92,10 +92,13 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `api-deprecation` | `/emberdoor-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/emberdoor-dev:api-deprecation "GET /v1/orders" --phase announce` |
 | `apply-visual-style` | `/emberdoor-dev:apply-visual-style [style \| --check styles.css]` | `/emberdoor-dev:apply-visual-style glassmorphism` |
 | `audit-accessibility` | `/emberdoor-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .emberdoor/blackboard/<wave>]` | `/emberdoor-dev:audit-accessibility /checkout --level AA` |
+| `check-rendered-page` | `/emberdoor-dev:check-rendered-page <url \| built.html> [--root dist]` | `/emberdoor-dev:check-rendered-page dist/index.html --root dist` |
 | `decompose-service` | `/emberdoor-dev:decompose-service <candidate-module> [--since 12.months]` | `/emberdoor-dev:decompose-service src/billing --since 12.months` |
 | `design-api-contract` | `/emberdoor-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/emberdoor-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
+| `design-direction` | `/emberdoor-dev:design-direction [what the site is for \| --check direction.md \| --refine page]` | `/emberdoor-dev:design-direction "a site for a bakery that takes orders by phone"` |
 | `design-palette` | `/emberdoor-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/emberdoor-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/emberdoor-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/emberdoor-dev:design-tokens --audit --themes light,dark --src src/` |
+| `design-typography` | `/emberdoor-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/emberdoor-dev:design-typography --check src/styles` |
 | `evolve-schema` | `/emberdoor-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/emberdoor-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
 | `harden-headers` | `/emberdoor-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/emberdoor-dev:harden-headers https://staging.example.com --audit` |
 | `optimise-query` | `/emberdoor-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/emberdoor-dev:optimise-query GET /orders --target-ms 200` |
@@ -112,12 +115,15 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|
 | `angular-component` | Use whenever creating a new Angular component, or when a component must be brought in line with house style. It detects; it never assumes. | component name + target path -> component, spec, optional story, matching project conventions |
 | `api-deprecation` | Use when an endpoint, field, parameter, status code or whole API version must be withdrawn. | adr.v1 -> plan.v1 + headers + telemetry |
-| `apply-visual-style` | Use when someone asks for frosted glass, blur, translucent panels or "a more modern look", or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
+| `apply-visual-style` | Use when someone asks for frosted glass, blur or translucent panels by name, or when text on a translucent surface is hard to read. | product, audience and devices -> chosen style -> tokens + CSS + check result |
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
+| `check-rendered-page` | Use before a page is called done, when someone says it looks wrong on their phone, or asks to check the page on mobile. Takes a URL or a built HTML file from any stack. Installs nothing. Not a usability, accessibility or performance review. | URL or built file -> measured findings + one picture per width + what was seen in them |
 | `decompose-service` | Use before any "let's make it a microservice" conversation. | codebase + git history -> review.v1 + adr.v1 (+ plan.v1 if splitting) |
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
+| `design-direction` | Use when a new site, landing page or redesign is about to start, when someone asks for "something modern" or "a fresh look", or when a page looks generic, made by AI or like every other site. | request, brief or existing page -> approved direction record + check result |
 | `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart. | seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report |
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
+| `design-typography` | Use when fonts must be chosen or paired, when text is tiring to read or its lines are too long, when headings do not stand out, or when nobody knows whether a font may be used. | direction, content and stylesheets -> type choice + CSS + licence rows + check report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
 | `harden-headers` | Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline. | app config -> header policy + report-only rollout plan + tests |
 | `optimise-query` | Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count. | finding.v1 -> review.v1 + fact.v1(metric) |
@@ -136,10 +142,13 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `api-deprecation` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-dev:service-versioning-engineer` | no |
 | `apply-visual-style` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `audit-accessibility` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+| `check-rendered-page` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `decompose-service` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `design-api-contract` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
+| `design-direction` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-palette` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-tokens` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+| `design-typography` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `harden-headers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
 | `optimise-query` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:persistence-engineer` | no |
@@ -405,12 +414,13 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## emberdoor-growth
 
-6 skill. [Pagina del plugin](/it/plugins/growth/)
+7 skill. [Pagina del plugin](/it/plugins/growth/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `audit-personal-brand` | `/emberdoor-growth:audit-personal-brand [--for hiring\|clients\|collaborators\|speaking]` | `/emberdoor-growth:audit-personal-brand --for speaking` |
 | `build-audience` | `/emberdoor-growth:build-audience [--hours-per-week N] [--horizon 12w] [--no-list]` | `/emberdoor-growth:build-audience --hours-per-week 4 --horizon 12w` |
+| `check-claim-sources` | `/emberdoor-growth:check-claim-sources <file or folder> [--sources claims.json]` | `/emberdoor-growth:check-claim-sources dist --sources claims.json` |
 | `find-collaborators` | `/emberdoor-growth:find-collaborators [--gap skill\|capacity\|credibility\|access] [--trial]` | `/emberdoor-growth:find-collaborators --gap capacity --trial` |
 | `plan-launch` | `/emberdoor-growth:plan-launch [--date YYYY-MM-DD] [--channel <name>,<name>]` | `/emberdoor-growth:plan-launch --date 2027-02-10 --channel hackernews,devto` |
 | `position-project` | `/emberdoor-growth:position-project [--against <alternative>] [--audience <segment>]` | `/emberdoor-growth:position-project --against "a shell script" --audience "solo maintainers"` |
@@ -420,6 +430,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|
 | `audit-personal-brand` | Use before a job search, a funding round, a CFP submission or a collaboration approach, when what a stranger finds no longer matches what you can do, or when your best work is invisible. Produces docs/growth/personal-brand.md. | requirement.v1 -> review.v1 + docs/growth/personal-brand.md |
 | `build-audience` | Use when a project has shipped and nobody knows it exists, when publishing started and then stopped, when someone asks what to write about, or when nobody can say which number would prove the publishing is working. Produces docs/growth/audience-plan.md and plan.v1. | adr.v1 (positioning) -> plan.v1 + docs/growth/audience-plan.md |
+| `check-claim-sources` | Use before a landing page is published, when a page or template was filled with sample figures or testimonials, or when asked whether the site invents numbers or reviews. Not for judging whether a claim is true, legal advice or outbound text as it is written (the guard-claims hook). | built page or sources + claims.json -> unsourced claims with their place + empty slots for the owner |
 | `find-collaborators` | Use when a project has outgrown one person, when a needed skill is missing, when looking for a co-founder, co-maintainer, co-author or research partner, before sending any outreach, or when a previous collaboration ended badly and the next one must not. Produces docs/growth/collaborators.md. Refuses scraped lists and mass identical messages, and hands contracts, IP assignment and employment classification to emberdoor-legal. | requirement.v1 -> plan.v1 + docs/growth/collaborators.md |
 | `plan-launch` | Use when a launch date is being discussed, before anything is announced publicly, after a previous launch landed flat, or when someone asks where to post this. Produces docs/growth/launch-plan.md and plan.v1. Concludes "not ready, postpone" when the gate is red. | adr.v1 (positioning) -> plan.v1 + docs/growth/launch-plan.md |
 | `position-project` | Use before a landing page, launch, pitch or README rewrite, when the current description would fit three other projects, or when two people on the team answer "who is this for" differently. Produces docs/growth/positioning.md and an adr.v1. | repository + requirement.v1 -> adr.v1 + docs/growth/positioning.md |
@@ -429,6 +440,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|---|---|---|---|
 | `audit-personal-brand` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write` | `emberdoor-growth:personal-brand-strategist` | no |
 | `build-audience` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`, `WebSearch`, `mcp:blackboard_write`, `mcp:contract_validate`, `mcp:memory_search`, `mcp:memory_write`, `mcp:runbook_list`, `mcp:runbook_get` | `emberdoor-growth:audience-builder` | no |
+| `check-claim-sources` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `find-collaborators` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-growth:collaborator-scout` | no |
 | `plan-launch` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-growth:launch-strategist` | no |
 | `position-project` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-growth:positioning-strategist` | no |

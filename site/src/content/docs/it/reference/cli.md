@@ -66,11 +66,14 @@ emberdoor — Emberdoor for Claude Code
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
-  emberdoor eol check             is each version this project declares still supported, and until when
+  emberdoor eol check            is each version this project declares still supported, and until when
                                 [--root <dir>] [--only a,b] [--exclude dir,dir] [--json]
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
+                                repository or plugin not yet installed (exit 0 no known pattern found,
+                                1 findings, 2 could-not-measure)
   emberdoor runbooks              list available runbooks
   emberdoor validate <id> <file>  validate a JSON artifact against a contract
   emberdoor profile [name]        list or apply a project profile
@@ -208,6 +211,24 @@ Catturato su un progetto appena inizializzato con una home vuota. Il percorso e 
 Il codice di uscita è `1` se un controllo è fallito, `2` se nulla è fallito ma almeno un controllo non
 è stato misurabile (`CNM`), `0` altrimenti, e in quel caso l'ultima riga è `All checks passed.` Una
 `note` non cambia mai il codice di uscita.
+
+## `emberdoor scan`
+
+Riporta che cosa la configurazione dell'agente permette di fare al codice, senza rete e in sola lettura.
+`--path <dir>` legge un repository o un plugin non installato. Opzioni: `--scope user|project|all`,
+`--format text|json|sarif`, `--json`, `--fail-on <severity>`, `--fail-on-templates`,
+`--rules baseline|strict|minimal`, `--config`, `--baseline`, `--no-baseline`, `--write-baseline`,
+`--suppressions`, `--out`, `--review` (scrive `review.v1`), `--check-result` (scrive `check-result.v1`) e
+`--list-rules`. Ogni voce di `findings` racchiude un `finding.v1` con id della regola, impronta, livello e
+tipo di sorgente.
+
+Uscita 0 significa che non è stato trovato alcuno schema noto e che nulla di incontrato è rimasto non
+letto, non che l'albero sia sicuro; 1 indica un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
+saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
+errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
+`--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
+convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
+codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/it/how-to/scan-agent-surface/).
 
 ## `emberdoor memory`
 

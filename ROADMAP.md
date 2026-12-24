@@ -144,7 +144,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
 | Phase 1 · Foundation | 66 of 111 | 59% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 8 of 93 | 9% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. Two ticked boxes are M87's; the other six are M82's, ticked when M82 merged. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
-| **Revision 2e milestones** (§5.14, M92–M110) | 13 of 192 | 7% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
+| **Revision 2e milestones** (§5.14, M92–M110) | 18 of 192 | 9% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
 | **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
@@ -164,7 +164,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 95 of 1106 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. |
+| **All of §5** | 100 of 1106 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. |
 
 
 ---
@@ -7180,23 +7180,23 @@ owned, reasoned and expiring; whether third-party plugin content is scanned by d
 
 **Exit criteria:**
 
-- [ ] `node plugins/emberdoor-core/bin/emberdoor.mjs scan --path <fixture> --json` **(new)** on a
+- [x] `node plugins/emberdoor-core/bin/emberdoor.mjs scan --path <fixture> --json` **(new)** on a
       fixture with `Bash(*)` in the project allow list emits a finding with rule id
       `perm-allow-unbounded` and layer `project`, and exits 1.
-- [ ] Two runs on the same fixture produce byte-identical JSON apart from timestamp fields.
-- [ ] `node --test plugins/emberdoor-core/test/scan*.test.mjs` passes with the network disabled, and
+- [x] Two runs on the same fixture produce byte-identical JSON apart from timestamp fields.
+- [x] `node --test plugins/emberdoor-core/test/scan*.test.mjs` passes with the network disabled, and
       a test asserts that no socket is opened.
 - [ ] Exit codes: clean fixture 0; violation 1; an unreadable layer 2; violation and unreadable
       layer together 1, with the unreadable layer still reported.
 - [ ] `--format sarif` output validates against the SARIF 2.1.0 schema file committed with the
       test, and a suppression past its expiry is ignored and reported again.
-- [ ] `emberdoor scan --list-rules` prints the rule count, and the documentation quotes that
+- [x] `emberdoor scan --list-rules` prints the rule count, and the documentation quotes that
       command, never a hand-written number.
 - [ ] The detection corpus prints, per rule, true and false positives with their denominators, and
       the scanner run on Emberdoor's own repository is part of CI.
 - [ ] On Windows, permission-bit rules report could-not-measure (exit 2 for that rule), never
       clean.
-- [ ] `grep -c '"dependencies"' plugins/emberdoor-core/package.json` prints 0, or the file has none.
+- [x] `grep -c '"dependencies"' plugins/emberdoor-core/package.json` prints 0, or the file has none.
 - [ ] Added by revision 2i (D80): `emberdoor scan` and `emberdoor doctor --security` run the same
       scanner and print the same findings for one fixture.
 - [ ] Added by revision 2o: a skill or agent that fetches its instructions from an address when it runs is a finding,

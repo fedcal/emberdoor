@@ -50,7 +50,9 @@
       "You are about to make a decision that is expensive to reverse: component boundaries, a schema, an API contract, an auth flow.",
       "A change touches authentication, data access, file handling or outbound requests and needs an adversarial review before merge.",
       "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
-        "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable."
+      "A site or page is about to be built and nobody has written down what is different about this business, or which fonts it may use.",
+      "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable.",
+      "A page is about to be called done and nobody has checked it at phone, tablet and desktop widths."
     ],
     "notFor": [
       "Running CI or deploying. That is `emberdoor-ops`.",
@@ -62,10 +64,12 @@
       "text": "Threat-model a payments module. The skill refuses to start without a repository path, a named crown jewel, a wave id and an owner for the output, then runs eight phases and writes one `risk.v1` object per surviving threat, each bound to a named test."
     },
     "limits": [
+      "`check-rendered-page` needs a Chromium-family browser already on the machine and measures only the state at rest, in a headless browser rather than a real phone.",
       "`database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.",
       "`audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria, so the manual checklist needs a human or a browser session.",
       "`design-palette` and `apply-visual-style` read tokens and stylesheets, not the page. The colour-vision check is a model, and its tritan result is an approximation.",
-        "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
+      "`design-direction` finds an empty or generic answer, not a poor one, and its signs of a generated look are dated opinions that never fail a build. `design-typography` measures stylesheets; its limits are house rules, and taste stays with a person.",
+      "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
       "`security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code."
     ],
     "config": { "keys": ["enforcement", "protectedPaths", "secretScan", "readBeforeWrite", "handoffSummaryTokenBudget"] }
@@ -283,7 +287,8 @@
     "forWho": [
       "The project works and nobody knows it exists.",
       "A launch date is being discussed and nobody has written down what would count as it going well.",
-      "You are about to approach a funder and the deck has never been stress-tested."
+      "You are about to approach a funder and the deck has never been stress-tested.",
+      "A page shows numbers, quotations, logos or ratings and each needs a source before it is published."
     ],
     "notFor": [
       "Financial models. Projections, unit economics and NPV belong to `emberdoor-economics`.",
@@ -296,6 +301,7 @@
       "text": "Position the project against a shell script, for solo maintainers. The skill decides who the project is for, tests the one-sentence claim for falsifiability, states the non-goals, and writes `docs/growth/positioning.md` plus an `adr.v1`."
     },
     "limits": [
+      "`check-claim-sources` reads English and Italian words and markup. It cannot know whether a claim is true or whether its source says it.",
       "The claim gate is lexical. It flags a document that quotes \"trusted by 10,000 developers\" as an example of what not to write; approve it and move on.",
       "Search results are personalised and time-varying. A recorded crowding count is a dated observation, not a repeatable measurement.",
       "`emberdoor doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."

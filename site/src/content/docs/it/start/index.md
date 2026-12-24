@@ -23,6 +23,7 @@ Installa il kernel e guarda scattare un gate sul tuo codice.
 
 - [Installare Emberdoor](/it/start/installation/) elenca i comandi e i requisiti.
 - [Guida rapida](/it/start/quickstart/) inizializza lo stato, popola la memoria e mostra un gate che scatta, con l'output catturato.
+- [Da "voglio un sito" alla pagina controllata](/it/tutorials/from-idea-to-checked-page/) è per chi non è né designer né programmatore.
 - [Fai la tua prima modifica sotto gate](/it/tutorials/first-gated-change/) percorre una modifica sotto i gate.
 
 ## Valutare se affidarti

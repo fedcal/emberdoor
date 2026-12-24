@@ -258,8 +258,9 @@ Rules that matter more than the JSON:
 - **Required checks must exist before they are required.** A required check name that no workflow
   produces blocks every PR forever. Verify with
   `gh api repos/{owner}/{repo}/commits/<default-branch>/check-runs --jq '.check_runs[].name'`.
-- **Enforcement starts at `evaluate`** on an active repository, so you can see what would have
-  been blocked, then move to `active`. Going straight to `active` on a busy repo strands PRs.
+- **On a repository with open PRs a new ruleset starts `disabled`**: list the PRs it would stop
+  (command in `references/rulesets.md`), then set `active`. `evaluate`, which records without
+  blocking, exists only with GitHub Enterprise. A ruleset that already exists keeps its enforcement.
 - **Bypass actors are an audit finding, not a convenience.** If one is needed, record who and why
   as a `fact.v1` of type `decision`.
 - On a private repository without the required plan tier, some ruleset features are unavailable —
@@ -336,7 +337,8 @@ Refuse to report done unless every box holds:
 - [ ] A second full run of the same setup produces zero changes (idempotency demonstrated, not claimed).
 - [ ] Every required status-check name was confirmed to be produced by an existing workflow.
 - [ ] No label deleted without explicit confirmation.
-- [ ] Rulesets applied at `evaluate` first on a repository with open PRs, unless the user chose otherwise.
+- [ ] With open PRs, a new ruleset started `disabled` (`evaluate` with GitHub Enterprise) and the PRs it would
+      stop were listed before `active`, unless the user chose otherwise.
 - [ ] Every workflow written pins actions by SHA and declares least-privilege `permissions:`.
 - [ ] Releases created as drafts.
 - [ ] `handoff.v1` validates via `mcp__plugin_emberdoor-core_emberdoor__contract_validate` and lists every skipped action

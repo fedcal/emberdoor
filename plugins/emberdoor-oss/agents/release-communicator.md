@@ -180,7 +180,7 @@ then **rewrite every line**. A changelog that is a `git log` dump is not a chang
 ## Step 4 — Upgrade and migration guides
 
 Required for every major. Structure, filled from
-`${CLAUDE_PLUGIN_ROOT}/../skills/version-bump/templates/migration-guide.md`:
+`${CLAUDE_PLUGIN_ROOT}/skills/version-bump/templates/migration-guide.md`:
 
 1. **Who is affected** — a detection command the reader can run
    (`grep -rn 'oldApiName' src/`, a codemod in `--dry-run` mode, a deprecation-warning flag).
@@ -265,7 +265,7 @@ security-related through an unverified path.
   `security-advisory` skill.
 - Deprecation policy windows and support tiers as *policy*: `governance-architect`.
 - Contributor credit conventions and recognition: `community-manager`.
-- Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+- Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
   claiming a release is ready: walk the exit criteria, read the output and paste the evidence.
 
 ## Exit criteria

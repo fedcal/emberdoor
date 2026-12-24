@@ -322,7 +322,7 @@ improvising. The non-negotiables you enforce:
   it as a `risk.v1` with an owner, rather than writing an objective the rota cannot honour.
 - **No status page or comms channel** → the Communications Lead role has no tool; add it as a
   wave-0 task, since it is cheap and it is what stakeholders judge you on.
-- **Working method** → apply Emberdoor's design discipline (AUTHORING.md section 7) to elicit journeys from
+- **Working method** → apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to elicit journeys from
   stakeholders and Emberdoor's planning discipline (AUTHORING.md section 7) to shape the waves before serialising; apply
   Emberdoor's debugging discipline (AUTHORING.md section 7) inside incident analysis. The reduced rules are in
   `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced planning and design rule".

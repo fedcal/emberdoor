@@ -9,10 +9,78 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- **`emberdoor scan`** (M96, first slice): an offline, read-only scanner that reports what a coding-agent
+  configuration lets code do: permission rules and mode, hook and helper commands with the scripts they
+  run and who can write them, MCP servers, plugins and marketplaces, and instruction files with hidden
+  or instruction-shaped content. `--path <dir>` reads a repository or plugin before it is installed.
+  Exit 0 says no known pattern was found, 1 is a finding at or above `--fail-on`, 2 could not measure. Rules are data
+  (`--list-rules`), accepted findings are owned, reasoned and expiring, and output comes as text, JSON
+  or SARIF 2.1.0. It runs nothing it reads and prints no credential or environment value.
+  Exit 0 says that no known pattern was found and nothing met was left unread, not that the tree is
+  safe. Every file and reference ends judged, not judged or not read, and the report counts them; what
+  was not read is named and exits 2, as does a target with no agent configuration. An acceptance is bound
+  to the content accepted; a credential only to one value in a test or example folder, for at most 90
+  days. The scanned project's decision files apply only when named.
+  On Windows mode bits do not say who may write or run a file: the report says once that file
+  permissions were not checked, and exits 2.
+  A project set up before the change of name is scanned the same way: its state folder is read under either
+  name, both when both exist, and each finding names its folder.
+  A plugin enabled under its earlier name is read where it is installed under the present one.
+  Limits: see the how-to and the Limits page. Not done in this slice (M96): the exit-code box awaits an
+  independent review, SARIF is not validated against a committed schema, the self-scan in CI is
+  non-blocking, nothing has run on Windows, and there is no `emberdoor doctor --security`.
+- The `audit-agent-surface` skill now runs the scanner and interprets its report.
+- A how-to page, "Scan your agent configuration", in English and Italian.
+- `emberdoor-dev`: the `check-rendered-page` skill. A built file or a URL is opened at phone, tablet and
+  desktop widths in a Chromium-family browser already on the machine, and hidden, covered or cut text,
+  broken images, script errors, failed requests and sideways scroll are named with their element. One
+  picture per width is saved and the skill writes what it sees apart from what was measured. Exit 0 clean,
+  1 findings, 2 not measured: also when the page was still loading or sent the browser to another address. Nothing is installed and no debugging port is opened. See the
+  [how-to](https://emberdoor.federicocalo.dev/en/how-to/check-a-page/).
+- `emberdoor-growth`: the `check-claim-sources` skill. A number offered as proof, a customer quotation, a
+  customer logo or a rating that `claims.json` does not cover is a finding with its place, in English and
+  Italian; each review needs a source of its own, and marked empty slots are listed for the owner. It does not verify that a claim is true.
+- **`/emberdoor-dev:design-direction`** settles what a site or page is for before any code: who it serves, the
+  one action, what only this business can say, what it must not look like, one memorable element. It asks only
+  for what the person has not said, in one message, and offers two concrete directions.
+  `check-direction.mjs` finds an empty answer, an answer made only of generic words (English and Italian; a
+  project can add a language), more than one action, and a record that no person approved. On an existing page
+  the skill first says how much must change, and `compare-words.mjs` shows that a refinement kept the words.
+- **`check-look.mjs`** lists four signs of a default generated look as advice. The rules are data with a reason,
+  sources, a date and an expiry. An expired rule is reported and not applied, a rule with no source or no
+  expiry fails the build, a project switches one off with a reason, and no sign changes the exit code.
+- **`/emberdoor-dev:design-typography`** and **`check-type.mjs`** set and measure type on any stack: at most two
+  families, visible steps between sizes, line length in characters, headings close to their own text, and
+  a licence row for each font sent to visitors. System fonts are a complete choice. The limits are house rules
+  that a project can change, and each run says what stays a matter of taste.
+- A how-to page, "Give a site a direction before the code", in English and Italian.
+- A tutorial for people who are not designers, "From 'I want a site' to a checked page", in English and
+  Italian. A test runs its example files and compares each output it prints.
 - `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
   holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
   no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
   can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
+
+### Changed
+
+- `apply-visual-style` answers a named effect only. "Something modern" now starts with `design-direction`.
+  `design-tokens`, `ux-review` and `ux-architect` name the new owners.
+- `design-direction`, `design-palette`, `design-typography`, `check-rendered-page` and `check-claim-sources` name
+  the step that comes next. The line length limit is written in `design-typography` only; `ux-review` gave
+  another figure.
+- `npm run refresh:tests` prints the name, the place and the error of each test that failed.
+
+### Fixed
+
+- **An installed plugin now holds everything its files point to.** Claude Code installs only the folder of
+  a plugin, so each one now contains the licence text, and the links in its README and to `AUTHORING.md`
+  are full addresses (#386). Commands in agents and skills that worked only inside this repository now
+  start the script that ships with the plugin (#383).
+- `validate-assets` fails when a plugin lacks the licence or has another text than the root file, or when a
+  shipped file points to something an installed plugin does not have. Each message says what to write instead.
+- **`github-setup` and `github-operator` no longer start every ruleset in `evaluate` mode**, which GitHub
+  offers only with GitHub Enterprise. Elsewhere a new ruleset starts `disabled`, the open pull requests
+  it would stop are listed, then it is set `active`; an existing ruleset keeps its enforcement (#387).
 
 ## [0.3.5] — 2026-12-24
 

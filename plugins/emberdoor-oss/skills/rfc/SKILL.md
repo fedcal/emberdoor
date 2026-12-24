@@ -73,7 +73,7 @@ Quality bar for the draft — check each before opening the PR:
    prevent it.
 7. It is readable in **15 minutes**. Longer means the change should be split.
 
-If turning the idea into a specification is still fuzzy, apply Emberdoor's design discipline (AUTHORING.md section 7)
+If turning the idea into a specification is still fuzzy, apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7)
 first: elicit intent, list options and get approval before building. Note the options
 considered in the RFC's *Prior art* section.
 
@@ -122,7 +122,7 @@ repository; deleting them destroys the reason and guarantees the repeat.
 
 Three artifacts, in this order:
 
-**1. ADR.** Emit `adr.v1` — see `plugins/emberdoor-core/schemas/adr.v1.schema.json`. Mapping:
+**1. ADR.** Emit `adr.v1` — see `schemas/adr.v1.schema.json` of the `emberdoor-core` plugin. Mapping:
 
 | RFC section | ADR field |
 |---|---|
