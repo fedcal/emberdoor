@@ -6,8 +6,8 @@ import { whyNotStarted, withoutSecrets, wordsFor } from '../e2e/start.mjs';
 
 const FOLDERS = { win32: 'D:\\a\\app\\desktop\\', darwin: '/work/app/desktop/', linux: '/work/app/desktop/' };
 
-/** What playwright-core 1.66.1 makes of the words on Windows: each in quotes, on one line, for a shell. */
-const lineOf = (words) => words.map((word) => `"${word.replace(/"/g, '\\"')}"`).join(' ');
+/** What playwright-core 1.66.1 makes of the words on Windows: each in quotes, on one line, for a shell. No word here has a quote. */
+const lineOf = (words) => words.map((word) => `"${word}"`).join(' ');
 
 /**
  * What a Windows program reads in that line (CommandLineToArgvW): before a quote two backslashes are one, and one that is
