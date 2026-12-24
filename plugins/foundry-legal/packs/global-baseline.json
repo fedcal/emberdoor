@@ -41,7 +41,7 @@
         "note": "Edition read in the ISO catalogue on 2026-11-29 by a research sweep, not re-read when this entry was added. ISO/IEC 40500:2012 (WCAG 2.0) is withdrawn. No checkedOn: the URL was not re-checked."
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Standards are revised and clause numbering changes between editions (ISO/IEC 27001:2013 to :2022 renumbered Annex A entirely; OWASP ASVS 5.0 renumbered chapters relative to 4.0.x). lastReviewed is null: no control in this pack has been confirmed against the current official text. Confirm every control against the edition your organisation is actually certified or contracted against, and have a qualified professional confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Standards are revised and clause numbering changes between editions (ISO/IEC 27001:2022, which replaced ISO/IEC 27001:2013, renumbered Annex A entirely; OWASP ASVS 5.0 renumbered chapters relative to 4.0.x). lastReviewed is null: no control in this pack has been confirmed against the current official text. Confirm every control against the edition your organisation is actually certified or contracted against, and have a qualified professional confirm anything consequential."
   },
   "controls": [
     {
@@ -628,7 +628,7 @@
     {
       "controlId": "gbl-sbom-generate",
       "theme": "licensing",
-      "instrument": "SBOM formats: SPDX (ISO/IEC 5962:2021) and CycloneDX",
+      "instrument": "SBOM formats: SPDX (published as ISO/IEC 5962) and CycloneDX",
       "requirement": "A software bill of materials is generated automatically as part of the build for each released artefact, in a machine-readable standard format, and includes component name, version, supplier and licence.",
       "appliesWhen": {
         "anyOf": [
