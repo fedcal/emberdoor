@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fedcal.github.io/foundry/schemas/review.v2.schema.json",
+  "title": "Review with dispositions",
+  "description": "A review of one commit range: findings, what the reviewer would not judge, and what happened to each finding. review.v1 stays valid.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "review.v2"
+    },
+    "producedBy": {
+      "type": "string",
+      "description": "agent or skill that produced this artifact"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,64}$"
+    },
+    "head": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,64}$"
+    },
+    "dimension": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mergeVerdict": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "ready-with-fixes",
+        "not-ready"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "https://fedcal.github.io/foundry/schemas/finding.v1.schema.json"
+      }
+    },
+    "declinedToJudge": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "what the reviewer could not or did not assess"
+    },
+    "dispositions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fixed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "findingId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "testName": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "findingId",
+              "testName"
+            ]
+          }
+        },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "findingId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "findingId",
+              "evidence"
+            ]
+          }
+        },
+        "parked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "findingId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ruling": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decidedBy": {
+                "type": "string",
+                "enum": [
+                  "human",
+                  "agent"
+                ]
+              }
+            },
+            "required": [
+              "findingId",
+              "ruling",
+              "decidedBy"
+            ]
+          }
+        },
+        "deferred": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "findingId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "findingId",
+              "reason"
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 900
+    }
+  },
+  "required": [
+    "schema",
+    "producedBy",
+    "target",
+    "base",
+    "head",
+    "dimension",
+    "mergeVerdict",
+    "findings",
+    "declinedToJudge",
+    "summary"
+  ]
+}

@@ -20,7 +20,7 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `foundry-core` | Lo stato `.foundry/`, i quindici schemi di contratto, il server MCP, la CLI, tutti i quattordici hook, tre workflow, tre output style |
+| Kernel | `foundry-core` | Lo stato `.foundry/`, i diciannove schemi di contratto, il server MCP, la CLI, tutti i quattordici hook, tre workflow, tre output style |
 | Verticale | gli altri dodici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `foundry-growth` e `foundry-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `foundry-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
@@ -96,7 +96,7 @@ e gli altri quattro per lavorare.
     - stop-verify.mjs
     - precompact-persist.mjs
     - session-end.mjs
-  - schemas/ Quindici contratti JSON Schema 2020-12, versionati nel nome del file
+  - schemas/ Diciannove contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js

@@ -20,7 +20,7 @@ kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `foundry-core` | `.foundry/` state, the fifteen contract schemas, the MCP server, the CLI, all fourteen hooks, three workflows, three output styles |
+| Kernel | `foundry-core` | `.foundry/` state, the nineteen contract schemas, the MCP server, the CLI, all fourteen hooks, three workflows, three output styles |
 | Vertical | the other twelve | Agents and skills in one domain. No schemas and no state; only `foundry-growth` and `foundry-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
 `foundry-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
@@ -95,7 +95,7 @@ four exist for work.
     - stop-verify.mjs
     - precompact-persist.mjs
     - session-end.mjs
-  - schemas/ Fifteen JSON Schema 2020-12 contracts, versioned by filename
+  - schemas/ Nineteen JSON Schema 2020-12 contracts, versioned by filename
   - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -113,7 +113,7 @@ answer you get from `foundry memory search` on the command line and the answer a
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
 Foundry, including the JSON Schema validator, which is roughly 100 lines covering the keyword
-subset the fifteen contracts actually use.
+subset the nineteen contracts actually use.
 
 ## The repository
 

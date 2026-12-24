@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fedcal.github.io/foundry/schemas/design.v1.schema.json",
+  "title": "Design record",
+  "description": "What is about to be built and why, the options weighed, and who decided. Written before code.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "design.v1"
+    },
+    "producedBy": {
+      "type": "string",
+      "description": "agent or skill that produced this artifact"
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "why": {
+      "type": "string",
+      "minLength": 1
+    },
+    "size": {
+      "type": "string",
+      "enum": [
+        "small",
+        "full"
+      ]
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "nonGoals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "antiGoals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "outcomes that would make the change a mistake even if the goals are met"
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "approaches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tradeoffs": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chosen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "tradeoffs",
+          "chosen"
+        ]
+      },
+      "minItems": 1,
+      "description": "two or more for a full design"
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "decidedBy": {
+            "type": "string",
+            "enum": [
+              "human",
+              "agent"
+            ]
+          }
+        },
+        "required": [
+          "decision",
+          "decidedBy"
+        ]
+      }
+    },
+    "observedBehaviour": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "behaviour": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "description": "file:line, command output or test name"
+          },
+          "status": {
+            "const": "observed"
+          }
+        },
+        "required": [
+          "behaviour",
+          "evidence",
+          "status"
+        ]
+      },
+      "description": "as-built behaviour read from existing code; it is what the code does, never what anyone intended"
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "by",
+        "at"
+      ],
+      "description": "absent until a human approves; optional for a small change at solo scale"
+    }
+  },
+  "required": [
+    "schema",
+    "producedBy",
+    "intent",
+    "why",
+    "size",
+    "goals",
+    "approaches"
+  ]
+}
