@@ -34,7 +34,7 @@
         "en": "Position the project and run it with other people.",
         "it": "Posizionano il progetto e lo gestiscono insieme ad altre persone."
       },
-      "plugins": ["growth", "oss"]
+      "plugins": ["growth", "sales", "support", "industry", "oss"]
     },
     {
       "id": "knowledge",
@@ -47,6 +47,9 @@
     }
   ],
   "plugins": {
+    "sales": {"en": "Checks prices and offers against the floor you set. Incubating: it sets no price.", "it": "Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo."},
+    "support": {"en": "Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer.", "it": "Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente."},
+    "industry": {"en": "Industry packs: the questions and records an industry expects. Incubating: it never says a project complies.", "it": "Pacchetti di settore: le domande e i documenti che un settore si aspetta. In incubazione: non dice mai che un progetto è conforme."},
     "core": {
       "en": "The kernel: the gates, the contracts between agents, governed memory and the `foundry` command.",
       "it": "Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `foundry`."

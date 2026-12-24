@@ -3,10 +3,10 @@ title: "Plugins"
 description: "Every Foundry plugin presented as the department it is, grouped by kind, with its status, default enablement and the agents and skills it ships."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
-Foundry ships 13 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Foundry ships 16 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -45,6 +45,9 @@ Position the project and run it with other people.
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
 | [`foundry-growth`](/foundry/en/plugins/growth/) | Positioning, launch, audience and fundraising for the project around the code. | stable | no | 6 | 6 |
+| [`foundry-sales`](/foundry/en/plugins/sales/) | Checks prices and offers against the floor you set. Incubating: it sets no price. | incubating | no | 0 | 1 |
+| [`foundry-support`](/foundry/en/plugins/support/) | Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer. | incubating | no | 0 | 1 |
+| [`foundry-industry`](/foundry/en/plugins/industry/) | Industry packs: the questions and records an industry expects. Incubating: it never says a project complies. | incubating | no | 0 | 1 |
 | [`foundry-oss`](/foundry/en/plugins/oss/) | Open source governance: contribution workflow, RFCs, issue triage, versioning, security advisories. | stable | no | 4 | 5 |
 
 ## Knowledge and compliance departments
@@ -53,7 +56,7 @@ Establish what is true and what is allowed.
 
 | Plugin | What it covers | Status | Enabled on install | Agents | Skills |
 |---|---|---|---|---|---|
-| [`foundry-research`](/foundry/en/plugins/research/) | Domain research, technology evaluation and documentation engineering. | stable | no | 5 | 5 |
+| [`foundry-research`](/foundry/en/plugins/research/) | Domain research, technology evaluation and documentation engineering. | stable | no | 5 | 6 |
 | [`foundry-legal`](/foundry/en/plugins/legal/) | Compliance engine with jurisdiction packs. | stable | no | 5 | 4 |
 
 ## How to read the status

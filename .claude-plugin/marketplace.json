@@ -192,6 +192,39 @@
         "triage",
         "semver"
       ]
+    },
+    {
+      "name": "foundry-sales",
+      "source": "./plugins/foundry-sales",
+      "description": "Checks a price list, its promotions and a shop's product export against the floor you set. It sets no price, states no legality and contacts nobody.",
+      "category": "sales",
+      "tags": [
+        "pricing",
+        "promotions",
+        "catalogue"
+      ]
+    },
+    {
+      "name": "foundry-support",
+      "source": "./plugins/foundry-support",
+      "description": "Satisfaction figures computed from raw answers, each with its number of answers, period and response rate, and withheld below the minimum you set. It speaks to no customer.",
+      "category": "support",
+      "tags": [
+        "customer-experience",
+        "satisfaction",
+        "support"
+      ]
+    },
+    {
+      "name": "foundry-industry",
+      "source": "./plugins/foundry-industry",
+      "description": "Industry packs: the questions an industry raises and the records it expects, with dated references. Contains no law or standard text, classifies nothing and never says a project meets anything.",
+      "category": "industry",
+      "tags": [
+        "industry",
+        "retail",
+        "records"
+      ]
     }
   ]
 }

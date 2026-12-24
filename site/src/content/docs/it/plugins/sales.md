@@ -13,6 +13,18 @@ prodotto sotto il prezzo più basso che accetti.
 Non decide mai un prezzo, non dice mai che un'offerta è lecita da qualche parte e non contatta mai
 un cliente.
 
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/foundry
+/plugin install foundry-sales@foundry
+/plugin enable foundry-sales@foundry
+```
+<!-- gen:enable:end -->
+
 ## Che cosa tieni
 
 | Registro | Una riga è | Il controllo segnala |
@@ -40,6 +52,40 @@ disponibilità ammessi stanno in `sales.catalogue.availability`.
 
 Nessuna impostazione ha un valore predefinito. Uscita 0: nessuna segnalazione; 1: c'è una
 segnalazione; 2: non è stato possibile misurare.
+
+## Agenti
+
+<!-- gen:agents:start -->
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `check-promotions` | `/foundry-sales:check-promotions [shop export file]` | `/foundry-sales:check-promotions exports/products.csv` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `check-promotions` | Use before publishing a discount or a coupon, when two offers can be combined, or after exporting a product catalogue. It sets no price, publishes nothing and contacts no customer. Not for what to charge (foundry-economics business-plan) or the wording of the announcement. | price list and offers -> registers, checked |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `check-promotions` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->
 
 ## Limiti
 

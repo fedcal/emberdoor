@@ -12,6 +12,18 @@ price you accept.
 
 It never sets a price, never says an offer is lawful anywhere, and never contacts a customer.
 
+## Enable it
+
+<!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/foundry
+/plugin install foundry-sales@foundry
+/plugin enable foundry-sales@foundry
+```
+<!-- gen:enable:end -->
+
 ## What you keep
 
 | Register | One row is | The check reports |
@@ -38,6 +50,40 @@ The second compares a CSV or JSON export of the shop (`product`, `price`, `curre
 Allowed availability values are `sales.catalogue.availability`.
 
 No setting has a default. Exit 0 is no finding, 1 a finding, 2 could not measure.
+
+## Agents
+
+<!-- gen:agents:start -->
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `check-promotions` | `/foundry-sales:check-promotions [shop export file]` | `/foundry-sales:check-promotions exports/products.csv` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `check-promotions` | Use before publishing a discount or a coupon, when two offers can be combined, or after exporting a product catalogue. It sets no price, publishes nothing and contacts no customer. Not for what to charge (foundry-economics business-plan) or the wording of the announcement. | price list and offers -> registers, checked |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `check-promotions` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+<!-- gen:skills:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+This plugin registers no hooks.
+<!-- gen:hooks:end -->
 
 ## Limits
 

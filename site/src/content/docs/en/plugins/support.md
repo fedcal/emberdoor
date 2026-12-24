@@ -11,6 +11,18 @@ may be said from the answers customers gave?
 
 It never speaks to a customer, and never reports a figure from fewer answers than you set.
 
+## Enable it
+
+<!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/foundry
+/plugin install foundry-support@foundry
+/plugin enable foundry-support@foundry
+```
+<!-- gen:enable:end -->
+
 ## Use it
 
 ```bash
@@ -30,6 +42,40 @@ The minimum is `support.experience.minResponses` in `.foundry/config.json`. It h
 | 0 | every figure printed |
 | 1 | a defect: a figure typed by hand, a score off the scale, more answers than people asked, or a column that could hold personal data. Nothing is printed |
 | 2 | a figure was withheld or could not be computed. It is not a pass |
+
+## Agents
+
+<!-- gen:agents:start -->
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `report-experience` | `/foundry-support:report-experience [study file]` | `/foundry-support:report-experience study.json` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `report-experience` | Use before quoting a satisfaction score in a report, a page or a message, after exporting survey answers, or when someone gives a score with no file behind it. It sends no survey and contacts no customer. Not for research with a brief and a sample (foundry-research report-survey). | raw answers and study -> figures with their base |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `report-experience` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+<!-- gen:skills:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+This plugin registers no hooks.
+<!-- gen:hooks:end -->
 
 ## Limits
 

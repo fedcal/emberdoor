@@ -13,6 +13,18 @@ normativi e a standard con data di lettura.
 
 Non classifica mai un prodotto e non dice mai che un progetto rispetta una legge o uno standard.
 
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/foundry
+/plugin install foundry-industry@foundry
+/plugin enable foundry-industry@foundry
+```
+<!-- gen:enable:end -->
+
 ## Consultare un pacchetto
 
 ```bash
@@ -35,6 +47,40 @@ dispositivo) e a PCI DSS 4.0.1 come annunciato sul
 
 Non coperti: le regole sugli annunci di riduzione del prezzo, le norme sui contratti con i
 consumatori, sicurezza ed etichettatura dei prodotti, imposte e fatturazione.
+
+## Agenti
+
+<!-- gen:agents:start -->
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `show-industry` | `/foundry-industry:show-industry [industry id]` | `/foundry-industry:show-industry retail` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `show-industry` | Use when a project sells to consumers or belongs to a named industry, or when asking what records a shop should have. It looks for no record, classifies no product and never says a project meets anything. Retail and consumer is the one pack shipped. Not for assessing a law control (foundry-legal). | project facts -> questions and expected records |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `show-industry` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->
 
 ## Limiti
 

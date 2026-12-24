@@ -12,6 +12,18 @@ risponde a una domanda: che cosa si può dire a partire dalle risposte che i cli
 Non si rivolge mai a un cliente e non riporta mai un indicatore con meno risposte di quelle che
 hai stabilito.
 
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/foundry
+/plugin install foundry-support@foundry
+/plugin enable foundry-support@foundry
+```
+<!-- gen:enable:end -->
+
 ## Come si usa
 
 ```bash
@@ -32,6 +44,40 @@ predefinito.
 | 0 | tutti gli indicatori stampati |
 | 1 | un difetto: un valore scritto a mano, un voto fuori scala, più risposte che persone interpellate, o una colonna che potrebbe contenere dati personali. Non viene stampato nulla |
 | 2 | un indicatore è stato trattenuto o non è calcolabile. Non è un esito positivo |
+
+## Agenti
+
+<!-- gen:agents:start -->
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `report-experience` | `/foundry-support:report-experience [study file]` | `/foundry-support:report-experience study.json` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `report-experience` | Use before quoting a satisfaction score in a report, a page or a message, after exporting survey answers, or when someone gives a score with no file behind it. It sends no survey and contacts no customer. Not for research with a brief and a sample (foundry-research report-survey). | raw answers and study -> figures with their base |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `report-experience` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->
 
 ## Limiti
 

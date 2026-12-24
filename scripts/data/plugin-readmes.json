@@ -301,5 +301,78 @@
       "`foundry doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
     "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once." }
+  },
+  "foundry-sales": {
+    "summary": "foundry-sales is an incubating plugin that checks a price list, its promotions and a shop's product export against the floor you set.",
+    "forWho": [
+      "You are about to publish a discount and two offers can be combined.",
+      "You want the prices in your shop export compared with the prices you decided."
+    ],
+    "notFor": [
+      "Deciding what to charge. That is `foundry-economics`.",
+      "Saying an offer is lawful. It never does."
+    ],
+    "example": {
+      "skill": "foundry-sales:check-promotions",
+      "text": "Check the offers before the spring sale. The skill records the price list and the offers, then reports each combination that goes under your floor."
+    },
+    "limits": [
+      "The floor is compared before rounding, taxes and shipping.",
+      "An offer missing from the register is not seen."
+    ],
+    "config": {
+      "keys": [
+        "sales.promotions",
+        "sales.catalogue"
+      ],
+      "note": "Neither has a default: without it the check exits 2."
+    }
+  },
+  "foundry-support": {
+    "summary": "foundry-support is an incubating plugin that computes satisfaction figures from raw answers, each with its number of answers, period and response rate.",
+    "forWho": [
+      "Somebody is about to quote a satisfaction score.",
+      "You have exported survey answers and want figures you can defend."
+    ],
+    "notFor": [
+      "Writing to customers. It speaks to nobody.",
+      "Comparing two periods: one window is computed and no difference is tested."
+    ],
+    "example": {
+      "skill": "foundry-support:report-experience",
+      "text": "Report January's satisfaction from the export. Below your minimum number of answers the figure is withheld."
+    },
+    "limits": [
+      "The number of people asked is what you declare.",
+      "The answers file may hold three columns only: date, question, score."
+    ],
+    "config": {
+      "keys": [
+        "support.experience"
+      ],
+      "note": "No default: without a minimum number of answers no figure is printed."
+    }
+  },
+  "foundry-industry": {
+    "summary": "foundry-industry is an incubating plugin of industry packs: the questions an industry raises and the records it expects, with dated references. One pack ships, retail and consumer.",
+    "forWho": [
+      "Your project sells to consumers and you want to know which records to keep."
+    ],
+    "notFor": [
+      "Assessing a law control. That is `foundry-legal`.",
+      "Classifying a product or saying a project meets a standard. It never does."
+    ],
+    "example": {
+      "skill": "foundry-industry:show-industry",
+      "text": "Ask what a retail project is expected to keep. The skill puts the open questions to you and lists each record with its owner role."
+    },
+    "limits": [
+      "It looks for no record.",
+      "The record list is Foundry's own starting list and no practitioner has reviewed it."
+    ],
+    "config": {
+      "keys": [],
+      "note": "No setting. The facts live in `.foundry/compliance/profile.json`."
+    }
   }
 }

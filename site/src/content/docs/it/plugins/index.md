@@ -3,10 +3,10 @@ title: "Plugin"
 description: "Ogni plugin di Foundry presentato come il reparto che è, raggruppato per tipo, con stato, abilitazione predefinita e gli agenti e le skill che include."
 sidebar:
   order: 0
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
-Foundry include 13 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
+Foundry include 16 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
 
 ## Kernel
 
@@ -45,6 +45,9 @@ Posizionano il progetto e lo gestiscono insieme ad altre persone.
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
 | [`foundry-growth`](/foundry/it/plugins/growth/) | Posizionamento, lancio, pubblico e raccolta fondi per il progetto attorno al codice. | stabile | no | 6 | 6 |
+| [`foundry-sales`](/foundry/it/plugins/sales/) | Controlla prezzi e offerte rispetto al minimo che scegli. In incubazione: non decide nessun prezzo. | in incubazione | no | 0 | 1 |
+| [`foundry-support`](/foundry/it/plugins/support/) | Indicatori di soddisfazione dalle risposte grezze, con la loro base. In incubazione: non parla con nessun cliente. | in incubazione | no | 0 | 1 |
+| [`foundry-industry`](/foundry/it/plugins/industry/) | Pacchetti di settore: le domande e i documenti che un settore si aspetta. In incubazione: non dice mai che un progetto è conforme. | in incubazione | no | 0 | 1 |
 | [`foundry-oss`](/foundry/it/plugins/oss/) | Governance open source: flusso di contribuzione, RFC, triage delle issue, versioning, avvisi di sicurezza. | stabile | no | 4 | 5 |
 
 ## Reparti di conoscenza e conformità
@@ -53,7 +56,7 @@ Stabiliscono che cosa è vero e che cosa è consentito.
 
 | Plugin | Che cosa copre | Stato | Abilitato all'installazione | Agenti | Skill |
 |---|---|---|---|---|---|
-| [`foundry-research`](/foundry/it/plugins/research/) | Ricerca di dominio, valutazione delle tecnologie e ingegneria della documentazione. | stabile | no | 5 | 5 |
+| [`foundry-research`](/foundry/it/plugins/research/) | Ricerca di dominio, valutazione delle tecnologie e ingegneria della documentazione. | stabile | no | 5 | 6 |
 | [`foundry-legal`](/foundry/it/plugins/legal/) | Motore di conformità con pack di giurisdizione. | stabile | no | 5 | 4 |
 
 ## Come leggere lo stato

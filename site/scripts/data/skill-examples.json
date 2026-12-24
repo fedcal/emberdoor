@@ -49,6 +49,7 @@
   "foundry-growth:plan-launch": "--date 2027-02-10 --channel hackernews,devto",
   "foundry-growth:position-project": "--against \"a shell script\" --audience \"solo maintainers\"",
   "foundry-growth:prepare-fundraise": "--type grant",
+  "foundry-industry:show-industry": "retail",
   "foundry-legal:accessibility-statement": "--instrument en301549 --scope https://example.com/app/*",
   "foundry-legal:compliance-scan": "--packs eu,it,global-baseline --theme privacy",
   "foundry-legal:licence-audit": "--conveyance saas --fail-on copyleft",
