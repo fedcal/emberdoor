@@ -1,10 +1,11 @@
 /** The one place that writes in a project: this file only, whole or not at all, and never over something it did not read. */
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmod, link, lstat, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, link, lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createDeliveryWriter } from '../../src/computer/delivery-writer.mjs';
+import { CommandError } from '../../src/core/command-error.mjs';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
 
@@ -85,6 +86,31 @@ test('when it cannot be written nothing changes, and nothing is left behind', as
   const none = await project();
   await assert.rejects(failing.write(none.folder, { folder: PRODUCT.folder, before: null, next: 'new' }), { code: 'ENOSPC' });
   assert.deepEqual(await readdir(none.folder), []);
+});
+
+/** A file that another program holds for the first `times` attempts, as on Windows. `meanwhile` happens while the app waits. */
+const holding = (times, { code = 'EPERM', meanwhile = async () => {} } = {}) => {
+  let attempts = 0;
+  return createDeliveryWriter({ disk: { platform: 'win32', pause: meanwhile, rename: async (from, to) => { attempts += 1; if (attempts <= times) throw Object.assign(new Error(code), { code }); await rename(from, to); } } });
+};
+
+test('on Windows a file that is held for a moment is written a moment later; one that stays held is in use, and is whole', async () => {
+  const request = { folder: PRODUCT.folder, before: 'old', next: 'new' };
+  for (const code of ['EPERM', 'EBUSY']) {
+    const { folder, file, inside } = await project('old');
+    assert.equal(await holding(3, { code }).write(folder, request), 'written');
+    assert.deepEqual([await readFile(file, 'utf8'), await inside()], ['new', [path.basename(file)]]);
+  }
+  const { folder, file, inside } = await project('old');
+  await assert.rejects(holding(Infinity).write(folder, request), (error) => error instanceof CommandError && error.message === 'in-use');
+  assert.deepEqual([await readFile(file, 'utf8'), await inside()], ['old', [path.basename(file)]]);
+});
+
+test('what somebody else writes while the app waits for the file is seen, and stays', async () => {
+  const { folder, file, inside } = await project('old');
+  const writer = holding(1, { meanwhile: () => writeFile(file, 'theirs') });
+  assert.equal(await writer.write(folder, { folder: PRODUCT.folder, before: 'old', next: 'new' }), 'changed');
+  assert.deepEqual([await readFile(file, 'utf8'), await inside()], ['theirs', [path.basename(file)]]);
 });
 
 test('a file that its owner closed to writing is not replaced', { skip: noModes }, async () => {

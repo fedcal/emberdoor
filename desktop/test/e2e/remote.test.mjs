@@ -8,11 +8,12 @@ import { PRODUCT } from '../../src/core/identity.mjs';
 import { deliveryText } from '../named-there.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch } from './launch.mjs';
+import { NO_STAND_IN } from './start.mjs';
 import { answerAsPlatform, refuseEverybody, takeAway } from './stand-in-gh.mjs';
 
 const PAGES = ['project', 'cycle', 'approvals'];
 
-describe('reading a project from its platform', { skip: process.platform === 'win32' }, () => {
+describe('reading a project from its platform', { skip: NO_STAND_IN }, () => {
   let s;
   const asked = async () => (await readFile(path.join(s.home, 'gh.txt'), 'utf8').catch(() => '')).trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
   const writeDelivery = (text) => writeFile(path.join(s.project, PRODUCT.folder, DELIVERY_NAME), text);

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { launch } from './launch.mjs';
+import { NO_STAND_IN } from './start.mjs';
 
 const FIXTURE = fileURLToPath(new URL('../delivery.fixture.json', import.meta.url));
 const field = (s, name) => s.page.locator(`[id="${name}"]`);
@@ -101,12 +102,7 @@ describe('a project without the file', () => {
     assert.equal(await field(s, 'forge.repository').inputValue(), 'acme/payments', 'what was typed is still there');
   });
 
-  test('while the checks run it is written all the same, and the command line looks at it afterwards', async (t) => {
-    const goOn = await s.holdChecks();
-    t.after(goOn);
-    await s.page.locator('#view-project').click();
-    await s.page.locator('#run-doctor').click();
-    await s.page.locator('#view-config').click();
+  async function writeIt() {
     await review(s);
     await s.answerDialogs(1);
     await s.page.locator('#write-form').click();
@@ -114,6 +110,16 @@ describe('a project without the file', () => {
     const written = JSON.parse(await readFile(await fileOf(s), 'utf8'));
     assert.deepEqual([written.tenant, written.forge.repository, written.environments[0].role], ['payments', 'acme/payments', 'production']);
     assert.match((await s.asked()).detail, /delivery\.json/);
+  }
+  const nothingToChange = async () => { await s.page.locator('#review-form').click(); await status(s, 'There is nothing to change'); };
+
+  test('while the checks run it is written all the same, and the command line looks at it afterwards', { skip: NO_STAND_IN }, async (t) => {
+    const goOn = await s.holdChecks();
+    t.after(goOn);
+    await s.page.locator('#view-project').click();
+    await s.page.locator('#run-doctor').click();
+    await s.page.locator('#view-config').click();
+    await writeIt();
     await goOn();
     await status(s, /^The file is written\..*checks/);
     assert.equal((await s.page.locator('#status').innerText()).split('\n').filter(Boolean).length, 2, 'the result of the checks stands under it, not in its place');
@@ -121,8 +127,16 @@ describe('a project without the file', () => {
     await said.waitFor({ timeout: 70_000 });
     assert.equal(await said.getAttribute('data-check'), 'not-checked', 'the plugin of these tests has no such check');
     assert.match(await said.innerText(), /Not checked: /);
-    await s.page.locator('#review-form').click();
-    await status(s, 'There is nothing to change');
+    await nothingToChange();
+  });
+
+  // There the app finds a Claude Code that it cannot ask, so the test above cannot be made and this one can.
+  if (NO_STAND_IN) test('on Windows it is written though no check can run, and the page says why', async () => {
+    await writeIt();
+    const said = s.page.locator('main [data-check=not-checked]');
+    await said.waitFor();
+    assert.match(await said.innerText(), /The checks did not run: this app cannot ask this kind of Claude Code installation yet/);
+    await nothingToChange();
   });
 
   test('the app keeps a list of what it did, without what was typed, and the person deletes it', async () => {
@@ -130,7 +144,7 @@ describe('a project without the file', () => {
     await s.page.locator('[data-log=refused]').first().waitFor();
     const text = await s.page.locator('main').innerText();
     assert.match(text, /Write the delivery file of the project: done/);
-    assert.doesNotMatch(text, /payments|GITHUB_READ|ghp_|\/Users|\/home/i);
+    assert.doesNotMatch(text, /payments|GITHUB_READ|ghp_|[\\/](?:Users|home)/i);
     await s.page.locator('#clear-log').click();
     await s.page.locator('[data-log]').first().waitFor({ state: 'detached' });
     assert.equal(await s.page.locator('#log').evaluate((e) => e === document.activeElement), true, 'focus went to the title of the list');

@@ -8,6 +8,7 @@ import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { FORMER } from '../../src/core/identity.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { launch } from './launch.mjs';
+import { NO_STAND_IN } from './start.mjs';
 
 const FIXTURE = fileURLToPath(new URL('../delivery.fixture.json', import.meta.url));
 
@@ -122,7 +123,7 @@ describe('a project that has a delivery file', () => {
     await s.page.locator('#language-en').click();
   });
 
-  test('a check starts only from its button, and its end is what the card says', { skip: process.platform === 'win32' }, async () => {
+  test('a check starts only from its button, and its end is what the card says', { skip: NO_STAND_IN }, async () => {
     // A stand-in, first on the PATH of the test: the real program would use the account of who runs this.
     const answers = async (code) => { await writeFile(path.join(s.home, 'bin', 'gh'), `#!/bin/sh\necho "$*" >> "$HOME/gh.txt"\nexit ${code}\n`, { mode: 0o755 }); };
     await answers(0);

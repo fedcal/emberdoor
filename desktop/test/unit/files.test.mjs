@@ -19,13 +19,13 @@ test('a path is accepted inside the directory only, links followed', async (t) =
   assert.ok(await resolveInside(path.join(dir, 'in'), path.join(dir, 'in', 'a')));
   assert.equal(await resolveInside(path.join(dir, 'in'), path.join(dir, 'in', '..', 'b')), null);
   assert.equal(await resolveInside(path.join(dir, 'in'), path.join(dir, 'in', 'missing')), null);
-  if (process.platform === 'win32') return;
+  if (process.platform === 'win32') { t.diagnostic('not measured on Windows: a link to a file needs a right there'); return; }
   await symlink(path.join(dir, 'b'), path.join(dir, 'in', 'link'));
   assert.equal(await resolveInside(path.join(dir, 'in'), path.join(dir, 'in', 'link')), null);
 });
 
 
-test('two paths are the same place when a link joins them', { skip: process.platform === 'win32' }, async (t) => {
+test('two paths are the same place when a link joins them', { skip: process.platform === 'win32' && 'not measured on Windows: a link needs a right there' }, async (t) => {
   const dir = await folder(t);
   await mkdir(path.join(dir, 'in'));
   await symlink(path.join(dir, 'in'), path.join(dir, 'link'));

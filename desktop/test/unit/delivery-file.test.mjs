@@ -89,7 +89,7 @@ test('the pages of a platform exist only for a repository the app knows how to f
   for (const forge of [undefined, null, 'github', { provider: 'github' }, { provider: 'constructor', repository: 'a/b' }, { provider: 'gitlab', repository: 'a/b' }, { provider: 'github', site: 'https://git.example', repository: 'a/b' }, { provider: 'github', site: 7, repository: 'a/b' }, { provider: 'github', repository: '../..' }, { provider: 'github', repository: 'a/b/../../c' }]) assert.equal(pages(forge), 0, JSON.stringify(forge));
 });
 
-test('the file is read only when it is a plain file inside the project', { skip: process.platform === 'win32' }, async () => {
+test('the file is read only when it is a plain file inside the project', { skip: process.platform === 'win32' && 'not measured on Windows: it makes links, which need a right there, and a named pipe' }, async () => {
   const { read } = createDelivery();
   assert.equal((await read(path.join(os.tmpdir(), 'nowhere-at-all'))).state, 'gone', 'the folder itself is not there');
   const make = async (name) => { const project = path.join(root, name); await mkdir(path.join(project, PRODUCT.folder), { recursive: true }); return [project, path.join(project, DELIVERY_FILE)]; };

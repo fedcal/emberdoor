@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { MORE_VIEWS, VIEWS } from '../../src/parts/index.mjs';
 import { launch } from './launch.mjs';
+import { NO_STAND_IN } from './start.mjs';
 
 const FIXTURE = fileURLToPath(new URL('../delivery.fixture.json', import.meta.url));
 const EARLIER_NAME = new RegExp(FORMER.name, 'i');
@@ -16,7 +17,7 @@ const read = (page) => page.evaluate(() => [document.title, document.body.innerT
   ...[...document.querySelectorAll('[aria-label], [title], [alt], [placeholder]')].flatMap((e) => ['aria-label', 'title', 'alt', 'placeholder'].map((name) => e.getAttribute(name) ?? '')),
 ].join('\n'));
 
-test('a plugin that was not updated is shown as it was found, with how to update it, and nothing else has its name', async () => {
+test('a plugin that was not updated is shown as it was found, with how to update it, and nothing else has its name', { skip: NO_STAND_IN }, async () => {
   const s = await launch({ emberdoor: '0.3.4', former: true });
   try {
     const file = path.join(s.project, FORMER.folder, 'delivery.json');

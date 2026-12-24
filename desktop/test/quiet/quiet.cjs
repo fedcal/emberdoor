@@ -58,6 +58,14 @@ for (const name of ['showMessageBox', 'showOpenDialog', 'showSaveDialog']) {
   dialog[name] = async () => unanswered(name);
   dialog[`${name}Sync`] = () => unanswered(`${name}Sync`);
 }
-dialog.showErrorBox = (title) => console.error(`error box: ${title}`);
+dialog.showErrorBox = (title, text) => console.error(`error box: ${title}\n${text}`);
+// On Windows the tests see the end of the shell around the app, so the app says its own.
+process.on('exit', (code) => { if (code) console.error(`the app leaves with code ${code}`); });
 
-app.on('browser-window-created', (_event, window) => window.webContents.setBackgroundThrottling(false));
+/** Windows makes no window larger than the screen, not even one that is not shown, unless the window names its own limit. */
+const LARGEST = 8000;
+
+app.on('browser-window-created', (_event, window) => {
+  window.webContents.setBackgroundThrottling(false);
+  if (process.platform === 'win32') window.setMaximumSize(LARGEST, LARGEST);
+});
