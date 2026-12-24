@@ -127,6 +127,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals, validConnectors } from './outward-tools.mjs';
 import { safeAppend } from './safe-write.mjs';
+import { maskText, recordable } from './command-redaction.mjs';
 
 // The connector table this plugin ships: a byte-identical copy of foundry-core's (M17), so the
 // ledger classifies an mcp__ name exactly as the connector gate does, with no sibling installed.
@@ -569,7 +570,7 @@ function classifyCall(tool, ti, table, root) {
       if (forced) found.target = classifyArgv(words(seg), 0).target;
       best = more(best, found);
     }
-    return { ...best, action: command };
+    return { ...best, action: command, shell: true };
   }
   if (tool === 'WebFetch') {
     const url = typeof ti.url === 'string' ? ti.url : '';
@@ -590,15 +591,11 @@ function classifyCall(tool, ti, table, root) {
 
 /* -------------------------------------------------------------------- the row */
 
-/** Best-effort removal of credentials from a command line before it is written to disk. */
-function redact(text) {
-  return text
-    .replace(/(:\/\/)[^\s/:@]+:[^\s/@]+@/g, '$1[redacted]@')
-    .replace(/\b(authorization|proxy-authorization|x-api-key|x-auth-token)(\s*[:=]\s*)(?:bearer\s+|basic\s+|token\s+)?[^\s"']+/gi, '$1$2[redacted]')
-    .replace(/\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [redacted]')
-    .replace(/\b((?:api[_-]?key|access[_-]?key|secret|token|passw(?:or)?d|passwd|pwd)[A-Za-z0-9_-]*)(\s*[=:]\s*)[^\s"'&]+/gi, '$1$2[redacted]')
-    .replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|npm_[A-Za-z0-9]{20,})\b/g, '[redacted]');
-}
+/** The only program names a row keeps when a command may hold a credential in an unknown shape. */
+const NAMED_PROGRAMS = new Set([...SHELLS, ...DB_CLIENTS, ...HTTP_CLIENTS, ...Object.keys(DEPLOY_VERBS),
+  'git', 'gh', 'npm', 'pnpm', 'yarn', 'bun', 'cargo', 'twine', 'docker', 'podman', 'scp', 'sftp', 'rsync', 'ssh', 'sendmail', 'mail',
+  'mutt', 'msmtp', 'rm', 'find', 'dd', 'dropdb', 'dropuser', 'prisma', 'gcloud', 'az', 'aws', 'doctl', 'oci', 'stripe', 'gsutil', 'rclone',
+  'vault', 'echo', 'printf', 'cat']);
 
 const short = (v) => (nonEmptyString(v) ? v.trim().slice(0, MAX_FIELD) : null);
 
@@ -664,8 +661,8 @@ async function main() {
     sessionId: short(input.session_id),
     class: verdict.cls,
     tool: tool.slice(0, MAX_FIELD),
-    action: redact(verdict.action).slice(0, MAX_ACTION),
-    target: verdict.target ? redact(String(verdict.target)).slice(0, MAX_ACTION) : null,
+    action: (verdict.shell ? recordable(verdict.action, NAMED_PROGRAMS) : maskText(verdict.action)).slice(0, MAX_ACTION),
+    target: verdict.target ? maskText(verdict.target).slice(0, MAX_ACTION) : null,
     permissionMode: short(input.permission_mode),
     outcome: outcomeOf(input.hook_event_name, input.tool_response),
     authorisedBy: authorisation(cfg, verdict.cls),
