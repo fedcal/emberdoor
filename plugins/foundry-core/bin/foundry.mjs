@@ -172,7 +172,7 @@ async function doctor() {
   // The hooks run `node` from PATH, which need not be the binary running this command.
   checks.push(nodeRuntimeCheck());
 
-  add(fs.existsSync(P.base), `${path.basename(P.base)} state directory exists`, P.base);
+  add(fs.existsSync(P.base), 'project state directory exists', P.base);
   // Three states, not two. "absent" used to take the else branch, so doctor printed
   // "ok config.json present" for a file that does not exist — the same class of lie the
   // check was written to stop. Absent means every setting is a default, which is exactly
