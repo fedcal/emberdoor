@@ -52,7 +52,7 @@ import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
-import { secretReason, protectedReason } from '../lib/write-rules.mjs';
+import { isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
@@ -187,7 +187,8 @@ const RULES = [
     // The session's cwd seeds the walk: Claude Code keeps a `cd .emberdoor` across Bash calls.
     // What names these files and is not proven to only read them is refused too.
     whole: true,
-    test: (c) => shellReadings(c, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd)) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd }),
+    test: (c) => shellReadings(c, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd)) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd })
+      || writeVerdicts.some((v) => v.held && isSwitchboardFile(v.held.name)),
     // Harmless commands are refused too, and stay so: test/fixtures/known-false-alarms.json (issue #272).
     why: 'This command writes Emberdoor\'s own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
   },
@@ -340,6 +341,7 @@ const stateRoot = projectRoot(payloadCwd(input));
 const writeVerdicts = [...new Set([full, command])].map((reading) => judgeShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect }));
 const secretWrite = writeVerdicts.map((v) => v.secret).find(Boolean) ?? null;
 const protectedWrite = writeVerdicts.map((v) => v.protected).find(Boolean) ?? null;
+const heldWrite = writeVerdicts.map((v) => v.held).find(Boolean) ?? null;
 const uncheckedWrite = writeVerdicts.some((v) => v.unchecked);
 
 // A secret is denied first and never softened: `warn` turns the RULES below into ask, and a
@@ -362,12 +364,14 @@ if (second) {
 
 /** Escalate a write to a protected path as guard-write does; returns when there is nothing to ask. */
 function escalateProtectedWrite() {
-  if (!protectedWrite && !uncheckedWrite) return;
+  if (!protectedWrite && !uncheckedWrite && !heldWrite) return;
   if (policyOverride(policy, 'protected-path')) return;
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(protectedWrite && { file: protectedWrite.rel }), ...skillFields });
   const why = protectedWrite
     ? `This shell command writes to a protected path, so it is judged as a Write to that file is.\n${protectedReason(protectedWrite)}`
-    : UNCHECKED_WRITE;
+    : heldWrite && !uncheckedWrite
+      ? `This shell command writes to a file whose name cannot be told before it runs, and it holds the name of a protected one: \`${heldWrite.name}\`. Write the file's name out in the command, or confirm that it is another file.`
+      : UNCHECKED_WRITE;
   if (!fromSkill) decide('PreToolUse', 'ask', `Emberdoor gate \`protected-path\`: ${why}`);
   decide('PreToolUse', 'deny',
     `Emberdoor gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}\n\n${overrideHint('protected-path')}`);
