@@ -51,7 +51,7 @@ test('the check of the installed plugin runs in the project, offline, under the 
 });
 
 test('every answer has its sentence in both languages', () => {
-  const reasons = ['no-check', 'could-not-measure', 'foundry', 'cannot-ask', 'disabled', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
+  const reasons = ['no-check', 'no-file','could-not-measure', 'foundry', 'cannot-ask', 'disabled', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
   for (const check of [{ verdict: 'ready', count: 0 }, { verdict: 'findings', count: 2 }, ...reasons.map((reason) => ({ verdict: 'not-checked', reason, count: 0 }))]) {
     const [key] = checkSummary(check);
     for (const language of ['en', 'it']) assert.ok(TEXTS[language][key], `${language} ${key}`);
@@ -90,6 +90,13 @@ test('a person can ask for the check, for the project on the page only, and typi
   assert.equal(form().check, null);
   assert.equal((await ask('config.check', { project: '/work/other' })).error, 'other-project');
   assert.equal(asked.length, 1);
+});
+
+test('without a file of its own nothing is checked: the command line would look in the folders above', async () => {
+  const asked = [];
+  const { session, form } = await page(async () => { asked.push(1); return { verdict: 'ready', reason: null, count: 0 }; }, null);
+  await session.checkForm();
+  assert.deepEqual([form().check, asked], [{ verdict: 'not-checked', reason: 'no-file', count: 0 }, []]);
 });
 
 test('typing while the check runs leaves its answer out', async () => {

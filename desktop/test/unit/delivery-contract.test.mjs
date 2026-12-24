@@ -4,9 +4,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { replaceAt, valueAt } from '../../src/core/at.mjs';
+import { parseCheck } from '../../src/core/delivery-check.mjs';
+import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { FORM, KINDS, NEEDS } from '../../src/core/delivery-fields.mjs';
 import { addItem, moveItem, openForm, removeItem } from '../../src/core/delivery-form.mjs';
 import { reviewOf } from '../../src/core/delivery-review.mjs';
@@ -39,6 +44,24 @@ test('the fields have the forms and the limits of the published contract', { ski
       if (list) assert.equal(field.required, item.required.includes(field.id), field.id);
     }
   }
+});
+
+/** A home of its own, because the settings of a person can turn the plugin off. */
+test('a real report of the command line is read, for a good file and for one with a mistake', { skip: without(`${cycle}/lib/cli.mjs`) }, () => {
+  const home = mkdtempSync(path.join(os.tmpdir(), 'check-'));
+  try {
+    const file = path.join(home, 'pay', DELIVERY_FILE);
+    mkdirSync(path.dirname(file), { recursive: true });
+    const check = (text) => {
+      writeFileSync(file, text);
+      const { stdout, status: code } = spawnSync(process.execPath, [fileURLToPath(inPlugins(`${PRODUCT.plugin}/bin/${PRODUCT.command}.mjs`)), 'delivery', 'check', '--json'], { cwd: path.join(home, 'pay'), env: { HOME: home, USERPROFILE: home, PATH: '' }, encoding: 'utf8' });
+      return { read: parseCheck({ stdout, code }), problems: JSON.parse(stdout).problems.length };
+    };
+    const good = fixture('../delivery.fixture.json');
+    const [right, wrong] = [check(good), check(good.replace('tenant.v1', 'tenant.v9'))];
+    assert.deepEqual([right.problems, ['ready', 'findings'].includes(right.read.verdict)], [0, true]);
+    assert.ok(wrong.problems > 0 && wrong.read.verdict === 'findings' && wrong.read.count >= wrong.problems);
+  } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
 test('the platforms, and what each needs, are those of the command line', { skip: without(`${cycle}/data/platforms.json`) }, () => {
