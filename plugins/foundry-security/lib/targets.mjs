@@ -163,13 +163,16 @@ function relation(exclusion, target, { replies, activity }, ip) {
   return a.kind === 'net' && b.kind === 'net' && a.version !== b.version && !xTold && !yTold ? 'unknown' : 'no';
 }
 
+/** What looks like a web address, an address of version 4, one of version 6, and a full name in any alphabet. */
+const SYSTEMS = [/:\/\//, /\d+\.\d+\.\d+/, /[0-9a-f]*::|([0-9a-f]+:){3}/i, /^[\p{L}\p{N}_*-]+(\.[\p{L}\p{N}_*-]+)*\.(\p{L}{2,}|xn--[a-z0-9-]+|\*)([:/]|$)/iu];
+
 /**
  * The systems named in a sentence, for the limits an owner writes in words. A person reads the rest of the sentence:
  * here a name that is written is a name excluded, and what looks like a system and cannot be read is a doubt.
  */
 export function systemsIn(sentence) {
-  return String(sentence).split(/[\s,;"'<>()]+/).map((w) => w.replace(/^(?!::)[^\w*[]+|[^\w*\]/]+$/g, ''))
-    .filter((w) => !/^[^/]*@/.test(w) && (/:\/\//.test(w) || /\d+\.\d+\.\d+/.test(w) || /[0-9a-f]*::|([0-9a-f]+:){3}/i.test(w) || /^[\w*-]+(\.[\w*-]+)*\.([a-z]{2,}|\*)([:/]|$)/i.test(w)));
+  return String(sentence).split(/[\s,;"'<>(){}|=`\u00ab\u00bb\u2018-\u201f]+/).map((w) => w.replace(/^(?!::)[^\p{L}\p{N}_*[]+|[^\p{L}\p{N}_*\]/]+$/gu, ''))
+    .filter((w) => !/^[^/]*@/.test(w) && SYSTEMS.some((like) => like.test(w)));
 }
 
 function judgeTarget(t, { scope, excluded, ...more }, ip) {

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import * as ip from '../../foundry-core/lib/parse/index.mjs';
 import { kernelPlaces, loadKernel } from '../lib/kernel.mjs';
 import { judge as judgeOne } from '../lib/authorisation.mjs';
-import { judgeTargets, parseTarget } from '../lib/targets.mjs';
+import { judgeTargets, parseTarget, systemsIn } from '../lib/targets.mjs';
 import { run } from '../scripts/check-test-authorisation.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -195,9 +195,19 @@ test('an exclusion written in another row of the same document, or in words, win
   await refused('target-excluded', { auths: [extra(['path:/shop/catalogue']), auth()] });
   await unsure('scope-not-clear', { auths: [extra(['the catalogue']), auth()] });
   const words = (prohibited) => ({ auths: [auth({ prohibited })] });
-  for (const text of ['Never touch staging.example.com.', 'Not (https://staging.example.com/shop/catalogue), please', 'leave 192.0.2.3 alone']) await refused('target-excluded', words(text));
+  for (const text of ['Never touch staging.example.com.', 'Not (https://staging.example.com/shop/catalogue), please', 'leave 192.0.2.3 alone', 'not staging.example.com\u2019s pages', 'not \u00abstaging.example.com\u00bb', 'host=staging.example.com|other']) await refused('target-excluded', words(text));
   for (const text of ['Never touch 192.0.2.1-20', 'not staging.example.*', 'not http://3221225985/']) await unsure('scope-not-clear', words(text));
   for (const text of ['No more than 2.5 requests per second, before 18:00.', 'Ask ada@example.com first', 'Not www.example.org']) assert.equal((await check(words(text))).code, 0, text);
+});
+
+test('a sentence gives up every name and address in it, and no ordinary word', () => {
+  const rows = [
+    ['Not 10.0.0.0/8, [2001:db8::1], 2001:db8::5. Nor ::1!', ['10.0.0.0/8', '[2001:db8::1]', '2001:db8::5', '::1']],
+    ['PAY.example.com:8443 and pay.example.com/admin', ['PAY.example.com:8443', 'pay.example.com/admin']],
+    ['b\u00fccher.example, \u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444, shop.xn--p1ai', ['b\u00fccher.example', '\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444', 'shop.xn--p1ai']],
+    ['No more than 2.5 requests/second, e.g. at 22:00, i.e. late. Ask ada@example.com. Perch\u00e9? Cos\u00ec.', []],
+  ];
+  for (const [sentence, found] of rows) assert.deepEqual(systemsIn(sentence), found, sentence);
 });
 
 test('an empty document signs nothing, and only a named tester runs the test', async () => {
