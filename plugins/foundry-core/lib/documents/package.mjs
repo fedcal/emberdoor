@@ -5,7 +5,7 @@
 import { ok, cnm } from '../parse/result.mjs';
 import { openZip } from './zip.mjs';
 import { parseTree, walk, attr, newBudget, MAX_PART_BYTES } from './tree.mjs';
-import { linkedKinds, classifyPart, beginsAs } from './parts.mjs';
+import { linkedKinds, classifyPart, isOpaqueMetadata, beginsAs } from './parts.mjs';
 
 const REL_NS = [
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
@@ -137,6 +137,7 @@ export function openPackage(buf, limits) {
   // whole answer could-not-measure; so does a part whose kind nobody knows.
   const parts = [];
   let embedded = 0;
+  const opaque = [];
   // Refused after the reading, so that a file also imported by an element is reported as that.
   let unread = false;
   for (const name of names) {
@@ -150,8 +151,11 @@ export function openPackage(buf, limits) {
       if (!bytes.ok) damaged = bytes;
       return bytes.ok ? beginsAs(bytes.value) : { xml: false };
     };
-    const what = classifyPart(typeOf(name), content, links.value.get(name.toLowerCase()), name === main);
+    const linkedTo = links.value.get(name.toLowerCase());
+    const closed = name !== main && isOpaqueMetadata(name, typeOf(name), content, linkedTo);
+    const what = closed ? 'opaque' : classifyPart(typeOf(name), content, linkedTo, name === main);
     if (damaged) return damaged;
+    if (closed) opaque.push(name);
     if (what === 'unknown') unread = true;
     if (what === 'embedded') embedded += 1;
     if (what !== 'read') continue;
@@ -174,7 +178,7 @@ export function openPackage(buf, limits) {
   if (lost) return lost;
   if (unread) return cnm('unread-part', 'the file holds a part of a kind that is not read');
   return ok({
-    kind, main, names, parts, typeOf, relationships, embedded,
+    kind, main, names, parts, typeOf, relationships, embedded, opaque,
     tree: (name) => xml(name).value,
     rel: (source, id) => byId.get(`${source}\n${id}`),
     relsOf: (source) => bySource.get(source) ?? [],

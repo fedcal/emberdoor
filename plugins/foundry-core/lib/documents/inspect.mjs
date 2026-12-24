@@ -52,6 +52,7 @@ export function inspectDocument(bytes, { placeholders = DEFAULT_PLACEHOLDERS, al
       findings: everything.filter((f) => !allow.includes(f.class)),
       allowed: everything.filter((f) => allow.includes(f.class)),
       embedded: pkg.value.embedded,
+      opaque: pkg.value.opaque,
     });
   });
 }

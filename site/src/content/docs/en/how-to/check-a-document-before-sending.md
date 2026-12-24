@@ -64,6 +64,9 @@ a run stopped after 60 seconds.
 
 A 3D model inserted in a document is a part the command does not know, so the check exits `2`.
 
+Files exported from Google Sheets and Slides hold a binary part, `xl/metadata` or `ppt/metadata`. It is
+not opened: the output names it as not looked at, and the exit code follows the rest of the file.
+
 A link to the file is followed: the file that it points to is checked.
 
 ## Adjust a run

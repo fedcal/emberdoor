@@ -66,6 +66,10 @@ e un'esecuzione interrotta dopo 60 secondi.
 
 Un modello 3D inserito in un documento è una parte che il comando non conosce, quindi il controllo esce con `2`.
 
+I file esportati da Fogli e Presentazioni Google contengono una parte binaria, `xl/metadata` o
+`ppt/metadata`. Non viene aperta: l'output la indica come non guardata, e il codice di uscita dipende dal resto
+del file.
+
 Un collegamento simbolico al file viene seguito: si controlla il file a cui punta.
 
 ## Regola un'esecuzione

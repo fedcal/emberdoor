@@ -55,6 +55,14 @@ export function linkedKinds(relationships, names) {
   return ok(links);
 }
 
+/** The binary part that Google Sheets and Slides write: its place and the one link it may have. */
+const OPAQUE = new Map([['xl/metadata', 'workbookmetadata'], ['ppt/metadata', 'presentationmetadata']]);
+
+/** True for that part only. It is left closed and named in the output. */
+export function isOpaqueMetadata(name, type, content, links = new Set()) {
+  return type === 'application/binary' && links.size === 1 && links.has(OPAQUE.get(name)) && !content().xml;
+}
+
 /**
  * 'read', 'skip', 'embedded' (skipped and counted) or 'unknown'. The proof is the declared content
  * type, then what the part holds (`content()`, the result of beginsAs). Its name proves nothing, and
@@ -74,6 +82,8 @@ export function classifyPart(type, content, links = new Set(), isMain = false) {
     const data = type === 'application/xml' && kinds.length > 0 && kinds.every((k) => /^customXml/.test(k));
     return data ? 'skip' : 'read';
   }
+  // Says nothing about what it holds, so no link makes it a known kind: see isOpaqueMetadata.
+  if (type === 'application/binary') return 'unknown';
   const binaryLink = kinds.some((k) => BINARY_LINKS.has(k));
   // XML under a type that is not XML, or under none: nobody says what it is.
   if (content().xml) return 'unknown';
