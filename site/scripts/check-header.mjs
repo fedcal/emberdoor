@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const siteDir = resolve(process.argv[3] ?? join(dirname(fileURLToPath(import.meta.url)), '..'));
 const dist = resolve(process.argv[2] ?? join(siteDir, 'dist'));
 
-// The width from which title, links, search and selectors share one row. Italian needed 1172 px when
+// The width from which title, links, search and selectors share one row. Italian needed about 1166 px when
 // it was set, in Chrome on macOS; the rest is margin for wider fonts.
 const ONE_ROW_FROM = '80rem';
 // Characters of the header link labels, all together, that fit in that one row (46 in Italian today).

@@ -122,6 +122,20 @@ const menuLabel = nav.strings[langOf(route.locale)].menu;
     /* Below 19rem (a phone at 200% zoom) the word does not fit beside search and menu: the logo stays,
        and the word stays in the link's name for screen readers. */
     @media (max-width: 18.99rem) {
+      .header {
+        gap: 0.25rem;
+      }
+      .nav-menu summary {
+        padding-inline: 0.375rem;
+      }
+      .title-wrapper {
+        flex: none;
+      }
+      .title-wrapper :global(.site-title img) {
+        flex: none;
+        height: 1.5rem;
+        max-width: none;
+      }
       .title-wrapper :global(.site-title span) {
         position: absolute;
         width: 1px;
