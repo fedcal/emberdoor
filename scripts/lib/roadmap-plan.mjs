@@ -29,6 +29,17 @@ export function isTrustedAuthor(login, trusted) {
 
 const COLOURS = { phase: '1D76DB', track: 'FBCA04', type: 'C5DEF5', sev: 'B60205', status: 'D4C5F9', roadmap: '5319E7' };
 
+const marker = (id) => `<!-- roadmap-sync:${id} -->`;
+
+/**
+ * Whether the issue is the sync's own item `id`. A title that starts with an id is not an identity:
+ * a bug about M94 is titled that way too. The sync writes both the `roadmap` label and the body
+ * marker on every issue, so either one survives a hand edit of the other.
+ */
+function isSyncIssue(issue, id) {
+  return issue.labels.includes('roadmap') || issue.body.includes(marker(id));
+}
+
 /* ------------------------------------------------------------------ desired state */
 
 export function issueTitle(item) {
@@ -50,7 +61,7 @@ export function renderBody(item, link) {
     if (item.kind === 'milestone') parts.push('', '## Dependencies', '', item.dependsOn ? `Depends on: ${item.dependsOn}` : 'Depends on: none stated in the roadmap.');
     if (item.target) parts.push('', `Target: ${item.target} (targets, not identities; see "How to read this roadmap")`);
   }
-  parts.push('', `Roadmap section: ${link}`, '', '---', FOOTER, `<!-- roadmap-sync:${item.id} -->`);
+  parts.push('', `Roadmap section: ${link}`, '', '---', FOOTER, marker(item.id));
   return `${parts.join('\n')}\n`;
 }
 
@@ -140,7 +151,7 @@ function planMilestones(rows, existing) {
 }
 
 function matchIssue(desired, existing, claimed) {
-  const byTitle = existing.filter((e) => ID_PREFIX.exec(e.title)?.[1] === desired.id);
+  const byTitle = existing.filter((e) => ID_PREFIX.exec(e.title)?.[1] === desired.id && isSyncIssue(e, desired.id));
   if (byTitle.length > 1) return { duplicates: byTitle };
   if (byTitle.length === 1) return { found: byTitle[0] };
   const hinted = desired.hint === null ? null : existing.find((e) => e.number === desired.hint);
@@ -202,15 +213,22 @@ export function planSync(desired, existingAll) {
     return { id: d.id, kind: d.kind, group: d.group, title: d.title, action, number: e.number, changes, labelsAdd: missing, labelsRemove: stale, desired: d };
   });
   const known = new Set(desired.issues.map((i) => i.id));
+  const unmarked = [];
   existing.issues.forEach((e) => {
     const id = ID_PREFIX.exec(e.title)?.[1];
-    if (id && !known.has(id)) drift.push({ kind: 'orphan', id, issues: [e.number], detail: `#${e.number} "${e.title}" carries roadmap id ${id}, which the roadmap no longer has` });
+    if (!id) return;
+    if (!isSyncIssue(e, id)) {
+      // An issue §5.12 names by number is matched by that number, not by its title.
+      if (!claimed.has(e.number)) unmarked.push({ number: e.number, title: e.title });
+      return;
+    }
+    if (!known.has(id)) drift.push({ kind: 'orphan', id, issues: [e.number], detail: `#${e.number} "${e.title}" carries roadmap id ${id}, which the roadmap no longer has` });
   });
   const closeIssues = desired.milestones.flatMap((r) => r.closeIssues)
     .map((n) => existing.issues.find((e) => e.number === n))
     .filter((e) => e && e.state === 'open')
     .map((e) => ({ number: e.number, title: e.title }));
-  return { milestones, labels, issues, closeIssues, drift, foreign, unmapped: desired.unmapped, totals: totals(issues, labels, milestones, closeIssues) };
+  return { milestones, labels, issues, closeIssues, drift, foreign, unmarked, unmapped: desired.unmapped, totals: totals(issues, labels, milestones, closeIssues) };
 }
 
 function count(list, pick) {

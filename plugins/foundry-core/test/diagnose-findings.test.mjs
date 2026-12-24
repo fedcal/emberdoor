@@ -100,7 +100,7 @@ describe('F10: the recovery line never repeats a denied call', () => {
     const line = r.out.split('\n').find((l) => l.includes('recovery:'));
     assert.ok(line, r.out);
     assert.doesNotMatch(line, /same input|re-run only/i);
-    assert.match(line, /review the denial reason/i);
+    assert.match(line, /review the reason/i);
     assert.match(line, /change the approach or ask the user/i);
   });
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Sync ROADMAP.md to GitHub: milestones (section 5.12), a small label taxonomy, and one issue per
 // roadmap milestone (Mnn), Track E item (En) and Track V test (Vn). Idempotent: issues are matched
-// by the stable id at the start of the title, so a re-run never duplicates anything.
+// by the stable id at the start of the title, so a re-run never duplicates anything. A title alone is
+// not an identity: the issue also needs the `roadmap` label or the sync's body marker.
 //
 // Usage:
 //   node scripts/github-roadmap-sync.mjs [ROADMAP.md]                 dry run (default): prints the plan, writes nothing
@@ -149,6 +150,7 @@ function renderPlan(plan, ctx) {
   if (plan.closeIssues.length) out.push('', 'SECTION 5.12 CLOSE ROWS (still open on GitHub)', ...plan.closeIssues.map((c) => `  close #${c.number} ${c.title}`));
   out.push('', `DRIFT (the sync will not overwrite these; exit 1): ${plan.drift.length}`, ...plan.drift.map((d) => `  ${d.kind}: ${d.detail}`));
   out.push('', `FOREIGN ISSUES USING A ROADMAP ID (ignored): ${plan.foreign.length}`, ...plan.foreign.map((f) => `  #${f.number} ${f.title} (author ${f.author ?? 'unknown'}; not a trusted author, so not matched, rewritten or counted)`));
+  out.push('', `TITLED LIKE A ROADMAP ITEM, NOT THE SYNC'S (ignored): ${plan.unmarked.length}`, ...plan.unmarked.map((u) => `  #${u.number} ${u.title} (no roadmap label and no sync marker)`));
   out.push('', `WRITES: ${writeCount(plan)} (ceiling ${ctx.maxWrites}${ctx.allowBulk ? ', bulk allowed' : ''})`);
   out.push('', `NOT MAPPED: ${plan.unmapped.length}`, ...plan.unmapped.map((u) => `  ${u}`));
   out.push('', isNoop(plan) ? 'Nothing to change: GitHub already matches the roadmap.' : ctx.apply ? '' : 'Nothing was written. Re-run with --apply to execute this plan.');
@@ -223,7 +225,7 @@ async function applyPlan(plan, ctx) {
 export async function run(argv) {
   const opts = parseArgs(argv);
   if (opts.help) {
-    console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 22).map((l) => l.slice(3)).join('\n'));
+    console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).slice(0, 23).map((l) => l.slice(3)).join('\n'));
     return 0;
   }
   let text;

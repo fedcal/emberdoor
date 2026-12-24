@@ -25,6 +25,7 @@ import { HOOK_EVENTS } from './lib/hook-events.mjs';
 import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
 import { loadPluginConfigKeys } from '../plugins/foundry-core/lib/plugin-config.mjs';
 import { KERNEL_CONFIG_KEYS } from '../plugins/foundry-core/lib/foundry.mjs';
+import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
 import { checkIntegrity, compareToCommitted, readCommittedManifest, MANIFEST } from '../plugins/foundry-core/lib/integrity.mjs';
 
@@ -560,6 +561,8 @@ function validateWorkflows(dir) {
     if (/Date\.now\(\)|Math\.random\(\)|new Date\(\)/.test(source)) {
       err(full, 'Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead');
     }
+    const syntax = workflowSyntaxError(source);
+    if (syntax) err(full, `workflow does not parse as the Workflow tool runs it (body of an async function): ${syntax}`);
   }
 }
 
