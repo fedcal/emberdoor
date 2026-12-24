@@ -91,8 +91,11 @@ Su un progetto che aveva già `.foundry/`, la prima parola è `Repaired` invece 
 
 Un progetto può arrivare con dei collegamenti simbolici, quindi Foundry non ci scrive attraverso.
 
-- Una cartella lungo il percorso del file, come `.foundry/` o `.foundry/memory/`, può essere un
-  collegamento verso un altro punto **dentro** il progetto. Se porta fuori, viene rifiutata.
+- `.foundry/` stessa, o una cartella del progetto fuori da essa, può essere un collegamento verso un
+  altro punto **dentro** il progetto. Se porta fuori, viene rifiutata.
+- Una cartella sotto `.foundry/`, come `.foundry/memory/`, è rifiutata ogni volta che è un collegamento:
+  uno che torna nel progetto potrebbe trasformare una scrittura sulla blackboard in una modifica alle
+  impostazioni.
 - Il file stesso, come `INDEX.md`, `config.json` o `.gitignore`, è rifiutato ogni volta che è un
   collegamento, ovunque porti.
 - Un comando nomina il percorso ed esce con `1`. Un hook non si ferma: i gate decidono come prima,
@@ -101,12 +104,14 @@ Un progetto può arrivare con dei collegamenti simbolici, quindi Foundry non ci 
 - Quando la cartella della sessione in `.foundry/scratch/` non si può scrivere, il gate
   read-before-write chiede conferma prima di ogni scrittura su un file esistente, e dice perché.
 
-La lettura attraverso una cartella collegata funziona ancora, quindi i fatti e le impostazioni che
-condividi vengono usati.
+La lettura segue un collegamento solo dentro il progetto. Un fatto, un runbook, un artefatto o l'indice
+che in realtà si trova fuori viene lasciato da parte, come se non ci fosse. Le impostazioni sono
+l'eccezione: `config.json`, `overrides.json` e `approvals.json` si leggono attraverso un collegamento,
+perché servono ai gate.
 
 **Se hai collegato di proposito `.foundry/` o una sua cartella** (una memoria condivisa tra
 progetti, o un worktree git che punta al checkout principale), metti una cartella vera al posto del
-collegamento e copiaci i file. Per condividere la memoria, fai il commit di `.foundry/memory/`: ogni
+collegamento e copiaci i file. Fino ad allora i suoi fatti e i suoi runbook non arrivano alle sessioni. Per condividere la memoria, fai il commit di `.foundry/memory/`: ogni
 clone e ogni worktree la avrà. Non esiste un'impostazione che permetta il collegamento, perché anche
 quella potrebbe arrivare con il progetto.
 

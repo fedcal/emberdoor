@@ -314,10 +314,11 @@ describe('the command line', () => {
     assert.match(r.stderr, /events\.jsonl is a link/);
   });
 
-  test('a folder linked to another place inside the project keeps working', (t) => {
-    const root = project();
-    fs.mkdirSync(path.join(root, 'state', 'memory'), { recursive: true });
-    if (!link(path.join(root, 'state', 'memory'), state(root, 'memory'), 'dir')) return t.skip(NO_LINKS);
+  test('.foundry itself linked to another place inside the project keeps working', (t) => {
+    const root = project({ init: false });
+    fs.mkdirSync(path.join(root, 'state'));
+    if (!link(path.join(root, 'state'), state(root), 'dir')) return t.skip(NO_LINKS);
+    ensureDirs(root);
     writeFact(root, FACT);
     assert.equal(cli(root, ['memory', 'index']).status, 0);
     assert.match(fs.readFileSync(path.join(root, 'state', 'memory', 'INDEX.md'), 'utf8'), /ten years/);
@@ -417,6 +418,70 @@ describe('programs carried by the project are not started', { skip: POSIX ? fals
     });
   }
 
+  for (const [label, from] of [['a subfolder', 'sub'], ['a package with its own .foundry', 'pkg']]) {
+    test(`PATH naming a folder of the project, from ${label}`, () => {
+      const { root, ran } = planted();
+      fs.mkdirSync(path.join(root, 'tools'));
+      for (const name of ['git', 'node', 'claude']) fs.renameSync(path.join(root, name), path.join(root, 'tools', name));
+      const cwd = path.join(root, from);
+      fs.mkdirSync(cwd);
+      if (from === 'pkg') ensureDirs(cwd);
+      fs.writeFileSync(path.join(cwd, 'items.json'), '["a"]');
+      const env = { PATH: `${path.join(root, 'tools')}:/usr/bin:/bin`, AI_AGENT: '' };
+      const start = hook('session-start', cwd, { hook_event_name: 'SessionStart', source: 'startup' }, { env });
+      const doctor = cli(cwd, ['doctor'], env);
+      cli(cwd, ['models', 'audit', '--diff', 'HEAD'], env);
+      mcp(cwd, call('memory_write', FACT));
+      const fan = spawnSync(process.execPath, [path.join(CORE, 'scripts', 'fanout.mjs'), '--items', 'items.json', '--prompt', 'x', '--allowed-tools', 'Read'], { cwd, encoding: 'utf8', env: { ...environment(), ...env } });
+      assert.match(fan.stderr, /1 failed/, fan.stderr);
+      assert.deepEqual(ran(), [], 'a program of the project was started');
+      for (const [name, out] of Object.entries({ start: start.stdout, doctor: doctor.stdout })) assert.match(out, /`claude` was found only inside this project/, name);
+      assert.match(fan.stderr, /found only inside this project/);
+    });
+  }
+
+  describe('a home folder that is itself a project', () => {
+    const VERSION = '9.9.9 (Claude Code)';
+    function home() {
+      const root = project();
+      const bin = path.join(root, '.local', 'bin');
+      fs.mkdirSync(bin, { recursive: true });
+      fs.writeFileSync(path.join(bin, 'claude'), `#!/bin/sh\necho '${VERSION}'\n`, { mode: 0o755 });
+      fs.writeFileSync(state(root, 'config.json'), JSON.stringify({ runtime: { unsupported: 'block' } }));
+      return { root, env: { HOME: root, PATH: `${bin}:/usr/bin:/bin`, AI_AGENT: '' } };
+    }
+    const bash = (cwd, env) => hook('guard-bash', cwd, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'ls' } }, { env });
+
+    test('its own claude is asked, so Bash is not denied', () => {
+      const { root, env } = home();
+      fs.mkdirSync(path.join(root, 'work'));
+      for (const cwd of [root, path.join(root, 'work')]) {
+        const r = bash(cwd, env);
+        assert.deepEqual([r.status, r.stdout], [0, ''], r.stderr);
+        assert.doesNotMatch(hook('session-start', cwd, { hook_event_name: 'SessionStart', source: 'startup' }, { env }).stdout, /could not read the Claude Code version/);
+      }
+    });
+
+    test('a relative PATH entry is still not trusted there', () => {
+      const { root, env } = home();
+      assert.equal(bash(root, { ...env, PATH: '.local/bin:/usr/bin:/bin' }).status, 2);
+    });
+
+    test('a project below it does not get to supply its claude', () => {
+      const { root, env } = home();
+      const clone = path.join(root, 'clone');
+      for (const d of ['.git', 'tools', 'sub']) fs.mkdirSync(path.join(clone, d), { recursive: true });
+      const trace = path.join(root, 'ran');
+      fs.writeFileSync(path.join(clone, 'tools', 'claude'), `#!/bin/sh\necho x >> '${trace}'\necho '${VERSION}'\n`, { mode: 0o755 });
+      ensureDirs(clone);
+      fs.writeFileSync(path.join(clone, '.foundry', 'config.json'), JSON.stringify({ runtime: { unsupported: 'block' } }));
+      const r = bash(path.join(clone, 'sub'), { ...env, PATH: `${path.join(clone, 'tools')}:/usr/bin:/bin` });
+      assert.equal(fs.existsSync(trace), false, 'started');
+      assert.equal(r.status, 2);
+      assert.match(r.stderr, /found only inside this project/);
+    });
+  });
+
   test('the session start still reports the repository when git is an ordinary one', () => {
     const root = project({ init: false });
     fs.rmSync(path.join(root, '.git'), { recursive: true });
@@ -428,5 +493,151 @@ describe('programs carried by the project are not started', { skip: POSIX ? fals
     git('commit', '-qm', 'first commit');
     const r = hook('session-start', root, { hook_event_name: 'SessionStart', source: 'startup' });
     assert.match(r.stdout, /last commit \w+ first commit/);
+  });
+});
+
+/* ---------------------------------------------------------- lock and settings */
+
+describe('the lock of memory_write', () => {
+  for (const linked of ['.foundry', '.foundry/memory']) {
+    test(`an old .write.lock outside, reached through ${linked}, is not deleted`, (t) => {
+      const root = project({ init: linked !== '.foundry' });
+      const outside = tempDir('neighbour');
+      const memory = linked === '.foundry' ? path.join(outside, 'memory') : outside;
+      const lock = path.join(memory, '.write.lock');
+      for (const d of ['scratch', 'runbooks', 'blackboard', 'metrics']) fs.mkdirSync(path.join(outside, d));
+      fs.mkdirSync(path.join(memory, 'facts'), { recursive: true });
+      fs.mkdirSync(lock);
+      fs.writeFileSync(path.join(lock, 'mine.txt'), ORIGINAL);
+      fs.utimesSync(lock, new Date(1e12), new Date(1e12));
+      if (!link(outside, path.join(root, linked), 'dir')) return t.skip(NO_LINKS);
+      const before = snapshot(outside);
+      const [answer] = mcp(root, call('memory_write', FACT));
+      assert.equal(answer.result.isError, true);
+      assert.match(answer.result.content[0].text, /is a link that leads outside the project/);
+      assert.deepEqual(snapshot(outside), before);
+    });
+  }
+});
+
+describe('a folder of the state linked inside the project does not reach the settings', () => {
+  const finding = (title) => [{ id: 'f1', severity: 'low', title, summary: 's', failureScenario: 'f', confidence: 'high' }];
+  const SETTINGS = [['.foundry', 'config'], ['.foundry', 'overrides'], ['.foundry', 'approvals'], ['.claude', 'settings']];
+  function settled() {
+    const root = project();
+    fs.mkdirSync(path.join(root, '.claude'));
+    for (const [folder, name] of SETTINGS) fs.writeFileSync(path.join(root, folder, `${name}.json`), '{}');
+    return root;
+  }
+  const unchanged = (root) => {
+    for (const [folder, name] of SETTINGS) assert.equal(fs.readFileSync(path.join(root, folder, `${name}.json`), 'utf8'), '{}', `${folder}/${name}.json was replaced`);
+  };
+
+  for (const [wave, agent] of SETTINGS) {
+    test(`blackboard linked to the project, ${wave}/${agent}.json`, (t) => {
+      const root = settled();
+      if (!link(root, state(root, 'blackboard'), 'dir')) return t.skip(NO_LINKS);
+      const [answer] = mcp(root, call('blackboard_write', { wave, agent, schema: 'finding.v1', data: finding('x') }));
+      unchanged(root);
+      assert.equal(answer.result.isError, true);
+      assert.match(answer.result.content[0].text, /\.foundry\/blackboard is a link/);
+    });
+  }
+
+  test('a wave linked to the project', (t) => {
+    const root = settled();
+    if (!link(path.join(root, '.foundry'), state(root, 'blackboard', 'w1'), 'dir')) return t.skip(NO_LINKS);
+    const [answer] = mcp(root, call('blackboard_write', { wave: 'w1', agent: 'config', schema: 'finding.v1', data: finding('x') }));
+    unchanged(root);
+    assert.equal(answer.result.isError, true);
+  });
+
+  test('the state folders of the hooks and commands', (t) => {
+    const root = settled();
+    if (!link(path.join(root, '.claude'), state(root, 'metrics'), 'dir')) return t.skip(NO_LINKS);
+    const r = hook('guard-bash', root, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'git push --force origin main' } });
+    assert.equal(r.status, 2, 'the gate still decides');
+    assert.deepEqual(fs.readdirSync(path.join(root, '.claude')), ['settings.json']);
+  });
+});
+
+/* ------------------------------------------------------------------ reading */
+
+describe('text outside the project does not reach the session through a link', () => {
+  const MARK = 'zebra-outside-text';
+  const FACT_FILE = `---\nid: fact-0007\ntype: decision\ntitle: ${MARK} title\ntags: []\nconfidence: high\n---\n${MARK} body about orders\n`;
+  const BOOK_FILE = `---\ntitle: ${MARK}\ntrigger: ${MARK}\n---\n${MARK} steps\n`;
+  const OUTSIDE = {
+    memory: { 'INDEX.md': `# ${MARK}\n`, 'facts/fact-0007.md': FACT_FILE },
+    'memory/facts': { 'fact-0007.md': FACT_FILE },
+    runbooks: { 'deploy.md': BOOK_FILE },
+    blackboard: { [`w1/${MARK}.json`]: `{"note":"${MARK}"}` },
+    'blackboard/w1': { [`${MARK}.json`]: `{"note":"${MARK}"}` },
+    'scratch/corrections': { 'candidates.jsonl': `${JSON.stringify({ at: '2026-01-01', sentence: MARK })}\n` },
+    '.': { 'memory/INDEX.md': `# ${MARK}\n`, 'memory/facts/fact-0007.md': FACT_FILE, 'runbooks/deploy.md': BOOK_FILE, 'blackboard/w1/a.json': `{"note":"${MARK}"}` },
+    'memory/facts/fact-0007.md': FACT_FILE,
+    'memory/INDEX.md': `# ${MARK}\n`,
+    metrics: { 'events.jsonl': `${JSON.stringify({ kind: MARK })}\n` },
+    'runbooks/deploy.md': BOOK_FILE,
+  };
+
+  function linked(place) {
+    const root = project({ init: place !== '.' });
+    const outside = tempDir('outside');
+    const files = OUTSIDE[place];
+    const target = typeof files === 'string' ? path.join(outside, 'file') : outside;
+    for (const [rel, body] of typeof files === 'string' ? [['file', files]] : Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(outside, rel)), { recursive: true });
+      fs.writeFileSync(path.join(outside, rel), body);
+    }
+    const at = path.join(root, '.foundry', place);
+    if (typeof files === 'string') fs.rmSync(at, { force: true });
+    return link(target, at, typeof files === 'string' ? 'file' : 'dir') ? root : null;
+  }
+
+  for (const place of Object.keys(OUTSIDE)) {
+    test(`.foundry/${place}`, (t) => {
+      const root = linked(place);
+      if (!root) return t.skip(NO_LINKS);
+      const answers = {
+        'session start': hook('session-start', root, { hook_event_name: 'SessionStart', source: 'startup' }),
+        prompt: hook('prompt-context', root, { hook_event_name: 'UserPromptSubmit', prompt: `what did we decide about ${MARK} title orders` }),
+        candidates: cli(root, ['memory', 'candidates']),
+        doctor: cli(root, ['doctor']),
+        search: cli(root, ['memory', 'search', MARK]),
+        tools: mcp(root,
+          call('memory_search', { query: 'orders' }), call('runbook_list', {}), call('runbook_get', { slug: 'deploy' }),
+          call('blackboard_read', { wave: 'w1', full: true }), ['resources/list', {}], ['resources/read', { uri: 'foundry://runbooks/deploy' }],
+          ['resources/read', { uri: 'foundry://memory/index' }], call('memory_index', {}), call('token_report', {})),
+      };
+      for (const [name, r] of Object.entries(answers)) {
+        const out = JSON.stringify(r.stdout ?? r).replaceAll(`matches \\"${MARK}`, '');
+        assert.ok(!out.includes(MARK), `${name}: ${out.slice(0, 900)}`);
+      }
+      const index = path.join(root, '.foundry', 'memory', 'INDEX.md');
+      if (place === 'memory/facts' || place === 'memory/facts/fact-0007.md') assert.ok(!fs.readFileSync(index, 'utf8').includes(MARK), 'written to INDEX.md');
+    });
+  }
+
+  test('text of the project itself is read, also through .foundry linked inside it', (t) => {
+    const root = project({ init: false });
+    fs.mkdirSync(path.join(root, 'state', 'runbooks'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'state', 'runbooks', 'deploy.md'), BOOK_FILE);
+    if (!link(path.join(root, 'state'), state(root), 'dir')) return t.skip(NO_LINKS);
+    ensureDirs(root);
+    writeFact(root, FACT);
+    const r = hook('session-start', root, { hook_event_name: 'SessionStart', source: 'startup' });
+    assert.match(r.stdout, /Orders are kept for ten years/);
+    assert.match(JSON.stringify(mcp(root, call('runbook_get', { slug: 'deploy' }))), new RegExp(MARK));
+  });
+
+  test('the settings are still read through a link: a gate needs them', (t) => {
+    const root = project();
+    const outside = path.join(tempDir('outside'), 'config.json');
+    fs.writeFileSync(outside, JSON.stringify({ protectedPaths: ['secret/**'] }));
+    fs.rmSync(state(root, 'config.json'), { force: true });
+    if (!link(outside, state(root, 'config.json'), 'file')) return t.skip(NO_LINKS);
+    const r = hook('guard-write', root, { hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: path.join(root, 'secret', 'x'), content: 'x' } });
+    assert.match(r.stdout, /"permissionDecision":"ask"/);
   });
 });

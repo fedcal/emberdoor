@@ -6,6 +6,8 @@
  * the person running it. Here:
  *   - every folder between the project root and the file may be a link only if it leads to another
  *     place inside the project; one that leads outside, or nowhere, is refused;
+ *   - below `.foundry` no folder may be a link at all: one that leads back into the project would
+ *     carry a write to the blackboard over the settings;
  *   - the file itself is never reached through a link, wherever that leads;
  *   - a whole file is written to a new file beside it, opened exclusively, and renamed over it. A
  *     rename replaces a link and does not follow it;
@@ -31,7 +33,8 @@ const MAX_READ = 5_000_000;
 
 /**
  * Is there a plain file of a sane size at `file`? A project can put a pipe or a device where a state
- * file belongs, and reading one never ends. A link is followed: what is read may live elsewhere.
+ * file belongs, and reading one never ends. A link is followed: this is for the settings a gate needs.
+ * Text that can reach a session is read with readInside().
  */
 export function isPlain(file) {
   try { const st = fs.statSync(file); return st.isFile() && st.size <= MAX_READ; } catch { return false; }
@@ -42,6 +45,23 @@ export function readPlain(file) {
   fs.statSync(file);
   if (!isPlain(file)) throw Object.assign(new Error(`${file} is not a plain file, or is over ${MAX_READ} bytes`), { code: 'FOUNDRY_NOT_PLAIN' });
   return fs.readFileSync(file, 'utf8');
+}
+
+/** The real path of `p` when it exists and is really inside `root`, else null. */
+export function realInside(root, p) {
+  try {
+    const real = fs.realpathSync.native(p);
+    return isInside(fs.realpathSync.native(root), real) ? real : null;
+  } catch { return null; }
+}
+
+/**
+ * The text of `file` when it is really inside `root` and is a plain file, else null. For everything
+ * that can reach a session: a link must not bring another folder's text there.
+ */
+export function readInside(root, file) {
+  const real = realInside(root, file);
+  return real !== null && isPlain(real) ? fs.readFileSync(real, 'utf8') : null;
 }
 
 /** `code` of the error every function here throws when it refuses. */
@@ -79,6 +99,7 @@ function realFolder(root, dir, create) {
   const realRoot = fs.realpathSync.native(root);
   let real = realRoot;
   let named = root;
+  const state = path.join(root, '.foundry');
   for (const part of path.relative(root, dir).split(path.sep).filter(Boolean)) {
     named = path.join(named, part);
     let next = path.join(real, part);
@@ -91,6 +112,8 @@ function realFolder(root, dir, create) {
     if (st.isSymbolicLink()) {
       try { next = fs.realpathSync.native(next); } catch { throw refuse(root, named, 'is a link that leads nowhere'); }
       if (!isInside(realRoot, next)) throw refuse(root, named, 'is a link that leads outside the project');
+      // Inside too: `blackboard -> ..` would turn a write to the blackboard into one to config.json.
+      if (named !== state && isInside(state, named)) throw refuse(root, named, 'is a link');
       st = fs.statSync(next);
     }
     if (!st.isDirectory()) throw refuse(root, named, 'is not a folder');

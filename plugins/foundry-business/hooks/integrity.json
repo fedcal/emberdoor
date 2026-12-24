@@ -6,7 +6,7 @@
     "hooks/command-redaction.mjs": "616e68095d4d777afeb9620f95ea8c2f0d485da7ba68d6be65879ca1a4f16e06",
     "hooks/hooks.json": "f7638f73c30feb6393f652872eac47a0959cbd79c12655ccb5e6267ede32538c",
     "hooks/outward-tools.mjs": "95e5fd21a0d50b0f546d03315bac389d2629ad10fa63d8ddf2838cebbe99fc32",
-    "hooks/safe-write.mjs": "ed3dd1d39e321e07c026680d39fb1d00ae2ad2320bb497778c130230beae44eb"
+    "hooks/safe-write.mjs": "66707bb86d3b184875e40a756a21bbdc9ddd55f8d9767446ef6fde49bff57f91"
   },
   "entries": {
     "PostToolUse#0.0": "dbc9698f4a67210eb14bbef83e1f4393cdcd1a1d1757c92ec590e7a1a6517873",

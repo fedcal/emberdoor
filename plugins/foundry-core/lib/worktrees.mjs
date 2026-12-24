@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { runGit } from './safe-git.mjs';
+import { realInside } from './safe-write.mjs';
 
 const GIT_TIMEOUT_MS = 3000;
 
@@ -65,7 +66,9 @@ export function checkoutInfo(root, { timeoutMs = GIT_TIMEOUT_MS } = {}) {
 
 /** The highest `fact-NNNN` number stored under `<dir>/.foundry/memory/facts`, 0 when there is none. */
 export function highestFactNumber(dir) {
+  const facts = realInside(dir, path.join(dir, '.foundry', 'memory', 'facts'));
+  if (facts === null) return 0;
   let names = [];
-  try { names = fs.readdirSync(path.join(dir, '.foundry', 'memory', 'facts')); } catch { return 0; }
+  try { names = fs.readdirSync(facts); } catch { return 0; }
   return names.reduce((max, f) => { const m = /^fact-(\d+)\.md$/.exec(f); return m ? Math.max(max, Number(m[1])) : max; }, 0);
 }

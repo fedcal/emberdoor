@@ -194,15 +194,16 @@ export function runtimeBlockReason(result) {
 
 /**
  * Detect, load and evaluate in one call. Never throws: an unreadable data file gives a result
- * with `error` set and no rows, which callers must report as could-not-measure.
+ * with `error` set and no rows, which callers must report as could-not-measure. `root` is the
+ * project, whose own `claude` is never started.
  */
-export function runPreflight({ cfg, env = process.env, detect = detectClaudeCodeVersion, file = RUNTIME_SUPPORT_FILE } = {}) {
+export function runPreflight({ cfg, root, env = process.env, detect = detectClaudeCodeVersion, file = RUNTIME_SUPPORT_FILE } = {}) {
   let data;
   try { data = loadRuntimeSupport(file); } catch (err) {
     return { error: err.message, version: null, source: null, reason: err.message, block: cfg?.runtime?.unsupported === 'block', rows: [], newestChecked: null, newer: false };
   }
   let detection;
-  try { detection = detect({ env }); } catch (err) { detection = { version: null, source: null, reason: `version detection failed (${err.message})` }; }
+  try { detection = detect({ env, avoid: root }); } catch (err) { detection = { version: null, source: null, reason: `version detection failed (${err.message})` }; }
   return evaluatePreflight({ detection, cfg, data });
 }
 
@@ -215,7 +216,7 @@ export function runPreflight({ cfg, env = process.env, detect = detectClaudeCode
  */
 export function gateRuntimeBlock(policy, { env = process.env, detect } = {}) {
   if (policy?.cfg?.runtime?.unsupported !== 'block') return null;
-  const reason = runtimeBlockReason(runPreflight({ cfg: policy.cfg, env, ...(detect && { detect }) }));
+  const reason = runtimeBlockReason(runPreflight({ cfg: policy.cfg, root: policy.root, env, ...(detect && { detect }) }));
   if (!reason) return null;
   if (policyOverride(policy, RUNTIME_GATE_ID)) return null;
   return { reason };

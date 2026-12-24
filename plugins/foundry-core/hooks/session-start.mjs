@@ -23,7 +23,7 @@ const parts = ['# Foundry project state'];
 const refused = refusedState(root);
 if (refused.length) {
   parts.push('', '## Foundry cannot store its state in this project', ...refused.map((r) => `- ${r}`),
-    'The gates still decide, but what they and the action ledger record there is lost. Tell the user.');
+    'The gates still decide, but what they and the action ledger record there is lost, and facts and runbooks outside the project are not read. Tell the user.');
 }
 const index = indexText(root).trim();
 if (index) parts.push('', index);
@@ -62,7 +62,7 @@ parts.push('', 'Retrieve full facts with the `foundry` MCP tool `memory_search`.
 let preflightText = null;
 try {
   const policy = gatePolicy(input.cwd);
-  preflightText = sessionPreflightMessage(runPreflight({ cfg: policy ? policy.cfg : cfg }));
+  preflightText = sessionPreflightMessage(runPreflight({ cfg: policy ? policy.cfg : cfg, root }));
 } catch (err) {
   preflightText = `Foundry preflight: the check could not run (${err.message}), so Foundry cannot confirm that this project's protections are working on this Claude Code version.\nWhat to do: run \`foundry doctor\`.`;
 }

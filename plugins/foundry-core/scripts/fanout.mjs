@@ -16,6 +16,7 @@
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
 import process from 'node:process';
 import { planSpawn } from './win-spawn.mjs';
 import { checkWritable, safeWrite } from '../lib/safe-write.mjs';
@@ -120,7 +121,7 @@ function run(prompt, flags) {
       plan = planSpawn('claude', prompt, flags);
     } catch (err) {
       // On Windows planSpawn resolves the binary itself and throws ENOENT before spawn() runs.
-      reject(new Error(err.code === 'ENOENT' ? CLAUDE_NOT_FOUND : err.message));
+      reject(new Error(err.code === 'ENOENT' && !err.skipped ? CLAUDE_NOT_FOUND : err.message));
       return;
     }
     const child = spawn(plan.command, plan.args, { stdio: [plan.stdin === null ? 'ignore' : 'pipe', 'pipe', 'pipe'], ...plan.options });
@@ -132,7 +133,7 @@ function run(prompt, flags) {
     let stderr = '';
     child.stdout.on('data', (d) => { stdout += d; });
     child.stderr.on('data', (d) => { stderr += d; });
-    child.on('error', (err) => reject(new Error(err.code === 'ENOENT' ? CLAUDE_NOT_FOUND : err.message)));
+    child.on('error', (err) => reject(new Error(err.code === 'ENOENT' && !err.skipped ? CLAUDE_NOT_FOUND : err.message)));
     child.on('close', (code) => resolve({ code, stdout, stderr }));
   });
 }

@@ -16,7 +16,7 @@ import {
   estimateTokens, validate, loadSchema, mergePermissions,
   configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState, isCalendarDate, printable,
 } from '../lib/foundry.mjs';
-import { safeWrite, checkWritable, REFUSED } from '../lib/safe-write.mjs';
+import { safeWrite, checkWritable, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
 import { programsOnPath } from '../scripts/win-spawn.mjs';
 import { loadPluginConfigKeys } from '../lib/plugin-config.mjs';
 import { profilesDirs, profilesOverrideIgnored } from '../lib/profiles-dir.mjs';
@@ -223,7 +223,7 @@ async function doctor() {
   // read, so a protection another governing `.foundry/` keeps on is reported as on.
   let gateCfg = cfg;
   try { gateCfg = gatePolicy(ROOT)?.cfg ?? cfg; } catch { /* the nearest configuration then */ }
-  checks.push(...doctorPreflightChecks(runPreflight({ cfg: gateCfg })));
+  checks.push(...doctorPreflightChecks(runPreflight({ cfg: gateCfg, root: ROOT })));
 
   // M16 / M68: the active scale, what it drives, and every model override in effect.
   checks.push(...scaleChecks(cfg));
@@ -265,7 +265,7 @@ async function doctor() {
 
   const books = listRunbooks(ROOT);
   const noRollback = books.filter((b) => {
-    const text = fs.readFileSync(b.file, 'utf8');
+    const text = readInside(ROOT, b.file) ?? '';
     return /deploy|migrat|release|delete|drop/i.test(text) && !/##\s*Rollback/i.test(text);
   });
   add(noRollback.length === 0, `${books.length} runbooks, all mutating ones document rollback`,
@@ -1219,7 +1219,7 @@ function duplicateTitles(facts) {
 }
 function scanBlackboard() {
   const out = { checked: 0, bad: [], unchecked: [] };
-  if (!fs.existsSync(P.blackboard)) return out;
+  if (!realInside(ROOT, P.blackboard)) return out; // missing, or a link that has its own line
   for (const entry of fs.readdirSync(P.blackboard, { withFileTypes: true })) {
     const wave = entry.name;
     if (!entry.isDirectory()) { out.unchecked.push(`${wave}: not in a wave directory`); continue; }

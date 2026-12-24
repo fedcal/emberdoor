@@ -17,7 +17,7 @@ import {
   searchFacts, writeFact, buildIndex, activeFacts,
   listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret,
 } from '../lib/foundry.mjs';
-import { safeWrite, REFUSED } from '../lib/safe-write.mjs';
+import { safeWrite, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
@@ -260,9 +260,11 @@ const handlers = {
 
   runbook_get({ slug }) {
     const file = insideDir(P.runbooks, `${sanitize(slug)}.md`);
-    if (!file) return text(`Invalid runbook slug "${brief(slug)}".`, true);
-    if (!fs.existsSync(file)) return text(`No runbook "${brief(slug)}". Available: ${runbooks().map((b) => b.slug).join(', ') || 'none'}`, true);
-    return text(fs.readFileSync(file, 'utf8'));
+    if (!file) return text(`Invalid runbook slug "${brief(slug)}", or it leads outside the project.`, true);
+    const book = readInside(ROOT, file);
+    return book === null
+      ? text(`No runbook "${brief(slug)}". Available: ${runbooks().map((b) => b.slug).join(', ') || 'none'}`, true)
+      : text(book);
   },
 
   contract_validate({ schema, data, agent, path: filePath }) {
@@ -275,7 +277,7 @@ const handlers = {
       if (!abs) return text('Refused: `path` must stay inside the project.', true);
       if (!fs.existsSync(abs)) return text(`File not found: ${brief(filePath)}`, true);
       try {
-        payload = JSON.parse(fs.readFileSync(abs, 'utf8'));
+        payload = JSON.parse(readInside(ROOT, abs) ?? '');
       } catch {
         // Never echo the parse error: Node embeds a slice of the file in it.
         return text(`File is not valid JSON: ${brief(filePath)}`, true);
@@ -317,25 +319,22 @@ const handlers = {
     if (errors.length) {
       return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);
     }
-    const dir = insideDir(P.blackboard, sanitize(wave));
-    if (!dir) return text(`Invalid wave "${brief(wave)}".`, true);
-    const file = insideDir(dir, `${sanitize(agent)}.json`);
-    if (!file) return text(`Invalid agent "${brief(agent)}".`, true);
+    // sanitize() keeps the name in the blackboard; safeWrite refuses any link on the way.
+    const file = path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`);
     const body = JSON.stringify(payload, null, 2);
-    // By name, not by the resolved `file`: safeWrite must see a link to refuse it.
-    safeWrite(ROOT, path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`), body + '\n');
+    safeWrite(ROOT, file, body + '\n');
     const cfg = config(ROOT);
     const items = Array.isArray(payload) ? payload.length : 1;
     recordMetric(ROOT, { kind: 'blackboard_write', wave: brief(wave), agent: brief(agent), schema, items, bytes: body.length });
     return text(
-      `Wrote ${path.relative(ROOT_REAL, file)} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
+      `Wrote ${path.relative(ROOT, file)} (${Array.isArray(payload) ? `${items} ${schema} items, ` : ''}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
         `Return to your caller ONLY this path and a summary of at most ${cfg.handoffSummaryTokenBudget} tokens.`,
     );
   },
 
   blackboard_read({ wave, agent, full }) {
     const dir = insideDir(P.blackboard, sanitize(wave));
-    if (!dir) return text(`Invalid wave "${brief(wave)}".`, true);
+    if (!dir) return text(`Invalid wave "${brief(wave)}", or its folder leads outside the project.`, true);
     if (!fs.existsSync(dir)) return text(`No artifacts for wave "${brief(wave)}".`, true);
     const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && (!agent || f === `${sanitize(agent)}.json`));
     if (!files.length) return text(`No artifacts for wave "${brief(wave)}"${agent ? ` and agent "${brief(agent)}"` : ''}.`, true);
@@ -346,7 +345,7 @@ const handlers = {
       if (!target) return `- **${f}** · skipped: it resolves outside the blackboard directory.`;
       let raw;
       try {
-        raw = fs.readFileSync(target, 'utf8');
+        raw = readInside(ROOT, target);
       } catch {
         // Guarding only JSON.parse left the same fail-hard open one step earlier: a
         // directory named "*.json", or a file the session cannot read, threw EISDIR/EACCES
@@ -354,6 +353,7 @@ const handlers = {
         // is not echoed — it carries the absolute path.
         return `- **${f}** · unreadable (not a readable file)`;
       }
+      if (raw === null) return `- **${f}** · unreadable (not a readable file)`;
       if (full) return `## ${f}\n\`\`\`json\n${raw}\`\`\``;
       return summarizeArtifact(f, raw);
     });
@@ -361,7 +361,7 @@ const handlers = {
   },
 
   token_report() {
-    const idx = fs.existsSync(P.index) ? fs.readFileSync(P.index, 'utf8') : '';
+    const idx = readInside(ROOT, P.index) ?? '';
     const facts = activeFacts(ROOT);
     const factBytes = facts.reduce((n, f) => n + estimateTokens(`${f.title}${f.body}`), 0);
     const bbBytes = dirTokens(P.blackboard);
@@ -407,7 +407,8 @@ function resourceRead(uri) {
   const m = /^foundry:\/\/runbooks\/(.+)$/.exec(uri);
   if (m) {
     const file = insideDir(P.runbooks, `${sanitize(m[1])}.md`);
-    if (file && fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
+    const book = file && readInside(ROOT, file);
+    if (typeof book === 'string') return book;
   }
   throw new Error(`Unknown resource: ${uri}`);
 }
@@ -503,10 +504,12 @@ function realpath(p) {
  * check said yes to any in-project symlink pointing out of the project, so `path` could
  * name a file outside the root and contract_validate would read it while claiming
  * "must stay inside the project". Resolving the base too keeps a project that itself
- * lives behind a symlink (macOS /var → /private/var) from refusing everything.
+ * lives behind a symlink (macOS /var → /private/var) from refusing everything; the base itself
+ * must be inside the project, because `.foundry/runbooks` can be a link as well.
  */
 function insideDir(base, candidate) {
   const baseResolved = realpath(base);
+  if (baseResolved !== ROOT_REAL && !baseResolved.startsWith(ROOT_REAL + path.sep)) return null;
   const target = realpath(path.resolve(path.resolve(base), String(candidate ?? '')));
   return target === baseResolved || target.startsWith(baseResolved + path.sep) ? target : null;
 }
@@ -545,7 +548,7 @@ function measuredLines() {
 
 function countEvents() {
   const file = path.join(P.metrics, 'events.jsonl');
-  if (!fs.existsSync(file)) return {};
+  if (!realInside(ROOT, file)) return {};
   const counts = {};
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     if (!line.trim()) continue;

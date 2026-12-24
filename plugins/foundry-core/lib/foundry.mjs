@@ -12,7 +12,7 @@ import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
-import { safeWrite, safeAppend, safeMkdir, refusedWrites, readPlain, isPlain } from './safe-write.mjs';
+import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
 import { secretIn, secretReason } from './write-rules.mjs';
 
 /* ------------------------------------------------------------------ paths */
@@ -176,7 +176,7 @@ export function ensureDirs(root) {
  */
 export function refusedState(root) {
   const p = paths(root);
-  const inFolder = [p.facts, p.scratch, p.blackboard].map((d) => path.join(d, 'any'));
+  const inFolder = [p.facts, p.scratch, p.runbooks, p.blackboard].map((d) => path.join(d, 'any'));
   return refusedWrites(root, [
     p.index, ...inFolder, path.join(p.metrics, 'events.jsonl'), path.join(p.base, 'audit', 'actions.jsonl'), p.config, p.overrides,
   ]);
@@ -541,9 +541,10 @@ export function listFacts(root) {
   if (!fs.existsSync(p.facts)) return [];
   return fs
     .readdirSync(p.facts)
-    .filter((f) => f.endsWith('.md') && isPlain(path.join(p.facts, f)))
-    .map((f) => {
-      const source = fs.readFileSync(path.join(p.facts, f), 'utf8');
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => [f, readInside(root, path.join(p.facts, f))])
+    .filter(([, source]) => source !== null)
+    .map(([f, source]) => {
       const { data, body } = parseFrontmatter(source);
       return { file: path.join(p.facts, f), ...data, body: body.trim() };
     })
@@ -602,8 +603,9 @@ function sleepSync(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-function withFactLock(p, fn) {
+function withFactLock(root, p, fn) {
   const lock = path.join(p.memory, '.write.lock');
+  checkWritable(root, path.join(lock, 'any')); // an old lock is deleted below: only one of this project
   const deadline = Date.now() + LOCK_WAIT_MS;
   let held = false;
   while (Date.now() < deadline) {
@@ -643,7 +645,7 @@ export function refuseSecret(root, tool, subject, value) {
 export function writeFact(root, fact, today = null, schemaDir = null, { idFloor = 0 } = {}) {
   refuseSecret(root, 'memory_write', 'this fact', fact);
   const p = ensureDirs(root);
-  return withFactLock(p, () => writeFactLocked(root, fact, today, schemaDir, p, idFloor));
+  return withFactLock(root, p, () => writeFactLocked(root, fact, today, schemaDir, p, idFloor));
 }
 
 function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
@@ -806,15 +808,16 @@ export function buildIndex(root, { budget, write = true } = {}) {
 }
 
 /**
- * The index as text, for a session. INDEX.md is read only when it is a regular file: a link could
- * bring any file of the person into the session. Otherwise the text is computed, and stored when
+ * The index as text, for a session. INDEX.md is read only when it is a regular file inside the
+ * project: a link could bring any file of the person into the session. Otherwise the text is computed, and stored when
  * nothing is there and the place is safe.
  */
 export function indexText(root) {
   const p = paths(root);
   let now = null;
   try { now = fs.lstatSync(p.index); } catch { /* not there */ }
-  if (now?.isFile()) return fs.readFileSync(p.index, 'utf8');
+  const stored = now?.isFile() ? readInside(root, p.index) : null;
+  if (stored !== null) return stored;
   const { content } = buildIndex(root, { write: false });
   if (!now) { try { safeWrite(root, p.index, content); } catch { /* the session still gets the text */ } }
   return content;
@@ -827,9 +830,11 @@ export function listRunbooks(root) {
   if (!fs.existsSync(p.runbooks)) return [];
   return fs
     .readdirSync(p.runbooks)
-    .filter((f) => f.endsWith('.md') && isPlain(path.join(p.runbooks, f)))
-    .map((f) => {
-      const { data } = parseFrontmatter(fs.readFileSync(path.join(p.runbooks, f), 'utf8'));
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => [f, readInside(root, path.join(p.runbooks, f))])
+    .filter(([, source]) => source !== null)
+    .map(([f, source]) => {
+      const { data } = parseFrontmatter(source);
       return { slug: f.replace(/\.md$/, ''), title: data.title || f, trigger: data.trigger || '', file: path.join(p.runbooks, f) };
     });
 }
@@ -850,7 +855,7 @@ const METRICS_MAX_BYTES = 5 * 1024 * 1024;
 export function metricsFiles(root) {
   const p = paths(root);
   return [path.join(p.metrics, 'events.jsonl'), path.join(p.metrics, 'events.1.jsonl')]
-    .filter((f) => fs.existsSync(f));
+    .filter((f) => realInside(root, f)); // names in it can reach a session
 }
 
 export function recordMetric(root, event) {

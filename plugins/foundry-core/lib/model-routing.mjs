@@ -25,13 +25,11 @@ export function loadEvals(file = EVALS_FILE) {
   return { evals: d };
 }
 
-const git = (cwd, args) => runGit(cwd, args, { avoid: process.cwd() });
-
 /** The declaration of one agent file at `base`, or null when the file did not exist there. */
 function declaredAt(file, base) {
   const dir = path.dirname(file);
   let text;
-  try { text = git(dir, ['cat-file', 'blob', `${base}:./${path.basename(file)}`]); } catch { return null; }
+  try { text = runGit(dir, ['cat-file', 'blob', `${base}:./${path.basename(file)}`]); } catch { return null; }
   const a = parseAgent(text, file);
   return { model: a.model, effort: a.effort };
 }
@@ -49,7 +47,7 @@ function recordedRun(evals, agent, from, to) {
  */
 export function diffModels({ agents, classes, evals, base }) {
   const fail = []; const cnm = []; const notes = []; const changes = [];
-  try { git(path.dirname(agents[0]?.file || '.'), ['rev-parse', '--verify', '--quiet', `${base}^{commit}`]); } catch {
+  try { runGit(path.dirname(agents[0]?.file || '.'), ['rev-parse', '--verify', '--quiet', `${base}^{commit}`]); } catch {
     return { exitCode: 2, fail, cnm: [{ agent: '*', rule: 'diff-base-unknown', message: `"${base}" is not a commit in this repository (or git is unavailable)` }], notes, changes };
   }
   for (const a of agents) {

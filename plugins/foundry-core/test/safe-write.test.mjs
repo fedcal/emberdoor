@@ -5,6 +5,7 @@
  */
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, REFUSED } from '../lib/safe-write.mjs';
-import { findProgram, programsOnPath, planCommand } from '../scripts/win-spawn.mjs';
+import { findProgram, programsOnPath, planCommand, planSpawn } from '../scripts/win-spawn.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const POSIX = process.platform !== 'win32';
@@ -93,6 +94,21 @@ describe('safe-write', () => {
     assert.equal(fs.readFileSync(path.join(root, 'x', 'deep', 'f'), 'utf8'), 'one two');
   });
 
+  test('under .foundry no folder may be a link, not even one that stays inside; .foundry itself may', (t) => {
+    const root = tempDir();
+    fs.mkdirSync(path.join(root, 'state', 'real'), { recursive: true });
+    if (!link(path.join(root, 'state'), path.join(root, '.foundry'))) return t.skip('no links here');
+    safeWrite(root, path.join(root, '.foundry', 'w', 'f'), 'one');
+    assert.equal(fs.readFileSync(path.join(root, 'state', 'w', 'f'), 'utf8'), 'one');
+    link(path.join(root, 'state', 'real'), path.join(root, 'state', 'alias'));
+    link(root, path.join(root, 'state', 'w', 'up'));
+    for (const at of [['alias', 'f'], ['w', 'up', 'f']]) {
+      for (const write of Object.values(writers)) assert.throws(() => write(root, path.join(root, '.foundry', ...at), 'x'), refused(/(alias|up) is a link,/));
+    }
+    assert.throws(() => safeMkdir(root, path.join(root, '.foundry', 'alias', 'new')), refused(/alias is a link,/));
+    assert.deepEqual([fs.readdirSync(path.join(root, 'state', 'real')), fs.existsSync(path.join(root, 'f'))], [[], false]);
+  });
+
   test('replacing keeps the permissions, leaves no temporary file, and respects read-only', { skip: !POSIX || process.getuid?.() === 0 }, () => {
     const root = tempDir();
     const f = path.join(root, 'f');
@@ -129,6 +145,48 @@ describe('safe-write', () => {
     assert.equal(fs.readFileSync(log, 'utf8'), 'cccc\n');
   });
 
+  /** Run `write` with `lstat` answering for `file` as it did before the test changed it. */
+  function afterTheCheck(t, file, write) {
+    const real = fs.lstatSync;
+    t.mock.method(fs, 'lstatSync', (p, ...rest) => {
+      if (p === file) throw Object.assign(new Error('not there yet'), { code: 'ENOENT' });
+      return real(p, ...rest);
+    });
+    try { return write(); } finally { t.mock.restoreAll(); }
+  }
+
+  test('a link placed at a log after the check is not followed', { skip: !fs.constants.O_NOFOLLOW && 'no O_NOFOLLOW here' }, (t) => {
+    const [root, outside] = [tempDir(), path.join(tempDir(), 'mine')];
+    fs.writeFileSync(outside, 'mine');
+    const log = path.join(root, 'log');
+    if (!link(outside, log, 'file')) return t.skip('no links here');
+    assert.throws(() => afterTheCheck(t, log, () => safeAppend(root, log, 'x')), refused(/log is a link/));
+    assert.equal(fs.readFileSync(outside, 'utf8'), 'mine');
+  });
+
+  test('a pipe placed at a log after the check is not written to, also when someone reads it', { skip: !POSIX }, (t) => {
+    const root = tempDir();
+    const log = path.join(root, 'log');
+    assert.equal(spawnSync('mkfifo', [log]).status, 0);
+    const append = () => afterTheCheck(t, log, () => safeAppend(root, log, 'x'));
+    assert.throws(append, refused(/not a regular file/), 'nobody reads it');
+    const reader = fs.openSync(log, fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+    try {
+      assert.throws(append, refused(/not a regular file/), 'someone reads it');
+      assert.throws(() => assert.equal(fs.readSync(reader, Buffer.alloc(8)), 0) ?? assert.fail('nothing arrived'), /nothing arrived|EAGAIN/);
+    } finally { fs.closeSync(reader); }
+  });
+
+  test('a temporary name that already exists is never written to', (t) => {
+    const [root, outside] = [tempDir(), path.join(tempDir(), 'mine')];
+    fs.writeFileSync(outside, 'mine');
+    const uuid = crypto.randomUUID();
+    if (!link(outside, path.join(root, `.f.${uuid}.tmp`), 'file')) return t.skip('no links here');
+    t.mock.method(crypto, 'randomUUID', () => uuid);
+    assert.throws(() => safeWrite(root, path.join(root, 'f'), 'x'), { code: 'EEXIST' });
+    assert.deepEqual([fs.readFileSync(outside, 'utf8'), fs.existsSync(path.join(root, 'f'))], ['mine', false]);
+  });
+
   test('looking changes nothing, and names each link once', (t) => {
     const root = tempDir();
     if (!link(tempDir(), path.join(root, 'a'))) return t.skip('no links here');
@@ -157,6 +215,26 @@ describe('the lookup of a program', () => {
     assert.deepEqual(programsOnPath('git', { ...win, ...at('C:\\work\\app\\git.cmd') }), []);
   });
 
+  test('Windows: a claude inside the project is never planned, as .exe or as .cmd', () => {
+    const env = { Path: 'C:\\work\\app\\tools;C:\\npm', SystemRoot: 'C:\\Windows' };
+    const opts = { platform: 'win32', env, cwd: 'C:\\work\\app\\sub', avoid: 'C:\\WORK\\app' };
+    for (const ext of ['EXE', 'CMD']) {
+      const [mine, theirs] = [`C:\\npm\\claude.${ext}`, `C:\\work\\app\\tools\\claude.${ext}`];
+      for (const plan of [(o) => planCommand('claude', ['--version'], o), (o) => planSpawn('claude', 'hi', [], o)]) {
+        const { command, args } = plan({ ...opts, ...at(theirs, mine) });
+        assert.ok([command, ...args].join(' ').includes(mine) && ![command, ...args].join(' ').includes(theirs), `${command} ${args}`);
+        assert.throws(() => plan({ ...opts, ...at(theirs) }), (e) => e.code === 'ENOENT' && /inside this project/.test(e.message) && e.message.includes(theirs));
+      }
+    }
+  });
+
+  test('POSIX: with no PATH nothing is started', { skip: !POSIX }, () => {
+    for (const env of [{}, { PATH: '' }]) {
+      assert.throws(() => planCommand('claude', ['--version'], { env }), { code: 'ENOENT' });
+      assert.throws(() => planSpawn('claude', 'hi', [], { env }), { code: 'ENOENT' });
+    }
+  });
+
   test('POSIX: relative and empty entries, and the project, are skipped; a sibling is not the project', { skip: !POSIX }, () => {
     const parent = tempDir();
     const project = path.join(parent, 'app');
@@ -170,6 +248,9 @@ describe('the lookup of a program', () => {
     assert.throws(() => look(path.join(project, '..bin')), { code: 'ENOENT' }, 'a folder named ..bin is inside');
     fs.symlinkSync(path.join(project, 'tool'), path.join(tools, 'alias'));
     assert.throws(() => findProgram('alias', { env: { PATH: tools }, cwd: project }), { code: 'ENOENT' }, 'a link back into the project is the project');
+    fs.mkdirSync(path.join(project, 'bin'));
+    fs.symlinkSync(path.join(tools, 'tool'), path.join(project, 'bin', 'tool'));
+    assert.equal(look(`${path.join(project, 'bin')}:${tools}`), path.join(tools, 'tool'), 'nor does the project choose, by a link, which program a name starts');
     fs.chmodSync(path.join(tools, 'tool'), 0o644);
     assert.throws(() => look(tools), { code: 'ENOENT' }, 'not executable, so not what the system would start');
   });

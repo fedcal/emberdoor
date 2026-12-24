@@ -13,10 +13,16 @@ lockstep: one release number, one tag `vX.Y.Z`.
   running a command or a hook in a project prepared by someone else could change a file of yours
   outside it, or bring its text into the session. Foundry's writes to its state and to a project's
   settings now check each folder on the way, never follow a link at the file itself, and name the path
-  they refuse. The gates decide as before when a record is refused. If you linked `.foundry/` or a
+  they refuse. Facts, runbooks, artifacts and the index are read only when they really are in the project;
+  the settings are still read through a link, because the gates need them. If you linked `.foundry/` or a
   folder in it to a place outside the project, [replace the link with a real folder](https://fedcal.github.io/foundry/en/reference/cli/#links-in-a-project).
+- **A link inside `.foundry/` no longer leads a Foundry tool to the project's settings.** `blackboard_write`
+  could replace `.foundry/config.json` or `.claude/settings.json` without a question. Below `.foundry/` no
+  folder may be a link for writing now, not even one that stays in the project; `.foundry/` itself still may.
+- **`memory_write` no longer creates or deletes its lock folder outside the project** through a linked folder.
 - **Foundry no longer starts a `git`, `node` or `claude` that belongs to the project.** It looks them up
-  outside it. `foundry doctor` still says which `node` the hooks find, and names one that belongs to the
+  outside it, also when it runs from a subfolder. Your home folder does not count as a project here, even
+  under git. `foundry doctor` still says which `node` the hooks find, and names one that belongs to the
   project without starting it.
 - **Foundry's git calls no longer start programs that a project's own git configuration names.** Opening
   a session in a project received as an archive, or in a folder that holds its own git data, could start

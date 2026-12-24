@@ -102,8 +102,10 @@ On a project that already had `.foundry/`, the first word is `Repaired` instead 
 
 A project can arrive with symbolic links in it, so Foundry does not write through them.
 
-- A folder on the way to the file, such as `.foundry/` or `.foundry/memory/`, may be a link to
-  another place **inside** the project. One that leads outside is refused.
+- `.foundry/` itself, or a folder of the project outside it, may be a link to another place **inside**
+  the project. One that leads outside is refused.
+- A folder below `.foundry/`, such as `.foundry/memory/`, is refused whenever it is a link: one that
+  leads back into the project could turn a write to the blackboard into a change to the settings.
 - The file itself, such as `INDEX.md`, `config.json` or `.gitignore`, is refused whenever it is a
   link, wherever it leads.
 - A command names the path and exits `1`. A hook does not stop: the gates decide as before, and
@@ -111,11 +113,13 @@ A project can arrive with symbolic links in it, so Foundry does not write throug
 - When the session's own folder under `.foundry/scratch/` cannot be written, the read-before-write
   gate asks before every write to an existing file, and says why.
 
-Reading still works through a linked folder, so facts and settings you share are still used.
+Reading follows a link only inside the project. A fact, a runbook, an artifact or the index whose real
+place is outside is left out, as if it were not there. The settings are the exception: `config.json`,
+`overrides.json` and `approvals.json` are read through a link, because the gates need them.
 
 **If you linked `.foundry/` or a folder in it on purpose** (a memory shared between projects, or a
 git worktree that points at the main checkout), put a real folder in place of the link and copy the
-files into it. To share memory, commit `.foundry/memory/`: every clone and worktree then has it.
+files into it. Until then their facts and runbooks do not reach your sessions. To share memory, commit `.foundry/memory/`: every clone and worktree then has it.
 There is no setting that allows the link, because a project could carry that setting too.
 
 ## `foundry doctor`

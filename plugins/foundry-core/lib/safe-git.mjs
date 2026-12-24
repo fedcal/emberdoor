@@ -28,9 +28,9 @@ const OVERRIDES = [
 const ENVIRONMENT = { GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
 
 /** The output of one git command run in `cwd`. Throws when git is missing, fails or is too slow. */
-export function runGit(cwd, args, { avoid = cwd, timeoutMs = TIMEOUT_MS } = {}) {
+export function runGit(cwd, args, { timeoutMs = TIMEOUT_MS } = {}) {
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
-  return execFileSync(findProgram('git', { avoid }), ['--no-pager', ...OVERRIDES.flatMap((s) => ['-c', s]), ...args], {
+  return execFileSync(findProgram('git', { avoid: cwd }), ['--no-pager', ...OVERRIDES.flatMap((s) => ['-c', s]), ...args], {
     cwd, env: { ...inherited, ...ENVIRONMENT }, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true,
   });
 }

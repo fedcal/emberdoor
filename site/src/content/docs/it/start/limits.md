@@ -143,6 +143,11 @@ Ogni limite indica dove il comportamento è documentato.
   collegamento che un progetto [porta con sé](/foundry/it/reference/cli/#collegamenti-in-un-progetto).
   Un programma già in esecuzione con il tuo utente potrebbe ancora scambiare una cartella con un
   collegamento nell'istante tra il controllo e la scrittura.
+- **Un programma è del progetto in base alla cartella in cui si trova.** Foundry non avvia un `git` o un
+  `claude` preso dalla cartella corrente, o da una cartella superiore che contiene `.git` o `.foundry`. In
+  un progetto senza nessuna delle due, aperto da una sottocartella, una cartella accanto non viene
+  riconosciuta. La tua cartella home qui non conta mai come progetto, nemmeno sotto git, perché ciò che vi
+  è installato è tuo.
 - **Processi figli.** Un processo avviato da un comando può scrivere file che nessun hook vede. Per il gate `node build.js` è un solo comando, anche se lo script chiama `fs.rmSync` su un albero di directory.
 
 Gli hook sono una cintura di sicurezza, non una sandbox. Se ti serve isolamento, esegui Claude Code
