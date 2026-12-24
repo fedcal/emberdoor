@@ -31,9 +31,10 @@ test('every key the app uses exists', () => {
   const reasons = [...read('computer/workbench.mjs').matchAll(/notRun\('([a-z-]+)'\)|\? '([a-z-]+)' : '([a-z-]+)'\)|: '([a-z-]+)'[,}\s]/g)].flatMap((m) => m.slice(1).filter((r) => r && r !== 'not-run')).map((r) => `doctor.not-run.${r}`);
   const codes = [...['variable', 'item', 'entry'].map((code) => `invalid.${code}`), ...[...read('core/config.mjs').matchAll(/(?:code: |fail\([^,]+, )'([a-z-]+)'/g)].map((m) => `invalid.${m[1]}`)];
   const refusals = [...read('core/approvals.mjs').matchAll(/reason: '([a-z-]+)'|return '([a-z-]+)'|\? '([a-z-]+)' : null/g)].map((m) => `approvals.refused.${m[1] ?? m[2] ?? m[3]}`);
+  const where = ['terminal', 'powershell', 'claude', 'browser'].map((place) => `connect.where.${place}`);
   const limits = PLATFORM_LIMITS.flatMap(({ id }) => [`limit.${id}.needs`, `limit.${id}.without`]);
   assert.ok(fixed.length > 50 && codes.length > 8 && refusals.length > 5 && reasons.length > 5);
-  const used = new Set([...fixed, ...fields, ...places, ...reasons, ...codes, ...refusals, ...limits]);
+  const used = new Set([...fixed, ...fields, ...places, ...reasons, ...codes, ...where, ...refusals, ...limits]);
   assert.deepEqual([...used].filter((key) => !(key in en)), []);
 });
 

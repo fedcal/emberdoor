@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { claudeLink } from '../computer/claude-link.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
 import * as files from '../computer/files.mjs';
-import { readGuides } from '../core/guides.mjs';
+import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createProjectStore } from '../computer/project-store.mjs';
 import { run } from '../computer/run.mjs';
 import { createSettings } from '../computer/settings.mjs';
@@ -46,7 +46,7 @@ function createWindow() {
 
 /** The guides copied by scripts/bundle-guides.mjs, or the fixture. Null leaves the rest of the app working. */
 async function loadGuides() {
-  const read = async (name) => readGuides(JSON.parse(await readFile(path.join(SOURCE, 'data', name), 'utf8')));
+  const read = async (name) => guidesFor(readGuides(JSON.parse(await readFile(path.join(SOURCE, 'data', name), 'utf8'))), systemOf(process.platform));
   try {
     return await read('guides.json').catch((error) => { if (error.code === 'ENOENT') return read('guides.fixture.json'); throw error; });
   } catch (error) {

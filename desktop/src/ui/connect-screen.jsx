@@ -7,12 +7,24 @@ const TONE = { connected: 'success', 'not-connected': 'warning', unchecked: 'neu
 /** The guides carry both languages themselves. */
 const useSay = () => { const { state } = useInterface(); return (text) => text[state.settings.language]; };
 
+/** Commands to copy, with the place to type them said once for those that follow each other. */
+function Commands({ commands }) {
+  const { t } = useInterface();
+  const place = ({ where, os }) => `${t(`connect.where.${where}`)}${os === 'windows' ? ` ${t('connect.not-tried')}` : ''}`;
+  return commands.map((one, i) => (
+    <Stack key={one.run} space="close" data={{ command: one.where }}>
+      {(i === 0 || place(commands[i - 1]) !== place(one)) && <Words quiet>{place(one)}</Words>}
+      <Code framed>{one.run}</Code>
+    </Stack>
+  ));
+}
+
 /** A titled list of items: sentences, then the commands or names to copy, which are never translated. */
 function Part({ part, items, level }) {
   const { t } = useInterface();
   const say = useSay();
   if (items.length === 0) return null;
-  const content = ({ texts, code }) => <>{texts.map((text) => <Words key={text.en}>{say(text)}</Words>)}{code.map((line) => <Code key={line} framed>{line}</Code>)}</>;
+  const content = ({ texts, code, commands }) => <>{texts.map((text) => <Words key={text.en}>{say(text)}</Words>)}{code.map((line) => <Code key={line} framed>{line}</Code>)}<Commands commands={commands} /></>;
   return (
     <Stack space="tight" data={{ part }}>
       <Heading level={level}>{t(`connect.part.${part}`)}</Heading>
@@ -64,6 +76,7 @@ export function ConnectScreen() {
   const { t, state: { guides } } = useInterface();
   const say = useSay();
   if (!guides) return <Message tone="warning">{t('connect.unreadable')}</Message>;
+  if (guides.newer) return <Message tone="info">{t('connect.newer')}</Message>;
   const missing = ({ id, name, reason }) => ({ key: id, data: { unavailable: id }, content: <><Words strong>{say(name)}</Words><Words>{say(reason)}</Words></> });
   return (
     <>

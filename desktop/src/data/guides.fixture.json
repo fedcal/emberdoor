@@ -51,7 +51,24 @@
           "class": "read"
         }
       ]
-    }
+    },
+    "plugins": {
+      "intro": {
+        "en": "Example text: which plugins.",
+        "it": "Testo di esempio: quali plugin."
+      },
+      "see": {
+        "en": "Example text: how to see them.",
+        "it": "Testo di esempio: come vederli."
+      },
+      "check": "example list"
+    },
+    "glossary": [
+      {
+        "en": "Example text: a word.",
+        "it": "Testo di esempio: una parola."
+      }
+    ]
   },
   "existingProject": {
     "title": {
@@ -75,7 +92,10 @@
           "it": "Testo di esempio: passo 1."
         },
         "commands": [
-          "example --step 1"
+          {
+            "run": "example --step 1",
+            "where": "terminal"
+          }
         ],
         "sources": [
           "example-page"
@@ -87,7 +107,10 @@
           "it": "Testo di esempio: passo 2."
         },
         "commands": [
-          "example --step 2"
+          {
+            "run": "example --step 2",
+            "where": "terminal"
+          }
         ],
         "sources": [
           "example-page"
@@ -111,7 +134,10 @@
           "it": "Testo di esempio: passo 1."
         },
         "commands": [
-          "example --step 1"
+          {
+            "run": "example --step 1",
+            "where": "terminal"
+          }
         ],
         "sources": [
           "example-page"
@@ -178,20 +204,53 @@
       "steps": [
         {
           "text": {
-            "en": "Example text: step 1.",
-            "it": "Testo di esempio: passo 1."
+            "en": "Example text: step 1, on macOS and Linux.",
+            "it": "Testo di esempio: passo 1, su macOS e Linux."
           },
           "commands": [
-            "example --step 1"
+            {
+              "run": "export EXAMPLE=YOUR-VALUE",
+              "where": "terminal",
+              "os": "unix"
+            }
           ],
           "sources": [
             "example-page"
           ]
+        },
+        {
+          "text": {
+            "en": "Example text: step 1, on Windows.",
+            "it": "Testo di esempio: passo 1, su Windows."
+          },
+          "commands": [
+            {
+              "run": "$env:EXAMPLE = \"YOUR-VALUE\"",
+              "where": "powershell",
+              "os": "windows"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Example text: check here.",
+            "it": "Testo di esempio: controlla qui."
+          },
+          "check": true
         }
       ],
       "verify": {
         "commands": [
-          "example status"
+          {
+            "run": "example status \"$EXAMPLE\"",
+            "where": "terminal",
+            "os": "unix"
+          },
+          {
+            "run": "example status \"$env:EXAMPLE\"",
+            "where": "powershell",
+            "os": "windows"
+          }
         ],
         "expect": {
           "en": "Example text: what to expect.",
@@ -208,7 +267,10 @@
             "it": "Testo di esempio: passo 1."
           },
           "commands": [
-            "example --step 1"
+            {
+              "run": "example --step 1",
+              "where": "terminal"
+            }
           ],
           "sources": [
             "example-page"
@@ -253,6 +315,34 @@
           "en": "Example text: not verified.",
           "it": "Testo di esempio: non verificato."
         }
+      ],
+      "plugins": [
+        {
+          "name": "example-one",
+          "commands": [
+            {
+              "run": "/example install one",
+              "where": "claude"
+            },
+            {
+              "run": "/example reload",
+              "where": "claude"
+            }
+          ]
+        },
+        {
+          "name": "example-two",
+          "commands": [
+            {
+              "run": "/example install two",
+              "where": "claude"
+            },
+            {
+              "run": "/example reload",
+              "where": "claude"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -268,5 +358,8 @@
         "it": "Testo di esempio: perché non è disponibile."
       }
     }
+  ],
+  "placeholders": [
+    "YOUR-VALUE"
   ]
 }

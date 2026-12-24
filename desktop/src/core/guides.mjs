@@ -7,11 +7,20 @@
  *
  * Reading is strict: a missing language, a field this app does not show, an unknown source or an
  * address that is not https stops the build, so that nothing is left out of a guide in silence.
- * The window gets `sections`: lists of `{ texts, code }`, whose titles are `connect.part.<part>`.
+ * A file of another version is not an error: the answer is `{ newer: true }`, and the window asks the
+ * person to update the app.
+ *
+ * The window gets `sections`: lists of `{ texts, code, commands }`, whose titles are `connect.part.<part>`.
+ * A command is `{ run, where, os }`; `guidesFor` keeps those of one kind of system.
  */
 const LANGUAGES = ['en', 'it'];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const SCHEMA = 'integrations.v1';
+const OTHER_VERSION = /^integrations\.v\d+$/;
+const WHERE = ['terminal', 'powershell', 'claude', 'browser'];
+const SYSTEMS = ['unix', 'windows'];
 export const FIRST = 'foundry';
+export const systemOf = (platform) => (platform === 'win32' ? 'windows' : 'unix');
 
 function fields(value, at, names, optional = []) {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${at}: expected an object`);
@@ -32,22 +41,30 @@ function list(value, at, read) {
   return value.map((item, i) => read(item, `${at}[${i}]`));
 }
 
-const item = (texts, code = []) => ({ texts, code });
+function command(value, at) {
+  fields(value, at, ['run', 'where'], ['os']);
+  if (!WHERE.includes(value.where)) throw new Error(`${at}.where: unknown place ${value.where}`);
+  if ('os' in value && !SYSTEMS.includes(value.os)) throw new Error(`${at}.os: unknown system ${value.os}`);
+  return { run: plain(value.run, `${at}.run`), where: value.where, os: value.os ?? null };
+}
+const commands = (value, at) => list(value ?? [], `${at}.commands`, command);
+
+const item = (texts, { code = [], commands: runs = [] } = {}) => ({ texts, code, commands: runs });
 const sentence = (value, at) => item([words(value, at)]);
 
 /** One reader for each kind of item that has more than a sentence. */
 const READ = {
   step(value, at) {
     fields(value, at, ['text'], ['commands', 'sources']);
-    return item([words(value.text, `${at}.text`)], list(value.commands ?? [], `${at}.commands`, plain));
+    return item([words(value.text, `${at}.text`)], { commands: commands(value.commands, at) });
   },
   permission(value, at) {
-    fields(value, at, ['name', 'why']);
-    return item([words(value.why, `${at}.why`)], [plain(value.name, `${at}.name`)]);
+    fields(value, at, ['name', 'why'], ['sources']);
+    return item([words(value.why, `${at}.why`)], { code: [plain(value.name, `${at}.name`)] });
   },
   connection(value, at) {
-    fields(value, at, ['kind', 'text']);
-    return item([words(value.text, `${at}.text`)]);
+    fields(value, at, ['kind', 'text'], ['commands']);
+    return item([words(value.text, `${at}.text`)], { commands: commands(value.commands, at) });
   },
   paid(value, at) {
     fields(value, at, ['text', 'unprotected'], ['sources']);
@@ -61,22 +78,38 @@ const READ = {
 
 const section = (part, items) => ({ part, items });
 
-function readPlatform(raw, at) {
-  fields(raw, at, ['id', 'name', 'summary', 'assets', 'connects', 'can', 'cannot', 'prerequisites', 'permissions', 'steps', 'verify', 'disconnect', 'paid', 'errors', 'sources', 'unverified']);
+/** The step marked `check` is where the commands that check the connection are typed. */
+const stepWith = (checks) => (value, at) => {
+  if (!('check' in value)) return READ.step(value, at);
+  const { check, ...step } = value;
+  if (check !== true || 'commands' in step) throw new Error(`${at}.check: expected true, and no commands beside it`);
+  return { ...READ.step(step, at), commands: checks };
+};
+
+/** The plugins a platform needs, with the text all platforms share. A command that several need is shown once, last. */
+function pluginItems(raw, at, common) {
+  const all = list(raw, at, (value, here) => { fields(value, here, ['name', 'commands']); plain(value.name, `${here}.name`); return commands(value.commands, here); }).flat();
+  const once = all.filter((one, i) => all.findLastIndex((other) => other.run === one.run) === i);
+  return [item([common.intro], { commands: once }), item([common.see], { commands: [{ run: common.check, where: 'terminal', os: null }] })];
+}
+
+const readPlatform = (plugins) => (raw, at) => {
+  fields(raw, at, ['id', 'name', 'summary', 'assets', 'plugins', 'connects', 'can', 'cannot', 'prerequisites', 'permissions', 'steps', 'verify', 'disconnect', 'paid', 'errors', 'sources', 'unverified']);
   fields(raw.verify, `${at}.verify`, ['commands', 'expect'], ['sources']);
   if (!ID.test(raw.id) || raw.id === FIRST) throw new Error(`${at}: "${raw.id}" is not an identifier`);
   const name = plain(raw.name, `${at}.name`);
   const read = (part, how) => list(raw[part], `${at}.${part}`, how);
+  const checks = commands(raw.verify.commands, `${at}.verify`);
   return {
     id: raw.id, name: { en: name, it: name }, summary: words(raw.summary, `${at}.summary`), links: raw.sources,
     sections: [
       section('can', read('can', sentence)), section('missing', read('cannot', sentence)), section('connects', read('connects', READ.connection)),
-      section('prerequisites', read('prerequisites', sentence)), section('permissions', read('permissions', READ.permission)), section('steps', read('steps', READ.step)),
-      section('check', [item([words(raw.verify.expect, `${at}.verify.expect`)], list(raw.verify.commands, `${at}.verify.commands`, plain))]),
+      section('plugins', pluginItems(raw.plugins, `${at}.plugins`, plugins)), section('prerequisites', read('prerequisites', sentence)), section('permissions', read('permissions', READ.permission)), section('steps', read('steps', stepWith(checks))),
+      section('check', [item([words(raw.verify.expect, `${at}.verify.expect`)], { commands: checks })]),
       section('disconnect', read('disconnect', READ.step)), section('paid', read('paid', READ.paid)), section('problems', read('errors', READ.problem)), section('unverified', read('unverified', sentence)),
     ],
   };
-}
+};
 
 function readExistingProject(raw) {
   const at = 'existingProject';
@@ -93,13 +126,16 @@ function readExistingProject(raw) {
 }
 
 function readCommon(raw) {
-  fields(raw, 'common', ['costs', 'leaves', 'secrets', 'secretSources', 'gate']);
+  fields(raw, 'common', ['costs', 'leaves', 'secrets', 'secretSources', 'gate', 'plugins', 'glossary']);
+  fields(raw.plugins, 'common.plugins', ['intro', 'see', 'check']);
   fields(raw.gate, 'common.gate', ['intro', 'limits', 'examples']);
   return {
     costs: words(raw.costs, 'common.costs'),
+    plugins: { intro: words(raw.plugins.intro, 'common.plugins.intro'), see: words(raw.plugins.see, 'common.plugins.see'), check: plain(raw.plugins.check, 'common.plugins.check') },
     sections: [
       section('leaves', list(raw.leaves, 'common.leaves', sentence)), section('secrets', list(raw.secrets, 'common.secrets', sentence)),
       section('gate', [sentence(raw.gate.intro, 'common.gate.intro'), ...list(raw.gate.limits, 'common.gate.limits', sentence)]),
+      section('glossary', list(raw.glossary, 'common.glossary', sentence)),
     ],
   };
 }
@@ -114,20 +150,36 @@ function readSources(raw) {
 }
 
 export function readGuides(raw) {
-  fields(raw, 'guides', ['schema', 'languages', 'checkedOn', 'sources', 'common', 'existingProject', 'platforms', 'unavailable'], ['_README', 'fixture']);
-  if (raw.schema !== 'integrations.v1') throw new Error(`guides: ${raw.schema} is not integrations.v1`);
+  if (raw?.schema !== SCHEMA && OTHER_VERSION.test(raw?.schema)) return { newer: true, fixture: false, guides: [] };
+  if (raw?.schema !== SCHEMA) throw new Error(`guides: ${raw?.schema} is not ${SCHEMA}`);
+  fields(raw, 'guides', ['schema', 'languages', 'checkedOn', 'sources', 'common', 'existingProject', 'platforms', 'unavailable', 'placeholders'], ['_README', 'fixture']);
+  const { plugins, ...common } = readCommon(raw.common);
   const sources = readSources(raw.sources);
   const withLinks = (guide) => ({ ...guide, links: list(guide.links, `${guide.id}.sources`, (id, at) => {
     if (!sources.has(id)) throw new Error(`${at}: unknown source ${id}`);
     return sources.get(id);
   }) });
-  const guides = [readExistingProject(raw.existingProject), ...list(raw.platforms, 'platforms', readPlatform)].map(withLinks);
+  const guides = [readExistingProject(raw.existingProject), ...list(raw.platforms, 'platforms', readPlatform(plugins))].map(withLinks);
   if (new Set(guides.map((g) => g.id)).size !== guides.length) throw new Error('platforms: two have the same identifier');
   const unavailable = list(raw.unavailable, 'unavailable', (value, at) => {
     fields(value, at, ['id', 'name', 'reason']);
     return { id: plain(value.id, `${at}.id`), name: words(value.name, `${at}.name`), reason: words(value.reason, `${at}.reason`) };
   });
-  return { fixture: 'fixture' in raw, checkedOn: plain(raw.checkedOn, 'checkedOn'), common: readCommon(raw.common), guides, unavailable };
+  const placeholders = list(raw.placeholders, 'placeholders', plain);
+  return { newer: false, fixture: 'fixture' in raw, checkedOn: plain(raw.checkedOn, 'checkedOn'), common, guides, unavailable, placeholders };
+}
+
+/** Only what can be typed on one kind of system. A step whose commands are all for the other is left out. */
+export function guidesFor(read, system) {
+  const mine = ({ os }) => os === null || os === system;
+  const keep = (sections) => sections.map(({ part, items }) => section(part, items.filter((i) => i.commands.length === 0 || i.commands.some(mine)).map((i) => ({ ...i, commands: i.commands.filter(mine) }))));
+  const toReplace = (sections) => {
+    const typed = sections.flatMap(({ items }) => items.flatMap((i) => i.commands.map((c) => c.run)));
+    const code = read.placeholders.filter((word) => typed.some((run) => run.includes(word)));
+    return code.length === 0 ? sections : sections.flatMap((s) => (s.part === 'steps' ? [section('placeholders', [item([], { code })]), s] : [s]));
+  };
+  if (read.newer) return read;
+  return { ...read, guides: read.guides.map((guide) => ({ ...guide, sections: toReplace(keep(guide.sections)) })) };
 }
 
 /** The address of a link in the file, or null. The window gives an id, never an address. */

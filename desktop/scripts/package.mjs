@@ -12,6 +12,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readGuides } from '../src/core/guides.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
@@ -74,9 +75,10 @@ function askForLess(directory) {
   for (const key of NOT_NEEDED) execFileSync('/usr/bin/plutil', ['-remove', key, list]);
 }
 
-/** `--distribute` refuses to build with the example guides: they are for development. */
+/** `--distribute` refuses the example guides, and guides this app cannot show: both are for development. */
 async function build() {
-  if (process.argv.includes('--distribute') && !existsSync(path.join(APP, 'src', 'data', 'guides.json'))) throw new Error('the real integration guides are not here: only examples would be inside');
+  const guides = path.join(APP, 'src', 'data', 'guides.json');
+  if (process.argv.includes('--distribute') && (!existsSync(guides) || readGuides(JSON.parse(readFileSync(guides, 'utf8'))).newer)) throw new Error('the real integration guides are not here, or this app cannot show them');
   const [directory] = await packager({
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: process.platform, arch: process.arch, name: manifest.productName, executableName: manifest.productName,

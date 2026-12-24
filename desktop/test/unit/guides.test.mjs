@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { FIRST, linkOf, readGuides } from '../../src/core/guides.mjs';
+import { FIRST, guidesFor, linkOf, readGuides, systemOf } from '../../src/core/guides.mjs';
 import en from '../../src/locales/en.mjs';
 import { connectionOf } from '../../src/core/connection.mjs';
 
@@ -20,7 +20,7 @@ function checkGuides(guides) {
   }
   for (const guide of guides.guides.slice(1)) {
     const parts = guide.sections.map((s) => s.part);
-    for (const part of ['steps', 'permissions', 'check', 'disconnect', 'paid', 'missing']) assert.ok(parts.includes(part), `${guide.id}.${part}`);
+    for (const part of ['plugins', 'steps', 'permissions', 'check', 'disconnect', 'paid', 'missing']) assert.ok(parts.includes(part), `${guide.id}.${part}`);
   }
 }
 
@@ -32,7 +32,7 @@ test('the fixture has every part, and says that it is a fixture', () => {
 
 test('the shared file can be shown whole', { skip: existsSync(SHARED) ? false : 'plugins/foundry-core/data/integrations.json does not exist here' }, () => {
   const guides = readGuides(load(SHARED));
-  checkGuides(guides);
+  for (const system of ['unix', 'windows']) checkGuides(guidesFor(guides, system));
   assert.equal(guides.fixture, false);
 });
 
@@ -43,7 +43,33 @@ test('a missing language, a field the app would not show or an unknown source st
   assert.throws(broken((p) => { p.sources = ['nowhere']; }), /unknown source nowhere/);
   assert.throws(broken((p, raw) => { raw.platforms.push(p); }), /same identifier/);
   assert.throws(broken((p) => { p.id = FIRST; }), /not an identifier/);
-  assert.throws(broken((_, raw) => { raw.schema = 'integrations.v2'; }), /not integrations\.v1/);
+  assert.throws(broken((_, raw) => { raw.schema = 'something.v1'; }), /not integrations\.v1/);
+  assert.throws(broken((p) => { p.steps[0].commands = ['example']; }), /commands\[0\]: expected an object/);
+  assert.throws(broken((p) => { p.steps[0].commands[0].where = 'mars'; }), /unknown place mars/);
+  assert.throws(broken((p) => { p.steps[0].commands[0].os = 'beos'; }), /unknown system beos/);
+  assert.throws(broken((p) => { p.steps[2].check = false; }), /expected true/);
+});
+
+test('a file of another version is not an error: the window asks for an update of the app', () => {
+  const read = guidesFor(readGuides({ schema: 'integrations.v2', anything: 1 }), 'unix');
+  assert.deepEqual([read.newer, linkOf(read, 'example-page')], [true, null]);
+  assert.ok('connect.newer' in en);
+});
+
+test('a person sees the commands of their own system, and no step that is only for the other', () => {
+  const typed = (system) => {
+    const { sections } = guidesFor(readGuides(fixture()), system).guides[1];
+    const of = (part) => sections.find((s) => s.part === part).items;
+    return { steps: of('steps').map((i) => i.commands.map((c) => c.run)), check: of('check')[0].commands.map((c) => c.run), replace: of('placeholders')[0].code };
+  };
+  assert.deepEqual(typed('unix'), { steps: [['export EXAMPLE=YOUR-VALUE'], ['example status "$EXAMPLE"']], check: ['example status "$EXAMPLE"'], replace: ['YOUR-VALUE'] });
+  assert.deepEqual(typed('windows'), { steps: [['$env:EXAMPLE = "YOUR-VALUE"'], ['example status "$env:EXAMPLE"']], check: ['example status "$env:EXAMPLE"'], replace: ['YOUR-VALUE'] });
+  assert.deepEqual(['win32', 'darwin', 'linux'].map(systemOf), ['windows', 'unix', 'unix']);
+});
+
+test('a command that two plugins share is shown once, after both', () => {
+  const plugins = readGuides(fixture()).guides[1].sections.find((s) => s.part === 'plugins');
+  assert.deepEqual(plugins.items.map((i) => i.commands.map((c) => c.run)), [['/example install one', '/example install two', '/example reload'], ['example list']]);
 });
 
 test('only https addresses are links, and only those in the file open', () => {

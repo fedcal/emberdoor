@@ -8,13 +8,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { emptyConfig } from '../../src/core/config.mjs';
-import { readGuides } from '../../src/core/guides.mjs';
+import { guidesFor, readGuides } from '../../src/core/guides.mjs';
 import { PLATFORM_LIMITS } from '../../src/core/platform-limits.mjs';
 import { createSession, VIEWS } from '../../src/core/session.mjs';
 import { PLATFORM_PARTS } from '../../src/ui/platform.mjs';
 
 const at = (name) => fileURLToPath(new URL(name, import.meta.url));
-const guides = readGuides(JSON.parse(await readFile(at('../../src/data/guides.fixture.json'), 'utf8')));
+const guides = guidesFor(readGuides(JSON.parse(await readFile(at('../../src/data/guides.fixture.json'), 'utf8'))), 'windows');
 let directory;
 let drawing;
 

@@ -13,10 +13,10 @@ const COPY = fileURLToPath(new URL('../src/data/guides.json', import.meta.url));
 
 if (existsSync(SOURCE)) {
   const text = readFileSync(SOURCE, 'utf8');
-  const { guides, fixture } = readGuides(JSON.parse(text));
+  const { guides, fixture, newer } = readGuides(JSON.parse(text));
   if (fixture) throw new Error('the source of the guides is a fixture');
   writeFileSync(COPY, text);
-  console.log(`guides: ${guides.length}, from the shared file`);
+  console.log(newer ? 'guides: the shared file has a version this app does not know, and the window will say so' : `guides: ${guides.length}, from the shared file`);
 } else {
   rmSync(COPY, { force: true });
   console.log('guides: a fixture. plugins/foundry-core/data/integrations.json does not exist here');
