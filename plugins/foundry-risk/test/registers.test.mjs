@@ -37,3 +37,54 @@ test('a closed risk says why, and its review day no longer counts', () => {
 });
 
 test('no register -> 2', () => assert.equal(project({}).check('enterprise-risks').code, 2));
+
+const [mapped] = description('obligation-controls').example;
+const map = (over, on) => project({ rows: { 'obligation-controls': [{ ...mapped, ...over }] }, files: { 'support/complaints-2026.csv': 'x' } }).check('obligation-controls', on);
+
+test('criterion 3: an obligation that maps to no control -> 1, and the obligation is named', () => {
+  const r = map({ controls: undefined, evidence: undefined });
+  assert.deepEqual([r.code, r.findings.map((f) => [f.id, f.rule])], [1, [['obl-1', 'no-control']]]);
+  assert.deepEqual(rules(map({ controls: [], evidence: undefined })), ['no-control']);
+  assert.equal(map({}).code, 0);
+});
+
+test('missing evidence is a finding, never a pass', () => {
+  assert.deepEqual(rules(map({ evidence: undefined })), ['nothing-shows-it']);
+  assert.deepEqual(rules(map({ evidence: 'support/gone.csv' })), ['evidence-missing']);
+  assert.equal(project({}).check('obligation-controls').code, 2);
+});
+
+test('whether a rule applies is answered by a person, with a reason when it does not', () => {
+  assert.deepEqual(rules(map({ applies: 'not-determined', decidedBy: undefined })), ['applies-not-determined']);
+  assert.deepEqual(rules(map({ decidedBy: 'compliance-engine' })), ['not-a-person']);
+  assert.deepEqual(rules(map({ applies: 'no', controls: undefined, evidence: undefined })), ['does-not-apply-without-reason']);
+});
+
+test('an undated source is a finding, and so is a passed day to read it again', () => {
+  assert.deepEqual(rules(map({ source: { title: 'Contract', url: 'https://example.com/c' } })), ['source-undated']);
+  assert.deepEqual(rules(map({ reviewBy: '2026-12-23' })), ['read-the-source-again']);
+  assert.match(map({}).notices.join(' '), /Not legal advice/);
+});
+
+const [activity] = description('critical-activities').example;
+const continuity = (over, config = { risk: { exerciseIntervalDays: 49 } }, on) => project({ rows: { 'critical-activities': [{ ...activity, ...over }] }, files: { 'continuity/exercise-2026-11-05.md': 'x' }, config }).check('critical-activities', on);
+
+test('criterion 5: a critical activity with no recovery objective -> 1', () => {
+  const r = continuity({ backWithinHours: undefined });
+  assert.deepEqual([r.code, r.findings.map((f) => [f.id, f.field])], [1, [['act-orders', 'backWithinHours']]]);
+});
+
+test('the interval is chosen by the user: without it -> 2; on its last day -> 0; a day later -> 1', () => {
+  const r = continuity({}, {});
+  assert.equal(r.code, 2);
+  assert.match(r.unmeasured.join(' '), /risk\.exerciseIntervalDays/);
+  assert.equal(continuity({}).code, 0);
+  assert.deepEqual(rules(continuity({}, undefined, '2026-12-25')), ['exercise-too-old']);
+});
+
+test('no exercise, no record of one, or one slower than the objective are findings', () => {
+  assert.deepEqual(rules(continuity({ lastExercise: undefined, hoursTaken: undefined, evidence: undefined })), ['never-exercised']);
+  assert.deepEqual(rules(continuity({ evidence: undefined })), ['exercise-without-record']);
+  assert.deepEqual(rules(continuity({ hoursTaken: 9 })), ['slower-than-the-objective']);
+  assert.deepEqual(rules(continuity({ dependsOn: undefined })), ['missing-field']);
+});

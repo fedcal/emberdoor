@@ -1,0 +1,61 @@
+---
+name: plan-continuity
+description: Record what a business cannot stop doing, how fast each activity must come back, what it depends on, what people do meanwhile, and when somebody last tried a real recovery. Use when someone asks "what happens if the supplier, the server or the only person who knows goes away", for a continuity plan a customer asked for, or when a recovery exercise is old. Not for service targets of software (foundry-quality define-slo), an incident that is happening now, or backup configuration.
+allowed-tools: Read Grep Glob Bash Write Edit
+disallowed-tools: mcp__*
+argument-hint: "[activity]"
+user-invocable: true
+model: sonnet
+effort: medium
+metadata:
+  foundry.vertical: risk
+  foundry.io: "the owner's answers + exercise records -> .foundry/registers/critical-activities.json, checked"
+license: Apache-2.0
+---
+
+# Plan for the day something stops
+
+## Fill it
+
+1. Run `foundry register show critical-activities` to read the fields and the rules.
+2. Ask what the business cannot do without for a day, for a week, for a month. Those are the rows. If the
+   person names none, stop: there is nothing to plan yet. Do not make up a list.
+3. For each one, ask:
+   - By what hour must it work again before real harm starts? Who says so? That is `backWithinHours` and
+     `objectiveSetBy`. A number from a template is worse than an empty cell.
+   - What does it need? Go through people, suppliers, systems, places and money. A person who is the only
+     one who knows how is a dependency.
+   - What do people do meanwhile? "Wait" is an honest answer; write it.
+4. `lastExercise` is a day when somebody brought the activity back for real, or tried. A backup that ran is not
+   an exercise; restoring from it is. Record how long it took and the file that says so. If nobody ever tried,
+   leave it empty and let the check say it.
+
+## Choose how often to exercise
+
+The check needs `risk.exerciseIntervalDays` in `.foundry/config.json`. There is no default. Ask the person
+for a number and who decided it, and write it:
+
+```json
+{ "risk": { "exerciseIntervalDays": 180 } }
+```
+
+180 is only an example of the shape, not advice.
+
+## Check
+
+```bash
+foundry register check critical-activities
+```
+
+| Result | Do this |
+|---|---|
+| 0 | Give each activity, its objective and the day of its last exercise. |
+| 1 | `never-exercised` and `exercise-too-old`: propose the smallest exercise that would prove something, with an owner and a day. `slower-than-the-objective`: the plan does not hold today; say it first. |
+| 2 | Say what is missing, usually the interval. The plan was not checked. |
+
+Close with the boundary sentence.
+
+## What this does not do
+
+- It runs no exercise and touches no system.
+- It does not say that you would recover in time. Only an exercise shows that.
