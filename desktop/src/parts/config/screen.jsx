@@ -68,7 +68,7 @@ function Form({ form, gone }) {
           {gone && <Message tone="warning">{t('delivery.gone')}</Message>}
           {state === 'absent' && !gone && !other && <Message tone="info">{t('form.absent')}</Message>}
           {other && !gone && <Message tone="warning">{t(state === 'absent' ? 'form.absent.second' : 'delivery.second', { folder, other })}</Message>}
-          {changed ? <Changed /> : errors.length > 0 && <ErrorSummary errors={errors} shows={targetIn(draft)} />}
+          {changed ? <Changed /> : errors.length > 0 && <ErrorSummary errors={errors} left={form.errorsMore} shows={targetIn(draft)} />}
           <Comments {...form} />
         </Stack>
         <Stack id="config" role="form" labelledBy="title">

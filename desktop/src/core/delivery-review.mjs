@@ -1,7 +1,7 @@
 /**
  * What would be written from a form, and the difference a person sees first.
  *
- *   reviewOf(text, draft)   { errors } when something is wrong, or
+ *   reviewOf(text, draft)   { errors, errorsMore } when something is wrong, with how many more there are, or
  *                           { errors: [], next, places, review }; `next` is the whole new text, `review` null when nothing changes,
  *                           and `places` the names of what changes, as `environments.live.url`
  *
@@ -155,8 +155,9 @@ function newFile(draft) {
 export function reviewOf(text, draft) {
   const { state, file, read } = readForm(text);
   if (state !== 'found' && state !== 'absent') throw new Error('This file is not open: nothing can be written over it.');
-  const errors = [...checkForm(draft, file, { writing: true }), ...(read ? hiddenSecrets(read, text) : [])];
-  if (errors.length > 0) return { errors };
+  const hidden = read ? hiddenSecrets(read, text) : { errors: [], more: 0 };
+  const errors = [...checkForm(draft, file, { writing: true }), ...hidden.errors];
+  if (errors.length > 0) return { errors, errorsMore: hidden.more };
   if (state === 'absent') {
     const { next, places } = newFile(draft);
     return { errors, next, places, review: { creates: true, ...changesIn('', next), lost: [] } };

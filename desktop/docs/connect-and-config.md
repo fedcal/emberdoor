@@ -39,6 +39,7 @@ There is one configuration: the project's own file, the one the command line rea
 | `problem` | with `unreadable`: `{ code, line, field }`; `code` is `syntax`, `twice`, `shape`, `schema`, `text`, `size`, `link`, `many`; the text is `form.problem.<code>`. `many` has `count` and `most` too |
 | `draft` | what the fields show. Every value is a text; `valueAt(draft, name)` (`src/core/at.mjs`) reads one by its dotted name. `null` when there is no form |
 | `errors` | `[{ field, code, line }]`, also just after opening: what is missing or wrong in the file. The text is `invalid.<code>`. `field` can be a whole list (`at-least-one`, `many`), and with `hidden-secret` a place that no field shows, or an empty text |
+| `errorsMore` | how many `hidden-secret` there are besides the first fifty, which are in `errors`. Add it wherever `errors` are counted |
 | `kept`, `keptMore` | the first fifty names of what the file has and the form does not show, and how many come after them. It stays as it is |
 | `comments` | how many comments the file has. They stay, but the command line does not read a file with comments |
 | `strict` | false when the command line could not read the form of the file (comments, or a comma after a last value) |

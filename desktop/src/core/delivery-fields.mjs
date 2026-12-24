@@ -11,7 +11,8 @@
  *
  * How to draw a kind: `choice` one of a few, `yes-no` yes, no or not said, and every other one a line of text.
  */
-import { isSecretAddress, looksLikeSecret, looksLikeToken, namesAUser, shownAddress } from './secrets.mjs';
+import { hidesSomething } from './plain.mjs';
+import { isSecretAddress, looksLikeSecret, looksLikeToken, namesAUser, saysSecret, shownAddress } from './secrets.mjs';
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const INSIDE = /^(?![\\/])(?![A-Za-z]:)(?!.*(^|[\\/])\.\.([\\/]|$))[^\u0000-\u001f\u007f]{1,300}$/;
@@ -28,9 +29,10 @@ export const KINDS = Object.freeze({
   repository: { form: /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}(\/[A-Za-z0-9_.-]{1,100}){1,5}$/, code: 'repository' },
   branch: { form: /^[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}$/, code: 'branch' },
   project: { form: /^[A-Za-z0-9][A-Za-z0-9_./-]{0,99}$/, code: 'project' },
-  text: { most: 60 },
-  channel: { most: 100 },
-  environment: { most: 255 },
+  /** Free texts, where a person can write `password: …`: what says that a credential follows is taken for one. */
+  text: { most: 60, isSecret: saysSecret },
+  channel: { most: 100, isSecret: saysSecret },
+  environment: { most: 255, isSecret: saysSecret },
   path: { form: INSIDE, code: 'path' },
   artifact: { form: /^[a-z0-9][a-z0-9.-]*(:[0-9]{1,5})?(\/[a-z0-9][a-z0-9._-]*)+$/, code: 'artifact', most: 300 },
   /** The id that a platform gives to an account is long and mixed, as a token is: only the known shapes are refused. */
@@ -83,7 +85,6 @@ export const listOf =(id) => FORM.find((group) => group.id === id && group.list)
 /** An item that is not in the file yet. `from` is the place in the file of one that is. */
 export const emptyItem = (id) => ({ ...Object.fromEntries(listOf(id).fields.map((one) => [one.id, ''])), from: null });
 
-const UNSEEN = /[\p{C}\p{Zl}\p{Zp}]/u;
 const MOST = 500;
 
 function addressCode(text) {
@@ -107,7 +108,7 @@ export function problemOf({ kind, required, choices }, text, typed = true) {
   if (value === '') return required ? 'required' : null;
   if (isSecretIn(kind, value)) return 'secret';
   const { form, code, most = MOST, typed: stricter, from, to } = KINDS[kind];
-  if (UNSEEN.test(value)) return 'characters';
+  if (hidesSomething(value)) return 'characters';
   if (value.length > most) return 'long';
   if (kind === 'choice' || kind === 'yes-no') return (choices ?? ['yes', 'no']).includes(value) ? null : 'choice';
   if (form && !form.test(value)) return code;

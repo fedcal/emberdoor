@@ -23,7 +23,8 @@ The form of the answer is the documented one, under ["JSON output"](https://code
 | there is a problem | `errors` is not empty | its text stays out: it can name folders |
 
 An installation has one object for each place it was made for. The page shows one line for each plugin: the installation for this folder,
-or one that is on, or one for every folder. An entry in another form is counted on the page.
+or one that is on, or one for every folder. An entry in another form is counted on the page, and so is one whose name or marketplace has
+a space or more than 100 letters. A name that is like ours in small letters and without `-` and `_`, but is not one of ours, has a warning.
 
 **On or off is read in one place**, `src/core/plugin-state.mjs`, for this page, Home, Connections and the checks. When `enabled` is
 missing, or is no yes or no, the state is "not known": no page shows the plugin as on, the checks do not start its program, and no command
@@ -63,7 +64,8 @@ The page says "not known" and why. It never shows an empty list instead.
 | Another form: no array, or no entry with the documented fields | checked field by field | `odd` | update Claude Code or this app |
 | Another project is opened, or the window closes, meanwhile | the open project says so | none: the program is stopped, the answer dropped | the page asks again for the new project |
 
-Asking twice changes nothing.
+Asking twice changes nothing. More than five times in a minute is refused, with `error.too-often`. A `claude` inside the open project is not
+started, unless the project is the home folder or above it.
 
 ## Never seen for real
 

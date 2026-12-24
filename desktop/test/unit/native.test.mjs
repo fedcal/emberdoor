@@ -40,7 +40,7 @@ const ANSWERS = {
  
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
-  'config.review': { outcome: 'wrong', errors: [{ field: 'environments.0.id', code: 'required' }, { field: 'components', code: 'at-least-one' }, { field: 'tenant', code: 'slug' }, { field: 'tracker.site', code: 'site' }, { field: '', code: 'hidden-secret', line: 7 }] },
+  'config.review': { outcome: 'wrong', errors: [{ field: 'environments.0.id', code: 'required' }, { field: 'components', code: 'at-least-one' }, { field: 'tenant', code: 'slug' }, { field: 'tracker.site', code: 'site' }, { field: '', code: 'hidden-secret', line: 7 }], errorsMore: 12 },
 };
 const ask = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : ANSWERS[command] });
 
@@ -84,7 +84,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   for (const page of ['approvals', 'cycle', 'project'].flatMap((view) => [full[view], italian[view]])) assert.doesNotMatch(page, /PAY-|1\.8\.0|Dario Conti/, 'nothing invented under a project');
   assert.match(full.cycle, /sviluppo[\s\S]*collaudo[\s\S]*produzione/i);
   assert.match(full.approvals, /I do not know whether a decision waits for you/);
-  assert.match(italian.config, /id="config-errors"/);
+  assert.match(italian.config, /id="config-errors"[\s\S]*Da correggere: 14[\s\S]*e altri 12/, 'the two that still stand, and those that the window was not given');
   assert.match(italian.approvals, /Approvazioni/);
 });
 

@@ -2,7 +2,7 @@
  * Opens the delivery file as a form, and says what is wrong with what a person typed. What would be written is in
  * delivery-review.mjs.
  *
- *   openForm(text)   { state, problem, draft, errors, kept, keptMore, comments, strict }; `text` is null when there is no file
+ *   openForm(text)   { state, problem, draft, errors, errorsMore, kept, keptMore, comments, strict }; `text` is null when there is no file
  *   checkForm(...)   the errors of a draft, `[{ field, code }]`
  *
  * Every value of a draft is a text. An item of a list has `from`, its place in the file, or null when it is new. A
@@ -15,8 +15,9 @@ import { JsonProblem, linesOf, readText, valueOf } from './json-text.mjs';
 import { plain } from './plain.mjs';
 import { COVER, looksLikeToken, withoutTokens } from './secrets.mjs';
 
-/** Names of what the form does not show that the page is given. The others are counted. */
+/** Names of what the form does not show, and credentials in it, that the page is given. The others are counted. */
 const MOST_KEPT = 50;
+const MOST_HIDDEN = 50;
 export const FORMATS = Object.freeze({ file: 'tenant.v1', environments: 'environment.v1' });
 /** A name from the file, as it may be shown. */
 export const covered = (text) => plain(withoutTokens(String(text), COVER));
@@ -121,25 +122,39 @@ export function hiddenIn(file) {
   })];
 }
 
-/** Credentials where no field shows them: in a value, in a key, in a comment. They are not the form's to take out. */
+/** Every field by its general place, as `environments.*.url`, and how many parts the longest one has. */
+const FIELDS = new Set(FORM.flatMap(({ id, list, fields }) => fields.map((field) => (list ? `${id}.*.${field.id}` : field.id))));
+const DEEPEST = Math.max(...[...FIELDS].map((place) => place.split('.').length));
+const isField = (way) => way.length <= DEEPEST && FIELDS.has(way.map(({ key, isItem }) => (isItem ? '*' : key)).join('.'));
+
+/**
+ * Credentials where no field shows them, `{ errors, more }`: in a value, in a key, in a comment. They are not the form's to
+ * take out. A place has a name only when it is given: a file can have thousands of them, each under many long names.
+ */
 export function hiddenSecrets({ root, comments }, text) {
-  const fields = new Set(FORM.flatMap(({ id, list, fields: all }) => all.map((field) => (list ? `${id}.*.${field.id}` : field.id))));
-  const found = [];
+  const errors = [];
+  let more = 0;
   const lineOf = linesOf(text);
-  const walk = (node, general, name) => {
-    if (node.type === 'value') { if (!fields.has(general) && looksLikeToken(node.value)) found.push({ field: name, code: 'hidden-secret', line: lineOf(node.start) }); return; }
+  const add = (way, line) => {
+    if (errors.length < MOST_HIDDEN) errors.push({ field: plain(way.map(({ key }) => covered(key)).filter(Boolean).join('.')), code: 'hidden-secret', line: line() });
+    else more += 1;
+  };
+  const walk = (node, way) => {
+    if (node.type === 'value') { if (looksLikeToken(node.value) && !isField(way)) add(way, () => lineOf(node.start)); return; }
+    const isItem = node.type === 'array';
     for (const { key, node: inner, start } of node.members) {
-      const isItem = node.type === 'array';
-      if (!isItem && looksLikeToken(key)) found.push({ field: [name, covered(key)].filter(Boolean).join('.'), code: 'hidden-secret', line: lineOf(start) });
-      walk(inner, [general, isItem ? '*' : key].filter(Boolean).join('.'), [name, covered(key)].filter((part) => part !== '').join('.'));
+      const next = [...way, { key, isItem }];
+      if (!isItem && looksLikeToken(key)) add(next, () => lineOf(start));
+      walk(inner, next);
     }
   };
-  walk(root, '', '');
-  return [...found, ...comments.filter((comment) => looksLikeToken(comment.text)).map(({ line }) => ({ field: '', code: 'hidden-secret', line }))];
+  walk(root, []);
+  comments.filter((comment) => looksLikeToken(comment.text)).forEach(({ line }) => add([], () => line));
+  return { errors, more };
 }
 
 /** What a page knows of a file that has no form. */
-export const closedForm = (state, problem = null) => ({ state, problem, draft: null, errors: [], kept: [], keptMore: 0, comments: 0, strict: true });
+export const closedForm = (state, problem = null) => ({ state, problem, draft: null, errors: [], errorsMore: 0, kept: [], keptMore: 0, comments: 0, strict: true });
 
 /** The line of a dotted place, or of the last part of it that is there. */
 function lineAt(text, root, field) {
@@ -175,8 +190,9 @@ export function openForm(text) {
   if (problem) return closedForm(state, problem);
   const draft = draftOf(file);
   const { first, more } = firstOf(hiddenIn(file), MOST_KEPT);
+  const hidden = hiddenSecrets(read, text);
   return {
-    state, problem: null, draft, errors: [...checkForm(draft, file), ...hiddenSecrets(read, text)],
+    state, problem: null, draft, errors: [...checkForm(draft, file), ...hidden.errors], errorsMore: hidden.more,
     kept: first.map(({ name }) => name), keptMore: more, comments: read.comments.length, strict: read.strict,
   };
 }
