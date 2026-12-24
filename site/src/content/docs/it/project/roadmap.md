@@ -50,8 +50,8 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.18 Revision 2k milestone: adapting to a platform update (M139)</span> | 0 | 10 | 0% | 0 / 10 |
 | <span lang="en">5.19 Revision 2l milestone: proof that a passing run means something (M140)</span> | 0 | 5 | 0% | 0 / 5 |
 | <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 0 | 50 | 0% | 0 / 50 |
-| <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span> | 0 | 78 | 0% | 0 / 78 |
-| <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)</span> | 0 | 35 | 0% | 0 / 35 |
+| <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span> | 0 | 76 | 0% | 0 / 76 |
+| <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)</span> | 0 | 37 | 0% | 0 / 37 |
 | <span lang="en">5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)</span> | 0 | 5 | 0% | 0 / 5 |
 | **Tutta la sezione 5** | **87** | **985** | **9%** | **81 / 928** |
 
@@ -343,7 +343,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span>
 
-13 milestone; 0 caselle su 78 spuntate.
+13 milestone; 0 caselle su 76 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -358,12 +358,12 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m160"></a>**M160** | <span lang="en">The same rules for .NET</span> | non iniziata, 0 di 1 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D123, D132)</span> | [M156](#m156) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M160+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m160--the-same-rules-for-net--target-unassigned-d123-d132) |
 | <a id="m161"></a>**M161** | <span lang="en">The same rules on GitLab and Azure DevOps</span> | non iniziata, 0 di 3 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D123, D132)</span> | [M156](#m156), [M157](#m157) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M161+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m161--the-same-rules-on-gitlab-and-azure-devops--target-unassigned-d123-d132) |
 | <a id="m162"></a>**M162** | <span lang="en">What the desktop application reads from the cycle</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">unassigned (D123, D132)</span> | [M153](#m153), [M154](#m154) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M162+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m162--what-the-desktop-application-reads-from-the-cycle--target-unassigned-d123-d132) |
-| <a id="m163"></a>**M163** | <span lang="en">The closing trial, by script</span> | non iniziata, 0 di 7 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D131, D132)</span> | [M152](#m152), [M153](#m153), [M154](#m154), [M155](#m155), [M156](#m156), [M157](#m157), [M158](#m158), [M159](#m159), [M162](#m162), [M165](#m165), [M166](#m166), [M167](#m167), [M168](#m168), [M169](#m169) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M163+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m163--the-closing-trial-by-script--target-unassigned-d131-d132) |
+| <a id="m163"></a>**M163** | <span lang="en">The closing trial, by script</span> | non iniziata, 0 di 5 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D131, D132)</span> | [M152](#m152), [M153](#m153), [M154](#m154), [M155](#m155), [M156](#m156), [M157](#m157), [M158](#m158), [M159](#m159), [M162](#m162) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M163+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m163--the-closing-trial-by-script--target-unassigned-d131-d132) |
 | <a id="m164"></a>**M164** | <span lang="en">The closing trial, with real accounts</span> | non iniziata, 0 di 7 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D132)</span> | [M163](#m163) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M164+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m164--the-closing-trial-with-real-accounts--target-unassigned-d132) |
 
 ### <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)</span>
 
-7 milestone; 0 caselle su 35 spuntate.
+7 milestone; 0 caselle su 37 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -372,7 +372,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m167"></a>**M167** | <span lang="en">Connect a platform from the application</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D128, D129)</span> | [M165](#m165), [M166](#m166) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M167+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m167--connect-a-platform-from-the-application--target-unassigned-d128-d129) |
 | <a id="m168"></a>**M168** | <span lang="en">Set up a project by filling in a form</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D125, D128)</span> | [M165](#m165), [M152](#m152) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
 | <a id="m169"></a>**M169** | <span lang="en">See the cycle, and reach the page where an approval counts</span> | non iniziata, 0 di 5 | lavoro in corso | <span lang="en">unassigned (D126, D128)</span> | [M168](#m168), [M153](#m153), [M162](#m162) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M169+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m169--see-the-cycle-and-reach-the-page-where-an-approval-counts--target-unassigned-d126-d128) |
-| <a id="m170"></a>**M170** | <span lang="en">A download that opens without a warning, and stays up to date</span> | non iniziata, 0 di 6 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D128)</span> | [M165](#m165), [M163](#m163), [M164](#m164) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M170+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m170--a-download-that-opens-without-a-warning-and-stays-up-to-date--target-unassigned-d128) |
+| <a id="m170"></a>**M170** | <span lang="en">A download that opens without a warning, and stays up to date</span> | non iniziata, 0 di 8 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D128)</span> | [M165](#m165) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M170+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m170--a-download-that-opens-without-a-warning-and-stays-up-to-date--target-unassigned-d128) |
 | <a id="m171"></a>**M171** | <span lang="en">See which agents are working</span> | non iniziata, 0 di 2 | più avanti, con un proprio gate o trigger | <span lang="en">unassigned (D128)</span> | [M165](#m165), [M66](#m66) | [Ricerca issue](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M171+%C2%B7%22) · [Sezione](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m171--see-which-agents-are-working--target-unassigned-d128) |
 
 ### <span lang="en">5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)</span>

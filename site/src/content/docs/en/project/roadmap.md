@@ -50,8 +50,8 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.18 Revision 2k milestone: adapting to a platform update (M139) | 0 | 10 | 0% | 0 / 10 |
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
 | 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 0 | 50 | 0% | 0 / 50 |
-| 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 78 | 0% | 0 / 78 |
-| 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171) | 0 | 35 | 0% | 0 / 35 |
+| 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 76 | 0% | 0 / 76 |
+| 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171) | 0 | 37 | 0% | 0 / 37 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
 | **All of section 5** | **87** | **985** | **9%** | **81 / 928** |
 
@@ -343,7 +343,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)
 
-13 milestones; 0 of 78 milestone boxes ticked.
+13 milestones; 0 of 76 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -358,12 +358,12 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m160"></a>**M160** | The same rules for .NET | not started, 0 of 1 | later, ordered by its own gate or trigger | unassigned (D123, D132) | [M156](#m156) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M160+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m160--the-same-rules-for-net--target-unassigned-d123-d132) |
 | <a id="m161"></a>**M161** | The same rules on GitLab and Azure DevOps | not started, 0 of 3 | later, ordered by its own gate or trigger | unassigned (D123, D132) | [M156](#m156), [M157](#m157) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M161+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m161--the-same-rules-on-gitlab-and-azure-devops--target-unassigned-d123-d132) |
 | <a id="m162"></a>**M162** | What the desktop application reads from the cycle | not started, 0 of 3 | current work | unassigned (D123, D132) | [M153](#m153), [M154](#m154) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M162+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m162--what-the-desktop-application-reads-from-the-cycle--target-unassigned-d123-d132) |
-| <a id="m163"></a>**M163** | The closing trial, by script | not started, 0 of 7 | later, ordered by its own gate or trigger | unassigned (D131, D132) | [M152](#m152), [M153](#m153), [M154](#m154), [M155](#m155), [M156](#m156), [M157](#m157), [M158](#m158), [M159](#m159), [M162](#m162), [M165](#m165), [M166](#m166), [M167](#m167), [M168](#m168), [M169](#m169) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M163+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m163--the-closing-trial-by-script--target-unassigned-d131-d132) |
+| <a id="m163"></a>**M163** | The closing trial, by script | not started, 0 of 5 | later, ordered by its own gate or trigger | unassigned (D131, D132) | [M152](#m152), [M153](#m153), [M154](#m154), [M155](#m155), [M156](#m156), [M157](#m157), [M158](#m158), [M159](#m159), [M162](#m162) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M163+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m163--the-closing-trial-by-script--target-unassigned-d131-d132) |
 | <a id="m164"></a>**M164** | The closing trial, with real accounts | not started, 0 of 7 | later, ordered by its own gate or trigger | unassigned (D132) | [M163](#m163) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M164+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m164--the-closing-trial-with-real-accounts--target-unassigned-d132) |
 
 ### 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171)
 
-7 milestones; 0 of 35 milestone boxes ticked.
+7 milestones; 0 of 37 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -372,7 +372,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m167"></a>**M167** | Connect a platform from the application | not started, 0 of 4 | current work | unassigned (D128, D129) | [M165](#m165), [M166](#m166) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M167+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m167--connect-a-platform-from-the-application--target-unassigned-d128-d129) |
 | <a id="m168"></a>**M168** | Set up a project by filling in a form | not started, 0 of 5 | current work | unassigned (D125, D128) | [M165](#m165), [M152](#m152) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M168+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m168--set-up-a-project-by-filling-in-a-form--target-unassigned-d125-d128) |
 | <a id="m169"></a>**M169** | See the cycle, and reach the page where an approval counts | not started, 0 of 5 | current work | unassigned (D126, D128) | [M168](#m168), [M153](#m153), [M162](#m162) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M169+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m169--see-the-cycle-and-reach-the-page-where-an-approval-counts--target-unassigned-d126-d128) |
-| <a id="m170"></a>**M170** | A download that opens without a warning, and stays up to date | not started, 0 of 6 | later, ordered by its own gate or trigger | unassigned (D128) | [M165](#m165), [M163](#m163), [M164](#m164) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M170+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m170--a-download-that-opens-without-a-warning-and-stays-up-to-date--target-unassigned-d128) |
+| <a id="m170"></a>**M170** | A download that opens without a warning, and stays up to date | not started, 0 of 8 | later, ordered by its own gate or trigger | unassigned (D128) | [M165](#m165) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M170+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m170--a-download-that-opens-without-a-warning-and-stays-up-to-date--target-unassigned-d128) |
 | <a id="m171"></a>**M171** | See which agents are working | not started, 0 of 2 | later, ordered by its own gate or trigger | unassigned (D128) | [M165](#m165), [M66](#m66) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M171+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m171--see-which-agents-are-working--target-unassigned-d128) |
 
 ### 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)
