@@ -58,6 +58,7 @@
 const WORD_END = '(?=[ \\t\\n;|&<>)]|$)';
 const DELIMITER = new RegExp(`^<<(-?)[ \\t]*(?:'([A-Za-z0-9_]+)'|"([A-Za-z0-9_]+)"|\\\\([A-Za-z0-9_]+)|([A-Za-z0-9_]+))${WORD_END}`);
 const OPERATOR_LOOKAHEAD = 128;
+const FUNCTION = /^[A-Za-z_][\w-]*$/;
 const FD_DUPLICATE = new RegExp(`^(?:\\d+-?|-)${WORD_END}`);
 /** Bash splits words on space, tab and newline. Any other space or control character is refused. */
 const ODD_SPACE = /[\s\u0000-\u001f\u007f\u0085\u200b-\u200f\u2028\u2029\ufeff]/;
@@ -66,6 +67,9 @@ const ODD_SPACE = /[\s\u0000-\u001f\u007f\u0085\u200b-\u200f\u2028\u2029\ufeff]/
  * zsh's `$#NAME`, `$+NAME`, `$^NAME`, `$=NAME`, `$~NAME`. Sticky: matched at an index.
  */
 const SIMPLE_EXPANSION = /\$(?:[#+^=~]{0,2}[A-Za-z_]\w*|\{[A-Za-z_]\w*\}|[?!#$@*0-9-])/y;
+
+/** `${x:-a.b}`, `${f%.md}`, `${n:0:9}`, `${list[@]}`: not `${x:=…}`, which gives a value, nor `${!x}`. */
+const WIDE_EXPANSION = /\$\{#?(?:[A-Za-z_]\w*|\d)(?:\[(?:\d+|[@*])\])?(?::?[-+?%#/,^][\w./:*%#@,+ -]*|:[\d: -]+)?\}/y;
 
 /** What a heredoc may be attached to. '' is a bare redirection (`> file <<EOF`). */
 const CONSUMERS = new Set(['cat', 'tee', '']);
@@ -95,7 +99,7 @@ const COMPLETED = /[*?[{~]/;
 
 const JOINED = 'a line that a backslash joins to the next one';
 
-const newCommand = () => ({ words: [], toFile: false, targets: [], heredocs: [] });
+const newCommand = () => ({ words: [], toFile: false, targets: [], given: [], read: [], heredocs: [] });
 
 /**
  * One pass over the command: its simple commands (at every nesting level) and its heredocs.
@@ -104,8 +108,14 @@ const newCommand = () => ({ words: [], toFile: false, targets: [], heredocs: [] 
  * For lib/stored-text.mjs a command also says what separates it from its neighbours (`before`,
  * `after`), its nesting `depth` and its `&&` `list`, and a word says where it is `quotedAt`,
  * which plain expansions it holds (`refs`) and whether the shell completes it (`glob`).
+ * `given` are the texts of `<<<`, `read` the files after `<`. `inside` numbers the `$( … )` a command stands in, and `subs` of a word
+ * holds the numbers of the ones it takes its text from.
+ *
+ * `wide`: also a `${…}` whose text holds no quote, `$`, brace or backslash, a bracket in a word, `[[`,
+ * `<( … )`, `name() {` (a command whose words are the name and `()`) and `NAME=( … )` (a command marked `values`).
+ * Only for lib/switchboard-reads.mjs, whose question is what a command names, not where a body ends.
  */
-export function scan(cmd) {
+export function scan(cmd, { wide = false } = {}) {
   const commands = [];
   const heredocs = [];
   const stack = []; // "'", '"', or { kind: '$(' | '(', command, word, awaiting }
@@ -121,11 +131,13 @@ export function scan(cmd) {
   const joinsLines = (at) => cmd[at] === '\\' && cmd[at + 1] === '\n';
 
   const startWord = (plain) => {
-    if (!word) word = { text: '', plain: true, quotedAt: Infinity, refs: [], glob: false };
+    if (!word) word = { text: '', plain: true, quotedAt: Infinity, refs: [], subs: [], glob: false };
     if (!plain) { word.plain = false; word.quotedAt = Math.min(word.quotedAt, word.text.length); }
   };
   const endWord = () => {
     if (!word) return;
+    if (awaiting === 'given') command.given.push(word);
+    if (awaiting === 'in') command.read.push(word);
     if (awaiting === 'out' && !NOT_A_FILE.test(word.text)) { command.toFile = true; command.targets.push(word); }
     if (!awaiting) command.words.push(word);
     awaiting = null;
@@ -135,7 +147,7 @@ export function scan(cmd) {
     endWord();
     awaiting = null;
     const empty = !(command.words.length || command.toFile || command.heredocs.length);
-    if (!empty) commands.push(Object.assign(command, { before, after, list, depth: stack.length }));
+    if (!empty) commands.push(Object.assign(command, { before, after, list, depth: stack.length, inside: stack.findLast((f) => f.kind && f.kind !== '(')?.id ?? 0, values: stack[stack.length - 1]?.kind === 'list' }));
     if (!empty || after !== '\n') before = after;
     if (after !== '&&' && !(empty && after === '\n')) list += 1;
     command = newCommand();
@@ -143,14 +155,16 @@ export function scan(cmd) {
   // A file descriptor glued to an operator (`2>`, `3<<EOF`) is not a word of the command.
   const beforeOperator = () => { if (word && /^\d+$/.test(word.text) && word.plain) word = null; else endWord(); };
   const open = (kind) => {
-    stack.push({ kind, command, word, awaiting });
+    stack.push({ kind, command, word, awaiting, before, id: substitutions });
     command = newCommand(); word = null; awaiting = null;
+    if (kind !== '(') before = '';
   };
   const close = () => {
     endCommand(')');
     const frame = stack.pop();
     ({ command, word, awaiting } = frame);
-    if (frame.kind === '$(') { startWord(false); word.text += '$()'; }
+    if (frame.kind === '$(' || frame.kind === '<(') { startWord(false); word.text += '$()'; word.path = frame.kind === '<('; word.subs.push(frame.id); before = frame.before; }
+    if (frame.kind === 'list') { word.subs.push(frame.id); before = frame.before; }
   };
   /**
    * A `$` outside single quotes, at `at`. Returns how many characters it consumed (0 after a
@@ -160,11 +174,12 @@ export function scan(cmd) {
   const expansion = (at, quoted) => {
     if (cmd[at + 1] === '(') {
       if (cmd[at + 2] === '(') { fail('arithmetic'); return 0; }
-      startWord(false); open('$('); substitutions += 1;
+      startWord(false); substitutions += 1; open('$(');
       return 2;
     }
     SIMPLE_EXPANSION.lastIndex = at;
-    const m = SIMPLE_EXPANSION.exec(cmd);
+    WIDE_EXPANSION.lastIndex = at;
+    const m = SIMPLE_EXPANSION.exec(cmd) ?? (wide ? WIDE_EXPANSION.exec(cmd) : null);
     if (m) {
       if (cmd[at + m[0].length] === '[') { fail('a subscript'); return 0; }
       startWord(false); word.refs.push({ at: word.text.length, raw: m[0] }); word.text += m[0];
@@ -224,12 +239,12 @@ export function scan(cmd) {
       fail('a backtick substitution');
     } else if (ch === '$') {
       i += expansion(i, false);
-    } else if (ch === '[' && word) {
+    } else if (ch === '[' && word && !wide) {
       fail('a bracket inside a word');
     } else if (ch === '#' && !word) {
       fail('a comment');
     } else if (ch === '<') {
-      if (cmd.startsWith('<<<', i)) { beforeOperator(); awaiting = 'in'; i += 3; }
+      if (cmd.startsWith('<<<', i)) { beforeOperator(); awaiting = 'given'; i += 3; }
       else if (cmd[i + 1] === '<') {
         const m = DELIMITER.exec(cmd.slice(i, i + OPERATOR_LOOKAHEAD));
         // A match that runs to the end of the window may be the start of a longer word.
@@ -240,7 +255,8 @@ export function scan(cmd) {
         heredocs.push(heredoc);
         pending.push({ heredoc, depth: stack.length });
         i += m[0].length;
-      } else if (cmd[i + 1] === '(') fail('a process substitution');
+      } else if (cmd[i + 1] === '(' && wide) { startWord(false); substitutions += 1; open('<('); i += 2; }
+      else if (cmd[i + 1] === '(') fail('a process substitution');
       else if (cmd[i + 1] === '&') { beforeOperator(); i += 2; i += (FD_DUPLICATE.exec(cmd.slice(i, i + 16)) || [''])[0].length; }
       else if (cmd[i + 1] === '>') { beforeOperator(); awaiting = 'out'; i += 2; }
       else { beforeOperator(); awaiting = 'in'; i += 1; }
@@ -268,6 +284,9 @@ export function scan(cmd) {
       endCommand(cmd[i + 1] === '&' ? '&&' : '&'); i += cmd[i + 1] === '&' ? 2 : 1;
     } else if (ch === '(') {
       if (cmd[i + 1] === '(') fail('arithmetic');
+      else if (wide && word?.plain && !command.words.length && !awaiting && FUNCTION.test(word.text) && /^\(\)[ \t\n]*\{[ \t\n]/.test(cmd.slice(i, i + OPERATOR_LOOKAHEAD))) {
+        endWord(); startWord(true); word.text = '()'; endCommand('\n'); i += 2;
+      } else if (wide && word?.plain && !awaiting && /^[A-Za-z_]\w*\+?=$/.test(word.text)) { substitutions += 1; open('list'); i += 1; }
       else if (word || command.words.length || awaiting) fail('a function definition or a parenthesis the gate does not parse');
       else { open('('); i += 1; }
     } else if (ch === ')') {

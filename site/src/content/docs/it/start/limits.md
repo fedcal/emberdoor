@@ -118,8 +118,9 @@ Ogni limite indica dove il comportamento è documentato.
 - **La regola sulle impostazioni di Foundry è una protezione, non un muro.** Un comando di shell che nomina
   `.foundry/config.json`, `overrides.json` o `approvals.json` passa solo quando il gate può provare che si
   limita a leggerli, quindi rifiuta anche alcuni comandi innocui. Non vede uno script che li scrive senza
-  nominarli nella riga di comando, un nome composto da più pezzi, né un comando git che riscrive l'intero
-  progetto. Attraverso un link simbolico con un altro nome rifiuta i modi consueti di scrivere e non vede
+  nominarli nella riga di comando, né un comando git che riscrive l'intero progetto. **Non vede nemmeno un
+  nome di file che il comando compone da più pezzi**, tranne quando i pezzi sono valori semplici dati
+  nello stesso comando. Attraverso un link simbolico con un altro nome rifiuta i modi consueti di scrivere e non vede
   quelli più rari; un hard link vale come il file stesso. Vedi [foundry-config-write](/foundry/it/reference/gates/foundry-config-write/).
 - **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con `Bash|Monitor` e `PowerShell`, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/foundry/it/reference/hooks/).
 - **Code Mode.** Con il Code Mode sperimentale di Claude Code, Claude scrive del JavaScript che chiama gli strumenti. La sua documentazione dice che gli hook girano per ognuna di quelle chiamate, quindi i gate le leggono; Foundry non lo ha provato, e nessun gate legge il JavaScript stesso. Vedi [Hook](/foundry/it/reference/hooks/).
@@ -147,7 +148,8 @@ Ogni limite indica dove il comportamento è documentato.
 - **git obbedisce alla configurazione dentro il progetto.** Un progetto ricevuto come archivio può
   portare un `.git/config` che nomina dei programmi, e git li avvia con comandi comuni come `git status`.
   Le chiamate a git di Foundry non ne avviano nessuno: per questo l'avvio della sessione non conta i
-  file modificati. Un comando git lanciato da te o dal modello non è protetto.
+  file modificati. Un comando git lanciato da te o dal modello non è protetto: **i gate non
+  vedono un programma nominato nelle impostazioni di git**, né che quel comando lo avvia.
 - **I collegamenti sono controllati appena prima di scrivere.** Foundry non scrive attraverso un
   collegamento che un progetto [porta con sé](/foundry/it/reference/cli/#collegamenti-in-un-progetto).
   Un programma già in esecuzione con il tuo utente potrebbe ancora scambiare una cartella con un

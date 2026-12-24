@@ -16,6 +16,7 @@
 import { scan } from './heredoc-data.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { shellReadings } from './shell-comments.mjs';
+import { notShell } from './switchboard-carry.mjs';
 
 /* ------------------------------------------------------------------ options that only read */
 
@@ -90,6 +91,9 @@ function commandOnlyPrints(command, others) {
   return others;
 }
 
+/** One command, as scan() gives it: a program of the lists above, with options that start and write nothing. */
+export const readsByOptions = (words) => (words[0]?.text === 'git' || Object.hasOwn(PROGRAMS, words[0]?.text ?? '')) && commandOnlyPrints({ words }, false);
+
 /**
  * Does every command of the call only search or print, with options known to do no more?
  * `others`: what to answer for a program that is not in the lists (PowerShell has lists of its own).
@@ -158,19 +162,29 @@ export function optionCommands(command) {
 /** Honest calls stay far below: past it the text is made to cost time, and the gate says so by failing. */
 const MOST_TEXT = 40;
 
+function withoutOtherPrograms(text) {
+  if (!text.includes('<<')) return text;
+  const { ok, commands } = scan(text, { wide: true });
+  return !ok ? text : notShell(commands).sort((a, b) => b.bodyStart - a.bodyStart).reduce((all, h) => all.slice(0, h.bodyStart) + all.slice(h.bodyEnd), text);
+}
+
 /**
  * Every text the rules read for one call: `command` under each reading, then the commands inside each, inner
  * ones and those of options, to any depth.
  * `quotedOnly`: without the inner commands that a reader of the whole call finds by itself.
  */
 export function everyCommand(command, { pwsh = false, quotedOnly = false } = {}) {
-  const all = new Set(shellReadings(command, { pwsh }));
+  const typed = shellReadings(command, { pwsh });
+  const all = new Set(typed);
+  // The text of a program or a page stays in what the rules read as typed, and has no commands inside it.
+  const shell = new Map(pwsh ? [] : typed.map((text) => [text, withoutOtherPrograms(text)]));
   let budget = MOST_TEXT * command.length + 100_000;
   for (const text of all) {
     budget -= text.length;
     if (budget < 0) throw new Error('commands nested too deep to read');
-    const inner = pwsh ? [] : nestedCommands(text).filter((n) => !quotedOnly || n.quoted || n.around).map((n) => n.text);
-    for (const found of [...inner, ...optionCommands(text)]) all.add(found);
+    const read = shell.get(text) ?? text;
+    const inner = pwsh ? [] : nestedCommands(read).filter((n) => !quotedOnly || n.quoted || n.around).map((n) => n.text);
+    for (const found of [...inner, ...optionCommands(read)]) all.add(found);
   }
   return [...all];
 }
