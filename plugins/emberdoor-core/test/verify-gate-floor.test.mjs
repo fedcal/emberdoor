@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { refusedPhrase } from '../lib/verify-phrase.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 import { project, tempDir, user, call, edit, sh, failed, writeTranscript, receiptOf, cleanUp, HOOKS, NODE_PROJECT } from './gate-harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -221,11 +222,11 @@ describe('the completion gate of 0.3.5 and this one, on the same stops', () => {
   test('the same in a project whose state folder has the old name', async () => {
     const make = () => {
       const root = tempDir();
-      for (const dir of ['.git', '.foundry/scratch', '.foundry/metrics']) fs.mkdirSync(path.join(root, dir), { recursive: true });
+      for (const dir of ['.git', `${STATE_DIRS[0]}/scratch`, `${STATE_DIRS[0]}/metrics`]) fs.mkdirSync(path.join(root, dir), { recursive: true });
       fs.writeFileSync(path.join(root, 'package.json'), NODE_PROJECT['package.json']);
       return root;
     };
-    const note = (root) => edit(path.join(root, '.foundry', 'scratch', 'x.mjs'));
+    const note = (root) => edit(path.join(root, STATE_DIRS[0], 'scratch', 'x.mjs'));
     const rows = [{ message: 'No errors, all tests pass.', make, turn: 'nothing' }, { message: 'Ready to merge.', make, turn: 'an edit', calls: [code()] }];
     for (const { message, turn, ...where } of rows) {
       const { before: was, now } = await both(message, where);

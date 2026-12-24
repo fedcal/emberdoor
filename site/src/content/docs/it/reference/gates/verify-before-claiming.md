@@ -1,12 +1,12 @@
 ---
 title: verify-before-claiming
-description: "Rifiuta un turno che dice una frase di un breve elenco in inglese, come \"all tests pass\", quando nessun comando di test, build o lint che conosce vi è terminato senza errori."
+description: "Rifiuta un turno con certe frasi inglesi, come \"all tests pass\", se nessun comando di test, build o lint che conosce vi è finito senza errori."
 sidebar:
   order: 19
 last_reviewed: "2026-12-24"
 ---
 
-Rifiuta un turno che dice una frase di un breve elenco in inglese, come "all tests pass", quando nessun comando di test, build o lint che conosce vi è terminato senza errori. Ciò che legge di ogni altro turno va in una ricevuta.
+Rifiuta un turno con certe frasi inglesi, come "all tests pass", se nessun comando di test, build o lint che conosce vi è finito senza errori. Ciò che legge di ogni altro turno va in una ricevuta.
 
 ## In breve
 
