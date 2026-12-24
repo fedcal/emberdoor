@@ -23,7 +23,7 @@ const readmes = await renderAll(REPO);
 
 describe('committed READMEs', () => {
   test('every marketplace plugin has a committed README identical to the generator output', () => {
-    assert.equal(readmes.size, 13);
+    assert.equal(readmes.size, 14);
     for (const [plugin, text] of readmes) {
       const file = path.join(REPO, 'plugins', plugin, 'README.md');
       assert.ok(fs.existsSync(file), `${plugin} has no README.md`);
@@ -41,7 +41,7 @@ describe('content', () => {
   test('version, install lines and site link match the plugin manifest', () => {
     for (const [plugin, text] of readmes) {
       const m = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', plugin, '.claude-plugin', 'plugin.json'), 'utf8'));
-      assert.match(text, new RegExp(`Version ${m.version.replace(/\./g, '\\.')} `));
+      assert.ok(text.includes(`Version ${m.version} `), `${plugin}: version line`);
       assert.match(text, new RegExp(`/plugin install ${plugin}@foundry`));
       assert.equal(/\/plugin enable /.test(text), m.defaultEnabled !== true, `${plugin}: enable line must appear exactly when defaultEnabled is not true`);
       assert.ok(text.includes(`/en/plugins/${plugin.replace('foundry-', '')}/`), `${plugin}: no link to its site page`);

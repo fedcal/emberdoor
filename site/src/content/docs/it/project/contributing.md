@@ -14,6 +14,8 @@ I contributi sono benvenuti. Due documenti li governano:
 - [`CONTRIBUTING.md`](https://github.com/fedcal/foundry/blob/main/CONTRIBUTING.md) — il processo:
   branch, commit, pull request, revisione.
 
+Chi ha contribuito, e come viene riconosciuto un contributo, è in [Collaboratori](/foundry/it/project/contributors/).
+
 ## I tre controlli in locale
 
 Eseguili tutti e tre prima di aprire una pull request. Sono gli stessi controlli che esegue la CI. La CI esegue i test unitari su ogni linea LTS di Node supportata (elencate in `scripts/data/node-lts.json`) su Linux, macOS e Windows. La linea più vecchia è il minimo, quindi usa la 22 o successiva.
@@ -34,6 +36,18 @@ cd site && npm ci && npm run build                  # il sito di documentazione
 
 Solo il terzo richiede `npm`. I primi due usano la libreria standard di Node.js, perché Foundry
 stesso ha zero dipendenze a runtime e la sua toolchain si tiene alla stessa regola.
+
+## Che cosa fa GitHub con la tua pull request
+
+- Se non sei maintainer del repository, i workflow sulla tua pull request non partono finché un
+  maintainer non li approva. Prima di allora non vedrai esiti dei controlli.
+- `main` accetta modifiche solo tramite una pull request con i controlli verdi, compresi i test
+  unitari su ogni sistema operativo e linea di Node. Un job macOS può finire come `cancelled` quando
+  GitHub non ha un runner libero. Lo riesegue un maintainer: non serve un nuovo push.
+- In un workflow possono girare solo le action di proprietà di GitHub, ciascuna fissata all'intero
+  SHA del commit, con la versione in un commento a fine riga. Una action di terze parti viene rifiutata.
+- GitHub cancella il branch di questo repository quando la pull request viene unita. Un branch nel
+  tuo fork lo cancelli tu.
 
 ## L'asticella di qualità
 

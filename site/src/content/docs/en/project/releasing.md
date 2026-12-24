@@ -12,15 +12,15 @@ step exists. For what a user does with a release, see [Update Foundry](/foundry/
 
 ## What "published" means here
 
-`fedcal/foundry` is itself the marketplace: `.claude-plugin/marketplace.json` lists thirteen plugins
+`fedcal/foundry` is itself the marketplace: `.claude-plugin/marketplace.json` lists fourteen plugins
 under `plugins/`, all at one version. Users read `marketplace.json` from the default branch, so
 **pushing it to `main` publishes it**; there is no separate upload. Two further things make a
 release usable and checkable, and both are now automated:
 
 - A user's `claude plugin update` installs a new copy only when `version` in `plugin.json` changed,
-  so every release bumps all thirteen.
+  so every release bumps all fourteen.
 - A dependency range such as `foundry-core ^0.3.0` resolves against git tags named
-  `<plugin-name>--v<version>` on this repository, so every release also carries thirteen of those.
+  `<plugin-name>--v<version>` on this repository, so every release also carries fourteen of those.
 
 Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
 [plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies), retrieved 2026-12-07.
@@ -30,7 +30,7 @@ Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
 Numbering rolls over after patch 10: `0.2.9`, `0.2.10`, `0.3.0`, `0.3.1` … `0.3.10`, `0.4.0` …, so
 a minor holds at most eleven releases and there is no `0.2.11`. A version number does not mark a
 roadmap phase; phases are named in the roadmap. Because a caret on `0.x` pins the minor, **every
-release that starts a new minor rewrites all twelve `foundry-core` ranges in the same commit** (`^0.3.0`
+release that starts a new minor rewrites all thirteen `foundry-core` ranges in the same commit** (`^0.3.0`
 now, `^0.4.0` at the next minor), and users update the kernel and the verticals together
 (`ADR-0007`, `docs/adr/`). Work out the number from this rule before the bump commit.
 
@@ -43,7 +43,7 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    `node scripts/release-tags.mjs --check`. The last one fails, naming the file, when a
    `plugin.json`, the marketplace version, an entry name or the changelog heading disagree. It runs
    in the `Validate` workflow on every pull request, so a half-bumped release cannot reach `main`.
-3. **Merge to `main`** by fast-forward or merge commit (never a squash: the tag must sit on the
+3. **Merge the pull request** with a merge commit (never a squash: the tag must sit on the
    commit CI built), and wait for `Validate` to pass on `main`.
 4. **Tag** that commit, annotated, and push the tag:
 
@@ -58,7 +58,7 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    | Job | What it does | Fails when |
    |---|---|---|
    | `verify` | Runs `release-tags.mjs --check --tag vX.Y.Z` on the tagged commit. | The tag is lightweight, malformed or off `main`; the manifests, marketplace and changelog disagree; no `Validate` run succeeded on that commit. |
-   | `plugin-tags` | Creates and pushes the thirteen `<plugin>--vX.Y.Z` annotated tags on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
+   | `plugin-tags` | Creates and pushes the fourteen `<plugin>--vX.Y.Z` annotated tags on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
    | `release` | Creates the GitHub release if it does not exist, with notes cut from `[X.Y.Z]` only. | That section is empty. |
    | `smoke-install` | In an empty configuration directory: adds `fedcal/foundry#vX.Y.Z`, installs `foundry-core` and `foundry-dev`, and checks that `claude plugin list --json` reports X.Y.Z for both. | An install fails or reports another version. |
 
@@ -76,7 +76,7 @@ node scripts/release-tags.mjs --create --push      # create and push; skips same
 ```
 
 It uses plain `git`, so it needs no `claude` binary. `claude plugin tag --push` from each plugin
-directory creates the same tags; use the script because it does all thirteen and refuses to move one.
+directory creates the same tags; use the script because it does all fourteen and refuses to move one.
 
 The job table above mirrors the four jobs in `.github/workflows/release.yml` (`verify`, `plugin-tags`, `release`, `smoke-install`). The step-by-step procedure is the `publish-release` runbook: read it with the `runbook_get` tool of the `foundry` MCP server, name `publish-release`.
 
@@ -96,12 +96,18 @@ trail. Withdraw a bad release by publishing the next patch, and say in its chang
 version is withdrawn and why. Users who already updated receive the patch the way they received the
 release.
 
-## Tag protection
+## What GitHub enforces
 
-The repository has two branch rulesets (`main-integrity`, `main-required-checks`) and **no tag
-ruleset** as of 2026-12-07. A ruleset that blocks updates and deletions of `v*` and `*--v*` tags
-would turn the "tags never move" rule from a convention into an enforced one. It is a maintainer
-decision and has not been made.
+Since 2026-12-24 the repository has these protections. A release has to pass through them.
+
+- A change reaches `main` only through a pull request with green checks, the unit test matrix
+  included. The repository admin role can bypass this rule on a pull request only, and `main` cannot
+  be force-pushed or deleted by anyone.
+- Tags matching `v*`, `*--v*` and `desktop-v*` cannot be moved or deleted, with no bypass. A tag on
+  the wrong commit stays: publish the next patch.
+- Only actions owned by GitHub may run, each pinned by full commit SHA.
+- Workflows from any outside contributor wait for a maintainer to approve them.
+- GitHub deletes a branch when its pull request is merged.
 
 ## Anthropic's directory
 

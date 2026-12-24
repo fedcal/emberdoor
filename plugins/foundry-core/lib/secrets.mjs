@@ -31,12 +31,52 @@ export const DOCUMENTED_EXAMPLES = Object.freeze([
   'AKIAI44QH8DHBEXAMPLE',                      // AWS documentation example access key id
 ]);
 
+const isTokenChar = (c) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 45 || c === 95;
+const isWordChar = (c) => isTokenChar(c) && c !== 45;
+const runEnd = (text, i) => { let k = i; while (k < text.length && isTokenChar(text.charCodeAt(k))) k += 1; return k; };
+
+/**
+ * `[start, end)` of every JWT-shaped token (`eyJ` and three dot-separated runs of 10 or more), by
+ * hand: the `jwt` pattern above is quadratic on a long run of `eyJ…-` (M100 re-review N3). Every
+ * `eyJ` in one run shares its end, so a failed run is skipped whole. With `wordBounded` the token
+ * must start and end at a word boundary, which is exactly what the pattern asks.
+ */
+export function jwtSpans(text, { wordBounded = false } = {}) {
+  const spans = [];
+  let from = 0;
+  for (let p = text.indexOf('eyJ'); p !== -1; p = text.indexOf('eyJ', from)) {
+    if (wordBounded && p > 0 && isWordChar(text.charCodeAt(p - 1))) { from = p + 3; continue; }
+    const e1 = runEnd(text, p + 3);
+    from = e1;
+    if (e1 - p < 13 || text[e1] !== '.') continue;
+    const e2 = runEnd(text, e1 + 1);
+    if (e2 - e1 - 1 < 10 || text[e2] !== '.') continue;
+    let e3 = runEnd(text, e2 + 1);
+    // `\b` after the last run: back to a letter, digit or underscore, or to a `-` with one after it.
+    if (wordBounded) while (e3 > e2 && !(isWordChar(text.charCodeAt(e3 - 1)) || isWordChar(text.charCodeAt(e3)))) e3 -= 1;
+    if (e3 - e2 - 1 < 10) continue;
+    spans.push([p, e3]);
+    from = e3;
+  }
+  return spans;
+}
+
+/** Every match of one detector of SECRETS, as strings; linear for `jwt` too. */
+export function secretMatches(detector, content) {
+  const text = String(content);
+  if (detector.id === 'jwt') return jwtSpans(text, { wordBounded: true }).map(([a, b]) => text.slice(a, b));
+  return [...text.matchAll(new RegExp(detector.re.source, `${detector.re.flags.replace('g', '')}g`))].map((m) => m[0]);
+}
+
 export const REDACTED = '[REDACTED]';
 
 // `scheme://userinfo@` for any scheme. The userinfo runs to the last `@` before the host's path,
 // query or fragment, so a password containing a literal `@` is covered too, as are
 // `redis://:password@host` and token-only forms such as `https://TOKEN@host`.
-const URL_USERINFO = /\b([A-Za-z][A-Za-z0-9+.-]*:\/\/)[^\s/?#]*@(?=[^\s@/?#]*(?:[/?#\s]|$))/g;
+// The scheme is at most 32 characters, so each start scans a bounded prefix: the old unbounded
+// `[A-Za-z0-9+.-]*` let every `.` in `a.a.a…` start a scan to the end of the run (quadratic; M100
+// review F2). No leading boundary: a scheme glued to a longer run is still found.
+const URL_USERINFO = /([A-Za-z][A-Za-z0-9+.-]{0,31}:\/\/)[^\s/?#]*@(?=[^\s@/?#]*(?:[/?#\s]|$))/g;
 
 /**
  * Replace the userinfo of every URL in `text` with REDACTED, keeping the scheme and host so the
