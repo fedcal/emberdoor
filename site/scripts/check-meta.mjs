@@ -25,7 +25,9 @@ const walk = (d, out = []) => {
   }
   return out;
 };
-const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'");
+const REFERENCES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&#x27;': "'" };
+// One pass: "&amp;lt;" is the text "&lt;", not "<".
+const unescape = (s) => s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g, (ref) => REFERENCES[ref]);
 
 const seen = { title: new Map(), description: new Map() };
 const problems = [];

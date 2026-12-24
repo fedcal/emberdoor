@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reviewDate } from './lib/gen-util.mjs';
+import { cell } from './lib/table-cell.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const check = process.argv.includes('--check');
@@ -21,8 +22,8 @@ lines.forEach((line, i) => {
   const m = line.match(/\b(err|warn)\(([^,]+),\s*(['`])(.*)/);
   if (!m) return;
   const end = m[4].lastIndexOf(m[3]);
-  const msg = (end === -1 ? m[4] : m[4].slice(0, end)).replace(/\\`/g, '`').replace(/\|/g, '\\|');
-  checks.push({ line: i + 1, level: m[1] === 'err' ? 'error' : 'warning', msg: msg.length > 150 ? `${msg.slice(0, 147)}...` : msg });
+  const msg = (end === -1 ? m[4] : m[4].slice(0, end)).replace(/\\`/g, '`');
+  checks.push({ line: i + 1, level: m[1] === 'err' ? 'error' : 'warning', msg: cell(msg.length > 150 ? `${msg.slice(0, 147)}...` : msg) });
 });
 const errors = checks.filter((c) => c.level === 'error').length;
 const warnings = checks.length - errors;

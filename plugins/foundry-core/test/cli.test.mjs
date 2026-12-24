@@ -220,7 +220,7 @@ describe('foundry profile', () => {
     const dir = makeProject();
     const r = runCli(dir, ['profile']);
     assert.equal(r.status, 0, r.stderr);
-    for (const id of PROFILE_IDS) assert.match(r.stdout, new RegExp(id.replace(/[-]/g, '\\-')));
+    for (const id of PROFILE_IDS) assert.ok(r.stdout.includes(id), id);
   });
 
   for (const id of PROFILE_IDS) {
