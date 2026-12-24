@@ -252,6 +252,7 @@ stateDiagram-v2
 - **A recorded step counts only while the platforms give it again,** with its accounts, verdicts and digests. One step that differs stops the run.
 - **Each step is judged with the delivery file of the commit it names,** so a later change of the file stops no record. Only commits that the default branch itself went
   through count, by first parent: a file that was only on another branch never judges. A step may not name an older file than the step before.
+  A new step asks again whose word the acceptance is, with the file of today: a reference says nothing about who spoke, and an account can be taken off the list.
   What this cannot show: whoever may write to the record can add a step that names an older file of the default branch, as long as no newer one was used. The facts still have to give that step.
 - **A deleted fact is "could not measure".** No word in the delivery file makes up for it: anybody who can change the default branch could write one, and bring back a pass that a
   deleted red run had ended. A release has a way out: a new release. A task has none in this version, not even new tests (M154): its item can only be cancelled.

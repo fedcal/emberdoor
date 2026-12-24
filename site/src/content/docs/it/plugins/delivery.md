@@ -142,6 +142,7 @@ Se non indichi un'attività o un rilascio, `reconcile` guarda sempre anche l'ult
 Nessun comando di questa versione dà quel permesso. Resta all'approvazione sulla tua piattaforma.
 
 **Quando cambi il file della consegna.** Ogni passo registrato è giudicato con il file del commit che indica: i passi vecchi restano validi e solo quelli nuovi seguono il file nuovo.
+Un'accettazione che il file nuovo non ammette, per esempio di una persona che non è più nell'elenco di chi approva, non fa avanzare un rilascio in attesa: va accettato di nuovo.
 Contano solo i commit del branch predefinito. Per questo `reconcile` ha bisogno di tutta la storia: in GitHub Actions imposta `fetch-depth: 0` per `actions/checkout`. Un clone parziale termina con codice di uscita 2.
 
 **Quando la piattaforma ha eliminato una vecchia esecuzione.** `reconcile` si ferma con codice di uscita 2 e dice che cosa manca. Non puoi rimediare nel file della consegna.

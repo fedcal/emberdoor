@@ -141,6 +141,7 @@ With no task or release named, `reconcile` always looks at the release that went
 No command of this version gives that permission. It stays with the approval on your platform.
 
 **When you change the delivery file.** Each recorded step is judged with the file of the commit it names, so the old steps stay valid and only new ones follow the new file.
+An acceptance that the new file does not take, for example from a person who is no longer on the list of approvers, does not move a waiting release on: it has to be accepted again.
 Only commits of the default branch count. `reconcile` therefore needs the whole history: in GitHub Actions, set `fetch-depth: 0` for `actions/checkout`. A partial clone ends with exit code 2.
 
 **When the platform deleted an old run.** `reconcile` stops with exit code 2 and names what is missing. You cannot make up for it in the delivery file.

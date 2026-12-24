@@ -22,6 +22,8 @@ after(cleanTemps);
 const manual = tenant((t) => { t.environments[1].approval = 'manual'; });
 const platformHolds = tenant((t) => { t.environments[1].approval = 'platform'; });
 const stated = releaseFacts((f) => { f.decisions[0].enforcement = 'stated'; });
+/** The same, and an acceptance that the platform held the job for, after the file asked for it. */
+const again = releaseFacts((f) => { f.decisions[0].enforcement = 'stated'; f.decisions.push({ ...f.decisions[0], enforcement: 'enforced', at: at(130), ref: 'approval/130' }); });
 const given = (facts, steps, ...given2) => settle({ kind: 'release', id: 'r-7', facts, steps, seams: PASSING, ...files(...given2) });
 const upTo = (steps, to) => steps.slice(0, steps.findIndex((s) => s.to === to) + 1);
 
@@ -29,11 +31,16 @@ describe('a change of the delivery file after steps were recorded', () => {
   const accepted = upTo(given(stated, [], manual).steps, 'accepted');
 
   test('stops nothing: the old steps are judged with the file they name, and the new ones with the new file', () => {
-    const r = given(stated, accepted, manual, platformHolds);
-    assert.deepEqual([r.outcome, r.unconfirmed, r.steps.at(-1).to], ['ok', [], 'live'], r.reason);
+    const r = given(again, accepted, manual, platformHolds);
+    assert.deepEqual([r.outcome, r.unconfirmed, r.steps.at(-1).to], ['ok', [], 'live'], `${r.reason}`);
     const commits = r.steps.map((s) => s.actor.tenantFileCommit[0]);
     assert.deepEqual(commits, ['1', '1', '1', '2', '2', '2', '2']);
-    assert.deepEqual(given(stated, r.steps, manual, platformHolds).added, []);
+    assert.deepEqual(given(again, r.steps, manual, platformHolds).added, []);
+  });
+
+  test('an acceptance that the new file does not take has to be given again, and the step that rests on it stays', () => {
+    const r = given(stated, accepted, manual, platformHolds);
+    assert.deepEqual([r.outcome, r.unconfirmed, r.added, r.steps.at(-1).to], ['ok', [], [], 'accepted'], `${r.reason}`);
   });
 
   test('of every kind: another kind of test, another approver, another name of an environment', () => {
@@ -63,9 +70,9 @@ describe('a change of the delivery file after steps were recorded', () => {
   });
 
   test('a file older than the one of the step before is refused', () => {
-    const steps = given(stated, accepted, manual, platformHolds).steps;
+    const steps = given(again, accepted, manual, platformHolds).steps;
     const back = steps.map((s, i) => (i === 4 ? { ...s, actor: { ...s.actor, tenantFileCommit: '1'.repeat(40) } } : s));
-    const r = given(stated, back, manual, platformHolds);
+    const r = given(again, back, manual, platformHolds);
     assert.deepEqual([r.outcome, r.added], ['refused', []]);
     assert.match(r.reason, /older/);
   });

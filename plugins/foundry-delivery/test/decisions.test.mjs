@@ -1,5 +1,5 @@
 // M153 · what a person's word opens and closes, and what counts as tested: REQ-DELIV-041, -042.
-import { test, describe, after } from 'node:test';
+import { test, describe, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { replay } from '../lib/advance.mjs';
@@ -75,6 +75,39 @@ describe('manual acceptance waits for a named person', () => {
     for (const by of [null, person('9999'), person('1001', 'jira')]) assert.equal(lastState(said({ by }), MANUAL), 'in_acceptance', JSON.stringify(by));
   });
 
+  describe('whose word it is, is asked every time', () => {
+    let p;
+    afterEach(async () => { await p?.close(); p = null; });
+    const word = (n, by, ref) => ({ kind: 'accepted', environment: 'acceptance', enforcement: 'stated', by: person(by), at: at(n), ref });
+    const functional = (n, more = {}) => ({ kind: 'functional', status: 'pass', ran: 3, skipped: 0, environment: 'acceptance', digests: digestsOf('r7'), at: at(n), ref: `run/${1000 + n}`, ...more });
+    const accepted = releaseFacts((f) => { f.decisions = [word(120, '1001', 'comment/120')]; f.deployments.pop(); f.observations.pop(); f.tests = f.tests.slice(0, 2); });
+    const release = { release: 'r-7' };
+    const state = async (root) => (await reconcile(p.ctx(root), release)).subjects[0].state;
+
+    // Several words can share a reference: a ticket, a run, a deployment that more than one person answers.
+    for (const [who, ref, end] of [['9999', 'comment/120', 'awaiting_approval'], ['9999', 'comment/131', 'awaiting_approval'], ['1001', 'comment/120', 'live']]) {
+      test(`a second acceptance, by ${who}, with the reference ${ref}`, async () => {
+        p = await platform({ tenant: MANUAL, releases: { 'r-7': accepted } });
+        const root = p.clone();
+        assert.equal(await state(root), 'awaiting_approval');
+        p.state.releases['r-7'] = releaseFacts((f) => { f.tests.push(functional(125, { skipped: 1 }), functional(130)); f.decisions = [word(120, '1001', 'comment/120'), word(131, who, ref), f.decisions[1]]; });
+        assert.equal(await state(root), end);
+      });
+    }
+
+    test('an account that was taken off the list no longer opens production, and the recorded steps stay', async () => {
+      p = await platform({ tenant: MANUAL, releases: { 'r-7': accepted } });
+      const root = p.clone();
+      assert.equal(await state(root), 'awaiting_approval');
+      p.changeTenant((t) => { t.approvers.acceptance = [person('1003')]; });
+      p.state.releases['r-7'] = releaseFacts((f) => { f.decisions[0] = word(120, '1001', 'comment/120'); });
+      const r = await reconcile(p.ctx(root), release);
+      assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].added], [0, 'awaiting_approval', []]);
+      p.state.releases['r-7'] = releaseFacts((f) => { f.decisions = [word(120, '1001', 'comment/120'), word(130, '1003', 'comment/130'), f.decisions[1]]; });
+      assert.equal(await state(root), 'live');
+    });
+  });
+
   test('a file that lists nobody takes any named person, and never nobody', () => {
     const open = withApproval('manual', 'platform', (t) => { delete t.approvers; });
     assert.equal(lastState(said({ by: person('9999') }), open), 'live');
@@ -126,7 +159,7 @@ describe('a rejection closes, whenever and from wherever it was given', () => {
   test('older than the present state, when the rules are asked from a later one', () => {
     // A replay meets every fact in order. Asked from a recorded step, the rule has to look back to the cut.
     const ctx = {
-      enteredAt: at(120), cutAt: at(90), acceptedOn: ['approval/120'], approvers: PLATFORM.approvers, promotion: PASSING.promotion,
+      enteredAt: at(120), cutAt: at(90), approvers: PLATFORM.approvers, promotion: PASSING.promotion,
       acceptance: [PLATFORM.environments[1]], production: PLATFORM.environments[2],
     };
     const ask = (n) => nextRelease('accepted', releaseFacts((f) => { f.decisions.push(rejection(n, 'acceptance')); }), ctx).to;

@@ -43,12 +43,9 @@ function context({ kind, tenant, releases, seams }, steps, time) {
   const began = entries(steps);
   const common = { enteredAt: began.at(-1)?.at ?? '' };
   if (kind === 'release') {
-    const sinceCut = began.slice(Math.max(0, began.findLastIndex((s) => s.to === 'cut')));
-    const cutAt = sinceCut[0]?.at ?? '';
     return {
       ...common,
-      cutAt,
-      acceptedOn: (sinceCut.findLast((s) => s.to === 'accepted')?.evidence ?? []).filter((e) => e.kind === 'decision').map((e) => e.ref),
+      cutAt: began.findLast((s) => s.to === 'cut')?.at ?? '',
       acceptance: withRole(tenant, 'acceptance'),
       production: withRole(tenant, 'production')[0] ?? null,
       approvers: tenant.approvers ?? {},

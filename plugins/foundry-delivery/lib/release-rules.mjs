@@ -4,10 +4,9 @@
  *
  *   nextRelease(state, release, ctx) -> null | { to, cause: [kind, fact], uses: [[kind, fact], ...] }
  *
- * ctx = { acceptance: [environment], production: environment|null, approvers, acceptedOn, enteredAt, cutAt, promotion }
+ * ctx = { acceptance: [environment], production: environment|null, approvers, enteredAt, cutAt, promotion }
  *   acceptance  the environments with that role, in order: the release has to pass in each
  *   approvers   whom the delivery file expects to approve, by role
- *   acceptedOn  the references of the acceptances that its last step to `accepted` rests on, since the cut
  *   enteredAt   when the release came into its present state: what happened in an environment before it
  *               belongs to an earlier attempt and does not count. What sends a release back must be
  *               strictly later, or two facts of the same second would send it back and forth for ever
@@ -61,13 +60,13 @@ function testedSince(r, c, e) {
 
 /**
  * The first and the last acceptance given in one environment since the tests it is about have been good
- * there. One that a recorded step rests on was judged with the file of that time, and is not asked again
- * when the file changes.
+ * there. Whose word it is, is asked every time, with the delivery file of today: a recorded step was judged
+ * with the file of its time and stays, but nothing goes on from it on the word of somebody whom the file no
+ * longer names. A reference says nothing about who spoke: several words can share one.
  */
 function acceptedIn(r, c, e) {
   const from = testedSince(r, c, e);
-  const counts = (d) => c.acceptedOn.includes(d.ref) || opens(d, e, c.approvers);
-  const yes = from ? r.decisions.filter((d) => d.environment === e.id && d.kind === 'accepted' && d.at >= from && counts(d)) : [];
+  const yes = from ? r.decisions.filter((d) => d.environment === e.id && d.kind === 'accepted' && d.at >= from && opens(d, e, c.approvers)) : [];
   return yes.length ? { first: firstOf(yes), last: lastOf(yes) } : null;
 }
 
