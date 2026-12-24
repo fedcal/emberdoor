@@ -35,7 +35,7 @@ const cycle = createDemoCycle();
 const found = { state: 'found', version: '1.0', enabled: true };
 const ANSWERS = {
   'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'limits.read': PLATFORM_LIMITS, 'guides.read': guides, 'about.read': { notices: 'MIT' }, 'log.read': [{ at: '2026-12-24T10:00:00.000Z', operation: 'project.doctor', outcome: 'refused', reason: 'too-old' }], 'contributors.read': readContributors(JSON.parse(await readFile(at('../../src/data/contributors.fixture.json'), 'utf8'))),
-  'display.read': { zoom: 100, zooms: [100], fullScreen: false }, 'cycle.read': cycle.read(), 'delivery.read': readDelivery(await readFile(at('../delivery.fixture.json'), 'utf8')), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
+  'display.read': { zoom: 100, zooms: [100], fullScreen: false }, 'updates.restart': { refused: 'busy' }, 'updates.read': { phase: 'available', version: '0.2.0', notes: { en: 'Faster.', it: 'Più veloce.' }, withdrawn: true, current: '0.1.0', enabled: true, channel: 'beta', asks: { feed: 'feed.example', downloads: 'files.example' } }, 'cycle.read': cycle.read(), 'delivery.read': readDelivery(await readFile(at('../delivery.fixture.json'), 'utf8')), 'project.choose': { name: 'payments', path: '/work/payments' }, 'config.load': { state: 'unreadable', config: { ...emptyConfig(), approvers: [{ name: '', contact: '' }] } },
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
   'config.save': { errors: [{ field: 'approvers.0.name', code: 'required' }, { field: 'approvers', code: 'approver-needed' }, { field: 'tenant.id', code: 'slug' }] },
@@ -81,6 +81,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   for (const view of MORE_VIEWS) { await session.show(view); italian[view] = drawing.draw(session, ask); }
   assert.match(italian.contributors, /persone sono inventate[\s\S]*Ha creato Foundry[\s\S]*codice, documentazione[\s\S]*Example Person/);
   assert.match(italian.about, /Non è affiliato ad Anthropic[\s\S]*Creata da federicocalo\.dev[\s\S]*MIT/);
+  assert.match(italian.about, /feed\.example e, per scaricare, a files\.example[\s\S]*versione 0\.2\.0[\s\S]*ritirata[\s\S]*Più veloce/);
   for (const page of [empty, full, italian].flatMap(Object.values)) {
     assert.deepEqual(textsOutsideText(page), []);
     assert.doesNotMatch(page, SHOWN_KEY, 'a missing text shows its key');
@@ -141,6 +142,8 @@ test('every state that a page can be in has its words, in both languages', async
     { 'project.inspect': { claude: { state: 'unknown' }, foundry: { state: 'absent' }, node: { state: 'unknown' } } },
     { 'project.inspect': { claude: { state: 'found', version: '1.0' }, foundry: { state: 'unknown', reason: 'cannot-ask' }, node: found } },
     { 'guides.read': null, 'contributors.read': null, 'about.read': null },
+    ...['idle', 'checking', 'current', 'downloading', 'ready', 'downloaded'].map((phase) => ({ 'updates.read': { ...ANSWERS['updates.read'], phase } })),
+    ...[['off', 'no-key'], ['failed', 'offline'], ['blocked', 'read-only']].map(([phase, reason]) => ({ 'updates.read': { ...ANSWERS['updates.read'], phase, reason, notes: null } })),
   ];
   for (const language of ['en', 'it']) for (const more of states) {
     const answers = { ...ANSWERS, ...more, 'app.state': { ...ANSWERS['app.state'], settings: { language, theme: 'system' } } };
@@ -149,6 +152,7 @@ test('every state that a page can be in has its words, in both languages', async
     await session.start();
     await session.chooseProject();
     await session.runDoctor();
+    await session.restartToUpdate();
     for (const view of [...VIEWS, ...MORE_VIEWS]) { await session.show(view); drawn.push(drawing.draw(session, answer)); }
   }
   assert.equal(drawn.length, 2 * states.length * (VIEWS.length + MORE_VIEWS.length));

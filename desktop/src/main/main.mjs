@@ -1,5 +1,5 @@
 import * as electron from 'electron';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,6 +13,8 @@ import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
 import { run } from '../computer/run.mjs';
+import { readUpdateConfig } from '../computer/update/assemble.mjs';
+import { dataDirectory } from '../computer/update/system.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
 import { commandsOf, newsOf } from '../core/part.mjs';
 import { translator } from '../locales/index.mjs';
@@ -37,10 +39,11 @@ const REFUSED = 3;
 const { checking, refused, alone, data } = startOf({ argv: process.argv, env: process.env, platform: process.platform, packaged: app.isPackaged });
 const developerTools = !app.isPackaged;
 
-/** Its own for a self-check, and gone after it. */
+/** The person's own, which follows the app's id and not its name. Another for a self-check, gone after it. */
 function chooseDataDirectory() {
-  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : data;
-  if (directory) app.setPath('userData', directory);
+  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : data ?? dataDirectory(app.getPath('appData'));
+  mkdirSync(directory, { recursive: true });
+  app.setPath('userData', directory);
   // The system empties its temporary folder later where a file is still in use.
   if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
 }
@@ -175,7 +178,7 @@ if (refused !== null) {
 } else {
   chooseDataDirectory();
   app.enableSandbox();
-  app.commandLine.appendSwitch('host-resolver-rules', resolverRules());
+  app.commandLine.appendSwitch('host-resolver-rules', resolverRules(readUpdateConfig(SOURCE).hosts));
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
   app.on('web-contents-created', (_event, contents) => lockContents(contents));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

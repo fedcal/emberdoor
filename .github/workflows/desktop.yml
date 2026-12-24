@@ -1,6 +1,6 @@
 name: Desktop app
 
-# Builds and tests Foundry Desktop (desktop/) on the three systems it is meant for.
+# Builds and tests the desktop app (desktop/) on the three systems it is meant for.
 # It publishes nothing: no release, no uploaded artefact, no signing identity, no secret.
 # The end-to-end test runs the real `foundry doctor`, so a change of the kernel starts it too.
 # Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
