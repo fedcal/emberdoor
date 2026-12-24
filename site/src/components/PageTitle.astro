@@ -1,0 +1,50 @@
+---
+// The head of a page: where it is, its title, and for a plugin what it ships. The figures come from
+// src/data/project-status.json, which scripts/gen-status.mjs writes from the manifests.
+import nav from '../data/nav.json';
+import dep from '../data/departments.json';
+import { langOf, topicOf } from '../lib/nav';
+import { pluginOf, templateOf } from '../lib/template';
+
+const route = Astro.locals.starlightRoute;
+const lang = langOf(route.locale);
+const template = templateOf(route);
+const plugin = pluginOf(route.id);
+const s: Record<string, string> = {
+  en: { status: 'Status', agents: 'Agents', skills: 'Skills', on: 'Enabled on install', yes: 'yes', no: 'no', stable: 'stable', incubating: 'incubating' },
+  it: { status: 'Stato', agents: 'Agenti', skills: 'Skill', on: "Abilitato all'installazione", yes: 'sì', no: 'no', stable: 'stabile', incubating: 'in incubazione' },
+}[lang];
+
+// Where the page is: the group of a department, else the group of the sidebar that holds the page.
+type Entry = { type: string; label: string; isCurrent?: boolean; entries?: Entry[] };
+const holds = (e: Entry): boolean => (e.type === 'group' ? (e.entries ?? []).some(holds) : Boolean(e.isCurrent));
+const department = plugin && dep.groups.find((g) => g.plugins.includes(plugin.slug))?.title[lang];
+const topic = nav.items.find((i) => i.topic === topicOf(route.id))?.label[lang];
+const where = department ?? (route.sidebar as unknown as Entry[]).find(holds)?.label ?? topic;
+const { title, description } = route.entry.data;
+const facts = plugin && [
+  [s.status, s[plugin.status] ?? plugin.status],
+  [s.on, plugin.defaultEnabled ? s.yes : s.no],
+  [s.agents, plugin.agents],
+  [s.skills, plugin.skills],
+];
+---
+
+<div class={`masthead masthead--${template}`}>
+  {where && where !== title && <p class="masthead__where">{where}</p>}
+  {/* The skip link of Starlight goes to this id. */}
+  <h1 id="_top">{title}</h1>
+  {(template === 'plugin' || template === 'index') && <p class="masthead__lead">{description}</p>}
+  {
+    facts && (
+      <dl class="facts masthead__facts">
+        {facts.map(([name, value]) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+</div>

@@ -1,0 +1,132 @@
+---
+// The picture of the home page: the departments stand on the lines that the arch of the logo repeats, and a
+// piece of work goes from one to another through the threshold, where its contract is checked.
+// Departments: src/data/departments.json. Who hands what to whom: the agents' own files (src/lib/handoffs.ts).
+// Without script, and with less motion asked, it is a still picture with the whole list under it.
+import dep from '../data/departments.json';
+import { handoffs } from '../lib/handoffs';
+import { langOf } from '../lib/nav';
+
+const lang = langOf(Astro.locals.starlightRoute.locale);
+const s = {
+  en: {
+    name: 'How the departments pass work to each other', writes: 'writes it', reads: 'reads it', to: 'to',
+    note: "An illustration, not a live run. Who writes and who reads comes from the agents' own files.",
+    pause: 'Pause', play: 'Play', next: 'Next handoff',
+  },
+  it: {
+    name: 'Come i reparti si passano il lavoro', writes: 'lo scrive', reads: 'lo legge', to: 'a',
+    note: "Un'illustrazione, non un'esecuzione dal vivo. Chi scrive e chi legge viene dai file degli agenti.",
+    pause: 'Pausa', play: 'Avvia', next: 'Passaggio successivo',
+  },
+}[lang];
+
+// Geometry, on a grid of 600 x 480. An arch is two legs of 90 and a half circle around (300, 330).
+const X = 300;
+const Y = 330;
+const LEG = 90;
+const FLOOR = Y + LEG;
+const BALL = { x: X, y: 352 };
+const rail = (r: number) => `M${X - r} ${FLOOR}V${Y}a${r} ${r} 0 0 1 ${2 * r} 0V${FLOOR}`;
+const round = (n: number) => Math.round(n * 10) / 10;
+
+/** The point at a share `t` of the way along an arch of radius `r`, from the left foot to the right one. */
+function at(r: number, t: number) {
+  const half = Math.PI * r;
+  const d = t * (2 * LEG + half);
+  if (d < LEG) return { x: X - r, y: FLOOR - d };
+  if (d > LEG + half) return { x: X + r, y: Y + (d - LEG - half) };
+  const a = Math.PI - (d - LEG) / r;
+  return { x: round(X + r * Math.cos(a)), y: round(Y - r * Math.sin(a)) };
+}
+
+const group = (id: string) => dep.groups.find((g) => g.id === id)?.plugins ?? [];
+const RAILS = [
+  { r: 250, plugins: [...group('technical'), ...group('social')] },
+  { r: 152, plugins: [...group('economic'), ...group('knowledge')] },
+];
+const places = Object.fromEntries(
+  RAILS.flatMap(({ r, plugins }) => plugins.map((p, i) => [p, at(r, (i + 0.5) / plugins.length)])),
+);
+const missing = Object.keys(dep.plugins).filter((p) => p !== 'core' && !places[p]);
+if (missing.length) throw new Error(`Stage.astro: no place on the picture for ${missing.join(', ')}`);
+
+// From a department to the ball, bent so that the way goes under the arch.
+const way = (p: string) => {
+  const c = places[p];
+  return { from: c, bend: { x: round(X + (c.x - X) * 0.42), y: round(Math.max(c.y, 300) + 60) } };
+};
+const inward = (p: string) => { const w = way(p); return `M${w.from.x} ${w.from.y}Q${w.bend.x} ${w.bend.y} ${BALL.x} ${BALL.y}`; };
+const outward = (p: string) => { const w = way(p); return `M${BALL.x} ${BALL.y}Q${w.bend.x} ${w.bend.y} ${w.from.x} ${w.from.y}`; };
+const list = handoffs();
+---
+
+<section class="stage not-content" aria-label={s.name} data-pagefind-ignore>
+  <div class="stage__space">
+    <svg viewBox="0 0 600 480" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="st-lamp"><stop offset="0" stop-color="var(--call)" stop-opacity=".95" /><stop offset=".35" stop-color="var(--call)" stop-opacity=".32" /><stop offset="1" stop-color="var(--call)" stop-opacity="0" /></radialGradient>
+        <linearGradient id="st-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--st-high)" /><stop offset="1" stop-color="var(--st-low)" /></linearGradient>
+        <linearGradient id="st-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" /><stop offset=".8" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+        <mask id="st-mask"><rect x="-300" y="-160" width="1200" height="600" fill="url(#st-fade)" /></mask>
+      </defs>
+      <g class="stage__far" mask="url(#st-mask)">
+        <path class="rail rail--echo" d={rail(420)} />
+        <path class="rail rail--echo" d={rail(332)} />
+        {RAILS.map(({ r }) => <path class="rail" d={rail(r)} />)}
+      </g>
+      <circle class="stage__lamp" cx={BALL.x} cy={BALL.y} r="200" fill="url(#st-lamp)" />
+      {
+        list.map((h, i) => (
+          <g class="way" data-way={i}>
+            <path d={inward(h.from)} pathLength="1" />
+            <path d={outward(h.to)} pathLength="1" />
+          </g>
+        ))
+      }
+      <g class="stage__near">
+        <path class="arch" d="M6 26V16a10 10 0 0 1 20 0v10h-4.2V16a5.8 5.8 0 0 0-11.600 0v10z" transform="translate(164 199) scale(8.5)" fill="url(#st-glass)" />
+        <path class="arch__edge" d="M6.300 25.900V16a9.700 9.700 0 0 1 19.400 0v9.900" transform="translate(164 199) scale(8.5)" />
+        <circle class="ball" cx={BALL.x} cy={BALL.y} r="32" />
+      </g>
+      <circle class="work" r="7" cx={places[list[0].from].x} cy={places[list[0].from].y} />
+    </svg>
+    <ul class="stage__departments">
+      {
+        Object.entries(places).map(([p, c]) => (
+          <li style={`left:${round(c.x / 6)}%;top:${round(c.y / 4.8)}%`}>
+            <a href={`/${lang}/plugins/${p}/`} data-department={p}>
+              {p}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="stage__sill">
+    <ol>
+      {
+        list.map((h, i) => (
+          <li class:list={{ 'is-now': i === 0 }}>
+            <span class="stage__pass">
+              <b>{h.from}</b> <span aria-hidden="true">→</span><span class="sr-only"> {s.to} </span> <b>{h.to}</b> <code>{h.contract}</code>
+            </span>
+            <span class="stage__who">
+              {h.writer} {s.writes}, {h.reader} {s.reads}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="stage__do" hidden>
+      <button type="button" data-do="play" data-pause={s.pause} data-play={s.play}>{s.play}</button>
+      <button type="button" data-do="next">{s.next}</button>
+    </div>
+  </div>
+  <p class="stage__note">{s.note}</p>
+</section>
+
+<script>
+  import { stage } from '../lib/stage';
+  document.querySelectorAll<HTMLElement>('.stage').forEach(stage);
+</script>

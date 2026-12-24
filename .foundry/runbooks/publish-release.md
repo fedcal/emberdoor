@@ -72,8 +72,9 @@ Each must be independently confirmed before step 1.
 
 ## Rules that hold at every step
 
-- **Where the three checks run.** On a work branch, run only the tests you touched. Before anything
-  merges into `main`, all three checks must pass: `validate-assets`, all the tests, the site build.
+- **Where the four checks run.** On a work branch, run only the tests you touched. Before anything
+  merges into `main`, all four checks must pass: `validate-assets`, the rename check
+  (`node scripts/rename/rename.mjs --check`), all the tests, the site build.
 - **Read exit codes, not messages.** `git merge` and `git merge-tree` print in the user's language (on
   an Italian system the word is `CONFLITTO`), so searching for `CONFLICT` finds nothing and looks clean.
   `git merge-tree --write-tree <ref-a> <ref-b>` exits `0` when clean and `1` on a conflict.
@@ -194,6 +195,7 @@ All fourteen plugins and the marketplace move to `VERSION` in one commit.
 
 ```bash
 (cd "$REL" && node scripts/validate-assets.mjs)
+(cd "$REL" && node scripts/rename/rename.mjs --check)
 (cd "$REL" && node --test 'plugins/*/test/*.test.mjs' </dev/null)
 (cd "$REL" && node scripts/gen-plugin-readmes.mjs --check)
 (cd "$REL" && node scripts/release-tags.mjs --check)
@@ -203,6 +205,7 @@ All fourteen plugins and the marketplace move to `VERSION` in one commit.
 Expected, in order:
 
 - `validate-assets`: "All assets conform to AUTHORING.md", no errors.
+- `rename.mjs --check`: "rename check: clean". Exit 1 lists each former name left behind.
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
@@ -489,7 +492,7 @@ Stop, and do not go on, unless the stated condition holds.
 
 1. **Before the bump commit:** `VERSION` follows the rule of step 1 and is greater than the newest tag.
 2. **Before the push (step 5):** step 4 green on a clean tree, including the bare-environment run and
-   the coverage run; `gen:check` clean after the last commit. The same three checks gate every merge
+   the coverage run; `gen:check` clean after the last commit. The same four checks gate every merge
    into `main`.
 3. **Before `gh pr merge` (step 6):** the final `gh pr checks` table, read, has no failing, cancelled
    or pending row (18 pass + 2 skipping at 0.3.0). A watch that ended is not that table.
