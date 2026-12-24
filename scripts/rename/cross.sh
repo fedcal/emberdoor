@@ -100,6 +100,9 @@ if [ "$STEP" = old ]; then
   settled "the branch against the last main under the old name"
   ! g rev-parse -q --verify MERGE_HEAD > /dev/null || g commit -qm "Merge the last main under the old name$TRAILER"
   [ -z "$(g status --porcelain)" ] || die "not clean: $W"
+  # The rename makes one name of two: a list of both names would say the new one twice, and nothing would fail.
+  g diff -U0 "$OLD" HEAD -- 'plugins/*.mjs' 'scripts/*.mjs' 'site/scripts/*.mjs' | awk '/^\+\+\+ /{f=substr($0,7)} /^\+[^+]/ && tolower($0) ~ /foundry.*emberdoor|emberdoor.*foundry/{print "  " f ": " substr($0,2,110)}' > "$N/both"
+  g ls-files | sed -nE 's#^(.+/\.foundry)/.*#  \1#p' | sort -u > "$N/folders"
   git -C "$R" archive "$OLD" scripts/rename | tar -x -C "$N"
   node "$N/scripts/rename/rename.mjs" --root "$W" --apply | head -1
   g add -A
@@ -129,7 +132,7 @@ cd "$W"
 if ! node scripts/hook-integrity.mjs > /dev/null 2>&1; then
   if [ -z "$READ" ]; then
     echo "STOP: the hook code differs from its recorded hashes. Read this first, in $W:"
-    echo "  git diff $(g rev-parse --short "$ONTO") -- 'plugins/*/hooks' 'plugins/*/lib'   # $(g diff --shortstat "$ONTO" -- 'plugins/*/hooks' 'plugins/*/lib')"
+    echo "  git diff $(g rev-parse --short "$ONTO") -- 'plugins/*/hooks/*' 'plugins/*/lib/*'   # $(g diff --shortstat "$ONTO" -- 'plugins/*/hooks/*' 'plugins/*/lib/*')"
     echo "Then: $0 --continue $BRANCH --hooks-read"; exit 3
   fi
   node scripts/hook-integrity.mjs --write > /dev/null
@@ -150,6 +153,8 @@ gen; save "docs(site): page dates from the history"
 BAD=0
 node scripts/rename/rename.mjs --check 2>&1 | tail -20 || BAD=1
 node scripts/validate-assets.mjs 2>&1 | tail -3 || BAD=1
+[ ! -s "$N/both" ] || { echo "BOTH NAMES: $(wc -l < "$N/both" | tr -d ' ') line(s) of the branch named the product both ways before the rename, which leaves the new name twice. Take the names from lib/names.mjs."; head -15 "$N/both"; }
+[ ! -s "$N/folders" ] || { echo "OLD FOLDER: state folders below the root keep the old name; move those that a test expects under the new one:"; cat "$N/folders"; }
 ONE=$(g diff -U0 "$ONTO" -- 'plugins/*.mjs' 'scripts/*.mjs' ':!plugins/*/test/*' ':!*.test.mjs' | awk '/^\+\+\+ /{f=substr($0,7)} /^\+[^+]/ && /\.emberdoor([^.a-z]|$)|EMBERDOOR_[A-Z]/{print "  " f ": " substr($0,2,110)}')
 [ -z "$ONE" ] || { echo "READ: $(echo "$ONE" | wc -l | tr -d ' ') line(s) of the branch name the state folder or a variable by the new name only. A project set up before 0.3.5 has the old one: code must ask lib/names.mjs or lib/state-folders.mjs."; echo "$ONE" | head -15; }
 [ -z "$(g diff --name-only "$ONTO" -- brand/source site/scripts/brand site/scripts/make-brand.mjs)" ] || echo "TODO: the sources of the pictures changed: run node site/scripts/make-brand.mjs"

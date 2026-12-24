@@ -57,8 +57,11 @@ Do not run the steps above by hand on a branch. From the repository:
 3. When it lists hook code, read that diff first, then continue with `--hooks-read`.
 4. Read the lines under `READ:`. They name the state folder or a variable by the new name only, so they
    miss a project that has the old one. Ask `lib/names.mjs` or `lib/state-folders.mjs` instead. Look in
-   skills and agents too: the script reads code only.
-5. Run the full checks of `publish-release`, and measure the test count again.
+   skills and agents too: the script reads code only. A script that writes there by the new name alone makes
+   the second state folder that the gates refuse.
+5. Read `BOTH NAMES:`. A line that listed both names on purpose now has the new one twice, and no test need
+   fail: take the names from `lib/names.mjs`, and test every name. `OLD FOLDER:` lists the fixtures to move.
+6. Run the full checks of `publish-release`, and measure the test count again.
 
 It merges the last `main` under the old name first, then records the renamed tree as a merge of the rename
 commit, so the rename itself never conflicts. It generates files once, at the end.
@@ -136,5 +139,6 @@ the map reversed; never move a published tag.
 
 ## Changelog
 
+- 2026-12-24: `BOTH NAMES` and `OLD FOLDER`; the diff to read before `--hooks-read` was printed empty.
 - 2026-12-24: `cross.sh` for open branches, after four crossings; status after 0.3.5.
 - 2026-12-24: written after the second trial.

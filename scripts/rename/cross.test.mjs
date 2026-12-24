@@ -76,6 +76,9 @@ function setup() {
     fs.mkdirSync(path.join(repo, 'scripts', 'rename'), { recursive: true });
     fs.copyFileSync(path.join(HERE, f), path.join(repo, 'scripts', 'rename', f));
   }
+  // What rename.mjs imports from beside its folder, when it does.
+  const beside = path.join(HERE, '..', 'lib', 'entry.mjs');
+  if (fs.existsSync(beside)) put(repo, { 'scripts/lib/entry.mjs': fs.readFileSync(beside, 'utf8') });
   const old = commit(repo, 'old');
   const renamed = run(repo, process.execPath, ['scripts/rename/rename.mjs', '--apply']);
   assert.equal(renamed.status, 0, renamed.stderr);
@@ -106,7 +109,8 @@ describe('cross.sh', { skip: process.platform === 'win32' && 'a tool for maintai
       'site/src/data/project-status.json': '{"n":2}\n',
       'CHANGELOG.md': changelog(`\n### Fixed\n\n- One thing.\n- ${Other} does two.\n`),
       [GUARD]: 'export const guard = 2;\n',
-      [`plugins/${OTHER}-core/lib/b.mjs`]: `export const dir = '.${OTHER}';\n`,
+      [`plugins/${OTHER}-core/lib/b.mjs`]: `export const dir = '.${OTHER}';\nexport const names = /${OTHER}|emberdoor/;\n`,
+      [`plugins/${OTHER}-core/test/fixtures/p/.${OTHER}/config.json`]: '{}\n',
     });
     const tree = path.join(repo, '.claude', 'worktrees', 'x-work-one');
 
@@ -132,11 +136,15 @@ describe('cross.sh', { skip: process.platform === 'win32' && 'a tool for maintai
     const third = cross('--continue', 'work/one');
     assert.equal(third.status, 3, third.stdout + third.stderr);
     assert.match(third.stdout, /Read this first/);
+    const shown = run(tree, 'bash', ['-c', /^ +(git diff .*)$/m.exec(third.stdout)[1]]).stdout;
+    assert.match(shown, /guard\.mjs[^]*\+export const guard = 2;/, 'the command it gives shows the change');
     assert.equal(read(tree, 'plugins/emberdoor-core/hooks/integrity.json'), 'export const guard = 1;\n');
 
     const last = cross('--continue', 'work/one', '--hooks-read');
     assert.equal(last.status, 0, last.stdout + last.stderr);
     assert.match(last.stdout, /READ: 1 line[^]*lib\/b\.mjs/);
+    assert.match(last.stdout, /BOTH NAMES: 1 line[^]*lib\/b\.mjs: export const names/);
+    assert.match(last.stdout, /OLD FOLDER:[^]*test\/fixtures\/p\/\.f/);
     assert.equal(read(tree, QUICK), quick(2), 'written again: two files in lib');
     assert.equal(read(tree, 'README.md'), '# Emberdoor\n\nIt has 6 tests.\n');
     assert.equal(git(tree, 'status', '--porcelain'), '');
