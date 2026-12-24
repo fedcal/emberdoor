@@ -199,6 +199,27 @@ test('every item of a list has its own fields, and no id is there twice', async 
   assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
 });
 
+test('what the command line says of the file, and that it was not asked, has its words in both languages', async () => {
+  const reasons = ['no-check', 'no-file', 'could-not-measure', 'foundry', 'cannot-ask', 'disabled', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
+  const checks = [{ verdict: 'ready', reason: null, count: 0 }, { verdict: 'findings', reason: null, count: 3 }, ...reasons.map((reason) => ({ verdict: 'not-checked', reason, count: 0 }))];
+  for (const language of ['en', 'it']) for (const check of checks) {
+    const answers = { ...ANSWERS, 'config.check': check, 'app.state': { ...ANSWERS['app.state'], settings: defaultPreferences(language) } };
+    const answer = async (command) => ({ ok: true, data: answers[command] });
+    const session = createSession({ ask: answer, parts: PARTS });
+    await session.start();
+    await session.chooseProject();
+    await session.show('config');
+    assert.doesNotMatch(drawing.draw(session, answer), /Checked:|Controllato:/, 'nothing is said before it is asked');
+    await session.checkForm();
+    const page = drawing.draw(session, answer);
+    assert.doesNotMatch(page, SHOWN_KEY);
+    assert.match(page, check.verdict === 'ready' ? /Checked: the command line found nothing|Controllato: per la riga/ : check.verdict === 'findings' ? /to add: 3|da aggiungere: 3/ : /id="check-form"/);
+    const labels = page.match(/>(?:Not checked|Non verificato)</g).length;
+    assert.equal(labels, check.verdict === 'not-checked' ? 2 : 1, `${check.verdict} ${check.reason}`);
+    if (check.verdict === 'not-checked') assert.doesNotMatch(page, />(?:Checked|Controllato):/, `${check.reason} is no result`);
+  }
+});
+
 test('the names a team gives to its environments, stages and tests are shown as they are', async () => {
   const { promotions: [first] } = ANSWERS['cycle.read'];
   const own = { source: 'forge', tasks: [{ id: 'T-1', title: 'one', assignee: 'x', stage: 'security-review' }], promotions: [{ ...first, from: 'pre-production', to: 'live-eu', evidence: [{ kind: 'load', result: 'passed' }, { kind: 'chaos', result: 'half-done' }] }] };

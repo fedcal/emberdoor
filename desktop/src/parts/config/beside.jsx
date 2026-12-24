@@ -16,23 +16,23 @@ export function NotChecked() {
 }
 
 export function ReadAgain({ primary }) {
-  const { t, session } = useInterface();
-  return <Button id="load-form" primary={primary} starts="config.open" onPress={session.loadForm}>{t('form.again')}</Button>;
+  const { t, session, state: { form: { unsaved } } } = useInterface();
+  return <Button id="load-form" primary={primary} starts="config.open" onPress={session.loadForm}>{t(unsaved ? 'form.again.loses' : 'form.again')}</Button>;
 }
 
 const CHECK_TONE = { ready: 'success', findings: 'warning', 'not-checked': 'unmeasured' };
 
 /** What the command line says of the file on the disk. It is asked for here, and after a write it comes by itself. */
 export function Check() {
-  const { t, session, state: { form: { state, check, changed, unsaved } } } = useInterface();
+  const { t, session, state: { form: { state, check, changed } } } = useInterface();
   if (state !== 'found') return null;
   return (
-    <Section id="check" title={t('form.check.title')}>
+    <Section id="check" title={t('form.check.title')} badge={check?.verdict === 'not-checked' ? <Badge tone="unmeasured">{t('form.not-checked')}</Badge> : undefined}>
       {check && <Message tone={CHECK_TONE[check.verdict]} data={{ check: check.verdict }}>{t(...checkSummary(check))}</Message>}
       <Words quiet>{t('form.check.explain')}</Words>
       <Button id="check-form" starts="config.check" onPress={session.checkForm}>{t('form.check')}</Button>
       {/* When the file has changed, the button to read it stands with that message. */}
-      {!changed && <><ReadAgain />{unsaved && <Words quiet>{t('form.again.loses')}</Words>}</>}
+      {!changed && <ReadAgain />}
     </Section>
   );
 }
