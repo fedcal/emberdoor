@@ -103,8 +103,12 @@ const signerOf = (e, box) => { let found = null; for (let p = e; p && p !== box;
 const NAME = /^(?:—|–|-)?\s*\p{Lu}[\p{L}.'’-]{0,40}(?:\s+(?:(?:de|di|da|van|von|of)\s+)?\p{Lu}[\p{L}.'’-]{0,40}){0,3}(?:\s*(?:$|[,(—–])|\s+-)/u;
 /** Whether the text in the place of a name is a review: a sentence, or five words that do not start like a name. */
 const speaks = (text, parts = text) => (isSentence(text) || (words(text) >= 5 && !NAME.test(text))) && !isSignature(parts);
-/** The text of a block with a comma where the markup divides it: a name in bold, or on a line of its own, stands by itself. */
-const inParts = (b) => b.element.children.map((c) => (c.text === undefined ? textOf(c) : decode(c.text))).join(' , ');
+/**
+ * The text of a block with a comma where the markup divides it: at a line break, and between two elements with nothing
+ * but space between them. One word in bold inside a sentence divides nothing.
+ */
+const inParts = (b) => b.element.children.filter((c) => c.tag || c.text.trim())
+  .map((c, i, all) => (c.tag === 'br' || (c.tag && all[i - 1]?.tag) ? ' , ' : ' ') + (c.tag ? textOf(c) : decode(c.text))).join('');
 
 /**
  * Each paragraph of a quotation box is judged by itself, so that the source of one review never stands for the one

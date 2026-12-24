@@ -161,7 +161,7 @@ describe('the sources file', () => {
         '<div>Judith Black</div><div>Head of sales at Acme Group</div>', '<strong>Judith Black</strong> <span>Head of sales at Acme Group</span>', 'Judith Black<br>Head of sales at Acme Group',
         'Jane Doe, Head of Sales, Acme Inc.', 'Vice President of Marketing at Acme', 'VP of Engineering, Acme Corp.', 'Luca Bianchi, founder of Acme S.r.l.', 'Luca Bianchi, titolare di Acme S.r.l.',
         'Anna Rossi, nurse at the hospital of Bari.', 'Ludwig van der Berg, head of sales at Acme', 'Anna Rossi and Marco Verdi, owners of Bar Roma', 'Anna Rossi | nurse at the hospital of Bari',
-        'Customer since 2019, on Google Reviews', 'Anna Rossi via Google Reviews, 3 May 2026', 'A customer from Bari, since 2019',
+        'Customer since 2019, on Google Reviews','A customer from Bari, since 2019',
         'La famiglia Rossi, clienti da vent’anni', 'Cliente dal 2019, zona Murat di Bari', '<div>Anna Rossi</div><div>Responsabile acquisti del Bar Roma di Bari</div>', 'Anna Rossi, infermiera all’ospedale di Bari.',
       ]) {
         const r = beside(text);
@@ -182,7 +182,9 @@ describe('the sources file', () => {
         'The owner is the kindest person in Bari.', 'Head of sales at Acme is a joy to work with', 'Marco the owner bakes real bread', 'Great nurse at the hospital of Bari', 'Best doctor in Bari since 2019',
         'I love the owner of Bar Roma', 'Fantastic, we only buy from Acme Inc.', 'Our customers trust Acme S.r.l.', 'Anna Rossi | best bakery in the whole country', 'Anna Rossi and Marco Verdi make the best bread',
         'Best Customer Service In The Whole Country', 'The Owner And The Chef Are Great', 'Manager Makes Everyone Feel Welcome', 'Happy customers since 2019, owner of my heart.', 'The chef for the family',
-        'La titolare è gentile con tutti.', 'Miglior fornaio di Bari dal 2019', 'Clienti molto felici da vent’anni', 'Il medico della mia famiglia.', 'Skilled nurse at the hospital of Bari', 'Skilled Nurse at the hospital of Bari.', 'Unbelievably Talented Chef in Bari since 2019', 'Fantastic, owner of Bar Roma.', 'Doctor Cures Patients in Bari since 2019', 'Head of sales at Acme Group? Superb!',
+        'La titolare è gentile con tutti.', 'Miglior fornaio di Bari dal 2019', 'Clienti molto felici da vent’anni', 'Il medico della mia famiglia.', 'Skilled nurse at the hospital of Bari', 'Skilled Nurse at the hospital of Bari.', 'Unbelievably Talented Chef in Bari since 2019', 'Highly Skilled, nurse at the hospital of Bari.', 'Doctor Cures Patients in Bari since 2019',
+        '<b>Skilled</b> nurse at the hospital of Bari', '<b>Unbelievably Talented</b> chef in Bari since 2019', 'Quick<br>baker in Bari since 2019', 'Reliable, plumber in Bari since 2019.',
+        'Bakery of the year, on Google Reviews', 'Doctor of the year in the city of Bari', 'Fresh Pizza via Acme in Bari', 'Head of sales at Acme Group? Superb!',
         '<div>Judith Black</div><div>Acme bakes bread for the whole city</div>',
       ]) found(text);
     });

@@ -19,7 +19,7 @@ const ROLES = new RegExp(`^(?:${list(`
 const ROUND = new Set(list(`
   vice senior junior deputy general managing executive former retired account project software sales marketing engineering operations finance product design support procurement purchasing
   research development communications logistics education technology security human resources school hospital university office company bar restaurant hotel
-  shop studio clinic city town year years review reviews issue
+  shop studio clinic city town years review reviews
   acquisti vendite commerciale produzione ufficio tecnico comunicazione amministrazione risorse umane logistica generale delegato delegata sanitario sanitaria scolastico
   famiglia ospedale scuola università ristorante albergo negozio azienda clinica farmacia zona quartiere elementare elementari anni vent trent quarant recensione recensioni
   inc corp ltd llc plc gmbh srl spa snc sas
@@ -52,6 +52,7 @@ export function isSignature(line) {
   if (line.length > LONGEST || /[!?…:;"“”«»]/.test(line)) return false;
   let role = false;
   let names = 0;
+  let seen = 0;
   // What a word follows: a separator, a link, a name, or a role in capitals. A name never follows the last one:
   // "Owner, Bar Roma" says who, "Owner Makes Bread" says something else.
   let after = 'break';
@@ -60,6 +61,8 @@ export function isSignature(line) {
     const small = word.toLowerCase();
     const capital = /^\p{Lu}/u.test(word);
     if (/^[,&-]?$/.test(word)) {
+      // One word in capitals at the start is an opinion as often as a name: "Reliable, plumber in Bari."
+      if (after === 'name' && seen === 1) return false;
       after = 'break';
       names = 0;
     } else if (SPEAKS.test(word) && word !== 'IT') return false;
@@ -79,7 +82,7 @@ export function isSignature(line) {
       after = 'name';
       names += 1;
     } else return false;
-    if (small === 'via' || /^(?:reviews?|recension[ei])$/.test(small)) role = true;
+    if (after !== 'break') seen += 1;
   }
   return role;
 }

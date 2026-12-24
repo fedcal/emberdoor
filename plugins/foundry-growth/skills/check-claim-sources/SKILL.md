@@ -98,9 +98,10 @@ claims to prove and of empty slots.
 - A quotation is found in `blockquote`, `q`, a testimonial or review box, or in quotation marks signed with a dash.
   In a box, a heading, and fewer than five words with no full stop, are taken for a title or a name. In `cite`,
   `footer` and `figcaption`, so are capitalised words followed by a comma, a dash or a bracket, with no full stop,
-  **whatever comes next**: "Fantastic, the best bakery in the country" passes there. Read those lines yourself.
-- **A quotation finding in one of those three places may be only a name and a role**: the roles it knows are a short
-  list. If so, write it as "Name, role" with no full stop. Do not ask for a source, and do not remove the name.
+  **whatever comes next**: "Fantastic, the best bakery in the country" passes there. Read those lines yourself. A line
+  made only of names, a role from a short list, places and dates passes too, with or without a full stop: "The owner
+  of Bar Roma."
+- **A quotation finding in one of those three places may be only a name and a role** that the list does not know. If so, write it as "Name, role" with no full stop. Do not ask for a source, and do not remove the name.
 - **Proof in other forms is missed**: "9 out of 10 customers", "98% would recommend us", "thousands of customers",
   a number with a space in it ("2 000"), a score with the name of a site, star emoji, a prize, reviews in a box
   whose class does not say so. Read the page for these.
