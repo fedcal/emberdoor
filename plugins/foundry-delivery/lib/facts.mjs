@@ -10,6 +10,10 @@
  *   viewAt(facts, time)    -> the same facts, without what happened after `time`
  *   timesIn(facts)         -> every time in them, in order
  *
+ * Tests: one entry for every attempt of a run and for every kind of test in it, and none for a run that has
+ * not ended. Each is recorded once (lib/results.mjs), and one that later says something else, or is not
+ * handed over any more, is a result that can no longer be read.
+ *
  * task = { id, project, items[], branches[], changes[], candidates[], tests[], deployments[], observations[] }
  *   items        { state, assignee: account|null }         state is one of ITEM_STATES, or `unmapped`
  *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
@@ -96,6 +100,7 @@ const SHAPES = {
 };
 
 export const problemIn = (kind, facts) => run(SHAPES[kind], facts, kind);
+export const problemInTest = (value) => run(test, value, 'test');
 
 /** Times are compared as text: the shape above allows one form only, in UTC. */
 export function viewAt(value, time) {
@@ -124,13 +129,17 @@ const byNumber = new Intl.Collator('en', { numeric: true });
 /** Later by its own time; at the same second, by its reference (run/9 before run/10), or by its place. */
 const later = (x, best) => x.at > best.at || (x.at === best.at && (!x.ref || !best.ref || byNumber.compare(x.ref, best.ref) >= 0));
 
+/** Strictly after: two results of the same second and the same reference are neither. */
+export const isAfter = (x, y) => x.at > y.at || (x.at === y.at && byNumber.compare(x.ref, y.ref) > 0);
+
 /** The last and the first fact of a list, whatever order the platform answered in. */
 export const lastOf = (list, keep = () => true) => list.reduce((best, x) => (keep(x) && (!best || later(x, best)) ? x : best), null);
 export const firstOf = (list) => list.reduce((best, x) => (!best || !later(x, best) ? x : best), null);
 
-const byComponent = (list) => [...list].map((d) => `${d.component}=${d.digest}`).sort().join(' ');
+/** One text for a set of digests, whatever their order. */
+export const digestsKey = (list) => [...list].map((d) => `${d.component}=${d.digest}`).sort().join(' ');
 /** The same digests for the same components. Nothing is never equal to nothing. */
-export const sameDigests = (a, b) => Boolean(a?.length && b?.length) && byComponent(a) === byComponent(b);
+export const sameDigests = (a, b) => Boolean(a?.length && b?.length) && digestsKey(a) === digestsKey(b);
 
 /** A result counts as passed only when at least one test ran and none was skipped. */
 export const passed = (t) => t?.status === 'pass' && t.ran > 0 && t.skipped === 0;

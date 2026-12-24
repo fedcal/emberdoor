@@ -18,9 +18,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `foundry/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
   compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
   release waits for a named person at acceptance, a rejection always counts, and `status` says whether a platform
-  enforced the word. A red run after a pass ends a release that is not in production yet, and is reported as a
-  problem when it is already live. A result that proves nothing makes the release wait, and is recorded. A fact that the
-  platform deleted is exit 2. For one that arrived late, a named person can ask to compute the state again; the old steps stay. No platform can be read into it yet, so `reconcile` answers unsupported,
+  enforced the word. Every test result is recorded once, whatever it says. A release does not become `live`, and a task
+  not `mergeable`, while a recorded result is red (exit 1), proves nothing, or is no longer on the platform (exit 2), unless a
+  later complete run made up for the first two. For a fact that arrived late, a named person can ask to compute the state
+  again; the old steps stay. No platform can be read into it yet, so `reconcile` answers unsupported,
   exit 2, on a real project.
 - `foundry delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.

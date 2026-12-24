@@ -14,7 +14,7 @@ let p;
 let root;
 before(async () => {
   p = await platform({
-    tasks: { 'ORD-142': taskFacts(), 'ORD-150': taskFacts((f) => { f.id = 'ORD-150'; f.items[1].state = 'blocked'; f.changes = []; f.candidates = []; }) },
+    tasks: { 'ORD-142': taskFacts(), 'ORD-150': taskFacts((f) => { f.id = 'ORD-150'; f.items[1].state = 'blocked'; f.changes = []; f.candidates = []; f.tests = []; }) },
     releases: { 'r-7': releaseFacts() },
   });
   root = p.clone();

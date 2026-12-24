@@ -95,16 +95,17 @@ describe('through the command', () => {
   const release = { release: 'r-7' };
   const waiting = (f) => { f.decisions = []; };
   const work = () => path.join(path.dirname(p.remote), 'seed');
-  /** Name another commit in the last recorded step, as whoever may write to the repository can. */
+  /** Name another commit in the last recorded step, as whoever may rewrite the branch can: a clone made after that sees nothing of it. */
   function name(commit) {
     const dir = path.join(tempDir(), 'other');
     git(path.dirname(dir), ['clone', '-q', '-b', RECORD_BRANCH, p.remote, dir]);
     const folder = path.join(dir, 'releases', 'r-7');
-    const last = path.join(folder, `${fs.readdirSync(folder).length}.json`);
+    const last = path.join(folder, `${fs.readdirSync(folder).filter((f) => /^\d+\.json$/.test(f)).length}.json`);
     const step = JSON.parse(fs.readFileSync(last, 'utf8'));
     fs.writeFileSync(last, bytesOf({ ...step, actor: { ...step.actor, tenantFileCommit: commit } }));
-    git(dir, ['commit', '-q', '-a', '--allow-empty', '-m', 'x']);
-    git(dir, ['push', '-q', 'origin', RECORD_BRANCH]);
+    git(dir, ['checkout', '-q', '--orphan', 'again']);
+    git(dir, ['commit', '-q', '-a', '-m', 'x']);
+    git(dir, ['push', '-q', '--force', 'origin', `again:${RECORD_BRANCH}`]);
   }
 
   test('the file changes twice on the default branch, and the record goes on', async () => {
@@ -121,8 +122,7 @@ describe('through the command', () => {
 
   test('a commit of another branch, one that came in by a merge, and one nobody has: exit 2, nothing added', async () => {
     p = await platform({ releases: { 'r-7': releaseFacts(waiting) } });
-    const root = p.clone();
-    await reconcile(p.ctx(root), release);
+    await reconcile(p.ctx(p.clone()), release);
     // A more permissive file on a side branch, corrected before the branch was merged.
     git(work(), ['checkout', '-q', '-b', 'side']);
     const file = path.join(work(), ...TENANT_FILE.split('/'));
@@ -131,7 +131,6 @@ describe('through the command', () => {
     git(work(), ['commit', '-q', '-a', '-m', 'permissive']);
     const permissive = git(work(), ['rev-parse', 'HEAD']);
     git(work(), ['push', '-q', p.remote, 'side']);
-    git(root, ['fetch', '-q', 'origin', 'side']);
     const before = () => p.record();
     for (const [what, commit, merge] of [['another branch', permissive, false], ['by a merge', permissive, true], ['nobody has it', 'f'.repeat(40), false]]) {
       if (merge) {
@@ -143,7 +142,7 @@ describe('through the command', () => {
       }
       name(commit);
       const kept = before();
-      const r = await reconcile(p.ctx(root), release);
+      const r = await reconcile(p.ctx(p.clone()), release);
       assert.deepEqual([r.exitCode, r.subjects[0].added], [2, []], `${what}: ${JSON.stringify(r.subjects)}`);
       assert.match(r.subjects[0].reason, /step 2 .*not one that the default branch went through/, what);
       assert.deepEqual(before(), kept, what);

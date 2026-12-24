@@ -54,7 +54,7 @@ describe('two runs at once (-017)', () => {
     const roots = [p.clone(), p.clone()];
     const runs = await Promise.all(roots.map(child));
     assert.deepEqual(runs.map((r) => r.status), [0, 0], JSON.stringify(runs));
-    const steps = Object.values(p.record()).map((s) => JSON.parse(s)).sort((a, b) => a.seq - b.seq);
+    const steps = Object.values(p.record()).map((s) => JSON.parse(s)).filter((s) => s.seq).sort((a, b) => a.seq - b.seq);
     assert.deepEqual(steps.map((s) => s.seq), Array.from({ length: 10 }, (_, i) => i + 1));
     assert.equal(verifyLedger(p.ctx(roots[0]), { fetch: true }).exitCode, 0);
   });
@@ -75,8 +75,9 @@ describe('two runs at once (-017)', () => {
     assert.equal(r.exitCode, 0, JSON.stringify(r));
     assert.equal(r.calls.at(-1).attempts, 2);
     const files = Object.keys(p.record());
-    assert.equal(files.filter((f) => f.startsWith('tasks/ORD-142/')).length, 10);
-    assert.equal(files.filter((f) => f.startsWith('releases/r-7/')).length, 7);
+    const count = (dir) => files.filter((f) => f.startsWith(dir)).length;
+    assert.deepEqual([count('tasks/ORD-142/'), count('tasks/ORD-142/results/')], [15, 5]);
+    assert.deepEqual([count('releases/r-7/'), count('releases/r-7/results/')], [11, 4]);
     assert.equal(git(p.remote, ['rev-list', '--merges', '--count', 'foundry/delivery']), '0');
   });
 
@@ -150,7 +151,7 @@ describe('a record that was changed (-017)', () => {
 describe('a well-formed step is not evidence', () => {
   /** Add a forged step after the last one, with a right hash and an allowed move. */
   const forge = (to, cause) => tamper((d) => {
-    const n = fs.readdirSync(path.join(d, 'tasks', 'ORD-142')).length;
+    const n = fs.readdirSync(path.join(d, 'tasks', 'ORD-142')).filter((f) => /^\d+\.json$/.test(f)).length;
     const last = readStep(d, n);
     writeStep(d, n + 1, { ...last, seq: n + 1, previous: hashOf(bytesOf(last)), from: last.to, to, cause, evidence: [cause] });
   });

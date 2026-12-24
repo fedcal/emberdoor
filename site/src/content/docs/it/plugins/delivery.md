@@ -102,7 +102,7 @@ precedente. I comandi che lo usano sono costruiti e provati su una piattaforma s
 | `foundry delivery reconcile` | legge le piattaforme, ricalcola gli stati e aggiunge solo ciò che è nuovo. Non fa mai merge né push forzati |
 | `foundry delivery status` | mostra lo stato di ogni attività e rilascio, da quando, e chi deve agire |
 | `foundry delivery why <digest>` | mostra come un digest è arrivato dov'è: ticket, commit, test, ricevuta, chi ha approvato, ambienti, oppure `missing` |
-| `foundry delivery verify-ledger` | trova un passo modificato, rimosso o fuori ordine, e un branch riscritto dopo la tua ultima lettura |
+| `foundry delivery verify-ledger` | trova un passo o un risultato modificato, rimosso o fuori ordine, e un branch riscritto dopo la tua ultima lettura |
 
 **Un passo dichiara un fatto e non lo dimostra.** Chi può scrivere sul branch può aggiungere un passo ben formato. Per questo `reconcile` non parte mai dal solo stato
 registrato: ricalcola la storia dalle piattaforme e non aggiunge nulla se queste non ridanno ogni passo registrato, con i suoi account, risultati e digest. `why` dà il link alla
@@ -123,11 +123,19 @@ Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions v
 Un'accettazione solo dichiarata non apre la produzione, e `status` lo dice. Dall'esterno non si può sapere se una persona ha approvato il proprio lavoro:
 se per te conta, fallo vietare dalla piattaforma.
 
-**Quando un test fallisce dopo essere passato.** Conta l'ultima esecuzione. Prima della produzione il rilascio diventa `rejected` e ne serve uno nuovo. Mentre la produzione sta cambiando,
-il rilascio aspetta un nuovo esito positivo. Se è già in produzione resta `live`. In questi ultimi due casi `reconcile` segnala il problema con codice di uscita 1.
-Un'esecuzione che ha saltato un test, o che non si è potuta misurare, non chiude il rilascio. Il rilascio aspetta, con codice di uscita 2, e dopo un nuovo esito positivo va accettato e approvato di nuovo.
-Ciò che fa aspettare un rilascio viene registrato. Se poi qualcuno elimina quell'esecuzione, l'esito positivo precedente non torna a valere: la risposta è il codice di uscita 2.
-Un'esecuzione che qualcuno elimina prima che `reconcile` la veda non lascia traccia, e nemmeno una arrivata quando il rilascio era già `live`.
+**Quali risultati dei test contano.** `reconcile` registra ogni risultato la prima volta che lo vede, per le attività e per i rilasci, qualunque cosa dica e anche quando si ferma per un altro motivo. Poi vale una sola regola:
+
+| Un risultato registrato che | Codice di uscita | Che cosa lo rimedia |
+|---|---|---|
+| è fallito | 1 | un'esecuzione completa successiva dello stesso test |
+| ha saltato un test, non ne ha eseguito nessuno o non si è potuto misurare | 2 | un'esecuzione completa successiva dello stesso test |
+| non è più sulla tua piattaforma com'era | 2 | nulla |
+
+Fino ad allora un rilascio non diventa `live`, un'attività non diventa `mergeable` e il controllo sul commit non è `success`. Uno stato raggiunto prima resta nel registro. Un'esecuzione completa non salta nessun test e ne esegue almeno uno. Deve essere lo stesso test nello stesso
+ambiente: per un rilascio sugli stessi digest, per un'attività sullo stesso commit o su uno successivo della sua modifica. Conta anche un test che il file della consegna non nomina. Perciò un'attività con gli ultimi test falliti termina con codice di uscita 1, anche mentre qualcuno ci sta ancora lavorando.
+
+Un caso è più severo. Prima della produzione, un'esecuzione fallita di un test nominato nel file della consegna rende il rilascio `rejected`, e ne serve uno nuovo. Dopo un'esecuzione che ha saltato un test, o che non si è potuta misurare, il rilascio va accettato e approvato di nuovo sul nuovo esito positivo.
+Un'esecuzione che qualcuno elimina prima che `reconcile` la veda non lascia traccia.
 Se non indichi un'attività o un rilascio, `reconcile` guarda sempre anche l'ultimo rilascio andato in produzione.
 
 **Non usare il codice di uscita 0 come permesso per andare in produzione.** Dice che lo stato è stato letto, anche quando il rilascio è `rejected`: in quel caso la prima riga del testo lo dice e indica l'esecuzione.
@@ -138,9 +146,9 @@ Contano solo i commit del branch predefinito. Per questo `reconcile` ha bisogno 
 
 **Quando la piattaforma ha eliminato una vecchia esecuzione.** `reconcile` si ferma con codice di uscita 2 e dice che cosa manca. Non puoi rimediare nel file della consegna.
 Al posto di un rilascio serve un nuovo rilascio; fino ad allora vale anche per quello in produzione. Un'attività conserva l'ultimo stato registrato, e nuovi test non lo cambiano:
-prosegui con un nuovo ticket. Per questo conserva i risultati sulla tua piattaforma più a lungo di quanto dura una consegna.
+annulla il ticket e prosegui con uno nuovo. Per questo conserva i risultati sulla tua piattaforma più a lungo di quanto dura una consegna.
 
-**Quando un fatto arriva in ritardo.** Un risultato può arrivare sulla piattaforma dopo che sono stati registrati passi successivi. `reconcile` si ferma con codice di uscita 1 e mostra il fatto in ritardo e l'hash dell'ultimo passo.
+**Quando un fatto arriva in ritardo.** Un risultato può arrivare sulla piattaforma dopo che sono stati registrati passi successivi. `reconcile` si ferma con codice di uscita 1, o 2 se il risultato in ritardo non dimostra nulla, e mostra il fatto in ritardo e l'hash dell'ultimo passo.
 Se è andata così, chiedi un nuovo calcolo nel file della consegna, in un commit revisionato:
 
 ```json

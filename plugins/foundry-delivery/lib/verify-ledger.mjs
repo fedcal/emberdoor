@@ -12,11 +12,11 @@ import { clean, utcSeconds } from './text.mjs';
 
 export const PROVES = Object.freeze([
   'Every step has the agreed form, is in order, and makes a move that the table allows.',
-  'No step was changed or removed after it was written, on the history this clone has.',
+  'No step and no result was changed or removed after it was written, on the history this clone has.',
   'The branch was not rewritten or removed since this clone last read it.',
 ]);
 export const DOES_NOT_PROVE = Object.freeze([
-  'That a step is true: one can be added by whoever may write to the branch, and it passes here.',
+  'That a step or a result is true: one can be added by whoever may write to the branch, and it passes here.',
   'Which run wrote a step, and with which version of the delivery file: only that run said so.',
   'That the branch was not rewritten before this clone first read it.',
   'Receipts, rehearsals and the end of a halt are held by the record only; for the rest, ask the platform that each step names.',
@@ -44,7 +44,7 @@ const REWRITTEN = { path: RECORD_BRANCH, message: 'the branch was rewritten or r
 export function verifyLedger(ctx, options = {}) {
   const base = {
     command: 'verify-ledger', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null, fetchedAt: null },
-    steps: 0, problems: [], proves: [], doesNotProve: [...DOES_NOT_PROVE],
+    steps: 0, results: 0, problems: [], proves: [], doesNotProve: [...DOES_NOT_PROVE],
   };
   const o = openLedger(ctx, options);
   if (o.problem) return { ...base, ...o.problem, verdict: 'could-not-measure' };
@@ -52,8 +52,10 @@ export function verifyLedger(ctx, options = {}) {
   const problems = [...(o.rewritten ? [REWRITTEN] : []), ...o.ledger.problems, ...history.problems]
     .map((p) => ({ path: clean(p.path), message: p.message }));
   const { task, release } = o.ledger.subjects;
-  const steps = [...task.values(), ...release.values()].reduce((n, s) => n + s.length, 0);
-  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, steps, problems };
+  const count = (maps) => maps.flatMap((m) => [...m.values()]).reduce((n, list) => n + list.length, 0);
+  const steps = count([task, release]);
+  const results = count(Object.values(o.ledger.results));
+  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, steps, results, problems };
   if (problems.length) return { ...report, verdict: 'findings', exitCode: 1, reason: null };
   if (!history.complete) return { ...report, verdict: 'could-not-measure', exitCode: 2, reason: 'this clone holds only a part of the history: fetch the branch in full' };
   return { ...report, verdict: 'intact', exitCode: 0, reason: null, proves: [...PROVES] };

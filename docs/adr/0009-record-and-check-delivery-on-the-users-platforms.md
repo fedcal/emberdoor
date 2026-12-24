@@ -230,13 +230,6 @@ stateDiagram-v2
   live --> [*]
   rolled_back --> [*]
   rejected --> [*]
-  cut --> cut: held, the last result of a named test proves nothing
-  in_acceptance --> in_acceptance: held, as above
-  accepted --> accepted: held, as above
-  awaiting_approval --> awaiting_approval: held, as above
-  approval_expired --> approval_expired: held, as above
-  deploying --> deploying: held, as above or by a failed test of acceptance
-  verifying --> verifying: held, as above or by a failed test of acceptance
 ```
 
 - **A yes opens one step:** the one of the environment it names, given by a named account after what it approves was there. Where the delivery
@@ -245,21 +238,23 @@ stateDiagram-v2
   delivery file expects, and it is marked `stated`. It never opens production: `status` says so, and the promotion answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
 - **A no closes** from the cut until production is being changed, whenever it was given and whoever gave it. In the same second as a yes, it wins.
 - **Tested** means that every kind of test the environment names is there and passed: `functional` and `commands.verify`. One that names none never counts.
-- **The last result counts.** A red run after a pass, on the same digests and of a kind the environment names, takes the pass away. Before production it ends the release:
-  a step `rejected` names the run. Only waiting would leave nothing in the record, and once the platform deleted the run the old pass would count again. The way out is a new release.
-  A task that was `mergeable` goes back.
-- **Once production is being changed, a red run of acceptance holds the release** before `live` until there is a new pass, and is reported as a problem, exit 1. It does not roll production back.
-  A release that is already `live` stays `live`, because it is, and the red run is reported at every run. No step names that one: deleted later, it leaves no trace.
-- **A last result that proves nothing** (skipped, no test ran, or not measured) after a pass holds the release where it is, and is "could not measure", exit 2. After a new pass the acceptance
-  and the approval are given again; once it is deployed only the tests have to be good again.
-- **What holds a release is written down,** as one step from the state to itself that names the result, never as a pass. So a result that was seen and then deleted is a deleted fact, and the
-  pass before it does not count again. Such a step begins no state: times and earlier words count as before.
+- **Every result is recorded once,** the first time a run of `reconcile` sees it: whatever it says, however late it came, whether the steps could be written or not, for tasks and releases alike.
+  One result is one kind of test in one attempt of a run. It has a file of its own beside the steps, named after its content, so two runs that see it write the same file. It is no step: it changes no state.
+- **One rule decides what the results allow.** A release does not become `live`, and a task does not become `mergeable` or go further, while the record holds a result that the platform no longer gives as it was,
+  or one that is not good and that no later complete run made up for. A complete run is a pass that ran at least one test and skipped none, of the same kind in the same environment: for a release on the same
+  digests, for a task on the same commit or a later one of its change. The answer is exit 1 for a red result and exit 2 for the others. A kind of test that the delivery file does not name counts too. For a release, a result on wholly other
+  digests is about another build, and one without digests counts.
+- **Nothing makes up for a result that is gone.** A state that was already recorded stays, because the record is history, but the check on the commit is no longer `success`. The subject can still end without success, by a rejection or a cancelled item.
+  An adapter therefore hands over every attempt of a run, and none that has not ended.
+- **A red run of a named kind ends a release** that is not in production yet, also after a pass: a step `rejected` names the run, a new pass does not bring it back, and the way out is a new release. A task that was `mergeable` goes back.
+  Once production is being changed, a red run of acceptance rolls nothing back: the rule above keeps the release from `live`. After a result that proved nothing, the acceptance and the approval are given again on the new pass.
+- **Old records stay readable.** An earlier form of this record wrote a step from a state to itself for a result that held a release. Nothing writes it any more; where it is there, its result has to be there still.
 - **A recorded step counts only while the platforms give it again,** with its accounts, verdicts and digests. One step that differs stops the run.
 - **Each step is judged with the delivery file of the commit it names,** so a later change of the file stops no record. Only commits that the default branch itself went
   through count, by first parent: a file that was only on another branch never judges. A step may not name an older file than the step before.
   What this cannot show: whoever may write to the record can add a step that names an older file of the default branch, as long as no newer one was used. The facts still have to give that step.
 - **A deleted fact is "could not measure".** No word in the delivery file makes up for it: anybody who can change the default branch could write one, and bring back a pass that a
-  deleted red run had ended. A release has a way out: a new release. A task has none in this version, not even new tests, because its record goes on naming the deleted run.
+  deleted red run had ended. A release has a way out: a new release. A task has none in this version, not even new tests (M154): its item can only be cancelled.
 - **A late fact is asked for by a person.** When a fact arrives after later steps were recorded, the run stops and names it. A request in the delivery file
   (`reconciliations`) then adds one step, `reconciled`: it names the late facts and the last step that all the facts still give, and the state is computed from there. The old steps stay
   and no longer count. The request cannot choose the state, and it covers nothing but the facts it names: without them, the whole old record has to be given again,
@@ -358,12 +353,14 @@ Branch `foundry/delivery`, with no common history with the code, protected again
 ```text
 tasks/<item>/<seq>.json        one step of a task
 releases/<id>/<seq>.json       one step of a release
+<the folder of either>/results/<sha256>.json  one result that was seen
 evidence/<commit>/<kind>.json  reduced receipt, test results, candidate
 environments/<name>/<seq>.json deployments, rehearsals, halts
 ```
 
 One file per step: two subjects never conflict, and two writers of the same step always do. Each entry holds the hash of the one
-before it for the same subject.
+before it for the same subject. A result is chained to nothing: its name is the hash of what it says, and the history of the branch shows when one was taken out.
+`reconcile` reads that history too, and adds nothing to a record from which a file was removed.
 
 The record never overrides a platform. Before a promotion each fact is read again from its owner (REQ-DELIV-040), so a
 forged entry can delay a release, but not cause one.

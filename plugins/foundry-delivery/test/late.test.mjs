@@ -202,7 +202,8 @@ describe('through the command', () => {
     const stopped = await reconcile(p.ctx(root), release);
     assert.deepEqual([stopped.exitCode, stopped.subjects[0].added], [1, []]);
     assert.match(renderReconcile(stopped), /run\/1104.*reconciliations/s);
-    assert.deepEqual(p.record(), before);
+    const more = Object.entries(p.record()).filter(([file, text]) => before[file] !== text);
+    assert.deepEqual(more.map(([, text]) => JSON.parse(text).ref), ['run/1104'], 'no step, but the result that arrived late');
 
     ask('release', stopped.subjects[0].canReconcile);
     const r = await reconcile(p.ctx(root), release);

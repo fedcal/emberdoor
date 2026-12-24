@@ -22,7 +22,7 @@
  * nothing else: without the late facts, the whole record has to be given again, now and at every later run.
  */
 import { advance, bytesOf, confirms, evidenceOf, hashOf, linkTo, sameContent } from './advance.mjs';
-import { RECONCILED, counting, isReconciled } from './history.mjs';
+import { RECONCILED, counting, isHeld, isReconciled } from './history.mjs';
 import { datedIn, lateEvidence, releaseFacts, requestIn, without } from './late.mjs';
 
 /** With more facts than this, nobody looks for the late one: the search computes the history once for each. */
@@ -68,16 +68,24 @@ function filesOf({ steps, fileOf }) {
   return { files: files.map((f) => f.tenant) };
 }
 
-/** Runs of neighbours that share a file; a reconciled step stands alone. [{ start, end }], end not included. */
+/** A step that is not computed from the ones before it. */
+const standsAlone = (s) => isReconciled(s) || isHeld(s);
+
+/** Runs of neighbours that share a file; some steps stand alone. [{ start, end }], end not included. */
 function stretches(steps, files) {
   return steps.reduce((out, s, i) => {
     const last = out.at(-1);
-    const joins = last && !isReconciled(s) && !isReconciled(steps[i - 1]) && files[i] === files[i - 1];
+    const joins = last && !standsAlone(s) && !standsAlone(steps[i - 1]) && files[i] === files[i - 1];
     return joins ? [...out.slice(0, -1), { ...last, end: i + 1 }] : [...out, { start: i, end: i + 1 }];
   }, []);
 }
 
 const compute = (input, sources, tenant, steps, limit) => advance({ ...input, tenant, facts: sources.facts, releases: releaseFacts(sources.releases), steps, limit });
+
+/** What the facts give at the places from `start` to `end`. The old form of a hold says only that a result was there: lib/results.mjs asks whether it is. */
+function giveStretch(input, sources, tenant, steps, { start, end }) {
+  return isHeld(steps[start]) ? [steps[start]] : compute(input, sources, tenant, steps.slice(0, start), end - start);
+}
 
 /** The last step that counts and that the facts still give, with the late ones among them; null when none is. */
 function lastGiven(input, sources, steps, files) {
@@ -85,7 +93,7 @@ function lastGiven(input, sources, steps, files) {
   const own = counted.map((s) => files[steps.indexOf(s)]);
   let n = 0;
   for (const { start, end } of stretches(counted, own)) {
-    const given = compute(input, sources, own[start], counted.slice(0, start), end - start);
+    const given = giveStretch(input, sources, own[start], counted, { start, end });
     const wrong = counted.slice(start, end).findIndex((s, i) => !confirms(given[i], s));
     n = wrong < 0 ? end : start + wrong;
     if (wrong >= 0) break;
@@ -117,7 +125,7 @@ function givenAgain(input, files, pending = []) {
     const sources = without(input.sources, [...requests.slice(start + 1).flatMap((r) => r?.late ?? []), ...pending]);
     const made = isReconciled(steps[start])
       ? [requests[start] && reconciledStep(input, sources, steps.slice(0, start), files.slice(0, start), requests[start])]
-      : compute(input, sources, files[start], steps.slice(0, start), end - start);
+      : giveStretch(input, sources, files[start], steps, { start, end });
     given = [...given, ...Array.from({ length: end - start }, (_, i) => made[i] ?? null)];
   }
   return { given, unasked: steps.filter((s, i) => isReconciled(s) && !requests[i]) };

@@ -9800,6 +9800,16 @@ loosened, no name changed, and no model or effort of an agent changed: that need
 
 ---
 
+### 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)
+
+#### M154 · Refuse to promote what was not tested · target: unassigned (D123, D132)
+
+**Exit criteria,** in addition to the ones this milestone has:
+
+- [ ] *Script, `promotion.test.mjs`.* Promotion refuses a stated acceptance for production: a release whose acceptance no platform enforced stays `accepted`, and `status` says why. A release with a stated acceptance and every other proof good is not promoted; the same release with an enforced acceptance is.
+- [ ] *Script, `promotion.test.mjs`.* The command that a pipeline asks before production exits 1 for a `rejected` release and 2 for one that waits or could not be measured; only a promoted one exits 0. One release in each of these states goes through the command.
+- [ ] *Script, `results-task.test.mjs`.* A task whose recorded test result was deleted has a way out: a later complete run of the same checks, on the same commit or on a later one that contains it. The missing result stays named in the record for good. With such a run the task goes on; with one kind of test missing, with a red one, or on a commit that does not contain the old one, it stays at exit 2. This is not built in M153: a record that goes on without a fact it names is what a forged step looks like, so it needs a step of its own kind, a rule for what that step may cover, and its own security review.
+
 ## 6. Cross-domain link map
 
 Each row is a change event, and each column is a department. **●** means that department must act,

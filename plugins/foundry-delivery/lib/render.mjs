@@ -47,7 +47,12 @@ const nameOf = (account) => (account ? clean(`${account.provider} ${account.acco
 const decisionLine = (d) => `      ${d.decision}${d.environment ? ` in ${clean(d.environment)}` : ''} by ${nameOf(d.account)}, ${d.enforcement}${d.listed === false ? ', not among the approvers of the delivery file' : ''}`;
 const factsLine = (late) => late.map((x) => clean(x)).join(', ');
 const againLine = (r) => `      computed again from step ${r.keeps}, because of what arrived late: ${factsLine(r.late)}. Asked for in the delivery file, said by ${nameOf(r.account)}, not verified`;
-const redLine = (p) => `      problem: the last ${clean(p.test)} tests in ${clean(p.environment)} are not good after they had passed: ${clean(p.ref)}, ${p.at}`;
+const WRONG = {
+  failed: 'failed, and no later complete run made up for it',
+  unproven: 'skipped a test, ran none or could not be measured, and no later complete run made up for it',
+  gone: 'is in the record, and the platform does not give it any more as it was',
+};
+const wrongLine = (p) => `      problem: ${clean(p.ref)}${p.test ? ` (${clean(p.test)}${p.environment ? ` in ${clean(p.environment)}` : ''})` : ''} ${WRONG[p.code]}, ${p.at}`;
 const askLine = (c) => `      if ${factsLine(c.late.map((l) => `${l.ref} (${l.at})`))} arrived late, a person can ask in the delivery file, under reconciliations, to compute the state again from step ${c.keeps.seq} (${c.keeps.state}): late ${factsLine(c.late.map((l) => `${l.ref} at ${l.at}`))}, upTo ${c.upTo}`;
 /** Reading a state ends with exit 0 also when it is `rejected`, so the text opens with it: one line for each. */
 const rejectedLines = (releases) => releases.filter((x) => x.state === 'rejected')
@@ -92,7 +97,7 @@ export function renderWhy(r) {
 }
 
 export function renderVerify(r) {
-  const out = [...heading(r, 'Verification of the record'), ...problemLines(r.problems), `  ${r.steps} steps read`, ''];
+  const out = [...heading(r, 'Verification of the record'), ...problemLines(r.problems), `  ${r.steps} steps and ${r.results} results read`, ''];
   if (r.proves.length) out.push('This proves:', ...r.proves.map((s) => `  - ${s}`));
   out.push('This does not prove:', ...r.doesNotProve.map((s) => `  - ${s}`), '');
   out.push(ending(r, { intact: 'Intact', findings: 'The record was changed, or holds what is not a step', 'could-not-measure': 'Could not measure' }));
@@ -100,14 +105,14 @@ export function renderVerify(r) {
 }
 
 export function renderReconcile(r) {
-  const out = [...rejectedLines(r.subjects.filter((s) => s.kind === 'release')), `Reconciliation of${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems)];
+  const out = [...rejectedLines(r.subjects.filter((s) => s.kind === 'release')), `Reconciliation of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems)];
   for (const s of r.subjects) {
     out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ?? 'nothing recorded'}  [${s.outcome}]`, ...behind(s));
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
     if (s.canReconcile) out.push(askLine(s.canReconcile));
-    out.push(...s.problems.map(redLine));
+    out.push(...s.problems.map(wrongLine));
     if (s.waitsFor) out.push(`      next: ${s.waitsFor.actor}. Waits for ${s.waitsFor.needs}`);
   }
   out.push('', ending(r, { ok: 'Done', refused: 'Refused', findings: 'There is a problem to look at', 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));

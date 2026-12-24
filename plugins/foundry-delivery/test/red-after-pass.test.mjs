@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { replay } from '../lib/advance.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
 import { renderReconcile } from '../lib/render.mjs';
-import { problemsAfterPass } from '../lib/release-rules.mjs';
 import { cleanTemps, tenant } from './fixtures/project.mjs';
 import { platform } from './fixtures/platform.mjs';
 import { PASSING, at, digestsOf, person, releaseFacts, taskFacts } from './fixtures/history.mjs';
@@ -61,7 +60,7 @@ describe('a red run ends a release that is not in production yet, with a step th
     assert.equal(last((f) => { f.tests.push(run(125, 'fail'), run(126, 'pass')); }), 'rejected');
   });
 
-  test('a red run of other digests, of another environment, or of a kind that nobody named takes nothing away', () => {
+  test('a red run of other digests, of another environment, or of a kind that nobody named does not reject it: what else it means is lib/results.mjs', () => {
     for (const more of [{ digests: digestsOf('other') }, { environment: 'development' }, { kind: 'lint' }]) {
       assert.equal(last((f) => { f.tests.push(run(125, 'fail', more)); }), 'live', JSON.stringify(more));
     }
@@ -126,18 +125,6 @@ describe('a last result that proves nothing, such as one with a skipped test', (
 
 describe('it is shown as a problem', () => {
   const release = { release: 'r-7' };
-  const about = (edit) => problemsAfterPass(releaseFacts(edit), T, at(90));
-
-  test('which test, where and when; none when the last run is good, or when nothing had passed before', () => {
-    const problem = { code: 'red-after-pass', environment: 'acceptance', test: 'functional', ref: 'run/1200', at: at(200) };
-    assert.deepEqual(about((f) => { f.tests.push(run(200, 'fail')); }), [problem]);
-    assert.deepEqual(about((f) => { f.tests.push(run(200, 'fail', { kind: 'verify', environment: 'production' })); }), [{ ...problem, environment: 'production', test: 'verify' }]);
-    assert.deepEqual(about((f) => { f.tests.push(run(200, 'fail'), run(201, 'pass')); }), []);
-    assert.deepEqual(about((f) => { f.tests.push(run(200, 'pass', { skipped: 1 })); }), [{ ...problem, code: 'unproven-after-pass' }]);
-    assert.deepEqual(about((f) => { f.tests.push(run(200, 'could-not-measure')); }), [{ ...problem, code: 'unproven-after-pass' }]);
-    assert.deepEqual(about((f) => { f.tests[1].status = 'fail'; }), []);
-    assert.deepEqual(about(() => {}), []);
-  });
 
   test('a release that is live stays live in the record, and every later run says so with exit 1', async () => {
     p = await platform({ releases: { 'r-7': releaseFacts() } });
@@ -149,7 +136,7 @@ describe('it is shown as a problem', () => {
       const r = await reconcile(p.ctx(root), options);
       assert.deepEqual([r.verdict, r.exitCode, r.subjects[0].state, r.subjects[0].outcome, r.subjects[0].added], ['findings', 1, 'live', 'ok', []]);
       assert.deepEqual(r.subjects[0].problems.map((x) => x.ref), ['run/1200']);
-      assert.match(renderReconcile(r), /problem.*functional.*acceptance.*run\/1200/);
+      assert.match(renderReconcile(r), /problem: run\/1200 \(functional in acceptance\) failed/);
     }
   });
 

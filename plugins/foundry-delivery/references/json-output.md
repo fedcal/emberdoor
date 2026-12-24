@@ -119,7 +119,7 @@ names the project gave them: do not expect a fixed list.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id`, `state`, `since` | string | the key, the recorded state, and when the platform said it began. A later step can name a result that holds the release there: see `cause` |
+| `id`, `state`, `since` | string | the key, the recorded state, and when the platform said it began. It is the recorded state only: `reconcile` says whether a test result stands against it now |
 | `stateLabel` | string or null | the project's own name for the state |
 | `reconciled[]` | `{ step, keeps, late[], account }` | each time the state was computed again because facts arrived late. `step` is the number of the step that says so, `keeps` the last earlier step that still counts, `late[]` the references of the facts. `account` is what the delivery file says: show it as "said by", never as verified |
 | `ageSeconds` | number | from `since` to now |
@@ -150,13 +150,13 @@ carry. A fact:
 
 ## `verify-ledger`
 
-`verdict` is `intact`, `findings` or `could-not-measure`. `steps` is the number of steps read. `proves[]` and `doesNotProve[]`
+`verdict` is `intact`, `findings` or `could-not-measure`. `steps` and `results` are the numbers of steps and of test results read. `proves[]` and `doesNotProve[]`
 are sentences: show both. `proves` is empty unless the verdict is `intact`.
 
 ## `reconcile`
 
-`verdict` is `ok`, `refused`, `findings` (exit 1: everything was read and written, and a release has a `red-after-pass` problem), `could-not-measure`
-(also when the only problems are `unproven-after-pass`) or `unsupported` (no adapter reads this platform: every real project today).
+`verdict` is `ok`, `refused`, `findings` (exit 1: everything was read and written, and a test is red: code `failed` in `problems[]`), `could-not-measure`
+(also when the only problems are `unproven` or `gone`) or `unsupported` (no adapter reads this platform: every real project today).
 **Exit 0 is not the permission to go to production:** it says that the state was read, and that state can be `rejected`. No command of this version gives
 that permission. The text output opens with a line `REJECTED: ...` for each rejected release; in this document read `state` and `cause`. With no task and no release named, it looks at everything
 that has not ended and at the release that went live last.
@@ -168,10 +168,11 @@ that has not ended and at the release that went live last.
 | `outcome` | `ok`, `refused`, `could-not-measure` | |
 | `reason` | string or null | why it was not `ok` |
 | `cause` | `{ kind, ref }` or null | the fact behind the last step |
-| `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote. With `from` equal to `to`, the result in `cause` holds the release in that state |
+| `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
+| `newResults` | number | the test results that this run saw for the first time and recorded. They are recorded also when `outcome` is not `ok` |
 | `enforcement`, `cannotPromote` | as in `status` | releases only |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again. Empty with `ok` |
-| `problems[]` | `{ code, environment, test, ref, at }` | a named kind of test had passed, and its last run on the same digests is no pass. `code` is `red-after-pass` when it failed, `unproven-after-pass` when it skipped a test, ran none or could not be measured. A release on its way waits; one that is live stays `live`. One that a red run ended before production is `rejected` and has no entry here |
+| `problems[]` | `{ code, test, environment, ref, at }` | the recorded test results that stand against success, for tasks and releases. `code` is `failed`, `unproven` (skipped a test, ran none or could not be measured) or `gone` (the platform does not give it any more as it was recorded). The first two go away with a later complete run of the same test, `gone` never does. While there is one, a release does not become `live` and a task does not become `mergeable` or go further; a state recorded before stays, and the check on the commit is not `success`. `environment` and `test` can be null. A subject that ended without success lists only `gone` |
 | `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
 | `waitsFor` | object or null | above |
 | `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit |

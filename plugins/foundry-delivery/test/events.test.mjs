@@ -17,6 +17,8 @@ import { at, releaseFacts, sha, taskFacts } from './fixtures/history.mjs';
 const CHILD = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'reconcile-child.mjs');
 /** The moments at which the platform sends an event, in minutes. */
 const EVENTS = [5, 20, 30, 40, 55, 61, 70, 80, 90, 105, 120, 152, 185];
+/** The unit test of the first commit is red at 30, and the one of the next commit makes up for it at 51. */
+const isRed = (now) => now >= 30 && now < 51;
 const task = taskFacts();
 const release = releaseFacts();
 let p;
@@ -37,7 +39,7 @@ async function play(looks) {
     p.state.tasks = { 'ORD-142': viewAt(task, at(now)) };
     p.state.releases = now >= 90 ? { 'r-7': viewAt(release, at(now)) } : {};
     const r = await reconcile(p.ctx(root), { task: 'ORD-142', ...(now >= 90 ? { release: 'r-7' } : {}) });
-    assert.equal(r.exitCode, 0, JSON.stringify(r));
+    assert.equal(r.exitCode, isRed(now) ? 1 : 0, JSON.stringify(r));
   }
   assert.equal(verifyLedger(p.ctx(root), { fetch: true }).exitCode, 0);
   return { record: lasting(p.record()), checks: structuredClone(p.state.checks), posts: p.server.calls.filter((c) => c.method === 'POST').length };
@@ -47,10 +49,12 @@ describe('events', () => {
   let plain;
   before(async () => { plain = await play(EVENTS); await p.close(); p = null; });
 
-  test('the plain run ends delivered, with 12 steps of the task and 7 of the release', () => {
+  test('the plain run ends delivered, with 12 steps and 5 results of the task, and 7 and 4 of the release', () => {
     assert.equal(plain.record['tasks/ORD-142/12.json'].to, 'delivered');
     assert.equal(plain.record['releases/r-7/7.json'].to, 'live');
-    assert.equal(Object.keys(plain.record).length, 19);
+    const count = (re) => Object.keys(plain.record).filter((f) => re.test(f)).length;
+    assert.deepEqual([/^tasks\/ORD-142\/\d/, /^tasks\/ORD-142\/results/, /^releases\/r-7\/\d/, /^releases\/r-7\/results/].map(count), [12, 5, 7, 4]);
+    assert.equal(Object.keys(plain.record).length, 28);
   });
 
   test('every event twice (-018): the same record, and the check is not written twice', async () => {
@@ -90,8 +94,8 @@ describe('a run killed at each write (-020)', () => {
     assert.equal(whole.status, 0, whole.stderr);
     const { writes } = JSON.parse(whole.stdout);
     const wanted = lasting(p.record());
-    assert.equal(Object.keys(wanted).length, 9);
-    assert.ok(writes > 10, `${writes} writes`);
+    assert.equal(Object.keys(wanted).length, 14, '9 steps and 5 results');
+    assert.ok(writes >= 6, `${writes} writes`);
     await p.close();
 
     for (let killAt = 0; killAt < writes; killAt += 1) {
@@ -116,7 +120,7 @@ describe('a run killed at each write (-020)', () => {
     const lost = { ...dies, create: (g) => ({ ...dies.create(g), writeCheck: async () => { throw new Error('killed'); } }) };
     await assert.rejects(reconcile({ ...ctx, http: { ...ctx.http, adapters: { facts: { github: lost } } } }, { task: 'ORD-142' }), /killed/);
     const record = p.record();
-    assert.equal(Object.keys(record).length, 9);
+    assert.equal(Object.keys(record).length, 14);
     assert.deepEqual(p.state.checks, {});
     const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
     assert.deepEqual([r.exitCode, r.subjects[0].check, r.subjects[0].added], [0, 'written', []]);

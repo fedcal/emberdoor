@@ -70,10 +70,14 @@ function makeCommit(git, tip, files) {
   const env = { GIT_INDEX_FILE: path.join(dir, 'index') };
   try {
     if (tip) must(git(['read-tree', tip], { env }), 'read the record');
-    const lines = files.map((f) => `100644 ${text(must(git(['hash-object', '-w', '--stdin', '--no-filters'], { input: f.bytes }), 'store a step'))}\t${f.path}\0`);
+    // One process for all of them: the first look at a subject can bring hundreds of results.
+    const stored = files.map((f, i) => { const at = path.join(dir, `${i}.json`); fs.writeFileSync(at, f.bytes); return at; });
+    const ids = text(must(git(['hash-object', '-w', '--no-filters', '--stdin-paths'], { input: `${stored.join('\n')}\n` }), 'store the files')).split('\n');
+    if (ids.length !== files.length) throw new Error('git did not store every file of the record');
+    const lines = files.map((f, i) => `100644 ${ids[i]}\t${f.path}\0`);
     must(git(['update-index', '-z', '--add', '--index-info'], { env, input: lines.join('') }), 'add a step');
     const tree = text(must(git(['write-tree'], { env }), 'write the record'));
-    const message = `record: ${files.length} step${files.length === 1 ? '' : 's'}\n`;
+    const message = `record: ${files.length} file${files.length === 1 ? '' : 's'}\n`;
     return text(must(git(['commit-tree', tree, ...(tip ? ['-p', tip] : [])], { env: IDENTITY, input: message }), 'write the record'));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

@@ -102,7 +102,7 @@ one before. The commands that work on it are built and tested against a simulate
 | `foundry delivery reconcile` | reads the platforms, computes the states again, and adds only what is new. It never merges or forces a push |
 | `foundry delivery status` | shows the state of each task and release, since when, and who acts next |
 | `foundry delivery why <digest>` | shows how a digest got where it is: item, commit, tests, receipt, approver, environments, or `missing` |
-| `foundry delivery verify-ledger` | finds a step that was edited, removed or reordered, and a branch that was rewritten since you last read it |
+| `foundry delivery verify-ledger` | finds a step or a result that was edited, removed or reordered, and a branch that was rewritten since you last read it |
 
 **A step states a fact and does not prove it.** Anyone who can write to the branch can add a well-formed step. So `reconcile` never starts from the recorded state
 alone: it computes the history again from the platforms and adds nothing unless they give every recorded step again, with its accounts, results and digests. `why` gives the
@@ -122,11 +122,19 @@ GitHub lets only an app write a check, and the token of GitHub Actions counts as
 An acceptance that was only stated does not open production, and `status` says so. Nobody can tell from outside whether a person approved their own work:
 if that matters, let the platform forbid it.
 
-**When a test fails after it had passed.** The last run counts. Before production the release becomes `rejected`, and you need a new one. While production is being changed,
-the release waits for a new pass. If it is already live it stays `live`. In these last two cases `reconcile` reports the problem with exit code 1.
-A run that skipped a test, or could not be measured, does not end the release. The release waits, with exit code 2, and after a new pass it has to be accepted and approved again.
-What makes a release wait is recorded. If somebody then deletes that run, the pass before it does not count again: the answer is exit code 2.
-A run that somebody deletes before `reconcile` saw it leaves no trace, and neither does one that came after the release was `live`.
+**Which test results count.** `reconcile` records every test result the first time it sees it, for tasks and releases, whatever it says and also when it stops for another reason. Then one rule holds:
+
+| A recorded result that | Exit code | What makes up for it |
+|---|---|---|
+| failed | 1 | a later complete run of the same test |
+| skipped a test, ran none, or could not be measured | 2 | a later complete run of the same test |
+| is no longer on your platform as it was | 2 | nothing |
+
+Until then a release does not become `live`, a task does not become `mergeable`, and the check on the commit is not `success`. A state that was reached before stays in the record. A complete run skips no test and runs at least one. It has to be the same test in the same
+environment: for a release on the same digests, for a task on the same commit or a later one of its change. A test that the delivery file does not name counts too. So a task whose last tests are red ends with exit code 1, also while somebody is still working on it.
+
+One case is stricter. Before production, a failed run of a test that the delivery file names makes the release `rejected`, and you need a new one. After a run that skipped a test, or could not be measured, the release has to be accepted and approved again on the new pass.
+A run that somebody deletes before `reconcile` saw it leaves no trace.
 With no task or release named, `reconcile` always looks at the release that went live last too.
 
 **Do not use exit code 0 as the permission to go to production.** It says that the state was read, also when the release is `rejected`: the first line of the text then says so and names the run.
@@ -137,9 +145,9 @@ Only commits of the default branch count. `reconcile` therefore needs the whole 
 
 **When the platform deleted an old run.** `reconcile` stops with exit code 2 and names what is missing. You cannot make up for it in the delivery file.
 A release needs a new release in its place; until then this also holds for the one in production. A task keeps its last recorded state, and new tests do not change that:
-go on with a new item. So keep the results on your platform for longer than a delivery takes.
+cancel the item and go on with a new one. So keep the results on your platform for longer than a delivery takes.
 
-**When a fact arrives late.** A result can reach the platform after later steps were recorded. `reconcile` then stops with exit code 1, and prints the late fact and the hash of the last step.
+**When a fact arrives late.** A result can reach the platform after later steps were recorded. `reconcile` then stops with exit code 1, or 2 when the late result proves nothing, and prints the late fact and the hash of the last step.
 If that is what happened, ask for a new computation in the delivery file, in a reviewed commit:
 
 ```json

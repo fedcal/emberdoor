@@ -4,14 +4,13 @@
  *
  *   nextRelease(state, release, ctx) -> null | { to, cause: [kind, fact], uses: [[kind, fact], ...] }
  *
- * ctx = { acceptance: [environment], production: environment|null, approvers, acceptedOn, held, enteredAt, cutAt, promotion }
+ * ctx = { acceptance: [environment], production: environment|null, approvers, acceptedOn, enteredAt, cutAt, promotion }
  *   acceptance  the environments with that role, in order: the release has to pass in each
  *   approvers   whom the delivery file expects to approve, by role
  *   acceptedOn  the references of the acceptances that its last step to `accepted` rests on, since the cut
  *   enteredAt   when the release came into its present state: what happened in an environment before it
  *               belongs to an earlier attempt and does not count. What sends a release back must be
  *               strictly later, or two facts of the same second would send it back and forth for ever
- *   held        the results that a step since the cut already names as holding the release: [{ ref, at }]
  *   cutAt       when the release was last cut. The environments of acceptance may be used one after the
  *               other, so what happened in each of them counts from here
  *   promotion   (release, role) => { status, ref?, at? }: lib/seams.mjs
@@ -161,54 +160,20 @@ const RULES = {
 };
 
 /**
- * The named tests whose last run is no pass although one had passed before, on the digests of this release:
- * [{ code, environment, test, ref, at }]. They hold a release that is on its way; one that is live stays
- * live in the record, because it is, and this is how a person gets to know.
- *   red-after-pass       the last run failed
- *   unproven-after-pass  it could not be measured, ran no test, or skipped one
- */
-export function problemsAfterPass(release, tenant, cutAt) {
-  const places = tenant.environments.filter((e) => ['acceptance', 'production'].includes(e.role));
-  return places.flatMap((e) => kindsIn(e).flatMap((kind) => {
-    const all = resultsOf(release, e, kind, cutAt);
-    const last = lastOf(all);
-    if (!last || passed(last) || !all.some(passed)) return [];
-    return [{ code: failed(last) ? 'red-after-pass' : 'unproven-after-pass', environment: e.id, test: kind, ref: last.ref, at: last.at }];
-  }));
-}
-
-/**
- * A red run after the release entered acceptance. It ends the release with a step that names the run, and
- * does not only make it wait: a wait leaves nothing in the record, so once the platform deleted the run,
- * the pass before it would count again.
+ * A red run after the release entered acceptance. It ends the release with a step that names the run: a
+ * new pass does not bring it back. What else a result means for the release is lib/results.mjs.
  */
 function redIn(r, c) {
   const red = c.acceptance.flatMap((e) => kindsIn(e).map((kind) => lastOf(resultsOf(r, e, kind, c.cutAt)))).find(failed);
   return red ? step('rejected', ['test', red]) : null;
 }
 
-/** The states in which nothing of this release is in production yet, and all that lead to `live`. */
+/** The states in which nothing of this release is in production yet. */
 const BEFORE_PRODUCTION = ['cut', 'in_acceptance', 'accepted', 'awaiting_approval', 'approval_expired'];
-export const ON_ITS_WAY = Object.freeze([...BEFORE_PRODUCTION, 'deploying', 'verifying']);
-
-/**
- * The last result of a named kind, when it is no pass although one had passed before, holds the release
- * where it is, and is written as a step from the state to itself, once. For the same reason as in redIn:
- * seen and then deleted, it is a fact that the platform does not give, and not a pass. It is a result that
- * proves nothing, or a red one of acceptance once production is being changed, which rolls nothing back.
- */
-function heldBy(state, r, c) {
-  if (!ON_ITS_WAY.includes(state)) return null;
-  const places = BEFORE_PRODUCTION.includes(state) ? c.acceptance : [...c.acceptance, c.production].filter(Boolean);
-  const written = (t) => c.held.some((h) => h.ref === t.ref && h.at >= t.at);
-  const holds = places.flatMap((e) => kindsIn(e).map((kind) => resultsOf(r, e, kind, c.cutAt))).filter((all) => all.some(passed)).map((all) => lastOf(all));
-  const t = holds.find((x) => !passed(x) && !written(x));
-  return t ? step(state, ['test', t]) : null;
-}
 
 export function nextRelease(state, release, ctx) {
   // The first step names the items, so the record can answer which release carries a task.
   if (state === null) return step('cut', ['release', release], ...release.items.map((key) => ['item', { ref: `item/${key}`, at: release.at }]));
   const no = BEFORE_PRODUCTION.includes(state) ? refused(release, ctx) ?? (state === 'cut' ? null : redIn(release, ctx)) : null;
-  return no ?? RULES[state]?.(release, ctx) ?? heldBy(state, release, ctx);
+  return no ?? RULES[state]?.(release, ctx) ?? null;
 }

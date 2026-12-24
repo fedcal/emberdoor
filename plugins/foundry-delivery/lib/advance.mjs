@@ -15,7 +15,7 @@ import { timesIn, verdictOf, viewAt } from './facts.mjs';
 import { nextTask } from './task-rules.mjs';
 import { nextRelease } from './release-rules.mjs';
 import { SEAMS } from './seams.mjs';
-import { counting, entries, isHeld } from './history.mjs';
+import { counting, entries } from './history.mjs';
 import { sameAccount } from './decisions.mjs';
 import { kindsIn } from './tenant.mjs';
 
@@ -48,7 +48,6 @@ function context({ kind, tenant, releases, seams }, steps, time) {
     return {
       ...common,
       cutAt,
-      held: steps.filter((s) => isHeld(s) && s.at >= cutAt).map((s) => ({ ref: s.cause.ref, at: s.at })),
       acceptedOn: (sinceCut.findLast((s) => s.to === 'accepted')?.evidence ?? []).filter((e) => e.kind === 'decision').map((e) => e.ref),
       acceptance: withRole(tenant, 'acceptance'),
       production: withRole(tenant, 'production')[0] ?? null,
