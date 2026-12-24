@@ -1,12 +1,17 @@
 ---
 title: Panoramica della documentazione
-description: "Quattro modi di entrare nella documentazione di Foundry, secondo ciò che vuoi fare: provarlo, valutarlo, svolgere un compito o capire come funziona."
+description: "Cinque modi di entrare nella documentazione di Foundry, secondo ciò che vuoi fare: provarlo, valutarlo, svolgere un compito o capire come funziona."
 sidebar:
   order: 0
 last_reviewed: "2026-12-24"
 ---
 
-La documentazione ha quattro porte. Scegli quella che corrisponde a ciò che vuoi fare adesso.
+La documentazione ha cinque porte. Scegli quella che corrisponde a ciò che vuoi fare adesso.
+
+## Aggiungerlo a un progetto che hai già
+
+- [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/) è la pagina da leggere per prima.
+- [Integrazioni](/foundry/it/integrations/) mostra come collegare GitHub, Jira Cloud, Slack, GitLab e Linear.
 
 ## Provarlo su un progetto
 
@@ -14,6 +19,7 @@ Installa il kernel e guarda scattare un gate sul tuo codice.
 
 - [Installare Foundry](/foundry/it/start/installation/) elenca i comandi e i requisiti.
 - [Guida rapida](/foundry/it/start/quickstart/) inizializza lo stato, popola la memoria e mostra un gate che scatta, con l'output catturato.
+- [Da "voglio un sito" alla pagina controllata](/foundry/it/tutorials/from-idea-to-checked-page/) è per chi non è né designer né programmatore.
 - [Fai la tua prima modifica sotto gate](/foundry/it/tutorials/first-gated-change/) percorre una modifica sotto i gate.
 
 ## Valutare se affidarti

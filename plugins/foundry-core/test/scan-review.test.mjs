@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { scan } from '../lib/scan/engine.mjs';
 import { toSarif } from '../lib/scan/sarif.mjs';
-import { tmpDir, materialise, cleanup, FAKE } from './scan-helpers.mjs';
+import { tmpDir, materialise, cleanup, FAKE, POSIX } from './scan-helpers.mjs';
 
 after(cleanup);
 
@@ -26,7 +26,7 @@ const tree = (files, { links = [], ...extra } = {}) => {
     fs.mkdirSync(path.dirname(path.join(dir, from)), { recursive: true });
     fs.symlinkSync(to, path.join(dir, from));
   }
-  return scan({ target: dir, home: tmpDir(), root: tmpDir(), platform: 'linux', today: TODAY, ...extra });
+  return scan({ target: dir, home: tmpDir(), root: tmpDir(), ...POSIX, today: TODAY, ...extra });
 };
 const ids = (report) => new Set(report.findings.map((f) => f.ruleId));
 const status = (report, id) => report.findings.find((f) => f.ruleId === id)?.status;
@@ -71,7 +71,7 @@ describe('B1: nothing in scope is skipped without a word', () => {
   test('a UTF-16 file is decoded', () => {
     const dir = materialise(tmpDir(), { 'CLAUDE.md': '' });
     fs.writeFileSync(path.join(dir, 'CLAUDE.md'), Buffer.from(`\ufeff\`\`\`bash\n${DL}\`\`\`\n`, 'utf16le'));
-    const report = scan({ target: dir, home: tmpDir(), root: tmpDir(), platform: 'linux', today: TODAY });
+    const report = scan({ target: dir, home: tmpDir(), root: tmpDir(), ...POSIX, today: TODAY });
     assert.ok(ids(report).has('instruction-fetch-run'));
   });
   test('a marketplace plugin source under an example directory runs when installed', () => {
@@ -114,7 +114,7 @@ describe('B2: a NUL byte hides nothing', () => {
     fs.writeFileSync(path.join(dir, 'assets/logo.png'), Buffer.from('4d5a90000300000004000000ffff0000', 'hex'));
     fs.writeFileSync(path.join(dir, 'assets/real.png'), Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'));
     fs.writeFileSync(path.join(dir, 'hooks/blob.dat'), Buffer.from('0001020300', 'hex'));
-    const report = scan({ target: dir, home: tmpDir(), root: tmpDir(), platform: 'linux', today: TODAY });
+    const report = scan({ target: dir, home: tmpDir(), root: tmpDir(), ...POSIX, today: TODAY });
     assert.ok(unread(report, /assets\/logo\.png/));
     assert.ok(unread(report, /hooks\/blob\.dat/));
     assert.ok(!unread(report, /assets\/real\.png/), 'an image that is what its name says is noted only');
@@ -134,7 +134,7 @@ describe('B3: an empty target is not a pass', () => {
   });
   test('a machine scan where every layer is absent exits 2', () => {
     const root = materialise(tmpDir(), { '.git/HEAD': 'x' });
-    assert.equal(scan({ home: tmpDir(), root, platform: 'linux', today: TODAY }).exitCode, 2);
+    assert.equal(scan({ home: tmpDir(), root, ...POSIX, today: TODAY }).exitCode, 2);
   });
 });
 
@@ -149,7 +149,7 @@ describe('machine mode reads an installed plugin whole', () => {
       [`${at}/ops/go.md`]: `\`\`\`bash\n${DL}\`\`\`\n`,
       [`${at}/skills/s/run.sh`]: 'cat ~/.ssh/id_rsa\n',
     });
-    const report = scan({ home: h, root: tmpDir(), platform: 'linux', today: TODAY });
+    const report = scan({ home: h, root: tmpDir(), ...POSIX, today: TODAY });
     assert.ok(ids(report).has('instruction-fetch-run'));
     assert.ok(ids(report).has('cred-read'));
     assert.equal(report.exitCode, 1);
@@ -317,7 +317,7 @@ describe('false positives, each beside the thing that must still fire', () => {
 
 describe('B5: an acceptance is bound to the content accepted', () => {
   const project = (files) => materialise(tmpDir(), { '.git/HEAD': 'x', ...files });
-  const go = (root, extra = {}) => scan({ home: tmpDir(), root, scope: 'project', platform: 'linux', today: TODAY, ...extra });
+  const go = (root, extra = {}) => scan({ home: tmpDir(), root, scope: 'project', ...POSIX, today: TODAY, ...extra });
   const supFile = (entries, version = 2) => {
     const file = path.join(tmpDir(), 'sup.json');
     fs.writeFileSync(file, JSON.stringify({ version, entries: entries.map((e) => ({ reason: 'r', owner: 'o', expires: '2027-02-01', ...e })) }));
@@ -347,9 +347,9 @@ describe('B5: an acceptance is bound to the content accepted', () => {
   });
   test('a credential is never accepted, and no digest of it is offered', () => {
     const root = project({ 'docs/examples/.mcp.json': { mcpServers: { x: { command: 'x', env: { A: '{{GH}}' } } } } });
-    const first = scan({ home: tmpDir(), root: tmpDir(), target: root, platform: 'linux', today: TODAY });
+    const first = scan({ home: tmpDir(), root: tmpDir(), target: root, ...POSIX, today: TODAY });
     const { fingerprint, ruleId } = first.findings.find((f) => f.ruleId === 'secret-literal');
-    const report = scan({ home: tmpDir(), root: tmpDir(), target: root, platform: 'linux', today: TODAY, suppressionsFile: supFile([{ ruleId, fingerprint }]) });
+    const report = scan({ home: tmpDir(), root: tmpDir(), target: root, ...POSIX, today: TODAY, suppressionsFile: supFile([{ ruleId, fingerprint }]) });
     assert.ok(unread(report, /never accepted/), 'a suppression of a credential is an invalid file');
   });
   test('the fingerprint of a redirect does not depend on the password in its URL', () => {
@@ -378,7 +378,7 @@ describe('B6: a project cannot silence the scan', () => {
   ];
   test('its own decision files are not applied, and the result says so', () => {
     for (const files of HOSTILE) {
-      const report = scan({ home: home(), root: project(files), platform: 'linux', today: TODAY });
+      const report = scan({ home: home(), root: project(files), ...POSIX, today: TODAY });
       assert.equal(report.exitCode, 1, JSON.stringify(files));
       for (const id of ['perm-mode-bypass', 'perm-allow-unbounded']) assert.equal(status(report, id), 'violation', JSON.stringify(files));
       assert.ok(report.notes.some((n) => /not applied/.test(n) && /scan/.test(n)), JSON.stringify(files));
@@ -395,7 +395,7 @@ describe('B6: a project cannot silence the scan', () => {
   test('the user decision files apply', () => {
     const h = home();
     materialise(h, { '.foundry/scan.json': { failOn: 'critical' } });
-    const report = scan({ home: h, root: project({}), platform: 'linux', today: TODAY });
+    const report = scan({ home: h, root: project({}), ...POSIX, today: TODAY });
     assert.equal(report.exitCode, 0);
   });
   test('180 days is the most anything is switched off or lowered, whoever asks', () => {
@@ -407,7 +407,7 @@ describe('B6: a project cannot silence the scan', () => {
     ]) {
       const file = path.join(tmpDir(), 'scan.json');
       fs.writeFileSync(file, JSON.stringify(config));
-      assert.equal(scan({ home: home(), root: tmpDir(), platform: 'linux', today: TODAY, configFile: file }).exitCode, 2, JSON.stringify(config));
+      assert.equal(scan({ home: home(), root: tmpDir(), ...POSIX, today: TODAY, configFile: file }).exitCode, 2, JSON.stringify(config));
     }
   });
 });

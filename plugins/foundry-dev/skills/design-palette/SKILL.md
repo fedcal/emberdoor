@@ -99,6 +99,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/generate-palette.mjs" --seed '#0b5fff' --strat
 
 Role names are those of `design-tokens`, so components need no change. Keep the decision with
 `write-adr`, or as a line in the project's own decision log: seed, option, reason, and each `ADAPTED` role.
+On a new site the fonts and the text come next: `design-typography`.
 
 ## Step 5 — Check, now and in CI
 

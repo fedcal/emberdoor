@@ -19,10 +19,13 @@ that or you cause an incident.
 Resolve the migration tool, the PostgreSQL server version and the deployment model before
 writing anything. `${CLAUDE_PLUGIN_ROOT}/references/stack-versions.json` has the commands.
 
+Connect by service name, never with an address that holds a password: see
+`${CLAUDE_PLUGIN_ROOT}/references/postgres-connection.md`.
+
 ```bash
 ls -d src/main/resources/db/migration src/main/resources/db/changelog 2>/dev/null
 grep -rn 'flyway\|liquibase' pom.xml build.gradle build.gradle.kts gradle/libs.versions.toml 2>/dev/null
-psql "$DATABASE_URL" -tAc "select current_setting('server_version_num')::int"
+psql service=app_dev -tAc "select current_setting('server_version_num')::int"
 ```
 
 Both Flyway and Liquibase present? That is a `finding.v1` of severity `high` — two tools

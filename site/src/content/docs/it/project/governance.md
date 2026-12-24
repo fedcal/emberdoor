@@ -12,6 +12,8 @@ Questa pagina descrive la situazione al 2026-12-24. Il file `GOVERNANCE.md` nell
 
 Decide un solo maintainer: Federico Calò, account GitHub `fedcal`. Il file `CODEOWNERS` indica quell'account come responsabile di ogni percorso, e il suo stesso commento dice che le voci per percorso registrano l'intento e instradano la revisione ma non riducono il numero di persone che possono revisionare.
 
+Le modifiche arrivano su `main` tramite una pull request con i controlli verdi. Nessuna seconda persona deve approvarla e il maintainer può unirla prima che i controlli finiscano.
+
 La roadmap tratta questo fatto come un rischio, non come un pregio. Il rischio R1, valutato «esistenziale», dice: se il maintainer diventa indisponibile, ogni milestone si ferma e nessuno può revisionare un gate.
 
 ## Che cosa non è definito
@@ -26,7 +28,7 @@ Esistono tre registri, ciascuno per un tipo diverso di decisione.
 | Registro | Che cosa contiene | Regola |
 |---|---|---|
 | Numeri D | Una decisione del maintainer su una domanda, in `ROADMAP.md` sezione 7.2: che cosa si chiedeva, che cosa si è deciso, dove si applica. | Una decisione superata resta nella tabella, marcata come superata. |
-| ADR | Una decisione architetturale, un file ciascuna in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr). Ne esistono sette, tutti accettati: quattro il 2026-11-29 e tre il 2026-12-08. | Dopo l'accettazione un record non si modifica, salvo la riga di stato. Un cambiamento è un nuovo record che sostituisce il vecchio. |
+| ADR | Una decisione architetturale, un file ciascuna in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr). Ne esistono otto: sette accettati (quattro il 2026-11-29 e tre il 2026-12-08) e l'ADR-0009, proposto il 2026-12-24. | Dopo l'accettazione un record non si modifica, salvo la riga di stato. Un cambiamento è un nuovo record che sostituisce il vecchio. |
 | Revisioni della roadmap | Un cambiamento del piano, nella sezione 11 di [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md). | Nulla si cancella né si rinumera, e ogni revisione dice che cosa supera. |
 
 ## Come si riapre una decisione

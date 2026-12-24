@@ -12,6 +12,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readPlain } from './safe-write.mjs';
+import { pluginFolders } from './plugins.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.join(HERE, '..', 'data');
@@ -233,7 +235,7 @@ export function defaultAgentDirs(root) {
   const dirs = [];
   const plugins = path.join(root, 'plugins');
   try {
-    for (const p of fs.readdirSync(plugins).sort()) dirs.push(path.join(plugins, p, 'agents'));
+    for (const p of pluginFolders(plugins)) dirs.push(path.join(plugins, p, 'agents'));
   } catch { /* no plugins/ directory */ }
   dirs.push(path.join(root, '.claude', 'agents'));
   return dirs.filter((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
@@ -244,7 +246,7 @@ export function readSettings(root) {
   for (const f of ['settings.json', 'settings.local.json']) {
     const file = path.join(root, '.claude', f);
     let raw;
-    try { raw = fs.readFileSync(file, 'utf8'); } catch { continue; }
+    try { raw = readPlain(file); } catch { continue; }
     try { out.push({ file: path.join('.claude', f), data: JSON.parse(raw.replace(/^\uFEFF/, '')) }); } catch { /* unparseable settings are not this audit's concern */ }
   }
   return out;

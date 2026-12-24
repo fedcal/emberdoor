@@ -39,9 +39,9 @@ describe('planSpawn (fanout.mjs on Windows)', () => {
   const flags = ['--output-format', 'json', '--allowedTools', 'Read'];
   const on = (...present) => (p) => present.includes(p);
 
-  test('POSIX spawns the bare name with the prompt in argv', () => {
-    const plan = planSpawn('claude', 'hi', flags, { platform: 'linux', env: {} });
-    assert.deepEqual(plan, { command: 'claude', args: ['-p', 'hi', ...flags], stdin: null, options: {} });
+  test('POSIX spawns the program found on PATH with the prompt in argv', () => {
+    const plan = planSpawn('claude', 'hi', flags, { platform: 'linux', env: { PATH: '/opt/tools' }, exists: on('/opt/tools/claude') });
+    assert.deepEqual(plan, { command: '/opt/tools/claude', args: ['-p', 'hi', ...flags], stdin: null, options: {} });
   });
 
   test('PATH is found under its Windows spelling `Path`', () => {

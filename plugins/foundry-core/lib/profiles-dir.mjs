@@ -22,9 +22,12 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { envNames, envValue } from './names.mjs';
 
 const CORE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const PROFILES_ENV = 'FOUNDRY_PROFILES_DIR';
+// Under every name the product has had (names.mjs), with the same rule for each.
+export const [PROFILES_ENV] = envNames('PROFILES_DIR');
+const profilesEnv = (env) => envValue(env, 'PROFILES_DIR');
 
 /** Bundled inside the plugin, then the repository or marketplace clone the plugin sits in. */
 export function shippedProfilesDirs(coreRoot = CORE_ROOT) {
@@ -38,11 +41,11 @@ export function shippedProfilesDirs(coreRoot = CORE_ROOT) {
 export function profilesDirs({ initialised, projectRoot = null, env = process.env, coreRoot = CORE_ROOT }) {
   const shipped = shippedProfilesDirs(coreRoot);
   if (initialised) return shipped;
-  if (env[PROFILES_ENV]) return [path.resolve(env[PROFILES_ENV])];
+  if (profilesEnv(env)) return [path.resolve(profilesEnv(env))];
   return projectRoot ? [...shipped, path.join(projectRoot, 'profiles')] : shipped;
 }
 
 /** True when the variable is set and the rule ignores it: the CLI says so on stderr. */
 export function profilesOverrideIgnored({ initialised, env = process.env }) {
-  return Boolean(initialised && env[PROFILES_ENV]);
+  return Boolean(initialised && profilesEnv(env));
 }

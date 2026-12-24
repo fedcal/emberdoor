@@ -1,6 +1,6 @@
 ---
 name: apply-visual-style
-description: Choose and apply a visual style as a recipe with limits — when it fits, when it does not, tokens, plain CSS, fallbacks, cost and a check that proves the text stays readable. Holds the glassmorphism recipe, with contrast measured over the worst possible background, an opaque fallback, and reduced-transparency, reduced-motion and forced-colours rules. Use when someone asks for frosted glass, blur, translucent panels or "a more modern look", or when text on a translucent surface is hard to read.
+description: Choose and apply a visual style as a recipe with limits — when it fits, when it does not, tokens, plain CSS, fallbacks, cost and a check that proves the text stays readable. Holds the glassmorphism recipe, with contrast measured over the worst possible background, an opaque fallback, and reduced-transparency, reduced-motion and forced-colours rules. Use when someone asks for frosted glass, blur or translucent panels by name, or when text on a translucent surface is hard to read.
 user-invocable: true
 argument-hint: "[style | --check styles.css]"
 model: sonnet
@@ -19,13 +19,14 @@ place, and leaves behind a check that fails when the style stops being readable.
 
 ## When NOT to use this
 
+- Nobody named an effect: "make it modern" or "it looks generic" starts with `design-direction`.
 - The colours are not settled: run `design-palette` first. A tint needs a surface colour to come from.
 - The flow is the problem: `ux-review`. No surface treatment fixes a step that should not exist.
 - The request is for a logo, an illustration or a marketing concept.
 
 ## Deliberately not covered
 
-Type choice, icon drawing, illustration, animation design beyond switching it off, and native platform
+Type choice (`design-typography`), icon drawing, illustration, animation design beyond switching it off, and native platform
 materials: on iOS, Android and Windows use the system's own, which already follow the person's settings.
 
 Recipes today: **glassmorphism**. For any other style, say that no measured recipe exists, then apply the

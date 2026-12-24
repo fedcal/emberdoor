@@ -12,7 +12,7 @@ import {
   parseVersion, compareVersions, versionFromAgentEnv, claudeVersionFromPath, detectClaudeCodeVersion, planVersionCommand,
 } from '../lib/runtime-version.mjs';
 import {
-  RUNTIME_SUPPORT_FILE, loadRuntimeSupport, evaluatePreflight, doctorPreflightChecks, sessionPreflightMessage, runtimeBlockReason,
+  RUNTIME_SUPPORT_FILE, loadRuntimeSupport, evaluatePreflight, runPreflight, doctorPreflightChecks, sessionPreflightMessage, runtimeBlockReason,
 } from '../lib/preflight.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -21,6 +21,12 @@ const data = loadRuntimeSupport();
 const on = { enforcement: 'gate', runtime: { unsupported: 'warn' } };
 const evalAt = (version, cfg = on) => evaluatePreflight({ detection: version ? { version, source: 'env' } : { version: null, source: null, reason: 'AI_AGENT is not set and `claude --version` failed (ENOENT)' }, cfg, data });
 const state = (r, id) => r.rows.find((x) => x.id === id).state;
+
+test('the project is passed on, so that its own claude is not started', () => {
+  let asked;
+  runPreflight({ cfg: on, root: '/a/project', env: {}, detect: (o) => { asked = o; return { version: null, source: null, reason: 'x' }; } });
+  assert.equal(asked.avoid, '/a/project');
+});
 
 describe('runtime-support data', () => {
   test('lives inside the plugin, so an installed copy can read it', () => {
@@ -124,16 +130,17 @@ describe('reading the Claude Code version', () => {
 
   test('`claude --version` gets a 3 s budget, and a timeout, a non-zero exit or unparsable output is a reason', () => {
     const seen = [];
+    const found = { env: { PATH: '/opt/tools' }, platform: 'linux', exists: (f) => f === '/opt/tools/claude' };
     const spawn = (out) => (cmd, args, opts) => { seen.push({ cmd, args, opts }); return out; };
-    assert.deepEqual(claudeVersionFromPath({ env: {}, platform: 'linux', spawn: spawn({ status: 0, stdout: '2.1.339 (Claude Code)\n' }) }), { version: '2.1.339' });
-    assert.equal(seen[0].cmd, 'claude');
+    assert.deepEqual(claudeVersionFromPath({ ...found, spawn: spawn({ status: 0, stdout: '2.1.339 (Claude Code)\n' }) }), { version: '2.1.339' });
+    assert.equal(seen[0].cmd, '/opt/tools/claude');
     assert.deepEqual(seen[0].args, ['--version']);
     assert.equal(seen[0].opts.timeout, 3000);
-    assert.match(claudeVersionFromPath({ env: {}, platform: 'linux', spawn: spawn({ error: Object.assign(new Error('spawnSync claude ETIMEDOUT'), { code: 'ETIMEDOUT' }) }) }).reason, /ETIMEDOUT/);
-    assert.match(claudeVersionFromPath({ env: {}, platform: 'linux', spawn: spawn({ error: Object.assign(new Error('x'), { code: 'ENOENT' }) }) }).reason, /ENOENT/);
-    assert.match(claudeVersionFromPath({ env: {}, platform: 'linux', spawn: spawn({ status: 1, stdout: '' }) }).reason, /exit 1/);
-    assert.match(claudeVersionFromPath({ env: {}, platform: 'linux', spawn: spawn({ status: 0, stdout: 'hello\n' }) }).reason, /no version/);
-    assert.match(claudeVersionFromPath({ env: {}, platform: 'linux', spawn: () => { throw new Error('boom'); } }).reason, /boom/);
+    assert.match(claudeVersionFromPath({ ...found, spawn: spawn({ error: Object.assign(new Error('spawnSync claude ETIMEDOUT'), { code: 'ETIMEDOUT' }) }) }).reason, /ETIMEDOUT/);
+    assert.match(claudeVersionFromPath({ ...found, spawn: spawn({ error: Object.assign(new Error('x'), { code: 'ENOENT' }) }) }).reason, /ENOENT/);
+    assert.match(claudeVersionFromPath({ ...found, spawn: spawn({ status: 1, stdout: '' }) }).reason, /exit 1/);
+    assert.match(claudeVersionFromPath({ ...found, spawn: spawn({ status: 0, stdout: 'hello\n' }) }).reason, /no version/);
+    assert.match(claudeVersionFromPath({ ...found, spawn: () => { throw new Error('boom'); } }).reason, /boom/);
   });
 
   test('on Windows the command is resolved on Path, a .cmd shim goes through cmd.exe, and a missing one is ENOENT', () => {

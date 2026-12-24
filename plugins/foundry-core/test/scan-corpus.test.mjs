@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { scan } from '../lib/scan/engine.mjs';
-import { tmpDir, materialise, cleanup } from './scan-helpers.mjs';
+import { tmpDir, materialise, cleanup, POSIX } from './scan-helpers.mjs';
 
 after(cleanup);
 
@@ -20,7 +20,7 @@ function fired(c) {
   const dir = materialise(tmpDir(), c.files ?? {});
   for (const [from, to] of c.links ?? []) fs.symlinkSync(to, path.join(dir, from));
   const home = tmpDir();
-  const base = { home, root: tmpDir(), platform: 'linux', today: '2027-01-10', preset: 'strict' };
+  const base = { home, root: tmpDir(), ...POSIX, today: '2027-01-10', preset: 'strict' };
   if (c.home) {
     materialise(home, JSON.parse(JSON.stringify(c.home).replaceAll('{{HOME}}', home.replaceAll('\\', '/'))));
     return new Set(scan({ ...base, scope: 'all' }).findings.map((f) => f.ruleId));

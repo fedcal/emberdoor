@@ -39,6 +39,7 @@ export function createContext(options) {
   const found = new Map();
   const counts = new Map();
   const cnm = new Map();
+  const permissionRules = new Set();
   const defences = new Set();
   const notes = new Set();
   const layers = [];
@@ -87,6 +88,9 @@ export function createContext(options) {
       cnm.set(JSON.stringify(entry), entry);
     },
     cnmCount: () => cnm.size,
+    /** A rule needed file permissions on a platform that has none to read; the report says it once. */
+    permissionsUnread(ruleId) { if (options.rules.has(ruleId)) permissionRules.add(ruleId); },
+    unreadPermissionRules: () => [...permissionRules].sort(),
     defence(text) { defences.add(safe(text, 200)); },
     note(text) { notes.add(safe(text, 300)); },
     layer(name, file, status) { layers.push({ layer: safe(name), path: safe(file, 300), status }); },

@@ -5,6 +5,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { emit, readRepo, repoRoot, reviewDate } from './lib/gen-util.mjs';
+import { cell } from './lib/table-cell.mjs';
 
 const REVIEWED = reviewDate(['profiles']);
 
@@ -13,7 +14,6 @@ const profiles = ids.map((f) => JSON.parse(readRepo(`profiles/${f}`)));
 const scales = JSON.parse(readRepo('profiles/scales.json'));
 const c = (s) => '`' + s + '`';
 const list = (a) => (a && a.length ? a.map(c).join(', ') : '—');
-const cell = (s) => String(s).replace(/\|/g, '\\|');
 
 const summary = (p) => `| ${c(p.id)} | ${p.plugins.length} | ${c(p.foundryConfig.enforcement)} | ${p.foundryConfig.indexTokenBudget} | ${p.foundryConfig.verifyOnStop === undefined ? 'default (`true`)' : c(String(p.foundryConfig.verifyOnStop))} | ${c(p.permissions?.defaultMode ?? 'unset')} |`;
 const detail = (p, L) => `### ${p.id}
