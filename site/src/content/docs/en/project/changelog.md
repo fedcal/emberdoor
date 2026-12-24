@@ -43,6 +43,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   and revoke any credential you find.
 - **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
   ran out. Such an entry, or one with a date that does not exist, no longer applies, and `foundry doctor` names it.
+- **Every shell rule reads the commands inside a command**, such as those in a substitution or a group, nested
+  too. Some of them were read by a few rules only, or not at all when the command around them just prints.
+- **A write to a protected path is asked about in more forms**: less common redirections, and more spellings of
+  the output option of `sort`.
 - **An override lifts only the rule it names.** With one in place, a command that broke a second rule was
   not always stopped for it. Every rule now answers on its own, and each override used is recorded.
 - A contract now refuses an unknown key called like something every object has, such as `constructor`.

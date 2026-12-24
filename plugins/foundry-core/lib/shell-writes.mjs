@@ -47,6 +47,7 @@ import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './switchboard-write.mjs';
+import { nestedCommands } from './nested-commands.mjs';
 import { writeNames, secretExempt, secretIn, protectedGlob } from './write-rules.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
@@ -62,6 +63,7 @@ const GLOB_CHARS = /[*?[]/;
 // A private-use character marks where a heredoc body was lifted out; it is removed from the
 // command first, so a marker can only be one this module wrote.
 const MARK = '\uE000';
+const MARKED = new RegExp(`<<${MARK}\\d+`, 'g');
 const HEREDOC_WORD = new RegExp(`^<<${MARK}(\\d+)$`);
 const HEREDOC_OPEN = /^<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([^\s;&|<>()'"`]+))/;
 const HEREDOC_LOOKAHEAD = 256;
@@ -280,6 +282,9 @@ function collect(cmd, cwd, dialect, depth, out, reading) {
   });
 }
 
+/** What runs inside "…": the tokenizer keeps a quoted string whole, so `"$(cp a b)"` is read here. */
+const quotedCommands = (cmd) => nestedCommands(liftHeredocs(cmd.replaceAll(MARK, ' ')).text.replace(MARKED, ' ')).filter((n) => n.quoted).map((n) => n.text);
+
 /* ------------------------------------------------------------------ resolution */
 
 function listDir(dir, budget) {
@@ -399,7 +404,12 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const found = { groups: [], overflow: false };
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
-  for (const reading of quoteReadings(cmd)) collect(String(cmd), cwd ? toPosix(cwd) : '', dialect, 0, found, reading);
+  const typed = String(cmd);
+  // And, where a backslash joins two lines, the joined command, which is what the shell reads: `<\`
+  // and `<<` are a here-string there, and the lines below it commands.
+  const joined = dialect === 'bash' && typed.includes('\\\n') ? [typed.replaceAll('\\\n', '')] : [];
+  const quoted = dialect === 'bash' ? quotedCommands(typed) : [];
+  for (const text of [typed, ...joined, ...quoted]) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading);
   const ctx = { dialect, fallback: toPosix(policy.root), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
   const verdict = { secret: null, protected: null, unchecked: found.overflow };
   for (const group of found.groups) {

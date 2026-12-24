@@ -253,20 +253,12 @@ const pwshOnlyReads = (command) => /^[\w\s./\\:'"*|;-]*$/.test(command)
   && command.split(/[|;\n]+/).map((s) => s.trim()).filter(Boolean).every((s) => PWSH_READERS.has(s.split(/\s/)[0].toLowerCase()));
 
 /**
- * A backslash that ends a line right after a character: the shell joins the two lines before it reads
- * the words, so `<\` and `<` become `<<`, and `"\` and `-o"` become `-o`. After a space nothing joins.
- */
-const JOINS_LINES = /(?<![ \t])\\\n|\\\r\n/;
-
-/**
  * Does `command` name the switchboard without being proven to only read it?
  * @param {string} command the command as the tool received it
  * @param {{ pwsh?: boolean, text?: string, cwd?: string }} [call] `text`: the command without the
  *        heredocs that are data; `cwd`: the session's directory
  */
 export function namesWithoutProof(command, { pwsh = false, text = command, cwd = '' } = {}) {
-  // Not a place where scan() can be trusted, nor its word on which heredocs are data.
-  if (!pwsh && JOINS_LINES.test(text)) return mentionsSwitchboard(command, cwd);
   if (!mentionsSwitchboard(text, cwd)) return false;
   if (pwsh) return !pwshOnlyReads(command);
   const { ok, commands: found } = scan(command);

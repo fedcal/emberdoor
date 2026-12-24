@@ -45,7 +45,7 @@ import { foldName } from './fold-name.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
-  '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
+  'coproc', '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
 export const DEST_LAST = new Set(['cp', 'install', 'ln', 'rsync', 'scp', 'ditto', 'copy-item', 'cpi', 'copy', 'cpp']);
 const ALL_OPERANDS = new Set(['mv', 'tee', 'touch', 'truncate', 'rm', 'unlink', 'shred', 'rmdir', 'mkdir', 'ed', 'red', 'ex',
   'move-item', 'mi', 'move', 'set-content', 'sc', 'add-content', 'ac', 'out-file', 'new-item', 'ni',
@@ -181,7 +181,7 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
       if (ch === '(' && cur.endsWith('$')) cur += SUBST; // `> $(…)/x` keeps a target word
       endSegment(ch);
     } else if (ch === '|') {
-      if (cmd[i - 1] === '>') cur += ch;
+      if (cmd[i - 1] === '>' || (cmd[i - 1] === '&' && cmd[i - 2] === '>')) cur += ch; // `>|`, `>&|`
       else if (cmd[i + 1] === '|') { endSegment('||'); i += 1; } else endSegment('|');
     } else if (ch === '&') {
       if (cmd[i + 1] === '&') { endSegment('&&'); i += 1; }
@@ -436,12 +436,14 @@ export function parse(ws) {
   const rest = [];
   for (let i = 0; i < ws.length; i += 1) {
     const w = ws[i];
-    if (w.startsWith('<>')) { const t = w.slice(2) || ws[(i += 1)]; if (t) found.push(t); continue; }
+    const both = /^(?:\d*|\{\w+\})<>(.*)$/s.exec(w);
+    if (both) { const t = both[1] || ws[(i += 1)]; if (t) found.push(t); continue; }
     if (w.startsWith('<')) { if (/^<+-?$/.test(w)) i += 1; continue; }
     const m = /^(?:\d*|&)>{1,2}[|!]?(.*)$/.exec(w);
     if (m && w.includes('>')) {
       let t = m[1];
       if (t === '' || t === '&') { t = (t === '&' ? '&' : '') + (ws[i + 1] ?? ''); i += 1; }
+      if (/^&[|!]/.test(t)) t = t.slice(2) || ws[(i += 1)] || '';
       if (t.startsWith('&')) { t = t.slice(1); if (t === '' || /^\d+-?$|^-$/.test(t)) continue; }
       found.push(t);
       continue;
@@ -454,7 +456,10 @@ export function parse(ws) {
     rest.push(w);
   }
   let k = 0;
-  while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) k += 1;
+  while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) {
+    // `coproc NAME { … }`: the word after it is a name when a block follows.
+    k += rest[k] === 'coproc' && rest[k + 2] === '{' ? 2 : 1;
+  }
   const name = commandName(rest[k] || '');
   const args = rest.slice(k + 1);
   const operands = args.filter((a) => !isOption(a) && a !== '--');
@@ -492,6 +497,14 @@ export function gitParts(args, state) {
   return { cwd, sub, rest, operands: rest.filter((a) => !isOption(a) && a !== '--') };
 }
 
+/** `sort -uo FILE`, `-uoFILE`, `--outp=FILE`: the output option in a group or shortened. */
+function sortOutputs(args) {
+  return args.flatMap((a, i) => {
+    const m = /^-[bcCdfghiMmnRrsuVz]+o(.*)$/s.exec(a) ?? /^--o(?:u(?:t(?:p(?:ut?)?)?)?)?(?:=(.*))?$/s.exec(a);
+    return m ? [m[1] || args[i + 1]].filter(Boolean) : [];
+  });
+}
+
 /** Every (target, cwd) pair a segment names as written. */
 export function writeTargets(seg, state) {
   const { name, args, operands, found } = seg;
@@ -515,7 +528,8 @@ export function writeTargets(seg, state) {
   if (ALL_OPERANDS.has(name)) for (const t of operands) add(t);
   if (IN_PLACE.has(name) && args.some((a) => /^-[A-Za-z]*i/.test(a) || a.startsWith('--in-place'))) for (const t of operands) add(t);
   if (name === 'dd') for (const a of args) if (a.startsWith('of=')) add(a.slice(3));
-  if (OUTPUT_OPTION[name]) for (const t of optionValues(args, OUTPUT_OPTION[name])) add(t);
+  if (Object.hasOwn(OUTPUT_OPTION, name)) for (const t of optionValues(args, OUTPUT_OPTION[name])) add(t);
+  if (name === 'sort' || name === 'gsort') for (const t of sortOutputs(args)) add(t);
   if (name === 'uniq' && operands.length >= 2) add(operands[1]);
   if (name === 'split' && operands.length >= 2) add(operands[operands.length - 1]);
   if (name === 'cpio' && args.some((a) => /^-[A-Za-z]*p/.test(a) || a === '--pass-through') && operands.length) add(operands[operands.length - 1]);

@@ -35,8 +35,10 @@
  * included), a subscript (`$x[…]`) or a bracket inside a word, ANSI-C quoting, a `case`
  * terminator, a function definition, a delimiter that is not one plain word (`<<E"O"F`), a
  * heredoc that is never terminated, a line that ends inside a quote or a substitution while a
- * body is pending, and a control character or a space bash does not split on (a carriage
- * return, a no-break space). Measured against bash 5.3 and zsh 5.9 on 2026-12-08.
+ * body is pending, a control character or a space bash does not split on (a carriage
+ * return, a no-break space), and a backslash that ends a line anywhere but in a quoted heredoc body:
+ * the shell joins the two lines before it looks for words, so `<\` and `<` are one `<<`.
+ * Measured against bash 5.3 and zsh 5.9 on 2026-12-08.
  *
  * Bash only. PowerShell has no heredoc; its here-strings are read by lib/shell-pwsh.mjs.
  * What a data heredoc WRITES is still judged: lib/shell-writes.mjs reads the full command, so
@@ -91,6 +93,8 @@ const NOT_A_FILE = /^\/dev\/null$/;
 /** Outside quotes, what the shell replaces by names it finds, by a list or by a home directory. */
 const COMPLETED = /[*?[{~]/;
 
+const JOINED = 'a line that a backslash joins to the next one';
+
 const newCommand = () => ({ words: [], toFile: false, targets: [], heredocs: [] });
 
 /**
@@ -114,6 +118,7 @@ export function scan(cmd) {
   let before = ''; // the operator met last; a new line does not end a pipe or a list
   let list = 0;
   const fail = (reason) => { why = why ?? reason; };
+  const joinsLines = (at) => cmd[at] === '\\' && cmd[at + 1] === '\n';
 
   const startWord = (plain) => {
     if (!word) word = { text: '', plain: true, quotedAt: Infinity, refs: [], glob: false };
@@ -191,6 +196,7 @@ export function scan(cmd) {
         at = next;
       }
       if (!terminated) { fail('a heredoc that is never terminated'); break; }
+      if (!heredoc.quoted && heredoc.body.includes('\\\n')) { fail(JOINED); break; }
     }
     pending = [];
     return at;
@@ -200,7 +206,8 @@ export function scan(cmd) {
   while (i < cmd.length && !why) {
     const ch = cmd[i];
     const top = stack[stack.length - 1];
-    if (top === "'") {
+    if (joinsLines(i)) fail(JOINED);
+    else if (top === "'") {
       if (ch === "'") stack.pop(); else { if (ch === '\n' && pending.length) fail('a line that ends inside a quote while a heredoc body is pending'); word.text += ch; }
       i += 1;
     } else if (top === '"') {
@@ -210,8 +217,7 @@ export function scan(cmd) {
       else if (ch === '$') i += expansion(i, true);
       else { if (ch === '\n' && pending.length) fail('a line that ends inside a quote while a heredoc body is pending'); word.text += ch; i += 1; }
     } else if (ch === '\\') {
-      if (cmd[i + 1] === '\n') { if (pending.length) fail('a line continuation while a heredoc body is pending'); i += 2; }
-      else { startWord(false); word.text += cmd[i + 1] ?? ''; i += 2; }
+      startWord(false); word.text += cmd[i + 1] ?? ''; i += 2;
     } else if (ch === "'" || ch === '"') {
       startWord(false); stack.push(ch); i += 1;
     } else if (ch === '`') {
@@ -247,6 +253,7 @@ export function scan(cmd) {
       awaiting = 'out';
       if (cmd[i] === '&') {
         i += 1;
+        if (cmd[i] === '|' || cmd[i] === '!') { fail('a redirection written `>&|` or `>&!`'); break; }
         const dup = FD_DUPLICATE.exec(cmd.slice(i, i + 16));
         if (dup && dup[0].length < 16) { i += dup[0].length; awaiting = null; }
       }
@@ -296,7 +303,7 @@ function messageSafe(command) {
   if (n === null || command.toFile) return false;
   if (MESSAGE_SAFE.has(n)) return true;
   const sub = command.words[1];
-  return Boolean(MESSAGE_TOOLS[n] && sub && sub.plain && MESSAGE_TOOLS[n].has(sub.text));
+  return Boolean(Object.hasOwn(MESSAGE_TOOLS, n) && sub && sub.plain && MESSAGE_TOOLS[n].has(sub.text));
 }
 
 /**

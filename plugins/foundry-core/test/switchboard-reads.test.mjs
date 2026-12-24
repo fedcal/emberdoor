@@ -42,7 +42,9 @@ const CARRIED = ['ls T | xargs rm', 'for f in T; do cp a "$f"; done', 'f=T; cp a
   "cat > s.sh <<'E'\nit's\ncp a T # x\nE\nsh s.sh", 'cat <<E\n$(cp a T # x\n)\nE', 'd=D/con; cp a ${d}fig.json', 'd=D/con\ufb01; cp a ${d}g.json', "cp a $'D/con\\x66ig.json' # x", 'cp a .*/config.json -S x'];
 /** A line that goes on after a backslash: the shell joins what the reader sees apart. */
 const JOINED_LINES = ['cat > a.md <\\\n<<\'E\'\ncp a T\nE', "cat <\\\n<'A' > d.md\ncat > e.md <<'B'\nA\ncp a T\nB", 'git log "\\\n--output=T"', 'git grep "\\\n-Ox T" a',
-  'echo "$\\\n(cp a T)"', 'S=-o; sort $\\\nS T a', 'S=-o; sort "$\\\nS" T a', 'sort "\\\n-o" T a', 'sort "-\\\no" T a'];
+  'echo "$\\\n(cp a T)"', 'S=-o; sort $\\\nS T a', 'S=-o; sort "$\\\nS" T a', 'sort "\\\n-o" T a', 'sort "-\\\no" T a',
+  // Harmless, and refused all the same: the reader does not guess where two lines are joined.
+  'cat T \\\n  | head -3', 'gh issue create --title x \\\n  --body "see T"'];
 /** `--` is the value of the option before it, so what follows is still an option. */
 const END_OF_OPTIONS = ["git grep -e -- '-Ox T'", "git grep -e a -e -- '-Ox T'", 'git log -n -- --output=T'];
 /** After a `cd`, a short name is one of the files. */
@@ -57,7 +59,7 @@ const READS = ['cat T', 'cat T 2>/dev/null', 'cat T; ls -la D', 'cat T | jq .enf
   'git diff T', 'git add T && git commit -m "change T"', 'git log --oneline -3 -- T', 'git status --short; cat T', 'git show HEAD:T', 'cd /a/b && cat T; npm test', 'W=/a/b; sed -n 1,20p $W/T; cat "$W/T"',
   "sed -n '1,20p;30p' T", "sed 's/a/b/g' T | head", 'if [ -f T ]; then cat T; fi', 'test -f T && echo yes', 'for f in T D/runbooks/a.md; do cat "$f"; done', 'find D -name "*.json" -print',
   'gh issue create --title "T is refused" --body "see T"', 'cat > /tmp/note.txt <<\'E\'\nT is a file\nE', "grep -rn '\\.foundry' src | sort | uniq -c", 'cp a D/scratch/b.json -S x', 'cat D/memory/INDEX.md # x',
-  'node run.mjs # x', 'cp a config.json -S x', 'cat T \\\n  | head -3', 'gh issue create --title x \\\n  --body "see T"', 'cd /a/b && cp T /tmp/x.json', 'cd /a/b && cat T > out.txt', 'tar czf /tmp/d.tgz D/scratch',
+  'node run.mjs # x', 'cp a config.json -S x', 'cd /a/b && cp T /tmp/x.json', 'cd /a/b && cat T > out.txt', 'tar czf /tmp/d.tgz D/scratch',
   'git diff -- T', 'cat "$W/config.json"', 'cd src && cp a b/config.json'];
 const PWSH_READS = ['Get-Content T', 'Get-Content T | Select-String gate', 'Test-Path T; Get-ChildItem D'];
 

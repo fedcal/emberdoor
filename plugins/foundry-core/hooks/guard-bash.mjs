@@ -49,6 +49,7 @@ import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
+import { nestedCommands } from '../lib/nested-commands.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -57,9 +58,12 @@ const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
 const segments = (cmd) => unescape(cmd).split(/\|\||&&|[;|&\n]/);
 
 // Quoting and substitution punctuation is stripped per token, so `sh -c "rm -rf /"` and
-// `echo $(rm -rf /)` are both still read as the delete they are.
+// `echo $(rm -rf /)` are both still read as the delete they are, and so is `cat <(rm -rf /)`.
 const tokenise = (segment) =>
-  segment.split(/\s+/).filter(Boolean).map((t) => t.replace(/^[$('"`]+|[)'"`]+$/g, '')).filter(Boolean);
+  segment.split(/\s+/).filter(Boolean).map((t) => t.replace(/^[<>=](?=\()/, '').replace(/^[$('"`]+|[)'"`]+$/g, '')).filter(Boolean);
+// The command as typed, then each command the shell runs inside it on its own, and what is around
+// them: `x=$(rm -rf /)`, `git log <(git push --force)`, `git -C "$(pwd)" push --force`.
+const everyCommand = (cmd) => (tool === POWERSHELL ? [cmd] : [cmd, ...nestedCommands(cmd).map((n) => n.text)]);
 
 const OPTION = /^-{1,2}[a-zA-Z][a-zA-Z-]*$/;
 const isCommandWord = (token, name) => new RegExp(`^(?:[\\w./-]*/)?${name}$`).test(token);
@@ -80,7 +84,7 @@ const hasOption = (flags, shorts, long) =>
  * the rest of the segment for every `rm` token, which was quadratic in `rm rm rm ...` (appsec
  * review of 0873b87; a hook that times out lets the call through).
  */
-const rmRecursiveForce = (cmd) => segments(cmd).some((segment) => {
+const rmRecursiveForce = (cmd) => everyCommand(cmd).flatMap(segments).some((segment) => {
   const tokens = tokenise(segment);
   let recursive = false;
   let force = false;
@@ -115,7 +119,7 @@ const gitSubcommand = (tokens, name) => {
 };
 
 const forEachGitSubcommand = (cmd, name, fn) =>
-  segments(cmd).some((segment) => {
+  everyCommand(cmd).flatMap(segments).some((segment) => {
     const args = gitSubcommand(tokenise(segment), name);
     return args ? fn(args, args.filter((a) => OPTION.test(a))) : false;
   });
@@ -137,7 +141,13 @@ const maskSingleQuoted = (cmd) => cmd.replace(QUOTE_OR_ESCAPE, (m) => (m[0] === 
 const MENTIONS_ONLY = /^\s*(?:sudo\s+)?(?:grep|rg|ag|cat|less|more|head|tail|echo|printf|git\s+(?:grep|log|show|commit|tag)|gh\s+(?:issue|pr))\b/;
 const isMentionOnly = (cmd) => {
   // Quoted text is masked first: the `|` in `grep "a|b" .` is data, not a pipe.
-  const stages = segments(maskQuoted(cmd)).filter((s) => s.trim());
+  const bare = maskQuoted(cmd);
+  const stages = segments(bare).filter((s) => s.trim());
+  // `<(…)`, `>(…)` and zsh's `=(…)` run a command too; in quotes of either kind they are text.
+  if (/[<>=]\(/.test(bare)) return false;
+  // A quote in a comment, in `$'…\'…'` or in a heredoc opens nothing, so what looks like quoted text
+  // after it may be a command: then every rule reads the whole of it.
+  if (/(?:^|[\s;|&()])#|\$""|<<(?!<)/.test(bare)) return false;
   // Substitution is looked for with only SINGLE-quoted text masked out. `$(…)` and backticks
   // are literal inside `'…'` but bash still expands them inside `"…"`, so masking both quote
   // kinds here made `echo "$(rm -rf /)"` read as a bare echo and exempted it from every rule.
