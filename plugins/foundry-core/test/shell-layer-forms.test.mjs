@@ -70,13 +70,20 @@ describe('#230: a quoted command substitution is read, not assumed to write', ()
   const reads = () => [
     `echo "$(cat ${GLOBAL})"`,
     `cat "$(echo ${GLOBAL})"`,
-    `x="$(cat ${GLOBAL})"; echo "$x"`,
-    `jq . "$(printf %s ${GLOBAL})"`,
     `wc -l "$(ls ${GLOBAL})"`,
-    `echo "\`cat ${GLOBAL}\`"`,
     'echo "$(cat .foundry/config.json)"',
     'grep enforcement "$(echo .foundry/config.json)" > /dev/null',
     'echo "level: $(jq -r .enforcement .foundry/config.json)" | head -1',
+  ];
+  /**
+   * These only read too, and are refused. A substitution passes when the whole command is on a closed
+   * list of programs that print; a value kept in a variable, `jq` on a computed name, backticks, a
+   * test on `git status` and a substitution inside another one are not, so nothing proves what they do.
+   */
+  const refusedReads = () => [
+    `x="$(cat ${GLOBAL})"; echo "$x"`,
+    `jq . "$(printf %s ${GLOBAL})"`,
+    `echo "\`cat ${GLOBAL}\`"`,
     'test -n "$(git status --porcelain .foundry/config.json)" && echo changed',
     'cat "$(echo "$(echo .foundry/config.json)")"',
   ];
@@ -108,6 +115,11 @@ describe('#230: a quoted command substitution is read, not assumed to write', ()
     const cwd = mkdtemp('foundry-forms-none-');
     const denied = reads().filter((c) => writes(c, { cwd, governing: [], scope: 'personal' }));
     assert.deepEqual(denied, []);
+  });
+
+  test('a read outside the closed list is refused, because nothing proves it', () => {
+    const passed = refusedReads().filter((c) => !writes(c));
+    assert.deepEqual(passed, [], 'forms the rule is not meant to excuse');
   });
 
   test('a write hidden in or behind a substitution is still a write', () => {

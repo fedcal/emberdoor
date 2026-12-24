@@ -163,7 +163,11 @@ describe('finding 2: the gates cannot be talked or written off by the model', ()
 describe('finding 3: every rule is linear, long input fails closed, a crash blocks', () => {
   // Wall time includes spawning node (~300-600 ms on shared CI runners). A quadratic scan of 99 kB
   // takes many seconds, so 3 s still catches it while staying far under the 15 s hook timeout.
+  // On a loaded machine one run can wait that long for a processor, so the median of five is judged:
+  // a quadratic rule is slow in every run.
   const BUDGET_MS = 3000;
+  const RUNS = 5;
+  const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
   const fill = (unit) => unit.repeat(Math.floor(99_000 / unit.length));
   const FAMILIES = {
     Bash: { 'curl pipes': 'curl |', 'rm tokens': 'rm ', 'rm -r tokens': 'rm -r ', 'git globals': 'git -C x ', quotes: '"a" \'b\' ', separators: 'a;' },
@@ -176,11 +180,13 @@ describe('finding 3: every rule is linear, long input fails closed, a crash bloc
     for (const [family, unit] of Object.entries(families)) {
       test(`${tool}: 99 kB of ${family} is judged in under ${BUDGET_MS} ms`, () => {
         const root = project();
-        const t = process.hrtime.bigint();
-        const r = run(hook('guard-bash.mjs'), { tool_name: tool, tool_input: { command: fill(unit) } }, root);
-        const ms = Number(process.hrtime.bigint() - t) / 1e6;
-        assert.ok(r.status === 0 || r.status === 2, `crashed: ${r.stderr}`);
-        assert.ok(ms < BUDGET_MS, `${tool} ${family}: ${ms.toFixed(0)} ms`);
+        const times = Array.from({ length: RUNS }, () => {
+          const t = process.hrtime.bigint();
+          const r = run(hook('guard-bash.mjs'), { tool_name: tool, tool_input: { command: fill(unit) } }, root);
+          assert.ok(r.status === 0 || r.status === 2, `crashed: ${r.stderr}`);
+          return Number(process.hrtime.bigint() - t) / 1e6;
+        });
+        assert.ok(median(times) < BUDGET_MS, `${tool} ${family}: ${times.map((ms) => ms.toFixed(0)).join(', ')} ms`);
       });
     }
   }
