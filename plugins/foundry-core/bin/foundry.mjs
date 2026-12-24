@@ -32,6 +32,8 @@ const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
+import { eagerSurface } from '../lib/eager-surface.mjs';
+import { overheadCommand } from '../lib/token-overhead.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import {
@@ -457,48 +459,12 @@ function enabledPluginNames() {
  * When the plugin tree cannot be located we say so rather than quietly reporting zero.
  */
 function pluginSurface() {
-  // No existence guard: this resolves to the grandparent of the file currently executing, so
-  // it exists by construction, and path.resolve clamps at the filesystem root rather than
-  // walking past it. The guard that used to stand here could not be made true by any input,
-  // environment or layout — dead code in the shape of a live check, which reads as a handled
-  // case and is not one. If this ever needs to survive a pruned install, make the directory
-  // injectable so the arm is reachable and can be tested.
-  const pluginsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const enabled = enabledPluginNames();
-  const describe = (file) => {
-    const m = fs.readFileSync(file, 'utf8').match(/^description:\s*(.+)$/m);
-    return m ? estimateTokens(m[1]) : 0;
-  };
-  let agents = 0;
-  let skills = 0;
-  let total = 0;
-  let counted = 0;
-  for (const name of fs.readdirSync(pluginsDir)) {
-    const dir = path.join(pluginsDir, name);
-    if (!fs.statSync(dir).isDirectory()) continue;
-    if (enabled && !enabled.has(name)) continue;
-    counted += 1;
-    const agentDir = path.join(dir, 'agents');
-    if (fs.existsSync(agentDir)) {
-      for (const a of fs.readdirSync(agentDir).filter((x) => x.endsWith('.md'))) {
-        agents += 1;
-        total += describe(path.join(agentDir, a));
-      }
-    }
-    const skillDir = path.join(dir, 'skills');
-    if (fs.existsSync(skillDir)) {
-      for (const sk of fs.readdirSync(skillDir)) {
-        const file = path.join(skillDir, sk, 'SKILL.md');
-        if (!fs.existsSync(file)) continue;
-        skills += 1;
-        total += describe(file);
-      }
-    }
-  }
-  return { total, agents, skills, plugins: counted, scoped: Boolean(enabled) };
+  return { ...eagerSurface({ enabled }), scoped: Boolean(enabled) };
 }
 
-function tokens() {
+function tokens(args = []) {
+  if (args.length) { process.exitCode = overheadCommand(args, { root: ROOT }); return; }
   const cfg = config(ROOT);
   const idx = fs.existsSync(P.index) ? fs.readFileSync(P.index, 'utf8') : '';
   const facts = activeFacts(ROOT);
@@ -1052,6 +1018,8 @@ function help() {
                                 facts that fall outside the index token budget
   foundry tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
+  foundry tokens --budget       what Foundry itself adds to a session and to a prompt, against the ceilings of
+                                overheadBudget (exit 0 within, 1 over, 2 could-not-measure) [--enabled] [--json]
   foundry usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
   foundry models audit          check every agent's declared model and effort against the model
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)

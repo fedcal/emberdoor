@@ -195,6 +195,9 @@ export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '**/.codecov.yml', '**/jest.config.*', '**/vitest.config.*', '**/karma.conf.*',
 ]);
 
+/** M88: the ceilings of `foundry tokens --budget`. 5,000 eager tokens is decision D57; 150 is the pre-registered recall figure. */
+export const OVERHEAD_BUDGET = Object.freeze({ eagerTokens: 5000, recallTokens: 150 });
+
 function configDefaults() {
   return {
     indexTokenBudget: 4000,
@@ -206,6 +209,7 @@ function configDefaults() {
     verifyOnStop: true,
     memoryRetrieval: { maxFacts: 8, minScore: 1, promptMinScore: PROMPT_CONTEXT_MIN_SCORE },
     tokenBudgets: {},
+    overheadBudget: { ...OVERHEAD_BUDGET },
     // "Scan wide, strike narrow" (ROADMAP §4.1): the protocol is opt-in (decision D3) and its
     // trace check ships switched off. Neither may change without the M13 eval.
     lateral: { enabled: false },
@@ -244,6 +248,10 @@ const CONFIG_RULES = {
   verifyOnStop: bool,
   memoryRetrieval: { check: isPlainObject, expected: 'an object' },
   tokenBudgets: { check: isPlainObject, expected: 'an object' },
+  overheadBudget: {
+    check: (v) => isPlainObject(v) && Object.entries(v).every(([k, n]) => k in OVERHEAD_BUDGET && positiveNumber.check(n)),
+    expected: 'an object of the form { "eagerTokens": 5000, "recallTokens": 150 } with positive numbers',
+  },
   // M16: the scale axis. Only the id's shape is checked here; whether it names a scale in
   // profiles/scales.json is doctor's job, and an unknown id fails closed to the strictest scale
   // (lib/scales.mjs). There is no default: an unset scale is reported, never invented.
@@ -689,28 +697,48 @@ function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
   return { action: sameTitle ? 'updated' : 'created', id: data.id, file, supersedes: data.supersedes };
 }
 
-/** Keyword retrieval. No embeddings: deterministic, offline, and good enough on <2k facts. */
-export function searchFacts(root, query, { limit = 8, type = null, minScore = 1 } = {}) {
+/** True when `term` occurs in `text` at the start of a word: "test" finds "tests" but not "latest". */
+function startsAWord(text, term) {
+  for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
+    if (i === 0 || !/[a-z0-9à-ÿ]/.test(text[i - 1])) return true;
+  }
+  return false;
+}
+
+/**
+ * Keyword retrieval. No embeddings: deterministic, offline, and good enough on <2k facts.
+ *
+ * `strict` is for text nobody asked a question with (every prompt a user types): a term counts only
+ * at the start of a word, and counts less the more facts contain it. A term found in one fact keeps
+ * its full weight; a term found in all of them weighs almost nothing.
+ */
+export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false } = {}) {
   const terms = String(query || '')
     .toLowerCase()
     .split(/[^a-z0-9à-ÿ_.-]+/)
     .filter((t) => t.length > 2);
   if (!terms.length) return [];
+  const found = strict ? startsAWord : (text, term) => text.includes(term);
+  const facts = activeFacts(root).filter((f) => !type || f.type === type).map((f) => ({
+    fact: f,
+    title: String(f.title || '').toLowerCase(),
+    tags: (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase(),
+    body: String(f.body || '').toLowerCase(),
+  }));
+  const rarity = new Map(terms.map((t) => {
+    const n = strict ? facts.filter((f) => found(f.title, t) || found(f.tags, t) || found(f.body, t)).length : 0;
+    return [t, n ? Math.log((facts.length + 1) / n) / Math.log(facts.length + 1) : 1];
+  }));
   const weight = { high: 1.15, medium: 1, low: 0.8 };
-  return activeFacts(root)
-    .filter((f) => !type || f.type === type)
-    .map((f) => {
-      const title = String(f.title || '').toLowerCase();
-      const tags = (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase();
-      const body = String(f.body || '').toLowerCase();
+  return facts
+    .map(({ fact, title, tags, body }) => {
       let score = 0;
       for (const t of terms) {
-        if (title.includes(t)) score += 3;
-        if (tags.includes(t)) score += 2;
-        if (body.includes(t)) score += 1;
+        const hits = (found(title, t) ? 3 : 0) + (found(tags, t) ? 2 : 0) + (found(body, t) ? 1 : 0);
+        score += hits * rarity.get(t);
       }
-      if (f.type === 'decision' || f.type === 'constraint') score *= 1.2;
-      return { fact: f, score: score * (weight[f.confidence] ?? 1) };
+      if (fact.type === 'decision' || fact.type === 'constraint') score *= 1.2;
+      return { fact, score: score * (weight[fact.confidence] ?? 1) };
     })
     .filter((r) => r.score >= minScore)
     .sort((a, b) => b.score - a.score)
