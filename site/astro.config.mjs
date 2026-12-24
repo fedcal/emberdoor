@@ -38,6 +38,7 @@ export default defineConfig({
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',
         Footer: './src/components/Footer.astro',
+        SocialIcons: './src/components/SocialIcons.astro',
         // Hides the language switcher on the 404 page, where it would link to pages that do not exist.
         LanguageSelect: './src/components/LanguageSelect.astro',
       },

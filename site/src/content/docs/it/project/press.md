@@ -76,7 +76,7 @@ Che cosa **non** fanno:
 
 ## Chi lo fa
 
-Creato da [federicocalo.dev](https://federicocalo.dev), con l’aiuto dell’IA. Lo mantiene una persona, e [il progetto è aperto a chi vuole contribuire](/foundry/it/project/contributing/).
+Creato da [federicocalo.dev](https://federicocalo.dev/it/), con l’aiuto dell’IA. Lo mantiene una persona, e [il progetto è aperto a chi vuole contribuire](/foundry/it/project/contributing/).
 
 - **Contatto per la stampa:** Da completare: lo fornisce il maintainer.
 - **Breve biografia:** Da completare: lo fornisce il maintainer.

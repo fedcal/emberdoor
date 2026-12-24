@@ -8,11 +8,13 @@ const text = (s) => String(s)
   .replace(/www(?=\.)/gi, '$&\u2060')
   .replace(/(?=:\/\/)/g, '\u2060');
 const link = (label, url) => `[${label}](${url})`;
+// The creator's site has one address per language, as this one has.
+const creatorLink = (data, lang) => link(data.creator.name, `${data.creator.url.replace(/\/$/, '')}/${lang}/`);
 
 function person(p, data, L) {
   const lang = L.lang;
   const shown = p.name ? `${text(p.name)} (${link(`@${p.github}`, p.profile)})` : link(`@${p.github}`, p.profile);
-  const creator = p.github === data.creator.github ? ` ${L.creatorOf} ${link(data.creator.name, data.creator.url)}.` : '';
+  const creator = p.github === data.creator.github ? ` ${L.creatorOf} ${creatorLink(data, lang)}.` : '';
   const site = p.link && p.link !== data.creator.url ? ` ${link(L.website(p.github), p.link)}.` : '';
   const kinds = p.contributions.map((k) => data.kinds[k][lang]).join(', ');
   return `- **${shown}**.${creator} ${L.kinds}: ${kinds}. ${L.since} ${p.since}.${site}`;
@@ -36,7 +38,7 @@ const REPO = 'https://github.com/fedcal/foundry';
 const NEW = `${REPO}/issues/new`;
 
 export const pageEn = (data) => `${head('Contributors', 'Who created Foundry, who contributes to it, how a contribution is recognised and how to make your first one.', data)}
-Foundry was created by ${link(data.creator.name, data.creator.url)}. Thank you to everyone who reports, writes, translates, reviews or codes.
+Foundry was created by ${creatorLink(data, 'en')}. Thank you to everyone who reports, writes, translates, reviews or codes.
 
 ## People
 
@@ -76,11 +78,11 @@ The script cannot see design work, or a review with no comment on a line. If som
 
 The list shows your public GitHub login and a link to your profile. It never shows an e-mail address. A name or a personal link appears only if you give it: write it in your pull request or issue.
 
-To be left out, write through the contact on [federicocalo.dev](https://federicocalo.dev), or [open an issue](${NEW}/choose) if you do not mind asking in public. You do not have to give a reason. The maintainer removes your entry and notes your login in a file that is not part of the repository, so that you are not proposed again. The removal stays visible in the project's history: earlier versions of this page and of the data file still show your entry.
+To be left out, write through the contact on [federicocalo.dev](https://federicocalo.dev/en/), or [open an issue](${NEW}/choose) if you do not mind asking in public. You do not have to give a reason. The maintainer removes your entry and notes your login in a file that is not part of the repository, so that you are not proposed again. The removal stays visible in the project's history: earlier versions of this page and of the data file still show your entry.
 `;
 
 export const pageIt = (data) => `${head('Collaboratori', 'Chi ha creato Foundry, chi vi contribuisce, come viene riconosciuto un contributo e come dare il primo.', data)}
-Foundry è stato creato da ${link(data.creator.name, data.creator.url)}. Grazie a chi segnala, scrive, traduce, revisiona o programma.
+Foundry è stato creato da ${creatorLink(data, 'it')}. Grazie a chi segnala, scrive, traduce, revisiona o programma.
 
 ## Persone
 
@@ -120,5 +122,5 @@ Lo script non vede il lavoro di progettazione, né una revisione senza commenti 
 
 L'elenco mostra il tuo login pubblico di GitHub e il link al tuo profilo. Non mostra mai un indirizzo e-mail. Un nome o un link personale compare solo se lo dai tu: scrivilo nella tua pull request o issue.
 
-Per non comparire, scrivi tramite il contatto su [federicocalo.dev](https://federicocalo.dev), oppure [apri una issue](${NEW}/choose) se ti va bene chiederlo in pubblico. Non devi dare motivazioni. Il maintainer toglie la tua voce e annota il tuo login in un file che non fa parte del repository, per non riproporti. La rimozione resta visibile nella cronologia del progetto: le versioni precedenti di questa pagina e del file dei dati mostrano ancora la tua voce.
+Per non comparire, scrivi tramite il contatto su [federicocalo.dev](https://federicocalo.dev/it/), oppure [apri una issue](${NEW}/choose) se ti va bene chiederlo in pubblico. Non devi dare motivazioni. Il maintainer toglie la tua voce e annota il tuo login in un file che non fa parte del repository, per non riproporti. La rimozione resta visibile nella cronologia del progetto: le versioni precedenti di questa pagina e del file dei dati mostrano ancora la tua voce.
 `;
