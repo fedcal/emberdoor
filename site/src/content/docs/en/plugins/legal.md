@@ -9,8 +9,9 @@ last_reviewed: "2026-12-08"
 :::caution[Automated technical assessment. Not legal advice.]
 A jurisdiction pack is a machine-readable checklist written by engineers. It is not a statement of
 law, it is not exhaustive, and it is not a substitute for a qualified lawyer or a data protection
-officer. Every pack in this repository ships with `lastReviewed: null`: no one has confirmed its
-controls against the official texts, and the engine is required to surface that in every report.
+officer. Every pack in this repository ships with `lastReviewed: null`: no qualified person has confirmed
+its controls against the official texts. Software read some of those texts, as the tables below say. The
+engine is required to surface this in every report.
 :::
 
 `emberdoor-legal` separates **data** from **reasoning**. The controls live in JSON packs; the
@@ -145,7 +146,7 @@ contratti pubblici (D.Lgs. 36/2023) and the Italian NIS2 transposition supervise
 ### EU duties: who, from when, except
 
 A duty with a later start date is not applicable before that date, and nothing missing for it is a
-gap until then. `pack.v1` has no field for a start date, so each control says it in `requirement`.
+gap until then: the scan reports it as "applies from" that day, apart from the gaps. `pack.v1` has no field for a start date, so each control says it in `requirement`.
 Software read these articles in the official texts on 2026-12-24, so their controls no longer carry
 `unverifiedCitation`; EN 301 549 keeps it, because its clauses were not read. This is not legal advice.
 
@@ -153,13 +154,13 @@ Software read these articles in the official texts on 2026-12-24, so their contr
 |---|---|---|---|
 | AI Act, prohibited practices (Art. 5) | whoever places on the market, puts into service or uses the system | 2 February 2025; points (ba) and (bb) 2 December 2026 (Art. 113) | the exceptions written in Art. 5 |
 | AI Act, AI literacy (Art. 4) | providers and deployers | 2 February 2025 (Art. 113) | open-source systems, unless high-risk or under Art. 5 or 50 (Art. 2(12)) |
-| AI Act, high-risk systems (Art. 6, 9 to 15, 18, 19) | mainly providers | **not yet**: 2 December 2027 for Annex III, 2 August 2028 for Annex I (Art. 113) | Annex I, Section B (Art. 2(2)); Art. 6(3); systems already on the market, unless their design changes significantly, and by 2 August 2030 those for public authorities (Art. 111(2)) |
+| AI Act, high-risk systems (Art. 6, 9 to 15, 18, 19) | mainly providers | from 2 December 2027 for Annex III, from 2 August 2028 for Annex I (Art. 113) | Annex I, Section B (Art. 2(2)); Art. 6(3); systems already on the market, unless their design changes significantly, and by 2 August 2030 those for public authorities (Art. 111(2)) |
 | AI Act, transparency (Art. 50) | providers for (1) and (2), deployers for (3) and (4) | 2 August 2026; marking on older systems 2 December 2026 (Art. 111(4)) | assistive editing, text under editorial responsibility, uses authorised by law against crime |
 | AI Act, general-purpose models (Art. 53, 55) | providers of the model | 2 August 2025; older models by 2 August 2027 (Art. 111(3)) | open-source models without systemic risk: Art. 53(1), points (a) and (b), do not bind them; points (c) and (d) still do (Art. 53(2)) |
 | NIS2, measures and reports (Art. 20, 21, 23) | essential and important entities, mostly medium-sized or larger (Art. 2) | through national law, which Member States were to apply from 18 October 2024 (Art. 41) | reports: 24 h and 72 h from awareness, final report one month after the notification; trust service providers 24 h (Art. 23(4)) |
 | DORA (Art. 5 to 16, 24 to 30) | financial entities (Art. 2) | 17 January 2025 (Art. 64) | simplified framework (Art. 16); microenterprises test without a programme (Art. 25(3)); audit rights and exit strategies only for critical or important functions (Art. 30(3)) |
 | Cyber Resilience Act, reports (Art. 14) | manufacturers | 11 September 2026, older products included (Art. 69(3), 71) | without undue delay, and within 24 h and 72 h from awareness; final report 14 days after a corrective or mitigating measure, or one month after the incident notification |
-| Cyber Resilience Act, other duties (Art. 13, Annex I) | manufacturers | **not yet**: 11 December 2027 (Art. 71) | older products, unless substantially modified (Art. 69(2)); software outside a commercial activity (Art. 3, point (22)); products excluded by Art. 2(2) to (4), (6) and (7) |
+| Cyber Resilience Act, other duties (Art. 13, Annex I) | manufacturers | from 11 December 2027 (Art. 71) | older products, unless substantially modified (Art. 69(2)); software outside a commercial activity (Art. 3, point (22)); products excluded by Art. 2(2) to (4), (6) and (7) |
 | European Accessibility Act (Art. 4, 7, 13) | operators of the listed products, and of the listed services provided to consumers (Art. 2) | through national law, after 28 June 2025 (Art. 2, 31) | microenterprises providing services (Art. 4(5)); fundamental alteration and disproportionate burden (Art. 14); transitional periods (Art. 32) |
 | Web Accessibility Directive (Art. 4, 7) | public sector bodies; the enforcement procedure is the Member State's (Art. 9(1)) | through national law: new sites 23 September 2019, other sites 23 September 2020, apps 23 June 2021 (Art. 12(3)) | Art. 1(3) to (5); disproportionate burden (Art. 5) |
 | EN 301 549 | whom a contract, a tender or a national law makes it bind | no date of its own | voluntary; the version cited in the Official Journal (V3.2.1) gives a presumption under the Web Accessibility Directive (Art. 6(1)) |
@@ -181,7 +182,7 @@ they check is ours, not the content of a clause. This is not legal advice.
 | CAD Art. 50-ter, interoperability | bodies subject to the CAD | in force | systems already active may stay (Art. 50-ter(7)) |
 | Public contracts (Legislative Decree 36/2023; Law 136/2010) | bidders and contractors | in force | checking performance is the authority's task |
 | ACN, cloud for public administrations (27 June 2024) | public administrations; private providers are qualified | in force | data in the EU, with documented exceptions |
-| NIS2 in Italy (Legislative Decree 138/2024) | essential and important entities | entities first listed in 2026: **not yet**, reports from 1 January 2027 and measures by 31 July 2027; registration, or its update if the data changed, from 1 January to 28 February each year | outside the decree: Art. 3(15); exempt from measures and reports, not from registration: Art. 3(14) and 32(3), the latter with a consistent level of security |
+| NIS2 in Italy (Legislative Decree 138/2024) | essential and important entities | entities first listed in 2026: reports from 1 January 2027 and measures by 31 July 2027; registration, or its update if the data changed, from 1 January to 28 February each year | outside the decree: Art. 3(15); exempt from measures and reports, not from registration: Art. 3(14) and 32(3), the latter with a consistent level of security |
 | AgID, digital preservation (May 2021) | whoever must keep documents and keeps them in digital form, private parties included | in force | an outside service is optional |
 | OWASP ASVS 5.0.0 | whoever chooses it or accepts it in a contract | no date of its own | web applications and services; what is asked depends on the level |
 | WCAG 2.2 Level AA | whom a law or a contract makes it bind | no date of its own | ISO/IEC 40500:2025 is the October 2023 version; exceptions are in each criterion |
@@ -192,27 +193,29 @@ they check is ours, not the content of a clause. This is not legal advice.
 
 The same reading covered 35 controls of the two packs for the other countries. Sixteen keep
 `unverifiedCitation`, because they rest on at least one text that was not opened, and a step of each control
-names it. The Brazilian, Japanese and Chinese texts were read in their own language: the English words are ours.
+names it. Ten of them are in the rows marked \*. Six have no row: Quebec's Law 25, transfers from the United
+Kingdom, disability discrimination in Australia, and in China consent, impact assessment and data security.
+The Brazilian, Japanese and Chinese texts were read in their own language: the English words are ours.
 
 | Duty | Who | From when | Main exceptions and limits |
 |---|---|---|---|
-| US, Colorado SB26-189, automated decisions | developers and deployers | **not yet**: decisions made from 1 January 2027 | replaces the 2024 text, which started on 30 June 2026 and whose present enforcement was not established; insurers and HIPAA entities (6-1-1708) |
-| US, ADA Title II web rule | state and local government | **not yet**: 26 April 2027, or 26 April 2028 for small entities and special districts | 28 CFR 35.201 and 35.204; Title III has no web wording |
+| US, Colorado SB26-189, automated decisions | developers and deployers | decisions made from 1 January 2027 | replaces from that day the 2024 text, which started on 30 June 2026; whether that text was being enforced on 24 December 2026 was not established; insurers and HIPAA entities (6-1-1708) |
+| US, ADA Title II web rule \* | state and local government | from 26 April 2027, or from 26 April 2028 for entities with a population of less than 50,000 and special districts | 28 CFR 35.201 and 35.204; Title III has no web wording |
 | US, Section 508 | federal agencies, not state and local bodies | in force | undue burden, unaltered legacy ICT, national security systems |
 | US, retention of audit records | auditors of issuers | in force, seven years | sets no general retention period for the issuer |
 | US, FTC Safeguards Rule | financial institutions under FTC jurisdiction | in force | fewer than 5,000 consumers: no written risk assessment, incident plan or board report |
 | US, calls, texts and commercial email | senders | in force | prior consent for autodialers and artificial or prerecorded voices, not for every call |
-| US, state privacy, health, biometric and breach laws | whoever falls within each state's own scope, which is not always a number of people | state by state | duties differ: Utah has no appeal and no assessments, Texas asks for no written biometric consent |
-| New York City, Local Law 144 | employers and employment agencies | in force; later amendments not established | only tools that substantially assist or replace the decision |
-| Canada, federal digital accessibility | federally regulated entities | **not yet**: 5 December 2027 for federal public sector web pages and for training the staff who develop, maintain or procure ICT; 5 December 2028 for private entities' web pages and for new public apps and documents | private entities below 100 employees (web and training) or 500 (new apps and documents); broadcasting, telecommunications and transport providers (public web pages, apps and documents); band councils until 31 December 2033; web pages neither created nor updated from those dates on |
+| US, state privacy, health, biometric and breach laws \* | whoever falls within each state's own scope, which is not always a number of people | state by state | duties differ: Utah has no appeal and no assessments, Texas asks for no written biometric consent |
+| New York City, Local Law 144 \* | employers and employment agencies | in force; later amendments not established | only tools that substantially assist or replace the decision |
+| Canada, federal digital accessibility \* | federally regulated entities | from 5 December 2027 for federal public sector web pages and for training the staff who develop, maintain or procure ICT; from 5 December 2028 for private entities' web pages and for new public apps and documents | private entities below 100 employees (web and training) or 500 (new apps and documents); broadcasting, telecommunications and transport providers (public web pages, apps and documents); band councils until 31 December 2033; web pages neither created nor updated from those dates on |
 | United Kingdom, Data (Use and Access) Act 2025 | controllers and processors | 5 February 2026; complaints to the controller since 19 June 2026 | records of processing (Art. 30) did not change |
 | United Kingdom, PECR | whoever stores or reads information on a device, or sends direct marketing | Schedule A1 since 5 February 2026 | strict necessity, transmission, statistics, appearance, emergency help |
-| Brazil, LGPD | controllers; the security measures also bind operators (Art. 46) | in force | small agents may offer a contact channel instead of an encarregado |
-| India, Digital Personal Data Protection Act | Data Fiduciaries | **not yet**: 13 May 2027, the government's reading of an eighteen-month term | section 17; extra duties only for entities the government notifies |
-| Japan, APPI | handlers of personal information | in force; changes of Act 56 of 2026 by 16 July 2028 | listed exceptions to consent; countries designated as equivalent |
+| Brazil, LGPD \* | controllers; the security measures also bind operators (Art. 46) | in force | small agents may offer a contact channel instead of an encarregado |
+| India, Digital Personal Data Protection Act | Data Fiduciaries | from 13 May 2027, the government's reading of an eighteen-month term | section 17; extra duties only for entities the government notifies |
+| Japan, APPI \* | handlers of personal information | in force; penalties changed by Act 56 of 2026 from 17 January 2027; its other changes start on a date set by cabinet order, at the latest 16 July 2028 | listed exceptions to consent; countries designated as equivalent |
 | Australia, automated decisions in the privacy policy | APP entities | 10 December 2026 | many businesses with turnover of AUD 3 million or less |
 | Australia, overseas disclosure | APP entities | in force | APP 8.2 and 8.3 |
-| China, PIPL cross-border provision | handlers | in force, eased since 22 March 2024 | contract, HR management, emergency, fewer than 100,000 people without sensitive data; not for important data |
+| China, PIPL cross-border provision \* | handlers | in force, eased since 22 March 2024 | contract, HR management, emergency, fewer than 100,000 people without sensitive data; not for important data |
 
 ### Pack format
 
@@ -232,7 +235,7 @@ crosswalks with sources, runnable `checks[]`, evidence scope, validator `data`, 
 | `name` | human label |
 | `scope` | who it applies to **and** what it deliberately excludes |
 | `lastReviewed` | `null` in this repository; a fork that verifies against official texts sets the date and fills `sources` |
-| `sources` | entry points for a verifier, `{ instrument, url, checkedOn }`; `checkedOn` records that the URL was reachable, not that any control was verified |
+| `sources` | entry points for a verifier, `{ instrument, url, checkedOn, note }`; `checkedOn` is the day the URL was opened, and a `note` names the controls and the parts software read that day; neither is a confirmation by a qualified person |
 | `verificationRequired` | mandatory warning sentence, present in every pack |
 
 | Control field | Required | Notes |
@@ -244,7 +247,7 @@ crosswalks with sources, runnable `checks[]`, evidence scope, validator `data`, 
 | `appliesWhen` | yes | predicate: `always`, `allOf`, `anyOf`, `noneOf` |
 | `evidenceHints` | yes | at least two, each prefixed `code:` `doc:` `cmd:` `config:` `ask:` |
 | `severity` | yes | `critical` \| `high` \| `medium` \| `low` — exposure if unaddressed, not effort |
-| `unverifiedCitation` | no | `true` when the citation has not been confirmed against the official text |
+| `unverifiedCitation` | no | `true` when at least one text the control cites was not opened and compared with it |
 
 ### How unknowns are handled
 
@@ -257,7 +260,9 @@ possible values: `true`, `false` and `"unknown"`. Anything absent from the profi
    profile fact. It is never silently dropped.
 2. If the predicate is decidably false, the control is emitted as `not-applicable` with the
    deciding fact.
-3. Otherwise it is assessed against evidence.
+3. If every duty of the control starts after today, the control is emitted as `not-applicable` with a rationale
+   that begins "Applies from" and the day. The report lists it apart, by day, and not among the gaps.
+4. Otherwise it is assessed against evidence.
 
 "Unknown" is never collapsed into "false". That collapse is the single most common way an
 automated compliance tool produces a confident wrong answer.

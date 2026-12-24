@@ -52,8 +52,10 @@ tells a buyer something about the rest of it.
 
 ## Instruments and what they add beyond WCAG
 
-Confirm each against the current text; these are the *kinds* of addition to look for, not verified
-citations.
+Confirm each against the current text; these are the *kinds* of addition to look for. On 24 December 2026
+software read parts of the texts behind every row except the United Kingdom one and the clauses of EN 301 549. The
+addresses, and the parts that were read, are in `sources` of `packs/eu.json`, `it.json`,
+`north-america.json` and `uk-apac-latam.json`.
 
 | Instrument | Typically references | Adds beyond WCAG |
 |---|---|---|
@@ -62,7 +64,7 @@ citations.
 | Web Accessibility Directive (EU public sector) | the harmonised standard | a prescribed accessibility statement with a model template, a feedback mechanism and an enforcement route |
 | Italian Stanca Law and AgID guidelines | the technical requirements referenced by the guidelines | a declaration on AgID's model, based on the body's own or a third party's assessment and reviewed by 23 September each year; since 28 June 2025 not for providers of services covered by Legislative Decree 82/2022 (its Art. 25(3)) |
 | Section 508 (US federal) | the Revised 508 Standards, which incorporate WCAG 2.0 Level A and AA | software, hardware, documentation and support requirements; exceptions such as undue burden and unaltered legacy ICT; suppliers are commonly asked for an accessibility conformance report. Binds federal agencies, not state and local bodies |
-| ADA (US) | no criteria in the statute itself; a DOJ rule adopts WCAG 2.1 Level AA for Title II entities | scope determination (public entity vs public accommodation); the rule applies from 26 April 2027 or 26 April 2028, depending on population |
+| ADA (US) | no criteria in the statute itself; a DOJ rule adopts WCAG 2.1 Level AA for Title II entities | scope determination (public entity vs public accommodation); the rule applies from 26 April 2027 for a population of 50,000 or more, and from 26 April 2028 for a smaller one and for special district governments |
 | UK public sector accessibility regulations | the accessibility requirement, in practice a WCAG level | a statement in a prescribed model form, including known non-accessible content |
 | Canada | Ontario: WCAG 2.0 Level AA for public websites of the public sector and of organisations with 50 or more employees; federal rules by reference to CAN/ASC - EN 301 549 from 5 December 2027 | accessibility plans, feedback processes and progress reports for federally regulated entities, except the smallest private ones |
 | Australia | the Disability Discrimination Act 1992 names no technical standard; the regulator's guidance was not opened | a defence of unjustifiable hardship |

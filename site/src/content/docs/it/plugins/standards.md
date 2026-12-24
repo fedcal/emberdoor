@@ -32,13 +32,13 @@ e l'ultima riga dice comunque quante non sono state lette. Un'immagine si ricono
 Due gruppi vengono stampati e non sono segnalazioni:
 
 - **Esiste un'edizione più recente.** L'editore non ha ritirato la precedente, e una legge o un contratto può
-  nominarla. Un esempio è EN 301 549 V3.2.1: la V4.1.1 è pubblicata, e la Gazzetta ufficiale nomina ancora la
-  V3.2.1 per la direttiva sull'accessibilità dei siti web.
+  nominarla. Un esempio è EN 301 549 V3.2.1: la V4.1.1 è pubblicata, e il 24 dicembre 2026 la Gazzetta ufficiale
+  nominava la V3.2.1 per la direttiva sull'accessibilità dei siti web.
 - **Nominata come vecchia.** La frase lo dice proprio accanto alla citazione: "ritirata", "sostituita da" quella
   più recente, oppure "da" quella vecchia "a" quella più recente. Con un "non", un "ma" o un "ancora" nella frase
   è una segnalazione.
 
-Aggiungi `--all` per vedere chi cita ogni voce dell'elenco, comprese le edizioni in vigore.
+Aggiungi `--all` per vedere chi cita ogni voce dell'elenco, comprese le edizioni attuali.
 
 Un'edizione nuova è un altro documento. I numeri dei punti cambiano, quindi correggere solo l'anno può rendere
 sbagliato un testo.
@@ -53,7 +53,7 @@ stato, l'indirizzo dell'editore, il giorno in cui è stata letta e il giorno ent
 emberdoor.mjs register check standards --file <cartella del plugin>/data/standards.json
 ```
 
-Segnala una voce senza fonte, una voce oltre il suo giorno, due edizioni in vigore della stessa norma e una
+Segnala una voce senza fonte, una voce oltre il suo giorno, due edizioni attuali della stessa norma e una
 legge che non rimanda a nessun controllo. Una legge sta in un pacchetto di giurisdizione di
 [emberdoor-legal](/it/plugins/legal/); l'elenco vi rimanda e basta.
 

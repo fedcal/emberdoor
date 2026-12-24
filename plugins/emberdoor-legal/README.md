@@ -94,7 +94,7 @@ emberdoor-legal reads no key of its own from the project config under `.emberdoo
 
 ## Limits
 
-- Every pack shipped here is unverified: `lastReviewed` is `null` and `sources` is empty. The engine says so in every report.
+- Every pack shipped here is unverified: `lastReviewed` is `null`, because no qualified person has confirmed it. The notes in `sources` say which parts of the official texts software read, and on which day. The engine says so in every report.
 - Coverage is uneven. The EU and global baseline packs are the deepest; APAC and LATAM share one pack of 26 controls.
 - Obligations discharged outside the repository (a signed DPA, a completed DPIA) appear as `undetermined` unless you point the profile at them.
 
