@@ -23,8 +23,8 @@ tagging it, and letting Pages, the per-plugin tags, the GitHub release and the s
 
 ## When not to use
 
-- Documentation-only edits that need no version: they deploy through `.github/workflows/docs.yml` on
-  push to `main`, with no tag.
+- Documentation-only edits that need no version: they deploy through `.github/workflows/docs.yml` when
+  their pull request is merged into `main`, with no tag.
 - The repository or its Pages site does not exist: that is `first-publication`.
 - Only the GitHub issues need to follow `ROADMAP.md`: that is `sync-roadmap-to-github`.
 - Local experiments: nothing here is reversible from the public side once someone has fetched it.
@@ -68,6 +68,20 @@ Each must be independently confirmed before step 1.
    `## [Unreleased]` section lists what ships.
 4. `claude --version` is not newer than the pin in `.github/workflows/validate.yml` unless the tree
    uses something newer and you move the pin in the same release (trap 12).
+
+## GitHub protections (in force since 2026-12-24)
+
+Read them again with `gh api repos/fedcal/foundry/rulesets` and
+`gh api repos/fedcal/foundry/actions/permissions` before a release.
+
+| Protection | Effect on a release or a contribution |
+|---|---|
+| Ruleset `main-integrity` | `main` cannot be deleted or force-pushed. No bypass |
+| Ruleset `main-required-checks` | A change reaches `main` only through a pull request with six green checks, including "Unit tests pass on every OS and Node line". The repository admin role can bypass it on a pull request only |
+| Ruleset `release-tags` | Tags matching `v*`, `*--v*` and `desktop-v*` cannot be moved or deleted. No bypass |
+| Actions policy | Only actions owned by GitHub may run, each pinned by full commit SHA |
+| Fork pull requests | Workflows from any outside contributor wait for a maintainer's approval on the pull request page. Read the diff before approving |
+| Head branches | GitHub deletes the branch when its pull request is merged |
 
 ## Steps
 
@@ -132,7 +146,9 @@ All thirteen plugins and the marketplace move to `VERSION` in one commit.
    `site/src/data/project-status.json`. `grep -rn '<previous version>'` finds them; update only
    statements about the current version, never history or ranges quoted as history. `validate-assets`
    fails on a stale figure, so run it after the bump rather than trusting the grep.
-5. Refresh the published test count: `(cd "$REL/site" && npm ci && npm run refresh:tests)`, then update the hand-typed figure in `README.md`, `README.it.md` and `site/src/content/docs/{en,it}/start/why-foundry.md` (`gen-status` fails until they match; `grep -rn <old count>` finds them).
+5. Refresh the published test count, in this order: `(cd "$REL/site" && npm ci && npm run gen && npm run refresh:tests)`.
+   `gen` runs first because the tests compare the generated pages with their sources; the other order
+   gave five false failures on 2026-12-24. Then update the hand-typed figure in `README.md`, `README.it.md` and `site/src/content/docs/{en,it}/start/why-foundry.md` (`gen-status` fails until they match; `grep -rn <old count>` finds them).
 6. Hook integrity. **Carried over from earlier releases, not exercised on 0.3.0:** when hook code or
    `plugins/foundry-core/lib/` changed since the last tag, review the diff, then regenerate and check:
 
@@ -204,7 +220,8 @@ gh pr checks "$PR" --repo "$REPO"
 The second command is the one that counts: read it. At 0.3.0 the green state was **18 pass and
 2 skipping** (the two skips are by design). Anything `fail`, `cancel` or `pending` stops here.
 
-- A `cancelled` job with no steps is a runner outage: trap 3. Re-run, do not merge.
+- A `cancelled` job with no steps is a runner outage: trap 3. Re-run only that job, do not merge.
+- A direct push to `main` is refused by the ruleset. Do not use the admin bypass to merge a red table.
 - A failure on the Windows legs only: trap 4.
 - `gh run view <id> --log-failed` prints nothing while the run is still in progress.
 
@@ -457,8 +474,10 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
    gh api repos/fedcal/foundry/actions/jobs/<job id> --jq '"\(.conclusion) steps=\(.steps|length)"'
    ```
 
-   `cancelled steps=0` is the capacity outage, not a test failure. Remedy: `gh run rerun <run id>
-   --failed`, then wait again. Never merge or tag on it. `gh run view --log-failed` returns nothing
+   `cancelled steps=0` is the capacity outage, not a test failure. Remedy, once the run has ended:
+   `gh run rerun <run id> --failed`, which re-runs only the failed and cancelled jobs, then wait
+   again. Keep one pull request in the queue for macOS runners at a time: do not push or re-run a
+   second one until the first has its runners. Never merge or tag on it. `gh run view --log-failed` returns nothing
    while the run is still in progress, so wait for the end before concluding there is no log.
 4. **Windows-only test failures (PR #184, 4 tests on all three Windows legs).** Two causes. Temp
    directories are handed out under the 8.3 short name (`RUNNER~1`), so a test comparing with the long
@@ -588,6 +607,9 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-24 - Added the GitHub protections; `gen` moved before `refresh:tests` in step 3.5; trap 3
+  now says to re-run only the failed jobs, one pull request at a time; trap 30 replaced. The
+  protections were read with `gh api`; no release has been run under them yet.
 - 2026-12-08 - Restructured so the routine release is the main, numbered path (steps 1-14, gates,
   rollback, traps, a checklist for done), written from the record of releasing 0.3.0 the same day
   (PRs #184 and #211, the `Release` workflow's first fully recorded run, roadmap sync of 62 then 85

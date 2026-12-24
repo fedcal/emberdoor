@@ -3,7 +3,7 @@ title: Hook e gate
 description: Ogni hook di Foundry — evento, matcher, che cosa blocca, il messaggio esatto che restituisce e il percorso di override documentato.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
@@ -12,7 +12,9 @@ last_reviewed: "2026-12-08"
 
 Tutte le voci usano la *forma exec* degli hook (`command` + `args`, mai una pipeline di shell), così girano senza modifiche su Linux, macOS e Windows.
 
-Cinque di essi possono bloccare. Gli altri iniettano contesto o registrano una metrica.
+Sei di essi possono bloccare: i tre gate qui sopra, `subagent-firewall.mjs`, `stop-verify.mjs` e
+`strike-check.mjs`, quest'ultimo solo quando `lateralStrike` è `block`. Gli altri iniettano contesto o
+registrano una metrica.
 
 ## Tutti gli hook
 
@@ -192,7 +194,7 @@ in un file `.example`; se è reale, non dovrebbe stare in un file tracciato.
 ### Percorsi protetti — escalation
 
 I percorsi che corrispondono a `config.protectedPaths` vengono escalati all'utente invece di essere
-negati. I predefiniti sono l'elenco completo in [Configurazione](/foundry/it/reference/configuration/#percorsi-protetti-predefiniti): workflow di CI, lockfile, migrazioni applicate, configurazioni di lint, formatter e soglie di copertura, e la plancia di Foundry stessa. Questi tre file di Foundry
+negati. I predefiniti sono l'elenco completo in [Configurazione](/foundry/it/reference/configuration/#percorsi-protetti-predefiniti): workflow di CI, lockfile, migrazioni applicate, configurazioni di lint, formatter e soglie di copertura, e la plancia di Foundry stessa. Per questi tre
 file di Foundry la conferma è sempre richiesta, anche quando i `protectedPaths` del progetto non li
 elencano o è attivo un override `protected-path`: decidono se ogni guardia è attiva e che cosa lascia
 passare.
@@ -323,7 +325,8 @@ Le violazioni vengono registrate come metrica `contract_violation`; un artefatto
 ### `SessionStart`
 
 Matcher `startup|resume|clear|compact|fork`. Non fa nulla se `.foundry/` non esiste. Altrimenti inietta, in
-quest'ordine: l'indice di memoria; l'elenco dei runbook con i loro trigger e l'istruzione di
+quest'ordine: l'avviso di compatibilità, quando una protezione accesa non è attiva o non è stata
+misurata sulla tua versione di Claude Code; l'indice di memoria; l'elenco dei runbook con i loro trigger e l'istruzione di
 seguirli anziché improvvisare; il branch git, il numero di file non committati e l'ultimo commit; e
 una riga finale che dice al modello di recuperare i fatti completi con `memory_search` invece di
 leggere `.foundry/memory/facts/`.
@@ -440,7 +443,8 @@ I gate basati su regole leggono `.foundry/overrides.json`, creato da `foundry in
 - La scrittura di `overrides.json` chiede sempre conferma su Write ed Edit, ed è negata dalla shell
   da `foundry-config-write`.
 
-Id di gate sovrascrivibili: le nove regole Bash, `protected-path` e `read-before-write`.
+Id di gate sovrascrivibili in `foundry-core`: le nove regole Bash, `protected-path`,
+`read-before-write` e `runtime-unsupported`.
 
 Non sovrascrivibili per singola regola: il rilevamento di credenziali (correggi il valore), il
 firewall di contesto (alza `handoffSummaryTokenBudget`) e `verify-before-claiming` (imposta
@@ -457,10 +461,10 @@ firewall di contesto (alza `handoffSummaryTokenBudget`) e `verify-before-claimin
 | Percorsi protetti diversi | sostituisci `protectedPaths` |
 | Ritorni dei subagent più grandi | alza `handoffSummaryTokenBudget` |
 
-`enforcement: off` disattiva tutte e quattro le guardie. `warn` addolcisce solo le regole Bash, e
+`enforcement: off` disattiva ogni gate. `warn` addolcisce solo le regole Bash, e
 solo per le chiamate allo strumento Bash (un comando iniettato da una skill non può chiedere
 conferma, quindi resta negato): non
 spegne il controllo di completamento né il context firewall, perché quelli hanno impostazioni
 proprie e un livello che si chiama "warn" non deve disattivare in silenzio un gate il cui flag dice
-che è attivo. Iniezione di contesto, validazione dei contratti, preparazione dei worktree e
+che è attivo. Iniezione di contesto, validazione dei contratti e
 metriche non sono influenzate da `enforcement` e girano sempre.

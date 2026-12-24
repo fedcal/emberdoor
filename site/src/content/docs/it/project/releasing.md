@@ -46,7 +46,7 @@ commit di aumento.
    `plugin.json`, la versione del marketplace, il nome di una voce o l'intestazione del changelog non
    concordano. Gira nel workflow `Validate` a ogni pull request, quindi una release aggiornata a metà
    non può arrivare su `main`.
-3. **Merge su `main`** con fast-forward o merge commit (mai squash: il tag deve stare sul commit che la
+3. **Merge della pull request** con un merge commit (mai squash: il tag deve stare sul commit che la
    CI ha costruito) e attesa che `Validate` passi su `main`.
 4. **Tag** di quel commit, annotato, e push del tag:
 

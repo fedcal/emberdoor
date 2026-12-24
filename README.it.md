@@ -159,7 +159,7 @@ cd site && npm ci && npm run build
 
 ## Stato, licenza e supporto
 
-Pre-1.0 e mantenuto da una persona; le interfacce possono ancora cambiare fra una release e l'altra. Tutti i plugin escono in lockstep con un solo tag `vX.Y.Z`. Domande e bug vanno nelle [issue di GitHub](https://github.com/fedcal/foundry/issues), con il massimo impegno e nessuna promessa sui tempi di risposta. Licenza: [Apache-2.0](./LICENSE); vedi [NOTICE](./NOTICE).
+Pre-1.0 e mantenuto da una persona; le interfacce possono ancora cambiare fra una release e l'altra. Tutti i plugin escono in lockstep con un solo tag `vX.Y.Z`. Le domande vanno nelle [Discussions di GitHub](https://github.com/fedcal/foundry/discussions) e i bug nelle [issue](https://github.com/fedcal/foundry/issues), con il massimo impegno e nessuna promessa sui tempi di risposta; vedi [SUPPORT.md](./SUPPORT.md). Licenza: [Apache-2.0](./LICENSE); vedi [NOTICE](./NOTICE).
 
 Creato da [federicocalo.dev](https://federicocalo.dev).
 

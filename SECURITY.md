@@ -18,6 +18,16 @@ Security fixes land in the latest released version only. All thirteen plugins sh
 ([ADR-0001](./docs/adr/0001-lockstep-versioning.md)), so to get a fix, update to the newest release.
 Older versions receive no fixes.
 
+## How a change reaches the released code
+
+| Branch or ref | What GitHub requires | What it does not require |
+|---|---|---|
+| `main` | A pull request with green required checks. It cannot be force-pushed or deleted | The approval of a second person. The maintainer can merge a pull request before the checks end |
+| Release tags `v*`, `*--v*`, `desktop-v*` | They cannot be moved or deleted | A signature |
+
+Workflows may use only actions owned by GitHub, pinned by commit SHA, and workflows from any outside
+contributor wait for approval. These settings were read on 2026-12-24.
+
 ## What to expect
 
 | Stage | Target |
@@ -103,5 +113,5 @@ Foundry configures an AI agent that runs commands on your machine. Its gates red
 destructive action; they do not make an agent safe to run unattended on a system you care about.
 Most gates match patterns in command text, so a command the pattern does not describe passes.
 
-The hook scripts total about 2,600 lines, and most of the logic sits in `plugins/foundry-core/lib/`.
+The hook scripts total about 2,700 lines, and most of the logic sits in `plugins/foundry-core/lib/`.
 Read both before you trust them.

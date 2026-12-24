@@ -43,7 +43,7 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    `node scripts/release-tags.mjs --check`. The last one fails, naming the file, when a
    `plugin.json`, the marketplace version, an entry name or the changelog heading disagree. It runs
    in the `Validate` workflow on every pull request, so a half-bumped release cannot reach `main`.
-3. **Merge to `main`** by fast-forward or merge commit (never a squash: the tag must sit on the
+3. **Merge the pull request** with a merge commit (never a squash: the tag must sit on the
    commit CI built), and wait for `Validate` to pass on `main`.
 4. **Tag** that commit, annotated, and push the tag:
 
