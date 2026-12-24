@@ -4,6 +4,7 @@ import { emptyConfig } from '../../src/core/config.mjs';
 import { replaceAt, valueAt } from '../../src/core/at.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { createSession, isWorking } from '../../src/core/session.mjs';
+import { connect } from '../../src/main/wiring.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 
 /** A window's logic with scripted answers; `asked` is every question it put. */
@@ -214,4 +215,42 @@ test('two parts cannot have the same name for something, and a part has to be wh
   assert.throws(() => setup({}, [...PARTS, invented({ state: { cycle: 1 } })]), /same state: cycle/);
   assert.throws(() => setup({}, [...PARTS, invented({ actions: () => ({ save() {} }) })]), /same action: save/);
   for (const wrong of [{ id: 'Not a name' }, { place: 'main' }, { screen: () => {} }, { place: 'ceiling', screen: () => {} }, { quiet: ['x.y'] }]) assert.throws(() => invented(wrong), /the part /, JSON.stringify(wrong));
+});
+
+test('an answer that is not about the project is kept when another project is opened meanwhile', async () => {
+  let finish;
+  let used = 0;
+  const { session, state } = setup({ 'invented.read': () => new Promise((resolve) => { finish = resolve; }) }, [...PARTS, invented({ onNews: {}, commands: ['invented.read'], actions: (kit) => ({ countAgain: () => kit.act('invented.read', undefined, () => { used += 1; }) }) })]);
+  await session.start();
+  const counting = session.countAgain();
+  await session.chooseProject();
+  assert.ok(state().project);
+  finish(1);
+  await counting;
+  assert.equal(used, 1);
+});
+
+test('news that comes while the same thing is being read is read after it, not refused and not overwritten', async () => {
+  const handlers = new Map();
+  let count = 1;
+  const waiting = [];
+  const part = invented({ commands: ['invented.read'], onStart: async (kit) => { const reply = await kit.request('invented.read'); if (reply.ok) kit.change({ count: reply.data }); } });
+  connect({ ipc: { handle: (name, handler) => handlers.set(name, handler) }, isTrusted: () => true, log: () => {}, note: async () => {}, parts: [part], commands: {
+    'invented.read': async () => { const seen = count; await new Promise((resolve) => { waiting.push(resolve); }); return seen; },
+    'app.state': async () => ({ settings: { language: 'en', theme: 'system' }, person: 'maria', version: '0.0.0', project: null }),
+  } });
+  const heard = new Map();
+  const session = createSession({ parts: [definePart({ id: 'page', place: 'main', screen: () => {} }), part], ask: (name, input) => handlers.get(name)({}, input), listen: (name, hear) => heard.set(name, hear) });
+  const started = session.start();
+  await new Promise(setImmediate);
+  count = 2;
+  heard.get('invented')(1);
+  await new Promise(setImmediate);
+  waiting.shift()();
+  await started;
+  await new Promise(setImmediate);
+  assert.equal(waiting.length, 1, 'it asks again once the first answer is there');
+  waiting.shift()();
+  await new Promise(setImmediate);
+  assert.equal(session.getState().count, 2);
 });

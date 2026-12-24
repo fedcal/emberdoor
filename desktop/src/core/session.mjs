@@ -7,7 +7,7 @@
  * Two things are answers for the interface to act on: `status`, the text to announce, kept as a key so
  * that it follows the language, and `focus`, a new object each time the reader has to be moved.
  */
-import { inPlace, joinOnce } from './part.mjs';
+import { commandsOf, inPlace, joinOnce } from './part.mjs';
 import { defaultPreferences } from './preferences.mjs';
 
 const SHARED = Object.freeze({ ready: false, busy: false, working: [], status: null, focus: null, settings: defaultPreferences('en'), person: '', version: '', project: null });
@@ -28,6 +28,7 @@ function oneAtATime(hook) {
 }
 
 export function createSession({ ask, listen = () => {}, parts }) {
+  const aboutProject = new Set(commandsOf(parts.filter((part) => Object.keys(part.perProject).length > 0)));
   const perProject = joinOnce('state for a project', parts.map((part) => part.perProject));
   let state = Object.freeze({ ...joinOnce('state', [SHARED, perProject, ...parts.map((part) => part.state)]), view: inPlace(parts, 'main')[0] });
   const listeners = new Set();
@@ -35,7 +36,19 @@ export function createSession({ ask, listen = () => {}, parts }) {
   const change = (next) => { state = { ...state, ...next }; for (const listener of listeners) listener(); };
   const say = (key, values) => change({ status: key ? { key, values } : null });
   const moveTo = (id) => change({ focus: { id } });
-  const request = async (command, input) => { try { return await ask(command, input); } catch { return { ok: false, error: 'unexpected' }; } };
+  const send = async (command, input) => { try { return await ask(command, input); } catch { return { ok: false, error: 'unexpected' }; } };
+  /**
+   * The same command is asked again only when its last answer is there: the computer's side would refuse it, and
+   * an old answer that came later would take the place of the new one.
+   */
+  const asking = new Map();
+  function request(command, input) {
+    const before = asking.get(command);
+    const answer = before ? before.then(() => send(command, input)) : send(command, input);
+    asking.set(command, answer);
+    answer.then(() => { if (asking.get(command) === answer) asking.delete(command); });
+    return answer;
+  }
 
   /** What is still going on, or nothing. */
   const waiting = () => { const last = [...running.values()].at(-1); return last ? { key: last.working, waiting: true } : null; };
@@ -43,8 +56,8 @@ export function createSession({ ask, listen = () => {}, parts }) {
 
   /**
    * Asks for one thing, says that it is working, then uses the answer or says what went wrong. Different
-   * operations go on side by side; the same one twice does not. An answer about a project that is no longer
-   * open is dropped.
+   * operations go on side by side; the same one twice does not. The answer to a command of a part that keeps
+   * something for each project is dropped when that project is no longer open.
    */
   async function act(command, input, use = () => {}, working = 'app.working') {
     if (running.has(command)) { say('error.busy'); return; }
@@ -54,7 +67,7 @@ export function createSession({ ask, listen = () => {}, parts }) {
     change({ ...names(), status: waiting() });
     const reply = await answer;
     running.delete(command);
-    const gone = state.project !== project;
+    const gone = aboutProject.has(command) && state.project !== project;
     const status = state.status?.waiting ? waiting() : state.status;
     change({ ...names(), status: reply.ok || gone ? status : { key: `error.${reply.error}` } });
     if (reply.ok && !gone) await use(reply.data);

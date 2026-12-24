@@ -45,8 +45,9 @@ export default definePart({
 | `kit.act(command, input, use, working)` | what a person starts. It says that it is working, then calls `use` or says what went wrong |
 | `kit.settled(command)` | waiting for one that may be going on |
 
-Different commands go on side by side; the same one twice does not, and the person is told. An answer
-about a project that is no longer open never reaches `use`. Give `starts="updates.check"` to the button, and it shows that it is working.
+Different commands go on side by side; the same one twice does not, and the person is told. If a part has
+`perProject`, the answers to its commands are dropped when that project is no longer open; the answers to all others always reach `use`.
+`request` waits for the last answer to the same command, so news is never refused and never overwritten by an older answer. Give `starts="updates.check"` to the button, and it shows that it is working.
 
 ## 2. `words.mjs`
 
@@ -96,3 +97,13 @@ languages, and looked at for accessibility and for 320 pixels without adding it 
 system when a command runs, not when the commands are made. That drawing test answers `undefined` to a
 command it does not know, so a screen has to stand before its data arrive; give it an answer in
 `test/unit/native.test.mjs` to see it full.
+
+## Bring in work that was made before the parts
+
+- `src/core/<part>` and `src/computer/<part>` stay as they are. A file of `src/main` that imports only those two and `node:` moves to `src/computer/<part>`, and is given `electron` by `computer.mjs`.
+- A table of `ipc` handlers becomes the object that `commands` returns, and its names go in `part.mjs`. `CommandError` comes from `src/core/command-error.mjs`.
+- Texts of their own (`src/locales/<part>.mjs`) become `words.mjs`.
+- Asking every two seconds, or holding a question open, becomes `tell('<part>')` on one side and `onNews` on the other.
+- A file of their own in the app's folder becomes a collection of `dataStore`, through `createRecords`.
+- Counting what is going on before a restart becomes `isWorking('<own command>')`. Stopping programs before leaving becomes `onQuit`.
+- A piece added by hand to About, or to the foot, becomes `place: 'about'` or `place: 'foot'`.
