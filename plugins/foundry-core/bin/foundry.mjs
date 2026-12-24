@@ -14,8 +14,10 @@ import {
   resolveProjectRoot, paths, ensureDirs, config, configIssues,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
   estimateTokens, validate, loadSchema, mergePermissions,
-  configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS,
+  configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState,
 } from '../lib/foundry.mjs';
+import { safeWrite, checkWritable, REFUSED } from '../lib/safe-write.mjs';
+import { programsOnPath } from '../scripts/win-spawn.mjs';
 import { loadPluginConfigKeys } from '../lib/plugin-config.mjs';
 import { profilesDirs, profilesOverrideIgnored } from '../lib/profiles-dir.mjs';
 import {
@@ -92,6 +94,7 @@ if (!fn) {
 try {
   await fn(rest);
 } catch (err) {
+  if (err.code === REFUSED) { console.error(`foundry ${cmd}: ${err.message}`); process.exit(1); }
   if (!isFsError(err)) throw err;
   console.error(`could-not-measure: foundry ${cmd} stopped on ${err.path ?? 'a file it needs'} (${fsReason(err)}).`);
   process.exitCode = 2;
@@ -101,10 +104,13 @@ try {
 
 function init() {
   const created = !fs.existsSync(P.base);
+  const gitignore = path.join(ROOT, '.gitignore');
+  // Before the first write, so a refusal leaves nothing half done.
+  for (const f of [P.config, P.overrides, P.index, gitignore]) checkWritable(ROOT, f);
   ensureDirs(ROOT);
 
   if (!fs.existsSync(P.config)) {
-    fs.writeFileSync(P.config, JSON.stringify({
+    safeWrite(ROOT, P.config, JSON.stringify({
       enforcement: 'gate',
       indexTokenBudget: 4000,
       handoffSummaryTokenBudget: 300,
@@ -115,13 +121,12 @@ function init() {
   }
 
   if (!fs.existsSync(P.overrides)) {
-    fs.writeFileSync(P.overrides, JSON.stringify({
+    safeWrite(ROOT, P.overrides, JSON.stringify({
       _comment: 'Each override must state why it exists and when it expires. Expired overrides stop applying.',
       overrides: [],
     }, null, 2) + '\n');
   }
 
-  const gitignore = path.join(ROOT, '.gitignore');
   // Wave artefacts hold intermediate output — code excerpts, security findings —
   // and were committed by default. The install record is machine-local, and a committed one is
   // an input someone else wrote that `foundry uninstall` and `repair` would act on.
@@ -129,7 +134,7 @@ function init() {
   const current = fs.existsSync(gitignore) ? fs.readFileSync(gitignore, 'utf8') : '';
   const missing = entries.filter((e) => !current.includes(e));
   if (missing.length) {
-    fs.appendFileSync(gitignore, `${current.endsWith('\n') || !current ? '' : '\n'}\n# Foundry (session-local state)\n${missing.join('\n')}\n`);
+    safeWrite(ROOT, gitignore, `${current}${current.endsWith('\n') || !current ? '' : '\n'}\n# Foundry (session-local state)\n${missing.join('\n')}\n`);
   }
 
   buildIndex(ROOT);
@@ -138,12 +143,21 @@ function init() {
 }
 
 /**
- * The `node` the hooks will start: `hooks.json` runs `node` from PATH (exec form), so this spawns
- * exactly that and reports its path and version. Could-not-measure is a failure: if this `node`
+ * The `node` the hooks will start: `hooks.json` runs `node` from PATH (exec form), so this finds
+ * exactly that and starts it only when it is not the project's own. It reports its path and version. Could-not-measure is a failure: if this `node`
  * cannot start, every gated call is blocked (`onFailure: "block"`).
  */
 function nodeRuntimeCheck() {
-  const r = spawnSync('node', ['-p', 'process.execPath + " " + process.version'], { encoding: 'utf8', timeout: 10_000 });
+  const first = programsOnPath('node', { avoid: ROOT })[0];
+  if (first && !first.trusted) {
+    // Named, never started: a project can carry a `node`, and doctor must not run it.
+    return {
+      status: first.relative ? 'fail' : 'cnm',
+      label: 'the first `node` the hooks would find is inside this project — not started, version unknown',
+      detail: `${first.file} — ${first.relative ? 'delete it if it is not yours, and take the current folder and relative entries out of PATH' : 'your PATH names a folder of this project; check that this `node` is yours'}`,
+    };
+  }
+  const r = spawnSync(first?.file ?? 'node', ['-p', 'process.execPath + " " + process.version'], { encoding: 'utf8', timeout: 10_000 });
   const out = typeof r.stdout === 'string' ? r.stdout.trim() : '';
   const m = /^(.*) (v(\d+)\.\S+)$/.exec(out);
   const recovery = 'if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover';
@@ -208,13 +222,19 @@ async function doctor() {
   // M16 / M68: the active scale, what it drives, and every model override in effect.
   checks.push(...scaleChecks(cfg));
 
+  const refused = refusedState(ROOT);
+  add(refused.length === 0, 'nothing under .foundry is a link Foundry would have to write through', refused.join('\n'));
+
   const facts = activeFacts(ROOT);
   const all = listFacts(ROOT);
   add(true, `${facts.length} active facts (${all.length - facts.length} expired or superseded)`);
 
-  // A diagnostic must not create the state it is diagnosing: buildIndex calls ensureDirs.
+  // A diagnostic must not change the state it is diagnosing: the index is computed, never written.
   if (fs.existsSync(P.base)) {
-    const idx = buildIndex(ROOT);
+    const idx = buildIndex(ROOT, { write: false });
+    if (readRegular(P.index)?.replaceAll('\r\n', '\n') !== idx.content) {
+      checks.push({ status: 'note', label: 'memory/INDEX.md is missing or does not match the stored facts — run `foundry memory index`', detail: '' });
+    }
     // The old detail said "consolidate them" and named nothing, while the command it sent
     // the operator to knew nothing about the budget. `foundry memory prune` now lists the
     // facts that fell outside it. Truncation also follows a fixed type priority, so past a
@@ -407,7 +427,7 @@ function memory([sub = 'index', ...args]) {
     // and prune knew only about expired, superseded and malformed facts — none of which
     // shrink a healthy index. On a project with 400 valid facts it had nothing to say while
     // doctor reported 248 omitted. The facts outside the budget are the candidates.
-    const idx = fs.existsSync(P.base) ? buildIndex(ROOT) : { dropped: 0, omitted: [], tokens: 0 };
+    const idx = fs.existsSync(P.base) ? buildIndex(ROOT, { write: false }) : { dropped: 0, omitted: [], tokens: 0 };
     const cfg = config(ROOT);
 
     console.log('Prune candidates (nothing is deleted automatically):\n');
@@ -781,9 +801,9 @@ function profile(args) {
     scaleDef = scales.scales[scale];
   }
   const plugins = [...new Set([...prof.plugins, ...(scaleDef ? scaleDef.plugins : [])])];
-  const settingsDir = path.join(ROOT, '.claude');
-  fs.mkdirSync(settingsDir, { recursive: true });
-  const settingsPath = path.join(settingsDir, 'settings.json');
+  const settingsPath = path.join(ROOT, '.claude', 'settings.json');
+  // Before the first write, so a refusal leaves no half-applied profile.
+  for (const f of [settingsPath, P.config]) checkWritable(ROOT, f);
 
   // `readJson() || {}` treated "the file is not valid JSON" as "there is no file", and the write
   // below then replaced the user's settings with a profile-only object — silently discarding
@@ -821,7 +841,7 @@ function profile(args) {
     enabledPlugins: mergeEnabledPlugins(current.enabledPlugins, plugins),
     permissions,
   };
-  fs.writeFileSync(settingsPath, JSON.stringify(merged, null, 2) + '\n');
+  safeWrite(ROOT, settingsPath, JSON.stringify(merged, null, 2) + '\n');
 
   ensureDirs(ROOT);
   // A scale writes `scale` and nothing else into config.json: it never changes enforcement,
@@ -834,7 +854,7 @@ function profile(args) {
   const guardedCfg = guardConfig(currentCfg, wanted, { protectedDefault: DEFAULT_PROTECTED_PATHS, scaleOrder: rankScales ? rankScales.order : null,
   });
   const cfg = guardedCfg.config;
-  fs.writeFileSync(P.config, JSON.stringify(cfg, null, 2) + '\n');
+  safeWrite(ROOT, P.config, JSON.stringify(cfg, null, 2) + '\n');
 
   console.log(`Applied profile "${prof.id}".`);
   console.log(`  plugins:  ${plugins.join(', ')}`);
@@ -984,7 +1004,7 @@ function installRecord(action) {
         console.log(`  unsafe ${toPosix(STATE_REL)}: the record is no longer a plain file inside the project, left untouched`);
         findings += 1;
       } else if (remaining.length) {
-        fs.writeFileSync(recordFile, JSON.stringify({ ...state, files: remaining, merged: {} }, null, 2) + '\n');
+        safeWrite(ROOT, recordFile, JSON.stringify({ ...state, files: remaining, merged: {} }, null, 2) + '\n');
         console.log(`Record kept: ${remaining.length} file(s) remain.`);
       } else {
         fs.rmSync(recordFile, { force: true });
@@ -1161,6 +1181,10 @@ function auditScales(explicit, registry, classes) {
 
 /* ----------------------------------------------------------------- helpers */
 
+/** The text of a regular file, or null; a link is not followed. */
+function readRegular(file) {
+  try { return fs.lstatSync(file).isFile() ? fs.readFileSync(file, 'utf8') : null; } catch { return null; }
+}
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }

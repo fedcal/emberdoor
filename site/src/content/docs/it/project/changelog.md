@@ -19,8 +19,23 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Security
+
+- **Foundry no longer writes outside a project through links the project carries.** Opening a session,
+  running a command or a hook in a project prepared by someone else could change a file of yours
+  outside it, or bring its text into the session. Foundry's writes to its state and to a project's settings now
+  check each folder on the way, never follow a link at the file itself, and name the path they refuse. The gates decide as
+  before when a record is refused. If you linked `.foundry/` or a folder in it to a place outside the
+  project, [replace the link with a real folder](https://fedcal.github.io/foundry/en/reference/cli/#links-in-a-project).
+- **Foundry no longer starts a `git`, `node` or `claude` that belongs to the project.** It looks them up
+  outside it. `foundry doctor` still says which `node` the hooks find, and names one that belongs to the
+  project without starting it.
+
+
 ### Changed
 
+- **`foundry doctor` and `foundry memory prune` only read.** They no longer create folders or rebuild the
+  memory index; doctor prints a note when the index is old, and `foundry memory index` rebuilds it.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and

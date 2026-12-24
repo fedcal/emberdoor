@@ -87,6 +87,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { safeAppend } from './safe-write.mjs';
 
 const GATE = 'growth-claim-substantiation';
 const MAX_SCAN = 200_000;   // chars actually pattern-matched; bounds worst-case work
@@ -460,9 +461,7 @@ function claimPolicy(cwd) {
 
 function recordMetric(root, event) {
   try {
-    const dir = path.join(root, '.foundry', 'metrics');
-    fs.mkdirSync(dir, { recursive: true });
-    fs.appendFileSync(path.join(dir, 'events.jsonl'), `${JSON.stringify({ ts: new Date().toISOString(), ...event })}\n`);
+    safeAppend(root, path.join(root, '.foundry', 'metrics', 'events.jsonl'), `${JSON.stringify({ ts: new Date().toISOString(), ...event })}\n`);
   } catch {
     /* telemetry must never break a session */
   }

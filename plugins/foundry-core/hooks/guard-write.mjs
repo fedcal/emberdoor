@@ -18,7 +18,8 @@ import {
   readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
-import { isKnown, sessionDirName } from '../lib/read-ledger.mjs';
+import { isKnown, ledgerFile, sessionDirName } from '../lib/read-ledger.mjs';
+import { refusedWrites } from '../lib/safe-write.mjs';
 import {
   SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
 } from '../lib/write-rules.mjs';
@@ -116,9 +117,11 @@ if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {
   try { exists = fs.statSync(target).isFile(); } catch { /* a new file is never gated */ }
   if (exists && !isKnown(stateRoot, input.session_id, target) && !policyOverride(policy, 'read-before-write')) {
     recordMetric(root, { kind: 'gate_escalated', gate: 'read-before-write', file: rel });
+    // A linked ledger folder is never written, so reading the file would not help: say so.
+    const [refused] = refusedWrites(stateRoot, [ledgerFile(stateRoot, input.session_id)]);
     decide('PreToolUse', 'ask',
       `\`${rel}\` already exists and has not been read in this session, so this write would replace content that was never seen.\n` +
-      `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in .foundry/overrides.json.`);
+      `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in .foundry/overrides.json.${refused ? `\nFoundry cannot record what this session reads: ${refused}` : ''}`);
   }
 }
 noOpinion();

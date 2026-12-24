@@ -87,9 +87,32 @@ Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.
 
 Su un progetto che aveva già `.foundry/`, la prima parola è `Repaired` invece di `Initialised`.
 
+## Collegamenti in un progetto
+
+Un progetto può arrivare con dei collegamenti simbolici, quindi Foundry non ci scrive attraverso.
+
+- Una cartella lungo il percorso del file, come `.foundry/` o `.foundry/memory/`, può essere un
+  collegamento verso un altro punto **dentro** il progetto. Se porta fuori, viene rifiutata.
+- Il file stesso, come `INDEX.md`, `config.json` o `.gitignore`, è rifiutato ogni volta che è un
+  collegamento, ovunque porti.
+- Un comando nomina il percorso ed esce con `1`. Un hook non si ferma: i gate decidono come prima,
+  e la metrica o la riga del registro delle azioni va persa. Lo dicono l'avvio della sessione e
+  `foundry doctor`.
+- Quando la cartella della sessione in `.foundry/scratch/` non si può scrivere, il gate
+  read-before-write chiede conferma prima di ogni scrittura su un file esistente, e dice perché.
+
+La lettura attraverso una cartella collegata funziona ancora, quindi i fatti e le impostazioni che
+condividi vengono usati.
+
+**Se hai collegato di proposito `.foundry/` o una sua cartella** (una memoria condivisa tra
+progetti, o un worktree git che punta al checkout principale), metti una cartella vera al posto del
+collegamento e copiaci i file. Per condividere la memoria, fai il commit di `.foundry/memory/`: ogni
+clone e ogni worktree la avrà. Non esiste un'impostazione che permetta il collegamento, perché anche
+quella potrebbe arrivare con il progetto.
+
 ## `foundry doctor`
 
-Nessun argomento.
+Nessun argomento. Legge e riferisce: non crea e non cambia nessun file o cartella del progetto.
 
 Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazioni, livello di enforcement, fatti, budget dell'indice, titoli duplicati, motivazioni, rollback dei runbook, override scaduti, artefatti della blackboard), poi i controlli che guardano fuori da `.foundry`: il runtime `node` nel PATH (stampato per primo), integrità degli hook, salute dei server MCP, livelli dei connettori, coesistenza degli hook, file di regole, righe della scala e righe delle classi di modello. Stampa una riga per controllo. Ogni riga ha il prefisso `  ok  `, ` FAIL `, ` CNM  ` (non misurabile) oppure ` note `. Un controllo fallito aggiunge una seconda riga rientrata con il dettaglio. L'insieme esatto e le parole sono nell'esecuzione catturata qui sotto; il numero di righe dipende da quanti server MCP e override di modello l'installazione dichiara.
 
@@ -99,7 +122,9 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 | `config.json` presente e analizzabile come JSON | il file manca, oppure non è JSON valido — e in tal caso ogni impostazione al suo interno viene ignorata |
 | ogni impostazione di `config.json` ha il tipo giusto | un'impostazione è analizzabile ma ha il tipo sbagliato, per esempio `"protectedPaths": "**/*.lock"` dove era atteso un array |
 | livello di enforcement valido | `enforcement` non è `gate`, `warn` o `off` |
+| collegamenti in `.foundry/` | Foundry dovrebbe scrivere attraverso uno di essi. Vedi [Collegamenti in un progetto](#collegamenti-in-un-progetto) |
 | numero di fatti attivi | mai — è informativo |
+| indice della memoria | non fallisce mai: una `note` quando `INDEX.md` manca o è vecchio; `foundry memory index` lo ricostruisce |
 | indice dentro il budget | dei fatti sono stati esclusi per rientrare in `indexTokenBudget` |
 | nessun titolo di fatto duplicato | due fatti attivi condividono il titolo, ignorando maiuscole e minuscole |
 | ogni decisione e rischio registra la sua motivazione | un fatto `decision` o `risk` non ha una riga `**Why:**` |
@@ -131,6 +156,7 @@ $ foundry doctor
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
  note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
+  ok   nothing under .foundry is a link Foundry would have to write through
   ok   0 active facts (0 expired or superseded)
   ok   index within budget (~49/4000 tokens)
   ok   no duplicate fact titles
@@ -138,7 +164,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 44 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 45 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

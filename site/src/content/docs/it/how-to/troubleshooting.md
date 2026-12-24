@@ -20,6 +20,7 @@ Una riga `FAIL` è un fallimento; `CNM` significa could-not-measure; `note` è u
 
 | Riga | Correzione |
 |---|---|
+| `` the first `node` the hooks would find is inside this project — not started, version unknown `` | Gli hook avviano `node` dal PATH, e il primo trovato appartiene al progetto in cui sei. La riga lo nomina; Foundry non lo ha eseguito. Se non è tuo, cancellalo. Togli dal `PATH` la cartella corrente e le voci relative. |
 | `` `node` on PATH could not be started — the gate hooks would block every gated call `` | Ogni hook di gate avvia `node` dal PATH e un hook che non parte viene bloccato (`onFailure: "block"`): ogni chiamata gated è bloccata. Correggi il `PATH`, oppure esegui `/plugin` e disabilita il plugin per recuperare, poi riesegui `foundry doctor`. |
 | `node runtime ${m[2]} on PATH is older than Node ${NODE_FLOOR}, the tested floor` | Fallisce solo se il `node` nel PATH è più vecchio della soglia indicata nella riga. Installa un Node più recente; verifica con `node --version`. |
 | `.foundry state directory exists` | Il progetto non è mai stato inizializzato. Esegui `foundry init` nella radice del progetto. |
@@ -29,7 +30,9 @@ Una riga `FAIL` è un fallimento; `CNM` significa could-not-measure; `note` è u
 | `every enabled plugin declares its config keys correctly` | Il file `data/config-keys.json` di un plugin è stato rifiutato; la riga di dettaglio indica il plugin, il file e il motivo (JSON non valido, un tipo diverso da `boolean`, `string`, `number`, `object`, `array`, un namespace che è un'impostazione del kernel, oppure già dichiarato da un altro plugin). Correggi il file in quel plugin o disabilita il plugin. Vedi [Configurazione](/foundry/it/reference/configuration/#chiavi-di-proprietà-dei-plugin). |
 | `every setting in config.json has the right type` | Le righe di dettaglio sotto sono i messaggi di configurazione elencati nella tabella successiva. Correggi ogni chiave indicata. |
 | `enforcement level is valid ("${cfg.enforcement}")` | `enforcement` deve essere `gate`, `warn` oppure `off`. Correggi il valore in `.foundry/config.json`. |
+| `nothing under .foundry is a link Foundry would have to write through` | Il dettaglio nomina ogni collegamento. Guarda dove porta. Se non lo hai creato tu, cancellalo; se è tuo, metti al suo posto una cartella o un file vero. Vedi [Collegamenti in un progetto](/foundry/it/reference/cli/#collegamenti-in-un-progetto). |
 | `${facts.length} active facts (${all.length - facts.length} expired or superseded)` | Informativa: passa sempre. |
+| `` memory/INDEX.md is missing or does not match the stored facts — run `foundry memory index` `` | Informativa: `foundry doctor` non scrive. Esegui `foundry memory index` per ricostruire il file. |
 | `index within budget (~${idx.tokens}/${cfg.indexTokenBudget} tokens)` | Più fatti di quanti ne ammetta `indexTokenBudget`. Esegui `foundry memory prune` per elencare i fatti rimasti fuori, poi consolidali o falli scadere. |
 | `` index not built — run `foundry init` first `` | Esegui prima `foundry init`. |
 | `no duplicate fact titles` | Due fatti attivi hanno lo stesso titolo; il dettaglio li nomina. Ritira o rinomina uno dei due. |

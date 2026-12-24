@@ -18,6 +18,7 @@ import crypto from 'node:crypto';
 import { compareVersions, parseVersion, detectClaudeCodeVersion } from './runtime-version.mjs';
 import { policyOverride } from './foundry.mjs';
 import { ledgerFile } from './read-ledger.mjs';
+import { safeWrite } from './safe-write.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const RUNTIME_SUPPORT_FILE = path.join(HERE, '..', 'data', 'runtime-support.json');
@@ -231,8 +232,7 @@ export function tellOncePerSession(root, sessionId, text) {
   const marker = path.join(path.dirname(ledger), `preflight-${crypto.createHash('sha256').update(text).digest('hex').slice(0, 16)}.told`);
   try {
     if (fs.existsSync(marker)) return false;
-    fs.mkdirSync(path.dirname(marker), { recursive: true });
-    fs.writeFileSync(marker, `${new Date().toISOString()}\n`);
+    safeWrite(root, marker, `${new Date().toISOString()}\n`);
   } catch { /* cannot record: telling twice is better than not telling */ }
   return true;
 }

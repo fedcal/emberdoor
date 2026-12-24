@@ -13,10 +13,11 @@ import { fileURLToPath } from 'node:url';
 import { readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { checkoutInfo, highestFactNumber } from '../lib/worktrees.mjs';
 import {
-  resolveProjectRoot, projectRoot, paths, ensureDirs, config,
+  resolveProjectRoot, projectRoot, paths, config,
   searchFacts, writeFact, buildIndex, activeFacts,
-  listRunbooks, recordMetric, validate, loadSchema, estimateTokens,
+  listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText,
 } from '../lib/foundry.mjs';
+import { safeWrite, REFUSED } from '../lib/safe-write.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
@@ -205,7 +206,14 @@ const handlers = {
       source: args.source || 'conversation',
       expires: args.expires ?? null,
     }, null, null, { idFloor });
-    const idx = buildIndex(ROOT);
+    // The fact is stored by now: a refused index must not read as a refused fact.
+    let idx;
+    let notIndexed = '';
+    try { idx = buildIndex(ROOT); } catch (err) {
+      if (err.code !== REFUSED) throw err;
+      idx = buildIndex(ROOT, { write: false });
+      notIndexed = `INDEX.md was not written: ${err.message}\n`;
+    }
     recordMetric(ROOT, { kind: 'memory_write', action: res.action, id: res.id });
     const fmt = (n) => `fact-${String(n).padStart(4, '0')}`;
     const where = [
@@ -224,7 +232,7 @@ const handlers = {
     }
     return text(
       `${res.action}: ${res.id}${res.supersedes ? ` (supersedes ${res.supersedes})` : ''}\n` +
-        `Index: ${idx.listed}/${idx.facts} facts listed, ~${idx.tokens} tokens${idx.dropped ? `, ${idx.dropped} omitted over budget` : ''}.\n` +
+        `Index: ${idx.listed}/${idx.facts} facts listed, ~${idx.tokens} tokens${idx.dropped ? `, ${idx.dropped} omitted over budget` : ''}.\n${notIndexed}` +
         where.join('\n'),
     );
   },
@@ -308,14 +316,13 @@ const handlers = {
     if (errors.length) {
       return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);
     }
-    ensureDirs(ROOT);
     const dir = insideDir(P.blackboard, sanitize(wave));
     if (!dir) return text(`Invalid wave "${brief(wave)}".`, true);
-    fs.mkdirSync(dir, { recursive: true });
     const file = insideDir(dir, `${sanitize(agent)}.json`);
     if (!file) return text(`Invalid agent "${brief(agent)}".`, true);
     const body = JSON.stringify(payload, null, 2);
-    fs.writeFileSync(file, body + '\n');
+    // By name, not by the resolved `file`: safeWrite must see a link to refuse it.
+    safeWrite(ROOT, path.join(P.blackboard, sanitize(wave), `${sanitize(agent)}.json`), body + '\n');
     const cfg = config(ROOT);
     const items = Array.isArray(payload) ? payload.length : 1;
     recordMetric(ROOT, { kind: 'blackboard_write', wave: brief(wave), agent: brief(agent), schema, items, bytes: body.length });
@@ -391,8 +398,7 @@ function resourceList() {
 
 function resourceRead(uri) {
   if (uri === 'foundry://memory/index') {
-    if (!fs.existsSync(P.index)) buildIndex(ROOT);
-    return fs.readFileSync(P.index, 'utf8');
+    return indexText(ROOT);
   }
   if (uri === 'foundry://contracts') {
     return `# Foundry contracts\n\n${availableSchemas().map((s) => `- ${s}`).join('\n')}\n`;

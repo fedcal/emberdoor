@@ -126,6 +126,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals, validConnectors } from './outward-tools.mjs';
+import { safeAppend } from './safe-write.mjs';
 
 // The connector table this plugin ships: a byte-identical copy of foundry-core's (M17), so the
 // ledger classifies an mcp__ name exactly as the connector gate does, with no sibling installed.
@@ -673,10 +674,11 @@ async function main() {
   };
 
   const dir = path.join(root, '.foundry', 'audit');
-  fs.mkdirSync(dir, { recursive: true });
   // One write call per row on an append-mode descriptor: rows from concurrent subagents
   // interleave by whole line, never by byte.
-  fs.appendFileSync(path.join(dir, 'actions.jsonl'), `${JSON.stringify(row)}\n`, { flag: 'a' });
+  // Never through a link (safe-write.mjs). This hook is silent, so foundry-core's session start and
+  // `foundry doctor` name a link at .foundry/audit.
+  safeAppend(root, path.join(dir, 'actions.jsonl'), `${JSON.stringify(row)}\n`);
 }
 
 try {

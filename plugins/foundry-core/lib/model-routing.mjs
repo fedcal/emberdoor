@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { findProgram } from '../scripts/win-spawn.mjs';
 import { DATA_DIR, parseAgent, loadRegistry, loadClasses, readSettings } from './models.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, modelOverrides } from './scales.mjs';
 import { runnerVersion } from './checks.mjs';
@@ -26,7 +27,7 @@ export function loadEvals(file = EVALS_FILE) {
 }
 
 function git(cwd, args) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return execFileSync(findProgram('git'), args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 /** The declaration of one agent file at `base`, or null when the file did not exist there. */

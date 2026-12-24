@@ -126,6 +126,12 @@ Each limit below names where the behaviour is documented.
   purpose. A user switching off their own gates is documented behaviour.
 - **If `node` cannot start, every gated call is blocked.** The gates run `node` from your `PATH`.
   [Hooks](/foundry/en/reference/hooks/) describes the recovery.
+- **Claude Code chooses which `node` starts the hooks and the MCP server.** Foundry names `node`, and
+  the system finds it through `PATH`; Windows may look in the current folder first. Foundry cannot
+  change that. `foundry doctor` names a `node` that belongs to the project, without starting it.
+- **Links are checked just before a write.** Foundry does not write through a link that a project
+  [carries](/foundry/en/reference/cli/#links-in-a-project). A program already running as you could
+  still swap a folder for a link in the instant between the check and the write.
 - **Child processes.** A process that a command starts can write files that no hook sees. `node build.js` is one command to the gate, even if the script calls `fs.rmSync` on a directory tree.
 
 Hooks are a seatbelt, not a sandbox. If you need isolation, run Claude Code in a container or a

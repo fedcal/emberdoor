@@ -132,6 +132,13 @@ Ogni limite indica dove il comportamento è documentato.
   esistono apposta. Un utente che spegne i propri gate è un comportamento documentato.
 - **Se `node` non parte, ogni chiamata sottoposta a gate viene bloccata.** I gate eseguono `node`
   dal tuo `PATH`. Gli [Hook](/foundry/it/reference/hooks/) descrivono il ripristino.
+- **È Claude Code a scegliere quale `node` avvia gli hook e il server MCP.** Foundry scrive `node`, e
+  il sistema lo trova dal `PATH`; Windows può guardare prima nella cartella corrente. Foundry non può
+  cambiarlo. `foundry doctor` nomina un `node` che appartiene al progetto, senza avviarlo.
+- **I collegamenti sono controllati appena prima di scrivere.** Foundry non scrive attraverso un
+  collegamento che un progetto [porta con sé](/foundry/it/reference/cli/#collegamenti-in-un-progetto).
+  Un programma già in esecuzione con il tuo utente potrebbe ancora scambiare una cartella con un
+  collegamento nell'istante tra il controllo e la scrittura.
 - **Processi figli.** Un processo avviato da un comando può scrivere file che nessun hook vede. Per il gate `node build.js` è un solo comando, anche se lo script chiama `fs.rmSync` su un albero di directory.
 
 Gli hook sono una cintura di sicurezza, non una sandbox. Se ti serve isolamento, esegui Claude Code

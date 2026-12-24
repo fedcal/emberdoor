@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { findProgram } from '../scripts/win-spawn.mjs';
 
 const GIT_TIMEOUT_MS = 3000;
 
@@ -47,7 +48,7 @@ export function checkoutInfo(root, { timeoutMs = GIT_TIMEOUT_MS } = {}) {
   const here = realOf(root);
   let out;
   try {
-    out = execFileSync('git', ['-C', root, 'worktree', 'list', '--porcelain'],
+    out = execFileSync(findProgram('git', { avoid: root }), ['-C', root, 'worktree', 'list', '--porcelain'],
       { encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
   } catch {
     return { git: false, root: here, branch: null, others: [] };

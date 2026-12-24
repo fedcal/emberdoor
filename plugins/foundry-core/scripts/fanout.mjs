@@ -18,6 +18,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import process from 'node:process';
 import { planSpawn } from './win-spawn.mjs';
+import { checkWritable, safeWrite } from '../lib/safe-write.mjs';
 
 const CLAUDE_NOT_FOUND = 'the `claude` CLI was not found on PATH';
 
@@ -52,6 +53,10 @@ if (args.concurrency !== undefined && concurrency !== requested) {
 }
 const allowedTools = args['allowed-tools'] || 'Read,Grep,Glob';
 const outFile = args.out || 'fanout-results.json';
+// `--out` is the caller's own path. The default name could be a link the project carries.
+if (!args.out) {
+  try { checkWritable(process.cwd(), path.resolve(outFile)); } catch (err) { console.error(`fanout: ${err.message}`); process.exit(1); }
+}
 
 const results = new Array(items.length);
 let cursor = 0;
@@ -61,7 +66,9 @@ console.error(`fanout: ${items.length} items, concurrency ${concurrency}, tools 
 
 await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
 
-fs.writeFileSync(outFile, JSON.stringify({ items: items.length, failures, results }, null, 2) + '\n');
+const report = JSON.stringify({ items: items.length, failures, results }, null, 2) + '\n';
+if (args.out) fs.writeFileSync(outFile, report);
+else safeWrite(process.cwd(), path.resolve(outFile), report);
 console.error(`fanout: wrote ${outFile} — ${items.length - failures} succeeded, ${failures} failed`);
 process.exit(failures ? 1 : 0);
 

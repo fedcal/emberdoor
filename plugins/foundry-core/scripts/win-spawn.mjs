@@ -1,5 +1,6 @@
 /**
- * Resolve how to launch a command portably. POSIX: spawn it by name. Windows has no shebangs
+ * Resolve how to launch a command portably. POSIX: the first one on PATH outside the current
+ * directory (`findProgram`), so a project cannot supply it. Windows has no shebangs
  * and CreateProcess only runs real executables, so a bare "claude" is looked up along PATH x
  * PATHEXT by hand, and an npm-style `.cmd`/`.bat` shim (which Node >= 20.12 refuses to spawn
  * without a shell) is run through cmd.exe. Prompts are arbitrary text, so for a shim the prompt
@@ -61,6 +62,47 @@ export function resolveWindowsCommand(cmd, env, exists = fs.existsSync) {
   return null;
 }
 
+function realOf(p) {
+  try { return fs.realpathSync.native(p); } catch { return p; }
+}
+
+function runnable(file, win) {
+  try {
+    if (!fs.statSync(file).isFile()) return false;
+    if (!win) fs.accessSync(file, fs.constants.X_OK);
+    return true;
+  } catch { return false; }
+}
+
+/**
+ * Every program a bare `cmd` could start, in the order the system looks: `{ file, trusted, relative }`.
+ * Windows looks in the current folder first, and there only `.com` and `.exe` start without a
+ * shell. Not trusted: found through the current folder or a relative PATH entry, or really inside
+ * `avoid`, the project. A project can carry a program; PATH alone must not start it.
+ */
+export function programsOnPath(cmd, { env = process.env, platform = process.platform, cwd = process.cwd(), avoid = cwd, exists } = {}) {
+  const win = platform === 'win32';
+  const impl = win ? path.win32 : path.posix;
+  const there = exists || ((f) => runnable(f, win));
+  const names = win && !/\.(com|exe)$/i.test(cmd) ? [`${cmd}.com`, `${cmd}.exe`] : [cmd];
+  const listed = (envValue(env, 'PATH') ?? '').split(win ? ';' : ':');
+  const entries = win ? ['.', ...listed.map((d) => d.trim().replace(/^"|"$/g, '')).filter(Boolean)] : listed.map((d) => d || '.');
+  const project = realOf(avoid);
+  return entries.flatMap((dir) => names.map((name) => ({ relative: !impl.isAbsolute(dir), file: impl.resolve(cwd, dir, name) })))
+    .filter(({ file }) => there(file))
+    .map(({ file, relative }) => {
+      const rel = impl.relative(project, realOf(file));
+      return { file, relative, trusted: !relative && (rel.split(impl.sep)[0] === '..' || impl.isAbsolute(rel)) };
+    });
+}
+
+/** The absolute path of the first trusted `cmd`; throws ENOENT when there is none. */
+export function findProgram(cmd, opts = {}) {
+  const found = programsOnPath(cmd, opts).find((p) => p.trusted);
+  if (!found) throw notFound(cmd);
+  return found.file;
+}
+
 /** cmd.exe by absolute path, never by a bare name looked up from the current directory. */
 function commandInterpreter(env) {
   const comspec = envValue(env, 'ComSpec');
@@ -83,7 +125,7 @@ function notFound(cmd) {
  */
 export function planSpawn(cmd, prompt, flags, { platform = process.platform, env = process.env, exists } = {}) {
   const plain = { command: cmd, args: ['-p', prompt, ...flags], stdin: null, options: {} };
-  if (platform !== 'win32') return plain;
+  if (platform !== 'win32') return env.PATH ? { ...plain, command: findProgram(cmd, { env, platform }) } : plain;
 
   const resolved = resolveWindowsCommand(cmd, env, exists);
   if (!resolved) throw notFound(cmd);
@@ -110,7 +152,7 @@ export function planSpawn(cmd, prompt, flags, { platform = process.platform, env
  */
 export function planCommand(cmd, args, { platform = process.platform, env = process.env, exists } = {}) {
   const plain = { command: cmd, args: [...args], stdin: null, options: {} };
-  if (platform !== 'win32') return plain;
+  if (platform !== 'win32') return env.PATH ? { ...plain, command: findProgram(cmd, { env, platform }) } : plain;
 
   const resolved = resolveWindowsCommand(cmd, env, exists);
   if (!resolved) throw notFound(cmd);

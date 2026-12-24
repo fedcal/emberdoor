@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { safeWrite } from './safe-write.mjs';
 
 export const STATE_VERSION = 1;
 export const STATE_REL = path.join('.foundry', 'install-state.json');
@@ -336,5 +337,5 @@ function readJsonFile(file) {
 function writeOrRemove(root, file, data, created) {
   if (!confined(root, file).ok) return;
   if (created && !Object.keys(data).length) fs.rmSync(file, { force: true });
-  else fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+  else safeWrite(root, file, JSON.stringify(data, null, 2) + '\n');
 }

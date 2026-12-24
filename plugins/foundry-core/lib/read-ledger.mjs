@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { safeAppend } from './safe-write.mjs';
 
 const LEDGER_NAME = 'read-ledger.txt';
 const SAFE_SESSION = /^[A-Za-z0-9_-]{1,128}$/;
@@ -68,8 +69,7 @@ export function markKnown(root, sessionId, file) {
   const ledger = ledgerFile(root, sessionId);
   if (!ledger || !file) return false;
   try {
-    fs.mkdirSync(path.dirname(ledger), { recursive: true });
-    fs.appendFileSync(ledger, `${ledgerKey(file, root)}\n`);
+    safeAppend(root, ledger, `${ledgerKey(file, root)}\n`);
     return true;
   } catch {
     return false;

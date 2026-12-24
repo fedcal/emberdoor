@@ -1,0 +1,162 @@
+/**
+ * The one way Foundry writes a file under a project's folder.
+ *
+ * TRUST. A project is input: a clone or an archive can carry symbolic links. A plain write follows
+ * them, so a link at `.foundry/memory/INDEX.md` turned an index rebuild into a write to any file of
+ * the person running it. Here:
+ *   - every folder between the project root and the file may be a link only if it leads to another
+ *     place inside the project; one that leads outside, or nowhere, is refused;
+ *   - the file itself is never reached through a link, wherever that leads;
+ *   - a whole file is written to a new file beside it, opened exclusively, and renamed over it. A
+ *     rename replaces a link and does not follow it;
+ *   - a log is appended to in place (parallel hooks rely on one append per line), opened without
+ *     following a link and without waiting on a pipe.
+ * The project root itself may sit behind a link: whoever runs Foundry chose that path.
+ *
+ * WHAT REMAINS. Node has no `openat`: a process already running as the person can swap a checked
+ * folder for a link between the check and the write. Windows has no O_NOFOLLOW, so there an append
+ * looks again after opening and before writing. A junction is a link to `lstat`, so it is refused
+ * like one. Hard links are not looked for: git cannot carry them.
+ *
+ * `foundry-business/hooks/safe-write.mjs` and `foundry-growth/hooks/safe-write.mjs` are copies of
+ * this file, because a plugin cannot import from another; test/safe-write.test.mjs keeps them equal.
+ * Node standard library only.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+/** `code` of the error every function here throws when it refuses. */
+export const REFUSED = 'FOUNDRY_LINK_REFUSED';
+
+const APPEND = fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT
+  | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
+const RENAME_TRIES = 10; // Windows refuses a rename while another process holds the target open
+
+function refuse(root, at, why) {
+  const shown = path.relative(root, at).split(path.sep).join('/');
+  const err = new Error(`${shown} ${why}, so Foundry does not write through it. Put a real folder or file in its place, then try again.`);
+  err.code = REFUSED;
+  err.path = at;
+  return err;
+}
+
+const lstat = (p) => {
+  try { return fs.lstatSync(p); } catch (err) { if (err.code === 'ENOENT') return null; throw err; }
+};
+
+function isInside(parent, child) {
+  const rel = path.relative(parent, child);
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
+}
+
+/**
+ * The real path of the folder `dir`, checked one component at a time. Missing folders are created
+ * when `create` is true; otherwise a missing one ends the walk with null: nothing there to follow.
+ */
+function realFolder(root, dir, create) {
+  if (!isInside(root, dir)) throw refuse(root, dir, 'is outside the project');
+  if (create) fs.mkdirSync(root, { recursive: true });
+  else if (!fs.existsSync(root)) return null;
+  const realRoot = fs.realpathSync.native(root);
+  let real = realRoot;
+  let named = root;
+  for (const part of path.relative(root, dir).split(path.sep).filter(Boolean)) {
+    named = path.join(named, part);
+    let next = path.join(real, part);
+    let st = lstat(next);
+    if (!st) {
+      if (!create) return null;
+      try { fs.mkdirSync(next); } catch (err) { if (err.code !== 'EEXIST') throw err; }
+      st = fs.lstatSync(next);
+    }
+    if (st.isSymbolicLink()) {
+      try { next = fs.realpathSync.native(next); } catch { throw refuse(root, named, 'is a link that leads nowhere'); }
+      if (!isInside(realRoot, next)) throw refuse(root, named, 'is a link that leads outside the project');
+      st = fs.statSync(next);
+    }
+    if (!st.isDirectory()) throw refuse(root, named, 'is not a folder');
+    real = next;
+  }
+  return real;
+}
+
+/** Where a write to `file` lands and what is there now; null when its folder does not exist. */
+function locate(root, file, create) {
+  const dir = realFolder(root, path.dirname(file), create);
+  if (dir === null) return null;
+  const full = path.join(dir, path.basename(file));
+  const now = lstat(full);
+  if (now?.isSymbolicLink()) throw refuse(root, file, 'is a link');
+  if (now && !now.isFile()) throw refuse(root, file, 'is not a regular file');
+  return { dir, full, now };
+}
+
+/** Throw the refusal a write to `file` would meet. Creates and changes nothing. */
+export function checkWritable(root, file) {
+  locate(root, file, false);
+}
+
+/** The refusals writes to `files` would meet, one message per link. Creates and changes nothing. */
+export function refusedWrites(root, files) {
+  const found = new Map();
+  for (const file of files) {
+    try { checkWritable(root, file); } catch (err) { if (err.code === REFUSED) found.set(err.path, err.message); }
+  }
+  return [...found.values()];
+}
+
+/** Create the folder `dir`, and those above it, inside `root`. */
+export function safeMkdir(root, dir) {
+  realFolder(root, dir, true);
+}
+
+function rename(from, to) {
+  for (let left = RENAME_TRIES; ; left -= 1) {
+    try { return fs.renameSync(from, to); } catch (err) {
+      if (process.platform !== 'win32' || !left || !['EPERM', 'EACCES', 'EBUSY'].includes(err.code)) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+}
+
+/** Replace `file` with `data`, or create it. `exclusive` creates it and throws EEXIST when it is there. */
+export function safeWrite(root, file, data, { exclusive = false } = {}) {
+  const { dir, full, now } = locate(root, file, true);
+  if (exclusive) { fs.writeFileSync(full, data, { flag: 'wx' }); return; }
+  if (now) fs.accessSync(full, fs.constants.W_OK); // a rename would replace a read-only file
+  const tmp = path.join(dir, `.${path.basename(file)}.${crypto.randomUUID()}.tmp`);
+  const fd = fs.openSync(tmp, 'wx');
+  try {
+    try {
+      if (now) fs.fchmodSync(fd, now.mode & 0o777);
+      fs.writeFileSync(fd, data);
+    } finally { fs.closeSync(fd); }
+    rename(tmp, full);
+  } catch (err) {
+    try { fs.unlinkSync(tmp); } catch { /* already gone */ }
+    throw err;
+  }
+}
+
+/**
+ * Append `data` to `file` with one write. Above `maxBytes` the file is first moved to `rolled`, a
+ * name in the same folder.
+ */
+export function safeAppend(root, file, data, { maxBytes = Infinity, rolled = null } = {}) {
+  const { dir, full, now } = locate(root, file, true);
+  if (rolled && now && now.size >= maxBytes) {
+    try { fs.renameSync(full, path.join(dir, rolled)); } catch { /* another process moved it first */ }
+  }
+  let fd;
+  try { fd = fs.openSync(full, APPEND, 0o666); } catch (err) {
+    if (err.code === 'ELOOP') throw refuse(root, file, 'is a link');
+    if (err.code === 'ENXIO') throw refuse(root, file, 'is not a regular file');
+    throw err;
+  }
+  try {
+    if (!fs.fstatSync(fd).isFile()) throw refuse(root, file, 'is not a regular file');
+    if (!fs.constants.O_NOFOLLOW && lstat(full)?.isSymbolicLink()) throw refuse(root, file, 'is a link');
+    fs.writeFileSync(fd, data);
+  } finally { fs.closeSync(fd); }
+}

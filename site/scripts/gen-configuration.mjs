@@ -206,7 +206,7 @@ function protectedBlock() {
 
 /** `foundry init` writes this file; capture it by reading the literal from bin/foundry.mjs behaviour. */
 function initBlock() {
-  const m = /fs\.writeFileSync\(P\.config, JSON\.stringify\(\{([\s\S]*?)\}, null, 2\)/.exec(binSrc);
+  const m = /safeWrite\(ROOT, P\.config, JSON\.stringify\(\{([\s\S]*?)\}, null, 2\)/.exec(binSrc);
   if (!m) throw new Error('gen-configuration: init config literal not found');
   const keys = [...m[1].matchAll(/^\s+(\w+):/gm)].map((x) => x[1]);
   const obj = {};

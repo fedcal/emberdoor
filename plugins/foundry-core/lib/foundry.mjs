@@ -12,6 +12,7 @@ import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import { safeWrite, safeAppend, safeMkdir, refusedWrites } from './safe-write.mjs';
 
 /* ------------------------------------------------------------------ paths */
 
@@ -163,9 +164,21 @@ export function paths(root) {
 export function ensureDirs(root) {
   const p = paths(root);
   for (const d of [p.base, p.scratch, p.memory, p.facts, p.runbooks, p.blackboard, p.metrics]) {
-    fs.mkdirSync(d, { recursive: true });
+    if (!fs.existsSync(d)) safeMkdir(root, d);
   }
   return p;
+}
+
+/**
+ * Why Foundry's own writes under `.foundry/` would be refused, one line per link; [] when none
+ * would. Reads only (lib/safe-write.mjs).
+ */
+export function refusedState(root) {
+  const p = paths(root);
+  const inFolder = [p.facts, p.scratch, p.blackboard].map((d) => path.join(d, 'any'));
+  return refusedWrites(root, [
+    p.index, ...inFolder, path.join(p.metrics, 'events.jsonl'), path.join(p.base, 'audit', 'actions.jsonl'), p.config, p.overrides,
+  ]);
 }
 
 function isPlainObject(v) {
@@ -663,21 +676,14 @@ function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
   // of each. Last write still wins, which is the intended semantics for an update.
   let file = path.join(p.facts, `${data.id}.md`);
   if (sameTitle) {
-    const tmp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
-    try {
-      fs.writeFileSync(tmp, stringifyFrontmatter(data, fact.body));
-      fs.renameSync(tmp, file);
-    } catch (err) {
-      try { fs.unlinkSync(tmp); } catch { /* the temp file may never have been created */ }
-      throw err;
-    }
+    safeWrite(root, file, stringifyFrontmatter(data, fact.body));
   } else {
     for (let attempt = 0; ; attempt += 1) {
       try {
         // Serialise inside the loop: on a collision the id changes, and writing
         // content built from the previous id would store a file whose frontmatter
         // id no longer matches its own filename.
-        fs.writeFileSync(file, stringifyFrontmatter(data, fact.body), { flag: 'wx' });
+        safeWrite(root, file, stringifyFrontmatter(data, fact.body), { exclusive: true });
         break;
       } catch (err) {
         if (err.code !== 'EEXIST' || attempt >= 50) throw err;
@@ -718,13 +724,16 @@ export function searchFacts(root, query, { limit = 8, type = null, minScore = 1 
     .map((r) => ({ ...r.fact, score: Number(r.score.toFixed(2)) }));
 }
 
-/** Rebuild INDEX.md. Enforces the token budget by truncating lowest-value entries. */
 function truncationFooter(dropped, max) {
   return `> ${dropped} entries omitted to stay inside the ${max}-token index budget. Consolidate or expire facts: \`foundry memory prune\`.`;
 }
 
-export function buildIndex(root, { budget } = {}) {
-  const p = ensureDirs(root);
+/**
+ * Rebuild INDEX.md. Enforces the token budget by truncating lowest-value entries. With
+ * `write: false` nothing is written or created: the result carries the text as `content`.
+ */
+export function buildIndex(root, { budget, write = true } = {}) {
+  const p = write ? ensureDirs(root) : paths(root);
   const cfg = config(root);
   const max = budget ?? cfg.indexTokenBudget;
   const facts = activeFacts(root);
@@ -760,19 +769,35 @@ export function buildIndex(root, { budget } = {}) {
   }
 
   const dropped = all.length - listed;
-  fs.writeFileSync(p.index, content);
+  if (write) safeWrite(root, p.index, content);
   // The footer and `foundry doctor` both send the operator to `foundry memory prune`, which
   // knew only about expired, superseded and malformed facts — none of which shrink a healthy
   // index — so the remediation loop never closed. Naming the facts that fell outside the
   // budget is what makes the advice actionable.
   return {
     path: p.index,
+    content,
     facts: facts.length,
     listed,
     dropped,
     tokens: estimateTokens(content),
     omitted: facts.slice(listed).map((f) => ({ id: f.id, type: f.type, title: f.title })),
   };
+}
+
+/**
+ * The index as text, for a session. INDEX.md is read only when it is a regular file: a link could
+ * bring any file of the person into the session. Otherwise the text is computed, and stored when
+ * nothing is there and the place is safe.
+ */
+export function indexText(root) {
+  const p = paths(root);
+  let now = null;
+  try { now = fs.lstatSync(p.index); } catch { /* not there */ }
+  if (now?.isFile()) return fs.readFileSync(p.index, 'utf8');
+  const { content } = buildIndex(root, { write: false });
+  if (!now) { try { safeWrite(root, p.index, content); } catch { /* the session still gets the text */ } }
+  return content;
 }
 
 /* -------------------------------------------------------------- runbooks */
@@ -810,13 +835,8 @@ export function metricsFiles(root) {
 
 export function recordMetric(root, event) {
   try {
-    const p = ensureDirs(root);
-    const file = path.join(p.metrics, 'events.jsonl');
-    try {
-      if (fs.statSync(file).size >= METRICS_MAX_BYTES) fs.renameSync(file, path.join(p.metrics, 'events.1.jsonl'));
-    } catch { /* no log yet, or another process rolled it first */ }
     const line = JSON.stringify({ ts: new Date().toISOString(), ...event });
-    fs.appendFileSync(file, line + '\n');
+    safeAppend(root, path.join(paths(root).metrics, 'events.jsonl'), line + '\n', { maxBytes: METRICS_MAX_BYTES, rolled: 'events.1.jsonl' });
   } catch {
     /* telemetry must never break a session */
   }
