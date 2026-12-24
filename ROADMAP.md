@@ -9945,6 +9945,8 @@ and never as a pass.
    The formats are frozen at that release, because a published contract is never edited.
 4. The first release is the pilot (D123): Jira, Slack, GitHub, Spring Boot, Angular. M160 and M161 follow it, and
    each passes M163 again for what it adds.
+5. Between M152 and M164, "depends on" means the *Script* boxes of the earlier milestone, and the script half of the mixed
+   ones. The *Account* boxes close together, in M164, so nothing waits for itself.
 
 **Order, before and after.** The coordinator first ruled that the test with real accounts would run beside the
 first slices and decide the scope of the later ones. The maintainer's order of the same day replaced that
@@ -10000,7 +10002,7 @@ plan facts as data with source and date; the guard on the file; an example for S
 
 **Agents:** `integration-architect` (contracts), `solution-architect` (review), `appsec-reviewer` (secrets, guard), `technical-writer`.
 
-**Depends on:** no other milestone. Where it lives is Q191; the runbook `author-new-plugin` applies if it is a new plugin.
+**Depends on:** nothing outside itself. Where it lives is Q191; the runbook `author-new-plugin` applies if it is a new plugin.
 
 **Carries:** REQ-DELIV-001, -002, -003, -005, -006, -008, -059, -065, -066, -067.
 
@@ -10153,7 +10155,7 @@ followed from the item to the production digest with one command, moving from **
 
 **Agents:** `integration-architect`, `tracker-operator`, `security-architect`.
 
-**Depends on:** M153; M63 for `tracker-item.v2`, or a side file until then; the fix of the removed search endpoint (issue #301). Its account boxes need a Jira site (Q186).
+**Depends on:** M153; one decision on `tracker-item.v2` (M63 takes it; until then a side file is enough); the fix of the removed search endpoint (issue #301). Its account boxes need a Jira site (Q186).
 
 **Carries:** REQ-DELIV-011, -023, -026, -027, -028, -062, -064.
 
@@ -10221,7 +10223,7 @@ an empty repository and the first `mergeable` task, moving from **the number cou
 
 **Agents:** `pipeline-engineer`, `test-strategist`.
 
-**Depends on:** M156. M48 writes the agent for .NET code; the cycle does not need it.
+**Depends on:** M156. The agent that writes .NET code (M48) is not needed by the cycle.
 
 **Carries:** REQ-DELIV-060.
 
@@ -10303,7 +10305,7 @@ M164 shows that. A page or a release note that quotes this trial says so.
 
 **Agents:** `test-strategist`, `e2e-engineer`, `release-engineer`.
 
-**Depends on:** M152 to M159 and M162; M165 to M169 for the application and the guides.
+**Depends on:** M152, M153, M154, M155, M156, M157, M158, M159 and M162; M165, M166, M167, M168 and M169 for the application and the guides.
 
 **Carries:** no requirement of its own; it proves those of M152 to M159 and M162 again, together.
 
@@ -10335,7 +10337,7 @@ difference between the two runs is what Foundry adds.
 
 **Agents:** `evidence-verifier` (the page), `tracker-operator`, `github-operator`, `slack-operator` (instructions).
 
-**Depends on:** M163. It also needs accounts, a pilot repository and a spending limit (Q186 to Q188). The interviews prepared by M87 can run at any time before it; the study asks for both.
+**Depends on:** M163. It also needs accounts, a pilot repository and a spending limit (Q186 to Q188). The interviews of the validation track (M87) can run at any time before it; the study asks for both.
 
 **Carries:** no requirement of its own; it closes the *Account* boxes of M152 and M155 to M159.
 
@@ -10389,7 +10391,7 @@ systems and publishes nothing.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `appsec-reviewer`, `pipeline-engineer`.
 
-**Depends on:** no other milestone. It is built on demonstration data until M168 and M169.
+**Depends on:** nothing. It is built on demonstration data until the milestones after it are done.
 
 **Carries:** REQ-DESK-001 to -012 and -014 to -020 (branch `work/desktop-app`).
 
@@ -10421,7 +10423,7 @@ with no steps.
 
 **Agents:** `technical-writer`, `docs-architect`, `tracker-operator`, `slack-operator`, `github-operator`.
 
-**Depends on:** no other milestone. The guides describe what exists today; the pages of the cycle join them only at its first release.
+**Depends on:** nothing. The guides describe what exists today; the pages of the cycle join them only at its first release.
 
 **Carries:** REQ-DESK-023, the file's side.
 
@@ -10597,7 +10599,7 @@ moving from **0** to **every one**.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `licence-analyst` for the fonts.
 
-**Depends on:** M145 for the tokens. It shares its record with the approved-direction step of M93 when that is merged, and does not wait for it.
+**Depends on:** M145 for the tokens. It shares its record with the step that approves a design in the owned disciplines (M93) when that is merged, and does not wait for it.
 
 **Not claimed.** Nothing shows yet that a site made this way is better than one made without. The paid comparison that would
 show it has not been approved, and no page may say it.
