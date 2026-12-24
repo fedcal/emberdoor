@@ -7,8 +7,19 @@ import { STORES } from '../../src/core/credential-stores.mjs';
 import { PLATFORMS } from '../../src/core/platforms.mjs';
 import { LANGUAGES } from '../../src/core/preferences.mjs';
 
+/** Margins and paddings still written as numbers. This list may only become shorter. */
+const KNOWN_NUMBERS = [
+  'button.paddingVertical 8', 'button.paddingHorizontal 14', 'input.paddingVertical 8', 'input.paddingHorizontal 14',
+  'box.padding 16', 'badge.paddingVertical 2', 'badge.paddingHorizontal 8', 'message.paddingVertical 12',
+  'message.paddingHorizontal 16', 'mark.marginRight 6', 'command.marginTop 4', 'command.paddingVertical 8',
+  'command.paddingHorizontal 12', 'line.paddingVertical 8', 'cell.paddingVertical 8', 'cell.paddingHorizontal 12',
+  'header.paddingVertical 12', 'header.paddingHorizontal 16', 'main.paddingTop 24', 'main.paddingHorizontal 16',
+  'main.paddingBottom 48', 'skip.paddingVertical 8', 'skip.paddingHorizontal 16', 'statusShown.paddingVertical 12',
+  'statusShown.paddingHorizontal 16', 'footer.paddingVertical 12', 'footer.paddingHorizontal 16',
+];
+
 /** Functions that only hold a list of smaller ones, each short. */
-const FACTORIES = new Set(['createSession', 'createCommands', 'reader', 'start', 'screens']);
+const FACTORIES = new Set(['createSession', 'createCommands', 'reader', 'start', 'screens', 'createWindowControl']);
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 const ROOT = path.dirname(path.resolve(APP));
 
@@ -97,6 +108,14 @@ test('how things look is in the theme only: a new design changes no screen and n
     if (name === 'app.jsx' || name.endsWith('-screen.jsx')) assert.doesNotMatch(text, /\bstyles?\b|\bcolour\(/, name);
     if (name !== 'theme.mjs') assert.doesNotMatch(text, /StyleSheet|colours\.mjs/, name);
   }
+});
+
+test('no new number for a margin or a padding: the ones that are here wait for the tokens of the design', () => {
+  const RAW = /\b((?:margin|padding)\w*): (-?[\d.]+)/g;
+  const text = withoutComments(readFileSync(path.join(APP, 'src', 'ui', 'theme.mjs'), 'utf8'));
+  const raw = text.split('\n').flatMap((line) => [...line.matchAll(RAW)].map(([, property, value]) => `${line.trim().split(':')[0]}.${property} ${value}`));
+  assert.deepEqual(raw.filter((one) => !KNOWN_NUMBERS.includes(one)), [], 'use a token');
+  assert.deepEqual(KNOWN_NUMBERS.filter((one) => !raw.includes(one)), [], 'these are gone: take them off the list, so that they cannot come back');
 });
 
 test('nothing is installed at run time: what the window needs is built into it', () => {

@@ -21,6 +21,7 @@ function setup({ says = false, folder = '/work/payments' } = {}) {
     guides: { fixture: true, guides: [{ id: 'foundry', links: [{ id: 'page', url: 'https://example.com/' }] }] },
     contributors: { people: [{ id: 'ada', pages: [{ id: 'ada/profile', url: 'https://github.com/ada' }] }], automations: [] },
     log: { read: async () => [], clear: async () => {} },
+    appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
     notices: 'licences',
     openClaude: async () => ({ outcome: 'opened' }),
     openPage: async (page) => { opened.push(page); },
@@ -74,6 +75,12 @@ test('the author, the source and a contributor are opened by id, from the list o
   for (const id of ['author', 'source', 'documentation', 'ada/profile']) await commands['about.open']({ id });
   assert.deepEqual(opened, ['https://federicocalo.dev/', 'https://github.com/fedcal/foundry', 'https://fedcal.github.io/foundry/it/', 'https://github.com/ada']);
   for (const id of ['ada', 'nobody', 'constructor', '__proto__', 'https://evil.example', undefined]) assert.equal((await answer(commands['about.open'], { id }, quiet)).ok, false, String(id));
+});
+
+test('the window is changed only to what its control accepts', async () => {
+  const { commands } = setup();
+  assert.deepEqual(await answer(commands['display.change'], { zoom: 125 }, quiet), { ok: true, data: { zoom: 125 } });
+  assert.deepEqual(await answer(commands['display.change'], { zoom: 1000 }, quiet), { ok: false, error: 'unexpected' });
 });
 
 test('a promotion that a platform holds is decided there: the app opens its page and decides nothing', async () => {

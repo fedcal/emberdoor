@@ -27,7 +27,7 @@ test('a missing key shows itself, and an unknown language falls back to English'
 /** Every fixed key in the code, and the keys built from the values a field, a code or a state can have. */
 test('every key the app uses exists', () => {
   const files = [...readdirSync(new URL('../../src/ui/', import.meta.url)).filter((f) => f.endsWith('.jsx')).map((f) => `ui/${f}`), 'core/session.mjs', 'main/main.mjs', 'main/confirm.mjs', 'main/menu.mjs'];
-  const fixed = files.flatMap((f) => [...read(f).matchAll(/(?:\b(?:t|say)\(|key: |, |hint=)['"]((?:app|error|project|doctor|connect|config|limits|approvals|about|contributors|log|confirm|menu)\.[a-zA-Z.-]*[a-zA-Z])['"]/g)].map((m) => m[1]));
+  const fixed = files.flatMap((f) => [...read(f).matchAll(/(?:\b(?:t|say)\(|, |key: |, |hint=)['"]((?:app|error|project|doctor|connect|config|limits|approvals|about|contributors|log|confirm|menu|zoom|screen)\.[a-zA-Z.-]*[a-zA-Z])['"]/g)].map((m) => m[1]));
   const paths = (value, prefix) => (Array.isArray(value) ? [] : typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => paths(v, `${prefix}.${k}`)) : [prefix]);
   const fields = paths(emptyConfig(), 'config').map((key) => key.replace(/\.credential\.(?:store|name)$/, '.credential'));
   const places = STORES.flatMap((store) => [`config.store.${store}`, `config.store.${store}.hint`]);

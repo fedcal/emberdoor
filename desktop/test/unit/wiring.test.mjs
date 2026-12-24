@@ -10,7 +10,7 @@ function setup({ says = false, isTrusted = () => true, inspect = async () => ({}
   const handlers = new Map();
   const commands = assemble({
     cycle, person: 'maria', askPerson: async () => says, about: {}, guides: null, onSettings: () => {}, settings: { get: () => ({}), change: async (c) => c },
-    store: { load: async () => ({}), save }, workbench: { inspect, doctor }, log: { read: async () => [], clear: async () => {} },
+    store: { load: async () => ({}), save }, workbench: { inspect, doctor }, log: { read: async () => [], clear: async () => {} }, appWindow: { read: () => ({}), change: () => ({}) },
     chooseFolder: async () => '/p', openClaude: async () => ({}), openPage: async () => {},
   });
   connect({ ipc: { handle: (name, handler) => handlers.set(name, handler) }, commands, isTrusted, log: () => {}, note: note ?? (async (entry) => { noted.push(entry); }) });

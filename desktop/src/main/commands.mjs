@@ -16,7 +16,7 @@ const MAX_REQUEST = 64 * 1024;
 /** A problem the window can explain; its message is a code, worded in src/locales. */
 export class CommandError extends Error {}
 
-export function createCommands({ about, settings, store, cycle, approvals, workbench, guides, contributors, notices, log, chooseFolder, openClaude, openPage, onSettings }) {
+export function createCommands({ about, settings, store, cycle, approvals, workbench, guides, contributors, notices, log, appWindow, chooseFolder, openClaude, openPage, onSettings }) {
   // Only the approvals may hold it, so a mistake in the wiring stops the app instead of opening a way around.
   if ('decide' in cycle) throw new Error('the commands were given the function that decides');
   let project = null;
@@ -54,6 +54,12 @@ export function createCommands({ about, settings, store, cycle, approvals, workb
     },
     'log.read': async () => log.read(),
     'log.clear': async () => log.clear(),
+    'display.read': async () => appWindow.read(),
+    'display.change': async (request) => {
+      const state = appWindow.change(request);
+      if (!state) throw new CommandError('unexpected');
+      return state;
+    },
     'limits.read': async () => PLATFORM_LIMITS.map(({ id, platform, read }) => ({ id, platform, read })),
     'limits.open': async (request) => {
       const page = pageOf(request?.id);

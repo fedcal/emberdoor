@@ -6,8 +6,8 @@ import { createApprovals } from '../core/approvals.mjs';
 import { outcomeOf } from '../core/outcome.mjs';
 import { answer, createCommands } from './commands.mjs';
 
-/** Reading something for the page is noted only when it goes wrong, and deleting the log leaves it empty. */
-const READS = /\.(?:read|load|state)$/;
+/** Reading something, or changing the size, is noted only when it goes wrong; deleting the log leaves it empty. */
+const READS = /\.(?:read|load|state)$|^display\./;
 const isNoted = (name, { outcome }) => name !== 'log.clear' && (outcome !== 'done' || !READS.test(name));
 
 /**

@@ -360,4 +360,13 @@ export default {
   'menu.zoomOut': 'Smaller',
   'menu.fullScreen': 'Full screen',
   'menu.window': 'Window',
+  'zoom.group': 'Size of the interface',
+  'zoom.now': 'Zoom {zoom}%',
+  'zoom.smaller': 'Smaller',
+  'zoom.larger': 'Larger',
+  'zoom.usual': 'Actual size',
+  'screen.full': 'Full screen',
+  'screen.leave': 'Leave full screen (Esc)',
+  'log.display.read': 'Read the state of the window',
+  'log.display.change': 'Change the size of the window',
 };

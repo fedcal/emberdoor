@@ -11,11 +11,13 @@
  *                        options, onChange, colour }`; `describedBy` is there only for a problem
  *   describe(window)     tells the system the title, the language and the theme in use
  *   useMoreContrast()    true when the person asked the system for more contrast
+ *   useWindowState()     `{ zoom, zooms, fullScreen }`, up to date. Screens use `useWindow` of window-state.mjs
+ *   changeWindow(change) asks for `{ zoom: 'in' | 'out' | 'reset' | 125 }` or `{ fullScreen: true }`
  *   monospace            the font for commands
  */
 import { createContext, useContext } from 'react';
 
-export const PLATFORM_PARTS = Object.freeze(['ask', 'semantics', 'focus', 'Select', 'describe', 'useMoreContrast', 'monospace']);
+export const PLATFORM_PARTS = Object.freeze(['ask', 'semantics', 'focus', 'Select', 'describe', 'useMoreContrast', 'useWindowState', 'changeWindow', 'monospace']);
 
 export const InterfaceContext = createContext(null);
 

@@ -3,6 +3,7 @@
  * files of this folder know the DOM. See src/ui/platform.mjs for what each part has to do.
  */
 import { useSyncExternalStore } from 'react';
+import { changeWindow, getWindow, watchWindow } from './window.mjs';
 
 const MORE_CONTRAST = window.matchMedia('(prefers-contrast: more)');
 
@@ -47,5 +48,7 @@ export const platform = Object.freeze({
   Select,
   describe,
   useMoreContrast: () => useSyncExternalStore(watchContrast, () => MORE_CONTRAST.matches),
+  useWindowState: () => useSyncExternalStore(watchWindow, getWindow),
+  changeWindow,
   monospace: 'ui-monospace, Menlo, Consolas, monospace',
 });

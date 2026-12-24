@@ -47,4 +47,6 @@ export const Text = component('Text');
 export const Pressable = component('Pressable');
 export const TextInput = component('TextInput');
 export const StyleSheet = { create: (styles) => styles };
+/** The width of a phone, in the units of React Native. */
+export const useWindowDimensions = () => useState({ width: 390, height: 844, scale: 3, fontScale: 1 })[0];
 export const useColorScheme = () => useState('dark')[0];

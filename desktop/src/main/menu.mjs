@@ -1,8 +1,13 @@
-/** Zoom stays reachable from the keyboard (WCAG 2.2 SC 1.4.4). No entry opens a web page. */
-export function menuTemplate(t, { platform, developerTools }) {
+/**
+ * Zoom stays reachable from the keyboard (WCAG 2.2 SC 1.4.4). No entry opens a web page.
+ *
+ * The keys of the zoom are only shown here: `zoomKey` in src/core/zoom.mjs reads them, for every keyboard.
+ */
+export function menuTemplate(t, { platform, developerTools, zoom }) {
+  const step = (request, key, accelerator) => ({ id: `zoom-${request}`, label: t(key), accelerator, registerAccelerator: false, click: (_item, _window, event) => { if (!event?.triggeredByAccelerator) zoom(request); } });
   const separator = { type: 'separator' };
   const view = [
-    { role: 'resetZoom', label: t('menu.zoomReset') }, { role: 'zoomIn', label: t('menu.zoomIn') }, { role: 'zoomOut', label: t('menu.zoomOut') },
+    step('reset', 'menu.zoomReset', 'CmdOrCtrl+0'), step('in', 'menu.zoomIn', 'CmdOrCtrl+Plus'), step('out', 'menu.zoomOut', 'CmdOrCtrl+-'),
     separator, { role: 'togglefullscreen', label: t('menu.fullScreen') },
     ...(developerTools ? [separator, { role: 'reload' }, { role: 'toggleDevTools' }] : []),
   ];

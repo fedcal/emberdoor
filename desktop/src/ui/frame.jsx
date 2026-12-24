@@ -7,7 +7,7 @@ import { languageName } from '../locales/index.mjs';
 import { Button, Heading, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
 import { styles } from './theme.mjs';
-
+import { FullScreenBar, WindowControls } from './window-controls.jsx';
 
 function SkipLink() {
   const { t, session, colour } = useInterface();
@@ -57,6 +57,7 @@ function Footer() {
   return (
     <View role="contentinfo" style={[styles.footer, { backgroundColor: colour('surface-sunken'), borderTopColor: colour('border-default') }]}>
       <Pages views={MORE_VIEWS} label={t('app.more')} />
+      <WindowControls />
       <Button id="author" onPress={() => session.openAddress('author')}>{t('about.author')}</Button>
     </View>
   );
@@ -74,6 +75,7 @@ export function PageFrame({ title, children }) {
   const { platform, state, colour } = useInterface();
   return (
     <View style={[styles.window, { backgroundColor: colour('surface-default') }]}>
+      <FullScreenBar />
       <ScrollView id="page" aria-busy={state.busy} style={styles.page} contentContainerStyle={styles.pageBody} {...platform.semantics({ focusable: true })}>
         <SkipLink />
         <Header />

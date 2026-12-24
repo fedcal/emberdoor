@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, screen, session, shell } from 'electron';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -17,11 +17,13 @@ import { translator } from '../locales/index.mjs';
 import { createLog } from '../services/log.mjs';
 import { createProjects } from '../services/projects.mjs';
 import { createSettings } from '../services/settings.mjs';
+import { createWindowMemory } from '../services/window-memory.mjs';
 import { createAskPerson } from './confirm.mjs';
 import { isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
+import { createWindowControl } from './window.mjs';
 import { assemble, connect } from './wiring.mjs';
 
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,12 +41,13 @@ function chooseDataDirectory() {
   if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
 }
 
-function createWindow() {
+function createWindow(control) {
   const window = new BrowserWindow({
-    width: 1100, height: 760, minWidth: 320, minHeight: 400, show: false, title: app.getName(),
+    ...control.opening(), show: false, title: app.getName(),
     webPreferences: windowPreferences(path.join(SOURCE, 'preload', 'preload.cjs'), { developerTools }),
   });
-  if (!checking) window.once('ready-to-show', () => window.show());
+  control.attach(window);
+  if (!checking) window.once('ready-to-show', () => { window.show(); control.restore(); });
   return window;
 }
 
@@ -72,6 +75,17 @@ async function openClaude(project) {
   return { outcome: 'opened' };
 }
 
+/** The app leaves once the last change of the window is on the disk. */
+function leaveAfter(flush) {
+  let done = false;
+  app.on('will-quit', (event) => {
+    if (done) return;
+    event.preventDefault();
+    done = true;
+    flush().finally(() => app.quit());
+  });
+}
+
 async function start() {
   protocol.handle('app', createPageHandler(WINDOW));
   lockSession(session.defaultSession);
@@ -81,13 +95,17 @@ async function start() {
   const settings = createSettings(store, app.getLocale());
   await settings.load();
   const translate = () => translator(settings.get().language);
+  let window = null;
+  const memory = createWindowMemory(store, { onProblem: (error) => console.error(`window: ${error.name}: ${error.code ?? 'no code'}`) });
+  await memory.load();
+  const appWindow = createWindowControl({ screen, memory, platform: process.platform, tell: (state) => window?.webContents.send('display-changed', state) });
+  leaveAfter(memory.flush);
   const applySettings = () => {
     nativeTheme.themeSource = settings.get().theme;
-    Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools })));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools, zoom: (request) => appWindow.change({ zoom: request }) })));
   };
   applySettings();
 
-  let window = null;
   const person = os.userInfo().username;
   const commands = assemble({
     cycle: createDemoCycle(),
@@ -98,6 +116,7 @@ async function start() {
     onSettings: applySettings,
     store: createProjects(store),
     log,
+    appWindow,
     workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
     openClaude,
     guides: await loadOwn(readGuidesHere, 'data/guides.json', 'data/guides.fixture.json'),
@@ -118,7 +137,7 @@ async function start() {
   });
 
   const open = async () => {
-    window = createWindow();
+    window = createWindow(appWindow);
     window.on('closed', () => { window = null; });
     await window.loadURL(START_PAGE);
   };

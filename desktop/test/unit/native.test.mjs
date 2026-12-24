@@ -70,7 +70,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   assert.match(pages.at(-1), /Non è affiliato ad Anthropic[\s\S]*Creata da federicocalo\.dev[\s\S]*MIT/);
   for (const page of pages) {
     assert.deepEqual(textsOutsideText(page), []);
-    assert.doesNotMatch(page, /\b(app|project|connect|config|approvals|doctor|invalid|error|limit|about|contributors|log)\.[a-z]+[\w.-]*\b(?=<)/, 'a missing text shows its key');
+    assert.doesNotMatch(page, /\b(app|project|connect|config|approvals|doctor|invalid|error|limit|about|contributors|log|zoom|screen)\.[a-z]+[\w.-]*\b(?=<)/, 'a missing text shows its key');
   }
   assert.match(pages[7], /Version 1\.8\.0: acceptance to production/);
   assert.match(pages[10], /id="config-errors"/);
