@@ -164,7 +164,7 @@ $ emberdoor doctor
  note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
   ok   0 active facts (0 expired or superseded)
-  ok   index within budget (~49/4000 tokens)
+  ok   index within budget (~51/4000 tokens)
   ok   no duplicate fact titles
   ok   every decision and risk records its reasoning
   ok   0 runbooks, all mutating ones document rollback
@@ -714,7 +714,7 @@ One fact and no correction candidates. `memory bogus` shows the usage line, whic
 <!-- gen:memory -->
 ```text
 $ emberdoor memory index
-1/1 facts listed, ~67 tokens, 0 omitted.
+1/1 facts listed, ~69 tokens, 0 omitted.
 [exit 0]
 
 $ emberdoor memory search flyway

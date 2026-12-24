@@ -2,11 +2,11 @@
   "algorithm": "sha256",
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
-    "hooks/action-ledger.mjs": "965d42d7334d22bc09979a0124ca77b0fe82023937610959724a8713ac3d2afd",
+    "hooks/action-ledger.mjs": "7052f0c69a2f9cdc06a40db750345f73b7401814236cdbf3590ce173ea1fc360",
     "hooks/hooks.json": "f7638f73c30feb6393f652872eac47a0959cbd79c12655ccb5e6267ede32538c",
-    "hooks/names.mjs": "ad3f4751f604c8cd9a516811912ea15c0afc28ec8fc897066796284041c92787",
-    "hooks/outward-tools.mjs": "6c7052e05f6882208f14e80c2287262c71c351047591c3a5580d84dc96cbfaa7",
-    "hooks/state-folders.mjs": "a7aff78dbe226865b5b3b709388de3896ac8f779f6f4df725d30c647fe7f3f50"
+    "hooks/names.mjs": "f88f8682ffae2695cd02a3cf94b60fd392138c65bbf2d6639279f1a73bc5ef9a",
+    "hooks/outward-tools.mjs": "f3f4b9f028012d9acd6a2cda7748c422bcbc67d583e01e1432ab7708fc990d0e",
+    "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28"
   },
   "entries": {
     "PostToolUse#0.0": "dbc9698f4a67210eb14bbef83e1f4393cdcd1a1d1757c92ec590e7a1a6517873",

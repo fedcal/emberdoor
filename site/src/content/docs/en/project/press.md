@@ -27,7 +27,7 @@ For anyone who writes, talks or makes a video about Emberdoor. Every text on thi
 
 ## Download the kit
 
-[Download the kit](/emberdoor/press/brand-kit.zip), a zip of about 10 MB: logos, app icons, images for social media, pieces for a video, the font and this sheet. File names are in Italian: *su scuro* means “for a dark background”, *su chiaro* “for a light background”, *nero* black, *bianco* white.
+[Download the kit](/press/brand-kit.zip), a zip of about 10 MB: logos, app icons, images for social media, pieces for a video, the font and this sheet. File names are in Italian: *su scuro* means “for a dark background”, *su chiaro* “for a light background”, *nero* black, *bianco* white.
 
 | Folder | What is inside |
 | --- | --- |
