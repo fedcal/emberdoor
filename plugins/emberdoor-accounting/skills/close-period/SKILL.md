@@ -1,6 +1,6 @@
 ---
 name: close-period
-description: Close a month, a quarter or a year in order and stop at the first check that does not hold. The journal balances, the trial balance ties out account by account, and every open account is compared with a statement; then a person closes the period and nothing can enter it unseen. Use when someone asks "close January", "is the month ready for the accountant", "reconcile the bank", or "why does the trial balance differ". Every sum is made by a tested script, never by the model.
+description: Close a month, a quarter or a year in order: the journal balances, the trial balance ties out account by account, and every open account with entries is compared with a statement. Then a person closes the period, and a later entry is found as long as the last seal is kept somewhere else. Use when someone asks "close January", "is the month ready for the accountant", "reconcile the bank", or "why does the trial balance differ". Every sum is made by a tested script, never by the model.
 user-invocable: true
 argument-hint: "<period, for example 2026-01>"
 model: sonnet
@@ -16,7 +16,7 @@ license: Apache-2.0
 # Close a period
 
 **A preparation for your accountant.** A closed period here means that its figures agree with each other and that a
-later change is found. It does not mean the accounts are correct, and nothing is filed. Never add, subtract or
+later change is found, as long as the last seal is kept somewhere else. It does not mean the accounts are correct, and nothing is filed. Never add, subtract or
 round an amount yourself.
 
 ## When not to use it
@@ -31,7 +31,11 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-journal.mjs"
 ```
 
 Anything but 0: stop and go back to `/emberdoor-accounting:keep-journal`. Entries that are not sealed yet are sealed there,
-after the person has read them.
+after the person has read them. If the person has the last seal from the time before, add `--kept-seal <it>`.
+
+The next two registers hold bank balances and names. Before the first row is written, run
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/ignore-lines.mjs"`, then the `git check-ignore` line it prints. If a path does not
+come back, say so and offer the lines. Never edit the ignore file unasked.
 
 ## 2. The trial balance
 
@@ -49,7 +53,7 @@ journal, because then it proves nothing.
 3. A difference you can explain goes in `openItems`, with the list of items in `openItemsList`. One you cannot
    explain stays a finding.
 4. Ask which unexplained difference the person accepts, and keep it as `accounting.tolerances.reconciliation` in
-   `.emberdoor/config.json`. Never propose a figure.
+   the `config.json` of the state folder. Never propose a figure.
 
 ## 4. Check
 
@@ -57,9 +61,11 @@ journal, because then it proves nothing.
 node "${CLAUDE_PLUGIN_ROOT}/scripts/check-close.mjs" 2026-01
 ```
 
+It stops after the journal when that does not answer 0, then reports the trial balance and the reconciliations together.
+
 | Result | Meaning | Do |
 |---|---|---|
-| 0 | ready to close | show the result and ask the person whether to close |
+| 0 | ready to close | show the result, with the day it used and each difference that was accepted, and ask the person whether to close |
 | 1 | findings, each with its account or entry | look for the missing or double entry with the person; never raise the accepted difference to pass |
 | 2 | could not measure | ask the question it prints; the period stays open |
 
@@ -71,8 +77,9 @@ Only when the person says so, and with their name:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/seal-journal.mjs" close 2026-01 --by "<the person>"
 ```
 
-There is no command that opens it again. What is found later is a correction in the next open period. Tell the
-person to send the printed seal to the accountant.
+No command opens it again, but nothing prevents an edit of the files: no gate protects `journal-seals.json`. What is found
+later is a correction in the next open period. Tell the person to send the printed seal to the accountant: without a copy
+kept somewhere else, a seal that was taken out is not noticed.
 
 ## 6. The page for the accountant
 
