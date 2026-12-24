@@ -26,10 +26,13 @@ const until = async (what, wanted) => {
   assert.equal(last, wanted);
 };
 const zoomIs = (s, zoom) => until(async () => (await read(s)).zoom, zoom);
-/** The page is drawn for its new size a moment after the window has it: until then the menu of before is still there. */
+/**
+ * The page is drawn for its new size a moment after the window has it: until then the menu of before is still there. Its
+ * width is rounded as React Native does it: innerWidth cuts 639.5 to 639, and the page is drawn for 640.
+ */
 const isDrawn = (s, zoom) => until(async () => {
   const [width] = await inWindow(s, (w) => w.getContentSize());
-  return s.script(`Math.abs(innerWidth * ${zoom / 100} - ${width}) < 20 && (innerWidth < ${WIDTHS.medium}) === Boolean(document.getElementById('open-menu'))`);
+  return s.script(`Math.abs(innerWidth * ${zoom / 100} - ${width}) < 20 && (Math.round(visualViewport.width * visualViewport.scale) < ${WIDTHS.medium}) === Boolean(document.getElementById('open-menu'))`);
 }, true);
 const fullScreenIs = (s, on) => until(async () => (await read(s)).fullScreen, on);
 /** Typed the way the system gives a key to the window, so that the main process sees it first. */
