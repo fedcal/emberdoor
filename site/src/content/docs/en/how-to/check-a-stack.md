@@ -1,6 +1,6 @@
 ---
 title: Check a Node.js and TypeScript project
-description: Run the stack pack for Node.js and TypeScript with the tools your project already has, and read what was found, what could not be measured and what is left to a reader.
+description: Run the Node.js and TypeScript stack pack with the tools your project already has, and read what was found and what could not be measured.
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"
