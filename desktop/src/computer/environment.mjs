@@ -22,11 +22,14 @@ export function readVariable(env, name) {
   return key === undefined ? undefined : env[key];
 }
 
+/** Asking Claude Code for its version and its plugins needs no request of its own beside: it is told to make none. */
+const QUIET = { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' };
+
 /** The PATH passed on has absolute directories only, and Windows is told not to look in the current folder. */
 export function childEnvironment(env, searchPath, platform) {
   const kept = PASSED_ON.map((name) => [name, readVariable(env, name)]).filter(([, value]) => value !== undefined);
   const { delimiter } = platform === 'win32' ? path.win32 : path.posix;
-  return { ...Object.fromEntries(kept), PATH: searchDirectories(searchPath, platform).join(delimiter), NoDefaultCurrentDirectoryInExePath: '1' };
+  return { ...Object.fromEntries(kept), PATH: searchDirectories(searchPath, platform).join(delimiter), NoDefaultCurrentDirectoryInExePath: '1', ...QUIET };
 }
 
 /** Absolute directories only: an empty or relative entry would mean the current directory. */

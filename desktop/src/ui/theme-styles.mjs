@@ -184,6 +184,9 @@ export const frameStyles = ({ roles, aspect, mark, tint, widthClass, density }) 
     footButton: { minHeight: TARGET.least + 2, minWidth: TARGET.least, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.hair + 2, paddingHorizontal: SPACE.tight, borderRadius: RADIUS.tag },
     footOver: { backgroundColor: tint },
     zoom: { flexDirection: 'row', alignItems: 'center', borderWidth: LINE, borderColor: roles['border-strong'], borderRadius: RADIUS.tag, backgroundColor: roles['surface-raised'] },
+    zoomNow: { minWidth: SPACE.wide * 2, textAlign: 'center' },
+    leave: { borderWidth: LINE, borderColor: roles['border-strong'] },
+    zoom: { flexDirection: 'row', alignItems: 'center', borderWidth: LINE, borderColor: roles['border-strong'], borderRadius: RADIUS.tag, backgroundColor: roles['surface-raised'] },
     zoomNow: { ...font({ ...TYPE.detail, weight: '600' }), minWidth: 46, textAlign: 'center' },
     leave: { borderWidth: LINE, borderColor: roles['border-strong'] },
   };

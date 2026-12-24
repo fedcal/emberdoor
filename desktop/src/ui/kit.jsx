@@ -2,8 +2,9 @@
  * The components the screens are made of. Only React Native's own components and props are used in them; what a
  * platform says in its own way goes through `platform` (platform.mjs).
  */
-export { Button, Choice, Disclosure, Field, Link, Problem } from './controls.jsx';
+export { Button, Choice, Disclosure, Field, FootButton, Link, Problem } from './controls.jsx';
 export { CycleLine, FourAnswers, Place, STEP_STATES } from './path.jsx';
 export { Badge, Facts, Frame, List, Message, Panel, Panels, Row, Section, Stack, Table, Tiles } from './surfaces.jsx';
 export { Code, Heading, Icon, Words } from './text.jsx';
-export { FootButton, Pieces } from './frame.jsx';
+export { Pieces } from './frame.jsx';
+export { FullScreenButton, ZoomControl } from './window-size.jsx';

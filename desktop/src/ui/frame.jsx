@@ -2,11 +2,12 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { inPlace } from '../core/part.mjs';
-import { Button } from './controls.jsx';
+import { Button, FootButton } from './controls.jsx';
 import { Navigation, waitingIn } from './navigation.jsx';
 import { useInterface } from './platform.mjs';
 import { Heading, Words } from './text.jsx';
 import { placeLight } from './theme.mjs';
+import { FullScreenButton, ZoomControl } from './window-size.jsx';
 
 /** The field of light. The copper one is lit only while something waits for the person. */
 function Field() {
@@ -36,24 +37,16 @@ export function Pieces({ place }) {
   return inPlace(parts, place).map((id) => { const Piece = screens[id]; return <Piece key={id} />; });
 }
 
-/** A control of the foot: a line of text that is pressed. */
-export function FootButton({ children, id, name, onPress }) {
-  const { colour, styles } = useInterface();
-  const [over, setOver] = useState(false);
-  return (
-    <Pressable role="button" id={id} aria-label={name} onPress={onPress} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} style={[styles.footButton, over && styles.footOver]}>
-      <Text style={[styles.text, styles.small, { color: colour('text-default') }]}>{children}</Text>
-    </Pressable>
-  );
-}
-
 function Foot() {
-  const { t, session, state, styles } = useInterface();
+  const { t, session, state, styles, widthClass } = useInterface();
   return (
     <View role="contentinfo" id="foot" style={styles.foot}>
       <View style={styles.footSide}><Pieces place="foot" /></View>
       <View style={styles.footSide}>
-        {state.version !== '' && <Words small>{t('app.version', { version: state.version })}</Words>}
+        <ZoomControl id="zoom" />
+        <FullScreenButton id="full-screen" />
+        {/* The About page has the version too. */}
+        {state.version !== '' && widthClass !== 'narrow' && <Words small>{t('app.version', { version: state.version })}</Words>}
         <FootButton id="author" onPress={() => session.openAddress('author')}>{t('about.author')}</FootButton>
       </View>
     </View>

@@ -87,6 +87,7 @@ It returns exactly the commands that `part.mjs` declares, or the app does not st
 |---|---|
 | `project` | `folder()`, or null; `need()`, which answers "open a project first"; `describe()` |
 | `delivery` | `read(folder)`: what the project's own delivery file says. In the window it is `state.delivery` |
+| `appWindow` | the one place that changes the window. Screens use `platform.useWindowState()` and `platform.changeWindow()` |
 | `dataStore` | where the app keeps data. Use it through `createRecords` in `src/services/records.mjs`, with a format number |
 | `tell(name)` | the window is told that `name` has changed, and asks |
 | `onQuit(finish)` | the app waits for `finish()` before it leaves |

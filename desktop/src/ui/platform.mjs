@@ -6,7 +6,7 @@
  *   listen(name, hear)   `hear` is called when the computer's side says that `name` has changed
  *   semantics(meaning)   props for what React Native has no name for on every platform: `level`,
  *                        `describedBy`, `invalid`, `required`, `current`, `controls`, `language`,
- *                        `focusable`, `working`, and `data`, the names that tests look for
+ *                        `focusable`, `working`, `unavailable`, and `data`, the names that tests look for
  *   focus(id)            moves the keyboard and the screen reader to the element with that id
  *   Select               one choice out of many: `{ id, labelledBy, describedBy, invalid, value, options, onChange }`
  *   Radio                what is pressed and read of one choice out of a few in sight, over what the kit draws:
@@ -18,11 +18,13 @@
  *   describe(window)     tells the system the title, the language, the theme, and `surround` of theme.mjs
  *   useLess()            what the person asked the system for: `{ contrast, transparency, motion }`, each true when it
  *                        is more contrast, less transparency, less motion
+ *   useWindowState()     `{ zoom, zooms, fullScreen }`, up to date; the zoom is in percent
+ *   changeWindow(change) asks for `{ zoom: 'in' | 'out' | 'reset' | 125 }` or `{ fullScreen: true }`
  *   monospace            the font for commands
  */
 import { createContext, useContext } from 'react';
 
-export const PLATFORM_PARTS = Object.freeze(['ask', 'listen', 'semantics', 'focus', 'Select', 'Radio', 'Icon', 'Light', 'glass', 'enter', 'describe', 'useLess', 'monospace']);
+export const PLATFORM_PARTS = Object.freeze(['ask', 'listen', 'semantics', 'focus', 'Select', 'Radio', 'Icon', 'Light', 'glass', 'enter', 'describe', 'useLess', 'useWindowState', 'changeWindow', 'monospace']);
 
 export const InterfaceContext = createContext(null);
 

@@ -24,6 +24,8 @@ const nativePlatform = (ask) => ({
   glass: () => null,
   enter() {},
   useLess: () => less,
+  useWindowState: () => ({ zoom: 100, zooms: [100], fullScreen: false }),
+  changeWindow() {},
   monospace: 'monospace',
 });
 

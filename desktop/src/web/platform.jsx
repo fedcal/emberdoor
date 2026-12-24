@@ -5,8 +5,9 @@
 import { useSyncExternalStore } from 'react';
 import { ENTRANCE } from '../ui/aspect.mjs';
 import { MOTION } from '../ui/look.mjs';
+import { changeWindow, getWindow, watchWindow } from './window.mjs';
 
-const semantics = ({ level, describedBy, invalid, required, current, controls, language, focusable, working, data }) => ({
+const semantics = ({ level, describedBy, invalid, required, current, controls, language, focusable, working, unavailable, data }) => ({
   'aria-level': level,
   'aria-describedby': describedBy,
   'aria-invalid': invalid || undefined,
@@ -14,7 +15,7 @@ const semantics = ({ level, describedBy, invalid, required, current, controls, l
   'aria-current': current ? 'page' : undefined,
   'aria-controls': controls,
   'aria-busy': working || undefined,
-  'aria-disabled': working || undefined,
+  'aria-disabled': working || unavailable || undefined,
   lang: language,
   tabIndex: focusable ? -1 : undefined,
   dataSet: data,
@@ -80,5 +81,7 @@ export const platform = Object.freeze({
   enter,
   describe,
   useLess: () => useSyncExternalStore(watch, () => less),
+  useWindowState: () => useSyncExternalStore(watchWindow, getWindow),
+  changeWindow,
   monospace: 'ui-monospace, Menlo, Consolas, monospace',
 });

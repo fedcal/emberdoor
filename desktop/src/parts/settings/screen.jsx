@@ -1,7 +1,7 @@
 /** The choices about the app itself. Each is saved when it is taken, so there is no button to save. */
 import { CHOICES } from '../../core/preferences.mjs';
 import { languageName } from '../../locales/index.mjs';
-import { Choice, Link, Panel, Panels, Section, Words } from '../../ui/kit.jsx';
+import { Choice, FullScreenButton, Link, Panel, Panels, Row, Section, Words, ZoomControl } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 function Preference({ name, hint }) {
@@ -30,7 +30,13 @@ export default function Settings() {
         </Section>
       </Panel>
       <Panel as="half">
-        <Section id="settings-not-here" title={t('settings.not-here')}>
+        <Section id="settings-size" title={t('settings.size')} fill>
+          <Words>{t('settings.size.explain')}</Words>
+          <Row><ZoomControl id="settings-zoom" usual /><FullScreenButton id="settings-full-screen" edged /></Row>
+        </Section>
+      </Panel>
+      <Panel as="half">
+        <Section fill id="settings-not-here" title={t('settings.not-here')}>
           <Words>{t('settings.not-here.explain')}</Words>
           <Link id="settings-config" onPress={() => session.show('config')}>{t('settings.open-config')}</Link>
         </Section>

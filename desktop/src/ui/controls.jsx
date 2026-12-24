@@ -31,6 +31,18 @@ export function Button({ children, id, onPress, primary, danger, name, disabled 
   );
 }
 
+/** A control of the foot: a line of text that is pressed. `edged` has a border, for the way out of something. */
+export function FootButton({ children, id, name, onPress, edged, unavailable = false }) {
+  const { platform, colour, styles } = useInterface();
+  const [over, setOver] = useState(false);
+  return (
+    <Pressable role="button" id={id} aria-label={name} onPress={onPress} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics({ unavailable })}
+      style={[styles.footButton, edged && styles.leave, over && !unavailable && styles.footOver]}>
+      <Text style={[styles.text, styles.small, { color: colour(unavailable ? 'text-muted' : 'text-default') }]}>{children}</Text>
+    </Pressable>
+  );
+}
+
 /** Goes to another place of the app, or opens something that has its own place. It looks like a link and names where it goes. */
 export function Link({ children, id, onPress, name, tone, expanded, role = 'link', meaning = {} }) {
   const { platform, colour, styles } = useInterface();

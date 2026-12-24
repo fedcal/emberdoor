@@ -6,8 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { claudeLink } from '../../src/computer/claude-link.mjs';
 import { createAskPerson } from '../../src/main/confirm.mjs';
-import { isAllowedRequest, isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from '../../src/main/hardening.mjs';
+import { isAllowedRequest, isTrustedSender, lockContents, lockSession, NOWHERE, refusedSwitch, resolverRules, windowPreferences } from '../../src/main/hardening.mjs';
 import { menuTemplate } from '../../src/main/menu.mjs';
+import { startOf } from '../../src/main/start.mjs';
 import { CONTENT_SECURITY_POLICY, createPageHandler, PAGES } from '../../src/main/protocol.mjs';
 import { translator } from '../../src/locales/index.mjs';
 
@@ -23,17 +24,31 @@ test('a finished app accepts no switch but its own check, with every prefix Chro
     for (const platform of ['darwin', 'linux', 'win32']) assert.notEqual(refusedSwitch(['/app', argument], platform), null, argument);
   }
   assert.equal(refusedSwitch(['C:\\app', '/REMOTE-DEBUGGING-PORT=1'], 'win32'), 'REMOTE-DEBUGGING-PORT');
+  for (const argument of ['-', '--', '--=', '-=', '-=x']) for (const platform of ['darwin', 'linux', 'win32']) {
+    assert.equal(refusedSwitch(['/app', argument, '--self-check'], platform), argument, 'what is only dashes is refused too, and has a name to show');
+  }
+  assert.equal(refusedSwitch(['C:\\app', '/'], 'win32'), '/');
   assert.equal(refusedSwitch(['--inspect'], 'linux'), null, 'the first item is the program itself');
   assert.equal(refusedSwitch(['/app', '--self-check', '/Users/maria/project', '-psn_0_1'], 'darwin'), null);
 });
 
+test('a finished app is alone, takes no folder from its surroundings and refuses switches; one being built does not', () => {
+  const start = (packaged, ...argv) => startOf({ argv: ['/app', ...argv], env: { FOUNDRY_DESKTOP_DATA: '/elsewhere' }, platform: 'linux', packaged });
+  assert.deepEqual(start(true), { checking: false, refused: null, alone: true, data: null });
+  assert.deepEqual(start(true, '--self-check'), { checking: true, refused: null, alone: false, data: null });
+  assert.deepEqual(start(true, '-'), { checking: false, refused: '-', alone: true, data: null });
+  assert.deepEqual(start(false, '--inspect'), { checking: false, refused: null, alone: false, data: '/elsewhere' });
+  assert.equal(startOf({ argv: ['/app'], env: { FOUNDRY_DESKTOP_DATA: '' }, platform: 'linux', packaged: false }).data, null);
+});
+
 test('only the pages of the app are reachable', () => {
   assert.equal(isAllowedRequest('app://desktop/app.js'), true);
+  assert.deepEqual([isAllowedRequest('devtools://devtools/x.js', { developerTools: true }), isAllowedRequest('devtools://devtools/x.js', { developerTools: false }), isAllowedRequest('devtools://devtools/x.js')], [true, false, false]);
   for (const url of ['https://example.com/', 'http://127.0.0.1/', 'file:///etc/passwd', 'app://desktop.evil/', 'ws://example.com/', 'data:text/html,x']) assert.equal(isAllowedRequest(url), false, url);
 });
 
 test('permissions, downloads, navigation and new windows are denied', () => {
-  const session = { handlers: {}, webRequest: { onBeforeRequest: (f) => { session.request = f; } }, on: (name, f) => { session.handlers[name] = f; } };
+  const session = { handlers: {}, setProxy: async (proxy) => { session.proxy = proxy; }, webRequest: { onBeforeRequest: (f) => { session.request = f; } }, on: (name, f) => { session.handlers[name] = f; } };
   for (const name of ['setPermissionRequestHandler', 'setPermissionCheckHandler', 'setDevicePermissionHandler']) session[name] = (f) => { session[name].given = f; };
   lockSession(session);
   let allowed;
@@ -42,7 +57,7 @@ test('permissions, downloads, navigation and new windows are denied', () => {
   session.request({ url: 'https://example.com/' }, (v) => { allowed = v; });
   assert.deepEqual(allowed, { cancel: true });
 
-  const contents = { handlers: {}, on: (name, f) => { contents.handlers[name] = f; }, setWindowOpenHandler: (f) => { contents.open = f; } };
+  const contents = { handlers: {}, setWebRTCIPHandlingPolicy: (policy) => { contents.policy = policy; }, on: (name, f) => { contents.handlers[name] = f; }, setWindowOpenHandler: (f) => { contents.open = f; } };
   lockContents(contents);
   for (const handler of [session.handlers['will-download'], ...Object.values(contents.handlers)]) {
     let prevented = false;
@@ -50,6 +65,9 @@ test('permissions, downloads, navigation and new windows are denied', () => {
     assert.equal(prevented, true);
   }
   assert.deepEqual(contents.open({ url: 'https://example.com' }), { action: 'deny' });
+  assert.equal(contents.policy, 'disable_non_proxied_udp');
+  assert.deepEqual(session.proxy, NOWHERE);
+  assert.deepEqual([resolverRules(), resolverRules(['github.com', 'example.org'])], ['MAP * ~NOTFOUND', 'MAP * ~NOTFOUND, EXCLUDE github.com, EXCLUDE example.org']);
 });
 
 test('a command is taken only from our own page in the main frame of our own window', () => {
@@ -118,10 +136,14 @@ test('the link to Claude Code carries a folder and no prompt', () => {
   assert.equal(claudeLink('\\\\server\\share', 'win32'), null);
 });
 
-test('zoom is in the menu on every system, and a package has no developer tools', () => {
+test('the menu has the zoom and full screen on every system, and a package has no developer tools', () => {
   for (const platform of ['darwin', 'win32', 'linux']) {
-    const text = JSON.stringify(menuTemplate(translator('it'), { platform, developerTools: false }));
-    assert.match(text, /"zoomIn"/);
-    assert.doesNotMatch(text, /toggleDevTools|"menu\./);
+    const asked = [];
+    const template = menuTemplate(translator('it'), { platform, developerTools: false, zoom: (request) => asked.push(request) });
+    const items = template.flatMap(({ submenu = [] }) => submenu);
+    for (const item of items.filter(({ id }) => id?.startsWith('zoom-'))) { item.click(item, null, {}); item.click(item, null, { triggeredByAccelerator: true }); }
+    assert.deepEqual(asked, ['reset', 'in', 'out'], 'once each: the keys are read elsewhere');
+    assert.equal(items.find(({ role }) => role === 'togglefullscreen').accelerator, platform === 'darwin' ? 'Ctrl+Cmd+F' : 'F11');
+    assert.doesNotMatch(JSON.stringify(template), /toggleDevTools|"menu\.|"(?:zoomIn|zoomOut|resetZoom)"/);
   }
 });

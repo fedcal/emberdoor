@@ -11,6 +11,7 @@ export const testHost = (more = {}) => ({
   about: { version: '0.0.0', person: 'maria' }, guides: null, contributors: null, notices: null,
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
   store: { load: async () => ({}), save: async () => ({ errors: [] }) },
+  appWindow: { read: () => ({ zoom: 100 }), change: (request) => (request?.zoom === 125 ? { zoom: 125 } : null) },
   delivery: { read: async () => readDelivery(null) },
   workbench: { inspect: async (p) => p, doctor: async (p) => p },
   log: { read: async () => [], clear: async () => {} },

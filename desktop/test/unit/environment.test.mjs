@@ -4,11 +4,11 @@ import { childEnvironment, readShell, searchDirectories } from '../../src/comput
 
 test('keys and tokens in the app environment are not passed to the programs it starts', () => {
   const env = childEnvironment({ HOME: '/h', ANTHROPIC_API_KEY: 'x', GITHUB_TOKEN: 'y', NODE_OPTIONS: '--inspect', AI_AGENT: 'z', PATH: '/old' }, '/new', 'linux');
-  assert.deepEqual(env, { HOME: '/h', PATH: '/new', NoDefaultCurrentDirectoryInExePath: '1' });
+  assert.deepEqual(env, { HOME: '/h', PATH: '/new', NoDefaultCurrentDirectoryInExePath: '1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' });
 });
 
 test('on Windows the variable is found whatever its case', () => {
-  assert.deepEqual(childEnvironment({ SystemRoot: 'C:\\Windows', Path: 'x' }, 'C:\\bin', 'win32'), { SYSTEMROOT: 'C:\\Windows', PATH: 'C:\\bin', NoDefaultCurrentDirectoryInExePath: '1' });
+  assert.deepEqual(childEnvironment({ SystemRoot: 'C:\\Windows', Path: 'x' }, 'C:\\bin', 'win32'), { SYSTEMROOT: 'C:\\Windows', PATH: 'C:\\bin', NoDefaultCurrentDirectoryInExePath: '1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' });
 });
 
 test('only absolute directories are passed on', () => {
