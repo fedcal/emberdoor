@@ -453,7 +453,7 @@ function buildClaims(name, scan, state, gate) {
       statement: rule
         ? `Review why rule ${rule} refused the ${useName} call (read it in full with: foundry transcript slice <file> ${ff.line}), then change the approach or ask the user. Do not repeat the same call. Do not override the gate.`
         : denied
-          ? `The ${useName} call was refused. Review the denial reason at line ${ff.line} (foundry transcript slice <file> ${ff.line}), then change the approach or ask the user. Do not repeat the same call.`
+          ? `The ${useName} result reads as a refusal. Review the reason at line ${ff.line} (foundry transcript slice <file> ${ff.line}), then change the approach or ask the user. Do not repeat the same call.`
           : `Read the result at line ${ff.line} in full (foundry transcript slice <file> ${ff.line}) and fix the cause it names before running the ${useName} call again, once and alone.`,
       scenario: 'A wider retry repeats every step that already worked and hides which call failed.',
     });

@@ -74,7 +74,12 @@ describe('review F4: gate events hold counts and ids only', () => {
       });
       assert.equal(r.error, undefined);
     }
+    spawnSync(process.execPath, [GUARD_BASH], {
+      input: JSON.stringify({ ...payload, hook_event_name: 'PreSkillShellCommand', tool_name: 'Bash', command_name: 'CANARYskill /x' }),
+      cwd: root, encoding: 'utf8', timeout: 6000, env: { ...process.env, FOUNDRY_PROJECT_DIR: root },
+    });
     const events = lines(metric(root, 'events.jsonl'));
+    assert.ok(events.some((e) => e.kind === 'gate_blocked' && e.skill === 'other'));
     assert.ok(events.some((e) => e.kind === 'gate_blocked' && e.agentType === 'other'));
     assert.ok(events.some((e) => e.kind === 'gate_decision' && e.tool === 'other'));
     assert.ok(!JSON.stringify([events, lines(metric(root, 'timings.jsonl'))]).includes('CANARY'));

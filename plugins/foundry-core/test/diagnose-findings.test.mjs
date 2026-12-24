@@ -117,12 +117,36 @@ describe('F10: the recovery line never repeats a denied call', () => {
     }
   });
 
+  test('N7: the wording says how the result reads, not that someone refused the call', () => {
+    const root = project();
+    for (const text of ['curl: (7) Failed to connect: Connection refused', ' ! [rejected] main -> main (non-fast-forward)', 'git@h.test: Permission denied (publickey).']) {
+      const f = transcript(root, [call('t1', 'Bash', { command: 'x' }), res('t1', text, true)]);
+      const line = run(transcriptCommand, ['diagnose', f], root).out.split('\n').find((l) => l.includes('recovery:'));
+      assert.doesNotMatch(line, /was refused/, text);
+      assert.match(line, /reads as a refusal/, text);
+    }
+  });
+
+  test('N7, N8: 256 KiB of hostile text is read in linear time', () => {
+    const root = project();
+    const fill = (unit) => unit.repeat(Math.ceil(262144 / unit.length));
+    const t0 = performance.now();
+    for (const u of ['A=1 ', 'timeout -a ', 'timeout -k 5 ', 'npm -w a ', 'npm --prefix=', 'docker compose run -a ', 'uv run ', 'sudo ']) isVerificationCommand(fill(u));
+    assert.ok(performance.now() - t0 < 1000, 'runner patterns');
+    for (const u of ['a: ', 'a: permission denied', 'zsh: permission denied', 'a:\n', 'x', ': : ']) {
+      const f = transcript(root, [call('t1', 'Bash', { command: 'x' }), res('t1', fill(u), true)]);
+      const t = performance.now();
+      run(transcriptCommand, ['diagnose', f], root);
+      assert.ok(performance.now() - t < 3000, `denial pattern on ${JSON.stringify(u)}`);
+    }
+  });
+
   test('N7: a file error of the operating system is not a refusal', () => {
     const root = project();
     for (const text of ['bash: ./x.sh: Permission denied', 'Exit code 126\nbash: line 1: ./x.sh: Permission denied', 'zsh: permission denied: ./x.sh', 'cat: /etc/x: Permission denied']) {
       const f = transcript(root, [call('t1', 'Bash', { command: './x.sh' }), res('t1', text, true)]);
       const line = run(transcriptCommand, ['diagnose', f], root).out.split('\n').find((l) => l.includes('recovery:'));
-      assert.doesNotMatch(line, /refused/, text);
+      assert.doesNotMatch(line, /refus/, text);
     }
   });
 

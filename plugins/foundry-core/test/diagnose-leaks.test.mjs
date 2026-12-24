@@ -16,6 +16,7 @@ import { REVIEW_CASES, FORMAT_CASES, LANGUAGE_CASES } from './diagnose-leak-case
 import { redactString, redactText, redactBlocks, redactTree, printableName, flatten } from '../lib/diagnose-redact.mjs';
 import { auditOutput, withheldIfUnsafe, WITHHELD } from '../lib/diagnose-audit.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
+import { isCredentialName } from '../lib/redact-names.mjs';
 import { SECRETS, secretMatches } from '../lib/secrets.mjs';
 import { findSecret } from '../lib/write-rules.mjs';
 
@@ -120,6 +121,12 @@ describe('N1: every name SKILL.md lists, in every place it lists', () => {
       for (const n of NAMES) assert.ok(!redactString(make(n)).includes(word), `${place}: ${n}: ${redactString(make(n))}`);
     });
   }
+  test('the name rules are linear on 256 KiB', () => {
+    const t = performance.now();
+    for (const u of ['A_', '.A_', 'A', '-', '.sig0', 'max_', 'author', '.pass', 'a.']) isCredentialName(u.repeat(Math.ceil(262144 / u.length)));
+    assert.ok(performance.now() - t < 1000);
+  });
+
   test('a parsed tool input: the key names the value', () => {
     for (const n of NAMES) assert.ok(!JSON.stringify(redactTree({ [n]: { a: [word] } })).includes(word), n);
   });
