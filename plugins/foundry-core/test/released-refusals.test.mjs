@@ -29,7 +29,7 @@ const REASONS = {
   'message-text': 'The text is the body of an issue or a commit message: the program stores it and runs none of it.',
   'only-prints': 'Every command only prints, wherever it runs, and the text has no variable, redirection or escape (onlyPrints).',
   'plain-numbers': 'The arithmetic holds digits and operators only. With the result written in its place the command is allowed on its own.',
-  'only-variables': 'The target is variables alone and nothing names a layer. The same write as a redirection to a variable is allowed on its own.',
+  'only-variables': 'One variable is copied or moved to one variable, and nothing names a layer. The same write as a redirection to one variable is allowed on its own; a path of two unknown parts is refused.',
 };
 
 const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-replay-')));

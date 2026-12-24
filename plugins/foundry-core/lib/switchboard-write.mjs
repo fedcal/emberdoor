@@ -300,7 +300,7 @@ function isProtected(target, state, cwd = state.cwd) {
   if (personalTarget(target, state, cwd === state.cwd ? state.pcwd : cwd)) return true;
   return spellings(target).some((t) => {
     // Built only from a substitution (`$OUT`, `$(…)`): nothing to read but the rest of the command.
-    if (pureSubst(t.replace(/\//g, ''))) return state.mentionsSwitchboard;
+    if (pureSubst(t.replace(/\/+$/, ''))) return state.mentionsSwitchboard;
     if (t.includes(SUBST) && state.mentionsSwitchboard) return true;
     if (isAbsolute(t)) return isSwitchboardPath(path.posix.normalize(t)) || realIsSwitchboard(t, state);
     if (cwd === null) {
@@ -351,6 +351,14 @@ export function gitParts(args, state) {
   return { cwd, sub, rest, operands: rest.filter((a) => !isOption(a) && a !== '--') };
 }
 
+const ONE_VARIABLE = /^\$(?:[A-Za-z_]\w*|\{[^{}]*\})$/;
+/**
+ * `cp "$A" "$B"`: one variable copied or moved to one variable, with no option. It is judged as
+ * `> "$B"` is. With an option, a second source or a slash the target is a directory, so the file
+ * written is a path of two unknown parts, and that may be a configuration file.
+ */
+const oneToOne = ({ name, args }) => (name === 'cp' || name === 'mv') && args.length === 2 && args.every((a) => ONE_VARIABLE.test(a));
+
 /** Every (target, cwd) pair a segment names as written. */
 export function writeTargets(seg, state) {
   const { name, args, operands, found } = seg;
@@ -364,7 +372,7 @@ export function writeTargets(seg, state) {
     // ./.foundry (re-review of e42bd85, R1 boundary), exactly as the -t form does.
     const dest = dirs.length ? dirs[dirs.length - 1] : operands[operands.length - 1];
     const sources = dirs.length ? operands.filter((o) => !dirs.includes(o)) : operands.slice(0, -1);
-    if (dest !== undefined) {
+    if (dest !== undefined && !oneToOne(seg)) {
       for (const src of sources) {
         const base = path.posix.basename(toPosix(src).replace(/\/+$/, ''));
         if (base && base !== '.' && base !== '..') add(`${toPosix(dest).replace(/\/+$/, '')}/${base}`);
@@ -589,8 +597,8 @@ export function removesContainer(seg, state) {
   return false;
 }
 
-/** The written words, each `[word, directory]` once. */
-const eachOnce = (targets) => [...new Map(targets.map((t) => [`${t[0]}\0${t[1]}`, t])).values()];
+/** The written words, each `[word, directory]` once. No directory and one called `undefined` are two. */
+export const eachOnce = (targets) => [...new Map(targets.map((t) => [JSON.stringify([t[0], typeof t[1], t[1]]), t])).values()];
 
 function readingWritesSwitchboard(text, cwd, reading, personal, outer = null) {
   const start = cwd ? toPosix(cwd) : '';
