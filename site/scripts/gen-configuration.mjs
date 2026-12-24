@@ -45,7 +45,7 @@ const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
   readBeforeWrite: 'boolean', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
-  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object',
+  tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', learning: 'object',
 };
 for (const k of KEYS) if (!TYPE[k]) throw new Error(`gen-configuration: add a type for new config key "${k}"`);
 
@@ -60,6 +60,7 @@ const READERS = {
   verifyOnStop: { files: ['hooks/stop-verify.mjs'], en: 'stop-verify hook', it: 'hook stop-verify' },
   memoryRetrieval: { files: ['hooks/prompt-context.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
   tokenBudgets: { files: ['hooks/session-end.mjs'], en: 'session-end hook (warn only)', it: 'hook session-end (solo avviso)' },
+  learning: { files: ['hooks/prompt-context.mjs', 'bin/foundry.mjs'], en: 'prompt-context hook; `foundry memory candidates`', it: 'hook prompt-context; `foundry memory candidates`' },
   scale: { files: ['hooks/connector-gate.mjs', 'bin/foundry.mjs'], en: 'connector-gate hook; `foundry doctor`, `foundry profile --scale`', it: 'hook connector-gate; `foundry doctor`, `foundry profile --scale`' },
   lateral: { files: ['hooks/strike-check.mjs', 'hooks/lateral-inject.mjs'], en: 'lateral-inject and strike-check hooks', it: 'hook lateral-inject e strike-check' },
   lateralStrike: { files: ['hooks/strike-check.mjs'], en: 'strike-check hook', it: 'hook strike-check' },
@@ -87,6 +88,7 @@ const ALLOWED = {
   verifyOnStop: () => expectedOf('verifyOnStop'),
   memoryRetrieval: () => `${expectedOf('memoryRetrieval')}; sub-keys \`maxFacts\` (${memExpected('maxFacts')}), \`minScore\` (${memExpected('minScore')}), \`promptMinScore\` (${memExpected('promptMinScore')})`,
   tokenBudgets: () => '`{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }`',
+  learning: () => expectedOf('learning'),
   scale: () => expectedOf('scale'),
   lateral: () => expectedOf('lateral'),
   lateralStrike: () => expectedOf('lateralStrike'),

@@ -231,7 +231,7 @@ Exit codes: `0` all declared models match their class, `1` findings, `2` could n
 
 ## `foundry memory candidates`
 
-Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory; the `memory-curator` agent judges them. `0 candidates pending.` when there are none. See the captured output below.
+Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory; the `memory-curator` agent judges them, and a standing instruction you give in three different sessions [becomes a fact by itself](/foundry/en/concepts/memory/#a-correction-you-repeat). Each line says how many sessions it has reached. `0 candidates pending.` when there are none. See the captured output below.
 
 ## `foundry usage ingest`
 

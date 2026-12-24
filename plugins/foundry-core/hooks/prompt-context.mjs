@@ -4,8 +4,9 @@
  * user just asked, and flags a runbook when the prompt matches its trigger.
  * Budget: 30s timeout, so this stays keyword-based and offline.
  */
-import { readHookInput, projectRoot, searchFacts, listRunbooks, config, addContext, noOpinion, foundryInitialised } from '../lib/foundry.mjs';
+import { readHookInput, projectRoot, searchFacts, listRunbooks, config, emit, noOpinion, foundryInitialised } from '../lib/foundry.mjs';
 import { extractCorrections, recordCorrections } from '../lib/corrections.mjs';
+import { notYetRules, promoteRepeated } from '../lib/learning.mjs';
 
 const input = await readHookInput();
 // UserPromptSubmit delivers the text as `prompt`; `user_prompt` was never populated,
@@ -14,12 +15,20 @@ const prompt = String(input.prompt ?? input.user_prompt ?? '');
 if (prompt.length < 12) noOpinion();
 
 const root = projectRoot(input.cwd);
-// Correction candidates: store only the matched sentence in gitignored scratch, never a fact.
-// Only `memory-curator` may promote one (M09). Failure here must never block the prompt.
-if (foundryInitialised(root)) {
-  try { recordCorrections(root, extractCorrections(prompt)); } catch { /* best effort */ }
-}
 const cfg = config(root);
+// Correction candidates: store only the matched sentence in gitignored scratch, never a fact.
+// `memory-curator` promotes one (M09), and lib/learning.mjs promotes a standing instruction given in
+// `learning.correctionSessions` distinct sessions (D72). Failure here must never block the prompt.
+let rules = [];
+if (foundryInitialised(root)) {
+  try {
+    const said = notYetRules(root, extractCorrections(prompt));
+    if (said.length) {
+      recordCorrections(root, said, new Date(), input.session_id);
+      rules = promoteRepeated(root, cfg.learning.correctionSessions);
+    }
+  } catch { /* best effort */ }
+}
 // The hook's own threshold, `memoryRetrieval.promptMinScore` (default 3), not `minScore` (default
 // 1), which belongs to the memory_search tool and is already on disk in most projects (#163).
 const facts = searchFacts(root, prompt, { limit: Math.min(5, cfg.memoryRetrieval.maxFacts), minScore: cfg.memoryRetrieval.promptMinScore });
@@ -31,7 +40,7 @@ const books = listRunbooks(root).filter((b) => {
   return trigger.split(/[,;]/).some((t) => t.trim().length > 3 && words.includes(t.trim()));
 });
 
-if (!facts.length && !books.length) noOpinion();
+if (!facts.length && !books.length && !rules.length) noOpinion();
 
 const out = [];
 if (facts.length) {
@@ -43,4 +52,11 @@ if (books.length) {
   out.push('', '## Runbook applies');
   out.push(...books.map((b) => `- \`${b.slug}\` — ${b.title}. Follow it; do not improvise an alternative path.`));
 }
-addContext('UserPromptSubmit', out.join('\n'));
+if (rules.length) {
+  out.push('', '## A repeated correction is now a project rule');
+  out.push(...rules.map((r) => `- **${r.id}**: ${r.title} (said in ${r.sessions.length} sessions)`));
+  out.push('Foundry wrote it without a review. Tell the user, and that deleting the file in `.foundry/memory/facts/` undoes it.');
+}
+// Memory changed with nobody asked, so the person is told directly and not only through the model.
+const notice = rules.map((r) => `Foundry saved a rule you have given in ${r.sessions.length} sessions: "${r.title}" (${r.id}). Delete .foundry/memory/facts/${r.id}.md to undo.`).join('\n');
+emit({ ...(notice && { systemMessage: notice }), hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: out.join('\n').trim() } });

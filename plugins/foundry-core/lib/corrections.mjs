@@ -6,8 +6,10 @@
  * and by a `*` .gitignore written beside it, in case the project's lacks the entry). Each sentence
  * is capped and the file is capped. The userinfo of any URL (`scheme://user:pass@host`) is redacted
  * before a sentence is judged or stored; a sentence that still looks like it carries a credential
- * (lib/secrets.mjs shapes, or the broader heuristics below) is dropped. Nothing here
- * writes a fact: only the `memory-curator` agent turns a candidate into one, through `memory_write`.
+ * (lib/secrets.mjs shapes, or the broader heuristics below) is dropped. The ids of the sessions
+ * that said it are kept with it. Nothing here writes a fact: the `memory-curator` agent turns a
+ * candidate into one, through `memory_write`, and lib/learning.mjs does so for a standing instruction
+ * repeated in enough distinct sessions (D72).
  *
  * MATCHING RULES (English and Italian). A sentence counts only if it is a statement (not a question),
  * is 12..MAX_SENTENCE_CHARS long, sits outside code fences and `>` quotes, comes from a prompt of at
@@ -101,6 +103,13 @@ export function extractCorrections(prompt) {
 
 const storeFile = (root) => path.join(paths(root).scratch, 'corrections', 'candidates.jsonl');
 
+/** The same correction said again: case, spacing, apostrophes and the final stop do not count. */
+export function correctionKey(sentence) {
+  return String(sentence).normalize('NFC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!\s]+$/, '').toLowerCase();
+}
+
+const SESSION_ID = /^[\w-]{1,64}$/;
+
 export function listCandidates(root) {
   try {
     return fs.readFileSync(storeFile(root), 'utf8').split('\n').filter(Boolean).flatMap((l) => {
@@ -114,21 +123,42 @@ export function pendingCount(root) {
 }
 
 /**
- * Append new sentences (deduplicated, newest kept when over the cap). Returns the count stored.
- * The store is the sink, so it redacts and screens again rather than trusting its caller.
+ * Append new sentences (deduplicated, newest kept when over the cap) and add `session` to the ones
+ * already there. Returns the count of new ones. The store is the sink, so it redacts and screens
+ * again rather than trusting its caller. Without a usable session id the sentence is stored and
+ * counts for no session.
  */
-export function recordCorrections(root, sentences, now = new Date()) {
+export function recordCorrections(root, sentences, now = new Date(), session = null) {
   const existing = listCandidates(root);
-  const known = new Set(existing.map((c) => c.sentence));
-  const clean = [...new Set(sentences.map((s) => redactUrlCredentials(String(s)).slice(0, MAX_SENTENCE_CHARS)))]
-    .filter((s) => s && !looksSecret(s));
-  const fresh = clean.filter((s) => !known.has(s)).map((sentence) => ({ at: now.toISOString(), sentence }));
-  if (!fresh.length) return 0;
-  const all = [...existing, ...fresh].slice(-MAX_CANDIDATES);
+  const at = now.toISOString();
+  const seen = SESSION_ID.test(String(session ?? '')) ? [{ id: session, at }] : [];
+  const clean = new Map(sentences.map((s) => redactUrlCredentials(String(s)).slice(0, MAX_SENTENCE_CHARS))
+    .filter((s) => s && !looksSecret(s)).reverse().map((s) => [correctionKey(s), s]));
+  if (!clean.size) return 0;
+  const known = new Set(existing.map((c) => correctionKey(c.sentence)));
+  const updated = existing.map((c) => {
+    const sessions = Array.isArray(c.sessions) ? c.sessions : [];
+    const again = clean.has(correctionKey(c.sentence)) && seen.length && !sessions.some((s) => s.id === session);
+    return again ? { ...c, sessions: [...sessions, ...seen] } : c;
+  });
+  const fresh = [...clean].filter(([key]) => !known.has(key)).reverse().map(([, sentence]) => ({ at, sentence, sessions: seen }));
+  if (!fresh.length && updated.every((c, i) => c === existing[i])) return 0;
+  saveCandidates(root, [...updated, ...fresh].slice(-MAX_CANDIDATES));
+  return fresh.length;
+}
+
+/** Drop the candidates whose correctionKey is listed: a rule now says the same. */
+export function removeCandidates(root, keys) {
+  const gone = new Set(keys);
+  const existing = listCandidates(root);
+  const left = existing.filter((c) => !gone.has(correctionKey(c.sentence)));
+  if (left.length !== existing.length) saveCandidates(root, left);
+}
+
+function saveCandidates(root, all) {
   const file = storeFile(root);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const ignore = path.join(paths(root).scratch, '.gitignore');
   if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, '*\n');
-  fs.writeFileSync(file, all.map((c) => JSON.stringify(c)).join('\n') + '\n');
-  return fresh.length;
+  fs.writeFileSync(file, all.map((c) => `${JSON.stringify(c)}\n`).join(''));
 }

@@ -206,6 +206,9 @@ function configDefaults() {
     verifyOnStop: true,
     memoryRetrieval: { maxFacts: 8, minScore: 1, promptMinScore: PROMPT_CONTEXT_MIN_SCORE },
     tokenBudgets: {},
+    // M102 (D72): in how many distinct sessions the same correction must be given before it is
+    // written as a fact with no review (lib/learning.mjs). 0 = never, the curator decides.
+    learning: { correctionSessions: 3 },
     // "Scan wide, strike narrow" (ROADMAP §4.1): the protocol is opt-in (decision D3) and its
     // trace check ships switched off. Neither may change without the M13 eval.
     lateral: { enabled: false },
@@ -244,6 +247,12 @@ const CONFIG_RULES = {
   verifyOnStop: bool,
   memoryRetrieval: { check: isPlainObject, expected: 'an object' },
   tokenBudgets: { check: isPlainObject, expected: 'an object' },
+  learning: {
+    // 1 is refused: a correction given once is not repeated, and it would reach memory unreviewed.
+    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'correctionSessions')
+      && Number.isInteger(v.correctionSessions) && (v.correctionSessions === 0 || v.correctionSessions >= 2),
+    expected: 'an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off)',
+  },
   // M16: the scale axis. Only the id's shape is checked here; whether it names a scale in
   // profiles/scales.json is doctor's job, and an unknown id fails closed to the strictest scale
   // (lib/scales.mjs). There is no default: an unset scale is reported, never invented.

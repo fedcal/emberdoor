@@ -182,6 +182,11 @@ describe('no automatic memory', () => {
       assert.doesNotMatch(src, /\bp\.facts\b|paths\([^)]*\)\.facts/, `${rel} must not touch the facts directory`);
     }
   });
+  test('lib/learning.mjs is the only file outside the kernel and the MCP server that writes a fact (D72)', () => {
+    const writers = ['lib', 'hooks', 'mcp', 'bin'].flatMap((d) => fs.readdirSync(path.join(PLUGIN, d), { recursive: true })
+      .map((f) => `${d}/${String(f).split(path.sep).join('/')}`)).filter((f) => f.endsWith('.mjs') && /\bwriteFact\(/.test(read(f)));
+    assert.deepEqual(writers.sort(), ['lib/foundry.mjs', 'lib/learning.mjs', 'mcp/server.mjs']);
+  });
   test('every hook mention of memory_write routes through memory-curator', () => {
     for (const f of fs.readdirSync(path.join(PLUGIN, 'hooks')).filter((x) => x.endsWith('.mjs'))) {
       const lines = read(`hooks/${f}`).split('\n');

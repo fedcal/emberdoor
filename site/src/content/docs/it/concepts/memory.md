@@ -146,6 +146,28 @@ Due limiti di questo progetto, detti insieme a esso:
   attivi, e nemmeno il controllo dei duplicati di `foundry doctor` li intercetta, perché anch'esso
   confronta i titoli. È a questo che serve l'agente `memory-curator`.
 
+## Una correzione che ripeti
+
+Quando correggi Claude ("non usare i mock per i test del database"), Foundry conserva quella sola frase
+come candidata, in una cartella che git ignora, e l'agente `memory-curator` decide che cosa diventa un fatto.
+
+C'è un'eccezione. Se dai la **stessa istruzione permanente in tre sessioni diverse**, Foundry la scrive da
+solo come fatto e te lo dice nella sessione in cui succede. Il fatto nomina le tre sessioni e dichiara che
+nessuno lo ha revisionato.
+
+- **Stessa** vuol dire le stesse parole. Maiuscole, spazi e punto finale non contano.
+- **Permanente** vuol dire che ha senso anche domani: "non usare", "smetti di", "da ora in poi", "la
+  prossima volta". "Hai sbagliato" e "non fare così" restano al curatore.
+- Una frase con un indirizzo e-mail, o che conteneva una credenziale, non diventa mai un fatto da sola,
+  perché i file dei fatti sono fatti per essere committati.
+- **Per annullarla**, cancella il file o imposta `expires`. Le stesse parole non la scriveranno di nuovo.
+
+`foundry memory candidates` mostra quante sessioni ha raggiunto ognuna. Il numero di sessioni è
+[`learning.correctionSessions`](/foundry/it/reference/configuration/#learning); con `0` la funzione è spenta.
+
+Il limite da conoscere: anche un'istruzione sbagliata ripetuta tre volte diventa una regola, e le sessioni
+successive la seguono finché non la togli.
+
 ## Scadenza, non cancellazione
 
 Un fatto la cui data `expires` è precedente a oggi smette di essere attivo: esce dall'indice, esce

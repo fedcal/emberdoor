@@ -42,8 +42,10 @@ When the user corrects you ("no, that's wrong", "don't use mocks", "da ora in po
 `prompt-context` hook stores **only that sentence** (max 240 characters, 3 per prompt, 50 pending) in
 `.foundry/scratch/corrections/candidates.jsonl`, which is gitignored. `session-start` and `precompact`
 report "N candidates pending". List them with `foundry memory candidates`, then dispatch
-`memory-curator` to judge them. Nothing becomes a fact without the curator, and a candidate that the
-curator rejects is simply dropped. Questions, quoted lines, code fences, prompts over 4000 characters
+`memory-curator` to judge them; a candidate that the curator rejects is simply dropped. One case skips
+the curator: a standing instruction ("don't ...", "from now on ...") given in the same words in 3
+different sessions (`learning.correctionSessions`, 0 = never) is written as a fact tagged `repeated`, and
+the user is told at that moment. Deleting the file undoes it for good. Questions, quoted lines, code fences, prompts over 4000 characters
 and sentences that look like credentials are never captured; the user:password part of a URL is replaced by `[REDACTED]` first.
 
 | Rule | English | Italian |

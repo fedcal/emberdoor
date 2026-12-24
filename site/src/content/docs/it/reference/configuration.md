@@ -33,6 +33,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | hook session-end (solo avviso) |
+| `learning` | `object` | `{"correctionSessions":3}` | an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off) | hook prompt-context; `foundry memory candidates` |
 | `scale` | `string` | non impostata (si risolve in `solo`) | a scale id such as "solo", "sme" or "enterprise" | hook connector-gate; `foundry doctor`, `foundry profile --scale` |
 | `lateral` | `object` | `{"enabled":false}` | an object of the form { "enabled": true } or { "enabled": false } | hook lateral-inject e strike-check |
 | `lateralStrike` | `string` | `"off"` | one of "off", "warn", "block" | hook strike-check |
@@ -79,6 +80,18 @@ rifiutato perché nessun hook è verificato nel fermare una wave in corso.
 
 ```json
 { "tokenBudgets": { "audit-2026-12": { "tokens": 400000, "mode": "warn", "scope": "wave" } } }
+```
+
+### `learning`
+
+`correctionSessions` è il numero di sessioni diverse in cui devi dare la stessa istruzione permanente
+("non usare i mock per i test del database") prima che Foundry la scriva nella memoria del progetto senza
+una revisione. Il valore predefinito è `3`. Con `0` la funzione è spenta: ogni correzione aspetta l'agente
+`memory-curator`. `1` viene rifiutato. Che cosa conta come la stessa istruzione, e quali non diventano mai
+una regola da sole, è nella [pagina sulla memoria](/foundry/it/concepts/memory/#una-correzione-che-ripeti).
+
+```json
+{ "learning": { "correctionSessions": 0 } }
 ```
 
 ### `connectors`
@@ -231,6 +244,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `secretScan` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
 | `memoryRetrieval` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "memoryRetrieval" must be an object, got null — using the built-in default instead` |
+| `learning` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "learning" must be an object of the form { "correctionSessions": 3 } (a whole number of 2 or more, or 0 to switch it off), got null — using the built-in default instead` |
 | `scale` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "scale" must be a scale id such as "solo", "sme" or "enterprise", got null — using the built-in default instead` |
 | `lateral` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateral" must be an object of the form { "enabled": true } or { "enabled": false }, got null — using the built-in default instead` |
 | `lateralStrike` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "lateralStrike" must be one of "off", "warn", "block", got null — using the built-in default instead` |

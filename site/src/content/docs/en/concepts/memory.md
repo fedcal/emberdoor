@@ -144,6 +144,28 @@ Two limits of this design, stated with it:
   facts, and `foundry doctor`'s duplicate check will not catch them either, because it also
   compares titles. That is what the `memory-curator` agent is for.
 
+## A correction you repeat
+
+When you correct Claude ("don't use mocks for the database tests"), Foundry keeps that one sentence as a
+candidate, in a folder git ignores, and the `memory-curator` agent decides what becomes a fact.
+
+There is one exception. If you give the **same standing instruction in three different sessions**, Foundry
+writes it as a fact by itself, and tells you in the session where it happens. The fact names the three
+sessions and says that nobody has reviewed it.
+
+- **Same** means the same words. Capital letters, spacing and the final full stop do not matter.
+- **Standing** means it still makes sense tomorrow: "never", "don't", "from now on", "next time". "That's
+  wrong", "don't do that" and "actually, use pnpm" stay with the curator.
+- A sentence with an e-mail address, or one that held a credential, never becomes a fact on its own,
+  because fact files are meant to be committed.
+- **To undo it**, delete the file or set `expires`. The same words will not write it again.
+
+`foundry memory candidates` shows how many sessions each one has reached. The number of sessions is
+[`learning.correctionSessions`](/foundry/en/reference/configuration/#learning); `0` switches this off.
+
+The limit to know: a wrong instruction repeated three times becomes a rule too, and later sessions follow
+it until you remove it.
+
 ## Expiry, not deletion
 
 A fact whose `expires` date is earlier than today stops being active: it leaves the index, leaves

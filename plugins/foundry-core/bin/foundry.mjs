@@ -30,6 +30,7 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 // Node 22 is the oldest LTS line CI runs (site: start/installation).
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
+import { isStandingInstruction } from '../lib/learning.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
@@ -429,8 +430,16 @@ function memory([sub = 'index', ...args]) {
   if (sub === 'candidates') {
     const list = listCandidates(ROOT);
     if (!list.length) return console.log('0 candidates pending.');
-    console.log(`${list.length} candidates pending (review with the memory-curator agent; never auto-written):`);
-    list.forEach((c, i) => console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}`));
+    const need = config(ROOT).learning.correctionSessions;
+    console.log(`${list.length} candidates pending (review with the memory-curator agent):`);
+    list.forEach((c, i) => {
+      const n = (c.sessions || []).length;
+      const count = !need ? '' : isStandingInstruction(c.sentence) ? `  [said in ${n} of ${need} sessions]` : '  [reviewed only: it means nothing out of its session]';
+      console.log(`  ${i + 1}. ${c.at.slice(0, 10)}  ${c.sentence}${count}`);
+    });
+    console.log(need
+      ? `\nA standing instruction given in ${need} different sessions becomes a rule without a review (learning.correctionSessions; 0 switches this off).`
+      : '\nNothing becomes a rule without a review (learning.correctionSessions is 0).');
     return;
   }
   console.error('Usage: foundry memory [index|search <query>|prune|candidates]');
