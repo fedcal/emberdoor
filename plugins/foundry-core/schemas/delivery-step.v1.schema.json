@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fedcal.github.io/foundry/schemas/delivery-step.v1.schema.json",
+  "title": "DeliveryStep",
+  "description": "One step of a task or of a release: one file of the record that foundry-delivery keeps on a branch of the user's repository. A step STATES what was read from the platforms when it was written. It is not evidence by itself: anyone who can write to the branch can add a well-formed one. INCUBATING: docs/adr/0009 is still proposed, so this contract may change until the first release that ships the delivery cycle; after that a change is a v2. The state names and the allowed pairs are in one place, plugins/foundry-delivery/lib/states.mjs, and are not repeated here. Written by the engine, never by an agent. It holds no name, address, title, comment or message.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "tenant", "subject", "seq", "previous", "from", "to", "at", "cause", "actor", "evidence"],
+  "properties": {
+    "schema": { "const": "delivery-step.v1" },
+    "tenant": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["task", "release"] },
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$", "description": "The key the platform uses, such as ORD-142" }
+      }
+    },
+    "seq": { "type": "integer", "minimum": 1 },
+    "previous": { "type": ["string", "null"], "pattern": "^sha256:[a-f0-9]{64}$", "description": "The hash of the file of the step before; null for the first" },
+    "from": { "type": ["string", "null"], "pattern": "^[a-z][a-z_]{1,30}$", "description": "null for the first step" },
+    "to": { "type": "string", "pattern": "^[a-z][a-z_]{1,30}$" },
+    "assignment": { "type": "integer", "minimum": 0, "description": "Raised each time the assignee is found changed; tasks only" },
+    "at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", "description": "When the platform says the fact happened, not when the step was written" },
+    "cause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}$" },
+        "ref": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$" }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["engine"] },
+        "run": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$" },
+        "tenantFileCommit": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 1000,
+      "description": "The facts the step was computed from. The first step of a release also names every item it contains",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ref"],
+        "properties": {
+          "kind": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}$" },
+          "ref": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$" },
+          "status": { "type": "string", "pattern": "^[a-z][a-z-]{1,30}$" },
+          "commit": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" },
+          "tree": { "type": "string", "pattern": "^[a-f0-9]{40,64}$" },
+          "environment": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+          "enforcement": { "enum": ["enforced", "stated", "manual"] },
+          "account": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "accountId"],
+            "properties": {
+              "provider": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+              "accountId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]{0,127}$" }
+            }
+          },
+          "digests": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["component", "digest"],
+              "properties": {
+                "component": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+                "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

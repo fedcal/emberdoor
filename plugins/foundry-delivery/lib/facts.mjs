@@ -1,0 +1,132 @@
+/**
+ * The neutral facts an adapter hands over, read strictly. Node standard library only.
+ *
+ * Every fact has `at`, the time the platform says it happened (UTC, to the second), and `ref`, where
+ * the platform holds it. An adapter hands over the whole history the platform keeps, not only the
+ * present: the states are replayed from it (lib/advance.mjs), so a run that was lost, late or killed
+ * is made up for by the next one.
+ *
+ *   problemIn(kind, facts) -> null | a dotted path   the first thing that has not the agreed shape
+ *   viewAt(facts, time)    -> the same facts, without what happened after `time`
+ *   timesIn(facts)         -> every time in them, in order
+ *
+ * task = { id, project, items[], branches[], changes[], candidates[], tests[], deployments[], observations[] }
+ *   items        { state, assignee: account|null }         state is one of ITEM_STATES, or `unmapped`
+ *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
+ *                `bases`: the source tree the merge would give, each time it changed
+ *   candidates   { commit, tree, digests }
+ *   tests        { kind, status, ran, commit, tree?, environment?, digests? }   ran: tests that really ran
+ *   deployments  { environment, status, digests, rollback? }
+ *   observations { environment, digests }                  what runs there, as the project's `observe` said
+ * release = { id, commit, tree, digests, previous: digests|null, items: [key], at, ref,
+ *             deployments[], observations[], tests[], decisions[], displaced[], successors[] }
+ *   decisions    { kind, environment, enforcement, by: account|null }
+ */
+import { ITEM_STATES } from './tenant.mjs';
+import { isItemKey, isReleaseId } from './ids.mjs';
+
+const re = (r) => (v) => typeof v === 'string' && r.test(v);
+const oneOf = (...list) => (v) => list.includes(v);
+const maybe = (check) => (v, at) => (v === null || v === undefined ? null : run(check, v, at));
+const COMMIT = re(/^[a-f0-9]{40,64}$/);
+const TIME = (v) => re(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)(v) && !Number.isNaN(Date.parse(v));
+const REF = re(/^[a-z][a-z-]{1,30}\/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/);
+const NAME = re(/^[a-z0-9][a-z0-9-]{0,62}$/);
+const MAX_LIST = 900;
+
+/** Run one check: a predicate gives a boolean, a shape gives null or the path of the problem. */
+function run(check, value, at) {
+  const r = check(value, at);
+  if (r === true || r === null) return null;
+  return r === false ? at : r;
+}
+const shape = (fields) => (v, at) => {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return at;
+  for (const [k, check] of Object.entries(fields)) {
+    const bad = run(check, v[k], `${at}.${k}`);
+    if (bad) return bad;
+  }
+  return Object.keys(v).some((k) => !Object.hasOwn(fields, k)) ? `${at} (a key nobody defined)` : null;
+};
+const listOf = (check) => (v, at) => {
+  if (!Array.isArray(v) || v.length > MAX_LIST) return at;
+  for (let i = 0; i < v.length; i += 1) {
+    const bad = run(check, v[i], `${at}.${i}`);
+    if (bad) return bad;
+  }
+  return null;
+};
+
+const account = shape({ provider: NAME, accountId: re(/^[A-Za-z0-9][A-Za-z0-9:_-]{0,127}$/) });
+const digests = listOf(shape({ component: NAME, digest: re(/^sha256:[a-f0-9]{64}$/) }));
+const fact = (fields) => shape({ at: TIME, ref: REF, ...fields });
+const test = fact({
+  kind: oneOf('unit', 'integration', 'end-to-end', 'functional', 'smoke'), status: oneOf('pass', 'fail', 'could-not-measure'),
+  ran: (v) => Number.isSafeInteger(v) && v >= 0, commit: maybe(COMMIT), tree: maybe(COMMIT), environment: maybe(NAME), digests: maybe(digests),
+});
+const deployment = fact({ environment: NAME, status: oneOf('started', 'succeeded', 'failed'), digests, rollback: maybe((v) => typeof v === 'boolean') });
+const observation = fact({ environment: NAME, digests });
+
+const SHAPES = {
+  task: shape({
+    id: isItemKey, project: maybe(re(/^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/)),
+    items: listOf(fact({ state: oneOf(...ITEM_STATES, 'unmapped'), assignee: maybe(account) })),
+    branches: listOf(fact({})),
+    changes: listOf(fact({
+      heads: listOf(shape({ commit: COMMIT, at: TIME })), bases: listOf(shape({ tree: COMMIT, at: TIME })),
+      merged: maybe(shape({ commit: COMMIT, at: TIME })), closed: maybe(shape({ at: TIME })),
+    })),
+    candidates: listOf(fact({ commit: COMMIT, tree: COMMIT, digests })),
+    tests: listOf(test), deployments: listOf(deployment), observations: listOf(observation),
+  }),
+  release: fact({
+    id: isReleaseId, commit: COMMIT, tree: COMMIT, digests, previous: maybe(digests), items: listOf(isItemKey),
+    tests: listOf(test), deployments: listOf(deployment), observations: listOf(observation),
+    decisions: listOf(fact({
+      kind: oneOf('accepted', 'approved', 'rejected', 'requested', 'expired', 'resumed', 'superseded'), environment: maybe(NAME),
+      enforcement: oneOf('enforced', 'stated', 'manual'), by: maybe(account),
+    })),
+    displaced: listOf(fact({})), successors: listOf(fact({})),
+  }),
+};
+
+export const problemIn = (kind, facts) => run(SHAPES[kind], facts, kind);
+
+/** Times are compared as text: the shape above allows one form only, in UTC. */
+export function viewAt(value, time) {
+  if (Array.isArray(value)) return value.filter((v) => !(v && typeof v === 'object' && v.at > time)).map((v) => viewAt(v, time));
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => {
+      const later = v && typeof v === 'object' && !Array.isArray(v) && v.at > time;
+      return [k, later ? null : viewAt(v, time)];
+    }));
+  }
+  return value;
+}
+
+export function timesIn(value) {
+  const found = new Set();
+  const walk = (v) => {
+    if (!v || typeof v !== 'object') return;
+    if (!Array.isArray(v) && typeof v.at === 'string') found.add(v.at);
+    for (const x of Object.values(v)) walk(x);
+  };
+  walk(value);
+  return [...found].sort();
+}
+
+const byNumber = new Intl.Collator('en', { numeric: true });
+/** Later by its own time; at the same second, by its reference (run/9 before run/10), or by its place. */
+const later = (x, best) => x.at > best.at || (x.at === best.at && (!x.ref || !best.ref || byNumber.compare(x.ref, best.ref) >= 0));
+
+/** The last and the first fact of a list, whatever order the platform answered in. */
+export const lastOf = (list, keep = () => true) => list.reduce((best, x) => (keep(x) && (!best || later(x, best)) ? x : best), null);
+export const firstOf = (list) => list.reduce((best, x) => (!best || !later(x, best) ? x : best), null);
+
+const byComponent = (list) => [...list].map((d) => `${d.component}=${d.digest}`).sort().join(' ');
+/** The same digests for the same components. Nothing is never equal to nothing. */
+export const sameDigests = (a, b) => Boolean(a?.length && b?.length) && byComponent(a) === byComponent(b);
+
+/** A result counts as passed only when at least one test ran. */
+export const passed = (t) => t?.status === 'pass' && t.ran > 0;
+export const failed = (t) => t?.status === 'fail';

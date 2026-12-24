@@ -17,7 +17,6 @@ export async function readOnline(tenant, ctx) {
   const same = (status, reason) => ({
     private: null, reads: [], environments: Object.fromEntries(targets.map((e) => [e.id, { status, reason, approval: null }])),
   });
-  if (!tenant.forge) return same('could-not-measure', 'the tenant file names no forge');
   const opened = openAdapter('forge', tenant, ctx);
   if (!opened.adapter) return same(opened.status, opened.reason);
 

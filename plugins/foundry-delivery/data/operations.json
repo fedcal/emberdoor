@@ -16,6 +16,46 @@
       "timeoutMs": 10000,
       "writes": null,
       "what": "protection rules of one environment"
+    },
+    {
+      "id": "task.read",
+      "tier": "read",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": null,
+      "what": "the item, its branches, changes, builds, tests and deployments"
+    },
+    {
+      "id": "release.read",
+      "tier": "read",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": null,
+      "what": "the commit, digests, tests, deployments and approvals of one release"
+    },
+    {
+      "id": "check.read",
+      "tier": "read",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": null,
+      "what": "the check that Foundry wrote on a commit"
+    },
+    {
+      "id": "check.write",
+      "tier": "outward",
+      "performedBy": "engine",
+      "timeoutMs": 10000,
+      "writes": "check",
+      "what": "the check on a commit: the state of the task and what it waits for"
+    },
+    {
+      "id": "record.push",
+      "tier": "outward",
+      "performedBy": "engine",
+      "timeoutMs": 120000,
+      "writes": "record",
+      "what": "new steps on the branch of the record, with git and without force"
     }
   ]
 }

@@ -1,0 +1,59 @@
+/**
+ * `foundry delivery verify-ledger [--fetch]` (REQ-DELIV-017): is the record as it was written?
+ *
+ * Exit: 0 nothing wrong; 1 a problem, each with its place; 2 there is no record here to look at, or
+ * only a part of its history. The report says what a pass proves and what it does not.
+ */
+import { createGit } from './git.mjs';
+import { RECORD_BRANCH, openRecord } from './record-git.mjs';
+import { readLedger } from './ledger.mjs';
+import { readTenant } from './tenant.mjs';
+import { clean, utcSeconds } from './text.mjs';
+
+export const PROVES = Object.freeze([
+  'Every step has the agreed form, is in order, and makes a move that the table allows.',
+  'No step was changed or removed after it was written, on the history this clone has.',
+  'The branch was not rewritten or removed since this clone last read it.',
+]);
+export const DOES_NOT_PROVE = Object.freeze([
+  'That a step is true: one can be added by whoever may write to the branch, and it passes here.',
+  'That the branch was not rewritten before this clone first read it.',
+  'Receipts, rehearsals and the end of a halt are held by the record only; for the rest, ask the platform that each step names.',
+]);
+
+/** The record as this clone has it, after a fetch when asked. */
+export function openLedger(ctx, { fetch = false, remote } = {}) {
+  const own = readTenant(ctx.root, ctx.kernel);
+  if (!own.tenant) return { problem: { exitCode: 2, reason: `there is no valid tenant file: ${own.problems[0].message}` } };
+  const record = openRecord({ git: createGit({ root: ctx.root, env: ctx.env, spawn: ctx.spawn }), remote });
+  let rewritten = false;
+  if (fetch) {
+    const f = record.refresh(utcSeconds(ctx.now?.()));
+    if (f.status !== 'ok') return { problem: { exitCode: 2, reason: f.reason } };
+    rewritten = f.rewritten;
+  }
+  const { tip, fetchedAt } = record.lastSeen();
+  if (!fetchedAt && !tip) return { problem: { exitCode: 2, reason: 'this clone never read the record: add --fetch' } };
+  const ledger = readLedger(record.files(tip), { tenant: own.tenant.tenant, kernel: ctx.kernel });
+  return { tenant: own.tenant, record, tip, fetchedAt, rewritten, ledger };
+}
+
+const REWRITTEN = { path: RECORD_BRANCH, message: 'the branch was rewritten or removed since this clone last read it' };
+
+export function verifyLedger(ctx, options = {}) {
+  const base = {
+    command: 'verify-ledger', format: 1, tenant: null, record: { branch: RECORD_BRANCH, tip: null, fetchedAt: null },
+    steps: 0, problems: [], proves: [], doesNotProve: [...DOES_NOT_PROVE],
+  };
+  const o = openLedger(ctx, options);
+  if (o.problem) return { ...base, ...o.problem, verdict: 'could-not-measure' };
+  const history = o.tip ? o.record.history(o.tip) : { complete: true, problems: [] };
+  const problems = [...(o.rewritten ? [REWRITTEN] : []), ...o.ledger.problems, ...history.problems]
+    .map((p) => ({ path: clean(p.path), message: p.message }));
+  const { task, release } = o.ledger.subjects;
+  const steps = [...task.values(), ...release.values()].reduce((n, s) => n + s.length, 0);
+  const report = { ...base, tenant: o.tenant.tenant, record: { branch: RECORD_BRANCH, tip: o.tip, fetchedAt: o.fetchedAt }, steps, problems };
+  if (problems.length) return { ...report, verdict: 'findings', exitCode: 1, reason: null };
+  if (!history.complete) return { ...report, verdict: 'could-not-measure', exitCode: 2, reason: 'this clone holds only a part of the history: fetch the branch in full' };
+  return { ...report, verdict: 'intact', exitCode: 0, reason: null, proves: [...PROVES] };
+}

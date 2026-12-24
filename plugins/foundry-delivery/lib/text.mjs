@@ -24,3 +24,6 @@ export function cleanDeep(value, max = 2000) {
   }
   return value;
 }
+
+/** A moment as UTC text to the second, the one form of time the record knows. */
+export const utcSeconds = (ms = Date.now()) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');

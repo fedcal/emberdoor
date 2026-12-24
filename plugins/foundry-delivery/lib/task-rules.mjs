@@ -1,0 +1,121 @@
+/**
+ * The next state of a task, from the facts visible at one moment (docs/adr/0009, section 4).
+ * Pure functions. Node standard library only.
+ *
+ *   nextTask(state, view, ctx) -> null | { to, cause: [kind, fact], uses: [[kind, fact], ...] }
+ *
+ * ctx = { required: [kind], development: environment id | null, before, reworkSince, releases, receipt }
+ *   required      the kinds of test a candidate needs, from the tenant file
+ *   before        the state a blocked task was in
+ *   reworkSince   when a rejected release sent the task back; a change merged before it does not count
+ *   releases      the steps of the releases that contain the task, as facts { id, to, at, ref }
+ *   receipt       (candidate) => { status, ref?, at? }: lib/seams.mjs
+ */
+import { BEFORE_MERGE } from './states.mjs';
+import { failed, firstOf, lastOf, passed, sameDigests } from './facts.mjs';
+
+const READY = ['ready', 'in-progress', 'done', 'accepted'];
+const step = (to, cause, ...uses) => ({ to, cause, uses: [cause, ...uses].filter(([, f]) => f) });
+
+/** What the last commit of the task's change has behind it. */
+function current(v, c) {
+  const change = lastOf(v.changes, (x) => !(x.merged && c.reworkSince && x.merged.at <= c.reworkSince) && !(x.closed && !x.merged));
+  const head = change && lastOf(change.heads);
+  const base = change && lastOf(change.bases);
+  const built = head && lastOf(v.candidates, (x) => x.commit === head.commit);
+  // A candidate counts for the source tree the merge would give now, not only for its commit.
+  const candidate = built && (!base || base.tree === built.tree || change.merged) ? built : null;
+  return { change, head, base, candidate };
+}
+
+const resultOf = (v, kind, match) => lastOf(v.tests, (t) => t.kind === kind && match(t));
+
+/** The last thing that failed for the last commit, or null: a red result, or a failed deployment. */
+function failureOf(v, c, { head, candidate }) {
+  if (!head) return null;
+  const kinds = [...new Set(v.tests.map((t) => t.kind))];
+  const red = kinds.map((k) => resultOf(v, k, (t) => t.commit === head.commit && (k !== 'functional' || t.environment === c.development))).find(failed);
+  if (red) return ['test', red];
+  const deployed = candidate && lastOf(v.deployments, (d) => d.environment === c.development && sameDigests(d.digests, candidate.digests));
+  return deployed?.status === 'failed' ? ['deployment', deployed] : null;
+}
+
+/** in_verification: the candidate, every required kind of test, and the receipt. */
+function verified(v, c, now) {
+  const { candidate } = now;
+  if (!candidate) return null;
+  const results = c.required.map((k) => resultOf(v, k, (t) => t.commit === candidate.commit && (!t.tree || t.tree === candidate.tree)));
+  if (!results.length || !results.every(passed)) return null;
+  const receipt = c.receipt(candidate);
+  if (receipt.status !== 'pass') return null;
+  return step('dev_queued', ['candidate', candidate], ...results.map((t) => ['test', t]), ['receipt', receipt.ref ? { ...receipt, at: receipt.at ?? candidate.at } : null]);
+}
+
+const running = (v, c, candidate) => {
+  const seen = lastOf(v.observations, (o) => o.environment === c.development);
+  return seen && sameDigests(seen.digests, candidate.digests) ? seen : null;
+};
+
+const laterOf = (a, b) => (b && b.at > a.at ? b.at : a.at);
+const commitFact = (head, base) => ['commit', { ...head, at: laterOf(head, base), ref: `commit/${head.commit}` }];
+
+/**
+ * After the candidate went to development: a failure, or a new commit or source tree that leaves the
+ * candidate behind, sends the task back. `forward` runs only while the candidate still counts.
+ */
+function whileCurrent(v, c, now, forward) {
+  const failure = failureOf(v, c, now);
+  if (failure) return step('in_development', failure);
+  if (now.candidate) return forward(now.candidate);
+  return now.head ? step('in_development', commitFact(now.head, now.base)) : null;
+}
+
+const RULES = {
+  planned: (v) => {
+    const item = lastOf(v.items);
+    return item?.assignee && READY.includes(item.state) ? step('assigned', ['item', item]) : null;
+  },
+  assigned: (v) => {
+    const branch = lastOf(v.branches);
+    return branch ? step('in_development', ['branch', branch]) : null;
+  },
+  in_development: (v, c, now) => (now.head && !failureOf(v, c, now) ? step('in_verification', ['change', now.change], commitFact(now.head)) : null),
+  in_verification: (v, c, now) => {
+    const failure = failureOf(v, c, now);
+    return failure ? step('in_development', failure) : verified(v, c, now);
+  },
+  dev_queued: (v, c, now) => whileCurrent(v, c, now, (candidate) => {
+    const seen = running(v, c, candidate);
+    return seen ? step('in_functional_test', ['observation', seen]) : null;
+  }),
+  in_functional_test: (v, c, now) => whileCurrent(v, c, now, (candidate) => {
+    const t = resultOf(v, 'functional', (x) => x.environment === c.development && sameDigests(x.digests, candidate.digests));
+    return passed(t) ? step('mergeable', ['test', t], ['candidate', candidate]) : null;
+  }),
+  mergeable: (v, c, now) => {
+    const { change, head, base } = now;
+    if (change?.merged) return step('merged', ['change', { ...change, at: change.merged.at, commit: change.merged.commit }]);
+    return now.candidate || !head ? null : step('in_verification', commitFact(head, base));
+  },
+  merged: (v, c) => {
+    const r = lastOf(c.releases);
+    return r && !['superseded', 'approval_expired', 'rolled_back', 'rejected'].includes(r.to) ? step('in_release', ['release', r]) : null;
+  },
+  in_release: (v, c) => {
+    const r = lastOf(c.releases);
+    if (r?.to === 'live') return step('delivered', ['release', r]);
+    if (r?.to === 'rejected') return step('in_development', ['release', r]);
+    return ['superseded', 'approval_expired', 'rolled_back'].includes(r?.to) ? step('merged', ['release', r]) : null;
+  },
+};
+
+export function nextTask(state, view, ctx) {
+  const item = lastOf(view.items);
+  if (state === null) return item ? step('planned', ['item', firstOf(view.items)]) : null;
+  if (item && (BEFORE_MERGE.includes(state) || state === 'blocked')) {
+    if (item.state === 'cancelled') return step('cancelled', ['item', item]);
+    if (item.state === 'blocked') return state === 'blocked' ? null : step('blocked', ['item', item]);
+    if (state === 'blocked') return step(ctx.before, ['item', item]);
+  }
+  return RULES[state]?.(view, ctx, current(view, ctx)) ?? null;
+}
