@@ -17,8 +17,13 @@ milestones or waves (`plan.v1`, the roadmap tools).
    pass on it (see `shape-change`). Name any decision the design contradicts and stop on it.
 2. **Search before building.** For each new helper or module, search the code and the dependencies
    already installed. Record query, what was found, and `reuse`, `extend` or `build`.
-3. **Split into tasks** that each end in something testable. Give each one its files (create,
-   modify, test) and the interfaces it consumes and produces, with signatures.
+3. **Split by outcome**, not by layer: one behaviour, one test file per task. Give each one its
+   files (create, modify, test), the interfaces it consumes and produces with signatures, and a
+   dependency only where it needs another task's result or edits the same file. Files that many
+   outcomes touch (registries, changelog, counts) go to one join task that depends on all the
+   others: a fresh agent makes the parts meet there and runs the closing checks, once, on the
+   joined result. Do not split what would edit one file side by side, what cannot be tested
+   alone, what must land whole or what one agent finishes in one assignment.
 4. **Write the steps**: the failing test, the run that shows it fail, the implementation, the run
    that shows it pass, the commit. Where a step runs something, give the command as typed and say
    what on screen tells success from failure, so the reader need not guess.
@@ -30,7 +35,11 @@ milestones or waves (`plan.v1`, the roadmap tools).
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/scripts/record-check.mjs" <plan.json>
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/size-check.mjs" <plan.json>
    ```
+
+   The second is advice on task size and shared files: split, reorder, or keep the plan and say
+   why. Exit 2 means it could not tell, not that the plan passed.
 
 ## Check the plan yourself before showing it
 

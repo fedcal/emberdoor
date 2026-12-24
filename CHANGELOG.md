@@ -9,6 +9,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- `foundry-workflow`: `size-check.mjs` says which tasks of a `plan.v2` have no single proof, are too large,
+  lack an order they need or would edit the same file as a task running beside them. `write-plan` runs
+  it; it is advice and blocks nothing. The limits are proposed, not measured, and it cannot see files a
+  task does not declare or shared things that are not files.
 - A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
   one list meant for both the site and the desktop app. `scripts/contributors.mjs` proposes additions from
   GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the

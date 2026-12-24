@@ -38,7 +38,7 @@ Con la scala `solo`, quella predefinita, una modifica piccola può saltare il pi
 
 Un design registra almeno due approcci, qualunque sia la sua dimensione. Quando esiste una sola strada, il secondo è non fare nulla oppure la soluzione più semplice, con il motivo per cui è stata scartata; lo schema `design.v1` rifiuta un record con un approccio solo.
 
-## Tre script
+## Quattro script
 
 `request-review` esegue `review-package.mjs`. Lo script scrive in un unico file un intervallo di commit, rifiuta un intervallo la cui base non è antenata della testa e indica la directory di questo giro di revisione, così nessun giro ne sovrascrive uno precedente.
 
@@ -60,6 +60,19 @@ Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a legger
 - Un design non segnato `draft` ha esattamente un approccio scelto e marca ogni comportamento osservato come `keep`, `change` o `drop`.
 - Un passo `run` o `verify` di un piano ha un comando e l'output atteso. Un'attività può avere uno `status` (`todo`, `doing`, `done`, `blocked`) e un `modelTier` (`light`, `standard`, `deep`), che è un ruolo e mai il nome di un modello.
 - Un record di debug è `fixed` solo con una causa radice e un controllo che falliva prima della correzione. Altrimenti è `mitigated` o `not-reproduced`.
+
+### Dimensione delle attività
+
+`write-plan` esegue anche `size-check.mjs` sul `plan.v2`. È un consiglio: non blocca nulla. Esce con 0 quando le regole reggono, con 1 con una riga per ogni rilievo e con 2 quando non è in grado di stabilirlo, che non vale mai come esito positivo. Due attività sono concorrenti quando nessuna catena di `dependsOn` le collega.
+
+- Ogni attività ha esattamente un file di test, e un passo `run` o `verify` lo nomina nel comando.
+- Ogni percorso è un file relativo scritto per intero: niente `*`, `?` o parentesi graffe, niente directory, niente percorsi assoluti, niente `..`. Le parentesi quadre valgono come caratteri.
+- Un'attività crea e modifica al massimo 5 file in al massimo 10 passi. I due limiti sono proposti, non misurati.
+- Ogni dipendenza esiste e non forma cicli, e ogni interfaccia consumata è prodotta, con la stessa firma, da un'attività della catena di dipendenze.
+- Due attività concorrenti non condividono alcun file. I percorsi sono confrontati senza distinguere maiuscole e minuscole.
+- Solo un'attività di unione, cioè una che dipende da tutte le altre, esegue un controllo di chiusura.
+
+Legge soltanto il piano, quindi non vede i file che un'attività tocca senza dichiararli, le risorse condivise che non sono file (una porta, un database, la macchina) né se un risultato è davvero uno solo.
 
 ### Che cosa copre un'approvazione
 

@@ -66,6 +66,9 @@ Leave the dispatches backgrounded (the default) and act on the completion notifi
 arrive. Set `run_in_background: false` only for a single blocking scout whose result the rest of
 the wave depends on. Never state or predict what a still-running agent found — wait for it.
 
+One agent, one task, plus the fixes from its review. A new outcome gets a new agent; do not keep a
+finished one waiting for more.
+
 Give each agent, in its prompt:
 
 - the exact artifact paths it must read (never paste their contents into the prompt);

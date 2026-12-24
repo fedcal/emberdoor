@@ -80,6 +80,13 @@ describe('foundry-workflow assets', () => {
     for (const [name, text] of everyText()) assert.ok(!absent.test(text), name);
   });
 
+  test('write-plan runs the size check, calls it advice and names the join task', () => {
+    const text = read('skills', 'write-plan', 'SKILL.md');
+    assert.match(text, /\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/size-check\.mjs/);
+    assert.match(text, /advice/i);
+    assert.match(text, /join task/i);
+  });
+
   test('the scripts the skills call exist', () => {
     const called = everyText().flatMap(([, text]) => [...text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/g)].map((m) => m[1]));
     assert.ok(called.length >= 3);

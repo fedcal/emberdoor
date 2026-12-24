@@ -38,7 +38,7 @@ At `solo` scale, the default, a small change may skip the written plan and the h
 
 A design records at least two approaches, whatever its size. When only one way is possible, the second is doing nothing or the simplest thing, with the reason it lost; the `design.v1` schema rejects a record with one.
 
-## Three scripts
+## Four scripts
 
 `request-review` runs `review-package.mjs`. It writes one file holding a commit range, refuses a range whose base is not an ancestor of its head, and names the directory for this review round, so that no round overwrites an earlier one.
 
@@ -60,6 +60,19 @@ It exits 2 when it cannot tell: a file it cannot read, a round that was not pass
 - A design that is not marked `draft` has exactly one chosen approach and marks each observed behaviour `keep`, `change` or `drop`.
 - A `run` or `verify` step of a plan has a command and the expected output. A task may carry a `status` (`todo`, `doing`, `done`, `blocked`) and a `modelTier` (`light`, `standard`, `deep`), which is a role and never a model name.
 - A debugging record is `fixed` only with a root cause and a check that failed before the fix. Otherwise it is `mitigated` or `not-reproduced`.
+
+### Task size
+
+`write-plan` also runs `size-check.mjs` over the `plan.v2`. It is advice: nothing blocks on it. It exits 0 when the rules hold, 1 with one line per finding and 2 when it cannot tell, which is never a pass. Two tasks are concurrent when no `dependsOn` chain links them.
+
+- Each task has exactly one test file, and a `run` or `verify` step names it in its command.
+- Every path is a literal relative file path: no `*`, `?` or braces, no directory, no absolute path, no `..`. Square brackets are literal.
+- A task creates and modifies at most 5 files in at most 10 steps. Both limits are proposed, not measured.
+- Every dependency exists with no cycle, and each consumed interface is produced, with the same signature, by a task in the dependency chain.
+- Two concurrent tasks share no file. Paths are compared without case.
+- Only a join task, one that depends on all the others, runs a closing check.
+
+It reads the plan and nothing else, so it cannot see files a task touches without declaring them, shared things that are not files (a port, a database, the machine) or whether one outcome is really one.
 
 ### What an approval covers
 

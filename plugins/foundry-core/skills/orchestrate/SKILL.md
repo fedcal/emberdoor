@@ -53,7 +53,8 @@ gate nobody could ever execute.
 3. **Dispatch one wave.** Emit every `Agent` call in the wave in a **single message** — that is
    what makes them run concurrently; one call per message is a queue, not a wave. Give each agent
    artifact *paths*, never artifact contents, its output contract id, and the instruction to write
-   results with `blackboard_write` and return ≤300 tokens.
+   results with `blackboard_write` and return ≤300 tokens. One agent, one task, plus the fixes
+   from its review: a new outcome gets a new agent.
 4. **Gate.** When the wave's agents have reported, call `contract_validate` yourself for every
    artifact they name. Do not wait to be told by the `validate-contract` hook: it is a `PostToolUse`
    hook and it injects its violations into the context of the agent that made the write, not into

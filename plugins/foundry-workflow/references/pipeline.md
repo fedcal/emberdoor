@@ -12,6 +12,9 @@ A small change may go from `shape-change` straight to `test-first` when the proj
 it adds no interface that other code calls, changes no stored data, and touches no
 authentication, money or secrets. Say which of these you checked.
 
+`write-plan` splits by outcome and runs `size-check.mjs` over the plan. Give each task to its own
+agent; a new outcome gets a new agent. The join task runs the closing checks on the joined result.
+
 All of this is advice the skills give. None of these skills blocks a tool call.
 
 Artifacts go to `.foundry/blackboard/<wave>/<skill-or-agent>.json` through `blackboard_write`,
