@@ -15,6 +15,12 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Fixed
+
+- `validate-assets` now parses every workflow as the Workflow tool runs it, as the body of an async
+  function, so a workflow with a syntax error fails the check. The `Illegal return statement` that
+  `node --check` reports on a shipped workflow is not a defect: a top-level `return` is legal there (#225).
+
 ## [0.3.4] — 2026-12-18
 
 ### Added
