@@ -28,7 +28,7 @@ You add the plugin to Claude Code, then create Foundry's state folder in your pr
    /plugin marketplace add fedcal/foundry
    ```
 
-3. Install the kernel. In the panel you can choose to install it for you, for the repository, or for you in this repository only. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
+3. Install the kernel. Typed this way it is installed for you, in all your projects (Claude Code 2.1.339 or later). To choose another scope, type `/plugin install foundry-core` and pick it in the panel. Source: [Claude Code: install and manage plugins](https://code.claude.com/docs/en/discover-plugins).
 
    ```text title="Claude Code prompt"
    /plugin install foundry-core@foundry

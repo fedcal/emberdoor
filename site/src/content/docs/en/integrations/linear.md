@@ -66,7 +66,7 @@ printf 'header = "Authorization: %s"\n' "$LINEAR_API_KEY" | curl -sS --config - 
 
 ## Disconnect and revoke
 
-1. Revoke the key in Linear. Workspace admins see existing keys under Settings, Administration, API; your own keys are on the Security & Access page. Source: [Linear: API and webhooks](https://linear.app/docs/api-and-webhooks).
+1. Revoke the key in Linear. Workspace admins see existing keys under Settings, Administration, API; for your own key, look on the Security & Access page where you created it (\[UNVERIFIED\]). Source: [Linear: API and webhooks](https://linear.app/docs/api-and-webhooks).
 
 2. Remove the variable.
 

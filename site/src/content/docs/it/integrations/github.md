@@ -79,13 +79,13 @@ gh auth status
    gh auth logout
    ```
 
-2. Per controllare su GitHub: immagine del profilo, Settings, Applications, scheda Authorized OAuth Apps, poi Revoke accanto a GitHub CLI se compare ancora. Fonte: [GitHub: reviewing your authorized OAuth apps](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/reviewing-your-authorized-oauth-apps).
+2. Per controllare su GitHub: immagine del profilo, Settings, Applications, scheda Authorized OAuth Apps, poi Revoke accanto a GitHub CLI se compare ancora (\[UNVERIFIED\]: il nome mostrato nell'elenco). Fonte: [GitHub: reviewing your authorized OAuth apps](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/reviewing-your-authorized-oauth-apps).
 
 ## Funzioni a pagamento
 
-La protezione dei branch sui repository privati richiede un piano GitHub a pagamento; sui repository pubblici è disponibile nel piano gratuito. I ruleset hanno condizioni di piano proprie.
+GitHub elenca i branch protetti tra le funzioni che il piano gratuito non ha sui repository privati. I ruleset hanno condizioni di piano proprie.
 
-**Senza.** Senza, il branch principale di un repository privato accetta push diretti: nulla su GitHub impone una revisione o un controllo superato. Fonte: [GitHub: about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), [GitHub: about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
+**Senza.** Senza, il branch principale di un repository privato accetta push diretti: nulla su GitHub impone una revisione o un controllo superato. Fonte: [GitHub: plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), [GitHub: about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
 
 ## Errori comuni
 
@@ -108,6 +108,7 @@ La protezione dei branch sui repository privati richiede un piano GitHub a pagam
 - [GitHub CLI: gh auth logout](https://cli.github.com/manual/gh_auth_logout), letta il 2026-12-24
 - [GitHub: reviewing your authorized OAuth apps](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/reviewing-your-authorized-oauth-apps), letta il 2026-12-24
 - [GitHub: about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), letta il 2026-12-24
+- [GitHub: plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), letta il 2026-12-24
 - [GitHub: about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), letta il 2026-12-24
 
 Foundry è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/foundry-core/data/integrations.json`; non modificarla a mano.

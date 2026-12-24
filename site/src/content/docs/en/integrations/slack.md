@@ -54,7 +54,7 @@ Read [where a token goes](/foundry/en/integrations/#where-a-token-goes) before y
    read -rs SLACK_BOT_TOKEN && export SLACK_BOT_TOKEN
    ```
 
-5. Add the app to each channel it must post in. In the channel, type `/invite` followed by the app's name. Source: [Slack API: chat.postMessage](https://docs.slack.dev/reference/methods/chat.postMessage).
+5. Add the app to each channel it must post in: click the channel name in its header, then the Agents & apps tab. Source: [Slack Help: guide to apps](https://slack.com/help/articles/360001537467-Guide-to-apps-in-Slack).
 
 6. Start Claude Code from that terminal and begin with a design, without posting.
 
@@ -102,7 +102,7 @@ The free plan limits the number of apps you can add and how far back messages ca
 ## Not verified
 
 - No step here was run against a real account: commands and menu names come from the sources.
-- The `/invite` command and the exact label of the token field.
+- The exact label of the token field.
 
 ## Sources
 
@@ -111,6 +111,7 @@ The free plan limits the number of apps you can add and how far back messages ca
 - [Slack API: chat.postMessage](https://docs.slack.dev/reference/methods/chat.postMessage), read on 2026-12-24
 - [Slack API: auth.revoke](https://docs.slack.dev/reference/methods/auth.revoke), read on 2026-12-24
 - [Slack Help: remove apps](https://slack.com/help/articles/360003125231-Remove-apps-and-customized-integrations), read on 2026-12-24
+- [Slack Help: guide to apps](https://slack.com/help/articles/360001537467-Guide-to-apps-in-Slack), read on 2026-12-24
 - [Slack Help: limits of the free plan](https://slack.com/help/articles/115002422943-Feature-limitations-on-the-free-version-of-Slack), read on 2026-12-24
 - [Slack: connect the Slack MCP server to Claude](https://docs.slack.dev/ai/slack-mcp-server/connect-to-claude), read on 2026-12-24
 - [PowerShell: Read-Host](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/read-host), read on 2026-12-24

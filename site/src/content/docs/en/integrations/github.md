@@ -79,13 +79,13 @@ gh auth status
    gh auth logout
    ```
 
-2. To check on GitHub: profile picture, Settings, Applications, tab Authorized OAuth Apps, then Revoke next to GitHub CLI if it is still listed. Source: [GitHub: reviewing your authorized OAuth apps](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/reviewing-your-authorized-oauth-apps).
+2. To check on GitHub: profile picture, Settings, Applications, tab Authorized OAuth Apps, then Revoke next to GitHub CLI if it is still listed (\[UNVERIFIED\]: the name shown in the list). Source: [GitHub: reviewing your authorized OAuth apps](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/reviewing-your-authorized-oauth-apps).
 
 ## Paid features
 
-Branch protection on private repositories needs a paid GitHub plan; on public repositories it is available on the free plan. Rulesets have their own plan conditions.
+GitHub lists protected branches among the features that a free plan does not have on private repositories. Rulesets have their own plan conditions.
 
-**Without it.** Without it, a private repository's main branch accepts direct pushes: nothing on GitHub forces a review or a passing check. Source: [GitHub: about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), [GitHub: about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
+**Without it.** Without it, a private repository's main branch accepts direct pushes: nothing on GitHub forces a review or a passing check. Source: [GitHub: plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), [GitHub: about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
 
 ## Common errors
 
@@ -108,6 +108,7 @@ Branch protection on private repositories needs a paid GitHub plan; on public re
 - [GitHub CLI: gh auth logout](https://cli.github.com/manual/gh_auth_logout), read on 2026-12-24
 - [GitHub: reviewing your authorized OAuth apps](https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/reviewing-your-authorized-oauth-apps), read on 2026-12-24
 - [GitHub: about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), read on 2026-12-24
+- [GitHub: plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), read on 2026-12-24
 - [GitHub: about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), read on 2026-12-24
 
 Foundry is an independent project. It is not an official product of, or endorsed by, any provider named here. This page is generated from `plugins/foundry-core/data/integrations.json`; do not edit it by hand.

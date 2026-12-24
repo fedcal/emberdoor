@@ -15,6 +15,15 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **Integration guides for GitHub, Jira Cloud, Slack, GitLab and Linear**, in English and Italian, from
+  one data file, `plugins/foundry-core/data/integrations.json`, which the documentation site and the
+  desktop app can both read. Each says what Foundry can and cannot do, permissions, steps, a check, how
+  to revoke, paid features, sources with the date read and what was not verified. A new page covers
+  adding Foundry to an existing project. No step was run against a real account. Teams, Azure DevOps and
+  the automatic delivery cycle are listed as not available.
+
 ### Changed
 
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
@@ -33,6 +42,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Fixed
 
+- The Jira instructions use `/rest/api/3/search/jql` with explicit fields and `nextPageToken`, never
+  report a truncated read as complete, and no longer say API tokens cannot be scoped (#301).
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

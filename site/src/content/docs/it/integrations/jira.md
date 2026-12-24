@@ -43,7 +43,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
 
 ## Passaggi
 
-1. Apri `id.atlassian.com/manage-profile/security/api-tokens` e scegli Create API token with scopes. Dai un nome e una scadenza breve (da 1 a 365 giorni), seleziona Jira, seleziona solo gli scope di lettura qui sopra e crealo. Copialo una volta. Fonte: [Atlassian: manage API tokens](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/).
+1. Apri `id.atlassian.com/manage-profile/security/api-tokens` e scegli Create API token with scopes. Dai un nome e una scadenza breve (da 1 a 365 giorni), seleziona Jira, seleziona solo gli scope di lettura qui sopra (\[UNVERIFIED\]: che la schermata li elenchi con questi nomi) e crealo. Copialo una volta. Fonte: [Atlassian: manage API tokens](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/).
 
 2. Trova il Cloud ID del sito: apri nel browser questo indirizzo con il nome del tuo sito. Restituisce un valore chiamato cloudId. Fonte: [Atlassian: retrieve your site's Cloud ID](https://support.atlassian.com/jira/kb/retrieve-my-atlassian-sites-cloud-id/).
 

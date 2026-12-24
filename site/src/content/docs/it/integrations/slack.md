@@ -54,7 +54,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    read -rs SLACK_BOT_TOKEN && export SLACK_BOT_TOKEN
    ```
 
-5. Aggiungi l'app a ogni canale in cui deve pubblicare. Nel canale digita `/invite` seguito dal nome dell'app. Fonte: [Slack API: chat.postMessage](https://docs.slack.dev/reference/methods/chat.postMessage).
+5. Aggiungi l'app a ogni canale in cui deve pubblicare: clicca il nome del canale nell'intestazione, poi la scheda Agents & apps. Fonte: [Slack Help: guide to apps](https://slack.com/help/articles/360001537467-Guide-to-apps-in-Slack).
 
 6. Avvia Claude Code da quel terminale e inizia dalla progettazione, senza pubblicare.
 
@@ -102,7 +102,7 @@ Il piano gratuito limita il numero di app aggiungibili e fin dove si vedono i me
 ## Non verificato
 
 - Nessun passaggio è stato eseguito su un account reale: comandi e nomi dei menu vengono dalle fonti.
-- Il comando `/invite` e l'etichetta esatta del campo del token.
+- L'etichetta esatta del campo del token.
 
 ## Fonti
 
@@ -111,6 +111,7 @@ Il piano gratuito limita il numero di app aggiungibili e fin dove si vedono i me
 - [Slack API: chat.postMessage](https://docs.slack.dev/reference/methods/chat.postMessage), letta il 2026-12-24
 - [Slack API: auth.revoke](https://docs.slack.dev/reference/methods/auth.revoke), letta il 2026-12-24
 - [Slack Help: remove apps](https://slack.com/help/articles/360003125231-Remove-apps-and-customized-integrations), letta il 2026-12-24
+- [Slack Help: guide to apps](https://slack.com/help/articles/360001537467-Guide-to-apps-in-Slack), letta il 2026-12-24
 - [Slack Help: limits of the free plan](https://slack.com/help/articles/115002422943-Feature-limitations-on-the-free-version-of-Slack), letta il 2026-12-24
 - [Slack: connect the Slack MCP server to Claude](https://docs.slack.dev/ai/slack-mcp-server/connect-to-claude), letta il 2026-12-24
 - [PowerShell: Read-Host](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/read-host), letta il 2026-12-24

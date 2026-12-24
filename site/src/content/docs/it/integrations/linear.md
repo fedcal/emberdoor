@@ -66,7 +66,7 @@ printf 'header = "Authorization: %s"\n' "$LINEAR_API_KEY" | curl -sS --config - 
 
 ## Scollegare e revocare
 
-1. Revoca la chiave in Linear. Gli amministratori vedono le chiavi esistenti in Settings, Administration, API; le tue sono nella pagina Security & Access. Fonte: [Linear: API and webhooks](https://linear.app/docs/api-and-webhooks).
+1. Revoca la chiave in Linear. Gli amministratori vedono le chiavi esistenti in Settings, Administration, API; per la tua, guarda nella pagina Security & Access dove l'hai creata (\[UNVERIFIED\]). Fonte: [Linear: API and webhooks](https://linear.app/docs/api-and-webhooks).
 
 2. Rimuovi la variabile.
 
