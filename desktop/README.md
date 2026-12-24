@@ -4,7 +4,9 @@ A window on a project that uses the Emberdoor plugins. It shows what is installe
 form for the project's delivery file, and shows the promotions that wait for a person.
 
 **State: a first preview, for Linux.** Home and Cycle show what the
-project's own delivery file says, and say that its releases are not read. Decisions work only in an example with invented data, marked as such. It is tried on macOS arm64 and on Ubuntu 24.04; on Windows nobody has used it yet.
+project's own delivery file says. When a person presses the button, they also show what GitHub says: the last release, what is on each
+environment and what waits for an approval, read through that person's own `gh`. Nobody has tried that yet with a release that was
+really waiting. Decisions work only in an example with invented data, marked as such. It is tried on macOS arm64 and on Ubuntu 24.04; on Windows nobody has used it yet.
 
 It needs no account and sends no data about you. A released copy asks this repository's site and releases
 for a newer version, and can be told not to; a development copy, or one from a store, asks nobody. Claude Code
@@ -61,7 +63,7 @@ set it in one that is itself an `xvfb-run` and is watched from elsewhere (`test/
 ## Releases and updates
 
 `node scripts/rehearse-update.mjs` rehearses an update on this computer: exit 0, 1, or 2 when nothing was
-measured. How a release is made, withdrawn and signed: `.foundry/runbooks/desktop-release.md`.
+measured. How a release is made, withdrawn and signed: the runbook `desktop-release`.
 
 ## Where things are
 

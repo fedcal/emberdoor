@@ -92,8 +92,8 @@ certificate, key or password.
 - The app's name is in `desktop/src/core/identity.mjs` (and repeated in `desktop/package.json`, held
   together by a test). The id `dev.federicocalo.emberdoor` names the bundle and the data folder and never
   changes after the first release. A new name also means updating the site page and release notes text.
-- The first preview is Linux only. macOS comes later, after the Apple enrolment; before the first signed
-  macOS build, the open points of the macOS signing review are closed.
+- The first preview is Linux only. macOS comes later, after the Apple enrolment,
+  and its signing is reviewed before the first signed build.
 - A dry run (Actions, "Desktop app release", "Run workflow") makes the tag checks on a local tag it never
   pushes, and, once the environment has a reviewer, goes through the draft job up to the point where a
   release would be drafted. It signs only with a throwaway key and publishes nothing.
