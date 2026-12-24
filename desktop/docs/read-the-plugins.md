@@ -25,6 +25,10 @@ The form of the answer is the documented one, under ["JSON output"](https://code
 An installation has one object for each place it was made for. The page shows one line for each plugin: the installation for this folder,
 or one that is on, or one for every folder. An entry in another form is counted on the page.
 
+**On or off is read in one place**, `src/core/plugin-state.mjs`, for this page, Home, Connections and the checks. When `enabled` is
+missing, or is no yes or no, the state is "not known": no page shows the plugin as on, the checks do not start its program, and no command
+to switch it is offered.
+
 `mcpServers`, `installPath`, `projectPath` and the texts of `errors` and `notes` never reach the window.
 
 ## Whether a newer version exists

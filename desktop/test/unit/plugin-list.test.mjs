@@ -53,7 +53,7 @@ test('only what the page shows goes on: no folder, no server, no error text', ()
 
 test('what has another form is counted and never guessed', () => {
   const good = entry('a@m');
-  const wrong = [null, 'a@m', 7, [], {}, { ...good, id: 'a' }, { ...good, id: '@m' }, { ...good, id: 'a@' }, { ...good, id: 7 }, { ...good, enabled: 'yes' }, { ...good, enabled: undefined }, { ...good, version: 1 }, { ...good, scope: undefined }];
+  const wrong = [null, 'a@m', 7, [], {}, { ...good, id: 'a' }, { ...good, id: '@m' }, { ...good, id: 'a@' }, { ...good, id: 7 }, { ...good, version: 1 }, { ...good, scope: undefined }];
   const { plugins, unreadable } = read([good, ...wrong]);
   assert.deepEqual([plugins.length, unreadable], [1, wrong.length]);
   assert.equal(read(wrong), null, 'a list with nothing that can be read is no list');

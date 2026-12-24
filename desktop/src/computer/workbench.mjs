@@ -18,7 +18,7 @@ const UNFINISHED = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too
 /** Why the plugin's program is not started, or null. What Claude Code does not run, or did not get from us, this app does not run either. */
 function whyNot(foundry, node) {
   if (foundry.state !== 'found') return foundry.reason === 'cannot-ask' ? 'cannot-ask' : 'foundry';
-  if (!foundry.enabled) return 'disabled';
+  if (foundry.enabled !== true) return foundry.enabled === false ? 'disabled' : 'state-unknown';
   if (!foundry.ours) return 'other-marketplace';
   if (!isNewEnough(foundry.version)) return 'too-old';
   if (node.state !== 'found') return node.state === 'old' ? 'node-old' : 'node';

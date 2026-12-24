@@ -33,15 +33,25 @@ function Origin({ found: { marketplace, plugin, former, version } }) {
   );
 }
 
+/** Whether the plugin that was found is on: 'on', 'off' or 'unknown'. Null for the other programs, which have no such state. */
+function onOf(name, { state, enabled }) {
+  if (name !== 'foundry' || state !== 'found') return null;
+  return { true: 'on', false: 'off' }[enabled] ?? 'unknown';
+}
+/** What a plugin that is not on says. */
+const NOT_ON = { off: 'project.foundry.disabled', unknown: 'project.foundry.state-unknown' };
+/** Found is good news only for a program that works: a plugin that is off, or may be, does not have the colour of it. */
+const NOT_ON_TONE = { off: 'neutral', unknown: 'unmeasured' };
+
 function Program({ name, found, children }) {
   const { t } = useInterface();
-  const off = name === 'foundry' && found.state === 'found' && !found.enabled;
+  const on = onOf(name, found);
   const cannotAsk = found.reason === 'cannot-ask' ? 'cannot-ask' : found.state;
-  const help = found.state === 'found' ? off && t('project.foundry.disabled') : t(`project.${name}.${cannotAsk}`);
+  const help = found.state === 'found' ? NOT_ON[on] && t(NOT_ON[on]) : t(`project.${name}.${cannotAsk}`);
   return (
-    <Frame role="listitem" well card space="tight" data={{ program: name, state: found.state }}>
+    <Frame role="listitem" well card space="tight" data={{ program: name, state: found.state, ...(on && { on }) }}>
       <Heading level={3}>{t(`project.${name}`)}</Heading>
-      <Row><Badge tone={STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
+      <Row><Badge tone={NOT_ON_TONE[on] ?? STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
       {help && <Words quiet>{help}</Words>}
       <Origin found={found} />
       {children}

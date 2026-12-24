@@ -7,6 +7,7 @@
  */
 import { FIRST_GOOD } from './foundry-version.mjs';
 import { FORMER, MARKETPLACES, PRODUCT } from './identity.mjs';
+import { chooseInstall, stateOf } from './plugin-state.mjs';
 import { compareVersions, isVersion } from './update/version.mjs';
 
 /** What stands in place of a marketplace for a plugin that was not installed from one. */
@@ -23,7 +24,7 @@ const SUFFIX = /^[a-z]{1,30}$/;
 
 const isText = (value) => typeof value === 'string' && value !== '';
 const isEntry = (one) => typeof one === 'object' && one !== null && /^.+@[^@]+$/su.test(isText(one.id) ? one.id : '')
-  && typeof one.version === 'string' && typeof one.enabled === 'boolean' && isText(one.scope);
+  && typeof one.version === 'string' && isText(one.scope);
 
 /** The scope or the plugin of a name such as `@acme/formatter@tools` can have an `@` too: the last one divides. */
 function namesOf(id) {
@@ -59,18 +60,17 @@ function newerOf(version, installs, { ours, former }) {
   return compareVersions(last, mine) > 0 ? last : null;
 }
 
-/** One plugin out of all its installations. The one made for this folder counts, then one that is on, then one for every folder. */
+/** One plugin out of all its installations. */
 function pluginOf(id, installs, isHere) {
   const { name, place } = namesOf(id);
-  const isElsewhere = ({ projectPath }) => isText(projectPath) && !isHere(projectPath);
-  const chosen = installs.find(({ projectPath }) => isText(projectPath) && isHere(projectPath)) ?? installs.find(({ enabled }) => enabled) ?? installs.find((one) => !isElsewhere(one)) ?? installs[0];
+  const chosen = chooseInstall(installs, isHere);
   const marketplace = Object.hasOwn(NO_MARKETPLACE, place) ? null : place;
   const family = familyOf(name, marketplace);
   const version = versionOf(chosen);
   return {
     name, marketplace, version, ...family,
     origin: marketplace === null ? NO_MARKETPLACE[place] : isText(chosen.readFromFolder) ? 'folder' : 'marketplace',
-    state: chosen.enabled ? 'on' : isElsewhere(chosen) ? 'elsewhere' : 'off',
+    state: stateOf(chosen, isHere),
     scope: SCOPES.includes(chosen.scope) ? chosen.scope : null,
     broken: Array.isArray(chosen.errors) && chosen.errors.length > 0,
     newer: newerOf(version, installs, family),
@@ -109,10 +109,14 @@ export function updateCommands(plugins) {
   ];
 }
 
+/** What switches a plugin in each state. When it is not known whether it is on, neither is offered. */
+const TURN = Object.freeze({ on: 'disable', off: 'enable' });
+
 /** To switch one of ours, or take it away. Null for others, and for one that is installed only for another folder. */
 export function switchCommands(plugin) {
   if (!plugin.ours || plugin.state === 'elsewhere') return null;
-  return { turn: `claude plugin ${plugin.state === 'on' ? 'disable' : 'enable'} ${idOf(plugin)}`, remove: `claude plugin uninstall ${idOf(plugin)}${at(plugin)}` };
+  const turn = TURN[plugin.state];
+  return { turn: turn ? `claude plugin ${turn} ${idOf(plugin)}` : null, remove: `claude plugin uninstall ${idOf(plugin)}${at(plugin)}` };
 }
 
 export const installCommands = () => [`claude plugin marketplace add ${new URL(PRODUCT.source).pathname.slice(1)}`, `claude plugin install ${idOf({ name: PRODUCT.plugin, marketplace: PRODUCT.marketplace })}`];

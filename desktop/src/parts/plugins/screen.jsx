@@ -5,7 +5,7 @@ import { when } from '../../core/when.mjs';
 import { Badge, Button, Code, Disclosure, Frame, Heading, List, Message, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
-const TONE = { on: 'success', off: 'neutral', elsewhere: 'neutral' };
+const TONE = { on: 'success', off: 'neutral', elsewhere: 'neutral', unknown: 'unmeasured' };
 const LIST = 'claude plugin list';
 
 /** What to do, and the command that does it. The app runs none of them. */
@@ -38,7 +38,7 @@ function Commands({ plugin, id }) {
   return (
     <Disclosure id={id} title={t('plugins.commands', { name: plugin.name })}>
       <Stack>
-        <Command say={t(plugin.state === 'on' ? 'plugins.turn.off' : 'plugins.turn.on')} run={commands.turn} />
+        {commands.turn && <Command say={t(plugin.state === 'on' ? 'plugins.turn.off' : 'plugins.turn.on')} run={commands.turn} />}
         {[PRODUCT.plugin, FORMER.plugin].includes(plugin.name) && <Words>{t('plugins.turn.core')}</Words>}
         <Command say={t('plugins.remove')} run={commands.remove} />
       </Stack>

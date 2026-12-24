@@ -8,7 +8,7 @@ function machine({ present = [], platform = 'linux', searchPath = '/a:/b', answe
   const started = [];
   return {
     platform, searchPath, home: '/h', env: {}, pluginsDirectory: '/h/.claude/plugins', started,
-    files: { isFile: async (f) => present.includes(f), readJson: async (f) => json[f] ?? null, resolveInside: async (d, f) => inside(d, f) },
+    files: { isFile: async (f) => present.includes(f), readJson: async (f) => json[f] ?? null, resolveInside: async (d, f) => inside(d, f), samePlace: async (a, b) => a === b },
     run: async (file, args, options) => { started.push([file, ...args, options.cwd]); return answers[args.join(' ')] ?? reply('', 1); },
   };
 }
@@ -94,7 +94,7 @@ test('of the two names the one that is on is used, and the present one only when
   assert.equal(await which({ enabled: false }, {}), FORMER.plugin);
   assert.equal(await which({ enabled: false }, { enabled: false }), PRODUCT.plugin);
   assert.equal(await which({}, { enabled: false }), PRODUCT.plugin);
-  assert.equal(await which({ enabled: false, projectEnabled: true }, {}), PRODUCT.plugin, 'on for this project is on');
+  assert.equal(await which({ enabled: false, projectEnabled: true }, {}), FORMER.plugin, 'what the file of the project asks for is not yet on');
   assert.equal(await which({ id: `${PRODUCT.plugin}@somebody-else` }, {}), FORMER.plugin, 'one that is not ours does not take the place of ours');
   assert.equal(await which({ enabled: false }, { id: `${FORMER.plugin}@somebody-else` }), PRODUCT.plugin, 'who has turned ours off hears that, and not of another');
 });

@@ -1,7 +1,7 @@
 /** The page of the plugins in the real app, with a stand-in for Claude Code: what it asks, what it shows, what it never does. */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PRODUCT } from '../../src/core/identity.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
@@ -52,5 +52,33 @@ describe('the plugins of Claude Code', { skip: WINDOWS && 'the stand-in is a she
     await s.page.locator('[data-unknown=odd]').waitFor();
     assert.match(await main(), /form that this app does not know[\s\S]*9\.8\.7/);
     assert.deepEqual((await runAxe(s)).wrong, []);
+  });
+});
+
+describe('the plugin on Home', { skip: WINDOWS && 'the stand-in is a shell script' }, () => {
+  let s;
+  before(async () => { s = await launch(); });
+  after(() => s?.close());
+
+  test('is not shown as on when it is off, or when nobody says, and Plugins says the same', async () => {
+    const list = path.join(s.home, 'plugins.json');
+    const [ours] = JSON.parse(await readFile(list, 'utf8'));
+    const say = async (more, on) => {
+      await writeFile(list, JSON.stringify([{ ...ours, ...more }]));
+      await goTo(s.page, 'project');
+      await s.page.locator('#look-again').press('Enter');
+      await s.page.locator(`[data-program=foundry][data-on=${on}]`).waitFor();
+      const home = await s.page.locator('[data-program=foundry]').innerText();
+      await goTo(s.page, 'plugins');
+      await s.page.locator('#look-for-plugins').press('Enter');
+      await s.page.locator(`[data-plugin=${PRODUCT.plugin}][data-state=${on}]`).waitFor();
+      return home;
+    };
+    await s.chooseFolder(s.project);
+    await s.page.locator('#choose').click();
+    await s.page.locator('[data-program=foundry][data-on=on]').waitFor();
+    assert.match(await say({ enabled: false, projectEnabled: true }, 'off'), /switched off for this project/);
+    assert.match(await say({ enabled: undefined, projectEnabled: true }, 'unknown'), /did not say whether it is on/);
+    assert.doesNotMatch(await say({ enabled: true }, 'on'), /switched off|did not say/);
   });
 });

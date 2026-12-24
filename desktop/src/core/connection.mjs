@@ -50,7 +50,8 @@ function ofProduct({ project, programs, doctor }) {
   const { state, enabled } = programs.foundry;
   if (state === 'absent') return { state: 'not-connected', why: 'plugin-absent' };
   if (state !== 'found') return { state: 'unchecked', why: 'no-claude' };
-  if (!enabled) return { state: 'not-connected', why: 'plugin-off' };
+  if (enabled === false) return { state: 'not-connected', why: 'plugin-off' };
+  if (enabled !== true) return { state: 'unchecked', why: 'plugin-unknown' };
   if (!doctor || doctor.verdict === 'not-run') return { state: 'unchecked', why: 'checks-not-run' };
   const after = Object.hasOwn(AFTER_CHECKS, doctor.verdict) ? AFTER_CHECKS[doctor.verdict] : { state: 'unchecked', why: 'checks-unclear' };
   return { ...after, checkedAt: doctor.at ?? null };

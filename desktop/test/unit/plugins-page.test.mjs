@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
+import { readDelivery } from '../../src/core/delivery-file.mjs';
 import { FIRST_GOOD } from '../../src/core/foundry-version.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { readPlugins } from '../../src/core/plugin-list.mjs';
@@ -37,6 +38,16 @@ async function draw(plugins, language = 'en') {
   const session = createSession({ ask, parts: PARTS });
   await session.start();
   await session.show('plugins');
+  return drawing.draw(session, ask);
+}
+/** Home on an open project, where the plugin was found like this. */
+async function drawHome(foundry, language) {
+  const other = { state: 'found', version: '99.0.0' };
+  const answers = { 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'project.choose': { name: 'payments', path: '/work/payments' }, 'project.inspect': { claude: other, foundry, node: other }, 'delivery.read': readDelivery(null) };
+  const ask = async (command) => ({ ok: true, data: answers[command] });
+  const session = createSession({ ask, parts: PARTS });
+  await session.start();
+  await session.chooseProject();
   return drawing.draw(session, ask);
 }
 const wordsOf = (markup) => [...markup.matchAll(/>([^<]+)</g)].map((m) => m[1].replaceAll('&quot;', '"').replaceAll('&#x27;', "'")).join('\n');
@@ -101,4 +112,19 @@ test('every reason for having no list has its words in both languages, and never
 test('entries that could not be read are counted on the page, in both languages', async () => {
   assert.match(wordsOf(await draw(read([entry(CORE), { id: 'x' }]))), /could not read: 1\./);
   assert.match(wordsOf(await draw(read([entry(CORE), { id: 'x' }], { inProject: true }), 'it')), /non è riuscita a leggere: 1\.[\s\S]*cartella di questo progetto/);
+});
+
+test('Home and this page say in both languages that ours is off, or that it is not known, and neither shows it as on', async () => {
+  const said = {
+    en: { on: ['On', /switched off|did not say whether/], off: ['Off', /switched off for this project/], unknown: ['On or off: not known', /did not say whether it is on/] },
+    it: { on: ['Acceso', /spento|non ha indicato se/], off: ['Spento', /spento per questo progetto/], unknown: ['Acceso o spento: non noto', /non ha indicato se è acceso/] },
+  };
+  for (const language of ['en', 'it']) for (const [state, enabled] of [['on', true], ['off', false], ['unknown', null]]) {
+    const [label, sentence] = said[language][state];
+    const page = wordsOf(await draw(read([entry(CORE, { enabled: enabled ?? undefined })]), language)).split('\n');
+    assert.deepEqual([page.includes(label), page.includes(said[language].on[0])], [true, state === 'on'], `${language} ${state}`);
+    const home = wordsOf(await drawHome({ state: 'found', version: '9.0.0', enabled, plugin: PRODUCT.plugin, former: false, marketplace: PRODUCT.marketplace }, language));
+    assert.ok(home.includes('9.0.0'), 'the plugin is on the page');
+    assert.equal(sentence.test(home), state !== 'on', `Home, ${language} ${state}`);
+  }
 });
