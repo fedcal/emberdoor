@@ -6,7 +6,7 @@
  * `id` does not follow the name: it names the bundle and the folder with the person's data, and stays from the
  * first release on. The line under the name is the text `app.line`.
  */
-export const APP = Object.freeze({ name: 'Emberdoor', slug: 'emberdoor', file: 'Emberdoor', id: 'dev.federicocalo.foundry' });
+export const APP = Object.freeze({ name: 'Emberdoor', slug: 'emberdoor', file: 'Emberdoor', id: 'dev.federicocalo.emberdoor' });
 
 /** `plugin` is what the app looks for in Claude Code, `command` its program, `folder` what it keeps in a project. */
 export const PRODUCT = Object.freeze({
