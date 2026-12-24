@@ -245,18 +245,21 @@ function installLocally() {
     const existing = readJson(mcpPath) || {};
     const { servers, added, renamed, conflicts } = repointServers(existing.mcpServers, mcpServers);
     // A server a person refused under its former name must not come back under the present one.
-    const held = renamed.length ? installHeldBy(target, settingsPath) : null;
+    const appears = renamed.length > 0 || added.includes(PRODUCT);
+    const held = appears ? installHeldBy(target, settingsPath) : null;
     if (held) {
       merged.mcp.servers = renamed.map(([from]) => from);
-      console.error(`  ✗ .mcp.json was left as it is: our server keeps the name "${renamed[0][0]}", because ${held}.`);
-      console.error(`    Write the same refusal for "${PRODUCT}" there, or remove it, then run this again.`);
+      merged.mcp.created = false;
+      const outcome = renamed.length ? `our server keeps the name "${renamed[0][0]}"` : 'our server was not added';
+      console.error(`  ✗ .mcp.json was left as it is: ${outcome}, because ${held}.`);
+      console.error(`    Write the same refusal for "${PRODUCT}" there, or remove it, or repair a file that cannot be read. Then run this again.`);
       failed = true;
     } else {
       merged.mcp.servers = [...added, ...renamed.map(([, to]) => to)];
       writeJson(mcpPath, { ...existing, mcpServers: servers });
       console.log(`  wrote ${path.relative(target, mcpPath)}`);
       for (const [from, to] of renamed) console.log(`  MCP server "${from}" of an earlier install is now "${to}"`);
-      if (renamed.length) Object.assign(settings, withRejections(settings, PRODUCT));
+      if (appears) Object.assign(settings, withRejections(settings, PRODUCT));
     }
     for (const name of conflicts) {
       console.error(`  ✗ .mcp.json already has a server named "${name}" that is not ours: it was left as it is, and ours was not added.`);

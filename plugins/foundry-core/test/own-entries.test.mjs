@@ -253,6 +253,24 @@ describe('installing again after a move and a rename', () => {
     }
   });
 
+  test('with no entry to rename, a refused server is not added, and one refused by the project stays refused', () => {
+    const own = path.join(HOME, '.claude', 'settings.json');
+    const [first, again, refused] = [project(), project(), project()];
+    install(again);
+    fs.rmSync(path.join(again, '.mcp.json'));
+    put(own, { disabledMcpjsonServers: [OTHER] });
+    for (const dir of [first, first, again]) {
+      const r = install(dir);
+      assert.equal(r.status, 1, r.stdout);
+      assert.ok(r.stderr.includes('our server was not added') && r.stderr.includes(own), r.stderr);
+      assert.ok(!fs.existsSync(path.join(dir, '.mcp.json')));
+    }
+    fs.rmSync(own);
+    put(settingsFile(refused), { deniedMcpServers: [{ serverName: OTHER }] });
+    assert.equal(install(refused).status, 0);
+    assert.deepEqual(read(settingsFile(refused)).deniedMcpServers, [{ serverName: OTHER }, { serverName: NOW }]);
+  });
+
   test('a server of somebody else under our name is left, and the install says so and fails', () => {
     const dir = project();
     const theirs = { command: 'npx', args: ['their-server'] };
