@@ -1,6 +1,6 @@
 ---
 title: Verificare se un runtime è ancora supportato
-description: Confronta le versioni dichiarate da un progetto con le date lette sulla pagina di ciascun produttore, e ottieni una data di fine o un esplicito "non misurabile".
+description: Confronta le versioni dichiarate da un progetto con le date pubblicate da ciascun produttore, e ottieni una data di fine o un esplicito "non misurabile".
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"

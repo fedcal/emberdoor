@@ -44,7 +44,7 @@ jobs:
           node scripts/refresh-lifecycle.mjs --write --record-verified --summary "$RUNNER_TEMP/summary.md"
           cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Check the table with the tests that read it
-        run: node --test plugins/foundry-dev/test/lifecycle-data.test.mjs
+        run: node --test 'plugins/foundry-dev/test/eol-*.test.mjs' 'plugins/foundry-dev/test/lifecycle-*.test.mjs'
       - name: Pack the two files for the next job
         id: pack
         run: |

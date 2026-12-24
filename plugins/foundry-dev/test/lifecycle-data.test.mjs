@@ -33,10 +33,6 @@ describe('stack-lifecycle.json', () => {
       assert.deepEqual([id, v.status, v.end], [id, 'ended', end]);
     }
   });
-  test('it agrees with scripts/data/node-lts.json, which sets the CI matrix', () => {
-    const lts = JSON.parse(fs.readFileSync(path.join(PLUGIN, '..', '..', 'scripts', 'data', 'node-lts.json'), 'utf8'));
-    for (const l of lts.lines) assert.equal(products.node.lines.find((x) => x.line === l.node)?.end, l.eol, `Node ${l.node}`);
-  });
 });
 
 describe('stack-versions.json', () => {

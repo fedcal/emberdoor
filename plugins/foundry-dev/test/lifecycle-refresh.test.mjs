@@ -200,6 +200,8 @@ describe('the command', () => {
     assert.equal(JSON.parse(out).verifiedBy, by);
     const [a, b] = [text.split('\n'), out.split('\n')];
     assert.ok(a.filter((l, i) => l !== b[i]).length <= 2 && a.length === b.length);
+    const next = JSON.parse(stampResolver(out, { on: '2027-01-24', by: by.replace('42', '43') }));
+    assert.deepEqual([next.verifiedOn, next.verifiedBy], ['2027-01-24', by.replace('42', '43')], 'the next month replaces the date');
     assert.throws(() => stampResolver(text, { on: 'today', by }));
     assert.throws(() => stampResolver(text, { on: TODAY, by: 'me' }));
   });
@@ -223,6 +225,7 @@ describe('the workflow', () => {
     assert.match(head, /^permissions:\n {2}contents: read$/m);
     assert.doesNotMatch(job('read'), /: write/);
     assert.match(job('read'), /--record-verified/);
+    assert.match(job('read'), /node --test [^\n]*eol-\*\.test\.mjs[^\n]*lifecycle-\*\.test\.mjs/);
     assert.doesNotMatch(job('read'), /GH_TOKEN|github\.token|secrets\./);
   });
   test('the job that proposes never fetches a vendor and never touches main', () => {

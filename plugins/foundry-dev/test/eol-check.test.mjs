@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { PLUGIN, SCRIPT, SNAPSHOT, TODAY, sandbox } from './eol-helpers.mjs';
-import { judge } from '../scripts/lib/lifecycle.mjs';
+import { judge, loadLifecycle } from '../scripts/lib/lifecycle.mjs';
 import { runCheck, checkResultProblems } from '../../foundry-core/lib/checks.mjs';
 
 const box = sandbox();
@@ -28,7 +28,9 @@ describe('the exit boxes of M44', () => {
     assert.equal(v.retrieved, '2026-12-20');
   });
   test('the same fixture is end of life with the table that ships', () => {
-    const r = cli('--root', project(pyproject('>=3.10')), '--on', TODAY);
+    // The day comes from the table, not from TODAY: every monthly refresh moves it, and a day before it is refused.
+    const read = loadLifecycle().data.products.python.retrieved;
+    const r = cli('--root', project(pyproject('>=3.10')), '--on', read);
     assert.equal(r.code, 1, r.all);
     assert.match(r.out, /ENDED.*Python.*3\.10/);
     assert.match(r.out, /2026-10-01/);
