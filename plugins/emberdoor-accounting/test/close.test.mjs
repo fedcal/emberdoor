@@ -146,3 +146,33 @@ test('no script holds a rate, a share or a threshold', () => {
     .flatMap((f) => fs.readFileSync(f, 'utf8').match(/\b(0\.[0-9]+|[0-9]+%)/g) ?? []);
   assert.deepEqual(hits, []);
 });
+
+const SOURCE = { title: 'Letter of the adviser', path: 'documents/deed.txt', checkedOn: '2026-01-02' };
+const twoRows = (one, two) => {
+  const m = month();
+  const [row] = m.rows('invoice-intents');
+  m.put('invoice-intents', [{ ...row, ...one }, { ...row, id: 'again', description: 'A different sale', ...two }]);
+  return intents(m);
+};
+
+test('two rows with one number are found, with or without a series and a rate, and each is reported once', () => {
+  const rate = (taxRate) => ({ taxRate, taxRateSource: SOURCE });
+  for (const [label, one, two] of [
+    ['no series, no rate', {}, {}],
+    ['a series, no rate', { series: 'A' }, { series: 'A' }],
+    ['no series, a rate', rate('200'), rate('200')],
+    ['a series and a rate', { series: 'A', ...rate('200') }, { series: 'A', ...rate('200') }],
+    ['one rate in two spellings', { series: 'A', ...rate('200') }, { series: 'A', ...rate('200.00') }],
+    ['spaces around the number', {}, { number: ' 2026-1 ' }],
+  ]) {
+    const r = twoRows(one, two);
+    assert.equal(r.exit, 1, label);
+    assert.deepEqual(r.rules, ['same-number-twice'], label);
+  }
+  assert.equal(twoRows(rate('200'), rate('100')).exit, 0, 'one invoice with two rates has two rows');
+  assert.equal(twoRows({ series: 'A' }, { series: 'B' }).exit, 0);
+});
+
+test('an amount of nothing is nothing however it is written', () => {
+  for (const tax of ['0.00', '-0.00', '00', '-0']) assert.deepEqual(twoRows({ tax, total: '0.10' }, { number: '2026-2' }).rules, ['no-tax-without-reason'], tax);
+});

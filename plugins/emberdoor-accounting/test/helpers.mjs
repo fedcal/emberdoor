@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MONTH = path.join(PLUGIN, 'test', 'fixtures', 'january');
+/** A script that has not answered by then hangs: spawnSync stops it, and `exit` is null. */
+const TIMEOUT_MS = 30_000;
 const made = [];
 after(() => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
 
@@ -16,6 +18,11 @@ export const tempDir = () => {
   made.push(dir);
   return dir;
 };
+
+const start = (args) => spawnSync(process.execPath, args, { encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 1e9, input: '' });
+
+/** Run a few lines of module code in a process of its own, so that a loop without an end is stopped. */
+export const inOwnProcess = (code) => start(['--input-type=module', '-e', code]);
 
 /** A project that starts as test/fixtures/january. */
 export function month() {
@@ -38,9 +45,15 @@ export function month() {
     put: (id, rows) => fs.writeFileSync(register(`${id}.json`), JSON.stringify({ register: id, rows })),
     has: (name) => fs.existsSync(register(name)),
     run(script, ...args) {
-      const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', script), ...args, '--root', root, '--json'], { encoding: 'utf8' });
+      const r = start([path.join(PLUGIN, 'scripts', script), ...args, '--root', root, '--json']);
+      if (r.status === null) throw new Error(`${script} was stopped (${r.signal}): it did not answer in ${TIMEOUT_MS} ms`);
       const report = JSON.parse(r.stdout);
       return { exit: r.status, report, rules: report.findings.map((f) => f.rule), said: r.stdout };
+    },
+    /** The same, as a person reads it. */
+    say(script, ...args) {
+      const r = start([path.join(PLUGIN, 'scripts', script), ...args, '--root', root]);
+      return { exit: r.status, out: r.stdout, err: r.stderr };
     },
   };
 }
