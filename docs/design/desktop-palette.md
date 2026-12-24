@@ -15,7 +15,7 @@ no dependency. This page says why they are what they are and how to use them. Th
 | In dark, a main button is `#f0b48a` with dark text | It is what the site does. `#c2622f` reaches 4.13:1 with white, which is below AA |
 | `#c2622f` marks the selected item in light and in dark | It reaches 3:1 on every surface in both, so the sign of "you are here" does not change with the theme |
 | "Could not be measured" is ink (almost white in dark) with a question mark | It must not look like a pass, nor like a warning. No hue: there is no verdict |
-| The environments share one hue, from light to deep (in dark, from deep to light) | They are a sequence and not a verdict. Production is the strongest of the three and is far from the red of an error |
+| An environment has no hue: outlined, outlined on a deeper grey, then solid ink for the one the customers use | It is a place, not a verdict. Every hue already means a state or an action. The bars and the name say which one it is; the weight says how close it is to the customers |
 | The fill of a state is also its border | The checker measures the fill. The kit paints the border, so what is measured is what is seen |
 
 ## Roles
@@ -31,10 +31,11 @@ asked the system for more contrast.
 | `action-primary` with `text-on-accent`, `text-link`, `focus-ring` | what can be acted on |
 | `surface-selected` with `border-selected` | what is selected. The border has to be there: the fill alone is too faint |
 | `surface-text-selection` with `text-on-text-selection` | text selected with the pointer |
-| `surface-<tone>`, `text-on-<tone>`, `border-<tone>` | the mark of a state, or the tag of an environment |
+| `surface-<tone>`, `text-on-<tone>`, `border-<tone>` | the mark of a state |
+| `surface-<place>`, `text-on-<place>`, `border-<place>` | the tag of an environment. The border has to be there: the fill alone is too faint |
 | `surface-<tone>-subtle`, `text-<tone>` | a message or a badge |
 
-The tones are `success`, `danger`, `warning`, `info`, `neutral`, `unmeasured`, `demo`,
+The tones are `success`, `danger`, `warning`, `info`, `neutral`, `unmeasured` and `demo`. The places are
 `env-development`, `env-acceptance` and `env-production`. `CUES` gives each one its mark: a sign for a
 state, and one, two or three filled bars for an environment. The word is always there too.
 
@@ -43,19 +44,21 @@ line. `scripts/colours.mjs` and the two files in `desktop/design/` then have no 
 
 ## What was measured
 
-221 pairs and 55 couples of tones in each theme; each couple is measured four times, for typical vision
+185 pairs and 28 couples of tones in each theme; each couple is measured four times, for typical vision
 and for simulated protan, deutan and tritan vision. The copper of the actions is measured with the tones.
+Environments are not in the couples: their greys are close to the grey states on purpose, and a tag with bars
+and a name is not read by its colour.
 
 | Theme | Pairs that pass | Text pairs at 7:1 or more (AAA) | Closest two tones (the limit is 0.080) |
 |---|---|---|---|
-| light | 221 of 221 | 78 of 95 | 0.083 |
-| dark | 221 of 221 | 87 of 95 | 0.084 |
-| hc | 221 of 221 | 92 of 95 | 0.080 |
-| hc-dark | 221 of 221 | 90 of 95 | 0.083 |
+| light | 185 of 185 | 61 of 77 | 0.083 |
+| dark | 185 of 185 | 70 of 77 | 0.084 |
+| hc | 185 of 185 | 74 of 77 | 0.080 |
+| hc-dark | 185 of 185 | 72 of 77 | 0.083 |
 
 The words of a state reach 7:1 on their own tint and on every surface, in every theme. What stays between
-4.5:1 and 7:1: the sign on some fills, `text-subtle`,
-the name on the tag of development, and links in light.
+4.5:1 and 7:1: the sign on some fills, `text-subtle`
+and links in light.
 The limits are WCAG 2.2 SC 1.4.3 and 1.4.11; in the two high contrast themes text needs 7:1 and edges
 4.5:1, and the sign on a fill 4.5:1. The distance limit is Foundry's and not a standard, the simulation is
 a model, and no person with a colour vision deficiency has tried the app.

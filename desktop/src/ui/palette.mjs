@@ -58,7 +58,7 @@ const ROLES = {
 };
 
 /**
- * A tone is a state or an environment. Each row is [fill, text on the fill, tint, text on the tint].
+ * A tone is a state. Each row is [fill, text on the fill, tint, text on the tint].
  * The fill is also the border: it is the colour a person tells tones apart by, so it is the one measured.
  */
 const TONES = {
@@ -70,9 +70,6 @@ const TONES = {
     neutral: ['#6d6f72', '#ffffff', '#e6eaef', '#4a4c4e'],
     unmeasured: ['#333948', '#ffffff', '#e7e9ef', '#333948'],
     demo: ['#005c68', '#ffffff', '#daf4f9', '#005762'],
-    'env-development': ['#9a6cdf', '#0b0c0f', '#f1ebff', '#6432a1'],
-    'env-acceptance': ['#6b36ad', '#ffffff', '#f1ebff', '#6433a2'],
-    'env-production': ['#2e174d', '#ffffff', '#f1ebff', '#2e174d'],
   },
   dark: {
     success: ['#3ea576', '#0b0c0f', '#153224', '#7dc9a2'],
@@ -82,9 +79,6 @@ const TONES = {
     neutral: ['#737478', '#ffffff', '#26282d', '#bebfc2'],
     unmeasured: ['#e7e9ee', '#0b0c0f', '#26282d', '#e7e9ee'],
     demo: ['#6ab9c7', '#0b0c0f', '#083138', '#86c3ce'],
-    'env-development': ['#9086bc', '#0b0c0f', '#2c2740', '#b9b2df'],
-    'env-acceptance': ['#ad99fb', '#0b0c0f', '#2c2740', '#bbadfc'],
-    'env-production': ['#cbc4fb', '#0b0c0f', '#2b2740', '#cbc4fb'],
   },
   hc: {
     success: ['#098356', '#ffffff', '#ffffff', '#000000'],
@@ -94,9 +88,6 @@ const TONES = {
     neutral: ['#58595d', '#ffffff', '#ffffff', '#000000'],
     unmeasured: ['#050607', '#ffffff', '#ffffff', '#000000'],
     demo: ['#00414a', '#ffffff', '#ffffff', '#000000'],
-    'env-development': ['#51307e', '#ffffff', '#ffffff', '#000000'],
-    'env-acceptance': ['#391860', '#ffffff', '#ffffff', '#000000'],
-    'env-production': ['#1a1621', '#ffffff', '#ffffff', '#000000'],
   },
   'hc-dark': {
     success: ['#40a777', '#0b0c0f', '#000000', '#ffffff'],
@@ -106,10 +97,18 @@ const TONES = {
     neutral: ['#797a7e', '#0b0c0f', '#000000', '#ffffff'],
     unmeasured: ['#8895b5', '#0b0c0f', '#000000', '#ffffff'],
     demo: ['#73bfcc', '#0b0c0f', '#000000', '#ffffff'],
-    'env-development': ['#bc94ff', '#0b0c0f', '#000000', '#ffffff'],
-    'env-acceptance': ['#d3cbff', '#0b0c0f', '#000000', '#ffffff'],
-    'env-production': ['#f1edff', '#0b0c0f', '#000000', '#ffffff'],
   },
+};
+
+/**
+ * An environment has no hue: it is a place, not a verdict. The last one, where the customers are, is solid ink;
+ * the others are outlined. Each row is [fill, name on the fill, edge].
+ */
+const PLACES = {
+  light: { 'env-development': ['#ffffff', N[900], '#6d717c'], 'env-acceptance': ['#e3e6ec', N[900], '#555962'], 'env-production': [N[850], N[0], N[850]] },
+  dark: { 'env-development': ['#17181c', '#e6e8ed', '#8c909b'], 'env-acceptance': ['#353841', '#f1f2f5', '#a4a7b0'], 'env-production': ['#e6e8ed', N[950], '#e6e8ed'] },
+  hc: { 'env-development': [N[0], N[1000], N[1000]], 'env-acceptance': [N[0], N[1000], N[1000]], 'env-production': [N[1000], N[0], N[1000]] },
+  'hc-dark': { 'env-development': [N[1000], N[0], N[0]], 'env-acceptance': [N[1000], N[0], N[0]], 'env-production': [N[0], N[1000], N[0]] },
 };
 
 /** What tells a tone apart when its colour is not seen. A mark is text; `steps` counts filled bars out of three. */
@@ -121,15 +120,16 @@ export const CUES = Object.freeze({
   neutral: { mark: '–', shape: 'circle' },
   unmeasured: { mark: '?', shape: 'square' },
   demo: { mark: 'D', shape: 'dashed frame' },
-  'env-development': { steps: 1, shape: 'filled tag' },
-  'env-acceptance': { steps: 2, shape: 'filled tag' },
-  'env-production': { steps: 3, shape: 'filled tag' },
+  'env-development': { steps: 1, shape: 'outlined tag' },
+  'env-acceptance': { steps: 2, shape: 'outlined tag' },
+  'env-production': { steps: 3, shape: 'solid tag' },
 });
 
 const toneRoles = ([tone, [fill, onFill, tint, text]]) => [
   [`surface-${tone}`, fill], [`text-on-${tone}`, onFill], [`surface-${tone}-subtle`, tint], [`text-${tone}`, text], [`border-${tone}`, fill],
 ];
-const themeOf = (name) => Object.freeze({ ...ROLES[name], ...Object.fromEntries(Object.entries(TONES[name]).flatMap(toneRoles)) });
+const placeRoles = ([place, [fill, name, edge]]) => [[`surface-${place}`, fill], [`text-on-${place}`, name], [`border-${place}`, edge]];
+const themeOf = (name) => Object.freeze({ ...ROLES[name], ...Object.fromEntries([...Object.entries(TONES[name]).flatMap(toneRoles), ...Object.entries(PLACES[name]).flatMap(placeRoles)]) });
 
 /** `light`, `dark`, and `hc`, `hc-dark` for a person who asked the system for more contrast. */
 export const PALETTE = Object.freeze(Object.fromEntries(Object.keys(ROLES).map((name) => [name, themeOf(name)])));
