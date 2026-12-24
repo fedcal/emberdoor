@@ -55,8 +55,8 @@ node <plugin>/scripts/check-video.mjs video-folder
 
 It checks duration, size and ratio from the MP4 or MOV index, subtitles (present, overlapping, too
 fast, too long, numbers that differ from the approved script), rights and consent for each scene,
-disclosures, and loudness if you set a target and already have `ffmpeg`. Subtitle limits start from
-an English guide; set your own for other languages.
+disclosures, and loudness if you set a target and already have `ffmpeg`. Subtitle limits have an
+English starting value only: for another language set your own, or the answer is 2.
 
 ## Rights of each asset
 
@@ -69,3 +69,55 @@ game build or a document.
 It reaches no network. It does not verify that a declaration in a file is true, that a consent exists
 or that a name is the person who approved. Image sizes and limits of Instagram, YouTube, Threads,
 Bluesky and Pinterest are not recorded yet.
+
+## Enable it
+
+<!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/foundry
+/plugin install foundry-marketing@foundry
+/plugin enable foundry-marketing@foundry
+```
+<!-- gen:enable:end -->
+
+## Agents
+
+<!-- gen:agents:start -->
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `design-image-set` | `/foundry-marketing:design-image-set [image set folder]` | `/foundry-marketing:design-image-set social/release-card` |
+| `prepare-post` | `/foundry-marketing:prepare-post [package folder]` | `/foundry-marketing:prepare-post social/post-2027-01-10` |
+| `prepare-video` | `/foundry-marketing:prepare-video [video folder or subtitle file]` | `/foundry-marketing:prepare-video social/demo-video` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `design-image-set` | Use when images leave the project to be looked at. It calls no image generator. Not for interface design (foundry-dev), a logo or brand direction, video, or print colour. | message and formats -> SVG sources, exports, measurements |
+| `prepare-post` | Use for a release announcement, a LinkedIn, X or Mastodon post, or a post with a video or images, and before publishing text someone else drafted. It publishes, sends and schedules nothing. Not for launch timing (foundry-growth plan-launch), a publishing cadence (build-audience) or making images and video. | brief and sources -> post package, checked |
+| `prepare-video` | Use for a demo, a release or vertical video, or to check SRT and VTT files. It renders, generates and publishes nothing. Not for a post's text (prepare-post) or images (design-image-set). | brief and finished file -> script, storyboard, subtitles, delivery checks |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `design-image-set` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
+| `prepare-post` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebFetch`; Disallowed tools: `mcp__*` |  | no |
+| `prepare-video` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+<!-- gen:skills:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+This plugin registers no hooks.
+<!-- gen:hooks:end -->

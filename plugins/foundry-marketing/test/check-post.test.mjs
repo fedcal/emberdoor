@@ -59,9 +59,7 @@ describe('dated limits', () => {
     expect(checkPost(dir, '2027-03-25'), 0);
   });
   test('a channel with no row exits 2', () => {
-    const dir = postPackage({ change: withPost({ channel: 'threads' }), approve: false });
-    const r = checkPost(dir);
-    assert.match(r.out, /UNMEASURED {2}threads text\.max: no dated row/);
+    expect(checkPost(postPackage({ change: withPost({ channel: 'threads' }) })), 2, /UNMEASURED {2}threads text\.max: no dated row/);
   });
   test('no limit is a literal in the code', () => {
     const rows = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'data/channels.json'), 'utf8')).rows;
@@ -87,9 +85,9 @@ describe('media', () => {
     webp.write('RIFF', 0, 'latin1');
     webp.write('WEBPVP8X', 8, 'latin1');
     const dir = postPackage({ change: withMedia({ file: 'media/a.webp' }), files: { 'media/a.webp': webp }, rows: [row('r1', 'media/a.webp')] });
-    expect(checkPost(dir), 1, /linkedin does not take webp/);
+    expect(checkPost(dir), 2, /linkedin does not take webp.*Images API/);
   });
-  test('too many pixels', () => expect(checkPost(postPackage({ files: { 'media/pic.png': png(8000, 8000) } })), 1, /64000000 pixels/));
+  test('too many pixels', () => expect(checkPost(postPackage({ files: { 'media/pic.png': png(8000, 8000) } })), 2, /64000000 pixels.*does not say it applies/));
   test('video ratio and duration outside the rows', () => {
     const dir = postPackage({
       change: withMedia({ file: 'media/v.mp4' }), files: { 'media/v.mp4': mp4({ seconds: 1000, width: 300, height: 1350 }) }, rows: [row('r1', 'media/v.mp4')],
@@ -182,6 +180,21 @@ describe('approval', () => {
     expect(checkPost(dir), 1, /changed after it was approved/);
     const other = postPackage();
     put(other, 'asset-rights.json', { rows: [row('r1', 'media/pic.png', { holder: 'Someone else' })] });
+    expect(checkPost(other), 1, /changed after it was approved/);
+  });
+  test('a subtitle file or a claim source changed after approval', () => {
+    const change = (p) => ({
+      ...p,
+      media: [{ ...p.media[0], file: 'media/v.mp4', subtitles: ['media/v.srt'] }],
+      claims: [{ text: 'by 40%', source: { path: 'm.md', checkedOn: ON } }],
+    });
+    const make = () => postPackage({ change, text: 'by 40%', files: { 'media/v.mp4': mp4(), 'media/v.srt': 'a', 'm.md': '40' }, rows: [row('r1', 'media/v.mp4')] });
+    const dir = make();
+    expect(checkPost(dir), 0);
+    put(dir, 'media/v.srt', 'b');
+    expect(checkPost(dir), 1, /changed after it was approved/);
+    const other = make();
+    put(other, 'm.md', '41');
     expect(checkPost(other), 1, /changed after it was approved/);
   });
   test('an approver who is not on the list', () => {

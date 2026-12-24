@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkMedia, limit } from '../lib/channels.mjs';
+import { checkMedia, exceeds, limit } from '../lib/channels.mjs';
 import { checkClaimRows, checkClaims } from '../lib/claims.mjs';
 import { checkMadeWith, checkPaid, NOTICE } from '../lib/disclosure.mjs';
 import { isVideo, readMedia } from '../lib/media.mjs';
@@ -58,7 +58,7 @@ function checkAlt(ctx, channel, item, where) {
   const name = path.basename(item.file);
   if ([name, name.replace(/\.[^.]+$/, '')].some((n) => n.toLowerCase() === alt.toLowerCase())) return defect(ctx.report, where, 'the alternative text is the file name');
   const row = limit(ctx, channel, 'alt.max', { required: false });
-  if (row && [...alt].length > row.value) defect(ctx.report, where, `alternative text is ${[...alt].length}, over ${row.value}; read ${row.readOn}, ${row.url}`);
+  if (row && [...alt].length > row.value) exceeds(ctx, row, where, `alternative text is ${[...alt].length}, over ${row.value}; read ${row.readOn}, ${row.url}`);
   return undefined;
 }
 
@@ -97,7 +97,9 @@ function checkOnePost(ctx, { dir, pack, post, media, channelsUsed }) {
   for (const entry of used) {
     if (!entry.media) continue;
     channelsUsed.get(entry.item.id)?.push({ channel, aiLabel: post.aiLabel });
-    checkMedia(ctx, channel, entry.media, entry.item.file, entry.where);
+    const m = entry.media;
+    if (!m.error) note(report, `${entry.item.file}: ${m.type}, ${m.width}x${m.height}, ${m.bytes} bytes${m.seconds === undefined ? '' : `, ${m.seconds.toFixed(1)} s, ${m.audio ? 'with' : 'no'} sound`}`);
+    checkMedia(ctx, channel, m, entry.item.file, entry.where);
     if (entry.media.type && !isVideo(entry.media.type)) checkAlt(ctx, channel, entry.item, entry.where);
   }
   const images = used.filter((e) => e.media?.type && !isVideo(e.media.type)).length;
@@ -108,9 +110,14 @@ function checkOnePost(ctx, { dir, pack, post, media, channelsUsed }) {
 }
 
 /** The fingerprint covers what goes out and what it was checked against, not the approval. */
-function fingerprint(pack, texts, media, rights) {
+function fingerprint(dir, pack, texts, media, rights) {
   const { approval, ...content } = pack;
-  const files = [...media.values()].filter((e) => e.file).map((e) => [e.item.file, sha(fs.readFileSync(e.file))]);
+  const named = [...media.values()].flatMap((e) => [e.item?.file, ...(Array.isArray(e.item?.subtitles) ? e.item.subtitles : [])]);
+  const sources = (Array.isArray(pack.claims) ? pack.claims : []).map((c) => c?.source?.path);
+  const files = [...named, ...sources].filter(Boolean).map((name) => {
+    const at = inside(dir, name);
+    return [name, at.error ? null : sha(fs.readFileSync(at.file))];
+  });
   const used = [...media.values()].map((e) => rights.rows.find((r) => r.id === e.item?.rights) ?? null);
   return sha(canonical({ content, texts, files, used }));
 }
@@ -169,7 +176,7 @@ export function checkPost(dir, args = {}) {
       defect(report, entry.where, 'paid video: AGCOM asks for the wording on screen in the first scenes as well as in the text ("onScreenWording": true once it is there)');
     }
   }
-  const print_ = fingerprint(pack, texts, media, rights);
+  const print_ = fingerprint(dir, pack, texts, media, rights);
   checkApproval(ctx, pack.approval, print_);
   writeTexts(report, dir, texts, exitCode(report) === 0);
   return { report, fingerprint: print_ };

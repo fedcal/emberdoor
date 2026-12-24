@@ -28,10 +28,12 @@ organisations, and ffmpeg's licence depends on how it was built: ship no build o
 ## Subtitles alone
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/scripts/check-subtitles.mjs demo.it.srt --script script.txt --duration 68
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-subtitles.mjs demo.it.srt --language it --script script.txt --duration 68
 ```
 
-The limits are English starting values (`marketing.maxLineChars`, `maxLines`, `maxCps`). A number
+Add `--language it` (in `video.json`, each subtitle file's `language`). The starting values are
+English figures and apply only to `en`: for another language the answer is 2 until the person sets
+`marketing.maxLineChars`, `maxLines` and `maxCps`. Never choose them for the person. A number
 that differs from the approved script is a defect; other words that differ are listed.
 
 ## The finished file

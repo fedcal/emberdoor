@@ -3,7 +3,7 @@
 // approved script. A different number is a defect; other differences are listed.
 //
 //   node check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>]
-//        [--root <project>] [--json]
+//        [--language <code>] [--root <project>] [--json]
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createReport, defect, note, parseArgs, print, readConfig, unmeasured } from '../lib/report.mjs';
@@ -17,18 +17,21 @@ export const NOT_COVERED = 'whether a cue matches the instant of the voice, whet
  */
 const DEFAULTS = { maxLineChars: 42, maxLines: 2, maxCps: 20 };
 
-export function checkSubtitleFile(report, file, { config = {}, duration, script, label = file }) {
+export function checkSubtitleFile(report, file, { config = {}, duration, script, language, label = file }) {
   let source;
   try { source = fs.readFileSync(file, 'utf8'); } catch (e) { unmeasured(report, label, `cannot be read (${e.code ?? e.message})`); return; }
   const parsed = parseSubtitles(source);
   if (parsed.error) { unmeasured(report, label, parsed.error); return; }
-  const limits = {
-    duration,
-    maxChars: config.maxLineChars ?? DEFAULTS.maxLineChars,
-    maxLines: config.maxLines ?? DEFAULTS.maxLines,
-    maxCps: config.maxCps ?? DEFAULTS.maxCps,
-  };
-  note(report, `${label}: ${parsed.cues.length} cues against ${limits.maxChars} characters a line, ${limits.maxLines} lines, ${limits.maxCps} characters a second (English starting values unless set)`);
+  // The starting values are English figures: another language, or none stated, has no default.
+  const english = /^en\b/i.test(language ?? '');
+  const pick = (key) => config[key] ?? (english ? DEFAULTS[key] : undefined);
+  const limits = { duration, maxChars: pick('maxLineChars'), maxLines: pick('maxLines'), maxCps: pick('maxCps') };
+  const unset = Object.keys(DEFAULTS).filter((key) => pick(key) === undefined);
+  if (unset.length) {
+    unmeasured(report, label, `no limit for ${language ? `"${language}"` : 'an unstated language'}: set ${unset.map((k) => `marketing.${k}`).join(', ')} (order, overlaps and the end of the video are still checked)`);
+  } else {
+    note(report, `${label}: ${parsed.cues.length} cues against ${limits.maxChars} characters a line, ${limits.maxLines} lines, ${limits.maxCps} characters a second`);
+  }
   for (const f of measureCues(parsed.cues, limits)) defect(report, `${label} ${f.cue}`, f.message);
   if (script === undefined) return;
   const diff = wordDifferences(script, parsed.cues.flatMap((c) => c.lines).join(' '));
@@ -45,7 +48,7 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
   const args = parseArgs(process.argv.slice(2), ['json']);
   const file = args._[0];
   if (!file) {
-    process.stderr.write('usage: check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>] [--root <project>] [--json]\n');
+    process.stderr.write('usage: check-subtitles.mjs <file.srt|.vtt> [--script <file>] [--duration <seconds>] [--language <code>] [--root <project>] [--json]\n');
     process.exit(2);
   }
   const report = createReport();
@@ -54,6 +57,6 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
   if (args.script) {
     try { script = fs.readFileSync(args.script, 'utf8'); } catch { unmeasured(report, args.script, 'the script cannot be read'); }
   }
-  checkSubtitleFile(report, file, { config, script, duration: args.duration === undefined ? undefined : Number(args.duration) });
+  checkSubtitleFile(report, file, { config, script, language: args.language, duration: args.duration === undefined ? undefined : Number(args.duration) });
   process.exit(print(report, { title: `subtitles ${file}`, notCovered: NOT_COVERED, json: args.json }));
 }

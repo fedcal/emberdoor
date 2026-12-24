@@ -41,6 +41,15 @@ export function limit(ctx, channel, key, { required = true } = {}) {
   return row;
 }
 
+/**
+ * A row read on an API page does not bind a post made by hand: over it is "not measured", with the
+ * page named, not a defect.
+ */
+export function exceeds(ctx, row, where, message) {
+  if (row.route === 'by hand') defect(ctx.report, where, message);
+  else unmeasured(ctx.report, where, `${message} (a figure of the ${row.route}; the page does not say it applies to a post made by hand)`);
+}
+
 const stated = (row) => `limit ${row.value} ${row.unit}, read ${row.readOn}, ${row.url}`;
 
 /** Type, weight, size, ratio and duration of one file against the rows of one channel. */
@@ -50,7 +59,7 @@ export function checkMedia(ctx, channel, media, name, where) {
   if (media.error) return unmeasured(report, where, `${name}: ${media.error}`);
   const kind = isVideo(media.type) ? 'video' : 'image';
   const types = limit(ctx, channel, `${kind}.types`);
-  if (types && !types.value.includes(media.type)) defect(report, where, `${name}: ${channel} does not take ${media.type} (${types.value.join(', ')}; read ${types.readOn}, ${types.url})`);
+  if (types && !types.value.includes(media.type)) exceeds(ctx, types, where, `${name}: ${channel} does not take ${media.type} (${types.value.join(', ')}; read ${types.readOn}, ${types.url})`);
   const ratio = media.width / media.height;
   const tests = kind === 'video'
     ? [['video.minSeconds', media.seconds, 'min', 'seconds', false], ['video.maxSeconds', media.seconds, 'max', 'seconds', false],
@@ -62,7 +71,7 @@ export function checkMedia(ctx, channel, media, name, where) {
     const row = limit(ctx, channel, key, { required });
     if (!row) continue;
     const bad = side === 'max' ? actual > row.value : actual < row.value;
-    if (bad) defect(report, where, `${name} (${media.width}x${media.height}) is ${Number(actual.toFixed(3))} ${unit}; ${stated(row)}`);
+    if (bad) exceeds(ctx, row, where, `${name} (${media.width}x${media.height}) is ${Number(actual.toFixed(3))} ${unit}; ${stated(row)}`);
   }
   return undefined;
 }

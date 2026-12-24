@@ -73,7 +73,7 @@ function checkTracks(ctx, dir, video, media) {
   for (const s of subtitles) {
     const at = inside(dir, s.file);
     if (at.error) defect(report, 'subtitles', at.error);
-    else checkSubtitleFile(report, at.file, { config: ctx.config, duration: media?.seconds, script, label: s.file });
+    else checkSubtitleFile(report, at.file, { config: ctx.config, duration: media?.seconds, script, language: s.language, label: s.file });
   }
   for (const language of ctx.config.languages ?? []) {
     if (!subtitles.some((s) => s.language === language)) defect(report, 'subtitles', `no subtitle file in "${language}" (marketing.languages)`);

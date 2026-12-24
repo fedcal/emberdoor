@@ -52,12 +52,22 @@ describe('subtitles', () => {
   });
   test('a different number is a defect, other words are listed', () => {
     const changed = srt(['00,000', '04,000', 'We wrote 2 checks.']);
-    const r = run('check-subtitles.mjs', [put(tmp(), 'a.srt', changed), '--script', put(tmp(), 's.txt', 'We wrote 3 checks now.')]);
+    const r = run('check-subtitles.mjs', [put(tmp(), 'a.srt', changed), '--language', 'en', '--script', put(tmp(), 's.txt', 'We wrote 3 checks now.')]);
     expect(r, 1, /numbers differ.*3 \(in the script only\).*2 \(in the subtitles only\)/, /not in the subtitles: now/);
   });
   test('VTT is read, and a broken block is exit 2', () => {
     assert.equal(parseSubtitles('WEBVTT\n\n00:01.000 --> 00:02.500 align:start\n<v A>Hi</v>\n').cues[0].lines[0], 'Hi');
     expect(run('check-subtitles.mjs', [put(tmp(), 'b.srt', 'hello')]), 2, /without a time line/);
+  });
+  test('the English figures are not applied to another language: exit 2, overlaps still found', () => {
+    const long = srt(['00,000', '04,000', 'a'.repeat(60)]);
+    const italian = (v) => ({ ...v, subtitles: [{ file: 'v.srt', language: 'it' }], script: undefined });
+    expect(check(folder({ subtitles: long, change: italian })), 2, /no limit for "it"/);
+    const bad = srt(['00,000', '05,000', 'uno'], ['04,000', '06,000', 'due']);
+    expect(check(folder({ subtitles: bad, change: italian })), 1, /overlaps cue 2/);
+    const dir = folder({ subtitles: long, change: italian });
+    put(dir, '.foundry/config.json', { marketing: { maxLineChars: 80, maxLines: 2, maxCps: 20 } });
+    expect(check(dir), 0);
   });
   test('a required language', () => {
     const dir = folder();
