@@ -42,7 +42,8 @@ test('every key the app uses exists', () => {
   const lists = ['approvers', 'environments'].flatMap((list) => ['', '.explain', '.add', '.remove', '.removed'].map((part) => `config.${list}${part}`));
   const items = ['name', 'url', 'needsApproval', 'credential', 'earlier'].map((part) => `config.environments.${part}`);
   const hints = PLATFORMS.flatMap(({ fields: all }) => all.flatMap(({ hint }) => hint ?? []));
-  const notes = commands.filter((name) => name !== 'log.clear').map((name) => `log.${name}`);
+  // The updater's commands write no line in the log: they have no words there.
+  const notes = commands.filter((name) => name !== 'log.clear' && !name.startsWith('updates.')).map((name) => `log.${name}`);
   for (const key of [...lists, ...items, ...hints, ...notes, 'config.approvers.name', 'config.approvers.contact', 'config.approval.yes', 'config.approval.no', ...PAGE_IDS.map((id) => `about.${id}`), ...THEMES.map((name) => `app.theme.${name}`)]) used.add(key);
   // The session also names commands, which look like keys.
   assert.deepEqual([...used].filter((key) => !(key in en) && !commands.includes(key)), []);

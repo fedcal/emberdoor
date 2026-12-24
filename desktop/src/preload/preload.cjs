@@ -8,6 +8,9 @@ const COMMANDS = new Set([
   'config.load', 'config.save', 'guides.read', 'guides.open', 'about.read', 'about.open', 'contributors.read', 'log.read', 'log.clear', 'limits.read', 'limits.open', 'cycle.read', 'cycle.openPlatform', 'cycle.ask',
 ]);
 
+// The updater answers for itself (src/main/updates.mjs): its names are listed apart.
+const UPDATE_COMMANDS = ['updates.read', 'updates.check', 'updates.settings', 'updates.restart', 'updates.show', 'updates.page'];
+
 contextBridge.exposeInMainWorld('foundry', {
-  ask: (name, input) => (COMMANDS.has(name) ? ipcRenderer.invoke(name, input) : Promise.resolve({ ok: false, error: 'unexpected' })),
+  ask: (name, input) => (COMMANDS.has(name) || UPDATE_COMMANDS.includes(name) ? ipcRenderer.invoke(name, input) : Promise.resolve({ ok: false, error: 'unexpected' })),
 });

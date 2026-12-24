@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } from 'electron';
+import { app, autoUpdater, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } from 'electron';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -22,6 +22,7 @@ import { isTrustedSender, lockContents, lockSession, refusedSwitch, windowPrefer
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
+import { countRunning, startUpdates } from './updates.mjs';
 import { assemble, connect } from './wiring.mjs';
 
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -109,10 +110,13 @@ async function start() {
       return chosen.canceled ? null : chosen.filePaths[0] ?? null;
     },
   });
+  const isTrusted = (event) => Boolean(window) && isTrustedSender(event, window.webContents);
+  const counted = countRunning(ipcMain);
+  await startUpdates({ app, ipc: ipcMain, session, shell, autoUpdater, source: SOURCE, checking, busy: counted.busy, isTrusted });
   connect({
-    ipc: ipcMain,
+    ipc: counted.ipc,
     commands,
-    isTrusted: (event) => Boolean(window) && isTrustedSender(event, window.webContents),
+    isTrusted,
     note: log.note,
     log: (name, error) => console.error(`${name}: ${error.name}: ${error.code ?? 'no code'}`),
   });

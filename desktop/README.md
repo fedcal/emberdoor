@@ -6,8 +6,9 @@ project's configuration, and shows the promotions that wait for a person.
 **State: a walking skeleton. It is not distributed.** The approvals are invented data, marked as a
 demo. It was run on macOS arm64; Windows and Linux are built only by a workflow that has not run yet.
 
-It needs no account and sends nothing anywhere. You use your own accounts, plans and Claude Code; the
-app never asks for a sign-in or a token. It is not made or endorsed by Anthropic.
+It needs no account and sends no data about you. A released copy asks this repository's site and releases
+for a newer version, and can be told not to; a development copy asks nobody. You use your own accounts,
+plans and Claude Code; the app never asks for a sign-in or a token. It is not made or endorsed by Anthropic.
 
 ## Run it
 
@@ -34,6 +35,11 @@ npm run prove                     # builds, starts, uses and closes the app; pic
 `npm run prove` exits with 0 when all is well, 1 when something is wrong, and 2 when it could not
 measure. The finished app refuses to be driven by another program, so the script starts and closes it
 as it is, then drives the same `app.asar` with the Electron it was built from.
+
+## Releases and updates
+
+`node scripts/rehearse-update.mjs` rehearses an update on this computer: exit 0, 1, or 2 when nothing was
+measured. How a release is made, withdrawn and signed: `.foundry/runbooks/desktop-release.md`.
 
 ## Where things are
 

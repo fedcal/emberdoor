@@ -1,6 +1,7 @@
 import { PAGE_IDS } from '../core/about.mjs';
 import { Button, Code, Facts, List, Section, Words } from './kit.jsx';
 import { useInterface } from './platform.mjs';
+import { UpdatesPanel } from './updates-panel.jsx';
 
 /** What the app did, kept on this computer only: how each operation ended, and nothing about the project. */
 function Log() {
@@ -36,6 +37,7 @@ export function AboutScreen() {
         {!about && <Words>{t('about.notices.missing')}</Words>}
         {about && openNotices && <Code framed>{about.notices}</Code>}
       </Section>
+      <UpdatesPanel />
       <Log />
     </>
   );
