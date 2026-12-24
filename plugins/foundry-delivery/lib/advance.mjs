@@ -71,10 +71,14 @@ export const linkTo = ({ tenant, kind, id, actor }, last) => ({
   seq: (last?.seq ?? 0) + 1, previous: last ? hashOf(bytesOf(last)) : null, from: last?.to ?? null, actor,
 });
 
-/** `steps` are the ones that count, `written` the last one of the record. */
-function makeStep(input, steps, written, found) {
+/**
+ * `steps` are the ones that count, `written` the last one of the record, `time` the moment that is replayed.
+ * A step is never dated before that moment: what made it possible may be a fact that it does not name, and
+ * the next run goes on from the date of the last step.
+ */
+function makeStep(input, steps, written, found, time) {
   const last = steps.at(-1) ?? null;
-  const at = [last?.at ?? '', ...found.uses.map(([, f]) => f.at)].reduce((a, b) => (b > a ? b : a));
+  const at = [last?.at ?? '', time, ...found.uses.map(([, f]) => f.at)].reduce((a, b) => (b > a ? b : a));
   const assignee = found.uses.find(([k]) => k === 'item')?.[1].assignee ?? null;
   const before = steps.flatMap((s) => s.evidence).findLast((e) => e.kind === 'item' && e.account)?.account ?? null;
   const raise = assignee && !sameAccount(assignee, before) ? 1 : 0;
@@ -102,7 +106,7 @@ export function advance(given) {
       if (!found) break;
       if (!allowed(input.kind, state, found.to, { before: ctx.before })) throw new Error(`a rule gave a move that is not in the table: ${state} to ${found.to}`);
       if (added.length >= MAX_STEPS) throw new Error(`more than ${MAX_STEPS} steps for one subject`);
-      const step = makeStep(input, steps, added.at(-1) ?? input.steps.at(-1) ?? null, found);
+      const step = makeStep(input, steps, added.at(-1) ?? input.steps.at(-1) ?? null, found, time);
       steps = [...steps, step];
       added = [...added, step];
     }

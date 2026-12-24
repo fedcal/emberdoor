@@ -45,6 +45,34 @@ describe('a whole history', () => {
     }
   });
 
+  test('a second look at the same facts adds nothing, whatever happened and whenever the first look was', () => {
+    // The same numbers in every run of this test: a small generator with a fixed start.
+    let seed = 20261224;
+    const under = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
+    const shuffled = (kind) => {
+      const facts = kind === 'task' ? taskFacts() : releaseFacts();
+      for (const [name, list] of Object.entries(facts)) if (Array.isArray(list) && !['items', 'digests', 'previous'].includes(name)) facts[name] = list.filter(() => under(5) > 0);
+      facts.tests = facts.tests.map((t) => (under(6) ? t : { ...t, status: ['fail', 'could-not-measure'][under(2)] }));
+      const moment = () => at(20 + under(180));
+      if (kind === 'task' && facts.changes[0]) {
+        const [change] = facts.changes;
+        if (under(2)) change.bases.push({ tree: sha(['tree-two', 'tree-three'][under(2)]), at: moment() });
+        if (!under(3)) change.heads.push({ commit: sha(['two', 'three'][under(2)]), at: moment() });
+        if (!under(3)) change.merged = null;
+      }
+      return facts;
+    };
+    for (let n = 0; n < 1500; n += 1) {
+      const kind = ['task', 'release'][n % 2];
+      const facts = shuffled(kind);
+      const input = { kind, id: facts.id, tenant: T, seams: PASSING };
+      const early = advance({ ...input, facts: viewAt(facts, at(20 + under(180))), steps: [] });
+      const whole = replay({ ...input, facts });
+      assert.deepEqual([...early, ...advance({ ...input, facts, steps: early })], whole, JSON.stringify(facts));
+      assert.deepEqual(advance({ ...input, facts, steps: whole }), [], JSON.stringify(facts));
+    }
+  });
+
   test('the order in which the platform lists its facts does not matter', () => {
     const reversed = taskFacts((f) => { for (const k of Object.keys(f)) if (Array.isArray(f[k])) f[k].reverse(); });
     assert.deepEqual(task(reversed), task(taskFacts()));

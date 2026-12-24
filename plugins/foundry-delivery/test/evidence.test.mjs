@@ -162,6 +162,21 @@ describe('through the command', () => {
     assert.equal((await reconcile(p.ctx(root), release)).subjects[0].state, 'live');
   });
 
+  test('a task that was merged after main had moved is given again at every later look', async () => {
+    // Nothing is deployed to development yet, main moves at 66, and the merge at 80 makes the candidate count again.
+    p = await platform({ tasks: { 'ORD-142': taskFacts((f) => {
+      f.changes[0].bases.push({ tree: sha('tree-three'), at: at(66) });
+      Object.assign(f, { deployments: [], observations: [], tests: f.tests.filter((t) => !t.environment) });
+    }) } });
+    const root = p.clone();
+    const looks = [];
+    for (let i = 0; i < 4; i += 1) {
+      const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+      looks.push([r.exitCode, r.subjects[0].state, r.subjects[0].added.length]);
+    }
+    assert.deepEqual(looks, [[0, 'dev_queued', looks[0][2]], ...Array(3).fill([0, 'dev_queued', 0])]);
+  });
+
   test('a rewritten branch is refused by every later look, not only by the first', async () => {
     p = await platform({ releases: { 'r-7': releaseFacts() } });
     const root = p.clone();
