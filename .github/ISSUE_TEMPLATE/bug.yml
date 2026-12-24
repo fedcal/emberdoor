@@ -1,5 +1,5 @@
 name: Bug
-description: Something in Foundry behaves differently from what it documents.
+description: Something in Emberdoor behaves differently from what it documents.
 labels: [bug, needs-triage]
 body:
   - type: markdown
@@ -10,7 +10,7 @@ body:
     attributes:
       label: Component
       description: Which plugin, agent, skill, hook or script.
-      placeholder: foundry-core / hooks/guard-bash.mjs
+      placeholder: emberdoor-core / hooks/guard-bash.mjs
     validations: { required: true }
   - type: textarea
     id: expected
@@ -30,23 +30,23 @@ body:
       label: Reproduction
       description: The minimal sequence that reproduces it.
       placeholder: |
-        1. /plugin install foundry-core@foundry
-        2. foundry init
+        1. /plugin install emberdoor-core@emberdoor
+        2. emberdoor init
         3. ...
     validations: { required: true }
   - type: input
     id: versions
     attributes:
       label: Versions
-      description: Output of `claude --version` and `node --version`, plus the Foundry plugin version.
+      description: Output of `claude --version` and `node --version`, plus the Emberdoor plugin version.
     validations: { required: true }
   - type: textarea
     id: doctor
     attributes:
-      label: Output of `foundry doctor`
+      label: Output of `emberdoor doctor`
       description: |
-        Run `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor` from the Bash tool inside Claude Code, or
-        `node plugins/foundry-core/bin/foundry.mjs doctor` in a checkout. There is no bare `foundry`
+        Run `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" doctor` from the Bash tool inside Claude Code, or
+        `node plugins/emberdoor-core/bin/emberdoor.mjs doctor` in a checkout. There is no bare `emberdoor`
         command on PATH. Paste the whole output. Redact secrets and private paths.
       render: text
     validations: { required: true }

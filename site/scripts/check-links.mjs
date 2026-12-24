@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const siteDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(process.argv[2] ?? join(siteDir, 'dist'));
-const BASE = '/foundry'; // keep in step with `base` in astro.config.mjs
+const BASE = ''; // keep in step with `base` in astro.config.mjs
 const ORIGIN = 'http://site.invalid';
 
 if (!existsSync(dist)) {

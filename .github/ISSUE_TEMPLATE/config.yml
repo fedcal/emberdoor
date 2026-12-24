@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/fedcal/foundry/security/advisories/new
+    url: https://github.com/fedcal/emberdoor/security/advisories/new
     about: Report privately through a GitHub Security Advisory. Never in a public issue.
   - name: Question or discussion
-    url: https://github.com/fedcal/foundry/discussions
-    about: Ask how to use Foundry, or float an idea, in GitHub Discussions. Read SUPPORT.md first.
+    url: https://github.com/fedcal/emberdoor/discussions
+    about: Ask how to use Emberdoor, or float an idea, in GitHub Discussions. Read SUPPORT.md first.
   - name: Documentation
-    url: https://fedcal.github.io/foundry
+    url: https://emberdoor.federicocalo.dev
     about: Read the docs before opening an issue — the answer may already be there.

@@ -13,14 +13,14 @@ import { cell } from './lib/table-cell.mjs';
 const T = {
   en: {
     title: 'Reference',
-    description: 'Every reference page of the Foundry site with what it covers: gates, hooks, contracts, configuration, command line, agents and skills.',
-    intro: 'Reference pages describe what Foundry does and nothing else. Most are generated from the code, so they cannot drift from it; the tutorial and how-to pages are under [Docs](/foundry/en/start/).',
+    description: 'Every reference page of the Emberdoor site with what it covers: gates, hooks, contracts, configuration, command line, agents and skills.',
+    intro: 'Reference pages describe what Emberdoor does and nothing else. Most are generated from the code, so they cannot drift from it; the tutorial and how-to pages are under [Docs](/en/start/).',
     cols: ['Page', 'What it covers'],
   },
   it: {
     title: 'Riferimento',
-    description: 'Ogni pagina di riferimento del sito di Foundry con ciò che copre: gate, hook, contratti, configurazione, riga di comando, agenti e skill.',
-    intro: 'Le pagine di riferimento descrivono che cosa fa Foundry e nient\'altro. La maggior parte è generata dal codice, quindi non può divergere da esso; i tutorial e le guide operative sono sotto [Documentazione](/foundry/it/start/).',
+    description: 'Ogni pagina di riferimento del sito di Emberdoor con ciò che copre: gate, hook, contratti, configurazione, riga di comando, agenti e skill.',
+    intro: 'Le pagine di riferimento descrivono che cosa fa Emberdoor e nient\'altro. La maggior parte è generata dal codice, quindi non può divergere da esso; i tutorial e le guide operative sono sotto [Documentazione](/it/start/).',
     cols: ['Pagina', 'Che cosa copre'],
   },
 };
@@ -54,7 +54,7 @@ function page(loc) {
     '',
     `| ${T[loc].cols.join(' | ')} |`,
     '|---|---|',
-    ...rows.map((r) => `| [${cell(r.title)}](/foundry/${loc}/reference/${r.slug}/) | ${cell(r.description)} |`),
+    ...rows.map((r) => `| [${cell(r.title)}](/${loc}/reference/${r.slug}/) | ${cell(r.description)} |`),
     '',
   ].join('\n');
 }

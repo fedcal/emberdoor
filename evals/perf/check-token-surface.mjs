@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Context-cost check (evals/perf, item 7): is the "plugin surface" figure of `foundry tokens` right?
+ * Context-cost check (evals/perf, item 7): is the "plugin surface" figure of `emberdoor tokens` right?
  *
- * `foundry tokens` estimates the always-loaded plugin surface from each agent's and skill's
+ * `emberdoor tokens` estimates the always-loaded plugin surface from each agent's and skill's
  * `description:` using the regex /^description:\s*(.+)$/m and ~4 characters per token. This script
  * parses every frontmatter itself, including YAML block scalars (`>`, `|`, `>-`) and plain multi-line
  * continuations, and compares character counts per file and per plugin.
  *
- * Only characters are verified here. Characters / 4 as a token count is Foundry's own heuristic and
+ * Only characters are verified here. Characters / 4 as a token count is Emberdoor's own heuristic and
  * stays unverified without a tokenizer or a model call, which this benchmark does not make.
  *
  * Usage: node evals/perf/check-token-surface.mjs [--scratch <dir>]
@@ -15,7 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
+import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 import { REPO, CLI, timeNode, machineInfo, freshProject, writeResult, flags, scratchRoot } from './lib.mjs';
 
 const f = flags(process.argv.slice(2));
@@ -62,7 +62,7 @@ for (const r of rows) {
 }
 const total = rows.reduce((a, r) => ({ fullChars: a.fullChars + r.fullChars, regexChars: a.regexChars + r.regexChars }), { fullChars: 0, regexChars: 0 });
 const undercounted = rows.filter((r) => r.fullChars - r.regexChars > 8).sort((a, b) => (b.fullChars - b.regexChars) - (a.fullChars - a.regexChars));
-// Foundry's own estimate rounds up per file: Math.ceil(chars / 4).
+// Emberdoor's own estimate rounds up per file: Math.ceil(chars / 4).
 const ceil4 = (k) => rows.reduce((n, r) => n + Math.ceil(r[k] / 4), 0);
 
 const proj = freshProject(scratchRoot(f), 'tokens');
@@ -73,6 +73,6 @@ const reported = Number((/~(\d+) tokens/.exec(surfaceLine) || [])[1]);
 console.log(writeResult('token-surface', {
   machine: machineInfo(), files: rows.length, total,
   estimateFromRegex: ceil4('regexChars'), estimateFromFullDescriptions: ceil4('fullChars'),
-  foundryTokensReported: reported, foundryTokensLine: surfaceLine.trim(), foundryTokensExit: r.status,
+  emberdoorTokensReported: reported, emberdoorTokensLine: surfaceLine.trim(), emberdoorTokensExit: r.status,
   byPlugin, undercountedFiles: undercounted.length, worst: undercounted.slice(0, 15), rows,
 }));

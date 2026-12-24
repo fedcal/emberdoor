@@ -1,24 +1,24 @@
 {
   "id": "full",
   "name": "Everything",
-  "description": "All fourteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.",
+  "description": "All fourteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.",
   "plugins": [
-    "foundry-core",
-    "foundry-research",
-    "foundry-dev",
-    "foundry-quality",
-    "foundry-ai",
-    "foundry-data",
-    "foundry-ops",
-    "foundry-pmo",
-    "foundry-business",
-    "foundry-economics",
-    "foundry-legal",
-    "foundry-growth",
-    "foundry-oss",
-    "foundry-workflow"
+    "emberdoor-core",
+    "emberdoor-research",
+    "emberdoor-dev",
+    "emberdoor-quality",
+    "emberdoor-ai",
+    "emberdoor-data",
+    "emberdoor-ops",
+    "emberdoor-pmo",
+    "emberdoor-business",
+    "emberdoor-economics",
+    "emberdoor-legal",
+    "emberdoor-growth",
+    "emberdoor-oss",
+    "emberdoor-workflow"
   ],
-  "foundryConfig": {
+  "emberdoorConfig": {
     "enforcement": "gate",
     "indexTokenBudget": 6000
   },
@@ -38,7 +38,7 @@
     "defaultMode": "default"
   },
   "recommendedMcpServers": [
-    "foundry",
+    "emberdoor",
     "filesystem",
     "git",
     "github"

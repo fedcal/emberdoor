@@ -1,6 +1,6 @@
 ---
 title: Changelog
-description: Storico dei rilasci del marketplace Foundry e dei suoi plugin, generato da CHANGELOG.md a ogni build.
+description: Storico dei rilasci del marketplace Emberdoor e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
 last_reviewed: "2026-12-18"
@@ -10,8 +10,8 @@ last_reviewed: "2026-12-18"
 
 :::note[Questa pagina è in inglese]
 Il changelog non viene tradotto: il testo qui sotto è la copia generata di
-[`CHANGELOG.md`](https://github.com/fedcal/foundry/blob/main/CHANGELOG.md) e coincide con la
-[pagina inglese](/foundry/en/project/changelog/). Tutti i plugin e il marketplace avanzano in
+[`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) e coincide con la
+[pagina inglese](/en/project/changelog/). Tutti i plugin e il marketplace avanzano in
 lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 :::
 
@@ -26,26 +26,26 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the
   README files credit [federicocalo.dev](https://federicocalo.dev) as the creator.
 - **Integration guides for GitHub, Jira Cloud, Slack, GitLab and Linear**, in English and Italian, from
-  one data file, `plugins/foundry-core/data/integrations.json`, which the documentation site and the
-  desktop app can both read. Each says what Foundry can and cannot do, permissions, steps, a check, how
+  one data file, `plugins/emberdoor-core/data/integrations.json`, which the documentation site and the
+  desktop app can both read. Each says what Emberdoor can and cannot do, permissions, steps, a check, how
   to revoke, paid features, sources with the date read and what was not verified. A new page covers
-  adding Foundry to an existing project. No step was run against a real account. Teams, Azure DevOps and
+  adding Emberdoor to an existing project. No step was run against a real account. Teams, Azure DevOps and
   the automatic delivery cycle are listed as not available.
 - **Roadmap revision 2o** (2026-12-24): milestones M152 to M174 for a delivery cycle run on the user's own
   platforms, guides to connect them, a desktop application and a direction for type and look (§5.21 to
   §5.23 of `ROADMAP.md`). Its inputs are ADR-0009, still `proposed`, the research in
   `docs/research/delivery-system.md` and the requirements in `docs/requirements/delivery-cycle*.md`. No
   plugin behaviour changes with it.
-- `foundry-workflow`, a new plugin (`incubating`, off by default): seven skills for shaping, planning,
+- `emberdoor-workflow`, a new plugin (`incubating`, off by default): seven skills for shaping, planning,
   test-first work, debugging, review and finishing a branch, and the `code-reviewer` agent. They are
   advice: the plugin registers no hook (M93, first slice).
 - Contracts `design.v1`, `plan.v2`, `debug.v1` and `review.v2`. `plan.v1` and `review.v1` are unchanged.
-- **`foundry eol check|query|list`: is a version still supported, and until when?** It reads the versions a
+- **`emberdoor eol check|query|list`: is a version still supported, and until when?** It reads the versions a
   project declares and compares them with a table of 23 products, each with the vendor's own page, the day it
   was read and an expiry of 90 days. A range is judged by its lowest version; a Dart or Flutter constraint only
   when everything it admits has ended. Exit 0 supported, 1 out of support, 2 could not be measured. What the
-  check sees and does not judge is listed. The table and the command are in `foundry-core`, about 112 KB, so every plugin
-  asks the same one ([how-to](https://fedcal.github.io/foundry/en/how-to/check-runtime-support/)).
+  check sees and does not judge is listed. The table and the command are in `emberdoor-core`, about 112 KB, so every plugin
+  asks the same one ([how-to](https://emberdoor.federicocalo.dev/en/how-to/check-runtime-support/)).
 - A monthly workflow reads the vendors' pages again and proposes the new table on a branch, with an issue.
   It never writes to `main`, stops when a page no longer says what it said, and opens an issue when it fails. It
   has not run on GitHub yet.
@@ -54,13 +54,13 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   `gate_decision denied` when the auto-mode classifier denies a call; the payload fixture is the
   documentation example, not a live capture. Every hook times itself (`hook_timing`, on by default,
   `hookTiming: false` switches it off).
-- **`foundry transcript stats | slice | diagnose`** and the `/foundry-core:diagnose-session` skill:
+- **`emberdoor transcript stats | slice | diagnose`** and the `/emberdoor-core:diagnose-session` skill:
   a cited diagnosis of one session, without its text (first failing call, last success, gate decisions, measured cost,
   repeated calls, unverified claims), with the dimensions it could not measure listed apart.
   `--out` writes a file only when `diagnose.export` is true.
-- **`foundry bench hooks | compare | noise`**: hook latency measured and published; there is no
+- **`emberdoor bench hooks | compare | noise`**: hook latency measured and published; there is no
   latency budget and no CI gate on it.
-- **`foundry gates corpus`** and **`foundry gates report --labels`**: false-block rate of a benign
+- **`emberdoor gates corpus`** and **`emberdoor gates report --labels`**: false-block rate of a benign
   corpus with its Wilson interval, and gate precision from human labels.
 - `read-before-write` credits a file read in a sibling worktree, and an unread exact-span Edit is a
   warning (`gate_warned`), not a question. An Edit with `replace_all`, or with an empty `old_string`, is
@@ -68,39 +68,39 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Security
 
-- **Foundry no longer writes outside a project through links the project carries.** Opening a session,
+- **Emberdoor no longer writes outside a project through links the project carries.** Opening a session,
   running a command or a hook in a project prepared by someone else could change a file of yours
-  outside it, or bring its text into the session. Foundry's writes to its state and to a project's
+  outside it, or bring its text into the session. Emberdoor's writes to its state and to a project's
   settings now check each folder on the way, never follow a link at the file itself, and name the path
   they refuse. Facts, runbooks, artifacts and the index are read only when they really are in the project;
-  the settings are still read through a link, because the gates need them. If you linked `.foundry/` or a
-  folder in it to a place outside the project, [replace the link with a real folder](https://fedcal.github.io/foundry/en/reference/cli/#links-in-a-project).
-- **A link inside `.foundry/` no longer leads a Foundry tool to the project's settings.** `blackboard_write`
-  could replace `.foundry/config.json` or `.claude/settings.json` without a question. Below `.foundry/` no
-  folder may be a link for writing now, not even one that stays in the project; `.foundry/` itself still may.
+  the settings are still read through a link, because the gates need them. If you linked `.emberdoor/` or a
+  folder in it to a place outside the project, [replace the link with a real folder](https://emberdoor.federicocalo.dev/en/reference/cli/#links-in-a-project).
+- **A link inside `.emberdoor/` no longer leads an Emberdoor tool to the project's settings.** `blackboard_write`
+  could replace `.emberdoor/config.json` or `.claude/settings.json` without a question. Below `.emberdoor/` no
+  folder may be a link for writing now, not even one that stays in the project; `.emberdoor/` itself still may.
 - **`memory_write` no longer creates or deletes its lock folder outside the project** through a linked folder.
-- **Foundry no longer starts a `git`, `node` or `claude` that belongs to the project.** It looks them up
-  outside it, also when it runs from a subfolder of a project with `.git` or `.foundry`. Your home folder does not count as a project here, even
-  under git. `foundry doctor` still says which `node` the hooks find, and names one that belongs to the
+- **Emberdoor no longer starts a `git`, `node` or `claude` that belongs to the project.** It looks them up
+  outside it, also when it runs from a subfolder of a project with `.git` or `.emberdoor`. Your home folder does not count as a project here, even
+  under git. `emberdoor doctor` still says which `node` the hooks find, and names one that belongs to the
   project without starting it.
-- **Foundry's git calls no longer start programs that a project's own git configuration names.** Opening
+- **Emberdoor's git calls no longer start programs that a project's own git configuration names.** Opening
   a session in a project received as an archive, or in a folder that holds its own git data, could start
   one. The session start still says the branch and the last commit, and no longer counts changed files.
 - **`memory_write` and `blackboard_write` refuse a credential**, with the same check as the write gate. The
   answer names the kind of credential, never the value. Facts stored before are not checked again.
-- **The action ledger of `foundry-business` masks credentials in the shapes it used to record in clear**, such
+- **The action ledger of `emberdoor-business` masks credentials in the shapes it used to record in clear**, such
   as `DB_PASSWORD=…`, `--token …` or `curl -u`. When in doubt it keeps the program's name and not the
-  arguments. Rows already written are not changed: [check yours](https://fedcal.github.io/foundry/en/plugins/business/#credentials-in-the-ledger),
+  arguments. Rows already written are not changed: [check yours](https://emberdoor.federicocalo.dev/en/plugins/business/#credentials-in-the-ledger),
   and revoke any credential you find.
 - **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
-  ran out. Such an entry, or one with a date that does not exist, no longer applies, and `foundry doctor` names it.
+  ran out. Such an entry, or one with a date that does not exist, no longer applies, and `emberdoor doctor` names it.
 - **Every shell rule reads the commands inside a command**, such as those in a substitution, in a group or in an
   option that starts a program, nested too. Some of them were read by a few rules only, or not at all when the
   command around them just prints.
 - **Comments and commands written over several lines are read as the shell reads them** by every shell rule. Both are
   ordinary, so expect a question or a refusal you did not see before.
 - **The shell gate is registered for the Monitor tool by name.** Claude Code's documentation says that from 2.1.314 the
-  `Bash` registration already covered it. The action ledger of `foundry-business` now records Monitor and PowerShell too.
+  `Bash` registration already covered it. The action ledger of `emberdoor-business` now records Monitor and PowerShell too.
 - **A settings file is recognised under another name of the same file on disk**, a hard link.
 - **A write to a protected path is asked about in more forms**: less common redirections, more spellings of
   the output option of `sort`, and a write after a `cd` that fails.
@@ -113,11 +113,11 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   the hooks wait until their time ran out. The gates then use the built-in settings.
 - **Text from a project can no longer send control characters to the terminal**, nor add lines of its own to
   the question about an outward tool.
-- **The shell gate lets a command name Foundry's own settings only when it is proven to read them.** For
-  `config.json`, `overrides.json` and `approvals.json` in `.foundry/` it used to look for the ways of writing
+- **The shell gate lets a command name Emberdoor's own settings only when it is proven to read them.** For
+  `config.json`, `overrides.json` and `approvals.json` in `.emberdoor/` it used to look for the ways of writing
   it knows, and some were missing. Now it refuses what it cannot prove harmless, so a few ordinary
   commands are refused too: read these files with the Read tool, or with a plain `cat` in a command of its own.
-- **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
+- **The gates recognise Emberdoor's own files under names that macOS treats as the same.** macOS opens
   some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
   `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.
 
@@ -125,7 +125,7 @@ Fixes from the independent review of M100, before release:
 
 - **Transcript commands printed credentials** (F1 and N1, critical). Redaction alone does not solve this:
   two rounds of fixes still let through shapes nobody had listed. So the default changed.
-  `foundry transcript stats` and `diagnose` now print no text of the transcript: only `file:line`, names
+  `emberdoor transcript stats` and `diagnose` now print no text of the transcript: only `file:line`, names
   from closed lists, error classes, exit codes, counts, times and token figures.
 - **Text prints only on request**, from `transcript slice` and the new `transcript diagnose --excerpts`,
   under a warning (a field in `--json`). There the redactor takes the whole value after a credential
@@ -138,15 +138,15 @@ Fixes from the independent review of M100, before release:
   command of 281 bytes hung `diagnose` (third review B1). Commands are now split into words, and a test
   runs every pattern of `diagnose-facts.mjs` on hostile 64 KiB text with a time budget. The write gate's JWT check was quadratic too, 27 s on a 683 KiB
   write (N3); it now reads the text once, with the same verdicts.
-- **`foundry-config-write` let through commands 0.3.4 blocks** (F3 and N2, high). An exemption for
+- **`emberdoor-config-write` let through commands 0.3.4 blocks** (F3 and N2, high). An exemption for
   inline code that only prints the configuration path was added in M100, narrowed once, and still let
   through code that writes the file. It is removed: verdicts for inline code are those of 0.3.4, so
-  `python3 -c 'print(…)'` naming that path is blocked again. `foundry gates corpus` counts it as one
+  `python3 -c 'print(…)'` naming that path is blocked again. `emberdoor gates corpus` counts it as one
   false block in 40 and exits 1.
 - Gate, session and timing events in the metrics log hold ids only (F4; a `memory_search` event still
   stores its query): paths become a hash, an override reason its length and hash,
   and a name (tool, agent, skill, session, wave, model) is stored whole or as `other`, never with
-  characters removed (B3), in foundry-core and in foundry-growth's `guard-claims`. An e-mail address, a
+  characters removed (B3), in emberdoor-core and in emberdoor-growth's `guard-claims`. An e-mail address, a
   path or an encoded project folder in a name field becomes `other` (B4). A name holds up to 128 letters,
   digits, `.`, `_`, `:` and `-`, with `/` and `@` only as `@scope/name`, so `team/reviewer` becomes `other`
   too. A model may also be `anthropic/claude-…`, `claude-…@<date>` and end in `[1m]`; `vendor/model`
@@ -173,8 +173,8 @@ Fixes from the independent review of M100, before release:
 
 ### Changed
 
-- **`foundry doctor` and `foundry memory prune` only read.** They no longer create folders or rebuild the
-  memory index; doctor prints a note when the index is old, and `foundry memory index` rebuilds it.
+- **`emberdoor doctor` and `emberdoor memory prune` only read.** They no longer create folders or rebuild the
+  memory index; doctor prints a note when the index is old, and `emberdoor memory index` rebuilds it.
 - **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "If you used the earlier name" of the documentation says what keeps working.
 - **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
   exist, both are read, the strictest value of each setting applies, and an override or an approval
@@ -197,7 +197,7 @@ Fixes from the independent review of M100, before release:
   points at the support table, and has `verifiedBy`, the CI run behind `verifiedOn`. Every earlier key is
   kept. Both fields are `null` until the first CI run is merged.
 - ROADMAP: M100's box "each blocking gate has a benign corpus" is unticked. The corpus covers the
-  guard-bash rules only, and `foundry gates corpus` now says so.
+  guard-bash rules only, and `emberdoor gates corpus` now says so.
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
@@ -207,7 +207,7 @@ Fixes from the independent review of M100, before release:
   marketplace. `AUTHORING.md` §1.5 records what changed for hooks after 2.1.352; the
   subagent size gate was observed to read reports sent through `SubagentHandback`, the other hooks were
   not tried on the new version.
-- **`foundry-ai` prompt and agent guidance follows the Claude 5.6 API.** `prompt-engineer`,
+- **`emberdoor-ai` prompt and agent guidance follows the Claude 5.6 API.** `prompt-engineer`,
   `agent-architect` and `harden-prompt` no longer suggest forced tool calls, a reasoning field in the
   response or a fixed `temperature`, and say when earlier turns must not be rewritten. Shipped without
   an eval comparison: the repository has no eval for these texts.
@@ -228,7 +228,7 @@ Fixes from the independent review of M100, before release:
   and reports "could not read" otherwise.
 - The Jira instructions use `/rest/api/3/search/jql` with explicit fields and `nextPageToken`, never
   report a truncated read as complete, and no longer say API tokens cannot be scoped (#301).
-- **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
+- **`emberdoor-ops` deployment templates no longer drop a waiting deployment or need a paid plan
   silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
   private repository can attest, and without it provenance is reported as NOT PROVEN; where no
   required reviewer is enforced, production needs a manual start of `deploy` with the digest typed
@@ -240,8 +240,8 @@ Fixes from the independent review of M100, before release:
   is packed into one file with a digest, and `runtime-settings.md` shows settings read at start,
   what a browser must never get, and a step that refuses in production a build acceptance is not
   running. That step is shown, not run by any template, so #316 stays open. Never run on GitHub.
-- **The refusal of `foundry-config-write` says what to do instead** (#272). It also stops harmless commands whose
-  text only names Foundry's configuration. The message now sends you to the Write or Edit tool for an ordinary
+- **The refusal of `emberdoor-config-write` says what to do instead** (#272). It also stops harmless commands whose
+  text only names Emberdoor's configuration. The message now sends you to the Write or Edit tool for an ordinary
   file, and to `--body-file` or `git commit -F` for an issue, a pull request or a commit. This entry does not change
   what is refused: an exception wide enough to help also let real writes pass, and one narrow enough to be
   proven safe helped with none of the commands it was meant for. 99 such commands are now tests, as known
@@ -255,7 +255,7 @@ Fixes from the independent review of M100, before release:
 - The roadmap sync matches only its own issues, those with the `roadmap` label or its body marker. A bug
   titled with a roadmap id, such as `M94: …`, is no longer reported as a duplicate or an orphan, and no
   longer adopted or rewritten; it is listed as ignored (#254).
-- `foundry-pmo` (`flow-analyst`, `forecast-delivery`) reports the five software delivery metrics DORA
+- `emberdoor-pmo` (`flow-analyst`, `forecast-delivery`) reports the five software delivery metrics DORA
   publishes, grouped into throughput and instability, instead of the earlier four keys, and cites the
   [guide](https://dora.dev/guides/dora-metrics/) (dated 2026-01-05) with its access date (#291).
 - `validate-assets` now parses every workflow as the Workflow tool runs it, as the body of an async
