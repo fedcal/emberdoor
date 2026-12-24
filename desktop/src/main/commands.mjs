@@ -15,6 +15,8 @@ const MAX_REQUEST = 64 * 1024;
 export class CommandError extends Error {}
 
 export function createCommands({ about, settings, store, cycle, approvals, workbench, guides, chooseFolder, openClaude, openPage, onSettings }) {
+  // Only the approvals may hold it, so a mistake in the wiring stops the app instead of opening a way around.
+  if ('decide' in cycle) throw new Error('the commands were given the function that decides');
   let project = null;
   const needProject = () => { if (!project) throw new CommandError('no-project'); return project; };
   const describeProject = () => (project ? { name: path.basename(project), path: project } : null);

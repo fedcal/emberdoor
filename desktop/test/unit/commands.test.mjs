@@ -32,6 +32,11 @@ test('the bridge offers exactly the commands the app has', () => {
   assert.deepEqual(offered.sort(), Object.keys(setup().commands).sort());
 });
 
+test('the commands cannot be made with a cycle that can decide', () => {
+  assert.throws(() => createCommands({ cycle: createDemoCycle() }), /function that decides/);
+  assert.doesNotThrow(() => createCommands({ cycle: { read() {} } }));
+});
+
 test('commands about a project need one, and take it from the dialog, not from the window', async () => {
   const { commands } = setup();
   assert.deepEqual(await answer(commands['project.doctor'], '/etc', quiet), { ok: false, error: 'no-project' });
