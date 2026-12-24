@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { generateKeyPairSync } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, readlink, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -100,6 +100,29 @@ test('the Debian package puts the app, its entry, its icons and its licences whe
   assert.ok((await readFile(at('usr/share/doc', APP.slug, 'copyright'), 'utf8')).startsWith(APP.name));
   assert.match(await readFile(at('DEBIAN/control'), 'utf8'), /^Version: 0\.2\.0~beta\.1$/m);
   assert.match(await readFile(new URL('../../src/main/main.mjs', import.meta.url), 'utf8'), /setDesktopName\(`\$\{APP\.id\}\.desktop`\)/);
+});
+
+test('everyone can read what the Debian package installs, whatever the modes were where it was built', { skip: process.platform === 'win32' && 'a package is made on Linux' }, async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'foundry-deb-'));
+  const usual = process.umask(0o077);
+  t.after(async () => { process.umask(usual); await rm(root, { recursive: true, force: true }); });
+  const [built, out] = [path.join(root, 'built'), path.join(root, 'out')];
+  await mkdir(path.join(built, 'resources'), { recursive: true });
+  for (const name of [APP.name, 'chrome-sandbox', 'chrome_crashpad_handler', 'libffmpeg.so', 'resources/app.asar', `resources/${APP.name}`]) await writeFile(path.join(built, name), '');
+  await layOut({ built, root: out, version: '0.2.0', maintainer: 'A <a@example.com>' });
+  const modes = Object.fromEntries((await readdir(out, { recursive: true, withFileTypes: true })).filter((e) => !e.isSymbolicLink())
+    .map((e) => path.join(e.parentPath, e.name)).map((file) => [path.relative(out, file), [statSync(file).isDirectory(), (statSync(file).mode & 0o7777).toString(8)]]));
+  const special = { [`opt/${APP.slug}/${APP.name}`]: '755', [`opt/${APP.slug}/chrome_crashpad_handler`]: '755', [`opt/${APP.slug}/chrome-sandbox`]: '4755', 'DEBIAN/postinst': '755' };
+  for (const [file, [folder, mode]] of Object.entries(modes)) assert.equal(mode, special[file] ?? (folder ? '755' : '644'), file);
+  assert.deepEqual(Object.keys(special).filter((file) => !(file in modes)), []);
+  assert.equal((statSync(out).mode & 0o777).toString(8), '755');
+});
+
+test('a package can be asked for another system, and for no other than the three', () => {
+  const ask = (...given) => spawnSync(process.execPath, ['--input-type=module', '-e', "const p = await import('./scripts/package.mjs'); console.log(JSON.stringify([p.TARGET, p.programIn(p.outputDirectory())]));", '--', ...given], { cwd: new URL('../../', import.meta.url), encoding: 'utf8' });
+  const [target, program] = JSON.parse(ask('--platform=win32', '--arch=x64').stdout);
+  assert.deepEqual([target, path.basename(program), path.basename(path.dirname(program))], [{ platform: 'win32', arch: 'x64' }, `${APP.name}.exe`, `${APP.name}-win32-x64`]);
+  assert.match(ask('--platform=beos').stderr, /no app is built for beos/);
 });
 
 test('every icon and every paper that a package takes is there', () => {
