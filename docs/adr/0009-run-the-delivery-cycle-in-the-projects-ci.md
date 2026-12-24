@@ -25,7 +25,7 @@ phase to the next. Assignment, functional tests against an environment, Teams an
 On 2026-12-24 the maintainer accepted an end-to-end cycle, from the tracker to production, that
 starts from an event and goes on with no session open. That needs a place where state lives, a
 program that moves it, and a rule for which artefact is promoted. Those three are decided here. The
-61 requirements are `REQ-DELIV-001` to `-061`; the contracts are in
+64 requirements are `REQ-DELIV-001` to `-064`; the contracts are in
 [`delivery-cycle-contracts.md`](../requirements/delivery-cycle-contracts.md).
 
 Constraints treated as fixed (not decided here):
@@ -345,7 +345,9 @@ dead/<key>.json                what could not be processed, and why
 
 One file per step means that two subjects never conflict, and two writers of the same step always do.
 Each entry holds the hash of the one before it for the same subject. Entries are never pruned: the
-ledger is history (A3). An effect is finished when `sent` holds its key; the outbox file stays.
+ledger is history (A3). That can conflict with a duty to limit how long data about people is kept, or to erase it:
+account ids stay in git history. A closed ledger can be archived under another name and a new one
+started from a snapshot without ids. How long is allowed is for a lawyer (open question 8). An effect is finished when `sent` holds its key; the outbox file stays.
 
 On a public repository the ledger is public. It holds account ids and digests, never names, addresses
 or text (REQ-DELIV-025).
@@ -529,11 +531,12 @@ Failure means: move the provider's knowledge to its adapter, or write a new reco
 5. Can a hotfix written without Foundry, so with no receipt, go to production on a named person's written acceptance? Proposed: no in the pilot.
 6. A new plugin `foundry-delivery`, or part of `foundry-ops`?
 7. One shared development environment per project first, or one per task from the start? Proposed: shared.
+8. How long may the ledger keep account ids of the people who worked and approved? This needs a lawyer, not Foundry (`docs/research/delivery-system.md` §7.3).
 
 ## Related
 
 - Supersedes / superseded by: —
 - Depends on: ADR-0006 and ADR-0008 (configuration layers; the second on `wave1/m95`)
-- Requirements: `REQ-DELIV-001` to `REQ-DELIV-061`
+- Requirements: `REQ-DELIV-001` to `REQ-DELIV-064`
 - Roadmap: M17 (tiers), M48 (.NET), M63 (contract v2), M70 (connectors), M94 (receipts and stacks), M95 (layers), M101 (overlap), M110 (engagement), M136 (unattended runs)
 - Memory facts: fact-0002, fact-0003, fact-0015, fact-0021, fact-0025

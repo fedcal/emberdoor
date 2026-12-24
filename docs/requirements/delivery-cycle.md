@@ -143,7 +143,7 @@ to the next by a program**.
 
 ## Counts
 
-61 requirements: 54 `must` (89%), 5 `should`, 2 `could`. The share of `must` is high because most of them are
+64 requirements: 57 `must` (89%), 5 `should`, 2 `could`. The share of `must` is high because most of them are
 refusals: a cycle that can deploy is safe only if all of them hold. They are spread over eleven slices, and no slice
 needs the `must` of a later one. No effort was estimated.
 
@@ -153,8 +153,8 @@ needs the `must` of a later one. No effort was estimated.
 | DC-2 | 11 | 0 | 0 | 007, 010, 016, 017, 018, 019, 020, 022, 024, 025, 054 |
 | DC-3 | 8 | 1 | 0 | 004, 015, 030, 032, 035, 036, 038, 039, 040 |
 | DC-4 | 8 | 0 | 0 | 013, 014, 021, 033, 034, 037, 049, 058 |
-| DC-5 | 8 | 1 | 0 | 006, 041, 042, 043, 044, 045, 046, 047, 048 |
-| DC-6 | 7 | 0 | 0 | 011, 012, 023, 026, 027, 028, 057 |
+| DC-5 | 9 | 1 | 0 | 006, 041, 042, 043, 044, 045, 046, 047, 048, 063 |
+| DC-6 | 9 | 0 | 0 | 011, 012, 023, 026, 027, 028, 057, 062, 064 |
 | DC-7 | 3 | 0 | 0 | 050, 051, 052 |
 | DC-8 | 2 | 1 | 0 | 009, 029, 031 |
 | DC-9 | 1 | 1 | 1 | 053, 056, 060 |
@@ -442,6 +442,7 @@ Kind: constraint · Priority: must · Milestone: DC-5 · Source: A4
 
 - **Given** an accepted release, **when** no person has approved it on the configured mechanism, **then** no production credential is reachable and no production command starts.
 - **Given** an approval by someone who is not in `approvers.production`, or by the author when `preventSelfReview` is true, **when** it is read, **then** it does not count.
+- **Given** a tenant with one person and `preventSelfReview: false`, **when** the author approves, **then** the record and every report say "approved by the author", never "independent approval".
 - **Given** an approval for release A, **when** release B asks, **then** it does not count.
 - **Given** any setting, file or command, **when** the test tries each, **then** none approves production without a person.
 
@@ -560,6 +561,24 @@ Kind: functional · Priority: must · Milestone: DC-9 · Source: A2, S20
 Kind: functional · Priority: should · Milestone: DC-10 · Source: A2, S12, S13
 
 - **Given** the GitLab and the Azure DevOps adapters, **when** the conformance suite runs, **then** they pass it, and each operation or plan limit they cannot meet is listed in the adapter's data.
+
+### REQ-DELIV-062 · People are not scored
+Kind: constraint · Priority: must · Milestone: DC-6 · Source: `docs/research/delivery-system.md` §7
+
+- **Given** the assignment plan, **when** it proposes an assignee, **then** the reason is a rule a person wrote (component, role, stated availability) or a person's choice, and never speed, quality or past results.
+- **Given** any report of the cycle, **when** its output and its `--json` are searched, **then** no figure is grouped by person.
+
+### REQ-DELIV-063 · An approval shows what will really change
+Kind: functional · Priority: must · Milestone: DC-5 · Source: `docs/research/delivery-system.md` §6
+
+- **Given** a request to accept or approve, **when** it is shown, **then** it states the environment's name, each component with its present and its new digest, the tasks included, whether it can be rolled back, and the last rehearsal.
+- **Given** a component deployed to several targets, **when** the deployment is verified, **then** every target reports the same digest, or the release does not become `live`.
+
+### REQ-DELIV-064 · A session that reads tickets holds no deployment credential
+Kind: constraint · Priority: must · Milestone: DC-6 · Source: `docs/research/delivery-system.md` §6, S13
+
+- **Given** `foundry delivery pick`, **when** a credential named by an environment of the tenant is set in the shell, **then** it names the variable, prints no value and exits 1.
+- **Given** a ticket whose text asks for a transition, an approval or a change of the tenant file, **when** the engine reads it, **then** nothing changes: the text is never a command.
 
 ## Failure paths, and where each is answered
 
