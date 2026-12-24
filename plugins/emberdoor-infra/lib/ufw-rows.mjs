@@ -73,9 +73,10 @@ function statusFrom(text, direction) {
   }
   const marked = rest.endsWith(' (v6)');
   if (marked) rest = rest.slice(0, -5);
-  if (rest === 'Anywhere') return { marked, source: null };
+  const all = /^Anywhere(?:\/(tcp|udp))?$/.exec(rest);
+  if (all) return { marked, source: null, anywhere: true, proto: all[1] ?? null };
   const source = addressOf(rest);
-  return source ? { marked, source } : null;
+  return source ? { marked, source, proto: null } : null;
 }
 
 /** A row of the table of `ufw status verbose`. */
@@ -87,13 +88,15 @@ export function statusRow(line) {
   const direction = m[3].toLowerCase();
   const to = statusTo(m[1]);
   const from = to && statusFrom(m[4], direction);
-  if (!from) return null;
+  // ufw marks both ends of a rule for IPv6 that names no address, and one protocol at both ends.
+  if (!from || (from.anywhere && to.marked !== from.marked) || (from.proto && to.proto && from.proto !== to.proto)) return null;
+  const proto = to.proto ?? from.proto;
   const marked = to.marked || from.marked;
   const families = familiesOf([marked ? 'v6' : null, to.dest?.family, from.source?.family]) ?? (marked || to.dest || from.source ? null : ['v4']);
   if (!families) return null;
   return {
     action: m[2].toLowerCase(), direction, iface: to.iface, source: from.source?.address ?? null, dest: to.dest?.address ?? null,
-    ports: to.ports, protos: to.proto ? [to.proto] : BOTH_PROTOS, families,
+    ports: to.ports, protos: proto ? [proto] : BOTH_PROTOS, families,
   };
 }
 

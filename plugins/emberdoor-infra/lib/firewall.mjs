@@ -1,6 +1,7 @@
 // Answers two questions from the rows lib/ufw-rows.mjs read, and from nothing else: who can reach a
 // port, and is what no rule names closed. IPv4 and IPv6 are answered apart. The first rule that
-// matches decides (ufw(8)). One row that was not understood leaves both questions without an answer.
+// matches decides (ufw(8)). A row that was not understood leaves the port without an answer when it comes
+// before the deciding one, and what is closed without one wherever it is.
 // A rule limited to an interface, a source or an address never answers for everybody.
 import { LAST_PORT, addedRow, statusRow } from './ufw-rows.mjs';
 
@@ -39,12 +40,13 @@ const limitsOf = (r) => [r.iface && `on ${r.iface}`, r.source && `from ${r.sourc
 export function portAnswer(rows, port, incoming, family) {
   const only = [];
   const except = [];
-  if (rows.includes(null)) return { open: null, only, except };
   const answer = (open) => {
     const plain = open ? !except.length : !only.length;
     return { open: plain ? open : null, only, except };
   };
   for (const r of rows) {
+    // A row that was not understood may be the one that decides; after the deciding row it cannot.
+    if (!r) return { open: null, only, except };
     if (!fromOutside(r, family) || !r.protos.includes('tcp') || !r.ports.some(([from, to]) => port >= from && port <= to)) continue;
     const limits = limitsOf(r);
     if (limits) (opens(r) ? only : except).push(limits);

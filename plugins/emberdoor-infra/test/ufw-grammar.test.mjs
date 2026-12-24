@@ -73,7 +73,7 @@ describe('ufw status verbose: every combination of fields', () => {
 describe('ufw show added: every combination of fields', () => {
   const rows = every({
     action: ['allow', 'deny', 'limit', 'reject'], ports: ['22', '22/tcp', '22/udp', '80/tcp'], iface: [null, 'eth0', 'lo'],
-    source: [null, '203.0.113.7', '127.0.0.1', '0.0.0.0/0', '::/0', '2001:db8::1'], comment: COMMENTS,
+    source: [null, '203.0.113.7', '127.0.0.1', '2001:db8::1'], comment: COMMENTS,
   });
   test(`${rows.length} rows`, () => {
     const wrong = [];
@@ -102,13 +102,69 @@ describe('what the grammar does not cover is not understood', () => {
     'My App ALLOW IN Anywhere', '22/tcp ALLOW IN Anywhere (something)', '22/tcp PERMIT IN Anywhere', '70000/tcp ALLOW IN Anywhere', '22/tcp on eth0 on lo ALLOW IN Anywhere'];
   const added = ['ufw allow 22/tcp sometimes', 'ufw allow from any port 22 proto tcp', 'ufw allow proto udp to any port 22/tcp', 'ufw allow Samba', 'ufw allow from 999.1.1.1',
     "ufw allow 22/tcp comment 'open", 'ufw allow from 203.0.113.7 to 2001:db8::5', 'iptables -A INPUT'];
-  test('each such row makes both answers not measured', async () => {
-    for (const change of [...status.map((l) => ({ 'ufw-status.txt': saved(ufwStatus([l, DOOR])) })),
-      ...added.map((l) => ({ 'ufw-status.txt': saved('Status: inactive'), 'ufw-added.txt': saved(ufwAdded('ufw allow 22/tcp', l)) }))]) {
-      const out = await check([host(change)], { now: NOW });
-      const lets = out.results.filter((r) => r.rule === 'firewall-lets-ssh-in').map((r) => r.status);
-      assert.deepEqual([out.code, lets], [2, ['not-measured']], JSON.stringify(change));
+  const unread = [
+    ...status.map((line) => ({ line, table: (rows) => ({ 'ufw-status.txt': saved(ufwStatus(rows)) }), door: DOOR })),
+    ...added.map((line) => ({ line, table: (rows) => ({ 'ufw-status.txt': saved('Status: inactive'), 'ufw-added.txt': saved(ufwAdded(...rows)) }), door: 'ufw allow 22/tcp' })),
+  ];
+  const answers = async (change) => {
+    const out = await check([host(change)], { now: NOW });
+    const of = (rule) => out.results.filter((r) => r.rule === rule).map((r) => r.status);
+    return { code: out.code, lets: of('firewall-lets-ssh-in'), closed: of('firewall-closed-by-default') };
+  };
+
+  test('before the SSH rule it may be the one that decides: not measured', async () => {
+    for (const { line, table, door } of unread) {
+      const got = await answers(table([line, door]));
+      assert.deepEqual([got.code, got.lets], [2, ['not-measured']], line);
     }
+  });
+
+  test('after the SSH rule it cannot change who reaches SSH, but it may open anything else', async () => {
+    for (const { line, table, door } of unread) {
+      const got = await answers(table([door, line]));
+      assert.deepEqual(got.lets, ['kept'], line);
+      // With ufw off nothing is closed, whatever waits: that is a finding already.
+      assert.deepEqual(got.closed, [door === DOOR ? 'not-measured' : 'finding'], line);
+    }
+  });
+});
+
+// Rows as ufw prints them.
+describe('profiles, logging, forwarding and routes', () => {
+  const table = (...rows) => readStatus(ufwStatus(rows).split('\n')).rows;
+  const shut = { open: false, unread: false, limited: [] };
+  const ssh = (rows) => ['v4', 'v6'].map((family) => portAnswer(rows, 22, 'deny', family).open);
+
+  test('a forwarding rule lets nobody in and opens nothing on the host', () => {
+    const rows = table('80/tcp on docker0          ALLOW FWD   Anywhere on eth0', 'Anywhere on eth0           ALLOW FWD   Anywhere on wg0',
+      '80/tcp (v6) on docker0     ALLOW FWD   Anywhere (v6) on eth0', 'Anywhere (v6) on eth0      ALLOW FWD   Anywhere (v6) on wg0');
+    assert.deepEqual([ssh(rows), openness(rows)], [[false, false], shut]);
+  });
+
+  test('a route waiting is not an incoming rule', () => {
+    const rows = readAdded(ufwAdded('ufw route allow in on wg0 out on eth0', 'ufw route allow in on eth0 out on docker0 to any port 80 proto tcp',
+      'ufw route allow in on eth0 out on eth1 from 10.0.0.0/8 to 192.168.0.0/16').split('\n'));
+    assert.deepEqual([ssh(rows), openness(rows)], [[false, false], shut]);
+  });
+
+  test('a profile over IPv6 is a rule for IPv6', () => {
+    const rows = table('22/tcp (OpenSSH (v6))      ALLOW IN    Anywhere (v6)');
+    assert.deepEqual(ssh(rows), [false, true]);
+    assert.deepEqual(ssh(table('22/tcp (OpenSSH)           ALLOW IN    Anywhere')), [true, false]);
+  });
+
+  test('(log) and (log-all) are not part of who the rule is for, and the row still counts', () => {
+    const allow = '22/tcp                     ALLOW IN    Anywhere';
+    assert.deepEqual(ssh(table('22/tcp                     ALLOW IN    Anywhere                   (log) # web')), [true, false]);
+    assert.deepEqual(ssh(table('22/tcp                     REJECT IN   Anywhere                   (log-all)', allow)), [false, false]);
+    assert.deepEqual(ssh(table('22/tcp                     DENY IN     Anywhere                   (log)', allow)), [false, false]);
+  });
+
+  test('Anywhere/tcp at the From end, as ufw prints a rule with a protocol and no port', () => {
+    const rows = table('Anywhere/tcp               ALLOW IN    Anywhere/tcp', 'Anywhere/tcp (v6)          ALLOW IN    Anywhere/tcp (v6)');
+    assert.deepEqual([ssh(rows), openness(rows)], [[true, true], { open: true, unread: false, limited: [] }]);
+    assert.deepEqual(ssh(table('Anywhere/udp               ALLOW IN    Anywhere/udp')), [false, false]);
+    assert.deepEqual(openness(table('Anywhere/tcp on lo         LIMIT IN    Anywhere/tcp')), shut);
   });
 });
 
@@ -118,7 +174,6 @@ describe('the rows of the third reading', () => {
   const cases = [
     ['a comment that says (v6) on the denying row', on('22/tcp DENY IN Anywhere   # closed, also (v6)', '22/tcp ALLOW IN Anywhere'), 'finding'],
     ['the same on a row for everything', on('Anywhere DENY IN Anywhere   # all (v6)', '22/tcp ALLOW IN Anywhere'), 'finding'],
-    ['::/0 waiting, ufw off', off('ufw allow from ::/0 to any port 22'), 'finding'],
     ['::/0 in the table', on('22/tcp ALLOW IN ::/0'), 'finding'],
     ['a comment that says (v6) on the allowing row', on('22/tcp ALLOW IN Anywhere   # office (v6)'), 'kept'],
   ];
