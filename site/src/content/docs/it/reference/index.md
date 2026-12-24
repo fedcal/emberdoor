@@ -23,6 +23,7 @@ Le pagine di riferimento descrivono che cosa fa Foundry e nient'altro. La maggio
 | [Parser condivisi](/foundry/it/reference/parsers/) | I parser della libreria standard in foundry-core/lib/parse condivisi dai controlli di dominio, la convenzione sui risultati e ciò che rifiutano di indovinare. |
 | [Controlli e copertura dei task](/foundry/it/reference/checks/) | Il runner dei controlli del kernel, il contratto check-result.v1, la copertura dei task reali per plugin e lo stato stable o incubating di ogni plugin. |
 | [Modelli e routing](/foundry/it/reference/models/) | Il registro dei modelli, le regole di routing per ogni alias, i livelli di effort accettati da ciascun modello e l'audit che verifica ogni agente. |
+| [Registri](/foundry/it/reference/registers/) | Tieni un elenco che conta, come debiti, diritti o scadenze, e controllalo con un comando. Il formato del file, ogni tipo di campo, ogni regola e i tre risultati. |
 | [Contabilità dei token e budget](/foundry/it/reference/token-accounting/) | Come Foundry registra l'uso misurato dei token, etichetta ogni cifra stimata o misurata, riporta il rapporto di cache-read e avvisa se si supera il budget. |
 | [Agenti](/foundry/it/reference/agents/) | Ogni agente Foundry: modello, effort, limite di turni, strumenti, contratto di output e percorso sulla blackboard, generati dai file degli agenti. |
 | [Skill](/foundry/it/reference/skills/) | Ogni skill Foundry: il comando slash con il suo argument hint, un esempio, impostazioni di esecuzione e input/output, generati dai file delle skill. |

@@ -1,12 +1,12 @@
 ---
 title: foundry-config-write
-description: "Blocks a shell command that writes Foundry's own configuration: .foundry/config.json, overrides.json, approvals.json, or the .foundry directory itself."
+description: "Blocks a shell command that writes Foundry's own configuration: .foundry/config.json, overrides.json, approvals.json, decisions.jsonl, or the .foundry directory itself."
 sidebar:
   order: 2
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
-Blocks a shell command that writes Foundry's own configuration: `.foundry/config.json`, `overrides.json`, `approvals.json`, or the `.foundry` directory itself.
+Blocks a shell command that writes Foundry's own configuration: `.foundry/config.json`, `overrides.json`, `approvals.json`, `decisions.jsonl`, or the `.foundry` directory itself.
 
 ## At a glance
 

@@ -15,6 +15,24 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **Registers with a check** (`foundry register`). A plugin describes a list as data in
+  `registers/<id>.json`: fields, allowed values, required evidence, review dates and rules between rows.
+  One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings
+  with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
+  empty. The first two are the obligations calendar (`foundry-business`) and `sign-offs` (`foundry-core`).
+- **What waits for you** (`foundry decisions`, `foundry decide`). Questions addressed to the user and
+  proposed decisions are read from the blackboard. An answer is recorded only from a terminal with a person
+  at it; an agent is refused, and its direct write to `.foundry/decisions.jsonl` is asked like the rest of
+  Foundry's own configuration.
+- **Signatures bound to the document** (`foundry signoff check`, skill `request-sign-off`). A signature
+  answers for the text that was read: after any change the document waits again.
+- **Notices for reserved professional acts** (`foundry notice`). A register of 19 acts with the notice each
+  one carries and the phrases that would claim it. Finding no phrase does not make a text safe to rely on.
+- **The department directory** (`foundry departments`): which departments exist or are planned, who each one
+  is for, and which are on in this project.
+
 ### Changed
 
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
