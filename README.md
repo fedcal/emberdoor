@@ -116,19 +116,19 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-Fourteen plugins, 82 agents, 94 skills and nineteen contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
+26 plugins (13 stable and 13 incubating), 82 agents, 121 skills and nineteen contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
-ls plugins | wc -l                      # 14 plugins
+ls plugins | wc -l                      # 26 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
-ls -d plugins/*/skills/* | wc -l        # 94 skills
+ls -d plugins/*/skills/* | wc -l        # 121 skills
 ls plugins/emberdoor-core/schemas | wc -l # 19 schemas
 node --test 'plugins/*/test/*.test.mjs' # 5218 tests, 0 failures
 ```
 
-The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 100 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2026-12-24 (macOS, Node v26.13.1, 90 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## Requirements
 

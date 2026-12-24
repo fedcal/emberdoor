@@ -1,0 +1,28 @@
+{
+  "format": "register.1",
+  "id": "processes",
+  "title": "Recurring processes",
+  "purpose": "Which work comes back again and again, who owns it, and is it written down?",
+  "boundary": "A clean check says each recorded process has an owner, an outcome and, when it is frequent, a runbook. It does not say the runbook is followed, or that every process is listed.",
+  "requirements": ["REQ-CONS-STRAT-033", "REQ-CONS-STRAT-014"],
+  "settings": {
+    "runbookAbove": { "key": "business.processRunbookAbove", "type": "number", "ask": "Above how many times a month must a process have a runbook?" }
+  },
+  "fields": {
+    "process": { "type": "text", "about": "What the work is called.", "required": true },
+    "trigger": { "type": "text", "about": "What makes it start.", "required": true },
+    "outcome": { "type": "text", "about": "What exists at the end that did not exist before.", "required": true },
+    "owner": { "type": "person", "about": "Who answers for the whole of it, from the first step to the last.", "required": true },
+    "frequencyPerMonth": { "type": "number", "about": "How many times it runs in a month. Once a quarter is 0.33.", "required": true, "min": 0 },
+    "frequencyBasis": { "type": "choice", "about": "Counted from a record, or a person's estimate.", "required": true, "values": ["measured", "estimated"] },
+    "runbook": { "type": "path", "about": "The written procedure in the project. Leave out when there is none." },
+    "reviewBy": { "type": "date", "about": "The day you will walk through it again.", "required": true }
+  },
+  "rules": [
+    { "id": "no-runbook", "kind": "compare", "field": "frequencyPerMonth", "is": "<=", "than": { "setting": "runbookAbove" }, "when": { "runbook": { "filled": false } }, "why": "Work this frequent lives in somebody's head until it is written down." },
+    { "id": "review-overdue", "kind": "due", "field": "reviewBy", "why": "The day you set to walk through this process again has passed." }
+  ],
+  "example": [
+    { "id": "monthly-invoices", "process": "Send the monthly invoices", "trigger": "The first working day of the month", "outcome": "Every customer has an invoice", "owner": "Ada Example", "frequencyPerMonth": 1, "frequencyBasis": "measured", "reviewBy": "2099-03-31" }
+  ]
+}

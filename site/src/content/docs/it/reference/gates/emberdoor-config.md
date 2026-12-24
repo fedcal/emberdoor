@@ -1,12 +1,12 @@
 ---
 title: emberdoor-config
-description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .emberdoor/config.json, overrides.json o approvals.json."
+description: "Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi .emberdoor/config.json, overrides.json, approvals.json o decisions.jsonl."
 sidebar:
-  order: 18
+  order: 19
 last_reviewed: "2026-12-24"
 ---
 
-Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.emberdoor/config.json`, `overrides.json` o `approvals.json`.
+Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.emberdoor/config.json`, `overrides.json`, `approvals.json` o `decisions.jsonl`.
 
 ## In breve
 
@@ -20,7 +20,7 @@ Chiede sempre conferma prima che una Write, Edit o NotebookEdit tocchi `.emberdo
 
 ## Quando scatta
 
-Il percorso corrisponde a `**/.emberdoor/(config|overrides|approvals).json`, verificato a parte: un `protectedPaths` personalizzato non può toglierlo e un override di `protected-path` non può silenziarlo.
+Il percorso corrisponde a `**/.emberdoor/(config|overrides|approvals).json` o a `**/.emberdoor/decisions.jsonl`, verificato a parte: un `protectedPaths` personalizzato non può toglierlo e un override di `protected-path` non può silenziarlo.
 
 ## Esempio
 

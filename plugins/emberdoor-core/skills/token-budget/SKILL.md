@@ -15,7 +15,7 @@ Cost control is an engineering problem with measurable levers, not an attitude. 
 
 ## Measured figures first
 
-Run `emberdoor tokens` and read the `[measured]` block before the `[estimated]` figures; ingest real counts with `emberdoor usage ingest` (docs: reference/token-accounting). Budgets (`tokenBudgets`) only warn.
+Run `emberdoor.mjs tokens` and read the `[measured]` block before the `[estimated]` figures; ingest real counts with `emberdoor usage ingest` (docs: reference/token-accounting). Budgets (`tokenBudgets`) only warn.
 
 ## report
 
@@ -57,7 +57,7 @@ Extraction, classification, formatting and lint triage do not need a frontier mo
 threat modelling and legal analysis do. Every Emberdoor agent declares `model:` and `effort:`;
 an agent doing cheap work on an expensive model is a defect worth fixing.
 
-Run `emberdoor models audit`: it compares each agent's declared model and effort with its work class
+Run `emberdoor.mjs models audit`: it compares each agent's declared model and effort with its work class
 and with `plugins/emberdoor-core/data/models.json`, and lists pinned ids that are deprecated or retired.
 Effort is a lever independent of the model, but only where the model accepts it: `haiku` is Haiku 5.5
 on the Anthropic API and Haiku 4.5 (no effort) on every other provider.

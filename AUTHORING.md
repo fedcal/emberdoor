@@ -1,7 +1,7 @@
 # Emberdoor Asset Authoring Contract
 
 **This file is normative.** Every agent, skill, hook, workflow and command in this repository
-MUST comply with it. It is the single source of truth that keeps fourteen plugins written by
+MUST comply with it. It is the single source of truth that keeps plugins written by
 different authors behaving like one system.
 
 Read this file if you write or change an asset: an agent, a skill, a hook, a workflow or a

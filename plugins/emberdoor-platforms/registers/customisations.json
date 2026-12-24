@@ -1,0 +1,84 @@
+{
+  "format": "register.1",
+  "id": "customisations",
+  "title": "Customisation register",
+  "purpose": "Where do we depart from the standard product, why, and what must be retested at the next upgrade?",
+  "boundary": "A clean check says each recorded departure has a reason, a decision, an owner and an upgrade note. It does not say the list matches the tenant.",
+  "requirements": [
+    "REQ-CONS-TECH-061"
+  ],
+  "fields": {
+    "platform": {
+      "type": "ref",
+      "about": "The id of a row of the platform profile.",
+      "required": true,
+      "to": "platform-profile"
+    },
+    "kind": {
+      "type": "choice",
+      "about": "What sort of departure it is.",
+      "required": true,
+      "values": [
+        "configuration",
+        "extension-code",
+        "integration",
+        "data-model"
+      ]
+    },
+    "item": {
+      "type": "text",
+      "about": "What was changed or added.",
+      "required": true
+    },
+    "reason": {
+      "type": "text",
+      "about": "Why the standard product was not enough.",
+      "required": true
+    },
+    "decision": {
+      "type": "evidence",
+      "about": "The ADR or the record that decided it.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "upgradeImpact": {
+      "type": "text",
+      "about": "What to check when the vendor's next version arrives.",
+      "required": true
+    },
+    "files": {
+      "type": "list",
+      "about": "The exported files that hold it.",
+      "of": {
+        "type": "path"
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "one-row-per-item",
+      "kind": "unique",
+      "fields": [
+        "platform",
+        "item"
+      ],
+      "why": "Two rows for one departure can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "discount-approval",
+      "platform": "crm-test",
+      "kind": "configuration",
+      "item": "Approval step on discounts over the agreed share",
+      "reason": "The standard process has one approver and two are needed",
+      "decision": "docs/adr/0003-discounts.md",
+      "owner": "Ada Example",
+      "upgradeImpact": "Run one discounted order through the approval"
+    }
+  ]
+}

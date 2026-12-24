@@ -38,7 +38,7 @@ Full-stack enterprise product: Angular frontend, Spring Boot services, relationa
 
 ### full
 
-All fourteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
+Every stable plugin and emberdoor-workflow; the other incubating ones are enabled one by one. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
 
 - Plugin: `emberdoor-core`, `emberdoor-research`, `emberdoor-dev`, `emberdoor-quality`, `emberdoor-ai`, `emberdoor-data`, `emberdoor-ops`, `emberdoor-pmo`, `emberdoor-business`, `emberdoor-economics`, `emberdoor-legal`, `emberdoor-growth`, `emberdoor-oss`, `emberdoor-workflow`
 - protectedPaths scritti nella configurazione: non impostato (valgono i default)

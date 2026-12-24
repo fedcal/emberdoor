@@ -2,7 +2,7 @@
 title: verify-before-claiming
 description: "Blocks a Stop whose final message claims the work is done or passing when no verification command succeeded in the turn."
 sidebar:
-  order: 19
+  order: 20
 last_reviewed: "2026-12-24"
 ---
 

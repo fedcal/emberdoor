@@ -31,7 +31,7 @@ No. Emberdoor è autosufficiente: test-first, debugging, progettazione, pianific
 Perché agenti e documentazione hanno lettori diversi.
 
 La regola 1 del contratto di authoring è *solo inglese in ogni asset* — agenti, skill, hook,
-comandi, workflow, commenti nel codice. Quattordici plugin scritti da autori diversi devono comportarsi
+comandi, workflow, commenti nel codice. Plugin scritti da autori diversi devono comportarsi
 come un solo sistema, e un corpus di descrizioni di agenti in lingue miste peggiora
 l'instradamento: il campo `description` è la chiave di recupero che decide a quale agente Claude
 delega.

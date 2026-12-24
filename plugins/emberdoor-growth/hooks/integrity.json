@@ -4,7 +4,7 @@
   "files": {
     "hooks/guard-claims.mjs": "be6b86d1e709c26bebe0a099a1d5bfc62bd67a95e790a4c7e9beaaf36d706cdf",
     "hooks/hooks.json": "11cc9d9126b7800d210200d55e3478164b4fccce4fb05a5e5154794d61000543",
-    "hooks/names.mjs": "f0ca380a3326f6a5a7a86ca4b9fe38f4cb0ed693907489d4c5bae332eea044a8",
+    "hooks/names.mjs": "649aa5f56d2bd40c42744356b6d55222c5bfd5019a1e6fa6ad60fe56f892f836",
     "hooks/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "hooks/state-folders.mjs": "b88feee34c6c4b1aa91327b10f78ccad00e6fa8a88b34e146afc68d7e6872a28"
   },

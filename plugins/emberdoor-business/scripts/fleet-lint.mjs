@@ -472,8 +472,8 @@ function main() {
   return exit;
 }
 
-import { fileURLToPath } from 'node:url';
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+import { startedDirectly } from '../lib/entry.mjs';
+if (startedDirectly(import.meta.url)) {
   try {
     process.exitCode = main();
   } catch (err) {

@@ -1,0 +1,191 @@
+{
+  "format": "register.1",
+  "id": "readiness",
+  "title": "Readiness review",
+  "purpose": "Before somebody relies on a service: which of the seven things it needs are there, and which are missing?",
+  "boundary": "A clean check says each of the seven lines has evidence or an accepted gap that has not expired. It does not say the evidence is good enough, or that the service will not fail.",
+  "requirements": [
+    "REQ-CONS-TECH-041"
+  ],
+  "fields": {
+    "service": {
+      "type": "ref",
+      "to": "services",
+      "about": "The id of the service.",
+      "required": true
+    },
+    "line": {
+      "type": "choice",
+      "about": "Which of the seven things.",
+      "required": true,
+      "values": [
+        "objectives",
+        "alert-route",
+        "restore-tested",
+        "rollback-rehearsed",
+        "runbook",
+        "owner-reachable",
+        "known-errors"
+      ]
+    },
+    "state": {
+      "type": "choice",
+      "about": "What was found.",
+      "required": true,
+      "values": [
+        "evidence-present",
+        "gap",
+        "accepted-gap"
+      ]
+    },
+    "reviewedOn": {
+      "type": "date",
+      "about": "The day it was looked at.",
+      "required": true,
+      "notFuture": true
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "The file, or the command and its output, that shows it."
+    },
+    "acceptedBy": {
+      "type": "person",
+      "about": "Who accepted to go without it."
+    },
+    "acceptedUntil": {
+      "type": "date",
+      "about": "The last day of that acceptance."
+    }
+  },
+  "rules": [
+    {
+      "id": "open-gap",
+      "kind": "forbid",
+      "when": {
+        "state": "gap"
+      },
+      "why": "Something the service needs is missing and nobody has accepted that: it is not ready."
+    },
+    {
+      "id": "no-evidence",
+      "kind": "need",
+      "when": {
+        "state": "evidence-present"
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "Without evidence this is a gap."
+    },
+    {
+      "id": "gap-accepted-by-nobody",
+      "kind": "need",
+      "when": {
+        "state": "accepted-gap"
+      },
+      "fields": [
+        "acceptedBy",
+        "acceptedUntil",
+        "notes"
+      ],
+      "why": "Going without it is a decision of a person, with a reason and an end."
+    },
+    {
+      "id": "acceptance-expired",
+      "kind": "forbid",
+      "when": {
+        "state": "accepted-gap",
+        "acceptedUntil": {
+          "past": true
+        }
+      },
+      "why": "The time for which the gap was accepted is over."
+    },
+    {
+      "id": "one-row-per-line",
+      "kind": "unique",
+      "fields": [
+        "service",
+        "line"
+      ],
+      "why": "Two rows for one line can disagree. Update the row instead."
+    },
+    {
+      "id": "line-not-reviewed",
+      "kind": "count",
+      "by": [
+        "service"
+      ],
+      "min": 7,
+      "why": "A review has one row for each of the seven lines."
+    },
+    {
+      "id": "in-service-without-review",
+      "kind": "covered",
+      "register": "services",
+      "field": "service",
+      "when": {
+        "state": "in-service"
+      },
+      "why": "A service is declared in service and was never reviewed."
+    }
+  ],
+  "example": [
+    {
+      "id": "shop-web-objectives",
+      "service": "shop-web",
+      "line": "objectives",
+      "state": "evidence-present",
+      "reviewedOn": "2026-12-24",
+      "evidence": "docs/readiness/objectives.md"
+    },
+    {
+      "id": "shop-web-alert-route",
+      "service": "shop-web",
+      "line": "alert-route",
+      "state": "evidence-present",
+      "reviewedOn": "2026-12-24",
+      "evidence": "docs/readiness/alert-route.md"
+    },
+    {
+      "id": "shop-web-restore-tested",
+      "service": "shop-web",
+      "line": "restore-tested",
+      "state": "evidence-present",
+      "reviewedOn": "2026-12-24",
+      "evidence": "docs/readiness/restore-tested.md"
+    },
+    {
+      "id": "shop-web-rollback-rehearsed",
+      "service": "shop-web",
+      "line": "rollback-rehearsed",
+      "state": "evidence-present",
+      "reviewedOn": "2026-12-24",
+      "evidence": "docs/readiness/rollback-rehearsed.md"
+    },
+    {
+      "id": "shop-web-runbook",
+      "service": "shop-web",
+      "line": "runbook",
+      "state": "evidence-present",
+      "reviewedOn": "2026-12-24",
+      "evidence": "docs/readiness/runbook.md"
+    },
+    {
+      "id": "shop-web-owner-reachable",
+      "service": "shop-web",
+      "line": "owner-reachable",
+      "state": "evidence-present",
+      "reviewedOn": "2026-12-24",
+      "evidence": "docs/readiness/owner-reachable.md"
+    },
+    {
+      "id": "shop-web-known-errors",
+      "service": "shop-web",
+      "line": "known-errors",
+      "state": "evidence-present",
+      "reviewedOn": "2026-12-24",
+      "evidence": "docs/readiness/known-errors.md"
+    }
+  ]
+}

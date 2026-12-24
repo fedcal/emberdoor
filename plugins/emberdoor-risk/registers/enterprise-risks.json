@@ -1,0 +1,217 @@
+{
+  "format": "register.1",
+  "id": "enterprise-risks",
+  "title": "Enterprise risk register",
+  "purpose": "What could hurt the business as a whole, who watches it, and when do we look again?",
+  "boundary": "A clean check says each recorded risk has an owner, a treatment and a review day that has not passed. It does not say the list is complete or the numbers are right.",
+  "requirements": [
+    "REQ-CONS-FIN-029"
+  ],
+  "fields": {
+    "title": {
+      "type": "text",
+      "about": "The risk in a few words.",
+      "required": true
+    },
+    "because": {
+      "type": "text",
+      "about": "What is true today and can be checked.",
+      "required": true
+    },
+    "event": {
+      "type": "text",
+      "about": "What may happen, and has not happened yet.",
+      "required": true
+    },
+    "consequence": {
+      "type": "text",
+      "about": "What it would cause.",
+      "required": true
+    },
+    "category": {
+      "type": "choice",
+      "about": "The part of the business it touches.",
+      "required": true,
+      "values": [
+        "strategy",
+        "finance",
+        "operations",
+        "law-and-rules",
+        "technology",
+        "people",
+        "suppliers",
+        "reputation"
+      ]
+    },
+    "probability": {
+      "type": "number",
+      "about": "From 0 to 1, over the time named in basis.",
+      "required": true,
+      "min": 0,
+      "max": 1
+    },
+    "impactEur": {
+      "type": "number",
+      "about": "The likely cost in euros. Leave out when nobody can say it.",
+      "min": 0
+    },
+    "impactDays": {
+      "type": "number",
+      "about": "The likely delay in days. Use it when no euro figure can be defended.",
+      "min": 0
+    },
+    "basis": {
+      "type": "text",
+      "about": "Who estimated the numbers, over what time, and from what.",
+      "required": true
+    },
+    "signal": {
+      "type": "text",
+      "about": "What you would see first if it started to happen.",
+      "required": true
+    },
+    "treatment": {
+      "type": "choice",
+      "about": "What you chose to do about it.",
+      "required": true,
+      "values": [
+        "avoid",
+        "reduce",
+        "transfer",
+        "accept"
+      ]
+    },
+    "action": {
+      "type": "text",
+      "about": "The work that carries out the treatment."
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who watches it.",
+      "required": true
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "The day you look at it again.",
+      "required": true
+    },
+    "status": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "open",
+        "mitigating",
+        "accepted",
+        "closed"
+      ]
+    },
+    "acceptedBy": {
+      "type": "person",
+      "about": "Who decided to live with it."
+    },
+    "closedBecause": {
+      "type": "text",
+      "about": "Why it can no longer happen."
+    }
+  },
+  "rules": [
+    {
+      "id": "review-passed",
+      "kind": "due",
+      "field": "reviewBy",
+      "when": {
+        "status": {
+          "not": "closed"
+        }
+      },
+      "why": "The day you set to look at this risk again has passed."
+    },
+    {
+      "id": "no-impact",
+      "kind": "need",
+      "when": {
+        "impactEur": {
+          "filled": false
+        }
+      },
+      "fields": [
+        "impactDays"
+      ],
+      "why": "A risk needs a cost, in euros or in days."
+    },
+    {
+      "id": "treatment-without-action",
+      "kind": "need",
+      "when": {
+        "treatment": [
+          "avoid",
+          "reduce",
+          "transfer"
+        ],
+        "status": {
+          "not": "closed"
+        }
+      },
+      "fields": [
+        "action"
+      ],
+      "why": "A treatment nobody works on changes nothing."
+    },
+    {
+      "id": "accepted-by-nobody",
+      "kind": "need",
+      "when": {
+        "treatment": "accept",
+        "status": {
+          "not": "closed"
+        }
+      },
+      "fields": [
+        "acceptedBy"
+      ],
+      "why": "Living with a risk is a person's decision."
+    },
+    {
+      "id": "treatment-and-status-disagree",
+      "kind": "forbid",
+      "when": {
+        "status": "accepted",
+        "treatment": {
+          "not": "accept"
+        }
+      },
+      "why": "The status says accepted and the treatment says something else."
+    },
+    {
+      "id": "closed-without-reason",
+      "kind": "need",
+      "when": {
+        "status": "closed"
+      },
+      "fields": [
+        "closedBecause"
+      ],
+      "why": "A quiet risk is not a closed one."
+    }
+  ],
+  "example": [
+    {
+      "id": "risk-1",
+      "title": "One customer pays most of the bills",
+      "because": "One contract brings in more than half of the income",
+      "event": "The customer may not renew in June",
+      "consequence": "Salaries could not be paid from the third month",
+      "category": "finance",
+      "probability": 0.35,
+      "impactEur": 60000,
+      "basis": "Ada Example, next twelve months, from the 2026 invoices",
+      "signal": "No renewal meeting booked by March",
+      "treatment": "reduce",
+      "action": "Sign two smaller contracts before June",
+      "owner": "Ada Example",
+      "reviewBy": "2099-01-31",
+      "status": "mitigating"
+    }
+  ]
+}

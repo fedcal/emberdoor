@@ -131,13 +131,13 @@ La cattura qui sotto gira su un progetto temporaneo installato con `--mode local
 <!-- gen:repair -->
 ```text
 $ emberdoor repair
-Emberdoor repair (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Emberdoor repair (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   Install matches its record.
 $ echo $?
 0
 
 $ emberdoor repair
-Emberdoor repair (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Emberdoor repair (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   restore .claude/skills/emberdoor-init/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   note: drift means modified since install; repair never overwrites it. Delete it and repair again to reset it.
@@ -145,7 +145,7 @@ $ echo $?
 1
 
 $ emberdoor repair --apply
-Emberdoor repair (apply), 16 recorded file(s), mode local
+Emberdoor repair (apply), 17 recorded file(s), mode local
   restore .claude/skills/emberdoor-init/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   note: drift means modified since install; repair never overwrites it. Delete it and repair again to reset it.
@@ -154,7 +154,7 @@ $ echo $?
 1
 
 $ emberdoor uninstall
-Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
+Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recorded file(s), mode local
   remove .claude/agents/context-broker.md
   remove .claude/agents/emberdoor-orchestrator.md
   remove .claude/agents/memory-curator.md
@@ -169,6 +169,7 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 16 recor
   remove .claude/skills/memory/SKILL.md
   remove .claude/skills/orchestrate/references/playbook-format.md
   remove .claude/skills/orchestrate/SKILL.md
+  remove .claude/skills/request-sign-off/SKILL.md
   remove .claude/skills/token-budget/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   edit settings.json: remove SessionStart hook
