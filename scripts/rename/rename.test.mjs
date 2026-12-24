@@ -59,7 +59,9 @@ test('keeps published schema addresses, and the folder of this repository until 
   assert.match(text('# Foundry session-local state\n.foundry/scratch/\n', '.gitignore'), /^# Emberdoor[^]*\n\.emberdoor\/scratch\/\n[^]*\n\.foundry\/scratch\/\n$/);
 });
 
-test('no sentence about the earlier name is left in a README', () => {
+test('no sentence about the earlier name is left in a README or on the project page', () => {
+  assert.equal(text('Ideas from others. It is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.\n', 'site/src/content/docs/en/project/index.mdx'), 'Ideas from others.\n');
+  assert.equal(text('Idee di altri. Non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.\n', 'site/src/content/docs/it/project/index.mdx'), 'Idee di altri.\n');
   assert.equal(text('One maintainer. Foundry is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.\n', 'README.md'), 'One maintainer.\n');
   assert.equal(text('Un maintainer. Foundry non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.\n', 'README.it.md'), 'Un maintainer.\n');
 });

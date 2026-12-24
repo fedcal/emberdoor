@@ -121,6 +121,20 @@
       "to": ""
     },
     {
+      "id": "site-en-not-foundry-rs",
+      "why": "Same sentence, project page of the site.",
+      "path": "^site/src/content/docs/en/project/index\\.mdx$",
+      "from": " It is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.",
+      "to": ""
+    },
+    {
+      "id": "site-it-not-foundry-rs",
+      "why": "Same sentence, project page of the site, Italian.",
+      "path": "^site/src/content/docs/it/project/index\\.mdx$",
+      "from": " Non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.",
+      "to": ""
+    },
+    {
       "id": "readme-it-not-foundry-rs",
       "why": "Same sentence, Italian.",
       "path": "^README\\.it\\.md$",
