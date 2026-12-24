@@ -7,6 +7,8 @@
  *   read()   -> { source, tasks[], promotions[] }        safe to give to the window
  *   decide({ id, revision, decision, person }) -> promotion   given to core/approvals.mjs only
  *
+ * Both may take their time. The names of environments, stages and tests are those the team uses, and no
+ * list of them exists in the app. `result` is `passed`, `failed` or `missing`; another word is shown as it is.
  * `revision` changes whenever what a person was shown changes; `decide` refuses an old one.
  * `blockers` are the cycle's own reasons why a promotion cannot be approved yet.
  * `enforcedBy` names the platform that was seen to hold the release until a person approves, or is
@@ -20,7 +22,7 @@ const TASKS = [
 ];
 
 const evidence = (unit, endToEnd, functional) => [
-  { kind: 'unit', result: unit }, { kind: 'end-to-end', result: endToEnd }, { kind: 'functional', result: functional },
+  { kind: 'Unit tests', result: unit }, { kind: 'End-to-end tests', result: endToEnd }, { kind: 'Functional tests', result: functional },
 ];
 
 const PROMOTIONS = [

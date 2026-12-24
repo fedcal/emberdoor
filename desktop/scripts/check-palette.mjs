@@ -16,7 +16,6 @@ import { CUES, PALETTE } from '../src/ui/palette.mjs';
 
 export const STATES = ['success', 'danger', 'warning', 'info', 'neutral', 'unmeasured', 'demo'];
 export const ENVIRONMENTS = ['env-development', 'env-acceptance', 'env-production'];
-const TONES = [...STATES, ...ENVIRONMENTS];
 const SURFACES = ['surface-default', 'surface-sunken', 'surface-raised', 'surface-overlay'];
 const AA = 4.5;
 const AAA = 7;
@@ -34,12 +33,14 @@ export const PAIRS = [
   ...on(['text-on-text-selection'], ['surface-text-selection'], 'text'),
   ...on(['action-primary', 'action-primary-hover', 'action-primary-active', 'border-strong', 'border-selected', 'focus-ring'], SURFACES, 'non-text'),
   ...on(['border-selected', 'focus-ring'], ['surface-selected'], 'non-text'),
-  ...TONES.flatMap((tone) => [
+  ...STATES.flatMap((tone) => [
     ...on([`text-${tone}`], [`surface-${tone}-subtle`, ...SURFACES], 'text'),
     ...on(['text-default'], [`surface-${tone}-subtle`], 'text'),
     ...on([`text-on-${tone}`], [`surface-${tone}`], 'text'),
     ...on([`surface-${tone}`, `border-${tone}`], [`surface-${tone}-subtle`, ...SURFACES], 'non-text'),
   ]),
+  // A place is read from its name, its bars and its edge. Its fill says nothing alone, so it is not compared with the states.
+  ...ENVIRONMENTS.flatMap((place) => [...on([`text-on-${place}`], [`surface-${place}`], 'text'), ...on([`border-${place}`], SURFACES, 'non-text')]),
 ];
 
 const EXEMPT = [
@@ -50,14 +51,14 @@ const EXEMPT = [
 
 /** A word on a state's own fill in a high contrast theme is a mark, not a sentence: 4.5:1. An environment's name keeps 7:1. */
 const isMark = ({ foreground }) => STATES.some((state) => foreground === `text-on-${state}`);
-const cue = (tone) => ({ icon: CUES[tone].mark ?? `${CUES[tone].steps} of 3 bars`, shape: CUES[tone].shape, label: tone });
+const cue = (tone) => ({ icon: CUES[tone].mark, shape: CUES[tone].shape, label: tone });
 const ACCENT = { solid: 'action-primary', cue: { icon: 'none', shape: 'button or underline', label: 'the action itself' } };
 
 /** The manifest of one theme: high contrast themes have their own, higher, limits. */
 export function manifestOf(theme, palette = PALETTE) {
   const high = theme.startsWith('hc');
   const pairs = PAIRS.map((pair) => (high ? { ...pair, min: isMark(pair) ? AA : HIGH_CONTRAST[pair.kind] } : pair));
-  const states = { ...Object.fromEntries(TONES.map((tone) => [tone, { solid: `surface-${tone}`, cue: cue(tone) }])), accent: ACCENT };
+  const states = { ...Object.fromEntries(STATES.map((tone) => [tone, { solid: `surface-${tone}`, cue: cue(tone) }])), accent: ACCENT };
   return { tokens: { [theme]: palette[theme] }, pairs, states, separation: { min: 0.08 }, exempt: EXEMPT };
 }
 

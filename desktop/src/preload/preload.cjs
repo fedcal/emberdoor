@@ -1,13 +1,22 @@
 'use strict';
 
-// The whole bridge between the window and the app: one function, a fixed list of names.
+// The whole bridge between the window and the app: one function that asks, and one that hears that something
+// has changed. The names of both are fixed when the window is made, by the list of parts (src/parts/index.mjs).
 const { contextBridge, ipcRenderer } = require('electron');
 
-const COMMANDS = new Set([
-  'app.state', 'settings.change', 'project.choose', 'project.inspect', 'project.doctor', 'project.startClaude',
-  'config.load', 'config.save', 'guides.read', 'guides.open', 'limits.read', 'limits.open', 'cycle.read', 'cycle.openPlatform', 'cycle.ask',
-]);
+const namesOf = (what) => {
+  const start = `--foundry-${what}=`;
+  const given = process.argv.find((argument) => argument.startsWith(start));
+  return new Set(given ? given.slice(start.length).split(',').filter(Boolean) : []);
+};
+const COMMANDS = namesOf('commands');
+const NEWS = namesOf('news');
 
 contextBridge.exposeInMainWorld('foundry', {
   ask: (name, input) => (COMMANDS.has(name) ? ipcRenderer.invoke(name, input) : Promise.resolve({ ok: false, error: 'unexpected' })),
+  listen: (name, listener) => {
+    if (!NEWS.has(name)) return false;
+    ipcRenderer.on('news', (_event, said, count) => { if (said === name) listener(count); });
+    return true;
+  },
 });

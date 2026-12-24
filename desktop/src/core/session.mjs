@@ -1,104 +1,134 @@
 /**
- * What the window knows and does, without drawing anything: no React, no DOM, no Electron. The
- * interface shows `getState()` and calls the actions; a platform gives `ask`, the way to the commands.
+ * What the window knows and does, without drawing anything: no React, no DOM, no Electron. The state and the
+ * actions are those of the parts (part.mjs) put together; this file has only what they share. The interface
+ * shows `getState()` and calls the actions; a platform gives `ask`, the way to the commands, and `listen`,
+ * the way the computer's side says that something has changed.
  *
  * Two things are answers for the interface to act on: `status`, the text to announce, kept as a key so
  * that it follows the language, and `focus`, a new object each time the reader has to be moved.
+ *
+ * `status.beside` is something done that the person has just been told, such as a file that was written. The end of
+ * other work does not take its place: both are said, until the person starts something else or leaves the page.
  */
-import { emptyConfig } from './config.mjs';
+import { commandsOf, inPlace, joinOnce } from './part.mjs';
+import { defaultPreferences } from './preferences.mjs';
 
-export const VIEWS = Object.freeze(['project', 'connect', 'config', 'approvals']);
-const NEW_PROJECT = Object.freeze({ programs: null, doctor: null, draft: null, saved: null, errors: [] });
-const START = Object.freeze({
-  ready: false, busy: false, status: null, focus: null, view: 'project', settings: { language: 'en', theme: 'system' }, person: '',
-  project: null, cycle: null, limits: [], guides: null, openGuide: null, ...NEW_PROJECT,
-});
-const DECISION_SAID = Object.freeze({ decided: 'approvals.done', cancelled: 'approvals.cancelled' });
+const SHARED = Object.freeze({ ready: false, busy: false, working: [], status: null, focus: null, settings: defaultPreferences('en'), person: '', version: '', project: null });
 
-/** A copy of `value` with the text at a dotted name replaced: `tools.jira.site`, `approvers.0.name`. */
-export function replaceAt(value, name, text) {
-  const [first, ...rest] = name.split('.');
-  const next = rest.length === 0 ? text : replaceAt(value[first], rest.join('.'), text);
-  return Array.isArray(value) ? value.with(Number(first), next) : { ...value, [first]: next };
+/** Whether an operation is going on, for the control that starts it. Others are not held up. */
+export const isWorking = (state, command) => state.working.includes(command);
+
+/** Runs `hook` when there is news. News that comes meanwhile is worth one more run, however many times it came. */
+function oneAtATime(hook) {
+  let going = false;
+  let again = false;
+  return async () => {
+    again = true;
+    if (going) return;
+    going = true;
+    try { while (again) { again = false; await hook(); } } finally { going = false; }
+  };
 }
 
-export const valueAt = (value, name) => name.split('.').reduce((part, key) => part?.[key], value) ?? '';
-
-/** The sentence that sums up a run of `foundry doctor`. */
-export const doctorSummary = ({ verdict, reason }) => (verdict === 'not-run' ? `doctor.not-run.${reason}` : `doctor.${verdict}`);
-
-export function createSession(ask) {
-  let state = START;
+export function createSession({ ask, listen = () => {}, parts }) {
+  const aboutProject = new Set(commandsOf(parts.filter((part) => Object.keys(part.perProject).length > 0)));
+  const perProject = joinOnce('state for a project', parts.map((part) => part.perProject));
+  let state = Object.freeze({ ...joinOnce('state', [SHARED, perProject, ...parts.map((part) => part.state)]), view: inPlace(parts, 'main')[0] });
   const listeners = new Set();
+  const running = new Map();
   const change = (next) => { state = { ...state, ...next }; for (const listener of listeners) listener(); };
-  const say = (key, values) => change({ status: key ? { key, values } : null });
+  /** What was done and is still to be read, or null. */
+  let done = null;
+  const said = (key, values) => ({ key, values, ...(done ? { beside: done } : {}) });
+  const say = (key, values) => change({ status: said(key, values) });
+  /** Says that something was done. What ends after it is said beside it. */
+  const confirm = (key, values) => { say(key, values); done = { key, values }; };
+  /** The person has gone on: what is said next stands alone. */
+  const goOn = () => { done = null; };
   const moveTo = (id) => change({ focus: { id } });
-  const request = async (command, input) => { try { return await ask(command, input); } catch { return { ok: false, error: 'unexpected' }; } };
+  const send = async (command, input) => { try { return await ask(command, input); } catch { return { ok: false, error: 'unexpected' }; } };
+  /**
+   * The same command is asked again only when its last answer is there: the computer's side would refuse it, and
+   * an old answer that came later would take the place of the new one.
+   */
+  const asking = new Map();
+  function request(command, input) {
+    const before = asking.get(command);
+    const answer = before ? before.then(() => send(command, input)) : send(command, input);
+    asking.set(command, answer);
+    answer.then(() => { if (asking.get(command) === answer) asking.delete(command); });
+    return answer;
+  }
 
-  /** Asks for one thing at a time, says that it is working, then uses the answer or says what went wrong. */
+  /** What is still going on, or nothing. */
+  const waiting = () => { const last = [...running.values()].at(-1); return last ? { key: last.working, waiting: true } : null; };
+  const names = () => ({ working: [...running.keys()], busy: running.size > 0 });
+
+  /**
+   * Asks for one thing, says that it is working, then uses the answer or says what went wrong. Different
+   * operations go on side by side; the same one twice does not. The answer to a command of a part that keeps
+   * something for each project is dropped when that project is no longer open.
+   */
   async function act(command, input, use = () => {}, working = 'app.working') {
-    if (state.busy) return;
-    change({ busy: true, status: { key: working } });
-    const reply = await request(command, input);
-    change({ busy: false, status: reply.ok ? null : { key: `error.${reply.error}` } });
-    if (reply.ok) await use(reply.data);
+    if (running.has(command)) { say('error.busy'); return; }
+    goOn();
+    const { project } = state;
+    const answer = request(command, input);
+    running.set(command, { answer, working });
+    change({ ...names(), status: waiting() });
+    const reply = await answer;
+    running.delete(command);
+    const gone = aboutProject.has(command) && state.project !== project;
+    const status = state.status?.waiting ? waiting() : state.status;
+    change({ ...names(), status: reply.ok || gone ? status : said(`error.${reply.error}`) });
+    if (reply.ok && !gone) await use(reply.data);
   }
 
-  const look = () => { change({ programs: null }); return act('project.inspect', undefined, (programs) => change({ programs }), 'project.looking'); };
-  async function loadCycle() {
-    const reply = await request('cycle.read');
-    if (reply.ok) change({ cycle: reply.data });
+  /** Everything known about a project. The only way in, for one just chosen and for one that was open already. */
+  async function openProject(project) {
+    change({ project, ...perProject });
+    if (project) await Promise.all(parts.map((part) => part.onProject?.(kit, project, () => state.project === project)));
   }
-  const setApprovers = (next, focus) => {
-    change({ draft: { ...state.draft, approvers: next(state.draft.approvers) }, errors: [] });
-    moveTo(focus);
-  };
 
-  return Object.freeze({
+  /** One after the other, so that two quick choices are both kept. */
+  let settling = Promise.resolve();
+  function changeSetting(name, value) {
+    settling = settling.then(async () => {
+      const reply = await request('settings.change', { ...state.settings, [name]: value });
+      if (reply.ok) change({ settings: reply.data });
+      else say(`error.${reply.error}`);
+    });
+    return settling;
+  }
+
+  const kit = Object.freeze({
+    get: () => state, change, say, confirm, goOn, moveTo, request, act, openProject,
+    /** Until an operation that may be going on has ended. */
+    settled: (command) => running.get(command)?.answer,
+  });
+
+  return Object.freeze(joinOnce('action', [{
     getState: () => state,
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
-
     async start() {
-      const [about, limits, guides] = await Promise.all(['app.state', 'limits.read', 'guides.read'].map((name) => request(name)));
-      if (about.ok) change({ settings: about.data.settings, person: about.data.person, project: about.data.project });
-      change({ limits: limits.ok ? limits.data : [], guides: guides.ok ? guides.data : null, ready: true });
-      await loadCycle();
+      for (const part of parts) for (const [name, hook] of Object.entries(part.onNews)) listen(name, oneAtATime(() => hook(kit)));
+      const [app] = await Promise.all([request('app.state'), ...parts.map((part) => part.onStart?.(kit))]);
+      if (app.ok) change({ settings: app.data.settings, person: app.data.person, version: app.data.version });
+      change({ ready: true });
+      moveTo('page');
+      // The app outlives its window on macOS, so a new window can find a project open already.
+      await Promise.all([...parts.map((part) => part.onReady?.(kit)), app.ok && openProject(app.data.project)]);
     },
-    show(view) { change({ view }); moveTo('title'); },
-    moveTo,
-    changeSetting: (name, value) => act('settings.change', { ...state.settings, [name]: value }, (settings) => change({ settings })),
-
-    chooseProject: () => act('project.choose', undefined, async (project) => {
-      if (!project || project.path === state.project?.path) return;
-      change({ project, ...NEW_PROJECT });
+    /** What was said about the page before is gone; work that is still going on is said again. */
+    async show(view) {
+      goOn();
+      change({ view, status: waiting() });
       moveTo('title');
-      const loaded = await request('config.load');
-      if (loaded.ok) change({ draft: loaded.data.config, saved: loaded.data.state });
-      await look();
-    }),
-    look,
-    runDoctor: () => act('project.doctor', undefined, (doctor) => { change({ doctor }); say(doctorSummary(doctor)); }, 'doctor.running'),
-    openClaude: () => act('project.startClaude', undefined, ({ outcome }) => say(`project.claude.${outcome}`)),
-
-    toggleGuide: (id) => change({ openGuide: state.openGuide === id ? null : id }),
-    openGuidePage: (id) => act('guides.open', { id }),
-    openLimitPage: (id) => act('limits.open', { id }),
-
-    setField: (name, text) => change({ draft: replaceAt(state.draft, name, text) }),
-    addApprover: () => setApprovers((list) => [...list, { name: '', contact: '' }], `approvers.${state.draft.approvers.length}.name`),
-    removeApprover: (index) => { setApprovers((list) => list.filter((_, i) => i !== index), 'approvers'); say('config.approvers.removed'); },
-    save: () => act('config.save', { ...emptyConfig(), ...state.draft }, ({ errors }) => {
-      change({ errors, saved: errors.length === 0 ? 'saved' : state.saved });
-      if (errors.length === 0) say('config.saved');
-      else moveTo('config-errors');
-    }),
-
-    /** Asks for a decision. The answer is given in a dialog of the system, never in the window. */
-    askFor: (id, decision) => act('cycle.ask', { id, decision }, async ({ outcome, reason }) => {
-      await loadCycle();
-      moveTo(`title-${id}`);
-      say(DECISION_SAID[outcome] ?? `approvals.refused.${reason}`);
-    }),
-    openPlatform: (id) => act('cycle.openPlatform', { id }, () => say('approvals.opened')),
-  });
+      await parts.find(({ id }) => id === view)?.onShow?.(kit);
+    },
+    /** The button that closes the notice goes away with it, so the keyboard goes back to the page. */
+    closeNotice() { goOn(); change({ status: null }); moveTo('page'); },
+    moveTo,
+    changeSetting,
+  }, ...parts.map((part) => part.actions(kit))]));
 }

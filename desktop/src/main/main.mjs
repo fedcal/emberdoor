@@ -1,58 +1,86 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, session, shell } from 'electron';
-import { mkdtempSync } from 'node:fs';
+import * as electron from 'electron';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createApprovals } from '../core/approvals.mjs';
 import { claudeLink } from '../computer/claude-link.mjs';
+import { noticesInside } from '../core/about.mjs';
+import { readContributors } from '../core/contributors.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
+import { APP } from '../core/identity.mjs';
+import { createConnections } from '../computer/connections.mjs';
+import { createDelivery } from '../computer/delivery-file.mjs';
+import { createDeliveryWriter } from '../computer/delivery-writer.mjs';
 import * as files from '../computer/files.mjs';
-import { readGuides } from '../core/guides.mjs';
-import { createProjectStore } from '../computer/project-store.mjs';
+import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
+import { createJsonStore } from '../computer/json-store.mjs';
 import { run } from '../computer/run.mjs';
-import { createSettings } from '../computer/settings.mjs';
+import { reachable, readUpdateConfig } from '../computer/update/assemble.mjs';
+import { dataDirectory } from '../computer/update/system.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
+import { commandsOf, newsOf } from '../core/part.mjs';
 import { translator } from '../locales/index.mjs';
-import { answer, createCommands } from './commands.mjs';
-import { createAskPerson } from './confirm.mjs';
-import { isTrustedSender, lockContents, lockSession, refusedSwitch, windowPreferences } from './hardening.mjs';
+import { PARTS } from '../parts/index.mjs';
+import { createLog } from '../services/log.mjs';
+import { createSettings } from '../services/settings.mjs';
+import { createWindowMemory } from '../services/window-memory.mjs';
+import { createAskPerson, createAskToWrite, createMayLeave } from './confirm.mjs';
+import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
 import { selfCheck } from './self-check.mjs';
+import { startOf, tellRefused } from './start.mjs';
+import { createWindowControl } from './window.mjs';
+import { assemble, connect, createNews } from './wiring.mjs';
 
+const { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, screen, session, shell } = electron;
 const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOW = path.join(SOURCE, '..', 'build', 'window');
 const REFUSED = 3;
-const checking = process.argv.includes('--self-check');
+const begun = startOf({ argv: process.argv, env: process.env, platform: process.platform, packaged: app.isPackaged });
+const { checking, refused, alone, data } = begun;
 const developerTools = !app.isPackaged;
 
-/** Tests use their own data directory; a packaged app does not read this variable. */
+/** The person's own, which follows the app's id and not its name. Another for a self-check, gone after it. */
 function chooseDataDirectory() {
-  const test = app.isPackaged ? undefined : process.env.FOUNDRY_DESKTOP_DATA;
-  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : test;
-  if (directory) app.setPath('userData', directory);
+  const directory = checking ? mkdtempSync(path.join(os.tmpdir(), 'foundry-desktop-check-')) : data ?? dataDirectory(app.getPath('appData'));
+  mkdirSync(directory, { recursive: true });
+  app.setPath('userData', directory);
+  // The system empties its temporary folder later where a file is still in use.
+  if (checking) process.on('exit', () => { try { rmSync(directory, { recursive: true, force: true }); } catch { /* as above */ } });
 }
 
-function createWindow() {
+/** Its mark is in the data folder: asked for before that is chosen, Chromium would make a second one with the app's name. */
+function isOnlyOne() {
+  chooseDataDirectory();
+  return !alone || app.requestSingleInstanceLock();
+}
+
+function createWindow(control) {
   const window = new BrowserWindow({
-    width: 1100, height: 760, minWidth: 320, minHeight: 400, show: false, title: app.getName(),
-    webPreferences: windowPreferences(path.join(SOURCE, 'preload', 'preload.cjs'), { developerTools }),
+    ...control.opening(), show: false, title: app.getName(), icon: path.join(SOURCE, '..', 'build', 'icon.png'),
+    webPreferences: windowPreferences(path.join(SOURCE, 'preload', 'preload.cjs'), { developerTools, commands: commandsOf(PARTS), news: newsOf(PARTS) }),
   });
-  if (!checking) window.once('ready-to-show', () => window.show());
+  control.attach(window);
+  if (!checking) window.once('ready-to-show', () => { window.show(); control.restore(); });
   return window;
 }
 
-/** The guides copied by scripts/bundle-guides.mjs, or the fixture. Null leaves the rest of the app working. */
-async function loadGuides() {
-  const read = async (name) => readGuides(JSON.parse(await readFile(path.join(SOURCE, 'data', name), 'utf8')));
-  try {
-    return await read('guides.json').catch((error) => { if (error.code === 'ENOENT') return read('guides.fixture.json'); throw error; });
-  } catch (error) {
-    console.error(`guides: ${error.message}`);
-    return null;
+/** What `read` makes of a file of the app, or null: then the rest of the app goes on working. */
+async function loadOwn(read, ...names) {
+  for (const name of names) {
+    try {
+      return read(await readFile(path.join(SOURCE, name), 'utf8'));
+    } catch (error) {
+      if (error.code === 'ENOENT' && name !== names.at(-1)) continue;
+      console.error(`${name}: ${error.message}`);
+      return null;
+    }
   }
+  return null;
 }
+const readGuidesHere = (text) => guidesFor(readGuides(JSON.parse(text)), systemOf(process.platform));
 
 /** Opens the person's own Claude Code through its own link. `not-ready` when no program answers the link. */
 async function openClaude(project) {
@@ -63,47 +91,82 @@ async function openClaude(project) {
   return { outcome: 'opened' };
 }
 
+/** What parts have to finish before the app leaves. It leaves all the same when one of them fails. */
+function createLeaving() {
+  const last = [];
+  let left = false;
+  app.on('will-quit', (event) => {
+    if (left || last.length === 0) return;
+    event.preventDefault();
+    left = true;
+    Promise.allSettled(last.map((finish) => finish())).finally(() => app.quit());
+  });
+  return (finish) => { last.push(finish); };
+}
+
 async function start() {
   protocol.handle('app', createPageHandler(WINDOW));
-  lockSession(session.defaultSession);
+  await lockSession(session.defaultSession, { developerTools });
 
-  const settings = createSettings(path.join(app.getPath('userData'), 'settings.json'), app.getLocale());
+  const store = createJsonStore(app.getPath('userData'));
+  const log = createLog(store);
+  const settings = createSettings(store, app.getLocale());
   await settings.load();
   const translate = () => translator(settings.get().language);
+  let window = null;
+  const tell = createNews((name, count) => { if (window && !window.isDestroyed()) window.webContents.send('news', name, count); });
+  const onQuit = createLeaving();
+  const memory = createWindowMemory(store, { onProblem: (error) => console.error(`window: ${error.name}: ${error.code ?? 'no code'}`) });
+  await memory.load();
+  onQuit(memory.flush);
+  const appWindow = createWindowControl({ screen, memory, platform: process.platform, tell: () => tell('display'), mayLeave: createMayLeave({ dialog, translate }) });
   const applySettings = () => {
     nativeTheme.themeSource = settings.get().theme;
-    Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools })));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(menuTemplate(translate(), { platform: process.platform, developerTools, zoom: (request) => appWindow.change({ zoom: request }) })));
   };
   applySettings();
 
-  let window = null;
+  const running = new Set();
   const person = os.userInfo().username;
-  const { read, decide } = createDemoCycle();
-  const commands = createCommands({
+  const workbench = createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run });
+  const commands = await assemble({
+    // For a part that needs more than the services below: the system, a place for data, and the ways to the window.
+    electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit, tell, appWindow,
+    isWorking: (except) => [...running].some((name) => name !== except),
+    cycle: createDemoCycle(),
+    person,
+    askPerson: createAskPerson({ dialog, window: () => window, translate }),
     about: { version: app.getVersion(), person },
     settings,
     onSettings: applySettings,
-    store: createProjectStore(path.join(app.getPath('userData'), 'projects')),
-    cycle: { read },
-    approvals: createApprovals({ read, decide, person, askPerson: createAskPerson({ dialog, window: () => window, translate }) }),
-    workbench: createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run }),
+    delivery: createDelivery(),
+    writer: createDeliveryWriter(),
+    askToWrite: createAskToWrite({ dialog, window: () => window, translate }),
+    log,
+    workbench,
+    connections: createConnections({ describe: workbench.describe, env: process.env }),
     openClaude,
-    guides: await loadGuides(),
+    guides: await loadOwn(readGuidesHere, 'data/guides.json'),
+    contributors: await loadOwn((text) => readContributors(JSON.parse(text)), 'data/contributors.json', 'data/contributors.fixture.json'),
+    notices: await loadOwn(noticesInside, '../THIRD-PARTY-NOTICES.md'),
     openPage: (page) => shell.openExternal(page),
+    showFile: (file) => shell.showItemInFolder(file),
     async chooseFolder() {
       const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] });
       return chosen.canceled ? null : chosen.filePaths[0] ?? null;
     },
   });
-  for (const [name, command] of Object.entries(commands)) {
-    ipcMain.handle(name, (event, input) => {
-      if (!window || !isTrustedSender(event, window.webContents)) return { ok: false, error: 'unexpected' };
-      return answer(command, input, (error) => console.error(`${name}: ${error.name}: ${error.code ?? 'no code'}`));
-    });
-  }
+  connect({
+    ipc: ipcMain,
+    running,
+    commands,
+    isTrusted: (event) => Boolean(window) && isTrustedSender(event, window.webContents),
+    note: log.note,
+    log: (name, error) => console.error(`${name}: ${error.name}: ${error.code ?? 'no code'}`),
+  });
 
   const open = async () => {
-    window = createWindow();
+    window = createWindow(appWindow);
     window.on('closed', () => { window = null; });
     await window.loadURL(START_PAGE);
   };
@@ -120,15 +183,20 @@ async function start() {
   return undefined;
 }
 
-const refused = app.isPackaged ? refusedSwitch(process.argv) : null;
-if (refused) {
-  console.error(`refused: --${refused}`);
+if (refused !== null) {
+  console.error(`refused: ${JSON.stringify(refused)}`);
+  // No port for a debugger is open while the box waits: Chromium opens it after this file has run.
+  tellRefused(begun, { languages: app.getPreferredSystemLanguages(), box: (...texts) => dialog.showErrorBox(...texts) });
   app.exit(REFUSED);
-} else if (!checking && app.isPackaged && !app.requestSingleInstanceLock()) {
+} else if (!isOnlyOne()) {
   app.exit(0);
 } else {
-  chooseDataDirectory();
+  // How Linux finds the entry and the icon of the app for its window: the package installs them under this name.
+  if (process.platform === 'linux') app.setDesktopName(`${APP.id}.desktop`);
   app.enableSandbox();
+  // Chromium would write the keys of its connections there, for whoever started the app with it.
+  delete process.env.SSLKEYLOGFILE;
+  app.commandLine.appendSwitch('host-resolver-rules', resolverRules(reachable(readUpdateConfig(SOURCE))));
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
   app.on('web-contents-created', (_event, contents) => lockContents(contents));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

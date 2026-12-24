@@ -4,21 +4,22 @@
  */
 import { ORIGIN } from './protocol.mjs';
 
-/** Switches that let another program drive, read or weaken the window from the command line. */
-const REFUSED_SWITCHES = [
-  'remote-debugging-port', 'remote-debugging-pipe', 'remote-allow-origins', 'inspect', 'inspect-brk', 'inspect-port', 'js-flags',
-  'load-extension', 'disable-extensions-except', 'disable-web-security', 'disable-site-isolation-trials', 'user-data-dir', 'no-sandbox',
-  'enable-automation', 'test-type',
-];
+export const SELF_CHECK = '--self-check';
 
-export function refusedSwitch(argv) {
-  // Chromium also reads a single dash and, on Windows, a slash.
-  const names = argv.slice(1).filter((a) => /^(--?|\/)/.test(a)).map((a) => a.replace(/^(--?|\/)/, '').split('=')[0].toLowerCase());
-  return REFUSED_SWITCHES.find((name) => names.includes(name)) ?? null;
+/**
+ * The first argument that a finished app does not accept, or null. It accepts one, exactly as it is written, and
+ * what old versions of macOS add. There is no way to tell the others apart from here: Chromium has hundreds of
+ * switches that drive, read or weaken the window, and finds them under spaces, with one dash or with a slash.
+ */
+export function refusedArgument(argv, platform) {
+  const accepted = (a) => a === SELF_CHECK || (platform === 'darwin' && /^-psn_\d+_\d+$/.test(a));
+  return argv.slice(1).find((a) => !accepted(a)) ?? null;
 }
 
-export const windowPreferences = (preload, { developerTools }) => ({
+/** `commands` and `news` are the names the window may use; the preload script reads them. */
+export const windowPreferences = (preload, { developerTools, commands = [], news = [] }) => ({
   preload,
+  additionalArguments: [`--foundry-commands=${commands.join()}`, `--foundry-news=${news.join()}`],
   contextIsolation: true,
   sandbox: true,
   nodeIntegration: false,
@@ -28,21 +29,32 @@ export const windowPreferences = (preload, { developerTools }) => ({
   webviewTag: false,
   // Off because on Windows and Linux the spelling dictionaries are downloaded from a server.
   spellcheck: false,
+  // A box of the page would look like one of the system, and only the system's may ask for a decision.
+  disableDialogs: true,
   devTools: developerTools,
 });
 
-export function lockSession(session) {
+/** A proxy that is never there, for every address and this computer's own too: what the filter lets by still goes nowhere. */
+export const NOWHERE = Object.freeze({ mode: 'fixed_servers', proxyRules: 'http://127.0.0.1:9', proxyBypassRules: '<-loopback>' });
+
+/** No name is looked up, except those of `hosts`: the ones that the app itself, and not a page, has to reach. */
+export const resolverRules = (hosts = []) => ['MAP * ~NOTFOUND', ...hosts.map((host) => `EXCLUDE ${host}`)].join(', ');
+
+export async function lockSession(session, { developerTools = false } = {}) {
   session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   session.setPermissionCheckHandler(() => false);
   session.setDevicePermissionHandler(() => false);
   session.on('will-download', (event) => event.preventDefault());
-  session.webRequest.onBeforeRequest(({ url }, callback) => callback({ cancel: !isAllowedRequest(url) }));
+  session.webRequest.onBeforeRequest(({ url }, callback) => callback({ cancel: !isAllowedRequest(url, { developerTools }) }));
+  await session.setProxy(NOWHERE);
 }
 
 /** The app's own pages, and the developer tools of an unpackaged build. */
-export const isAllowedRequest = (url) => url.startsWith(`${ORIGIN}/`) || url.startsWith('devtools://');
+export const isAllowedRequest = (url, { developerTools = false } = {}) => url.startsWith(`${ORIGIN}/`) || (developerTools && url.startsWith('devtools://'));
 
 export function lockContents(contents) {
+  // The filter does not see what WebRTC sends by itself.
+  contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
   contents.on('will-navigate', (event) => event.preventDefault());
   contents.on('will-frame-navigate', (event) => event.preventDefault());
   contents.on('will-redirect', (event) => event.preventDefault());
