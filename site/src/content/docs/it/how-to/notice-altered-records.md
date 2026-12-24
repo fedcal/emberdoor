@@ -63,15 +63,16 @@ file della catena, e un'ancora che hai conservato mostrerà che l'hai fatto.
 
 Il controllo confronta la catena con i record stessi. Un clone contiene i record che git traccia, quindi fai
 il commit del registro delle azioni e delle approvazioni insieme alla catena: prima leggi il registro,
-contiene comandi e può contenere segreti. Un record tracciato che manca è segnalato come sparito, e `check`
-risponde 1.
+contiene comandi e può contenere segreti. Un record che git tracciava quando è stato sigillato e che manca è
+segnalato come sparito, e `check` risponde 1.
 
 Ogni anello dice se il file era tracciato da git quando è stato sigillato, e l'hash dell'anello copre questa
 nota. Un file che manca viene giudicato dalla nota, non da ciò che git dice oggi: ignorarlo o toglierlo da git
-in seguito non cambia nulla. Un file che era tracciato in almeno uno dei suoi sigilli e manca è sparito, e
-`check` risponde 1.
+in seguito non cambia nulla. Un file che era tracciato in almeno uno dei sigilli successivi all'ultima rimozione
+accettata, e manca, è sparito, e `check` risponde 1. Fare il commit di un file dopo il sigillo non rinnova la
+nota: un file invariato non riceve un nuovo anello.
 
-Un file che git non tracciava in nessuno dei suoi sigilli, come una ricevuta che qualcuno ha indicato, quando
+Un file che git non tracciava in nessuno di quei sigilli, come una ricevuta che qualcuno ha indicato, quando
 manca è `not on this computer`: `check` e `anchor` rispondono 2, e `anchor` non stampa alcuna ancora. `seal`
 aggiunge comunque ciò che c'è, e risponde 2 anche lui. Non c'è modo di accettare un file così come rimosso,
 quindi una catena che ne contiene uno risponde 2 ovunque il file manchi, anche sul tuo computer se lo cancelli.
