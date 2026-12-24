@@ -3,7 +3,7 @@
  * spelling. Each rule's `blind` in data/scan-rules.json says what this cannot see. Hits are
  * `{ id, line, key, review }`; matched text is never shown.
  */
-import { statements, readCommand, literals, baseName, variants, pieces, LINE_CHARS } from './read-shell.mjs';
+import { statements, readCommand, literals, baseName, variants, pieces, quoted, LINE_CHARS } from './read-shell.mjs';
 
 const FETCHERS = new Set(['curl', 'wget', 'fetch', 'iwr', 'irm', 'invoke-webrequest', 'invoke-restmethod']);
 const SHELLS = /^(sh|bash|zsh|dash|ksh|ash|fish)$/;
@@ -16,7 +16,8 @@ const subsIn = (words) => words.flatMap((w) => [...String(w).matchAll(/__SUB(\d+
 /** Does this stage run what arrives on its standard input? */
 function runsStdin(stage, prose = false) {
   const { name, args } = stage;
-  if (name === 'iex' || name === 'invoke-expression') return true;
+  if (name === 'iex' || name === 'invoke-expression' || /^\$\{?shell\}?$/.test(name)) return true;
+  if (name === 'su') return !args.includes('-c');
   if (name === 'xargs') {
     const at = args.findIndex((a) => SHELLS.test(baseName(a)) || /^(python[0-9.]*|node|perl|ruby)$/.test(baseName(a)));
     return at !== -1 && args.slice(at + 1).some((a) => /^-[a-z]*[ce]$/.test(a));
@@ -98,6 +99,10 @@ const spelled = (stage) => [stage.name, ...stage.args].join(' ').slice(0, 2_000)
 /** The command text a stage hands to another shell: `sh -c`, `eval`, `cmd /c`. */
 function scriptGiven({ name, args }) {
   if (name === 'eval') return args.join(' ');
+  // What follows the host runs there; what follows `-exec` runs here.
+  if (name === 'ssh') return operandsOf({ args }).slice(1).join(' ') || null;
+  const exec = name === 'find' ? args.findIndex((a) => /^-(exec|execdir|ok)$/.test(a)) : -1;
+  if (exec !== -1) return args.slice(exec + 1).map(quoted).join(' ');
   const flag = SHELLS.test(name) ? /^-[a-z]*c$/ : name === 'cmd' ? /^\/[ck]$/i : /^(pwsh|powershell)$/.test(name) ? /^-(c|command)$/i : null;
   if (!flag) return null;
   const at = args.findIndex((a) => flag.test(a));
