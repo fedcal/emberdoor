@@ -20,18 +20,47 @@ test('renames plugins, references, tools, command, addresses and visible text', 
   assert.equal(text('`foundry-core` and foundry-dev:write-adr'), '`emberdoor-core` and emberdoor-dev:write-adr');
   assert.equal(text('mcp__plugin_foundry-core_foundry__memory_search'), 'mcp__plugin_emberdoor-core_emberdoor__memory_search');
   assert.equal(text('run foundry doctor, bin/foundry.mjs'), 'run emberdoor doctor, bin/emberdoor.mjs');
-  assert.equal(text('https://fedcal.github.io/foundry/en/ https://github.com/fedcal/foundry'), 'https://fedcal.github.io/emberdoor/en/ https://github.com/fedcal/emberdoor');
+  assert.equal(text('https://fedcal.github.io/foundry/en/ https://github.com/fedcal/foundry'), 'https://emberdoor.federicocalo.dev/en/ https://github.com/fedcal/emberdoor');
   assert.equal(text('Foundry foundryInitialised FOUNDRY_HOOK'), 'Emberdoor emberdoorInitialised EMBERDOOR_HOOK');
 });
 
-test('keeps what existing installs depend on', () => {
-  for (const s of ['.foundry/config.json', "path.join(dir, '.foundry')", '**/.foundry/overrides.json', 'FOUNDRY_PROJECT_DIR',
-    'FOUNDRY_PROFILES_DIR', 'foundry-config-write', '"foundryConfig": {', 'extraKnownMarketplaces.foundry',
-    'claude plugin marketplace update foundry', 'https://fedcal.github.io/foundry/schemas/finding.v1.schema.json']) {
-    assert.equal(text(s), s);
-    assert.deepEqual([...new Set(classes(s))], ['compat'], s);
+test('renames the state folder, the variables, the gate ids, the profile key and the marketplace', () => {
+  for (const [s, now] of [
+    ['.foundry/config.json', '.emberdoor/config.json'], ["path.join(dir, '.foundry')", "path.join(dir, '.emberdoor')"],
+    ['FOUNDRY_PROJECT_DIR', 'EMBERDOOR_PROJECT_DIR'], ['foundry-config-write', 'emberdoor-config-write'],
+    ['"foundryConfig": {', '"emberdoorConfig": {'], ['extraKnownMarketplaces.foundry', 'extraKnownMarketplaces.emberdoor'],
+    ['foundry-core@foundry', 'emberdoor-core@emberdoor'], ['`${dir}/.foundry/x`', '`${dir}/.emberdoor/x`'],
+  ]) assert.equal(text(s), now);
+});
+
+test('the site leaves the base folder for its own domain', () => {
+  assert.equal(text("[a](/foundry/it/start/) `/foundry/${lang}/x` BASE = '/foundry'"), "[a](/it/start/) `/${lang}/x` BASE = ''");
+  const config = "  site: 'https://fedcal.github.io',\n  base: '/foundry',\n";
+  assert.equal(text(config, 'site/astro.config.mjs'), "  site: 'https://emberdoor.federicocalo.dev',\n  base: '/',\n");
+  assert.equal(text('~/.config/foundry/config.json'), '~/.config/emberdoor/config.json');
+});
+
+test('keeps the compatibility module, except the switches a map edit names', () => {
+  for (const dir of ['core/lib', 'business/hooks']) {
+    const rel = `plugins/foundry-${dir}/names.mjs`;
+    assert.equal(text("PRODUCT_NAMES = ['foundry', 'emberdoor']", rel), "PRODUCT_NAMES = ['foundry', 'emberdoor']");
+    assert.equal(text("export const MARKETPLACE_ID = 'foundry';", rel), "export const MARKETPLACE_ID = 'emberdoor';");
+    assert.deepEqual(classes('foundry', rel), ['compat']);
   }
-  assert.equal(text('foundry-core@foundry'), 'emberdoor-core@foundry');
+  assert.match(text('export const NEW_STATE_DIR = STATE_DIRS[0];', 'plugins/foundry-core/lib/state-folders.mjs'), /STATE_DIRS\.at\(-1\)/);
+});
+
+test('keeps published schema addresses, and the folder of this repository until the last step', () => {
+  const s = 'https://fedcal.github.io/foundry/schemas/finding.v1.schema.json';
+  assert.equal(text(s), s);
+  assert.equal(text('https://fedcal.github.io/foundry/schemas/new.v1.schema.json'), 'https://emberdoor.federicocalo.dev/schemas/new.v1.schema.json');
+  assert.equal(text('see .foundry/runbooks/publish-release.md and .foundry/runbooks/x.md'), 'see .foundry/runbooks/publish-release.md and .emberdoor/runbooks/x.md');
+  assert.match(text('# Foundry session-local state\n.foundry/scratch/\n', '.gitignore'), /^# Emberdoor[^]*\n\.emberdoor\/scratch\/\n[^]*\n\.foundry\/scratch\/\n$/);
+});
+
+test('no sentence about the earlier name is left in a README', () => {
+  assert.equal(text('One maintainer. Foundry is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.\n', 'README.md'), 'One maintainer.\n');
+  assert.equal(text('Un maintainer. Foundry non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.\n', 'README.it.md'), 'Un maintainer.\n');
 });
 
 test('keeps third-party names and released tags', () => {
@@ -39,10 +68,12 @@ test('keeps third-party names and released tags', () => {
   assert.equal(text('foundry-core--v$VERSION'), 'emberdoor-core--v$VERSION');
 });
 
-test('keeps history whole, and only the released part of a changelog', () => {
+test('keeps measured results, lines about the old name, and only the released part of a changelog', () => {
   const s = 'Foundry\n## [Unreleased]\nFoundry\n## [0.3.4] — 2026-12-18\nFoundry\n';
-  assert.equal(text(s, 'docs/adr/0001-x.md'), s);
-  assert.equal(text(s, '.foundry/memory/facts/fact-0001.md'), s);
+  assert.equal(text(s, 'evals/perf/results/x.md'), s);
+  assert.equal(text(s, 'docs/adr/0012-x.md'), s);
+  assert.equal(text(s, 'docs/adr/0001-x.md').includes('Foundry'), false);
+  assert.equal(text('| R24 | Foundry |\n| R25 | "Foundry" is a crowded name |\n', 'ROADMAP.md'), '| R24 | Emberdoor |\n| R25 | "Foundry" is a crowded name |\n');
   assert.equal(text(s, 'CHANGELOG.md'), 'Emberdoor\n## [Unreleased]\nEmberdoor\n## [0.3.4] — 2026-12-18\nFoundry\n');
 });
 
@@ -65,17 +96,18 @@ test('never writes the files that decide whether the gates are on', () => {
   for (const f of ['config', 'overrides', 'approvals']) assert.equal(text('Foundry foundry-core', `.foundry/${f}.json`), 'Foundry foundry-core');
 });
 
-test('moves plugin and agent-memory folders, keeps .foundry, gate pages and dated files', () => {
+test('moves plugin and agent-memory folders, gate pages and dated files, keeps .foundry', () => {
   assert.equal(renamePath('plugins/foundry-core/lib/foundry.mjs', map), 'plugins/emberdoor-core/lib/emberdoor.mjs');
   assert.equal(renamePath('.claude/agent-memory/foundry-pmo-roadmap-planner/MEMORY.md', map), '.claude/agent-memory/emberdoor-pmo-roadmap-planner/MEMORY.md');
-  for (const p of ['.foundry/runbooks/x.md', 'site/a/gates/foundry-config-write.md', 'docs/superpowers/specs/2026-08-27-foundry-design.md']) assert.equal(renamePath(p, map), p);
+  assert.equal(renamePath('site/a/gates/foundry-config-write.md', map), 'site/a/gates/emberdoor-config-write.md');
+  assert.equal(renamePath('.foundry/runbooks/x.md', map), '.foundry/runbooks/x.md');
 });
 
 test('the marketplace gets one renames entry per released plugin, and a second run adds nothing', () => {
   const rel = '.claude-plugin/marketplace.json';
   const before = `${JSON.stringify({ name: 'foundry', plugins: [{ name: 'foundry-core' }, { name: 'foundry-unreleased' }] }, null, 2)}\n`;
   const once = text(before, rel);
-  assert.deepEqual(JSON.parse(once), { name: 'foundry', plugins: [{ name: 'emberdoor-core' }, { name: 'emberdoor-unreleased' }], renames: { 'foundry-core': 'emberdoor-core' } });
+  assert.deepEqual(JSON.parse(once), { name: 'emberdoor', plugins: [{ name: 'emberdoor-core' }, { name: 'emberdoor-unreleased' }], renames: { 'foundry-core': 'emberdoor-core' } });
   assert.equal(text(once, rel), once);
 });
 
@@ -97,7 +129,25 @@ test('another name needs one change in the map, and takes no article fix without
   fs.writeFileSync(file, fs.readFileSync(path.join(HERE, 'map.json'), 'utf8').replace('"to": "emberdoor"', '"to": "castgate"'));
   const other = loadMap(file);
   assert.equal(rewrite('AUTHORING.md', 'a Foundry gate in foundry-core', other), 'a Castgate gate in castgate-core');
-  assert.match(rewrite('plugins/foundry-core/lib/coexistence.mjs', '/^foundry-/.test(name)', other), /castgate\|foundry/);
+  assert.equal(rewrite('README.md', 'https://fedcal.github.io/foundry/en/', other), 'https://castgate.federicocalo.dev/en/');
+});
+
+test('refuses while a file that protects the old folder still spells one name', (t) => {
+  const rel = 'plugins/foundry-core/lib/switchboard-write.mjs';
+  const dir = repo({ [rel]: "const DIR = '.foundry';\n" });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.throws(() => apply(dir, plan(dir, map)), /switchboard-write\.mjs/);
+  assert.equal(fs.readFileSync(path.join(dir, rel), 'utf8'), "const DIR = '.foundry';\n");
+  fs.writeFileSync(path.join(dir, rel), "import { STATE_DIRS } from './names.mjs';\n");
+  apply(dir, plan(dir, map));
+});
+
+test('writes the domain file of the site once', (t) => {
+  const dir = repo({ 'site/astro.config.mjs': 'x\n' });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  apply(dir, plan(dir, map));
+  assert.equal(fs.readFileSync(path.join(dir, 'site/public/CNAME'), 'utf8'), 'emberdoor.federicocalo.dev\n');
+  assert.deepEqual(plan(dir, map).files, []);
 });
 
 test('refuses the whole move when both names exist', (t) => {
