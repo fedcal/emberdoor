@@ -3,10 +3,10 @@ title: Skill
 description: "Ogni skill Foundry: il comando slash con il suo argument hint, un esempio, impostazioni di esecuzione e input/output, generati dai file delle skill."
 sidebar:
   order: 12
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
-86 skill sono distribuite nei tredici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
+87 skill sono distribuite nei quattordici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
 
 Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazione `<x>` è obbligatorio e `[x]` è opzionale. Le skill che non impostano `model` o `effort` li ereditano dalla sessione.
 
@@ -460,5 +460,23 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `security-advisory` | `sonnet` | `medium` | solo tu | tutti gli strumenti |  | no |
 | `triage-inbox` | `sonnet` | `medium` | tu o Claude | Strumenti vietati: `Edit` |  | no |
 | `version-bump` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## foundry-delivery
+
+1 skill. [Pagina del plugin](/foundry/it/plugins/delivery/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `check-delivery` | `/foundry-delivery:check-delivery [--online]` | `/foundry-delivery:check-delivery --online` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `check-delivery` | Use when a project is about to get its first environments, when nobody can say whether the approval of production is enforced, or before a release. Do not use it to deploy, to approve, to write a pipeline or to change a platform's settings. | project + tenant.v1 -> delivery check report |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `check-delivery` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.

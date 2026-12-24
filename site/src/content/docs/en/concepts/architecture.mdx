@@ -8,20 +8,20 @@ last_reviewed: "2026-12-08"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Foundry is one marketplace containing thirteen plugins. One of them, `foundry-core`, owns all the
+Foundry is one marketplace containing fourteen plugins. One of them, `foundry-core`, owns all the
 state and all the mechanism. The other twelve own agents and skills and own no state at all.
 
 ## Kernel and verticals
 
 The split is not organisational tidiness. It exists so that a vertical can be written by someone
-who has never read the kernel, and still interoperate with the other twelve: the vertical produces
+who has never read the kernel, and still interoperate with the other thirteen: the vertical produces
 JSON that satisfies a kernel schema, writes it where the kernel expects, and is subject to the
 kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `foundry-core` | `.foundry/` state, the fifteen contract schemas, the MCP server, the CLI, all fourteen hooks, three workflows, three output styles |
-| Vertical | the other twelve | Agents and skills in one domain. No schemas and no state; only `foundry-growth` and `foundry-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
+| Kernel | `foundry-core` | `.foundry/` state, the seventeen contract schemas, the MCP server, the CLI, all fourteen hooks, three workflows, three output styles |
+| Vertical | the other thirteen | Agents and skills in one domain. No schemas and no state; only `foundry-growth` and `foundry-business` add a hook of their own: an advisory claim-substantiation gate and an action ledger. |
 
 `foundry-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
 
@@ -63,6 +63,7 @@ working against the old kernel.
 | `foundry-legal` | 5 | 4 | Compliance engine plus five jurisdiction packs: `global-baseline`, `eu`, `it`, `north-america`, `uk-apac-latam` |
 | `foundry-growth` | 6 | 6 | Positioning and messaging, launch and audience, fundraising narrative and funder targeting, personal reputation, finding collaborators — plus its own advisory claim-substantiation gate |
 | `foundry-oss` | 4 | 5 | Governance, RFC process, issue triage, semantic versioning, security advisories, release communication |
+| `foundry-delivery` | 0 | 1 | Incubating: a check of the delivery that the user's own platforms run |
 
 <Aside type="note" title="Every installed plugin costs something">
 Agent and skill descriptions stay resident so Claude can route to them. That cost is modest per
@@ -95,7 +96,7 @@ four exist for work.
     - stop-verify.mjs
     - precompact-persist.mjs
     - session-end.mjs
-  - schemas/ Fifteen JSON Schema 2020-12 contracts, versioned by filename
+  - schemas/ Seventeen JSON Schema 2020-12 contracts, versioned by filename
   - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -113,14 +114,14 @@ answer you get from `foundry memory search` on the command line and the answer a
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
 Foundry, including the JSON Schema validator, which is roughly 100 lines covering the keyword
-subset the fifteen contracts actually use.
+subset the seventeen contracts actually use.
 
 ## The repository
 
 <FileTree>
 
 - .claude-plugin/
-  - marketplace.json The thirteen plugin entries; each `source` carries its full path
+  - marketplace.json The fourteen plugin entries; each `source` carries its full path
 - plugins/ One directory per plugin
 - profiles/ angular-spring-enterprise, oss-library, pa-italia, startup-mvp, full
 - scripts/
@@ -130,7 +131,7 @@ subset the fifteen contracts actually use.
 
 </FileTree>
 
-`AUTHORING.md` is the piece that makes thirteen plugins behave like one system. It fixes the agent and
+`AUTHORING.md` is the piece that makes fourteen plugins behave like one system. It fixes the agent and
 skill frontmatter, the model and effort routing table, the memory tier list, the I/O contract
 declaration every agent must carry verbatim, and the rule that a published `vN` schema is never
 edited. `scripts/validate-assets.mjs` runs in CI, so an asset that ignores it does not merge.

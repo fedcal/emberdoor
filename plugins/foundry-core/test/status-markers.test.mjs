@@ -96,7 +96,7 @@ describe('checkStatusMarkers', () => {
     assert.equal(r3.status, 'unmeasured');
   });
 
-  test('the real repository: all thirteen plugins carry a marker and the check is clean', () => {
+  test('the real repository: all fourteen plugins carry a marker and the check is clean', () => {
     const r = checkStatusMarkers({ root: REPO });
     assert.equal(r.status, 'clean', r.errors.concat(r.unmeasured).join('\n'));
     assert.equal(r.counts.stable + r.counts.incubating, fs.readdirSync(path.join(REPO, 'plugins')).length);

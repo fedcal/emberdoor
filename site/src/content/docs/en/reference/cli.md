@@ -57,6 +57,9 @@ foundry — Foundry for Claude Code
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry delivery check        what is configured and missing on the way to production, from .foundry/delivery.json
+                                (plugin foundry-delivery, incubating; exit 0 ready, 1 findings, 2 could-not-measure)
+                                [--online] asks your forge with your read-only token [--json]
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -382,6 +385,16 @@ fired, not what it fired on. The log is local to one project and one machine, an
 `.foundry/metrics/` is gitignored by `foundry init`. Read the output before you paste it; it is
 short enough to check by eye.
 
+## `foundry delivery`
+
+```
+foundry delivery check [--online] [--json]
+```
+
+Provided by the plugin [`foundry-delivery`](/foundry/en/plugins/delivery/), which is incubating and off by default. The kernel
+starts it only when the plugin is installed and enabled; otherwise it says so and exits `2`. The page
+[Check a delivery](/foundry/en/how-to/check-a-delivery/) shows how to use it.
+
 ## `foundry packs`
 
 Reads packs through the kernel loader (`lib/packs.mjs`), over the `packs/` directory of every
@@ -489,7 +502,7 @@ With no argument, lists the profiles found in `profiles/` with the id padded to 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All thirteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
+  full                       All fourteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.
@@ -551,7 +564,7 @@ reached through a symlink, a variable, a glob or an escape, and the CLI does not
 | `oss-library` | core, oss, research, quality, dev | `gate` |
 | `pa-italia` | core, legal, dev, quality, pmo, oss, economics | `gate` |
 | `startup-mvp` | core, dev, economics, research | `warn` |
-| `full` | all thirteen | `gate`, with `indexTokenBudget: 6000` |
+| `full` | all fourteen | `gate`, with `indexTokenBudget: 6000` |
 
 ## Captured output
 
@@ -641,7 +654,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ foundry validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, requirement.v1, review.v1, risk.v1, strike.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, requirement.v1, review.v1, risk.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ foundry validate strike.v1

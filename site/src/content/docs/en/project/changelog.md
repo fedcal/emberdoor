@@ -15,6 +15,17 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **`foundry-delivery`**, an incubating plugin, off by default. `foundry delivery check` reads
+  `.foundry/delivery.json` and says which parts of the way to production are configured, what is missing, what the
+  user's plan does not enforce and what costs money. `--online` asks GitHub, with the user's own read-only token,
+  whether an environment really holds a deployment for a person. It exits 0, 1 or 2; 2 is never a pass. The delivery
+  cycle itself is not available, and the formats can change until its first release.
+- Two incubating contracts, `tenant.v1` and `environment.v1`.
+- A write to `.foundry/delivery.json`, by a file tool or by a shell command, is always asked. A project's own
+  `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
+
 ### Fixed
 
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked

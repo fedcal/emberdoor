@@ -20,7 +20,9 @@
       "`memory_search` is keyword scoring, not semantic search. A fact whose title uses different words from your query may not surface.",
       "The `Stop` gate reads the last 400 lines of the transcript. A verification command run much earlier in a very long turn may not be seen."
     ],
-    "config": { "core": true }
+    "config": {
+      "core": true
+    }
   },
   "foundry-research": {
     "summary": "foundry-research is a plugin that adds domain research, technology evaluation and documentation engineering agents for engineers who must decide before they build.",
@@ -42,7 +44,14 @@
       "`evidence-verifier` verifies one claim at a time and returns `refuted` for a claim it cannot establish, so it will sometimes reject something true.",
       "`docs-architect` does not write page prose and `technical-writer` does not decide structure, navigation or ownership."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "handoffSummaryTokenBudget"], "note": "`memory_search` also reads `memoryRetrieval`." }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "handoffSummaryTokenBudget"
+      ],
+      "note": "`memory_search` also reads `memoryRetrieval`."
+    }
   },
   "foundry-dev": {
     "summary": "foundry-dev is a plugin that adds engineering agents for architecture, protocols, security, UX and accessibility, Angular, Spring, FastAPI and databases, for developers shipping a real service.",
@@ -50,7 +59,7 @@
       "You are about to make a decision that is expensive to reverse: component boundaries, a schema, an API contract, an auth flow.",
       "A change touches authentication, data access, file handling or outbound requests and needs an adversarial review before merge.",
       "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
-        "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable."
+      "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable."
     ],
     "notFor": [
       "Running CI or deploying. That is `foundry-ops`.",
@@ -65,10 +74,18 @@
       "`database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.",
       "`audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria, so the manual checklist needs a human or a browser session.",
       "`design-palette` and `apply-visual-style` read tokens and stylesheets, not the page. The colour-vision check is a model, and its tritan result is an approximation.",
-        "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
+      "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
       "`security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "secretScan", "readBeforeWrite", "handoffSummaryTokenBudget"] }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "secretScan",
+        "readBeforeWrite",
+        "handoffSummaryTokenBudget"
+      ]
+    }
   },
   "foundry-quality": {
     "summary": "foundry-quality is a plugin that adds test strategy, contract and end-to-end testing, performance, observability and SRE agents for teams whose releases keep escaping bugs.",
@@ -91,7 +108,13 @@
       "A performance budget is only as good as its baseline. Run `perf-budget --baseline` on representative hardware or the gate fires on noise.",
       "`define-slo` without production telemetry is a guess, and the skill says so."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "handoffSummaryTokenBudget"] }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "handoffSummaryTokenBudget"
+      ]
+    }
   },
   "foundry-ai": {
     "summary": "foundry-ai is a plugin that adds RAG, LLM evaluation, agent architecture and prompt engineering agents for teams building LLM features in production.",
@@ -114,7 +137,13 @@
       "An eval built only from items you invented measures your imagination, not the system's risk.",
       "A prompt change cannot fix a retrieval failure; `rag-engineer` says so."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "handoffSummaryTokenBudget"] }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "handoffSummaryTokenBudget"
+      ]
+    }
   },
   "foundry-data": {
     "summary": "foundry-data is a plugin that adds data analysis, classical machine learning, model evaluation and MLOps agents for analysts and engineers who must trust a number before shipping it.",
@@ -137,7 +166,14 @@
       "Fairness measurement needs subgroup labels. Without a recorded protected attribute, the evaluation states the breakdown is impossible.",
       "Drift detection compares distributions and does not explain them."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "secretScan", "handoffSummaryTokenBudget"] }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "secretScan",
+        "handoffSummaryTokenBudget"
+      ]
+    }
   },
   "foundry-ops": {
     "summary": "foundry-ops is a plugin that adds pipeline, container, Kubernetes, infrastructure-as-code, cloud and release agents for teams between a merged commit and a running system.",
@@ -160,7 +196,12 @@
       "Infrastructure code targets Terraform and OpenTofu. CloudFormation, Pulumi and CDK are not.",
       "These agents write configuration; they do not hold your cloud credentials and do not apply anything. `terraform apply`, `kubectl apply` and `docker push` remain yours to run."
     ],
-    "config": { "keys": ["protectedPaths"], "note": "Protected globs include `.github/workflows/**`, `**/*.lock`, `package-lock.json` and `db/migrations/**` by default; a write to one asks for confirmation." }
+    "config": {
+      "keys": [
+        "protectedPaths"
+      ],
+      "note": "Protected globs include `.github/workflows/**`, `**/*.lock`, `package-lock.json` and `db/migrations/**` by default; a write to one asks for confirmation."
+    }
   },
   "foundry-pmo": {
     "summary": "foundry-pmo is a plugin that adds requirements, roadmap, backlog, flow-metrics, risk and tracker agents for delivery leads who need a plan that survives contact with reality.",
@@ -184,7 +225,14 @@
       "Monte Carlo forecasting needs at least 6 complete periods; below that the interval widens and is marked `low-confidence`.",
       "Azure DevOps is not covered by `tracker-operator`."
     ],
-    "config": { "keys": ["connectors", "handoffSummaryTokenBudget", "enforcement", "scale"] }
+    "config": {
+      "keys": [
+        "connectors",
+        "handoffSummaryTokenBudget",
+        "enforcement",
+        "scale"
+      ]
+    }
   },
   "foundry-business": {
     "summary": "foundry-business is a plugin that adds governance machinery for a business run as an agent fleet: role design, an action ledger, decision review and evidence grading.",
@@ -207,7 +255,14 @@
       "The ledger under `.foundry/audit/` is not gitignored by `foundry init`, so it is committed unless you ignore it. Redaction is best-effort.",
       "`evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right."
     ],
-    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation"], "note": "`business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
+    "config": {
+      "keys": [
+        "business.actionLedger",
+        "business.actionClasses",
+        "business.authorisation"
+      ],
+      "note": "`business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent."
+    }
   },
   "foundry-economics": {
     "summary": "foundry-economics is a plugin that adds cost-estimation, TCO, business-case, FinOps, AI-spend and funding agents for teams that need a number behind a decision.",
@@ -230,7 +285,10 @@
       "`.foundry/metrics/` is gitignored by `foundry init`, so the history stays on one machine unless you collect it.",
       "Funding rules differ per programme. `funding-analyst` produces evidence structure and budget mechanics; it does not certify eligibility."
     ],
-    "config": { "keys": [], "note": "`ai-spend-report` reads `events.jsonl` and `pricing.json`." }
+    "config": {
+      "keys": [],
+      "note": "`ai-spend-report` reads `events.jsonl` and `pricing.json`."
+    }
   },
   "foundry-legal": {
     "summary": "foundry-legal is a plugin that adds a compliance engine over jurisdiction packs, plus privacy, AI-governance, accessibility-claim and licensing agents, for teams that must show evidence, not assert compliance.",
@@ -253,7 +311,10 @@
       "Coverage is uneven. The EU and global baseline packs are the deepest; APAC and LATAM share one pack of 26 controls.",
       "Obligations discharged outside the repository (a signed DPA, a completed DPIA) appear as `undetermined` unless you point the profile at them."
     ],
-    "config": { "keys": [], "note": "Packs are JSON files under the plugin; the project profile chooses which apply." }
+    "config": {
+      "keys": [],
+      "note": "Packs are JSON files under the plugin; the project profile chooses which apply."
+    }
   },
   "foundry-oss": {
     "summary": "foundry-oss is a plugin that adds governance, issue triage, release communication and community agents for maintainers of open-source projects hosted on GitHub.",
@@ -276,7 +337,15 @@
       "Without an authenticated `gh`, `triage-inbox`, `version-bump` and `security-advisory` describe the actions instead of performing them.",
       "CVSS scoring is a structured judgement, not a lookup. `security-advisory score` produces a vector and a rationale you review."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "secretScan", "handoffSummaryTokenBudget"], "note": "The `oss-library` profile enables this plugin." }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "secretScan",
+        "handoffSummaryTokenBudget"
+      ],
+      "note": "The `oss-library` profile enables this plugin."
+    }
   },
   "foundry-growth": {
     "summary": "foundry-growth is a plugin that adds positioning, launch, audience, fundraising, personal-brand and collaborator agents, with a claim gate that blocks unsubstantiated marketing claims.",
@@ -300,6 +369,38 @@
       "Search results are personalised and time-varying. A recorded crowding count is a dated observation, not a repeatable measurement.",
       "`foundry doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
-    "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once." }
+    "config": {
+      "keys": [
+        "growth.claimGuard"
+      ],
+      "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once."
+    }
+  },
+  "foundry-delivery": {
+    "summary": "foundry-delivery is an incubating plugin that checks the delivery your own platforms run: what is configured, what is missing, what your plan does not enforce and what costs money.",
+    "forWho": [
+      "The project has an acceptance or a production environment and nobody can say whether its approval is enforced or only a habit.",
+      "Tracker, chat, CI and environments are described in five places, and you want one checked file.",
+      "You want to know what a delivery will cost, and on whose account, before the first run."
+    ],
+    "notFor": [
+      "Deploying, approving or writing pipelines. Your CI and your forge do that; pipelines belong to `foundry-ops`.",
+      "Moving tickets or sending messages. The vendors' own apps do that.",
+      "A finished delivery cycle. This plugin is incubating: it has no promotion rule, and its file format may change until the first release of the cycle."
+    ],
+    "example": {
+      "skill": "foundry-delivery:check-delivery",
+      "text": "Describe the delivery of this project. The skill reads the repository, asks for what it does not say, writes `.foundry/delivery.json` after you confirm, and runs `foundry delivery check`: a private repository on a plan without required reviewers is reported as `manual`, with the plan that offers them and the page that says so."
+    },
+    "limits": [
+      "Offline, the check reads the file only: an approval is shown as configured, never as enforced.",
+      "`--online` reads GitHub only. GitLab and Azure DevOps are reported as unsupported, exit 2.",
+      "The facts about plans carry the date they were read. A vendor may have changed its plans since.",
+      "A program that writes the delivery file itself (`node -e`, `python -c`) is not seen by the write gate."
+    ],
+    "config": {
+      "keys": [],
+      "note": "The plugin reads `.foundry/delivery.json` (contract `tenant.v1`). `limits.modelUsdPerRun` in that file is the spending limit of a run."
+    }
   }
 }

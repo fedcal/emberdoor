@@ -51,6 +51,7 @@ Real-task coverage (ROADMAP §2.2)
   foundry-business   2/7 covered (29%)  R 2/4 · H 0/3
   foundry-core       no catalogue
   foundry-data       no catalogue
+  foundry-delivery   no catalogue
   foundry-dev        no catalogue
   foundry-economics  no catalogue
   foundry-growth     no catalogue

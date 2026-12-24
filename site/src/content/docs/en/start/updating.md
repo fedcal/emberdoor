@@ -37,7 +37,7 @@ claude plugin update foundry-dev@foundry     # one command per installed plugin
 ```
 
 Claude Code installs a new copy **only when the `version` in that plugin's `plugin.json` changed**.
-Foundry bumps all thirteen plugins to the release number on every release, so every installed
+Foundry bumps all fourteen plugins to the release number on every release, so every installed
 plugin has a new version after each release. If you run the command and get
 `... is already at the latest version`, you already have it.
 
@@ -80,7 +80,7 @@ that the tag installs. To change the pin, remove the marketplace with
 
 ## What the per-plugin tags are for
 
-Twelve of the thirteen plugins declare a dependency on the kernel with a version range:
+Thirteen of the fourteen plugins declare a dependency on the kernel with a version range:
 `foundry-core` `^0.3.0`. Claude Code resolves a range against git tags named
 `<plugin-name>--v<version>` on the repository that hosts the plugin. Foundry's plugins use
 relative-path sources, so those tags live in `fedcal/foundry`, beside the release tag `vX.Y.Z`:
@@ -88,7 +88,7 @@ relative-path sources, so those tags live in `fedcal/foundry`, beside the releas
 | Tag | Meaning |
 |---|---|
 | `vX.Y.Z` | The release of the whole repository. The identity of a release; never moved. |
-| `foundry-core--vX.Y.Z` (and one per plugin, thirteen in all) | The same commit, named so a dependency range can find it. |
+| `foundry-core--vX.Y.Z` (and one per plugin, fourteen in all) | The same commit, named so a dependency range can find it. |
 
 What the documentation says happens, and why the tags matter:
 

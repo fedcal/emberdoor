@@ -41,5 +41,6 @@ Every plugin page lists its agents (model, effort, turn limit, tool restrictions
 | [`foundry-legal`](/foundry/en/plugins/legal/) | compliance engine and jurisdiction packs |
 | [`foundry-growth`](/foundry/en/plugins/growth/) | positioning, launch, audience, fundraising narrative |
 | [`foundry-oss`](/foundry/en/plugins/oss/) | governance, RFC process, triage, semantic versioning, security advisories |
+| [`foundry-delivery`](/foundry/en/plugins/delivery/) | incubating: a check of the delivery your own platforms run |
 
 `node scripts/validate-assets.mjs` checks the structure of extension agents and skills, not how they behave. See [Limits](/foundry/en/start/limits/).

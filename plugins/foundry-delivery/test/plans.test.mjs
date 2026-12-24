@@ -1,8 +1,8 @@
-// What the user's plan does not enforce: REQ-DELIV-006, -002, -003, -065.
+// M152 · what the user's plan does not enforce: REQ-DELIV-006, -002, -003, -065.
 //
 // The answers below are NOT recordings of a live account. They are written from the response schema in
 // https://docs.github.com/en/rest/deployments/environments (read 2026-12-24). The comparison with a
-// real repository is an exit box of DC-1 that stays open until the maintainer runs it.
+// real repository is the *Account* box of M152 and stays open until the closing trial (M164).
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

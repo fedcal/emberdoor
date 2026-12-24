@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "ops", "ai", "data"]
+      "plugins": ["dev", "quality", "ops", "delivery", "ai", "data"]
     },
     {
       "id": "economic",
@@ -82,6 +82,10 @@
     "business": {
       "en": "Governance of a business run as an agent fleet: role design, action ledger, decision review.",
       "it": "Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni."
+    },
+    "delivery": {
+      "en": "Incubating. A check of the delivery the user's own platforms run: what is missing, not enforced or paid.",
+      "it": "In incubazione. Un controllo della consegna sulle piattaforme dell'utente: che cosa manca, non è imposto o si paga."
     },
     "growth": {
       "en": "Positioning, launch, audience and fundraising for the project around the code.",

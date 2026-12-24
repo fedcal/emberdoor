@@ -1062,6 +1062,9 @@ function help() {
   foundry gates report          count blocked, escalated and overridden gate events per built-in gate id
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
+  foundry delivery check        what is configured and missing on the way to production, from .foundry/delivery.json
+                                (plugin foundry-delivery, incubating; exit 0 ready, 1 findings, 2 could-not-measure)
+                                [--online] asks your forge with your read-only token [--json]
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,

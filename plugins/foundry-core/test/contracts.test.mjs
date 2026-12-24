@@ -156,6 +156,17 @@ const VALID = {
     invertChecks: [{ cause: 'outbox not drained', check: 'node --test test/outbox.test.mjs', result: 'pass' }],
     reScans: 0,
   },
+  'environment.v1': {
+    schema: 'environment.v1', id: 'production', role: 'production', order: 3, forgeEnvironment: 'production',
+    commands: { deploy: ['node', 'deploy.mjs'], observe: ['node', 'observe.mjs'] }, approval: 'platform',
+    credentials: ['PROD_DEPLOY_ROLE'], rollback: { strategy: 'previous-digest', rehearsalMaxAgeDays: 90 },
+  },
+  'tenant.v1': {
+    schema: 'tenant.v1', tenant: 'orders',
+    tracker: { provider: 'jira', site: 'https://example.atlassian.net', project: 'ORD', credentials: { user: 'JIRA_EMAIL', token: 'JIRA_TOKEN' }, stateMap: { 'To Do': 'ready' } },
+    components: [{ id: 'api', path: 'backend', stack: 'maven' }],
+    environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1 }],
+  },
 };
 
 // Each case: [label, mutate(valid) -> broken, substring every report must contain]
@@ -324,6 +335,22 @@ const INVALID = {
     ['two re-scans', (d) => ({ ...d, reScans: 2 }), 'above maximum 1'],
     ['why over maxLength', (d) => ({ ...d, why: 'x'.repeat(301) }), 'longer than 300'],
     ['unexpected property', (d) => ({ ...d, persona: 'world-class architect' }), 'unexpected property "persona"'],
+  ],
+  'environment.v1': [
+    ['missing role', (d) => without(d, 'role'), 'missing required property "role"'],
+    ['role outside enum', (d) => ({ ...d, role: 'staging' }), '#/role: must be one of'],
+    ['a command as one line for a shell', (d) => ({ ...d, commands: { deploy: 'node deploy.mjs' } }), '#/commands/deploy'],
+    ['an approval nobody defined', (d) => ({ ...d, approval: 'automatic' }), '#/approval: must be one of'],
+    ['a credential name in lower case', (d) => ({ ...d, credentials: ['prod role'] }), '#/credentials/0'],
+    ['unexpected property', (d) => ({ ...d, password: 'x' }), 'unexpected property "password"'],
+  ],
+  'tenant.v1': [
+    ['missing environments', (d) => without(d, 'environments'), 'missing required property "environments"'],
+    ['a value in place of a credential name', (d) => ({ ...d, tracker: { ...d.tracker, credentials: { token: 'a value, not a name' } } }), '#/tracker/credentials/token'],
+    ['an address with user info', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://user:pass@example.com' } }), '#/tracker/site'],
+    ['a path that leaves the repository', (d) => ({ ...d, components: [{ ...d.components[0], path: '../other' }] }), '#/components/0/path'],
+    ['a broken environment inside', (d) => ({ ...d, environments: [{ ...d.environments[0], order: 'first' }] }), '#/environments/0/order'],
+    ['unexpected property', (d) => ({ ...d, webhook: 'x' }), 'unexpected property "webhook"'],
   ],
 };
 

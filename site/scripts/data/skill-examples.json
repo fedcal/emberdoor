@@ -84,5 +84,6 @@
   "foundry-research:docs-site": "--audit --path docs/",
   "foundry-research:evaluate-technology": "\"message queue for order events\" --candidates kafka,rabbitmq,sqs",
   "foundry-research:research-domain": "\"freight invoicing\" --jurisdiction IT",
-  "foundry-research:write-readme": "README.md --audit"
+  "foundry-research:write-readme": "README.md --audit",
+  "foundry-delivery:check-delivery": "--online"
 }

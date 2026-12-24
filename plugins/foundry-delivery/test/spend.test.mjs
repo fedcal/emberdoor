@@ -1,4 +1,4 @@
-// A cost is shown before it is made, and has a limit: REQ-DELIV-066.
+// M152 · a cost is shown before it is made, and has a limit: REQ-DELIV-066.
 // No model is started here: `claude` is a script of this file, given as an explicit command.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
