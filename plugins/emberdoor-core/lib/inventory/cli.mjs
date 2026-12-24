@@ -6,8 +6,8 @@
  *   show [modules|env|reading|files|ignored] [--json]
  *
  * Exit codes. build: 0 everything was read, 2 something was not (named; the rest is written and marked
- * not complete) or nothing could be established. status: 0 fresh, 1 a file changed (named), 2 no
- * usable inventory. show: 0, or 2 when the inventory is not complete (it is printed) or not usable. A
+ * not complete) or nothing could be established. status: 0 no file git can compare changed (the others
+ * are named), 1 a file changed (named), 2 no usable inventory, or no git to compare with. show: 0, or 2 when the inventory is not complete (it is printed) or not usable. A
  * usage error is 2.
  *
  * No message here quotes a file: an error of this program is a name and a reason it wrote itself.
@@ -15,9 +15,8 @@
 import { config } from '../emberdoor.mjs';
 import { safe } from '../scan/safe-text.mjs';
 import { CouldNotMeasure } from './files.mjs';
-import { buildInventory, scanEntries, mark, SKIPPED } from './build.mjs';
-import { ORDER, WITHHELD } from './reading-list.mjs';
-import { NOT_READ } from './safety.mjs';
+import { buildInventory, isCompared, scanEntries, mark, SKIPPED } from './build.mjs';
+import { NOT_LISTED, ORDER } from './reading-list.mjs';
 import { stackFinder } from './stack-seam.mjs';
 import { initialised, readInventory, relOf, writeInventory } from './store.mjs';
 
@@ -26,7 +25,7 @@ const COMMAND = `${PROGRAM} inventory`;
 const VIEWS = ['modules', 'env', 'reading', 'files', 'ignored'];
 export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status | show [${VIEWS.join('|')}] [--json]
 build: 0 everything was read, 2 something could not be read whole (named) or nothing could be established
-status: 0 fresh, 1 a file changed, 2 no usable inventory, or one that is not complete
+status: 0 fresh for what git can compare, 1 a file changed, 2 no git, no usable inventory, or one that is not complete
 show: 0 printed, 2 not complete or none usable`;
 
 const SHOWN = 20;
@@ -54,6 +53,7 @@ function settings(root, args) {
 }
 
 function readingLines(r, { all = false } = {}) {
+  if (r.read === null && !r.files) return [`Reading list: ${r.state}.`];
   if (r.read === null) {
     return [`Reading list: ${r.state}. ${plural(r.files, 'file')} can be read, about ${r.total} tokens (estimated).`,
       `  Set "inventory": { "readingBudget": <tokens> } in config.json, or run ${COMMAND} build --budget <tokens>.`];
@@ -95,7 +95,7 @@ function summary(inv, root) {
   return [
     `${plural(c.entries, 'file')}: ${c.scanned} scanned, ${c.skipped} skipped (list from ${inv.basis === 'git' ? 'git' : 'the file system: there is no git repository'}).`,
     ...Object.entries(c.skippedBy).map(([reason, n]) => `  skipped ${n}: ${SKIPPED[reason] ?? show(reason)}`),
-    ...Object.entries(c.notRead ?? {}).map(([why, n]) => `  listed by path only ${n}: ${WITHHELD}: ${NOT_READ[why] ?? show(why)}`),
+    ...Object.entries(c.leftOut ?? {}).map(([why, n]) => `  not for the reading list ${n}: ${NOT_LISTED[why] ?? show(why)}`),
     ...(c.partlyUnderstood ? [`${plural(c.partlyUnderstood, 'file')} partly understood: a line gave its number and no name. See: ${COMMAND} show env`] : []),
     `${plural(inv.ignored.length, 'ignored path')}, one line for a whole folder.`,
     `Classes: ${Object.entries(c.classes).map(([k, n]) => `${show(k)} ${n}`).join(', ')}.`,
@@ -133,7 +133,11 @@ function compare(root, inv) {
     else if (then.get(e.path) !== mark(e)) changed.push(e.path);
     then.delete(e.path);
   }
-  return { changed, added, removed: [...then.keys()], failures: now.failures, rulesDiffer: inv.rules !== now.rules.version };
+  return {
+    changed, added, removed: [...then.keys()], failures: now.failures, noGit: now.basis !== 'git',
+    differs: inv.rules !== now.rules.version ? 'it was built with other rules' : inv.basis !== now.basis ? 'git was not there both times' : null,
+    uncompared: now.entries.filter((e) => !isCompared(e)).map((e) => e.path),
+  };
 }
 
 function load(root, errOut) {
@@ -149,13 +153,19 @@ function status(root, args, { out, errOut }) {
   const d = compare(root, inv);
   const rows = [...d.changed.map((p) => `changed  ${show(p)}`), ...d.added.map((p) => `added    ${show(p)}`), ...d.removed.map((p) => `removed  ${show(p)}`)];
   if (rows.length) out(rows.join('\n'));
-  if (!inv.complete || d.failures.length || d.rulesDiffer) {
-    const why = d.rulesDiffer ? 'it was built with other rules' : 'something could not be read whole';
+  if (!inv.complete || d.failures.length || d.differs) {
+    const why = d.differs ?? 'something could not be read whole';
     errOut([...failureLines(d.failures.length ? d.failures : inv.failures), `could-not-measure: the inventory cannot be trusted as complete, because ${why}; run ${COMMAND} build`].join('\n'));
     return 2;
   }
+  if (d.noGit) { errOut('could-not-measure: freshness is not measured, because there is no git repository to compare with; only paths that came and went are named'); return 2; }
   if (rows.length) { out(`The inventory is out of date: ${plural(rows.length, 'file')} differ. Run ${COMMAND} build.`); return 1; }
-  out(`The inventory is fresh: ${plural(inv.entries.length, 'file')} unchanged.`);
+  const compared = inv.entries.length - d.uncompared.length;
+  out(d.uncompared.length === 0 ? `The inventory is fresh: ${plural(compared, 'file')} unchanged.` : [
+    `Fresh for the ${plural(compared, 'file')} git can compare.`,
+    `Not compared: ${plural(d.uncompared.length, 'file')} that git does not track, or that differ from what git holds. A change inside them is not seen:`,
+    ...some(d.uncompared, (p) => `    ${show(p)}`),
+  ].join('\n'));
   return 0;
 }
 
@@ -172,7 +182,7 @@ function view(root, args, { out, errOut }) {
     modules: () => moduleLines(inv),
     env: () => envLines(inv.environment),
     reading: () => readingLines(inv.reading, { all: true }),
-    files: () => inv.entries.map((e) => `${e.state.padEnd(8)} ${show(e.class).padEnd(18)} ${show(e.path)}${e.reason ? `  (${SKIPPED[e.reason] ?? show(e.reason)})` : e.notRead ? `  (${WITHHELD}: ${NOT_READ[e.notRead]})` : ''}`),
+    files: () => inv.entries.map((e) => `${e.state.padEnd(8)} ${show(e.class).padEnd(18)} ${show(e.path)}${e.reason ? `  (${SKIPPED[e.reason] ?? show(e.reason)})` : e.leftOut ? `  (not for the reading list: ${NOT_LISTED[e.leftOut]})` : ''}`),
     ignored: () => inv.ignored.map(show),
   };
   out([...caveat(inv), ...(what === null ? summary(inv, root) : lines[what]())].join('\n'));

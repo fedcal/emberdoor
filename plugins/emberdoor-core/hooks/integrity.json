@@ -44,7 +44,7 @@
     "lib/renamed-rules.mjs": "ea6bd43fc96e3d59b0c292413b74fd77781be7633ba1515650c1749efd67a7c6",
     "lib/run-options.mjs": "70877d76da4aab7959e0c349884b409d7ccbe09fd79019cdc83b269ed6ceadae",
     "lib/runtime-version.mjs": "d9b69fd0f7e359bd8f7255aab6f9e05389febb9a347fbf8d2d6a1adf3b5b8826",
-    "lib/safe-git.mjs": "885f8f5f59ae03f817e765a06fc95c0eb88077365ebd5cea5f912766ea52df4c",
+    "lib/safe-git.mjs": "1d32c9305749af210348f434745350ac089f0aed6c28b48f3ae895020a583313",
     "lib/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",
     "lib/scales.mjs": "4cfc3b9b2cc30d336b3bbbfd16b86172e9457aa5ed17471f6110573308046307",
     "lib/secrets.mjs": "c9464742fae8437a14c45cbb24a2fa6b97454315fbfb55d5fd126b4eed151b92",

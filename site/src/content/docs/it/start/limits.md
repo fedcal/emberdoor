@@ -198,9 +198,13 @@ L'elenco completo è nella [pagina sull'analisi](/it/how-to/scan-agent-surface/#
 comprende.
 
 - I documenti esistenti sono elencati e non convertiti.
-- Conserva nomi di variabili, non valori, ed elenca solo con il percorso i file che possono contenere valori. In
-  un file insolito un pezzo di valore può ancora essere preso per un nome. Non impedisce a un agente di aprire un
-  file `.env` con i propri strumenti.
+- Conserva nomi di variabili, non valori. In un file insolito un pezzo di valore può ancora essere preso per un
+  nome.
+- Il suo elenco di lettura lascia fuori i file d'ambiente, i file con il nome di un archivio di credenziali e quelli
+  in cui lo scanner di segreti trova qualcosa. Una password in un file sorgente tracciato, in una forma che lo
+  scanner non conosce, non viene riconosciuta, e ogni agente che apre quel file la legge. Lo stesso vale per un file
+  `.env` che un agente apre da sé.
+- Non può dire se un file non tracciato o ignorato è cambiato. Senza git non può dire se è aggiornato.
 - Dice "not complete" (non completo) ed esce con 2 quando qualcosa non è stato letto per intero, come un file
   oltre 1.000.000 di byte.
 - Le letture di una variabile sono testo confrontato: i due elenchi delle differenze indicano dove

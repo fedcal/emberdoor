@@ -83,8 +83,7 @@ describe('REQ-ADOPT-004: no environment value leaves its file', () => {
     assert.ok(planted.length > 50 && planted.every((v) => [...inputs].some((f) => fs.readFileSync(f, 'utf8').includes(v))), 'every value was planted');
     const runs = [['build', '--budget', '100000'], ['build'], ['build', '--budget', '100000'], ['status'], ['show'], ['show', '--json'], ...['modules', 'env', 'reading', 'files', 'ignored'].flatMap((v) => [['show', v], ['show', v, '--json']])];
     const outputs = runs.map((args) => { const r = emberdoor(root, 'inventory', ...args); assert.equal(r.status, 0, `${args.join(' ')}: ${r.stderr}`); return [args.join(' '), r.stdout + r.stderr]; });
-    fs.appendFileSync(path.join(root, '.env'), `\nLATE=${secret()}\n`);
-    fs.utimesSync(path.join(root, '.env'), new Date(), new Date(Date.now() + 5000));
+    fs.appendFileSync(path.join(root, 'compose.yml'), `# ${secret()}\n`);
     const late = emberdoor(root, 'inventory', 'status');
     assert.equal(late.status, 1);
     const doctor = emberdoor(root, 'doctor');
@@ -97,9 +96,7 @@ describe('REQ-ADOPT-004: no environment value leaves its file', () => {
 
     const inv = stored(root);
     const listed = new Set(inv.reading.read.map((f) => f.path));
-    for (const f of ['.env', '.env.example', 'compose.yml', '.github/workflows/ci.yml', 'deploy.yaml', 'Dockerfile', 'src/a.js', 'src/b.py', 'notes.md', 'id_rsa']) assert.ok(!listed.has(f), `${f} holds a value and must not be on the reading list`);
-    assert.deepEqual(inv.entries.filter((e) => 'sha256' in e).map((e) => e.path), ['ok/pyproject.toml'], 'only what is known to be safe has a hash');
-    for (const e of inv.entries.filter((x) => x.notRead)) assert.ok(!('sha256' in e) && !('bytes' in e) && !('tokens' in e), `${e.path}: a hash or a size of a value can be guessed back`);
+    for (const f of ['.env', '.env.example', 'compose.yml', 'notes.md', 'id_rsa']) assert.ok(!listed.has(f), `${f}: environment, sensitive name or found by the scanner`);
     const found = new Set(inv.environment.variables.map((v) => v.name));
     for (const name of ['API_TOKEN', 'PLAIN', 'QUOTED', 'SINGLE', 'EMPTY', 'MULTI', 'AFTER', 'CONT', 'KEY', 'DB_PASSWORD', 'URL', 'MIXED', 'BLOCK', 'LISTED', 'QUOTED_ITEM', 'PASSED', 'CI_SECRET', 'CI_REF', 'STEP', 'K8S', 'K8S_REF', 'A', 'B', 'C', 'OLD', 'D', 'C1', 'C2', 'FAR', 'SET', 'T', 'PUT']) assert.ok(found.has(name), `${name} is listed`);
   });
@@ -158,20 +155,13 @@ describe('the readers', () => {
   test('Dockerfile: both forms of ENV, ARG with and without a default', () => {
     assert.deepEqual(names(dockerfile('ENV A=1 B=\nENV C the=rest\nARG D\nARG E=2\nRUN x \\\n  ENV Z=1\n')), [['A', 'present'], ['B', 'empty'], ['C', 'present'], ['D', 'empty'], ['E', 'present']]);
   });
-  test('code: a comparison is not a default, an empty text is not a value', () => {
-    for (const [text, literal] of [["process.env.A === 'x'", false], ["process.env.A || ''", false], ["process.env.A || 'x'", true], ['process.env.A ?? 3000', true], ["f(process.env.A)", false], ['process.env?.A', false]]) {
-      assert.equal(read(text, 'javascript').literalDefault, literal, text);
-    }
-    assert.equal(read("os.environ.get('A')", 'python').literalDefault, false);
-    assert.equal(read("os.environ.get('A', 'x')", 'python').literalDefault, true);
-  });
   test('each language with a reader finds a name, and every alias of a reader exists', () => {
     const samples = { javascript: 'process.env.X', typescript: 'import.meta.env.X', vue: 'process.env.X', svelte: 'process.env.X', python: 'os.getenv("X")', go: 'os.Getenv("X")', rust: 'env::var("X")', java: 'System.getenv("X")', kotlin: 'System.getenv("X")', scala: 'System.getenv("X")', csharp: 'Environment.GetEnvironmentVariable("X")', ruby: "ENV.fetch('X')", php: "getenv('X')" };
     assert.deepEqual(Object.keys(rules.envReaders).sort(), Object.keys(samples).sort());
     for (const [language, text] of Object.entries(samples)) assert.deepEqual(read(text, language).reads, [{ name: 'X', line: 1 }], language);
   });
-  test('compose: a default is a value, an escaped dollar is not a read', () => {
-    assert.deepEqual(composeReads('a: ${A} $${B} ${C:-d}'), { reads: [{ name: 'A', line: 1 }, { name: 'C', line: 1 }], dynamic: [], literalDefault: true });
+  test('compose: a name with a default is a read, an escaped dollar is not a read', () => {
+    assert.deepEqual(composeReads('a: ${A} $${B} ${C:-d}'), { reads: [{ name: 'A', line: 1 }, { name: 'C', line: 1 }], dynamic: [] });
   });
   test('a hostile one-line file is read in linear time', () => {
     const start = Date.now();

@@ -4,27 +4,29 @@
  *
  * The tree is untrusted. A link is an entry and is not followed; a file with a name that says it is a
  * credential is an entry and is not opened. No text of a file is kept, only names that pass
- * names.mjs. A file has a size and a hash here only when safety.mjs knows it to be safe, because the
- * hash of a short text can be guessed back; any other file is looked through for names and listed by
- * path. `complete` is false when anything could not be read whole.
+ * names.mjs, and no hash is made here: the hash of a short text can be guessed back. A file git tracks
+ * and nobody changed has the id git gave it (git-state.mjs); any other has none. `complete` is false
+ * when anything could not be read whole.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { estimateTokens } from '../emberdoor.mjs';
 import { readBounded, decode } from '../scan/safe-fs.mjs';
-import { classOf, isCompose, isDockerfile, isYaml, languageOf, loadRules } from './classes.mjs';
-import { CouldNotMeasure, isOutput, listFiles } from './files.mjs';
+import { scanSecrets } from '../scan/secrets-scan.mjs';
+import { classOf, isCompose, isDockerfile, isYaml, languageOf, loadRules, recallsEnvironment } from './classes.mjs';
+import { CouldNotMeasure, gitTop, isOutput, listFiles } from './files.mjs';
 import { dotenv, dockerfile, yamlBlocks } from './env-declare.mjs';
 import { envReads, composeReads, workflowReads, shellCandidates } from './env-read.mjs';
 import { isReadManifest, readManifest, findModules } from './modules.mjs';
 import { readingList } from './reading-list.mjs';
-import { recallsEnvironment, whyNotRead } from './safety.mjs';
+import { isAsRecorded, isLinkMode, linkBytes, recordTime, sameAsBlobs } from './git-state.mjs';
 
 export { classOf, loadRules };
-export const FORMAT = 2;
+export const FORMAT = 3;
 export const DEFAULT_MAX_FILE_BYTES = 1_000_000;
 const DEADLINE_MS = 300_000;
+/** How many bytes wait in memory to be laid beside git's. */
+const WAITING_BYTES = 32_000_000;
 
 export const SKIPPED = Object.freeze({
   absent: 'git knows it and it is not on disk',
@@ -70,11 +72,11 @@ function inspect(root, { path: rel, kind }, { rules, maxFileBytes, behindLink })
 
 const isDeployment = (rel, text) => isYaml(rel) && /^apiVersion:/m.test(text) && /^kind:/m.test(text);
 
-/** The variables one file declares and reads: `{ declared, malformed, unread, reads, dynamic, candidates, literalDefault, noReader, cut }`. */
+/** The variables one file declares and reads: `{ declared, malformed, unread, reads, dynamic, candidates, noReader, cut }`. */
 export function environmentOf(rel, text, { cls, language, rules }) {
   const none = { names: [], malformed: [], unread: [] };
   let declared = none;
-  let read = { reads: [], dynamic: [], literalDefault: false };
+  let read = { reads: [], dynamic: [] };
   let candidates = { found: [], cut: false };
   let noReader = false;
   if (cls === 'environment') declared = dotenv(text);
@@ -84,7 +86,7 @@ export function environmentOf(rel, text, { cls, language, rules }) {
   else if (isDeployment(rel, text)) declared = yamlBlocks(text, ['env']);
   else if (language === 'shell') candidates = shellCandidates(text);
   else if (language) { const r = envReads(text, language, rules); if (r) read = r; else noReader = true; }
-  return { declared: declared.names, malformed: declared.malformed, unread: declared.unread, reads: read.reads, dynamic: read.dynamic, literalDefault: read.literalDefault, candidates: candidates.found, noReader, cut: candidates.cut || read.cut === true };
+  return { declared: declared.names, malformed: declared.malformed, unread: declared.unread, reads: read.reads, dynamic: read.dynamic, candidates: candidates.found, noReader, cut: candidates.cut || read.cut === true };
 }
 
 /** Joins the declarations and the reads of every file into one list of names. `gaps`: what was not read. */
@@ -119,9 +121,32 @@ function joinVariables(files, gaps) {
   };
 }
 
-/** What `status` compares: the hash of a safe file, and for any other its state and its two times. */
-export function mark(entry) {
-  return entry.sha256 ?? [entry.state, entry.reason ?? entry.notRead, entry.mtimeMs, entry.ctimeMs, entry.commit].map((v) => v ?? '').join(':');
+/** What `status` compares: the state of an entry, and git's id where there is one. */
+export const mark = (entry) => [entry.state, entry.reason, entry.git, entry.id, entry.commit].map((v) => v ?? '').join(':');
+/** Whether a change inside the file can show in its mark. */
+export const isCompared = (entry) => entry.id !== undefined || entry.commit !== undefined || entry.reason === 'absent' || entry.reason === 'own-output';
+
+/** Collects what git has to be asked about, and asks in parts: `{ set(path, state), ask(path, id, bytes), answers() }`. */
+function comparer(top) {
+  const states = new Map();
+  let waiting = [];
+  let size = 0;
+  const flush = () => {
+    let same;
+    try { same = sameAsBlobs(top, waiting); } catch { throw new CouldNotMeasure('git could not show the files it holds'); }
+    waiting.forEach((w, i) => states.set(w.path, same[i] ? { git: 'unchanged', id: w.id } : { git: 'changed' }));
+    waiting = [];
+    size = 0;
+  };
+  return {
+    set: (rel, state) => states.set(rel, state),
+    ask(rel, id, bytes) {
+      waiting.push({ path: rel, id, bytes });
+      size += bytes.length;
+      if (size > WAITING_BYTES) flush();
+    },
+    answers: () => { flush(); return states; },
+  };
 }
 
 /**
@@ -134,6 +159,9 @@ export function scanEntries(root, { maxFileBytes = DEFAULT_MAX_FILE_BYTES } = {}
   const real = fs.realpathSync(root);
   const listed = listFiles(real);
   const options = { rules, maxFileBytes, behindLink: linkFinder(real) };
+  const top = listed.basis === 'git' ? gitTop(real) : null; // git runs from there, as it does for the list
+  const writtenAt = top ? recordTime(top) : null;
+  const compared = comparer(top);
   const failures = [...listed.unreadable];
   const entries = [];
   const facts = [];
@@ -144,36 +172,55 @@ export function scanEntries(root, { maxFileBytes = DEFAULT_MAX_FILE_BYTES } = {}
     const language = languageOf(file.path, rules);
     const base = { path: file.path, class: cls, ...(language ? { language } : {}), ...(file.kind === 'ignored-environment' ? { ignored: true } : {}), ...(file.commit ? { commit: file.commit } : {}) };
     const { reason, stat } = inspect(real, file, options);
-    const when = stat ? { mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs } : {};
-    const got = reason ? null : readBounded(path.join(real, file.path), real, maxFileBytes);
+    const full = path.join(real, file.path);
+    const asRecorded = file.git?.id && reason !== 'absent' && !(reason === 'link' && !stat.isSymbolicLink()) && isAsRecorded(full, file.git.record, writtenAt);
+    const got = reason ? null : readBounded(full, real, maxFileBytes);
     const skipped = reason ?? (got.status === 'ok' ? null : got.status === 'absent' ? 'absent' : 'unreadable');
+    if (listed.basis === 'git' && !file.commit && skipped !== 'absent' && skipped !== 'own-output') compareWithGit(compared, file, full, { asRecorded, bytes: got?.buffer ?? null });
     if (skipped) {
       if (NOT_COMPLETE.has(skipped)) failures.push({ path: file.path, reason: SKIPPED[skipped] });
-      entries.push({ ...base, state: 'skipped', reason: skipped, ...when });
+      entries.push({ ...base, state: 'skipped', reason: skipped });
       continue;
     }
     const text = decode(got.buffer);
-    const { fact, manifest, notRead } = look({ path: file.path, cls, language, text, linked: stat.nlink > 1 }, rules);
+    const { fact, manifest, leftOut } = look({ path: file.path, cls, language, text, tracked: file.git !== undefined }, rules);
     if (manifest) manifests.set(file.path, manifest);
     if (fact.env.cut || manifest?.cut) failures.push({ path: file.path, reason: CUT });
     entries.push({
       ...base, state: 'scanned', ...(cls === 'build' ? { manifest: true } : {}), ...(fact.partly ? { partlyUnderstood: true } : {}),
-      ...(notRead ? { notRead, ...when } : { bytes: got.buffer.length, tokens: estimateTokens(text), sha256: sha256(got.buffer) }),
+      ...(leftOut ? { leftOut } : { tokens: estimateTokens(text) }),
     });
     facts.push(fact);
   }
-  return { basis: listed.basis, ignored: listed.ignored, entries, facts, manifests, failures, rules };
+  const states = compared.answers();
+  return { basis: listed.basis, ignored: listed.ignored, entries: entries.map((e) => ({ ...e, ...states.get(e.path) })), facts, manifests, failures, rules };
 }
 
-/** What one text gives: its facts, its manifest, and why it is listed by path only (null when it is safe). */
-function look({ path: rel, cls, language, text, linked }, rules) {
+/** Records whether a file is the one git holds, or leaves the question to `compared`. */
+function compareWithGit(compared, file, full, { asRecorded, bytes }) {
+  if (!file.git) return compared.set(file.path, { git: 'untracked' });
+  const { id, mode } = file.git;
+  if (asRecorded) return compared.set(file.path, { git: 'unchanged', id });
+  const held = isLinkMode(mode) ? linkBytes(full, mode) : bytes;
+  return id && held ? compared.ask(file.path, id, held) : compared.set(file.path, { git: 'changed' });
+}
+
+/** Whether the scanner of `emberdoor scan` finds a credential in the text. */
+function hasCredential(text) {
+  let found = false;
+  scanSecrets({ add: () => { found = true; } }, text, {});
+  return found;
+}
+
+/** What one text gives: its facts, its manifest, and why it cannot be on the reading list (null when it can). */
+function look({ path: rel, cls, language, text, tracked }, rules) {
   const binary = text.includes('\0');
   const env = environmentOf(rel, text, { cls, language, rules });
   const partly = env.malformed.length > 0 || env.unread.length > 0 || (binary && language !== null);
   return {
     fact: { path: rel, language, env, partly },
     manifest: isReadManifest(rel) && !binary ? readManifest(rel, text) : null,
-    notRead: whyNotRead({ path: rel, cls, text, binary, env, partly, linked }, rules),
+    leftOut: cls === 'environment' ? 'environment' : !tracked ? 'untracked' : binary ? 'binary' : hasCredential(text) ? 'credential' : null,
   };
 }
 
@@ -189,7 +236,6 @@ function gapsOf(entries, failures) {
 }
 const notCompleteLine = (failures) => `${failures.length} path(s) not read whole`;
 
-const sha256 = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
 const count = (items, key) => Object.fromEntries([...items.reduce((m, x) => m.set(x[key], (m.get(x[key]) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));
 
 /** The whole inventory as one plain object. `complete` is false when something could not be read whole. */
@@ -198,17 +244,16 @@ export function buildInventory(root, { budget = null, maxFileBytes, stacksIn }) 
   const { modules, problems } = findModules({ entries, manifests, stacksIn, rules });
   const scanned = entries.filter((e) => e.state === 'scanned');
   const languages = count(entries.filter((e) => e.language), 'language');
-  const notRead = entries.filter((e) => e.notRead);
   return {
     format: FORMAT, rules: rules.version, complete: failures.length === 0, basis, maxFileBytes: maxFileBytes ?? DEFAULT_MAX_FILE_BYTES,
     notMeasured: [
-      ...(basis === 'git' ? [] : ['what git ignores, tracks or does not track']),
+      ...(basis === 'git' ? [] : ['what git ignores, tracks or does not track', 'whether the inventory is still fresh: that takes the ids of git']),
       `public interfaces of ${Object.keys(languages).join(', ') || 'any language'}: no extractor yet`,
     ],
-    counts: { entries: entries.length, scanned: scanned.length, skipped: entries.length - scanned.length, skippedBy: count(entries.filter((e) => e.state === 'skipped'), 'reason'), classes: count(entries, 'class'), languages, notRead: count(notRead, 'notRead'), partlyUnderstood: entries.filter((e) => e.partlyUnderstood).length },
+    counts: { entries: entries.length, scanned: scanned.length, skipped: entries.length - scanned.length, skippedBy: count(entries.filter((e) => e.state === 'skipped'), 'reason'), classes: count(entries, 'class'), languages, leftOut: count(entries.filter((e) => e.leftOut), 'leftOut'), partlyUnderstood: entries.filter((e) => e.partlyUnderstood).length },
     failures, ignored, modules, manifestProblems: problems,
     environment: joinVariables(facts, gapsOf(entries, failures)),
-    reading: { ...readingList({ entries, modules, budget, rules }), mayBeIncomplete: failures.length ? [notCompleteLine(failures)] : [] },
+    reading: { ...readingList({ entries, modules, budget, rules, basis }), mayBeIncomplete: failures.length ? [notCompleteLine(failures)] : [] },
     entries,
   };
 }

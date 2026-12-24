@@ -1,166 +1,172 @@
 /**
- * What may be on the reading list of the inventory, and which names it keeps (REQ-ADOPT-004). A file is
- * hashed, measured and listed only when it is known to be safe; the tests look at everything the
- * command writes and prints, not at one field. Every value is invented.
+ * What the inventory keeps of a file, and which files it asks a model to read (REQ-ADOPT-004). It makes
+ * no hash of its own: a file git tracks and nobody changed has the id git gave it, and any other has
+ * none. The tests look at everything the command writes and prints. Every value is invented.
  */
 import { test, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cleanup } from './scan-helpers.mjs';
-import { project, run, stored, entry, variables, sha256, everythingSaid } from './inventory-helpers.mjs';
+import { cleanup, FAKE } from './scan-helpers.mjs';
+import { project, run, git, stored, entry, variables, everythingSaid } from './inventory-helpers.mjs';
 import { dotenv, dockerfile, yamlBlocks } from '../lib/inventory/env-declare.mjs';
-import { envReads } from '../lib/inventory/env-read.mjs';
-import { loadRules } from '../lib/inventory/build.mjs';
 
 after(cleanup);
 const V = ['zebra', 'FIELD', '7041'].join('');
 const BUDGET = ['--budget', '1000000'];
 
-/** All cases in one project, each in a folder of its own; a name that has to be at the root says so. */
-function check(cases) {
-  const files = Object.fromEntries(Object.entries(cases).map(([, [rel, text]], i) => [`c${i}/${rel}`, text]));
-  const root = project(files);
-  const { built, text } = everythingSaid(root, ...BUDGET);
-  assert.equal(built.code, 0, built.err);
-  const inv = stored(root);
-  const problems = [];
-  for (const [i, [name, [rel, content]]] of Object.entries(cases).entries()) {
-    const p = `c${i}/${rel}`;
-    const e = entry(inv, p);
-    if (!e) { problems.push(`${name}: no entry`); continue; }
-    if (text.includes(sha256(path.join(root, p)))) problems.push(`${name}: its hash is told`);
-    for (const key of ['sha256', 'bytes', 'tokens', 'size']) if (key in e) problems.push(`${name}: ${key} is stored`);
-    if (inv.reading.read.some((f) => f.path === p)) problems.push(`${name}: on the reading list`);
-    if (e.state === 'scanned') {
-      const left = inv.reading.leftOut.find((f) => f.path === p);
-      if (!/^not read, may hold values: ./.test(left?.reason ?? '')) problems.push(`${name}: left out without its reason (${left?.reason})`);
-    }
-    if (content.includes(V) && text.includes(V)) problems.push(`${name}: the value is told`);
-  }
-  assert.deepEqual(problems, []);
+/** Every digest of these bytes that a program could have made, git's own way included. */
+function digests(bytes) {
+  const blob = Buffer.concat([Buffer.from(`blob ${bytes.length}\0`), bytes]);
+  return ['md5', 'sha1', 'sha256', 'sha512'].flatMap((a) => [bytes, blob].flatMap((b) => ['hex', 'base64'].map((e) => crypto.createHash(a).update(b).digest(e))));
 }
+const idOf = (root, rel) => git(root, 'ls-files', '--stage', '--', rel).split(' ')[1];
+const listed = (inv) => inv.reading.read.map((f) => f.path).sort();
+const why = (inv, rel) => inv.reading.leftOut.find((f) => f.path === rel)?.reason;
+/** Lines long enough for their count of bytes to be a number of its own in the output. */
+const body = (text) => `${text}\n${'# filling\n'.repeat(1234)}`;
 
-describe('REQ-ADOPT-004: a file that may hold a value is listed by path only', () => {
-  test('environment files, whatever they hold', () => check({
-    plain: ['.env', `PASSWORD=${V}\n`],
-    'nothing in it': ['.env', ''],
-    'only empty names': ['.env.example', 'PASSWORD=\n'],
-    'a hash sign in double quotes': ['.env', `PASSWORD="#${V}"\n`],
-    'a hash sign in single quotes': ['.env', `PASSWORD='#${V}'\n`],
-    'a hash sign with no quotes': ['.env', `PASSWORD=#${V}\n`],
-    'a dollar in single quotes': ['.env', `PASSWORD='$${V}'\n`],
-    'commented out': ['.env', `# PASSWORD=${V}\n`],
-    'commented out in an example': ['.env.example', `#API_KEY=${V}\n`],
-    'the word null': ['.env', 'PASSWORD=null\n'],
-    'a zero byte': ['.env', `PASSWORD=${V}\n\0\n`],
-    'a line that is no pair': ['.env', `${V}\n`],
-  }));
+describe('REQ-ADOPT-004: the inventory makes no hash and tells no size', () => {
+  const same = { 'a.js': body('1;'), 'data.json': '{}', '.env.example': `A=${V}\n`, 'Makefile': `DB_PASSWORD ?= ${V}\n`, id_rsa: `${V}\n` };
 
-  test('other spellings and copies of an environment file', () => check(Object.fromEntries([
-    '.env~', '.env-prod', '.env_production', '.env copy', 'env', 'env.production', 'prod.env.bak', 'app.env~', '.env.swp', '.env.local.bak', '.ENV', '.Env.Local',
-    '.dev.vars', '.flaskenv', '#.env#', 'dotenv', 'env.txt', '.environment', 'backup/.env.2024', 'app.env.old', '.env,v', '.env/prod', '.env/deep/er/prod', '.envrc.local', '.envprod', '.env2', 'myenv.txt', 'env/notes.md', 'ENVIRONMENT.md', 'dbEnv.txt', '\uFF45\uFF4E\uFF56.txt',
-  ].map((f) => [f, [f, `DB_HOST=${V}\n`]]))));
-
-  test('files whose name or folder recalls credentials or settings', () => check(Object.fromEntries([
-    '.pgpass', '.git-credentials', '.my.cnf', 'credentials.txt', '.vault_pass', 'application.properties', 'config/database.yml', 'appsettings.json', 'kubeconfig',
-    'config/notes.md', 'src/settings.py', 'src/settings/prod.py', 'passwords.md', 'src/dbPassword.js', 'secrets/readme.md', 'MySecrets.txt', 'apikeys.js', 'keys.ts', 'app.conf', 'production.js', 'vault/list.md',
-  ].map((f) => [f, [f, `1 ${V}\n`]]))));
-
-  test('kinds of file that are not known as code or documents, or that exist to hold settings', () => check({
-    'compose list, hash sign': ['compose.yml', `services:\n  a:\n    environment:\n      - HOSTED=#${V}\n`],
-    'compose, hash sign in quotes': ['compose.yml', `services:\n  a:\n    environment:\n      HOSTED: "#${V}"\n`],
-    'compose build arguments': ['compose.yml', `services:\n  a:\n    build:\n      args:\n        HOSTED: ${V}\n`],
-    'compose command': ['compose.yml', `services:\n  a:\n    command: run ${V}\n`],
-    'compose block of its own': ['compose.yml', `x-vars: &vars\n  HOSTED: ${V}\n`],
-    'workflow input': ['.gitlab-ci.yml', `a:\n  with:\n    hosted: ${V}\n`],
-    'circle environment': ['.circleci/x.yml', `jobs:\n  a:\n    environment:\n      HOSTED: ${V}\n`],
-    jenkins: ['Jenkinsfile', `pipeline { environment { HOSTED = '${V}' } }\n`],
-    'cluster secret': ['db.yaml', `apiVersion: v1\nkind: Secret\nstringData:\n  HOSTED: ${V}\n`],
-    'cluster map': ['cm.yaml', `apiVersion: v1\nkind: ConfigMap\ndata:\n  HOSTED: ${V}\n`],
-    'json data': ['data.json', `{"hosted":"${V}"}`],
-    'unknown extension': ['thing.xyz', `${V}\n`],
-    'no extension': ['thing', `${V}\n`],
-    'a fixture of a test': ['tests/thing.json', `"${V}"\n`],
-    'not text': ['notes.md', `x\n\0${V}`],
-    'not text, far from the start': ['notes.md', `${'x\n'.repeat(9000)}\0${V}`],
-  }));
-
-  const NAMES = { 'PHP default': ['db.php', `<?php return ['p' => env('HOSTED', '${V}')];\n`] };
-  const assigned = {
-    js: `const password = "${V}";`, 'js object': `f({ dbPassword: '${V}' })`, 'js optional type': `let token?: string = "${V}"`, 'quoted key': `{"api_key" : "${V}"}`, constant: `export const STRIPE_KEY='${V}'`,
-    'by index': `s["secret"] = "${V}"`, 'walrus': `passwd := "${V}"`, arrow: `'secret' => '${V}'`, 'far from its sign': `password${' '.repeat(900)}= "${V}"`, 'on the next line': `password =\n  "${V}"`, 'name goes on': `PASSWORD_FOR_THE_${'X'.repeat(300)} = "${V}"`,
-    'typed the Go way': `var password string = "${V}"`, 'as an argument': `setPassword("${V}")`, 'as a second argument': `put("password", "${V}")`, 'compared with': `password === "${V}"`, fallback: `token || "${V}"`, flag: `run --password ${V}`, 'flag with a sign': `run --db-password=${V}`,
-    url: `fetch("https://app:${V}@host/x")`, bearer: `Authorization: Bearer ${V}`, short: `pwd="${V}"`, 'short in a longer name': `dbPass = "${V}"`,
-  };
-  test('code and documents that assign to a name that reads as a credential', () => check({
-    ...NAMES,
-    ...Object.fromEntries(Object.entries(assigned).flatMap(([k, line]) => [[`${k}, code`, ['a.js', `1;\n${line}\n`]], [`${k}, document`, ['a.md', `# a\n\n    ${line}\n`]]])),
-    'shell export': ['run.sh', `export HOSTED=${V}\n`],
-    'Dockerfile command': ['Dockerfile', `FROM x\nRUN DB_PASSWORD=${V} ./x\n`],
-    'Dockerfile inline file': ['Dockerfile', `FROM x\nCOPY <<EOF /app/x\nDB_PASSWORD=${V}\nEOF\n`],
-    'script of a package': ['package.json', `{"name":"x","scripts":{"start":"DB_PASSWORD=${V} node ."}}`],
-    'a default of a shell variable': ['run.sh', `echo "\${HOSTED:-${V}}"\n`],
-    'a default that is set': ['run.sh', `: "\${HOSTED:=${V}}"\n`],
-    'a user and its password for a command': ['run.sh', `curl -u me:${V} x\n`],
-    'a password glued to its flag': ['run.md', `    mysql -h db -p${V} app\n`],
-    'the same, at once': ['run.md', `    mysql -p${V}\n`],
-    'a text after a name': ['build.gradle', `password '${V}'\n`],
-    'a row of a table': ['notes.md', `| password | ${V} |\n`],
-    'a short name': ['a.js', `const db = { pw: '${V}', userPw: '${V}' };\n`],
-    'an export of a makefile': ['Makefile', `export HOSTED := ${V}\n`],
-    'variable of a script': ['package.json', `{"name":"x","scripts":{"start":"HOSTED=${V} node ."}}`],
-    'variable of a Dockerfile command': ['Dockerfile', `FROM x\nRUN HOSTED=${V} ./x\n`],
-    'variable of a shell command': ['run.sh', `HOSTED=${V} ./x\n`],
-    'a pair in a text file': ['notes.txt', `HOSTED=${V}\n`],
-  }));
-
-  test('code with a default beside the read of a variable, however it is written', () => {
-    const rules = loadRules();
-    const js = [`process.env.A || '${V}'`, `process.env.A ?? f('${V}')`, `process.env.A || cfg.a || '${V}'`, `process.env.A?.trim() || '${V}'`, `process.env.A.trim().toLowerCase() || '${V}'`, `(process.env.A as string) || '${V}'`, `process.env.A ||\n // x\n '${V}'`, `process.env.A ? process.env.A : '${V}'`, `process.env.A || cfg.a\n  || '${V}'`, `process.env.A = '${V}'`];
-    for (const text of js) assert.equal(envReads(text, 'typescript', rules).literalDefault, true, text);
-    assert.equal(envReads(`os.environ.get('A', f('${V}'))`, 'python', rules).literalDefault, true);
-    assert.equal(envReads(`env::var("A").unwrap_or_else(|_| "${V}".into())`, 'rust', rules).literalDefault, true);
-    for (const text of ['process.env.A', "process.env.A || ''", 'process.env.A || process.env.B;', 'f(process.env.A)', 'process.env.A ?? undefined\nconst b = 1']) assert.equal(envReads(text, 'typescript', rules).literalDefault, false, text);
-  });
-
-  test('a second name of the same file on disk is not a document', { skip: process.platform === 'win32' && 'link counts are not measured there' }, () => {
-    const root = project({ '.env': `HOSTED=${V}\n` });
-    fs.linkSync(path.join(root, '.env'), path.join(root, 'notes.md'));
+  test('a file git tracks and nobody changed has the id git gave it, and nothing else', () => {
+    const root = project(same);
+    // Older than git's record of it, so that a file that is not opened can be told by that record.
+    fs.utimesSync(path.join(root, 'id_rsa'), new Date('2026-01-01T00:00:00Z'), new Date('2026-01-01T00:00:00Z'));
+    git(root, 'add', '-A');
     const { text } = everythingSaid(root, ...BUDGET);
-    assert.ok(!text.includes(sha256(path.join(root, '.env'))));
-    assert.ok(!stored(root).reading.read.some((f) => f.path === 'notes.md'));
+    const inv = stored(root);
+    for (const rel of Object.keys(same)) {
+      const e = entry(inv, rel);
+      assert.deepEqual([e.git, e.id], ['unchanged', idOf(root, rel)], rel);
+      const bytes = fs.readFileSync(path.join(root, rel));
+      for (const d of digests(bytes)) assert.ok(d === e.id || !text.includes(d), `${rel}: a digest that is not git's`);
+    }
+    for (const e of inv.entries) for (const key of ['sha256', 'hash', 'bytes', 'size', 'mtimeMs', 'ctimeMs']) assert.ok(!(key in e), `${e.path} ${key}`);
+    assert.ok(!text.includes(V));
   });
 
-  test('what is known to be safe is still measured and listed', () => {
-    const safe = { 'README.md': '# A project\n\nIt lists files.\n', 'src/index.js': 'export const a = process.env.A;\n', 'docs/guide.md': 'Read this.\n', 'package.json': { name: 'x', main: 'src/index.js' }, 'Dockerfile': 'FROM x\nRUN make\n', 'LICENSE': 'Free.\n', 'tests/a.test.js': 'test();\n', 'CLAUDE.md': 'Rules.\n' };
-    const root = project({ ...safe, 'data.json': '{}', '.env': 'A=\n' });
+  test('a changed file is called changed; an untracked and an ignored one have a path and names', () => {
+    const root = project({ ...same, '.gitignore': '.env\nignored.env\n' });
+    fs.writeFileSync(path.join(root, 'a.js'), body(`const x = '${V}';`));
+    fs.writeFileSync(path.join(root, '.env.example'), body(`B=${V}`));
+    const files = { '.env': body(`C=${V}`), 'ignored.env': body(`D=${V}`), 'new.js': body(`const y = '${V}';`), 'new.md': body(V) };
+    for (const [rel, text] of Object.entries(files)) fs.writeFileSync(path.join(root, rel), text);
+    const { text } = everythingSaid(root, ...BUDGET);
+    const inv = stored(root);
+    for (const rel of ['a.js', '.env.example']) assert.deepEqual([entry(inv, rel).git, 'id' in entry(inv, rel)], ['changed', false], rel);
+    for (const rel of Object.keys(files)) {
+      const allowed = new Set(['path', 'class', 'language', 'ignored', 'state', 'git', 'leftOut']);
+      assert.deepEqual(Object.keys(entry(inv, rel)).filter((k) => !allowed.has(k)), [], rel);
+      assert.equal(entry(inv, rel).git, 'untracked');
+    }
+    for (const rel of ['a.js', '.env.example', ...Object.keys(files)]) {
+      const bytes = fs.readFileSync(path.join(root, rel));
+      for (const d of digests(bytes)) assert.ok(!text.includes(d), `${rel}: a digest is told`);
+      assert.ok(!new RegExp(`\\b${bytes.length}\\b`).test(text), `${rel}: its size is told`);
+    }
+    for (const rel of Object.keys(files)) assert.ok(!listed(inv).includes(rel), rel);
+    assert.ok(!text.includes(V));
+    assert.deepEqual(variables(inv), ['B', 'C', 'D']);
+  });
+
+  test('with no git: paths and names, and no reading list', () => {
+    const root = project({ ...same, '.env': `A=${V}\n` }, { repository: false });
+    const { built, text } = everythingSaid(root, ...BUDGET);
+    assert.equal(built.code, 0, built.err);
+    const inv = stored(root);
+    for (const e of inv.entries) assert.deepEqual(Object.keys(e).filter((k) => ['id', 'git', 'tokens'].includes(k)), [], e.path);
+    for (const rel of Object.keys(same)) for (const d of digests(fs.readFileSync(path.join(root, rel)))) assert.ok(!text.includes(d), rel);
+    assert.equal(inv.reading.read, null);
+    assert.match(built.out, /Reading list: not made: .*no git repository/);
+  });
+
+  test('a file that was only touched keeps its id; one with the same length and time does not', () => {
+    const root = project({ 'a.js': '1111\n', 'b.js': '2222\n' });
+    const T = new Date('2026-01-01T00:00:00Z');
+    fs.utimesSync(path.join(root, 'a.js'), T, T);
+    fs.utimesSync(path.join(root, 'b.js'), T, T);
+    git(root, 'add', '-A');
+    fs.utimesSync(path.join(root, 'a.js'), new Date(), new Date());
+    fs.writeFileSync(path.join(root, 'b.js'), '3333\n');
+    fs.utimesSync(path.join(root, 'b.js'), T, T);
+    assert.equal(run(root, 'build').code, 0);
+    assert.deepEqual([entry(stored(root), 'a.js').git, entry(stored(root), 'b.js').git], ['unchanged', 'changed']);
+  });
+
+  test('no filter of the project is started to compare a file', { skip: process.platform === 'win32' && 'the planted program is a shell script' }, () => {
+    const root = project({ '.gitattributes': '* filter=x\n', 'a.js': '1;\n' });
+    const proof = path.join(root, 'started');
+    for (const k of ['clean', 'smudge', 'process']) git(root, 'config', `filter.x.${k}`, `touch '${proof}'; cat`);
+    fs.writeFileSync(path.join(root, 'a.js'), '2;\n');
+    assert.equal(run(root, 'build').code, 0);
+    assert.equal(run(root, 'status').code, 0);
+    assert.ok(!fs.existsSync(proof));
+  });
+});
+
+describe('REQ-ADOPT-004: the reading list leaves a file out for three reasons only', () => {
+  /** Ways to write a value that no scanner here knows, from the second review; the pages say that they are not recognised. */
+  const ordinary = {
+    'Makefile': `DB_PASSWORD ?= ${V}\n`, 'cli.py': `p.add_argument('--password', default='${V}')\n`, 'a.js': `opts.password ||= '${V}';\n`, 'token.js': 'const tokens = estimateTokens(text);\n', 'a.php': `<?php $dbpass = '${V}';\n`,
+    'README.md': `| Password | the main one | ${V} |\n`, 'run.sh': `sshpass -p ${V} ssh h\n`, 'src/config/index.ts': "export const port = process.env.PORT || '3000';\n", 'src/settings.py': 'DEBUG = False\n', 'keys.go': 'package keys\n',
+    'Dockerfile': 'FROM x\nENV A=1\n', 'package.json': { name: 'x', scripts: { start: 'NODE_ENV=test node .' } }, 'compose.yml': 'services:\n  a:\n    environment:\n      A: x\n', '.github/workflows/ci.yml': 'env:\n  A: x\n', 'data.json': '{}', 'tests/config.test.js': 'test("password: x");\n', 'docs/environment.md': 'Set A.\n', 'LICENSE': 'Free.\n', 'other.xyz': 'x\n',
+  };
+
+  test('ordinary files that git tracks are on it, whatever they are called and however they write a pair', () => {
+    const root = project(ordinary);
+    assert.equal(run(root, 'build', ...BUDGET).code, 0);
+    assert.deepEqual(listed(stored(root)), ['.emberdoor/config.json', ...Object.keys(ordinary)].sort());
+  });
+
+  test('environment files, names of credential files and what the scanner finds are not', () => {
+    const root = project({
+      'ok.js': '1;\n', '.env': 'A=\n', '.env.example': 'A=\n', 'env.txt': 'A=1\n', 'app.env.old': 'A=1\n',
+      'id_rsa': 'x\n', '.npmrc': 'x\n', '.pgpass': 'x\n', 'credentials.txt': 'x\n', '.my.cnf': 'x\n',
+      'found.js': `const x = '${FAKE.GH}';\n`, 'found.md': `Use ${FAKE.ANT} here.\n`, 'url.py': `u = "${['postgres:', '', `app:${V}@db.example.com`, 'x'].join('/')}"\n`,
+    });
+    const { text } = everythingSaid(root, ...BUDGET);
+    const inv = stored(root);
+    assert.deepEqual(listed(inv), ['.emberdoor/config.json', 'ok.js']);
+    for (const rel of ['.env', '.env.example', 'env.txt', 'app.env.old']) assert.match(why(inv, rel), /is an environment file/, rel);
+    for (const rel of ['found.js', 'found.md', 'url.py']) { assert.match(why(inv, rel), /secret scanner/, rel); assert.ok(!('tokens' in entry(inv, rel))); }
+    for (const rel of ['id_rsa', '.npmrc', '.pgpass', 'credentials.txt', '.my.cnf']) assert.equal(entry(inv, rel).reason, 'sensitive-name', rel);
+    for (const planted of [FAKE.GH, FAKE.ANT, V]) assert.ok(!text.includes(planted));
+  });
+
+  test('a file git does not track is not, and one that was changed is', () => {
+    const root = project({ 'a.js': '1;\n' });
+    fs.writeFileSync(path.join(root, 'a.js'), '2;\n');
+    fs.writeFileSync(path.join(root, 'new.js'), '1;\n');
     assert.equal(run(root, 'build', ...BUDGET).code, 0);
     const inv = stored(root);
-    assert.deepEqual(inv.reading.read.map((f) => f.path).sort(), Object.keys(safe).sort());
-    for (const e of inv.entries) {
-      const listed = e.path in safe;
-      for (const key of ['sha256', 'bytes', 'tokens']) assert.equal(key in e, listed, `${e.path} ${key}`);
-    }
+    assert.deepEqual(listed(inv), ['.emberdoor/config.json', 'a.js']);
+    assert.match(why(inv, 'new.js'), /git does not track/);
   });
 
-  test('an untracked copy, and an ignored one, are treated the same with and without git', () => {
-    for (const options of [{ add: false }, { repository: false }]) {
-      const root = project({ '.gitignore': '.env-old\n.ENV\nx.Env\n', '.env-prod': `A=${V}\n`, '.env-old': `B=${V}\n`, 'x.Env': `C=${V}\n` }, options);
-      assert.equal(run(root, 'build', ...BUDGET).code, 0);
+  test('a file that is not text is not', () => {
+    const root = project({ 'pic.png': '\x7fPNG\0\0' });
+    assert.equal(run(root, 'build', ...BUDGET).code, 0);
+    assert.match(why(stored(root), 'pic.png'), /is not text/);
+  });
+
+  test('no output says that a file is known to be safe', () => {
+    const root = project(ordinary);
+    assert.doesNotMatch(everythingSaid(root, ...BUDGET).text, /known to be safe|never/i);
+  });
+});
+
+describe('REQ-ADOPT-004: environment files under any usual name', () => {
+  test('other spellings and copies are of the class, tracked, untracked or ignored', () => {
+    const names = ['.env', '.env.local', '.env~', '.env-prod', '.env_production', '.env copy', 'env', 'env.production', 'prod.env.bak', 'app.env', 'app.env.old', '.envrc', '.envrc.local', '.flaskenv', '.dev.vars', '.ENV', 'x.Env', '.env/prod', 'a/.env/prod', '.env,v', '#.env#', '.envprod', 'env.txt', '.environment'];
+    const files = Object.fromEntries(names.map((n, i) => [`d${i}/${n}`, 'A=1\n']));
+    for (const [ignore, options] of [['', {}], ['', { add: false }], ['d*/\n', {}], ['', { repository: false }]]) {
+      const root = project({ '.gitignore': ignore, ...files }, options);
+      assert.equal(run(root, 'build').code, 0);
       const inv = stored(root);
-      for (const p of ['.env-prod', '.env-old', 'x.Env']) assert.equal(entry(inv, p)?.class, 'environment', `${p} ${JSON.stringify(options)}`);
-      assert.deepEqual(variables(inv), ['A', 'B', 'C']);
-      assert.ok(!inv.reading.read.some((f) => /env/i.test(f.path)));
+      assert.deepEqual(Object.keys(files).filter((rel) => entry(inv, rel)?.class !== 'environment'), [], JSON.stringify([ignore, options]));
     }
-  });
-
-  test('git is asked for every ignored file that the rules call an environment file', () => {
-    const names = ['.env', '.env.local', '.env~', '.env-prod', 'env', 'env.production', 'app.env', 'app.env.old', '.envrc', '.envrc.local', '.flaskenv', '.dev.vars', '.ENV', '.env/prod', 'a/.env/prod', '.env,v', '#.env#'];
-    const root = project({ '.gitignore': 'ign*/\n', ...Object.fromEntries(names.map((n, i) => [`ign${i}/${n}`, 'A=1\n'])) });
-    assert.equal(run(root, 'build').code, 0);
-    const inv = stored(root);
-    assert.deepEqual(names.filter((n, i) => entry(inv, `ign${i}/${n}`)?.class !== 'environment'), []);
   });
 });
 

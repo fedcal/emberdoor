@@ -32,6 +32,9 @@ export function classOf(rel, rules = loadRules()) {
   return found ?? (languageOf(rel, rules) ? 'source' : 'other');
 }
 
+/** A word of the name that recalls an environment, whatever the class of the file. */
+export const recallsEnvironment = (rel) => rel.normalize('NFKC').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^\p{L}]+/u).some((w) => /^env(?!elop|oy|y|ious|iabl|ision|isag|enom)|env$/.test(w));
+
 export const isCompose = (rel) => /(^|\/)(docker-)?compose[^/]*\.ya?ml$/i.test(rel);
 export const isDockerfile = (rel) => /(^|\/)([^/]*\.)?(dockerfile|containerfile)(\.[^/]*)?$/i.test(rel);
 export const isYaml = (rel) => /\.ya?ml$/i.test(rel);

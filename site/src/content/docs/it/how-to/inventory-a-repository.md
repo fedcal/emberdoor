@@ -1,6 +1,6 @@
 ---
 title: Fai l'inventario di un repository esistente
-description: Registra ogni file di un repository che hai già, i moduli, i punti di ingresso e i nomi delle variabili d'ambiente, e tieni fuori dall'elenco di lettura i file che possono contenere valori.
+description: Registra ogni file di un repository che hai già, i moduli, i punti di ingresso e i nomi delle variabili d'ambiente, e crea l'elenco dei file che un agente dovrebbe leggere per primi.
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"
@@ -53,39 +53,25 @@ emberdoor inventory show files
   e ogni riga che la legge. Poi elenca i nomi letti e non dichiarati, e quelli dichiarati e non letti.
 - `files` e `ignored` elencano le voci e i percorsi ignorati. Aggiungi `--json` a qualsiasi vista.
 
-## Che cosa succede ai file che possono contenere valori
+## Che cosa conserva di un file
 
-Il comando non cerca valori da nascondere. Si chiede se un file è riconosciuto come sicuro, e solo in quel caso
-ne conserva hash e dimensione e lo ammette nell'elenco di lettura. Un file è sicuro quando tutto questo è vero:
+L'inventario conserva percorsi, dati come i punti di ingresso, e nomi di variabili con le loro righe. Non conserva il
+testo dei file e non calcola alcun hash:
 
-- è un tipo noto di codice o di documento. Non lo sono i file di dati, i file compose, i file di CI e i tipi
-  sconosciuti;
-- niente nel nome o nella cartella richiama un ambiente, credenziali o impostazioni, come `config`, `secrets`,
-  `token` o `production`;
-- è un testo, non ha un secondo nome sul disco, e il lettore ha capito ogni riga che dichiara una variabile;
-- non assegna un valore a un nome che richiama una credenziale, come `password` o `api_key`, non ha un valore
-  predefinito accanto alla lettura di una variabile e non contiene nulla con la forma di una credenziale nota.
+- un file tracciato da git che nessuno ha cambiato ha l'identificativo che git gli ha già dato. Quell'identificativo
+  non dice nulla che il repository non contenga già;
+- un file tracciato che differisce da quello che git conserva è segnato `changed` (cambiato), senza identificativo;
+- un file non tracciato o ignorato ha solo il percorso, senza identificativo e senza dimensione;
+- senza git, ogni file ha solo il percorso.
 
-Ogni altro file è elencato solo con il percorso, come "not read, may hold values" (non letto, può contenere
-valori), con il motivo. L'inventario non ne conserva l'hash, la dimensione o il testo. Un file d'ambiente è sempre
-elencato così, qualunque cosa contenga.
+Per trovare i nomi delle variabili il comando apre i file sul tuo computer, compresi i file `.env`. Conserva, mostra
+e registra i nomi, le loro righe e se un valore è presente, non il valore. I file con il nome di un archivio di
+credenziali, come `id_rsa`, `.npmrc` o `.pgpass`, non vengono aperti.
 
-"Non letto" significa che a nessun modello viene detto di leggerlo. Il comando invece apre questi file, sul tuo
-computer, per trovare i nomi delle variabili. Conserva, mostra e registra solo quei nomi, le loro righe e se un
-valore è presente. I file con il nome di un archivio di credenziali, come `id_rsa`, `.npmrc` o `.pgpass`, non
-vengono aperti.
-
-Un nome è conservato solo se il lettore capisce la riga. Ogni altra riga dà il suo numero e nient'altro, e il
-file è segnato come capito solo in parte.
-
-Queste regole hanno dei limiti:
-
-- Un pezzo di valore scritto esattamente come una dichiarazione, per esempio in una chiave incollata senza
-  virgolette su più righe, può ancora essere preso per un nome.
-- Un valore nel codice o in un testo comune, sotto un nome che non richiama una credenziale, non viene
-  riconosciuto. Quel file ha un hash e può essere nell'elenco di lettura.
-- La regola preferisce lasciare fuori un file. Può restare fuori anche una pagina che spiega soltanto un token.
-- I nomi dei file, dei pacchetti e degli script sono mostrati così come sono.
+Un nome è conservato solo se il lettore capisce la riga. Ogni altra riga dà il suo numero e nient'altro, e il file è
+segnato come capito solo in parte. C'è un limite: un pezzo di valore scritto esattamente come una dichiarazione, per
+esempio in una chiave incollata senza virgolette su più righe, può ancora essere preso per un nome. I nomi dei file,
+dei pacchetti e degli script sono mostrati così come sono.
 
 ## Crea un elenco di lettura
 
@@ -97,7 +83,21 @@ emberdoor inventory build --budget 60000
 
 L'elenco prende prima le istruzioni per gli agenti, poi il README, i registri delle decisioni, le regole
 di contribuzione, i manifesti, i punti di ingresso e infine il resto. Si ferma al budget e indica ogni
-file lasciato fuori, con il motivo. Possono esserci solo i file riconosciuti come sicuri.
+file lasciato fuori, con il motivo.
+
+Nell'elenco possono esserci solo file tracciati da git: senza git l'elenco non c'è. Tre tipi di file tracciati
+restano fuori per quello che possono contenere:
+
+- i file d'ambiente, come `.env` o `.env.example`;
+- i file con il nome di un archivio di credenziali;
+- i file in cui lo scanner di segreti di [`emberdoor scan`](/it/how-to/scan-agent-surface/) trova qualcosa.
+
+Restano fuori anche i file che non sono testo e quelli oltre il limite di dimensione, perché non si possono leggere.
+
+**Una password scritta in un file sorgente tracciato non viene riconosciuta quando lo scanner non ne conosce la
+forma.** Per esempio `DB_PASSWORD ?= …` in un makefile, il valore predefinito di un'opzione da riga di comando o una
+frase in un README. Un file così può essere nell'elenco, e ogni agente che lo apre legge la password. L'elenco è un
+ordine di lettura, non un controllo dei segreti. Tieni le password fuori dai file tracciati da git.
 
 Non esiste un budget predefinito. Se manca, il comando mostra una stima e non crea l'elenco. Per
 conservarne uno, imposta [`inventory.readingBudget`](/it/reference/configuration/) in
@@ -111,15 +111,20 @@ emberdoor inventory status
 
 | Uscita | Significato |
 |---|---|
-| 0 | Nessun file è cambiato dalla creazione |
+| 0 | Nessun file che git può confrontare è cambiato dalla creazione |
 | 1 | Un file è stato modificato, aggiunto o rimosso, ed è indicato per nome |
-| 2 | Non c'è un inventario utilizzabile, oppure non è completo |
+| 2 | Non c'è un repository git, o un inventario utilizzabile, oppure l'inventario non è completo |
 
-Un file sicuro è confrontato per contenuto. Ogni altro file è confrontato con due date tenute dal file system:
-quella dell'ultima modifica e quella dell'ultimo cambiamento della sua scheda. Salvarlo, copiarlo o cambiarne i
-permessi conta come una modifica, anche se il contenuto è lo stesso. Un programma che sposta indietro l'orologio
-può nascondere una modifica. Un sottomodulo è confrontato per commit. Una modifica dentro un altro repository
-contenuto in questo non viene vista.
+Il confronto usa gli identificativi di git. Un file senza identificativo, perché git non lo traccia o perché era già
+diverso da quello che git conserva, non è confrontato: una modifica al suo interno non viene vista. Con uscita 0,
+`status` indica questi file. Un `.env` ignorato è uno di loro.
+
+Senza git non si misura se l'inventario è aggiornato. `status` indica i percorsi comparsi e spariti ed esce con 2.
+
+Un sottomodulo è confrontato con il commit che git ha nell'area di staging. Una modifica dentro un altro repository
+contenuto in questo non viene vista. Emberdoor non avvia i filtri di un progetto: un file convertito da un filtro o
+da una regola sulla fine delle righe può risultare cambiato anche se è stato solo salvato di nuovo. Lo stesso vale
+per un file che non viene aperto, come `id_rsa` o uno troppo grande.
 
 ## Che cosa non fa
 
@@ -129,8 +134,6 @@ contenuto in questo non viene vista.
 - Le letture di una variabile sono trovate confrontando il testo: conta anche una citazione in un
   commento, e un nome composto durante l'esecuzione è elencato come lettura dinamica. Quando ce n'è una,
   i due elenchi delle differenze sono segnati come forse incompleti.
-- Un valore predefinito scritto nel codice, come `process.env.PORT || 3000`, conta come un valore. Il file
-  che lo contiene resta fuori dall'elenco di lettura, anche quando è un punto di ingresso.
 - Dopo una riga che non capisce, il lettore dei file `.env` non prende nomi fino a una riga vuota o a un
   commento; dopo una virgoletta che non si chiude non prende altro da quel file. I due elenchi delle differenze lo
   segnalano.

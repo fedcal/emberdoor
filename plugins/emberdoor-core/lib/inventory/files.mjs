@@ -24,7 +24,7 @@ const OWN_STATE = STATE_DIRS.flatMap((state) => ['inventory', 'scratch', 'metric
 export const isOutput = (rel) => STATE_DIRS.some((state) => rel.startsWith(`${state}/inventory/`));
 
 /** The folder that holds `.git`, at or above `root`, or null. */
-function gitTop(root) {
+export function gitTop(root) {
   for (let dir = root; ; dir = path.dirname(dir)) {
     if (fs.existsSync(path.join(dir, '.git'))) return dir;
     if (path.dirname(dir) === dir) return null;
@@ -53,6 +53,30 @@ function gitList(root, gaps, args) {
   return listed.output.toString('latin1').split('\0').filter(Boolean);
 }
 
+const ROW = /^(\d{6}) ([0-9a-f]{40,64}) (\d)\t([^]+)$/;
+/** What git keeps of each file, written before the row of the next one. */
+const RECORD = /^ {2}ctime: (\d+):(\d+)\n {2}mtime: (\d+):(\d+)\n {2}dev: \d+\tino: (\d+)\n {2}uid: \d+\tgid: \d+\n {2}size: (\d+)\tflags: [0-9a-f]+\n/;
+
+/**
+ * The files of git's own list: `{ mode, id, name, record }`. The form of the record is git's to
+ * change: with any other form there is no record, and the files are compared by their bytes. A file
+ * with a merge conflict has more than one id, so it gets none.
+ */
+function tracked(root, gaps) {
+  const rows = [];
+  const parts = gitList(root, gaps, ['--cached', '--stage', '--debug']);
+  for (const part of parts) {
+    const m = RECORD.exec(part);
+    if (m && rows.length) rows.at(-1).record = { ctime: [m[1], m[2]], mtime: [m[3], m[4]], ino: m[5], size: m[6] };
+    const rest = m ? part.slice(m[0].length) : part;
+    if (rest === '') continue;
+    const row = ROW.exec(rest);
+    if (!row) return gitList(root, gaps, ['--cached', '--stage']).map((r) => ROW.exec(r)).filter(Boolean).map(([, mode, id, stage, name]) => ({ mode, id: stage === '0' ? id : null, name, record: null }));
+    rows.push({ mode: row[1], id: row[3] === '0' ? row[2] : null, name: row[4], record: null });
+  }
+  return rows;
+}
+
 /** `{ path, usable }`: a name that is not UTF-8 is written with its bytes spelled out, so that two stay two. */
 function nameOf(raw) {
   const bytes = Buffer.from(raw, 'latin1');
@@ -67,9 +91,8 @@ function fromGit(root) {
   const files = new Map();
   const gaps = new Map();
   const add = (raw, kind, more = {}) => { const { path: rel, usable } = nameOf(raw); files.set(raw, { path: rel, kind: usable ? kind : 'unusable-name', ...more }); };
-  for (const row of gitList(root, gaps, ['--cached', '--stage'])) {
-    const tab = row.indexOf('\t');
-    if (row.startsWith(SUBMODULE)) add(row.slice(tab + 1), 'submodule', { commit: row.split(' ')[1] }); else add(row.slice(tab + 1), 'file');
+  for (const row of tracked(root, gaps)) {
+    if (row.mode === SUBMODULE) add(row.name, 'submodule', { commit: row.id }); else add(row.name, 'file', { git: { mode: row.mode, id: row.id, record: row.record } });
   }
   // Git ends the name of another repository with a slash and does not look inside it.
   for (const raw of gitList(root, gaps, ['--others', '--exclude-standard'])) add(raw, raw.endsWith('/') ? 'nested-repository' : 'file');
@@ -108,7 +131,7 @@ function fromFileSystem(root) {
 /**
  * `{ basis, files: [{ path, kind }], ignored: [path], unreadable: [{ path, reason }] }`, sorted by
  * code unit. `kind` is `file`, `submodule` (with its `commit`), `nested-repository`,
- * `ignored-environment` or `unusable-name`; a directory in `ignored` is one line that ends with a
+ * `ignored-environment` or `unusable-name`; a file git tracks has `git: { mode, id, record }`; a directory in `ignored` is one line that ends with a
  * slash. `unreadable` is not empty when the list may be short.
  */
 export function listFiles(root) {

@@ -101,17 +101,18 @@ describe('REQ-ADOPT-001: complete is said only when everything was read', () => 
   });
 });
 
-describe('REQ-ADOPT-006: fresh is said only when nothing changed', () => {
+describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
   const T = new Date('2026-01-01T00:00:00Z');
   for (const [name, rel, before, later] of [
-    ['an environment file', '.env', 'A=one\n', 'A=one\nNEW_NAME=two\n'], ['a file listed by path only', 'data.json', '{}', '{"a":1}'], ['a file with a default in it', 'a.js', "process.env.A || 'x'", "process.env.B || 'x'"],
+    ['an environment file', '.env', 'A=one\n', 'A=two\n'], ['data', 'data.json', '{"a":1}', '{"a":2}'], ['code', 'a.js', 'one();', 'two();'],
   ]) {
-    test(`${name} changed and given its old time back`, () => {
+    test(`${name} that git tracks, changed at the same length and given its old time back`, () => {
       const root = project({ [rel]: before });
       const file = path.join(root, rel);
       fs.utimesSync(file, T, T);
       assert.equal(run(root, 'build').code, 0);
-      assert.equal(run(root, 'status').code, 0);
+      const fresh = run(root, 'status');
+      assert.deepEqual([fresh.code, /not compared/i.test(fresh.out)], [0, false], fresh.all);
       fs.writeFileSync(file, later);
       fs.utimesSync(file, T, T);
       const s = run(root, 'status');
@@ -119,6 +120,46 @@ describe('REQ-ADOPT-006: fresh is said only when nothing changed', () => {
       assert.ok(s.out.includes(rel));
     });
   }
+
+  test('files with no id of git are named as not compared', () => {
+    const root = project({ '.gitignore': '.env\n', '.env': 'A=1\n', 'a.js': '1;\n', 'b.js': '1;\n' });
+    fs.writeFileSync(path.join(root, 'new.js'), '1;\n');
+    fs.writeFileSync(path.join(root, 'b.js'), '2;\n');
+    assert.equal(run(root, 'build').code, 0);
+    fs.writeFileSync(path.join(root, '.env'), 'A=1\nB=2\n');
+    const s = run(root, 'status');
+    assert.equal(s.code, 0);
+    assert.match(s.out, /Not compared: 3 files/);
+    for (const rel of ['.env', 'new.js', 'b.js']) assert.match(s.out, new RegExp(`^ +${rel.replace('.', '\\.')}`, 'm'));
+    git(root, 'add', '-A');
+    const added = run(root, 'status');
+    assert.equal(added.code, 1);
+    assert.match(added.out, /changed +new\.js/);
+  });
+
+  test('with no git freshness is not measured, and paths that came and went are named', () => {
+    const root = project({ 'a.js': '1;\n', 'b.js': '1;\n' }, { repository: false });
+    const built = run(root, 'build');
+    assert.equal(built.code, 0);
+    assert.match(built.out, /Not measured: .*fresh/);
+    const same = run(root, 'status');
+    assert.equal(same.code, 2);
+    assert.match(same.err, /freshness is not measured/);
+    fs.rmSync(path.join(root, 'b.js'));
+    fs.writeFileSync(path.join(root, 'c.js'), '1;\n');
+    const s = run(root, 'status');
+    assert.equal(s.code, 2);
+    assert.match(s.out, /added +c\.js/);
+    assert.match(s.out, /removed +b\.js/);
+  });
+
+  test('a project that became a repository since is not called fresh', () => {
+    const root = project({ 'a.js': '1;\n' }, { repository: false });
+    run(root, 'build');
+    git(root, 'init', '-q');
+    git(root, 'add', '-A');
+    assert.equal(run(root, 'status').code, 2);
+  });
 
   test('a submodule that moved to another commit', () => {
     const root = project({ 'b.js': '1\n' });
@@ -136,7 +177,7 @@ describe('REQ-ADOPT-006: fresh is said only when nothing changed', () => {
     const root = project({ 'a.md': 'a\n' });
     run(root, 'build');
     const file = path.join(root, '.emberdoor', 'inventory', 'inventory.json');
-    fs.writeFileSync(file, JSON.stringify({ ...stored(root), rules: 1 }));
+    fs.writeFileSync(file, JSON.stringify({ ...stored(root), rules: 2 }));
     assert.equal(run(root, 'status').code, 2);
   });
 });

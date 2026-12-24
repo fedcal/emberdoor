@@ -44,10 +44,11 @@ export function runGit(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer } = {}) {
 /**
  * As runGit, for a caller that has to know whether the answer is whole: `{ output, warnings }`, the
  * output as bytes. git exits 0 when it could not open a folder, and says so only on its error stream.
+ * `input` is what the command reads.
  */
-export function runGitWhole(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer } = {}) {
+export function runGitWhole(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer, input } = {}) {
   const [program, all, options] = prepared(cwd, args, { LC_ALL: 'C' });
-  const r = spawnSync(program, all, { ...options, timeout: timeoutMs, stdio: ['ignore', 'pipe', 'pipe'], ...(maxBuffer ? { maxBuffer } : {}) });
+  const r = spawnSync(program, all, { ...options, timeout: timeoutMs, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], ...(input === undefined ? {} : { input }), ...(maxBuffer ? { maxBuffer } : {}) });
   if (r.error || r.status !== 0) throw r.error ?? Object.assign(new Error('git failed'), { status: r.status });
   return { output: r.stdout, warnings: r.stderr.toString('utf8').split('\n').filter((line) => line.trim() !== '') };
 }

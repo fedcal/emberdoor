@@ -64,7 +64,7 @@ describe('REQ-ADOPT-001: every file is accounted for once', () => {
     assert.equal(entry(inv, 'gone.txt').reason, 'absent');
     assert.equal(entry(inv, 'inner/').reason, 'nested-repository');
     assert.equal(entry(inv, 'vendor/sub').reason, 'submodule');
-    assert.equal(entry(inv, 'logo.bin').notRead, 'kind');
+    assert.equal(entry(inv, 'logo.bin').leftOut, 'binary');
     assert.equal(entry(inv, '.env').class, 'environment');
     assert.equal(entry(inv, 'site/reference/agents.md').class, 'document');
     assert.deepEqual(inv.ignored.filter((p) => p !== '.emberdoor/inventory/').sort(), ['node_modules/', 'out/'], 'one line for a whole folder');
@@ -102,7 +102,7 @@ describe('REQ-ADOPT-001: every file is accounted for once', () => {
       assert.equal(run(root, 'build').code, 0);
       const inv = JSON.parse(fs.readFileSync(path.join(root, state, 'inventory', 'inventory.json'), 'utf8'));
       assert.deepEqual(inv.entries.map((e) => e.path), [`${state}/config.json`, 'a.md']);
-      assert.equal(run(root, 'status').code, 0);
+      assert.equal(run(root, 'status').code, 2, 'freshness needs git');
     });
   }
 
@@ -114,7 +114,7 @@ describe('REQ-ADOPT-001: every file is accounted for once', () => {
     assert.equal(inv.basis, 'file system');
     assert.deepEqual(inv.entries.map((e) => e.path), ['.emberdoor/config.json', 'a.md', 'src/b.js']);
     assert.match(inv.notMeasured.join('\n'), /what git ignores/);
-    assert.equal(run(root, 'status').code, 0, 'its own output does not make it stale');
+    assert.equal(run(root, 'status').out, '', 'its own output is not a change');
   });
 
   test('a git repository that git cannot list is could-not-measure, not a walk', () => {
@@ -151,7 +151,7 @@ describe('REQ-ADOPT-001: every file is accounted for once', () => {
     const app = path.join(root, 'app');
     fs.writeFileSync(path.join(app, 'new.md'), 'x');
     assert.equal(run(app, 'build').code, 0);
-    assert.deepEqual(stored(app).entries.map((e) => e.path), ['.emberdoor/config.json', 'a.md', 'new.md']);
+    assert.deepEqual(stored(app).entries.map((e) => [e.path, e.git]), [['.emberdoor/config.json', 'unchanged'], ['a.md', 'unchanged'], ['new.md', 'untracked']]);
     const linked = path.join(tmpDir('inventory-linked-'), 'tree');
     git(root, 'worktree', 'add', '-q', linked);
     fs.writeFileSync(path.join(linked, 'only-here.md'), 'x');
@@ -234,8 +234,8 @@ describe('REQ-ADOPT-005: the reading list', () => {
     const reason = (p) => reading.leftOut.find((f) => f.path === p).reason;
     assert.match(reason('huge.md'), /larger than the whole budget/);
     assert.match(reason('src/index.js'), /after the budget/);
-    assert.match(reason('pic.png'), /^not read, may hold values: /);
-    assert.match(reason('.env'), /^not read, may hold values: it is an environment file/);
+    assert.match(reason('pic.png'), /is not text/);
+    assert.match(reason('.env'), /is an environment file/);
     const shown = run(root, 'show', 'reading').out;
     for (const f of reading.leftOut) assert.ok(shown.includes(f.path), f.path);
   });
@@ -275,11 +275,9 @@ describe('REQ-ADOPT-006: status', () => {
     fs.writeFileSync(path.join(root, 'a.md'), 'changed\n');
     fs.writeFileSync(path.join(root, 'c.md'), 'c\n');
     fs.rmSync(path.join(root, 'b.md'));
-    fs.writeFileSync(path.join(root, '.env'), 'A=2\n');
-    fs.utimesSync(path.join(root, '.env'), new Date(), new Date(Date.now() + 5000));
     const stale = run(root, 'status');
     assert.equal(stale.code, 1);
-    for (const line of [/changed +a\.md/, /added +c\.md/, /changed +b\.md/, /changed +\.env/]) assert.match(stale.out, line);
+    for (const line of [/changed +a\.md/, /added +c\.md/, /changed +b\.md/]) assert.match(stale.out, line);
     assert.equal(run(root, 'build').code, 0);
     assert.equal(run(root, 'status').code, 0);
   });
