@@ -48,7 +48,7 @@
     "lib/state-folders.mjs": "a7aff78dbe226865b5b3b709388de3896ac8f779f6f4df725d30c647fe7f3f50",
     "lib/strictest.mjs": "d08f2872772e8f03108640415791c2c2e0763e85f390ff8c6bc29226b9796ee4",
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
-    "lib/switchboard-write.mjs": "0d05372187de670ee53f84174b4f20210d64fe630f2d03839ff0379a40185930",
+    "lib/switchboard-write.mjs": "fc847ab02a0ea8c2720d9c01378f395014e7cf0ac930a5e447f8bb82af61431e",
     "lib/token-budgets.mjs": "6f24f8dbb4948e3e31b69f3e32b12d54acad5a2565ebc895e3120c30b3c39548",
     "lib/usage.mjs": "1a21cb1b8cb12fe06a55266acf30aa22e50f4534a1deb79e128edcfaa7435e24",
     "lib/write-rules.mjs": "6e68b36220cc214d85f214e87ea01d3da43ebe35f3985c568609c72a74c25555",
