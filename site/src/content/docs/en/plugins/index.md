@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Emberdoor ships 28 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Emberdoor ships 29 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -70,6 +70,7 @@ Establish what is true and what is allowed.
 | [`emberdoor-legal`](/en/plugins/legal/) | Compliance engine with jurisdiction packs. | stable | no | 5 | 5 |
 | [`emberdoor-assurance`](/en/plugins/assurance/) | The file for an examination: requests, control tests, audit plan. | incubating | no | 0 | 3 |
 | [`emberdoor-risk`](/en/plugins/risk/) | Risks, obligations and continuity of the whole business. | incubating | no | 0 | 3 |
+| [`emberdoor-standards`](/en/plugins/standards/) | Which files still cite a withdrawn edition of a standard, with a dated list to check them against. | incubating | no | 0 | 1 |
 
 ## How to read the status
 

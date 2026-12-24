@@ -45,9 +45,69 @@
         "instrument": "ePrivacy — Directive 2002/58/EC",
         "url": "https://eur-lex.europa.eu/eli/dir/2002/58/oj",
         "checkedOn": "2026-08-27"
+      },
+      {
+        "instrument": "EU AI Act — consolidated version of 27 July 2026 (CELEX 02024R1689-20260727)",
+        "url": "https://publications.europa.eu/resource/celex/02024R1689-20260727",
+        "note": "Read by software for eu-aiact-prohibited, eu-aiact-classification, eu-aiact-risk-management, eu-aiact-data-governance, eu-aiact-technical-documentation, eu-aiact-human-oversight, eu-aiact-transparency-users, eu-aiact-gpai and eu-aiact-literacy: the scope (Art. 2), the articles cited, the transitional rules (Art. 111) and the dates (Art. 113). The last paragraphs of Art. 5, 9 and 25 were not read; no control relies on them.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "NIS2 — Directive (EU) 2022/2555 (CELEX 32022L2555)",
+        "url": "https://publications.europa.eu/resource/celex/32022L2555",
+        "note": "Read by software for eu-nis2-risk-measures and eu-nis2-incident-reporting: Art. 2, 20, 21, 23 and 41. No amendment was found; two proposals were (52025PC0837 and 52026PC0013).",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Implementing Regulation (EU) 2024/2690 — measures and significant incidents for some NIS2 entities (CELEX 32024R2690)",
+        "url": "https://publications.europa.eu/resource/celex/32024R2690",
+        "note": "Read by software for eu-nis2-risk-measures and eu-nis2-incident-reporting: Art. 1 to 3 only.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "DORA — Regulation (EU) 2022/2554 (CELEX 32022R2554)",
+        "url": "https://publications.europa.eu/resource/celex/32022R2554",
+        "note": "Read by software for eu-dora-ict-risk, eu-dora-third-party and eu-dora-resilience-testing: Art. 2, 16, 24 to 26, 28, 30 and 64; of Art. 5 to 15, 27 and 29 the opening paragraphs. No amendment was found.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Cyber Resilience Act — Regulation (EU) 2024/2847 (CELEX 32024R2847)",
+        "url": "https://publications.europa.eu/resource/celex/32024R2847",
+        "note": "Read by software for eu-cra-essential-requirements and eu-cra-vulnerability-handling: Art. 2, 3, 13, 14, 24, 69, 71 and Annex I, with the English corrigenda. Regulation (EU) 2025/327 on the European Health Data Space replaces Art. 13(4) (risk assessment in the technical documentation) and Art. 31(3), and adds Art. 32(5a) on electronic health record systems: this address gives the text without those changes.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "European Accessibility Act — Directive (EU) 2019/882 (CELEX 32019L0882)",
+        "url": "https://publications.europa.eu/resource/celex/32019L0882",
+        "note": "Read by software for eu-eaa-accessibility: Art. 2, 4, 7, 13, 14, 31 and 32.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Web Accessibility Directive — Directive (EU) 2016/2102 (CELEX 32016L2102)",
+        "url": "https://publications.europa.eu/resource/celex/32016L2102",
+        "note": "Read by software for eu-wad-public-sector and, for the presumption of Art. 6(1), eu-en301549-conformance: Art. 1, 4 to 7, 9 and 12.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "ePrivacy — Directive 2002/58/EC, consolidated version of 19 December 2009 (CELEX 02002L0058-20091219)",
+        "url": "https://publications.europa.eu/resource/celex/02002L0058-20091219",
+        "note": "Read by software for eu-eprivacy-terminal-access: Art. 5(3).",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Harmonised standards for the Web Accessibility Directive — Implementing Decision (EU) 2018/2048, consolidated version of 12 February 2022",
+        "url": "https://publications.europa.eu/resource/celex/02018D2048-20220212",
+        "note": "Read by software for eu-en301549-conformance: it names EN 301 549 V3.2.1. The clauses of the standard were not read.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "European standardisation — Regulation (EU) No 1025/2012 (CELEX 32012R1025)",
+        "url": "https://publications.europa.eu/resource/celex/32012R1025",
+        "note": "Read by software for eu-en301549-conformance: Art. 2, point (1), only.",
+        "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Union law changes, and several instruments in this pack phase in over multiple dates with different obligations for providers, deployers, importers and distributors. lastReviewed is null: no citation here has been confirmed against the Official Journal text. In this pack, therefore, the absence of unverifiedCitation is the weaker claim that the citation was checked at article level against the instrument at the URL in sources on that entry's checkedOn date — it is not the confirmation against the official text that PACK-FORMAT.md defines. Controls flagged unverifiedCitation carry a citation that has not been checked even at article level. Confirm every control against the consolidated official text and the applicable national transposition, and have a qualified lawyer or DPO confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Union law changes, and several instruments in this pack phase in over multiple dates with different obligations for providers, deployers, importers and distributors. lastReviewed is null: the pack as a whole carries no review date. A control without unverifiedCitation had its citation checked at article level against the instrument at the URL in sources on that entry's checkedOn date; where a source note names the control, software read the articles listed there in the official text on that date. A control flagged unverifiedCitation cites a text that was not opened. None of this is legal advice. A control whose text gives a later date of application is not applicable before that date, and nothing missing for it is a gap until then. Confirm every control against the consolidated official text and the applicable national transposition, and have a qualified lawyer or DPO confirm anything consequential."
   },
   "controls": [
     {
@@ -490,7 +550,7 @@
       "controlId": "eu-aiact-prohibited",
       "theme": "ai",
       "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 5 — prohibited AI practices",
-      "requirement": "Certain practices are banned outright, including manipulative or exploitative techniques causing significant harm, social scoring, and specified uses of biometric categorisation and untargeted facial image scraping. Since 2 December 2026 they include, under conditions set out in Art. 5(1a) and (1b), AI systems that generate or manipulate realistic intimate or sexually explicit material of an identifiable person without that person's explicit consent (Art. 5(1)(ba)), and systems that generate or manipulate child sexual abuse material (Art. 5(1)(bb)). Placing a system on the market can be prohibited when such output is reasonably foreseeable and reproducible and the system lacks adequate safeguards, even if it is not the intended purpose. Confirm the current list and its exceptions before relying on any of them.",
+      "requirement": "Since 2 February 2025 (Art. 113, point (a)) certain practices are banned outright for whoever places the system on the market, puts it into service or uses it, including manipulative or exploitative techniques causing significant harm, social scoring, and specified uses of biometric categorisation and untargeted facial image scraping. Since 2 December 2026 they include, under conditions set out in Art. 5(1a) and (1b), AI systems that generate or manipulate realistic intimate or sexually explicit material of an identifiable person without that person's explicit consent (Art. 5(1)(ba)), and systems that generate or manipulate child sexual abuse material (Art. 5(1)(bb)). Placing a system on the market can be prohibited when such output is reasonably foreseeable and reproducible and the system lacks adequate safeguards, even if it is not the intended purpose. Confirm the current list and its exceptions before relying on any of them.",
       "appliesWhen": {
         "anyOf": [
           "product.ai-system",
@@ -505,14 +565,13 @@
         "code: for image, video or audio generation, the safeguards that prevent the output named in Art. 5(1)(ba) and (bb)",
         "doc: how reported misuse of a generation feature is received and corrected"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-classification",
       "theme": "ai",
-      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — risk classification and role determination",
-      "requirement": "Determine and record whether the system is an AI system in scope, whether it is high-risk (including because it is a safety component or falls under the listed high-risk use cases), and whether the organisation acts as provider, deployer, importer or distributor. Obligations differ sharply by role.",
+      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 2, 6 and 25 — risk classification and role determination",
+      "requirement": "Determine and record whether the system is an AI system in scope (Art. 2), whether the organisation acts as provider, deployer, importer or distributor, which can change along the value chain (Art. 25), and whether the system is high-risk. It is high-risk in two cases: it is a safety component of a product, or itself a product, under the laws of Annex I and that product must undergo a third-party conformity assessment (Art. 6(1)), both conditions together; or it falls under a use case of Annex III (Art. 6(2)), unless it poses no significant risk under one of the conditions of Art. 6(3), an exemption never open to a system that profiles people. A provider who relies on that exemption documents the assessment and registers (Art. 6(4)). Obligations differ sharply by role. Scope and role matter today, because Art. 4, 5, 50 and 53 already apply. The rules on classification and on high-risk systems apply from 2 December 2027 for Art. 6(2) and Annex III and from 2 August 2028 for Art. 6(1) and Annex I (Art. 113, point (c)); until that day they are not applicable yet, and a missing high-risk classification is preparation to plan, not a gap. Exceptions: for products under Annex I, Section B, almost only the classification rule applies (Art. 2(2)); a system already on the market before its date is covered only if its design changes significantly from then on, while those intended for public authorities comply by 2 August 2030 (Art. 111(2)); components of the large-scale IT systems of Annex X follow Art. 111(1); a system released under a free and open-source licence is outside the Regulation unless it is high-risk or falls under Art. 5 or 50 (Art. 2(12)).",
       "appliesWhen": {
         "anyOf": [
           "product.ai-system",
@@ -524,14 +583,13 @@
         "doc: contracts with model vendors, which determine whether you are a provider or a deployer",
         "ask: does substantial modification or rebranding of a third-party model make you the provider"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-risk-management",
       "theme": "ai",
-      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — risk management system for high-risk AI",
-      "requirement": "Providers of high-risk AI systems establish, implement, document and maintain a continuous risk management system across the system lifecycle, identifying and mitigating reasonably foreseeable risks to health, safety and fundamental rights.",
+      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 9 — risk management system for high-risk AI",
+      "requirement": "Providers of high-risk AI systems establish, implement, document and maintain a continuous risk management system across the system lifecycle, identifying and mitigating reasonably foreseeable risks to health, safety and fundamental rights (Art. 9). Applies from 2 December 2027 to systems that are high-risk under Art. 6(2) and Annex III, and from 2 August 2028 to those of Art. 6(1) and Annex I (Art. 113, point (c)); until that day it is not applicable yet, and nothing missing is a gap. Exceptions: products under the laws of Annex I, Section B (Art. 2(2)); Annex III systems exempted by Art. 6(3); and systems already on the market or in service before that day, unless their design changes significantly from then on; those intended for public authorities comply by 2 August 2030 (Art. 111(2)).",
       "appliesWhen": {
         "anyOf": [
           "product.ai-decisions-about-people",
@@ -545,14 +603,13 @@
         "doc: evidence the file is updated when the model or the deployment context changes",
         "code: mitigations actually present in the product, not only listed in the document"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-data-governance",
       "theme": "ai",
-      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — data and data governance for high-risk AI",
-      "requirement": "Training, validation and testing data sets are subject to governance practices appropriate to the purpose, addressing provenance, design choices, relevance, representativeness, examination for bias, and identification of gaps or shortcomings.",
+      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 10 — data and data governance for high-risk AI",
+      "requirement": "Providers of high-risk AI systems that involve training models with data subject the training, validation and testing data sets to governance practices appropriate to the purpose, addressing provenance, design choices, relevance, representativeness, examination for bias, and identification of gaps or shortcomings; for systems that do not train models, only the testing data sets are concerned (Art. 10(1) and (6)). Applies from 2 December 2027 to systems that are high-risk under Art. 6(2) and Annex III, and from 2 August 2028 to those of Art. 6(1) and Annex I (Art. 113, point (c)); until that day it is not applicable yet, and nothing missing is a gap. Exceptions: products under the laws of Annex I, Section B (Art. 2(2)); Annex III systems exempted by Art. 6(3); and systems already on the market or in service before that day, unless their design changes significantly from then on; those intended for public authorities comply by 2 August 2030 (Art. 111(2)).",
       "appliesWhen": {
         "anyOf": [
           "product.ai-decisions-about-people",
@@ -566,14 +623,13 @@
         "code: the data pipeline that builds training sets, and whether it is reproducible",
         "doc: bias examination results, including the groups examined and those not examined"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-technical-documentation",
       "theme": "ai",
-      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — technical documentation and record-keeping for high-risk AI",
-      "requirement": "Technical documentation demonstrating conformity is drawn up before placing on the market and kept up to date, and the system technically allows for automatic recording of events (logs) over its lifetime, with a defined retention period.",
+      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 11, 12, 18 and 19 — technical documentation and record-keeping for high-risk AI",
+      "requirement": "Providers of high-risk AI systems draw up the technical documentation before placing the system on the market or putting it into service, keep it up to date (Art. 11) and keep it for 10 years (Art. 18); the system technically allows for automatic recording of events over its lifetime (Art. 12), and the logs under the provider's control are kept for a period appropriate to the purpose and at least six months, unless other law says otherwise (Art. 19). Small and medium-sized enterprises and small mid-caps may give the documentation in a simplified form (Art. 11(1)). Applies from 2 December 2027 to systems that are high-risk under Art. 6(2) and Annex III, and from 2 August 2028 to those of Art. 6(1) and Annex I (Art. 113, point (c)); until that day it is not applicable yet, and nothing missing is a gap. Exceptions: products under the laws of Annex I, Section B (Art. 2(2)); Annex III systems exempted by Art. 6(3); and systems already on the market or in service before that day, unless their design changes significantly from then on; those intended for public authorities comply by 2 August 2030 (Art. 111(2)).",
       "appliesWhen": {
         "anyOf": [
           "product.ai-decisions-about-people",
@@ -587,14 +643,13 @@
         "code: logging of inputs, model version, output and any human override, with retention configured",
         "cmd: reconstruct one past decision end to end from the logs alone"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-aiact-human-oversight",
       "theme": "ai",
-      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — human oversight, accuracy, robustness and cybersecurity for high-risk AI",
-      "requirement": "High-risk systems are designed so they can be effectively overseen by natural persons during use, including the ability to disregard, override or reverse the output and to stop the system, and achieve an appropriate level of accuracy, robustness and cybersecurity.",
+      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 14 and 15 — human oversight, accuracy, robustness and cybersecurity for high-risk AI",
+      "requirement": "Providers design high-risk AI systems so that natural persons can effectively oversee them during use, including the ability to disregard, override or reverse the output and to stop the system, in proportion to the risk, the level of autonomy and the context of use (Art. 14), and so that they achieve an appropriate level of accuracy, robustness and cybersecurity (Art. 15). Applies from 2 December 2027 to systems that are high-risk under Art. 6(2) and Annex III, and from 2 August 2028 to those of Art. 6(1) and Annex I (Art. 113, point (c)); until that day it is not applicable yet, and nothing missing is a gap. Exceptions: products under the laws of Annex I, Section B (Art. 2(2)); Annex III systems exempted by Art. 6(3); and systems already on the market or in service before that day, unless their design changes significantly from then on; those intended for public authorities comply by 2 August 2030 (Art. 111(2)).",
       "appliesWhen": {
         "anyOf": [
           "product.ai-decisions-about-people",
@@ -608,14 +663,13 @@
         "cmd: measured accuracy on a held-out set, stated with the metric and the date",
         "code: adversarial robustness measures, including prompt injection defences where inputs are untrusted"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-aiact-transparency-users",
       "theme": "ai",
       "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 50 — transparency obligations for certain AI systems",
-      "requirement": "People are informed when they interact with an AI system unless it is obvious, synthetic audio, image, video or text content is marked in a machine-readable way as artificially generated or manipulated, and deep fakes and certain AI-generated text published in the public interest are disclosed.",
+      "requirement": "Providers: people are informed that they interact with an AI system, unless that is obvious (Art. 50(1)); synthetic audio, image, video or text is marked in a machine-readable way as artificially generated or manipulated, except where the system only assists standard editing or does not substantially alter the input (Art. 50(2)). Deployers: people exposed to emotion recognition or biometric categorisation are informed (Art. 50(3)); deep fakes are disclosed, in a limited way for evidently artistic, creative, satirical or fictional works, and so is AI-generated text published to inform the public on matters of public interest, unless the text went through human review or editorial control and a person holds editorial responsibility for it (Art. 50(4)). Uses authorised by law to detect, prevent, investigate or prosecute criminal offences are excepted, on the terms each paragraph sets. Applies since 2 August 2026 (Art. 113); for systems already on the market before that day, the marking of Art. 50(2) was due by 2 December 2026 (Art. 111(4)).",
       "appliesWhen": {
         "anyOf": [
           "product.genai-feature",
@@ -627,14 +681,13 @@
         "code: watermarking or provenance metadata (for example C2PA) attached to generated media",
         "doc: which outputs are considered exempt as obvious, and why"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-aiact-gpai",
       "theme": "ai",
-      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) — obligations of providers of general-purpose AI models",
-      "requirement": "Providers of general-purpose AI models maintain technical documentation, provide information to downstream providers, implement a copyright policy covering text and data mining reservations, and publish a sufficiently detailed summary of training content. Additional obligations apply to models with systemic risk.",
+      "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 53 and 55 — obligations of providers of general-purpose AI models",
+      "requirement": "Providers of general-purpose AI models maintain technical documentation (Art. 53(1), point (a)), give information to downstream providers (point (b)), implement a copyright policy covering text and data mining reservations (point (c)), and publish a sufficiently detailed summary of the training content (point (d)). Exception: points (a) and (b) do not bind a model released under a free and open-source licence with its weights, architecture and usage information made public, unless it has systemic risk; points (c) and (d) still do (Art. 53(2)). Models with systemic risk carry the additional obligations of Art. 55. Applies since 2 August 2025 (Art. 113, point (b)); models placed on the market before that day have until 2 August 2027 (Art. 111(3)).",
       "appliesWhen": {
         "anyOf": [
           "supplychain.ships-model-weights"
@@ -645,14 +698,13 @@
         "doc: the training data summary and the copyright policy",
         "ask: are you a provider of a GPAI model, or only a downstream user of one"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-aiact-literacy",
       "theme": "ai",
       "instrument": "EU AI Act (Regulation (EU) 2024/1689 as amended by Regulation (EU) 2026/1744) Art. 4 — AI literacy",
-      "requirement": "Providers and deployers take measures to support the development of AI literacy among staff and others operating AI systems on their behalf, taking into account their role and the context of use. As amended by Regulation (EU) 2026/1744, Art. 4 does not require a guaranteed level of AI literacy; evidence is the measures taken, not an attained level.",
+      "requirement": "Providers and deployers take measures to support the development of AI literacy among staff and others operating AI systems on their behalf, taking into account their technical knowledge, experience, education and training and the context of use. As amended by Regulation (EU) 2026/1744, Art. 4 does not require a guaranteed level of AI literacy; evidence is the measures taken, not an attained level. Applies since 2 February 2025 (Art. 113, point (a)), whatever the risk class of the system; a system released under a free and open-source licence is outside the Regulation unless it is high-risk or falls under Art. 5 or 50 (Art. 2(12)).",
       "appliesWhen": {
         "anyOf": [
           "product.ai-system",
@@ -664,14 +716,13 @@
         "doc: internal guidance on the limits of the deployed systems",
         "ask: do the people performing human oversight understand the failure modes"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "eu-nis2-risk-measures",
       "theme": "security",
       "instrument": "NIS2 Directive (EU) 2022/2555 Art. 21 — cybersecurity risk-management measures",
-      "requirement": "Essential and important entities take appropriate and proportionate technical, operational and organisational measures, covering at least risk analysis and security policies, incident handling, business continuity, supply chain security, secure acquisition and development, effectiveness assessment, cyber hygiene and training, cryptography, access control and asset management, MFA and secured communications.",
+      "requirement": "Essential and important entities take appropriate and proportionate technical, operational and organisational measures, covering at least risk analysis and security policies, incident handling, business continuity, supply chain security, secure acquisition and development, effectiveness assessment, cyber hygiene and training, cryptography, access control and asset management, and, where appropriate, multi-factor authentication and secured communications (Art. 21(2)). The management body approves the measures, oversees them, can be held liable for infringements, and its members follow training (Art. 20). In scope are the entities of the types in Annex I and II that are medium-sized or larger, and some whatever their size (Art. 2). The Directive binds through national law, which Member States were to apply from 18 October 2024 (Art. 41): the date and the detail that bind an entity are those of its national law. For DNS, cloud, data centre, managed service and the other providers listed in its Art. 1, Implementing Regulation (EU) 2024/2690 sets the technical requirements.",
       "appliesWhen": {
         "anyOf": [
           "sector.energy",
@@ -690,16 +741,15 @@
       "evidenceHints": [
         "doc: whether the entity has determined it is in scope as essential or important, and registered where required",
         "config: MFA coverage, asset inventory completeness, supplier security requirements",
-        "doc: management body approval of the measures, which NIS2 makes personal"
+        "doc: approval of the measures by the management body, and the training of its members (Art. 20)"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-nis2-incident-reporting",
       "theme": "resilience",
       "instrument": "NIS2 Directive (EU) 2022/2555 Art. 23 — reporting obligations",
-      "requirement": "Significant incidents are reported to the CSIRT or competent authority in stages: an early warning shortly after becoming aware, a fuller incident notification, and a final report. The exact deadlines and significance thresholds are set by the Directive and the national transposition and must be confirmed there.",
+      "requirement": "Essential and important entities report significant incidents to the CSIRT or, where applicable, the competent authority in stages (Art. 23(4)): an early warning without undue delay and within 24 hours of becoming aware; an incident notification without undue delay and within 72 hours of becoming aware, or within 24 hours for a trust service provider when its trust services are affected; an intermediate report if asked; and a final report no later than one month after the incident notification was submitted. If the incident is still ongoing then, a progress report is due at that time and the final report within one month of handling the incident (point (e)). Art. 23(3) says what is significant; for DNS, cloud, data centre, managed service and the other providers listed in its Art. 1, Implementing Regulation (EU) 2024/2690 gives the criteria. In scope are the entities of the types in Annex I and II that are medium-sized or larger, and some whatever their size (Art. 2). The Directive binds through national law, which Member States were to apply from 18 October 2024 (Art. 41): read the national law too.",
       "appliesWhen": {
         "anyOf": [
           "sector.energy",
@@ -720,14 +770,13 @@
         "doc: the significance criteria used to decide whether to report",
         "ask: who is authorised to file the early warning outside business hours"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-dora-ict-risk",
       "theme": "resilience",
-      "instrument": "DORA (Regulation (EU) 2022/2554) — ICT risk management framework",
-      "requirement": "Financial entities maintain an internal governance and control framework for ICT risk, covering identification of ICT-supported business functions, protection and prevention, detection, response and recovery, learning and evolving, and communication.",
+      "instrument": "DORA (Regulation (EU) 2022/2554) Art. 5 to 16 — ICT risk management framework",
+      "requirement": "Financial entities maintain an internal governance and control framework for ICT risk, covering identification of ICT-supported business functions, protection and prevention, detection, response and recovery, learning and evolving, and communication (Art. 5 to 15). Exceptions: the entities listed in Art. 16(1), such as small and non-interconnected investment firms and exempted payment and electronic money institutions, follow the simplified framework of Art. 16 instead; microenterprises are released from some of the duties, each named in its article. In scope are the financial entities of Art. 2(1), less those Art. 2(3) excludes, such as insurance intermediaries that are micro, small or medium-sized enterprises. Applies since 17 January 2025 (Art. 64).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -743,14 +792,13 @@
         "doc: mapping of critical or important functions to the ICT assets supporting them",
         "ask: is the organisation a financial entity, or an ICT third-party provider to one"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-dora-third-party",
       "theme": "governance",
-      "instrument": "DORA (Regulation (EU) 2022/2554) — management of ICT third-party risk and register of information",
-      "requirement": "Contractual arrangements with ICT third-party service providers are maintained in a register of information, with mandatory contractual content covering access, audit, exit strategies and subcontracting, and with heightened requirements where the service supports critical or important functions.",
+      "instrument": "DORA (Regulation (EU) 2022/2554) Art. 28 to 30 — management of ICT third-party risk and register of information",
+      "requirement": "Financial entities keep a register of information on all contractual arrangements with ICT third-party service providers (Art. 28(3)). Every such contract states the elements of Art. 30(2), among them the services, whether subcontracting of a critical or important function is allowed and on what conditions, the locations, data protection, the return of data, service levels, help in an incident, cooperation with authorities and termination. Only contracts for services that support critical or important functions must also state the elements of Art. 30(3), among them rights of access, inspection and audit, and exit strategies; there a microenterprise may agree that an independent third party exercises the audit rights. A strategy on ICT third-party risk is required except of microenterprises and of the entities of Art. 16(1) (Art. 28(2)). Applies since 17 January 2025 (Art. 64).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -766,14 +814,13 @@
         "doc: exit strategy per provider supporting a critical or important function",
         "config: the actual list of cloud and SaaS dependencies in production"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-dora-resilience-testing",
       "theme": "resilience",
-      "instrument": "DORA (Regulation (EU) 2022/2554) — digital operational resilience testing",
-      "requirement": "A resilience testing programme is established, proportionate to size and risk profile, including vulnerability assessments, scenario-based testing and, for designated entities, threat-led penetration testing.",
+      "instrument": "DORA (Regulation (EU) 2022/2554) Art. 24 to 27 — digital operational resilience testing",
+      "requirement": "Financial entities other than microenterprises establish a resilience testing programme, proportionate to size and risk profile (Art. 24(1)), with appropriate tests such as vulnerability assessments and scenario-based tests (Art. 25(1)). Microenterprises need no such programme but still perform the tests, with a risk-based approach (Art. 25(3)). The entities the authority identifies carry out threat-led penetration testing at least every three years, a frequency the authority may ask them to reduce or increase; microenterprises and the entities of Art. 16(1) are excepted from it (Art. 26(1)). Applies since 17 January 2025 (Art. 64).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -787,16 +834,15 @@
       "evidenceHints": [
         "doc: the annual testing plan and the results of the last cycle",
         "cmd: evidence that findings from testing were remediated and retested",
-        "ask: has the entity been designated for threat-led penetration testing"
+        "ask: has the authority identified the entity for threat-led penetration testing, and at what frequency"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-cra-essential-requirements",
       "theme": "security",
-      "instrument": "Cyber Resilience Act (Regulation (EU) 2024/2847) — essential cybersecurity requirements for products with digital elements",
-      "requirement": "Products with digital elements placed on the Union market are designed, developed and produced to ensure an appropriate level of cybersecurity, delivered with a secure default configuration, free of known exploitable vulnerabilities, and with the ability to receive security updates.",
+      "instrument": "Cyber Resilience Act (Regulation (EU) 2024/2847) Art. 13 and Annex I, Part I — essential cybersecurity requirements for products with digital elements",
+      "requirement": "Manufacturers design, develop and produce products with digital elements to ensure a level of cybersecurity appropriate to the risks; where their risk assessment makes it applicable, the product is delivered without known exploitable vulnerabilities, with a secure default configuration and with the ability to receive security updates (Art. 13 and Annex I, Part I). Applies from 11 December 2027 (Art. 71(2)); until that day it is not applicable yet, and nothing missing is a gap. Products placed on the market before that day are covered by these requirements only if they are substantially modified from then on (Art. 69(2)). Outside the Regulation are software not supplied in the course of a commercial activity (Art. 3, point (22)) and the products excluded by Art. 2(2) to (4), (6) and (7), among them medical devices, motor vehicles, certified aviation products and marine equipment. Open-source software stewards have their own, lighter duties (Art. 24).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -812,14 +858,13 @@
         "cmd: known-vulnerability scan of the shipped artefact",
         "doc: the update mechanism and whether updates can be delivered without user action where appropriate"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-cra-vulnerability-handling",
       "theme": "security",
-      "instrument": "Cyber Resilience Act (Regulation (EU) 2024/2847) — vulnerability handling and reporting",
-      "requirement": "Manufacturers identify and document vulnerabilities and components including an SBOM, address and remediate vulnerabilities without delay during the support period, enforce a coordinated vulnerability disclosure policy, and report actively exploited vulnerabilities and severe incidents to the designated authorities.",
+      "instrument": "Cyber Resilience Act (Regulation (EU) 2024/2847) Art. 13, Art. 14 and Annex I, Part II — vulnerability handling and reporting",
+      "requirement": "Two duties of manufacturers with two dates. Reporting (Art. 14) applies since 11 September 2026 (Art. 71(2)), also to products placed on the market before 11 December 2027 (Art. 69(3)): actively exploited vulnerabilities and severe incidents go to the coordinating CSIRT and to ENISA through the single reporting platform, with an early warning without undue delay and within 24 hours, and a notification without undue delay and within 72 hours, both counted from becoming aware; the final report is due no later than 14 days after a corrective or mitigating measure is available for a vulnerability, and within one month of submitting the incident notification for an incident. Handling (Art. 13(8) and Annex I, Part II) applies from 11 December 2027 (Art. 71(2)); until that day it is not applicable yet, and nothing missing is a gap: identify and document vulnerabilities and components, with a software bill of materials; remediate vulnerabilities without delay during the support period, which is at least five years unless the product is expected to be used for less; enforce a coordinated vulnerability disclosure policy. Products placed on the market before that day have the handling duty only if they are substantially modified from then on (Art. 69(2)). Outside the Regulation are software not supplied in the course of a commercial activity (Art. 3, point (22)) and the products excluded by Art. 2(2) to (4), (6) and (7). Open-source software stewards report only as far as Art. 24(3) says.",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -833,16 +878,16 @@
       "evidenceHints": [
         "doc: a published coordinated vulnerability disclosure policy with a contact channel and security.txt",
         "config: SBOM generation per release, retained for the support period",
-        "doc: the declared support period, communicated to purchasers"
+        "doc: the declared support period, communicated to purchasers",
+        "doc: the runbook for Art. 14 reports, with the deadlines, the event each one runs from, and who files outside business hours"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "eu-eaa-accessibility",
       "theme": "accessibility",
-      "instrument": "European Accessibility Act (Directive (EU) 2019/882) as transposed nationally",
-      "requirement": "Covered products and services, which include e-commerce, consumer banking, e-books, electronic communications and elements of transport services, meet the accessibility requirements of the Directive, and the economic operator documents conformity and retains it.",
+      "instrument": "European Accessibility Act (Directive (EU) 2019/882) Art. 2, 4, 7, 13 and 14 as transposed nationally",
+      "requirement": "The products listed in Art. 2(1) and the services listed in Art. 2(2) when provided to consumers, which include e-commerce, consumer banking, e-books, electronic communications and elements of passenger transport, meet the accessibility requirements of the Directive (Art. 4), and the economic operator documents conformity and keeps the record (Art. 7 for manufacturers, Art. 13 for service providers). Applies through national law to products placed on the market and services provided after 28 June 2025 (Art. 2 and 31). Exceptions: microenterprises that provide services are exempt (Art. 4(5)); a requirement does not apply where it would fundamentally alter the product or service or impose a disproportionate burden, which the operator must assess and, save for microenterprises dealing with products, document (Art. 14); some older or third-party web content is outside (Art. 2(4)); and transitional periods cover products already used to provide a service and contracts agreed before that day (Art. 32).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -857,14 +902,13 @@
         "doc: the conformity documentation and any claimed disproportionate burden assessment",
         "cmd: an audit against EN 301 549 rather than WCAG alone"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "eu-en301549-conformance",
       "theme": "accessibility",
-      "instrument": "EN 301 549 — accessibility requirements for ICT products and services (harmonised standard)",
-      "requirement": "ICT conforms to the applicable clauses of EN 301 549, which incorporates WCAG success criteria for web and documents but adds clauses for non-web software, hardware, real-time communication, biometrics and support services. Meeting WCAG alone does not establish EN 301 549 conformance.",
+      "instrument": "EN 301 549 — accessibility requirements for ICT products and services",
+      "requirement": "A standard is voluntary (Regulation (EU) No 1025/2012, Art. 2, point (1)): EN 301 549 binds only whom a contract, a tender or a national law makes it bind, and not using it is not by itself a gap. Its legal effect under the Web Accessibility Directive is a presumption: web and mobile content that meets the version cited in the Official Journal is presumed to meet the requirements of the Directive which that version covers (Art. 6(1)). The version cited there is V3.2.1 (2021-03). ETSI published V4.1.1 on 2 September 2026; on 24 December 2026 no reference to it was found in the Official Journal, nor any reference for the European Accessibility Act. Where the standard is claimed or required, record the version and the applicable clauses: it incorporates WCAG success criteria for web and documents but adds clauses for non-web software, hardware, real-time communication, biometrics and support services, so meeting WCAG alone does not establish EN 301 549 conformance.",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -887,8 +931,8 @@
     {
       "controlId": "eu-wad-public-sector",
       "theme": "accessibility",
-      "instrument": "Web Accessibility Directive (EU) 2016/2102 — public sector websites and mobile applications",
-      "requirement": "Public sector bodies make their websites and mobile applications perceivable, operable, understandable and robust, publish a detailed, regularly updated accessibility statement, and provide a feedback mechanism and enforcement route.",
+      "instrument": "Web Accessibility Directive (EU) 2016/2102 Art. 4, 5, 7, 9 and 12 — public sector websites and mobile applications",
+      "requirement": "Public sector bodies make their websites and mobile applications perceivable, operable, understandable and robust (Art. 4), as far as that is not a disproportionate burden (Art. 5), and publish a detailed, regularly updated accessibility statement with a feedback mechanism and a link to the enforcement procedure (Art. 7(1)). The enforcement procedure itself is the Member State's to provide, not the body's (Art. 9(1)). Applies through national law since 23 September 2019 to websites not published before 23 September 2018, since 23 September 2020 to all other websites, and since 23 June 2021 to mobile applications (Art. 12(3)). Exceptions: public service broadcasters, NGOs that provide no service essential to the public or aimed at persons with disabilities (Art. 1(3)), the content listed in Art. 1(4), and schools and nurseries where the Member State excludes them (Art. 1(5)). The Directive addresses public sector bodies; what a supplier owes them is in the contract.",
       "appliesWhen": {
         "allOf": [
           "markets.eu"

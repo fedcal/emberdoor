@@ -29,9 +29,177 @@
         "instrument": "PPC — APPI (Japan)",
         "url": "https://www.ppc.go.jp/en/",
         "checkedOn": "2026-08-27"
+      },
+      {
+        "instrument": "United Kingdom — Data (Use and Access) Act 2025 (c. 18)",
+        "url": "https://www.legislation.gov.uk/ukpga/2025/18/contents",
+        "note": "Read by software for uk-gdpr-reform: the parts on data protection, with commencement in S.I. 2026/82. Sections 66 to 120 were searched for provisions not yet in force, not read one by one.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "UK GDPR Art. 30",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/30",
+        "note": "Read by software for uk-gdpr-reform: under the 2025 Act only the regulator's name changes there.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "UK Data Protection Act 2018, section 164A",
+        "url": "https://www.legislation.gov.uk/ukpga/2018/12/section/164A",
+        "note": "Read by software for uk-gdpr-reform: complaints by data subjects to controllers, text of 19 June 2026.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "PECR regulation 6 and Schedule A1",
+        "url": "https://www.legislation.gov.uk/uksi/2003/2426/schedule/A1",
+        "note": "Read by software for uk-pecr-cookies: regulation 6 and the exceptions of Schedule A1, in force since 5 February 2026.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "PECR regulation 22",
+        "url": "https://www.legislation.gov.uk/uksi/2003/2426/regulation/22",
+        "note": "Read by software for uk-pecr-cookies: electronic mail to individual subscribers, the soft opt-in and its version for charities.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "UK GDPR Art. 44A, 45A and 46",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/46",
+        "note": "Read by software for uk-international-transfers, with /article/44A and /article/45A on the same site. The ICO's agreement, addendum and guidance were not opened, and the transitional rules of DPA 2018 Schedule 21 were not fully checked.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Brazil — Lei 13.709/2018 (LGPD), updated text",
+        "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html",
+        "note": "Read by software for br-lgpd-rights-and-dpo, br-lgpd-security-and-incidents, br-lgpd-transfers: Art. 18, 20, 33, 41, 46 and 48. Read in Portuguese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Brazil — Resolution CD/ANPD 2/2022",
+        "url": "https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022",
+        "note": "Read by software for br-lgpd-rights-and-dpo: Art. 3 and 11, small processing agents. Read in Portuguese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Brazil — ANPD page on communicating a security incident",
+        "url": "https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis",
+        "note": "Read by software for br-lgpd-security-and-incidents: the periods of Resolution CD/ANPD 15/2024, whose own text was not opened. Read in Portuguese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Brazil — Resolution CD/ANPD 19/2024",
+        "url": "https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-19-de-23-de-agosto-de-2024",
+        "note": "Read by software for br-lgpd-transfers: Art. 16, 18 and 21 on standard clauses. Read in Portuguese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Brazil — Resolution 32, adequacy decision on the European Union, English version",
+        "url": "https://www.gov.br/anpd/pt-br/centrais-de-conteudo/outros-documentos-e-publicacoes-institucionais/resolucao-no-32-decisao-de-adequacao-uniao-europeia-em-lingua-inglesa.pdf/@@display-file/file",
+        "note": "Read by software for br-lgpd-transfers.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "India — commencement notification G.S.R. 843(E), 13 November 2025",
+        "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf",
+        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: sections 3 to 5 and 7 to 17 of the Act start eighteen months after publication. The notification gives a term, not a date.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "India — government year review giving 13 May 2027",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&reg=48&lang=2",
+        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: the government's own reading of the eighteen-month term.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "India — Digital Personal Data Protection Act, 2023",
+        "url": "https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf",
+        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: sections 4, 5, 7, 8, 9, 10 and 17.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "India — Order S.O. 5458(E) of 5 October 2026, removal of difficulties",
+        "url": "https://egazette.gov.in/WriteReadData/2026/276885.pdf",
+        "note": "Read by software for in-dpdp-fiduciary-duties, in-dpdp-children: it corrects the wording of sections 9(1) and 10(2)(c)(ii) of the Act.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "India — Digital Personal Data Protection Rules, 2025, G.S.R. 846(E)",
+        "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+        "note": "Read by software for in-dpdp-notice-consent, in-dpdp-fiduciary-duties, in-dpdp-children, in-dpdp-breach: rules 1(4), 3, 7, 8(3) and 12 and the Fourth Schedule.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Japan — Act on the Protection of Personal Information",
+        "url": "https://laws.e-gov.go.jp/law/415AC0000000057",
+        "note": "Read by software for jp-appi-purpose-and-consent, jp-appi-third-party-and-transfers, jp-appi-incident-report: Art. 17, 18, 20 to 22 and 26 to 30. Read in Japanese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Japan — Enforcement rules of the Personal Information Protection Commission",
+        "url": "https://laws.e-gov.go.jp/api/2/law_data/428M60020000003",
+        "note": "Read by software for jp-appi-third-party-and-transfers, jp-appi-incident-report: Art. 7, 8, 10 and 15. The list of countries designated as equivalent was not opened. Read in Japanese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Australia — Privacy Act 1988, compilation 105 from 10 December 2026",
+        "url": "https://www.legislation.gov.au/C2004A03712/latest/text",
+        "note": "Read by software for au-privacy-cross-border, au-notifiable-breaches, au-privacy-reform-automated-decisions: APP 1.7 to 1.9 and 8.1 to 8.3, sections 6C, 6D, 16C and 26WE to 26WL.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Australia — Privacy and Other Legislation Amendment Act 2024 (No. 128)",
+        "url": "https://www.legislation.gov.au/C2024A00128/latest/text",
+        "note": "Read by software for au-privacy-reform-automated-decisions: commencement table, item 7, and Schedule 1, Part 15.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Australia — Disability Discrimination Act 1992, compilation 41 from 8 October 2026",
+        "url": "https://www.legislation.gov.au/C2004A04426/latest/text",
+        "note": "Read by software for au-disability-discrimination-web: sections 5, 6, 11, 24 and 29A. The guidelines of the Human Rights Commission were not opened.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "China — Personal Information Protection Law",
+        "url": "http://www.npc.gov.cn/npc/c2/c30834/202108/t20210820_313088.html",
+        "note": "Read by software for cn-pipl-consent-and-basis, cn-pipl-cross-border, cn-pipl-impact-assessment: Art. 13, 23, 25, 26, 29, 38 to 40, 55 and 56, on the 2021 promulgation page; a consolidated text was not opened. Read in Chinese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "China — Provisions on promoting and regulating cross-border data flows, 22 March 2024",
+        "url": "https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm",
+        "note": "Read by software for cn-pipl-cross-border: Art. 3 to 8 and 10. No later amendment was found, by search only. Read in Chinese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "China — Certification measures for cross-border provision, in force 1 January 2026",
+        "url": "https://www.cac.gov.cn/2025-10/17/c_1762449728720008.htm",
+        "note": "Read by software for cn-pipl-cross-border: Art. 5. Read in Chinese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "China — Standard contract measures for cross-border provision",
+        "url": "https://www.cac.gov.cn/2023-02/24/c_1678884830036813.htm",
+        "note": "Read by software for cn-pipl-cross-border: Art. 7. Read in Chinese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "China — Data Security Law",
+        "url": "http://www.npc.gov.cn/npc/c2/c30834/202106/t20210610_311888.html",
+        "note": "Read by software for cn-data-security-classification: Art. 3, 21, 27, 30 and 31, on the 2021 promulgation page. Read in Chinese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "China — Decision amending the Cybersecurity Law, in force 1 January 2026",
+        "url": "http://www.npc.gov.cn/npc/c2/c30834/202510/t20251028_449048.html",
+        "note": "Read by software for cn-data-security-classification. The consolidated law was read only in a copy that disclaims its own accuracy. Read in Chinese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "China — Network Data Security Management Regulation",
+        "url": "https://www.gov.cn/zhengce/content/202409/content_6977766.htm",
+        "note": "Read by software for cn-pipl-cross-border, cn-data-security-classification: Art. 29, 33, 35 and 37. Read in Chinese; the English words in this pack are ours.",
+        "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Several instruments in this pack were recently enacted or are still being implemented through subordinate rules, and their operative detail is therefore unstable. lastReviewed is null: no citation here has been confirmed against an official text, and no threshold, deadline or penalty figure is asserted. Controls flagged unverifiedCitation carry a citation not checked at article level. Confirm every control against the current official text in the relevant language and have qualified local counsel confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Several instruments in this pack were recently enacted or are still being implemented through subordinate rules, and their operative detail is therefore unstable. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the articles listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites at least one text that was not opened, and a step names it. The Brazilian, Japanese and Chinese texts were read in their own language and the English words are ours. A duty that a control dates later is not due before that date, and its absence is not a gap until then; this does not change the control's other duties. None of this is legal advice. Confirm every control against the current official text in the relevant language and have qualified local counsel confirm anything consequential."
   },
   "controls": [
     {
@@ -55,8 +223,8 @@
     {
       "controlId": "uk-gdpr-reform",
       "theme": "privacy",
-      "instrument": "United Kingdom — data protection reform legislation amending the UK GDPR and DPA 2018",
-      "requirement": "The UK has legislated changes to its data protection framework affecting, among other things, records of processing, the handling of data subject requests, automated decision-making and research provisions. Confirm which amendments are in force and from what date before relying on any relaxation.",
+      "instrument": "United Kingdom — Data (Use and Access) Act 2025 (c. 18), amending the UK GDPR and the DPA 2018",
+      "requirement": "The Data (Use and Access) Act 2025 changed, among other things, searches and time limits for data subject requests, automated decision-making, research, purpose limitation and international transfers. Most data protection changes have been in force since 5 February 2026. Since 19 June 2026 a controller must also make it possible to complain to it, acknowledge a complaint within 30 days, and respond and tell the outcome without undue delay (DPA 2018 s. 164A). The duty to keep records of processing (Art. 30) did not change.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -65,17 +233,17 @@
       },
       "evidenceHints": [
         "doc: which version of the UK regime the compliance documentation was written against, and when",
-        "ask: has anyone reviewed the documentation since the reform legislation",
-        "doc: ICO guidance current at the date of the assessment"
+        "code: decisions based only on automated processing, against UK GDPR Art. 22A to 22D",
+        "doc: whether notices name the Information Commission, which replaced the Commissioner on 30 September 2026",
+        "ask: has anyone reviewed the documentation since 30 September 2026"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "uk-pecr-cookies",
       "theme": "privacy",
-      "instrument": "United Kingdom — Privacy and Electronic Communications Regulations (PECR)",
-      "requirement": "Storing or accessing information on a user's device requires consent unless strictly necessary for a service the user requested, and electronic marketing by email, SMS or telephone is separately regulated with its own consent and soft opt-in rules.",
+      "instrument": "United Kingdom — Privacy and Electronic Communications Regulations 2003 (PECR), regulations 6 and 22 and Schedule A1",
+      "requirement": "Storing or accessing information on a user's device requires consent unless a Schedule A1 exception applies, such as strict necessity, transmission, service-improvement statistics or display preferences, some of them with information and a right to object. Marketing by electronic mail to individual subscribers needs consent or the soft opt-in; telephone marketing has its own rules.",
       "appliesWhen": {
         "allOf": [
           "markets.uk"
@@ -88,17 +256,18 @@
       },
       "evidenceHints": [
         "cmd: clean-profile load of the site, listing everything written before any interaction",
+        "code: for statistics and display preferences, the clear information given and the free, simple way to object",
+        "code: whether statistics are shared with anyone, other than to help improve the service",
         "code: the marketing consent record, including the source and date of each consent",
         "code: whether the soft opt-in conditions are actually met for existing customers"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "uk-international-transfers",
       "theme": "privacy",
-      "instrument": "United Kingdom — restricted transfers, the International Data Transfer Agreement and the UK Addendum",
-      "requirement": "Transfers of personal data out of the UK require UK adequacy regulations, an appropriate safeguard such as the IDTA or the UK Addendum to the EU SCCs together with a transfer risk assessment, or an exception. EU SCCs alone do not cover a UK transfer.",
+      "instrument": "United Kingdom — restricted transfers (UK GDPR Art. 44A, 45A and 46), the International Data Transfer Agreement and the UK Addendum",
+      "requirement": "A transfer of personal data out of the UK needs regulations approving it, an appropriate safeguard such as UK standard clauses, or a derogation for a specific situation. When relying on a safeguard, the exporter considers, reasonably and proportionately, that protection is not materially lower than in the UK; EU clauses alone do not cover a UK transfer.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -113,7 +282,8 @@
       "evidenceHints": [
         "doc: whether vendor contracts include the UK Addendum, not only the EU SCCs",
         "config: the actual regions of production data stores and log sinks",
-        "doc: the transfer risk assessment per destination country"
+        "doc: the assessment, per destination, that protection is not materially lower (Art. 46)",
+        "ask: are the agreement and addendum in use the current ones; the ICO's documents and guidance were not opened for this pack"
       ],
       "severity": "high",
       "unverifiedCitation": true
@@ -160,8 +330,8 @@
     {
       "controlId": "br-lgpd-rights-and-dpo",
       "theme": "privacy",
-      "instrument": "Brazil — LGPD data subject rights and the encarregado (data protection officer)",
-      "requirement": "Data subjects have rights including confirmation, access, correction, anonymisation or deletion of unnecessary data, portability, information about sharing, and review of decisions taken solely on automated processing. An encarregado is appointed and their identity and contact details are publicly disclosed.",
+      "instrument": "Brazil — LGPD Art. 18, 20 and 41 (data subject rights and the encarregado, or data protection officer) and Resolution CD/ANPD 2/2022",
+      "requirement": "Data subjects have rights including confirmation, access, correction, anonymisation or deletion of unnecessary, excessive or unlawfully processed data, portability, information about sharing, and review of decisions based only on automated processing that affect their interests. The controller appoints an encarregado and publishes the encarregado's identity and contact details; qualifying small agents may offer a contact channel instead.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -169,18 +339,18 @@
         ]
       },
       "evidenceHints": [
-        "doc: the encarregado's contact details published on the site",
+        "doc: the encarregado's identity and contact details published, preferably on the site",
+        "ask: does the organisation rely on the small-agent rule, which excludes high-risk processing and larger entities",
         "code: the request intake channel and the implemented rights",
-        "code: the review path for solely automated decisions"
+        "code: the review path for solely automated decisions; the law does not say that a person must do the review"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "br-lgpd-security-and-incidents",
       "theme": "resilience",
-      "instrument": "Brazil — LGPD security measures, incident communication and ANPD supervision",
-      "requirement": "Technical and administrative security measures proportionate to the risk are adopted, and security incidents that may create relevant risk or damage are communicated to the ANPD and to affected data subjects within the period the authority sets.",
+      "instrument": "Brazil — LGPD Art. 46 and 48 (security measures and incident communication) and Resolution CD/ANPD 15/2024",
+      "requirement": "Technical and administrative security measures proportionate to the risk are adopted, and security incidents that may create relevant risk or damage are communicated by the controller to the ANPD and to affected data subjects within the period the authority sets.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -189,8 +359,10 @@
       },
       "evidenceHints": [
         "doc: an incident procedure that names the ANPD and its notification route",
+        "doc: the period used; the ANPD's page gives three business days, with further information within twenty business days",
         "doc: the risk threshold used to decide whether an incident is communicable",
-        "doc: a record of processing operations, which the ANPD may require"
+        "doc: a record of processing operations, which the ANPD may require",
+        "ask: has the text of Resolution 15/2024 been checked; it was not opened for this pack"
       ],
       "severity": "high",
       "unverifiedCitation": true
@@ -198,7 +370,7 @@
     {
       "controlId": "br-lgpd-transfers",
       "theme": "privacy",
-      "instrument": "Brazil — LGPD international transfer of personal data",
+      "instrument": "Brazil — LGPD Art. 33 (international transfer of personal data) and Resolution CD/ANPD 19/2024",
       "requirement": "International transfers are permitted only on the grounds the LGPD lists, including adequacy recognised by the ANPD, standard contractual clauses approved by the ANPD, specific contractual clauses, global corporate rules, or specific consent for the transfer.",
       "appliesWhen": {
         "allOf": [
@@ -207,18 +379,18 @@
         ]
       },
       "evidenceHints": [
-        "config: whether Brazilian personal data leaves Brazil, and to which countries",
-        "doc: the transfer instrument relied on, checked against the ANPD-approved forms",
+        "config: whether Brazilian personal data leaves Brazil, and to which countries; the EU and the EEA are recognised as adequate since 26 January 2026",
+        "doc: the transfer instrument relied on; the ANPD's clauses are used in full and unaltered",
+        "code: where consent is the ground, that it is specific and highlighted, with prior information",
         "ask: are the EU SCCs being used on the assumption they suffice for Brazil"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "in-dpdp-notice-consent",
       "theme": "privacy",
-      "instrument": "India — Digital Personal Data Protection Act, 2023 and its implementing rules",
-      "requirement": "Personal data is processed for a lawful purpose on the basis of consent given after an itemised notice, or on a legitimate use the Act recognises. The notice must describe the personal data, the purpose, the manner of exercising rights and of complaining to the Board, and must be available in the languages the Act specifies.",
+      "instrument": "India — Digital Personal Data Protection Act, 2023, sections 4, 5 and 7, and Rules, 2025, rule 3",
+      "requirement": "Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; until then nothing missing is a gap. From that date personal data is processed for a lawful purpose on consent or on a legitimate use the Act lists. A request for consent comes with a notice of the data, the purpose, how to exercise rights and how to complain to the Board, with the option to read it in English or a language of the Eighth Schedule.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -226,18 +398,17 @@
         ]
       },
       "evidenceHints": [
-        "code: the consent capture flow and whether the notice is itemised per purpose",
+        "code: the consent capture flow and whether the notice itemises the data and the purpose (rule 3)",
         "doc: language availability of the notice",
         "code: the withdrawal mechanism, which must be as easy as giving consent"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "in-dpdp-fiduciary-duties",
       "theme": "privacy",
-      "instrument": "India — DPDP Act obligations of a Data Fiduciary, including Significant Data Fiduciary duties",
-      "requirement": "Data Fiduciaries must ensure accuracy and completeness where the data is used to make a decision or is disclosed, implement reasonable security safeguards, erase data when the purpose is served or consent is withdrawn, and provide a grievance redressal mechanism. Entities designated as Significant Data Fiduciaries face additional duties including a data protection officer in India, independent audit and data protection impact assessment.",
+      "instrument": "India — Digital Personal Data Protection Act, 2023, sections 8, 10 and 17 (duties of a Data Fiduciary), as amended by Order S.O. 5458(E) of 5 October 2026, and Rules, 2025, rule 8",
+      "requirement": "Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; until then nothing missing is a gap. From that date Data Fiduciaries keep data accurate where it is likely to be used for a decision or disclosed, apply reasonable security safeguards, erase data when the purpose ends or consent is withdrawn unless a law requires retention, and offer grievance redressal. Entities notified as Significant Data Fiduciaries also appoint a data protection officer based in India and an independent data auditor, and carry out periodic data protection impact assessments and data audits.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -245,18 +416,17 @@
         ]
       },
       "evidenceHints": [
-        "code: an erasure routine tied to withdrawal of consent and to purpose completion",
+        "code: an erasure routine tied to withdrawal of consent and to purpose completion, keeping the data and logs that rule 8(3) holds for at least one year",
         "doc: the grievance redressal contact and its response time",
-        "ask: has the organisation assessed whether it may be designated a Significant Data Fiduciary"
+        "ask: has the government notified the organisation as a Significant Data Fiduciary, and does an exemption of section 17 apply"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "in-dpdp-children",
       "theme": "privacy",
-      "instrument": "India — DPDP Act processing of personal data of children",
-      "requirement": "Processing children's personal data requires verifiable consent of a parent or lawful guardian, and tracking, behavioural monitoring and targeted advertising directed at children are restricted.",
+      "instrument": "India — Digital Personal Data Protection Act, 2023, section 9 (personal data of children), as amended by Order S.O. 5458(E) of 5 October 2026, and Rules, 2025, rule 12 and Fourth Schedule",
+      "requirement": "Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; until then nothing missing is a gap. From that date processing a child's personal data requires verifiable consent of a parent or lawful guardian. Tracking, behavioural monitoring and advertising targeted at children are prohibited, except for the classes and purposes the rules exempt.",
       "appliesWhen": {
         "allOf": [
           "markets.india"
@@ -267,18 +437,18 @@
         ]
       },
       "evidenceHints": [
-        "code: age determination and the verifiable parental consent mechanism",
+        "code: age determination and the verifiable parental consent mechanism, also for a person with disability who has a lawful guardian",
         "code: whether behavioural tracking is disabled for accounts identified as children",
-        "doc: the exemptions the organisation relies on, if any"
+        "doc: whether any processing is likely to harm a child's well-being, which section 9(2) bars",
+        "doc: the exemptions the organisation relies on, if any (Fourth Schedule)"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "in-dpdp-breach",
       "theme": "resilience",
-      "instrument": "India — DPDP Act personal data breach intimation",
-      "requirement": "In the event of a personal data breach, the Data Fiduciary must give intimation to the Data Protection Board and to each affected Data Principal, in the form and manner the rules prescribe.",
+      "instrument": "India — Digital Personal Data Protection Act, 2023, section 8(6) (personal data breach), and Rules, 2025, rule 7",
+      "requirement": "Not applicable yet: from 13 May 2027, the government's own reading of the eighteen-month term in the commencement notification; until then nothing missing is a gap. From that date a Data Fiduciary informs each affected person and the Data Protection Board of any personal data breach without delay, and gives the Board detailed information within 72 hours unless it allows longer.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -288,16 +458,15 @@
       "evidenceHints": [
         "doc: an incident procedure covering intimation to the Board and to individuals",
         "code: whether the system can enumerate affected Data Principals",
-        "ask: is there a materiality threshold, or must every breach be intimated"
+        "doc: that no materiality threshold is applied, since the Act sets none"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "jp-appi-purpose-and-consent",
       "theme": "privacy",
-      "instrument": "Japan — Act on the Protection of Personal Information (APPI)",
-      "requirement": "The purpose of use is specified and notified or publicly announced, use beyond that purpose requires consent, and personal data must be kept accurate and deleted without delay when no longer needed. Special care-required personal information requires prior consent to acquire.",
+      "instrument": "Japan — Act on the Protection of Personal Information (APPI), Art. 17, 18, 20(2), 21 and 22",
+      "requirement": "The purpose of use is specified and notified or made public, and use beyond it requires consent, with listed exceptions. The handler endeavours to keep personal data accurate and to delete it without delay when no longer needed; acquiring special care-required personal information requires prior consent, with listed exceptions.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -307,16 +476,16 @@
       "evidenceHints": [
         "doc: a Japanese-language statement of the purpose of use",
         "code: any secondary use of data for analytics or model training beyond the announced purpose",
-        "code: special care-required categories and the consent obtained to acquire them"
+        "code: special care-required categories and the consent obtained to acquire them",
+        "ask: is Act 56 of 2026 in force; it adds exceptions to Art. 18 and 20 on a date set by cabinet order, at the latest 16 July 2028"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "jp-appi-third-party-and-transfers",
       "theme": "privacy",
-      "instrument": "Japan — APPI provision to third parties and cross-border transfer",
-      "requirement": "Provision of personal data to a third party generally requires the individual's prior consent, with record-keeping duties on both provider and recipient. Transfer to a recipient in a foreign country requires consent based on information about that country's regime, or an equivalent-standard arrangement with ongoing verification.",
+      "instrument": "Japan — APPI Art. 27 to 30 (provision to third parties and cross-border transfer) and Commission rules Art. 15",
+      "requirement": "Providing personal data to a third party generally requires prior consent, with listed exceptions, and both sides keep records. Transfer to a recipient abroad requires consent informed by that country's regime, unless a listed exception applies, the country is designated as equivalent, or the recipient maintains an equivalent system that the provider keeps verifying.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -325,7 +494,9 @@
       },
       "evidenceHints": [
         "config: which vendors outside Japan receive Japanese personal data",
+        "ask: is the destination on the Commission's list of equivalent countries, which was not opened for this pack",
         "doc: the information about the destination country given to individuals before consent",
+        "doc: whether the case is entrustment, succession or joint use, which Art. 27(5) does not treat as provision to a third party; for a recipient abroad this helps only if the country is designated or the recipient has the equivalent system (Art. 28(1))",
         "doc: the records of provision and receipt required by the Act"
       ],
       "severity": "high",
@@ -334,8 +505,8 @@
     {
       "controlId": "jp-appi-incident-report",
       "theme": "resilience",
-      "instrument": "Japan — APPI reporting of leakage and notification to individuals",
-      "requirement": "Leakage, loss or damage of personal data in the situations the Act designates must be reported to the Personal Information Protection Commission and notified to affected individuals, in the manner and within the periods prescribed.",
+      "instrument": "Japan — APPI Art. 26 (leakage: report and notice to individuals) and Commission rules Art. 7, 8 and 10",
+      "requirement": "Leakage, loss or damage of personal data in the situations the Commission's rules designate must be reported to the Personal Information Protection Commission and notified to affected individuals, in the manner and within the periods prescribed.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -344,11 +515,11 @@
       },
       "evidenceHints": [
         "doc: an incident procedure naming the PPC and the report route",
-        "doc: which incident categories trigger the duty",
+        "doc: which incident categories trigger the duty — special care-required data, risk of financial damage, improper purpose, or more than 1,000 people",
+        "doc: the periods used, a prompt first report and a full one within 30 days (60 for improper purpose)",
         "ask: who in the organisation can file in Japanese"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "au-privacy-app-handling",
@@ -371,8 +542,8 @@
     {
       "controlId": "au-privacy-cross-border",
       "theme": "privacy",
-      "instrument": "Australia — Australian Privacy Principles, cross-border disclosure of personal information",
-      "requirement": "Before disclosing personal information to an overseas recipient, the entity must take reasonable steps to ensure the recipient does not breach the APPs, and generally remains accountable for the recipient's handling of that information.",
+      "instrument": "Australia — Privacy Act 1988, APP 8.1 to 8.3 and section 16C (cross-border disclosure of personal information)",
+      "requirement": "Before disclosing personal information to an overseas recipient, an APP entity takes reasonable steps to ensure the recipient does not breach the APPs, and is accountable for the recipient's breaches. Exceptions include a substantially similar and enforceable law, a prescribed country, consent given after an express warning, and a legal requirement.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -385,18 +556,18 @@
         ]
       },
       "evidenceHints": [
+        "ask: is the organisation an APP entity; many businesses with turnover of AUD 3 million or less are not (sections 6C and 6D)",
         "config: overseas hosting, support access and subprocessors",
-        "doc: contractual commitments binding overseas recipients to APP-equivalent handling",
+        "doc: contractual commitments binding overseas recipients to APP-equivalent handling, or the exception relied on",
         "doc: disclosure of the countries of overseas recipients in the privacy policy"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "au-notifiable-breaches",
       "theme": "resilience",
-      "instrument": "Australia — Notifiable Data Breaches scheme under the Privacy Act 1988",
-      "requirement": "Where there are reasonable grounds to believe an eligible data breach has occurred, the entity must prepare a statement and notify the Information Commissioner and affected individuals as soon as practicable; suspected breaches must be assessed expeditiously within the prescribed period.",
+      "instrument": "Australia — Notifiable Data Breaches scheme, Privacy Act 1988 sections 26WE to 26WL",
+      "requirement": "Where there are reasonable grounds to believe an eligible data breach has occurred, the entity must prepare a statement and notify the Information Commissioner and affected individuals as soon as practicable, unless remedial action in time has made serious harm unlikely; suspected breaches must be assessed expeditiously, with all reasonable steps to finish within 30 days.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -405,17 +576,17 @@
       },
       "evidenceHints": [
         "doc: an incident procedure naming the OAIC and the assessment period",
-        "doc: the serious-harm assessment methodology",
+        "doc: the serious-harm assessment methodology, from the view of a reasonable person",
+        "doc: how the statement is published where notice to each individual is not practicable",
         "code: whether remedial action capable of preventing serious harm is technically possible"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "au-privacy-reform-automated-decisions",
       "theme": "ai",
-      "instrument": "Australia — Privacy Act amendments concerning transparency of automated decisions",
-      "requirement": "Amending legislation introduces a requirement to disclose in the privacy policy the kinds of personal information used in computer programs that make, or substantially and directly relate to making, decisions significantly affecting individuals. Confirm the commencement date and the exact trigger.",
+      "instrument": "Australia — Privacy Act 1988, APP 1.7 to 1.9 (transparency of automated decisions), added by Act 128 of 2024",
+      "requirement": "Since 10 December 2026, an APP entity's privacy policy states the kinds of personal information used and the kinds of decisions made where a computer program using personal information makes, or does something substantially and directly related to making, a decision that could reasonably be expected to significantly affect an individual's rights or interests.",
       "appliesWhen": {
         "allOf": [
           "markets.australia"
@@ -427,18 +598,17 @@
         ]
       },
       "evidenceHints": [
-        "doc: whether the privacy policy describes automated decision-making at all",
+        "doc: whether the privacy policy describes automated decisions, those made by the program and those it assists",
         "code: which fields feed the decision program",
-        "ask: is the decision significant in its effect on the individual"
+        "ask: could the decision reasonably be expected to significantly affect the individual; decisions made since 10 December 2026 count even under older arrangements"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "au-disability-discrimination-web",
       "theme": "accessibility",
-      "instrument": "Australia — Disability Discrimination Act 1992 as applied to online services",
-      "requirement": "Providing goods, services or facilities online in a way that is not accessible to people with disability may amount to unlawful discrimination; conformance with a recognised WCAG level is the standard reference point used to demonstrate reasonable accessibility.",
+      "instrument": "Australia — Disability Discrimination Act 1992, sections 5, 6, 24 and 29A, as applied to online services",
+      "requirement": "Providing goods, services or facilities online in a way that is not accessible to people with disability may amount to unlawful discrimination, unless avoiding it would impose unjustifiable hardship. The Act itself names no technical standard; the regulator's guidance is to be checked for the recommended WCAG level.",
       "appliesWhen": {
         "allOf": [
           "markets.australia"
@@ -450,6 +620,8 @@
       },
       "evidenceHints": [
         "cmd: audit result stating the conformance level achieved and its date",
+        "ask: which WCAG level the Human Rights Commission recommends; its guidelines were not opened for this pack",
+        "doc: the assessment of unjustifiable hardship, if one is claimed; the burden is on whoever claims it",
         "doc: an accessibility action plan, if one has been lodged",
         "doc: any government procurement accessibility requirement that also applies"
       ],
@@ -459,8 +631,8 @@
     {
       "controlId": "cn-pipl-consent-and-basis",
       "theme": "privacy",
-      "instrument": "China — Personal Information Protection Law (PIPL)",
-      "requirement": "Processing personal information requires one of the bases the PIPL recognises, with consent as the primary route. Separate consent is required for specified situations including provision to other handlers, public disclosure, processing of sensitive personal information and cross-border provision.",
+      "instrument": "China — Personal Information Protection Law (PIPL), Art. 13, 23, 25, 26, 29 and 39",
+      "requirement": "Processing personal information requires one of the bases listed in article 13, of which consent is one; where another basis applies, consent is not required under that article. The law provides for separate consent for provision to other handlers, public disclosure, sensitive personal information and cross-border provision.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -468,9 +640,12 @@
         ]
       },
       "evidenceHints": [
+        "doc: the basis of article 13 relied on for each purpose",
         "code: whether consent is bundled or separately captured for each situation requiring separate consent",
         "doc: the Chinese-language notice and what it discloses",
-        "code: sensitive personal information as the PIPL defines it, which is broader than intuition suggests"
+        "code: sensitive personal information as the PIPL defines it, which is broader than intuition suggests",
+        "ask: does counsel hold that separate consent is needed when the basis is not consent; this was not resolved here",
+        "ask: has the law been amended since 2021; a consolidated text was not opened"
       ],
       "severity": "critical",
       "unverifiedCitation": true
@@ -478,8 +653,8 @@
     {
       "controlId": "cn-pipl-cross-border",
       "theme": "privacy",
-      "instrument": "China — PIPL cross-border provision of personal information",
-      "requirement": "Providing personal information outside China requires one of the prescribed mechanisms — a security assessment by the cyberspace authority, certification, or the standard contract filed with the authority — together with a personal information protection impact assessment and separate consent.",
+      "instrument": "China — PIPL Art. 38 to 40 and 55 (cross-border provision) and the Provisions of 22 March 2024, Art. 3 to 8",
+      "requirement": "Unless an exemption applies (for example necessity for a contract with the person, cross-border HR management, an emergency, or low volumes of non-sensitive data), providing personal information outside China goes through a security assessment, certification or a filed standard contract, depending on volume, sensitivity and type of operator. The PIPL separately sets an impact assessment and separate consent for cross-border provision.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -488,8 +663,11 @@
       },
       "evidenceHints": [
         "config: whether any Chinese personal information leaves China, including via logs, analytics and support tooling",
-        "doc: the mechanism relied on and evidence of the filing or assessment",
-        "doc: the personal information protection impact assessment"
+        "cmd: how many people's data has left since 1 January, sensitive data apart — under 100,000 without sensitive data is exempt for non-critical operators; from 1,000,000, or 10,000 with sensitive data, a security assessment is needed",
+        "ask: does the data include important data, which the exemptions do not cover, or is the operator critical information infrastructure",
+        "doc: the mechanism relied on; a standard contract is filed within 10 working days of taking effect",
+        "doc: the personal information protection impact assessment",
+        "ask: has the law been amended since 2021, or the exemptions since 2024; a consolidated text was not opened"
       ],
       "severity": "critical",
       "unverifiedCitation": true
@@ -497,8 +675,8 @@
     {
       "controlId": "cn-pipl-impact-assessment",
       "theme": "privacy",
-      "instrument": "China — PIPL personal information protection impact assessment",
-      "requirement": "An impact assessment must be carried out and its record retained for the situations the PIPL lists, including processing sensitive personal information, automated decision-making, entrusting processing to others, provision to other handlers and cross-border provision.",
+      "instrument": "China — PIPL Art. 55 and 56 (personal information protection impact assessment)",
+      "requirement": "An impact assessment must be carried out beforehand and its record kept for at least three years for the situations the PIPL lists, including processing sensitive personal information, automated decision-making, entrusting processing to others, provision to other handlers, public disclosure and cross-border provision.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -506,9 +684,10 @@
         ]
       },
       "evidenceHints": [
-        "doc: the assessments carried out and their retention",
+        "doc: the assessments carried out, their dates against the start of processing, and their retention",
         "code: automated decision-making features and the transparency and opt-out provided",
-        "ask: which of the listed situations apply to this product"
+        "ask: which of the listed situations apply to this product, including any activity with a major impact on individuals",
+        "ask: has the law been amended since 2021; a consolidated text was not opened"
       ],
       "severity": "high",
       "unverifiedCitation": true
@@ -516,17 +695,18 @@
     {
       "controlId": "cn-data-security-classification",
       "theme": "security",
-      "instrument": "China — Data Security Law and Cybersecurity Law",
-      "requirement": "Data is classified and graded, with heightened obligations for important data including risk assessments and, in defined cases, localisation. Network operators face multi-level protection scheme obligations. These regimes apply alongside the PIPL and are not limited to personal information.",
+      "instrument": "China — Data Security Law Art. 21, 27, 30 and 31, Network Data Security Management Regulation, and Cybersecurity Law as amended from 1 January 2026",
+      "requirement": "Data is graded under a state system, and handlers identify and declare important data, which carries heightened obligations including periodic risk assessments and, for critical information infrastructure operators, storage in China. Network operators face multi-level protection scheme obligations. These regimes apply alongside the PIPL and are not limited to personal information.",
       "appliesWhen": {
         "allOf": [
           "markets.china"
         ]
       },
       "evidenceHints": [
-        "doc: whether any data handled has been assessed as important data",
+        "doc: whether any data handled has been assessed as important data, and declared; its handlers assess risk yearly and report",
         "config: localisation of storage for data subject to localisation requirements",
-        "ask: does the organisation operate a network in China, which triggers the network operator duties"
+        "ask: does the organisation operate a network in China, which triggers the network operator duties",
+        "ask: have the articles of the Cybersecurity Law been checked; an official consolidated text was not opened, only the amendment and a copy that disclaims its accuracy"
       ],
       "severity": "high",
       "unverifiedCitation": true
