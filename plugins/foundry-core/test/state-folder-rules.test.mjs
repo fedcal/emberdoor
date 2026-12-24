@@ -63,6 +63,39 @@ test('a file write that would create a second state folder is refused and names 
   }
 });
 
+test('the folder and its settings cannot be moved away, hidden or replaced from a shell, under any name', () => {
+  for (const dir of STATE_DIRS) {
+    const root = project(dir);
+    fs.writeFileSync(path.join(root, dir, 'config.json'), '{}');
+    for (const command of [
+      `git mv ${dir} kept`, `git mv ${dir}/config.json a.json`, `chmod 000 ${dir}/config.json`, `chmod -R a-r ${dir}`,
+      `tar cf a.tar --remove-files ${dir}`, `trash ${dir}`, `git stash push -- ${dir}`, `gmv ${dir} kept`, `grm -r ${dir}`,
+      `rename s/a/b/ ${dir}`, `jq . a | sponge ${dir}/config.json`, `vim -c wq ${dir}/config.json`,
+      `git update-index --assume-unchanged ${dir}/config.json`,
+    ]) assert.equal(shell(root, command)?.permissionDecision, 'deny', command);
+  }
+});
+
+test('with two folders, the stricter one cannot be moved away either', () => {
+  for (const [strict, loose] of PAIRS) {
+    const root = project(strict, loose);
+    fs.writeFileSync(path.join(root, strict, 'config.json'), '{"enforcement":"gate"}');
+    fs.writeFileSync(path.join(root, loose, 'config.json'), '{"enforcement":"off"}');
+    for (const command of [`git mv ${strict} kept`, `chmod 000 ${strict}`]) assert.equal(shell(root, command)?.permissionDecision, 'deny', command);
+  }
+});
+
+test('a settings file is known under every spelling a volume opens it by, in the folder under any name', () => {
+  const spelled = ['override\u017f.json', 'approval\u017f.json', 'config.j\u017fon', 'con\ufb01g.json'];
+  for (const dir of STATE_DIRS) {
+    const root = project(dir);
+    for (const name of spelled) {
+      assert.equal(write(root, path.join(root, dir, name))?.permissionDecision, 'ask', `${dir}/${name}`);
+      assert.equal(shell(root, `cp a.json ${dir}/${name}`)?.permissionDecision, 'deny', `${dir}/${name}`);
+    }
+  }
+});
+
 test('a shell command that would create a second state folder is refused too', () => {
   for (const [own, other] of PAIRS) {
     const root = project(own);
