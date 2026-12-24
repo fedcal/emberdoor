@@ -151,6 +151,49 @@ describe('the sources file', () => {
       for (const tag of ['figcaption', 'footer', 'cite']) assert.equal(run({ 'index.html': page(`<blockquote><p>${real}</p><${tag}>${name}</${tag}></blockquote>`), 'claims.json': row }).code, 0, `${tag} ${name}`);
     }
   });
+  describe('beside a review with a source, in the place of the name', () => {
+    const real = 'They fixed our boiler in one morning.';
+    const row = sources([real, 'e-mail of Anna, 2026-11-02']);
+    const beside = (text, tag = 'figcaption') => run({ 'index.html': page(`<figure class="testimonial"><blockquote><p>${real}</p></blockquote><${tag}>${text}</${tag}></figure>`), 'claims.json': row });
+    const found = (text) => { const r = beside(text); assert.equal(r.code, 1, `${text}\n${r.all}`); };
+    test('a name with a role is not a review', () => {
+      for (const text of [
+        '<div>Judith Black</div><div>Head of sales at Acme Group</div>', '<strong>Judith Black</strong> <span>Head of sales at Acme Group</span>', 'Judith Black<br>Head of sales at Acme Group',
+        'Jane Doe, Head of Sales, Acme Inc.', 'Vice President of Marketing at Acme', 'VP of Engineering, Acme Corp.', 'Luca Bianchi, founder of Acme S.r.l.', 'Luca Bianchi, titolare di Acme S.r.l.',
+        'Anna Rossi, nurse at the hospital of Bari.', 'Ludwig van der Berg, head of sales at Acme', 'Anna Rossi and Marco Verdi, owners of Bar Roma', 'Anna Rossi | nurse at the hospital of Bari',
+        'Customer since 2019, on Google Reviews', 'Anna Rossi via Google Reviews, 3 May 2026', 'A customer from Bari, since 2019',
+        'La famiglia Rossi, clienti da vent’anni', 'Cliente dal 2019, zona Murat di Bari', '<div>Anna Rossi</div><div>Responsabile acquisti del Bar Roma di Bari</div>', 'Anna Rossi, infermiera all’ospedale di Bari.',
+      ]) {
+        const r = beside(text);
+        assert.equal(r.code, 0, `${text}\n${r.all}`);
+      }
+      assert.equal(run({ 'index.html': page(`<blockquote>${real} — Anna Rossi, owner of Bar Roma.</blockquote>`), 'claims.json': row }).code, 0);
+    });
+    test('a short sentence is a review', () => {
+      for (const text of ['Best bread ever!', 'So kind.', 'Pane davvero buono!']) found(text);
+    });
+    test('a hyphen inside the first word does not make a name of it', () => {
+      found('Must-try bread for the whole family every day');
+      assert.equal(beside('Anna Rossi - nurse at the hospital of Bari').code, 0);
+      assert.equal(beside('Jean-Luc Moreau, baker in the old town').code, 0);
+    });
+    test('a review that talks of a role, a company or a customer is still a review', () => {
+      for (const text of [
+        'The owner is the kindest person in Bari.', 'Head of sales at Acme is a joy to work with', 'Marco the owner bakes real bread', 'Great nurse at the hospital of Bari', 'Best doctor in Bari since 2019',
+        'I love the owner of Bar Roma', 'Fantastic, we only buy from Acme Inc.', 'Our customers trust Acme S.r.l.', 'Anna Rossi | best bakery in the whole country', 'Anna Rossi and Marco Verdi make the best bread',
+        'Best Customer Service In The Whole Country', 'The Owner And The Chef Are Great', 'Manager Makes Everyone Feel Welcome', 'Happy customers since 2019, owner of my heart.', 'The chef for the family',
+        'La titolare è gentile con tutti.', 'Miglior fornaio di Bari dal 2019', 'Clienti molto felici da vent’anni', 'Il medico della mia famiglia.', 'Skilled nurse at the hospital of Bari', 'Skilled Nurse at the hospital of Bari.', 'Unbelievably Talented Chef in Bari since 2019', 'Fantastic, owner of Bar Roma.', 'Doctor Cures Patients in Bari since 2019', 'Head of sales at Acme Group? Superb!',
+        '<div>Judith Black</div><div>Acme bakes bread for the whole city</div>',
+      ]) found(text);
+    });
+  });
+  test('a box that is itself a place for a name keeps its words', () => {
+    for (const tag of ['cite', 'footer', 'figcaption']) {
+      const r = one(`<${tag} class="testimonial"><b>Best bread</b><p>in the</p><p>whole valley</p></${tag}>`);
+      assert.equal(r.code, 1, `${tag}\n${r.all}`);
+      assert.match(r.all, /Best bread in the whole valley/);
+    }
+  });
   test('a box called "reviews" is a review box', () => assert.equal(one('<div class="reviews"><p>The best bread in the whole valley</p></div>').code, 1));
   test('the source covers the whole quotation, not a part of it', () => {
     const said = 'They fixed our boiler in one morning.';

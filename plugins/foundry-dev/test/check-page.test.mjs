@@ -544,6 +544,21 @@ describe('the command, end to end', { skip }, () => {
       server.closeAllConnections?.();
     }
   });
+  test('--still-loading lists a request that starts while the page is scrolled, beside the one open from the start', async () => {
+    const body = doc('<div style="height:2600px"></div><p>Loading</p><script>fetch("/stream"); let asked = false; addEventListener("scroll", () => { if (asked) return; asked = true; fetch("/prices"); });</script>');
+    const server = http.createServer((q, res) => { if (q.url === '/') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(body); } });
+    await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+    try {
+      const seen = async (stillLoading) => { const m = await measure(browser.client, { url: `http://127.0.0.1:${server.address().port}/` }, PHONE, { allow: [], out: tmp, quietMs: 900, stillLoading }); return judgeWidth(m.facts, m.events); };
+      const excused = await seen('an event stream');
+      assert.deepEqual(excused.unmeasured, []);
+      assert.match(JSON.stringify(excused), /an event stream.*\/stream.*\/prices/);
+      assert.match((await seen()).unmeasured.join(), /still open.*\/stream.*\/prices/);
+    } finally {
+      server.close();
+      server.closeAllConnections?.();
+    }
+  });
   test('exit 1 and one picture per width', async () => {
     const page = write('cli/index.html', doc('<img src="gone.png" alt="x">'));
     const out = path.join(tmp, 'cli-out');

@@ -4,6 +4,7 @@
 // so a price, a date, an opening hour, a telephone number or a version number is not one.
 
 import { walk, textOf, blocksOf, decode } from './read-page.mjs';
+import { isSignature } from './signature.mjs';
 
 export const LANGUAGES = ['en', 'it'];
 
@@ -87,7 +88,7 @@ const SIGNATURE = /\s*(?:—|–|--)\s*\p{Lu}[\p{L}\p{N}.,&' -]{1,60}$/u;
 const MARKED = /^[“"«]([^“”"«»]{1,2000})[”"»]\s*(?!.*(?:^|\s)\p{Ll}).{0,60}$/u;
 const SIGNER = new Set(['cite', 'footer', 'figcaption']);
 // A few words that end like a sentence are a review ("Best plumbers ever!"); a name or a role is not.
-const SHORT_REVIEW = /(?:^|\s)\p{Ll}[\p{L}'’]*.*[.!?…][”"»]?$/u;
+const isSentence = (text) => /[.!?…][”"»]?$/.test(text) && /(?:^|\s)\p{Ll}/u.test(text);
 
 function elements(root) {
   const out = [];
@@ -99,9 +100,11 @@ const under = (e, outer) => { for (let p = e; p; p = p.parent) if (outer.has(p))
 /** The outermost `cite`, `footer` or `figcaption` inside a box that holds an element; null when there is none. */
 const signerOf = (e, box) => { let found = null; for (let p = e; p && p !== box; p = p.parent) if (SIGNER.has(p.tag)) found = p; return found; };
 // One to four capitalised words, then nothing, or a comma, a dash or a bracket and a role.
-const NAME = /^(?:—|–|-)?\s*\p{Lu}[\p{L}.'’-]{0,40}(?:\s+(?:(?:de|di|da|van|von|of)\s+)?\p{Lu}[\p{L}.'’-]{0,40}){0,3}\s*(?:$|[,(—–-])/u;
+const NAME = /^(?:—|–|-)?\s*\p{Lu}[\p{L}.'’-]{0,40}(?:\s+(?:(?:de|di|da|van|von|of)\s+)?\p{Lu}[\p{L}.'’-]{0,40}){0,3}(?:\s*(?:$|[,(—–])|\s+-)/u;
 /** Whether the text in the place of a name is a review: a sentence, or five words that do not start like a name. */
-const speaks = (text) => SHORT_REVIEW.test(text) || (words(text) >= 5 && !NAME.test(text));
+const speaks = (text, parts = text) => (isSentence(text) || (words(text) >= 5 && !NAME.test(text))) && !isSignature(parts);
+/** The text of a block with a comma where the markup divides it: a name in bold, or on a line of its own, stands by itself. */
+const inParts = (b) => b.element.children.map((c) => (c.text === undefined ? textOf(c) : decode(c.text))).join(' , ');
 
 /**
  * Each paragraph of a quotation box is judged by itself, so that the source of one review never stands for the one
@@ -111,7 +114,7 @@ const speaks = (text) => SHORT_REVIEW.test(text) || (words(text) >= 5 && !NAME.t
 function quotesIn(box) {
   const claim = (match, at, element) => ({ kind: 'quotation', what: 'a quotation', match, at, element });
   const signers = elements(box).filter((e) => e !== box && signerOf(e, box) === e).flatMap((e) => blocksOf(e));
-  const signed = signers.filter((b) => speaks(b.text)).map((b) => claim(b.text, b.at, b.element));
+  const signed = signers.filter((b) => speaks(b.text, inParts(b))).map((b) => claim(b.text, b.at, b.element));
   const whole = () => {
     const own = claim(textOf(box, SIGNER), box.at, box);
     if (words(own.match) >= 5) return [own, ...signed];
@@ -125,7 +128,7 @@ function quotesIn(box) {
     const marked = q && !more ? text.replace(q, () => `“${q}”`) : text;
     return { ...b, text: MARKED.exec(marked)?.[1].trim() ?? text };
   });
-  const said = parts.filter((b) => words(b.text) >= 5 || SHORT_REVIEW.test(b.text));
+  const said = parts.filter((b) => words(b.text) >= 5 || isSentence(b.text));
   const plain = said.filter((b) => !/^h[1-6]$/.test(b.element.tag));
   const chosen = plain.length ? plain : said;
   return chosen.length ? [...chosen.map((b) => claim(b.text, b.at, b.element)), ...signed] : whole();

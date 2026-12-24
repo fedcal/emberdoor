@@ -73,7 +73,7 @@ green**. Ask.
 | Line | Meaning | What to do |
 |---|---|---|
 | `SOURCE` | the source accepted for a claim | read it to the person: the script takes any words |
-| `FINDING  no source` | a claim and its `path:line:column`; for a quotation, also the part that a source does cover | ask the person for the source, or remove the claim and leave a marked slot |
+| `FINDING  no source` | a claim and its `path:line:column`; for a quotation, also the part that a source does cover | ask the person for the source, or remove the claim and leave a marked slot. If the words are only a name and a role, see Limits |
 | `FINDING  sources file` | a row with no claim or no source | the person completes it or it goes |
 | `FINDING  empty slot not visible` | a marked slot that is hidden or says nothing | make it show what is missing |
 | `EMPTY SLOT` | a slot waiting for the owner; not a failure | list every one in the report |
@@ -97,7 +97,10 @@ claims to prove and of empty slots.
 - A logo is found only in a box or section named or titled as customers or partners. Elsewhere it is missed.
 - A quotation is found in `blockquote`, `q`, a testimonial or review box, or in quotation marks signed with a dash.
   In a box, a heading, and fewer than five words with no full stop, are taken for a title or a name. In `cite`,
-  `footer` and `figcaption`, so are capitalised words followed by a comma and a role, with no full stop.
+  `footer` and `figcaption`, so are capitalised words followed by a comma, a dash or a bracket, with no full stop,
+  **whatever comes next**: "Fantastic, the best bakery in the country" passes there. Read those lines yourself.
+- **A quotation finding in one of those three places may be only a name and a role**: the roles it knows are a short
+  list. If so, write it as "Name, role" with no full stop. Do not ask for a source, and do not remove the name.
 - **Proof in other forms is missed**: "9 out of 10 customers", "98% would recommend us", "thousands of customers",
   a number with a space in it ("2 000"), a score with the name of a site, star emoji, a prize, reviews in a box
   whose class does not say so. Read the page for these.

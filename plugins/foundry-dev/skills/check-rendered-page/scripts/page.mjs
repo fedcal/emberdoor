@@ -149,7 +149,7 @@ export async function measure(client, spec, size, { allow, out, loadMs = 30_000,
       // Scrolling can make a page ask for more. What arrives in time is looked at in a second reading.
       const { inflight } = watched.state;
       if (inflight.size && !stillOpen.length && await until(() => inflight.size === 0, quietMs)) answer = await read();
-      const open = stillOpen.length || !inflight.size ? stillOpen : watched.waiting();
+      const open = inflight.size ? [...new Set([...stillOpen, ...watched.waiting()])] : stillOpen;
       if (answer.exceptionDetails || !answer.result?.value) throw new Error(`the page could not be measured: ${answer.exceptionDetails?.exception?.description?.slice(0, 200) ?? 'no result'}`);
       const measured = { ...answer.result.value, mobile: size.mobile };
       const shot = await picture(client, sessionId, size, measured, path.join(out, `${size.label}-${size.width}.png`));
