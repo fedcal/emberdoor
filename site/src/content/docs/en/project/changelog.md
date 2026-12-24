@@ -61,6 +61,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - `read-before-write` credits a file read in a sibling worktree, and an unread exact-span Edit is a
   warning (`gate_warned`), not a question. An Edit with `replace_all`, or with an empty `old_string`, is
   still a question.
+- `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
+  holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
+  no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
+  can report success.
 
 ### Security
 
@@ -140,13 +144,6 @@ Fixes from the independent review of M100, before release:
   `agent-architect` and `harden-prompt` no longer suggest forced tool calls, a reasoning field in the
   response or a fixed `temperature`, and say when earlier turns must not be rewritten. Shipped without
   an eval comparison: the repository has no eval for these texts.
-
-### Added
-
-- `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
-  holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
-  no test ran, one was skipped or expected to fail, or a file stopped early, where Node's own runner can report
-  success.
 
 ### Fixed
 
