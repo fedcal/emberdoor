@@ -14,7 +14,7 @@ const PROPS = {
   ScrollView: [...SHARED, 'contentContainerStyle', 'aria-busy', 'tabIndex'],
   Text: [...SHARED, 'onPress'],
   Pressable: [...SHARED, 'aria-checked', 'aria-expanded', 'disabled', 'onPress', 'onHoverIn', 'onHoverOut', 'onFocus', 'onBlur'],
-  Modal: ['children', 'visible', 'transparent', 'animationType', 'onRequestClose'],
+  Modal: ['children', 'visible', 'transparent', 'animationType', 'onRequestClose', 'onDismiss'], // `onDismiss` is called on iOS and by the web, so nothing may depend on it alone.
   ActivityIndicator: [...SHARED, 'animating', 'color', 'size', 'hidesWhenStopped'],
   TextInput: [...SHARED, 'value', 'onChangeText', 'onSubmitEditing', 'submitBehavior', 'autoComplete', 'autoCapitalize', 'autoCorrect', 'spellCheck'],
 };

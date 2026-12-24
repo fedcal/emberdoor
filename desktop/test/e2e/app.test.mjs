@@ -1,8 +1,8 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import path from 'node:path';
+import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch, PLANTED } from './launch.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mjs';
@@ -10,8 +10,6 @@ import { MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mj
 const WINDOWS = process.platform === 'win32';
 /** Every page the app has, so that a new one is looked at too. */
 const VIEWS = [...MAIN_VIEWS, ...MORE_VIEWS];
-const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 const readAll = async (directory) => (await Promise.all((await readdir(directory)).map((f) => readFile(path.join(directory, f), 'utf8')))).join('\n');
 
@@ -263,7 +261,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
   });
 
   test('no WCAG 2.2 AA problem that a program can find, in both languages and both themes', async () => {
-    await s.script(`${AXE}; true`);
+    await loadAxe(s);
     for (const language of ['en', 'it']) {
       await s.page.locator('#view-settings').click();
       await s.page.locator(`#language-${language}`).click();
@@ -277,7 +275,7 @@ describe('without Claude Code, Foundry and Node.js', () => {
           else await s.page.locator(`#view-${view}`).click();
           if (view === 'config') { await s.page.locator('#save').click(); await s.page.locator('#config-errors').waitFor(); }
           if (view === 'connect' && !(await s.page.locator('[id^=guide-]').count())) await s.page.locator('[id^=toggle-]').nth(1).click();
-          const found = await s.script(`axe.run(document, { runOnly: ${JSON.stringify(TAGS)} }).then((r) => ({ checked: r.passes.length, wrong: r.violations.map((v) => v.id + ': ' + v.nodes.map((n) => n.target).join(' ')) }))`);
+          const found = await runAxe(s);
           assert.deepEqual(found.wrong, [], `${language} ${theme} ${view}`);
           assert.ok(found.checked > 10);
           if (view === 'example') await s.page.locator('#close-example').click();
@@ -292,9 +290,16 @@ describe('without Claude Code, Foundry and Node.js', () => {
     await s.page.locator('#open-menu').waitFor();
     for (const view of VIEWS) {
       await goTo(s.page, view);
+      await s.page.locator('#close-menu').waitFor({ state: 'detached' });
+      await s.page.waitForFunction(() => document.activeElement?.id === 'title', null, { timeout: 3000 });
       const { width, room, content } = await s.script("(() => { const p = document.getElementById('page'); return { width: innerWidth, room: p.clientWidth, content: p.scrollWidth }; })()");
       assert.ok(width <= 340 && content <= room, `${view}: ${content} in ${room}`);
     }
+    await s.page.locator('#open-menu').click();
+    await s.page.locator('#close-menu').waitFor();
+    await s.page.keyboard.press('Escape');
+    await s.page.locator('#close-menu').waitFor({ state: 'detached' });
+    assert.equal(await s.script('document.activeElement.id'), 'open-menu', 'closed without a choice, it gives the focus back');
   });
 
   test('nothing covers what has the focus, at 100% and at 200%, while something is being said', async () => {

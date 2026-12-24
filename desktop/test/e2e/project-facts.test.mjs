@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadAxe, runAxe } from './axe.mjs';
 import { launch } from './launch.mjs';
 
 const FIXTURE = fileURLToPath(new URL('../delivery.fixture.json', import.meta.url));
@@ -71,6 +72,27 @@ describe('a project that has a delivery file', () => {
     await s.page.locator('#status', { hasText: 'Opened' }).waitFor();
     assert.equal((await s.opened()).at(-1), 'https://github.com/acme/room-booking/deployments');
     assert.match(await s.page.locator('#foot').innerText(), /Project file read at \d/);
+  });
+
+  test('no WCAG 2.2 AA problem that a program can find with the facts of a project, in the usual look and in the plainest', async () => {
+    await loadAxe(s);
+    const check = async (look) => {
+      for (const view of ['project', 'approvals', 'cycle', 'connect', 'settings']) {
+        await s.page.locator(`#view-${view}`).click();
+        const { checked, wrong } = await runAxe(s);
+        assert.deepEqual(wrong, [], `${look} ${view}`);
+        assert.ok(checked > 10);
+      }
+    };
+    for (const theme of ['light', 'dark']) {
+      await s.page.locator('#view-settings').click();
+      await s.page.locator(`#theme-${theme}`).click();
+      await s.page.locator(`html[data-theme=${theme}]`).waitFor();
+      await check(theme);
+      for (const choice of ['transparency-solid', 'contrast-more', 'motion-none', 'density-compact']) await s.page.locator(`#${choice}`).click();
+      await check(`${theme}, plain`);
+      for (const choice of ['transparency-system', 'contrast-system', 'motion-system', 'density-comfortable']) await s.page.locator(`#${choice}`).click();
+    }
   });
 
   test('the configuration proposes them, and a change of the file is offered, not imposed', async () => {
