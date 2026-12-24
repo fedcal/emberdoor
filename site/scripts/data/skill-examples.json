@@ -1,4 +1,6 @@
 {
+  "foundry-dev:keep-technology-registers": "",
+  "foundry-research:technology-roadmap": "",
   "foundry-ai:build-eval-suite": "support-bot --from-traces .foundry/traces/support-2026-11.jsonl",
   "foundry-ai:build-rag-pipeline": "docs/handbook --diagnose",
   "foundry-ai:design-agent-tools": "src/agents/billing",
