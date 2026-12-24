@@ -66,7 +66,8 @@ comes later. Until somebody judges, the check keeps saying so.
 
 The periods come from `data/notification-deadlines.json`, copied from the official texts with the day they were read.
 National law, a contract, an insurer or an authority can set another moment: write it in `dueBy` with its source.
-When a person sends a notification, write the hour, who sent it and the receipt.
+When a person sends a notification, write the hour, who sent it and the receipt, in the row of that notification only:
+an early warning is not the notification, and a progress report is not the final one. Read the year back to them.
 
 ## 5. The check
 
@@ -89,7 +90,7 @@ silence a finding. A changed file (`evidence-changed`) is told to the person who
 
 ## 6. When it is over
 
-A person closes it, with name and hour. Then `/foundry-quality:postmortem` holds the review, and its file goes in
+A person closes it, with name and hour. A final report can be counted from that hour, so run the check again. Then `/foundry-quality:postmortem` holds the review, and its file goes in
 `review`. Dates that remain, such as a final report, also go in the `obligations` calendar.
 
 Finish with the sentences the check prints about what it does not say.

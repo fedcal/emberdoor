@@ -66,7 +66,7 @@ Scarichi tu due elenchi pubblici e registri ogni copia, con l'ultimo giorno in c
 
 Conta la data scritta dentro ogni elenco, non il giorno in cui l'hai scaricato. Un elenco più vecchio di 7 giorni dà il
 codice 2, qualunque ultimo giorno tu abbia registrato. Cambi il limite con `maxKevAgeDays` e `maxEpssAgeDays` sotto
-`security.vulnerabilityLists`.
+`security.vulnerabilityLists`; la risposta stampa il limite in uso.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
@@ -79,7 +79,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
 | `2` | non misurabile: nessuna riga, oppure un elenco assente, troppo vecchio, senza data, tagliato o illeggibile |
 
 L'ordine segue lo sfruttamento noto, l'esposizione pubblica e la probabilità EPSS; una riga senza punteggio EPSS sta prima
-di quelle che lo hanno. Il punteggio CVSS è scritto con il suo
+di quelle che lo hanno. Ogni riga dice se la macchina è esposta al pubblico, anche quando la risposta è "non
+raggiungibile": su una macchina esposta leggi quella risposta due volte. Il punteggio CVSS è scritto con il suo
 suffisso (`CVSS-B` quando non ne ha) e non cambia né l'ordine né la gravità: la gravità la scrive una persona, che dice su
 che cosa si basa. Con `--json` ottieni anche un `finding.v1` per ogni riga raggiungibile ancora aperta.
 
@@ -97,7 +98,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-incident.mjs" --incident inc-1
 |---|---|
 | `0` | nulla da guardare in ciò che è registrato. Stampa quanto manca per ogni notifica |
 | `1` | rilievi, elencati qui sotto |
-| `2` | non misurabile: manca un registro, un limite o il file dei giorni di chiusura. Le scadenze sono stampate lo stesso |
+| `2` | non misurabile: manca un registro, un limite, il file dei giorni di chiusura o il momento in cui qualcuno ha saputo, oppure una data non può essere giusta. Le scadenze sono stampate lo stesso |
 
 | Rilievo | Significato |
 |---|---|
@@ -107,20 +108,32 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-incident.mjs" --incident inc-1
 | `erased-before-saved` | un riavvio, una reinstallazione o una cancellazione prima di salvare memoria e processi |
 | `not-judged-by-a-person` | nessuno ha detto se una notifica è dovuta. Stampa quando finirebbe il suo termine |
 | `deadline-missed`, `sent-late` | termine passato senza invio, oppure invio in ritardo senza un motivo |
+| `later-than-the-text` | `dueBy` è più tardi del momento contato dalla legge. Vale quello più vicino finché una persona non decide |
 
 Scegli due valori sotto `security.incidents` nella configurazione del progetto, nessuno ha un valore predefinito:
 `maxTimelineGapMinutes` e `regimes`, le regole che potrebbero riguardarti:
 
 | Valore | Termini | Letti il 24 dicembre 2026 in |
 |---|---|---|
-| `gdpr` | 72 ore da quando se ne viene a conoscenza, all'autorità di controllo; senza ingiustificato ritardo alle persone interessate e al titolare | [Regolamento (UE) 2016/679, articoli 33 e 34](http://publications.europa.eu/resource/celex/32016R0679) |
-| `nis2` | 24 ore, 72 ore e un mese dopo la notifica | [Direttiva (UE) 2022/2555, articolo 23, paragrafo 4](http://publications.europa.eu/resource/celex/32022L2555) |
-| `sec` | quattro giorni lavorativi da quando l'incidente è giudicato rilevante. Richiede `businessHolidays`, un file con i giorni di chiusura dell'ufficio | [Form 8-K, General Instruction B.1](https://www.sec.gov/files/form8-k.pdf) |
+| `gdpr` | 72 ore da quando se ne viene a conoscenza, all'autorità di controllo; senza ingiustificato ritardo alle persone interessate, quando il rischio per loro è probabilmente elevato, e al titolare, quando tratti i dati per conto di altri | [Regolamento (UE) 2016/679, articoli 33 e 34](http://publications.europa.eu/resource/celex/32016R0679) |
+| `nis2` | da quando se ne viene a conoscenza, 24 ore per il preallarme e 72 ore per la notifica; un mese dopo la notifica per la relazione finale. Se quel giorno l'incidente è ancora in corso: una relazione sui progressi entro quel giorno, e la relazione finale entro un mese dalla gestione dell'incidente | [Direttiva (UE) 2022/2555, articolo 23, paragrafo 4](http://publications.europa.eu/resource/celex/32022L2555) |
+| `sec` | quattro giorni lavorativi da quando l'incidente è giudicato rilevante, contati a New York e con la fine alle 17:30 di lì. Richiede `businessHolidays`, un file con i giorni di chiusura dell'ufficio | [Form 8-K, General Instruction B.1](https://www.sec.gov/files/form8-k.pdf) e la [pagina della SEC sulle date di deposito](https://www.sec.gov/submit-filings/filer-support-resources/how-do-i-guides/determine-status-my-filing) |
 | `none` | nessuna regola potrebbe riguardarti | |
+
+Un termine si conta dal momento stesso, nel fuso orario della regola: scrivere lo stesso momento in UTC o nella tua ora dà
+la stessa scadenza. Un mese senza un fuso orario noto prende il primo giorno in cui può cadere. Ogni invio chiude solo un
+obbligo del suo tipo. Un invio con una data precedente al momento da cui si conta, o di oltre un anno dopo, dà il codice 2.
 
 Il controllo calcola e non decide mai. Se un termine vale lo giudica una persona, con un avvocato quando serve. Le leggi
 nazionali non sono state lette: un altro momento, fissato da una legge, un contratto o un assicuratore, va in `dueBy` con
 la sua fonte.
+
+Per vedere passare un incidente intero prima di averne uno, esegui la prova da una copia del repository. È inventata, dal
+primo segno alla relazione finale, e stampa che cosa risponde il controllo a ogni passo:
+
+```bash
+REHEARSAL=show node --test plugins/foundry-security/test/incident-rehearsal.test.mjs
+```
 
 Finché l'incidente può essere in corso, non riavviare e non reinstallare una macchina: cancella ciò che mostra chi c'è
 stato ([RFC 3227](https://www.rfc-editor.org/rfc/rfc3227.txt), sezioni 2.1 e 2.2). La revisione successiva è
@@ -143,8 +156,9 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-test-authorisation.mjs" --test test-1
 
 Un test è coperto solo se vale tutto questo:
 
-- il permesso è in vigore e non è stato ritirato, qui o in un'altra riga per lo stesso documento, la sua finestra non è finita e l'intero test sta dentro la finestra, i giorni e gli orari
-  consentiti del luogo;
+- il permesso è in vigore e non è stato ritirato, qui o in un'altra riga per lo stesso documento. Un ritiro senza
+  `sha256` ritira ogni riga di quel file;
+- la sua finestra non è finita e l'intero test sta dentro la finestra, i giorni e gli orari consentiti del luogo;
 - il file firmato esiste e ha lo `sha256` registrato;
 - l'attività è una di quelle che il documento nomina;
 - ogni bersaglio sta dentro qualcosa scritto nel perimetro e non tocca nulla di ciò che ne è escluso;
@@ -165,8 +179,13 @@ come `BST` invece di `Europe/London`. Un'esclusione comincia con ciò che è:
 
 I nomi non vengono mai risolti. Quando un bersaglio è un nome e un'esclusione è un indirizzo, o uno è in versione 4 e
 l'altro in versione 6, il controllo risponde 2 finché la risposta del responsabile non è registrata in `addresses`, per
-esempio `shop.example.com = 192.0.2.3`, con chi l'ha data. L'ora è quella del tuo computer e non c'è un'opzione per
-giudicare in un altro momento.
+esempio `shop.example.com = 192.0.2.3`, con chi l'ha data. Le risposte vengono seguite dall'una all'altra, quindi una
+macchina esclusa resta esclusa anche sotto gli altri suoi nomi e indirizzi. Due nomi diversi contano come due sistemi, con
+una nota: chiedi al responsabile quando potrebbero essere la stessa macchina.
+
+Un'esclusione vince ovunque sia scritta: anche in un'altra riga dello stesso documento, e anche un nome completo o un
+indirizzo dentro le parole di `prohibited`. Un nome di una sola parola lì non viene riconosciuto: scrivilo in
+`outOfScope`. L'ora è quella del tuo computer e non c'è un'opzione per giudicare in un altro momento.
 
 Il controllo parte quando lo chiami tu o la skill. Non ferma un comando che qualcuno scrive senza passare di qui. Non dice
 che la firma è autentica, che chi ha firmato ne aveva il diritto o che un test è lecito: il documento lo legge una
@@ -225,5 +244,5 @@ corretto né che ogni allarme è arrivato in coda. Non scansiona, non prova e no
 né firma mai un permesso.
 
 Non ci sono ancora: un blocco che ferma un comando offensivo fuori da un permesso scritto, un controllo che la procedura
-di un incidente salvi le prove prima di cancellare, le regole di rilevamento, il piano del programma di sicurezza, il controllo della postura cloud, le schede di caccia e
+di un incidente salvi le prove prima di cancellare, la prova del giorno in cui una copia KEV o EPSS è stata scaricata, le regole di rilevamento, il piano del programma di sicurezza, il controllo della postura cloud, le schede di caccia e
 delle esercitazioni, il ciclo purple e l'inventario crittografico.

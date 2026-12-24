@@ -62,7 +62,8 @@ You download two public lists and record each copy, with the last day you trust 
   CSV. Keep the `.csv.gz` file as it is: a cut one does not open, while a cut plain file looks like a shorter list.
 
 The date written inside each list counts, not the day you downloaded it. A list older than 7 days gives exit 2, whatever
-last day you recorded. Change the limit with `maxKevAgeDays` and `maxEpssAgeDays` under `security.vulnerabilityLists`.
+last day you recorded. Change the limit with `maxKevAgeDays` and `maxEpssAgeDays` under `security.vulnerabilityLists`;
+the answer prints the limit in use.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
@@ -75,7 +76,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/triage-vulnerabilities.mjs"
 | `2` | could not measure: no rows, or a list that is absent, too old, undated, cut or unreadable |
 
 Rows are ordered by known exploitation, public exposure and EPSS probability; one with no EPSS score stands before those
-that have one. The CVSS score is printed with its suffix
+that have one. Every row says whether the machine is publicly exposed, also when the answer is "not reachable": read that
+answer twice on an exposed machine. The CVSS score is printed with its suffix
 (`CVSS-B` when it has none) and changes neither the order nor the severity: a person writes the severity and says what
 it rests on. With `--json` you also get a `finding.v1` for each reachable row still open.
 
@@ -93,7 +95,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-incident.mjs" --incident inc-1
 |---|---|
 | `0` | nothing to look at in what was recorded. It prints how long is left for each notification |
 | `1` | findings, listed below |
-| `2` | could not measure: a register, a limit or the file of closed days is absent. The deadlines are still printed |
+| `2` | could not measure: a register, a limit, the file of closed days or the moment somebody knew is absent, or a date cannot be right. The deadlines are still printed |
 
 | Finding | Meaning |
 |---|---|
@@ -103,19 +105,31 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-incident.mjs" --incident inc-1
 | `erased-before-saved` | a restart, a reinstall or a wipe before memory and processes were saved |
 | `not-judged-by-a-person` | nobody has said whether a notification applies. It prints when its period would end |
 | `deadline-missed`, `sent-late` | past its moment and not sent, or sent late with no reason |
+| `later-than-the-text` | `dueBy` is later than the moment counted from the law. The earlier one is used until a person settles it |
 
 Choose two values under `security.incidents` in your project configuration, neither has a default:
 `maxTimelineGapMinutes`, and `regimes`, the rules that could concern you:
 
 | Value | Periods | Read on 24 December 2026 in |
 |---|---|---|
-| `gdpr` | 72 hours after becoming aware, to the supervisory authority; without undue delay to the people concerned and to the controller | [Regulation (EU) 2016/679, Articles 33 and 34](http://publications.europa.eu/resource/celex/32016R0679) |
-| `nis2` | 24 hours, 72 hours, and one month after the notification | [Directive (EU) 2022/2555, Article 23(4)](http://publications.europa.eu/resource/celex/32022L2555) |
-| `sec` | four business days after the incident is determined to be material. Needs `businessHolidays`, a file of the days the office is closed | [Form 8-K, General Instruction B.1](https://www.sec.gov/files/form8-k.pdf) |
+| `gdpr` | 72 hours after becoming aware, to the supervisory authority; without undue delay to the people concerned, when the risk to them is likely to be high, and to the controller, when you process the data for somebody else | [Regulation (EU) 2016/679, Articles 33 and 34](http://publications.europa.eu/resource/celex/32016R0679) |
+| `nis2` | 24 hours after becoming aware for the early warning and 72 hours for the notification; one month after the notification for the final report. If the incident is still going on then: a progress report by that day, and the final report within one month of handling it | [Directive (EU) 2022/2555, Article 23(4)](http://publications.europa.eu/resource/celex/32022L2555) |
+| `sec` | four business days after the incident is determined to be material, counted in New York and ending at 17:30 there. Needs `businessHolidays`, a file of the days the office is closed | [Form 8-K, General Instruction B.1](https://www.sec.gov/files/form8-k.pdf) and the [SEC's page on filing dates](https://www.sec.gov/submit-filings/filer-support-resources/how-do-i-guides/determine-status-my-filing) |
 | `none` | no rule could concern you | |
+
+A period is counted from the moment itself, in the time zone of the rule: writing the same moment in UTC or in your own
+time gives the same deadline. A month with no known time zone takes the earliest day it can fall on. Each notice closes
+only its own kind. One dated before the moment it counts from, or more than a year after it, gives exit 2.
 
 The check computes and never rules. Whether a period applies is judged by a person, with a lawyer where needed. National
 law was not read: another moment, from a law, a contract or an insurer, goes in `dueBy` with its source.
+
+To see a whole incident go by before you have one, run the rehearsal from a copy of the repository. It is invented, from
+the first sign to the final report, and prints what the check answers at each step:
+
+```bash
+REHEARSAL=show node --test plugins/foundry-security/test/incident-rehearsal.test.mjs
+```
 
 While the incident may still be going on, do not restart or reinstall a machine: that erases what shows who was there
 ([RFC 3227](https://www.rfc-editor.org/rfc/rfc3227.txt), sections 2.1 and 2.2). The review afterwards is
@@ -138,8 +152,9 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-test-authorisation.mjs" --test test-1
 
 A test is covered only when all of this holds:
 
-- the permission is in force and was not withdrawn, here or in another row for the same document, its window is not over, and the whole test is inside the window, the allowed days and the
-  allowed hours of the place;
+- the permission is in force and was not withdrawn, here or in another row for the same document. A withdrawal with no
+  `sha256` withdraws every row of that file;
+- its window is not over, and the whole test is inside the window, the allowed days and the allowed hours of the place;
 - the signed file is there and has the recorded `sha256`;
 - the activity is one the document names;
 - every target is inside something written in scope and touches nothing written out of scope;
@@ -160,8 +175,13 @@ range such as `192.0.2.1-20`, a host written as a number, a path with `..`, a ti
 
 Names are never looked up. When a target is a name and an exclusion is an address, or one is version 4 and the other
 version 6, the check answers 2 until the owner's reply is recorded in `addresses`, for example
-`shop.example.com = 192.0.2.3`, with who gave it. The time is that of your computer, and there is no option to judge at
-another time.
+`shop.example.com = 192.0.2.3`, with who gave it. Replies are followed from one to the next, so an excluded machine stays
+excluded under its other names and addresses. Two different names are taken as two systems, with a note: ask the owner
+when they may be one machine.
+
+An exclusion wins wherever it is written: also in another row of the same document, and also a full name or an address
+inside the words of `prohibited`. A one-word name there is not recognised, so write it in `outOfScope`. The time is that
+of your computer, and there is no option to judge at another time.
 
 The check runs when you or the skill call it. It does not stop a command somebody types without it. It does not say that
 the signature is genuine, that the signer had the right to sign, or that a test is lawful: a person reads the document,
@@ -220,5 +240,5 @@ is correct or that every alert reached the queue. It never scans, tests or conta
 a permission.
 
 Not there yet: a gate that stops an offensive command outside a written permission, a check that an incident runbook
-saves evidence before it erases, detection rules, the security programme plan, the cloud posture check, hunt and tabletop records, the purple loop and
+saves evidence before it erases, proof of the day a KEV or EPSS copy was downloaded, detection rules, the security programme plan, the cloud posture check, hunt and tabletop records, the purple loop and
 the cryptographic inventory.

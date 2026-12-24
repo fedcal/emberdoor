@@ -37,6 +37,9 @@ permission readable by a program, so that "I thought it was included" is found b
      no range such as `192.0.2.1-20`. "All our servers" is a question for the owner.
    - Each entry of `outOfScope` begins with what it is: `host:`, `address:`, `range:` or `path:`. "The payments" in the
      document is a question for the owner: which host, which address or which path?
+   - `prohibited` holds the limits that are not a system, in words. A full name or an address written there is excluded
+     too. When an owner withdraws a permission, keep `path` and `sha256` in its row: without the fingerprint, every row
+     of that file is withdrawn.
    - In scope, a name covers that name only. Out of scope, it also covers the names below it. A web address covers
      everything below its path.
    - No name is looked up. When the check answers `same-machine-not-known`, ask the owner which addresses the system has

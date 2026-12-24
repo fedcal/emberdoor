@@ -75,7 +75,7 @@ const isClosed = (r) => r.state !== 'in-force' || Boolean(r.withdrawnOn);
 
 /**
  * What the other rows say about the signed document of this one. The fingerprint decides. A row with none speaks for
- * every version of its file, and a closed one that names no file at all could be about this document.
+ * every version of its file, and a withdrawn one that names no file at all could be about this document.
  */
 export function otherRows(a, rows) {
   const others = rows.filter((r) => r !== a);
@@ -83,13 +83,13 @@ export function otherRows(a, rows) {
   const file = fileOf(a);
   return {
     sameDocument: others.filter((r) => (fingerprint(r) === null ? file !== null && fileOf(r) === file : fingerprint(r) === fingerprint(a))),
-    unplaced: bare.filter((r) => isClosed(r) && fileOf(r) === null),
+    unplaced: bare.filter((r) => (r.state === 'withdrawn' || r.withdrawnOn) && fileOf(r) === null),
   };
 }
 
 /** A withdrawal closes the document wherever it is written: in this row whatever its state says, or in another row. */
 function closedProblems(a, sameDocument, unplaced) {
-  const out = unplaced.map((r) => ({ rule: 'withdrawal-not-clear', message: `${r.id} is no longer in force and does not name a file of the project, so it could be about this document: give it the path and the sha256` }));
+  const out = unplaced.map((r) => ({ rule: 'withdrawal-not-clear', message: `${r.id} was withdrawn and does not name a file of the project, so it could be about this document: give it the path and the sha256` }));
   if (a.state !== 'in-force') out.push({ rule: 'not-in-force', message: `the permission is recorded as ${a.state}` });
   else if (a.withdrawnOn) out.push({ rule: 'not-in-force', message: `the permission was withdrawn on ${a.withdrawnOn}` });
   const closed = sameDocument.find(isClosed);

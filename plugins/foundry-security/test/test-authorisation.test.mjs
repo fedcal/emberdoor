@@ -185,7 +185,9 @@ test('a withdrawal with no fingerprint withdraws every row of that file', async 
   assert.equal((await check({ auths: [gone('docs/other.pdf'), auth()], files: { 'docs/other.pdf': 'x' } })).code, 0);
   assert.equal((await check({ auths: [gone({ path: DOC, sha256: sha('the version before') }), auth()] })).code, 0);
   // A withdrawal that names no file could be of any of them.
-  await unsure('withdrawal-not-clear', { auths: [gone({ command: 'x', output: 'y', on: '2026-12-20' }), auth()] });
+  for (const document of [{ command: 'x', output: 'y', on: '2026-12-20' }, 'https://example.com/authorisation.pdf']) await unsure('withdrawal-not-clear', { auths: [gone(document), auth()] });
+  // Work that simply ended is no withdrawal: an old row with only a link must not stop every later test.
+  assert.equal((await check({ auths: [auth({ id: 'old', state: 'ended', document: 'https://example.com/authorisation.pdf' }), auth()] })).code, 0);
 });
 
 test('an exclusion written in another row of the same document, or in words, wins too', async () => {
