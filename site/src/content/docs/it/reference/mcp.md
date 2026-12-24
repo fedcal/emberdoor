@@ -1,20 +1,20 @@
 ---
 title: Strumenti MCP
-description: "I nove strumenti e le risorse del server MCP di Foundry, con schemi di input letti dal server in esecuzione, output e forma esatta degli errori."
+description: "I nove strumenti e le risorse del server MCP di Emberdoor, con schemi di input letti dal server in esecuzione, output e forma esatta degli errori."
 sidebar:
   order: 2
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-core` include un server MCP in `plugins/foundry-core/mcp/server.mjs`, registrato tramite
-`.mcp.json` con il nome `foundry`. Parla JSON-RPC 2.0 su stdio, un oggetto JSON per riga, e non ha
+`emberdoor-core` include un server MCP in `plugins/emberdoor-core/mcp/server.mjs`, registrato tramite
+`.mcp.json` con il nome `emberdoor`. Parla JSON-RPC 2.0 su stdio, un oggetto JSON per riga, e non ha
 dipendenze.
 
 Esiste per un solo motivo: leggere la memoria di progetto tramite uno strumento costa una frazione dei token
 necessari a caricare i file di memoria nella finestra di contesto. Ogni strumento restituisce il payload utile
 più piccolo, mai un dump di file.
 
-Gli strumenti si indirizzano come `mcp__plugin_foundry-core_foundry__<nome>` dall'interno di agenti e skill.
+Gli strumenti si indirizzano come `mcp__plugin_emberdoor-core_emberdoor__<nome>` dall'interno di agenti e skill.
 
 Le tabelle degli schemi, i fatti sul server e le catture degli errori di questa pagina sono generati da
 `site/scripts/gen-mcp.mjs`, che avvia il server, invia `initialize`, `tools/list`, `resources/list` e le
@@ -36,10 +36,10 @@ comportamento predefinito del modello.
     "resources": {}
   },
   "serverInfo": {
-    "name": "foundry",
+    "name": "emberdoor",
     "version": "0.1.0"
   },
-  "instructions": "Foundry memory and contracts. Prefer memory_search over reading .foundry files. Consult runbook_list before recurring tasks. Hand work between agents with blackboard_write, returning only the artifact path and a short summary."
+  "instructions": "Emberdoor memory and contracts. Prefer memory_search over reading .emberdoor files. Consult runbook_list before recurring tasks. Hand work between agents with blackboard_write, returning only the artifact path and a short summary."
 }
 ```
 <!-- /gen:server -->
@@ -81,7 +81,7 @@ scrivono impostano `readOnlyHint: false`, `destructiveHint: false` e `idempotent
 ## `memory_search`
 
 Cerca nella memoria di progetto e restituisce solo i fatti corrispondenti. Usalo al posto di leggere i file
-sotto `.foundry/memory/`: è il percorso economico in token.
+sotto `.emberdoor/memory/`: è il percorso economico in token.
 
 <!-- gen:tool-memory_search -->
 | Campo | Tipo | Obbligatorio | Valori / limiti | Descrizione |
@@ -92,7 +92,7 @@ sotto `.foundry/memory/`: è il percorso economico in token.
 <!-- /gen:tool-memory_search -->
 
 Senza `limit` il valore predefinito è `memoryRetrieval.maxFacts` (`8` se non lo imposti); i risultati sotto
-`memoryRetrieval.minScore` vengono scartati. Vedi [Configurazione](/foundry/it/reference/configuration/#memoryretrieval).
+`memoryRetrieval.minScore` vengono scartati. Vedi [Configurazione](/it/reference/configuration/#memoryretrieval).
 
 Restituisce un blocco per risultato:
 
@@ -109,6 +109,10 @@ Senza risultati: `No stored fact matches "<query>". Memory holds N active facts.
 
 Memorizza un fatto durevole atomico. Deduplica rispetto ai fatti esistenti, assegna l'id e mantiene le catene
 `supersedes`. **Non scrivere mai i file di memoria a mano.** Non usarlo per lo stato transitorio della sessione.
+
+Un fatto è un file di cui fai il commit, quindi un testo che contiene una credenziale è rifiutato, con lo
+stesso controllo del gate [secrets](/it/reference/gates/secrets/). La risposta nomina il tipo di
+credenziale, non il valore.
 
 <!-- gen:tool-memory_write -->
 | Campo | Tipo | Obbligatorio | Valori / limiti | Descrizione |
@@ -129,14 +133,14 @@ Restituisce l'azione eseguita, il costo dell'indice, il percorso assoluto del fi
 ```
 created: fact-0016 (supersedes fact-0009)
 Index: 13/16 facts listed, ~1980 tokens, 3 omitted over budget.
-Wrote: /home/me/project/.foundry/memory/facts/fact-0016.md
+Wrote: /home/me/project/.emberdoor/memory/facts/fact-0016.md
 Project root: /home/me/project (branch main)
 ```
 
 ### In quale checkout scrive
 
 Il server governa un solo checkout, fissato all'avvio (vedi
-[`FOUNDRY_PROJECT_DIR`](/foundry/it/reference/environment/)), e una chiamata a uno strumento non
+[`EMBERDOOR_PROJECT_DIR`](/it/reference/environment/)), e una chiamata a uno strumento non
 porta con sé la tua directory di lavoro. Una sessione che lavora in un worktree git scrive quindi
 comunque nel checkout in cui la sessione è stata aperta. Ciò che il server può controllare, lo controlla:
 
@@ -150,7 +154,7 @@ comunque nel checkout in cui la sessione è stata aperta. Ciò che il server pu�
 - **Passa `cwd`** (la directory assoluta in cui lavori) e la scrittura viene rifiutata, con
   `isError`, quando quella directory appartiene a un checkout diverso da quello governato. Nulla
   viene scritto. Apri la sessione nel checkout che intendi, oppure avvia il server con
-  `FOUNDRY_PROJECT_DIR` impostata su di esso.
+  `EMBERDOOR_PROJECT_DIR` impostata su di esso.
 
 Senza git, o fuori da un repository, la risposta dice che gli altri checkout non sono stati cercati
 e la scrittura procede.
@@ -160,14 +164,14 @@ aver modificato i fatti in altro modo.
 
 ## `memory_index`
 
-Ricostruisce `.foundry/memory/INDEX.md` e riporta l'uso del budget.
+Ricostruisce `.emberdoor/memory/INDEX.md` e riporta l'uso del budget.
 
 <!-- gen:tool-memory_index -->
 Nessun input.
 <!-- /gen:tool-memory_index -->
 
 ```
-Rebuilt /home/me/project/.foundry/memory/INDEX.md
+Rebuilt /home/me/project/.emberdoor/memory/INDEX.md
 13/16 facts listed, ~1980 tokens, 3 omitted.
 ```
 
@@ -188,7 +192,7 @@ Nessun input.
 
 ## `runbook_get`
 
-Restituisce il markdown completo di `.foundry/runbooks/<slug>.md`. Uno slug sconosciuto restituisce un
+Restituisce il markdown completo di `.emberdoor/runbooks/<slug>.md`. Uno slug sconosciuto restituisce un
 risultato di errore con l'elenco degli slug disponibili.
 
 <!-- gen:tool-runbook_get -->
@@ -199,7 +203,7 @@ risultato di errore con l'elenco degli slug disponibili.
 
 ## `contract_validate`
 
-Valida un artefatto JSON rispetto a un contratto Foundry e restituisce l'elenco delle violazioni. Passa anche
+Valida un artefatto JSON rispetto a un contratto Emberdoor e restituisce l'elenco delle violazioni. Passa anche
 `agent` per provare a secco l'artefatto che stai per consegnare a `blackboard_write`: i campi di busta che
 `blackboard_write` inietta (`schema`, `producedBy`) vengono iniettati anche qui, così la prova e la scrittura
 reale coincidono. Un `path` viene validato così com'è, senza busta iniettata. Fornisci `data` o `path`, non entrambi.
@@ -225,7 +229,8 @@ vedi [Errori](#errori).
 
 Scrive un artefatto di wave e lo valida rispetto al contratto in un solo passo. È così che un agente passa il
 lavoro alla wave successiva. `data` è un oggetto, oppure un array quando il contratto di output è un elenco;
-ogni elemento dell'array è validato separatamente e il file resta un array JSON di primo livello.
+ogni elemento dell'array è validato separatamente e il file resta un array JSON di primo livello. Un artefatto che contiene una
+credenziale è rifiutato, come in `memory_write`.
 
 <!-- gen:tool-blackboard_write -->
 | Campo | Tipo | Obbligatorio | Valori / limiti | Descrizione |
@@ -245,11 +250,11 @@ Rejected: artifact does not satisfy finding.v1.
 Fix and call again.
 ```
 
-In caso di successo scrive `.foundry/blackboard/<wave>/<agent>.json` e restituisce il percorso con il costo in
+In caso di successo scrive `.emberdoor/blackboard/<wave>/<agent>.json` e restituisce il percorso con il costo in
 token, più l'istruzione del firewall. Il numero viene da `handoffSummaryTokenBudget`:
 
 ```
-Wrote .foundry/blackboard/audit/appsec-reviewer.json (2841 bytes, ~711 tokens).
+Wrote .emberdoor/blackboard/audit/appsec-reviewer.json (2841 bytes, ~711 tokens).
 Return to your caller ONLY this path and a summary of at most 300 tokens.
 ```
 
@@ -282,14 +287,14 @@ se non esiste nessuno dei tre. Con `full: true` ogni artefatto viene restituito 
 
 ## `token_report`
 
-Riporta la contabilità dei token di Foundry per il progetto, compresi gli eventi di gate registrati.
+Riporta la contabilità dei token di Emberdoor per il progetto, compresi gli eventi di gate registrati.
 
 <!-- gen:tool-token_report -->
 Nessun input.
 <!-- /gen:tool-token_report -->
 
 ```
-# Foundry token report
+# Emberdoor token report
 
 - Memory index: ~1980 tokens of a 4000 budget (always in context)
 - Facts stored: 16, ~9700 tokens total (retrieved on demand only)
@@ -299,25 +304,25 @@ Nessun input.
 Loading all memory eagerly would cost ~34500 tokens per session; the index-first path costs ~1980.
 ```
 
-I conteggi degli eventi vengono da `.foundry/metrics/events.jsonl`, che è ignorato da git.
+I conteggi degli eventi vengono da `.emberdoor/metrics/events.jsonl`, che è ignorato da git.
 
 ---
 
 ## Risorse
 
 Il server implementa `resources/list` e `resources/read`. Due risorse ci sono sempre; ogni runbook ne aggiunge
-una chiamata `foundry://runbooks/<slug>`, la cui descrizione è il suo trigger. L'elenco qui sotto è ciò che
+una chiamata `emberdoor://runbooks/<slug>`, la cui descrizione è il suo trigger. L'elenco qui sotto è ciò che
 restituisce un progetto senza runbook.
 
 <!-- gen:resources -->
 | URI | Nome | Tipo MIME |
 |---|---|---|
-| `foundry://memory/index` | Memory index | `text/markdown` |
-| `foundry://contracts` | I/O contracts | `text/markdown` |
+| `emberdoor://memory/index` | Memory index | `text/markdown` |
+| `emberdoor://contracts` | I/O contracts | `text/markdown` |
 <!-- /gen:resources -->
 
-`foundry://memory/index` restituisce `.foundry/memory/INDEX.md`, costruito al momento se manca.
-`foundry://contracts` restituisce un elenco markdown di ogni id di contratto disponibile.
+`emberdoor://memory/index` restituisce `.emberdoor/memory/INDEX.md`, costruito al momento se manca.
+`emberdoor://contracts` restituisce un elenco markdown di ogni id di contratto disponibile.
 
 ## Errori
 
@@ -349,7 +354,7 @@ tools/call, `contract_validate` with neither `data` nor `path`
   -> {"jsonrpc":"2.0","id":14,"result":{"content":[{"type":"text","text":"Provide either `data` or `path`."}],"isError":true}}
 
 resources/read, unknown URI
-  -> {"jsonrpc":"2.0","id":15,"error":{"code":-32602,"message":"Unknown resource: foundry://nope"}}
+  -> {"jsonrpc":"2.0","id":15,"error":{"code":-32602,"message":"Unknown resource: emberdoor://nope"}}
 
 unknown method
   -> {"jsonrpc":"2.0","id":16,"error":{"code":-32601,"message":"Unknown method: no/such"}}

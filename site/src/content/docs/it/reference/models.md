@@ -6,16 +6,16 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Foundry dichiara `model:` ed `effort:` su ogni agente. I fatti dietro queste due parole stanno in un
-solo file di dati, `plugins/foundry-core/data/models.json`, letto dalle pagine del fornitore il
+Emberdoor dichiara `model:` ed `effort:` su ogni agente. I fatti dietro queste due parole stanno in un
+solo file di dati, `plugins/emberdoor-core/data/models.json`, letto dalle pagine del fornitore il
 **2026-12-24** (Claude Code 2.1.358); le voci non rilette quel giorno conservano la loro data. Non contiene prezzi: i prezzi stanno solo in `pricing.json`, di
-`foundry-economics`. Dove una fonte non chiariva un fatto, il file riporta `[UNVERIFIED]`.
+`emberdoor-economics`. Dove una fonte non chiariva un fatto, il file riporta `[UNVERIFIED]`.
 
 <!-- gen:models:start -->
 
 ## Contenuto del registro
 
-Generato da `plugins/foundry-core/data/models.json` (schema `models.v1`, verificato il 2026-12-24, Claude Code 2.1.358). **Il registro scade il 2027-02-28**: dopo quella data `foundry models audit` lo segnala come scaduto ed esce con 2 finché qualcuno non rilegge le fonti e aggiorna entrambe le date.
+Generato da `plugins/emberdoor-core/data/models.json` (schema `models.v1`, verificato il 2026-12-24, Claude Code 2.1.358). **Il registro scade il 2027-02-28**: dopo quella data `emberdoor models audit` lo segnala come scaduto ed esce con 2 finché qualcuno non rilegge le fonti e aggiorna entrambe le date.
 
 ### Alias
 
@@ -68,11 +68,11 @@ L'`effort` nel frontmatter degli agenti accetta `low`, `medium`, `high`, `xhigh`
 
 Da Claude Code 2.1.354, `opus` è Opus 5.6 e `sonnet` è Sonnet 5.6 sulla maggior parte dei piani e dei
 fornitori: ogni agente che dichiara uno dei due alias è passato al nuovo modello senza modifiche in
-Foundry. La tabella qui sopra elenca chi riceve ancora un modello precedente. Tre cose da controllare:
+Emberdoor. La tabella qui sopra elenca chi riceve ancora un modello precedente. Tre cose da controllare:
 
 - **Effort.** I due modelli 5.6 hanno `medium` come valore predefinito (Sonnet 5.5 nell'API aveva `high`).
   Gli agenti dichiarano `effort`, quindi il loro non cambia, ma su un modello più recente lo stesso
-  livello non corrisponde alla stessa quantità di ragionamento. Nessun livello degli agenti Foundry è
+  livello non corrisponde alla stessa quantità di ragionamento. Nessun livello degli agenti Emberdoor è
   stato rimisurato sulla 5.6.
 - **Conservazione dei dati.** Opus 5.6 richiede la conservazione per 30 giorni, a meno che la tua
   organizzazione sia idonea alla conservazione zero con quel modello. Per restare su Opus 5.5 imposta
@@ -101,7 +101,7 @@ Le quattro righe di `AUTHORING.md` §2 restano: `haiku`/`low`, `sonnet`/`medium`
 ## L'audit
 
 ```bash
-node plugins/foundry-core/bin/foundry.mjs models audit [--json] [--agents <dir>]
+node plugins/emberdoor-core/bin/emberdoor.mjs models audit [--json] [--agents <dir>]
 ```
 
 Exit `0` pulito, `1` rilievi, `2` non misurabile (registro assente, non valido o scaduto, agente senza voce
@@ -117,9 +117,9 @@ abbassare una classe richiede prima una valutazione di `llm-evaluator`. Due rego
 cosa dica il blocco:
 
 1. **Nessuna voce può nominare la classe di verifica avversariale**, nemmeno con i valori che ha già.
-   `foundry models audit` esce con `1` su una voce del genere (`--scales <file>` controlla un altro
-   file), e `foundry doctor` fallisce e non la mostra come attiva.
-2. **Ogni override attivo è mostrato da `foundry doctor`** con il profilo di scala che lo ha impostato,
+   `emberdoor models audit` esce con `1` su una voce del genere (`--scales <file>` controlla un altro
+   file), e `emberdoor doctor` fallisce e non la mostra come attiva.
+2. **Ogni override attivo è mostrato da `emberdoor doctor`** con il profilo di scala che lo ha impostato,
    accanto a modello ed effort della classe avversariale.
 
 Gli override sono dichiarativi: nessun file di agente e nessuna impostazione vengono riscritti. Il
@@ -129,8 +129,8 @@ contesto di avvio sessione indica in una riga ogni override attivo (quello di un
 ## Output leggibile da macchina e gate del diff
 
 ```bash
-node plugins/foundry-core/bin/foundry.mjs models audit --json
-node plugins/foundry-core/bin/foundry.mjs models audit --diff <base> [--evals <file>] [--json]
+node plugins/emberdoor-core/bin/emberdoor.mjs models audit --json
+node plugins/emberdoor-core/bin/emberdoor.mjs models audit --diff <base> [--evals <file>] [--json]
 ```
 
 `--json` stampa un `check-result.v1`: `pass` (exit 0), `fail` (exit 1) o `could-not-measure` con motivo
@@ -138,9 +138,9 @@ node plugins/foundry-core/bin/foundry.mjs models audit --diff <base> [--evals <f
 
 `--diff <base>` confronta `model:` ed `effort:` di ogni agente con il file al riferimento git `<base>`.
 Una modifica su un agente la cui classe è in `gatedClasses` di
-`plugins/foundry-core/data/model-change-evals.json` (`adversarial-verification` e `architecture`) esce con
+`plugins/emberdoor-core/data/model-change-evals.json` (`adversarial-verification` e `architecture`) esce con
 `1`, a meno che il file registri una esecuzione per lo stesso agente e la stessa modifica, con id
-dell'esecuzione e versione del dataset. Il file si limita a registrare le valutazioni: Foundry non ne
+dell'esecuzione e versione del dataset. Il file si limita a registrare le valutazioni: Emberdoor non ne
 esegue nessuna, e per ora non ne è registrata alcuna. Un riferimento base sconosciuto, o un agente
 modificato senza classe, esce con `2`.
 

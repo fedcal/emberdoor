@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-data",
+  "displayName": "Emberdoor Data",
+  "version": "0.3.5",
+  "description": "Data science and classical ML: exploratory analysis, feature engineering and model training, evaluation, and production ML operations.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "data-science",
+    "machine-learning",
+    "eda",
+    "feature-engineering",
+    "model-evaluation",
+    "mlops"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "data",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "stable"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

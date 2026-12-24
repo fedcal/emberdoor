@@ -9,16 +9,16 @@ last_reviewed: "2026-12-24"
 Use this page to find out whether the Node.js, Python, .NET, Spring Boot or other versions a project
 declares still get fixes, and until when.
 
-Prerequisites: the `foundry-core` plugin and Node.js 22 or later. Nothing is installed and nothing is sent
+Prerequisites: the `emberdoor-core` plugin and Node.js 22 or later. Nothing is installed and nothing is sent
 over the network: the dates come from a table that ships with the plugin.
 
 ## Check a project
 
-Ask Claude to run `foundry eol check` on your project, or run it yourself. `<foundry-core>` is the folder of
+Ask Claude to run `emberdoor eol check` on your project, or run it yourself. `<emberdoor-core>` is the folder of
 the installed plugin:
 
 ```bash
-node <foundry-core>/bin/foundry.mjs eol check
+node <emberdoor-core>/bin/emberdoor.mjs eol check
 ```
 
 This is the output on 24 December 2026 for a project with `"node": ">=22"`, `"next": "^15.1.0"` and
@@ -54,8 +54,8 @@ does not settle the constraint.
 ## Ask about one version
 
 ```bash
-node <foundry-core>/bin/foundry.mjs eol query node 20
-node <foundry-core>/bin/foundry.mjs eol list
+node <emberdoor-core>/bin/emberdoor.mjs eol query node 20
+node <emberdoor-core>/bin/emberdoor.mjs eol list
 ```
 
 `query` reads no project. `list` prints every product in the table with its source and the day it was

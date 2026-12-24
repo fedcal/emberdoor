@@ -7,23 +7,22 @@
  *
  * Regenerating is a statement that the hook code as it now stands has been read. Run it in the
  * release step of `.foundry/runbooks/publish-release.md`, never to make a red validator green.
- * This script is itself pinned (under `checkers` in foundry-core's manifest), and
+ * This script is itself pinned (under `checkers` in emberdoor-core's manifest), and
  * `scripts/validate-assets.mjs` warns about every pin that differs from the manifest at HEAD.
  */
 
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkIntegrity, writeManifest } from '../plugins/foundry-core/lib/integrity.mjs';
+import { checkIntegrity, writeManifest } from '../plugins/emberdoor-core/lib/integrity.mjs';
+import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGINS = path.join(ROOT, 'plugins');
 const write = process.argv.includes('--write');
 
 let failed = 0;
-for (const name of fs.readdirSync(PLUGINS).sort()) {
+for (const name of pluginFolders(PLUGINS)) {
   const dir = path.join(PLUGINS, name);
-  if (!fs.statSync(dir).isDirectory()) continue;
   if (write) {
     try {
       const file = writeManifest(dir, { repoRoot: ROOT });

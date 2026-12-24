@@ -1,6 +1,6 @@
 {
-  "version": "0.3.4",
-  "releaseDate": "2026-12-18",
+  "version": "0.3.5",
+  "releaseDate": "2026-12-24",
   "preRelease": true,
   "roadmap": {
     "ticked": 95,
@@ -8,137 +8,137 @@
     "revised": "2026-12-24"
   },
   "tests": {
-    "passed": 4424,
+    "passed": 5218,
     "failed": 0,
     "date": "2026-12-24",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 100
+    "seconds": 65
   },
-  "gates": 20,
+  "gates": 0,
   "pluginCount": 14,
   "plugins": [
     {
-      "id": "foundry-ai",
+      "id": "emberdoor-ai",
       "slug": "ai",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 4,
       "skills": 4
     },
     {
-      "id": "foundry-business",
+      "id": "emberdoor-business",
       "slug": "business",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 3,
       "skills": 4
     },
     {
-      "id": "foundry-core",
+      "id": "emberdoor-core",
       "slug": "core",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": true,
       "agents": 4,
       "skills": 9
     },
     {
-      "id": "foundry-data",
+      "id": "emberdoor-data",
       "slug": "data",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 4,
       "skills": 4
     },
     {
-      "id": "foundry-dev",
+      "id": "emberdoor-dev",
       "slug": "dev",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
       "skills": 19
     },
     {
-      "id": "foundry-economics",
+      "id": "emberdoor-economics",
       "slug": "economics",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
       "skills": 5
     },
     {
-      "id": "foundry-growth",
+      "id": "emberdoor-growth",
       "slug": "growth",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
       "skills": 6
     },
     {
-      "id": "foundry-legal",
+      "id": "emberdoor-legal",
       "slug": "legal",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
       "skills": 4
     },
     {
-      "id": "foundry-ops",
+      "id": "emberdoor-ops",
       "slug": "ops",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
       "skills": 5
     },
     {
-      "id": "foundry-oss",
+      "id": "emberdoor-oss",
       "slug": "oss",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 4,
       "skills": 5
     },
     {
-      "id": "foundry-pmo",
+      "id": "emberdoor-pmo",
       "slug": "pmo",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 10,
       "skills": 12
     },
     {
-      "id": "foundry-quality",
+      "id": "emberdoor-quality",
       "slug": "quality",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
       "skills": 5
     },
     {
-      "id": "foundry-research",
+      "id": "emberdoor-research",
       "slug": "research",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
       "skills": 5
     },
     {
-      "id": "foundry-workflow",
+      "id": "emberdoor-workflow",
       "slug": "workflow",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 1,

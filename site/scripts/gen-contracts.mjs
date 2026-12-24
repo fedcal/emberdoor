@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Generates the field tables, the validator's keyword list and the enforced formats of
- * reference/contracts.md (EN and IT) from plugins/foundry-core/schemas/*.schema.json and
- * lib/foundry.mjs.
+ * reference/contracts.md (EN and IT) from plugins/emberdoor-core/schemas/*.schema.json and
+ * lib/emberdoor.mjs.
  *
  * SUPPORTED_KEYWORDS and FORMATS are not exported, so the generator reads them from the source
  * text; a refactor that moves them fails the generator instead of leaving the page stale.
@@ -17,16 +17,16 @@ import { CORE, code, run, table } from './lib/b3.mjs';
 const dir = path.join(CORE, 'schemas');
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.schema.json')).sort();
 const schemas = files.map((f) => ({ id: f.replace('.schema.json', ''), s: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }));
-const src = fs.readFileSync(path.join(CORE, 'lib', 'foundry.mjs'), 'utf8');
+const src = fs.readFileSync(path.join(CORE, 'lib', 'emberdoor.mjs'), 'utf8');
 
 const kw = /const SUPPORTED_KEYWORDS = \[([\s\S]*?)\];/.exec(src);
 const fm = /const FORMATS = \{([\s\S]*?)\n\};/.exec(src);
-if (!kw || !fm) throw new Error('gen-contracts: SUPPORTED_KEYWORDS or FORMATS not found in lib/foundry.mjs');
+if (!kw || !fm) throw new Error('gen-contracts: SUPPORTED_KEYWORDS or FORMATS not found in lib/emberdoor.mjs');
 const KEYWORDS = [...kw[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
 const FORMATS = [...fm[1].matchAll(/^\s+'?([\w-]+)'?:/gm)].map((m) => m[1]);
 
 const typeOf = (p) => {
-  if (p.$ref) return `$ref ${p.$ref}`;
+  if (p.$ref) return `$ref ${p.$ref.replace(/^https:.*\/|\.schema\.json$/g, '')}`; // finding.v1
   if (p.const !== undefined) return `const ${JSON.stringify(p.const)}`;
   const t = Array.isArray(p.type) ? p.type.join('\\|') : p.type ?? 'any';
   return p.type === 'array' && p.items ? `${t}<${typeOf(p.items)}>` : t;

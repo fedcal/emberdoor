@@ -1,31 +1,31 @@
 ---
 title: Gates
-description: How Foundry gates decide (deny, ask, block), what each enforcement level changes, how overrides expire, and where each gate's own reference page is.
+description: How Emberdoor gates decide (deny, ask, block), what each enforcement level changes, how overrides expire, and where each gate's own reference page is.
 sidebar:
   order: 6
 last_reviewed: "2026-12-24"
 ---
 
-A gate is a hook that inspects an action and returns a decision. Every blocking gate names the rule that fired and what to do instead, because a block with no way forward is just an obstacle. The details of each gate (hook event, exact message, override id, what it does not catch) are on [one reference page per gate](/foundry/en/reference/gates/); this page explains how they fit together.
+A gate is a hook that inspects an action and returns a decision. Every blocking gate names the rule that fired and what to do instead, because a block with no way forward is just an obstacle. The details of each gate (hook event, exact message, override id, what it does not catch) are on [one reference page per gate](/en/reference/gates/); this page explains how they fit together.
 
 ## The gates
 
 | Gate | Hook event | Decision | Page |
 |---|---|---|---|
-| Nine Bash rules: `foundry-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite` | `PreToolUse` on `Bash` and `PowerShell`; `PreSkillShellCommand` | deny (ask at `warn`, except skill-injected: deny) | [index](/foundry/en/reference/gates/) |
-| Secret detectors (ten formats) | `PreToolUse` on `Write`, `Edit`, `NotebookEdit`; on `Bash` and `PowerShell` for content a command writes inline ([Shell writes](#shell-writes-pretooluse-and-preskillshellcommand-on-bash-and-powershell)) | deny | [secrets](/foundry/en/reference/gates/secrets/) |
-| Protected paths | same, for the write targets a shell command names | ask | [protected-path](/foundry/en/reference/gates/protected-path/) |
-| Foundry's own config files | `PreToolUse` on `Write`, `Edit`, `NotebookEdit` | ask, always | [foundry-config](/foundry/en/reference/gates/foundry-config/) |
-| Read before write | same | ask | [read-before-write](/foundry/en/reference/gates/read-before-write/) |
-| Connector gate | `PreToolUse` on `mcp__.*` | ask; deny under `scale: enterprise` without an approver | [connector](/foundry/en/reference/gates/connector/) |
-| Completion claims | `Stop` | block | [verify-before-claiming](/foundry/en/reference/gates/verify-before-claiming/) |
-| Subagent returns | `SubagentStop` | block | [subagent-firewall](/foundry/en/reference/gates/subagent-firewall/) |
-| Strike trace | `SubagentStop` | context or block; ships off | [strike-check](/foundry/en/reference/gates/strike-check/) |
-| Unreadable input, oversized command | `PreToolUse` | deny | [unreadable-input](/foundry/en/reference/gates/unreadable-input/), [command-too-long](/foundry/en/reference/gates/command-too-long/) |
+| Nine Bash rules: `emberdoor-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell`, `history-rewrite` | `PreToolUse` on `Bash` and `PowerShell`; `PreSkillShellCommand` | deny (ask at `warn`, except skill-injected: deny) | [index](/en/reference/gates/) |
+| Secret detectors (ten formats) | `PreToolUse` on `Write`, `Edit`, `NotebookEdit`; on `Bash` and `PowerShell` for content a command writes inline ([Shell writes](#shell-writes-pretooluse-and-preskillshellcommand-on-bash-and-powershell)) | deny | [secrets](/en/reference/gates/secrets/) |
+| Protected paths | same, for the write targets a shell command names | ask | [protected-path](/en/reference/gates/protected-path/) |
+| Emberdoor's own config files | `PreToolUse` on `Write`, `Edit`, `NotebookEdit` | ask, always | [emberdoor-config](/en/reference/gates/emberdoor-config/) |
+| Read before write | same | ask | [read-before-write](/en/reference/gates/read-before-write/) |
+| Connector gate | `PreToolUse` on `mcp__.*` | ask; deny under `scale: enterprise` without an approver | [connector](/en/reference/gates/connector/) |
+| Completion claims | `Stop` | block | [verify-before-claiming](/en/reference/gates/verify-before-claiming/) |
+| Subagent returns | `SubagentStop` | block | [subagent-firewall](/en/reference/gates/subagent-firewall/) |
+| Strike trace | `SubagentStop` | context or block; ships off | [strike-check](/en/reference/gates/strike-check/) |
+| Unreadable input, oversized command | `PreToolUse` | deny | [unreadable-input](/en/reference/gates/unreadable-input/), [command-too-long](/en/reference/gates/command-too-long/) |
 
-The Bash rules are pattern matches on the command text, with a shell-aware tokenizer for `rm`, `git push`, `git reset` and `git clean`; they are not a sandbox. A destructive command hidden behind a variable or a script file is not seen. A heredoc body that is only written to a file (`cat > notes.md <<'EOF'`) is not read as commands, while a heredoc fed to a shell or any other program is; each rule's page, for example [rm-recursive-force](/foundry/en/reference/gates/rm-recursive-force/), states the exact conditions. The same script also judges the files a command writes, by the rules a Write meets: see [Shell writes](#shell-writes-pretooluse-and-preskillshellcommand-on-bash-and-powershell). Commands that only read or print text (`grep`, `cat`, `echo`, `git log`, `git commit -m`) are exempt, unless a stage of the same pipeline is destructive.
+The Bash rules are pattern matches on the command text, with a shell-aware tokenizer for `rm`, `git push`, `git reset` and `git clean`; they are not a sandbox. A destructive command hidden behind a variable or a script file is not seen. A heredoc body that is only written to a file (`cat > notes.md <<'EOF'`) is not read as commands, while a heredoc fed to a shell or any other program is; each rule's page, for example [rm-recursive-force](/en/reference/gates/rm-recursive-force/), states the exact conditions. The same script also judges the files a command writes, by the rules a Write meets: see [Shell writes](#shell-writes-pretooluse-and-preskillshellcommand-on-bash-and-powershell). Commands that only read or print text (`grep`, `cat`, `echo`, `git log`, `git commit -m`) are exempt, unless a stage of the same pipeline is destructive.
 
-`validate-contract.mjs` (`PostToolUse` on `Write` and `Edit`) is **not a gate**: it runs after the write and returns violations as context. The blocking path for contracts is `blackboard_write`, which validates before writing. See [Contracts](/foundry/en/concepts/contracts/).
+`validate-contract.mjs` (`PostToolUse` on `Write` and `Edit`) is **not a gate**: it runs after the write and returns violations as context. The blocking path for contracts is `blackboard_write`, which validates before writing. See [Contracts](/en/concepts/contracts/).
 
 ## Shell writes: `PreToolUse` and `PreSkillShellCommand` on `Bash` and `PowerShell`
 
@@ -54,18 +54,18 @@ command writes and applies the secret and protected-path rules to them, from the
 The read-before-write rule is **not** applied to shell writes. `mkdir` and `rmdir` are not judged.
 
 **What was measured.** A corpus of 126 shell-write forms
-(`plugins/foundry-core/test/fixtures/shell-writes.jsonl`) was labelled `judgeable` or `residual`
+(`plugins/emberdoor-core/test/fixtures/shell-writes.jsonl`) was labelled `judgeable` or `residual`
 before any run. Measured on 2026-12-07 on one macOS machine, by
-`plugins/foundry-core/test/shell-writes.test.mjs`: before the change, 0 of 55 judgeable
+`plugins/emberdoor-core/test/shell-writes.test.mjs`: before the change, 0 of 55 judgeable
 protected-path forms escalated and 0 of 22 judgeable secret forms were denied; after it, 55 of 55
 escalate and 22 of 22 are denied, and 13 of 13 negative controls get no decision. The second corpus
-(`plugins/foundry-core/test/fixtures/shell-readonly.jsonl`) holds 68 commands that should get no
+(`plugins/emberdoor-core/test/fixtures/shell-readonly.jsonl`) holds 68 commands that should get no
 decision: 57 read-only ones (`cat`, `grep`, `sed -n`, `git diff`, `2>/dev/null` and others) and 11
 added on 2026-12-08 from false positives measured on real sessions, where a gate fired on text that
 is never executed (a heredoc body written to a file, a JavaScript string, a look-alike path).
 Measured on 2026-12-08 on one macOS machine: with M82 alone, 60 of the 68 got no decision and the
 other 8 were denied by older rules that read never-executed text as commands (a phrase inside a
-heredoc body being written to a file, a property named `foundry` in `node -e` code). Since the
+heredoc body being written to a file, a property named `emberdoor` in `node -e` code). Since the
 heredoc fix (issue #166) all 68 get no decision. These are counts on that
 corpus, not a guarantee about commands outside it.
 
@@ -107,19 +107,19 @@ would: `rm package-lock.json`, `touch yarn.lock`, `git checkout -- package-lock.
 
 ## Fail closed, and when a gate stays silent
 
-A gate is silent (no opinion) until the project ran `foundry init`, and under `enforcement: "off"` (`strike-check` follows its own two settings instead). Past those switches, a payload the gate cannot read is a deny, not a pass, and a gate that throws is a deny: [unreadable-input](/foundry/en/reference/gates/unreadable-input/). Nested `.git` directories and planted `.foundry/` directories cannot weaken a gate: every governing `.foundry/` votes and the strictest setting wins.
+A gate is silent (no opinion) until the project ran `emberdoor init`, and under `enforcement: "off"` (`strike-check` follows its own two settings instead). Past those switches, a payload the gate cannot read is a deny, not a pass, and a gate that throws is a deny: [unreadable-input](/en/reference/gates/unreadable-input/). Nested `.git` directories and planted `.emberdoor/` directories cannot weaken a gate: every governing `.emberdoor/` votes and the strictest setting wins.
 
 With `runtime.unsupported: "block"` in the configuration (default `"warn"`), a Claude Code version too old to run a protection the project switched on turns every gated call into a deny.
 
 ## What each enforcement level does
 
-`enforcement` in `.foundry/config.json` is `gate` (default), `warn` or `off`.
+`enforcement` in `.emberdoor/config.json` is `gate` (default), `warn` or `off`.
 
 | Gate | `gate` | `warn` | `off` |
 |---|---|---|---|
 | Bash rules | deny | ask (skill-injected: deny) | no opinion |
 | Secret detectors | deny | deny | no opinion |
-| Protected paths, `foundry-config`, `read-before-write` | ask | ask | no opinion |
+| Protected paths, `emberdoor-config`, `read-before-write` | ask | ask | no opinion |
 | Connector gate | ask | ask | no opinion (also off with `connectors.gate: false`) |
 | `verify-before-claiming` | block | block (needs `verifyOnStop`) | not run |
 | Subagent firewall | block | block | not run |
@@ -131,7 +131,7 @@ At `warn` the secret detectors still deny, because a leaked credential has to be
 
 ## Overrides
 
-`foundry init` creates `.foundry/overrides.json`:
+`emberdoor init` creates `.emberdoor/overrides.json`:
 
 ```json
 {
@@ -146,18 +146,18 @@ An entry names the gate id, a reason and an expiry date:
 { "overrides": [ { "gate": "git-push-force", "reason": "Rewriting release/2.3; not shared yet", "expires": "2026-09-10" } ] }
 ```
 
-- Overridable ids: eight of the nine Bash rule ids (all but `foundry-config-write`), `protected-path` (one id for the whole list) and `read-before-write`. `foundry-config-write`, secrets, `foundry-config`, `verify-before-claiming`, `subagent-firewall`, the connector gate, `command-too-long` and `unreadable-input` have no override id; each page names its config switch.
-- The first entry for an id wins. An entry whose `expires` is past, or missing, does not apply: a permanent override is not expressible.
-- An override counts only when every governing `.foundry/` has it active.
-- Using one for a Bash rule records `gate_override_used` with the length and a hash of your reason, never its text. `foundry doctor` fails on expired entries still in the file.
-- `overrides.json` is itself guarded: a Bash write to it is denied by `foundry-config-write` and an Edit asks via `foundry-config`, so an agent cannot grant itself an override. Edit it yourself or in a reviewed commit.
+- Overridable ids: eight of the nine Bash rule ids (all but `emberdoor-config-write`), `protected-path` (one id for the whole list) and `read-before-write`. `emberdoor-config-write`, secrets, `emberdoor-config`, `verify-before-claiming`, `subagent-firewall`, the connector gate, `command-too-long` and `unreadable-input` have no override id; each page names its config switch.
+- The first entry for an id wins. An entry whose `expires` is past, missing, or not a `YYYY-MM-DD` date does not apply: a permanent override is not expressible.
+- An override counts only when every governing `.emberdoor/` has it active.
+- Using one for a Bash rule records `gate_override_used` with the length and a hash of your reason, never its text. `emberdoor doctor` fails on expired entries still in the file.
+- `overrides.json` is itself guarded: a Bash write to it is denied by `emberdoor-config-write` and an Edit asks via `emberdoor-config`, so an agent cannot grant itself an override. Edit it yourself or in a reviewed commit.
 
 ## What is recorded
 
-Each decision appends one line to `.foundry/metrics/events.jsonl` (gitignored; nothing leaves the machine): `gate_blocked` with the gate id and tool, `gate_escalated` and `gate_warned` with a hash of the file path or the tool, `gate_override_used` with the reason's length and hash, and `gate_decision` when the auto-mode classifier denies a call. Tool and agent names keep letters, digits and `_.:-` only. Hook timings go to `timings.jsonl` beside it, so they never push gate events out of the log. If `events.jsonl` is not a regular file (a link, a FIFO), nothing is written to it and no hook waits. Count them per gate:
+Each decision appends one line to `.emberdoor/metrics/events.jsonl` (gitignored; nothing leaves the machine): `gate_blocked` with the gate id and tool, `gate_escalated` and `gate_warned` with a hash of the file path or the tool, `gate_override_used` with the reason's length and hash, and `gate_decision` when the auto-mode classifier denies a call. Tool and agent names keep letters, digits and `_.:-` only. Hook timings go to `timings.jsonl` beside it, so they never push gate events out of the log. If `events.jsonl` is not a regular file (a link, a FIFO), nothing is written to it and no hook waits. Count them per gate:
 
 ```bash
-node plugins/foundry-core/bin/foundry.mjs gates report [--json]
+node plugins/emberdoor-core/bin/emberdoor.mjs gates report [--json]
 ```
 
 Exit `0` when measured, `2` when the log cannot be read. A gate that fires constantly is telling you something about the work or about a rule that is wrong for this project.

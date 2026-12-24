@@ -1,24 +1,24 @@
 ---
-title: foundry-workflow
+title: emberdoor-workflow
 description: Engineering habits for any stack, from agreeing a design to finishing a branch, as seven skills and one reviewer agent.
 sidebar:
   order: 3.5
 last_reviewed: "2026-12-24"
 ---
 
-`foundry-workflow` takes a change from an idea to a merged branch: agree what to build, plan it, write the test first, find the cause of a failure, get a review and close the branch. It works on any language and suits a developer working alone. It ships 1 agent and 7 skills and is `incubating`.
+`emberdoor-workflow` takes a change from an idea to a merged branch: agree what to build, plan it, write the test first, find the cause of a failure, get a review and close the branch. It works on any language and suits a developer working alone. It ships 1 agent and 7 skills and is `incubating`.
 
 These skills are advice. The plugin registers no hook, so none of them blocks a tool call.
 
 ## Enable it
 
 <!-- gen:enable:start -->
-Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-workflow@foundry
-/plugin enable foundry-workflow@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-workflow@emberdoor
+/plugin enable emberdoor-workflow@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -40,7 +40,7 @@ A design records at least two approaches, whatever its size. When only one way i
 
 ## Three scripts
 
-`request-review` runs `review-package.mjs`. It writes one file holding a commit range, refuses a range whose base is not an ancestor of its head, and names the directory for this review round, so that no round overwrites an earlier one.
+`request-review` runs `review-package.mjs`. It writes one file holding a commit range, refuses a range whose base is not an ancestor of its head, and names the directory for this review round, so that no round overwrites an earlier one. The file also says how many uncommitted paths were left out. If the project's own Git settings name a filter program, it says that they were not counted, because counting would start it.
 
 `finish-branch` runs `review-status.mjs` over the files of every round. It exits 0 when nothing is left, and 1 while any of these holds:
 
@@ -51,7 +51,7 @@ A design records at least two approaches, whatever its size. When only one way i
 
 Each review names its author: a `reviewer`, a `person` or `self`, with the name of an agent or a role and never a private address. The script reads that field, not file names. Only a reviewer reviews commits. A self review counts only when a person who did not ask for changes has a record on the same commit. A person's record alone adds findings and reviews nothing.
 
-It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it but carries the same branch name or reviewed a commit of this branch, two commits or two kinds of author in one round directory, no commit between base and head, or a Git older than 2.38 where a merge has to be recomputed. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects and runs any merge driver the repository configures.
+It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it but carries the same branch name or reviewed a commit of this branch, two commits or two kinds of author in one round directory, no commit between base and head, a Git older than 2.38 where a merge has to be recomputed, or a merge to recompute in a project whose own Git settings name a merge program. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects. It starts no merge program that the project names.
 
 ### Checks the schema cannot express
 
@@ -74,7 +74,7 @@ An approval records who, when, the branch or commit when known, and `contentHash
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |
+| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.emberdoor/blackboard/<wave>/code-reviewer.json` |
 <!-- gen:agents:end -->
 
 ## Skills and subcommands
@@ -82,13 +82,13 @@ An approval records who, when, the branch or commit when known, and `contentHash
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `debug-root-cause` | `/foundry-workflow:debug-root-cause [failing command or symptom]` | `/foundry-workflow:debug-root-cause "npm test -- auth fails with a 500"` |
-| `finish-branch` | `/foundry-workflow:finish-branch [base-branch]` | `/foundry-workflow:finish-branch main` |
-| `receive-review` | `/foundry-workflow:receive-review [review.v2 file or pull request]` | `/foundry-workflow:receive-review .foundry/blackboard/feat-csv-1a2b3c4/code-reviewer.json` |
-| `request-review` | `/foundry-workflow:request-review [base-ref]` | `/foundry-workflow:request-review main` |
-| `shape-change` | `/foundry-workflow:shape-change [what you want to change]` | `/foundry-workflow:shape-change "export a report as CSV"` |
-| `test-first` | `/foundry-workflow:test-first [behaviour to implement]` | `/foundry-workflow:test-first "quote a field that holds a comma"` |
-| `write-plan` | `/foundry-workflow:write-plan [design record or requirement]` | `/foundry-workflow:write-plan .foundry/blackboard/feat-csv/shape-change.json` |
+| `debug-root-cause` | `/emberdoor-workflow:debug-root-cause [failing command or symptom]` | `/emberdoor-workflow:debug-root-cause "npm test -- auth fails with a 500"` |
+| `finish-branch` | `/emberdoor-workflow:finish-branch [base-branch]` | `/emberdoor-workflow:finish-branch main` |
+| `receive-review` | `/emberdoor-workflow:receive-review [review.v2 file or pull request]` | `/emberdoor-workflow:receive-review .emberdoor/blackboard/feat-csv-1a2b3c4/code-reviewer.json` |
+| `request-review` | `/emberdoor-workflow:request-review [base-ref]` | `/emberdoor-workflow:request-review main` |
+| `shape-change` | `/emberdoor-workflow:shape-change [what you want to change]` | `/emberdoor-workflow:shape-change "export a report as CSV"` |
+| `test-first` | `/emberdoor-workflow:test-first [behaviour to implement]` | `/emberdoor-workflow:test-first "quote a field that holds a comma"` |
+| `write-plan` | `/emberdoor-workflow:write-plan [design record or requirement]` | `/emberdoor-workflow:write-plan .emberdoor/blackboard/feat-csv/shape-change.json` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
@@ -129,4 +129,4 @@ This plugin registers no hooks.
 - `review-status.mjs` trusts `base` and `head` as each review file states them.
 - A round deleted from disk is not detected.
 - A round is not detected as left out after its branch was both renamed and rewritten.
-- A merge driver configured in the repository counts as part of Git's automatic merge: what it writes passes without review.
+- A merge driver in the Git settings of your own account counts as part of Git's automatic merge: what it writes passes without review.

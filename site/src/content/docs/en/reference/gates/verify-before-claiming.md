@@ -2,7 +2,7 @@
 title: verify-before-claiming
 description: "Blocks a Stop whose final message claims the work is done or passing when no verification command succeeded in the turn."
 sidebar:
-  order: 18
+  order: 19
 last_reviewed: "2026-12-24"
 ---
 
@@ -33,7 +33,7 @@ Stop with last message "Fixed the bug, all tests pass." and no test run in the t
 Result (exit 0, stdout):
 
 ```text
-{"decision":"block","reason":"Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
+{"decision":"block","reason":"Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.\nRun the project verification command and report its real output — including failures — or restate the claim as unverified."}
 ```
 
 ## Does not catch

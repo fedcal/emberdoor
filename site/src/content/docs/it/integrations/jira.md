@@ -9,10 +9,10 @@ last_reviewed: "2026-12-24"
 
 Leggere un progetto Jira in un formato comune e configurarlo, tramite l'API REST di Jira con un tuo token API.
 
-## Cosa può fare Foundry
+## Cosa può fare Emberdoor
 
-- Leggere le issue con la loro cronologia e normalizzarle (`/foundry-pmo:sync-tracker`).
-- Proporre e applicare la configurazione del progetto, con simulazione preliminare (`/foundry-pmo:jira-setup`).
+- Leggere le issue con la loro cronologia e normalizzarle (`/emberdoor-pmo:sync-tracker`).
+- Proporre e applicare la configurazione del progetto, con simulazione preliminare (`/emberdoor-pmo:jira-setup`).
 
 ## Cosa non può fare
 
@@ -22,16 +22,16 @@ Leggere un progetto Jira in un formato comune e configurarlo, tramite l'API REST
 
 ## Come si collega
 
-- **API**: API REST di Jira Cloud, chiamata con curl e, per leggere le issue, da uno script Node di Foundry. È ciò che usano le istruzioni di Foundry.
-- **MCP**: Atlassian offre anche un server MCP remoto (vedi fonti). Le istruzioni Jira di Foundry non lo usano; se lo aggiungi, il gate dei connettori si applica ai suoi strumenti.
+- **API**: API REST di Jira Cloud, chiamata con curl e, per leggere le issue, da uno script Node di Emberdoor. È ciò che usano le istruzioni di Emberdoor.
+- **MCP**: Atlassian offre anche un server MCP remoto (vedi fonti). Le istruzioni Jira di Emberdoor non lo usano; se lo aggiungi, il gate dei connettori si applica ai suoi strumenti.
 
 ## Prima di iniziare
 
-- Foundry aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/).
+- Emberdoor aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/).
 
   ```text title="Prompt di Claude Code"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
   /reload-plugins
   ```
 
@@ -42,7 +42,7 @@ Leggere un progetto Jira in un formato comune e configurarlo, tramite l'API REST
   ```
 
 - Un sito Jira Cloud e un account che vede il progetto (in alcune pagine Jira ora chiama "space" il progetto). Per vedere che c'è: apri il progetto nel browser.
-- Node.js 22 o successivo: Foundry legge la board con uno script. Per vedere che c'è: `node --version`.
+- Node.js 22 o successivo: Emberdoor legge la board con uno script. Per vedere che c'è: `node --version`.
 - curl, incluso in macOS e nella maggior parte dei sistemi Linux. I passaggi per Windows usano PowerShell. Per vedere che c'è: `curl --version`.
 - Su Windows, PowerShell 7.1 o successivo, necessario per digitare il token senza mostrarlo. Per vedere che c'è: `$PSVersionTable.PSVersion`.
 - Permesso di amministratore del progetto, solo per modificare la configurazione.
@@ -55,7 +55,7 @@ Leggere un progetto Jira in un formato comune e configurarlo, tramite l'API REST
 | `read:jira-user` | Leggere il tuo profilo, usato dal controllo del collegamento. |
 | `read:board-scope:jira-software, read:project:jira, read:sprint:jira-software` | Solo per leggere board e sprint. |
 
-Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di crearne uno.
+Leggi [dove va un token](/it/integrations/#dove-va-un-token) prima di crearne uno.
 
 ## Passaggi
 
@@ -67,7 +67,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    https://your-site.atlassian.net/_edge/tenant_info
    ```
 
-3. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
+3. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Emberdoor non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
 
    ```bash title="Terminale"
    cd "/path/to/your/project"
@@ -118,8 +118,8 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    ```
 
    ```text title="Prompt di Claude Code"
-   /foundry-pmo:sync-tracker --provider jira --dry-run
-   /foundry-pmo:sync-tracker --provider jira
+   /emberdoor-pmo:sync-tracker --provider jira --dry-run
+   /emberdoor-pmo:sync-tracker --provider jira
    ```
 
 ## Scollegare e revocare
@@ -146,7 +146,7 @@ Nel piano Free permessi, ruoli, sicurezza a livello di elemento e log di audit s
 
 | Cosa vedi | Cosa fare |
 |---|---|
-| La ricerca restituisce un elenco vuoto | Ripeti il controllo. Un token sbagliato o scaduto, o l'indirizzo del sito con un token con scope, può dare un elenco vuoto senza errori. Foundry riporta "could not read" quando il controllo fallisce. |
+| La ricerca restituisce un elenco vuoto | Ripeti il controllo. Un token sbagliato o scaduto, o l'indirizzo del sito con un token con scope, può dare un elenco vuoto senza errori. Emberdoor riporta "could not read" quando il controllo fallisce. |
 | 401 | L'email non corrisponde al token, oppure il token è revocato o scaduto. |
 | 401 o 403 con un nuovo token con scope | `JIRA_BASE_URL` deve essere l'indirizzo `api.atlassian.com` e il token deve avere lo scope. |
 | 404 per un progetto che esiste | Jira nasconde ciò che il tuo account non può vedere. |
@@ -174,4 +174,4 @@ Nel piano Free permessi, ruoli, sicurezza a livello di elemento e log di audit s
 - [JRACLOUD-97088: wrong token, 200 and no issues](https://jira.atlassian.com/browse/JRACLOUD-97088), letta il 2026-12-24
 - [PowerShell: Invoke-RestMethod](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod), letta il 2026-12-24
 
-Foundry è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/foundry-core/data/integrations.json`; non modificarla a mano.
+Emberdoor è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/emberdoor-core/data/integrations.json`; non modificarla a mano.

@@ -1,6 +1,6 @@
 ---
 title: Project history
-description: How Foundry started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.3.4 and the two turning points of December 2026.
+description: How Emberdoor started from an audit of an agent fleet, then a dated timeline of every release from 0.1.0 to 0.3.5 and the two turning points of December 2026.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
@@ -18,9 +18,9 @@ The only documented origin is an audit of an agent fleet, recorded on 2026-10-29
 | A protocol change that needed edits to every role | 121 edits needed, 0 made |
 | The fleet's validator | 621 violations on its only run |
 
-The lesson, in the roadmap's words: the rules that held were the ones a file format or a check enforced. A rule nobody can check converges to zero use within days. That became the order of work: a new capability enters Foundry as a deterministic check first, then as a contract or a gate if it needs one, and only last as an agent.
+The lesson, in the roadmap's words: the rules that held were the ones a file format or a check enforced. A rule nobody can check converges to zero use within days. That became the order of work: a new capability enters Emberdoor as a deterministic check first, then as a contract or a gate if it needs one, and only last as an agent.
 
-Retrieve the fact with `node plugins/foundry-core/bin/foundry.mjs memory search fleet`.
+Retrieve the fact with `node plugins/emberdoor-core/bin/emberdoor.mjs memory search fleet`.
 
 ## Timeline
 
@@ -28,23 +28,24 @@ Dates are the git tag dates (`git tag --sort=creatordate`). Each row gives the o
 
 | Date | Release | What it changed for a user |
 |---|---|---|
-| 2026-09-03 | 0.1.0 | First commit and first release: the `foundry-core` kernel, eleven vertical plugins, five profiles, `AUTHORING.md` and the bilingual documentation site. Roadmap revision 1, "Roadmap to 1.0.0", is written the same day. <!-- count-exempt --> |
+| 2026-09-03 | 0.1.0 | First commit and first release: the `emberdoor-core` kernel, eleven vertical plugins, five profiles, `AUTHORING.md` and the bilingual documentation site. Roadmap revision 1, "Roadmap to 1.0.0", is written the same day. <!-- count-exempt --> |
 | 2026-11-29 | 0.2.0 | CI enforces test coverage. Released on 2026-09-03 in `CHANGELOG.md` and tagged retroactively on 2026-11-29. |
-| 2026-11-29 | 0.2.1 | `foundry-business` becomes the thirteenth plugin, `handoff.v2` joins the contracts, and `guard-bash` gates commands that skills inject while they load. All plugins version in lockstep (ADR-0001). Roadmap revision 2 and ADRs 0001 to 0004 land the same day. |
+| 2026-11-29 | 0.2.1 | `emberdoor-business` becomes the thirteenth plugin, `handoff.v2` joins the contracts, and `guard-bash` gates commands that skills inject while they load. All plugins version in lockstep (ADR-0001). Roadmap revision 2 and ADRs 0001 to 0004 land the same day. |
 | 2026-11-30 | 0.2.2 | Published claims are corrected after verification: the Node floor, a SLSA target and nine EU AI Act controls. |
 | 2026-11-30 | 0.2.3 | `scripts/validate-assets.mjs` compares every figure and version in prose with the tree, every page carries a review date, and `CODEOWNERS` routes hook and schema changes to review. |
-| 2026-12-05 | 0.2.4 | A "Why Foundry" page, measured quickstart timings, and a README that claims a mechanism instead of a cure. |
+| 2026-12-05 | 0.2.4 | A "Why Emberdoor" page, measured quickstart timings, and a README that claims a mechanism instead of a cure. |
 | 2026-12-05 | 0.2.5 | Measured token accounting and budgets, scale profiles, the `pack.v2` format and a model registry. |
-| 2026-12-05 | 0.2.6 | `foundry models audit --json` checks model routing. |
+| 2026-12-05 | 0.2.6 | `emberdoor models audit --json` checks model routing. |
 | 2026-12-05 | 0.2.7 | The lateral-thinking protocol ships opt-in and off by default. |
 | 2026-12-05 | 0.2.8 | Connector tiers classify which MCP tools act outward. |
 | 2026-12-05 | 0.2.9 | Seven security reviews of the gates in one day. Profiles and the installer no longer write settings through symbolic links, and the CLI has no trust path that loosens a gate from inside Claude Code. |
 | 2026-12-08 | 0.2.10 | Most reference pages are generated from code and checked in CI, every plugin has a generated README, and `SUPPORT.md` and documentation issue forms exist. |
-| 2026-12-08 | 0.3.0 | The site gains a top navigation bar, a roadmap page and a decision log. A compatibility preflight says which protections an older Claude Code does not run. Every plugin now requires `foundry-core` `^0.3.0`. |
-| 2026-12-08 | 0.3.1 | Foundry no longer names or depends on the superpowers plugin. |
-| 2026-12-17 | 0.3.2 | `/foundry-research:docs-site` ships a document consistency check. |
+| 2026-12-08 | 0.3.0 | The site gains a top navigation bar, a roadmap page and a decision log. A compatibility preflight says which protections an older Claude Code does not run. Every plugin now requires `emberdoor-core` `^0.3.0`. |
+| 2026-12-08 | 0.3.1 | Emberdoor no longer names or depends on the superpowers plugin. |
+| 2026-12-17 | 0.3.2 | `/emberdoor-research:docs-site` ships a document consistency check. |
 | 2026-12-18 | 0.3.3 | Every agent can search the web and cite what it finds. Checked on Claude Code 2.1.352. |
-| 2026-12-18 | 0.3.4 | `/foundry-dev:design-palette` and `/foundry-dev:apply-visual-style`, with checkers for contrast, colour-vision distance and translucent surfaces. |
+| 2026-12-18 | 0.3.4 | `/emberdoor-dev:design-palette` and `/emberdoor-dev:apply-visual-style`, with checkers for contrast, colour-vision distance and translucent surfaces. |
+| 2026-12-24 | 0.3.5 | The project takes the name Emberdoor; gates read shell commands and files more strictly; `migrate` carries permissions over |
 
 Per-plugin tags (`foundry-core--v0.2.9` and the twelve like it) were created on 2026-12-07 and again for 0.2.10 on 2026-12-08, so that dependency ranges resolve against them.
 
@@ -60,16 +61,16 @@ The same day, a positioning study found no observed users: 0 stars, 0 forks, 6 p
 
 Release 0.2.10 shipped on this day. Roadmap revision 2e recorded four more decisions:
 
-- D26: the work that makes Foundry independent starts now, beside Track V, while catalogue breadth still waits.
+- D26: the work that makes Emberdoor independent starts now, beside Track V, while catalogue breadth still waits.
 - D27: a paid outcome-evaluation pilot is approved.
-- D28: the dependency on another plugin is removed and its capabilities become Foundry's own. See [Foundry and superpowers](/foundry/en/project/foundry-and-superpowers/).
+- D28: the dependency on another plugin is removed and its capabilities become Emberdoor's own. See [Emberdoor and superpowers](/en/project/emberdoor-and-superpowers/).
 - D29: team configuration in three layers, with locks the team layer sets.
 
 Also on 2026-12-08 the maintainer restated the mission and put it first in the project's presentation: the departments, communicating, as the lead, with "rules applied, not suggested" as the proof of how their work is guaranteed.
 
 ## Where the facts are
 
-- Releases: [Changelog](/foundry/en/project/changelog/) and `git tag --sort=creatordate`.
-- Roadmap revisions: section 11 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md).
-- Decisions: the [decision log](/foundry/en/project/decisions/) and the [ADR index](https://github.com/fedcal/foundry/blob/main/docs/adr/README.md).
-- Plans and progress: the [roadmap](/foundry/en/project/roadmap/).
+- Releases: [Changelog](/en/project/changelog/) and `git tag --sort=creatordate`.
+- Roadmap revisions: section 11 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
+- Decisions: the [decision log](/en/project/decisions/) and the [ADR index](https://github.com/fedcal/emberdoor/blob/main/docs/adr/README.md).
+- Plans and progress: the [roadmap](/en/project/roadmap/).

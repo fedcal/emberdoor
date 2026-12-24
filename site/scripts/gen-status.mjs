@@ -6,10 +6,11 @@
 // Node standard library only.
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 import { emit, escapeRegExp, readRepo, repoRoot } from './lib/gen-util.mjs';
 import { countSections, newestRevisionDate } from './lib/roadmap-site.mjs';
 
-const core = JSON.parse(readRepo('plugins/foundry-core/.claude-plugin/plugin.json'));
+const core = JSON.parse(readRepo('plugins/emberdoor-core/.claude-plugin/plugin.json'));
 const version = core.version;
 
 // Release date: the CHANGELOG heading of the current version, "## [0.2.10] — 2026-12-08".
@@ -21,17 +22,15 @@ if (!heading) {
 
 const count = (dir) => (existsSync(join(repoRoot, dir)) ? readdirSync(join(repoRoot, dir)).length : 0);
 
-const plugins = readdirSync(join(repoRoot, 'plugins'), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(repoRoot, 'plugins', d.name, '.claude-plugin', 'plugin.json')))
-  .map((d) => d.name)
-  .sort()
+const plugins = pluginFolders(join(repoRoot, 'plugins'))
+  .filter((d) => existsSync(join(repoRoot, 'plugins', d, '.claude-plugin', 'plugin.json')))
   .map((name) => {
     const j = JSON.parse(readRepo(`plugins/${name}/.claude-plugin/plugin.json`));
     return {
       id: name,
-      slug: name.replace(/^foundry-/, ''),
+      slug: name.replace(/^emberdoor-/, ''),
       version: j.version,
-      status: j.metadata?.foundry?.status ?? 'unknown',
+      status: j.metadata?.emberdoor?.status ?? 'unknown',
       defaultEnabled: j.defaultEnabled === true,
       agents: count(`plugins/${name}/agents`),
       skills: count(`plugins/${name}/skills`),
@@ -40,7 +39,7 @@ const plugins = readdirSync(join(repoRoot, 'plugins'), { withFileTypes: true })
 
 // Gate count: rows of the generated gates index.
 const gatesIndex = readRepo('site/src/content/docs/en/reference/gates/index.md');
-const gates = (gatesIndex.match(/^\| \[`[^`]+`\]\(\/foundry\/en\/reference\/gates\//gm) ?? []).length;
+const gates = (gatesIndex.match(/^\| \[`[^`]+`\]\(\/emberdoor\/en\/reference\/gates\//gm) ?? []).length;
 
 // Roadmap progress, recounted from ROADMAP.md by the roadmap's own rule (the same count gen-roadmap checks).
 const roadmapText = readRepo('ROADMAP.md');
@@ -51,7 +50,7 @@ const tests = JSON.parse(readRepo('site/scripts/data/test-count.json'));
 
 // Hand-typed counts elsewhere must match the recorded one, or the check fails.
 const stale = [];
-for (const file of ['README.md', 'README.it.md', 'site/src/content/docs/en/start/why-foundry.md', 'site/src/content/docs/it/start/why-foundry.md']) {
+for (const file of ['README.md', 'README.it.md', 'site/src/content/docs/en/start/why-emberdoor.md', 'site/src/content/docs/it/start/why-emberdoor.md']) {
   for (const m of readRepo(file).matchAll(/\b(\d{3,5}) (?:tests, 0 failures|passing tests|test superati)/g)) {
     if (Number(m[1]) !== tests.passed) stale.push(`${file}: says ${m[1]}, the recorded count is ${tests.passed}`);
   }

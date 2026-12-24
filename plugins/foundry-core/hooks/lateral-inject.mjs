@@ -1,23 +1,2 @@
-#!/usr/bin/env node
-/**
- * SubagentStart — inject the "Scan wide, strike narrow" Card (ROADMAP §4.1, decision D3, M14).
- *
- * Silent unless `.foundry/config.json` sets `lateral.enabled: true`, so a project that has not
- * opted in sends an agent no protocol text at all. Silent too before `foundry init`, for agents
- * outside data/lateral-pilot.json, and on any failure to read the Card (fail to "no protocol",
- * never to a half-sent one).
- *
- * Claude Code skips the `additionalContext` of a SubagentStart hook for an agent that runs with
- * an isolated context (ROADMAP §4.1 spike answer 1, from a static read, not yet observed live).
- * Such an agent works as it always did; `foundry doctor` cannot see that, the eval will.
- */
-import { readHookInput, projectRoot, config, addContext, noOpinion, foundryInitialised } from '../lib/foundry.mjs';
-import { cardFor } from '../lib/lateral.mjs';
-
-const input = await readHookInput();
-const root = projectRoot(input.cwd);
-if (!foundryInitialised(root)) noOpinion();
-
-const card = cardFor(input.agent_type, { lateralEnabled: config(root).lateral?.enabled === true });
-if (!card) noOpinion();
-addContext('SubagentStart', card);
+// Stub at an old path. Projects set up before the rename still start this path.
+import '../../emberdoor-core/hooks/lateral-inject.mjs';

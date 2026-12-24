@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DIR = path.join(ROOT, 'plugins', 'foundry-core', 'lib', 'parse');
+const DIR = path.join(ROOT, 'plugins', 'emberdoor-core', 'lib', 'parse');
 const check = process.argv.includes('--check');
 
 const index = fs.readFileSync(path.join(DIR, 'index.mjs'), 'utf8');

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Generates the registration table, the Bash rule list and the secret detector list of
- * reference/hooks.md (EN and IT) from plugins/foundry-core/hooks/hooks.json,
+ * reference/hooks.md (EN and IT) from plugins/emberdoor-core/hooks/hooks.json,
  * hooks/guard-bash.mjs (the RULES array, read as text because it is not exported) and
  * lib/secrets.mjs (imported).
  *
@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CORE, REPO, code, run, table } from './lib/b3.mjs';
-import { SECRETS, DOCUMENTED_EXAMPLES } from '../../plugins/foundry-core/lib/secrets.mjs';
+import { SECRETS, DOCUMENTED_EXAMPLES } from '../../plugins/emberdoor-core/lib/secrets.mjs';
 
 const hooksJson = JSON.parse(fs.readFileSync(path.join(CORE, 'hooks', 'hooks.json'), 'utf8'));
 
@@ -31,13 +31,13 @@ const blocking = [...new Set(rows.filter((r) => r.onFailure === 'block').map((r)
 const T = {
   en: {
     h: ['Event', 'Matcher', 'Script', 'Timeout', '`onFailure`'],
-    none: 'all', sec: 's', summary: `\`foundry-core\` registers ${scripts.length} hook scripts on ${events.length} events in \`plugins/foundry-core/hooks/hooks.json\`, in ${rows.length} entries (\`guard-bash.mjs\` is registered four times: \`Bash\` and \`PowerShell\`, each on \`PreToolUse\` and \`PreSkillShellCommand\`). Every entry that sets \`onFailure: "block"\` is a gate: ${blocking.map((b) => `\`${b}\``).join(', ')}.`,
+    none: 'all', sec: 's', summary: `\`emberdoor-core\` registers ${scripts.length} hook scripts on ${events.length} events in \`plugins/emberdoor-core/hooks/hooks.json\`, in ${rows.length} entries (\`guard-bash.mjs\` is registered four times: \`Bash\` and \`PowerShell\`, each on \`PreToolUse\` and \`PreSkillShellCommand\`; on \`PreToolUse\` the first also covers the \`Monitor\` tool). Every entry that sets \`onFailure: "block"\` is a gate: ${blocking.map((b) => `\`${b}\``).join(', ')}.`,
     r: ['Rule id', 'Reason shown to the model', 'Gate page'], s: ['Detector id', 'Detects', 'Pattern'],
     ex: (l) => `Values allowed by exact match at any path (\`DOCUMENTED_EXAMPLES\`): ${l}.`, page: 'gate page',
   },
   it: {
     h: ['Evento', 'Matcher', 'Script', 'Timeout', '`onFailure`'],
-    none: 'tutti', sec: 's', summary: `\`foundry-core\` registra ${scripts.length} script di hook su ${events.length} eventi in \`plugins/foundry-core/hooks/hooks.json\`, in ${rows.length} voci (\`guard-bash.mjs\` è registrato quattro volte: \`Bash\` e \`PowerShell\`, ciascuno su \`PreToolUse\` e \`PreSkillShellCommand\`). Ogni voce che imposta \`onFailure: "block"\` è un gate: ${blocking.map((b) => `\`${b}\``).join(', ')}.`,
+    none: 'tutti', sec: 's', summary: `\`emberdoor-core\` registra ${scripts.length} script di hook su ${events.length} eventi in \`plugins/emberdoor-core/hooks/hooks.json\`, in ${rows.length} voci (\`guard-bash.mjs\` è registrato quattro volte: \`Bash\` e \`PowerShell\`, ciascuno su \`PreToolUse\` e \`PreSkillShellCommand\`; su \`PreToolUse\` il primo copre anche lo strumento \`Monitor\`). Ogni voce che imposta \`onFailure: "block"\` è un gate: ${blocking.map((b) => `\`${b}\``).join(', ')}.`,
     r: ['Id regola', 'Motivo mostrato al modello', 'Pagina del gate'], s: ['Id rilevatore', 'Rileva', 'Pattern'],
     ex: (l) => `Valori ammessi per corrispondenza esatta in qualunque percorso (\`DOCUMENTED_EXAMPLES\`): ${l}.`, page: 'pagina del gate',
   },
@@ -56,7 +56,7 @@ function ruleList() {
 run({
   'reference/hooks.md': (lang) => {
     const t = T[lang];
-    const base = `/foundry/${lang}/reference/gates`;
+    const base = `/${lang}/reference/gates`;
     return {
       summary: t.summary,
       events: table(t.h, rows.map((r) => [`\`${r.event}\``, r.matcher ? code(r.matcher) : t.none, `\`${r.script}\``, `${r.timeout} ${t.sec}`, r.onFailure ? `\`${r.onFailure}\`` : '—'])),

@@ -6,21 +6,21 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Oggi sono distribuiti 5 pack con 147 controlli, tutti in `foundry-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
+Oggi sono distribuiti 5 pack con 147 controlli, tutti in `emberdoor-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
 
-Il loader del kernel (`plugins/foundry-core/lib/packs.mjs`) legge la directory `packs/` di ogni plugin abilitato. Elenca ciò che ha caricato con `node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" packs list`, stampa un pack risolto con `packs show <kind>/<id>` ed esegui i controlli eseguibili con `packs check <kind>/<id>`. Un pack è una checklist tecnica automatizzata, non una consulenza legale; il formato è in `plugins/foundry-legal/packs/PACK-FORMAT.v2.md`.
+Il loader del kernel (`plugins/emberdoor-core/lib/packs.mjs`) legge la directory `packs/` di ogni plugin abilitato. Elenca ciò che ha caricato con `node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" packs list`, stampa un pack risolto con `packs show <kind>/<id>` ed esegui i controlli eseguibili con `packs check <kind>/<id>`. Un pack è una checklist tecnica automatizzata, non una consulenza legale; il formato è in `plugins/emberdoor-legal/packs/PACK-FORMAT.v2.md`.
 
 | Pack | Plugin | Formato | Controlli | Parent | Ultima revisione | Fonti |
 |---|---|---|---|---|---|---|
-| `eu` | foundry-legal | pack.v1 | 39 |  | non impostata | 8 |
-| `global-baseline` | foundry-legal | pack.v1 | 40 |  | non impostata | 7 |
-| `it` | foundry-legal | pack.v1 | 16 |  | non impostata | 2 |
-| `north-america` | foundry-legal | pack.v1 | 26 |  | non impostata | 4 |
-| `uk-apac-latam` | foundry-legal | pack.v1 | 26 |  | non impostata | 5 |
+| `eu` | emberdoor-legal | pack.v1 | 39 |  | non impostata | 8 |
+| `global-baseline` | emberdoor-legal | pack.v1 | 40 |  | non impostata | 7 |
+| `it` | emberdoor-legal | pack.v1 | 16 |  | non impostata | 2 |
+| `north-america` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 4 |
+| `uk-apac-latam` | emberdoor-legal | pack.v1 | 26 |  | non impostata | 5 |
 
 ## eu
 
-**European Union** — `plugins/foundry-legal/packs/eu.json`
+**European Union** — `plugins/emberdoor-legal/packs/eu.json`
 
 Ambito: Union-level instruments that bite on a software product: GDPR and the ePrivacy rules on terminal-equipment access, the EU AI Act, NIS2, DORA, the Cyber Resilience Act, and the European Accessibility Act with EN 301 549.
 
@@ -70,7 +70,7 @@ Controlli per severità: critical 21, high 15, medium 3, low 0. Temi: `accessibi
 
 ## global-baseline
 
-**Global baseline (standards and frameworks, not law)** — `plugins/foundry-legal/packs/global-baseline.json`
+**Global baseline (standards and frameworks, not law)** — `plugins/emberdoor-legal/packs/global-baseline.json`
 
 Ambito: Controls drawn from voluntary standards and frameworks that customers, auditors and procurement teams ask for everywhere: ISO/IEC 27001 Annex A, ISO/IEC 27701, SOC 2 Trust Services Criteria, NIST CSF 2.0, NIST AI RMF 1.0, OWASP ASVS, WCAG 2.2 AA, SBOM and open-source licence hygiene.
 
@@ -121,7 +121,7 @@ Controlli per severità: critical 4, high 21, medium 14, low 1. Temi: `accessibi
 
 ## it
 
-**Italy (national layer over eu.json)** — `plugins/foundry-legal/packs/it.json`
+**Italy (national layer over eu.json)** — `plugins/emberdoor-legal/packs/it.json`
 
 Ambito: The Italian national layer that sits ON TOP OF eu.json and never replaces it.
 
@@ -148,7 +148,7 @@ Controlli per severità: critical 1, high 10, medium 5, low 0. Temi: `accessibil
 
 ## north-america
 
-**United States and Canada** — `plugins/foundry-legal/packs/north-america.json`
+**United States and Canada** — `plugins/emberdoor-legal/packs/north-america.json`
 
 Ambito: United States federal and state instruments that reach a software product: the CCPA as amended by the CPRA together with the other state comprehensive privacy laws, sectoral regimes (HIPAA, GLBA, COPPA), SOX where the issuer is US-listed, biometric statutes, breach notification, ADA and Section 508 accessibility, FTC Act Section 5 as applied to AI and data claims, and emerging state AI and automated-decision rules.
 
@@ -185,7 +185,7 @@ Controlli per severità: critical 9, high 15, medium 2, low 0. Temi: `accessibil
 
 ## uk-apac-latam
 
-**United Kingdom, Asia-Pacific and Latin America** — `plugins/foundry-legal/packs/uk-apac-latam.json`
+**United Kingdom, Asia-Pacific and Latin America** — `plugins/emberdoor-legal/packs/uk-apac-latam.json`
 
 Ambito: Data protection and adjacent regimes outside the EU and North America that most often reach a product with international users: UK GDPR with the Data Protection Act 2018 and PECR, Brazil's LGPD, India's Digital Personal Data Protection Act, Japan's APPI, Australia's Privacy Act with the Australian Privacy Principles, and China's PIPL read with the Cybersecurity and Data Security Laws.
 

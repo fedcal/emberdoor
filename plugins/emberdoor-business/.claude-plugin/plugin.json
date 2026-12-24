@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-business",
+  "displayName": "Emberdoor Business",
+  "version": "0.3.5",
+  "description": "Governance for a business run as an agent fleet: role design with falsifiable dormancy, a machine-written action ledger, decisions driven to their measured outcome, and graded evidence.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "business",
+    "governance",
+    "agent-fleet",
+    "audit-trail",
+    "decision-review",
+    "evidence",
+    "dormancy",
+    "org-design"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "business",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "stable"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

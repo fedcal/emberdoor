@@ -1,4 +1,4 @@
-# Consulting-firm services as Foundry requirements: market and customers
+# Consulting-firm services as Emberdoor requirements: market and customers
 
 ## 1. Header
 
@@ -9,7 +9,7 @@
 | Branch and worktree | `research/consulting-market`, `.claude/worktrees/cons-market`, based on `0c23f71` |
 | Requirement prefix | `REQ-CONS-MKT-NNN` (none existed before this document) |
 | Date of every retrieval | 2026-12-08 |
-| Author role | `requirements-analyst` (foundry-pmo) |
+| Author role | `requirements-analyst` (emberdoor-pmo) |
 | Status | proposed, not decided. The numbered questions in §11 are the decisions this document needs. |
 | Firms | 26 named: 21 read first-hand (Interpublic through its redirect to Omnicom), 5 through search listings only; 3 further firms attempted with nothing usable (§3.3) |
 | Source rows | 116 requests logged: 76 retrieved, 40 not retrieved (§3.1); 6 search listings (§3.2) |
@@ -21,7 +21,7 @@
 | Open questions | 20 (§11) |
 | Counts | every count above is produced by a command listed in §12, with its output |
 
-**What was not copied.** No sentence, table or method of any firm is reproduced as Foundry
+**What was not copied.** No sentence, table or method of any firm is reproduced as Emberdoor
 material. Offering names are kept as identifiers so each row can be traced to its page; short
 phrases are quoted with their source id where the wording itself is the evidence.
 
@@ -50,7 +50,7 @@ are used; nothing in this document rests on them alone.
    the offering they deliver.
 4. **Verdicts.** One per offering, by the offering's **primary deliverable as a one-person or
    small-team project would receive it**:
-   - `EXISTS`: a shipped Foundry asset already produces it; the path under `plugins/` is cited.
+   - `EXISTS`: a shipped Emberdoor asset already produces it; the path under `plugins/` is cited.
    - `PLANNED`: a roadmap milestone's scope or exit criteria cover it; `Mnn` is cited, with the
      `REQ-K410B-*` id when the roadmap already carries one.
    - `GAP`: neither; a `REQ-CONS-MKT-*` is raised or extended.
@@ -314,11 +314,11 @@ Inputs a client must supply, and the duration of any step except the Publicis Sa
 | A "privacy-first" identity base "without relying on third-party cookies" | OMC-2 |
 | A workflow and governance platform ensuring "a consistent application of the IBM Garage methodology" | IBM-2 |
 | INTEGRITY as a stated value: "independent, objective experts delivering reliable information" | IPS-3 |
-| An AI platform "fueled by uniquely robust human and synthetic data" (stated as a strength; it is recorded here because Foundry treats synthetic input differently, §8) | KAN-2 |
+| An AI platform "fueled by uniquely robust human and synthetic data" (stated as a strength; it is recorded here because Emberdoor treats synthetic input differently, §8) | KAN-2 |
 | Self-regulation of advertising under a published code, used as the benchmark for national codes | ICC-1 |
 
 Review gates, sign-off rules, sampling standards and claim-substantiation procedures of any firm:
-**not published in retrieved sources**. The controls proposed in §6 are therefore Foundry's own,
+**not published in retrieved sources**. The controls proposed in §6 are therefore Emberdoor's own,
 built on its existing gates, and are not presented as any firm's practice.
 
 ---
@@ -327,24 +327,24 @@ built on its existing gates, and are not presented as any firm's practice.
 
 Columns: id; service line (the letter of the department in §6); the normalised offering; what the
 client receives, as the cited pages state it; the firms and source ids (an asterisk marks a
-search-listing source, §3.2); the verdict; the Foundry asset, milestone or requirement.
+search-listing source, §3.2); the verdict; the Emberdoor asset, milestone or requirement.
 "none" in the firms column means no retrieved page names the offering separately.
 
-| Id | Line | Offering | What the client receives (as stated) | Firms and source ids | Verdict | Foundry citation |
+| Id | Line | Offering | What the client receives (as stated) | Firms and source ids | Verdict | Emberdoor citation |
 |---|---|---|---|---|---|---|
 | O-01 | A | Customer growth strategy | strategies to grow the customer base and revenue from new and existing customers; a de-risked path to growth; sales, commercial, brand and marketing strategies combined with pricing | Deloitte Digital DD-3; Accenture ACN-6; frog FROG-2; EY EY-3; KPMG KPMG-2 | GAP | REQ-CONS-MKT-006 |
-| O-02 | A | Brand strategy and positioning | a brand strategy tied to business strategy; brand positioning, differentiation and architecture | Bain BAIN-1; Kantar KAN-2; frog FROG-2; Deloitte Digital DD-3; Cheil CHE-2; Omnicom OMC-8; Havas HAV-1; Edelman EDL-S*; Infosys INFY-S* | EXISTS | `plugins/foundry-growth/skills/position-project`, `plugins/foundry-growth/agents/positioning-strategist.md` (project and person scale; a company's version is M25) |
+| O-02 | A | Brand strategy and positioning | a brand strategy tied to business strategy; brand positioning, differentiation and architecture | Bain BAIN-1; Kantar KAN-2; frog FROG-2; Deloitte Digital DD-3; Cheil CHE-2; Omnicom OMC-8; Havas HAV-1; Edelman EDL-S*; Infosys INFY-S* | EXISTS | `plugins/emberdoor-growth/skills/position-project`, `plugins/emberdoor-growth/agents/positioning-strategist.md` (project and person scale; a company's version is M25) |
 | O-03 | A | Brand identity | brand story, visual and verbal identity | Cheil CHE-2; Havas HAV-1; Omnicom OMC-8; frog FROG-2 | GAP | REQ-CONS-MKT-008 |
 | O-04 | A | Brand purpose and sustainability positioning | a defined purpose translated into experiences; sustainability consultancy on "where to play" | frog FROG-2; Kantar KAN-2; Designit WIP-3; Ipsos IPS-1 | GAP | REQ-CONS-MKT-005 (environmental claim class). M61 covers ESG standards packs, not marketing claims |
-| O-05 | A | Brand valuation and return on brand investment | a measure of the impact of brand investment; brand value measurement | Deloitte Digital DD-1; Cheil CHE-2; Omnicom OMC-8 | OUT-OF-REACH | a valuation needs a proprietary benchmark database and an expert opinion; Foundry computes only metrics the project declares (M106) |
-| O-06 | A | Go-to-market strategy | a go-to-market model across commercial functions; a B2B growth model | Bain BAIN-1; BCG BCG-1; Accenture ACN-3; EY EY-4 | EXISTS | `plugins/foundry-growth/skills/plan-launch`, `plugins/foundry-growth/skills/position-project` (launch scale); commercial policy is M24 |
-| O-07 | A | Marketing operating model and function transformation | a redesigned marketing organisation: operating model, talent, processes, tools | Accenture ACN-3; BCG BCG-1; Deloitte Digital DD-5; EY EY-4; frog FROG-2; IBM IBM-1; Bain BAIN-1; TCS TCS-S* | OUT-OF-REACH | reorganising a human department is change in people, not an artefact; the analogue for agent-run functions exists in `plugins/foundry-business/skills/design-role-fleet` |
+| O-05 | A | Brand valuation and return on brand investment | a measure of the impact of brand investment; brand value measurement | Deloitte Digital DD-1; Cheil CHE-2; Omnicom OMC-8 | OUT-OF-REACH | a valuation needs a proprietary benchmark database and an expert opinion; Emberdoor computes only metrics the project declares (M106) |
+| O-06 | A | Go-to-market strategy | a go-to-market model across commercial functions; a B2B growth model | Bain BAIN-1; BCG BCG-1; Accenture ACN-3; EY EY-4 | EXISTS | `plugins/emberdoor-growth/skills/plan-launch`, `plugins/emberdoor-growth/skills/position-project` (launch scale); commercial policy is M24 |
+| O-07 | A | Marketing operating model and function transformation | a redesigned marketing organisation: operating model, talent, processes, tools | Accenture ACN-3; BCG BCG-1; Deloitte Digital DD-5; EY EY-4; frog FROG-2; IBM IBM-1; Bain BAIN-1; TCS TCS-S* | OUT-OF-REACH | reorganising a human department is change in people, not an artefact; the analogue for agent-run functions exists in `plugins/emberdoor-business/skills/design-role-fleet` |
 | O-08 | A | Customer segmentation | segments that direct where resources go | Bain BAIN-1 | GAP | REQ-CONS-MKT-007 |
 | O-09 | A | Product and portfolio management (commercial) | decisions on what is offered and how | Bain BAIN-1; EY EY-4 | PLANNED | M31; M24 (REQ-K410B-010) |
 | O-10 | A | Trust measurement | a trust score on four factors, with actions | Deloitte Digital DD-1 | OUT-OF-REACH | a proprietary instrument with its own benchmark; a project's own survey falls under REQ-CONS-MKT-033 and -034 |
 | O-11 | B | Advertising and campaign creative | campaign concepts, storytelling, copy and design | Deloitte Digital DD-4; Omnicom OMC-3; WPP WPP-3; Havas HAV-1; Dentsu DEN-6; Cheil CHE-2; Hakuhodo DY HAK-3 | GAP | REQ-CONS-MKT-009; the claim gate for company copy is M25 (REQ-K410B-018) |
 | O-12 | B | Content production at volume | film, digital and visual assets produced at volume | WPP WPP-3; Omnicom OMC-10; Havas HAV-1; Deloitte Digital DD-1; Cheil CHE-2 | OUT-OF-REACH | film, photography and studio capacity; text and code-rendered assets fall under O-11 |
-| O-13 | B | Content and communication strategy | a content and communication strategy for a target audience | frog FROG-2 | EXISTS | `plugins/foundry-growth/skills/build-audience`, `plugins/foundry-growth/agents/audience-builder.md` |
+| O-13 | B | Content and communication strategy | a content and communication strategy for a target audience | frog FROG-2 | EXISTS | `plugins/emberdoor-growth/skills/build-audience`, `plugins/emberdoor-growth/agents/audience-builder.md` |
 | O-14 | B | Content operations and asset management | management of multi-format content; automated content operations | frog FROG-2; Deloitte Digital DD-1; IBM IBM-1 | GAP | REQ-CONS-MKT-010, REQ-CONS-MKT-011 |
 | O-15 | B | B2B agency services | "a full agency experience" for B2B clients | Deloitte Digital DD-1 | GAP | REQ-CONS-MKT-009 |
 | O-16 | B | Brand partnerships, sponsorship, events and experiential | partnership and sponsorship strategies; live and digital experiences; brand experience spaces | Havas HAV-1; Omnicom OMC-9; Cheil CHE-2 | OUT-OF-REACH | physical events and negotiated rights |
@@ -355,27 +355,27 @@ search-listing source, §3.2); the verdict; the Foundry asset, milestone or requ
 | O-21 | C | Social listening | insight from "social listening and analysis of influencers, communities, channel data and search"; "digital listening tools" | frog FROG-2; BCG BCG-3; Ipsos IPS-1 (a capability listed by name only) | GAP | REQ-CONS-MKT-013 |
 | O-22 | C | Paid social | not published as a separate offering | none | GAP | REQ-CONS-MKT-015, REQ-CONS-MKT-016 |
 | O-23 | D | Media strategy and planning | media strategy; orchestrated media ecosystems | Havas HAV-1; Omnicom OMC-7; WPP WPP-3; Dentsu DEN-6; Cheil CHE-2 | GAP | REQ-CONS-MKT-015 |
-| O-24 | D | Media buying, including programmatic | "programmatic buying"; media investment placed for clients | Havas HAV-1; Omnicom OMC-7; Cheil CHE-2 | OUT-OF-REACH | committing a client's money and holding inventory access; Foundry prepares the plan and gates a spend change (REQ-CONS-MKT-016) |
+| O-24 | D | Media buying, including programmatic | "programmatic buying"; media investment placed for clients | Havas HAV-1; Omnicom OMC-7; Cheil CHE-2 | OUT-OF-REACH | committing a client's money and holding inventory access; Emberdoor prepares the plan and gates a spend change (REQ-CONS-MKT-016) |
 | O-25 | D | Performance marketing | performance marketing; marketing strategies "with ROI tracking" | Havas HAV-1; Omnicom OMC-4; frog FROG-2; Infosys INFY-S* | PLANNED | M25 (REQ-K410B-015) |
 | O-26 | D | Marketing effectiveness and return measurement | marketing ROI measurement; media effectiveness; media optimisation; measurement optimisation | Kantar KAN-2; BCG BCG-1; Accenture ACN-3 (news headings); EY EY-4; Ipsos IPS-1 (listed by name only) | GAP | REQ-CONS-MKT-018 |
 | O-27 | D | Creative testing | tested and optimised creative | Kantar KAN-2; Ipsos IPS-1 | PLANNED | M31 (REQ-K410B-014) |
 | O-28 | D | Retail and commerce media | a commerce and retail media accelerator; advertising revenue from first-party data | Omnicom OMC-6; Accenture ACN-4 | OUT-OF-REACH | requires owning a marketplace or retail audience to sell |
 | O-29 | D | Identity and audience data platforms | a person-based identity platform; "2.6B+ verified global IDs" | Omnicom OMC-2; Dentsu DEN-6; Publicis Sapient PS-3 | OUT-OF-REACH | a third-party identity graph; not a thing one project builds or should hold |
-| O-30 | E | Search engine optimisation | SEO strategy (listed under digital commerce) | Infosys INFY-S*; no first-hand page names it | EXISTS | `plugins/foundry-growth/skills/build-audience/references/site-discoverability.md`; the lint on built HTML is M25 |
+| O-30 | E | Search engine optimisation | SEO strategy (listed under digital commerce) | Infosys INFY-S*; no first-hand page names it | EXISTS | `plugins/emberdoor-growth/skills/build-audience/references/site-discoverability.md`; the lint on built HTML is M25 |
 | O-31 | E | Paid search | not published as a separate offering | none | GAP | REQ-CONS-MKT-017 |
 | O-32 | F | Marketing technology strategy and implementation | martech transformation; customer technology; platforms for personalisation | Publicis Sapient PS-3; Deloitte Digital DD-4; KPMG KPMG-2; NTT DATA NTT-2; Omnicom OMC-4; Infosys INFY-S* | PLANNED | M25, M70, M17 |
 | O-33 | F | CRM | CRM strategy and activation | EY EY-4; Omnicom OMC-4; Accenture ACN-1 | PLANNED | M24 |
 | O-34 | F | Customer data platform and data hubs | a customer data platform; customer platforms and data hubs; unified customer data | Publicis Sapient PS-3; frog FROG-2; KPMG KPMG-2 | GAP | REQ-CONS-MKT-019 |
 | O-35 | F | Marketing automation and activation | real-time, omnichannel customer activation; marketing cloud operation | frog FROG-2; Deloitte Digital DD-1; IBM IBM-1 | GAP | REQ-CONS-MKT-020 |
 | O-36 | F | Personalisation | personalisation programmes and platforms | BCG BCG-1; Publicis Sapient PS-3; Deloitte Digital DD-1 | GAP | REQ-CONS-MKT-020 |
-| O-37 | F | Customer analytics | customer data and analytics; customer insight | Deloitte Digital DD-4; KPMG KPMG-2; Accenture ACN-3; Cheil CHE-1 | EXISTS | `plugins/foundry-data/agents/data-analyst.md`, `plugins/foundry-data/skills/explore-dataset`; the metric registry is M106 |
+| O-37 | F | Customer analytics | customer data and analytics; customer insight | Deloitte Digital DD-4; KPMG KPMG-2; Accenture ACN-3; Cheil CHE-1 | EXISTS | `plugins/emberdoor-data/agents/data-analyst.md`, `plugins/emberdoor-data/skills/explore-dataset`; the metric registry is M106 |
 | O-38 | F | Data monetisation | revenue from first-party data | Publicis Sapient PS-3; Accenture ACN-4 | OUT-OF-REACH | selling audience data needs an audience at a size no personal project has, and a lawful basis only a lawyer can confirm |
 | O-39 | F | Experimentation | experimentation on customer engagement; A/B testing | IBM IBM-2; Infosys INFY-S* | PLANNED | M31 (REQ-K410B-014) |
 | O-40 | G | Sales transformation and enablement | sales operating model, processes and enablement; sales management | Deloitte Digital DD-7; EY EY-4; IBM IBM-1; frog FROG-2; Bain BAIN-1; Wipro WIPRO-1; KPMG KPMG-2 | PLANNED | M24 |
 | O-41 | G | Digital sales and channel strategy | omnichannel sales; partner channel design | BCG BCG-1 | PLANNED | M24 |
 | O-42 | G | Revenue operations | a revenue operations function; revenue lifecycle management | Deloitte Digital DD-1; BCG BCG-1 | PLANNED | M24 (REQ-K410B-008) |
 | O-43 | G | Sales compensation and revenue recognition support | simplified "compensation and revenue recognition" | Deloitte Digital DD-1 | PLANNED | M18 (revenue-recognition pointers), M28 (pay) |
-| O-44 | G | Digital commerce strategy and platform build | commerce strategy; commerce platforms designed and built; B2B commerce | Deloitte Digital DD-6; Accenture ACN-4; Publicis Sapient PS-4; BCG BCG-1; frog FROG-2; IBM IBM-1; EY EY-4; Omnicom OMC-6; NTT DATA NTT-2 | EXISTS | building a storefront is application engineering: `plugins/foundry-dev/agents/` (the stack engineers), `plugins/foundry-dev/skills/design-api-contract` |
+| O-44 | G | Digital commerce strategy and platform build | commerce strategy; commerce platforms designed and built; B2B commerce | Deloitte Digital DD-6; Accenture ACN-4; Publicis Sapient PS-4; BCG BCG-1; frog FROG-2; IBM IBM-1; EY EY-4; Omnicom OMC-6; NTT DATA NTT-2 | EXISTS | building a storefront is application engineering: `plugins/emberdoor-dev/agents/` (the stack engineers), `plugins/emberdoor-dev/skills/design-api-contract` |
 | O-45 | G | Commerce operations | run commerce "smarter"; merchandising | Accenture ACN-4; Infosys INFY-S* | GAP | REQ-CONS-MKT-021 |
 | O-46 | G | Pricing and revenue management | pricing optimisation; pricing and margin capture | Bain BAIN-1; BCG BCG-2; Deloitte Digital DD-1; EY EY-3 | PLANNED | M24 (REQ-K410B-010), M31 |
 | O-47 | G | Promotions | not published as a separate offering | none | GAP | REQ-CONS-MKT-022 |
@@ -385,15 +385,15 @@ search-listing source, §3.2); the verdict; the Foundry asset, milestone or requ
 | O-51 | H | Service design | services designed with human-centred research | frog FROG-2; IBM IBM-1; Deloitte Digital DD-8; EY EY-4 | GAP | REQ-CONS-MKT-024 |
 | O-52 | H | Customer experience measurement | CX measurement; customer experience tracking | EY EY-4; Kantar KAN-2; Ipsos IPS-1; Bain BAIN-1 | PLANNED | M27, M77 (F31); extended by REQ-CONS-MKT-025 |
 | O-53 | H | Design capability building and DesignOps | an embedded studio; design capability and culture; DesignOps | frog FROG-2; EY EY-4; NTT DATA NTT-2 | OUT-OF-REACH | embedding people and training a client's staff |
-| O-54 | I | Digital product strategy and innovation | new products and services envisioned, designed and launched | Deloitte Digital DD-9; EY EY-4; frog FROG-2; Accenture ACN-1; Publicis Sapient PS-2; NTT DATA NTT-2; Designit WIP-3 | EXISTS | `plugins/foundry-pmo/agents/requirements-analyst.md`, `plugins/foundry-pmo/skills/roadmap`, `plugins/foundry-dev/agents/solution-architect.md` |
-| O-55 | I | UX and UI design | product design (UI and UX); experience design | EY EY-4; Deloitte Digital DD-9; NTT DATA NTT-2; Publicis Sapient PS-6 | EXISTS | `plugins/foundry-dev/agents/ux-architect.md`, `plugins/foundry-dev/skills/ux-review` |
-| O-56 | I | Accessibility | not published as a separate offering on the pages read | none | EXISTS | `plugins/foundry-dev/agents/accessibility-engineer.md`, `plugins/foundry-dev/skills/audit-accessibility`, `plugins/foundry-legal/skills/accessibility-statement` |
-| O-57 | I | Prototyping and proof of concept | prototypes and proofs of concept; concept to code | frog FROG-2; Deloitte Digital DD-9 | EXISTS | the stack engineers in `plugins/foundry-dev/agents/`; state coverage is REQ-CONS-MKT-026 |
-| O-58 | I | Design systems | systematised design operations | frog FROG-2 | EXISTS | `plugins/foundry-dev/skills/design-tokens` |
-| O-59 | I | Value proposition design | a value proposition | EY EY-4 | EXISTS | `plugins/foundry-growth/skills/position-project` |
+| O-54 | I | Digital product strategy and innovation | new products and services envisioned, designed and launched | Deloitte Digital DD-9; EY EY-4; frog FROG-2; Accenture ACN-1; Publicis Sapient PS-2; NTT DATA NTT-2; Designit WIP-3 | EXISTS | `plugins/emberdoor-pmo/agents/requirements-analyst.md`, `plugins/emberdoor-pmo/skills/roadmap`, `plugins/emberdoor-dev/agents/solution-architect.md` |
+| O-55 | I | UX and UI design | product design (UI and UX); experience design | EY EY-4; Deloitte Digital DD-9; NTT DATA NTT-2; Publicis Sapient PS-6 | EXISTS | `plugins/emberdoor-dev/agents/ux-architect.md`, `plugins/emberdoor-dev/skills/ux-review` |
+| O-56 | I | Accessibility | not published as a separate offering on the pages read | none | EXISTS | `plugins/emberdoor-dev/agents/accessibility-engineer.md`, `plugins/emberdoor-dev/skills/audit-accessibility`, `plugins/emberdoor-legal/skills/accessibility-statement` |
+| O-57 | I | Prototyping and proof of concept | prototypes and proofs of concept; concept to code | frog FROG-2; Deloitte Digital DD-9 | EXISTS | the stack engineers in `plugins/emberdoor-dev/agents/`; state coverage is REQ-CONS-MKT-026 |
+| O-58 | I | Design systems | systematised design operations | frog FROG-2 | EXISTS | `plugins/emberdoor-dev/skills/design-tokens` |
+| O-59 | I | Value proposition design | a value proposition | EY EY-4 | EXISTS | `plugins/emberdoor-growth/skills/position-project` |
 | O-60 | J | Customer service strategy and transformation | a service vision, strategy and delivery; redesigned service operations | Accenture ACN-5; Deloitte Digital DD-8; EY EY-4, EY-5; IBM IBM-1; frog FROG-2; KPMG KPMG-2 | PLANNED | M27 |
 | O-61 | J | Contact-centre platforms | contact-centre technology suites; cloud contact-centre solutions; contact-centre modernisation | Deloitte Digital DD-8; NTT DATA NTT-2; EY EY-4; PwC PWC-S* | OUT-OF-REACH | telephony platforms and a seated workforce; the support-ticket clock is M27 |
-| O-62 | J | AI service agents and conversational AI | AI customer service agents; AI in contact centres | Deloitte Digital DD-1; Accenture ACN-1 (news heading); PwC PWC-S* | GAP | REQ-CONS-MKT-028; the building blocks exist in `plugins/foundry-ai/` |
+| O-62 | J | AI service agents and conversational AI | AI customer service agents; AI in contact centres | Deloitte Digital DD-1; Accenture ACN-1 (news heading); PwC PWC-S* | GAP | REQ-CONS-MKT-028; the building blocks exist in `plugins/emberdoor-ai/` |
 | O-63 | J | Field service operations | field service technology and operations | Deloitte Digital DD-1 | OUT-OF-REACH | people and vehicles in the field |
 | O-64 | J | Managed customer operations | customer operations run for the client | Capgemini CAP-1; Accenture ACN-5 | OUT-OF-REACH | a human workforce under contract |
 | O-65 | K | Public relations | public relations for brands | Omnicom OMC-5; Havas HAV-1; Dentsu DEN-3 (a PR company listed by name); Edelman EDL-S* | GAP | REQ-CONS-MKT-029 |
@@ -404,14 +404,14 @@ search-listing source, §3.2); the verdict; the Foundry asset, milestone or requ
 | O-70 | L | Loyalty and membership programme design | membership and loyalty programmes; loyalty programme development | frog FROG-2; Publicis Sapient PS-3; Designit WIP-3; Deloitte Digital DD-1; Infosys INFY-S* | GAP | REQ-CONS-MKT-032 |
 | O-71 | L | Retention and customer lifetime value | loyalty and retention from customer data; end-to-end customer management | Accenture ACN-5; BCG BCG-1; EY EY-3 | PLANNED | M27 (REQ-K410B-012) |
 | O-72 | M | Brand health tracking | brand health tracking; brand monitoring and guidance | Ipsos IPS-1; Kantar KAN-2; Cheil CHE-2 | OUT-OF-REACH | continuous fieldwork on a respondent panel |
-| O-73 | M | Market, consumer and shopper understanding | market strategy and understanding; consumer and shopper behaviour; market and consumer analysis | Ipsos IPS-1; Kantar KAN-2; BCG BCG-3; Cheil CHE-2; Hakuhodo DY HAK-3 | EXISTS | `plugins/foundry-research/skills/research-domain`, `plugins/foundry-business/skills/grade-evidence` |
+| O-73 | M | Market, consumer and shopper understanding | market strategy and understanding; consumer and shopper behaviour; market and consumer analysis | Ipsos IPS-1; Kantar KAN-2; BCG BCG-3; Cheil CHE-2; Hakuhodo DY HAK-3 | EXISTS | `plugins/emberdoor-research/skills/research-domain`, `plugins/emberdoor-business/skills/grade-evidence` |
 | O-74 | M | Qualitative research | qualitative research | Kantar KAN-2; Ipsos IPS-1; BCG BCG-3 | PLANNED | M31 (REQ-K410B-022) |
 | O-75 | M | Surveys, panels and omnibus | panels, online communities, omnibus surveys, research services | Ipsos IPS-1; Kantar KAN-2 | GAP | REQ-CONS-MKT-033, REQ-CONS-MKT-034 for a project's own survey; a standing panel is out of reach |
 | O-76 | M | Mystery shopping | mystery shopping | Ipsos IPS-1 | OUT-OF-REACH | people visiting locations |
 | O-77 | M | Innovation and concept testing | innovation and product development research | Kantar KAN-2; Ipsos IPS-1 | PLANNED | M31 (REQ-K410B-014) |
 | O-78 | M | Audience measurement | audience measurement; media development | Ipsos IPS-1 | OUT-OF-REACH | an industry measurement panel |
 | O-79 | M | User experience research | user experience research; customer research and insights | Ipsos IPS-1; frog FROG-2 | PLANNED | M31 (REQ-K410B-022) |
-| O-80 | M | Synthetic and AI-assisted research | intelligence drawn from "human and synthetic data" | Kantar KAN-2; frog FROG-1 (insight title) | GAP | REQ-CONS-MKT-034; `plugins/foundry-business/agents/evidence-grader.md` already bars synthetic input from an evidence list |
+| O-80 | M | Synthetic and AI-assisted research | intelligence drawn from "human and synthetic data" | Kantar KAN-2; frog FROG-1 (insight title) | GAP | REQ-CONS-MKT-034; `plugins/emberdoor-business/agents/evidence-grader.md` already bars synthetic input from an evidence list |
 | O-81 | M | Public opinion and reputation research | public affairs and corporate reputation research | Ipsos IPS-1 | OUT-OF-REACH | representative sampling of a population |
 | O-82 | M | Competitor intelligence | competitor positioning mapping | Cheil CHE-2 | PLANNED | M25 (REQ-K410B-021) |
 
@@ -422,15 +422,15 @@ innovation strategy (frog FROG-2) belong to the strategy slice.
 
 ### 5.1 What the verdicts show
 
-- **Nothing in this slice is absent from the roadmap as a department.** `foundry-marketing`,
-  `foundry-sales` and `foundry-support` are planned (M24 to M27), and `ROADMAP.md` already carries
+- **Nothing in this slice is absent from the roadmap as a department.** `emberdoor-marketing`,
+  `emberdoor-sales` and `emberdoor-support` are planned (M24 to M27), and `ROADMAP.md` already carries
   REQ-K410B-008 to -022 on those milestones. The GAP rows are artefacts and gates inside those
   departments that neither the milestones nor the K410B requirements name.
 - **The out-of-reach rows are where a global firm's weight sits**: media money, production
   studios, panels, identity graphs, contact-centre seats, public affairs. A personal project does
-  not need them, and Foundry must not pretend to hold them (§8.2).
+  not need them, and Emberdoor must not pretend to hold them (§8.2).
 - **Search engine optimisation and paid search are not named as offerings on any page read
-  first-hand.** They exist in the slice definition and in Foundry's roadmap (M25), so they are
+  first-hand.** They exist in the slice definition and in Emberdoor's roadmap (M25), so they are
   inventoried with "none" or a listing-only source and that fact is stated.
 
 ---
@@ -445,22 +445,22 @@ one department when the same person would open it for both (`ROADMAP.md` §3.1).
 
 | Line | Department | Host plugin | Host status | Owner the host already names | Owner-test result |
 |---|---|---|---|---|---|
-| A | Brand and marketing strategy | `foundry-marketing` | planned, M25 | marketing manager / CMO | passes: the marketing manager owns the plan, the segments and the brand kit. `foundry-growth` keeps the founder's own positioning (§3.4 of the roadmap rejects a merge) |
-| B | Creative and content production | `foundry-marketing` | planned, M25 | marketing manager / CMO | passes: briefs and copy are written for the campaigns the same owner runs |
-| C | Social media | `foundry-marketing` | planned, M26 | marketing manager / CMO | decided by the roadmap: "the same department owns the calendar" |
-| D | Performance marketing and media | `foundry-marketing` | planned, M25 | marketing manager / CMO | passes: the budget and the channel report have one owner |
-| E | Search | `foundry-marketing` | planned, M25 | marketing manager / CMO | passes; M25 already requires one SEO implementation shared with `foundry-growth` |
-| F | Marketing technology and data | `foundry-marketing` | planned, M25 and M70 | marketing manager / CMO | passes for the tracking plan and message register; the CRM connector stays in `foundry-sales` (M24) |
-| G | Sales and commerce | `foundry-sales` | planned, M24 | head of sales / RevOps | passes for pipeline, pricing and promotions; weak for a storefront catalogue, whose owner in a larger company is an e-commerce manager (Q-MKT-05) |
-| H | Customer experience and service design | `foundry-pmo` | shipped | PMO / product manager | passes: the roadmap gives `foundry-pmo` "the product ↔ department links", and a journey map is the artefact that names, stage by stage, which department owns each touchpoint. It fails for `foundry-dev`, whose owner does not own billing or support touchpoints (Q-MKT-04) |
-| I | Product and UX/UI design | `foundry-dev` | shipped | application engineer | passes: `ux-architect`, `accessibility-engineer`, `design-tokens` already serve the person who builds the interface |
-| J | Customer service operations | `foundry-support` | planned, M27 | head of support / customer success | decided by the roadmap (D4) |
-| K | Communications and public relations | `foundry-marketing` | planned, M25 | marketing manager / CMO | passes at solo and SME scale, where one person issues the announcement and runs the campaign. It fails at enterprise scale, where corporate communications is a separate owner (Q-MKT-06) |
-| L | Loyalty and retention | `foundry-support` | planned, M27 | head of support / customer success | passes: M27 already holds customer health and retention signals (REQ-K410B-012); programme terms hand off to marketing, legal and accounting |
-| M | Market research and insight | `foundry-research` | shipped | research / discovery | passes: `domain-researcher` and `evidence-verifier` already own source discipline; `foundry-business:evidence-grader` grades the output |
+| A | Brand and marketing strategy | `emberdoor-marketing` | planned, M25 | marketing manager / CMO | passes: the marketing manager owns the plan, the segments and the brand kit. `emberdoor-growth` keeps the founder's own positioning (§3.4 of the roadmap rejects a merge) |
+| B | Creative and content production | `emberdoor-marketing` | planned, M25 | marketing manager / CMO | passes: briefs and copy are written for the campaigns the same owner runs |
+| C | Social media | `emberdoor-marketing` | planned, M26 | marketing manager / CMO | decided by the roadmap: "the same department owns the calendar" |
+| D | Performance marketing and media | `emberdoor-marketing` | planned, M25 | marketing manager / CMO | passes: the budget and the channel report have one owner |
+| E | Search | `emberdoor-marketing` | planned, M25 | marketing manager / CMO | passes; M25 already requires one SEO implementation shared with `emberdoor-growth` |
+| F | Marketing technology and data | `emberdoor-marketing` | planned, M25 and M70 | marketing manager / CMO | passes for the tracking plan and message register; the CRM connector stays in `emberdoor-sales` (M24) |
+| G | Sales and commerce | `emberdoor-sales` | planned, M24 | head of sales / RevOps | passes for pipeline, pricing and promotions; weak for a storefront catalogue, whose owner in a larger company is an e-commerce manager (Q-MKT-05) |
+| H | Customer experience and service design | `emberdoor-pmo` | shipped | PMO / product manager | passes: the roadmap gives `emberdoor-pmo` "the product ↔ department links", and a journey map is the artefact that names, stage by stage, which department owns each touchpoint. It fails for `emberdoor-dev`, whose owner does not own billing or support touchpoints (Q-MKT-04) |
+| I | Product and UX/UI design | `emberdoor-dev` | shipped | application engineer | passes: `ux-architect`, `accessibility-engineer`, `design-tokens` already serve the person who builds the interface |
+| J | Customer service operations | `emberdoor-support` | planned, M27 | head of support / customer success | decided by the roadmap (D4) |
+| K | Communications and public relations | `emberdoor-marketing` | planned, M25 | marketing manager / CMO | passes at solo and SME scale, where one person issues the announcement and runs the campaign. It fails at enterprise scale, where corporate communications is a separate owner (Q-MKT-06) |
+| L | Loyalty and retention | `emberdoor-support` | planned, M27 | head of support / customer success | passes: M27 already holds customer health and retention signals (REQ-K410B-012); programme terms hand off to marketing, legal and accounting |
+| M | Market research and insight | `emberdoor-research` | shipped | research / discovery | passes: `domain-researcher` and `evidence-verifier` already own source discipline; `emberdoor-business:evidence-grader` grades the output |
 
 **New plugins needed by this slice: none beyond the three the roadmap already plans**
-(`foundry-marketing`, `foundry-sales`, `foundry-support`). Each is scaffolded through
+(`emberdoor-marketing`, `emberdoor-sales`, `emberdoor-support`). Each is scaffolded through
 `.foundry/runbooks/author-new-plugin.md`: manifest and marketplace entry first, a kernel
 dependency pinned to the kernel's current minor, disjoint write perimeters per lot, tracked files
 only, counts and both documentation languages updated last, the six-command gate list at the end.
@@ -469,39 +469,39 @@ only, counts and both documentation languages updated last, the six-command gate
 
 | Alternative | Rejected because |
 |---|---|
-| A `foundry-experience` plugin for department H | no owner exists at personal or SME scale who is not already the product owner; two artefacts (journey map, service blueprint) do not earn a plugin. Reopened by Q-MKT-04 if an enterprise user appears |
-| A `foundry-communications` plugin for department K | same reasoning; crisis communication is bound to the incident record that `foundry-quality` already owns (§9, scenario 3) |
-| A `foundry-design` plugin splitting UX out of `foundry-dev` | the roadmap already rejected splitting `foundry-dev` (§3.4, risk R13); this slice adds one check to it |
-| Folding company marketing into `foundry-growth` | rejected by the roadmap (§3.4); kept |
+| An `emberdoor-experience` plugin for department H | no owner exists at personal or SME scale who is not already the product owner; two artefacts (journey map, service blueprint) do not earn a plugin. Reopened by Q-MKT-04 if an enterprise user appears |
+| An `emberdoor-communications` plugin for department K | same reasoning; crisis communication is bound to the incident record that `emberdoor-quality` already owns (§9, scenario 3) |
+| An `emberdoor-design` plugin splitting UX out of `emberdoor-dev` | the roadmap already rejected splitting `emberdoor-dev` (§3.4, risk R13); this slice adds one check to it |
+| Folding company marketing into `emberdoor-growth` | rejected by the roadmap (§3.4); kept |
 | One department file per firm structure (media, creative, production, PR as at Omnicom or WPP) | production, media buying and public affairs are out of reach (§5), so those departments would hold no check |
 
-**Size risk.** `foundry-marketing` hosts seven of the thirteen departments. That is the same risk
-the roadmap records for `foundry-dev` (R13). REQ-CONS-MKT-001 makes the department boundary
+**Size risk.** `emberdoor-marketing` hosts seven of the thirteen departments. That is the same risk
+the roadmap records for `emberdoor-dev` (R13). REQ-CONS-MKT-001 makes the department boundary
 explicit inside the plugin so a later split is a move of files, not a redesign.
 
 ### 6.2 Role agents
 
-Foundry's Phase 2 rule applies: the task catalogue, checks and fixtures come first; "the agent
+Emberdoor's Phase 2 rule applies: the task catalogue, checks and fixtures come first; "the agent
 comes last, and only if a catalogue task needs judgement that a check cannot give". Each agent
 below names that task. Model and effort follow `AUTHORING.md` §2. No agent sets `permissionMode`,
-`mcpServers` or `hooks`. An agent that writes to the blackboard omits `tools:` so the `foundry`
+`mcpServers` or `hooks`. An agent that writes to the blackboard omits `tools:` so the `emberdoor`
 MCP tools stay reachable; a read-only agent declares `disallowedTools: Write, Edit`.
 
 **New agents (11).**
 
 | Agent | Line | Host | Model / effort | Tools | Use when | The task it is the only good fit for | Usage signal (REQ-CONS-MKT-002) |
 |---|---|---|---|---|---|---|---|
-| `marketing-planner` | A | `foundry-marketing` | `sonnet` / `medium` | inherits | a period marketing plan must be built from positioning, segments and a budget | reconciling objectives, segments, channels and budget into one plan in which each objective has a registered metric. `audience-builder` sizes one person's publishing cadence and `launch-strategist` plans one launch; neither allocates a budget across channels | `plan.v1` at `.foundry/blackboard/<wave>/marketing-planner.json`; catalogue task `plan-marketing-period` |
-| `content-editor` | B | `foundry-marketing` | `sonnet` / `medium` | inherits | outbound copy must be drafted or revised against a brief | writing the copy itself. `positioning-strategist` states it does not write the copy, and no shipped agent has copy as its output | `review.v1` of copy against its `brief.v1`; task `draft-copy-from-brief` |
-| `social-manager` | C | `foundry-marketing` | `sonnet` / `medium` | inherits | a calendar must be filled, or public replies drafted | drafting a public reply that cites the source it relies on, inside a channel's dated limits, for a human to confirm | `plan.v1`; tasks `plan-social-calendar`, `draft-public-replies` |
-| `media-analyst` | D | `foundry-marketing` | `sonnet` / `medium` | inherits | a spend or performance export has arrived, or a media plan is being drafted | reading pacing and performance against the plan and proposing a reallocation with its arithmetic shown. It never changes a budget (REQ-CONS-MKT-016) | `review.v1`; tasks `review-media-pacing`, `plan-media-period` |
-| `search-analyst` | E | `foundry-marketing` | `haiku` / `low` | `disallowedTools: Write, Edit` | the SEO lint or a search export has findings to sort | lint triage: grouping findings by page template and ranking by affected URLs. The class is "lint triage" in `AUTHORING.md` §2 | `review.v1`; task `triage-search-findings` |
-| `tracking-architect` | F | `foundry-marketing` | `sonnet` / `medium` | inherits | a tool that holds customer data is added, or a conversion is redefined | deciding the system of record per customer field and the definition of each conversion, across tools no single engineer owns | `review.v1`; tasks `map-customer-data`, `define-conversions` |
-| `revenue-analyst` | G | `foundry-sales` | `sonnet` / `medium` | inherits | a pipeline, catalogue or promotion export needs reading, or a price is about to change | explaining a pipeline or promotion finding in commercial terms and listing which departments a price or promotion change touches. Money models stay with `foundry-economics:business-case-analyst` | `review.v1`; tasks `review-pipeline-export`, `assess-price-change` |
-| `journey-designer` | H | `foundry-pmo` | `sonnet` / `medium` | inherits | a journey map or service blueprint is created or revised | turning graded evidence into journey stages, each with an owning department and a metric, and into backstage steps with a failure path. `ux-architect` owns the flow inside the interface, not the service around it | `review.v1`; tasks `map-journey`, `blueprint-service` |
-| `support-analyst` | J | `foundry-support` | `sonnet` / `medium` | inherits | a support-ticket export needs triage, or replies need drafting | drafting a support reply bound to a policy file and version, and naming the article that is missing. `foundry-oss:issue-triager` covers repository issues, not customers | `review.v1`; tasks `triage-support-queue`, `draft-support-replies` |
-| `communications-officer` | K | `foundry-marketing` | `sonnet` / `medium` | inherits | an announcement, a statement or a holding statement must be prepared | assembling an announcement pack in which each factual sentence has a ledger row, and a holding statement that separates what is known from what is not. `foundry-oss:release-communicator` covers release communication (changelog, upgrade guides, advisories), not public statements | `plan.v1`; tasks `prepare-announcement`, `draft-holding-statement` |
-| `survey-methodologist` | M | `foundry-research` | `sonnet` / `medium` | `disallowedTools: Write, Edit` | a questionnaire or an analysis plan is about to be used | reviewing question wording, population, sampling method and the analysis plan before any response exists. `data-analyst` works after the data exists; `evidence-grader` grades a finished claim | `review.v1`; tasks `review-questionnaire`, `review-analysis-plan` |
+| `marketing-planner` | A | `emberdoor-marketing` | `sonnet` / `medium` | inherits | a period marketing plan must be built from positioning, segments and a budget | reconciling objectives, segments, channels and budget into one plan in which each objective has a registered metric. `audience-builder` sizes one person's publishing cadence and `launch-strategist` plans one launch; neither allocates a budget across channels | `plan.v1` at `.emberdoor/blackboard/<wave>/marketing-planner.json`; catalogue task `plan-marketing-period` |
+| `content-editor` | B | `emberdoor-marketing` | `sonnet` / `medium` | inherits | outbound copy must be drafted or revised against a brief | writing the copy itself. `positioning-strategist` states it does not write the copy, and no shipped agent has copy as its output | `review.v1` of copy against its `brief.v1`; task `draft-copy-from-brief` |
+| `social-manager` | C | `emberdoor-marketing` | `sonnet` / `medium` | inherits | a calendar must be filled, or public replies drafted | drafting a public reply that cites the source it relies on, inside a channel's dated limits, for a human to confirm | `plan.v1`; tasks `plan-social-calendar`, `draft-public-replies` |
+| `media-analyst` | D | `emberdoor-marketing` | `sonnet` / `medium` | inherits | a spend or performance export has arrived, or a media plan is being drafted | reading pacing and performance against the plan and proposing a reallocation with its arithmetic shown. It never changes a budget (REQ-CONS-MKT-016) | `review.v1`; tasks `review-media-pacing`, `plan-media-period` |
+| `search-analyst` | E | `emberdoor-marketing` | `haiku` / `low` | `disallowedTools: Write, Edit` | the SEO lint or a search export has findings to sort | lint triage: grouping findings by page template and ranking by affected URLs. The class is "lint triage" in `AUTHORING.md` §2 | `review.v1`; task `triage-search-findings` |
+| `tracking-architect` | F | `emberdoor-marketing` | `sonnet` / `medium` | inherits | a tool that holds customer data is added, or a conversion is redefined | deciding the system of record per customer field and the definition of each conversion, across tools no single engineer owns | `review.v1`; tasks `map-customer-data`, `define-conversions` |
+| `revenue-analyst` | G | `emberdoor-sales` | `sonnet` / `medium` | inherits | a pipeline, catalogue or promotion export needs reading, or a price is about to change | explaining a pipeline or promotion finding in commercial terms and listing which departments a price or promotion change touches. Money models stay with `emberdoor-economics:business-case-analyst` | `review.v1`; tasks `review-pipeline-export`, `assess-price-change` |
+| `journey-designer` | H | `emberdoor-pmo` | `sonnet` / `medium` | inherits | a journey map or service blueprint is created or revised | turning graded evidence into journey stages, each with an owning department and a metric, and into backstage steps with a failure path. `ux-architect` owns the flow inside the interface, not the service around it | `review.v1`; tasks `map-journey`, `blueprint-service` |
+| `support-analyst` | J | `emberdoor-support` | `sonnet` / `medium` | inherits | a support-ticket export needs triage, or replies need drafting | drafting a support reply bound to a policy file and version, and naming the article that is missing. `emberdoor-oss:issue-triager` covers repository issues, not customers | `review.v1`; tasks `triage-support-queue`, `draft-support-replies` |
+| `communications-officer` | K | `emberdoor-marketing` | `sonnet` / `medium` | inherits | an announcement, a statement or a holding statement must be prepared | assembling an announcement pack in which each factual sentence has a ledger row, and a holding statement that separates what is known from what is not. `emberdoor-oss:release-communicator` covers release communication (changelog, upgrade guides, advisories), not public statements | `plan.v1`; tasks `prepare-announcement`, `draft-holding-statement` |
+| `survey-methodologist` | M | `emberdoor-research` | `sonnet` / `medium` | `disallowedTools: Write, Edit` | a questionnaire or an analysis plan is about to be used | reviewing question wording, population, sampling method and the analysis plan before any response exists. `data-analyst` works after the data exists; `evidence-grader` grades a finished claim | `review.v1`; tasks `review-questionnaire`, `review-analysis-plan` |
 
 **Existing agents the departments reuse (21).** `positioning-strategist`, `launch-strategist`,
 `audience-builder` (growth; A, B, C, K); `evidence-grader`, `decision-steward` (business; A, M);
@@ -518,49 +518,49 @@ file with no task of its own, which is the failure the 2026-10-29 fleet audit me
 ### 6.3 Skills
 
 Twenty-eight new skills. Each returns the named artefact; blackboard artefacts go to
-`.foundry/blackboard/<wave>/<agent>.json`. File locations are defaults of the configuration keys
+`.emberdoor/blackboard/<wave>/<agent>.json`. File locations are defaults of the configuration keys
 in §6.7.
 
 | Line | Invocation | Returns |
 |---|---|---|
-| A | `/foundry-marketing:plan-marketing [--horizon <N>w] [--budget <amount> <currency>]` | `docs/marketing/plan.json` + `plan.v1` |
-| A | `/foundry-marketing:define-segments [--from <export>]` | `docs/marketing/segments.json` + `review.v1` |
-| A | `/foundry-marketing:brand-kit [--check]` | `docs/marketing/brand-kit.json` + `check-result.v1` |
-| B | `/foundry-marketing:write-brief [--for copy\|media\|research\|announcement]` | `brief.v1` |
-| B | `/foundry-marketing:draft-copy <brief-file>` | the copy file, its claim ledger, `review.v1` |
-| B | `/foundry-marketing:check-assets [<dir>]` | `check-result.v1` (rights and provenance) |
-| C | `/foundry-marketing:plan-social [--weeks <N>]` | `content-calendar.csv` + `plan.v1` |
-| C | `/foundry-marketing:draft-replies --export <file>` | reply drafts with source references + `review.v1` |
-| C | `/foundry-marketing:listen-social --export <file>` | `review.v1` holding counts only |
-| D | `/foundry-marketing:plan-media [--period <YYYY-MM>]` | `docs/marketing/media-plan.csv` + `plan.v1` |
-| D | `/foundry-marketing:review-media --export <file>` | `check-result.v1` (pacing) + `review.v1` |
-| E | `/foundry-marketing:audit-search [--site <dir>] [--paid-export <file>]` | `check-result.v1` + `review.v1` |
-| F | `/foundry-marketing:map-customer-data` | `docs/marketing/customer-data-map.json` + `review.v1` |
-| F | `/foundry-marketing:register-lifecycle` | `docs/marketing/lifecycle-messages.json` + `check-result.v1` |
-| G | `/foundry-sales:check-catalogue --export <file>` | `check-result.v1` |
-| G | `/foundry-sales:plan-promotion` | `docs/sales/promotions.json` + `change-impact.v1` |
-| H | `/foundry-pmo:map-journey [--segment <segment-id>]` | `docs/experience/journey.json` + `review.v1` |
-| H | `/foundry-pmo:blueprint-service <stage-id>` | `docs/experience/blueprint.json` + `requirement.v1` |
-| I | `/foundry-dev:check-ui-states [--flow <file>]` | `check-result.v1` |
-| J | `/foundry-support:triage-queue --export <file>` | `review.v1` |
-| J | `/foundry-support:audit-knowledge-base` | `check-result.v1` + `review.v1` |
-| J | `/foundry-support:design-assistant` | `docs/support/assistant.json` + `plan.v1` |
-| K | `/foundry-marketing:prepare-announcement <brief-file>` | `docs/comms/<slug>/` + `plan.v1` |
-| K | `/foundry-marketing:draft-holding-statement --incident <id>` | the statement file + `review.v1` |
-| K | `/foundry-marketing:check-contacts <file>` | `check-result.v1` |
-| L | `/foundry-support:check-loyalty-terms` | `check-result.v1` + `change-impact.v1` |
-| M | `/foundry-research:design-survey` | `brief.v1` + `docs/research/surveys/<slug>/questionnaire.json` + `review.v1` |
-| M | `/foundry-research:report-survey --responses <file>` | the report file + `review.v1` |
+| A | `/emberdoor-marketing:plan-marketing [--horizon <N>w] [--budget <amount> <currency>]` | `docs/marketing/plan.json` + `plan.v1` |
+| A | `/emberdoor-marketing:define-segments [--from <export>]` | `docs/marketing/segments.json` + `review.v1` |
+| A | `/emberdoor-marketing:brand-kit [--check]` | `docs/marketing/brand-kit.json` + `check-result.v1` |
+| B | `/emberdoor-marketing:write-brief [--for copy\|media\|research\|announcement]` | `brief.v1` |
+| B | `/emberdoor-marketing:draft-copy <brief-file>` | the copy file, its claim ledger, `review.v1` |
+| B | `/emberdoor-marketing:check-assets [<dir>]` | `check-result.v1` (rights and provenance) |
+| C | `/emberdoor-marketing:plan-social [--weeks <N>]` | `content-calendar.csv` + `plan.v1` |
+| C | `/emberdoor-marketing:draft-replies --export <file>` | reply drafts with source references + `review.v1` |
+| C | `/emberdoor-marketing:listen-social --export <file>` | `review.v1` holding counts only |
+| D | `/emberdoor-marketing:plan-media [--period <YYYY-MM>]` | `docs/marketing/media-plan.csv` + `plan.v1` |
+| D | `/emberdoor-marketing:review-media --export <file>` | `check-result.v1` (pacing) + `review.v1` |
+| E | `/emberdoor-marketing:audit-search [--site <dir>] [--paid-export <file>]` | `check-result.v1` + `review.v1` |
+| F | `/emberdoor-marketing:map-customer-data` | `docs/marketing/customer-data-map.json` + `review.v1` |
+| F | `/emberdoor-marketing:register-lifecycle` | `docs/marketing/lifecycle-messages.json` + `check-result.v1` |
+| G | `/emberdoor-sales:check-catalogue --export <file>` | `check-result.v1` |
+| G | `/emberdoor-sales:plan-promotion` | `docs/sales/promotions.json` + `change-impact.v1` |
+| H | `/emberdoor-pmo:map-journey [--segment <segment-id>]` | `docs/experience/journey.json` + `review.v1` |
+| H | `/emberdoor-pmo:blueprint-service <stage-id>` | `docs/experience/blueprint.json` + `requirement.v1` |
+| I | `/emberdoor-dev:check-ui-states [--flow <file>]` | `check-result.v1` |
+| J | `/emberdoor-support:triage-queue --export <file>` | `review.v1` |
+| J | `/emberdoor-support:audit-knowledge-base` | `check-result.v1` + `review.v1` |
+| J | `/emberdoor-support:design-assistant` | `docs/support/assistant.json` + `plan.v1` |
+| K | `/emberdoor-marketing:prepare-announcement <brief-file>` | `docs/comms/<slug>/` + `plan.v1` |
+| K | `/emberdoor-marketing:draft-holding-statement --incident <id>` | the statement file + `review.v1` |
+| K | `/emberdoor-marketing:check-contacts <file>` | `check-result.v1` |
+| L | `/emberdoor-support:check-loyalty-terms` | `check-result.v1` + `change-impact.v1` |
+| M | `/emberdoor-research:design-survey` | `brief.v1` + `docs/research/surveys/<slug>/questionnaire.json` + `review.v1` |
+| M | `/emberdoor-research:report-survey --responses <file>` | the report file + `review.v1` |
 
-**Shipped skills the departments reuse.** `/foundry-growth:position-project`,
-`/foundry-growth:plan-launch`, `/foundry-growth:build-audience` (A, B, C, K);
-`/foundry-business:grade-evidence`, `/foundry-business:review-decisions` (A, M);
-`/foundry-dev:ux-review`, `/foundry-dev:design-tokens`, `/foundry-dev:audit-accessibility` (I);
-`/foundry-legal:privacy-review`, `/foundry-legal:accessibility-statement` (F, I, M);
-`/foundry-data:explore-dataset` (D, L, M); `/foundry-research:research-domain` (M);
-`/foundry-ai:build-eval-suite`, `/foundry-ai:harden-prompt`, `/foundry-ai:build-rag-pipeline` (J);
-`/foundry-economics:business-plan`, `/foundry-economics:budget-tracking` (D, G, L);
-`/foundry-quality:postmortem` (K); `/foundry-pmo:write-requirements` (H).
+**Shipped skills the departments reuse.** `/emberdoor-growth:position-project`,
+`/emberdoor-growth:plan-launch`, `/emberdoor-growth:build-audience` (A, B, C, K);
+`/emberdoor-business:grade-evidence`, `/emberdoor-business:review-decisions` (A, M);
+`/emberdoor-dev:ux-review`, `/emberdoor-dev:design-tokens`, `/emberdoor-dev:audit-accessibility` (I);
+`/emberdoor-legal:privacy-review`, `/emberdoor-legal:accessibility-statement` (F, I, M);
+`/emberdoor-data:explore-dataset` (D, L, M); `/emberdoor-research:research-domain` (M);
+`/emberdoor-ai:build-eval-suite`, `/emberdoor-ai:harden-prompt`, `/emberdoor-ai:build-rag-pipeline` (J);
+`/emberdoor-economics:business-plan`, `/emberdoor-economics:budget-tracking` (D, G, L);
+`/emberdoor-quality:postmortem` (K); `/emberdoor-pmo:write-requirements` (H).
 
 **Planned skills and checks this slice relies on and does not re-raise.** M24: pipeline export
 checks, quote to invoice intent, REQ-K410B-008 to -011. M25: UTM checks, SEO lint, consent basis
@@ -570,14 +570,14 @@ REQ-K410B-014 and -022. M106: organisation profile and metric registry.
 
 ### 6.4 Hooks, gates and checks that enforce the quality bar
 
-Foundry's order is check first, then contract or gate, then agent. A **hook** is registered on a
+Emberdoor's order is check first, then contract or gate, then agent. A **hook** is registered on a
 Claude Code event. A **check** is a script that exits 0 (pass), 1 (finding) or 2 (could not
-measure) through the kernel check runner (`plugins/foundry-core/lib/checks.mjs`).
+measure) through the kernel check runner (`plugins/emberdoor-core/lib/checks.mjs`).
 
 | Id | Kind | What is verified mechanically | Status |
 |---|---|---|---|
-| H-1 | hook, `PreToolUse` on `mcp__.*` | a connector call in an outward or irreversible class asks for confirmation and leaves a ledger row | shipped: `plugins/foundry-core/hooks/connector-gate.mjs`, `plugins/foundry-business/hooks/action-ledger.mjs`; classes extended by REQ-CONS-MKT-004 and -016 |
-| H-2 | hook, `PreToolUse` on `Write\|Edit` | outbound copy carrying an unsupported claim pattern raises `ask` | shipped for growth paths: `plugins/foundry-growth/hooks/guard-claims.mjs`; company paths planned in M25 (REQ-K410B-018); claim classes added by REQ-CONS-MKT-005 |
+| H-1 | hook, `PreToolUse` on `mcp__.*` | a connector call in an outward or irreversible class asks for confirmation and leaves a ledger row | shipped: `plugins/emberdoor-core/hooks/connector-gate.mjs`, `plugins/emberdoor-business/hooks/action-ledger.mjs`; classes extended by REQ-CONS-MKT-004 and -016 |
+| H-2 | hook, `PreToolUse` on `Write\|Edit` | outbound copy carrying an unsupported claim pattern raises `ask` | shipped for growth paths: `plugins/emberdoor-growth/hooks/guard-claims.mjs`; company paths planned in M25 (REQ-K410B-018); claim classes added by REQ-CONS-MKT-005 |
 | H-3 | hook, `PreToolUse` on `Write\|Edit` | a new copy file under a configured copy path names an existing `brief.v1` | new: REQ-CONS-MKT-009 |
 | C-1 | check | each department has a catalogue; each agent cites a catalogue task | new: REQ-CONS-MKT-001 |
 | C-2 | check | each agent has a usage signal and a counted usage record | new: REQ-CONS-MKT-002 |
@@ -618,14 +618,14 @@ rows, 27 new).
 
 | Contract | Status | Emitted by | Consumed by |
 |---|---|---|---|
-| `plan.v1` | shipped | `marketing-planner`, `social-manager`, `communications-officer`, skills `plan-media`, `design-assistant` | `foundry-pmo:backlog-manager`, `foundry-business:decision-steward` |
-| `review.v1`, `finding.v1` | shipped | every analyst and reviewer agent of §6.2 | the requesting department; `foundry-pmo:risk-manager` for findings marked as risks |
-| `requirement.v1` | shipped | `journey-designer` through `blueprint-service` | `foundry-pmo:requirements-analyst`, the engineers of `foundry-dev` |
+| `plan.v1` | shipped | `marketing-planner`, `social-manager`, `communications-officer`, skills `plan-media`, `design-assistant` | `emberdoor-pmo:backlog-manager`, `emberdoor-business:decision-steward` |
+| `review.v1`, `finding.v1` | shipped | every analyst and reviewer agent of §6.2 | the requesting department; `emberdoor-pmo:risk-manager` for findings marked as risks |
+| `requirement.v1` | shipped | `journey-designer` through `blueprint-service` | `emberdoor-pmo:requirements-analyst`, the engineers of `emberdoor-dev` |
 | `adr.v1` | shipped | `positioning-strategist` (existing) | departments A, B and K read the positioning decision |
-| `check-result.v1` | shipped | every check of §6.4 | `foundry doctor`, the orchestrator, the publish and price paths |
+| `check-result.v1` | shipped | every check of §6.4 | `emberdoor doctor`, the orchestrator, the publish and price paths |
 | `handoff.v2` | shipped | any department | the addressed department |
 | `fact.v1` | shipped | constraints and glossary terms found by any department | the memory index |
-| `estimate.v1` | shipped | `foundry-economics` | departments D and G read it for budgets and price changes |
+| `estimate.v1` | shipped | `emberdoor-economics` | departments D and G read it for budgets and price changes |
 | `signal.v1`, `change-impact.v1` | planned, M15 | `revenue-analyst`, skills `plan-promotion`, `check-loyalty-terms` | every department a price, promotion or policy change touches |
 | `brief.v1` | **new**, REQ-CONS-MKT-003 | `marketing-planner`, `survey-methodologist`, skill `write-brief` | `content-editor`, `media-analyst`, `communications-officer`, `survey-methodologist` |
 
@@ -668,9 +668,9 @@ tokens).
 
 ### 6.7 Configuration surface
 
-Keys live in `.foundry/config.json` under each plugin's namespace and are declared in the plugin's
-`data/config-keys.json`, which `foundry doctor` type-checks
-(`plugins/foundry-core/lib/plugin-config.mjs`). No key below has a numeric default: a default
+Keys live in `.emberdoor/config.json` under each plugin's namespace and are declared in the plugin's
+`data/config-keys.json`, which `emberdoor doctor` type-checks
+(`plugins/emberdoor-core/lib/plugin-config.mjs`). No key below has a numeric default: a default
 that would have to be invented is a question in §11.
 
 | Key | Type | Read by | Purpose |
@@ -704,19 +704,19 @@ a row.
 
 | Line | Department | Host | New agent | Existing agents reused | New skills | Hooks | Checks | Main artefact out |
 |---|---|---|---|---|---|---|---|---|
-| A | Brand and marketing strategy | `foundry-marketing` | `marketing-planner` | `positioning-strategist`, `evidence-grader`, `decision-steward` | 3 | none | C-3, C-4, C-5 | `plan.v1`, `brief.v1` |
-| B | Creative and content production | `foundry-marketing` | `content-editor` | `positioning-strategist`, `launch-strategist` | 3 | H-2, H-3 | C-6 | copy with claim ledger, `review.v1` |
-| C | Social media | `foundry-marketing` | `social-manager` | `audience-builder`, `privacy-engineer` | 3 | none | C-7, C-8 | `plan.v1`, reply drafts |
-| D | Performance marketing and media | `foundry-marketing` | `media-analyst` | `data-analyst` | 2 | none | C-9 | `plan.v1`, `review.v1` |
-| E | Search | `foundry-marketing` | `search-analyst` | `audience-builder` | 1 | none | C-10, C-11 | `review.v1` |
-| F | Marketing technology and data | `foundry-marketing` | `tracking-architect` | `integration-architect`, `privacy-engineer`, `data-analyst` | 2 | none | C-12, C-13, C-14 | `review.v1` |
-| G | Sales and commerce | `foundry-sales` | `revenue-analyst` | `business-case-analyst` | 2 | none | C-15, C-16, C-17 | `review.v1`, `change-impact.v1` |
-| H | Customer experience and service design | `foundry-pmo` | `journey-designer` | `ux-architect`, `requirements-analyst` | 2 | none | C-18, C-19, C-20 | `review.v1`, `requirement.v1` |
-| I | Product and UX/UI design | `foundry-dev` | none | `ux-architect`, `accessibility-engineer`, `frontend-performance-engineer` | 1 | none | C-21 | `review.v1` |
-| J | Customer service operations | `foundry-support` | `support-analyst` | `agent-architect`, `prompt-engineer`, `rag-engineer`, `llm-evaluator` | 3 | none | C-22, C-23, C-24 | `review.v1`, `plan.v1` |
-| K | Communications and public relations | `foundry-marketing` | `communications-officer` | `launch-strategist`, `release-communicator`, `sre-planner`, `privacy-engineer` | 3 | none | C-25, C-26, C-27 | `plan.v1`, `review.v1` |
-| L | Loyalty and retention | `foundry-support` | none | `data-analyst`, `business-case-analyst`, `privacy-engineer` | 1 | none | C-28 | `change-impact.v1` |
-| M | Market research and insight | `foundry-research` | `survey-methodologist` | `domain-researcher`, `evidence-verifier`, `evidence-grader`, `data-analyst`, `privacy-engineer` | 2 | none | C-29, C-30, C-31 | `brief.v1`, `review.v1` |
+| A | Brand and marketing strategy | `emberdoor-marketing` | `marketing-planner` | `positioning-strategist`, `evidence-grader`, `decision-steward` | 3 | none | C-3, C-4, C-5 | `plan.v1`, `brief.v1` |
+| B | Creative and content production | `emberdoor-marketing` | `content-editor` | `positioning-strategist`, `launch-strategist` | 3 | H-2, H-3 | C-6 | copy with claim ledger, `review.v1` |
+| C | Social media | `emberdoor-marketing` | `social-manager` | `audience-builder`, `privacy-engineer` | 3 | none | C-7, C-8 | `plan.v1`, reply drafts |
+| D | Performance marketing and media | `emberdoor-marketing` | `media-analyst` | `data-analyst` | 2 | none | C-9 | `plan.v1`, `review.v1` |
+| E | Search | `emberdoor-marketing` | `search-analyst` | `audience-builder` | 1 | none | C-10, C-11 | `review.v1` |
+| F | Marketing technology and data | `emberdoor-marketing` | `tracking-architect` | `integration-architect`, `privacy-engineer`, `data-analyst` | 2 | none | C-12, C-13, C-14 | `review.v1` |
+| G | Sales and commerce | `emberdoor-sales` | `revenue-analyst` | `business-case-analyst` | 2 | none | C-15, C-16, C-17 | `review.v1`, `change-impact.v1` |
+| H | Customer experience and service design | `emberdoor-pmo` | `journey-designer` | `ux-architect`, `requirements-analyst` | 2 | none | C-18, C-19, C-20 | `review.v1`, `requirement.v1` |
+| I | Product and UX/UI design | `emberdoor-dev` | none | `ux-architect`, `accessibility-engineer`, `frontend-performance-engineer` | 1 | none | C-21 | `review.v1` |
+| J | Customer service operations | `emberdoor-support` | `support-analyst` | `agent-architect`, `prompt-engineer`, `rag-engineer`, `llm-evaluator` | 3 | none | C-22, C-23, C-24 | `review.v1`, `plan.v1` |
+| K | Communications and public relations | `emberdoor-marketing` | `communications-officer` | `launch-strategist`, `release-communicator`, `sre-planner`, `privacy-engineer` | 3 | none | C-25, C-26, C-27 | `plan.v1`, `review.v1` |
+| L | Loyalty and retention | `emberdoor-support` | none | `data-analyst`, `business-case-analyst`, `privacy-engineer` | 1 | none | C-28 | `change-impact.v1` |
+| M | Market research and insight | `emberdoor-research` | `survey-methodologist` | `domain-researcher`, `evidence-verifier`, `evidence-grader`, `data-analyst`, `privacy-engineer` | 2 | none | C-29, C-30, C-31 | `brief.v1`, `review.v1` |
 
 Departments I and L have no role agent of their own; that is a decision for the maintainer
 (Q-MKT-20).
@@ -728,16 +728,16 @@ Departments I and L have no role agent of their own; that is a decision for the 
 ### 7.0 Conventions and index
 
 - Ids start at `REQ-CONS-MKT-001`; none existed before. Ids are never reused or renumbered.
-- **Owner** of each requirement is the Foundry maintainer, the one person who decides whether it
+- **Owner** of each requirement is the Emberdoor maintainer, the one person who decides whether it
   is satisfied.
 - **Priority** is MoSCoW. `must` here means: the department it belongs to is not released without
   it. 7 of 35 are `must` (20%), inside the 60% cap of `write-requirements`.
 - **Kind** is one of `functional`, `constraint`, `regulatory`. A `regulatory` requirement records
-  an obligation's existence as a pointer and routes interpretation to `foundry-legal`; it states
+  an obligation's existence as a pointer and routes interpretation to `emberdoor-legal`; it states
   no rule, duration or threshold of any law or code.
 - **No invented number.** Where a criterion needs a threshold, it names a configuration key; the
   fixture supplies a value. The questions that fix defaults are in §11.
-- **Commands** name the script the requirement creates. Exit codes follow Foundry's check
+- **Commands** name the script the requirement creates. Exit codes follow Emberdoor's check
   convention: 0 pass, 1 finding, 2 could not measure.
 - **Not re-raised.** REQ-K410B-008 to -022 are already on M24 to M31, and M25 also carries
   REQ-ECCS-021 to -023 (competitor analysis, a voice profile as data, an approval ledger that binds
@@ -748,56 +748,56 @@ Departments I and L have no role agent of their own; that is a decision for the 
 
 | REQ | Title | Kind | Line | Home | Extends | Priority |
 |---|---|---|---|---|---|---|
-| 001 | Department register with catalogue-before-agent rule | functional | all | `foundry-core` data + each host | Phase 2 shared rules | must |
-| 002 | Usage signal and stated reason per role agent | functional | all | `foundry-business` (`fleet-lint`) | shipped `fleet-lint.mjs` | must |
-| 003 | `brief.v1` contract | functional | A, B, D, K, M | `foundry-core/schemas` | new contract | should |
-| 004 | Outward action classes for market-facing connectors | constraint | C, D, G, J, K, M | `foundry-core/data/outward-tools.json` | M17 | must |
-| 005 | Claim classes with class-specific evidence | regulatory | A, B, K | `foundry-marketing` | REQ-K410B-018 | must |
-| 006 | Marketing plan as data | functional | A | `foundry-marketing` | M25, M106 | should |
-| 007 | Segment register with evidence grade | functional | A | `foundry-marketing` | M25 consent check | should |
-| 008 | Brand kit as data | functional | A | `foundry-marketing` | shipped `design-tokens` | could |
-| 009 | Brief before copy | functional | B | `foundry-marketing` | new | should |
-| 010 | Content inventory with provenance | functional | B | `foundry-marketing` | new | could |
-| 011 | Asset rights register | functional | B | `foundry-marketing` | new | should |
-| 012 | Public reply drafts with source and confirmation | functional | C | `foundry-marketing` | M26, M27 | should |
-| 013 | Social listening digest in counts | functional | C | `foundry-marketing` | M70 privacy rule | could |
-| 014 | Partnership and endorsement register | regulatory | C | `foundry-marketing` | M26 disclosure flag | should |
-| 015 | Media plan and pacing check | functional | D | `foundry-marketing` | REQ-K410B-015 | should |
-| 016 | Spend-change gate with ceiling | functional | D | `foundry-core` gate + `foundry-marketing` data | M17, M70 | must |
-| 017 | Paid-search export checks | functional | E | `foundry-marketing` | M25 UTM checks | could |
-| 018 | Conversion and attribution definitions as data | functional | D, F | `foundry-marketing` | REQ-K410B-016, M106 | should |
-| 019 | Customer data map | functional | F | `foundry-marketing` | shipped `privacy-review` | should |
-| 020 | Lifecycle message register | functional | F | `foundry-marketing` | M25 consent check | should |
-| 021 | Storefront catalogue check | functional | G | `foundry-sales` | REQ-K410B-010 | could |
-| 022 | Promotion register | functional | G | `foundry-sales` | M24, M15 | should |
-| 023 | Journey map as data | functional | H | `foundry-pmo` | M31 | should |
-| 024 | Service blueprint check | functional | H | `foundry-pmo` | new | could |
-| 025 | Experience metrics with n, window and response rate | functional | H, J | `foundry-support` | M27, M77 F31 | could |
-| 026 | Interface state coverage check | functional | I | `foundry-dev` | shipped `ux-review` | could |
-| 027 | Knowledge-base freshness and coverage | functional | J | `foundry-support` | M27 | could |
-| 028 | Customer-facing assistant guardrails with eval gate | functional | G, J | `foundry-support` | M27, shipped `build-eval-suite` | must |
-| 029 | Announcement pack with ledger, approver and embargo | functional | K | `foundry-marketing` | REQ-K410B-018 | should |
-| 030 | Holding statement bound to an incident record | functional | K | `foundry-marketing` | shipped `postmortem` | should |
-| 031 | Contact list provenance | regulatory | K, C | `foundry-marketing` | shipped growth refusal rules | should |
-| 032 | Loyalty programme terms as data | functional | L | `foundry-support` | M15, REQ-K410B-012 | should |
-| 033 | Research brief and questionnaire check | functional | M | `foundry-research` | REQ-K410B-022 | should |
-| 034 | Survey reporting rules with synthetic exclusion | functional | M | `foundry-research` | shipped `evidence-grader` | must |
-| 035 | Respondent data handling | regulatory | M | `foundry-research` | shipped `privacy-review` | should |
+| 001 | Department register with catalogue-before-agent rule | functional | all | `emberdoor-core` data + each host | Phase 2 shared rules | must |
+| 002 | Usage signal and stated reason per role agent | functional | all | `emberdoor-business` (`fleet-lint`) | shipped `fleet-lint.mjs` | must |
+| 003 | `brief.v1` contract | functional | A, B, D, K, M | `emberdoor-core/schemas` | new contract | should |
+| 004 | Outward action classes for market-facing connectors | constraint | C, D, G, J, K, M | `emberdoor-core/data/outward-tools.json` | M17 | must |
+| 005 | Claim classes with class-specific evidence | regulatory | A, B, K | `emberdoor-marketing` | REQ-K410B-018 | must |
+| 006 | Marketing plan as data | functional | A | `emberdoor-marketing` | M25, M106 | should |
+| 007 | Segment register with evidence grade | functional | A | `emberdoor-marketing` | M25 consent check | should |
+| 008 | Brand kit as data | functional | A | `emberdoor-marketing` | shipped `design-tokens` | could |
+| 009 | Brief before copy | functional | B | `emberdoor-marketing` | new | should |
+| 010 | Content inventory with provenance | functional | B | `emberdoor-marketing` | new | could |
+| 011 | Asset rights register | functional | B | `emberdoor-marketing` | new | should |
+| 012 | Public reply drafts with source and confirmation | functional | C | `emberdoor-marketing` | M26, M27 | should |
+| 013 | Social listening digest in counts | functional | C | `emberdoor-marketing` | M70 privacy rule | could |
+| 014 | Partnership and endorsement register | regulatory | C | `emberdoor-marketing` | M26 disclosure flag | should |
+| 015 | Media plan and pacing check | functional | D | `emberdoor-marketing` | REQ-K410B-015 | should |
+| 016 | Spend-change gate with ceiling | functional | D | `emberdoor-core` gate + `emberdoor-marketing` data | M17, M70 | must |
+| 017 | Paid-search export checks | functional | E | `emberdoor-marketing` | M25 UTM checks | could |
+| 018 | Conversion and attribution definitions as data | functional | D, F | `emberdoor-marketing` | REQ-K410B-016, M106 | should |
+| 019 | Customer data map | functional | F | `emberdoor-marketing` | shipped `privacy-review` | should |
+| 020 | Lifecycle message register | functional | F | `emberdoor-marketing` | M25 consent check | should |
+| 021 | Storefront catalogue check | functional | G | `emberdoor-sales` | REQ-K410B-010 | could |
+| 022 | Promotion register | functional | G | `emberdoor-sales` | M24, M15 | should |
+| 023 | Journey map as data | functional | H | `emberdoor-pmo` | M31 | should |
+| 024 | Service blueprint check | functional | H | `emberdoor-pmo` | new | could |
+| 025 | Experience metrics with n, window and response rate | functional | H, J | `emberdoor-support` | M27, M77 F31 | could |
+| 026 | Interface state coverage check | functional | I | `emberdoor-dev` | shipped `ux-review` | could |
+| 027 | Knowledge-base freshness and coverage | functional | J | `emberdoor-support` | M27 | could |
+| 028 | Customer-facing assistant guardrails with eval gate | functional | G, J | `emberdoor-support` | M27, shipped `build-eval-suite` | must |
+| 029 | Announcement pack with ledger, approver and embargo | functional | K | `emberdoor-marketing` | REQ-K410B-018 | should |
+| 030 | Holding statement bound to an incident record | functional | K | `emberdoor-marketing` | shipped `postmortem` | should |
+| 031 | Contact list provenance | regulatory | K, C | `emberdoor-marketing` | shipped growth refusal rules | should |
+| 032 | Loyalty programme terms as data | functional | L | `emberdoor-support` | M15, REQ-K410B-012 | should |
+| 033 | Research brief and questionnaire check | functional | M | `emberdoor-research` | REQ-K410B-022 | should |
+| 034 | Survey reporting rules with synthetic exclusion | functional | M | `emberdoor-research` | shipped `evidence-grader` | must |
+| 035 | Respondent data handling | regulatory | M | `emberdoor-research` | shipped `privacy-review` | should |
 
 ### 7.1 Cross-cutting
 
 #### REQ-CONS-MKT-001 · Department register with catalogue-before-agent rule
 
 - **Inventory rows.** All (department structure, §6.1).
-- **User story.** As the Foundry maintainer, I want each department declared in one data file
+- **User story.** As the Emberdoor maintainer, I want each department declared in one data file
   with its host, owner role and task catalogue, so that a role agent cannot be added to a
   department before a catalogued task and a check exist for it.
 - **Requirement.** A data file lists the thirteen departments of §6.1: id, name, host plugin,
   owner role, path of the task catalogue (`references/tasks.json` in the host, the format
-  `foundry-business` already ships). The register also lists each department's agents by name. `validate-assets`
+  `emberdoor-business` already ships). The register also lists each department's agents by name. `validate-assets`
   fails a **listed** agent whose body cites no task id of its department's catalogue, and fails a
   catalogue task that names an agent but no check or skill. Agents of a host plugin that the
-  register does not list (the agents `foundry-pmo`, `foundry-dev` and `foundry-research` ship
+  register does not list (the agents `emberdoor-pmo`, `emberdoor-dev` and `emberdoor-research` ship
   today) are untouched.
 - **Configuration.** None.
 - **Acceptance criteria.**
@@ -814,20 +814,20 @@ Departments I and L have no role agent of their own; that is a decision for the 
 #### REQ-CONS-MKT-002 · Usage signal and stated reason per role agent
 
 - **Inventory rows.** §6.2 (each agent); risk in §10.
-- **User story.** As the Foundry maintainer, I want each role agent to carry the task it is the
+- **User story.** As the Emberdoor maintainer, I want each role agent to carry the task it is the
   only good fit for and a counted usage record, so that an unused role is reported with its age
   instead of staying in the tree unnoticed.
 - **Requirement.** Each agent listed in the department register (REQ-CONS-MKT-001) declares, in a
   data file beside the task catalogue, its `onlyFitFor` task ids and its `signal`: the blackboard file pattern it writes.
   `fleet-lint` counts matching artefacts inside `fleet.usageWindowDays` from the blackboard. Token
-  records of M69 (`plugins/foundry-core/lib/usage.mjs`) are not used: whether they attribute usage
+  records of M69 (`plugins/emberdoor-core/lib/usage.mjs`) are not used: whether they attribute usage
   to an agent was not established. It reports per
   agent: count, date of last artefact, and `dormant` when the last artefact is older than
   `fleet.dormantAfterDays`. It never deletes or disables a role.
 - **Configuration.** `fleet.usageWindowDays`, `fleet.dormantAfterDays` (Q-MKT-03).
 - **Acceptance criteria.**
   1. Given a fixture blackboard with two artefacts of `media-analyst` inside the window, when
-     `node plugins/foundry-business/scripts/fleet-lint.mjs --usage` runs, then the row for
+     `node plugins/emberdoor-business/scripts/fleet-lint.mjs --usage` runs, then the row for
      `media-analyst` shows count 2 and the later date, and the exit code is 0.
   2. Given an agent with no artefact newer than the configured age, when the command runs, then
      the row is marked `dormant` and the exit code is 1.
@@ -845,14 +845,14 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **User story.** As a marketing manager, I want one brief object that strategy writes and
   content, media, communications and research read, so that the audience, the single message and
   the permitted claims are stated once.
-- **Requirement.** A new schema `plugins/foundry-core/schemas/brief.v1.schema.json` (a new file;
+- **Requirement.** A new schema `plugins/emberdoor-core/schemas/brief.v1.schema.json` (a new file;
   no existing schema is edited). Fields: `id`, `purpose` (`copy`, `media`, `research`,
   `announcement`), `objective` with a metric id, `audience` as segment ids, `message`, `claims[]`
   each with an evidence reference, `mandatory[]`, `exclusions[]`, `approver`, `due`, `tracesTo[]`.
 - **Configuration.** None.
 - **Acceptance criteria.**
   1. Given a brief with each required field, when it is passed to the `contract_validate` tool of
-     the `foundry` MCP server, then validation succeeds.
+     the `emberdoor` MCP server, then validation succeeds.
   2. Given a brief whose `claims[0]` has no evidence reference, when it is validated, then
      validation fails and names the path `claims/0`.
   3. Given a brief with zero claims, when it is validated, then validation succeeds (a brief may
@@ -865,20 +865,20 @@ Departments I and L have no role agent of their own; that is a decision for the 
 
 - **Inventory rows.** O-17 to O-24, O-33, O-35, O-46, O-47, O-62, O-65, O-75.
 - **Source of authority.** `ROADMAP.md` §4.10: outward and irreversible connector tools are data
-  in `plugins/foundry-core/data/outward-tools.json`; the list already includes create, update,
+  in `plugins/emberdoor-core/data/outward-tools.json`; the list already includes create, update,
   delete, send, post, publish, pay, refund and transfer.
 - **Requirement.** The data file classifies a tool name by the verbs of its operation, per class
   (`read`, `outward`, `irreversible`), and its default class is `outward`. Two additions:
   (a) the verbs `reply`, `invite` and `import` are listed, `reply` and `invite` as irreversible
   (a published reply and a sent invitation have no undo); (b) a verb cannot tell a budget change
   from a label change, so each connector entry of the M70 catalogue
-  (`plugins/foundry-core/data/connectors.json`, planned) names in its `irreversible` field the
+  (`plugins/emberdoor-core/data/connectors.json`, planned) names in its `irreversible` field the
   tools that change a budget, a bid, a campaign status, a price or a loyalty balance, as §4.13
   already asks of Google Ads ("because they move money"). The gate takes the more severe of the
-  two classifications. `foundry-business` keeps its byte-identical copy of the verb file.
+  two classifications. `emberdoor-business` keeps its byte-identical copy of the verb file.
 - **Acceptance criteria.**
   1. Given a fixture catalogue entry listing `update_campaign_budget` as irreversible, when
-     `node --test plugins/foundry-core/test/outward-tools.test.mjs` runs, then the name classifies
+     `node --test plugins/emberdoor-core/test/outward-tools.test.mjs` runs, then the name classifies
      as irreversible.
   2. Given the same tool name and no catalogue entry, then it classifies as outward (the verb
      class) and never as a read.
@@ -893,26 +893,26 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **Inventory rows.** O-04, O-11, O-65, O-66; §8.1.
 - **Obligation recorded.** Advertising claims are regulated, and self-regulatory codes exist. The
   ICC page read today states its Code covers "influencer marketing, AI and environmental claims"
-  (ICC-1). Which rule applies in which market is for `foundry-legal`; this requirement checks only
+  (ICC-1). Which rule applies in which market is for `emberdoor-legal`; this requirement checks only
   that evidence of the right kind is attached.
 - **Requirement.** Extends REQ-K410B-018. The claim ledger of company copy gains a `class` per
   row, and each class requires one kind of evidence reference:
   `comparative` → a row of the competitor evidence register (REQ-K410B-021) that has not expired
-  (REQ-K410B-018 already raises the signal to `foundry-legal` for this class);
+  (REQ-K410B-018 already raises the signal to `emberdoor-legal` for this class);
   `statistical` → a dataset or survey report with n and date (REQ-CONS-MKT-034);
   `testimonial` → a consent record of the person quoted;
-  `environmental` → a measurement artefact and a `signal.v1` to `foundry-legal`;
+  `environmental` → a measurement artefact and a `signal.v1` to `emberdoor-legal`;
   `price` → a price-book version;
   `ai-generated` (a statement about how the content was made) → the provenance row of
   REQ-CONS-MKT-010. A row whose reference is missing or of the wrong kind fails.
 - **Configuration.** `marketing.claimClasses`.
 - **Acceptance criteria.**
   1. Given a ledger whose `comparative` row cites a dated register row, when
-     `node plugins/foundry-marketing/scripts/check-claims.mjs <ledger>` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-claims.mjs <ledger>` runs, then it exits 0.
   2. Given a `statistical` row citing a report with no n, then it exits 1 and names the row.
   3. Given a `testimonial` row with no consent record, then it exits 1.
   4. Given an `environmental` row, then the output lists a `signal.v1` addressed to
-     `foundry-legal` whether or not the row passes.
+     `emberdoor-legal` whether or not the row passes.
   5. Given a ledger row with an unknown class, then it exits 2.
   6. Given an empty ledger for a copy file that contains no claim pattern, then it exits 0.
 - **Depends on:** M25, REQ-K410B-018, REQ-K410B-021. **Priority:** must.
@@ -931,7 +931,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **Configuration.** `marketing.paths.plan`.
 - **Acceptance criteria.**
   1. Given a plan whose channel budgets sum to its total, when
-     `node plugins/foundry-marketing/scripts/check-plan.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-plan.mjs` runs, then it exits 0.
   2. Given an objective with a target and no baseline, then it exits 1 and names the objective.
   3. Given a metric id absent from the registry, then it exits 1.
   4. Given no plan file, then it exits 2.
@@ -949,7 +949,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **Configuration.** `marketing.paths.segments`.
 - **Acceptance criteria.**
   1. Given a segment with rule, sourced size and grade B, when
-     `node plugins/foundry-marketing/scripts/check-segments.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-segments.mjs` runs, then it exits 0.
   2. Given a segment with no grade, then it exits 1.
   3. Given a segment whose only evidence is marked synthetic, then it exits 1 and says the input
      cannot carry a grade.
@@ -968,7 +968,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **Configuration.** `marketing.paths.brandKit`.
 - **Acceptance criteria.**
   1. Given a kit whose four referenced files exist with rights rows, when
-     `node plugins/foundry-marketing/scripts/check-brand-kit.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-brand-kit.mjs` runs, then it exits 0.
   2. Given a referenced font file with no rights row, then it exits 1.
   3. Given a referenced token file that is absent, then it exits 1 and names the path.
 - **Depends on:** REQ-CONS-MKT-011. **Priority:** could.
@@ -982,11 +982,11 @@ Departments I and L have no role agent of their own; that is a decision for the 
   copy is written for a stated audience and message and its claims are known in advance.
 - **Requirement.** Hook H-3: a `Write` that creates a file under `marketing.paths.copy[]` returns
   `ask` when the content names no existing `brief.v1` id. It fails closed on an unreadable
-  payload, stays silent when `.foundry/` is absent, and is switched off by
+  payload, stays silent when `.emberdoor/` is absent, and is switched off by
   `marketing.briefRequired: false`, following `guard-claims.mjs`.
 - **Acceptance criteria.**
   1. Given a new copy file whose front matter names an existing brief, when
-     `node --test plugins/foundry-marketing/test/guard-brief.test.mjs` runs, then the hook allows.
+     `node --test plugins/emberdoor-marketing/test/guard-brief.test.mjs` runs, then the hook allows.
   2. Given a new copy file naming no brief, then the hook returns `ask` with the missing field.
   3. Given an edit to an existing copy file, then the hook allows (it gates creation only).
   4. Given an empty stdin payload, then the hook exits 2.
@@ -1004,7 +1004,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   their review date and rows with no `madeWith`.
 - **Acceptance criteria.**
   1. Given ten rows each with `madeWith` and a future review date, when
-     `node plugins/foundry-marketing/scripts/check-content.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-content.mjs` runs, then it exits 0.
   2. Given a row with no `madeWith`, then it exits 1.
   3. Given a row whose review date is today, then it passes (the date is inclusive).
 - **Depends on:** REQ-CONS-MKT-003. **Priority:** could.
@@ -1019,10 +1019,10 @@ Departments I and L have no role agent of their own; that is a decision for the 
   permitted channels, expiry, attribution text. The check fails a calendar row, copy file or kit
   that references an asset with no row, an expired row, or a channel outside the permitted list.
   It does not interpret a licence; an unfamiliar licence raises a `signal.v1` to
-  `foundry-legal:licence-analyst`.
+  `emberdoor-legal:licence-analyst`.
 - **Acceptance criteria.**
   1. Given a calendar row using an asset permitted on that channel, when
-     `node plugins/foundry-marketing/scripts/check-assets.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-assets.mjs` runs, then it exits 0.
   2. Given an asset whose expiry is yesterday, then it exits 1.
   3. Given an asset with no row, then it exits 1 and names the referencing file.
   4. Given an asset expiring today, then it passes.
@@ -1043,7 +1043,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   text, void after an edit). A mention that is a support case is handed to line J with `handoff.v2`.
 - **Acceptance criteria.**
   1. Given a draft that states a refund term and cites `policy/refunds.md@3`, when
-     `node plugins/foundry-marketing/scripts/check-replies.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-replies.mjs` runs, then it exits 0.
   2. Given a draft stating a price with `source: none`, then it exits 1.
   3. Given a fixture call to a tool classified as a public reply, when the connector gate test
      runs, then the gate asks and a ledger row is written.
@@ -1059,7 +1059,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   and no profile link, following the §4.13 rule "counts and outcomes, never report rows".
 - **Configuration.** `marketing.listening.maxExamples` (integer; no default, the fixture supplies one).
 - **Acceptance criteria.**
-  1. Given an export of 40 posts, when `node plugins/foundry-marketing/scripts/listen.mjs --export <file>`
+  1. Given an export of 40 posts, when `node plugins/emberdoor-marketing/scripts/listen.mjs --export <file>`
      runs, then the output holds theme counts summing to 40 and exits 0.
   2. Given the same export, then the output contains none of the handles present in the fixture.
   3. Given no export and no connector, then it exits 2.
@@ -1072,7 +1072,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   read today says its Endorsement Guides "were revised in 2023" and treats material connections,
   contests, review programs and affiliate links (FTC-1, United States only). The roadmap holds
   the EU pointer (UCPD Annex I point 11, C-23). Wording and placement rules per market are dated
-  data reviewed by `foundry-legal`, never literals in a check.
+  data reviewed by `emberdoor-legal`, never literals in a check.
 - **Requirement.** A register row per partner: who, what was given (payment, product, access,
   affiliate rate), the agreement reference, the channels, the approval of the partner's content.
   A calendar row flagged sponsored (M26) fails unless it resolves to a register row, and fails
@@ -1080,7 +1080,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **Configuration.** `marketing.disclosure.rulesFile`.
 - **Acceptance criteria.**
   1. Given a sponsored calendar row that resolves to a partner row, with a disclosure entry for
-     its channel and market, when `node plugins/foundry-marketing/scripts/check-partners.mjs`
+     its channel and market, when `node plugins/emberdoor-marketing/scripts/check-partners.mjs`
      runs, then it exits 0.
   2. Given a sponsored row with no partner row, then it exits 1.
   3. Given a partner row with something given and a calendar row not flagged sponsored, then it
@@ -1102,7 +1102,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   `marketing.spend.tolerance` exits 1. Performance figures stay with REQ-K410B-015.
 - **Acceptance criteria.**
   1. Given a plan of 100 units and an export of 90, when
-     `node plugins/foundry-marketing/scripts/check-pacing.mjs --export <file>` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-pacing.mjs --export <file>` runs, then it exits 0.
   2. Given a fixture tolerance of 5 percent and an export of 106, then it exits 1.
   3. Given an export of exactly 105, then it exits 0.
   4. Given an export in a currency other than the plan's, then it exits 2.
@@ -1125,7 +1125,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   (Q-MKT-19).
 - **Acceptance criteria.**
   1. Given a ceiling of 200 units and a request for 150, when
-     `node --test plugins/foundry-core/test/connector-gate.test.mjs` runs, then the gate asks.
+     `node --test plugins/emberdoor-core/test/connector-gate.test.mjs` runs, then the gate asks.
   2. Given a request for 250, then the gate denies and prints the ceiling.
   3. Given a request for exactly 200, then the gate asks.
   4. Given no ceiling for the channel, then the gate denies.
@@ -1147,7 +1147,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   to a media plan row.
 - **Acceptance criteria.**
   1. Given an export of five rows that each resolve and are tagged, when
-     `node plugins/foundry-marketing/scripts/check-paid-search.mjs --export <file> --site <dir>`
+     `node plugins/emberdoor-marketing/scripts/check-paid-search.mjs --export <file> --site <dir>`
      runs, then it exits 0.
   2. Given a destination absent from the built site, then it exits 1.
   3. Given a campaign with no media plan row, then it exits 1.
@@ -1166,11 +1166,11 @@ Departments I and L have no role agent of their own; that is a decision for the 
   register. Each conversion in the tracking plan has: the event it
   counts, the source system, the attribution model name, the lookback window, and a metric id of
   the M106 registry. A report or plan citing a conversion that is absent, or a return figure with
-  no named model and window, fails. Foundry computes only what the declared model defines; it
+  no named model and window, fails. Emberdoor computes only what the declared model defines; it
   does not fit a statistical mix model (§8.2).
 - **Acceptance criteria.**
   1. Given a report citing conversion `signup` defined with model and window, when
-     `node plugins/foundry-marketing/scripts/check-conversions.mjs <report>` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-conversions.mjs <report>` runs, then it exits 0.
   2. Given a report citing an undefined conversion, then it exits 1.
   3. Given a return-on-spend figure with no model named, then it exits 1.
   4. Given two definitions with one name, then it exits 1.
@@ -1189,7 +1189,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   map is handed to `privacy-engineer`; the map is an inventory, not a lawful-basis ruling.
 - **Acceptance criteria.**
   1. Given a map of three tools in which each personal field has a deletion path, when
-     `node plugins/foundry-marketing/scripts/check-data-map.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-data-map.mjs` runs, then it exits 0.
   2. Given a personal field with deletion path `none`, then it exits 1.
   3. Given a field with two systems of record, then it exits 1.
   4. Given a tool listed in the connector catalogue and absent from the map, then it exits 1.
@@ -1207,7 +1207,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   owner, and fails a template with no claim ledger.
 - **Acceptance criteria.**
   1. Given four rows each complete, when
-     `node plugins/foundry-marketing/scripts/check-lifecycle.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-lifecycle.mjs` runs, then it exits 0.
   2. Given a row with no stop mechanism, then it exits 1.
   3. Given `markets.eu` and a row with no consent basis, then it exits 1.
   4. Given no `markets.*` fact in the profile, then it exits 2 for the consent rule and still
@@ -1227,7 +1227,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   (REQ-K410B-010), a currency code and an availability value from the allowed set.
 - **Acceptance criteria.**
   1. Given a catalogue of six products matching price book version 4, when
-     `node plugins/foundry-sales/scripts/check-catalogue.mjs --export <file>` runs, then it exits 0.
+     `node plugins/emberdoor-sales/scripts/check-catalogue.mjs --export <file>` runs, then it exits 0.
   2. Given one product priced differently from the price book, then it exits 1 and prints both
      prices.
   3. Given a product with no currency code, then it exits 1.
@@ -1245,11 +1245,11 @@ Departments I and L have no role agent of their own; that is a decision for the 
   combined effect crosses `sales.promotions.priceFloor`, a promotion past its end still marked
   live, and a promotion with no terms file. Creating or changing a row emits `change-impact.v1`
   touching marketing, support, accounting and legal. Promotion law per market (contests, price
-  reductions) is a `signal.v1` to `foundry-legal`; no rule is encoded.
+  reductions) is a `signal.v1` to `emberdoor-legal`; no rule is encoded.
 - **Configuration.** `sales.promotions.priceFloor` (Q-MKT-09).
 - **Acceptance criteria.**
   1. Given two promotions on different products, when
-     `node plugins/foundry-sales/scripts/check-promotions.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-sales/scripts/check-promotions.mjs` runs, then it exits 0.
   2. Given two stackable promotions whose combination is below the fixture floor, then it exits 1.
   3. Given a combination exactly at the floor, then it exits 0.
   4. Given a promotion ended yesterday and marked live, then it exits 1.
@@ -1271,7 +1271,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   evidence, and a touchpoint owned by a department absent from the register.
 - **Acceptance criteria.**
   1. Given a five-stage journey with owners, metrics and graded pain points, when
-     `node plugins/foundry-pmo/scripts/check-journey.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-pmo/scripts/check-journey.mjs` runs, then it exits 0.
   2. Given a stage with no owning department, then it exits 1.
   3. Given a pain point whose evidence is marked synthetic, then it exits 1.
   4. Given a journey with one stage, then it exits 0 (one stage is a valid journey).
@@ -1289,7 +1289,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   references a macro or runbook that does not exist.
 - **Acceptance criteria.**
   1. Given a blueprint whose six steps each have an owner, a failure path and an existing
-     reference, when `node plugins/foundry-pmo/scripts/check-blueprint.mjs` runs, then it exits 0.
+     reference, when `node plugins/emberdoor-pmo/scripts/check-blueprint.mjs` runs, then it exits 0.
   2. Given a step with no failure path, then it exits 1.
   3. Given a failure path naming a runbook absent from `runbook_list`, then it exits 1.
 - **Depends on:** REQ-CONS-MKT-023, M27. **Priority:** could.
@@ -1306,7 +1306,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   `support.experience.minResponses` the figure is withheld and the check exits 2.
 - **Acceptance criteria.**
   1. Given a raw file of responses above the fixture minimum, when
-     `node plugins/foundry-support/scripts/experience-metrics.mjs --responses <file>` runs, then
+     `node plugins/emberdoor-support/scripts/experience-metrics.mjs --responses <file>` runs, then
      each figure prints with n, window and response rate, and it exits 0.
   2. Given fewer responses than the minimum, then no figure is printed and it exits 2.
   3. Given exactly the minimum, then figures are printed.
@@ -1328,7 +1328,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **Configuration.** `dev.ui.flowsFile`.
 - **Acceptance criteria.**
   1. Given a flow of three screens whose nine declared states each map to an existing file, when
-     `node plugins/foundry-dev/scripts/check-ui-states.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-dev/scripts/check-ui-states.mjs` runs, then it exits 0.
   2. Given a screen with a declared error state and no implementing file, then it exits 1.
   3. Given no flow inventory, then it exits 2.
 - **Depends on:** none. **Priority:** could.
@@ -1345,7 +1345,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   support-ticket export, the categories with no article, in descending count.
 - **Acceptance criteria.**
   1. Given twelve articles in date and an export whose categories each map to an article, when
-     `node plugins/foundry-support/scripts/check-knowledge-base.mjs --export <file>` runs, then it
+     `node plugins/emberdoor-support/scripts/check-knowledge-base.mjs --export <file>` runs, then it
      exits 0.
   2. Given an article past its review date, then it exits 1.
   3. Given a category of 30 tickets with no article, then it exits 1 and lists the category first.
@@ -1370,7 +1370,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   requirement does not rely on it.
 - **Acceptance criteria.**
   1. Given a configuration with an eval run covering each policy-bound class, when
-     `node plugins/foundry-support/scripts/check-assistant.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-support/scripts/check-assistant.mjs` runs, then it exits 0.
   2. Given `status: live` and no eval run id, then it exits 1.
   3. Given a policy-bound class with no policy file, then it exits 1.
   4. Given an action in the irreversible class, then it exits 1.
@@ -1397,7 +1397,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   text has no approval record is outside this requirement and is handled by REQ-ECCS-023.
 - **Acceptance criteria.**
   1. Given a pack whose ledger covers each factual sentence and whose quotation is approved, when
-     `node plugins/foundry-marketing/scripts/check-announcement.mjs <dir>` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-announcement.mjs <dir>` runs, then it exits 0.
   2. Given a quotation with no approval record, then it exits 1.
   3. Given a fixture publish call one minute before the embargo, then the gate denies.
   4. Given a publish call at the embargo time, then the gate asks.
@@ -1411,14 +1411,14 @@ Departments I and L have no role agent of their own; that is a decision for the 
   statement that separates what is known from what is not and cites the incident record, so that
   I do not state a cause before it is established.
 - **Requirement.** `draft-holding-statement` requires an incident id that resolves to a record
-  owned by `foundry-quality`. The statement has three lists: confirmed facts with their source,
+  owned by `emberdoor-quality`. The statement has three lists: confirmed facts with their source,
   open points, next update time. The check fails a sentence stating a cause when no postmortem
   artefact exists for the incident, and fails a statement with no next update time. Each
-  statement raises a `signal.v1` to `foundry-legal` and waits for a named human approver; under an
+  statement raises a `signal.v1` to `emberdoor-legal` and waits for a named human approver; under an
   open notification duty the clock belongs to M39.
 - **Acceptance criteria.**
   1. Given an incident record and a statement with the three lists, when
-     `node plugins/foundry-marketing/scripts/check-statement.mjs <file>` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-statement.mjs <file>` runs, then it exits 0.
   2. Given a statement naming a cause with no postmortem artefact, then it exits 1.
   3. Given an incident id that does not resolve, then it exits 2.
   4. Given a statement with no next update time, then it exits 1.
@@ -1428,14 +1428,14 @@ Departments I and L have no role agent of their own; that is a decision for the 
 
 - **Inventory rows.** O-65, O-18.
 - **Obligation recorded.** A list of journalists, creators or prospects is personal data.
-  Whether a basis is valid is for `foundry-legal`; this requirement checks that one is recorded.
+  Whether a basis is valid is for `emberdoor-legal`; this requirement checks that one is recorded.
 - **Requirement.** Each contact row has a source (where the address came from, with date) and a
   recorded basis reference. The check fails a row with no source and reports the share of rows
-  from one bulk source. `foundry-growth` already refuses scraped lists by name; this extends the
+  from one bulk source. `emberdoor-growth` already refuses scraped lists by name; this extends the
   same rule to company lists as a check.
 - **Acceptance criteria.**
   1. Given 20 rows each with source and basis, when
-     `node plugins/foundry-marketing/scripts/check-contacts.mjs <file>` runs, then it exits 0.
+     `node plugins/emberdoor-marketing/scripts/check-contacts.mjs <file>` runs, then it exits 0.
   2. Given one row with no source, then it exits 1 and prints the row number, not the address.
   3. Given a file with no header row, then it exits 2.
 - **Depends on:** M25. **Priority:** should.
@@ -1451,11 +1451,11 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **Requirement.** `loyalty-terms.json`: earning rules, redemption rules, expiry, tiers, each with
   the clause of the published terms file it implements. The check fails a rule with no clause
   reference and a changed rule with no `change-impact.v1` touching accounting (what customers are
-  owed), legal (terms change) and support (macros). Foundry reports the count of outstanding
+  owed), legal (terms change) and support (macros). Emberdoor reports the count of outstanding
   units from an export; valuing them is an accounting judgement and is not computed.
 - **Acceptance criteria.**
   1. Given rules each citing a clause of the terms file, when
-     `node plugins/foundry-support/scripts/check-loyalty-terms.mjs` runs, then it exits 0.
+     `node plugins/emberdoor-support/scripts/check-loyalty-terms.mjs` runs, then it exits 0.
   2. Given a rule with no clause reference, then it exits 1.
   3. Given a changed expiry rule with no manifest, then it exits 1.
   4. Given a terms file that does not exist, then it exits 2.
@@ -1478,7 +1478,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
   findings and not exit codes.
 - **Acceptance criteria.**
   1. Given a brief and a ten-question questionnaire in which each question maps to an objective,
-     when `node plugins/foundry-research/scripts/check-questionnaire.mjs <dir>` runs, then it
+     when `node plugins/emberdoor-research/scripts/check-questionnaire.mjs <dir>` runs, then it
      exits 0.
   2. Given a questionnaire with no consent text, then it exits 1.
   3. Given a question mapped to no objective, then it exits 1.
@@ -1500,7 +1500,7 @@ Departments I and L have no role agent of their own; that is a decision for the 
 - **Configuration.** `research.survey.minBase` (Q-MKT-11).
 - **Acceptance criteria.**
   1. Given 120 human responses, when
-     `node plugins/foundry-research/scripts/report-survey.mjs --responses <file>` runs, then each
+     `node plugins/emberdoor-research/scripts/report-survey.mjs --responses <file>` runs, then each
      percentage prints n and base and it exits 0.
   2. Given a file with 100 human and 50 synthetic rows, then each figure uses n = 100 and the
      report prints "50 synthetic rows excluded".
@@ -1514,14 +1514,14 @@ Departments I and L have no role agent of their own; that is a decision for the 
 
 - **Inventory rows.** O-74, O-75, O-79.
 - **Obligation recorded.** Responses and interview records are personal data, and a research
-  code of conduct exists (ESO-1, text not read). Interpretation is for `foundry-legal`.
+  code of conduct exists (ESO-1, text not read). Interpretation is for `emberdoor-legal`.
 - **Requirement.** Each study has a data sheet: where raw responses live, whether they are
   pseudonymised, the consent record, the deletion date, who may read them. With
   `research.survey.responsesOutsideRepo`, a raw response file inside the repository fails. A
   study past its deletion date is reported by the `review-due` sweep.
 - **Acceptance criteria.**
   1. Given a data sheet with location, consent record and a future deletion date, when
-     `node plugins/foundry-research/scripts/check-study-data.mjs <dir>` runs, then it exits 0.
+     `node plugins/emberdoor-research/scripts/check-study-data.mjs <dir>` runs, then it exits 0.
   2. Given a raw response file tracked in the repository while the key is true, then it exits 1.
   3. Given a deletion date of yesterday, then it exits 1.
   4. Given no data sheet, then it exits 2.
@@ -1531,29 +1531,29 @@ Departments I and L have no role agent of their own; that is a decision for the 
 
 ## 8. Boundaries
 
-Foundry's standing rule applies to each department of this slice: output never asserts
+Emberdoor's standing rule applies to each department of this slice: output never asserts
 compliance or a professional opinion from an absence of evidence, and never states a rate,
 threshold, deadline or legal citation as fact without a dated source. A check that cannot find
 the rule for a market exits 2 and says so; it does not pass.
 
 ### 8.1 Regulated and professional work in this slice
 
-| Area | What Foundry may do | What Foundry must never claim or do | Hand-off |
+| Area | What Emberdoor may do | What Emberdoor must never claim or do | Hand-off |
 |---|---|---|---|
-| Advertising claims and substantiation | keep a claim ledger; require evidence of the right kind per claim class (REQ-CONS-MKT-005); raise `ask` on unsupported patterns | that copy "complies" with advertising law or a self-regulatory code; that a claim is true because no check fired (`guard-claims.mjs` says of itself that a silent run means "nothing obvious") | `foundry-legal`; pointer ICC-1 (Code text not read) |
-| Endorsements, influencers, reviews | keep the partnership register and the disclosure flag; hold disclosure wording as dated data per channel and market (REQ-CONS-MKT-014) | that a disclosure is sufficient in a given market; wording stated from memory. The one dated source read is FTC-1 (United States; Guides "revised in 2023"); the EU pointer is the roadmap's C-23 | `foundry-legal` |
-| Marketing consent and customer data | record a consent basis per segment and message; map customer fields to tools and deletion paths (REQ-CONS-MKT-019, -020) | that a lawful basis is valid; that a legitimate-interest balance holds | `foundry-legal:privacy-engineer` |
-| Environmental and sustainability claims | require a measurement artefact and raise a signal for each such claim | that a product is "green", "neutral" or similar; ICC-1 lists environmental claims as a covered topic and no rule was read | `foundry-legal` |
-| Pricing and promotions | keep the price book and promotion register; compute stacking against a floor the owner set; route each change (REQ-CONS-MKT-022) | advice on competition law, price-reduction announcements, contests or sweepstakes; any statement that a price practice is lawful. FTC-1 has a section on social media contests; nothing else was read | `foundry-legal` |
-| Loyalty schemes | hold rules as data tied to the published terms; count outstanding units (REQ-CONS-MKT-032) | the accounting value of outstanding points, a tax treatment, or the validity of a terms change | accounting (M18), `foundry-legal` |
-| Financial figures in marketing and sales | cite an `estimate.v1` or a price-book version | a forecast, a return or a saving presented without its source; financial advice to a customer | `foundry-economics` |
+| Advertising claims and substantiation | keep a claim ledger; require evidence of the right kind per claim class (REQ-CONS-MKT-005); raise `ask` on unsupported patterns | that copy "complies" with advertising law or a self-regulatory code; that a claim is true because no check fired (`guard-claims.mjs` says of itself that a silent run means "nothing obvious") | `emberdoor-legal`; pointer ICC-1 (Code text not read) |
+| Endorsements, influencers, reviews | keep the partnership register and the disclosure flag; hold disclosure wording as dated data per channel and market (REQ-CONS-MKT-014) | that a disclosure is sufficient in a given market; wording stated from memory. The one dated source read is FTC-1 (United States; Guides "revised in 2023"); the EU pointer is the roadmap's C-23 | `emberdoor-legal` |
+| Marketing consent and customer data | record a consent basis per segment and message; map customer fields to tools and deletion paths (REQ-CONS-MKT-019, -020) | that a lawful basis is valid; that a legitimate-interest balance holds | `emberdoor-legal:privacy-engineer` |
+| Environmental and sustainability claims | require a measurement artefact and raise a signal for each such claim | that a product is "green", "neutral" or similar; ICC-1 lists environmental claims as a covered topic and no rule was read | `emberdoor-legal` |
+| Pricing and promotions | keep the price book and promotion register; compute stacking against a floor the owner set; route each change (REQ-CONS-MKT-022) | advice on competition law, price-reduction announcements, contests or sweepstakes; any statement that a price practice is lawful. FTC-1 has a section on social media contests; nothing else was read | `emberdoor-legal` |
+| Loyalty schemes | hold rules as data tied to the published terms; count outstanding units (REQ-CONS-MKT-032) | the accounting value of outstanding points, a tax treatment, or the validity of a terms change | accounting (M18), `emberdoor-legal` |
+| Financial figures in marketing and sales | cite an `estimate.v1` or a price-book version | a forecast, a return or a saving presented without its source; financial advice to a customer | `emberdoor-economics` |
 | Health, medical and wellness communication | nothing specific to the sector in this slice | any health claim, clinical statement or patient-directed message as fit to publish. Three firms list health as its own service line (HAV-1, IPG-1, PG-1), which is why it is not inventoried here | the industry-verticals slice; a qualified professional |
 | Public affairs and lobbying | draft a position paper for a named human to use | contact with an official on the user's behalf; any statement about registration or reporting duties | a lawyer |
-| Crisis and litigation communication | draft a holding statement bound to the incident record, separating known from unknown (REQ-CONS-MKT-030) | a cause, a liability position or an apology with legal effect, without the named approver; anything during a dispute without counsel | `foundry-legal`; counsel |
-| Customer service statements | bind policy and price statements to a policy file and version (M27); bind an assistant's answers the same way (REQ-CONS-MKT-028) | a refund, a credit or a contractual promise issued without confirmation; the legal effect of an assistant's statement (the roadmap holds the one case it knows of as `[UNVERIFIED]`) | Tier 2 confirmation; `foundry-legal` |
-| Market research | check the brief and questionnaire; compute from raw responses with n and base; exclude synthetic rows (REQ-CONS-MKT-033 to -035) | that a non-probability sample represents a population; that a result is "significant" without the test and its inputs; that model-generated respondents are evidence | `foundry-data:data-analyst`; pointer ESO-1 |
-| Accessibility of the interface | audit against the success criteria and draft a statement from the evidence (shipped) | a conformance claim wider than what was tested | `foundry-legal:accessibility-compliance-analyst` |
-| Marketing to children and teenagers | flag a segment whose rule names minors and raise a signal | anything about what is permitted; ICC-1 lists it as a covered topic and no rule was read | `foundry-legal` |
+| Crisis and litigation communication | draft a holding statement bound to the incident record, separating known from unknown (REQ-CONS-MKT-030) | a cause, a liability position or an apology with legal effect, without the named approver; anything during a dispute without counsel | `emberdoor-legal`; counsel |
+| Customer service statements | bind policy and price statements to a policy file and version (M27); bind an assistant's answers the same way (REQ-CONS-MKT-028) | a refund, a credit or a contractual promise issued without confirmation; the legal effect of an assistant's statement (the roadmap holds the one case it knows of as `[UNVERIFIED]`) | Tier 2 confirmation; `emberdoor-legal` |
+| Market research | check the brief and questionnaire; compute from raw responses with n and base; exclude synthetic rows (REQ-CONS-MKT-033 to -035) | that a non-probability sample represents a population; that a result is "significant" without the test and its inputs; that model-generated respondents are evidence | `emberdoor-data:data-analyst`; pointer ESO-1 |
+| Accessibility of the interface | audit against the success criteria and draft a statement from the evidence (shipped) | a conformance claim wider than what was tested | `emberdoor-legal:accessibility-compliance-analyst` |
+| Marketing to children and teenagers | flag a segment whose rule names minors and raise a signal | anything about what is permitted; ICC-1 lists it as a covered topic and no rule was read | `emberdoor-legal` |
 
 Three limits hold across the table:
 
@@ -1565,7 +1565,7 @@ Three limits hold across the table:
 3. **Evidence.** Model-generated input is never evidence. `evidence-grader` already says so for
    business claims; REQ-CONS-MKT-007, -023 and -034 carry the rule into segments, journey pain
    points and survey figures. One firm presents "human and synthetic data" as a strength (KAN-2);
-   Foundry labels the synthetic part and keeps it out of each figure.
+   Emberdoor labels the synthetic part and keeps it out of each figure.
 
 ### 8.2 Personal-project scale
 
@@ -1581,7 +1581,7 @@ What of a global firm's offering makes sense for one person or a small team, and
 | A tracking plan, a customer data map, a message register | three or four tools already hold customer data in a one-person business | REQ-K410B-016; REQ-CONS-MKT-018 to -020 |
 | Pipeline lint, price book, promotion register, catalogue check | a wrong price or a stacked discount costs real money at any size | M24; REQ-CONS-MKT-021, -022 |
 | A journey map and a service blueprint | with one person in each role, the map is the only place the hand-offs are written down | REQ-CONS-MKT-023, -024 |
-| Interface review, tokens, accessibility | shipped | `foundry-dev` |
+| Interface review, tokens, accessibility | shipped | `emberdoor-dev` |
 | Support macros bound to policy, an SLA clock, a guarded assistant | a small product often puts an assistant in front of customers before it has a support team | M27; REQ-CONS-MKT-027, -028 |
 | An announcement pack and a holding statement | a maintainer announces and apologises in person | REQ-CONS-MKT-029, -030 |
 | A small survey, checked and reported with its base | twenty honest answers with n printed beat a percentage with no base | REQ-CONS-MKT-033 to -035 |
@@ -1709,11 +1709,11 @@ reply that promises a refund with no policy source (exit 1); a credit issued wit
 
 | # | Risk | Evidence | Control in this design | Residual |
 |---|---|---|---|---|
-| R-1 | Roles that are never used. | The brief states that an audit of a real agent fleet on 2026-10-29 found 47 of 121 role files never used. `plugins/foundry-business/references/evidence.md` records the same audit as "Declared dormant: 47 of 121", with one of the 47 showing any trace of use. | 11 new agents for 13 departments; two departments get none; each agent names the task only it fits and a counted signal (REQ-CONS-MKT-002); a catalogue task and a check must exist first (REQ-CONS-MKT-001). | The dormancy age is a judgement (Q-MKT-03). A role can be used and still be useless; the count measures use, not value. |
+| R-1 | Roles that are never used. | The brief states that an audit of a real agent fleet on 2026-10-29 found 47 of 121 role files never used. `plugins/emberdoor-business/references/evidence.md` records the same audit as "Declared dormant: 47 of 121", with one of the 47 showing any trace of use. | 11 new agents for 13 departments; two departments get none; each agent names the task only it fits and a counted signal (REQ-CONS-MKT-002); a catalogue task and a check must exist first (REQ-CONS-MKT-001). | The dormancy age is a judgement (Q-MKT-03). A role can be used and still be useless; the count measures use, not value. |
 | R-2 | Breadth before validation. | Decision D24 gates Phase 2 behind Track V; the brief says construction starts now. | This document designs and does not schedule. The conflict is Q-MKT-01. | If construction starts now, 3 incubating plugins and 35 requirements enter a tree whose showcase is three plugins (D23). |
-| R-3 | One plugin hosting seven departments. | `foundry-marketing` in §6.1; the roadmap's R13 for `foundry-dev`. | Department boundaries are data (REQ-CONS-MKT-001), so a split is a move. | The plugin's description must stay a usable retrieval key (Q-MKT-14). |
+| R-3 | One plugin hosting seven departments. | `emberdoor-marketing` in §6.1; the roadmap's R13 for `emberdoor-dev`. | Department boundaries are data (REQ-CONS-MKT-001), so a split is a move. | The plugin's description must stay a usable retrieval key (Q-MKT-14). |
 | R-4 | A check that passes is read as "compliant". | `guard-claims.mjs` warns of exactly this; the same holds for consent, disclosure and promotion checks. | Each regulatory requirement checks that evidence exists and exits 2 when the rule for a market is not found. | Users may still read exit 0 as approval; the limits page (M89) must say so per department. |
-| R-5 | Evidence for this document is uneven. | 5 of 26 named firms are listing-only; roles, steps and controls are mostly unpublished (§4). | Listing sources are marked and never sole support for a design choice; the department design is derived from Foundry's own gates. | A practitioner review (Track E, E1) is still needed for each department. |
+| R-5 | Evidence for this document is uneven. | 5 of 26 named firms are listing-only; roles, steps and controls are mostly unpublished (§4). | Listing sources are marked and never sole support for a design choice; the department design is derived from Emberdoor's own gates. | A practitioner review (Track E, E1) is still needed for each department. |
 | R-6 | Outward actions multiply. | This slice adds replies, mailings, invitations, spend changes, catalogue updates and credits. | Each is a class in data (REQ-CONS-MKT-004) behind the shipped connector gate; spend needs a ceiling (REQ-CONS-MKT-016). | Confirmation fatigue: many prompts per day train a person to approve without reading. Gate telemetry (M100) is where that is measured. |
 | R-7 | Synthetic research presented as research. | One firm markets synthetic data (KAN-2). | `origin` is mandatory and synthetic rows are excluded (REQ-CONS-MKT-034). | A user can mislabel rows; the check cannot detect it. |
 | R-8 | Names and structures go stale. | Interpublic's address now serves Omnicom's site (§3.4); several slice names differ from the pages. | Each structural statement carries a source id and today's date. | The inventory is a snapshot of 2026-12-08. |
@@ -1733,10 +1733,10 @@ reply that promises a refund with no policy source (exit 1); a credit issued wit
 3. **Q-MKT-03.** What are the defaults of `fleet.usageWindowDays` and `fleet.dormantAfterDays`,
    and does a dormant report ever block anything or only inform?
 4. **Q-MKT-04.** Department H (customer experience and service design) is hosted in
-   `foundry-pmo` here. Is that accepted, or does it get its own plugin?
-5. **Q-MKT-05.** Does the storefront catalogue check belong to `foundry-sales`, or does commerce
+   `emberdoor-pmo` here. Is that accepted, or does it get its own plugin?
+5. **Q-MKT-05.** Does the storefront catalogue check belong to `emberdoor-sales`, or does commerce
    have a different owner in the maintainer's model?
-6. **Q-MKT-06.** Department K (communications) is hosted in `foundry-marketing`. Is a separate
+6. **Q-MKT-06.** Department K (communications) is hosted in `emberdoor-marketing`. Is a separate
    owner wanted at the `enterprise` scale profile?
 7. **Q-MKT-07.** `journey.json` is read by four plugins. Is it promoted to a kernel contract
    `journey.v1`, or kept as a plugin-local file until usage is observed?
@@ -1752,9 +1752,9 @@ reply that promises a refund with no policy source (exit 1); a credit issued wit
     Is a new contract accepted, or is the brief kept plugin-local?
 13. **Q-MKT-13.** Should the sibling consulting slices treat Interpublic as part of Omnicom, as
     §3.4 does on the evidence of the redirect?
-14. **Q-MKT-14.** `foundry-marketing` would host seven departments. Is that accepted, with a
+14. **Q-MKT-14.** `emberdoor-marketing` would host seven departments. Is that accepted, with a
     re-test at the same gate as R13?
-15. **Q-MKT-15.** Should Foundry ever generate synthetic respondents (labelled and excluded from
+15. **Q-MKT-15.** Should Emberdoor ever generate synthetic respondents (labelled and excluded from
     figures), or refuse the task? This document specifies exclusion and does not specify
     generation.
 16. **Q-MKT-16.** The AMEC page read today presents "Barcelona Principles 2.0" material; the

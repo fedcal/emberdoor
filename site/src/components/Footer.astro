@@ -1,7 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/Footer.astro';
 
-import { foundryVersion } from '../lib/nav';
+import { emberdoorVersion } from '../lib/nav';
 
 const lang = Astro.currentLocale === 'it' ? 'it' : 'en';
 const strings = {
@@ -11,7 +11,7 @@ const strings = {
     source: 'Source on GitHub',
     security: 'Security',
     disclaimer:
-      'Foundry is an independent open source project. It is not affiliated with, endorsed by, or sponsored by Anthropic.',
+      'Emberdoor is an independent open source project. It is not affiliated with, endorsed by, or sponsored by Anthropic.',
   },
   it: {
     built: 'Creato da ',
@@ -19,36 +19,36 @@ const strings = {
     source: 'Codice su GitHub',
     security: 'Sicurezza',
     disclaimer:
-      'Foundry è un progetto open source indipendente. Non è affiliato, approvato o sponsorizzato da Anthropic.',
+      'Emberdoor è un progetto open source indipendente. Non è affiliato, approvato o sponsorizzato da Anthropic.',
   },
 }[lang];
-const version = foundryVersion();
+const version = emberdoorVersion();
 ---
 
 <Default><slot /></Default>
 
-<footer class="foundry-footer">
+<footer class="emberdoor-footer">
   {/* The compiler drops the line breaks between these, so each space is written out. */}
-  <p class="foundry-footer__main">
+  <p class="emberdoor-footer__main">
     {strings.built}
     {' '}
-    <a href="https://federicocalo.dev" rel="noopener">federicocalo.dev</a>
+    <a href={`https://federicocalo.dev/${lang}/`} rel="noopener">federicocalo.dev</a>
     {' '}
     <span aria-hidden="true">·</span>
     {' '}
-    <a href={`/foundry/${lang}/project/changelog/`}>v{version}</a>
+    <a href={`/${lang}/project/changelog/`}>v{version}</a>
     {' '}
     <span aria-hidden="true">·</span>
     {' '}
-    <a href={`/foundry/${lang}/project/security/`}>{strings.security}</a>
+    <a href={`/${lang}/project/security/`}>{strings.security}</a>
     {' '}
     <span aria-hidden="true">·</span>
     {' '}
-    <a href="https://github.com/fedcal/foundry/blob/main/LICENSE">{strings.license}</a>
+    <a href="https://github.com/fedcal/emberdoor/blob/main/LICENSE">{strings.license}</a>
     {' '}
     <span aria-hidden="true">·</span>
     {' '}
-    <a href="https://github.com/fedcal/foundry">{strings.source}</a>
+    <a href="https://github.com/fedcal/emberdoor">{strings.source}</a>
   </p>
-  <p class="foundry-footer__note">{strings.disclaimer}</p>
+  <p class="emberdoor-footer__note">{strings.disclaimer}</p>
 </footer>

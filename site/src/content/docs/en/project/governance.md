@@ -1,12 +1,12 @@
 ---
 title: Governance
-description: Who decides in Foundry, how a decision is recorded and reopened, how to propose a change, and what is not defined yet, including succession.
+description: Who decides in Emberdoor, how a decision is recorded and reopened, how to propose a change, and what is not defined yet, including succession.
 sidebar:
   order: 5
 last_reviewed: "2026-12-24"
 ---
 
-This page describes the situation as it is on 2026-12-24. The repository's root file [`GOVERNANCE.md`](https://github.com/fedcal/foundry/blob/main/GOVERNANCE.md) states the same in brief.
+This page describes the situation as it is on 2026-12-24. The repository's root file [`GOVERNANCE.md`](https://github.com/fedcal/emberdoor/blob/main/GOVERNANCE.md) states the same in brief.
 
 ## Who decides
 
@@ -28,8 +28,8 @@ Three records exist, each for a different kind of decision.
 | Record | What it holds | Rule |
 |---|---|---|
 | D-numbers | A maintainer decision on a question, in `ROADMAP.md` section 7.2: what was asked, what was decided, where it applies. | A decision that is overridden stays in the table, marked superseded. |
-| ADRs | An architecture decision, one file each in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr). Eight exist: seven accepted (four on 2026-11-29 and three on 2026-12-08) and ADR-0009, proposed on 2026-12-24. | After acceptance a record is never edited except for its status line. A change is a new record that supersedes the old one. |
-| Roadmap revisions | A change to the plan, in section 11 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md). | Nothing is deleted or renumbered, and each revision states what it overrides. |
+| ADRs | An architecture decision, one file each in [`docs/adr/`](https://github.com/fedcal/emberdoor/tree/main/docs/adr). Eight exist: seven accepted (four on 2026-11-29 and three on 2026-12-08) and ADR-0009, proposed on 2026-12-24. | After acceptance a record is never edited except for its status line. A change is a new record that supersedes the old one. |
+| Roadmap revisions | A change to the plan, in section 11 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md). | Nothing is deleted or renumbered, and each revision states what it overrides. |
 
 ## How a decision is reopened
 
@@ -37,8 +37,8 @@ Section 8 of the roadmap lists re-planning triggers, numbered `T1` onwards, each
 
 ## How to propose a change
 
-1. Ask or float the idea in [GitHub Discussions](https://github.com/fedcal/foundry/discussions) if it is not yet a defect or a concrete request.
-2. Open an [issue](https://github.com/fedcal/foundry/issues/new/choose) with the template that fits when it is a bug, a wrong or missing page, or a new asset.
-3. The maintainer records an accepted change as a D-number row, an ADR or a roadmap revision. A pull request that changes a contract, a gate or the authoring rules is reviewed against [`AUTHORING.md`](https://github.com/fedcal/foundry/blob/main/AUTHORING.md).
+1. Ask or float the idea in [GitHub Discussions](https://github.com/fedcal/emberdoor/discussions) if it is not yet a defect or a concrete request.
+2. Open an [issue](https://github.com/fedcal/emberdoor/issues/new/choose) with the template that fits when it is a bug, a wrong or missing page, or a new asset.
+3. The maintainer records an accepted change as a D-number row, an ADR or a roadmap revision. A pull request that changes a contract, a gate or the authoring rules is reviewed against [`AUTHORING.md`](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md).
 
-[Community and support](/foundry/en/project/community/) says what to include and what will not be merged. [Contributing](/foundry/en/project/contributing/) covers the checks a pull request must pass.
+[Community and support](/en/project/community/) says what to include and what will not be merged. [Contributing](/en/project/contributing/) covers the checks a pull request must pass.

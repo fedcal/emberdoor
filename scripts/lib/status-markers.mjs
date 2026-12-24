@@ -2,7 +2,7 @@
  * Status markers (ROADMAP §2.5, M11). Node standard library only.
  *
  *   checkStatusMarkers({ root })  every plugins/<p>/.claude-plugin/plugin.json declares
- *                                 metadata.foundry.status as "stable" or "incubating"; an
+ *                                 metadata.emberdoor.status as "stable" or "incubating"; an
  *                                 incubating plugin's marketplace description starts with
  *                                 "[incubating]" and its manifest keeps defaultEnabled false; a
  *                                 stable plugin's description does not carry the prefix.
@@ -14,6 +14,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 
 export const STATUSES = Object.freeze(['incubating', 'stable']);
 export const INCUBATING_PREFIX = '[incubating]';
@@ -24,9 +25,9 @@ const readJson = (file) => {
 
 function checkOne(name, manifest, entry, errors) {
   const where = `plugins/${name}/.claude-plugin/plugin.json`;
-  const status = manifest?.metadata?.foundry?.status;
-  if (status === undefined) { errors.push(`${where}: missing metadata.foundry.status (ROADMAP §2.5: "stable" or "incubating")`); return null; }
-  if (!STATUSES.includes(status)) { errors.push(`${where}: metadata.foundry.status ${JSON.stringify(status)} must be one of ${STATUSES.join(', ')}`); return null; }
+  const status = manifest?.metadata?.emberdoor?.status;
+  if (status === undefined) { errors.push(`${where}: missing metadata.emberdoor.status (ROADMAP §2.5: "stable" or "incubating")`); return null; }
+  if (!STATUSES.includes(status)) { errors.push(`${where}: metadata.emberdoor.status ${JSON.stringify(status)} must be one of ${STATUSES.join(', ')}`); return null; }
   const description = typeof entry?.description === 'string' ? entry.description : '';
   if (status === 'incubating') {
     if (!entry && entry !== null) errors.push(`${where}: incubating plugin "${name}" is not listed in marketplace.json`);
@@ -45,7 +46,7 @@ export function checkStatusMarkers({ root }) {
   const pluginsDir = path.join(root, 'plugins');
   const marketplace = readJson(path.join(root, '.claude-plugin', 'marketplace.json'));
   if (!marketplace || !Array.isArray(marketplace.plugins)) unmeasured.push('.claude-plugin/marketplace.json is missing or has no plugins[]');
-  const names = fs.existsSync(pluginsDir) ? fs.readdirSync(pluginsDir).filter((d) => fs.statSync(path.join(pluginsDir, d)).isDirectory()).sort() : [];
+  const names = fs.existsSync(pluginsDir) ? pluginFolders(pluginsDir) : [];
   if (names.length === 0) unmeasured.push('no plugin directories under plugins/');
   let pluginsChecked = 0;
   for (const name of names) {

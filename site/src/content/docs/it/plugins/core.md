@@ -1,35 +1,35 @@
 ---
-title: foundry-core
-description: Il kernel — memoria governata, contratti di I/O, hook di guardia, il server MCP di Foundry e la CLI foundry.
+title: emberdoor-core
+description: Il kernel — memoria governata, contratti di I/O, hook di guardia, il server MCP di Emberdoor e la CLI emberdoor.
 sidebar:
   order: 1
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-core` è l'unico plugin obbligatorio. Ogni altro plugin Foundry dichiara
-`dependencies: [foundry-core]`, quindi installando una qualsiasi verticale il kernel arriva con
+`emberdoor-core` è l'unico plugin obbligatorio. Ogni altro plugin Emberdoor dichiara
+`dependencies: [emberdoor-core]`, quindi installando una qualsiasi verticale il kernel arriva con
 essa.
 
 Non contiene competenza di dominio. Contiene il meccanismo su cui le verticali si appoggiano: i
 livelli di memoria, i diciannove schemi JSON che gli agenti si passano, gli hook che bloccano le
 affermazioni non verificate e i ritorni sovradimensionati dei subagent, il server MCP che rende
-economico il recupero della memoria, e la riga di comando `foundry`.
+economico il recupero della memoria, e la riga di comando `emberdoor`.
 
 ## Abilitarlo
 
 <!-- gen:enable:start -->
-Installalo con le due righe qui sotto. `foundry-core` ha `defaultEnabled: true`, quindi `/plugin enable` non serve; poi riavvia Claude Code o esegui `/reload-plugins`.
+Installalo con le due righe qui sotto. `emberdoor-core` ha `defaultEnabled: true`, quindi `/plugin enable` non serve; poi riavvia Claude Code o esegui `/reload-plugins`.
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-core@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-core@emberdoor
 ```
 <!-- gen:enable:end -->
 
 ## Quando installarlo
 
 Sempre — è obbligatorio. La domanda vera è che cosa installare *accanto* a esso. Se vuoi soltanto
-memoria, contratti e gate, installa `foundry-core` da solo: è utile con zero verticali. Ogni
+memoria, contratti e gate, installa `emberdoor-core` da solo: è utile con zero verticali. Ogni
 verticale aggiunta costa token di discovery all'avvio della sessione, quindi vanno aggiunte in modo
 deliberato e non installando `full`.
 
@@ -37,7 +37,7 @@ deliberato e non installando `full`.
 
 - Se non vuoi che nessun hook blocchi mai una chiamata a uno strumento, non installarlo. I gate
   sono il punto centrale; disattivandoli tutti resta poco. Vedi
-  [Hook](/foundry/it/reference/hooks/) per il percorso di override per singolo gate e per
+  [Hook](/it/reference/hooks/) per il percorso di override per singolo gate e per
   l'impostazione `enforcement: off`.
 - Non gestisce le dipendenze, non esegue i test e non fa deploy. Registra, valida e blocca.
 
@@ -47,45 +47,45 @@ deliberato e non installando `full`.
 | Agente | Modello | Effort | Turni max | Strumenti | Note |
 |---|---|---|---|---|---|
 | `context-broker` | `haiku` | `low` | 60 | tutti gli strumenti |  |
-| `foundry-orchestrator` | `opus` | `high` | 120 | tutti gli strumenti | memory: project |
+| `emberdoor-orchestrator` | `opus` | `high` | 120 | tutti gli strumenti | memory: project |
 | `memory-curator` | `haiku` | `low` | 60 | tutti gli strumenti | memory: project |
 | `runbook-author` | `sonnet` | `medium` | 60 | tutti gli strumenti | memory: project |
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `context-broker` | Use before planning or implementing when you would otherwise read many files to orient yourself. | `handoff.v2` → `.foundry/blackboard/context/context-broker.json` |
-| `foundry-orchestrator` | Use when a task needs more than one specialist, when work can be parallelised across independent areas, or when the user asks for a full delivery, audit or research cycle. Coordinates specialists, enforces contracts between waves and keeps the parent context small. | `handoff.v2` → `.foundry/blackboard/<wave>/orchestrator.json` |
+| `context-broker` | Use before planning or implementing when you would otherwise read many files to orient yourself. | `handoff.v2` → `.emberdoor/blackboard/context/context-broker.json` |
+| `emberdoor-orchestrator` | Use when a task needs more than one specialist, when work can be parallelised across independent areas, or when the user asks for a full delivery, audit or research cycle. Coordinates specialists, enforces contracts between waves and keeps the parent context small. | `handoff.v2` → `.emberdoor/blackboard/<wave>/orchestrator.json` |
 | `memory-curator` | Use at the end of a working session, before compaction, or when the memory index has grown past its budget. The caller must extract the candidates first; this agent cannot see the session. | `fact.v1` tramite `memory_write` |
-| `runbook-author` | Use immediately after finishing a task that was error-prone or that someone will have to repeat, and whenever an existing runbook proved wrong or incomplete. Put the commands actually run, their output and the failed attempts into the dispatch prompt; this agent cannot see the session. | `.foundry/runbooks/<slug>.md` |
+| `runbook-author` | Use immediately after finishing a task that was error-prone or that someone will have to repeat, and whenever an existing runbook proved wrong or incomplete. Put the commands actually run, their output and the failed attempts into the dispatch prompt; this agent cannot see the session. | `.emberdoor/runbooks/<slug>.md` |
 <!-- gen:agents:end -->
 
-Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e citano ciò che usano, come ogni agente di Foundry; il validatore fallisce se a un agente manca uno dei due strumenti.
+Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e citano ciò che usano, come ogni agente di Emberdoor; il validatore fallisce se a un agente manca uno dei due strumenti.
 
 ## Skill
 
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `audit-agent-surface` | `/foundry-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/foundry-core:audit-agent-surface --scope project --json` |
-| `contracts` | `/foundry-core:contracts list \| validate <schema> <path> \| new <name>` | `/foundry-core:contracts validate adr.v1 .foundry/blackboard/w1/solution-architect.json` |
-| `diagnose-session` | `/foundry-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/foundry-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
-| `foundry-init` | `/foundry-core:foundry-init [profile]` | `/foundry-core:foundry-init angular-spring-enterprise` |
-| `handoff` | `/foundry-core:handoff` (nessun argomento) | `/foundry-core:handoff` |
-| `memory` | `/foundry-core:memory capture \| recall <query> \| prune \| index` | `/foundry-core:memory recall retry policy` |
-| `orchestrate` | `/foundry-core:orchestrate [playbook] [goal]` | `/foundry-core:orchestrate feature-delivery "add CSV export to the orders page"` |
-| `runbook` | `/foundry-core:runbook list \| get <slug> \| write <slug>` | `/foundry-core:runbook get publish-release` |
-| `token-budget` | `/foundry-core:token-budget [report \| plan \| audit]` | `/foundry-core:token-budget report` |
+| `audit-agent-surface` | `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--fix] [--json]` | `/emberdoor-core:audit-agent-surface --scope project --json` |
+| `contracts` | `/emberdoor-core:contracts list \| validate <schema> <path> \| new <name>` | `/emberdoor-core:contracts validate adr.v1 .emberdoor/blackboard/w1/solution-architect.json` |
+| `diagnose-session` | `/emberdoor-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | `/emberdoor-core:diagnose-session ~/.claude/projects/my-project/session.jsonl --json` |
+| `emberdoor-init` | `/emberdoor-core:emberdoor-init [profile]` | `/emberdoor-core:emberdoor-init angular-spring-enterprise` |
+| `handoff` | `/emberdoor-core:handoff` (nessun argomento) | `/emberdoor-core:handoff` |
+| `memory` | `/emberdoor-core:memory capture \| recall <query> \| prune \| index` | `/emberdoor-core:memory recall retry policy` |
+| `orchestrate` | `/emberdoor-core:orchestrate [playbook] [goal]` | `/emberdoor-core:orchestrate feature-delivery "add CSV export to the orders page"` |
+| `runbook` | `/emberdoor-core:runbook list \| get <slug> \| write <slug>` | `/emberdoor-core:runbook get publish-release` |
+| `token-budget` | `/emberdoor-core:token-budget [report \| plan \| audit]` | `/emberdoor-core:token-budget report` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `audit-agent-surface` | Use before trusting a machine with autonomous work, after installing a plugin or MCP server from anywhere, when permission mode has been loosened, or as a periodic check. Not for auditing application code, dependencies or infrastructure. | agent configuration -> finding.v1[] + review.v1 |
 | `contracts` | Use when writing to the blackboard, when a contract validation error appears, or when designing a new agent's output. | artifact -> validation result |
 | `diagnose-session` | Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
-| `foundry-init` | Use when a project has no .foundry directory yet, when `foundry doctor` reports missing state, or when the user asks to set up Foundry here. | project -> .foundry state |
+| `emberdoor-init` | Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here. | project -> .emberdoor state |
 | `handoff` | Use when finishing a delegated task, ending a wave, or pausing work that someone else will resume. | work -> handoff.v2 |
 | `memory` | Use when a decision or constraint has just been established, when you need to know what was decided before, or when the memory index exceeds its token budget. | session -> fact.v1 |
 | `orchestrate` | Use when a task needs several specialists working in parallel with gates between stages, or when the user asks to orchestrate, fan out, or run a full cycle. | goal -> plan.v1 -> handoff.v2 per wave |
-| `runbook` | Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat. | procedure -> .foundry/runbooks/<slug>.md |
+| `runbook` | Use BEFORE starting any recurring or error-prone task (deploy, release, migration, incident, audit), and immediately AFTER finishing one that someone will repeat. | procedure -> .emberdoor/runbooks/<slug>.md |
 | `token-budget` | Use when a session feels expensive, before starting long work, or when the user asks about cost, token usage or context pressure. | project -> token report |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
@@ -93,7 +93,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 | `audit-agent-surface` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `contracts` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 | `diagnose-session` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
-| `foundry-init` | ereditato | ereditato | solo tu | tutti gli strumenti |  | no |
+| `emberdoor-init` | ereditato | ereditato | solo tu | tutti gli strumenti |  | no |
 | `handoff` | `haiku` | `low` | tu o Claude | tutti gli strumenti |  | no |
 | `memory` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `orchestrate` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
@@ -103,7 +103,7 @@ Tutti e quattro possono cercare e leggere pagine web (`WebSearch`, `WebFetch`) e
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
 
-`audit-agent-surface` è di sola lettura per impostazione predefinita: `--fix` stampa le modifiche esatte che propone e non ne applica nessuna senza la tua approvazione. `foundry-init` è invocabile solo da te.
+`audit-agent-surface` è di sola lettura per impostazione predefinita: `--fix` stampa le modifiche esatte che propone e non ne applica nessuna senza la tua approvazione. `emberdoor-init` è invocabile solo da te.
 
 ## Hook
 
@@ -112,13 +112,13 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 |---|---|---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | 15 s |  | Inietta l'indice di memoria, l'elenco dei runbook, il numero di candidati di correzione in attesa, gli override di modello attivi e branch, file modificati e ultimo commit. Esegue prima il preflight di compatibilità: quando una protezione attiva non è in funzione o non è stata misurata sulla versione di Claude Code in esecuzione, o la versione non può essere letta, lo dice all'utente una volta per sessione e a Claude a ogni avvio; non blocca mai. |
 | `UserPromptSubmit` | (ogni occorrenza) | `prompt-context.mjs` | 20 s |  | Recupera solo i fatti che corrispondono al prompt e segnala il runbook il cui trigger corrisponde; basato su parole chiave e offline. |
-| `PreToolUse` | `Bash` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
+| `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` | Tre gate sulle scritture: nega le credenziali scritte in file tracciati, chiede conferma sui percorsi protetti, chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto. |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` | Chiede conferma prima di uno strumento MCP che `data/outward-tools.json` classifica `outward` o `irreversible`; un nome non presente nella tabella conta come outward. |
 | `PreSkillShellCommand` | `Bash` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocca i comandi che distruggono lavoro o storia; ogni blocco nomina la regola e la via d'uscita documentata. |
-| `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Valida un file scritto sotto `.foundry/blackboard/` rispetto al suo contratto e riporta gli errori all'agente. |
+| `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Valida un file scritto sotto `.emberdoor/blackboard/` rispetto al suo contratto e riporta gli errori all'agente. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s |  | Registra quali file la sessione ha letto o scritto, per il gate read-before-write. Non stampa nulla e non blocca mai. |
 | `SubagentStart` | (ogni occorrenza) | `lateral-inject.mjs` | 10 s |  | Inietta la card "Scan wide, strike narrow" nei subagent pilota quando `lateral.enabled` è `true`; altrimenti tace. |
 | `SubagentStop` | (ogni occorrenza) | `subagent-firewall.mjs` | 15 s |  | Misura il riepilogo restituito da un subagent e lo rimanda a scrivere un artefatto quando è troppo lungo. |
@@ -134,33 +134,33 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ### Contratti
 
-Diciannove file JSON Schema 2020-12 in `plugins/foundry-core/schemas/`: `adr.v1`, `check-result.v1`,
+Diciannove file JSON Schema 2020-12 in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`,
 `plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1` e `review.v2`. Gli agenti
-`context-broker` e `foundry-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
+`context-broker` e `emberdoor-orchestrator` restituiscono `handoff.v2`; gli altri agenti del core
 scrivono voci `fact.v1` o un file di runbook. L'elenco dei campi è in
-[Contratti](/foundry/it/reference/contracts/).
+[Contratti](/it/reference/contracts/).
 
 ### Server MCP
 
-`mcp/server.mjs`, registrato come server `foundry` tramite `.mcp.json`. Stdio, JSON-RPC 2.0,
+`mcp/server.mjs`, registrato come server `emberdoor` tramite `.mcp.json`. Stdio, JSON-RPC 2.0,
 protocollo `2025-06-18`, zero dipendenze. Nove strumenti e un elenco di risorse. Vedi
-[Strumenti MCP](/foundry/it/reference/mcp/).
+[Strumenti MCP](/it/reference/mcp/).
 
 ### CLI
 
-`bin/foundry.mjs`. Claude Code mette la directory `bin/` del plugin su PATH ma non crea alcuno shim,
-quindi il comando è `foundry.mjs`, non `foundry`: chiamalo come
-`node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs"`. Vedi [CLI](/foundry/it/reference/cli/).
+`bin/emberdoor.mjs`. Claude Code mette la directory `bin/` del plugin su PATH ma non crea alcuno shim,
+quindi il comando è `emberdoor.mjs`, non `emberdoor`: chiamalo come
+`node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs"`. Vedi [CLI](/it/reference/cli/).
 
 ### Date di supporto
 
-`foundry eol check|query|list` dice se una versione è ancora supportata, e fino a quando. La sua tabella,
+`emberdoor eol check|query|list` dice se una versione è ancora supportata, e fino a quando. La sua tabella,
 `data/stack-lifecycle.json`, ha 23 voci: runtime, framework, strumenti di build e minimi degli store. Ogni voce
 indica la pagina del produttore e il giorno in cui è stata letta, e scade dopo 90 giorni. Sta nel kernel perché
 ogni plugin interroghi la stessa tabella. Aggiunge al plugin circa 112 KB, di cui 45 KB di tabella, e nulla al
 contesto di una sessione: nessun hook o skill la carica. Vedi
-[come controllare un progetto](/foundry/it/how-to/check-runtime-support/).
+[come controllare un progetto](/it/how-to/check-runtime-support/).
 
 ### Workflow
 
@@ -169,9 +169,9 @@ runtime.
 
 | Workflow | `meta.name` | Fasi | Quando usarlo |
 |---|---|---|---|
-| `feature-delivery.js` | `foundry-feature-delivery` | Analysis, Implementation, Convergence | Una funzionalità che tocca architettura, frontend, backend e dati, dove le parti possono essere costruite in parallelo una volta concordati i contratti. |
-| `audit-sweep.js` | `foundry-audit-sweep` | Scope, Audit, Verify, Synthesise | Audit di codebase in cui l'elenco degli elementi si scopre a runtime e ogni risultato deve sopravvivere a un tentativo di confutazione. |
-| `compliance-sweep.js` | `foundry-compliance-sweep` | Profile, Assess, Report | Analisi dei gap di conformità in cui ogni controllo viene valutato su evidenze reali anziché presunte. |
+| `feature-delivery.js` | `emberdoor-feature-delivery` | Analysis, Implementation, Convergence | Una funzionalità che tocca architettura, frontend, backend e dati, dove le parti possono essere costruite in parallelo una volta concordati i contratti. |
+| `audit-sweep.js` | `emberdoor-audit-sweep` | Scope, Audit, Verify, Synthesise | Audit di codebase in cui l'elenco degli elementi si scopre a runtime e ogni risultato deve sopravvivere a un tentativo di confutazione. |
+| `compliance-sweep.js` | `emberdoor-compliance-sweep` | Profile, Assess, Report | Analisi dei gap di conformità in cui ogni controllo viene valutato su evidenze reali anziché presunte. |
 
 I file di workflow girano nel runtime dei workflow di Claude Code: `Date.now()`, `new Date()` e
 `Math.random()` sollevano un'eccezione, quindi i timestamp vanno passati tramite `args`.
@@ -179,7 +179,7 @@ I file di workflow girano nel runtime dei workflow di Claude Code: `Date.now()`,
 ### Playbook
 
 Definizioni dichiarative di ondate in YAML dentro `playbooks/`, usate dalla skill `orchestrate` e
-dall'agente `foundry-orchestrator`.
+dall'agente `emberdoor-orchestrator`.
 
 | Playbook | Ondate | Gate applicati |
 |---|---|---|
@@ -192,34 +192,34 @@ Il playbook di audit esegue `evidence-verifier` per ogni risultato con `opus`/`x
 ### Stili di output
 
 Claude Code mette gli stili di output di un plugin nel namespace del nome del plugin, quindi l'identificatore è
-`<plugin>:<nome>`. Il prefisso `foundry-core:` fa parte del nome: il selettore di stile lo mostra, e
+`<plugin>:<nome>`. Il prefisso `emberdoor-core:` fa parte del nome: il selettore di stile lo mostra, e
 `"outputStyle"` in `settings.json` è confrontato con la stringa completa di prefisso. Scrivere
-`"outputStyle": "Foundry Analyst"` non corrisponde a nulla e ricade senza avvisi sullo stile predefinito.
+`"outputStyle": "Emberdoor Analyst"` non corrisponde a nulla e ricade senza avvisi sullo stile predefinito.
 
 | Identificatore | Registro |
 |---|---|
-| `foundry-core:Foundry Senior Engineer` | Diretto, prima l'evidenza, esplicito su incertezze e compromessi. |
-| `foundry-core:Foundry Analyst` | Mostra il modello, separa i fatti dalle assunzioni, dichiara che cosa cambierebbe la conclusione. |
-| `foundry-core:Foundry PMO` | Stato rispetto al piano, rischi con un responsabile, previsioni come intervalli, cattive notizie subito. |
+| `emberdoor-core:Emberdoor Senior Engineer` | Diretto, prima l'evidenza, esplicito su incertezze e compromessi. |
+| `emberdoor-core:Emberdoor Analyst` | Mostra il modello, separa i fatti dalle assunzioni, dichiara che cosa cambierebbe la conclusione. |
+| `emberdoor-core:Emberdoor PMO` | Stato rispetto al piano, rischi con un responsabile, previsioni come intervalli, cattive notizie subito. |
 
 Tutti e tre impostano `keep-coding-instructions: true`: aggiungono un registro alle istruzioni di
 programmazione integrate invece di sostituirle.
 
 ## Configurazione
 
-`foundry init` scrive `.foundry/config.json`. Il kernel legge le chiavi qui sotto; un valore del tipo
-sbagliato viene ignorato a favore del default e segnalato da `foundry doctor`, e una chiave sconosciuta
+`emberdoor init` scrive `.emberdoor/config.json`. Il kernel legge le chiavi qui sotto; un valore del tipo
+sbagliato viene ignorato a favore del default e segnalato da `emberdoor doctor`, e una chiave sconosciuta
 viene conservata ma segnalata come `unknown setting`. La tabella è generata da `readConfig()` in
-`plugins/foundry-core/lib/foundry.mjs`. Messaggi e override sono nel
-[riferimento della configurazione](/foundry/it/reference/configuration/).
+`plugins/emberdoor-core/lib/emberdoor.mjs`. Messaggi e override sono nel
+[riferimento della configurazione](/it/reference/configuration/).
 
 <!-- gen:config:start -->
 | Chiave | Tipo | Default | Effetto |
 |---|---|---|---|
-| `indexTokenBudget` | positive number | `4000` | Tetto di `.foundry/memory/INDEX.md`. I fatti oltre il budget restano fuori dall'indice, non vengono cancellati. |
+| `indexTokenBudget` | positive number | `4000` | Tetto di `.emberdoor/memory/INDEX.md`. I fatti oltre il budget restano fuori dall'indice, non vengono cancellati. |
 | `handoffSummaryTokenBudget` | positive number | `300` | Dimensione obiettivo del riepilogo restituito da un subagent, letta dal firewall di contesto. |
 | `enforcement` | "gate" \| "warn" \| "off" | `"gate"` | `gate` blocca; `warn` trasforma i blocchi in una richiesta all'utente; `off` disattiva ogni hook di guardia, il firewall dei subagent e il connector gate. |
-| `protectedPaths` | array of glob strings | 41 glob | Le scritture su un percorso corrispondente chiedono conferma all'utente. L'elenco predefinito contiene workflow CI, lockfile, migrazioni applicate, i file di configurazione di Foundry e le configurazioni di lint, formatter e soglie di coverage. |
+| `protectedPaths` | array of glob strings | 41 glob | Le scritture su un percorso corrispondente chiedono conferma all'utente. L'elenco predefinito contiene workflow CI, lockfile, migrazioni applicate, i file di configurazione di Emberdoor e le configurazioni di lint, formatter e soglie di coverage. |
 | `readBeforeWrite` | boolean | `true` | Chiede conferma alla prima scrittura su un file esistente che la sessione non ha mai letto. |
 | `secretScan` | boolean | `true` | Nega le scritture che mettono un pattern di credenziale in un file tracciato. |
 | `verifyOnStop` | boolean | `true` | Abilita il gate `verify-before-claiming` su `Stop`. |
@@ -227,9 +227,9 @@ viene conservata ma segnalata come `unknown setting`. La tabella è generata da 
 | `tokenBudgets` | object | `{}` | Budget di token per workflow. Una voce con `mode: "stop"` viene rifiutata con un messaggio. |
 | `lateral` | { "enabled": boolean } | `{"enabled":false}` | Attiva la card "Scan wide, strike narrow" iniettata nei subagent pilota. |
 | `lateralStrike` | "off" \| "warn" \| "block" | `"off"` | Cosa fa `strike-check` quando la risposta di un agente pilota non ha la riga `STRIKE:`. |
-| `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | Cosa succede quando la versione di Claude Code in esecuzione non esegue una protezione che il progetto ha attivato (il [preflight di compatibilità](/foundry/it/reference/compatibility/#il-preflight)). `warn`, il valore predefinito, lo dice una volta per sessione e in `foundry doctor`. `block` in più nega ogni chiamata Bash, PowerShell, di scrittura file e MCP finché Claude Code non viene aggiornato o una persona non registra un override con scadenza per `runtime-unsupported`; nega anche quando la versione non può essere letta. `enforcement: "warn"` non lo attenua; `enforcement: "off"` lo spegne insieme a ogni altro gate. Tra più directory `.foundry/` che governano, un solo `block` vince. |
-| `hookTiming` | boolean | `true` | Scrive un evento hook_timing per ogni esecuzione di un hook (solo nome dell'hook, nome dello strumento, codice di uscita e durata; nessun comando, nessun percorso). Attivo per impostazione predefinita dopo foundry init. |
-| `scale` | scale id | — | L'asse di scala (`solo`, `sme`, `enterprise`; vedi `profiles/scales.json`). Nessun default: una scala non impostata viene segnalata da `foundry doctor`, mai inventata. |
+| `runtime` | object { unsupported: "warn" \| "block" } | `{"unsupported":"warn"}` | Cosa succede quando la versione di Claude Code in esecuzione non esegue una protezione che il progetto ha attivato (il [preflight di compatibilità](/it/reference/compatibility/#il-preflight)). `warn`, il valore predefinito, lo dice una volta per sessione e in `emberdoor doctor`. `block` in più nega ogni chiamata Bash, PowerShell, di scrittura file e MCP finché Claude Code non viene aggiornato o una persona non registra un override con scadenza per `runtime-unsupported`; nega anche quando la versione non può essere letta. `enforcement: "warn"` non lo attenua; `enforcement: "off"` lo spegne insieme a ogni altro gate. Tra più directory `.emberdoor/` che governano, un solo `block` vince. |
+| `hookTiming` | boolean | `true` | Scrive un evento hook_timing per ogni esecuzione di un hook (solo nome dell'hook, nome dello strumento, codice di uscita e durata; nessun comando, nessun percorso). Attivo per impostazione predefinita dopo emberdoor init. |
+| `scale` | scale id | — | L'asse di scala (`solo`, `sme`, `enterprise`; vedi `profiles/scales.json`). Nessun default: una scala non impostata viene segnalata da `emberdoor doctor`, mai inventata. |
 | `connectors` | { gate, toolClasses } | `{}` | `gate: false` disattiva il connector gate; `toolClasses` associa `local`, `read`, `outward` e `irreversible` a espressioni regolari sui nomi completi `mcp__` degli strumenti. |
 <!-- gen:config:end -->
 

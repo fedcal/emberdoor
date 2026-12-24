@@ -1,12 +1,12 @@
 ---
-title: foundry-business
+title: emberdoor-business
 description: "Governance for a business run as an agent fleet: role design, a machine-written action ledger, decisions checked against measured outcomes, graded evidence."
 sidebar:
   order: 10
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-business` is the governance layer for a business run as an agent fleet. It ships
+`emberdoor-business` is the governance layer for a business run as an agent fleet. It ships
 machinery, not roles. It does not give you a finance agent or a marketing team. It gives you the
 checks that keep a fleet honest once one exists, because a fleet's rules decay unless something
 runs them.
@@ -38,12 +38,12 @@ because they were not independently verified.
 ## Enable it
 
 <!-- gen:enable:start -->
-Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-business@foundry
-/plugin enable foundry-business@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-business@emberdoor
+/plugin enable emberdoor-business@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -61,16 +61,16 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 ## When not to use it
 
-- It is not a gate. Refusing a command is the `guard-bash` hook of `foundry-core`. The ledger only
+- It is not a gate. Refusing a command is the `guard-bash` hook of `emberdoor-core`. The ledger only
   records afterwards.
 - It does not decide whether an action was authorised. The row records a reference you name in
   configuration, or `null`.
-- It does not write role files, decisions or the first version of an ADR. `foundry-dev:write-adr`
+- It does not write role files, decisions or the first version of an ADR. `emberdoor-dev:write-adr`
   writes ADRs.
-- It does not give legal advice (`foundry-legal`), model money (`foundry-economics`) or
-  substantiate outbound copy (`guard-claims.mjs` in `foundry-growth`).
-- It does not hire people or staff a wave. `foundry-pmo` covers delivery roles, and
-  `foundry-core:foundry-orchestrator` runs waves.
+- It does not give legal advice (`emberdoor-legal`), model money (`emberdoor-economics`) or
+  substantiate outbound copy (`guard-claims.mjs` in `emberdoor-growth`).
+- It does not hire people or staff a wave. `emberdoor-pmo` covers delivery roles, and
+  `emberdoor-core:emberdoor-orchestrator` runs waves.
 - It does not measure whether a role's output is good. No skill in this plugin does.
 
 ## Agents
@@ -84,9 +84,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `decision-steward` | Use to drive a business decision to its measured outcome — before it is taken, to make it reviewable (what must become true, the command or source that measures it, the review date or verifiable trigger); at the due date, to measure it, record the real outcome and a one-line lesson; and when the outcome contradicts the decision, to open a superseding decision instead of editing the old one. Also the reader of review-due.mjs output. Emits adr.v1. Do not use to write the ADR itself, to give legal advice, or to model money. | `adr.v1` → `.foundry/blackboard/<wave>/decision-steward.json` |
-| `evidence-grader` | Use before a business claim is allowed to inform a decision — a market-size figure, a customer-demand statement, an interview quote, a competitor assertion, a survey result. Grades the evidence behind each claim A to E, marks model-generated or simulated input as synthetic (which can never carry a grade or enter an evidence list), and says "unknown" when nothing supports or refutes the claim. Emits finding.v1. Do not use to substantiate outbound marketing copy, to run statistics, or to conduct interviews. | `finding.v1` → `.foundry/blackboard/<wave>/evidence-grader.json` |
-| `fleet-architect` | Use to design, shrink or repair the set of agent roles that runs a project's business functions — deriving each role from work that exists (an artifact, a recurring task, a named owner), giving it a write perimeter and an escalation target, and giving every dormant role a falsifiable wake-up trigger. Also use when a fleet has grown past what anyone launches, when a roster disagrees with the files on disk, or before adding a role. Emits plan.v1. Do not use to hire people, to orchestrate a wave, or to write the role files themselves. | `plan.v1` → `.foundry/blackboard/<wave>/fleet-architect.json` |
+| `decision-steward` | Use to drive a business decision to its measured outcome — before it is taken, to make it reviewable (what must become true, the command or source that measures it, the review date or verifiable trigger); at the due date, to measure it, record the real outcome and a one-line lesson; and when the outcome contradicts the decision, to open a superseding decision instead of editing the old one. Also the reader of review-due.mjs output. Emits adr.v1. Do not use to write the ADR itself, to give legal advice, or to model money. | `adr.v1` → `.emberdoor/blackboard/<wave>/decision-steward.json` |
+| `evidence-grader` | Use before a business claim is allowed to inform a decision — a market-size figure, a customer-demand statement, an interview quote, a competitor assertion, a survey result. Grades the evidence behind each claim A to E, marks model-generated or simulated input as synthetic (which can never carry a grade or enter an evidence list), and says "unknown" when nothing supports or refutes the claim. Emits finding.v1. Do not use to substantiate outbound marketing copy, to run statistics, or to conduct interviews. | `finding.v1` → `.emberdoor/blackboard/<wave>/evidence-grader.json` |
+| `fleet-architect` | Use to design, shrink or repair the set of agent roles that runs a project's business functions — deriving each role from work that exists (an artifact, a recurring task, a named owner), giving it a write perimeter and an escalation target, and giving every dormant role a falsifiable wake-up trigger. Also use when a fleet has grown past what anyone launches, when a roster disagrees with the files on disk, or before adding a role. Emits plan.v1. Do not use to hire people, to orchestrate a wave, or to write the role files themselves. | `plan.v1` → `.emberdoor/blackboard/<wave>/fleet-architect.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -94,17 +94,17 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `audit-agent-fleet` | `/foundry-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/foundry-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
-| `design-role-fleet` | `/foundry-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/foundry-business:design-role-fleet --wave w1 --functions functions.json` |
-| `grade-evidence` | `/foundry-business:grade-evidence <claims.json>` | `/foundry-business:grade-evidence claims.json` |
-| `review-decisions` | `/foundry-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/foundry-business:review-decisions --root . --on 2026-12-08` |
+| `audit-agent-fleet` | `/emberdoor-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/emberdoor-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
+| `design-role-fleet` | `/emberdoor-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/emberdoor-business:design-role-fleet --wave w1 --functions functions.json` |
+| `grade-evidence` | `/emberdoor-business:grade-evidence <claims.json>` | `/emberdoor-business:grade-evidence claims.json` |
+| `review-decisions` | `/emberdoor-business:review-decisions [--root <project>] [--on YYYY-MM-DD]` | `/emberdoor-business:review-decisions --root . --on 2026-12-08` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
-| `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use foundry-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
+| `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use emberdoor-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
 | `design-role-fleet` | Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet). | work inventory -> plan.v1 (roles, perimeters, dormancy) |
-| `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the foundry-growth guard-claims hook), statistical analysis (foundry-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
-| `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (foundry-dev write-adr), legal conclusions (foundry-legal) or financial verification (foundry-economics). | docs/adr + parked items -> measured outcomes and dispositions |
+| `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the emberdoor-growth guard-claims hook), statistical analysis (emberdoor-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
+| `review-decisions` | Use on a weekly schedule, when review-due reports overdue items, or before a decision is cited as settled. Writes nothing without a measurement. Not for authoring architecture decisions (emberdoor-dev write-adr), legal conclusions (emberdoor-legal) or financial verification (emberdoor-economics). | docs/adr + parked items -> measured outcomes and dispositions |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
@@ -121,9 +121,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 <!-- gen:hooks:start -->
 | Event | Matcher | Script | Timeout | On failure | What it does |
 |---|---|---|---|---|---|
-| `PostToolUse` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUse` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUse` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
-| `PostToolUseFailure` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUseFailure` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUseFailure` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PreSkillShellCommand` | `Bash\|PowerShell` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 <!-- gen:hooks:end -->
@@ -131,7 +131,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 ## The action ledger
 
 `hooks/action-ledger.mjs` runs after `Bash`, `Write`, `Edit` and `WebFetch` calls, and after their
-failures. It appends one line to `.foundry/audit/actions.jsonl` for each outward or irreversible
+failures. It appends one line to `.emberdoor/audit/actions.jsonl` for each outward or irreversible
 call. Routine calls are not recorded, because a ledger that records everything is a log nobody
 reads.
 
@@ -139,11 +139,11 @@ It also runs on `PreSkillShellCommand`, so an outward or irreversible command th
 loading gets a row, with `source: "skill-injection"` and `outcome: "pending"`.
 
 Since M17 it also runs after MCP connector calls (`mcp__.*`, its own matcher group). A connector
-call is classified by its tool name alone, with a byte-identical copy of `foundry-core`'s
+call is classified by its tool name alone, with a byte-identical copy of `emberdoor-core`'s
 `data/outward-tools.json` and the project's `connectors.toolClasses`, exactly as the
 `connector-gate.mjs` gate classifies it. Its row has `action` set to the tool name, `target` to the
 server, then `source: "connector"` and `approvedBy` (the approver of an active
-`.foundry/approvals.json` attestation, or `null`). Nothing from the call's input or output is
+`.emberdoor/approvals.json` attestation, or `null`). Nothing from the call's input or output is
 written. A call the gate denied, or the user declined, never runs and has no row.
 
 The hook has no output channel. It writes nothing to stdout or stderr, exits 0 on every input,
@@ -163,7 +163,7 @@ tool it has never heard of. The project extends it in configuration.
 
 ### Configuration
 
-The hook reads `.foundry/config.json`, the same file the kernel reads. It uses three keys:
+The hook reads `.emberdoor/config.json`, the same file the kernel reads. It uses three keys:
 
 - `business.actionLedger`: `false` switches the ledger off. Any other value leaves it on.
 - `business.actionClasses`: a list of patterns for each class, `routine`, `outward` or
@@ -190,10 +190,10 @@ The hook reads `.foundry/config.json`, the same file the kernel reads. It uses t
 }
 ```
 
-**`foundry doctor` type-checks these keys.** The plugin declares them in `data/config-keys.json`, and
-`foundry doctor` checks them with the kernel's own settings while `foundry-business` is enabled: a wrong
+**`emberdoor doctor` type-checks these keys.** The plugin declares them in `data/config-keys.json`, and
+`emberdoor doctor` checks them with the kernel's own settings while `emberdoor-business` is enabled: a wrong
 type prints `config.json: "business.actionLedger" must be true or false, got ... — declared by
-foundry-business`, a misspelled key prints `unknown setting "business.<key>" — foundry-business declares no
+emberdoor-business`, a misspelled key prints `unknown setting "business.<key>" — emberdoor-business declares no
 such key`. With the plugin disabled nothing reads `business`, and doctor reports it as an unknown setting.
 
 ### When it is silent
@@ -201,8 +201,8 @@ such key`. With the plugin disabled nothing reads `business`, and doctor reports
 The hook does nothing until the project opts in. It is silent, and creates nothing, in three
 cases:
 
-1. `.foundry/` does not exist, which means `foundry init` has not run.
-2. `.foundry/config.json` sets `enforcement` to `"off"`.
+1. `.emberdoor/` does not exist, which means `emberdoor init` has not run.
+2. `.emberdoor/config.json` sets `enforcement` to `"off"`.
 3. `business.actionLedger` is `false`.
 
 `enforcement: "warn"` does not switch it off on its own. Only `enforcement: "off"` or the ledger's
@@ -213,7 +213,7 @@ this is not a gate.
 
 Each row has these keys, in this order: `ts`, `agent`, `agentId`, `sessionId`, `class`, `tool`,
 `action`, `target`, `permissionMode`, `outcome`, `authorisedBy`. `action` and `target` are capped
-at 300 characters, and credentials are removed on a best-effort basis.
+at 300 characters. Credentials are masked, as [below](#credentials-in-the-ledger).
 
 - `agent` and `agentId` are the payload's `agent_type` and `agent_id`, or `"main"` and `null`.
   They are never guessed from anything else.
@@ -268,14 +268,14 @@ roster generator should read.
 Usage: `node scripts/review-due.mjs [--root <dir>] [--on YYYY-MM-DD] [--json] [--fail-undated]
 [--pending-days <n>]`. It reads four places:
 
-- `.foundry/blackboard`: artifacts whose top-level `status` is `blocked`, `partial`, `awaiting-reply`
+- `.emberdoor/blackboard`: artifacts whose top-level `status` is `blocked`, `partial`, `awaiting-reply`
   or `in-progress`, with a date in `reviewBy`, `reviewOn`, `review_on`, `reviewDate`, `dueOn`, `due` or
   `expires`, at the top level or in `meta`. Without a date the first three are listed as undated and
   `in-progress` is skipped.
 - `docs/adr`: a `reviewOn:` or `expires:` line in the first 60 lines. ADRs whose status is
   `superseded`, `rejected`, `deprecated`, `closed` or `withdrawn` are skipped.
-- `.foundry/memory/facts`: the same, skipping facts that another fact supersedes.
-- `.foundry/audit/actions.jsonl`: rows whose `outcome` is `pending` and that no later row
+- `.emberdoor/memory/facts`: the same, skipping facts that another fact supersedes.
+- `.emberdoor/audit/actions.jsonl`: rows whose `outcome` is `pending` and that no later row
   supersedes. A row carries no promise, so it is overdue once it is older than `--pending-days`,
   which is one day by default. That default is an assumption, not a measurement. A row's own
   `reviewOn` wins over it.
@@ -287,7 +287,7 @@ get the script switched off.
 
 ## The claims file
 
-`/foundry-business:grade-evidence <claims.json>` reads a JSON object with a non-empty `claims` array. Each claim has
+`/emberdoor-business:grade-evidence <claims.json>` reads a JSON object with a non-empty `claims` array. Each claim has
 `id`, `claim` and an `evidence` array; each evidence item has `kind`, `ref`, `date` and `excerpt`.
 
 ```json
@@ -312,13 +312,35 @@ file is unreadable or has no `claims`.
 
 ## Not a memory tier
 
-`.foundry/audit/actions.jsonl` is an audit trail. It is not a fifth memory tier, and it does not
+`.emberdoor/audit/actions.jsonl` is an audit trail. It is not a fifth memory tier, and it does not
 claim to be one. `AUTHORING.md` §3 names four tiers and says never to invent a fifth: T0 scratch,
 T1 facts, T2 runbooks and T3 decisions. The ledger belongs to none of them, because nothing
 retrieves it into context. No agent reads it back into its prompt, and no other file in this
 repository refers to it. Its only reader is `review-due.mjs`, which treats pending rows as work to
 chase. Read it as a record of what happened, and as input for a person or a sweep. Do not read it
 as a memory an agent can rely on.
+
+### Credentials in the ledger
+
+The hook masks the value in the usual shapes: a variable or an option named like a credential
+(`DB_PASSWORD=…`, `--token …`), `curl -u`, `mysql -p`, `gh secret set --body`, headers, cookies and web
+addresses. When a command may hold a credential in a shape it cannot mask, such as a pipe into
+`docker login`, the row keeps the names of the programs and says that the arguments were not recorded.
+
+A value with nothing beside it that says what it is, such as `login <value>`, a variable with a neutral
+name (`export A=<value>`) or a header with a name of your own, is still recorded.
+
+**Rows written by versions before this one may hold a credential.** They are not rewritten. To check:
+
+1. In your own terminal, not through Claude, because the output shows the values, run
+   `grep -nEi '(token|secret|passw|api.?key|-u |-p|--body)' .emberdoor/audit/actions.jsonl`.
+2. If a row holds a real credential, revoke it and create a new one. Do this first: removing the text
+   does not make the old value safe.
+3. `git log --oneline -- .emberdoor/audit/actions.jsonl` says whether the file was ever committed. If the
+   commit left your computer, treat the value as public.
+4. To stop committing the ledger, add `.emberdoor/audit/` to `.gitignore` and run
+   `git rm --cached -r .emberdoor/audit`. Whether to edit the old rows is your decision: the ledger is a
+   trail, so say what you removed and when.
 
 ## Limits
 
@@ -327,10 +349,9 @@ as a memory an agent can rely on.
 - It sees calls made through `Bash`, `Write`, `Edit` and `WebFetch`, and MCP tools (`mcp__.*`), the last
   classified by tool name alone. A connector the classification table does not know is treated as outward; a
   `local` or `read` connector call is not recorded.
-- `foundry init` adds `.foundry/scratch/`, `.foundry/metrics/` and `.foundry/blackboard/` to
-  `.gitignore`, but not `.foundry/audit/`. The ledger is therefore committed unless you ignore
-  it. Redaction is best-effort. Keep secrets off command lines, and decide about the ledger before
-  the first outward action.
+- `emberdoor init` adds `.emberdoor/scratch/`, `.emberdoor/metrics/` and `.emberdoor/blackboard/` to
+  `.gitignore`, but not `.emberdoor/audit/`. The ledger is therefore committed unless you ignore
+  it. Keep secrets off command lines, and decide about the ledger before the first outward action.
 - The one-day pending default, the 90-day and 30-day decision horizons used by `decision-steward`,
   and the 15% dormant-text threshold used by `fleet-architect` are working defaults. The sources
   label them as assumptions or working thresholds, not as measurements.

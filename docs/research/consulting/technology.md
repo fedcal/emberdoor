@@ -1,10 +1,10 @@
-# Consulting-firm services as Foundry requirements — technology and engineering slice
+# Consulting-firm services as Emberdoor requirements — technology and engineering slice
 
 Research date: 2026-12-08. Branch `research/consulting-tech`. Requirement prefix `REQ-CONS-TECH`.
 Brief: `.foundry/scratch/2026-12-08/CONSULTING-BRIEF.md` (not tracked; its rules are restated in §1).
 
 This document covers the technology and engineering services of consulting firms and system
-integrators worldwide, maps each offering to what Foundry already ships, plans or lacks, and
+integrators worldwide, maps each offering to what Emberdoor already ships, plans or lacks, and
 specifies the departments that would reproduce those service lines as agents, skills, checks,
 gates and contracts.
 
@@ -417,86 +417,86 @@ other part is.
 
 ### 3.1 Technology strategy, architecture and CIO advisory
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
-| TEC-001 | Technology strategy and roadmap | "Technology-driven growth strategy"; "Technology strategy and transformation"; "Tech & Digital Transformation"; "Technology advisory services"; "Modern IT Strategy and Operations"; "Technology, Strategy & Transformation" | ACN-06, KPMG-02, DXC-09, TW-05, WIP-12, DEL-03, EY-01 | GAP | Technology *selection* exists (`plugins/foundry-research/skills/evaluate-technology`, `plugins/foundry-dev/agents/solution-architect.md`); a dated technology roadmap for a whole project does not. REQ-CONS-TECH-001 |
+| TEC-001 | Technology strategy and roadmap | "Technology-driven growth strategy"; "Technology strategy and transformation"; "Tech & Digital Transformation"; "Technology advisory services"; "Modern IT Strategy and Operations"; "Technology, Strategy & Transformation" | ACN-06, KPMG-02, DXC-09, TW-05, WIP-12, DEL-03, EY-01 | GAP | Technology *selection* exists (`plugins/emberdoor-research/skills/evaluate-technology`, `plugins/emberdoor-dev/agents/solution-architect.md`); a dated technology roadmap for a whole project does not. REQ-CONS-TECH-001 |
 | TEC-002 | Technical-debt assessment and cost takeout | "Tech debt and cost takeout"; "Technical Debt Assessment and Remediation"; "Reduce technical debt" | ACN-06, DXC-17, NTT-12 | GAP | `ROADMAP.md` §9 defers "a technical-debt register from code signals (REQ-K410E-023)". REQ-CONS-TECH-002 |
-| TEC-003 | IT operating model and organisation design | "Operating model and org design for tech"; "IT business management"; "Software Engineering Operating Model & Talent" | ACN-06, KPMG-02, DEL-05 | GAP | For an agent fleet the equivalent exists (`plugins/foundry-business/skills/design-role-fleet`); an operating model for the *service* does not. Joined to REQ-CONS-TECH-040 |
-| TEC-004 | Transformation office and value management | "Transformation office & value management" | ACN-06 | EXISTS | `plugins/foundry-pmo/skills/roadmap`, `status-report`, `risk-review`; `plugins/foundry-business/agents/decision-steward.md` |
-| TEC-005 | Enterprise and IT architecture | "IT architecture design"; "Strategy, Architecture and Portfolio Management"; "Enterprise Architecture and Strategic Portfolio Management" | KPMG-02, NTT-12, DXC-13 | GAP | Solution-level decisions exist (`plugins/foundry-dev/skills/write-adr`); a landscape view (systems, interfaces, owners, lifecycle) does not. M107 plans a file graph, not a system landscape. REQ-CONS-TECH-003 |
+| TEC-003 | IT operating model and organisation design | "Operating model and org design for tech"; "IT business management"; "Software Engineering Operating Model & Talent" | ACN-06, KPMG-02, DEL-05 | GAP | For an agent fleet the equivalent exists (`plugins/emberdoor-business/skills/design-role-fleet`); an operating model for the *service* does not. Joined to REQ-CONS-TECH-040 |
+| TEC-004 | Transformation office and value management | "Transformation office & value management" | ACN-06 | EXISTS | `plugins/emberdoor-pmo/skills/roadmap`, `status-report`, `risk-review`; `plugins/emberdoor-business/agents/decision-steward.md` |
+| TEC-005 | Enterprise and IT architecture | "IT architecture design"; "Strategy, Architecture and Portfolio Management"; "Enterprise Architecture and Strategic Portfolio Management" | KPMG-02, NTT-12, DXC-13 | GAP | Solution-level decisions exist (`plugins/emberdoor-dev/skills/write-adr`); a landscape view (systems, interfaces, owners, lifecycle) does not. M107 plans a file graph, not a system landscape. REQ-CONS-TECH-003 |
 | TEC-006 | Application portfolio rationalisation | "Application Portfolio Rationalization" | DXC-17, NTT-12 | GAP | REQ-CONS-TECH-003 (the landscape register carries the disposition field) |
-| TEC-007 | Technology and data sovereignty advisory | "Technology Sovereignty"; "Digital sovereignty"; "Private and Sovereign AI"; "SAP Sovereign Cloud" | ACN-02, ACN-04, CAP-01, ATO-01, EVI-01, NTT-09, ATO-10, LTI-01 | GAP | International transfers are reviewed by `plugins/foundry-legal/skills/privacy-review`; a residency and provider-jurisdiction register for the project's own stack does not exist. REQ-CONS-TECH-004 |
-| TEC-008 | IT sourcing advisory | "Strategic sourcing" | NTT-08 | PLANNED | M29 Procurement and vendors (`foundry-procurement`) |
+| TEC-007 | Technology and data sovereignty advisory | "Technology Sovereignty"; "Digital sovereignty"; "Private and Sovereign AI"; "SAP Sovereign Cloud" | ACN-02, ACN-04, CAP-01, ATO-01, EVI-01, NTT-09, ATO-10, LTI-01 | GAP | International transfers are reviewed by `plugins/emberdoor-legal/skills/privacy-review`; a residency and provider-jurisdiction register for the project's own stack does not exist. REQ-CONS-TECH-004 |
+| TEC-008 | IT sourcing advisory | "Strategic sourcing" | NTT-08 | PLANNED | M29 Procurement and vendors (`emberdoor-procurement`) |
 | TEC-009 | Mergers, carve-outs and divestitures (technology side) | "Mergers, Acquisitions & Divestitures"; a carve-out-to-standalone client story | DXC-09, CTS-11 | OUT-OF-REACH | Separating two companies' systems under a transaction agreement needs legal authority, access to both estates and people on site; a coding agent can only prepare inventories. Belongs to the strategy slice |
 
 ### 3.2 Custom software, application engineering and modernisation
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
-| TEC-010 | Custom software and product development | "Software Development"; "Application development"; "Product-centric development"; "Software engineering services"; "Software Product & App Development"; "Custom business applications"; "Application services"; "Applications" | DXC-02, NTT-02, TW-03, DEL-05, CAP-02, KPMG-06, CGI-01, TIE-01, STE-01, IBM-03, CTS-08, EPAM-W1 | EXISTS | `plugins/foundry-dev/agents/` (`spring-engineer`, `angular-engineer`, `python-engineer`, `fastapi-engineer`, `database-architect` and 14 more); further stacks PLANNED in M45–M50 |
-| TEC-011 | Application modernisation and migration | "Applications Modernization"; "Modernization Services"; "Application Transformation"; "Application and Mainframe Modernization"; "Legacy modernization"; "Application migration and modernization"; "Cloud app and data modernization" | DXC-17, ACN-02, NTT-02, TW-02, IBM-03, CTS-02, KPMG-03, TEM-02, CAP-02 | GAP | Pieces exist (`plugins/foundry-dev/skills/decompose-service`, `write-migration`, `evolve-schema`); the assessment that chooses a path per application (DXC-17: rehost, replatform, refactor, rearchitect, replace) does not. REQ-CONS-TECH-010, -011 |
+| TEC-010 | Custom software and product development | "Software Development"; "Application development"; "Product-centric development"; "Software engineering services"; "Software Product & App Development"; "Custom business applications"; "Application services"; "Applications" | DXC-02, NTT-02, TW-03, DEL-05, CAP-02, KPMG-06, CGI-01, TIE-01, STE-01, IBM-03, CTS-08, EPAM-W1 | EXISTS | `plugins/emberdoor-dev/agents/` (`spring-engineer`, `angular-engineer`, `python-engineer`, `fastapi-engineer`, `database-architect` and 14 more); further stacks PLANNED in M45–M50 |
+| TEC-011 | Application modernisation and migration | "Applications Modernization"; "Modernization Services"; "Application Transformation"; "Application and Mainframe Modernization"; "Legacy modernization"; "Application migration and modernization"; "Cloud app and data modernization" | DXC-17, ACN-02, NTT-02, TW-02, IBM-03, CTS-02, KPMG-03, TEM-02, CAP-02 | GAP | Pieces exist (`plugins/emberdoor-dev/skills/decompose-service`, `write-migration`, `evolve-schema`); the assessment that chooses a path per application (DXC-17: rehost, replatform, refactor, rearchitect, replace) does not. REQ-CONS-TECH-010, -011 |
 | TEC-012 | Mainframe services and modernisation | "Mainframe services"; "Mainframe"; "Enterprise mainframe excellence" | ACN-02, DXC-03, NTT-02, TEM-03, KYN-01 | OUT-OF-REACH | Needs a mainframe environment, its licensed toolchain and production data; no personal project has one. Reading legacy source for REQ-CONS-TECH-010 is in reach, operating a mainframe is not |
-| TEC-013 | Cross-functional delivery squads | "Product Engineering Squads: cross-functional agile pods (architects, engineers, designers, QEs)"; "dedicated or leveraged DevOps/SRE squads" | DXC-02, ATO-13 | EXISTS | `plugins/foundry-core/skills/orchestrate`, `plugins/foundry-core/playbooks/`, workflow `foundry-feature-delivery` |
-| TEC-014 | AI-assisted software engineering | "AI-powered Software Engineering"; "AI-led software engineering"; "Build with AI, ship with confidence"; "AI-led Engineering"; "Agentic Development and Modernization Services" | REP-W1, CTS-08, TW-03, LTI-01, TEM-02 | EXISTS | Foundry is this offering applied to itself: the kernel gates in `plugins/foundry-core/hooks/` and the discipline pipeline PLANNED in M93–M94 |
-| TEC-015 | API and application integration | "Business APIs and Application Integration"; "Application Integration Platforms"; "Enterprise integration services"; "API & Integration" | CAP-05, NTT-07, CTS-06, EPAM-W1 | EXISTS | `plugins/foundry-dev/skills/design-api-contract`, `plugins/foundry-dev/agents/integration-architect.md`, `protocol-engineer.md`, `plugins/foundry-quality/agents/contract-tester.md` |
+| TEC-013 | Cross-functional delivery squads | "Product Engineering Squads: cross-functional agile pods (architects, engineers, designers, QEs)"; "dedicated or leveraged DevOps/SRE squads" | DXC-02, ATO-13 | EXISTS | `plugins/emberdoor-core/skills/orchestrate`, `plugins/emberdoor-core/playbooks/`, workflow `emberdoor-feature-delivery` |
+| TEC-014 | AI-assisted software engineering | "AI-powered Software Engineering"; "AI-led software engineering"; "Build with AI, ship with confidence"; "AI-led Engineering"; "Agentic Development and Modernization Services" | REP-W1, CTS-08, TW-03, LTI-01, TEM-02 | EXISTS | Emberdoor is this offering applied to itself: the kernel gates in `plugins/emberdoor-core/hooks/` and the discipline pipeline PLANNED in M93–M94 |
+| TEC-015 | API and application integration | "Business APIs and Application Integration"; "Application Integration Platforms"; "Enterprise integration services"; "API & Integration" | CAP-05, NTT-07, CTS-06, EPAM-W1 | EXISTS | `plugins/emberdoor-dev/skills/design-api-contract`, `plugins/emberdoor-dev/agents/integration-architect.md`, `protocol-engineer.md`, `plugins/emberdoor-quality/agents/contract-tester.md` |
 | TEC-016 | Low-code solutions | "Low-code solutions"; "Pega" | ATO-04, TEM-07, CTS-06 | GAP | No asset. Recorded as `wont` for this horizon in §10 (REQ-CONS-TECH-061 covers platform configuration generally) |
-| TEC-017 | Software platform engineering | "Software Platform Engineering"; "Product and Platform Engineering"; "Cloud product and platform engineering" | DEL-05, ACN-02, WIP-05 | GAP | Pipelines exist (`plugins/foundry-ops/skills/scaffold-pipeline`); a paved path that a second project can adopt unchanged does not. REQ-CONS-TECH-022 |
-| TEC-018 | Cloud-native application development | "Cloud Native: microservices architecture, containers, serverless functions, orchestration"; "Managed Container Services" | WIP-11, DXC-03, ATO-02 | EXISTS | `plugins/foundry-ops/skills/containerise`, `plugins/foundry-ops/agents/kubernetes-engineer.md`, `container-engineer.md` |
+| TEC-017 | Software platform engineering | "Software Platform Engineering"; "Product and Platform Engineering"; "Cloud product and platform engineering" | DEL-05, ACN-02, WIP-05 | GAP | Pipelines exist (`plugins/emberdoor-ops/skills/scaffold-pipeline`); a paved path that a second project can adopt unchanged does not. REQ-CONS-TECH-022 |
+| TEC-018 | Cloud-native application development | "Cloud Native: microservices architecture, containers, serverless functions, orchestration"; "Managed Container Services" | WIP-11, DXC-03, ATO-02 | EXISTS | `plugins/emberdoor-ops/skills/containerise`, `plugins/emberdoor-ops/agents/kubernetes-engineer.md`, `container-engineer.md` |
 
 ### 3.3 Cloud: strategy, migration, operations, FinOps
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
-| TEC-020 | Cloud strategy and advisory | "Cloud Strategy and Design"; "Cloud Strategy and Transformation"; "Cloud strategy"; "Cloud Consulting"; "Hybrid cloud strategy"; "Cloud and Digital Advisory Services"; "Define and implement your multicloud strategy" | ACN-02, NTT-03, KPMG-03, WIP-12, IBM-03, DXC-18, ATO-02, TEM-01, REP-04 | EXISTS | `plugins/foundry-ops/agents/cloud-architect.md` (chooses the target and states cost shape and exit cost) |
+| TEC-020 | Cloud strategy and advisory | "Cloud Strategy and Design"; "Cloud Strategy and Transformation"; "Cloud strategy"; "Cloud Consulting"; "Hybrid cloud strategy"; "Cloud and Digital Advisory Services"; "Define and implement your multicloud strategy" | ACN-02, NTT-03, KPMG-03, WIP-12, IBM-03, DXC-18, ATO-02, TEM-01, REP-04 | EXISTS | `plugins/emberdoor-ops/agents/cloud-architect.md` (chooses the target and states cost shape and exit cost) |
 | TEC-021 | Cloud migration | "Cloud Migration Services"; "Migration and modernization"; "Cloud Architecture and Modernization"; "Cloud Modernization and Migration Center"; "Data center transformation"; "Journey to Cloud" | DXC-18, WIP-03, NTT-03, ATO-02, CAP-02, REP-04, CTS-03 | GAP | No migration-wave plan, cut-over rehearsal or rollback record exists. REQ-CONS-TECH-020 |
-| TEC-022 | Cloud platform and landing-zone architecture | "Cloud platform architecture"; "Cloud Platforms"; "Configure: environment setup, infrastructure as code, platform configuration" | KPMG-03, NTT-03, DXC-18 | EXISTS | `plugins/foundry-ops/skills/provision-environment`, `plugins/foundry-ops/agents/iac-engineer.md` |
+| TEC-022 | Cloud platform and landing-zone architecture | "Cloud platform architecture"; "Cloud Platforms"; "Configure: environment setup, infrastructure as code, platform configuration" | KPMG-03, NTT-03, DXC-18 | EXISTS | `plugins/emberdoor-ops/skills/provision-environment`, `plugins/emberdoor-ops/agents/iac-engineer.md` |
 | TEC-023 | Managed cloud operations | "Managed Public Cloud Operations" (seven pillars: configure, monitor, govern, protect, secure, optimize, respond); "Cloud Operations Center: 24/7 monitoring and incident remediation, technical service management"; "Cloud Operations" | DXC-18, ATO-13, WIP-09, NTT-03, KYN-01 | GAP | A 24x7 watch is out of reach (see TEC-057). Parts of the operating record are PLANNED as flows: F06 change to production (M73), F14 incident and problem, F15 service-level report (M75). No milestone or flow plans a service definition or a readiness review before go-live. REQ-CONS-TECH-040, -041 (new); -042, -043 (extend the flows) |
-| TEC-024 | FinOps and cloud financial management | "FinOps and Cloud Financial Management"; "Cloud Financial Management"; "Cloud Economics"; "Cloud Optimization"; "Built-in cost intelligence" | DXC-18, WIP-09, WIP-12, NTT-14, CAP-02, ATO-13 | EXISTS | `plugins/foundry-economics/agents/finops-analyst.md`, `plugins/foundry-economics/skills/tco-model` |
-| TEC-025 | Private, hybrid and sovereign hosting | "Private Cloud+"; "Traditional Hosting"; "Hybrid Cloud and Multicloud Services"; "Hybrid Data Center Solutions"; "Data center services"; "Global Data Centers" | DXC-03, NTT-08, NTT-01, TEM-03, LTI-01 | OUT-OF-REACH | Owning and running data-centre capacity is a physical business. The single-host case a person can run is PLANNED in M40–M42 (`foundry-infra`) |
-| TEC-026 | Cloud governance and policy | "Cloud Governance"; "Govern: policy management, cost governance, compliance tracking" | WIP-09, DXC-18 | EXISTS | `plugins/foundry-ops/agents/iac-engineer.md` (policy-as-code, plan review, drift detection) |
+| TEC-024 | FinOps and cloud financial management | "FinOps and Cloud Financial Management"; "Cloud Financial Management"; "Cloud Economics"; "Cloud Optimization"; "Built-in cost intelligence" | DXC-18, WIP-09, WIP-12, NTT-14, CAP-02, ATO-13 | EXISTS | `plugins/emberdoor-economics/agents/finops-analyst.md`, `plugins/emberdoor-economics/skills/tco-model` |
+| TEC-025 | Private, hybrid and sovereign hosting | "Private Cloud+"; "Traditional Hosting"; "Hybrid Cloud and Multicloud Services"; "Hybrid Data Center Solutions"; "Data center services"; "Global Data Centers" | DXC-03, NTT-08, NTT-01, TEM-03, LTI-01 | OUT-OF-REACH | Owning and running data-centre capacity is a physical business. The single-host case a person can run is PLANNED in M40–M42 (`emberdoor-infra`) |
+| TEC-026 | Cloud governance and policy | "Cloud Governance"; "Govern: policy management, cost governance, compliance tracking" | WIP-09, DXC-18 | EXISTS | `plugins/emberdoor-ops/agents/iac-engineer.md` (policy-as-code, plan review, drift detection) |
 | TEC-027 | Cloud centre of excellence | "Design, implement & evolve your Cloud Centre of Excellence"; "CAFFE: Cloud Adoption Framework for Enterprise" | REP-04 | OUT-OF-REACH | An organisational unit of people; one person or a small team has no unit to design |
 | TEC-028 | Backup, disaster recovery and resiliency | "Protect: backup, disaster recovery, business continuity"; "Enterprise Resiliency as a Service"; "Cloud security and business resilience" | DXC-18, WIP-09, KPMG-03 | PLANNED | M43 Backup and recovery evidence; flow F18 in M75 |
 
 ### 3.4 Data, analytics and AI
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
 | TEC-030 | Data strategy | "Data Strategy and Program"; "Data"; "Data and AI foundations in strategy"; data strategy and governance | NTT-05, KPMG-06, CAP-04, PWC-W1 | GAP | REQ-CONS-TECH-030 (the data product register is the personal-scale form of a data strategy) |
-| TEC-031 | Data governance and management | "Data Governance and Management"; "Data Governance and Privacy"; "Data governance and protection"; "Data & AI management" | NTT-05, DXC-16, ATO-14, CTS-05 | PLANNED | Flow F10 in M74 (dataset or schema change → quality checks, lineage note, retention job); personal-data flows exist (`plugins/foundry-legal/agents/privacy-engineer.md`). The ownership register is added by REQ-CONS-TECH-030 and the rule runner by -031 |
+| TEC-031 | Data governance and management | "Data Governance and Management"; "Data Governance and Privacy"; "Data governance and protection"; "Data & AI management" | NTT-05, DXC-16, ATO-14, CTS-05 | PLANNED | Flow F10 in M74 (dataset or schema change → quality checks, lineage note, retention job); personal-data flows exist (`plugins/emberdoor-legal/agents/privacy-engineer.md`). The ownership register is added by REQ-CONS-TECH-030 and the rule runner by -031 |
 | TEC-032 | Data platform engineering and modernisation | "Data Engineering and Platforms"; "Data modernization"; "Enterprise Data Platforms"; "Data Services"; "Data services" | NTT-05, TW-06, KPMG-06, CTS-05, ACN-04, ATO-06, IBM-06 | GAP | `ROADMAP.md` §9: "Data-pipeline engineering (REQ-K410E-024) — blocked: no owner passes the plugin test yet (Q92)". REQ-CONS-TECH-031, -032 |
-| TEC-033 | Analytics and decision support | "Data Visualization and Business Decision"; "Advanced analytics"; "Business analytics"; "Data analytics" | NTT-05, KPMG-06, WIP-07, CGI-01 | EXISTS | `plugins/foundry-data/agents/data-analyst.md`, `plugins/foundry-data/skills/explore-dataset` |
-| TEC-034 | Machine-learning engineering | "Engineering & Artificial Intelligence / Machine Learning"; "AI Solutions"; "AI services"; "AI strategy and implementation" | DEL-05, NTT-09, ATO-06, KPMG-06, CTS-05 | EXISTS | `plugins/foundry-data/agents/ml-engineer.md`, `mlops-engineer.md`, `plugins/foundry-data/skills/train-model`, `productionise-notebook` |
-| TEC-035 | Generative AI and agent development | "Generative AI"; "Enterprise agent development"; "AI Studio: build enterprise-grade AI agents"; "Enterprise AI"; "Autonomous data and AI agents"; "AI Workbench" | ACN-04, CTS-01, CTS-05, NTT-09, TW-07, ATO-06, DXC-07, EPAM-W1 | EXISTS | `plugins/foundry-ai/agents/agent-architect.md`, `rag-engineer.md`, `prompt-engineer.md`; `plugins/foundry-ai/skills/build-rag-pipeline`, `design-agent-tools` |
-| TEC-036 | AI strategy and value | "AI Strategy and Value"; "AI Consulting"; "AI strategy and implementation" | ACN-04, ACN-06, NTT-09, KPMG-06 | EXISTS | `plugins/foundry-ai/agents/agent-architect.md` (decides first whether an agent is warranted), `plugins/foundry-economics/agents/business-case-analyst.md`, `ai-cost-controller.md` |
-| TEC-037 | Responsible AI and AI governance | "Responsible AI"; "KPMG Trusted AI framework" (ten principles: reliability, security, safety, privacy, sustainability, explainability, data, transparency, fairness, accountability); "Ethical AI" | ACN-04, KPMG-07, REP-W1, EPAM-W1 | EXISTS | `plugins/foundry-legal/agents/ai-governance-analyst.md`; management-system depth PLANNED in M60 |
-| TEC-038 | AI evaluation and assurance | "AI Eval Services"; "AI assurance"; "AI Observability Lab"; "Voice agent evaluation"; "AI assurance … SOC, attestation and certification" | CTS-14, CTS-07, REP-03, EY-04 | EXISTS | `plugins/foundry-ai/agents/llm-evaluator.md`, `plugins/foundry-ai/skills/build-eval-suite`, `plugins/foundry-data/agents/model-evaluator.md`. The attestation part is OUT-OF-REACH (§8) |
+| TEC-033 | Analytics and decision support | "Data Visualization and Business Decision"; "Advanced analytics"; "Business analytics"; "Data analytics" | NTT-05, KPMG-06, WIP-07, CGI-01 | EXISTS | `plugins/emberdoor-data/agents/data-analyst.md`, `plugins/emberdoor-data/skills/explore-dataset` |
+| TEC-034 | Machine-learning engineering | "Engineering & Artificial Intelligence / Machine Learning"; "AI Solutions"; "AI services"; "AI strategy and implementation" | DEL-05, NTT-09, ATO-06, KPMG-06, CTS-05 | EXISTS | `plugins/emberdoor-data/agents/ml-engineer.md`, `mlops-engineer.md`, `plugins/emberdoor-data/skills/train-model`, `productionise-notebook` |
+| TEC-035 | Generative AI and agent development | "Generative AI"; "Enterprise agent development"; "AI Studio: build enterprise-grade AI agents"; "Enterprise AI"; "Autonomous data and AI agents"; "AI Workbench" | ACN-04, CTS-01, CTS-05, NTT-09, TW-07, ATO-06, DXC-07, EPAM-W1 | EXISTS | `plugins/emberdoor-ai/agents/agent-architect.md`, `rag-engineer.md`, `prompt-engineer.md`; `plugins/emberdoor-ai/skills/build-rag-pipeline`, `design-agent-tools` |
+| TEC-036 | AI strategy and value | "AI Strategy and Value"; "AI Consulting"; "AI strategy and implementation" | ACN-04, ACN-06, NTT-09, KPMG-06 | EXISTS | `plugins/emberdoor-ai/agents/agent-architect.md` (decides first whether an agent is warranted), `plugins/emberdoor-economics/agents/business-case-analyst.md`, `ai-cost-controller.md` |
+| TEC-037 | Responsible AI and AI governance | "Responsible AI"; "KPMG Trusted AI framework" (ten principles: reliability, security, safety, privacy, sustainability, explainability, data, transparency, fairness, accountability); "Ethical AI" | ACN-04, KPMG-07, REP-W1, EPAM-W1 | EXISTS | `plugins/emberdoor-legal/agents/ai-governance-analyst.md`; management-system depth PLANNED in M60 |
+| TEC-038 | AI evaluation and assurance | "AI Eval Services"; "AI assurance"; "AI Observability Lab"; "Voice agent evaluation"; "AI assurance … SOC, attestation and certification" | CTS-14, CTS-07, REP-03, EY-04 | EXISTS | `plugins/emberdoor-ai/agents/llm-evaluator.md`, `plugins/emberdoor-ai/skills/build-eval-suite`, `plugins/emberdoor-data/agents/model-evaluator.md`. The attestation part is OUT-OF-REACH (§8) |
 | TEC-039 | AI training-data services | "AI training data services" | CTS-05 | OUT-OF-REACH | The service is a human annotation workforce. `llm-evaluator` itself requires human labels before a judge may gate; an agent cannot be its own ground truth |
-| TEC-040 | Managed data and AI operations | "Managed Data, AI and Automation"; data managed services (pipeline management) | ACN-05, PWC-W1 | EXISTS | `plugins/foundry-data/agents/mlops-engineer.md` (monitoring, retraining triggers, rollback) for models; pipelines join REQ-CONS-TECH-032 |
+| TEC-040 | Managed data and AI operations | "Managed Data, AI and Automation"; data managed services (pipeline management) | ACN-05, PWC-W1 | EXISTS | `plugins/emberdoor-data/agents/mlops-engineer.md` (monitoring, retraining triggers, rollback) for models; pipelines join REQ-CONS-TECH-032 |
 | TEC-041 | AI infrastructure (private, sovereign, edge) | "Private and Sovereign AI"; "Wipro AI-DC Solution"; "Edge AI and Physical AI" | NTT-09, WIP-09 | OUT-OF-REACH | Procuring and operating accelerator hardware |
-| TEC-042 | AI spend management | "Tokenomics & FinOps for AI"; "Accenture Tokenomics … manage AI token spend" | REP-W1, ACN-04 | EXISTS | `plugins/foundry-economics/skills/ai-spend-report`, `plugins/foundry-core/skills/token-budget`; M68–M69 |
+| TEC-042 | AI spend management | "Tokenomics & FinOps for AI"; "Accenture Tokenomics … manage AI token spend" | REP-W1, ACN-04 | EXISTS | `plugins/emberdoor-economics/skills/ai-spend-report`, `plugins/emberdoor-core/skills/token-budget`; M68–M69 |
 
 ### 3.5 Cybersecurity
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
-| TEC-050 | Cyber strategy, governance, risk and compliance | "Cyber Strategy"; "Continuous strategy, governance, risk and compliance"; "Risk Management and Compliance"; "Strategy and Governance"; "Governance, risk and compliance"; "Core advisory"; "Cyber Strategy & Transformation" | ACN-03, CAP-03, NTT-04, DXC-16, KPMG-04, ATO-14, WIP-04, TEM-04, CTS-04, DEL-04, EPAM-02 | PLANNED | M56 Information security and M72 (`foundry-standards`); compliance engine exists in `plugins/foundry-legal/agents/compliance-engine.md` |
+| TEC-050 | Cyber strategy, governance, risk and compliance | "Cyber Strategy"; "Continuous strategy, governance, risk and compliance"; "Risk Management and Compliance"; "Strategy and Governance"; "Governance, risk and compliance"; "Core advisory"; "Cyber Strategy & Transformation" | ACN-03, CAP-03, NTT-04, DXC-16, KPMG-04, ATO-14, WIP-04, TEM-04, CTS-04, DEL-04, EPAM-02 | PLANNED | M56 Information security and M72 (`emberdoor-standards`); compliance engine exists in `plugins/emberdoor-legal/agents/compliance-engine.md` |
 | TEC-051 | Cyber maturity review | "Cyber Maturity Review" | DXC-16 | PLANNED | M56, M80 Certification readiness |
 | TEC-052 | Security leadership as a service | "CISO as a service (CaaS)"; "Security strategy, planning and investment optimization" | ATO-14 | GAP | No asset owns the security *programme* of a project across code, hosts, detection and response. REQ-CONS-TECH-050 |
-| TEC-053 | Identity and access management | "Digital Identity"; "Identity and access management (IAM)"; "Identity security"; "Digital Identity and Privileged Access Management Services" | DXC-04, CAP-10, ATO-03, WIP-04, TEM-04, CTS-04, EY-02, EVI-02 | EXISTS | `plugins/foundry-dev/agents/identity-engineer.md` for application identity; directory and joiner-mover-leaver PLANNED in M41 and flow F21 (M75) |
-| TEC-054 | Application security and secure development | "Application security"; "DevSecOps and secure SDLC"; "Application security and DevSecOps"; "Frontier Code Assurance"; "Cyber & Product Security" | ATO-08, CAP-10, WIP-08, TEM-04, DXC-14, DXC-04, DEL-05 | EXISTS | `plugins/foundry-dev/agents/appsec-reviewer.md`, `security-architect.md`, `supply-chain-guardian.md`; `plugins/foundry-dev/skills/security-review`, `threat-model`, `secret-hygiene`, `harden-headers`; M55 |
+| TEC-053 | Identity and access management | "Digital Identity"; "Identity and access management (IAM)"; "Identity security"; "Digital Identity and Privileged Access Management Services" | DXC-04, CAP-10, ATO-03, WIP-04, TEM-04, CTS-04, EY-02, EVI-02 | EXISTS | `plugins/emberdoor-dev/agents/identity-engineer.md` for application identity; directory and joiner-mover-leaver PLANNED in M41 and flow F21 (M75) |
+| TEC-054 | Application security and secure development | "Application security"; "DevSecOps and secure SDLC"; "Application security and DevSecOps"; "Frontier Code Assurance"; "Cyber & Product Security" | ATO-08, CAP-10, WIP-08, TEM-04, DXC-14, DXC-04, DEL-05 | EXISTS | `plugins/emberdoor-dev/agents/appsec-reviewer.md`, `security-architect.md`, `supply-chain-guardian.md`; `plugins/emberdoor-dev/skills/security-review`, `threat-model`, `secret-hygiene`, `harden-headers`; M55 |
 | TEC-055 | Cloud security and zero-trust architecture | "Cloud security"; "Zero trust security"; "Cloud, Zero-Trust & Enterprise Security Architecture"; "Hybrid cloud security"; "Cloud infrastructure security" | CAP-10, WIP-04, ATO-03, KPMG-03, CTS-04, TEM-04, INF-W1 | GAP | Offensive cloud-tenant testing is PLANNED (M36); a defensive posture check of the project's own cloud configuration from saved exports is not. REQ-CONS-TECH-051 |
-| TEC-056 | Data security and privacy | "Data security"; "Data Security & Privacy"; "Data Protection and Privacy Services"; "Digital Trust & Privacy"; "Data Protection" | CAP-10, WIP-04, TEM-04, CTS-04, EY-02, DEL-04, EVI-02 | EXISTS | `plugins/foundry-legal/agents/privacy-engineer.md`, `plugins/foundry-legal/skills/privacy-review` |
-| TEC-057 | Managed detection and response, managed SOC | "Managed Detection and Response (MDR)"; "Managed Extended Detection and Response (MXDR)"; "Agentic Security Operations Center"; "Managed SOC"; "Unified Detection and Response"; "Cybersecurity Managed Services"; "Cyber Managed Services"; "24/7 Expert-Level Coverage" | DXC-11, DXC-08, ATO-09, CAP-07, WIP-08, NTT-15, DEL-04, EY-02, KPMG-04, ACN-05, TEM-04, PWC-W1, INF-W1 | OUT-OF-REACH | The service is an always-on watch over live telemetry with a staffed escalation path. A Foundry session runs when a person opens it; `ROADMAP.md` §9 lists unattended runs as "not now" (Q88). The in-reach remainder is TEC-058 |
+| TEC-056 | Data security and privacy | "Data security"; "Data Security & Privacy"; "Data Protection and Privacy Services"; "Digital Trust & Privacy"; "Data Protection" | CAP-10, WIP-04, TEM-04, CTS-04, EY-02, DEL-04, EVI-02 | EXISTS | `plugins/emberdoor-legal/agents/privacy-engineer.md`, `plugins/emberdoor-legal/skills/privacy-review` |
+| TEC-057 | Managed detection and response, managed SOC | "Managed Detection and Response (MDR)"; "Managed Extended Detection and Response (MXDR)"; "Agentic Security Operations Center"; "Managed SOC"; "Unified Detection and Response"; "Cybersecurity Managed Services"; "Cyber Managed Services"; "24/7 Expert-Level Coverage" | DXC-11, DXC-08, ATO-09, CAP-07, WIP-08, NTT-15, DEL-04, EY-02, KPMG-04, ACN-05, TEM-04, PWC-W1, INF-W1 | OUT-OF-REACH | The service is an always-on watch over live telemetry with a staffed escalation path. An Emberdoor session runs when a person opens it; `ROADMAP.md` §9 lists unattended runs as "not now" (Q88). The in-reach remainder is TEC-058 |
 | TEC-058 | SOC design and modernisation | "SOC Modernization"; "Managed SOC and SOC Transformation"; "Unified Incident Lifecycle Management"; "Autonomous Alert Triage & Enrichment" | DXC-11, DXC-08, CAP-07 | GAP | Detection-rule linting is PLANNED (M38). The operating side — an alert queue with dispositions, a triage record, a handover note — is absent. REQ-CONS-TECH-052, -053 |
 | TEC-059 | Threat hunting and threat intelligence | "Threat hunting"; "Cyber threat intelligence"; "Next-Gen Threat Intelligence"; "Proactive threat intelligence and hunting services"; "Global threat intelligence" | ATO-09, CAP-07, WIP-08, CTS-10, FUJ-W1 | GAP | REQ-CONS-TECH-054 (hunt record over saved logs) |
 | TEC-060 | Digital forensics and incident response | "Digital forensics and incident response (DFIR)"; "Incident Response"; "Cyber Incident Resilience and Response"; "Crisis Response Services" | ATO-09, CAP-07, WIP-08, DXC-11, EY-02, NTT-15, EPAM-W1 | PLANNED | M39 Incident response and DFIR |
 | TEC-061 | Incident preparedness and exercises | "Incident preparedness"; "Achieve cyber readiness through conducting tabletop exercises" | ATO-09, DXC-04 | GAP | `grep -ci tabletop ROADMAP.md` returns 0. REQ-CONS-TECH-055 |
-| TEC-062 | Vulnerability and exposure management | "Vulnerability management services"; "Vulnerability Management"; "Threat and Vulnerability Management"; "Continuous Threat Exposure Management (CTEM)"; "Attack surface management" | ATO-08, ATO-09, CAP-07, WIP-08, CTS-10, DXC-11, FUJ-W1 | PLANNED | M37 Vulnerability triage; component level exists in `plugins/foundry-dev/agents/supply-chain-guardian.md` |
+| TEC-062 | Vulnerability and exposure management | "Vulnerability management services"; "Vulnerability Management"; "Threat and Vulnerability Management"; "Continuous Threat Exposure Management (CTEM)"; "Attack surface management" | ATO-08, ATO-09, CAP-07, WIP-08, CTS-10, DXC-11, FUJ-W1 | PLANNED | M37 Vulnerability triage; component level exists in `plugins/emberdoor-dev/agents/supply-chain-guardian.md` |
 | TEC-063 | Penetration testing | "Penetration testing"; CREST certification for penetration testing and vulnerability assessment (EPAM's claim) | ATO-08, CAP-07, EPAM-02, PWC-W1 | PLANNED | M34 Engagement gate, M35 Red-team process, M36 Red-team depth |
 | TEC-064 | Red and purple teaming | "Red and purple teaming"; "Red/Purple Teaming"; "Offensive Security" | ATO-08, CAP-07, NTT-15, FUJ-W1, EPAM-W1 | PLANNED | M35–M36 for red. The purple half — each finding joined to a detection that now fires — is REQ-CONS-TECH-056 |
 | TEC-065 | Operational-technology and industrial security | "Operational Tech Security"; "OT security"; "Operational Technology (OT) security"; "Industrial Cybersecurity"; "OT/IoT Security" | ACN-03, ATO-03, CAP-10, WIP-04, TEM-04, DEL-04, EY-02, FUJ-W1 | OUT-OF-REACH | Work on plant networks and safety systems; `ROADMAP.md` §9 keeps industrial control security beyond the horizon and a wrong action has physical consequences |
 | TEC-066 | Post-quantum cryptography readiness | "Quantum Security"; "Post-quantum readiness"; "Post-Quantum Security"; "Post-Quantum Cryptography" | ACN-03, CAP-03, EVI-01, REP-02 | GAP | REQ-CONS-TECH-057 (cryptographic inventory from source and configuration) |
-| TEC-067 | Security of AI systems | "Gen AI Security Suite"; "Secure AI services"; "Cybersecurity for Frontier AI Models"; "Securing Enterprise LLM Applications Through Adversarial Testing" | CAP-03, CTS-04, EY-02, REP-02, WIP-04 | EXISTS | `plugins/foundry-ai/skills/harden-prompt`, `plugins/foundry-core/skills/audit-agent-surface`; M96 plans the agent-surface scanner in code |
+| TEC-067 | Security of AI systems | "Gen AI Security Suite"; "Secure AI services"; "Cybersecurity for Frontier AI Models"; "Securing Enterprise LLM Applications Through Adversarial Testing" | CAP-03, CTS-04, EY-02, REP-02, WIP-04 | EXISTS | `plugins/emberdoor-ai/skills/harden-prompt`, `plugins/emberdoor-core/skills/audit-agent-surface`; M96 plans the agent-surface scanner in code |
 | TEC-068 | Third-party and supply-chain security | "Supply chain security"; "Third-Party Risk Management" | ATO-14, TEM-04 | PLANNED | M29 (vendor register, DPA per sub-processor); software supply chain exists in `supply-chain-guardian` |
 | TEC-069 | Security awareness training | "Cybersecurity training and awareness" | ATO-14 | OUT-OF-REACH | Changing the behaviour of a workforce; a solo project has no workforce to train. A coding agent can write material, not deliver or measure training |
 | TEC-070 | Technology risk: IT audit, attestation, internal audit | "IT audit"; "IT attestation"; "IT internal audit"; "GRC technology and controls integration" | KPMG-05, EY-04 | OUT-OF-REACH | An audit opinion or attestation report must come from an independent, licensed professional; `ROADMAP.md` §9: "Acting as, or replacing, the auditor … never". Evidence preparation is PLANNED (M57, M80) |
@@ -504,22 +504,22 @@ other part is.
 
 ### 3.6 Infrastructure, managed services and outsourcing
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
-| TEC-080 | Application management services | "Application Managed Services"; "Managed Applications"; "Application Management"; "Agentic ADM"; "Enterprise application managed services"; "Application Management Services"; "Managed services" | ACN-05, DXC-10, NTT-13, CAP-08, IBM-07, LTI-01, TW-04, CGI-01 | GAP | Issue triage exists for a public repository (`plugins/foundry-oss/agents/issue-triager.md`) and postmortems exist (`plugins/foundry-quality/skills/postmortem`); flows F07 (M73) and F14 (M75) plan the incident and problem records. The run contract around them — service definition, readiness review, periodic service review — is not planned. REQ-CONS-TECH-040, -041, -044 (new); -042, -045 (extend the flows) |
-| TEC-081 | Infrastructure managed services | "Infrastructure Managed Services"; "Managed IT services"; "Infrastructure services"; "Hybrid Infrastructure"; "Cognitive Infrastructure Services" | ACN-05, CGI-01, KYN-01, NTT-08, STE-01, LTI-01, HCL-W1, TCS-W1 | PLANNED | M40 Linux host hardening, M41 Windows Server and AD, M42 VPS first boot, M43 backup evidence (`foundry-infra`); flows F16–F18 (M75) |
-| TEC-082 | IT operations, observability and site reliability | "IBM AIOps services"; "Full Stack Observability"; "Operations Transformation with Agile & SRE Approach"; "Resilient IT Operations"; "unified observability across applications, data, and infrastructure" | IBM-02, WIP-09, CTS-13, CAP-08, ATO-13 | EXISTS | `plugins/foundry-quality/agents/observability-engineer.md`, `sre-planner.md`; `plugins/foundry-quality/skills/define-slo`, `postmortem` |
+| TEC-080 | Application management services | "Application Managed Services"; "Managed Applications"; "Application Management"; "Agentic ADM"; "Enterprise application managed services"; "Application Management Services"; "Managed services" | ACN-05, DXC-10, NTT-13, CAP-08, IBM-07, LTI-01, TW-04, CGI-01 | GAP | Issue triage exists for a public repository (`plugins/emberdoor-oss/agents/issue-triager.md`) and postmortems exist (`plugins/emberdoor-quality/skills/postmortem`); flows F07 (M73) and F14 (M75) plan the incident and problem records. The run contract around them — service definition, readiness review, periodic service review — is not planned. REQ-CONS-TECH-040, -041, -044 (new); -042, -045 (extend the flows) |
+| TEC-081 | Infrastructure managed services | "Infrastructure Managed Services"; "Managed IT services"; "Infrastructure services"; "Hybrid Infrastructure"; "Cognitive Infrastructure Services" | ACN-05, CGI-01, KYN-01, NTT-08, STE-01, LTI-01, HCL-W1, TCS-W1 | PLANNED | M40 Linux host hardening, M41 Windows Server and AD, M42 VPS first boot, M43 backup evidence (`emberdoor-infra`); flows F16–F18 (M75) |
+| TEC-082 | IT operations, observability and site reliability | "IBM AIOps services"; "Full Stack Observability"; "Operations Transformation with Agile & SRE Approach"; "Resilient IT Operations"; "unified observability across applications, data, and infrastructure" | IBM-02, WIP-09, CTS-13, CAP-08, ATO-13 | EXISTS | `plugins/emberdoor-quality/agents/observability-engineer.md`, `sre-planner.md`; `plugins/emberdoor-quality/skills/define-slo`, `postmortem` |
 | TEC-083 | Service integration and enterprise service management | "Digital SIAM (Service Integration and Management)"; "Enterprise Service Management (ESM)"; "IT Service Management … IT Operations Management" | CAP-09, DXC-13, ATO-15 | PLANNED | Flow F14 (service request, incident, problem → SLA clock, problem record) in M75. Integrating several *suppliers* is not personal-scale |
-| TEC-084 | Service desk and end-user support | "Support Services"; "End-User Support Services"; "Adaptive Service Desk"; "Workplace Omnichannel Support"; "Digital Workplace Services" | DXC-05, DXC-15, ATO-12, NTT-16, STE-01 | PLANNED | M27 Customer support (`foundry-support`): SLA clock with a business calendar, CSAT from raw responses |
+| TEC-084 | Service desk and end-user support | "Support Services"; "End-User Support Services"; "Adaptive Service Desk"; "Workplace Omnichannel Support"; "Digital Workplace Services" | DXC-05, DXC-15, ATO-12, NTT-16, STE-01 | PLANNED | M27 Customer support (`emberdoor-support`): SLA clock with a business calendar, CSAT from raw responses |
 | TEC-085 | Device and endpoint services | "Device Services"; "Workplace Device Support" | DXC-05, NTT-06 | GAP | M40–M42 cover servers. A developer's own workstation — the machine that holds the credentials — has no check. REQ-CONS-TECH-070 |
 | TEC-086 | Network services | "Network"; "Networking"; "Enterprise Networking"; "Secure Networking Solutions"; "Network Services"; "Digital network services"; "Networks" | ACN-02, DXC-03, NTT-01, NTT-08, TEM-01, WIP-06, KYN-01 | OUT-OF-REACH | Carrier circuits, network hardware and site surveys. The firewall of one host is PLANNED (M40, check A2) |
 | TEC-087 | Global capability centres | "Global Capability Centers" | ACN-05, CTS-01, WIP-01, TEM-01 | OUT-OF-REACH | Setting up a legal entity and hiring staff in another country |
-| TEC-088 | Intelligent automation of operations | "Intelligent Automation and RPA"; "Intelligent Automation"; "Automation" | DXC-10, TEM-02, ATO-04, CTS-01, KPMG-06 | PLANNED | M33 Business operations (process and SOP register, `foundry-business`) |
+| TEC-088 | Intelligent automation of operations | "Intelligent Automation and RPA"; "Intelligent Automation"; "Automation" | DXC-10, TEM-02, ATO-04, CTS-01, KPMG-06 | PLANNED | M33 Business operations (process and SOP register, `emberdoor-business`) |
 | TEC-089 | Field and on-site services | "Global field services"; "Site Support"; "Local support"; "Lockers and vending"; "Tech bars" | NTT-08, DXC-15, ATO-12 | OUT-OF-REACH | Physical presence |
 
 ### 3.7 Enterprise platforms
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
 | TEC-100 | SAP services | "Enterprise Applications Services for SAP"; "SAP S/4HANA transformation strategy"; "SAP Cloud ERP"; "RISE with SAP & Cloud Migrations"; "SAP AMS"; "SAP Testing & QA Services"; "SAP S/4HANA migration" | DXC-12, ATO-10, WIP-10, CTS-11, TEM-07, DEL-03, NTT-17, IBM-07, PWC-W1, GLO-W1 | GAP | `grep -c 'SAP\b' ROADMAP.md` returns 0 and no file under `plugins/` names it. REQ-CONS-TECH-060 … -064 |
 | TEC-101 | Oracle applications | "Oracle"; "Oracle AMS" | DXC-06, TEM-07, CTS-06, DEL-03, IBM-07, PWC-W1 | GAP | REQ-CONS-TECH-060 … -064 |
@@ -527,37 +527,37 @@ other part is.
 | TEC-103 | ServiceNow | "ServiceNow Advisory and Consulting"; "ServiceNow Implementation and Transformation"; "ServiceNow Managed Services"; "ServiceNow Integration Services and Automation"; "Discover / Transform / Run" joint offerings | DXC-13, ATO-15, DEL-03, CAP-09, GLO-W1 | GAP | REQ-CONS-TECH-060 … -064 |
 | TEC-104 | Workday and human-capital platforms | "Workday strategy and services"; "Human Capital Management"; "Human Experience Management" | CTS-12, NTT-07, DXC-06, PWC-W1 | GAP | REQ-CONS-TECH-060 … -064; HR process itself is M28 |
 | TEC-105 | Microsoft business applications | "Microsoft"; "Microsoft Business Applications" | DXC-06, TEM-07, GLO-W1 | GAP | REQ-CONS-TECH-060 … -064 |
-| TEC-106 | Platform selection and ERP advisory | "ERP Advisory"; "Emerging ERP Solutions"; "Modern ERP" | NTT-17, DEL-03, DXC-06 | EXISTS | `plugins/foundry-research/skills/evaluate-technology`, `plugins/foundry-research/agents/tech-scout.md` (weights fixed before scoring, exit cost in days) |
-| TEC-107 | Platform integration and workflow automation | "ServiceNow Integration Services and Automation"; "Process orchestration"; "Cloud integration brokerage" | DXC-13, CTS-06 | EXISTS | `plugins/foundry-dev/agents/integration-architect.md`; the platform-side configuration joins REQ-CONS-TECH-061 |
+| TEC-106 | Platform selection and ERP advisory | "ERP Advisory"; "Emerging ERP Solutions"; "Modern ERP" | NTT-17, DEL-03, DXC-06 | EXISTS | `plugins/emberdoor-research/skills/evaluate-technology`, `plugins/emberdoor-research/agents/tech-scout.md` (weights fixed before scoring, exit cost in days) |
+| TEC-107 | Platform integration and workflow automation | "ServiceNow Integration Services and Automation"; "Process orchestration"; "Cloud integration brokerage" | DXC-13, CTS-06 | EXISTS | `plugins/emberdoor-dev/agents/integration-architect.md`; the platform-side configuration joins REQ-CONS-TECH-061 |
 | TEC-108 | Platform configuration quality and technical debt | "Automated scanning of code and configuration against ServiceNow, JavaScript and OWASP standards, with technical debt quantified and ranked" | DXC-13 | GAP | REQ-CONS-TECH-061 |
 | TEC-109 | Platform run and managed support | "Run: Managed Support Services"; "ServiceNow Managed Services"; "SAP AMS"; application support for SAP, Oracle, Salesforce and Workday | ATO-15, DXC-13, WIP-10, IBM-07, PWC-W1 | GAP | REQ-CONS-TECH-063, with the run contract of REQ-CONS-TECH-040 |
-| TEC-110 | Observability platform practices | "Dynatrace"; "Elastic" | DXC-06, ATO-07 | EXISTS | `plugins/foundry-quality/agents/observability-engineer.md` (vendor-neutral, OpenTelemetry) |
+| TEC-110 | Observability platform practices | "Dynatrace"; "Elastic" | DXC-06, ATO-07 | EXISTS | `plugins/emberdoor-quality/agents/observability-engineer.md` (vendor-neutral, OpenTelemetry) |
 
 ### 3.8 Quality engineering and testing
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
-| TEC-120 | Test strategy and consulting | "Test Automation Strategy & Consulting"; "Quality Design and Governance" | DXC-14, REP-03 | EXISTS | `plugins/foundry-quality/agents/test-strategist.md`, `plugins/foundry-quality/skills/test-plan` |
-| TEC-121 | Test automation and continuous testing | "Automation Testing Services"; "Testing as a Service"; "Gen AI and automation-driven continuous testing"; "Test Automation"; "Quality Engineering and Assurance"; "Testing Services" | DXC-14, DXC-02, CTS-07, REP-03, NTT-11, TEM-05, EPAM-W1, GLO-W1 | EXISTS | `plugins/foundry-quality/agents/e2e-engineer.md`, `contract-tester.md`; `plugins/foundry-quality/skills/quarantine-flaky` |
-| TEC-122 | Performance engineering | "Performance Engineering" | TEM-02 | EXISTS | `plugins/foundry-quality/agents/performance-engineer.md`, `plugins/foundry-quality/skills/perf-budget`; `plugins/foundry-dev/agents/frontend-performance-engineer.md` |
+| TEC-120 | Test strategy and consulting | "Test Automation Strategy & Consulting"; "Quality Design and Governance" | DXC-14, REP-03 | EXISTS | `plugins/emberdoor-quality/agents/test-strategist.md`, `plugins/emberdoor-quality/skills/test-plan` |
+| TEC-121 | Test automation and continuous testing | "Automation Testing Services"; "Testing as a Service"; "Gen AI and automation-driven continuous testing"; "Test Automation"; "Quality Engineering and Assurance"; "Testing Services" | DXC-14, DXC-02, CTS-07, REP-03, NTT-11, TEM-05, EPAM-W1, GLO-W1 | EXISTS | `plugins/emberdoor-quality/agents/e2e-engineer.md`, `contract-tester.md`; `plugins/emberdoor-quality/skills/quarantine-flaky` |
+| TEC-122 | Performance engineering | "Performance Engineering" | TEM-02 | EXISTS | `plugins/emberdoor-quality/agents/performance-engineer.md`, `plugins/emberdoor-quality/skills/perf-budget`; `plugins/emberdoor-dev/agents/frontend-performance-engineer.md` |
 | TEC-123 | Packaged-application testing | "Enterprise Application Testing"; "SAP Testing & QA Services" | DXC-14, WIP-10 | GAP | REQ-CONS-TECH-064 |
 | TEC-124 | AI-assisted quality engineering | "Quality engineering bots"; "Quality engineering test agents"; "AI/ML for smart QA"; "AI for Software Testing and Quality Assurance" | ATO-11, REP-03, CTS-07, GLO-W1 | EXISTS | The quality agents above are this offering; completion evidence PLANNED in M94 (verification receipts) |
-| TEC-125 | Microservices and cloud assurance | "Microservices assurance"; "Cloud assurance" | ATO-11, WIP-03 | EXISTS | `plugins/foundry-quality/agents/contract-tester.md`, `plugins/foundry-dev/agents/service-versioning-engineer.md` |
+| TEC-125 | Microservices and cloud assurance | "Microservices assurance"; "Cloud assurance" | ATO-11, WIP-03 | EXISTS | `plugins/emberdoor-quality/agents/contract-tester.md`, `plugins/emberdoor-dev/agents/service-versioning-engineer.md` |
 | TEC-126 | Device, IoT and product validation labs | "IoT Validation Lab"; "Product testing and compliance services"; "Mobile engineering and product testing" | REP-03, WIP-05 | OUT-OF-REACH | Physical test benches and accredited laboratories |
-| TEC-127 | Accessibility testing | "Accessibility services" | ATO-05, ATO-11 | EXISTS | `plugins/foundry-dev/agents/accessibility-engineer.md`, `plugins/foundry-dev/skills/audit-accessibility`, `plugins/foundry-legal/skills/accessibility-statement` |
+| TEC-127 | Accessibility testing | "Accessibility services" | ATO-05, ATO-11 | EXISTS | `plugins/emberdoor-dev/agents/accessibility-engineer.md`, `plugins/emberdoor-dev/skills/audit-accessibility`, `plugins/emberdoor-legal/skills/accessibility-statement` |
 | TEC-128 | Live quality monitoring | "Live Quality Monitoring"; "Customer Experience Evaluation"; "Omnichannel validation" | REP-03 | GAP | `ROADMAP.md` §9 defers "post-deploy verification of a live target (REQ-ECCS-017)". REQ-CONS-TECH-044 |
 
 ### 3.9 DevOps, platform engineering and reliability
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
-| TEC-140 | DevOps and delivery pipelines | "DevOps" (EPAM engineering line); "DevOps/SRE squads"; "Configure: … infrastructure as code" | EPAM-W1, ATO-13, DXC-18 | EXISTS | `plugins/foundry-ops/agents/pipeline-engineer.md`, `release-engineer.md`; `plugins/foundry-ops/skills/scaffold-pipeline`, `deploy-strategy`, `release` |
-| TEC-141 | Delivery performance measurement | not offered as a named service on the pages read; firms cite DORA research (TW-03 lists "The 2025 DORA Report") | TW-03, STD-11 | EXISTS | `plugins/foundry-pmo/agents/flow-analyst.md` (DORA keys, Monte Carlo forecasting), `plugins/foundry-pmo/skills/forecast-delivery` |
-| TEC-142 | Incident management and response in operations | "Respond: incident management, automated remediation"; "24/7 monitoring and incident remediation" | DXC-18, ATO-13 | EXISTS | `plugins/foundry-quality/agents/sre-planner.md` (incident roles, severity levels), `plugins/foundry-quality/skills/postmortem`. The 24x7 part is OUT-OF-REACH as in TEC-057 |
+| TEC-140 | DevOps and delivery pipelines | "DevOps" (EPAM engineering line); "DevOps/SRE squads"; "Configure: … infrastructure as code" | EPAM-W1, ATO-13, DXC-18 | EXISTS | `plugins/emberdoor-ops/agents/pipeline-engineer.md`, `release-engineer.md`; `plugins/emberdoor-ops/skills/scaffold-pipeline`, `deploy-strategy`, `release` |
+| TEC-141 | Delivery performance measurement | not offered as a named service on the pages read; firms cite DORA research (TW-03 lists "The 2025 DORA Report") | TW-03, STD-11 | EXISTS | `plugins/emberdoor-pmo/agents/flow-analyst.md` (DORA keys, Monte Carlo forecasting), `plugins/emberdoor-pmo/skills/forecast-delivery` |
+| TEC-142 | Incident management and response in operations | "Respond: incident management, automated remediation"; "24/7 monitoring and incident remediation" | DXC-18, ATO-13 | EXISTS | `plugins/emberdoor-quality/agents/sre-planner.md` (incident roles, severity levels), `plugins/emberdoor-quality/skills/postmortem`. The 24x7 part is OUT-OF-REACH as in TEC-057 |
 
 ### 3.10 IoT, edge and engineering services
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
 | TEC-150 | IoT solutions and platforms | "Enterprise IoT"; "Internet of things"; "IoT & Digital Twin Services"; "IoT Solutions"; "Internet of Things" | NTT-10, ATO-04, DXC-07, CTS-09, WIP-06, REP-W1, EPAM-W1 | GAP | No asset and no milestone (`grep -ci 'IoT\|embedded\|firmware' ROADMAP.md` returns 2, both in the sector not-now row). REQ-CONS-TECH-080, -081 |
 | TEC-151 | Edge computing and private 5G | "Edge Computing"; "Edge compute"; "Private 5G"; intelligent edge computing services | ACN-02, NTT-10, TCS-W1 | OUT-OF-REACH | Radio spectrum, edge hardware and site installation |
@@ -568,14 +568,14 @@ other part is.
 
 ### 3.11 Digital workplace
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
 | TEC-160 | Workplace strategy and employee experience | "Modern Workplace Strategy"; "Employee Experience Enablement"; "Workplace Experience"; "Engaged employee experience"; "Digital Workplace" | NTT-06, DXC-05, ATO-05, KYN-01 | OUT-OF-REACH | Designs the working environment of a workforce; nothing to design for one person |
-| TEC-161 | Collaboration platforms | "Employee Collaboration"; "Intelligent collaboration"; "Hybrid Work" | NTT-06, ATO-05, REP-W1 | EXISTS | `plugins/foundry-pmo/agents/slack-operator.md`, `plugins/foundry-pmo/skills/slack-workflow`; connector catalogue M70 |
+| TEC-161 | Collaboration platforms | "Employee Collaboration"; "Intelligent collaboration"; "Hybrid Work" | NTT-06, ATO-05, REP-W1 | EXISTS | `plugins/emberdoor-pmo/agents/slack-operator.md`, `plugins/emberdoor-pmo/skills/slack-workflow`; connector catalogue M70 |
 
 ### 3.12 Emerging technology
 
-| Id | Offering | As published | Firms (source ids) | Verdict | Foundry citation or reason |
+| Id | Offering | As published | Firms (source ids) | Verdict | Emberdoor citation or reason |
 |---|---|---|---|---|---|
 | TEC-170 | Quantum computing | "IBM Quantum platform"; "Quantum Computing"; "Quantum computing" | IBM-01, REP-W1, CGI-01 | OUT-OF-REACH | Access to quantum hardware and a research team; the cryptographic consequence is in reach (TEC-066) |
 | TEC-171 | Blockchain and digital assets | "Blockchain & Web3"; "Digital Assets" | ACN-08, REP-W1 | GAP | No requirement is written: recorded as `wont` in §10 |
@@ -629,7 +629,7 @@ script can check, and each ends in a run record.
 
 **Not stated by any page read:** the grade ladder of any firm, staffing ratios, or which grade
 signs off which deliverable. The organisation-model slice (`cons-orgmodel`) owns that question.
-This document uses the SFIA levels as the only sourced seniority scale and maps them to Foundry's
+This document uses the SFIA levels as the only sourced seniority scale and maps them to Emberdoor's
 model classes in §6.0.
 
 ### 4.3 Inputs the firms ask for, as published
@@ -694,7 +694,7 @@ Deliberately empty cells (out of scope, with the reason in §3): 24x7 monitoring
 ```
 
 Ideation for this map was unassisted: the brief fixed the method, and under the maintainer's
-decision of 2026-12-08 Foundry no longer depends on the `superpowers` brainstorming skill.
+decision of 2026-12-08 Emberdoor no longer depends on the `superpowers` brainstorming skill.
 
 ---
 
@@ -717,16 +717,16 @@ decision of 2026-12-08 Foundry no longer depends on the `superpowers` brainstorm
    One new contract is considered, in §6.5 (`change-record.v1`); the planned `change-impact.v1`
    of M15, which roadmap flow F06 already uses for a change to production, may carry the same
    record. Which one is Q4.
-4. **Gates live in `foundry-core`.** A gate must not disappear when a department plugin is
+4. **Gates live in `emberdoor-core`.** A gate must not disappear when a department plugin is
    disabled (`ROADMAP.md` §3.4). The one new gate proposed here follows that rule.
 5. **Agent frontmatter** follows `AUTHORING.md` §1.3 and §2: `model:` and `effort:` on each agent;
    no `permissionMode`, `mcpServers` or `hooks`; an agent that writes to the blackboard omits
-   `tools:` so that the `foundry` MCP tools stay reachable; a read-heavy agent returns the artifact
+   `tools:` so that the `emberdoor` MCP tools stay reachable; a read-heavy agent returns the artifact
    path and at most 300 tokens.
 6. **Seniority to model class.** The firms publish no grade ladder (§4.2). The mapping below joins
    the SFIA levels (STD-01) to the `AUTHORING.md` §2 routing table. It is a proposal.
 
-   | SFIA level (STD-01) | Kind of work | Foundry class |
+   | SFIA level (STD-01) | Kind of work | Emberdoor class |
    |---|---|---|
    | 1–2 Follow, Assist | extraction, classification, lint triage | `haiku` / `low` |
    | 3–4 Apply, Enable | implementation, review, test authoring | `sonnet` / `medium` |
@@ -740,31 +740,31 @@ decision of 2026-12-08 Foundry no longer depends on the `superpowers` brainstorm
 8. **Owner.** The person who decides whether a requirement is satisfied is Federico Calò,
    maintainer, for each requirement in this document.
 9. **Configuration** keys named below are proposed additions to the project configuration file
-   under the `.foundry` directory. No default value is asserted for a policy number: where a
+   under the `.emberdoor` directory. No default value is asserted for a policy number: where a
    requirement needs one, the check exits 2 and asks for it.
 
 ### 6.1 Department D1 — Technology office (strategy and architecture)
 
 **Reproduces:** TEC-001 … TEC-007. **Host:** no new plugin. The roadmap skill joins
-`foundry-research` (owner: research and discovery, where `tech-scout` already lives); the landscape
-and debt registers join `foundry-dev` (owner: the application engineer who keeps them true). The
+`emberdoor-research` (owner: research and discovery, where `tech-scout` already lives); the landscape
+and debt registers join `emberdoor-dev` (owner: the application engineer who keeps them true). The
 owner test of `ROADMAP.md` §3.1 passes: the person who opens `evaluate-technology` today would run
 a technology roadmap as part of the same job.
 
 | Asset | Type | Detail |
 |---|---|---|
-| `technology-strategist` | agent, `foundry-research` | **When:** a project needs a dated view of which technologies it adopts, holds or retires over its planning horizon. **Class:** `opus` / `high`. **Tools:** all except Write, Edit, NotebookEdit (as its siblings); output through `blackboard_write`. **Only fit for:** turning several `adr.v1` decisions and lifecycle dates into one sequenced `plan.v1`; `tech-scout` decides one choice at a time. **Use event:** a `plan.v1` written under the agent name with `tracesTo` naming at least one ADR |
-| `landscape-architect` | agent, `foundry-dev` | **When:** a project has more than one deployable system or one external integration. **Class:** `opus` / `high`. **Tools:** inherit. **Only fit for:** the system-level register and its disposition column; `solution-architect` decides inside one system. **Use event:** a change to `docs/architecture/landscape.json` in a session where the agent ran |
-| `/foundry-research:technology-roadmap` | skill | Returns `plan.v1` at `.foundry/blackboard/<wave>/technology-strategist.json` and renders `docs/architecture/technology-roadmap.md` |
-| `/foundry-dev:map-landscape` | skill | Returns `docs/architecture/landscape.json` and a `review.v1` of what could not be determined |
-| `/foundry-dev:debt-register` | skill | Returns `docs/architecture/debt-register.json` and one `risk.v1` per entry past its review date |
-| `/foundry-ops:map-data-residency` | skill | Returns `docs/architecture/residency.json`; hands the list to `foundry-legal:privacy-review` |
+| `technology-strategist` | agent, `emberdoor-research` | **When:** a project needs a dated view of which technologies it adopts, holds or retires over its planning horizon. **Class:** `opus` / `high`. **Tools:** all except Write, Edit, NotebookEdit (as its siblings); output through `blackboard_write`. **Only fit for:** turning several `adr.v1` decisions and lifecycle dates into one sequenced `plan.v1`; `tech-scout` decides one choice at a time. **Use event:** a `plan.v1` written under the agent name with `tracesTo` naming at least one ADR |
+| `landscape-architect` | agent, `emberdoor-dev` | **When:** a project has more than one deployable system or one external integration. **Class:** `opus` / `high`. **Tools:** inherit. **Only fit for:** the system-level register and its disposition column; `solution-architect` decides inside one system. **Use event:** a change to `docs/architecture/landscape.json` in a session where the agent ran |
+| `/emberdoor-research:technology-roadmap` | skill | Returns `plan.v1` at `.emberdoor/blackboard/<wave>/technology-strategist.json` and renders `docs/architecture/technology-roadmap.md` |
+| `/emberdoor-dev:map-landscape` | skill | Returns `docs/architecture/landscape.json` and a `review.v1` of what could not be determined |
+| `/emberdoor-dev:debt-register` | skill | Returns `docs/architecture/debt-register.json` and one `risk.v1` per entry past its review date |
+| `/emberdoor-ops:map-data-residency` | skill | Returns `docs/architecture/residency.json`; hands the list to `emberdoor-legal:privacy-review` |
 | `roadmap-check.mjs`, `landscape-check.mjs`, `debt-register-check.mjs`, `residency-check.mjs` | checks | `check-result.v1`, exits 0 / 1 / 2 |
 
 **Consumes:** `adr.v1` (from `solution-architect`, `tech-scout`), `fact.v1` of type `constraint`.
 **Emits:** `plan.v1`, `review.v1`, `risk.v1`. **Hands to:** D2 (dispositions `refactor`,
 `rearchitect`, `replace`), D3 (dispositions `rehost`, `replatform`),
-`foundry-economics:cost-engineer` (roadmap items needing an estimate), `foundry-legal`
+`emberdoor-economics:cost-engineer` (roadmap items needing an estimate), `emberdoor-legal`
 (residency). **Receives from:** D5 (problem records that name a system), D6 (risks that name a
 system). **Configuration:** `architecture.landscape.path`, `architecture.roadmap.horizonMonths`,
 `architecture.residency.allowedRegions`.
@@ -773,8 +773,8 @@ system). **Configuration:** `architecture.landscape.path`, `architecture.roadmap
 
 - **Kind:** functional · **Priority:** should · **Owner:** Federico Calò · **Traces to:** TEC-001; ACN-06, KPMG-02, NTT-12
 - **Story:** As the maintainer of a project with three or more accepted ADRs, I want one sequenced plan of what I adopt, hold and retire, so that a dependency reaching end of life is a planned task.
-- **Given** a repository with `docs/adr/` holding three accepted ADRs, **when** `/foundry-research:technology-roadmap` runs, **then** a `plan.v1` validates and each task carries one of `adopt`, `hold`, `retire`, a target month and a `tracesTo` entry.
-- **Given** a roadmap task whose lifecycle date has no `source` and `checkedOn`, **when** `node plugins/foundry-research/scripts/roadmap-check.mjs` runs, **then** it exits 1 and names the task.
+- **Given** a repository with `docs/adr/` holding three accepted ADRs, **when** `/emberdoor-research:technology-roadmap` runs, **then** a `plan.v1` validates and each task carries one of `adopt`, `hold`, `retire`, a target month and a `tracesTo` entry.
+- **Given** a roadmap task whose lifecycle date has no `source` and `checkedOn`, **when** `node plugins/emberdoor-research/scripts/roadmap-check.mjs` runs, **then** it exits 1 and names the task.
 - **Given** a repository with no ADR, **when** the same script runs, **then** it exits 2 with reason `no-decisions`.
 
 #### REQ-CONS-TECH-002 — Technical-debt register with evidence and a review date per entry
@@ -796,27 +796,27 @@ system). **Configuration:** `architecture.landscape.path`, `architecture.roadmap
 #### REQ-CONS-TECH-004 — Residency register of where each data class is stored and processed
 
 - **Kind:** constraint · **Priority:** could · **Owner:** Federico Calò · **Traces to:** TEC-007; ACN-02, CAP-01, ATO-01, NTT-09
-- **Authority for the constraint:** the user's own declared policy in configuration key `architecture.residency.allowedRegions`. Foundry asserts no legal requirement.
+- **Authority for the constraint:** the user's own declared policy in configuration key `architecture.residency.allowedRegions`. Emberdoor asserts no legal requirement.
 - **Given** a register listing each data class with provider, region and the provider's legal entity as the user entered them, **when** `residency-check.mjs` runs and each region is inside `allowedRegions`, **then** it exits 0.
 - **Given** an infrastructure file that declares a region outside `allowedRegions`, **when** the check runs, **then** it exits 1 naming the file and line.
 - **Given** no `allowedRegions` key, **when** the check runs, **then** it exits 2 with `ask: declare the regions you accept`. The output never contains the words "sovereign" or "compliant".
 
 ### 6.2 Department D2 — Application engineering and modernisation
 
-**Reproduces:** TEC-010 … TEC-018. **Host:** `foundry-dev` (exists; 19 agents, 17 skills). Five of
+**Reproduces:** TEC-010 … TEC-018. **Host:** `emberdoor-dev` (exists; 19 agents, 17 skills). Five of
 the nine offerings are `EXISTS`. What is missing is the front of a modernisation, which the firms
 sell as its own offering (DXC-17, ACN-02, TW-02).
 
 | Asset | Type | Detail |
 |---|---|---|
-| `modernisation-engineer` | agent, `foundry-dev` | **When:** existing code must change platform, framework or structure while its behaviour is preserved. **Class:** `opus` / `high`. **Tools:** inherit. **Only fit for:** choosing one disposition for an application from evidence in its code, then sequencing the work behind a behaviour baseline. `decompose-service` answers only the split-or-not question. **Use event:** a `review.v1` under the agent name with a `disposition` per application |
-| `/foundry-dev:assess-legacy` | skill | Returns `review.v1` plus an update to the `disposition` column of `landscape.json` |
-| `/foundry-dev:plan-modernisation` | skill | Returns `plan.v1` whose first wave is the behaviour baseline |
+| `modernisation-engineer` | agent, `emberdoor-dev` | **When:** existing code must change platform, framework or structure while its behaviour is preserved. **Class:** `opus` / `high`. **Tools:** inherit. **Only fit for:** choosing one disposition for an application from evidence in its code, then sequencing the work behind a behaviour baseline. `decompose-service` answers only the split-or-not question. **Use event:** a `review.v1` under the agent name with a `disposition` per application |
+| `/emberdoor-dev:assess-legacy` | skill | Returns `review.v1` plus an update to the `disposition` column of `landscape.json` |
+| `/emberdoor-dev:plan-modernisation` | skill | Returns `plan.v1` whose first wave is the behaviour baseline |
 | `disposition-check.mjs`, `baseline-check.mjs` | checks | `check-result.v1` |
 
 **Consumes:** `landscape.json` (D1), `review.v1` (from `appsec-reviewer`, `test-strategist`).
 **Emits:** `review.v1`, `plan.v1`, `adr.v1`. **Hands to:** D3 when the disposition is `rehost` or
-`replatform`; `foundry-quality:test-strategist` for the baseline; `foundry-economics:cost-engineer`
+`replatform`; `emberdoor-quality:test-strategist` for the baseline; `emberdoor-economics:cost-engineer`
 for the estimate. **Receives from:** D1, D7 (a platform customisation to be replaced by code).
 **Configuration:** `modernisation.baseline.testCommand`.
 
@@ -824,7 +824,7 @@ for the estimate. **Receives from:** D1, D7 (a platform customisation to be repl
 
 - **Kind:** functional · **Priority:** must · **Owner:** Federico Calò · **Traces to:** TEC-011; DXC-17 (five paths), ACN-02, TW-02, IBM-03
 - **Story:** As someone who inherited an application, I want a stated path for it with the evidence behind the choice, so that I do not start a rewrite where a rehost would have settled it.
-- **Given** an application directory, **when** `/foundry-dev:assess-legacy` runs, **then** a `review.v1` validates, names exactly one disposition, and each supporting finding cites a file path or a command with its output.
+- **Given** an application directory, **when** `/emberdoor-dev:assess-legacy` runs, **then** a `review.v1` validates, names exactly one disposition, and each supporting finding cites a file path or a command with its output.
 - **Given** an assessment whose disposition is `rearchitect` or `replace` and which records fewer than two alternatives considered, **when** `disposition-check.mjs` runs, **then** it exits 1.
 - **Given** an application with no build file and no dependency manifest the script recognises, **when** the check runs, **then** it exits 2 with reason `stack-not-detected`, and the assessment states what could not be read.
 
@@ -832,24 +832,24 @@ for the estimate. **Receives from:** D1, D7 (a platform customisation to be repl
 
 - **Kind:** functional · **Priority:** must · **Owner:** Federico Calò · **Traces to:** TEC-011; DXC-17 step 3 (pilot before delivery)
 - **Story:** As a maintainer changing code I did not write, I want the current behaviour recorded as tests that pass on the old code, so that "it still works" is a test result.
-- **Given** a `plan.v1` produced by `/foundry-dev:plan-modernisation`, **when** it is validated, **then** wave 0 contains only baseline tasks and its gate names the test command.
+- **Given** a `plan.v1` produced by `/emberdoor-dev:plan-modernisation`, **when** it is validated, **then** wave 0 contains only baseline tasks and its gate names the test command.
 - **Given** a plan whose wave 1 has a task marked started while the wave 0 gate has no recorded passing run on the pre-change commit, **when** `baseline-check.mjs` runs, **then** it exits 1 naming the task.
 - **Given** a baseline whose recorded run is on a commit that is not an ancestor of the current branch, **when** the check runs, **then** it exits 1 with reason `baseline-not-on-this-history`; **given** no plan file, it exits 2.
 
 ### 6.3 Department D3 — Cloud and platform engineering
 
-**Reproduces:** TEC-020 … TEC-028, TEC-017, TEC-140 … TEC-142. **Host:** `foundry-ops` (exists; 6
-agents, 5 skills) for cloud and pipelines, with `foundry-economics:finops-analyst` as the FinOps
+**Reproduces:** TEC-020 … TEC-028, TEC-017, TEC-140 … TEC-142. **Host:** `emberdoor-ops` (exists; 6
+agents, 5 skills) for cloud and pipelines, with `emberdoor-economics:finops-analyst` as the FinOps
 function. STD-02 names engineering and finance as core personas of one practice, which is why the
 department spans two plugins and does not move the analyst.
 
 | Asset | Type | Detail |
 |---|---|---|
-| `cloud-migration-engineer` | agent, `foundry-ops` | **When:** a running system moves between hosts, providers or accounts. **Class:** `sonnet` / `medium`. **Tools:** inherit. **Only fit for:** wave plans with a cut-over and a rollback per wave; `cloud-architect` chooses the target and cannot write files, `iac-engineer` builds the target. **Use event:** a `plan.v1` under the agent name in which each wave has a `rollback` task |
-| `developer-platform-engineer` | agent, `foundry-ops` | **When:** a second repository needs the same pipeline, container and environment conventions as the first. **Class:** `sonnet` / `medium`. **Only fit for:** extracting a paved path (STD-15: a platform curates capabilities for internal users) and proving a second project can adopt it unchanged. **Use event:** a run of `paved-path-check.mjs` in a repository other than the one that defines the path |
-| `/foundry-ops:plan-cloud-migration` | skill | Returns `plan.v1` (waves, cut-over, rollback, data-move order) |
-| `/foundry-ops:rehearse-cutover` | skill | Returns `review.v1` with the timed steps of a rehearsal |
-| `/foundry-ops:paved-path` | skill | Returns a template directory plus `paved-path.json` |
+| `cloud-migration-engineer` | agent, `emberdoor-ops` | **When:** a running system moves between hosts, providers or accounts. **Class:** `sonnet` / `medium`. **Tools:** inherit. **Only fit for:** wave plans with a cut-over and a rollback per wave; `cloud-architect` chooses the target and cannot write files, `iac-engineer` builds the target. **Use event:** a `plan.v1` under the agent name in which each wave has a `rollback` task |
+| `developer-platform-engineer` | agent, `emberdoor-ops` | **When:** a second repository needs the same pipeline, container and environment conventions as the first. **Class:** `sonnet` / `medium`. **Only fit for:** extracting a paved path (STD-15: a platform curates capabilities for internal users) and proving a second project can adopt it unchanged. **Use event:** a run of `paved-path-check.mjs` in a repository other than the one that defines the path |
+| `/emberdoor-ops:plan-cloud-migration` | skill | Returns `plan.v1` (waves, cut-over, rollback, data-move order) |
+| `/emberdoor-ops:rehearse-cutover` | skill | Returns `review.v1` with the timed steps of a rehearsal |
+| `/emberdoor-ops:paved-path` | skill | Returns a template directory plus `paved-path.json` |
 | `cutover-check.mjs`, `paved-path-check.mjs` | checks | `check-result.v1` |
 
 **Consumes:** `adr.v1` (target choice), `landscape.json`, `estimate.v1`. **Emits:** `plan.v1`,
@@ -861,7 +861,7 @@ target), `finops-analyst` (the cost baseline after the move). **Receives from:**
 
 - **Kind:** functional · **Priority:** must · **Owner:** Federico Calò · **Traces to:** TEC-021; DXC-18, DXC-03, ATO-02, REP-04
 - **Story:** As a maintainer moving a live system, I want each wave to say how it is undone, so that a failed cut-over ends at the previous state.
-- **Given** a system registered in `landscape.json` with disposition `rehost` or `replatform`, **when** `/foundry-ops:plan-cloud-migration` runs, **then** a `plan.v1` validates and each wave contains tasks tagged `cutover`, `verify` and `rollback`.
+- **Given** a system registered in `landscape.json` with disposition `rehost` or `replatform`, **when** `/emberdoor-ops:plan-cloud-migration` runs, **then** a `plan.v1` validates and each wave contains tasks tagged `cutover`, `verify` and `rollback`.
 - **Given** a wave that moves a data store and has no task tagged `data-reconcile`, **when** `cutover-check.mjs` runs, **then** it exits 1 naming the wave.
 - **Given** a wave with no rollback because the source is being deleted, **when** the check runs, **then** it exits 1 unless the wave carries `irreversible: true` with a `reason` and a dated backup reference; **given** no plan, it exits 2.
 
@@ -883,30 +883,30 @@ target), `finops-analyst` (the cost baseline after the move). **Receives from:**
 #### REQ-CONS-TECH-023 — Delivery-metric vocabulary verified against the publisher's current model
 
 - **Kind:** constraint · **Priority:** could · **Owner:** Federico Calò · **Traces to:** TEC-141; STD-11
-- **Authority:** DORA's own metrics guide, read 2026-12-08, groups its software delivery metrics as throughput and instability, describes a five-metric model that replaced the "four keys", and says MTTR was replaced by failed deployment recovery time. `plugins/foundry-pmo/agents/flow-analyst.md` describes "DORA's four keys".
-- **Given** the agent file and the publisher's page, **when** `foundry-research:evidence-verifier` checks the claim "DORA defines four key metrics", **then** its verdict and the page's retrieval date are recorded as a `fact.v1`, and the agent text is changed only if the verdict is `refuted`.
+- **Authority:** DORA's own metrics guide, read 2026-12-08, groups its software delivery metrics as throughput and instability, describes a five-metric model that replaced the "four keys", and says MTTR was replaced by failed deployment recovery time. `plugins/emberdoor-pmo/agents/flow-analyst.md` describes "DORA's four keys".
+- **Given** the agent file and the publisher's page, **when** `emberdoor-research:evidence-verifier` checks the claim "DORA defines four key metrics", **then** its verdict and the page's retrieval date are recorded as a `fact.v1`, and the agent text is changed only if the verdict is `refuted`.
 - **Given** the publisher's page cannot be retrieved, **when** the verification runs, **then** the claim is recorded as `could-not-verify` and the agent text is left unchanged.
 
 ### 6.4 Department D4 — Data and AI
 
-**Reproduces:** TEC-030 … TEC-042. **Host:** `foundry-data` (4 agents, 4 skills) and `foundry-ai`
+**Reproduces:** TEC-030 … TEC-042. **Host:** `emberdoor-data` (4 agents, 4 skills) and `emberdoor-ai`
 (4 agents, 4 skills), both existing. Eight of the thirteen offerings are `EXISTS`. The gap is data
 engineering, which `ROADMAP.md` §9 holds back because "no owner passes the plugin test yet (Q92)".
 This document answers Q92 with a proposal: the owner is the data scientist who already opens
-`foundry-data`, because in a personal project the person who trains on a table is the person who
+`emberdoor-data`, because in a personal project the person who trains on a table is the person who
 builds the job that fills it. The maintainer decides (Q2).
 
 | Asset | Type | Detail |
 |---|---|---|
-| `data-engineer` | agent, `foundry-data` | **When:** data must move on a schedule from a source to a store that something else reads. **Class:** `sonnet` / `medium`. **Tools:** inherit. **Only fit for:** an idempotent, re-runnable load with a declared freshness and a reconciliation count; `data-analyst` profiles a dataset and `mlops-engineer` serves a model, neither builds the load. **Use event:** a change to `data/products.json` or to a pipeline file in a session where the agent ran |
-| `/foundry-data:register-data-product` | skill | Returns an entry in `data/products.json`: owner, source, schema path, freshness, consumers |
-| `/foundry-data:build-data-pipeline` | skill | Returns the pipeline code, its tests and a `review.v1` of the idempotency proof |
-| `/foundry-data:check-data-quality` | skill | Returns `check-result.v1` from the rules file |
+| `data-engineer` | agent, `emberdoor-data` | **When:** data must move on a schedule from a source to a store that something else reads. **Class:** `sonnet` / `medium`. **Tools:** inherit. **Only fit for:** an idempotent, re-runnable load with a declared freshness and a reconciliation count; `data-analyst` profiles a dataset and `mlops-engineer` serves a model, neither builds the load. **Use event:** a change to `data/products.json` or to a pipeline file in a session where the agent ran |
+| `/emberdoor-data:register-data-product` | skill | Returns an entry in `data/products.json`: owner, source, schema path, freshness, consumers |
+| `/emberdoor-data:build-data-pipeline` | skill | Returns the pipeline code, its tests and a `review.v1` of the idempotency proof |
+| `/emberdoor-data:check-data-quality` | skill | Returns `check-result.v1` from the rules file |
 | `data-product-check.mjs`, `data-quality-check.mjs` | checks | `check-result.v1`; CSV and JSON read with the M10 standard-library parsers |
 
 **Consumes:** `requirement.v1` (freshness target), schema files. **Emits:** `review.v1`,
-`check-result.v1`, `finding.v1`. **Hands to:** `foundry-legal:privacy-engineer` when a product
-holds personal data; `foundry-data:ml-engineer` (training input); D5 (a pipeline is a service and
+`check-result.v1`, `finding.v1`. **Hands to:** `emberdoor-legal:privacy-engineer` when a product
+holds personal data; `emberdoor-data:ml-engineer` (training input); D5 (a pipeline is a service and
 gets a service definition). **Receives from:** D1 (landscape), D7 (platform exports as sources).
 **Configuration:** `data.products.path`, `data.quality.rulesPath`.
 
@@ -936,17 +936,17 @@ gets a service definition). **Receives from:** D1 (landscape), D7 (platform expo
 ### 6.5 Department D5 — Service management (managed services)
 
 **Reproduces:** TEC-023, TEC-080 … TEC-084, TEC-128, TEC-003. **Host: a new plugin,
-`foundry-service`**, incubating, `defaultEnabled: false`.
+`emberdoor-service`**, incubating, `defaultEnabled: false`.
 
 **Why a new plugin.** The owner is the person accountable for a running service: what it promises,
 who answers when it breaks, what changed, what keeps recurring. Apply the owner test of
-`ROADMAP.md` §3.1 to each neighbour. `foundry-quality` is opened by the QA or SRE role to set an
+`ROADMAP.md` §3.1 to each neighbour. `emberdoor-quality` is opened by the QA or SRE role to set an
 objective and write a postmortem; it does not hold a service catalogue or approve a change.
-`foundry-infra` (M40) keeps hosts alive. `foundry-support` (M27) answers *customers* and owns the
-customer SLA clock. `foundry-ops` delivers an artefact and stops at the deploy. None of them is
+`emberdoor-infra` (M40) keeps hosts alive. `emberdoor-support` (M27) answers *customers* and owns the
+customer SLA clock. `emberdoor-ops` delivers an artefact and stops at the deploy. None of them is
 opened to answer "is this service ready to be run, and how did it run last month", which is the
 whole of what the firms sell as application and infrastructure managed services (ACN-05, DXC-10,
-NTT-13, CAP-08, ATO-13). The alternative — adding these assets to `foundry-quality` — is recorded
+NTT-13, CAP-08, ATO-13). The alternative — adding these assets to `emberdoor-quality` — is recorded
 as Q1; the department works either way, because the gate lives in the kernel.
 
 | Asset | Type | Detail |
@@ -954,27 +954,27 @@ as Q1; the department works either way, because the gate lives in the kernel.
 | `service-manager` | agent | **When:** a system is about to be, or already is, used by someone who is not its author. **Class:** `sonnet` / `medium`. **Tools:** inherit. **Only fit for:** the service definition, the readiness review and the periodic service review; `sre-planner` sets the objectives the definition refers to. **Use event:** a change to `service/services.json` or a `review.v1` of kind `service-review` under the agent name |
 | `change-controller` | agent | **When:** a change is about to reach an environment named as production. **Class:** `sonnet` / `medium`. **Only fit for:** writing the change record (what, why, risk, back-out, window) and checking it against the open problem and incident records. **Use event:** a change record that the gate of REQ-CONS-TECH-043 read |
 | `problem-analyst` | agent | **When:** two or more incidents share a cause, or one incident has no known cause. **Class:** `opus` / `high` (root-cause synthesis across records). **Only fit for:** the problem record that links incidents, a known-error note and a permanent fix task; `postmortem` covers one incident. **Use event:** a problem record linking at least two incident ids |
-| `/foundry-service:define-service` | skill | Returns an entry in `service/services.json` |
-| `/foundry-service:transition-to-run` | skill | Returns `review.v1` (readiness) with one finding per unmet item |
-| `/foundry-service:service-review` | skill | Returns `review.v1` for a period: objectives met or missed, incidents, changes, problems, cost |
-| `/foundry-service:record-change` | skill | Returns a change record (see Q4 on its contract) |
-| `/foundry-service:manage-problem` | skill | Returns a problem record and a `risk.v1` |
-| `/foundry-service:verify-live` | skill | Returns `check-result.v1` from a scripted probe of the user's own target |
+| `/emberdoor-service:define-service` | skill | Returns an entry in `service/services.json` |
+| `/emberdoor-service:transition-to-run` | skill | Returns `review.v1` (readiness) with one finding per unmet item |
+| `/emberdoor-service:service-review` | skill | Returns `review.v1` for a period: objectives met or missed, incidents, changes, problems, cost |
+| `/emberdoor-service:record-change` | skill | Returns a change record (see Q4 on its contract) |
+| `/emberdoor-service:manage-problem` | skill | Returns a problem record and a `risk.v1` |
+| `/emberdoor-service:verify-live` | skill | Returns `check-result.v1` from a scripted probe of the user's own target |
 | `service-catalogue-check.mjs`, `transition-check.mjs`, `service-level-report.mjs`, `problem-check.mjs`, `live-verify.mjs` | checks | `check-result.v1` |
-| `guard-change.mjs` | **gate, in `foundry-core`** | `PreToolUse` on `Bash` and `PowerShell`: a command in a deploy category aimed at a target listed in `service.targets.production` is denied unless an approved, in-window change record names that target. Off unless `service.changeGate.enabled` is true |
+| `guard-change.mjs` | **gate, in `emberdoor-core`** | `PreToolUse` on `Bash` and `PowerShell`: a command in a deploy category aimed at a target listed in `service.targets.production` is denied unless an approved, in-window change record names that target. Off unless `service.changeGate.enabled` is true |
 
 **Contracts.** Consumes `tracker-item.v1` (incidents and requests, through
-`foundry-pmo:tracker-operator`), `review.v1` (postmortems), `plan.v1` (migration last wave).
+`emberdoor-pmo:tracker-operator`), `review.v1` (postmortems), `plan.v1` (migration last wave).
 Emits `review.v1`, `risk.v1`, `check-result.v1`, `handoff.v2`. A change record needs fields no
 existing contract has (target, window, back-out, approver, linked incident); the proposal is a new
 `change-record.v1` added by the roadmap's contract rule (§4.11: usage evidence before 1.0), or,
 if the maintainer prefers no new contract, a data file checked by script (Q4).
 
-**Hands to:** `foundry-quality:sre-planner` (an objective missed two periods running),
-`foundry-dev` (the permanent fix of a problem), D6 security (an incident with a security cause),
-`foundry-economics:finops-analyst` (run cost in the service review), `foundry-pmo:delivery-reporter`
-(the review as input to status). **Receives from:** D3 (after a migration), `foundry-ops`
-(after a first deploy), `foundry-support` (customer tickets that are incidents).
+**Hands to:** `emberdoor-quality:sre-planner` (an objective missed two periods running),
+`emberdoor-dev` (the permanent fix of a problem), D6 security (an incident with a security cause),
+`emberdoor-economics:finops-analyst` (run cost in the service review), `emberdoor-pmo:delivery-reporter`
+(the review as input to status). **Receives from:** D3 (after a migration), `emberdoor-ops`
+(after a first deploy), `emberdoor-support` (customer tickets that are incidents).
 
 **Configuration:** `service.catalogue.path`, `service.targets.production` (list),
 `service.changeGate.enabled`, `service.changeGate.categories`, `service.review.periodDays`,
@@ -993,7 +993,7 @@ if the maintainer prefers no new contract, a data file checked by script (Q4).
 
 - **Kind:** functional · **Priority:** must · **Owner:** Federico Calò · **Traces to:** TEC-080, TEC-023; DXC-03 step 4, ATO-15 (Transform → Run), CAP-08
 - **Story:** As a maintainer about to tell someone "you can rely on this", I want a review that lists what a run service needs and which items are missing, so that the first outage is not the readiness test.
-- **Given** a service entry, **when** `/foundry-service:transition-to-run` runs, **then** a `review.v1` validates with one item per readiness line: objectives defined, alert route proven to deliver, backup restore tested (M43 evidence), rollback rehearsed, runbook present, owner reachable in the stated hours, known errors listed.
+- **Given** a service entry, **when** `/emberdoor-service:transition-to-run` runs, **then** a `review.v1` validates with one item per readiness line: objectives defined, alert route proven to deliver, backup restore tested (M43 evidence), rollback rehearsed, runbook present, owner reachable in the stated hours, known errors listed.
 - **Given** a readiness line with no evidence file or command output, **when** `transition-check.mjs` runs, **then** it exits 1 and the line is reported as `gap`, never as passed.
 - **Given** a service whose lifecycle is set to `run` while its newest readiness review has an open `gap`, **when** the check runs, **then** it exits 1 unless the gap carries an acceptance with a named owner and an expiry date not yet passed; **given** no review, it exits 2.
 
@@ -1023,15 +1023,15 @@ if the maintainer prefers no new contract, a data file checked by script (Q4).
 #### REQ-CONS-TECH-045 — Problem record linking recurring incidents to one permanent fix
 
 - **Kind:** functional · **Priority:** should · **Owner:** Federico Calò · **Extends:** roadmap flows F07 (M73: incident → postmortem, corrective actions) and F14 (M75: problem record); this requirement adds the link across incidents and the `fix-did-not-hold` check · **Traces to:** TEC-080, TEC-083; ATO-13 ("anomaly and trend reporting")
-- **Given** two incident records whose postmortems name the same component, **when** `/foundry-service:manage-problem` runs, **then** a problem record is written with both incident ids, a known-error note, a workaround and a task id for the permanent fix.
+- **Given** two incident records whose postmortems name the same component, **when** `/emberdoor-service:manage-problem` runs, **then** a problem record is written with both incident ids, a known-error note, a workaround and a task id for the permanent fix.
 - **Given** a problem record whose fix task is closed while a new incident names the same cause, **when** `problem-check.mjs` runs, **then** it exits 1 with reason `fix-did-not-hold` and both ids.
 - **Given** a problem record older than its `reviewBy` date with an open fix task, **when** the check runs, **then** it exits 1; **given** no incident records, it exits 2.
 
 ### 6.6 Department D6 — Cybersecurity
 
-**Reproduces:** TEC-050 … TEC-071. **Host:** `foundry-dev` for application security (exists:
+**Reproduces:** TEC-050 … TEC-071. **Host:** `emberdoor-dev` for application security (exists:
 `appsec-reviewer`, `security-architect`, `supply-chain-guardian`, `identity-engineer`) and the
-roadmap's planned `foundry-security` (M35) for everything that touches running systems. No further
+roadmap's planned `emberdoor-security` (M35) for everything that touches running systems. No further
 plugin. Of twenty-two offerings, four are `EXISTS`, seven `PLANNED` (M34–M39, M56, M29), four
 `OUT-OF-REACH` and seven `GAP`. The gaps are all on the blue side and at programme level: the
 roadmap plans red-team process, detection linting, vulnerability triage and incident response, and
@@ -1040,19 +1040,19 @@ an attack and its detection.
 
 | Asset | Type | Detail |
 |---|---|---|
-| `security-lead` | agent, `foundry-security` | **When:** a project has security work in more than one place (code review findings, host checks, detections, an engagement) and nobody has ordered it. **Class:** `opus` / `high`. **Tools:** Read, Grep, Glob, Bash, Write, TodoWrite plus the `foundry` blackboard tool (as `appsec-reviewer` declares). **Only fit for:** the one security plan that ranks open `risk.v1` and `finding.v1` items across departments and states what is accepted, by whom, until when. This is the "CISO as a service" of ATO-14 reduced to its record. **Use event:** a `plan.v1` of kind `security-programme` under the agent name |
-| `alert-triager` | agent, `foundry-security` | **When:** a saved alert export has undisposed rows. **Class:** `haiku` / `low` (classification, per `AUTHORING.md` §2). **Only fit for:** giving each alert one disposition from a closed set with the evidence line that justifies it, and escalating the rest. **Use event:** a disposition written to the alert queue file |
-| `threat-hunter` | agent, `foundry-security` | **When:** the owner has a hypothesis ("a credential leaked on date X was used") and saved logs to test it. **Class:** `sonnet` / `medium`. **Only fit for:** a hunt record — hypothesis, data searched, query, result, and the detection proposed if the hunt found something. **Use event:** a hunt record that validates |
-| `detection-engineer` | agent, `foundry-security` | **When:** a finding or a hunt shows behaviour no rule detects. **Class:** `sonnet` / `medium`. **Only fit for:** writing the rule that M38's linter checks and proving it fires on the recorded evidence. M38 names the role as an owner and lists no agent for it. **Use event:** a rule file added in a session where the agent ran, with a passing replay |
-| `/foundry-security:security-programme` | skill | Returns `plan.v1` and the accepted-risk list as `risk.v1` |
-| `/foundry-security:cloud-posture` | skill | Returns `review.v1` from saved infrastructure plans and provider exports |
-| `/foundry-security:triage-alerts` | skill | Returns the updated queue file and one `finding.v1` per escalated alert |
-| `/foundry-security:hunt` | skill | Returns a hunt record and `review.v1` |
-| `/foundry-security:run-tabletop` | skill | Returns `review.v1` of the exercise and `plan.v1` of the actions |
-| `/foundry-security:purple-loop` | skill | Returns `review.v1` joining each offensive finding to a detection result |
-| `/foundry-security:crypto-inventory` | skill | Returns `docs/security/crypto-inventory.json` and `finding.v1` items |
+| `security-lead` | agent, `emberdoor-security` | **When:** a project has security work in more than one place (code review findings, host checks, detections, an engagement) and nobody has ordered it. **Class:** `opus` / `high`. **Tools:** Read, Grep, Glob, Bash, Write, TodoWrite plus the `emberdoor` blackboard tool (as `appsec-reviewer` declares). **Only fit for:** the one security plan that ranks open `risk.v1` and `finding.v1` items across departments and states what is accepted, by whom, until when. This is the "CISO as a service" of ATO-14 reduced to its record. **Use event:** a `plan.v1` of kind `security-programme` under the agent name |
+| `alert-triager` | agent, `emberdoor-security` | **When:** a saved alert export has undisposed rows. **Class:** `haiku` / `low` (classification, per `AUTHORING.md` §2). **Only fit for:** giving each alert one disposition from a closed set with the evidence line that justifies it, and escalating the rest. **Use event:** a disposition written to the alert queue file |
+| `threat-hunter` | agent, `emberdoor-security` | **When:** the owner has a hypothesis ("a credential leaked on date X was used") and saved logs to test it. **Class:** `sonnet` / `medium`. **Only fit for:** a hunt record — hypothesis, data searched, query, result, and the detection proposed if the hunt found something. **Use event:** a hunt record that validates |
+| `detection-engineer` | agent, `emberdoor-security` | **When:** a finding or a hunt shows behaviour no rule detects. **Class:** `sonnet` / `medium`. **Only fit for:** writing the rule that M38's linter checks and proving it fires on the recorded evidence. M38 names the role as an owner and lists no agent for it. **Use event:** a rule file added in a session where the agent ran, with a passing replay |
+| `/emberdoor-security:security-programme` | skill | Returns `plan.v1` and the accepted-risk list as `risk.v1` |
+| `/emberdoor-security:cloud-posture` | skill | Returns `review.v1` from saved infrastructure plans and provider exports |
+| `/emberdoor-security:triage-alerts` | skill | Returns the updated queue file and one `finding.v1` per escalated alert |
+| `/emberdoor-security:hunt` | skill | Returns a hunt record and `review.v1` |
+| `/emberdoor-security:run-tabletop` | skill | Returns `review.v1` of the exercise and `plan.v1` of the actions |
+| `/emberdoor-security:purple-loop` | skill | Returns `review.v1` joining each offensive finding to a detection result |
+| `/emberdoor-security:crypto-inventory` | skill | Returns `docs/security/crypto-inventory.json` and `finding.v1` items |
 | `programme-check.mjs`, `cloud-posture-check.mjs`, `alert-queue-check.mjs`, `hunt-record-check.mjs`, `tabletop-check.mjs`, `purple-join-check.mjs`, `crypto-inventory.mjs` | checks | `check-result.v1` |
-| `guard-engagement.mjs` | gate, in `foundry-core`, **PLANNED (M34)** | Reused unchanged. No new offensive gate is proposed |
+| `guard-engagement.mjs` | gate, in `emberdoor-core`, **PLANNED (M34)** | Reused unchanged. No new offensive gate is proposed |
 
 **The authorisation boundary, restated for this department.** (a) No command in an offensive
 category runs outside a signed, in-window, in-scope `engagement.v1`; that is M34 and is not
@@ -1063,9 +1063,9 @@ recorded evidence against rules; it launches nothing.
 
 **Consumes:** `finding.v1` (from `appsec-reviewer`, red-team reporting), `risk.v1` (from
 `security-architect`), `engagement.v1`, saved log and alert exports. **Emits:** `plan.v1`,
-`review.v1`, `finding.v1`, `risk.v1`. **Hands to:** `foundry-dev` (a fix), D5 service management
-(an incident; a change needed), `foundry-legal:compliance-engine` (evidence for a control),
-`foundry-quality:observability-engineer` (a log source that is missing). **Receives from:** D3
+`review.v1`, `finding.v1`, `risk.v1`. **Hands to:** `emberdoor-dev` (a fix), D5 service management
+(an incident; a change needed), `emberdoor-legal:compliance-engine` (evidence for a control),
+`emberdoor-quality:observability-engineer` (a log source that is missing). **Receives from:** D3
 (new target to check), D5 (incident with a security cause), D7 (platform access findings).
 **Configuration:** `security.assets.owned` (list of hosts, accounts, repositories the user
 declares as theirs), `security.alertQueue.path`, `security.alertQueue.maxOpenAgeHours`,
@@ -1075,7 +1075,7 @@ declares as theirs), `security.alertQueue.path`, `security.alertQueue.maxOpenAge
 
 - **Kind:** functional · **Priority:** must · **Owner:** Federico Calò · **Traces to:** TEC-052, TEC-050; ATO-14 ("CISO as a service", "security strategy, planning and investment optimization"), DXC-11 (Advise: baseline, roadmap)
 - **Story:** As the only person responsible for a project's security, I want one ordered list of what is open, what I accept and until when, so that a finding from a code review and a finding from a host check compete in the same queue.
-- **Given** `finding.v1` and `risk.v1` artifacts on the blackboard from at least two agents, **when** `/foundry-security:security-programme` runs, **then** a `plan.v1` validates in which each open item appears once with a rank, an owner and one of `fix`, `mitigate`, `accept`.
+- **Given** `finding.v1` and `risk.v1` artifacts on the blackboard from at least two agents, **when** `/emberdoor-security:security-programme` runs, **then** a `plan.v1` validates in which each open item appears once with a rank, an owner and one of `fix`, `mitigate`, `accept`.
 - **Given** an item marked `accept` with no `acceptedBy` or with an `expires` date in the past, **when** `programme-check.mjs` runs, **then** it exits 1 naming the item.
 - **Given** an open `finding.v1` of severity `critical` or `high` on the blackboard that the plan does not list, **when** the check runs, **then** it exits 1 with reason `unplanned-finding`; **given** no artifacts, it exits 2.
 
@@ -1090,7 +1090,7 @@ declares as theirs), `security.alertQueue.path`, `security.alertQueue.maxOpenAge
 
 - **Kind:** functional · **Priority:** must · **Owner:** Federico Calò · **Traces to:** TEC-058; DXC-08 ("Autonomous Alert Triage & Enrichment", "Unified Incident Lifecycle Management"), CAP-07, STD-20 (service area: information security event management)
 - **Story:** As someone who receives security alerts from a host, a pipeline or a provider, I want each one closed with a reason or escalated, so that an alert I ignored is distinguishable from one I judged.
-- **Given** a queue file of alerts each with `id`, `source`, `receivedAt`, **when** `/foundry-security:triage-alerts` runs, **then** each alert carries exactly one of `true-positive`, `benign-true-positive`, `false-positive`, `duplicate`, `escalated`, with an `evidence` line.
+- **Given** a queue file of alerts each with `id`, `source`, `receivedAt`, **when** `/emberdoor-security:triage-alerts` runs, **then** each alert carries exactly one of `true-positive`, `benign-true-positive`, `false-positive`, `duplicate`, `escalated`, with an `evidence` line.
 - **Given** an alert older than `security.alertQueue.maxOpenAgeHours` with no disposition, **when** `alert-queue-check.mjs` runs, **then** it exits 1 listing the alert and its age.
 - **Given** an alert disposed `false-positive` three times from the same rule with no rule change recorded, **when** the check runs, **then** it exits 1 with reason `rule-needs-tuning`; **given** no queue file, it exits 2; **given** the age key is absent, it exits 2 with `ask: how long may an alert stay open?`.
 
@@ -1104,21 +1104,21 @@ declares as theirs), `security.alertQueue.path`, `security.alertQueue.maxOpenAge
 #### REQ-CONS-TECH-054 — Hunt record over saved logs
 
 - **Kind:** functional · **Priority:** could · **Owner:** Federico Calò · **Traces to:** TEC-059; ATO-09, CAP-07, WIP-08, CTS-10
-- **Given** a hypothesis and a directory of saved logs, **when** `/foundry-security:hunt` runs, **then** a hunt record is written with `hypothesis`, `dataSearched` (files and their time range), `query`, `result` (`found`, `not-found`, `could-not-search`) and, when found, a proposed detection.
+- **Given** a hypothesis and a directory of saved logs, **when** `/emberdoor-security:hunt` runs, **then** a hunt record is written with `hypothesis`, `dataSearched` (files and their time range), `query`, `result` (`found`, `not-found`, `could-not-search`) and, when found, a proposed detection.
 - **Given** a record with result `not-found` whose `dataSearched` time range does not cover the hypothesis's period, **when** `hunt-record-check.mjs` runs, **then** it exits 1 with reason `range-does-not-cover`.
 - **Given** a record with result `found` and no linked escalation or detection task, **when** the check runs, **then** it exits 1; **given** no log directory, the skill writes `could-not-search` and the check exits 2.
 
 #### REQ-CONS-TECH-055 — Tabletop exercise with a scenario, decisions taken and actions
 
 - **Kind:** functional · **Priority:** should · **Owner:** Federico Calò · **Traces to:** TEC-061; DXC-04 ("Achieve cyber readiness through conducting tabletop exercises"), ATO-09 ("Incident preparedness")
-- **Given** a scenario file and the project's incident runbook, **when** `/foundry-security:run-tabletop` runs with the owner answering each inject, **then** a `review.v1` records each inject, the decision taken, the runbook step used or missing, and a `plan.v1` lists one action per missing step.
+- **Given** a scenario file and the project's incident runbook, **when** `/emberdoor-security:run-tabletop` runs with the owner answering each inject, **then** a `review.v1` records each inject, the decision taken, the runbook step used or missing, and a `plan.v1` lists one action per missing step.
 - **Given** a newest exercise record older than `security.exercise.maxAgeDays`, **when** `tabletop-check.mjs` runs, **then** it exits 1 with the age.
 - **Given** an exercise whose actions are open past their due date, **when** the check runs, **then** it exits 1 listing them; **given** no incident runbook, the skill stops and the check exits 2 with reason `no-runbook`.
 
 #### REQ-CONS-TECH-056 — Purple loop: each offensive finding joined to a detection result
 
 - **Kind:** functional · **Priority:** should · **Owner:** Federico Calò · **Extends:** roadmap flows F19 (detection rule) and F20 (authorised offensive test), which are planned separately and not joined · **Traces to:** TEC-064; ATO-08 ("Red and purple teaming"), CAP-07 ("Red/Purple Teaming"); depends on M35, M38
-- **Given** a closed engagement with `finding.v1` items that cite a command, a time and a target (M35 exit criterion), **when** `/foundry-security:purple-loop` runs, **then** each finding carries one of `detected` (rule id and alert id), `logged-not-detected` (log line), `not-logged`.
+- **Given** a closed engagement with `finding.v1` items that cite a command, a time and a target (M35 exit criterion), **when** `/emberdoor-security:purple-loop` runs, **then** each finding carries one of `detected` (rule id and alert id), `logged-not-detected` (log line), `not-logged`.
 - **Given** a finding marked `detected` whose cited alert time is outside the finding's command time by more than the tolerance the owner configured, **when** `purple-join-check.mjs` runs, **then** it exits 1 with reason `alert-does-not-match`.
 - **Given** a finding marked `logged-not-detected` or `not-logged` with no linked detection task or accepted risk, **when** the check runs, **then** it exits 1; **given** an engagement record with no `engagementId` on its findings, it exits 1 (as roadmap flow F20); **given** no engagement, it exits 2.
 
@@ -1132,14 +1132,14 @@ declares as theirs), `security.alertQueue.path`, `security.alertQueue.maxOpenAge
 ### 6.7 Department D7 — Enterprise platforms
 
 **Reproduces:** TEC-100 … TEC-110, TEC-123, TEC-071, TEC-016. **Host: a new plugin,
-`foundry-platforms`**, incubating, `defaultEnabled: false`.
+`emberdoor-platforms`**, incubating, `defaultEnabled: false`.
 
 **Why a new plugin.** Eight of eleven offerings are `GAP`, and the roadmap is silent: SAP,
 Salesforce and ServiceNow are named in no milestone. The owner is the person who administers or
 customises a packaged platform — a different job from writing an application: the product owns
 the data model and the release calendar, work is configuration before code, and each customisation
-is a liability at the vendor's next upgrade. `foundry-dev` fails the owner test for the same reason
-the roadmap gave for `foundry-mobile`: the release semantics differ. Every firm read sells this as a
+is a liability at the vendor's next upgrade. `emberdoor-dev` fails the owner test for the same reason
+the roadmap gave for `emberdoor-mobile`: the release semantics differ. Every firm read sells this as a
 separate practice (DXC-06, ATO-07, TEM-07, CTS-06, DEL-03, NTT-07, IBM-07, WIP-02).
 
 **Personal-project scale.** A solo developer meets these platforms as a freelancer customising a
@@ -1157,19 +1157,19 @@ a platform, the checks below run on the user's own register only.
 |---|---|---|
 | `platform-fit-analyst` | agent | **When:** a requirement is about to be met by customising a packaged platform. **Class:** `opus` / `high`. **Tools:** inherit. **Only fit for:** the decision per requirement among *use the standard feature*, *configure*, *extend with code*, *change the process instead*, with the upgrade cost of each stated. **Use event:** an `adr.v1` under the agent name with `options[]` covering at least two of the four |
 | `platform-configuration-engineer` | agent | **When:** platform metadata, configuration or extension code is being changed. **Class:** `sonnet` / `medium`. **Only fit for:** making the change through the vendor's own export and deploy tooling, recording it in the customisation register, and writing its regression test. **Use event:** a register entry added in a session where the agent ran |
-| `/foundry-platforms:fit-to-standard` | skill | Returns one `adr.v1` per requirement that departs from the standard product |
-| `/foundry-platforms:review-customisation` | skill | Returns `review.v1` over the register and the exported configuration |
-| `/foundry-platforms:plan-platform-release` | skill | Returns `plan.v1` for the vendor's next release: what to retest, what may break |
-| `/foundry-platforms:test-platform-change` | skill | Returns the regression pack entry and its run result |
+| `/emberdoor-platforms:fit-to-standard` | skill | Returns one `adr.v1` per requirement that departs from the standard product |
+| `/emberdoor-platforms:review-customisation` | skill | Returns `review.v1` over the register and the exported configuration |
+| `/emberdoor-platforms:plan-platform-release` | skill | Returns `plan.v1` for the vendor's next release: what to retest, what may break |
+| `/emberdoor-platforms:test-platform-change` | skill | Returns the regression pack entry and its run result |
 | `platform-profile-check.mjs`, `customisation-check.mjs`, `platform-access-check.mjs`, `platform-regression-check.mjs` | checks | `check-result.v1` |
 
 **Consumes:** `requirement.v1`, the user's exported configuration (JSON or CSV only, §6.0 rule 2),
 `pack.v2` platform packs once they exist (whether `pack.v2` needs a new `kind` value is Q5).
 **Emits:** `adr.v1`, `review.v1`, `plan.v1`, `finding.v1`. **Hands to:** D2 (a customisation better
-written as an application), `foundry-legal:licence-analyst` (a marketplace or licence term —
+written as an application), `emberdoor-legal:licence-analyst` (a marketplace or licence term —
 recorded, never interpreted), D6 (access findings), D5 (the platform as a service with a
-definition), `foundry-economics:cost-engineer` (licence and effort estimate). **Receives from:**
-`foundry-pmo:requirements-analyst`, D1. **Configuration:** `platforms.profile.path`,
+definition), `emberdoor-economics:cost-engineer` (licence and effort estimate). **Receives from:**
+`emberdoor-pmo:requirements-analyst`, D1. **Configuration:** `platforms.profile.path`,
 `platforms.register.path`, `platforms.exports.path`.
 
 #### REQ-CONS-TECH-060 — Platform profile declaring which platforms a project touches and how
@@ -1198,8 +1198,8 @@ definition), `foundry-economics:cost-engineer` (licence and effort estimate). **
 #### REQ-CONS-TECH-063 — Release plan for the vendor's next platform version
 
 - **Kind:** functional · **Priority:** could · **Owner:** Federico Calò · **Traces to:** TEC-109; ATO-15 ("Run: Managed Support Services"), IBM-07, WIP-10
-- **Given** a vendor release date entered by the user with its `source` and `checkedOn`, and a customisation register, **when** `/foundry-platforms:plan-platform-release` runs, **then** a `plan.v1` lists one retest task per register entry whose `upgradeImpact` is not `none`, due before that date.
-- **Given** a release date with no `source`, **when** `platform-profile-check.mjs --releases` runs, **then** it exits 1; Foundry states no vendor date of its own.
+- **Given** a vendor release date entered by the user with its `source` and `checkedOn`, and a customisation register, **when** `/emberdoor-platforms:plan-platform-release` runs, **then** a `plan.v1` lists one retest task per register entry whose `upgradeImpact` is not `none`, due before that date.
+- **Given** a release date with no `source`, **when** `platform-profile-check.mjs --releases` runs, **then** it exits 1; Emberdoor states no vendor date of its own.
 - **Given** a release date in the past with open retest tasks, **when** the check runs, **then** it exits 1 listing them.
 
 #### REQ-CONS-TECH-064 — Regression pack with one test per customisation
@@ -1211,29 +1211,29 @@ definition), `foundry-economics:cost-engineer` (licence and effort estimate). **
 
 ### 6.8 Department D8 — Quality engineering
 
-**Reproduces:** TEC-120 … TEC-128. **Host:** `foundry-quality` (exists; 6 agents, 5 skills). Six
+**Reproduces:** TEC-120 … TEC-128. **Host:** `emberdoor-quality` (exists; 6 agents, 5 skills). Six
 of nine offerings are `EXISTS`, one is `OUT-OF-REACH` (physical labs). The two gaps are assigned
 where their owner is: packaged-application testing to D7 (REQ-CONS-TECH-064) and live verification
 to D5 (REQ-CONS-TECH-044). **No new agent, skill or gate is proposed for this department.** That
 is a finding, not an omission: on the pages read, the firms' quality-engineering lines (DXC-14,
 CTS-07, NTT-11, REP-03, ATO-11, TEM-05) name nothing a personal project needs that
 `test-strategist`, `e2e-engineer`, `contract-tester`, `performance-engineer` and the
-`accessibility-engineer` in `foundry-dev` do not already cover.
+`accessibility-engineer` in `emberdoor-dev` do not already cover.
 
 ### 6.9 Department D9 — Connected devices and embedded software
 
-**Reproduces:** TEC-150, TEC-152. **Host: a new plugin, `foundry-embedded`**, proposed and
+**Reproduces:** TEC-150, TEC-152. **Host: a new plugin, `emberdoor-embedded`**, proposed and
 **not recommended for this horizon** (priority `wont`, §10). The owner differs from the application
 engineer for the roadmap's own mobile reason: a device in the field cannot be rolled back by a
 redeploy. The firms sell it as a separate line (NTT-10, ATO-04, DXC-07, CTS-09, DEL-05, WIP-05).
-Nothing in Foundry's record shows a user with a device project, and `ROADMAP.md` §9 already holds
+Nothing in Emberdoor's record shows a user with a device project, and `ROADMAP.md` §9 already holds
 sector standards for embedded domains beyond the horizon. The two requirements are written so that
 the boundary is recorded and not re-argued.
 
 | Asset | Type | Detail |
 |---|---|---|
 | `embedded-engineer` | agent | **When:** firmware or a device-update path is being written or reviewed. **Class:** `sonnet` / `medium`. **Only fit for:** update-path review (signature, rollback slot, power-loss behaviour) and device identity. **Use event:** a `review.v1` of kind `firmware-update` |
-| `/foundry-embedded:review-firmware-update` | skill | Returns `review.v1` |
+| `/emberdoor-embedded:review-firmware-update` | skill | Returns `review.v1` |
 | `update-manifest-check.mjs`, `device-secret-check.mjs` | checks | `check-result.v1` |
 
 #### REQ-CONS-TECH-080 — Firmware update manifest declares signature, version and rollback
@@ -1247,13 +1247,13 @@ the boundary is recorded and not re-argued.
 
 - **Kind:** functional · **Priority:** wont (this horizon) · **Owner:** Federico Calò · **Traces to:** TEC-150; CAP-10 ("Our secure IoT/OT services")
 - **Given** a firmware source tree, **when** `device-secret-check.mjs` runs and finds no credential pattern outside files the project lists as test fixtures, **then** it exits 0.
-- **Given** a credential pattern in a non-fixture file, **when** the check runs, **then** it exits 1 with file and line, and hands to `foundry-dev:secret-hygiene` for rotation.
+- **Given** a credential pattern in a non-fixture file, **when** the check runs, **then** it exits 1 with file and line, and hands to `emberdoor-dev:secret-hygiene` for rotation.
 - **Given** a tree with no recognised firmware build file, **when** the check runs, **then** it exits 2.
 
 ### 6.10 Department D10 — Workplace (the developer's own machine)
 
 **Reproduces:** TEC-085, the in-reach part of TEC-160. **Host:** the roadmap's planned
-`foundry-infra` (M40). No agent. The firms' digital-workplace lines (DXC-05, NTT-06, ATO-05) serve
+`emberdoor-infra` (M40). No agent. The firms' digital-workplace lines (DXC-05, NTT-06, ATO-05) serve
 a workforce; the one device that matters to a personal project is the workstation that holds its
 credentials, and nothing in M40–M42 looks at it.
 
@@ -1269,31 +1269,31 @@ credentials, and nothing in M40–M42 looks at it.
 TEC-170 … TEC-172 and TEC-154, TEC-155 get no department. Quantum hardware is out of reach;
 blockchain, spatial computing and digital twins are `wont`; physical AI and robotics belong to the
 industry-verticals slice. When a project needs to *choose* such a technology, the existing
-`foundry-research:tech-scout` is the asset, with its rule that the recommendation names the
+`emberdoor-research:tech-scout` is the asset, with its rule that the recommendation names the
 strongest argument against itself.
 
 ### 6.12 Cross-cutting requirements
 
 #### REQ-CONS-TECH-090 — Each role agent carries a counted use event and a retirement rule
 
-- **Kind:** functional · **Priority:** must · **Owner:** Federico Calò · **Traces to:** brief §6 (audit of 2026-10-29: 47 of 121 role files never used); `plugins/foundry-business/skills/audit-agent-fleet`
+- **Kind:** functional · **Priority:** must · **Owner:** Federico Calò · **Traces to:** brief §6 (audit of 2026-10-29: 47 of 121 role files never used); `plugins/emberdoor-business/skills/audit-agent-fleet`
 - **Story:** As the maintainer of a growing catalogue, I want each agent's uses counted from records that exist anyway, so that an agent nobody dispatches is found by a command and not by an audit two months later.
-- **Given** a data file listing, per agent, its `useEvent` (an artifact name pattern or a register path) and `onlyFitFor`, **when** `node plugins/foundry-business/scripts/role-usage.mjs --since <date>` runs over the blackboard and the git history, **then** it prints one count per agent and exits 0 when each agent listed has a count ≥ 1 in the window or is younger than the grace period the maintainer configured.
+- **Given** a data file listing, per agent, its `useEvent` (an artifact name pattern or a register path) and `onlyFitFor`, **when** `node plugins/emberdoor-business/scripts/role-usage.mjs --since <date>` runs over the blackboard and the git history, **then** it prints one count per agent and exits 0 when each agent listed has a count ≥ 1 in the window or is younger than the grace period the maintainer configured.
 - **Given** an agent with a count of 0 past the grace period, **when** the script runs, **then** it exits 1 and prints the agent with the action `review-for-retirement`.
 - **Given** an agent file under `plugins/*/agents/` with no row in the data file, **when** the script runs, **then** it exits 1 with reason `no-usage-signal`; **given** no blackboard and no history in the window, it exits 2, never 0.
 
 #### REQ-CONS-TECH-091 — A hand-over between departments names its addressee and what is unresolved
 
-- **Kind:** functional · **Priority:** should · **Owner:** Federico Calò · **Traces to:** `plugins/foundry-core/schemas/handoff.v2.schema.json`; M15 (`signal.v1`, `change-impact.v1`)
+- **Kind:** functional · **Priority:** should · **Owner:** Federico Calò · **Traces to:** `plugins/emberdoor-core/schemas/handoff.v2.schema.json`; M15 (`signal.v1`, `change-impact.v1`)
 - **Given** a skill in one department that ends by handing work to another (each "Hands to" line in §6.1–§6.10), **when** it finishes, **then** it writes a `handoff.v2` whose addressee is the receiving agent and whose body lists the artifact paths and the open questions.
-- **Given** a `handoff.v2` in state `awaiting-reply` older than the age the maintainer configured, **when** `foundry doctor` runs, **then** it lists the hand-over with its age.
+- **Given** a `handoff.v2` in state `awaiting-reply` older than the age the maintainer configured, **when** `emberdoor doctor` runs, **then** it lists the hand-over with its age.
 - **Given** a change in one department's register that another department's register references (a system id, a service id, a product id), **when** the referencing check runs, **then** it fails with the dangling reference — the registers are joined by id, and the join is what a check verifies.
 
 #### REQ-CONS-TECH-092 — A new department plugin is added only through the plugin runbook
 
 - **Kind:** constraint · **Priority:** should · **Owner:** Federico Calò · **Traces to:** runbook `author-new-plugin` (last verified 2026-10-29)
 - **Authority:** the runbook's gates and its eight recorded traps.
-- **Given** a proposal to create `foundry-service`, `foundry-platforms` or `foundry-embedded`, **when** the work starts, **then** the manifest and marketplace entry are written first, the kernel dependency pins the kernel's current minor, write perimeters per lot are disjoint, and the six-command gate list of the runbook's step 7 passes.
+- **Given** a proposal to create `emberdoor-service`, `emberdoor-platforms` or `emberdoor-embedded`, **when** the work starts, **then** the manifest and marketplace entry are written first, the kernel dependency pins the kernel's current minor, write perimeters per lot are disjoint, and the six-command gate list of the runbook's step 7 passes.
 - **Given** a plugin directory not listed in `profiles/full.json`, **when** the runbook's gate 7 is checked, **then** the plugin is not done.
 - **Given** a shipped asset citing a file under the blackboard directory, **when** `node scripts/validate-assets.mjs` runs, **then** the build fails (trap 3).
 
@@ -1301,17 +1301,17 @@ strongest argument against itself.
 
 | Dept | Service line | Host plugin | New agents | New skills | New checks | New gates |
 |---|---|---|---|---|---|---|
-| D1 | Technology office | `foundry-research`, `foundry-dev`, `foundry-ops` (existing) | 2 | 4 | 4 | 0 |
-| D2 | Application engineering and modernisation | `foundry-dev` (existing) | 1 | 2 | 2 | 0 |
-| D3 | Cloud and platform engineering | `foundry-ops` (existing) | 2 | 3 | 2 | 0 |
-| D4 | Data and AI | `foundry-data`, `foundry-ai` (existing) | 1 | 3 | 2 | 0 |
-| D5 | Service management | **`foundry-service` (new)** | 3 | 6 | 5 | 1 (`guard-change.mjs`, in the kernel) |
-| D6 | Cybersecurity | `foundry-dev` (existing), `foundry-security` (planned, M35) | 4 | 7 | 7 | 0 (reuses M34's `guard-engagement.mjs`) |
-| D7 | Enterprise platforms | **`foundry-platforms` (new)** | 2 | 4 | 4 | 0 |
-| D8 | Quality engineering | `foundry-quality` (existing) | 0 | 0 | 0 | 0 |
-| D9 | Connected devices and embedded | **`foundry-embedded` (new; not recommended now)** | 1 | 1 | 2 | 0 |
-| D10 | Workplace | `foundry-infra` (planned, M40) | 0 | 0 | 1 | 0 |
-| — | Cross-cutting | `foundry-business` (existing) | 0 | 0 | 1 (`role-usage.mjs`) | 0 |
+| D1 | Technology office | `emberdoor-research`, `emberdoor-dev`, `emberdoor-ops` (existing) | 2 | 4 | 4 | 0 |
+| D2 | Application engineering and modernisation | `emberdoor-dev` (existing) | 1 | 2 | 2 | 0 |
+| D3 | Cloud and platform engineering | `emberdoor-ops` (existing) | 2 | 3 | 2 | 0 |
+| D4 | Data and AI | `emberdoor-data`, `emberdoor-ai` (existing) | 1 | 3 | 2 | 0 |
+| D5 | Service management | **`emberdoor-service` (new)** | 3 | 6 | 5 | 1 (`guard-change.mjs`, in the kernel) |
+| D6 | Cybersecurity | `emberdoor-dev` (existing), `emberdoor-security` (planned, M35) | 4 | 7 | 7 | 0 (reuses M34's `guard-engagement.mjs`) |
+| D7 | Enterprise platforms | **`emberdoor-platforms` (new)** | 2 | 4 | 4 | 0 |
+| D8 | Quality engineering | `emberdoor-quality` (existing) | 0 | 0 | 0 | 0 |
+| D9 | Connected devices and embedded | **`emberdoor-embedded` (new; not recommended now)** | 1 | 1 | 2 | 0 |
+| D10 | Workplace | `emberdoor-infra` (planned, M40) | 0 | 0 | 1 | 0 |
+| — | Cross-cutting | `emberdoor-business` (existing) | 0 | 0 | 1 (`role-usage.mjs`) | 0 |
 | | **Total** | 3 new plugins, 2 planned, 7 existing | **16** | **30** | **30** | **1** |
 
 ### 6.14 Relation to the roadmap's flow register and to keyword search
@@ -1351,12 +1351,12 @@ One developer has built a web application and is about to give it to its first o
 one rented host.
 
 ```
- foundry-pmo                 D1 technology office            D3 cloud / foundry-ops
+ emberdoor-pmo                 D1 technology office            D3 cloud / emberdoor-ops
  requirements-analyst        landscape-architect             cloud-architect ── adr.v1 ──┐
    │ requirement.v1            │ landscape.json                                           │
    │ (availability target,     │ [landscape-check]                                        ▼
    │  hours of answer)         ▼                              iac-engineer / pipeline-engineer
-   └──────────────────────► foundry-quality                     │ environment + pipeline
+   └──────────────────────► emberdoor-quality                     │ environment + pipeline
                              sre-planner                        │
                                │ SLO file (define-slo)          │
                                ▼                                ▼
@@ -1367,7 +1367,7 @@ one rented host.
                         │                          [transition-check]: gaps stop "run"
         ┌───────────────┼──────────────────────────────┐
         ▼               ▼                              ▼
- D6 cybersecurity   foundry-infra (M40–M43)     foundry-economics
+ D6 cybersecurity   emberdoor-infra (M40–M43)     emberdoor-economics
  cloud-posture      host checks A1–A3,          finops-analyst
  review.v1          restore test evidence       run-cost baseline
  [cloud-posture-    [M43 check A5]              (unit cost per user)
@@ -1377,7 +1377,7 @@ one rented host.
                  lifecycle = run
                         │   {guard-change}: later production deploys need a change record
                         ▼
-                 service-review (each period) ── review.v1 ──► foundry-pmo delivery-reporter
+                 service-review (each period) ── review.v1 ──► emberdoor-pmo delivery-reporter
                  [service-level-report]                         status to the owner
 ```
 
@@ -1391,7 +1391,7 @@ prices the run and does not choose the host.
 The developer wants to attack their own deployed application before someone else does.
 
 ```
- owner signs scope ─► foundry-security (M35) ROE skill ─► engagement.v1
+ owner signs scope ─► emberdoor-security (M35) ROE skill ─► engagement.v1
                                                            │
                               {guard-engagement, M34} ◄────┘  nothing offensive outside
                                                                scope, window, hours
@@ -1402,23 +1402,23 @@ The developer wants to attack their own deployed application before someone else
                         │                                   [programme-check]
           ┌─────────────┼───────────────────────────┐
           ▼             ▼                           ▼
-   foundry-dev      D6 purple-loop            D5 change-controller
+   emberdoor-dev      D6 purple-loop            D5 change-controller
    appsec-reviewer  each finding →            change record for the fix
    confirms on the  detected /                {guard-change} at deploy
    code path; fix   logged-not-detected /           │
    + test           not-logged                      ▼
-          │         [purple-join-check]       foundry-ops release
+          │         [purple-join-check]       emberdoor-ops release
           │             │
           │             ▼
           │      detection-engineer ─ rule ─► M38 linter (check A8)
           │             │ replay on the recorded evidence
           ▼             ▼
-   foundry-quality   alert-triager works the queue the new rule now feeds
+   emberdoor-quality   alert-triager works the queue the new rule now feeds
    regression test   [alert-queue-check]
           └─────────────┬───────────────────────────┘
                         ▼
               engagement close-out (M35): test data destroyed, record archived
-              risk.v1 for what was accepted ─► foundry-pmo risk-manager
+              risk.v1 for what was accepted ─► emberdoor-pmo risk-manager
 ```
 
 The red half is the roadmap's (M34–M36). This document adds the three boxes on the right and at the
@@ -1431,7 +1431,7 @@ A solo consultant is asked to add an approval flow to a client's CRM tenant and 
 nightly script that feeds it from the client's order system.
 
 ```
- foundry-pmo requirements-analyst ─ requirement.v1 ─► D7 platform-fit-analyst
+ emberdoor-pmo requirements-analyst ─ requirement.v1 ─► D7 platform-fit-analyst
                                                         │ adr.v1 per requirement:
                                                         │ standard / configure / extend / change process
                                                         │
@@ -1440,14 +1440,14 @@ nightly script that feeds it from the client's order system.
                                                         │
         ┌───────────────────────────────────────────────┼────────────────────────────────┐
         ▼                                               ▼                                ▼
- foundry-economics                         D7 platform-configuration-engineer     D2 modernisation-engineer
+ emberdoor-economics                         D7 platform-configuration-engineer     D2 modernisation-engineer
  cost-engineer ─ estimate.v1               change in a non-production              assess-legacy on the old
  (effort range; licence cost as            environment; register entry;            script ─► disposition
   entered by the user, with source)        regression test                        [disposition-check]
         │                                  [customisation-check]                         │ baseline tests on the
         ▼                                  [platform-regression-check]                   │ old behaviour first
- foundry-legal licence-analyst                    │                                      ▼
- records the marketplace / licence                │                          foundry-dev integration-architect
+ emberdoor-legal licence-analyst                    │                                      ▼
+ records the marketplace / licence                │                          emberdoor-dev integration-architect
  term as an obligation to review                  │                          adr.v1: sync or async, idempotency
  (never interprets it)                            │                          D4 data-engineer: the new load,
         │                                         │                          with a reconciliation count
@@ -1470,11 +1470,11 @@ what happens at the vendor's next release (the register and the regression pack)
 
 ### 8.1 Regulated and professional work
 
-Foundry's rule (`ROADMAP.md` §10, `fact-0006`): output never asserts compliance or a professional
+Emberdoor's rule (`ROADMAP.md` §10, `fact-0006`): output never asserts compliance or a professional
 opinion from the absence of evidence, and never states a rate, threshold, deadline or legal
 citation as fact without a dated source. Applied to this slice:
 
-| Area | Foundry may | Foundry must never |
+| Area | Emberdoor may | Emberdoor must never |
 |---|---|---|
 | IT audit, attestation and certification (TEC-070; KPMG-05, EY-04) | organise evidence against a control list the user adopts; report `evidence-complete`, `gap`, `could-not-measure` per control; draft a readiness pack for the auditor | state or imply an audit opinion, an attestation, a certificate or "audit-ready"; choose samples as an auditor would; use the words "compliant" or "certified" about the user's system |
 | Penetration testing and red teaming (TEC-063, TEC-064) | draft a rules-of-engagement record; gate commands to its scope and window; join findings to a command trail | run an offensive command without a signed, in-window, in-scope engagement; judge whether an authorisation is legally sufficient (M34: "legal sufficiency of a Rules of Engagement is for a lawyer"); test a system the user does not own or is not authorised in writing to test; claim an accreditation such as the one EPAM reports holding (EPAM-02) |
@@ -1502,7 +1502,7 @@ Each is replaced by what was checked and what the check returned.
 | ERP and CRM transformation programmes | a platform profile, a fit decision per requirement, a customisation register, a regression pack (D7) | multi-year implementations, process redesign across a company, data migration of a group's ledgers |
 | Enterprise architecture practices | one landscape register and a technology roadmap (D1) | capability maps, architecture boards, reference-architecture libraries |
 | FinOps practices with six personas (STD-02) | unit cost, waste detection, commitment break-even (exists, `finops-analyst`) | chargeback between departments, procurement negotiation |
-| Quality engineering centres | exists in `foundry-quality` | device laboratories, test centres with headcount |
+| Quality engineering centres | exists in `emberdoor-quality` | device laboratories, test centres with headcount |
 | Digital workplace | one workstation check (D10) | everything else |
 | Networks, data centres, field services, capability centres, silicon | nothing | all of it is physical or organisational |
 
@@ -1519,9 +1519,9 @@ headcount, the hours of coverage and the physical estate.** That is why 18 of 10
 | # | Risk | Evidence | Mitigation in this design | Detection signal |
 |---|---|---|---|---|
 | K1 | **Role agents that are never dispatched.** | The 2026-10-29 audit: 47 of 121 role files never used (brief §6) | 16 agents proposed for 8 service lines, each with an "only fit for" and a use event; D8 and D10 get none; REQ-CONS-TECH-090 counts uses by command | `role-usage.mjs` exit 1 |
-| K2 | **Three new plugins on top of a roadmap that already goes from 13 to 24–25.** | `ROADMAP.md` §3.3; D23 keeps three plugins on the first screen | Two are justified by the owner test and one (`foundry-embedded`) is explicitly not recommended now; Q1 offers the no-new-plugin alternative for D5 | plugin count in `validate-assets` tally |
+| K2 | **Three new plugins on top of a roadmap that already goes from 13 to 24–25.** | `ROADMAP.md` §3.3; D23 keeps three plugins on the first screen | Two are justified by the owner test and one (`emberdoor-embedded`) is explicitly not recommended now; Q1 offers the no-new-plugin alternative for D5 | plugin count in `validate-assets` tally |
 | K3 | **Conflict between two maintainer decisions.** The brief records "construction starts now for all service lines"; the roadmap's D24 says Phases 2–5 start only after the Track V gate | brief §"maintainer's request"; `ROADMAP.md` §5.5, §5.6, §9 | none possible here; raised as Q3 | — |
-| K4 | **Gate friction and false positives.** | Observed during this very task: the kernel gate `foundry-config-write` denied a shell command whose only write was an append to this document, because the appended text named the configuration file. The write was redone with the file-edit tool | `guard-change.mjs` is off by default, matches command position only (the M34 rule that a documentation heredoc naming a tool is not denied), and has a recorded emergency path | count of gate denials followed by an identical retry through another tool (M100 telemetry) |
+| K4 | **Gate friction and false positives.** | Observed during this very task: the kernel gate `emberdoor-config-write` denied a shell command whose only write was an append to this document, because the appended text named the configuration file. The write was redone with the file-edit tool | `guard-change.mjs` is off by default, matches command position only (the M34 rule that a documentation heredoc naming a tool is not denied), and has a recorded emergency path | count of gate denials followed by an identical retry through another tool (M100 telemetry) |
 | K5 | **Checks that verify form, not truth.** A register can be complete and wrong | inherent: `debt-register-check` cannot know what debt exists | each check says what it could not see; cross-register joins (REQ-CONS-TECH-091) catch some omissions; the landscape check compares against deployable units found in the repository | a register unchanged across N releases while the code it describes changed |
 | K6 | **Register sprawl for a solo user.** Ten registers proposed | §6 | the M16 `solo` scale profile decides which are on; the walking skeleton of §5 needs four | number of registers with zero edits in a quarter |
 | K7 | **Vendor-platform facts going stale or being wrong.** | no vendor documentation was read today; STD-13 returned 404 | D7 ships no vendor fact without `source` and `checkedOn`; platform packs are data with an expiry | pack entry past `expires` |
@@ -1563,7 +1563,7 @@ headcount, the hours of coverage and the physical estate.** That is why 18 of 10
 ### 10.1 MoSCoW
 
 `must` here means: the department cannot be called complete without it. Effort has not been
-estimated (estimation belongs to `foundry-economics:cost-engineer` and the implementing agents), so
+estimated (estimation belongs to `emberdoor-economics:cost-engineer` and the implementing agents), so
 the 60 % cap is applied to the count and stated as such: **11 of 38 requirements are `must`
 (29 %)**.
 
@@ -1580,7 +1580,7 @@ computing (TEC-172). Physical AI and robotics (TEC-155) is referred to the indus
 
 By kind: 32 functional, 3 non-functional (021, 032, 042), 3 constraint (004, 023, 092), 0
 regulatory. No requirement in this slice is `kind: regulatory`; each regulatory touchpoint is
-recorded in §8.1 as a boundary and handed to `foundry-legal`.
+recorded in §8.1 as a boundary and handed to `emberdoor-legal`.
 
 ### 10.2 Traceability
 
@@ -1663,10 +1663,10 @@ shell and an error page) and are treated as not retrieved, as §2.1 says.
 
 ## 11. Open questions
 
-1. **Q1 — Home of service management.** Should D5 be a new plugin (`foundry-service`) as proposed,
-   or join `foundry-quality`? The owner test favours a new plugin; the plugin count (K2) favours
+1. **Q1 — Home of service management.** Should D5 be a new plugin (`emberdoor-service`) as proposed,
+   or join `emberdoor-quality`? The owner test favours a new plugin; the plugin count (K2) favours
    joining.
-2. **Q2 — Owner of data engineering (the roadmap's Q92).** Is `foundry-data` the home of
+2. **Q2 — Owner of data engineering (the roadmap's Q92).** Is `emberdoor-data` the home of
    `data-engineer`, as proposed in §6.4?
 3. **Q3 — Which decision governs timing?** The brief of 2026-12-08 says construction starts now
    for all service lines; `ROADMAP.md` D24 says Phases 2–5 start only after the Track V gate. Do
@@ -1688,9 +1688,9 @@ shell and an error page) and are treated as not retrieved, as §2.1 says.
 8. **Q8 — `detection-engineer` and M38.** M38 names the owner and lists no agent of that name.
    Should the agent be added to M38's scope, or does the purple loop wait for a later milestone?
 9. **Q9 — Enterprise platforms: which first?** Six platform families appear in the inventory
-   (TEC-100 … TEC-105). No evidence says which one a Foundry user works on. Which platform gets the
+   (TEC-100 … TEC-105). No evidence says which one an Emberdoor user works on. Which platform gets the
    first data pack, and on whose real project is it verified (Track E)?
-10. **Q10 — `foundry-embedded`.** Recorded as `wont`. Is there a device project in the
+10. **Q10 — `emberdoor-embedded`.** Recorded as `wont`. Is there a device project in the
     maintainer's own plans that changes this?
 11. **Q11 — Grade-S firms.** Should Infosys, TCS, HCLTech, Fujitsu, PwC and Globant be re-read by a
     person in a browser, so their rows rest on page reads?

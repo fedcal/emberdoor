@@ -13,7 +13,7 @@ Denies a Write, Edit or NotebookEdit whose text contains a credential in one of 
 | | |
 |---|---|
 | Hook script | `guard-write.mjs`, `guard-bash.mjs` |
-| Registered on | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registered on | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decision | deny at `gate` and at `warn` |
 | Override id | none |
 | Config switch | `secretScan: false` |
@@ -48,11 +48,11 @@ Write config/aws.env containing AWS_ACCESS_KEY_ID=<AKIA + 16 uppercase letters, 
 Result (exit 2, stderr):
 
 ```text
-Foundry blocked this write: it contains what looks like an AWS access key id.
+Emberdoor blocked this write: it contains what looks like an AWS access key id.
 Move the value to an environment variable or a secret manager and reference it by name.
 If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .example file.
 ```
 
 ## Does not catch
 
-A credential in any other format, a secret split across two writes, and a key made of a name and a short value. Skipped on purpose: files ending `.example`, `.sample` or `.template`, and nothing else by path (no directory is exempt); the three AWS documentation values `AKIAIOSFODNN7EXAMPLE`, `AKIAI44QH8DHBEXAMPLE` and `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY` (so they never demonstrate the gate). Removing a secret passes, since `old_string` is not scanned. There is no override: use an obviously fake value such as `REDACTED`, or a `.example` file. `secretScan: false` in `.foundry/config.json` turns all ten off. In a shell command, content that is not on the command line is not scanned: content held in a variable (`echo "$CONTENT" > file`) or copied from another file (`cat secrets.txt > file`), a write inside another program's inline code (`python3 -c`, `node -e`, `awk`), and anything a child process writes (`npm install`, a script, `make`, an interpreter running a file). A credential on a program's own command line (`psql "postgres://…" > out.txt`) is not content written to a file and is not scanned.
+A credential in any other format, a secret split across two writes, and a key made of a name and a short value. Skipped on purpose: files ending `.example`, `.sample` or `.template`, and nothing else by path (no directory is exempt); the three AWS documentation values `AKIAIOSFODNN7EXAMPLE`, `AKIAI44QH8DHBEXAMPLE` and `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY` (so they never demonstrate the gate). Removing a secret passes, since `old_string` is not scanned. There is no override: use an obviously fake value such as `REDACTED`, or a `.example` file. `secretScan: false` in `.emberdoor/config.json` turns all ten off. In a shell command, content that is not on the command line is not scanned: content held in a variable (`echo "$CONTENT" > file`) or copied from another file (`cat secrets.txt > file`), a write inside another program's inline code (`python3 -c`, `node -e`, `awk`), and anything a child process writes (`npm install`, a script, `make`, an interpreter running a file). A credential on a program's own command line (`psql "postgres://…" > out.txt`) is not content written to a file and is not scanned.

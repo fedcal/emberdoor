@@ -10,13 +10,13 @@ Usa questa pagina quando un prodotto ha il colore del brand o del logo e gli man
 testo, pulsanti e i colori di ogni avviso, in tema chiaro, scuro e ad alto contrasto. La seconda metà
 serve quando la palette esiste già e vuoi sapere se funziona.
 
-Prerequisiti: il plugin `foundry-dev` e Node.js 22 o successivo. Non si installa nulla e nulla viene
+Prerequisiti: il plugin `emberdoor-dev` e Node.js 22 o successivo. Non si installa nulla e nulla viene
 inviato in rete.
 
 ## Creare una palette
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:design-palette --seed '#ffe600'
+/emberdoor-dev:design-palette --seed '#ffe600'
 ```
 
 La skill esegue uno script e mostra fino a tre opzioni. Questa è una parte dell'output reale per un brand giallo:
@@ -70,7 +70,7 @@ Il controllo funziona su qualsiasi palette. Un prodotto senza CSS elenca i suoi 
 }
 ```
 
-Chiedi a Claude di controllarla con `/foundry-dev:design-palette --check`, oppure esegui `check-palette.mjs`
+Chiedi a Claude di controllarla con `/emberdoor-dev:design-palette --check`, oppure esegui `check-palette.mjs`
 dalla cartella `scripts` della skill con `--manifest tokens.manifest.json`. Le prime due righe per quel file:
 
 ```text
@@ -90,7 +90,7 @@ una parola.
 
 ## Mettere testo sul vetro
 
-Per una superficie traslucida e sfocata usa `/foundry-dev:apply-visual-style glassmorphism`. Il suo controllo
+Per una superficie traslucida e sfocata usa `/emberdoor-dev:apply-visual-style glassmorphism`. Il suo controllo
 misura il testo sopra lo sfondo più scuro e quello più chiaro che la superficie può incontrare, e stampa
 l'opacità minima che passa. La ricetta diventa opaca dove la sfocatura non è supportata e per chi chiede
 meno trasparenza, più contrasto o colori forzati. Safari non segnala la richiesta di meno
@@ -100,9 +100,9 @@ trasparenza, quindi offri anche un'impostazione nel prodotto.
 
 - Il controllo sulla visione dei colori è un modello alla massima gravità (Machado, Oliveira e Fernandes,
   2009). Il risultato per la visione tritan è un'approssimazione. Non sostituisce una prova con le persone.
-- Il limite di 0,08 è il valore predefinito di Foundry, scelto in base a misure. Nessuno standard ne fissa
+- Il limite di 0,08 è il valore predefinito di Emberdoor, scelto in base a misure. Nessuno standard ne fissa
   uno, e un progetto può cambiarlo nel manifest. Un valore sotto 0,08 richiede anche
   `loweredBy` (persona, data, motivo), altrimenti il controllo esce con 2.
 - I controlli leggono i token, non la pagina. Guarda la pagina per verificare che l'icona ci sia davvero.
 - Il costo della sfocatura su un dispositivo debole non è misurato.
-- Foundry per ora non disegna loghi e non ne crea le varianti di colore.
+- Emberdoor per ora non disegna loghi e non ne crea le varianti di colore.

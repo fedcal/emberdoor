@@ -1,12 +1,12 @@
 ---
 title: Shared parsers
-description: The standard-library parsers in foundry-core/lib/parse that domain checks share, their result convention and what each one refuses to guess.
+description: The standard-library parsers in emberdoor-core/lib/parse that domain checks share, their result convention and what each one refuses to guess.
 sidebar:
   order: 7
 last_reviewed: "2026-12-08"
 ---
 
-`plugins/foundry-core/lib/parse/` holds the parsers that domain checks share. Each one is written
+`plugins/emberdoor-core/lib/parse/` holds the parsers that domain checks share. Each one is written
 once, uses only the Node standard library, and is covered by fixtures for CRLF, BOM, empty and
 malformed input. Import everything from `lib/parse/index.mjs`.
 

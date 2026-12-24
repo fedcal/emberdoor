@@ -13,7 +13,7 @@ Nega un comando Bash o PowerShell più lungo di 100000 caratteri senza controlla
 | | |
 |---|---|
 | Script dell'hook | `guard-bash.mjs` |
-| Registrato su | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registrato su | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decisione | deny |
 | Id di override | nessuno |
 | Chiave di configurazione | `enforcement: "off"` |
@@ -33,7 +33,7 @@ echo aaaa... (100001 characters)
 Risultato (exit 2, stderr):
 
 ```text
-Foundry gate `guard-bash` denied this command without checking it: it is 100006 characters long, above the 100000-character limit a gate can check inside its timeout.
+Emberdoor gate `guard-bash` denied this command without checking it: it is 100006 characters long, above the 100000-character limit a gate can check inside its timeout.
 Write the commands to a script file, read it, and run the script instead.
 This limit has no override: an override would let through a command no rule has read.
 ```

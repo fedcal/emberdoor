@@ -43,47 +43,52 @@ function scan() {
   return found;
 }
 
-/** audience: user = you may set it; runtime = Claude Code sets it for Foundry; internal = repository tooling only */
+/** audience: user = you may set it; runtime = Claude Code sets it for Emberdoor; internal = repository tooling only */
 const VARS = [
   {
-    name: 'FOUNDRY_PROJECT_DIR', audience: 'user',
-    en: 'Pins the project root: the CLI and the MCP server both use the value as given, with no walk-up (one resolver, `resolveProjectRoot()` in `lib/foundry.mjs`). `quickstart-timing.mjs` reads it too. Hooks do not read it. The plugin\'s `.mcp.json` does not set it: it passes `CLAUDE_PROJECT_DIR` to the server, so set this variable yourself only to name an exact directory.',
-    it: 'Fissa la radice del progetto: la CLI e il server MCP usano entrambi il valore così com\'è, senza risalita (un solo resolver, `resolveProjectRoot()` in `lib/foundry.mjs`). La legge anche `quickstart-timing.mjs`. Gli hook non la leggono. Il file `.mcp.json` del plugin non la imposta: passa al server `CLAUDE_PROJECT_DIR`, quindi imposta questa variabile solo per indicare una directory esatta.',
+    name: 'EMBERDOOR_PROJECT_DIR', audience: 'user',
+    en: 'Pins the project root: the CLI and the MCP server both use the value as given, with no walk-up (one resolver, `resolveProjectRoot()` in `lib/emberdoor.mjs`). `quickstart-timing.mjs` reads it too. Hooks do not read it. The plugin\'s `.mcp.json` does not set it: it passes `CLAUDE_PROJECT_DIR` to the server, so set this variable yourself only to name an exact directory.',
+    it: 'Fissa la radice del progetto: la CLI e il server MCP usano entrambi il valore così com\'è, senza risalita (un solo resolver, `resolveProjectRoot()` in `lib/emberdoor.mjs`). La legge anche `quickstart-timing.mjs`. Gli hook non la leggono. Il file `.mcp.json` del plugin non la imposta: passa al server `CLAUDE_PROJECT_DIR`, quindi imposta questa variabile solo per indicare una directory esatta.',
   },
   {
     name: 'CLAUDE_PROJECT_DIR', audience: 'runtime',
-    en: 'Set by Claude Code on every session. Where the CLI, the hooks and the MCP server start the walk-up to the nearest `.foundry/` or `.git/` when no explicit directory is given; the working directory is the fallback. The plugin\'s `.mcp.json` passes it to the MCP server. `scripts/install.mjs` sets it for the `foundry` CLI it launches.',
-    it: 'Impostata da Claude Code a ogni sessione. È da dove CLI, hook e server MCP iniziano a risalire fino al più vicino `.foundry/` o `.git/` quando non è data una directory esplicita; il fallback è la directory di lavoro. Il file `.mcp.json` del plugin la passa al server MCP. `scripts/install.mjs` la imposta per la CLI `foundry` che avvia.',
+    en: 'Set by Claude Code on every session. Where the CLI, the hooks and the MCP server start the walk-up to the nearest `.emberdoor/` or `.git/` when no explicit directory is given; the working directory is the fallback. The plugin\'s `.mcp.json` passes it to the MCP server. `scripts/install.mjs` sets it for the `emberdoor` CLI it launches.',
+    it: 'Impostata da Claude Code a ogni sessione. È da dove CLI, hook e server MCP iniziano a risalire fino al più vicino `.emberdoor/` o `.git/` quando non è data una directory esplicita; il fallback è la directory di lavoro. Il file `.mcp.json` del plugin la passa al server MCP. `scripts/install.mjs` la imposta per la CLI `emberdoor` che avvia.',
   },
   {
     name: 'AI_AGENT', audience: 'runtime',
-    en: 'Set by Claude Code for the hooks and tools it starts, in the form `claude-code_2-1-339_harness` (measured in a hook on 2.1.339; a tool gets the suffix `_agent`, read again on 2.1.352; the variable is not in the Claude Code documentation). The compatibility preflight reads the running version from it; when it is absent or has another shape, Foundry asks `claude --version` instead. `scripts/quickstart-timing.mjs` sets it for the `foundry doctor` step, because a CI runner has no Claude Code.',
-    it: 'Impostata da Claude Code per gli hook e gli strumenti che avvia, nella forma `claude-code_2-1-339_harness` (misurato in un hook sulla 2.1.339; uno strumento riceve il suffisso `_agent`, riletto sulla 2.1.352; la variabile non è nella documentazione di Claude Code). Il preflight di compatibilità legge da qui la versione in esecuzione; quando manca o ha un\'altra forma, Foundry interroga `claude --version`. `scripts/quickstart-timing.mjs` la imposta per il passo `foundry doctor`, perché un runner di CI non ha Claude Code.',
+    en: 'Set by Claude Code for the hooks and tools it starts, in the form `claude-code_2-1-339_harness` (measured in a hook on 2.1.339; a tool gets the suffix `_agent`, read again on 2.1.352; the variable is not in the Claude Code documentation). The compatibility preflight reads the running version from it; when it is absent or has another shape, Emberdoor asks `claude --version` instead. `scripts/quickstart-timing.mjs` sets it for the `emberdoor doctor` step, because a CI runner has no Claude Code.',
+    it: 'Impostata da Claude Code per gli hook e gli strumenti che avvia, nella forma `claude-code_2-1-339_harness` (misurato in un hook sulla 2.1.339; uno strumento riceve il suffisso `_agent`, riletto sulla 2.1.352; la variabile non è nella documentazione di Claude Code). Il preflight di compatibilità legge da qui la versione in esecuzione; quando manca o ha un\'altra forma, Emberdoor interroga `claude --version`. `scripts/quickstart-timing.mjs` la imposta per il passo `emberdoor doctor`, perché un runner di CI non ha Claude Code.',
   },
   {
-    name: 'FOUNDRY_PROFILES_DIR', audience: 'user',
-    en: 'Pins the directory that holds profile JSON files and `scales.json`, but only in a project that has no governing `.foundry/`. One rule (`lib/profiles-dir.mjs`) for `foundry profile`, `foundry doctor`, `foundry models audit` and the hooks: in an initialised project the variable and the project\'s own `./profiles/` are ignored and the profiles shipped with the installation are used. `foundry profile` says so on stderr. The `SessionStart` and `connector-gate` hooks only run in an initialised project, so they never read it. The `guard-bash` rule `foundry-config-write` denies a `foundry profile` or `foundry uninstall` command that sets it.',
-    it: 'Fissa la directory con i file JSON dei profili e `scales.json`, ma solo in un progetto senza una `.foundry/` che lo governa. Una sola regola (`lib/profiles-dir.mjs`) per `foundry profile`, `foundry doctor`, `foundry models audit` e gli hook: in un progetto inizializzato la variabile e la cartella `./profiles/` del progetto vengono ignorate e si usano i profili distribuiti con l\'installazione. `foundry profile` lo dice su stderr. Gli hook `SessionStart` e `connector-gate` girano solo in un progetto inizializzato, quindi non la leggono mai. La regola `foundry-config-write` di `guard-bash` nega un comando `foundry profile` o `foundry uninstall` che la imposta.',
+    name: 'EMBERDOOR_PROFILES_DIR', audience: 'user',
+    en: 'Pins the directory that holds profile JSON files and `scales.json`, but only in a project that has no governing `.emberdoor/`. One rule (`lib/profiles-dir.mjs`) for `emberdoor profile`, `emberdoor doctor`, `emberdoor models audit` and the hooks: in an initialised project the variable and the project\'s own `./profiles/` are ignored and the profiles shipped with the installation are used. `emberdoor profile` says so on stderr. The `SessionStart` and `connector-gate` hooks only run in an initialised project, so they never read it. The `guard-bash` rule `emberdoor-config-write` denies an `emberdoor profile` or `emberdoor uninstall` command that sets it.',
+    it: 'Fissa la directory con i file JSON dei profili e `scales.json`, ma solo in un progetto senza una `.emberdoor/` che lo governa. Una sola regola (`lib/profiles-dir.mjs`) per `emberdoor profile`, `emberdoor doctor`, `emberdoor models audit` e gli hook: in un progetto inizializzato la variabile e la cartella `./profiles/` del progetto vengono ignorate e si usano i profili distribuiti con l\'installazione. `emberdoor profile` lo dice su stderr. Gli hook `SessionStart` e `connector-gate` girano solo in un progetto inizializzato, quindi non la leggono mai. La regola `emberdoor-config-write` di `guard-bash` nega un comando `emberdoor profile` o `emberdoor uninstall` che la imposta.',
   },
   {
     name: 'CLAUDE_PLUGIN_ROOT', audience: 'runtime',
-    en: 'Absolute path of the installed plugin. Claude Code expands `${CLAUDE_PLUGIN_ROOT}` in `hooks.json` and `.mcp.json`; the installer and `foundry doctor` (MCP probe) expand it the same way when they run those entries themselves.',
-    it: 'Percorso assoluto del plugin installato. Claude Code espande `${CLAUDE_PLUGIN_ROOT}` in `hooks.json` e `.mcp.json`; l\'installer e `foundry doctor` (sonda MCP) lo espandono allo stesso modo quando eseguono loro quelle voci.',
+    en: 'Absolute path of the installed plugin. Claude Code expands `${CLAUDE_PLUGIN_ROOT}` in `hooks.json` and `.mcp.json`; the installer and `emberdoor doctor` (MCP probe) expand it the same way when they run those entries themselves.',
+    it: 'Percorso assoluto del plugin installato. Claude Code espande `${CLAUDE_PLUGIN_ROOT}` in `hooks.json` e `.mcp.json`; l\'installer e `emberdoor doctor` (sonda MCP) lo espandono allo stesso modo quando eseguono loro quelle voci.',
   },
   {
     name: 'CLAUDE_PLUGIN_DATA', audience: 'runtime',
-    en: 'Per-plugin data directory that Claude Code provides to installed plugins. In a local-mode install `scripts/install.mjs` resolves it to `.foundry/plugin-data/<plugin>`.',
-    it: 'Directory dati per plugin che Claude Code fornisce ai plugin installati. In un\'installazione locale `scripts/install.mjs` la risolve in `.foundry/plugin-data/<plugin>`.',
+    en: 'Per-plugin data directory that Claude Code provides to installed plugins. In a local-mode install `scripts/install.mjs` resolves it to `.emberdoor/plugin-data/<plugin>`.',
+    it: 'Directory dati per plugin che Claude Code fornisce ai plugin installati. In un\'installazione locale `scripts/install.mjs` la risolve in `.emberdoor/plugin-data/<plugin>`.',
+  },
+  {
+    name: 'CLAUDE_CONFIG_DIR', audience: 'runtime',
+    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `emberdoor migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. The hooks never write there.',
+    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `emberdoor migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. Gli hook non ci scrivono mai.',
   },
   {
     name: 'CLAUDE_SKILL_DIR', audience: 'runtime',
-    en: 'Macro `${CLAUDE_SKILL_DIR}` in skill prose. `scripts/validate-assets.mjs` checks that the file it points at exists. No Foundry code reads it as a variable.',
-    it: 'Macro `${CLAUDE_SKILL_DIR}` nella prosa delle skill. `scripts/validate-assets.mjs` verifica che il file indicato esista. Nessun codice Foundry la legge come variabile.',
+    en: 'Macro `${CLAUDE_SKILL_DIR}` in skill prose. `scripts/validate-assets.mjs` checks that the file it points at exists. No Emberdoor code reads it as a variable.',
+    it: 'Macro `${CLAUDE_SKILL_DIR}` nella prosa delle skill. `scripts/validate-assets.mjs` verifica che il file indicato esista. Nessun codice Emberdoor la legge come variabile.',
   },
   {
     name: 'CLAUDE_CODE_SUBAGENT_MODEL', audience: 'runtime',
-    en: 'A Claude Code setting that `foundry models audit` and the `SessionStart` hook read from the process environment and from the `env` block of settings files, to report a session-level model override. Foundry does not set it.',
-    it: 'Impostazione di Claude Code che `foundry models audit` e l\'hook `SessionStart` leggono dall\'ambiente del processo e dal blocco `env` dei file di impostazioni, per segnalare un override di modello a livello di sessione. Foundry non la imposta.',
+    en: 'A Claude Code setting that `emberdoor models audit` and the `SessionStart` hook read from the process environment and from the `env` block of settings files, to report a session-level model override. Emberdoor does not set it.',
+    it: 'Impostazione di Claude Code che `emberdoor models audit` e l\'hook `SessionStart` leggono dall\'ambiente del processo e dal blocco `env` dei file di impostazioni, per segnalare un override di modello a livello di sessione. Emberdoor non la imposta.',
   },
   {
     name: 'CLAUDE_CODE_SUBAGENT_MODEL_FORCE', audience: 'runtime',
@@ -96,14 +101,14 @@ const VARS = [
     it: 'Impostazione di Claude Code per il budget condiviso di `SessionEnd` (1,5 s se non impostata). La cita solo `scripts/validate-assets.mjs`, in un avviso quando un plugin dichiara un timeout `SessionEnd` più lungo.',
   },
   {
-    name: 'FOUNDRY_WAVE', audience: 'user',
-    en: 'Read only by a command inside the `run-sprint` skill (`process.env.FOUNDRY_WAVE || \'current\'`) to name the wave directory. No hook or CLI code reads it.',
-    it: 'Letta solo da un comando nella skill `run-sprint` (`process.env.FOUNDRY_WAVE || \'current\'`) per nominare la directory della wave. Nessun codice di hook o CLI la legge.',
+    name: 'EMBERDOOR_WAVE', audience: 'user',
+    en: 'Read only by a command inside the `run-sprint` skill (`process.env.EMBERDOOR_WAVE || \'current\'`) to name the wave directory. No hook or CLI code reads it.',
+    it: 'Letta solo da un comando nella skill `run-sprint` (`process.env.EMBERDOOR_WAVE || \'current\'`) per nominare la directory della wave. Nessun codice di hook o CLI la legge.',
   },
   {
-    name: 'FOUNDRY_LIB_URL', audience: 'internal',
-    en: '`scripts/quickstart-timing.mjs` passes the file URL of `lib/foundry.mjs` to its own child process. Repository tooling; not for users.',
-    it: '`scripts/quickstart-timing.mjs` passa l\'URL del file `lib/foundry.mjs` al proprio processo figlio. Strumento del repository; non per gli utenti.',
+    name: 'EMBERDOOR_LIB_URL', audience: 'internal',
+    en: '`scripts/quickstart-timing.mjs` passes the file URL of `lib/emberdoor.mjs` to its own child process. Repository tooling; not for users.',
+    it: '`scripts/quickstart-timing.mjs` passa l\'URL del file `lib/emberdoor.mjs` al proprio processo figlio. Strumento del repository; non per gli utenti.',
   },
   {
     name: 'GITHUB_STEP_SUMMARY', audience: 'internal',
@@ -114,6 +119,11 @@ const VARS = [
     name: 'GITHUB_ACTIONS', audience: 'internal',
     en: 'Set by GitHub Actions. `scripts/refresh-lifecycle.mjs` records `verifiedOn` only when it is `true`, stores the address of the run (from `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` and `GITHUB_RUN_ID`), and prints its errors as annotations.',
     it: 'Impostata da GitHub Actions. `scripts/refresh-lifecycle.mjs` registra `verifiedOn` solo quando vale `true`, salva l\'indirizzo dell\'esecuzione (da `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` e `GITHUB_RUN_ID`) e stampa gli errori come annotazioni.',
+  },
+  {
+    name: 'GITHUB_EVENT_PATH', audience: 'internal',
+    en: 'Set by the GitHub Actions runner. `scripts/mac-runner-hook.mjs`, the job-started hook of the maintainers\' own runner, reads the event payload from it to compare a pull request\'s head commit and head repository with the expected ones.',
+    it: 'Impostata dal runner di GitHub Actions. `scripts/mac-runner-hook.mjs`, l\'hook di avvio job del runner dei maintainer, legge da lì il contenuto dell\'evento per confrontare il commit e il repository di origine di una pull request con quelli attesi.',
   },
   {
     name: 'RUNNER_OS', audience: 'internal',
@@ -129,7 +139,7 @@ for (const [name, files] of found) {
 }
 for (const v of VARS) {
   const files = found.get(v.name);
-  // CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS appears in a comment string, FOUNDRY_WAVE in a skill: check by text.
+  // CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS appears in a comment string, EMBERDOOR_WAVE in a skill: check by text.
   if (files) { v.files = [...files].sort(); continue; }
   const hit = [];
   for (const g of ['plugins', 'scripts']) {
