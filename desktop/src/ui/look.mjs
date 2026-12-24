@@ -52,8 +52,12 @@ export const DENSITY = Object.freeze({
 });
 /** Buttons, fields and dropdown menus. `ring` is the mark of the keyboard focus, `ringGap` the space between it and the control. */
 export const CONTROL = Object.freeze({ side: 16, icon: 20, iconGap: 8, edge: 1, ring: 3, ringGap: 2, labelGap: 6, between: 12 });
-/** `searchFrom` is the number of choices from which a menu shows a search field; `gap` stands between the button and its list. */
-export const MENU = Object.freeze({ least: 240, most: 420, height: 340, gap: 6, margin: 8, searchFrom: 9, typing: 700 });
+/** `option` is the least height of a choice, `inset` the air around the list, `open` its duration, `searchFrom` the number of choices from which it can be searched. */
+export const MENU = Object.freeze({ least: 260, most: 440, height: 360, gap: 6, margin: 8, inset: 6, option: 36, open: 140, searchFrom: 9, typing: 700 });
+/** Where the pointer or the arrows are in a list. It never replaces the mark of what is chosen, and always comes with a bar in `text-default`. */
+export const TINT = Object.freeze(Object.fromEntries(Object.keys(PALETTE).map((theme) => [theme, withOpacity(PALETTE[theme]['text-default'], 0.07)])));
+/** The line at the bottom of the window. Nothing passes behind it, so it is solid. */
+export const FOOTER = Object.freeze({ height: 34, icon: 16 });
 /** Every press is answered within `answer`. A wait is named after `wait`, stays at least `hold` so it does not flash, and is explained after `explain`. */
 export const FEEDBACK = Object.freeze({ answer: 100, wait: 300, hold: 400, explain: 10000 });
 /** Widths of the window where the arrangement changes. */
