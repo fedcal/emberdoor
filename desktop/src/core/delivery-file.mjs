@@ -2,7 +2,9 @@
  * What a project says about its own delivery, in `delivery.json` of the folder that keeps its state (tenant.v1 and
  * environment.v1 of the plugins). This is the only place that knows the format. The file states things; it does not prove them.
  *
- *   { state: 'absent' | 'gone' | 'unreadable' | 'newer' | 'found', tenant, platform, environments, pages }
+ *   { state: 'absent' | 'gone' | 'unreadable' | 'newer' | 'found', tenant, platform, environments, total, pages }
+ *
+ * `environments` has the first fifty at most, and `total` says how many the file names.
  *
  * Who reads it from the disk adds `folder`, the name of that folder, and `other` (computer/state-folder.mjs).
  *
@@ -12,6 +14,7 @@
  * like others. `url` is then in the form that programs use, `xn--`. `pages` are those of the project on its platform.
  */
 import { PRODUCT } from './identity.mjs';
+import { firstOf } from './first-of.mjs';
 import { plain } from './plain.mjs';
 import { COVER, looksLikeSecret, looksLikeToken, shownAddress } from './secrets.mjs';
 
@@ -33,7 +36,7 @@ const PLATFORM_PAGES = {
 };
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const nothing = (state) => ({ state, tenant: '', platform: null, environments: [], pages: [] });
+const nothing = (state) => ({ state, tenant: '', platform: null, environments: [], total: 0, pages: [] });
 
 /** An https page, or one on this computer; no user, no query, and nothing in it that is not seen. */
 function mayOpen(address) {
@@ -87,10 +90,10 @@ export function readDelivery(text) {
   if (!isRecord(file)) return nothing('unreadable');
   if (file.schema !== FORMAT) return nothing(/^tenant\.v\d+$/.test(file.schema) ? 'newer' : 'unreadable');
   const { environments, tenant } = file;
-  const good = Array.isArray(environments) && environments.length <= MAX_ENVIRONMENTS && environments.every((e) => isRecord(e) && typeof e.id === 'string' && ID.test(e.id) && !looksLikeToken(e.id));
+  const good = Array.isArray(environments) && environments.every((e) => isRecord(e) && typeof e.id === 'string' && ID.test(e.id) && !looksLikeToken(e.id));
   if (!good || new Set(environments.map(({ id }) => id)).size < environments.length) return nothing('unreadable');
   const inOrder = environments.toSorted((a, b) => orderOf(a) - orderOf(b));
-  return { state: 'found', tenant: shownOr(tenant, ''), ...pagesOf(file.forge), environments: inOrder.map(readEnvironment) };
+  return { state: 'found', tenant: shownOr(tenant, ''), ...pagesOf(file.forge), environments: firstOf(inOrder, MAX_ENVIRONMENTS).first.map(readEnvironment), total: environments.length };
 }
 
 /** The address behind an id that the window gives: `environment.<id>` or the id of a page. Null when it may not be opened. */

@@ -116,6 +116,7 @@ export function createSession({ ask, listen = () => {}, parts }) {
       if (app.ok) change({ settings: app.data.settings, person: app.data.person, version: app.data.version });
       change({ ready: true });
       moveTo('page');
+      if (app.ok && app.data.restarted) say('app.restarted');
       // The app outlives its window on macOS, so a new window can find a project open already.
       await Promise.all([...parts.map((part) => part.onReady?.(kit)), app.ok && openProject(app.data.project)]);
     },

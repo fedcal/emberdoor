@@ -37,10 +37,10 @@ There is one configuration: the project's own file, the one the command line rea
 | `form.` | What it is |
 |---|---|
 | `state` | `found`, `absent` (a new file will be made), `newer`, `unreadable`, `failed` (the disk did not answer) |
-| `problem` | with `unreadable`: `{ code, line, field }`; `code` is `syntax`, `twice`, `shape`, `schema`, `text`, `size`, `link`; the text is `form.problem.<code>` |
+| `problem` | with `unreadable`: `{ code, line, field }`; `code` is `syntax`, `twice`, `shape`, `schema`, `text`, `size`, `link`, `many`; the text is `form.problem.<code>`. `many` has `count` and `most` too |
 | `draft` | what the fields show. Every value is a text; `valueAt(draft, name)` (`src/core/at.mjs`) reads one by its dotted name. `null` when there is no form |
 | `errors` | `[{ field, code, line }]`, also just after opening: what is missing or wrong in the file. The text is `invalid.<code>`. `field` can be a whole list (`at-least-one`, `many`), and with `hidden-secret` a place that no field shows, or an empty text |
-| `kept` | names of what the file has and the form does not show. It stays as it is |
+| `kept`, `keptMore` | the first fifty names of what the file has and the form does not show, and how many come after them. It stays as it is |
 | `comments` | how many comments the file has. They stay, but the command line does not read a file with comments |
 | `strict` | false when the command line could not read the form of the file (comments, or a comma after a last value) |
 | `unsaved` | something was typed |
@@ -69,7 +69,7 @@ is moved, on it; after one is removed, on the next, or on the one before, or on 
 
 ### The difference
 
-A review is `{ id, creates, added, removed, lines, lost }`:
+A review is `{ id, creates, added, removed, lines, linesMore, lost, lostMore }`; the two `More` count what the page is not given:
 
 - `lines`: `[{ kind, text, line }]`, `kind` is `same`, `added`, `removed`, or `skipped` with `count` in place of the text.
 - `lost`: `[{ kind: 'field' | 'comment' | 'secret', name }]`. Show it above the lines, and not only by colour.
@@ -102,6 +102,10 @@ after a write, without a notice. A plugin that does not have it yet gives `not-c
   (`password`, `secret`, `token`, `key`). This is a help and not a guarantee: a password that looks like a word, under a name that says
   nothing, is shown. So is one of capital letters only, written as the name of a variable.
 - A credential of a known shape in a place that no field shows stops the writing.
+- A list with more items than a delivery file may have is not opened as a form: the page says how many there are and how many it may
+  have. Of what a page shows in part, the rest is counted: names that no field shows (50), environments (50), errors (50), what is lost
+  (200), lines of the difference (2,000), names in the question of the system (10).
+- The question of the system names the places that change, so it can be read without trusting the page behind it.
 
 ## What goes away when both screens use the above
 

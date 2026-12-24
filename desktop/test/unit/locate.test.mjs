@@ -114,3 +114,9 @@ test('without Claude Code, or with a list nobody can read, the answer is unknown
   assert.deepEqual(await locateFoundry(machine({ answers: { 'plugin list --json': reply('oops') } }), claude, '/p'), { state: 'unknown', reason: 'no-list' });
   assert.deepEqual(await locateFoundry(machine({ answers: list() }), claude, '/p'), { state: 'absent' });
 });
+
+test('the version is what Claude Code writes, three numbers and perhaps a commit; a trial version or another text is not known', async () => {
+  const version = async (text) => (await found(core({ version: text }))).version;
+  for (const good of ['0.3.5', '0.3.5-02e239004902']) assert.equal(await version(good), '0.3.5', good);
+  for (const odd of ['0.3.5-rc.1', 'x 0.3.9 y', '0.3.9 ', 'v0.3.9', '0.3.9-beta', '0.3.9-02e2\n', '', undefined, 7, null, ['0.3.9']]) assert.equal(await version(odd), '', String(odd));
+});

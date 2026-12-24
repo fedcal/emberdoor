@@ -2,7 +2,7 @@
  * Opens the delivery file as a form, and says what is wrong with what a person typed. What would be written is in
  * delivery-review.mjs.
  *
- *   openForm(text)   { state, problem, draft, errors, kept, comments, strict }; `text` is null when there is no file
+ *   openForm(text)   { state, problem, draft, errors, kept, keptMore, comments, strict }; `text` is null when there is no file
  *   checkForm(...)   the errors of a draft, `[{ field, code }]`
  *
  * Every value of a draft is a text. An item of a list has `from`, its place in the file, or null when it is new. A
@@ -10,10 +10,13 @@
  */
 import { replaceAt, valueAt } from './at.mjs';
 import { emptyItem, FORM, fromFile, isCoveredIn, isOfKind, isSecretIn, listOf, NEEDS, problemOf } from './delivery-fields.mjs';
+import { firstOf } from './first-of.mjs';
 import { JsonProblem, linesOf, readText, valueOf } from './json-text.mjs';
 import { plain } from './plain.mjs';
 import { COVER, looksLikeToken, withoutTokens } from './secrets.mjs';
 
+/** Names of what the form does not show that the page is given. The others are counted. */
+const MOST_KEPT = 50;
 export const FORMATS = Object.freeze({ file: 'tenant.v1', environments: 'environment.v1' });
 /** A name from the file, as it may be shown. */
 export const covered = (text) => plain(withoutTokens(String(text), COVER));
@@ -25,7 +28,7 @@ export const nameOf = (item, index) => covered(item?.id ?? item?.accountId ?? in
 
 /** A problem of the whole file, at a place. */
 class Unusable extends Error {
-  constructor(code, field, state = 'unreadable') { super(code); this.code = code; this.field = field; this.state = state; }
+  constructor(code, field, state = 'unreadable', more = {}) { super(code); this.code = code; this.field = field; this.state = state; this.more = more; }
 }
 
 function needFormat(value, wanted, field) {
@@ -48,12 +51,14 @@ function needShape(holder, fields, prefix = '') {
   }
 }
 
-function needList(file, { id, fields, ordered }) {
+/** More items than a delivery file may have are not read one by one, nor drawn: a page with thousands of fields stops. */
+function needList(file, { id, fields, ordered, most }) {
   const [parent, inner] = id.split('.');
   if (inner && file[parent] !== undefined && !isRecord(file[parent])) throw new Unusable('shape', parent);
   const list = inFile(file, id);
   if (list === undefined) return;
   if (!Array.isArray(list)) throw new Unusable('shape', id);
+  if (list.length > most) throw new Unusable('many', id, 'unreadable', { count: list.length, most });
   list.forEach((item, i) => {
     if (!isRecord(item)) throw new Unusable('shape', `${id}.${i}`);
     needShape(item, fields, `${id}.${i}.`);
@@ -134,7 +139,7 @@ export function hiddenSecrets({ root, comments }, text) {
 }
 
 /** What a page knows of a file that has no form. */
-export const closedForm = (state, problem = null) => ({ state, problem, draft: null, errors: [], kept: [], comments: 0, strict: true });
+export const closedForm = (state, problem = null) => ({ state, problem, draft: null, errors: [], kept: [], keptMore: 0, comments: 0, strict: true });
 
 /** The line of a dotted place, or of the last part of it that is there. */
 function lineAt(text, root, field) {
@@ -159,7 +164,7 @@ export function readForm(text) {
   const file = valueOf(read.root);
   try { needWhole(file); } catch (error) {
     if (!(error instanceof Unusable)) throw error;
-    return { state: error.state, problem: { code: error.code, line: lineAt(text, read.root, error.field), field: error.field } };
+    return { state: error.state, problem: { code: error.code, line: lineAt(text, read.root, error.field), field: error.field, ...error.more } };
   }
   return { state: 'found', file, read };
 }
@@ -169,9 +174,10 @@ export function openForm(text) {
   if (state === 'absent') return { ...closedForm(state), draft: draftOf({}) };
   if (problem) return closedForm(state, problem);
   const draft = draftOf(file);
+  const { first, more } = firstOf(hiddenIn(file), MOST_KEPT);
   return {
     state, problem: null, draft, errors: [...checkForm(draft, file), ...hiddenSecrets(read, text)],
-    kept: hiddenIn(file).map(({ name }) => name), comments: read.comments.length, strict: read.strict,
+    kept: first.map(({ name }) => name), keptMore: more, comments: read.comments.length, strict: read.strict,
   };
 }
 

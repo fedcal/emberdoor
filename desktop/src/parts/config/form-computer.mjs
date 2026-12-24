@@ -8,6 +8,7 @@
  */
 import path from 'node:path';
 import { CommandError } from '../../core/command-error.mjs';
+import { firstOf } from '../../core/first-of.mjs';
 import { DELIVERY_NAME, UNREAD } from '../../core/delivery-file.mjs';
 import { closedForm, openForm } from '../../core/delivery-form.mjs';
 import { reviewOf } from '../../core/delivery-review.mjs';
@@ -20,6 +21,14 @@ async function readWith(writer, folder) {
   const { text, problem, folder: inside, other } = found;
   const form = problem ? closedForm('unreadable', { code: problem, line: null, field: null }) : openForm(text);
   return { form: { ...form, folder: inside, other }, text };
+}
+
+/** What the page is given of a long difference: it stops when it has to draw tens of thousands of lines. */
+const MOST_LINES = 2_000;
+const MOST_LOST = 200;
+function forPage({ lines, lost, ...review }) {
+  const [shown, gone] = [firstOf(lines, MOST_LINES), firstOf(lost, MOST_LOST)];
+  return { ...review, lines: shown.first, linesMore: shown.more, lost: gone.first, lostMore: gone.more };
 }
 
 /** A disk that says no is said in the window; the reason goes to the output of the app, without a path. */
@@ -48,15 +57,15 @@ export function formCommands({ project, delivery, writer, askToWrite }) {
     const folder = project.seen(request);
     if (opened?.folder !== folder) throw new CommandError('not-open');
     const { inside, text } = opened;
-    const { errors, next, review: difference } = reviewOf(text, request.draft);
+    const { errors, next, places, review: difference } = reviewOf(text, request.draft);
     if (errors.length > 0) return { outcome: 'wrong', errors };
     const now = await writer.read(folder);
     if (now.problem !== null || now.folder !== inside || now.text !== text) return { outcome: 'changed' };
     if (!difference) return { outcome: 'nothing' };
     count += 1;
     const { creates, added, removed, lost } = difference;
-    shown = { id: count, folder, inside, before: text, next, size: { creates, added, removed, lost } };
-    return { outcome: 'shown', review: { id: count, ...difference } };
+    shown = { id: count, folder, inside, before: text, next, size: { creates, added, removed, places, lost } };
+    return { outcome: 'shown', review: { id: count, ...forPage(difference) } };
   }
 
   /** The difference that `request` names, when it is still the last one and its project is still the open one. */

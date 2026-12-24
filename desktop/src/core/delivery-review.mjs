@@ -2,7 +2,8 @@
  * What would be written from a form, and the difference a person sees first.
  *
  *   reviewOf(text, draft)   { errors } when something is wrong, or
- *                           { errors: [], next, review }; `next` is the whole new text, `review` null when nothing changes
+ *                           { errors: [], next, places, review }; `next` is the whole new text, `review` null when nothing changes,
+ *                           and `places` the names of what changes, as `environments.live.url`
  *
  * A review is { creates, added, removed, lines, lost }. `lost` names what goes away without being a field that a person
  * emptied: `[{ kind: 'field' | 'comment' | 'secret', name }]`. A credential is never in it, nor in the lines.
@@ -25,6 +26,16 @@ function applied(value, { path: [key, ...rest], value: next }) {
   else delete copy[key];
   return copy;
 }
+
+/** A place as a person reads it, with the items of a list by their id: as they were in the file, or as the new one has it. */
+function placeName(file, { path, value }) {
+  let part = file;
+  return path.map((key) => {
+    part = typeof key === 'number' && typeof value === 'object' ? value : part?.[key];
+    return typeof key === 'number' ? nameOf(part, key) : covered(key);
+  }).join('.');
+}
+const placesIn = (file, edits) => [...new Set(edits.map((edit) => placeName(file, edit)))];
 
 /** Collects the edits, and keeps the value as it is after each. */
 function editor(file) {
@@ -126,7 +137,7 @@ function change(text, file, draft) {
   const edited = edit.edits.reduce((rest, { path, value }) => (value === undefined ? removeAt(rest, path) : setAt(rest, path, value)), text);
   const next = draft.dropComments === true ? withoutComments(edited).text : edited;
   if (!isSame(valueOf(readText(next).root), edit.value())) throw new Error('The new text does not say what the form says. Nothing was written.');
-  return { next, lost: lost.map(({ name }) => ({ kind: 'field', name })) };
+  return { next, places: placesIn(file, edit.edits), lost: lost.map(({ name }) => ({ kind: 'field', name })) };
 }
 
 function isSame(a, b) {
@@ -138,7 +149,7 @@ function isSame(a, b) {
 function newFile(draft) {
   const edit = editor({ schema: FORMATS.file });
   for (const group of FORM) (group.list ? editList : editGroup)(edit, group, draft, {});
-  return `${JSON.stringify(edit.value(), null, 2)}\n`;
+  return { next: `${JSON.stringify(edit.value(), null, 2)}\n`, places: placesIn({}, edit.edits) };
 }
 
 export function reviewOf(text, draft) {
@@ -147,12 +158,12 @@ export function reviewOf(text, draft) {
   const errors = [...checkForm(draft, file, { writing: true }), ...(read ? hiddenSecrets(read, text) : [])];
   if (errors.length > 0) return { errors };
   if (state === 'absent') {
-    const next = newFile(draft);
-    return { errors, next, review: { creates: true, ...changesIn('', next), lost: [] } };
+    const { next, places } = newFile(draft);
+    return { errors, next, places, review: { creates: true, ...changesIn('', next), lost: [] } };
   }
-  const { next, lost } = change(text, file, draft);
-  if (next === text) return { errors, next, review: null };
+  const { next, places, lost } = change(text, file, draft);
+  if (next === text) return { errors, next, places, review: null };
   const secrets = secretsIn(file);
   const comments = commentsLost(read.comments, readText(next).comments).map((comment) => ({ kind: 'comment', name: covered(coveredComment(comment.text)) }));
-  return { errors, next, review: { creates: false, ...changesIn(coveredText(text), coveredText(next)), lost: [...lost, ...secrets.map(({ name }) => ({ kind: 'secret', name })), ...comments] } };
+  return { errors, next, places, review: { creates: false, ...changesIn(coveredText(text), coveredText(next)), lost: [...lost, ...secrets.map(({ name }) => ({ kind: 'secret', name })), ...comments] } };
 }

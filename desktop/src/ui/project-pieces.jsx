@@ -74,15 +74,22 @@ export function NextStep({ primary, lead }) {
 
 const platformWords = (platform, name) => (platform ? `delivery.${name}` : `delivery.${name}.nowhere`);
 
+/** Said wherever the environments are shown, when the file names more than the app draws. */
+export function MoreEnvironments() {
+  const { t, state: { delivery: { environments, total } } } = useInterface();
+  return total > environments.length && <Message id="more-environments" tone="info">{t('delivery.environments.many', { total, count: environments.length })}</Message>;
+}
+
 /** Where the releases of the project go, as its file says, and in one sentence what the app does not know of them. */
 export function Environments({ primary, lead }) {
   const { t, state: { delivery } } = useInterface();
-  const { platform, environments } = delivery;
+  const { platform, environments, total } = delivery;
   const steps = environments.map(({ id, name }) => ({ id, name, state: 'blind', say: t('delivery.version-not-read') }));
   const [first, last] = [steps[0], steps.at(-1)];
   return (
-    <Section id="way" lead={lead} fill title={steps.length > 1 ? t('delivery.way', { first: first.name, last: last.name }) : t('delivery.environments')}>
+    <Section id="way" lead={lead} fill title={steps.length > 1 && total === steps.length ? t('delivery.way', { first: first.name, last: last.name }) : t('delivery.environments')}>
       {steps.length > 0 ? <CycleLine steps={steps} label={t('delivery.environments')} /> : <Words>{t('delivery.environments.none')}</Words>}
+      <MoreEnvironments />
       <Words quiet small>{t(platformWords(platform, 'not-measured'), { platform })}</Words>
       {platform && <PlatformPages delivery={delivery} primary={primary} />}
     </Section>
