@@ -24,5 +24,5 @@ export function parseCheck({ stdout, code }) {
 /** The sentence for a result, as `[key, values]`. Why a check did not start is worded once, for all the checks. */
 export function checkSummary({ verdict, reason, count }) {
   if (verdict !== 'not-checked') return [`form.check.${verdict}`, { count }];
-  return ['no-check', 'could-not-measure'].includes(reason) ? [`form.check.${reason}`, {}] : [`doctor.not-run.${reason}`, { version: FIRST_GOOD }];
+  return ['no-check', 'no-file', 'could-not-measure'].includes(reason) ? [`form.check.${reason}`, {}] : [`doctor.not-run.${reason}`, { version: FIRST_GOOD }];
 }
