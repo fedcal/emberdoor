@@ -46,6 +46,9 @@ export function emit(name, files, argv) {
   console.log(`${name}: ${Object.keys(files).length} page(s) ${check ? 'match the committed files' : 'written'}`);
 }
 
+/** Literal text as a pattern that matches exactly that text. */
+export const escapeRegExp = (s) => String(s).replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+
 /** Quote a string as a YAML double-quoted scalar. */
 export function yamlString(s) {
   return JSON.stringify(s);

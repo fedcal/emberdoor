@@ -58,6 +58,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stateBase } from '../hooks/state-folders.mjs';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
@@ -145,7 +146,7 @@ const rel = (root, f) => path.relative(root, f).split(path.sep).join('/');
 /* --------------------------------------------------------------- readers */
 
 function scanBlackboard(root, items, problems) {
-  const dir = path.join(root, '.foundry', 'blackboard');
+  const dir = path.join(stateBase(root), 'blackboard');
   const files = [];
   walk(dir, '.json', 0, files, problems);
   for (const file of files) {
@@ -224,7 +225,7 @@ function scanMarkdown(root, dir, source, recursive, items, problems) {
 }
 
 function scanLedger(root, items, problems, ctx) {
-  const file = path.join(root, '.foundry', 'audit', 'actions.jsonl');
+  const file = path.join(stateBase(root), 'audit', 'actions.jsonl');
   const text = readText(file, problems);
   if (text === null) return;
   const rows = [];
@@ -260,10 +261,11 @@ export function reviewDue(root, on, { pendingDays = DEFAULT_PENDING_DAYS } = {})
   const problems = [];
   const items = [];
   const ctx = { skippedLines: 0 };
-  const bb = path.join(root, '.foundry', 'blackboard');
+  const state = stateBase(root);
+  const bb = path.join(state, 'blackboard');
   const adr = path.join(root, 'docs', 'adr');
-  const facts = path.join(root, '.foundry', 'memory', 'facts');
-  const ledger = path.join(root, '.foundry', 'audit', 'actions.jsonl');
+  const facts = path.join(state, 'memory', 'facts');
+  const ledger = path.join(state, 'audit', 'actions.jsonl');
   const present = { blackboard: isDir(bb), adr: isDir(adr), facts: isDir(facts), ledger: isFile(ledger) };
 
   if (present.blackboard) scanBlackboard(root, items, problems);
@@ -271,7 +273,7 @@ export function reviewDue(root, on, { pendingDays = DEFAULT_PENDING_DAYS } = {})
   if (present.facts) scanMarkdown(root, facts, 'fact', false, items, problems);
   if (present.ledger) scanLedger(root, items, problems, ctx);
   if (!Object.values(present).some(Boolean)) {
-    problems.push({ path: root, reason: 'none of .foundry/blackboard, docs/adr, .foundry/memory/facts or .foundry/audit/actions.jsonl exists: nothing to measure' });
+    problems.push({ path: root, reason: `none of ${[bb, adr, facts].map((p) => rel(root, p)).join(', ')} or ${rel(root, ledger)} exists: nothing to measure` });
   }
 
   const onDay = dayNumber(on);

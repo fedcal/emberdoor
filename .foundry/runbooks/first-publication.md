@@ -24,7 +24,12 @@ that with `runbook_get`, name `publish-release`.
 ## When not to use
 
 - `gh repo view "$REPO"` succeeds: use `publish-release`.
-- Documentation-only edits: they deploy through `.github/workflows/docs.yml` on push to `main`.
+- Documentation-only edits: they deploy through `.github/workflows/docs.yml` when their pull request
+  is merged into `main`.
+
+The direct pushes below apply to a new repository, which has no protections yet. `fedcal/foundry` has
+had them since 2026-12-24 (see `publish-release`): it takes no direct push to `main`, and it refuses
+to move or delete a release tag.
 
 ## Parameters
 

@@ -24,6 +24,7 @@ import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 import { REPO, LIB, stats, timeNode, machineInfo, freshProject, writeResult, flags, scratchRoot } from './lib.mjs';
 
 const f = flags(process.argv.slice(2));
@@ -119,7 +120,7 @@ const CASES = [
 
 // ---------------------------------------------------------------- coverage against hooks.json
 const registrations = [];
-for (const p of fs.readdirSync(path.join(REPO, 'plugins'))) {
+for (const p of pluginFolders(path.join(REPO, 'plugins'))) {
   const file = path.join(plug(p), 'hooks', 'hooks.json');
   if (!fs.existsSync(file)) continue;
   for (const [event, groups] of Object.entries(JSON.parse(fs.readFileSync(file, 'utf8')).hooks)) {

@@ -10,7 +10,7 @@
     "gen:check": "node scripts/run-gen.mjs --check",
     "prebuild": "npm run gen",
     "build": "astro build",
-    "postbuild": "node scripts/check-meta.mjs",
+    "postbuild": "node scripts/check-meta.mjs && node scripts/check-header.mjs && node scripts/make-brand.mjs --publish dist/press/brand-kit.zip",
     "refresh:tests": "node scripts/refresh-test-count.mjs",
     "check:links": "node scripts/check-links.mjs",
     "preview": "astro preview",
@@ -20,5 +20,8 @@
     "@astrojs/starlight": "0.43.3",
     "astro": "7.5.1",
     "sharp": "^0.35.4"
+  },
+  "devDependencies": {
+    "opentype.js": "2.0.2"
   }
 }

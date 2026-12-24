@@ -2,6 +2,7 @@
 // Pure functions of text: no file access, so tests feed them a small synthetic roadmap.
 // Reuses scripts/lib/roadmap-parse.mjs for milestones. Node standard library only.
 import { parseRoadmap, parseHeadings, plainHeading } from '../../../scripts/lib/roadmap-parse.mjs';
+import { cell } from './table-cell.mjs';
 
 export const REPO_URL = 'https://github.com/fedcal/foundry';
 export const ROADMAP_URL = `${REPO_URL}/blob/main/ROADMAP.md`;
@@ -373,12 +374,9 @@ export function adrIndex(text) {
 
 /** Roadmap Markdown cell text made safe for a site table: links point at GitHub, pipes are escaped, no line breaks. */
 export function cellText(text) {
-  return String(text ?? '')
+  return cell(String(text ?? '')
     .replace(/\]\(([^)\s]+)\)/g, (m, u) => (/^(https?:|mailto:)/.test(u) ? m : u.startsWith('#') ? `](${ROADMAP_URL}${u})` : `](${REPO_URL}/blob/main/${u.replace(/^\.\//, '')})`))
-    .split(/(`[^`]*`)/).map((seg, i) => (i % 2 === 0 ? seg.replace(/</g, '&lt;') : seg)).join('')
-    .replace(/\|/g, '\\|')
-    .replace(/\s*\n\s*/g, ' ')
-    .trim();
+    .split(/(`[^`]*`)/).map((seg, i) => (i % 2 === 0 ? seg.replace(/</g, '&lt;') : seg)).join(''));
 }
 
 export const issueSearchUrl = (id) => `${REPO_URL}/issues?q=in%3Atitle+%22${id}+%C2%B7%22`;

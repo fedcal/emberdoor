@@ -7,12 +7,12 @@
 // the home page). Node standard library only.
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 import { docsRoot, emit, readRepo, repoRoot, yamlString } from './lib/gen-util.mjs';
 
 const dep = JSON.parse(readRepo('site/src/data/departments.json'));
-const names = readdirSync(join(repoRoot, 'plugins'), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(repoRoot, 'plugins', d.name, '.claude-plugin', 'plugin.json')))
-  .map((d) => d.name);
+const names = pluginFolders(join(repoRoot, 'plugins'))
+  .filter((d) => existsSync(join(repoRoot, 'plugins', d, '.claude-plugin', 'plugin.json')));
 
 const info = Object.fromEntries(
   names.map((n) => {

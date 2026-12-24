@@ -9,6 +9,7 @@
   "foundry-business:review-decisions": "--root . --on 2026-12-08",
   "foundry-core:audit-agent-surface": "--scope project --json",
   "foundry-core:contracts": "validate adr.v1 .foundry/blackboard/w1/solution-architect.json",
+  "foundry-core:diagnose-session": "~/.claude/projects/my-project/session.jsonl --json",
   "foundry-core:foundry-init": "angular-spring-enterprise",
   "foundry-core:handoff": "",
   "foundry-core:memory": "recall retry policy",
@@ -84,5 +85,12 @@
   "foundry-research:docs-site": "--audit --path docs/",
   "foundry-research:evaluate-technology": "\"message queue for order events\" --candidates kafka,rabbitmq,sqs",
   "foundry-research:research-domain": "\"freight invoicing\" --jurisdiction IT",
-  "foundry-research:write-readme": "README.md --audit"
+  "foundry-research:write-readme": "README.md --audit",
+  "foundry-workflow:debug-root-cause": "\"npm test -- auth fails with a 500\"",
+  "foundry-workflow:finish-branch": "main",
+  "foundry-workflow:receive-review": ".foundry/blackboard/feat-csv-1a2b3c4/code-reviewer.json",
+  "foundry-workflow:request-review": "main",
+  "foundry-workflow:shape-change": "\"export a report as CSV\"",
+  "foundry-workflow:test-first": "\"quote a field that holds a comma\"",
+  "foundry-workflow:write-plan": ".foundry/blackboard/feat-csv/shape-change.json"
 }
