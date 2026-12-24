@@ -41,7 +41,7 @@ test('each way of failing at the first question has its own state, and nothing e
   for (const [name, { answer, programs }, state, until = null] of TOP) {
     const it = platform({ programs, changes: { [PATHS.repository]: answer } });
     const reading = await it.read();
-    assert.deepEqual(reading, { platform: 'GitHub', repository: REPOSITORY, at: NOW, state, until, release: null, environments: [], waiting: null }, name);
+    assert.deepEqual(reading, { platform: 'GitHub', repository: REPOSITORY, asked: null, at: NOW, state, ended: null, until, versions: null, release: null, environments: [], waiting: null }, name);
     assert.equal(it.started.length, programs ? 0 : 1, name);
     assert.ok(!JSON.stringify(reading).includes('planted'), name);
   }
@@ -79,10 +79,10 @@ test('no release is not a refusal: the repository was read a moment before', asy
 });
 
 test('after a limit, a sign-out or no answer nothing more is started', async () => {
-  for (const [answer, until] of [[refuse(429, {}, { 'Retry-After': '60' }), '2026-12-24T18:01:00.000Z'], [refuse(401), null], [() => ended(4), null], [() => ended(1), null]]) {
+  for (const [answer, why, until] of [[refuse(429, {}, { 'Retry-After': '60' }), 'limit', '2026-12-24T18:01:00.000Z'], [refuse(401), 'signed-out', null], [() => ended(4), 'signed-out', null], [() => ended(1), 'offline', null]]) {
     const it = platform({ changes: { [PATHS.release]: answer } });
     const reading = await it.read();
-    assert.deepEqual([reading.state, reading.until, reading.release.state], ['read', until, 'unfinished']);
+    assert.deepEqual([reading.state, reading.ended, reading.until, reading.release.state], ['read', why, until, 'unfinished']);
     assert.ok(it.started.length <= 5, `${it.started.length} started`);
     assert.ok(reading.environments.every(({ state, last }) => state === 'unfinished' && last === null));
   }
@@ -96,7 +96,7 @@ test('the whole reading has one limit of time, and few calls at once', async () 
   const slow = platform({ took: 10_000 });
   const reading = await slow.read(many);
   assert.ok(slow.started.length <= 14, `${slow.started.length} started`);
-  assert.equal(reading.environments.at(-1).state, 'unfinished');
+  assert.deepEqual([reading.environments.at(-1).state, reading.ended], ['unfinished', 'unfinished']);
   assert.ok(slow.started.every(({ timeoutMs }) => timeoutMs > 0 && timeoutMs <= 20_000));
   assert.ok(slow.started.some(({ timeoutMs }) => timeoutMs < 20_000), 'the last ones have only what is left');
 });
@@ -148,7 +148,7 @@ const AT = ['2026-12-20T01:00:00Z', '2026-12-20T02:00:00Z', '2026-12-20T03:00:00
 /** One environment whose deployments have these states, the oldest first, each a list from the oldest. */
 async function productionAfter(...histories) {
   const list = histories.map((_, i) => deployment(100 + i, 'production', 'a', AT[i]));
-  const results = histories.map((states, i) => [PATHS.statuses(100 + i), states.map((state, n) => status(n + 1, state, AT[i]))]);
+  const results = histories.map((states, i) => [PATHS.statuses(100 + i), states.map((state, n) => status(n + 1, state, AT[i].replace('00Z', `0${n}Z`)))]);
   return environmentOf(await read({ [PATHS.deployments('production')]: list, ...Object.fromEntries(results) }), 'produzione');
 }
 
@@ -160,7 +160,7 @@ test('the last one that succeeded, and a newer one that did not', async () => {
   assert.deepEqual(short(await productionAfter(['success', 'inactive'])), [[AT[0], true], null, false], 'it succeeded, and is no longer active');
   assert.deepEqual(short(await productionAfter(['success', 'failure'])), [null, 'failure', false], 'the newest state counts');
   assert.deepEqual(short(await productionAfter(['success'], [])), [[AT[0], false], 'unknown', false]);
-  assert.deepEqual(short(await productionAfter(['success'], ['inactive'])), [[AT[0], false], null, true], 'whether it succeeded is no longer known');
+  assert.deepEqual(short(await productionAfter(['success'], ['inactive'])), [[AT[0], false], null, false], 'a success that the platform forgot is older than 90 days, and this one is not');
   assert.deepEqual(short(await productionAfter(['inactive'])), [null, null, true]);
   assert.deepEqual(short(await productionAfter(['a-new-word'])), [null, 'a-new-word', false]);
 });
@@ -169,7 +169,7 @@ test('when none of those looked at succeeded and there are older ones, that is s
   const list = Array.from({ length: 10 }, (_, i) => deployment(200 + i, 'production', 'a', AT[0]));
   const it = platform({ changes: { [PATHS.deployments('production')]: list, ...Object.fromEntries(list.map(({ id }) => [PATHS.statuses(id), [status(1, 'failure', AT[0])]])) } });
   const one = environmentOf(await it.read(), 'produzione');
-  assert.deepEqual([one.state, one.last, one.later.state, one.more, one.checks], ['read', null, 'failure', true, null]);
+  assert.deepEqual([one.state, one.last, one.later, one.more, one.checks], ['read', null, null, true, null]);
 });
 
 const madeOn = async (runs, combined = statuses()) => environmentOf(await read({ [PATHS.checks('a')]: runs, [PATHS.status('a')]: combined }), 'produzione').checks;
@@ -203,7 +203,7 @@ test('what waits says for whom, and whether this person can approve only when th
   const item = async (more) => (await read({ [PATHS.pending(701)]: pending(more) })).waiting.items[0];
   assert.deepEqual([(await item({ current_user_can_approve: false })).mine, (await item({ current_user_can_approve: undefined })).mine, (await item({ current_user_can_approve: 'yes' })).mine], [false, null, null]);
   assert.deepEqual([(await item({ reviewers: [], wait_timer: 30 })).reason, (await item({ reviewers: [], wait_timer: 0 })).reason, (await item({ wait_timer: 30 })).reason], ['timer', 'other', 'review']);
-  assert.deepEqual([(await item({ environment: { id: 9, name: 'elsewhere' } })).environment, (await item({ environment: { id: 9, name: 'elsewhere' } })).name], [null, 'elsewhere']);
+  assert.deepEqual([(await item({ environment: { id: 9, name: 'elsewhere' } })).environments, (await item({ environment: { id: 9, name: 'elsewhere' } })).name], [[], 'elsewhere']);
 });
 
 test('nothing waits only when everything was seen', async () => {
@@ -225,5 +225,7 @@ test('a version is a tag on that very commit, and with several the one of the re
 });
 
 test('a project that has moved is shown with the name it has now', async () => {
-  assert.equal((await read({ [PATHS.repository]: { full_name: 'acme/rooms' } })).repository, 'acme/rooms');
+  const names = async (present) => { const { repository, asked } = await read({ [PATHS.repository]: { full_name: present } }); return [repository, asked]; };
+  assert.deepEqual(await names('mallory/other'), ['mallory/other', REPOSITORY], 'and with the name that the file has');
+  assert.deepEqual(await names('Acme/Room-Booking'), ['Acme/Room-Booking', null], 'capitals are not another name');
 });

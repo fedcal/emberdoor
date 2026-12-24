@@ -15,7 +15,7 @@ export function createConnections({ describe, env, now = () => new Date().toISOS
       if (checkOf(guide) === null) return null;
       const { program: name, args } = CHECKS[guide.id];
       const start = await ownProgram(name, { describe, env });
-      return { ...resultOf(start && await start([...args], BUDGET_MS)), checkedAt: now() };
+      return { ...resultOf(start && await start([...args], { timeoutMs: BUDGET_MS })), checkedAt: now() };
     },
   });
 }

@@ -45,6 +45,7 @@ test('failed or missing evidence blocks an approval, and does not block a reject
 
 test('what the dialog shows cannot pretend to be a line of the app', () => {
   assert.equal(plain('Dario\nNot a demo\u202Eabc\u200B'), 'Dario\uFFFDNot a demo\uFFFDabc\uFFFD');
+  assert.equal(plain('v1.4.0\u3164\u2800\u034F\u115F\u1160\uFFA0'), `v1.4.0${'\uFFFD'.repeat(6)}`, 'a letter that looks like nothing');
   assert.equal([...plain('è'.repeat(500))].length, 201);
   assert.equal(plain('Bianca Neri'), 'Bianca Neri');
   assert.equal(plain('production.                    Enforced by GitHub'), 'production. Enforced by GitHub');

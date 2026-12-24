@@ -1,7 +1,7 @@
 /** The part between the window and the reading: which project is asked about, and which pages can be opened. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -46,7 +46,7 @@ test('only the project that the page shows is asked about, with what its own fil
 test('the file can say another name for an environment there, and another platform has no repository here', () => {
   const change = (edit) => { const file = JSON.parse(DELIVERY); edit(file); return readDelivery(JSON.stringify(file)); };
   assert.equal(change((f) => { f.environments[0].forgeEnvironment = 'live/eu'; }).environments[2].remoteName, 'live/eu');
-  for (const wrong of ['', 5, null, 'x'.repeat(256)]) assert.equal(change((f) => { f.environments[0].forgeEnvironment = wrong; }).environments[2].remoteName, 'produzione', String(wrong).slice(0, 9));
+  for (const wrong of ['', 5, null, 'x'.repeat(256)]) assert.equal(change((f) => { f.environments[0].forgeEnvironment = wrong; }).environments[2].remoteName, null, `not the name of another: ${String(wrong).slice(0, 9)}`);
   assert.equal(change(() => {}).repository, 'acme/room-booking');
   for (const wrong of ['acme/..', '../acme', '--method/x', '-X/y', 'acme/x?y', 'acme/{repo}', 'acme/x/y', 'acme', 'acme/x\n', '%2e/x', 5]) {
     const { repository } = change((f) => { f.forge.repository = wrong; });
@@ -89,6 +89,91 @@ test('asking again and again is stopped, and the pages of the reading that is st
   assert.equal(opened.length, 1);
 });
 
+/** An app whose reading goes on until it is stopped, or until `finish`. */
+async function slowApp() {
+  const closing = [];
+  const readings = [];
+  const folders = ['/work/rooms', '/work/other'];
+  const commands = await createCommands(PARTS, testHost({
+    cycle: { read() {} }, approvals: {},
+    delivery: { read: async () => readDelivery(DELIVERY) },
+    remote: { read: ({ signal }) => new Promise((resolve) => { readings.push({ signal, finish: () => resolve(structuredClone(EXAMPLE)) }); signal.addEventListener('abort', () => resolve({ ...EXAMPLE, state: 'unfinished' })); }) },
+    onClosed: (act) => { closing.push(act); },
+    chooseFolder: async () => folders.shift() ?? null,
+  }));
+  const ask = (name, request) => answer(commands[name], request, () => {});
+  const settle = () => new Promise((resolve) => { setImmediate(resolve); });
+  await ask('project.choose');
+  return { ask, readings, settle, close: () => { for (const act of closing) act(); } };
+}
+
+test('a reading stops when another project is opened, and is never given for it', async () => {
+  const { ask, readings, settle } = await slowApp();
+  const first = ask('remote.ask', { project: '/work/rooms' });
+  await settle();
+  assert.equal(readings[0].signal.aborted, false);
+  await ask('project.choose');
+  assert.equal(readings[0].signal.aborted, true);
+  assert.deepEqual(await first, { ok: false, error: 'other-project' });
+  const second = ask('remote.ask', { project: '/work/other' });
+  await settle();
+  assert.equal(readings[1].signal.aborted, false, 'the new project has a signal of its own');
+  readings[1].finish();
+  assert.equal((await second).ok, true);
+  await ask('project.choose');
+  assert.equal(readings[1].signal.aborted, false, 'a dialog that was cancelled changes nothing');
+  assert.equal((await ask('remote.open', { id: 'release' })).ok, true);
+});
+
+test('a reading stops when its window closes, and one that is asked after that is new', async () => {
+  const { ask, readings, settle, close } = await slowApp();
+  const first = ask('remote.ask', { project: '/work/rooms' });
+  await settle();
+  close();
+  assert.equal(readings[0].signal.aborted, true);
+  assert.equal((await first).ok, false);
+  assert.equal((await ask('remote.open', { id: 'release' })).ok, false, 'nothing of it is kept');
+  const next = ask('remote.ask', { project: '/work/rooms' });
+  await settle();
+  assert.equal(readings[1].signal.aborted, false);
+  readings[1].finish();
+  assert.equal((await next).ok, true);
+});
+
+test('without a delivery file that can be read nothing is asked, and it is not called a missing name', async () => {
+  for (const text of [null, '{', '{"schema":"tenant.v9"}']) {
+    const { ask, given } = await app({ text });
+    await ask('project.choose');
+    const { data } = await ask('remote.ask', { project: '/work/rooms' });
+    assert.deepEqual([data.state, data.environments, given], ['no-file', [], []], String(text));
+  }
+});
+
+test('a program is stopped by its time and by the person, also one that does not want to', { skip: process.platform === 'win32' && 'the stand-in is a shell script' }, async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'stubborn-'));
+  try {
+    const program = path.join(root, 'gh');
+    // It ends by itself after five seconds, so a test that fails leaves nothing behind.
+    await writeFile(program, '#!/bin/sh\ntrap "" TERM\necho $$ > "$1"\nfor i in 1 2 3 4 5 6 7 8 9 10; do sleep 0.5; done\necho > "$1.by-itself"\n');
+    await chmod(program, 0o700);
+    const start = (name, more) => run(program, [path.join(root, name)], { cwd: root, env: { PATH: '/usr/bin:/bin' }, timeoutMs: 20_000, ...more });
+    const isThere = (name) => { try { return process.kill(Number(readFileSync(path.join(root, name), 'utf8')), 0); } catch { return false; } };
+    const late = await start('late', { timeoutMs: 1500 });
+    assert.deepEqual([late.code, late.reason, isThere('late')], [null, 'timeout', false]);
+    const stop = new AbortController();
+    const going = start('left', { signal: stop.signal });
+    while (!isThere('left')) await new Promise((resolve) => { setTimeout(resolve, 20); });
+    stop.abort();
+    const left = await going;
+    assert.deepEqual([left.code, left.reason, isThere('left')], [null, 'stopped', false]);
+    for (const name of ['late', 'left']) assert.equal(existsSync(path.join(root, `${name}.by-itself`)), false, `${name} was waited for`);
+    assert.equal((await start('never', { signal: stop.signal })).reason, 'stopped');
+    assert.equal(existsSync(path.join(root, 'never')), false, 'it was not even started');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('nothing but a page of that project can come out of an id', () => {
   for (const id of ['waiting.701', 'waiting.9-9', 'waiting.', 'https://a.example', 'constructor', undefined, 5]) assert.equal(pageOf(EXAMPLE, id), null, String(id));
   const tagged = (version) => pageOf({ ...EXAMPLE, release: { ...EXAMPLE.release, version } }, 'release');
@@ -99,7 +184,7 @@ test('nothing but a page of that project can come out of an id', () => {
 
 test('it is asked when the person asks, replaced whole, and gone with the project', async () => {
   const asked = [];
-  const replies = [EXAMPLE, { ...EXAMPLE, state: 'offline', release: null, environments: [], waiting: null }];
+  const replies = [EXAMPLE, { ...EXAMPLE, ended: 'signed-out' }, { ...EXAMPLE, state: 'offline', release: null, environments: [], waiting: null }];
   const projects = [{ name: 'rooms', path: '/work/rooms' }, { name: 'other', path: '/work/other' }];
   const session = createSession({
     parts: PARTS,
@@ -114,15 +199,18 @@ test('it is asked when the person asks, replaced whole, and gone with the projec
   await session.askRemote();
   assert.deepEqual([asked, session.getState().remote, session.getState().status.key], [[{ project: '/work/rooms' }], EXAMPLE, 'remote.state.read']);
   await session.askRemote();
+  assert.equal(session.getState().status.key, 'remote.ended.signed-out', 'a reading that broke off is not said to be whole');
+  await session.askRemote();
   assert.deepEqual([session.getState().remote.state, session.getState().remote.environments], ['offline', []]);
   await session.chooseProject();
   assert.equal(session.getState().remote, null);
 });
 
 test('the log tells a reading from one that did not come', () => {
-  const said = (state) => { const { outcome, reason } = outcomeOf({ ok: true, data: { ...EXAMPLE, state } }); return [outcome, reason]; };
+  const said = (state, ended = null) => { const { outcome, reason } = outcomeOf({ ok: true, data: { ...EXAMPLE, state, ended } }); return [outcome, reason]; };
   assert.deepEqual(said('read'), ['done', null]);
-  for (const state of ['no-repository', 'no-program', 'signed-out', 'no-access', 'offline', 'limit', 'unfinished']) assert.deepEqual(said(state), ['refused', state]);
+  for (const ended of ['limit', 'signed-out', 'offline', 'unfinished']) assert.deepEqual(said('read', ended), ['refused', ended], 'it broke off');
+  for (const state of ['no-file', 'no-repository', 'no-program', 'signed-out', 'no-access', 'offline', 'limit', 'unfinished']) assert.deepEqual(said(state), ['refused', state]);
   assert.deepEqual(said('unreadable'), ['unknown', null]);
 });
 

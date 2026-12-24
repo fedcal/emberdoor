@@ -1,9 +1,12 @@
 {
   "platform": "GitHub",
   "repository": "acme/room-booking",
+  "asked": null,
   "at": "2026-12-24T18:00:00.000Z",
   "state": "read",
+  "ended": null,
   "until": null,
+  "versions": "read",
   "release": { "state": "read", "version": "v1.4.0", "at": "2026-12-20T10:00:00Z" },
   "environments": [
     {
@@ -25,7 +28,7 @@
     "more": false,
     "items": [
       {
-        "id": "701-31", "environment": "produzione", "name": "production", "version": "v1.5.0",
+        "id": "701-31", "environments": ["produzione"], "name": "production", "version": "v1.5.0",
         "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "startedAt": "2026-12-24T08:00:00Z", "reason": "review", "mine": true
       }
     ]

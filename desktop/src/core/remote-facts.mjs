@@ -4,13 +4,14 @@
  * commit, is checked here.
  */
 import { partState } from './remote-answer.mjs';
-import { LATEST } from './remote-paths.mjs';
+import { LATEST, PER_PAGE } from './remote-paths.mjs';
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value !== '';
 const isId = (value) => Number.isSafeInteger(value) && value > 0;
 const isCommit = (value) => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
-const isTime = (value) => isText(value) && !Number.isNaN(Date.parse(value));
+/** In the one form that the platform uses. `Date.parse` alone takes nearly any text with a number in it. */
+const isTime = (value) => isText(value) && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(value) && !Number.isNaN(Date.parse(value));
 const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
 const isListOf = (good) => (value) => Array.isArray(value) && value.every((one) => isRecord(one) && good(one));
 
@@ -30,15 +31,16 @@ export function releaseOf(answer) {
   return { state: answer.missing ? 'none' : state, version: body?.tag_name ?? null, at: body?.published_at ?? null };
 }
 
-/** `(commit) => version`: a tag on that very commit. With several, the one of the release; else none is chosen. */
+/** `versionOf(commit)` is a tag on that very commit. With several, the one of the release; else none is chosen. */
 export function versionsOf(answer, release) {
-  const { body } = open(answer, isListOf((tag) => isText(tag.name) && isCommit(tag.commit?.sha)));
+  const { state, body } = open(answer, isListOf((tag) => isText(tag.name) && isCommit(tag.commit?.sha)));
   const tags = Map.groupBy(body ?? [], ({ commit }) => commit.sha);
-  return (commit) => {
+  const versionOf = (commit) => {
     const names = (tags.get(commit) ?? []).map(({ name }) => name);
     if (names.length === 1) return names[0];
     return names.includes(release.version) ? release.version : null;
   };
+  return { state, versionOf };
 }
 
 const newestFirst = (one, other) => Date.parse(other.created_at) - Date.parse(one.created_at) || other.id - one.id;
@@ -51,19 +53,50 @@ export function deploymentsOf(answer, name) {
   return { state: list.length > 0 ? 'read' : 'none', list, cut: body.length >= LATEST };
 }
 
+/** The platform deletes the older states of a deployment after so long: docs.github.com, rest/deployments/statuses. */
+const REMEMBERED_MS = 90 * 24 * 60 * 60 * 1000;
+const FAILED = ['failure', 'error'];
+const timeOf = (one) => Date.parse(one.created_at);
+
 /**
- * How a deployment went: `kind` is `succeeded`, `other`, or `unclear`. The platform turns one that succeeded to
- * `inactive` when it is replaced or taken down, and forgets old states after 90 days: an `inactive` alone does not say which it was.
+ * How a deployment went. `kind` is `succeeded`, with the time of the success; `other`, with the state it is in;
+ * `forgotten`, when a success would be too old to be there still; or `unclear`, when its states do not tell. `success` is
+ * the time of its last success, whatever came after. The platform turns one that succeeded to `inactive` when it is
+ * replaced or taken down.
  */
 export function resultOf(answer, deployment) {
   const { state, body } = open(answer, isListOf((one) => isId(one.id) && isText(one.state) && isTime(one.created_at)));
   if (body === null) return { state };
   const [newest, ...older] = body.toSorted(newestFirst);
-  if (!newest) return { state, kind: 'other', word: 'unknown', at: deployment.created_at };
-  if (newest.state === 'success') return { state, kind: 'succeeded', inactive: false, at: newest.created_at };
-  if (newest.state !== 'inactive') return { state, kind: 'other', word: newest.state, at: newest.created_at };
-  const success = older.find((one) => one.state === 'success');
-  return success ? { state, kind: 'succeeded', inactive: true, at: success.created_at } : { state, kind: 'unclear' };
+  if (!newest) return { state, kind: 'other', word: 'unknown', at: deployment.created_at, success: null };
+  const together = body.filter((one) => timeOf(one) === timeOf(newest)).map((one) => one.state);
+  if (body.length >= PER_PAGE || (together.includes('success') && FAILED.some((word) => together.includes(word)))) return { state, kind: 'unclear', success: null };
+  const success = [newest, ...older].find((one) => one.state === 'success')?.created_at ?? null;
+  if (newest.state === 'success') return { state, kind: 'succeeded', inactive: false, at: success, success };
+  if (newest.state !== 'inactive') return { state, kind: 'other', word: newest.state, at: newest.created_at, success };
+  return success ? { state, kind: 'succeeded', inactive: true, at: success, success } : { state, kind: 'forgotten', success };
+}
+
+const NOT_KNOWN = Object.freeze({ last: null, later: null, more: true });
+
+/**
+ * The deployment whose success came last, and the newest one that did not succeed and was made after it. `all` is every
+ * deployment there is, the newest first, each with its `result`. In doubt nothing is given: `more` is true.
+ *
+ * Both times are when the platform made the thing: a deployment when the release was asked for, a state when it was
+ * reported (docs.github.com/en/graphql/reference/deployments, "when the object was created", read on 24 December 2026). A
+ * release can wait for its approval while a newer one goes ahead, so only the second says which came last.
+ */
+export function lastOf(all, now) {
+  if (all.some(({ result }) => result.kind === 'unclear')) return NOT_KNOWN;
+  const good = all.filter(({ result }) => result.kind === 'succeeded');
+  const best = Math.max(...good.map(({ result }) => Date.parse(result.success)));
+  const last = good.filter(({ result }) => Date.parse(result.success) === best);
+  const isForgotten = all.some(({ result }) => result.kind === 'forgotten') && !(best > now.getTime() - REMEMBERED_MS);
+  const isOvertaken = good.length > 0 && all.some(({ result }) => result.kind === 'other' && result.success !== null && Date.parse(result.success) >= best);
+  if (isForgotten || isOvertaken || new Set(last.map(({ sha }) => sha)).size > 1) return NOT_KNOWN;
+  const after = last.length > 0 ? all.slice(0, all.indexOf(last[0])) : all;
+  return { last: last[0] ?? null, later: after.find(({ result }) => result.kind === 'other') ?? null, more: false };
 }
 
 const NO_CHECKS = Object.freeze({ passed: 0, failed: 0, running: 0, skipped: 0, unclear: 0 });
@@ -104,10 +137,10 @@ function reasonOf({ reviewers, wait_timer: timer }) {
 }
 
 /** What waits in one run, or null when that could not be read. `mine` is what the platform says of this person, or null. */
-export function itemsOf(answer, run, { idOf, versionOf }) {
+export function itemsOf(answer, run, { idsOf, versionOf }) {
   const { body } = open(answer, isListOf((one) => isId(one.environment?.id) && isText(one.environment.name)));
   return body && body.map((one) => ({
-    id: `${run.id}-${one.environment.id}`, environment: idOf(one.environment.name), name: one.environment.name,
+    id: `${run.id}-${one.environment.id}`, environments: idsOf(one.environment.name), name: one.environment.name,
     version: versionOf(run.head_sha), commit: run.head_sha, startedAt: run.run_started_at,
     reason: reasonOf(one), mine: typeof one.current_user_can_approve === 'boolean' ? one.current_user_can_approve : null,
   }));

@@ -9,7 +9,7 @@ const UNKNOWN = Object.freeze({ outcome: 'unknown', reason: null });
 const REFUSALS = [
   'cancelled', 'not-ready', 'folder', 'newer', 'changed',
   // A reading of the platform that did not come (remote-answer.mjs).
-  'no-repository', 'no-program', 'signed-out', 'no-access', 'offline', 'limit', 'unfinished',
+  'no-file', 'no-repository', 'no-program', 'signed-out', 'no-access', 'offline', 'limit', 'unfinished',
 ];
 
 export function outcomeOf(reply) {
@@ -18,6 +18,8 @@ export function outcomeOf(reply) {
   if (data === null) return refused('cancelled');
   if (data?.errors?.length > 0) return refused('to-correct');
   if (data?.verdict === 'not-run' || data?.verdict === 'not-checked' || data?.outcome === 'refused') return refused(data.reason);
+  // One that broke off after its beginning.
+  if (data?.ended) return refused(data.ended);
   const state = data?.verdict ?? data?.outcome ?? data?.state;
   if (state === 'unreadable') return UNKNOWN;
   return REFUSALS.includes(state) ? refused(state) : { outcome: 'done', reason: null };

@@ -9,7 +9,7 @@
  * An environment is { id, name, remoteName, role, approval, url, opens, unusual }: `approval` is null when the file names
  * none, `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
  * like others. `url` is then in the form that programs use, `xn--`. `remoteName` is what its platform calls it: the
- * file can say it, else it is the id. `pages` are those of the project on its platform, and `repository` its name there, or null.
+ * file can say it, else it is the id, and it is null when what the file says is not a name. `pages` are those of the project on its platform, and `repository` its name there, or null.
  */
 import { PRODUCT } from './identity.mjs';
 import { plain } from './plain.mjs';
@@ -58,8 +58,8 @@ const textOr = (value, other) => (typeof value === 'string' && value !== '' ? va
 const orderOf = ({ order }) => (Number.isInteger(order) ? order : 0);
 
 function readEnvironment({ id, label, role, approval, url, forgeEnvironment }) {
-  const remoteName = textOr(forgeEnvironment, id);
-  return { id, name: textOr(label, id), remoteName: remoteName.length <= LONGEST_NAME ? remoteName : id, role: textOr(role, 'other'), approval: textOr(approval, null), ...trueAddress(url), opens: mayOpen(url) };
+  const remoteName = forgeEnvironment === undefined ? id : textOr(forgeEnvironment, null);
+  return { id, name: textOr(label, id), remoteName: remoteName !== null && remoteName.length <= LONGEST_NAME ? remoteName : null, role: textOr(role, 'other'), approval: textOr(approval, null), ...trueAddress(url), opens: mayOpen(url) };
 }
 
 function pagesOf(forge) {

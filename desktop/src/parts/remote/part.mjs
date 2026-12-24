@@ -13,7 +13,7 @@ export default definePart({
     /** A reading takes the place of the one before, also when it did not come: no old fact stays beside a new reason. */
     askRemote: () => kit.act('remote.ask', { project: kit.get().project?.path }, (remote) => {
       kit.change({ remote });
-      kit.say(`remote.state.${remote.state}`);
+      kit.say(remote.ended ? `remote.ended.${remote.ended}` : `remote.state.${remote.state}`);
     }, 'remote.asking'),
     openRemote: (id) => kit.act('remote.open', { id }, () => kit.say('remote.opened')),
   }),

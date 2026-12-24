@@ -83,5 +83,5 @@ export function platform({ changes = {}, programs = ['gh'], system = 'linux', en
     files: { isFile: async (file) => programs.map((name) => (system === 'win32' ? `\\a\\${name}` : `/a/${name}`)).includes(file) },
   });
   const remote = createRemote({ describe, env, now: () => new Date(NOW), clock: () => time });
-  return { started, asked: () => started.map(({ args }) => pathOf(args)), most: () => most, read: (facts = FACTS) => remote.read(facts) };
+  return { started, asked: () => started.map(({ args }) => pathOf(args)), most: () => most, read: (facts = FACTS, signal = undefined) => remote.read({ ...facts, signal }) };
 }

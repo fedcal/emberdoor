@@ -15,11 +15,11 @@ const SESSION = ['DBUS_SESSION_BUS_ADDRESS', 'XDG_RUNTIME_DIR'];
  */
 const SILENT = Object.freeze({ GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1', GH_TELEMETRY: 'false', NO_PROMPT: 'true', GLAB_CHECK_UPDATE: 'false' });
 
-/** `(args, timeoutMs) => ended` for the program with this name, or null when it is not on this computer. */
+/** `(args, { timeoutMs, signal }) => ended` for the program with this name, or null when it is not on this computer. */
 export async function ownProgram(name, { describe, env }) {
   const machine = await describe();
   const program = await findProgram([machine.platform === 'win32' ? `${name}.exe` : name], machine);
   if (!program) return null;
   const session = Object.fromEntries(SESSION.map((key) => [key, readVariable(env, key)]).filter(([, value]) => value !== undefined));
-  return (args, timeoutMs) => machine.run(program, args, { cwd: machine.home, env: { ...machine.env, ...session, ...SILENT }, timeoutMs });
+  return (args, { timeoutMs, signal }) => machine.run(program, args, { cwd: machine.home, env: { ...machine.env, ...session, ...SILENT }, timeoutMs, signal });
 }

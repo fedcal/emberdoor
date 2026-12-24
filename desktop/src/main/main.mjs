@@ -114,6 +114,8 @@ async function start() {
   await settings.load();
   const translate = () => translator(settings.get().language);
   let window = null;
+  /** What stops when the window closes: on macOS the app goes on without one. */
+  const closing = [];
   const tell = createNews((name, count) => { if (window && !window.isDestroyed()) window.webContents.send('news', name, count); });
   const onQuit = createLeaving();
   const memory = createWindowMemory(store, { onProblem: (error) => console.error(`window: ${error.name}: ${error.code ?? 'no code'}`) });
@@ -131,7 +133,7 @@ async function start() {
   const workbench = createWorkbench({ env: process.env, platform: process.platform, home: os.homedir(), files, run });
   const commands = await assemble({
     // For a part that needs more than the services below: the system, a place for data, and the ways to the window.
-    electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit, tell, appWindow,
+    electron, dataStore: store, source: SOURCE, checking, translate, window: () => window, onQuit, onClosed: (act) => { closing.push(act); }, tell, appWindow,
     isWorking: (except) => [...running].some((name) => name !== except),
     cycle: createDemoCycle(),
     person,
@@ -168,7 +170,7 @@ async function start() {
 
   const open = async () => {
     window = createWindow(appWindow);
-    window.on('closed', () => { window = null; });
+    window.on('closed', () => { window = null; for (const act of closing) act(); });
     await window.loadURL(START_PAGE);
   };
   await open();

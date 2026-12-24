@@ -12,6 +12,8 @@ flowchart LR
   main -->|says that something changed: a name and a number| page
   main --> dialog
   main -->|fixed arguments, no shell| tools[node and claude of the person]
+  main -->|GET only, in the home folder, when a person asks| gh[gh of the person, with its own sign-in]
+  gh --> github[github.com]
   tools --> project[(Project folder)]
   main --> data[(App data)]
   main -->|https address from our own list| browser[System browser]
@@ -48,6 +50,7 @@ The project folder is untrusted: it can come from anyone. The page is treated as
 | T22 | The app writes something in a project that the person did not see, or in another project | the window sends what was typed, never a text to write; the difference is made on the computer's side and written once, after a system dialog whose default is Cancel. Each request names the project on the page, and is refused when another one is open, also after the dialog. The file is compared byte for byte just before it is replaced; a link is refused. **Left over:** an editor that saves in the instant between that comparison and the replacement loses its change | `form.test.mjs`; `delivery-writer.test.mjs`; `state-folder.test.mjs` |
 | T23 | Checking a connection gives a credential away, or runs what a project brings | two fixed commands, `gh auth status` and `glab auth status`, only when a person asks, in the home folder. Only the exit code is used; what they print is not read. **Left over:** the program itself contacts its platform, and may renew its own token | `connection.test.mjs` |
 | T24 | A file of a project is made to stop the app: many comments, keys or lines | a file has 256 KiB at most, and every walk over it reads each character a fixed number of times | `long-files.test.mjs`; `secrets.test.mjs` "no text can keep the detector busy" |
+| T25 | Reading a project from GitHub changes something there, gives a credential away, or says of a release what is not so | one list of questions, all `gh api --method GET`, whose only variable parts are a repository, an environment name, a number and a commit, each checked; only when a person asks, in the home folder, without the variables that hold a token; what `gh` says of its errors is not used. Answers are checked field by field and cleaned before the window has them; what is in doubt is "not known". 150 calls and 90 seconds at most; it stops when the project changes or the window closes. **Left over:** a `gh` found in a folder of the project, when the person's own PATH names that folder in full, is started like in their terminal, and so are `node` and `claude`; the person's settings of `gh` can send its requests elsewhere | `remote.test.mjs`; `remote-last.test.mjs`; `remote-part.test.mjs` |
 
 ## Shown to matter
 
