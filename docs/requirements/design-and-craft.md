@@ -1,7 +1,7 @@
 # Requirements: visual design and engineering craft (REQ-CRAFT, 2026-12-17)
 
 This file holds the requirements behind milestones **M145** to **M151** of
-[`ROADMAP.md`](../../ROADMAP.md) (§5.20, revision 2n). Each one can be shown true or false with the
+[`ROADMAP.md`](../../ROADMAP.md) (§5.20, revision 2n), and since 2026-12-24 one of M25 and those of **M172** (§5.23, revision 2o). Each one can be shown true or false with the
 check written under it. The roadmap's exit boxes cite these ids.
 
 ## What was asked
@@ -57,7 +57,7 @@ with findings and parts it could not measure exits 1 and prints both.
 
 ## Counts
 
-81 requirements. By milestone: M145 11, M146 9, M147 8, M148 8, M149 8, M150 9, M151 28. By priority: 43 `must`, 36 `should`, 2 `could`. Built on the branch of this revision: 34; planned: 47. The counts are written by the script that wrote this file.
+86 requirements, 81 of 2026-12-17 and 5 of 2026-12-24. By milestone: M145 11, M146 9, M147 8, M148 9, M149 8, M150 9, M151 28, M172 3, M25 1. By priority: 46 `must`, 37 `should`, 3 `could`. Built on the branch of revision 2n: 34; planned: 52. The counts are written by the script that wrote this file.
 
 ## Sources
 
@@ -416,6 +416,16 @@ As a reviewer, I want to know what was measured.
 
 - **Given** a browser the project already has, **when** the page check runs, **then** it measures REQ-CRAFT-043 and -044 at the widths given and writes one record for each.
 - **Given** no browser, **when** it runs, **then** the static part runs, the rest is "not measured" and the exit code is 2. Nothing is installed.
+
+### REQ-CRAFT-048 · The finished page is looked at, on three widths
+
+Priority: must · Milestone: M148 · State: planned · Added on 2026-12-24 (D130)
+
+As the owner of a site, I want someone to look at the real page on a phone, a tablet and a computer before it is called done.
+
+- **Given** a built page or an address, **when** the check runs, **then** it opens the page at three widths, reports hidden, covered or cut text, broken images, script errors and sideways scrolling with their place, and saves one picture for each width.
+- **Given** the pictures, **when** they are looked at, **then** what was seen is written apart from what was measured, and each remark names the picture and the place (REQ-ECCS-029).
+- **Given** no browser, or a page that does not load, **when** the check runs, **then** the exit code is 2 and nothing is installed.
 
 ## M149: reuse before writing
 
@@ -792,6 +802,45 @@ Priority: should · Milestone: M151 · State: planned
 `angular-component`. It creates a component without asking whether one exists.
 
 - **Check:** a fixture with the same component under another name is reported
+
+## M172 and M25: direction, type, the generated look, proof (added on 2026-12-24)
+
+The maintainer approved these on 2026-12-24 (`ROADMAP.md` §7.2, D130). They were written from scratch; no text or code of
+another project was copied.
+
+### REQ-CRAFT-130 · A direction is approved before the code
+
+Priority: must · Milestone: M172 · State: planned
+
+As someone who has never worked with a designer, I want to say in five short answers what my site must be.
+
+- **Given** a new site, **when** the work starts, **then** a record says who it serves, the one action, what only this business can say, what it must not look like and one memorable element, and a named person approves it.
+- **Given** a page that is already good, **when** the skill reads it, **then** it says how much must change, "nothing" included, before proposing anything.
+- **Given** a record with a missing answer, or with an adjective and nothing concrete behind it, **when** the check runs, **then** the exit code is 1; an unreadable record gives 2.
+
+### REQ-CRAFT-131 · Rules for type
+
+Priority: should · Milestone: M172 · State: planned
+
+- **Given** a page, **when** the check runs, **then** more than two families, a size outside the declared scale, a line too long to read and a font with no licence line are findings with their place.
+- **Given** a page that uses only the fonts of the system, **when** the check runs, **then** it passes.
+- **Given** nothing to read, **when** the check runs, **then** the exit code is 2.
+
+### REQ-CRAFT-132 · Advice on the generated look, with a date
+
+Priority: could · Milestone: M172 · State: planned
+
+- **Given** a rule about the look models give by default, **when** it is loaded, **then** it has an id, a reason, a source, a date and an expiry, or it is refused.
+- **Given** a page that matches such a rule, **when** the check runs, **then** it is told as advice and the exit code does not change.
+- **Given** an expired rule, **when** the check runs, **then** it is not applied and it is listed.
+
+### REQ-CRAFT-133 · No invented proof
+
+Priority: must · Milestone: M25 · State: planned
+
+- **Given** a built page in English or Italian, **when** the check runs, **then** a number used as proof, a customer's quotation, a customer's logo or a rating with no recorded source is a finding with its place.
+- **Given** a place for proof and no proof, **when** the page is written, **then** the place stays visibly empty and is listed for the owner.
+- **Given** a page that cannot be read, **when** the check runs, **then** the exit code is 2.
 
 ## The audit of the existing assets
 
