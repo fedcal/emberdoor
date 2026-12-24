@@ -51,7 +51,12 @@ export function signoffCommand(args, { root, out = console.log, errOut = console
   return q.unmeasured.length ? 2 : states.every(([, s]) => s === 'signed') ? 0 : 1;
 }
 
-export async function decideCommand(args, { root, out = console.log, errOut = console.error, io, env = process.env, tty = { stdin: process.stdin.isTTY, stdout: process.stdout.isTTY } } = {}) {
+async function askAtTerminal(text) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  try { return await rl.question(text); } finally { rl.close(); }
+}
+
+export async function decideCommand(args, { root, out = console.log, errOut = console.error, io, ask = askAtTerminal, env = process.env, tty = { stdin: process.stdin.isTTY, stdout: process.stdout.isTTY } } = {}) {
   if (AGENT_SHELL.some((k) => env[k])) {
     errOut('this shell was opened by an agent. A decision is recorded only by a person, in a terminal of their own: open a terminal of your own and run the command there.');
     return 2;
@@ -67,10 +72,7 @@ export async function decideCommand(args, { root, out = console.log, errOut = co
   if (wrong || !id) { errOut('usage: foundry decide <id> --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]'); return 2; }
   const terminal = io ?? {
     interactive: Boolean(tty.stdin && tty.stdout),
-    ask: async (text) => {
-      const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-      try { return await rl.question(text); } finally { rl.close(); }
-    },
+    ask,
   };
   const r = await decide(root, id, answer, terminal);
   (r.code ? errOut : out)(r.message);

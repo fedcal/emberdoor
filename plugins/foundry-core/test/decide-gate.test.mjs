@@ -93,8 +93,10 @@ test('H4: an agent started by Claude Code is refused although it has a terminal'
   fs.rmSync(ledger(root));
 });
 
-test('H4: input or output that is no terminal is refused', async () => {
-  const quiet = { root, out: () => {}, errOut: () => {}, env: {} };
+test('H4: input or output that is no terminal is refused, and no prompt is opened that would wait for ever', async () => {
+  // A prompt of our own: without it, a lost check would hang this test instead of failing it.
+  const ask = async () => assert.fail('a prompt was opened with no person at a terminal');
+  const quiet = { root, out: () => {}, errOut: () => {}, env: {}, ask };
   for (const tty of [{ stdin: false, stdout: true }, { stdin: true, stdout: false }]) {
     assert.equal(await decideCommand([id, '--choose', 'sign', '--by', 'Ada Example'], { ...quiet, tty }), 2);
   }
