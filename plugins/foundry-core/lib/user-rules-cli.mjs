@@ -6,13 +6,13 @@
  *   foundry rules example   a valid starting file on standard output
  *
  * Exit codes follow the check convention: 0 every rule holds, 1 findings, 2 could not measure (no
- * file, or one that cannot be read). Reads only; the file is changed by a person, or by an agent
+ * file, one that cannot be read, or examples that take longer than the limit). Reads only; the file is changed by a person, or by an agent
  * whose change a person confirms.
  */
 import path from 'node:path';
 import { policyChain } from './foundry.mjs';
 import { gatesCommand, readGateLog, RULE_ID } from './gates-report.mjs';
-import { RULES_PLACE, readRulesFile, rulesFileOf, expired, exampleFailures } from './user-rules.mjs';
+import { RULES_PLACE, readRulesFile, rulesFileOf, expired, exampleFailures, patternClock } from './user-rules.mjs';
 
 const USAGE = 'usage: foundry rules check|list [--file <path>] [--on YYYY-MM-DD] [--json] | example';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -63,24 +63,48 @@ function parse(args) {
 
 const short = (text) => { const one = String(text).replace(/\s+/g, ' '); return one.length > 80 ? `${one.slice(0, 77)}...` : one; };
 
-/** The findings of one file that can be applied, and what is worth knowing without being wrong. */
-function examine({ rules }, on) {
-  const findings = rules.flatMap((rule) => [
-    ...(expired(rule, on) ? [{ rule: rule.id, kind: 'rule-expired', message: `it stopped applying after ${rule.expires}; renew the date or remove the rule` }] : []),
-    ...exampleFailures(rule).map(({ example, wanted, got }) => (got === 'timeout'
-      ? { rule: rule.id, kind: 'pattern-too-slow', message: `the pattern ran out of time on its example "${short(example)}"` }
-      : { rule: rule.id, kind: 'example-does-not-hold', message: wanted === 'stops' ? `it does not match "${short(example)}", which it should stop` : `it matches "${short(example)}", which it should let pass` })),
-  ]);
-  const notes = rules.filter((r) => !r.examples?.stops || !r.examples?.passes)
-    .map((r) => ({ rule: r.id, message: 'it has no example that stops and one that passes, so nothing here shows that it works' }));
-  return { findings, notes };
+/** What the examples of one rule show, within the time left. */
+function exampleFindings(rule, clock) {
+  return exampleFailures(rule, clock).map(({ example, wanted, got }) => (got === 'timeout'
+    ? { rule: rule.id, kind: 'pattern-too-slow', message: `the pattern ran out of time on its example "${short(example)}"` }
+    : { rule: rule.id, kind: 'example-does-not-hold', message: wanted === 'stops' ? `it does not match "${short(example)}", which it should stop` : `it matches "${short(example)}", which it should let pass` }));
 }
 
+/**
+ * The findings of one file that can be applied, what is worth knowing without being wrong, and how
+ * many rules were looked at whole. The rule during which the clock runs out is not one of them: its
+ * examples were cut short, so a timeout there says nothing about its pattern.
+ */
+function examine({ rules, mode }, on, clock) {
+  const findings = rules.filter((r) => expired(r, on))
+    .map((r) => ({ rule: r.id, kind: 'rule-expired', message: `it stopped applying after ${r.expires}; renew the date or remove the rule` }));
+  let checked = 0;
+  for (const rule of rules) {
+    const found = clock.left() > 0 ? exampleFindings(rule, clock) : [];
+    const whole = clock.left() > 0;
+    findings.push(...found.filter((f) => whole || f.kind !== 'pattern-too-slow'));
+    if (!whole) break;
+    checked += 1;
+  }
+  const notes = [
+    ...(mode && !rules.some((r) => r.kind === 'mode' && r.mode === mode) ? [{ rule: null, message: `the file says "mode": "${mode}", and no rule has that mode, so the mode changes nothing` }] : []),
+    ...rules.filter((r) => !r.examples?.stops || !r.examples?.passes)
+      .map((r) => ({ rule: r.id, message: 'it has no example that stops and one that passes, so nothing here shows that it works' })),
+  ];
+  return { findings, notes, checked };
+}
+
+/** One clock for a whole `rules check` or `doctor`, every file and every example together. */
+export const CHECK_LIMIT_MS = 5000;
+
 /** `{ code, status, findings, notes }` for one file as readRulesFile returned it. */
-export function checkRules(read, on) {
+export function checkRules(read, on, clock = patternClock(CHECK_LIMIT_MS)) {
   if (read.state === 'absent' || read.state === 'unreadable') return { code: 2, status: 'could-not-measure', reasons: read.state === 'absent' ? ['there is no such file'] : read.problems, findings: [], notes: [] };
   if (read.state === 'invalid') return { code: 1, status: 'findings', findings: read.problems.map((message) => ({ rule: null, kind: 'cannot-be-applied', message })), notes: [] };
-  const { findings, notes } = examine(read, on);
+  const { findings, notes, checked } = examine(read, on, clock);
+  if (checked < read.rules.length) {
+    return { code: 2, status: 'could-not-measure', reasons: [`the time limit of ${CHECK_LIMIT_MS / 1000} s was reached after ${checked} of ${read.rules.length} rules`], findings, notes };
+  }
   return { code: findings.length ? 1 : 0, status: findings.length ? 'findings' : 'clean', findings, notes };
 }
 
@@ -97,7 +121,7 @@ const describe = (rule, mode, on) => {
   const state = expired(rule, on) ? `not in force: expired on ${rule.expires}`
     : rule.kind === 'mode' && rule.mode !== mode ? `not in force: the mode is ${mode ? `"${mode}"` : 'not set'}`
       : `in force${rule.expires ? ` until ${rule.expires}` : ''}`;
-  return { id: rule.id, does: `${does} ${what}`, state };
+  return { id: rule.id, does: `${does} ${what}`, reason: rule.reason, state };
 };
 
 const BOUNDARY = 'A rule reads the call an agent makes. A program that the call starts, and a command put together while it runs, are not seen.';
@@ -114,16 +138,20 @@ export function rulesCommand(args, { root, out = console.log, errOut = console.e
   const present = all.filter(({ read }) => read.state !== 'absent');
   const shown = present.length ? present : all.slice(0, 1);
   const name = (file) => path.relative(root, file).split(path.sep).join('/') || file;
-  const results = shown.map(({ file, read }) => ({ file: name(file), ...checkRules(read, opt.on), rules: read.rules.map((r) => describe(r, read.mode, opt.on)) }));
-  const codes = opt.sub === 'check' ? results.map((r) => r.code) : results.map((r) => (r.rules.length || r.code === 0 ? 0 : r.code));
+  const clock = patternClock(CHECK_LIMIT_MS);
+  // A list says what the rules are. It runs no example, so a slow pattern is not its business.
+  const look = (read) => (opt.sub === 'list' && read.rules.length ? { code: 0, status: 'listed', findings: [], notes: [] } : checkRules(read, opt.on, clock));
+  const results = shown.map(({ file, read }) => ({ file: name(file), ...look(read), rules: read.rules.map((r) => describe(r, read.mode, opt.on)) }));
+  const codes = results.map((r) => r.code);
   const code = codes.includes(2) ? 2 : Math.max(...codes);
   if (opt.json) { out(JSON.stringify({ command: `rules ${opt.sub}`, code, files: results, boundary: BOUNDARY }, null, 2)); return code; }
   for (const r of results) {
-    if (r.status === 'could-not-measure') { out(`could-not-measure: ${r.file}: ${r.reasons.join('; ')}\nStart one with: foundry rules example > ${RULES_PLACE}`); continue; }
-    if (opt.sub === 'list') r.rules.forEach((d) => out(`${d.id}\n  ${d.does}\n  ${d.state}`));
+    if (r.status === 'could-not-measure' && !r.rules.length) { out(`could-not-measure: ${r.file}: ${r.reasons.join('; ')}\nStart one with: foundry rules example > ${RULES_PLACE}`); continue; }
+    if (opt.sub === 'list') r.rules.forEach((d) => out(`${d.id}\n  ${d.does}\n  ${d.state}\n  why: ${d.reason}`));
     if (opt.sub === 'check' || !r.rules.length) {
       r.findings.forEach((f) => out(`${r.file}: ${f.rule ? `rule "${f.rule}": ` : ''}${f.message}  [${f.kind}]`));
-      r.notes.forEach((n) => out(`note: rule "${n.rule}": ${n.message}`));
+      r.notes.forEach((n) => out(`note: ${n.rule ? `rule "${n.rule}": ` : ''}${n.message}`));
+      if (r.status === 'could-not-measure') out(`could-not-measure: ${r.file}: ${r.reasons.join('; ')}`);
       out(`${r.file}: ${r.rules.length} rule(s), ${r.findings.length} finding(s)`);
       if (r.findings.some((f) => f.kind === 'cannot-be-applied')) out('While the file cannot be applied, the gates deny every write and every shell command.');
     }
@@ -134,12 +162,14 @@ export function rulesCommand(args, { root, out = console.log, errOut = console.e
 
 /** `foundry doctor` lines: nothing without a file, a failure when one cannot be applied. */
 export function doctorRulesChecks(root) {
-  return policyChain(root).map(rulesFileOf).map((file) => ({ file, read: readRulesFile(file) })).filter(({ read }) => read.state !== 'absent').map(({ file, read }) => {
+  const clock = patternClock(CHECK_LIMIT_MS);
+  return policyChain(root).map(rulesFileOf).map((file) => ({ file, read: readRulesFile(file) })).filter(({ read }) => read.state !== 'absent').flatMap(({ file, read }) => {
     const label = `project rules: ${path.relative(root, file).split(path.sep).join('/')}`;
     if (read.state !== 'ok') return { status: 'fail', label: `${label} cannot be applied, so the gates deny every write and every shell command`, detail: read.problems.join('\n') };
-    const { findings } = checkRules(read);
-    if (findings.length) return { status: 'fail', label: `${label}: ${findings.length} finding(s)`, detail: findings.map((f) => `rule "${f.rule}": ${f.message}`).join('\n') };
-    return { status: 'ok', label: `${label}: ${read.rules.length} rule(s)`, detail: '' };
+    const { findings, status, reasons } = checkRules(read, undefined, clock);
+    const found = findings.length ? [{ status: 'fail', label: `${label}: ${findings.length} finding(s)`, detail: findings.map((f) => `rule "${f.rule}": ${f.message}`).join('\n') }] : [];
+    if (status === 'could-not-measure') return [...found, { status: 'cnm', label: `${label}: the examples could not all be run`, detail: reasons.join('\n') }];
+    return found.length ? found : { status: 'ok', label: `${label}: ${read.rules.length} rule(s)`, detail: '' };
   });
 }
 
@@ -166,7 +196,8 @@ export function countRuleEvents(lines, ids) {
 /**
  * `foundry gates report`, with `--rules` adding one row per project rule. The plain report is made
  * to be pasted into a public issue and prints built-in ids only; a rule id is the project's own
- * words, so it is printed on request and with that said.
+ * words, so it is printed on request and with that said. A rules file that cannot be applied has no
+ * readable ids: a table without them would look like rules that never fired, so none is printed.
  */
 export function gatesWithRulesCommand(args, opts) {
   const { root, out = console.log } = opts;
@@ -174,7 +205,15 @@ export function gatesWithRulesCommand(args, opts) {
   let text = '';
   const code = gatesCommand(args.filter((a) => a !== '--rules'), { ...opts, out: (t) => { text = t; } });
   if (code !== 0) { if (text) out(text); return code; }
-  const ids = policyChain(root).flatMap((dir) => readRulesFile(rulesFileOf(dir)).rules.map((r) => r.id));
+  const files = policyChain(root).map((dir) => readRulesFile(rulesFileOf(dir)));
+  const broken = files.filter((f) => f.state === 'unreadable' || f.state === 'invalid');
+  if (broken.length) {
+    const reasons = broken.map((f) => `${path.relative(root, f.file).split(path.sep).join('/')}: ${f.problems[0]}`);
+    out(args.includes('--json') ? JSON.stringify({ ...JSON.parse(text), projectRules: null, projectRulesStatus: 'could-not-measure', reasons }, null, 2)
+      : `${text}\n\nProject rules: could-not-measure\n${reasons.map((r) => `- ${r}`).join('\n')}\nfoundry rules check prints every problem.`);
+    return 2;
+  }
+  const ids = files.flatMap((f) => f.rules.map((r) => r.id));
   const log = readGateLog(root);
   const { rules, former } = countRuleEvents(log.ok ? log.lines : [], new Set(ids));
   if (args.includes('--json')) { out(JSON.stringify({ ...JSON.parse(text), projectRules: rules, formerRuleEvents: former }, null, 2)); return code; }

@@ -1,14 +1,16 @@
 /**
  * The project's own rules inside the write gate and the shell gate (ROADMAP M98).
  *
- * `applyUserRules()` is called once by hooks/guard-write.mjs and hooks/guard-bash.mjs, after the
- * off-switches, the unreadable-input check and the credential check. It denies at once when a
- * `block` rule matches or when a rules file cannot be applied, and otherwise returns `finish()`,
- * which the gate calls last, just before "no opinion".
+ * `applyUserRules()` is called once by hooks/guard-write.mjs and hooks/guard-bash.mjs, when every
+ * built-in rule has been judged: a built-in deny has already ended the hook, and a built-in question
+ * is held. It denies at once when a `block` rule matches or when a rules file cannot be applied, and
+ * otherwise returns `finish()`, which the gate calls last, just before "no opinion".
  *
- * The order is the safety property. A `warn` rule lets the call run and adds a note, and answering
- * the hook ends it: a note sent early would skip every built-in check after it. So nothing but a
- * deny leaves this module before `finish()`.
+ * The order is the safety property. No rules file, however slow or broken, stands before a built-in
+ * deny. A held question comes after this module because a person's yes must not carry a call the
+ * project blocks, and the clock below bounds how long it waits. A `warn` rule lets the call run and
+ * adds a note, and answering the hook ends it: a note sent early would skip the held question. So
+ * nothing but a deny leaves this module before `finish()`.
  *
  * `enforcement: "warn"` softens the built-in shell rules, not these: a rule carries its own action.
  * `enforcement: "off"` never reaches this module. An active override for `rule:<id>` releases one
@@ -17,10 +19,11 @@
 import os from 'node:os';
 import path from 'node:path';
 import { decide, addContext, recordMetric, policyOverride } from './foundry.mjs';
-import { RULES_PLACE, rulesFileOf, rulesInForce, matchWrite, matchCommand, outcomeOf, patternClock } from './user-rules.mjs';
+import { RULES_PLACE, rulesFileOf, rulesInForce, namesFrom, matchWrite, matchCommand, outcomeOf, patternClock } from './user-rules.mjs';
 
 const NOTHING = Object.freeze({ finish() {} });
 const MAX_NOTES = 10;
+const MAX_RECORDED = 200;
 const MAX_PROBLEMS = 5;
 
 const posix = (p) => p.replace(/\\/g, '/');
@@ -38,7 +41,7 @@ const overrideText = (id) =>
 const inItsWords = (rule) => `A rule of this project (${RULES_PLACE}) says: ${rule.message}\nIts reason: ${rule.reason}`;
 
 function denyBroken({ root, top }, broken, tool) {
-  const lines = broken.flatMap((b) => b.problems.slice(0, MAX_PROBLEMS).map((p) => `- ${path.relative(top, b.file) || b.file}: ${p}`));
+  const lines = broken.flatMap((b) => b.problems.slice(0, MAX_PROBLEMS).map((p) => `- ${path.relative(top, b.file) || b.file}: ${p}`)).slice(0, MAX_NOTES);
   recordMetric(root, { kind: 'gate_blocked', gate: 'unreadable-input', hook: 'user-rules', tool });
   decide('PreToolUse', 'deny',
     `Foundry denied this call because the project's rules file cannot be applied, so nothing shows that the call keeps the rules in it.\n${lines.join('\n')}\n` +
@@ -56,7 +59,8 @@ function denyBroken({ root, top }, broken, tool) {
  *        rules file does not stand in the way of its own correction.
  */
 export function applyUserRules(policy, { tool, read, configuration = false }) {
-  const { rules, broken } = rulesInForce(policy.chain.map(rulesFileOf));
+  const clock = patternClock();
+  const { rules, broken } = rulesInForce(policy.chain.map(rulesFileOf), undefined, clock);
   if (broken.length) {
     if (configuration) return NOTHING;
     denyBroken(policy, broken, tool);
@@ -65,8 +69,8 @@ export function applyUserRules(policy, { tool, read, configuration = false }) {
 
   const { root } = policy;
   const { command = [], writes: listed, unchecked = false } = read();
-  const writes = [...new Map(listed.map((w) => [JSON.stringify([w.target, w.unnamed, w.added]), w])).values()];
-  const clock = patternClock();
+  const writes = listed.filter((w, i) => listed.findIndex((o) => o.target === w.target && o.unnamed === w.unnamed && o.added === w.added) === i)
+    .map((w) => ({ ...w, namesOf: namesByHome(w) }));
   const notes = [];
   // Every block is looked for before any note is kept, so a match later in the file still denies.
   for (const rule of rules) {
@@ -80,12 +84,12 @@ export function applyUserRules(policy, { tool, read, configuration = false }) {
     if (outcome === 'block') {
       recordMetric(root, { kind: 'gate_blocked', gate: `rule:${rule.id}`, tool, ...file });
       const what = found.write ? (found.write.unnamed ? 'this write' : `this write to \`${found.write.rel}\``) : 'this command';
-      const why = found.answer === 'timeout' ? 'Its pattern ran out of time on this text, and the rule blocks what it could not check.\n' : '';
+      const why = found.answer === 'timeout' ? 'The check of this rule ran out of time, and the rule blocks what it could not check.\n' : '';
       decide('PreToolUse', 'deny', `Foundry gate \`${gate}\` blocked ${what}.\n${why}${inItsWords(rule)}\n\n${overrideText(rule.id)}`);
     }
     notes.push({ gate, file, text: outcome === 'warn'
       ? `Foundry gate \`${gate}\` let this call run and has a note about it.\n${inItsWords(rule)}`
-      : `Foundry gate \`${gate}\` could not check this call: the pattern of the rule ran out of time.` });
+      : `Foundry gate \`${gate}\` could not check this call: it ran out of time.` });
   }
 
   const unseen = unchecked && rules.some((r) => (r.kind === 'path' || r.kind === 'mode') && r.action === 'block');
@@ -96,9 +100,19 @@ export function applyUserRules(policy, { tool, read, configuration = false }) {
         decide('PreToolUse', 'ask', `This command writes more files than the gate can list, so nothing shows that it keeps the rules in ${RULES_PLACE}. Confirm that it does.`);
       }
       if (!notes.length) return;
-      for (const n of notes) recordMetric(root, { kind: 'gate_warned', gate: n.gate, tool, ...n.file });
+      for (const n of notes.slice(0, MAX_RECORDED)) recordMetric(root, { kind: 'gate_warned', gate: n.gate, tool, ...n.file });
       addContext('PreToolUse', notes.slice(0, MAX_NOTES).map((n) => n.text).join('\n\n'));
     },
+  };
+}
+
+/** The names of one write from a rule's own folder, worked out once for each folder. */
+function namesByHome(write) {
+  const known = new Map();
+  return (home) => {
+    if (write.unnamed) return [];
+    if (!known.has(home)) known.set(home, namesFrom(home, write.target));
+    return known.get(home);
   };
 }
 
@@ -111,7 +125,7 @@ function firstMatch(rule, { command, writes }, clock) {
   let timedOut = null;
   for (const write of writes) {
     if (rule.kind === 'mode' && !write.unnamed && isTemporary(write)) continue;
-    const answer = matchWrite(rule, { names: write.unnamed ? [] : write.names, added: write.added, replaced: write.replaced }, clock);
+    const answer = matchWrite(rule, { names: write.namesOf(rule.home), added: write.added, replaced: write.replaced }, clock);
     if (answer === 'hit') return { answer, write };
     if (answer) timedOut ??= { answer, write };
   }

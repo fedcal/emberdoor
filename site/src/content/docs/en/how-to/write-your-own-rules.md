@@ -34,11 +34,12 @@ When an agent wants to change it, the Write and Edit tools ask you first and a s
    ```
 
 3. Run `foundry rules check`. It exits `0` when the file can be applied and every example does what it
-   says, `1` with one line per problem, `2` when there is no file to read.
+   says, `1` with one line per problem, `2` when there is no file to read or the examples together take
+   longer than 5 seconds. `foundry doctor` runs the same check with the same limit.
 4. Commit the file, so the whole team has the same rules.
 
-The agent receives `message` exactly as you wrote it. `reason` is for people: `foundry rules list`
-shows it.
+The agent receives `message` and then `reason`, exactly as you wrote them. `foundry rules list` shows
+you the reason beside each rule.
 
 ## The four kinds
 
@@ -49,8 +50,12 @@ shows it.
 | `content` | a write that adds matching text. Text already in the file does not count | `pattern` | `paths`, `except`, `ignoreCase` |
 | `mode` | every file write while the file says `"mode": "<name>"` | `mode` | `except` |
 
-`paths` and `except` are globs from the project root, as in `protectedPaths`. `pattern` is a JavaScript
-regular expression.
+`paths` and `except` are globs, as in `protectedPaths`. They start from the folder that holds the
+`.foundry/` of the file, wherever the session is. `pattern` is a JavaScript regular expression.
+
+A file can have more than one name, because a link leads somewhere else. `paths` applies when one of its
+names matches. `except` releases it only when all of them do: a link inside an excepted folder does not
+open the folder it leads to.
 
 `action` is `block` or `warn`. `block` denies the call. `warn` lets it run and adds your message to what
 the agent reads. There is no action that allows something: a rule can only restrict, and never releases
@@ -75,15 +80,22 @@ A rules file that cannot be read or is not valid is not ignored: every write and
 denied with the exact problem, until the file is corrected. The agent may still propose the correction
 with the Write or Edit tool, and you are asked before it is written.
 
-A pattern that takes longer than 250 ms on one text, or a call that takes longer than 3 seconds over all
-patterns, counts as a match for a `block` rule. `"onTimeout": "report"` lets the call run and records
-it instead. The limits are times on a clock, measured on macOS only: a very busy machine can
-reach them with a harmless pattern.
+The same holds for a file above one of these limits: 128 KB, 200 rules, 500 globs, 200 characters for one
+glob and 16,384 for all of them, 1,000 characters for a pattern.
+
+The built-in gates judge a call before your rules do. Whatever the file holds, it does not delay or hide
+a denial of theirs. When a built-in gate has a question for you, your `block` rules answer first.
+
+A pattern has 250 ms on one text, and all your rules have 3 seconds on one call, the reading of the files
+included. What is not checked in that time counts as a match for a `block` rule.
+`"onTimeout": "report"`, on a rule with a `pattern`, lets the call run and records it instead. The limits
+are times on a clock, measured on macOS only: a very busy machine can reach them with a harmless pattern.
 
 ## See what fired
 
 `foundry gates report --rules` adds one row per rule. Without `--rules` the report leaves your ids out,
-because it is made to be pasted in public.
+because it is made to be pasted in public. When the rules file cannot be applied, `--rules` says so and
+exits `2`.
 
 ## What a rule cannot see
 

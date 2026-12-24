@@ -342,7 +342,6 @@ function escalateProtectedWrite() {
   decide('PreToolUse', 'deny',
     `Foundry gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}\n\n${PROTECTED_OVERRIDE}`);
 }
-const finish = () => { escalateProtectedWrite(); ownRules.finish(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));
@@ -351,8 +350,33 @@ const hits = (rule) => (rule.test ? rule.test(text) : rule.re.test(normalised)) 
 // is an echo stage, and the exemption would otherwise let it through unread.
 const CONFIG_RULE = RULES.find((r) => r.id === 'foundry-config-write');
 const mentionOnly = tool === POWERSHELL ? isPwshMentionOnly(command) : isMentionOnly(text);
-// M98: the project's own rules (.foundry/rules.json). They only add a deny here or a note at the
-// very end (finish), so no built-in rule below is skipped. A command that only mentions things is
+
+/** Judge the built-in rules: a deny ends the hook here, a question is returned to be asked below. */
+function judgeBuiltIn() {
+  if (mentionOnly && !hits(CONFIG_RULE)) return null;
+  for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
+    if (!hits(rule)) continue;
+    const override = NEVER_OVERRIDABLE.has(rule.id) ? null : policyOverride(policy, rule.id);
+    if (override) {
+      recordMetric(root, { kind: 'gate_override_used', gate: rule.id, reason: override.reason });
+      // The override covers this rule only: a protected write in the same command is still asked.
+      return null;
+    }
+    const warn = cfg.enforcement === 'warn';
+    const answer = (decision) => {
+      recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
+      decide('PreToolUse', decision, blockReason(rule, fromSkill, skill, warn));
+    };
+    if (warn && !fromSkill) return () => answer('ask');
+    answer('deny');
+  }
+  return null;
+}
+const heldQuestion = judgeBuiltIn();
+if (fromSkill) escalateProtectedWrite(); // nobody can be asked, so this is a deny too
+
+// M98: the project's own rules (.foundry/rules.json), after every built-in deny and before the
+// built-in questions (lib/user-rules-gate.mjs says why). A command that only mentions things is
 // read without its quoted text, as it is for the rules above: a commit message is not a command.
 const ownRules = applyUserRules(policy, { tool, read: () => {
   const lists = [...new Set([full, command])].map((reading) => listShellWrites(reading, { policy, stateRoot, cwd: sessionCwd, dialect }));
@@ -361,20 +385,7 @@ const ownRules = applyUserRules(policy, { tool, read: () => {
     writes: lists.flatMap((l) => l.writes), unchecked: lists.some((l) => l.unchecked),
   };
 } });
-if (mentionOnly && !hits(CONFIG_RULE)) finish();
-for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
-  const hit = hits(rule);
-  if (!hit) continue;
-  const override = NEVER_OVERRIDABLE.has(rule.id) ? null : policyOverride(policy, rule.id);
-  if (override) {
-    recordMetric(root, { kind: 'gate_override_used', gate: rule.id, reason: override.reason });
-    // The override covers this rule only: a protected write in the same command is still asked.
-    finish();
-  }
-  recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
-  const warn = cfg.enforcement === 'warn';
-  const reason = blockReason(rule, fromSkill, skill, warn);
-  if (warn && !fromSkill) decide('PreToolUse', 'ask', reason);
-  decide('PreToolUse', 'deny', reason);
-}
-finish();
+heldQuestion?.();
+escalateProtectedWrite();
+ownRules.finish();
+noOpinion();

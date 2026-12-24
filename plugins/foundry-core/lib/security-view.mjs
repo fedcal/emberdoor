@@ -30,6 +30,11 @@ export function originInTeamFile(chain, key) {
   return chain.some((dir) => { try { return key in JSON.parse(fs.readFileSync(paths(dir).config, 'utf8')); } catch { return false; } }) ? 'team' : 'default';
 }
 
+/** Is a config.json there that cannot be read as JSON? The gates then use the default settings. */
+function configUnreadable(dir) {
+  try { JSON.parse(fs.readFileSync(paths(dir).config, 'utf8')); return false; } catch (err) { return err.code !== 'ENOENT'; }
+}
+
 /** What one category does now, grouped by decision: "protected paths: asks". */
 function categoryState(table, cfg, category, levels) {
   if (!levels) return { level: 'off', label: '-', does: 'nothing: enforcement is off', rows: [] };
@@ -70,6 +75,7 @@ export function securityState(root, { origin = originInTeamFile } = {}) {
     overrides,
     ownRules: { broken: files.some((f) => f.state === 'invalid' || f.state === 'unreadable'), count: files.flatMap((f) => f.rules).filter((r) => !expired(r)).length },
     ownKeys: { verifyOnStop: cfg.verifyOnStop, 'runtime.unsupported': cfg.runtime.unsupported, lateralStrike: cfg.lateralStrike },
+    configUnreadable: chain.some(configUnreadable),
     unreadKey: chain.some((dir) => originInTeamFile([dir], 'securityLevels') === 'team'),
   };
 }
@@ -112,6 +118,7 @@ export function renderScreen(state) {
     ...labelled('not levels', Object.entries(state.ownKeys).map(([k, v]) => `${k}: ${v === true ? 'on' : v === false ? 'off' : v}`).join(', ')),
     ...labelled('fired', state.categories[0].fired ? `in this log: ${state.categories.map((c) => `${c.id} ${c.fired.denied + c.fired.asked}`).join(', ')}` : 'not measured: this project has no log of gate events yet'),
     ...labelled('levels', 'follow enforcement. No setting changes one category alone; --table shows what each level means'),
+    ...(state.configUnreadable ? labelled('WARNING', 'config.json is there and cannot be read as JSON: its settings are not in effect') : []),
     ...(state.unreadKey ? labelled('WARNING', 'securityLevels is written in config.json and no gate reads it: the levels above are the ones in effect') : []),
   ];
   return lines;

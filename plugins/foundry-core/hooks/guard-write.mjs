@@ -95,42 +95,52 @@ if (cfg.secretScan && content && !secretExempt(where)) {
   }
 }
 
-// M98: the project's own rules (.foundry/rules.json). A block rule denies here, ahead of the
-// questions below, because a person's yes to a question must not carry a write the project blocks.
-const replaced = [tool === 'Edit' ? ti.old_string : '', ...(editEntries || []).map((e) => e.old_string)].filter((v) => typeof v === 'string').join('\n');
-const ownRules = applyUserRules(policy, {
-  tool: tool || 'Write',
-  configuration: names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file),
-  read: () => ({ writes: [{ ...where, added: content, replaced }] }),
-});
-
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
 // rule off, rules.json holds the project's own rules, approvals.json satisfies the two-person rule.
 // rules.json is protected only here; the others are in DEFAULT_PROTECTED_PATHS too, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
-if (names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
-  recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: rel });
-  decide('PreToolUse', 'ask', switchboardReason(rel));
-}
+const configuration = names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file);
 
-const hit = protectedGlob(cfg.protectedPaths, names);
-if (hit && !policyOverride(policy, 'protected-path')) {
-  recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
-  decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
-}
-
-if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {
+/** The question the built-in checks have about this write, ready to be asked, or null. */
+function builtInQuestion() {
+  if (configuration) {
+    return () => {
+      recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: rel });
+      decide('PreToolUse', 'ask', switchboardReason(rel));
+    };
+  }
+  const hit = protectedGlob(cfg.protectedPaths, names);
+  if (hit && !policyOverride(policy, 'protected-path')) {
+    return () => {
+      recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
+      decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
+    };
+  }
+  if (cfg.readBeforeWrite === false || !sessionDirName(input.session_id)) return null;
   // Relative to the session's working directory, as track-read.mjs resolves it.
   const target = path.resolve(sessionCwd, file);
   let exists = false;
   try { exists = fs.statSync(target).isFile(); } catch { /* a new file is never gated */ }
-  if (exists && !isKnown(stateRoot, input.session_id, target) && !policyOverride(policy, 'read-before-write')) {
+  if (!exists || isKnown(stateRoot, input.session_id, target) || policyOverride(policy, 'read-before-write')) return null;
+  return () => {
     recordMetric(root, { kind: 'gate_escalated', gate: 'read-before-write', file: rel });
     decide('PreToolUse', 'ask',
       `\`${rel}\` already exists and has not been read in this session, so this write would replace content that was never seen.\n` +
       `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in .foundry/overrides.json.`);
-  }
+  };
 }
+const heldQuestion = builtInQuestion();
+
+// M98: the project's own rules (.foundry/rules.json), before the held question is asked: a
+// person's yes to it must not carry a write the project blocks. Text taken out is read only from
+// the field the tool uses: a Write takes nothing out, whatever else its input holds.
+const takenOut = tool === 'Write' ? [] : [tool === 'Edit' ? ti.old_string : '', ...(editEntries || []).map((e) => e.old_string)];
+const ownRules = applyUserRules(policy, {
+  tool: tool || 'Write',
+  configuration,
+  read: () => ({ writes: [{ ...where, added: content, replaced: takenOut.filter((v) => typeof v === 'string').join('\n') }] }),
+});
+heldQuestion?.();
 ownRules.finish();
 noOpinion();

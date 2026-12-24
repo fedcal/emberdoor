@@ -35,11 +35,12 @@ comando di shell viene negato.
    ```
 
 3. Esegui `foundry rules check`. Esce con `0` se il file si può applicare e ogni esempio fa quello che
-   dice, con `1` e una riga per problema, con `2` se non c'è un file da leggere.
+   dice, con `1` e una riga per problema, con `2` se non c'è un file da leggere o se gli esempi, tutti
+   insieme, richiedono più di 5 secondi. `foundry doctor` fa lo stesso controllo con lo stesso limite.
 4. Fai il commit del file, così tutto il team ha le stesse regole.
 
-L'agente riceve `message` esattamente come lo hai scritto. `reason` è per le persone: lo mostra
-`foundry rules list`.
+L'agente riceve `message` e poi `reason`, esattamente come li hai scritti. `foundry rules list` ti mostra
+il motivo accanto a ogni regola.
 
 ## I quattro tipi
 
@@ -50,8 +51,12 @@ L'agente riceve `message` esattamente come lo hai scritto. `reason` è per le pe
 | `content` | una scrittura che aggiunge testo corrispondente. Il testo già presente nel file non conta | `pattern` | `paths`, `except`, `ignoreCase` |
 | `mode` | ogni scrittura di file finché il file dice `"mode": "<nome>"` | `mode` | `except` |
 
-`paths` ed `except` sono glob dalla radice del progetto, come in `protectedPaths`. `pattern` è
-un'espressione regolare JavaScript.
+`paths` ed `except` sono glob, come in `protectedPaths`. Partono dalla cartella che contiene la
+`.foundry/` del file, dovunque si trovi la sessione. `pattern` è un'espressione regolare JavaScript.
+
+Un file può avere più di un nome, perché un link porta altrove. `paths` vale quando corrisponde uno dei
+nomi. `except` libera il file solo quando corrispondono tutti: un link dentro una cartella esclusa non
+apre la cartella a cui porta.
 
 `action` vale `block` o `warn`. `block` nega la chiamata. `warn` la lascia eseguire e aggiunge il tuo
 messaggio a ciò che l'agente legge. Non esiste un'azione che consente: una regola può solo restringere
@@ -76,15 +81,24 @@ Un file di regole illeggibile o non valido non viene ignorato: ogni scrittura e 
 vengono negati con il problema esatto, finché il file non è corretto. L'agente può comunque proporre la
 correzione con lo strumento Write o Edit, e prima di scriverla viene chiesto a te.
 
-Un pattern che impiega più di 250 ms su un testo, o una chiamata che impiega più di 3 secondi su tutti i
-pattern, conta come una corrispondenza per una regola `block`. Con `"onTimeout": "report"` la chiamata
-viene invece eseguita e registrata. I limiti sono tempi di orologio, misurati solo su macOS: una macchina
-molto carica può raggiungerli con un pattern innocuo.
+Lo stesso vale per un file che supera uno di questi limiti: 128 KB, 200 regole, 500 glob, 200 caratteri
+per un glob e 16.384 per tutti insieme, 1.000 caratteri per un pattern.
+
+I gate incorporati giudicano una chiamata prima delle tue regole. Qualunque cosa contenga, il file non
+ritarda e non nasconde un loro divieto. Quando un gate incorporato ha una domanda per te, le tue regole
+`block` rispondono prima.
+
+Un pattern ha 250 ms su un testo, e tutte le tue regole hanno 3 secondi su una chiamata, compresa la
+lettura dei file. Ciò che non è controllato in quel tempo conta come una corrispondenza per una regola
+`block`. Con `"onTimeout": "report"`, su una regola con un `pattern`, la chiamata viene invece eseguita e
+registrata. I limiti sono tempi di orologio, misurati solo su macOS: una macchina molto carica può
+raggiungerli con un pattern innocuo.
 
 ## Vedere che cosa è scattato
 
 `foundry gates report --rules` aggiunge una riga per regola. Senza `--rules` il report tralascia i tuoi
-id, perché è fatto per essere incollato in pubblico.
+id, perché è fatto per essere incollato in pubblico. Quando il file delle regole non si può applicare,
+`--rules` lo dice ed esce con `2`.
 
 ## Che cosa una regola non vede
 

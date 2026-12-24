@@ -260,7 +260,7 @@ describe('foundry rules', () => {
   test('the starting file is valid, covers the four kinds, and its examples hold', () => {
     assert.deepEqual(rulesProblems(EXAMPLE), []);
     assert.deepEqual([...new Set(EXAMPLE.rules.map((r) => r.kind))].sort(), ['command', 'content', 'mode', 'path']);
-    assert.deepEqual(EXAMPLE.rules.flatMap(exampleFailures), []);
+    assert.deepEqual(EXAMPLE.rules.flatMap((r) => exampleFailures(r)), []);
   });
 
   test('check answers 0, 1 and 2', () => {
