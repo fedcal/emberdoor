@@ -58,6 +58,7 @@
   "foundry-ops:provision-environment": "staging --cloud aws --layer network --plan-only",
   "foundry-ops:release": "--bump auto --promote staging --dry-run",
   "foundry-ops:scaffold-pipeline": "--type node --deploy none --dry-run",
+  "foundry-games:verify-game": "./my-game",
   "foundry-oss:bootstrap-oss": ". --band B1 --dry-run",
   "foundry-oss:rfc": "new retry-budget",
   "foundry-oss:security-advisory": "intake report-2026-014",

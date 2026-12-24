@@ -301,5 +301,36 @@
       "`foundry doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
     "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once." }
+  },
+  "foundry-games": {
+    "summary": "foundry-games is a plugin that checks a Godot game before anyone says it works: a run judged by what the engine prints, and a source and a licence for every asset.",
+    "forWho": [
+      "The game opens and the exit code is 0, and a script error, a lost resource or an empty test run went by unnoticed.",
+      "Assets came from several places and nobody can say under which licence each one is used.",
+      "An export breaks because a path differs from the file in its capital letters."
+    ],
+    "notFor": [
+      "Judging whether the game is right, finished or fun, or anything drawn on screen.",
+      "Unity, Unreal and web games.",
+      "Publishing, uploading or filling a store questionnaire."
+    ],
+    "example": {
+      "skill": "foundry-games:verify-game",
+      "text": "Check the game in the current folder. The skill asks how long it should run and which line shows it got there, has you allow the first run, then reports the run and the assets."
+    },
+    "limits": [
+      "The run check was tried against a stand-in engine only, never against Godot.",
+      "A clean asset check says that each file was declared, not that the declaration is true.",
+      "No level is played: nothing here shows that a game can be finished."
+    ],
+    "config": {
+      "keys": [
+        "games.engine",
+        "games.run",
+        "games.tests",
+        "games.assets"
+      ],
+      "note": "No duration, end marker or refused licence list is proposed: without them the answer is 2."
+    }
   }
 }

@@ -181,6 +181,19 @@
       ]
     },
     {
+      "name": "foundry-games",
+      "source": "./plugins/foundry-games",
+      "description": "[incubating] Checks for a Godot game: a run read from its log, not its exit code, and a source and licence for every asset.",
+      "category": "games",
+      "tags": [
+        "games",
+        "godot",
+        "testing",
+        "assets",
+        "licences"
+      ]
+    },
+    {
       "name": "foundry-oss",
       "source": "./plugins/foundry-oss",
       "description": "Open source governance: contribution workflow, RFC process, issue triage, security policy, semantic versioning and release communication.",

@@ -115,6 +115,10 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `business.actionLedger` | `boolean` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by foundry-business` |
 | `business.actionClasses` | `object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by foundry-business` |
 | `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |
+| `games.engine` | `string` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.engine" must be a string, got null — declared by foundry-games` |
+| `games.run` | `object` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.run" must be an object, got null — declared by foundry-games` |
+| `games.tests` | `object` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.tests" must be an object, got null — declared by foundry-games` |
+| `games.assets` | `object` | `foundry-games` | `scripts/check-assets.mjs` | `config.json: "games.assets" must be an object, got null — declared by foundry-games` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
 <!-- /gen:pluginKeys -->
 
