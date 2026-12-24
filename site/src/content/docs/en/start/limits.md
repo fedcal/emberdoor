@@ -189,8 +189,10 @@ does not understand them.
 - Its reading list leaves out environment files, files named like a credential store, and files in which the secret
   scanner finds something. A password in a tracked source file, in a form the scanner does not know, is not
   recognised, and any agent that opens that file reads it. The same goes for a `.env` file an agent opens itself.
-- It cannot tell that an untracked or ignored file changed. With no git it cannot tell whether it is fresh.
-- It says "not complete" and exits 2 when something could not be read whole, such as a file over 1,000,000 bytes.
+- It can miss a change inside a file with no id of git: one that is not committed as it is, or that cannot be on the
+  reading list, such as `.env`. `status` names these files. With no git it cannot tell whether it is fresh.
+- It does not look inside pictures, sound, video, fonts and archives.
+- It says "not complete" and exits 2 when something could not be read whole, such as a text over 4,000,000 bytes.
 - Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 - It has not been run on Windows.

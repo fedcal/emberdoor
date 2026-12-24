@@ -243,7 +243,7 @@ codici di uscita attende una revisione indipendente. Vedi [Analizza la configura
 ## `emberdoor inventory`
 
 Registra che cosa c'è in un repository, senza rete: una voce per ogni file, i moduli e i punti di
-ingresso, e i nomi delle variabili d'ambiente. Non calcola hash dei file: conserva l'identificativo dato da git a un file tracciato che nessuno ha cambiato.
+ingresso, e i nomi delle variabili d'ambiente. Non calcola hash dei file: conserva l'identificativo dato da git a un file del commit che nessuno ha cambiato e che può stare nell'elenco di lettura.
 
 | Comando | Che cosa fa | Uscita |
 |---|---|---|

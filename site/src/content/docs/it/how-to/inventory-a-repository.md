@@ -31,10 +31,15 @@ Con git vale lo stesso per i repository contenuti in questo.
 | 2 | L'inventario non è completo, e ogni causa è indicata; oppure non è stato possibile crearlo |
 
 L'inventario non è completo quando non è stato possibile aprire un file o una cartella, un file supera
-1.000.000 di byte, il nome di un file non è utilizzabile, oppure un solo file contiene più nomi del limite di
+4.000.000 di byte, il nome di un file non è utilizzabile, oppure un solo file contiene più nomi del limite di
 5.000. Il resto viene scritto lo stesso, e ogni vista comincia con "Not complete". Per leggere file più grandi
 aumenta [`inventory.maxFileBytes`](/it/reference/configuration/). La creazione si ferma dopo 300 secondi e in
 quel caso non scrive nulla.
+
+Immagini, audio, video, caratteri tipografici e archivi sono fuori dall'ambito. Sono indicati per nome a qualsiasi
+dimensione e non rendono l'inventario incompleto. Un file conta come uno di questi quando il suo nome e i suoi primi
+byte concordano. Il contenuto di un archivio non viene esaminato. Ogni altro file oltre il limite, per esempio un PDF
+grande, dà uscita 2.
 
 Senza git il comando percorre le cartelle, e dichiara di non sapere che cosa git ignora.
 
@@ -58,11 +63,16 @@ emberdoor inventory show files
 L'inventario conserva percorsi, dati come i punti di ingresso, e nomi di variabili con le loro righe. Non conserva il
 testo dei file e non calcola alcun hash:
 
-- un file tracciato da git che nessuno ha cambiato ha l'identificativo che git gli ha già dato. Quell'identificativo
-  non dice nulla che il repository non contenga già;
-- un file tracciato che differisce da quello che git conserva è segnato `changed` (cambiato), senza identificativo;
-- un file non tracciato o ignorato ha solo il percorso, senza identificativo e senza dimensione;
-- senza git, ogni file ha solo il percorso.
+- un file che può stare nell'elenco di lettura, ed è uguale all'ultimo commit, ha l'identificativo che git gli ha già
+  dato;
+- un file che non può stare nell'elenco non ha identificativo, dimensione o stima dei token, che git lo tracci o no.
+  Quell'identificativo è un hash del contenuto, e da lì si può risalire a una password breve. Sono in questo gruppo i
+  file d'ambiente, quelli con il nome di un archivio di credenziali e quelli in cui lo scanner di segreti trova
+  qualcosa;
+- un file tracciato che differisce dall'ultimo commit è segnato `changed` (cambiato) o `staged` (pronto per il
+  commit), senza identificativo. Se può stare nell'elenco di lettura ha comunque una stima dei token, che ne dice
+  all'incirca la dimensione;
+- senza git, nessun file ha un identificativo, una dimensione o una stima dei token.
 
 Per trovare i nomi delle variabili il comando apre i file sul tuo computer, compresi i file `.env`. Conserva, mostra
 e registra i nomi, le loro righe e se un valore è presente, non il valore. I file con il nome di un archivio di
@@ -115,16 +125,21 @@ emberdoor inventory status
 | 1 | Un file è stato modificato, aggiunto o rimosso, ed è indicato per nome |
 | 2 | Non c'è un repository git, o un inventario utilizzabile, oppure l'inventario non è completo |
 
-Il confronto usa gli identificativi di git. Un file senza identificativo, perché git non lo traccia o perché era già
-diverso da quello che git conserva, non è confrontato: una modifica al suo interno non viene vista. Con uscita 0,
-`status` indica questi file. Un `.env` ignorato è uno di loro.
+Il confronto usa git. Un file senza identificativo, perché non è nel commit così com'è o perché non può stare
+nell'elenco di lettura, non è confrontato per intero: una modifica al suo interno può non essere vista. Con uscita 0,
+`status` indica questi file. Un `.env` è uno di loro, ignorato o no.
 
 Senza git non si misura se l'inventario è aggiornato. `status` indica i percorsi comparsi e spariti ed esce con 2.
 
-Un sottomodulo è confrontato con il commit che git ha nell'area di staging. Una modifica dentro un altro repository
-contenuto in questo non viene vista. Emberdoor non avvia i filtri di un progetto: un file convertito da un filtro o
-da una regola sulla fine delle righe può risultare cambiato anche se è stato solo salvato di nuovo. Lo stesso vale
-per un file che non viene aperto, come `id_rsa` o uno troppo grande.
+Un sottomodulo è confrontato con il suo commit, quando questo fa parte dell'ultimo commit del repository. Una
+modifica dentro un altro repository contenuto in questo non viene vista. Non sono viste nemmeno alcune modifiche che
+git conosce: un file reso eseguibile sul disco, e un nuovo contenuto pronto per il commit di un file che non è sul
+disco.
+
+Emberdoor non avvia i filtri di un progetto. Un file convertito da un filtro o da una regola sulla fine delle righe
+può risultare cambiato anche se è stato solo salvato di nuovo, e una modifica in una parte che un filtro toglie può
+non essere vista. Anche un file che non viene letto, come `id_rsa` o uno troppo grande, può risultare cambiato dopo
+essere stato solo salvato di nuovo.
 
 ## Che cosa non fa
 

@@ -15,9 +15,10 @@ export const ENV = {
 };
 export const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], { env: ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
-export function project(files, { repository = true, add = true } = {}) {
+/** A project of these files, committed unless `commit` is false; with `add: false` git tracks none of them. */
+export function project(files, { repository = true, add = true, commit = add } = {}) {
   const root = materialise(tmpDir('inventory-'), { '.emberdoor/config.json': {}, ...files });
-  if (repository) { git(root, 'init', '-q'); if (add) git(root, 'add', '-A'); }
+  if (repository) { git(root, 'init', '-q'); if (add) git(root, 'add', '-A'); if (commit) git(root, 'commit', '-qm', 'one'); }
   return root;
 }
 

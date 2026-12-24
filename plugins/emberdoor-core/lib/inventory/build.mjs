@@ -4,9 +4,10 @@
  *
  * The tree is untrusted. A link is an entry and is not followed; a file with a name that says it is a
  * credential is an entry and is not opened. No text of a file is kept, only names that pass
- * names.mjs, and no hash is made here: the hash of a short text can be guessed back. A file git tracks
- * and nobody changed has the id git gave it (git-state.mjs); any other has none. `complete` is false
- * when anything could not be read whole.
+ * names.mjs, and no hash is made here: a short text can be found again from its hash. The id of git is
+ * such a hash, so only a committed file that nobody changed and that can be on the reading list has it
+ * (git-state.mjs). Any other file has no id, no size and no estimate of tokens beyond what the reading
+ * list needs. `complete` is false when anything could not be read whole.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,11 +20,12 @@ import { dotenv, dockerfile, yamlBlocks } from './env-declare.mjs';
 import { envReads, composeReads, workflowReads, shellCandidates } from './env-read.mjs';
 import { isReadManifest, readManifest, findModules } from './modules.mjs';
 import { readingList } from './reading-list.mjs';
+import { isMedia } from './media.mjs';
 import { isAsRecorded, isLinkMode, linkBytes, recordTime, sameAsBlobs } from './git-state.mjs';
 
 export { classOf, loadRules };
-export const FORMAT = 3;
-export const DEFAULT_MAX_FILE_BYTES = 1_000_000;
+export const FORMAT = 4;
+export const DEFAULT_MAX_FILE_BYTES = 4_000_000;
 const DEADLINE_MS = 300_000;
 /** How many bytes wait in memory to be laid beside git's. */
 const WAITING_BYTES = 32_000_000;
@@ -36,6 +38,7 @@ export const SKIPPED = Object.freeze({
   'not-a-file': 'is not a regular file',
   'too-large': 'is larger than the limit for one file',
   'sensitive-name': 'has the name of a credential file; not opened',
+  media: 'is a picture, sound, video, font or archive; its contents are out of scope',
   'unusable-name': 'has a name this program cannot open',
   'own-output': 'is written by this command',
   unreadable: 'cannot be read',
@@ -66,7 +69,10 @@ function inspect(root, { path: rel, kind }, { rules, maxFileBytes, behindLink })
   try { stat = fs.lstatSync(path.join(root, rel)); } catch (e) { return { reason: e.code === 'ENOENT' || e.code === 'ENOTDIR' ? 'absent' : 'unreadable' }; }
   if (stat.isSymbolicLink() || behindLink(rel)) return { reason: 'link', stat };
   if (!stat.isFile()) return { reason: 'not-a-file', stat };
-  if (rules.sensitive_.some((re) => re.test(rel)) && classOf(rel, rules) !== 'environment') return { reason: 'sensitive-name', stat };
+  if (classOf(rel, rules) !== 'environment') {
+    if (rules.sensitive_.some((re) => re.test(rel))) return { reason: 'sensitive-name', stat };
+    if (isMedia(path.join(root, rel), rel)) return { reason: 'media', stat };
+  }
   return { reason: stat.size > maxFileBytes ? 'too-large' : null, stat };
 }
 
@@ -121,12 +127,22 @@ function joinVariables(files, gaps) {
   };
 }
 
+/** An entry with what git said of it. The id stays only where the file can be on the reading list. */
+function withGit(entry, state) {
+  if (!state) return entry;
+  const { id, ...rest } = state;
+  return { ...entry, ...rest, ...(id && entry.state === 'scanned' && !entry.leftOut ? { id } : {}) };
+}
+
 /** What `status` compares: the state of an entry, and git's id where there is one. */
 export const mark = (entry) => [entry.state, entry.reason, entry.git, entry.id, entry.commit].map((v) => v ?? '').join(':');
 /** Whether a change inside the file can show in its mark. */
 export const isCompared = (entry) => entry.id !== undefined || entry.commit !== undefined || entry.reason === 'absent' || entry.reason === 'own-output';
 
-/** Collects what git has to be asked about, and asks in parts: `{ set(path, state), ask(path, id, bytes), answers() }`. */
+/** The state of a file that is the one git's own list names. */
+const stateOf = ({ id, committed }) => (committed ? { git: 'unchanged', id } : { git: 'staged' });
+
+/** Collects what git has to be asked about, and asks in parts: `{ set(path, state), ask(path, git, bytes), answers() }`. */
 function comparer(top) {
   const states = new Map();
   let waiting = [];
@@ -134,14 +150,14 @@ function comparer(top) {
   const flush = () => {
     let same;
     try { same = sameAsBlobs(top, waiting); } catch { throw new CouldNotMeasure('git could not show the files it holds'); }
-    waiting.forEach((w, i) => states.set(w.path, same[i] ? { git: 'unchanged', id: w.id } : { git: 'changed' }));
+    waiting.forEach((w, i) => states.set(w.path, same[i] ? stateOf(w) : { git: 'changed' }));
     waiting = [];
     size = 0;
   };
   return {
     set: (rel, state) => states.set(rel, state),
-    ask(rel, id, bytes) {
-      waiting.push({ path: rel, id, bytes });
+    ask(rel, { id, committed }, bytes) {
+      waiting.push({ path: rel, id, committed, bytes });
       size += bytes.length;
       if (size > WAITING_BYTES) flush();
     },
@@ -170,13 +186,17 @@ export function scanEntries(root, { maxFileBytes = DEFAULT_MAX_FILE_BYTES } = {}
     if (Date.now() > end) throw new CouldNotMeasure(`stopped after ${DEADLINE_MS / 1000} seconds; nothing was written`);
     const cls = classOf(file.path, rules);
     const language = languageOf(file.path, rules);
-    const base = { path: file.path, class: cls, ...(language ? { language } : {}), ...(file.kind === 'ignored-environment' ? { ignored: true } : {}), ...(file.commit ? { commit: file.commit } : {}) };
+    const base = { path: file.path, class: cls, ...(language ? { language } : {}), ...(file.kind === 'ignored-environment' ? { ignored: true } : {}), ...(file.kind === 'submodule' ? (file.git.committed ? { commit: file.git.id } : { git: 'staged' }) : {}) };
     const { reason, stat } = inspect(real, file, options);
     const full = path.join(real, file.path);
     const asRecorded = file.git?.id && reason !== 'absent' && !(reason === 'link' && !stat.isSymbolicLink()) && isAsRecorded(full, file.git.record, writtenAt);
     const got = reason ? null : readBounded(full, real, maxFileBytes);
     const skipped = reason ?? (got.status === 'ok' ? null : got.status === 'absent' ? 'absent' : 'unreadable');
-    if (listed.basis === 'git' && !file.commit && skipped !== 'absent' && skipped !== 'own-output') compareWithGit(compared, file, full, { asRecorded, bytes: got?.buffer ?? null });
+    if (listed.basis === 'git' && !['absent', 'own-output', 'submodule'].includes(skipped)) {
+      // A picture that was only touched is not a changed one, so its bytes are compared when they are few.
+      const media = skipped === 'media' && !asRecorded && stat.size <= maxFileBytes ? readBounded(full, real, maxFileBytes) : null;
+      compareWithGit(compared, file, full, { asRecorded, bytes: (got ?? media)?.buffer ?? null });
+    }
     if (skipped) {
       if (NOT_COMPLETE.has(skipped)) failures.push({ path: file.path, reason: SKIPPED[skipped] });
       entries.push({ ...base, state: 'skipped', reason: skipped });
@@ -193,16 +213,16 @@ export function scanEntries(root, { maxFileBytes = DEFAULT_MAX_FILE_BYTES } = {}
     facts.push(fact);
   }
   const states = compared.answers();
-  return { basis: listed.basis, ignored: listed.ignored, entries: entries.map((e) => ({ ...e, ...states.get(e.path) })), facts, manifests, failures, rules };
+  return { basis: listed.basis, ignored: listed.ignored, entries: entries.map((e) => withGit(e, states.get(e.path))), facts, manifests, failures, rules };
 }
 
 /** Records whether a file is the one git holds, or leaves the question to `compared`. */
 function compareWithGit(compared, file, full, { asRecorded, bytes }) {
   if (!file.git) return compared.set(file.path, { git: 'untracked' });
   const { id, mode } = file.git;
-  if (asRecorded) return compared.set(file.path, { git: 'unchanged', id });
+  if (asRecorded) return compared.set(file.path, stateOf(file.git));
   const held = isLinkMode(mode) ? linkBytes(full, mode) : bytes;
-  return id && held ? compared.ask(file.path, id, held) : compared.set(file.path, { git: 'changed' });
+  return id && held ? compared.ask(file.path, file.git, held) : compared.set(file.path, { git: 'changed' });
 }
 
 /** Whether the scanner of `emberdoor scan` finds a credential in the text. */

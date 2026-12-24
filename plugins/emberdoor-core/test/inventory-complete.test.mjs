@@ -61,11 +61,61 @@ describe('REQ-ADOPT-001: complete is said only when everything was read', () => 
     assert.equal(run(root, 'status').code, 2);
   });
 
-  test('a file that is too large, of code and of variables', () => {
-    const long = 'x'.repeat(1_100_000);
+  test('a text over the limit, of code and of variables', () => {
+    const long = 'x'.repeat(4_000_001);
     const code = notComplete(project({ 'big.js': `process.env.ONLY_HERE;\n//${long}\n`, '.env': 'ONLY_HERE=\n' }), /could-not-measure: big\.js is larger than the limit/);
     assert.equal(entry(code, 'big.js').reason, 'too-large');
     notComplete(project({ '.env': `REAL=1\n#${long}\n`, 'a.js': 'process.env.REAL;\n' }), /could-not-measure: \.env /);
+  });
+
+  test('a text under it is read', () => {
+    const root = project({ 'big.js': `process.env.ONLY_HERE;\n//${'x'.repeat(3_900_000)}\n` });
+    assert.equal(run(root, 'build').code, 0);
+    assert.equal(entry(stored(root), 'big.js').state, 'scanned');
+    assert.equal(run(root, 'status').code, 0);
+  });
+
+  /** The first bytes of each kind, then zeros up to a size over the limit. */
+  const large = (hex, size = 4_200_000) => { const b = Buffer.alloc(size); Buffer.from(hex, 'hex').copy(b); return b; };
+  const withFiles = (binary, text = {}) => {
+    const root = project({ 'a.js': '1;\n', ...text });
+    for (const [rel, bytes] of Object.entries(binary)) fs.writeFileSync(path.join(root, rel), bytes);
+    git(root, 'add', '-A');
+    git(root, 'commit', '-qm', 'two');
+    return root;
+  };
+
+  test('pictures, sound, video, fonts and archives of any size are named, and all is still complete', () => {
+    const tar = Buffer.alloc(4_200_000);
+    tar.write('ustar', 257);
+    const media = {
+      'a.png': large('89504e470d0a1a0a'), 'B.JPG': large('ffd8ffe0'), 'c.gif': large('474946383961'), 'd.webp': large('524946460000000057454250'),
+      'e.mp3': large('49443304'), 'f.wav': large('524946460000000057415645'), 'g.mp4': large('000000206674797069736f6d'), 'h.webm': large('1a45dfa3'),
+      'i.woff2': large('774f4632'), 'j.ttf': large('0001000000'), 'k.zip': large('504b0304'), 'l.tar': tar, 'm.tgz': large('1f8b08'), 'small.png': large('89504e470d0a1a0a', 100),
+    };
+    const root = withFiles(media);
+    const built = run(root, 'build', '--budget', '1000');
+    assert.equal(built.code, 0, built.err);
+    assert.match(built.out, /skipped 14: is a picture, sound, video, font or archive/);
+    const inv = stored(root);
+    for (const rel of Object.keys(media)) assert.deepEqual([entry(inv, rel).state, entry(inv, rel).reason, 'id' in entry(inv, rel)], ['skipped', 'media', false], rel);
+    const shown = run(root, 'show', 'files').out;
+    for (const rel of Object.keys(media)) assert.ok(shown.includes(rel), rel);
+    const s = run(root, 'status');
+    assert.equal(s.code, 0, s.all);
+    fs.appendFileSync(path.join(root, 'a.png'), 'x');
+    assert.equal(run(root, 'status').code, 1);
+  });
+
+  test('the name alone or the first bytes alone are not enough', () => {
+    const words = Buffer.from(`process.env.HIDDEN;\n${'x'.repeat(4_100_000)}`);
+    notComplete(withFiles({ 'words.png': words }), /could-not-measure: words\.png is larger/);
+    notComplete(withFiles({ 'picture.dat': large('89504e470d0a1a0a') }), /could-not-measure: picture\.dat is larger/);
+    notComplete(withFiles({ 'one.zip': large('89504e470d0a1a0a') }), /could-not-measure: one\.zip is larger/);
+    const small = withFiles({ 'words.png': Buffer.from('words\n'), '.env.png': large('89504e470d0a1a0a', 100) });
+    assert.equal(run(small, 'build').code, 0);
+    assert.equal(entry(stored(small), 'words.png').state, 'scanned');
+    assert.notEqual(entry(stored(small), '.env.png').reason, 'media', 'an environment file stays one');
   });
 
   test('two names that are not UTF-8 are two entries', () => {
@@ -112,7 +162,7 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
       fs.utimesSync(file, T, T);
       assert.equal(run(root, 'build').code, 0);
       const fresh = run(root, 'status');
-      assert.deepEqual([fresh.code, /not compared/i.test(fresh.out)], [0, false], fresh.all);
+      assert.deepEqual([fresh.code, /not compared/i.test(fresh.out)], [0, rel === '.env'], fresh.all);
       fs.writeFileSync(file, later);
       fs.utimesSync(file, T, T);
       const s = run(root, 'status');
@@ -135,6 +185,8 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
     const added = run(root, 'status');
     assert.equal(added.code, 1);
     assert.match(added.out, /changed +new\.js/);
+    assert.equal(run(root, 'build').code, 0);
+    assert.match(run(root, 'status').out, /^ +new\.js/m, 'staged and not committed: no id');
   });
 
   test('with no git freshness is not measured, and paths that came and went are named', () => {
@@ -165,8 +217,9 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
     const root = project({ 'b.js': '1\n' });
     const at = (c) => git(root, 'update-index', '--add', '--cacheinfo', `160000,${c.repeat(40)},lib`);
     at('1');
+    git(root, 'commit', '-qm', 'two');
     assert.equal(run(root, 'build').code, 0);
-    assert.equal(run(root, 'status').code, 0);
+    assert.doesNotMatch(run(root, 'status').out, /Not compared/);
     at('2');
     const s = run(root, 'status');
     assert.equal(s.code, 1);
@@ -183,7 +236,7 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
 });
 
 describe('one hostile file does not hold the command', () => {
-  const N = 900_000;
+  const N = 3_900_000;
   const quick = (name, f) => test(name, () => {
     const start = Date.now();
     f();

@@ -77,6 +77,18 @@ function tracked(root, gaps) {
   return rows;
 }
 
+/** What the last commit holds, by name: `<mode> <id>`. Empty when nothing was committed yet. */
+function committed(root) {
+  const top = gitTop(root);
+  const ask = (...args) => runGitWhole(top, ['--no-replace-objects', '-C', root, `--work-tree=${top}`, ...args], { timeoutMs: GIT_TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 }).output.toString('latin1');
+  try { ask('rev-parse', '--verify', '--quiet', 'HEAD'); } catch { return new Map(); }
+  try {
+    return new Map(ask('ls-tree', '-r', '-z', 'HEAD').split('\0').map((row) => /^(\d{6}) \w+ ([0-9a-f]{40,64})\t([^]+)$/.exec(row)).filter(Boolean).map(([, mode, id, name]) => [name, `${mode} ${id}`]));
+  } catch {
+    throw new CouldNotMeasure('git could not list the files of the last commit');
+  }
+}
+
 /** `{ path, usable }`: a name that is not UTF-8 is written with its bytes spelled out, so that two stay two. */
 function nameOf(raw) {
   const bytes = Buffer.from(raw, 'latin1');
@@ -91,8 +103,10 @@ function fromGit(root) {
   const files = new Map();
   const gaps = new Map();
   const add = (raw, kind, more = {}) => { const { path: rel, usable } = nameOf(raw); files.set(raw, { path: rel, kind: usable ? kind : 'unusable-name', ...more }); };
+  const held = committed(root);
   for (const row of tracked(root, gaps)) {
-    if (row.mode === SUBMODULE) add(row.name, 'submodule', { commit: row.id }); else add(row.name, 'file', { git: { mode: row.mode, id: row.id, record: row.record } });
+    const git = { mode: row.mode, id: row.id, record: row.record, committed: held.get(row.name) === `${row.mode} ${row.id}` };
+    add(row.name, row.mode === SUBMODULE ? 'submodule' : 'file', { git });
   }
   // Git ends the name of another repository with a slash and does not look inside it.
   for (const raw of gitList(root, gaps, ['--others', '--exclude-standard'])) add(raw, raw.endsWith('/') ? 'nested-repository' : 'file');
@@ -130,9 +144,9 @@ function fromFileSystem(root) {
 
 /**
  * `{ basis, files: [{ path, kind }], ignored: [path], unreadable: [{ path, reason }] }`, sorted by
- * code unit. `kind` is `file`, `submodule` (with its `commit`), `nested-repository`,
- * `ignored-environment` or `unusable-name`; a file git tracks has `git: { mode, id, record }`; a directory in `ignored` is one line that ends with a
- * slash. `unreadable` is not empty when the list may be short.
+ * code unit. `kind` is `file`, `submodule`, `nested-repository`, `ignored-environment` or
+ * `unusable-name`; what git tracks has `git: { mode, id, record, committed }`, the last one true when
+ * the last commit holds the same. A directory in `ignored` is one line that ends with a slash. `unreadable` is not empty when the list may be short.
  */
 export function listFiles(root) {
   const at = path.resolve(root);
