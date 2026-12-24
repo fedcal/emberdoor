@@ -43,7 +43,7 @@
         "en": "Establish what is true and what is allowed.",
         "it": "Stabiliscono che cosa è vero e che cosa è consentito."
       },
-      "plugins": ["research", "legal"]
+      "plugins": ["research", "legal", "assurance", "risk"]
     }
   ],
   "plugins": {
@@ -98,6 +98,8 @@
     "legal": {
       "en": "Compliance engine with jurisdiction packs.",
       "it": "Motore di conformità con pack di giurisdizione."
-    }
+    },
+    "assurance": { "en": "The file for an examination: requests, control tests, audit plan.", "it": "Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit." },
+    "risk": { "en": "Risks, obligations and continuity of the whole business.", "it": "Rischi, obblighi e continuità dell'intera attività." }
   }
 }

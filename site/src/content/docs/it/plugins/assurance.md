@@ -49,6 +49,26 @@ Skill `/foundry-assurance:plan-internal-audit`, elenco `audit-units`. Una riga p
 si può esaminare. Il controllo indica la parte senza un livello di rischio, l'esaminatore che è anche
 responsabile di quella parte, il giorno previsto già passato e la parte esclusa dal piano senza un motivo e un nome.
 
+## Abilitarlo
+
+<!-- gen:enable:start -->
+<!-- gen:enable:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+<!-- gen:skills:end -->
+
+## Agenti
+
+<!-- gen:agents:start -->
+<!-- gen:agents:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+<!-- gen:hooks:end -->
+
 ## Che cosa non fa
 
 - Non giudica se un documento è corretto, se un campione basta o se un livello di rischio è giusto.

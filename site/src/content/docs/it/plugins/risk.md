@@ -49,6 +49,26 @@ non c'è un valore predefinito:
 
 Finché non scrivi un numero il controllo risponde 2. Il 180 qui sopra mostra solo la forma.
 
+## Abilitarlo
+
+<!-- gen:enable:start -->
+<!-- gen:enable:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+<!-- gen:skills:end -->
+
+## Agenti
+
+<!-- gen:agents:start -->
+<!-- gen:agents:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+<!-- gen:hooks:end -->
+
 ## Che cosa non fa
 
 - Non può vedere un rischio, una regola o un'attività che nessuno ha scritto.

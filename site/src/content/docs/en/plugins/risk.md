@@ -49,6 +49,26 @@ is no default:
 
 Until you write a number the check answers 2. The 180 above only shows the shape.
 
+## Enable it
+
+<!-- gen:enable:start -->
+<!-- gen:enable:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+<!-- gen:skills:end -->
+
+## Agents
+
+<!-- gen:agents:start -->
+<!-- gen:agents:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+<!-- gen:hooks:end -->
+
 ## What it does not do
 
 - It cannot see a risk, a rule or an activity that nobody wrote down.

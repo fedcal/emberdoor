@@ -50,6 +50,26 @@ Skill `/foundry-assurance:plan-internal-audit`, list `audit-units`. One row for 
 can be examined. The check names a part with no risk rating, an examiner who answers for that part, a
 planned day that has passed, and a part left out of the plan without a reason and a name.
 
+## Enable it
+
+<!-- gen:enable:start -->
+<!-- gen:enable:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+<!-- gen:skills:end -->
+
+## Agents
+
+<!-- gen:agents:start -->
+<!-- gen:agents:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+<!-- gen:hooks:end -->
+
 ## What it does not do
 
 - It does not judge whether a document is right, a sample large enough or a rating correct.
