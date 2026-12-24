@@ -43,13 +43,19 @@ test('the detector alone knows every shape that is not an address', () => {
   for (const plain of ['Bianca Neri', 'jira-token', 'Team vault/Jira/token', '#pay-delivery', 'https://github.com/acme/payments', 'C0123ABCDEF', 'production2024backup']) assert.equal(looksLikeSecret(plain), false, plain);
 });
 
+/** Of the processor, not of the clock: a busy machine makes nothing slower here. */
+function processorMs(started) {
+  const { user, system } = process.cpuUsage(started);
+  return (user + system) / 1000;
+}
+
 /** A project's file can hold 256 KiB of anything, and the app reads it before anybody has looked. */
 test('no text can keep the detector busy, whatever it repeats', () => {
   const pieces = ['eyJ-', 'eyJabcdef-', 'eyJabcdef.', '.eyJabcdef', '://a:', '://a', '-----BEGIN ', '-----BEGIN PRIVATE ', 'gh', 'ghp_', 'gho_a-', 'sk-', 'xox-', 'hvs.', 'ATATT-', 'Bearer ', 'token=', '0123abcd-', 'a1', 'A', ' ', '='];
   for (const piece of pieces) for (const look of [looksLikeToken, looksLikeSecret, (text) => withoutTokens(text, '•')]) {
-    const started = performance.now();
+    const started = process.cpuUsage();
     look(piece.repeat(Math.ceil(32_000 / piece.length)));
-    const took = performance.now() - started;
+    const took = processorMs(started);
     assert.ok(took < 150, `${piece}: ${Math.round(took)} ms`);
   }
 });
@@ -57,7 +63,7 @@ test('no text can keep the detector busy, whatever it repeats', () => {
 test('an error never repeats what was typed, and a very long text is refused before anybody reads it', () => {
   const { draft } = openForm(null);
   for (const secret of Object.values(SECRETS)) assert.ok(!JSON.stringify(checkForm(replaceAt(draft, 'forge.credentials.token', secret), null, { writing: true })).includes(secret));
-  const started = performance.now();
+  const started = process.cpuUsage();
   assert.notEqual(problemOf(FIELDS.find(({ kind }) => kind === 'text'), 'eyJabcdef.'.repeat(6_300)), null);
-  assert.ok(performance.now() - started < 200);
+  assert.ok(processorMs(started) < 200);
 });

@@ -9,6 +9,7 @@ import { readText, withoutComments } from '../../src/core/json-text.mjs';
 
 const base = readFileSync(new URL('../delivery.fixture.json', import.meta.url), 'utf8');
 const SIZE = 250_000;
+/** Of the processor, not of the clock: a busy machine makes nothing slower here. */
 const MOST_MS = 2_000;
 const fill = (piece) => piece.repeat(Math.floor(SIZE / piece.length));
 const withField = (key, value) => JSON.stringify({ ...JSON.parse(base), [key]: value });
@@ -27,9 +28,10 @@ const FILES = {
 const BROKEN = { 'open strings': fill('"'), 'open braces': fill('{'), 'open lists': fill('['), 'open comments': fill('/*'), slashes: fill('/'), 'open keys': fill('{"a":') };
 
 function inTime(what, work) {
-  const started = performance.now();
+  const started = process.cpuUsage();
   const answer = work();
-  const took = performance.now() - started;
+  const { user, system } = process.cpuUsage(started);
+  const took = (user + system) / 1000;
   assert.ok(took < MOST_MS, `${what}: ${Math.round(took)} ms`);
   return answer;
 }
