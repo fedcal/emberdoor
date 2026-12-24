@@ -17,8 +17,8 @@ for (const theme of THEMES) {
     assert.deepEqual(failures(report.contrast).map((r) => `${r.foreground} on ${r.background} ${r.ratio.toFixed(2)}`), []);
     assert.deepEqual(failures(report.separation).map((r) => `${r.states} ${r.vision} ${r.distance.toFixed(3)}`), []);
     assert.deepEqual([report.cues, report.unmeasured, report.code], [[], [], 0]);
-    // Ten tones and the accent, two by two, in four visions: nothing was left out.
-    assert.equal(report.separation.length, 55 * 4);
+    // Seven states and the accent, two by two, in four visions: nothing was left out.
+    assert.equal(report.separation.length, 28 * 4);
   });
 }
 
@@ -55,6 +55,12 @@ test('every tone has a cue that is not its colour', () => {
   assert.deepEqual(Object.keys(CUES).sort(), [...STATES, ...ENVIRONMENTS].sort());
   const seen = Object.values(CUES).map((c) => c.mark ?? c.steps);
   assert.equal(new Set(seen).size, seen.length);
+});
+
+test('an environment has no hue, and its bars say which one it is', () => {
+  const spread = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
+  for (const theme of THEMES) for (const place of ENVIRONMENTS) for (const role of ['surface', 'text-on', 'border']) assert.ok(spread(PALETTE[theme][`${role}-${place}`]) <= 20, `${theme} ${role}-${place}`);
+  assert.deepEqual(ENVIRONMENTS.map((place) => CUES[place].steps), [1, 2, 3]);
 });
 
 test('every role that a screen names exists', () => {

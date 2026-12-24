@@ -1,50 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { emptyConfig } from '../../src/core/config.mjs';
-import { resolveInside } from '../../src/computer/files.mjs';
-import { createProjectStore } from '../../src/computer/project-store.mjs';
-import { createSettings } from '../../src/computer/settings.mjs';
+import { resolveInside, samePlace } from '../../src/computer/files.mjs';
 
 async function folder(t) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-desktop-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }
-const config = () => ({ ...emptyConfig(), tenant: { name: 'Acme', id: 'acme' } });
-
-test('a configuration is saved outside the project, for this person only, and read back', async (t) => {
-  const dir = await folder(t);
-  const store = createProjectStore(path.join(dir, 'projects'));
-  assert.equal((await store.load('/some/project')).state, 'new');
-  assert.deepEqual(await store.save('/some/project', config()), { errors: [] });
-  assert.deepEqual(await store.load('/some/project'), { state: 'saved', config: config() });
-  assert.equal((await store.load('/another')).state, 'new');
-  const [file, ...rest] = await readdir(path.join(dir, 'projects'));
-  assert.deepEqual(rest, []);
-  if (process.platform !== 'win32') assert.equal((await stat(path.join(dir, 'projects', file))).mode & 0o777, 0o600);
-});
-
-test('an invalid configuration is not written', async (t) => {
-  const dir = await folder(t);
-  const store = createProjectStore(dir);
-  assert.ok((await store.save('/p', emptyConfig())).errors.length > 0);
-  assert.deepEqual(await readdir(dir), []);
-});
-
-test('a damaged file is reported and kept when a new one is saved', async (t) => {
-  const dir = await folder(t);
-  const store = createProjectStore(dir);
-  await store.save('/p', config());
-  const [file] = await readdir(dir);
-  await writeFile(path.join(dir, file), '{"config": ');
-  assert.equal((await store.load('/p')).state, 'unreadable');
-  await store.save('/p', config());
-  assert.equal((await store.load('/p')).state, 'saved');
-  assert.deepEqual((await readdir(dir)).sort(), [file, `${file}.unreadable`]);
-});
 
 test('a path is accepted inside the directory only, links followed', async (t) => {
   const dir = await folder(t);
@@ -59,11 +24,10 @@ test('a path is accepted inside the directory only, links followed', async (t) =
   assert.equal(await resolveInside(path.join(dir, 'in'), path.join(dir, 'in', 'link')), null);
 });
 
-test('settings follow the system language, accept known values only, and survive a restart', async (t) => {
-  const file = path.join(await folder(t), 'settings.json');
-  assert.equal(createSettings(file, 'it-IT').get().language, 'it');
-  assert.equal(createSettings(file, 'fr-FR').get().language, 'en');
-  const settings = createSettings(file, 'en-GB');
-  assert.deepEqual(await settings.change({ language: 'it', theme: 'neon', admin: true }), { language: 'it', theme: 'system' });
-  assert.deepEqual(await createSettings(file, 'en-GB').load(), { language: 'it', theme: 'system' });
+
+test('two paths are the same place when a link joins them', { skip: process.platform === 'win32' }, async (t) => {
+  const dir = await folder(t);
+  await mkdir(path.join(dir, 'in'));
+  await symlink(path.join(dir, 'in'), path.join(dir, 'link'));
+  assert.deepEqual([await samePlace(path.join(dir, 'link'), path.join(dir, 'in')), await samePlace(dir, path.join(dir, 'in')), await samePlace('/gone/a', '/gone/a')], [true, false, true]);
 });

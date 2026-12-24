@@ -9,10 +9,13 @@
  */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DELIVERY_FILE } from '../src/core/delivery-file.mjs';
+import { PRODUCT } from '../src/core/identity.mjs';
 import { outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
+import { proveDelivery } from './prove-delivery.mjs';
 import { filesHolding } from './search-files.mjs';
 
 const PICTURES = fileURLToPath(new URL('../out/proof/', import.meta.url));
@@ -23,6 +26,9 @@ const STEP_MS = 15_000;
 const DOCTOR_MS = 70_000;
 /** The shape of a token, invented here and put together so that no scanner mistakes this file for a leak. */
 const CANARY = ['ghp', 'Pr00fPr00fPr00fPr00fPr00fPr00fPr00fPr00f'].join('_');
+
+/** This name exists nowhere, so failing is not enough: the app itself has to be what stopped the request. */
+const PLANTED_ADDRESS = 'https://planted.invalid/';
 
 class CannotMeasure extends Error {}
 const say = (word, text) => console.log(`${word.padEnd(5)}${text}`);
@@ -35,7 +41,7 @@ function report(problems, what, found) {
 async function startAndClose() {
   if (!existsSync(programIn(outputDirectory())) || !existsSync(ARCHIVE)) throw new CannotMeasure('there is no built app: run `npm run package`');
   if (process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) throw new CannotMeasure('there is no display: use xvfb-run');
-  const code = await startPackage(['--self-check'], { budgetMs: SELF_CHECK_MS });
+  const { code } = await startPackage(['--self-check'], { budgetMs: SELF_CHECK_MS });
   if (typeof code === 'string') throw new CannotMeasure(`the built app could not be started: ${code}`);
   assert.equal(code, 0, 'the finished app starts, shows its page and closes');
   say('ok', 'the finished app starts, shows its page and closes by itself');
@@ -47,21 +53,19 @@ async function watch(s) {
   s.page.on('console', (m) => { if (m.type() === 'error') seen.errors.push(m.text()); });
   s.page.on('pageerror', (e) => seen.errors.push(e.message));
   s.page.on('request', (r) => { if (!r.url().startsWith('app://desktop/')) seen.requests.push(r.url()); });
-  await s.app.evaluate(({ session, shell }) => {
+  await s.app.evaluate(({ session }) => {
     globalThis.stopped = [];
-    globalThis.opened = [];
-    session.defaultSession.webRequest.onErrorOccurred(({ url }) => { globalThis.stopped.push(url); });
-    shell.openExternal = async (url) => { globalThis.opened.push(url); };
+    session.defaultSession.webRequest.onErrorOccurred(({ url, error }) => { globalThis.stopped.push(`${url} ${error}`); });
   });
   const stopped = () => s.app.evaluate(() => globalThis.stopped);
 
   const planted = path.join(s.home, 'planted.txt');
   await writeFile(planted, CANARY);
   await s.script("console.error('planted'); fetch('https://planted.invalid/').catch(() => 0)");
-  await s.app.evaluate(({ session }) => session.defaultSession.fetch('https://planted.invalid/').then(() => 0, () => 0));
+  await s.app.evaluate(({ session }, address) => session.defaultSession.fetch(address).then(() => 0, () => 0), PLANTED_ADDRESS);
   await new Promise((resolve) => { setTimeout(resolve, 300); });
   const { holding } = await filesHolding(s.home, CANARY);
-  if (seen.errors.length < 2 || (await stopped()).length === 0 || holding.length !== 1) {
+  if (seen.errors.length < 2 || !(await stopped()).some((line) => line.startsWith(PLANTED_ADDRESS) && line.endsWith('ERR_BLOCKED_BY_CLIENT')) || holding.length !== 1) {
     throw new CannotMeasure(`a planted problem was not seen (errors ${seen.errors.length}, requests ${(await stopped()).length}, files ${holding.length})`);
   }
   await rm(planted);
@@ -69,7 +73,7 @@ async function watch(s) {
   seen.requests.length = 0;
   await s.app.evaluate(() => { globalThis.stopped.length = 0; });
   say('ok', 'a planted error, a planted request and a planted secret were all seen');
-  return { errors: () => seen.errors, requests: async () => [...seen.requests, ...await stopped()], opened: () => s.app.evaluate(() => globalThis.opened) };
+  return { errors: () => seen.errors, requests: async () => [...seen.requests, ...await stopped()], opened: s.opened };
 }
 
 /** The screens, in the order a person meets them. Each has a picture, taken after its check. */
@@ -89,6 +93,7 @@ function screens(s, watched) {
       await page.locator('#doctor-result').waitFor({ timeout: DOCTOR_MS });
       const verdict = await page.locator('#doctor-result').getAttribute('data-verdict');
       assert.equal(verdict, WINDOWS ? 'not-run' : 'failed', 'an empty project does not pass');
+      if (!WINDOWS) assert.ok((await page.locator('#doctor-result').innerText()).includes(s.project), 'it names the folder');
     }],
     ['connect', async () => {
       await view('connect');
@@ -100,21 +105,36 @@ function screens(s, watched) {
     }],
     ['form-refused', async () => {
       await view('config');
-      await field('tenant.name').fill('Payments');
-      await field('tenant.id').fill('payments');
-      await field('tools.repository.credential').fill(CANARY);
-      await page.locator('#save').click();
+      await field('tenant').fill('payments');
+      await page.locator('[id="forge.provider"] input').nth(1).check();
+      await field('forge.repository').fill('acme/payments');
+      await field('forge.credentials.token').fill(CANARY);
+      await page.locator('#review-form').click();
       await page.locator('#config-errors').waitFor();
-    }, () => [field('tools.repository.credential')]],
-    ['form-saved', async () => {
-      await field('tools.repository.credential').fill('env:GITHUB_TOKEN');
-      await page.locator('#save').click();
-      await page.locator('#config-errors').waitFor({ state: 'detached' });
-      assert.equal((await s.script("window.emberdoor.ask('config.load')")).data.state, 'saved');
+      assert.equal(await field('forge.credentials.token').getAttribute('aria-invalid'), 'true');
+    }, () => [field('forge.credentials.token')]],
+    ['form-difference', async () => {
+      await field('forge.credentials.token').fill('GITHUB_READ_TOKEN');
+      await field('components.add').click();
+      for (const [name, value] of [['id', 'app'], ['path', '.'], ['stack', 'node']]) await field(`components.0.${name}`).fill(value);
+      await field('environments.add').click();
+      await field('environments.0.id').fill('live');
+      await page.locator('[id="environments.0.role"] input').nth(2).check();
+      await page.locator('#review-form').click();
+      await page.locator('#write-form').waitFor();
+      assert.equal(existsSync(path.join(s.project, DELIVERY_FILE)), false, 'showing the difference writes nothing');
+    }],
+    ['form-written', async () => {
+      await s.answerDialogs(1);
+      await page.locator('#write-form').click();
+      await page.locator('#review-form').waitFor();
+      assert.equal(JSON.parse(await readFile(path.join(s.project, DELIVERY_FILE), 'utf8')).tenant, 'payments');
     }],
     ['approvals', async () => {
       await view('approvals');
-      assert.equal(await page.locator('article .demo').count(), await page.locator('article').count(), 'each card says demo');
+      await page.locator('#open-example').click();
+      await page.locator('#example').waitFor();
+      assert.equal(await page.locator('article [data-demo]').count(), await page.locator('article').count(), 'each card says demo');
     }],
     ['approval-refused', async () => {
       assert.equal(await page.locator('[data-promotion=promo-4] [data-decision=approve]').isDisabled(), true);
@@ -130,7 +150,26 @@ function screens(s, watched) {
       assert.equal((await watched.opened()).at(-1), 'https://example.com/invented-release');
       assert.equal(await page.locator('[data-status=waiting]').count(), 3, 'opening the page decides nothing');
     }],
+    ['contributors', async () => {
+      await view('contributors');
+      assert.ok((await page.locator('[data-contributor]').count()) > 0);
+    }],
+    ['about', async () => {
+      await view('about');
+      await page.locator('#about-documentation').click();
+      assert.equal((await watched.opened()).at(-1), `${PRODUCT.documentation}en/`);
+      await page.locator('[data-log=done]').first().waitFor();
+    }],
   ];
+}
+
+/** The page scrolls inside the window, so for the picture the window is made as tall as the page. */
+async function picture({ page }, name, mask) {
+  const usual = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  const height = await page.evaluate(() => document.getElementById('page').scrollHeight + document.getElementById('status').offsetHeight);
+  await page.setViewportSize({ width: usual.width, height: Math.max(usual.height, height) });
+  await page.screenshot({ path: path.join(PICTURES, `${name}.png`), mask });
+  await page.setViewportSize(usual);
 }
 
 async function useTheApp(problems) {
@@ -147,8 +186,9 @@ async function useTheApp(problems) {
         problems.push(name);
         say('FAIL', `${name}: ${error.message.split('\n')[0]}`);
       }
-      await s.page.screenshot({ path: path.join(PICTURES, `${String(i + 1).padStart(2, '0')}-${name}.png`), fullPage: true, mask: hidden() });
+      await picture(s, `${String(i + 1).padStart(2, '0')}-${name}`, hidden());
     }
+    await proveDelivery(s).then(() => say('ok', 'delivery-file'), (error) => { problems.push('delivery-file'); say('FAIL', `delivery-file: ${error.message.split('\n')[0]}`); });
     report(problems, 'errors in the console', watched.errors());
     report(problems, 'requests outside the app', await watched.requests());
   } finally {

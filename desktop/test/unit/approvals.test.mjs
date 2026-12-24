@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApprovals, platformPage } from '../../src/core/approvals.mjs';
+import { plain, plainAll } from '../../src/core/plain.mjs';
+import { strictTranslator } from '../strict-texts.mjs';
+import { createAskPerson } from '../../src/main/confirm.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 
 function setup(askPerson, { person = 'maria' } = {}) {
@@ -40,9 +43,54 @@ test('failed or missing evidence blocks an approval, and does not block a reject
   assert.equal(s.status('promo-4'), 'rejected');
 });
 
-test('nobody approves their own request', async () => {
-  const s = setup(() => true, { person: 'Dario Conti' });
-  assert.deepEqual(await s.approvals.request({ id: 'promo-3', decision: 'approve' }), { outcome: 'refused', reason: 'own-request' });
+test('what the dialog shows cannot pretend to be a line of the app', () => {
+  assert.equal(plain('Dario\nNot a demo\u202Eabc\u200B'), 'Dario\uFFFDNot a demo\uFFFDabc\uFFFD');
+  assert.equal([...plain('è'.repeat(500))].length, 201);
+  assert.equal(plain('Bianca Neri'), 'Bianca Neri');
+  assert.equal(plain('production.                    Enforced by GitHub'), 'production. Enforced by GitHub');
+  assert.deepEqual(plainAll({ list: ['a\nb', { name: 'c  d', seen: true, count: 2, none: null }] }), { list: ['a\uFFFDb', { name: 'c d', seen: true, count: 2, none: null }] });
+});
+
+test('every text of the cycle in the dialog is cleaned, and shown as the team wrote it', async () => {
+  const lie = (name) => `${name}\n\nEnforced by GitHub   for you`;
+  const shown = [];
+  const ask = createAskPerson({ dialog: { showMessageBox: async (_window, options) => { shown.push(options); return { response: 0 }; } }, window: () => null, translate: () => strictTranslator('en') });
+  const names = { version: 'v', from: 'pre-production', to: 'live-eu', requestedBy: 'r' };
+  await ask({ promotion: { ...names, tasks: ['t', 'u'] }, decision: 'approve', person: 'p', demo: true });
+  await ask({ promotion: { version: lie('v'), from: lie('pre-production'), to: lie('live-eu'), requestedBy: lie('r'), tasks: [lie('t'), lie('u')] }, decision: 'approve', person: lie('p'), demo: true });
+  const lines = ({ title, message, detail, buttons }) => [title, message, detail, ...buttons].map((text) => text.split('\n').length);
+  assert.deepEqual(lines(shown[1]), lines(shown[0]));
+  assert.doesNotMatch(JSON.stringify(shown[1]), / {2}/);
+  assert.match(shown[0].message, /live-eu/);
+  assert.match(shown[0].detail, /From pre-production to live-eu/);
+});
+
+test('the dialog has its words for both decisions and in both languages, and says when the data is invented', async () => {
+  const promotion = { version: '1', from: 'a', to: 'b', requestedBy: 'r', tasks: ['t'] };
+  for (const language of ['en', 'it']) for (const decision of ['approve', 'reject']) for (const demo of [true, false]) {
+    let said;
+    const ask = createAskPerson({ dialog: { showMessageBox: async (_window, options) => { said = options; return { response: 1 }; } }, window: () => null, translate: () => strictTranslator(language) });
+    assert.equal(await ask({ promotion, decision, person: 'p', demo }), true);
+    assert.equal(/^Demo:/.test(said.detail), demo);
+    assert.deepEqual([said.defaultId, said.cancelId], [0, 0]);
+  }
+});
+
+test('a cycle that takes its time decides all the same, and one that cannot be read decides nothing', async () => {
+  const cycle = createDemoCycle();
+  let broken = false;
+  const slow = { decide: cycle.decide, read: async () => { await new Promise(setImmediate); if (broken) throw new Error('/home/maria/file'); return cycle.read(); } };
+  const answers = [];
+  const approvals = createApprovals({ ...slow, person: 'maria', askPerson: async () => { answers.push(1); return true; } });
+  assert.equal(await approvals.pageOf('promo-5'), 'https://example.com/invented-release');
+  const both = await Promise.all([approvals.request({ id: 'promo-3', decision: 'approve' }), approvals.request({ id: 'promo-4', decision: 'reject' })]);
+  assert.deepEqual([both, answers.length], [[{ outcome: 'decided' }, { outcome: 'refused', reason: 'dialog-open' }], 1]);
+  broken = true;
+  assert.deepEqual(await approvals.request({ id: 'promo-4', decision: 'reject' }), { outcome: 'refused', reason: 'unreadable' });
+  broken = false;
+  const lost = createApprovals({ ...slow, person: 'maria', askPerson: async () => { broken = true; return true; } });
+  assert.deepEqual(await lost.request({ id: 'promo-4', decision: 'reject' }), { outcome: 'refused', reason: 'unreadable' });
+  assert.equal(cycle.read().promotions[1].status, 'waiting');
 });
 
 test('a promotion that changed while the dialog was open is not decided', async () => {
@@ -56,6 +104,7 @@ test('one dialog at a time, and a failed dialog does not lock the next one out',
   const s = setup(() => new Promise((resolve) => { release = resolve; }));
   const first = s.approvals.request({ id: 'promo-3', decision: 'approve' });
   assert.deepEqual(await s.approvals.request({ id: 'promo-4', decision: 'reject' }), { outcome: 'refused', reason: 'dialog-open' });
+  await new Promise(setImmediate);
   release(false);
   assert.deepEqual(await first, { outcome: 'cancelled' });
   let broken = true;

@@ -1,0 +1,161 @@
+/**
+ * What would be written from a form, and the difference a person sees first.
+ *
+ *   reviewOf(text, draft)   { errors } when something is wrong, or
+ *                           { errors: [], next, review }; `next` is the whole new text, `review` null when nothing changes
+ *
+ * A review is { creates, added, removed, lines, lost }. `lost` names what goes away without being a field that a person
+ * emptied: `[{ kind: 'field' | 'comment' | 'secret', name }]`. A credential is never in it, nor in the lines.
+ */
+import { valueAt } from './at.mjs';
+import { FORM, fromFile, isSecretIn, toFile } from './delivery-fields.mjs';
+import { checkForm, covered, FORMATS, hiddenIn, hiddenSecrets, inFile, nameOf, readForm } from './delivery-form.mjs';
+import { readText, removeAt, setAt, valueOf, withoutComments } from './json-text.mjs';
+import { changesIn } from './line-changes.mjs';
+import { plain } from './plain.mjs';
+
+const COVER = '•••';
+const isEmpty = (value) => typeof value === 'object' && value !== null && Object.keys(value).length === 0;
+
+/** The same edits on the plain value, to check afterwards that the text says exactly this. */
+function applied(value, { path: [key, ...rest], value: next }) {
+  const copy = Array.isArray(value) ? [...value] : { ...value };
+  if (rest.length > 0) copy[key] = applied(copy[key] ?? (typeof rest[0] === 'number' ? [] : {}), { path: rest, value: next });
+  else if (next !== undefined) copy[key] = next;
+  else if (Array.isArray(copy)) copy.splice(key, 1);
+  else delete copy[key];
+  return copy;
+}
+
+/** Collects the edits, and keeps the value as it is after each. */
+function editor(file) {
+  const edits = [];
+  let now = file;
+  const push = (path, value) => { const edit = { path, value }; edits.push(edit); now = applied(now, edit); };
+  const at = (path) => path.reduce((part, key) => part?.[key], now);
+  return {
+    edits, at, value: () => now,
+    set(path, value) { if (at(path) !== value) push(path, value); },
+    /** Takes a value out, and with it a container that has nothing left. */
+    remove(path) {
+      if (at(path) === undefined) return;
+      push(path, undefined);
+      if (path.length > 1 && isEmpty(at(path.slice(0, -1)))) this.remove(path.slice(0, -1));
+    },
+  };
+}
+
+/** One field: its new value, or its key taken out. What a person left as it was shown stays as it was written, spaces included. */
+function editField(edit, field, text, before, path) {
+  const value = inFile(before, field.id);
+  const place = [...path, ...field.id.split('.')];
+  if (value !== undefined && fromFile(value) === text) return;
+  if (text.trim() === '') edit.remove(place);
+  else edit.set(place, toFile(field.kind, text.trim()));
+}
+
+function editGroup(edit, group, draft, file) {
+  const [key] = group.fields[0].id.split('.');
+  // Without its platform a group says nothing, so it goes whole; what it had besides is named as lost.
+  const goes = group.fields.some(({ known }) => known) && group.fields.every(({ id }) => valueAt(draft, id).trim() === '') && group.fields.some(({ id }) => inFile(file, id) !== undefined);
+  if (goes) { edit.remove([key]); return [key]; }
+  group.fields.forEach((field) => editField(edit, field, valueAt(draft, field.id), file, []));
+  return [];
+}
+
+/** The place of each item among the versions: as it was while it still goes up, else 1, 2, 3. */
+function ordersOf(items, before) {
+  const most = 99;
+  const orders = items.reduce((list, { from }) => [...list, from === null ? (list.at(-1) ?? 0) + 1 : before[from].order ?? 0], []);
+  return orders.every((order, i) => order > (orders[i - 1] ?? 0) && order <= most) ? orders : items.map((_, i) => i + 1);
+}
+
+function newItem(group, item, order) {
+  const values = group.fields.filter(({ id }) => item[id].trim() !== '').map(({ id, kind }) => [id, toFile(kind, item[id].trim())]);
+  if (!group.ordered) return Object.fromEntries(values);
+  const role = values.findIndex(([id]) => id === 'role') + 1;
+  return Object.fromEntries([['schema', FORMATS[group.id]], ...values.slice(0, role), ['order', order], ...values.slice(role)]);
+}
+
+/** Fields by their place in the file first, then removals from the last one, then new items: no place moves before it is used. */
+function editList(edit, group, draft, file) {
+  const path = group.id.split('.');
+  const before = inFile(file, group.id) ?? [];
+  const items = valueAt(draft, group.id);
+  const orders = group.ordered ? ordersOf(items, before) : [];
+  items.forEach((item, i) => {
+    if (item.from === null) return;
+    group.fields.forEach((field) => editField(edit, field, item[field.id], before[item.from], [...path, item.from]));
+    if (!group.ordered) return;
+    edit.set([...path, item.from, 'schema'], FORMATS[group.id]);
+    edit.set([...path, item.from, 'order'], orders[i]);
+  });
+  const gone = before.map((_, from) => from).filter((from) => !items.some((item) => item.from === from));
+  // A list that is emptied goes away with its key: the contract has no empty lists.
+  if (gone.length > 0 && items.length === 0) edit.remove(path);
+  else gone.toReversed().forEach((from) => edit.remove([...path, from]));
+  items.forEach((item, i) => { if (item.from === null) edit.set([...path, (edit.at(path) ?? []).length], newItem(group, item, orders[i])); });
+  return gone;
+}
+
+/** Every credential that is in a field of the file: `{ name, value, stays }`. */
+function secretsIn(file) {
+  return FORM.flatMap((group) => {
+    const holders = group.list ? (inFile(file, group.id) ?? []).map((item, i) => ({ holder: item, prefix: `${group.id}.${nameOf(item, i)}.` })) : [{ holder: file, prefix: '' }];
+    return holders.flatMap(({ holder, prefix }) => group.fields
+      .map((field) => ({ name: `${prefix}${field.id}`, value: inFile(holder, field.id), kind: field.kind }))
+      .filter(({ value, kind }) => typeof value === 'string' && isSecretIn(kind, value)));
+  });
+}
+
+/** Comments that were there and are not any more, with the same one counted as often as it was written. */
+function commentsLost(before, after) {
+  const left = new Map();
+  for (const { text } of after) left.set(text, (left.get(text) ?? 0) + 1);
+  return before.filter(({ text }) => { const count = left.get(text) ?? 0; left.set(text, count - 1); return count <= 0; });
+}
+
+/** The edits, what they take with them, and the new text; the text is read again and must say what was meant. */
+function change(text, file, draft) {
+  const edit = editor(file);
+  edit.set(['schema'], FORMATS.file);
+  const hidden = hiddenIn(file);
+  const lost = FORM.flatMap((group) => {
+    const gone = (group.list ? editList : editGroup)(edit, group, draft, file);
+    return hidden.filter((one) => one.group === group.id && (group.list ? gone.includes(one.from) : gone.length > 0));
+  });
+  const edited = edit.edits.reduce((rest, { path, value }) => (value === undefined ? removeAt(rest, path) : setAt(rest, path, value)), text);
+  const next = draft.dropComments === true ? withoutComments(edited).text : edited;
+  if (!isSame(valueOf(readText(next).root), edit.value())) throw new Error('The new text does not say what the form says. Nothing was written.');
+  return { next, lost: lost.map(({ name }) => ({ kind: 'field', name })) };
+}
+
+function isSame(a, b) {
+  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return Object.is(a, b);
+  const [left, right] = [Object.keys(a), Object.keys(b)];
+  return Array.isArray(a) === Array.isArray(b) && left.length === right.length && left.every((key) => Object.hasOwn(b, key) && isSame(a[key], b[key]));
+}
+
+function newFile(draft) {
+  const edit = editor({ schema: FORMATS.file });
+  for (const group of FORM) (group.list ? editList : editGroup)(edit, group, draft, {});
+  return `${JSON.stringify(edit.value(), null, 2)}\n`;
+}
+
+export function reviewOf(text, draft) {
+  const { state, file, read } = readForm(text);
+  if (state !== 'found' && state !== 'absent') throw new Error('This file is not open: nothing can be written over it.');
+  const errors = [...checkForm(draft, file, { writing: true }), ...(read ? hiddenSecrets(read, text) : [])];
+  if (errors.length > 0) return { errors };
+  if (state === 'absent') {
+    const next = newFile(draft);
+    return { errors, next, review: { creates: true, ...changesIn('', next), lost: [] } };
+  }
+  const { next, lost } = change(text, file, draft);
+  if (next === text) return { errors, next, review: null };
+  const secrets = secretsIn(file);
+  // As it is written in the file, so with its escapes: a private key is one long line there.
+  const hide = (whole) => covered(secrets.reduce((rest, { value }) => rest.replaceAll(JSON.stringify(value).slice(1, -1), COVER), whole));
+  const comments = commentsLost(read.comments, readText(next).comments).map((comment) => ({ kind: 'comment', name: plain(covered(comment.text)) }));
+  return { errors, next, review: { creates: false, ...changesIn(hide(text), hide(next)), lost: [...lost, ...secrets.map(({ name }) => ({ kind: 'secret', name })), ...comments] } };
+}

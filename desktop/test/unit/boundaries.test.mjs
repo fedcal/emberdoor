@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FORM } from '../../src/core/delivery-fields.mjs';
+import { LANGUAGES } from '../../src/core/preferences.mjs';
+import { PARTS } from '../../src/parts/index.mjs';
 
+/** Functions that only hold a list of smaller ones, each short. */
+const FACTORIES = new Set(['createSession', 'createCommands', 'reader', 'start', 'screens']);
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 const ROOT = path.dirname(path.resolve(APP));
 
@@ -14,6 +19,7 @@ function sources(directory) {
     return entry.isDirectory() ? sources(file) : /\.(mjs|cjs|js|jsx)$/.test(entry.name) ? [file] : [];
   });
 }
+const PARTS_OF_APP = () => sources(path.join(APP, 'src', 'parts')).filter((f) => path.basename(path.dirname(f)) !== 'parts');
 const imports = (file) => [...readFileSync(file, 'utf8').matchAll(/(?:from\s+|import\s*\(\s*|require\(\s*|import\s+)['"]([^'"]+)['"]/g)].map((m) => m[1]);
 const reaches = (file, target) => imports(file).some((i) => i.startsWith('.') && path.resolve(path.dirname(file), i).startsWith(target));
 
@@ -27,33 +33,104 @@ test('no plugin imports from the app, and the app imports from no plugin', () =>
 /** Which folders and packages each layer may use. React Native can replace the screens' platform only while this holds. */
 const LAYERS = {
   core: { folders: ['core'], packages: [] },
-  locales: { folders: ['locales'], packages: [] },
+  services: { folders: ['services', 'core'], packages: [] },
+  locales: { folders: ['locales', 'core', 'parts'], packages: [] },
   ui: { folders: ['ui', 'core', 'locales'], packages: ['react', 'react-native'] },
-  web: { folders: ['web', 'ui', 'core'], packages: ['react', 'react-dom/client'] },
+  web: { folders: ['web', 'ui', 'core', 'parts'], packages: ['react', 'react-dom/client'] },
   computer: { folders: ['computer', 'core'], packages: ['node:'] },
-  main: { folders: ['main', 'computer', 'core', 'locales'], packages: ['node:', 'electron'] },
+  main: { folders: ['main', 'computer', 'services', 'core', 'locales', 'parts'], packages: ['node:', 'electron'] },
   preload: { folders: [], packages: ['electron'] },
 };
+/** A part has files of three layers in one folder: what each may use goes by its name. */
+const PART_FILES = [
+  [/computer\.mjs$/, { folders: ['parts', 'computer', 'services', 'core'], packages: ['node:'] }],
+  [/\.jsx$/, { folders: ['parts', 'ui', 'core', 'locales'], packages: ['react', 'react-native'] }],
+  [/\.mjs$/, { folders: ['parts', 'core'], packages: [] }],
+];
 /** Names and spellings that exist in a browser, in Electron or in Node.js, and not in React Native. */
 const FOREIGN = /\b(?:window\.|document\b|globalThis\b|localStorage\b|navigator\.|process\.|require\(|Buffer\b|className\b|dataSet\b|innerHTML|onClick\b)|var\(--|\d(?:rem|px|vh|vw)\b|<(?:[a-z][a-z0-9]*)[\s>]/;
 const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 test('each layer uses only what it may: the screens know no DOM, no Electron and no Node.js', () => {
   const src = path.join(APP, 'src');
-  assert.deepEqual(readdirSync(src).sort(), [...Object.keys(LAYERS), 'data'].sort());
-  for (const [layer, { folders, packages }] of Object.entries(LAYERS)) {
-    const files = sources(path.join(src, layer));
-    assert.ok(files.length > 0, layer);
-    for (const file of files) for (const name of imports(file)) {
+  assert.deepEqual(readdirSync(src).sort(), [...Object.keys(LAYERS), 'data', 'parts'].sort());
+  const check = (file, { folders, packages }) => {
+    for (const name of imports(file)) {
       const fine = name.startsWith('.') ? folders.includes(path.relative(src, path.resolve(path.dirname(file), name)).split(path.sep)[0]) : packages.some((p) => (p.endsWith(':') ? name.startsWith(p) : name === p));
       assert.ok(fine, `${path.relative(src, file)} may not import ${name}`);
     }
+  };
+  for (const [layer, allowed] of Object.entries(LAYERS)) {
+    const files = sources(path.join(src, layer));
+    assert.ok(files.length > 0, layer);
+    for (const file of files) check(file, allowed);
   }
+  for (const file of PARTS_OF_APP()) check(file, PART_FILES.find(([name]) => name.test(file))[1]);
+});
+
+test('a part is reached through the list only, and every folder of a part is on it', () => {
+  const folders = readdirSync(path.join(APP, 'src', 'parts'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  assert.deepEqual(folders.sort(), PARTS.map(({ id }) => id).sort());
+  for (const file of sources(path.join(APP, 'src'))) for (const name of imports(file).filter((i) => i.startsWith('.'))) {
+    const [layer, part] = path.relative(path.join(APP, 'src'), path.resolve(path.dirname(file), name)).split(path.sep);
+    if (layer !== 'parts' || part === 'index.mjs' || file.endsWith(path.join('parts', 'index.mjs'))) continue;
+    assert.ok(file.includes(`${path.sep}parts${path.sep}${part}${path.sep}`), `${file} reaches into the part ${part}`);
+  }
+});
+
+test('one place answers the window, one tells it, and one writes the data of the app', () => {
+  const named = (pattern, folder = 'src') => sources(path.join(APP, folder)).filter((f) => pattern.test(withoutComments(readFileSync(f, 'utf8')))).map((f) => path.relative(path.join(APP, 'src'), f).split(path.sep).join('/')).sort();
+  assert.deepEqual(named(/ipcMain\.(?:handle|on)|\bipc\.(?:handle|on)\(/), ['main/wiring.mjs']);
+  assert.deepEqual(named(/webContents\.send\(/), ['main/main.mjs']);
+  // The updater leaves a note for the system beside the package it downloaded: it is not data of the app. Neither is the
+  // delivery file of a project, the only thing written there: its writer keeps its modes and refuses links.
+  assert.deepEqual(named(/\bwriteFile\b|\bwriteJson\b/), ['computer/delivery-writer.mjs', 'computer/files.mjs', 'computer/json-store.mjs', 'computer/update/squirrel.mjs']);
 });
 
 test('the logic and the screens name nothing that only a browser, Electron or Node.js has', () => {
   for (const wrong of ['window.emberdoor', 'document.title', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"']) assert.match(wrong, FOREIGN);
-  for (const layer of ['core', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
+  for (const layer of ['core', 'services', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
+  for (const file of PARTS_OF_APP().filter((f) => !f.endsWith('computer.mjs'))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
+});
+
+test('no screen names a platform, an environment, a language or a place for credentials: they are data', () => {
+  const choicesOf = (wanted) => FORM.flatMap(({ fields }) => fields.filter(wanted).flatMap(({ choices }) => choices));
+  const ids = [...new Set([...choicesOf(({ known }) => known), ...choicesOf(({ id }) => id === 'role'), ...LANGUAGES])];
+  assert.ok(['jira', 'slack', 'production', 'it'].every((one) => ids.includes(one)));
+  const named = new RegExp(`['"\`.](?:${ids.join('|')})['"\`.]`);
+  for (const wrong of ["platform === 'jira'", "t('form.chat.slack.channel')", "['production']"]) assert.match(wrong, named);
+  // `language: 'en'` marks the words of a program, for a screen reader.
+  const screens = [...sources(path.join(APP, 'src', 'ui')), ...PARTS_OF_APP()].filter((f) => f.endsWith('.jsx') && path.basename(f) !== 'kit.jsx');
+  assert.ok(screens.length > 6);
+  for (const file of screens) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')).replaceAll("language: 'en'", ''), named, file);
+});
+
+test('a file has at most 400 lines and a function at most 50', () => {
+  const files = ['src', 'scripts', 'test'].flatMap((folder) => sources(path.join(APP, folder))).filter((f) => !f.includes(`${path.sep}locales${path.sep}`));
+  for (const file of files) {
+    const lines = readFileSync(file, 'utf8').split('\n');
+    assert.ok(lines.length <= 400, `${file}: ${lines.length} lines`);
+    // A function that starts at the edge of the file ends at the first line that closes it there.
+    lines.forEach((line, start) => {
+      if (!/^(?:export )?(?:default )?(?:async )?function\b/.test(line)) return;
+      const length = lines.slice(start).findIndex((l) => l === '}') + 1;
+      if (!FACTORIES.has(/function\*? (\w+)/.exec(line)?.[1])) assert.ok(length <= 50, `${file}: ${line.slice(0, 60)} has ${length} lines`);
+    });
+  }
+});
+
+test('how things look is in the theme only: a new design changes no screen and no logic', () => {
+  const NUMBER = /\b(?:gap|margin\w*|padding\w*|\w*[wW]idth|\w*[hH]eight|fontSize|borderRadius|flex\w*|top|left):\s*['\d-]|#[0-9a-f]{3,8}\b/;
+  /** The tokens, and the two files that make styles out of them. */
+  const LOOK = ['palette.mjs', 'aspect.mjs', 'look.mjs', 'layout.mjs', 'theme.mjs', 'theme-styles.mjs'];
+  assert.match("style={{ width: '100%' }}", NUMBER);
+  for (const file of [...sources(path.join(APP, 'src', 'ui')), ...PARTS_OF_APP().filter((f) => f.endsWith('.jsx'))]) {
+    const name = path.basename(file);
+    const text = withoutComments(readFileSync(file, 'utf8'));
+    if (!LOOK.includes(name)) assert.doesNotMatch(text, NUMBER, name);
+    if (name === 'app.jsx' || file.includes(`${path.sep}parts${path.sep}`)) assert.doesNotMatch(text, /\bstyles?\b|\bcolour\(/, name);
+    if (!LOOK.includes(name)) assert.doesNotMatch(text, /StyleSheet|palette\.mjs|aspect\.mjs|layout\.mjs/, name);
+  }
 });
 
 test('nothing is installed at run time: what the window needs is built into it', () => {
@@ -69,10 +146,10 @@ test('nothing is started through a shell, and the window never parses HTML', () 
   for (const file of sources(path.join(APP, 'src'))) {
     const text = readFileSync(file, 'utf8');
     assert.doesNotMatch(text, /shell:\s*true|(?<!\.)\bexec\(|execSync|\beval\(|new Function/, file);
-    if (/[\\/](?:ui|web)[\\/]/.test(file)) assert.doesNotMatch(text, /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|document\.write/, file);
+    if (/[\\/](?:ui|web|parts)[\\/]/.test(file)) assert.doesNotMatch(text, /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|document\.write/, file);
   }
 });
 
 test('the app listens on no port and answers no link', () => {
-  for (const file of sources(path.join(APP, 'src'))) assert.doesNotMatch(readFileSync(file, 'utf8'), /setAsDefaultProtocolClient|open-url|createServer|\.listen\(/, file);
+  for (const file of sources(path.join(APP, 'src'))) assert.doesNotMatch(readFileSync(file, 'utf8'), /setAsDefaultProtocolClient|open-url|createServer|(?<!emberdoor)\.listen\(/, file);
 });
