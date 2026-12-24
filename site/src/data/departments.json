@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "ops", "ai", "data"]
+      "plugins": ["dev", "quality", "ops", "ai", "data", "graph"]
     },
     {
       "id": "economic",
@@ -47,6 +47,10 @@
     }
   ],
   "plugins": {
+    "graph": {
+      "en": "A graph of the project's files: what imports what. Incubating: a changed tree gives no answer.",
+      "it": "Un grafo dei file del progetto: chi importa cosa. In incubazione: se l'albero è cambiato non risponde."
+    },
     "core": {
       "en": "The kernel: the gates, the contracts between agents, governed memory and the `foundry` command.",
       "it": "Il kernel: i gate, i contratti tra agenti, la memoria governata e il comando `foundry`."

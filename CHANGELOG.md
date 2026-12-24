@@ -9,6 +9,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- **`foundry-graph`, incubating and off by default** (first slice of M107). A graph of a project's
+  files built with no model and no network: import edges for JavaScript and TypeScript, manifest,
+  Markdown and workflow references, each with its file and line. A query on a tree that changed since
+  the build answers nothing. The kernel contract `graph.v1` describes the file.
+- **Metric registry** in `foundry-business` (first slice of M106): one definition per metric, checked
+  as a register, and a value computed from a CSV export or reported as not measured, never 0.
 - **Registers with a check** (`foundry register`). A plugin describes a list as data in
   `registers/<id>.json`: fields, allowed values, required evidence, review dates and rules between rows.
   One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings

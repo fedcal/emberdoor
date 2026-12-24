@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The fifteen versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The sixteen versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
 ```
 
-## The fifteen contracts
+## The sixteen contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -46,6 +46,7 @@ node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboar
 | `handoff.v1` | What one wave passes to the next; enforces the context firewall | every wave boundary |
 | `handoff.v2` | What one agent passes to the next, with an addressee and a state such as `awaiting-reply`; supersedes `handoff.v1` for new emitters | `foundry-orchestrator`, `context-broker` |
 | `tracker-item.v1` | One unit of work normalised out of a specific issue tracker into a provider-independent shape | `tracker-operator`, `github-operator` |
+| `graph.v1` | The files of a project and the relations between them, each with the line it was read from | `foundry-graph` |
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to a status | the kernel check runner, `lib/checks.mjs` |
 | `pack.v2` | A jurisdiction, tax or standard pack: controls, normative force, crosswalks, runnable checks, validator data | any plugin's `packs/`, read by the kernel loader `lib/packs.mjs` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
@@ -636,6 +637,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
+| `graph.v1` | `schemas/graph.v1.schema.json` | `schema`, `producedBy`, `roots`, `build`, `nodes`, `edges`, `groups` | 7 |
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
@@ -773,6 +775,20 @@ additional properties rejected.
 | `confidence` | `string` | yes | `high` \| `medium` \| `low` |
 | `verdict` | `string` | no | `confirmed` \| `plausible` \| `refuted` |
 | `evidence` | `array<object>` | no | — |
+
+### `graph.v1` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "graph.v1"` | yes | — |
+| `producedBy` | `string` | yes | length 1–∞ |
+| `roots` | `array<object>` | yes | items 1–∞ |
+| `build` | `object` | yes | — |
+| `nodes` | `array<object>` | yes | — |
+| `edges` | `array<object>` | yes | — |
+| `groups` | `array<object>` | yes | — |
 
 ### `handoff.v1` fields
 

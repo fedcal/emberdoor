@@ -191,7 +191,8 @@
     "forWho": [
       "Agents push, publish, deploy or post on your behalf and afterwards you cannot say which of those actions happened.",
       "The fleet has grown past what anyone launches and nobody can say which role files are still true.",
-      "Decisions carry an expected result but are never reviewed against it."
+      "Decisions carry an expected result but are never reviewed against it.",
+      "Two reports give two values for the same metric and nobody can say which export each came from."
     ],
     "notFor": [
       "Blocking commands. That is the `guard-bash` hook of `foundry-core`; the ledger only records afterwards.",
@@ -205,7 +206,8 @@
     "limits": [
       "The hook reads the command text, not its effect. `./deploy.sh` is routine until you add it to `business.actionClasses`.",
       "The ledger under `.foundry/audit/` is not gitignored by `foundry init`, so it is committed unless you ignore it. Redaction is best-effort.",
-      "`evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right."
+      "`evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right.",
+      "`compute-metrics` adds, averages and divides CSV columns. It does not filter the window, join exports or judge whether an export is complete."
     ],
     "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation"], "note": "`business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
   },
@@ -301,5 +303,42 @@
       "`foundry doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
     "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once." }
+  },
+  "foundry-graph": {
+    "summary": "foundry-graph is an incubating plugin that builds a graph of a project's files and answers which files import which, with the line each edge was read from.",
+    "forWho": [
+      "You are about to move or delete a file and need its direct importers.",
+      "An agent reads many files to find out what depends on one.",
+      "You want to know whether an answer about the tree is still true: a changed tree answers nothing."
+    ],
+    "notFor": [
+      "Symbols, calls or inheritance: no such edge exists yet.",
+      "Import analysis of languages other than JavaScript and TypeScript.",
+      "Proof that nothing else breaks: an impact list is a place to look."
+    ],
+    "example": {
+      "skill": "foundry-graph:query-project-graph",
+      "text": "Before moving `src/orders.ts`, ask the graph who imports it. The skill builds the graph, prints each importer with its line, and says how many computed or aliased imports it could not follow."
+    },
+    "limits": [
+      "Edges come from a scanner and patterns, not from a syntax tree: they can be wrong in both directions.",
+      "Import edges exist for JavaScript and TypeScript only, and only for literal specifiers. Path aliases are not followed.",
+      "Name matching has no notion of meaning.",
+      "An impact list is a place to look, not proof that nothing else breaks.",
+      "A committed graph is trusted as to its edges once its digest matches the tree; `build --check` is what verifies them.",
+      "Outside a git repository no ignore rules apply.",
+      "Line endings are part of a file's hash, so a checkout that rewrites them gives another graph."
+    ],
+    "config": {
+      "keys": [
+        "graph.include",
+        "graph.exclude",
+        "graph.maxFileBytes",
+        "graph.maxFiles",
+        "graph.deadlineSeconds",
+        "graph.queryBudget"
+      ],
+      "note": "Without them: every file git does not ignore, up to 1000000 bytes a file, 20000 files and 60 seconds."
+    }
   }
 }

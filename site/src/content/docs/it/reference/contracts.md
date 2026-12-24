@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I quindici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I sedici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
 ```
 
-## I quindici contratti
+## I sedici contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -46,6 +46,7 @@ node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboar
 | `handoff.v1` | Ciò che un'ondata passa alla successiva; incarna il firewall di contesto | ogni confine fra ondate |
 | `handoff.v2` | Ciò che un agente passa al successivo, con un destinatario e uno stato come `awaiting-reply`; sostituisce `handoff.v1` per i nuovi emittenti | `foundry-orchestrator`, `context-broker` |
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker in una forma indipendente dal fornitore | `tracker-operator`, `github-operator` |
+| `graph.v1` | I file di un progetto e le relazioni tra loro, ognuna con la riga da cui è stata letta | `foundry-graph` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in uno stato | il runner dei controlli del kernel, `lib/checks.mjs` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard: controlli, forza normativa, corrispondenze, controlli eseguibili, dati per i validatori | la cartella `packs/` di qualunque plugin, letta dal loader del kernel `lib/packs.mjs` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
@@ -629,6 +630,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
+| `graph.v1` | `schemas/graph.v1.schema.json` | `schema`, `producedBy`, `roots`, `build`, `nodes`, `edges`, `groups` | 7 |
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
@@ -766,6 +768,20 @@ proprietà aggiuntive rifiutate.
 | `confidence` | `string` | sì | `high` \| `medium` \| `low` |
 | `verdict` | `string` | no | `confirmed` \| `plausible` \| `refuted` |
 | `evidence` | `array<object>` | no | — |
+
+### `graph.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "graph.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–∞ |
+| `roots` | `array<object>` | sì | items 1–∞ |
+| `build` | `object` | sì | — |
+| `nodes` | `array<object>` | sì | — |
+| `edges` | `array<object>` | sì | — |
+| `groups` | `array<object>` | sì | — |
 
 ### `handoff.v1` campi
 

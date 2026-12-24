@@ -8,7 +8,7 @@ last_reviewed: "2026-12-08"
 
 import { FileTree, Aside } from '@astrojs/starlight/components';
 
-Foundry è un solo marketplace con tredici plugin. Uno di essi, `foundry-core`, possiede tutto lo stato
+Foundry è un solo marketplace con quattordici plugin. Uno di essi, `foundry-core`, possiede tutto lo stato
 e tutto il meccanismo. Gli altri dodici possiedono agenti e skill, e nessuno stato.
 
 ## Kernel e verticali
@@ -20,7 +20,7 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `foundry-core` | Lo stato `.foundry/`, i quindici schemi di contratto, il server MCP, la CLI, tutti i quattordici hook, tre workflow, tre output style |
+| Kernel | `foundry-core` | Lo stato `.foundry/`, i sedici schemi di contratto, il server MCP, la CLI, tutti i quattordici hook, tre workflow, tre output style |
 | Verticale | gli altri dodici | Agenti e skill di un dominio. Nessuno schema e nessuno stato; solo `foundry-growth` e `foundry-business` aggiungono un hook proprio: un gate consultivo sulle affermazioni senza evidenza e un registro delle azioni. |
 
 `foundry-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
@@ -96,7 +96,7 @@ e gli altri quattro per lavorare.
     - stop-verify.mjs
     - precompact-persist.mjs
     - session-end.mjs
-  - schemas/ Quindici contratti JSON Schema 2020-12, versionati nel nome del file
+  - schemas/ Sedici contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ foundry-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, foundry-init
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -121,7 +121,7 @@ sottoinsieme di parole chiave che i dieci contratti usano davvero.
 <FileTree>
 
 - .claude-plugin/
-  - marketplace.json Le tredici voci di plugin; ogni `source` porta il percorso completo
+  - marketplace.json Le quattordici voci di plugin; ogni `source` porta il percorso completo
 - plugins/ Una directory per plugin
 - profiles/ angular-spring-enterprise, oss-library, pa-italia, startup-mvp, full
 - scripts/
@@ -131,7 +131,7 @@ sottoinsieme di parole chiave che i dieci contratti usano davvero.
 
 </FileTree>
 
-`AUTHORING.md` è il pezzo che fa comportare tredici plugin come un unico sistema. Fissa il frontmatter
+`AUTHORING.md` è il pezzo che fa comportare quattordici plugin come un unico sistema. Fissa il frontmatter
 di agenti e skill, la tabella di routing di modello ed effort, l'elenco dei livelli di memoria, la
 dichiarazione dei contratti di I/O che ogni agente deve riportare alla lettera e la regola per cui
 uno schema `vN` pubblicato non si modifica mai. `scripts/validate-assets.mjs` gira in CI, quindi un

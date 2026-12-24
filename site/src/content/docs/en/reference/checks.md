@@ -147,5 +147,5 @@ Every plugin manifest declares its status (ROADMAP §2.5):
 - an incubating plugin does not keep `defaultEnabled: false`;
 - a stable plugin's description starts with `[incubating]`.
 
-All thirteen current plugins are `stable`, as §2.5 decides. Before `1.0.0`, "stable" means
+The plugins released so far are `stable`, as §2.5 decides; a new one starts `incubating`. Before `1.0.0`, "stable" means
 *inside the freeze scope*, not *proven*. Every plugin the roadmap adds starts `incubating`.

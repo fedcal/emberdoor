@@ -119,6 +119,12 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `business.actionLedger` | `boolean` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by foundry-business` |
 | `business.actionClasses` | `object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by foundry-business` |
 | `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |
+| `graph.include` | `array` | `foundry-graph` | `lib/scope.mjs` | `config.json: "graph.include" must be an array, got null — declared by foundry-graph` |
+| `graph.exclude` | `array` | `foundry-graph` | `lib/scope.mjs` | `config.json: "graph.exclude" must be an array, got null — declared by foundry-graph` |
+| `graph.maxFileBytes` | `number` | `foundry-graph` | `lib/scope.mjs` | `config.json: "graph.maxFileBytes" must be a number, got null — declared by foundry-graph` |
+| `graph.maxFiles` | `number` | `foundry-graph` | `lib/scope.mjs` | `config.json: "graph.maxFiles" must be a number, got null — declared by foundry-graph` |
+| `graph.deadlineSeconds` | `number` | `foundry-graph` | `lib/scope.mjs` | `config.json: "graph.deadlineSeconds" must be a number, got null — declared by foundry-graph` |
+| `graph.queryBudget` | `number` | `foundry-graph` | `scripts/graph.mjs` | `config.json: "graph.queryBudget" must be a number, got null — declared by foundry-graph` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
 <!-- /gen:pluginKeys -->
 
