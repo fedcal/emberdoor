@@ -19,7 +19,10 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 export function loadMap(file = path.join(HERE, 'map.json')) {
-  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const source = fs.readFileSync(file, 'utf8');
+  const { to } = JSON.parse(source);
+  if (!/^[a-z][a-z0-9]*$/.test(to)) throw new Error(`the new name must be lower-case letters and digits: ${to}`);
+  const raw = JSON.parse(source.replaceAll('$to', to).replaceAll('$To', to[0].toUpperCase() + to.slice(1)));
   const published = raw.publishedSchemas.map((s) => s.replace(/\./g, '\\.')).join('|');
   const re = (s, flags = 'g') => new RegExp(s.replace('$PUBLISHED', published), flags);
   return {
@@ -43,6 +46,10 @@ const sameCase = (found, to) => {
   if (found[0] === found[0].toUpperCase()) return to[0].toUpperCase() + to.slice(1);
   return to;
 };
+
+/** First words of a stub written by stubs.mjs: such a file belongs at the old path. */
+export const STUB_MARK = '// Stub at an old path.';
+const isStub = (text) => /^(?:#![^\n]*\n)?\/\/ Stub at an old path\./.test(text);
 
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
 const any = (list, s) => list.some((r) => r.test(s));
@@ -93,8 +100,9 @@ export function classify(rel, text, map) {
   return hits;
 }
 
-/** "a Foundry gate" -> "an Emberdoor gate", for an English line and a consonant-to-vowel change. */
+/** "a Foundry gate" -> "an Emberdoor gate", in an English line, when the new name starts with a vowel. */
 function fixArticle(before, rel, line, map) {
+  if (!/^[aeiou]/.test(map.to)) return before;
   const m = /(^|[^\w'’-])([Aa])( [`"'*_[(]*)$/.exec(before);
   if (!m || map.articleSkipPath.test(rel) || map.articleSkipLine.test(line)) return before;
   return `${before.slice(0, m.index)}${m[1]}${m[2]}n${m[3]}`;
@@ -141,19 +149,25 @@ export function renamePath(rel, map) {
   return rel.split('/').map((seg) => (any(map.keepSegments, seg) ? seg : seg.replace(map.word, (f) => sameCase(f, map.to)))).join('/');
 }
 
-/** Tracked files, as [relative path, absolute path], links and submodules left out. */
-export function trackedFiles(root) {
-  const out = execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 28 });
-  return out.split('\0').filter(Boolean).map((rel) => [rel, path.join(root, rel)])
+/**
+ * Tracked files, as [relative path, absolute path], links and submodules left out. With `others`,
+ * also the files git does not track yet and does not ignore: a file just moved is one of them until
+ * `git add`, and a check that skipped it would call an unchecked tree clean.
+ */
+export function trackedFiles(root, { others = false } = {}) {
+  const list = ['-C', root, 'ls-files', '-z', '--cached', ...(others ? ['--others', '--exclude-standard'] : [])];
+  const out = execFileSync('git', list, { encoding: 'utf8', maxBuffer: 1 << 28 });
+  return [...new Set(out.split('\0'))].filter(Boolean).map((rel) => [rel, path.join(root, rel)])
     .filter(([, abs]) => { try { return fs.lstatSync(abs).isFile(); } catch { return false; } });
 }
 
-/** What the rename does to a tree: { files, matches, unreadable }. Writes nothing. */
-export function plan(root, map) {
+/** What the rename does to a tree: { files, matches, binary, read }. Writes nothing. */
+export function plan(root, map, options) {
   const files = [];
   const matches = [];
   const binary = [];
-  for (const [rel, abs] of trackedFiles(root)) {
+  const tracked = trackedFiles(root, options);
+  for (const [rel, abs] of tracked) {
     const to = renamePath(rel, map);
     const buf = fs.readFileSync(abs);
     if (isBinary(buf)) {
@@ -164,11 +178,12 @@ export function plan(root, map) {
     }
     const text = buf.toString('utf8');
     if (!Buffer.from(text, 'utf8').equals(buf)) { binary.push(rel); continue; }
+    if (isStub(text)) continue;
     for (const h of classify(rel, text, map)) matches.push({ rel, line: text.slice(0, h.index).split('\n').length, ...h });
     const next = rewrite(rel, text, map);
     if (next !== text || to !== rel) files.push({ rel, to, text: next === text ? null : next });
   }
-  return { files, matches, binary };
+  return { files, matches, binary, read: tracked.length };
 }
 
 /** Apply a plan. Refuses the whole move when a target exists already. */
@@ -204,7 +219,8 @@ function main(argv) {
   const bad = argv.filter((a, i) => !(known.has(a) || (at !== -1 && i === at + 1)));
   if (bad.length) { console.error(`unknown argument: ${bad.join(' ')}`); return 2; }
   const map = loadMap();
-  const p = plan(root, map);
+  const p = plan(root, map, { others: flag('--check') });
+  if (!p.read) { console.error(`no tracked file could be read in ${root}`); return 2; }
 
   if (flag('--inventory')) {
     const result = { total: p.matches.length, files: new Set(p.matches.map((m) => m.rel)).size,
@@ -227,7 +243,7 @@ function main(argv) {
       console.error(`rename check: ${left.length} old names and ${p.files.length} files still to change`);
       return 1;
     }
-    console.log(`rename check: clean; ${p.matches.length} old names kept on purpose (${Object.entries(countBy(p.matches, ['class'])).map(([k, n]) => `${k} ${n}`).join(', ')})`);
+    console.log(`rename check: clean, ${p.read} files read; ${p.matches.length} old names kept on purpose (${Object.entries(countBy(p.matches, ['class'])).map(([k, n]) => `${k} ${n}`).join(', ')})`);
     return 0;
   }
   const moved = p.files.filter((f) => f.to !== f.rel).length;

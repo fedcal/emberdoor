@@ -1,5 +1,5 @@
 {
-  "_comment": "The one source of the rename. rename.mjs reads it for the inventory, the rewrite and the stray-name check. Rules are tried in order; the first that covers a match decides. Every path is relative to the repository root.",
+  "_comment": "The one source of the rename. To use another name change \"to\" alone: $to and $To stand for it below. rename.mjs reads it for the inventory, the rewrite and the stray-name check. Rules are tried in order; the first that covers a match decides. Every path is relative to the repository root.",
   "from": "foundry",
   "to": "emberdoor",
   "classes": {
@@ -47,7 +47,7 @@
     { "id": "profile-key", "class": "compat", "kind": "config key", "re": "\\bfoundryConfig\\b" },
     { "id": "marketplace-id", "class": "compat", "kind": "marketplace id", "re": "@foundry\\b(?![/-])|\\bextraKnownMarketplaces(?:\\?)?\\.foundry\\b|\\bextraKnownMarketplaces \\\\?\"foundry\\\\?\"|\\bmarketplace (?:update|remove) foundry\\b|[\"']?\\bfoundry[\"']?: \\{ [\"']?source[\"']?: \\{" },
     { "id": "marketplace-name", "class": "compat", "kind": "marketplace id", "path": "^\\.claude-plugin/marketplace\\.json$", "re": "^  \"name\": \"foundry\"" },
-    { "id": "renames-map-key", "class": "compat", "kind": "old plugin name in the renames map", "path": "^\\.claude-plugin/marketplace\\.json$", "re": "\"foundry-[a-z]+\": \"emberdoor-[a-z]+\"" },
+    { "id": "renames-map-key", "class": "compat", "kind": "old plugin name in the renames map", "path": "^\\.claude-plugin/marketplace\\.json$", "re": "\"foundry-[a-z]+\": \"$to-[a-z]+\"" },
     { "id": "marketplace-settings", "class": "compat", "kind": "marketplace id", "path": "^\\.claude/settings\\.json$", "re": "\"foundry\": \\{" },
     { "id": "mcp-tool", "class": "rename", "kind": "MCP tool name", "re": "\\bmcp__(?:plugin_foundry-core_)?foundry__\\w*" },
     { "id": "mcp-uri", "class": "rename", "kind": "MCP resource address", "re": "\\bfoundry:(?:\\\\?/){2}" },
@@ -66,7 +66,7 @@
     { "id": "bare", "class": "rename", "kind": "bare lower-case name", "re": "foundry", "flags": "gi" }
   ],
   "articles": {
-    "_comment": "The new name starts with a vowel. English only: Italian 'a' and 'un' before a proper name stay.",
+    "_comment": "Applied only when the new name starts with a vowel. English only: Italian 'a' and 'un' before a proper name stay.",
     "skipPath": "^site/src/content/docs/it/(?!.*(?:changelog|authoring)\\.md$)|\\.it\\.md$",
     "skipLine": "\\b(?:il|lo|gli|della|delle|degli|che|sono|appartengono|perché|quando|nel|viene|è)\\b"
   },
@@ -85,53 +85,53 @@
       "id": "uninstall-knows-both",
       "why": "An install record written before the rename holds the old plugin names; uninstall and repair must still accept them.",
       "path": "^plugins/[a-z]+-core/lib/install-record\\.mjs$",
-      "from": "/^emberdoor(?:-[a-z0-9]+)*$/",
-      "to": "/^(?:emberdoor|foundry)(?:-[a-z0-9]+)*$/"
+      "from": "/^$to(?:-[a-z0-9]+)*$/",
+      "to": "/^(?:$to|foundry)(?:-[a-z0-9]+)*$/"
     },
     {
       "id": "uninstall-knows-both-keys",
       "why": "Same, for the enabledPlugins keys.",
       "path": "^plugins/[a-z]+-core/lib/install-record\\.mjs$",
-      "from": "/^emberdoor(?:-[a-z0-9]+)*@foundry$/",
-      "to": "/^(?:emberdoor|foundry)(?:-[a-z0-9]+)*@foundry$/"
+      "from": "/^$to(?:-[a-z0-9]+)*@foundry$/",
+      "to": "/^(?:$to|foundry)(?:-[a-z0-9]+)*@foundry$/"
     },
     {
       "id": "uninstall-knows-both-hooks",
       "why": "Same, for the hook paths of a local install.",
       "path": "^plugins/[a-z]+-core/lib/install-record\\.mjs$",
-      "from": "plugins[\\\\/]+emberdoor(?:-[a-z0-9]+)*[\\\\/]+hooks",
-      "to": "plugins[\\\\/]+(?:emberdoor|foundry)(?:-[a-z0-9]+)*[\\\\/]+hooks"
+      "from": "plugins[\\\\/]+$to(?:-[a-z0-9]+)*[\\\\/]+hooks",
+      "to": "plugins[\\\\/]+(?:$to|foundry)(?:-[a-z0-9]+)*[\\\\/]+hooks"
     },
     {
       "id": "cli-rule-knows-both",
       "why": "The rule that stops a loosening profile or uninstall names the command; both names must match.",
       "path": "^plugins/[a-z]+-core/lib/switchboard-write\\.mjs$",
-      "from": "= /emberdoor(?:\\.mjs)?[\"']?",
-      "to": "= /(?:emberdoor|foundry)(?:\\.mjs)?[\"']?"
+      "from": "= /$to(?:\\.mjs)?[\"']?",
+      "to": "= /(?:$to|foundry)(?:\\.mjs)?[\"']?"
     },
     {
       "id": "coexistence-knows-both",
       "why": "The doctor must report an old and a new copy installed together, since both would run their hooks.",
       "path": "^plugins/[a-z]+-core/lib/coexistence\\.mjs$",
-      "from": "/^emberdoor-/.test(name)",
-      "to": "/^(?:emberdoor|foundry)-/.test(name)"
+      "from": "/^$to-/.test(name)",
+      "to": "/^(?:$to|foundry)-/.test(name)"
     },
     {
       "id": "readme-en-not-foundry-rs",
       "why": "The sentence that told the old name apart from foundry-rs makes no sense with the new one.",
       "path": "^README\\.md$",
-      "from": "Emberdoor is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.",
-      "to": "Until version 0.3 this project was called Foundry."
+      "from": "$To is not [foundry-rs](https://github.com/foundry-rs/foundry), the Ethereum toolkit.",
+      "to": "This project was called Foundry until January 2027."
     },
     {
       "id": "readme-it-not-foundry-rs",
       "why": "Same sentence, Italian.",
       "path": "^README\\.it\\.md$",
-      "from": "Emberdoor non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.",
-      "to": "Fino alla versione 0.3 questo progetto si chiamava Foundry."
+      "from": "$To non è [foundry-rs](https://github.com/foundry-rs/foundry), il toolkit per Ethereum.",
+      "to": "Fino a gennaio 2027 questo progetto si chiamava Foundry."
     }
   ],
-  "editsAllow": "Until version 0\\.3 this project was called Foundry|Fino alla versione 0\\.3 questo progetto si chiamava Foundry|\\(\\?:emberdoor\\|foundry\\)",
+  "editsAllow": "This project was called Foundry until January 2027|Fino a gennaio 2027 questo progetto si chiamava Foundry|\\(\\?:$to\\|foundry\\)",
   "regenerate": [
     { "run": ["node", "scripts/hook-integrity.mjs", "--write"], "why": "hook files changed; read the hook diff first" },
     { "run": ["node", "scripts/gen-plugin-readmes.mjs"], "why": "plugin READMEs are generated" },

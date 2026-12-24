@@ -8,6 +8,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadMap, classify, rewrite, renamePath, plan, apply, trackedFiles } from './rename.mjs';
+import { stubs, writeStubs } from './stubs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..', '..');
@@ -89,6 +90,16 @@ function repo(files) {
   return dir;
 }
 
+test('another name needs one change in the map, and takes no article fix without a vowel', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rename-map-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'map.json');
+  fs.writeFileSync(file, fs.readFileSync(path.join(HERE, 'map.json'), 'utf8').replace('"to": "emberdoor"', '"to": "castgate"'));
+  const other = loadMap(file);
+  assert.equal(rewrite('AUTHORING.md', 'a Foundry gate in foundry-core', other), 'a Castgate gate in castgate-core');
+  assert.match(rewrite('plugins/foundry-core/lib/coexistence.mjs', '/^foundry-/.test(name)', other), /castgate\|foundry/);
+});
+
 test('refuses the whole move when both names exist', (t) => {
   const dir = repo({ 'plugins/foundry-dev/a.md': 'Foundry', 'plugins/emberdoor-dev/a.md': 'x' });
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -105,6 +116,33 @@ test('the check fails on one stray old name and passes after the rename', (t) =>
   assert.equal(run('--check').status, 0);
   fs.writeFileSync(path.join(dir, 'docs/guide.md'), 'Use Emberdoor, or foundry-dev.\n');
   assert.match(run('--check').stderr, /docs\/guide\.md:1: old name \(plugin name\)/);
+});
+
+test('a folder with nothing to read is an error, not a clean check', (t) => {
+  const dir = repo({});
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  assert.equal(spawnSync(process.execPath, [path.join(HERE, 'rename.mjs'), '--root', dir, '--check']).status, 2);
+});
+
+test('the check reads files that were moved and not added yet', (t) => {
+  const dir = repo({ 'plugins/foundry-dev/a.md': 'Foundry' });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  apply(dir, plan(dir, map));
+  fs.writeFileSync(path.join(dir, 'plugins/emberdoor-dev/a.md'), 'Foundry');
+  const r = spawnSync(process.execPath, [path.join(HERE, 'rename.mjs'), '--root', dir, '--check'], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /plugins\/emberdoor-dev\/a\.md:1/);
+});
+
+test('stubs answer at the old paths and the check leaves them there', (t) => {
+  const dir = repo({ 'plugins/foundry-core/hooks/gate.mjs': 'process.exitCode = 2;\n', 'plugins/foundry-core/bin/foundry.mjs': 'console.log(process.argv[2]);\n' });
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  apply(dir, plan(dir, map));
+  assert.equal(writeStubs(dir, stubs(dir, map)).length, 2);
+  assert.equal(writeStubs(dir, stubs(dir, map)).length, 0);
+  assert.equal(spawnSync(process.execPath, [path.join(dir, 'plugins/foundry-core/hooks/gate.mjs')]).status, 2);
+  assert.equal(spawnSync(process.execPath, [path.join(dir, 'plugins/foundry-core/bin/foundry.mjs'), 'x'], { encoding: 'utf8' }).stdout, 'x\n');
+  assert.equal(spawnSync(process.execPath, [path.join(HERE, 'rename.mjs'), '--root', dir, '--check']).status, 0);
 });
 
 test('an unknown option is an error, not a silent preview', () => {
