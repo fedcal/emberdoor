@@ -153,6 +153,17 @@
       ]
     },
     {
+      "name": "foundry-deals",
+      "source": "./plugins/foundry-deals",
+      "description": "[incubating] Prepare a sale, a purchase or a funding round: a data room index with every document answered for.",
+      "category": "business",
+      "tags": [
+        "data-room",
+        "due-diligence",
+        "transactions"
+      ]
+    },
+    {
       "name": "foundry-legal",
       "source": "./plugins/foundry-legal",
       "description": "Compliance engine with pluggable jurisdiction packs: global baseline, EU/Italy, North America, UK/APAC/LATAM, plus OSS licensing and IP.",

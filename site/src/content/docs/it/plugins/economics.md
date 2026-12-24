@@ -3,7 +3,7 @@ title: foundry-economics
 description: Ingegneria dei costi di progetto, TCO e business case, FinOps cloud, controllo della spesa AI e finanza agevolata.
 sidebar:
   order: 7
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 `foundry-economics` mette numeri sulle decisioni: quanto costerà il lavoro, quanto costa far girare
@@ -70,6 +70,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `ai-spend-report` | `/foundry-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | `/foundry-economics:ai-spend-report --since 2026-11-01 --until 2026-11-30` |
 | `budget-tracking` | `/foundry-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | `/foundry-economics:budget-tracking review --period 2026-11` |
 | `business-plan` | `/foundry-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/foundry-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
+| `cash-forecast` | `/foundry-economics:cash-forecast [--weeks N]` | `/foundry-economics:cash-forecast --weeks 13` |
 | `estimate-project` | `/foundry-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/foundry-economics:estimate-project docs/scope.md --class budgetary` |
 | `tco-model` | `/foundry-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/foundry-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
 
@@ -78,6 +79,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `ai-spend-report` | Use when asked what Claude Code is costing, which agent is expensive, whether a model downgrade is safe, or whether the memory system pays for itself. Reads prices only from pricing.json and reports token counts with no money when it is absent. | events.jsonl + pricing.json -> estimate.v1 |
 | `budget-tracking` | Use when a project has a budget and someone must know whether it will hold, when a monthly cost review is due, when a variance needs explaining, or when a re-baseline is being proposed. Turns a one-off estimate into a control instrument. | estimate.v1 -> estimate.v1 + risk.v1 |
 | `business-plan` | Use for build-or-not decisions, board and funding papers, new product lines, and any argument that ends in "it will pay for itself". | estimate.v1 -> estimate.v1 + risk.v1 |
+| `cash-forecast` | Use when asked "how long does our money last", "can we pay salaries in March", "what if a client pays less", or before a hire, a purchase or a loan talk. Every sum is made by a tested script, never by the model. | bank export + cash-plan.json -> cash-forecast.json + cash-forecast.md |
 | `estimate-project` | Use when asked how much something will cost or how long it will take, when a plan needs numbers before commitment, or when an existing estimate must be re-baselined. | plan.v1 -> estimate.v1 |
 | `tco-model` | Use for build-vs-buy decisions, vendor comparisons, architecture choices with different run-cost profiles, and any time someone quotes a build cost as if it were the cost. | estimate.v1 -> estimate.v1 |
 
@@ -86,6 +88,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `ai-spend-report` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-economics:ai-cost-controller` | sì |
 | `budget-tracking` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-economics:cost-engineer` | no |
 | `business-plan` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-economics:business-case-analyst` | no |
+| `cash-forecast` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `estimate-project` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-economics:cost-engineer` | no |
 | `tco-model` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-economics:cost-engineer` | no |
 
@@ -97,6 +100,12 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 <!-- gen:hooks:start -->
 Questo plugin non registra hook.
 <!-- gen:hooks:end -->
+
+## La cassa, settimana per settimana
+
+`cash-forecast` parte dal saldo della tua banca e dagli incassi e pagamenti che ti aspetti, ciascuno con il
+motivo per cui si muove. Due script fanno i conti e li controllano. Il registro `creditors` tiene a chi devi
+quanto, con il documento. Vedi [Prevedere la cassa](/foundry/it/how-to/forecast-your-cash/).
 
 ## Il ciclo del costo AI
 
