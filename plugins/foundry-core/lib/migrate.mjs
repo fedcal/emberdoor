@@ -162,6 +162,12 @@ function serverHeldBy(ctx, settings, settled) {
   return ctx.below.unread.length ? `${ctx.below.unread[0]} could not be searched for a list that refuses it` : null;
 }
 
+/** The same question for the installer, which gives the present name to refusals in `settled` only. */
+export function installHeldBy(root, settled, { userSettings = userSettingsFile(), managedDirs = managedSettingsDirs() } = {}) {
+  const ctx = { root, product: currentProduct(CORE_ROOT), userSettings, managedDirs, below: claudeFoldersBelow(root) };
+  return serverHeldBy(ctx, readSettings(ctx), (s) => path.resolve(s.file) === path.resolve(settled));
+}
+
 /** `stuck`: the settings files that this plan cannot write. */
 function serversPlan(ctx, stuck) {
   const file = path.join(ctx.root, '.mcp.json');

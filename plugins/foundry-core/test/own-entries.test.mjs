@@ -227,18 +227,29 @@ describe('installing again after a move and a rename', () => {
     assert.deepEqual(read(settingsFile(dir)).disabledMcpjsonServers, [OTHER, NOW]);
   });
 
-  test('a refusal in a file of the person is reported, and that file is not written', () => {
-    for (const content of [{ disabledMcpjsonServers: [OTHER] }, '{ not json']) {
+  test('a refusal the installer does not write keeps the former name, on every run, and says which file', () => {
+    const byCommand = (dir) => { const m = read(path.join(dir, '.mcp.json')).mcpServers[OTHER]; return { deniedMcpServers: [{ serverCommand: [m.command, ...m.args] }] }; };
+    const own = path.join(HOME, '.claude', 'settings.json');
+    const cases = [
+      [(dir) => path.join(dir, '.claude', 'settings.local.json'), () => ({ disabledMcpjsonServers: [OTHER] })],
+      [(dir) => path.join(dir, '.claude', 'settings.local.json'), () => '{ not json'],
+      [(dir) => path.join(dir, 'pkg', '.claude', 'settings.json'), () => ({ disabledMcpjsonServers: [OTHER] })],
+      [() => own, () => ({ deniedMcpServers: [{ serverName: OTHER }] })],
+      [() => own, byCommand],
+    ];
+    for (const [place, content] of cases) {
       const dir = project();
       install(dir);
       age(dir);
-      const local = path.join(dir, '.claude', 'settings.local.json');
-      put(local, content);
-      const before = fs.readFileSync(local, 'utf8');
-      const r = install(dir);
-      assert.equal(r.status, 1);
-      assert.match(r.stderr, /settings\.local\.json may refuse the server/);
-      assert.equal(fs.readFileSync(local, 'utf8'), before);
+      const [file, mcp] = [place(dir), path.join(dir, '.mcp.json')];
+      put(file, content(dir));
+      const before = [file, mcp].map((f) => fs.readFileSync(f, 'utf8'));
+      for (const run of [install(dir), install(dir)]) {
+        assert.equal(run.status, 1, run.stdout);
+        assert.ok(run.stderr.includes(`keeps the name "${OTHER}"`) && run.stderr.includes(path.basename(file)), run.stderr);
+      }
+      assert.deepEqual([file, mcp].map((f) => fs.readFileSync(f, 'utf8')), before);
+      fs.rmSync(own, { force: true });
     }
   });
 
