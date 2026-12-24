@@ -314,6 +314,56 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
 
+## foundry-assurance
+
+0 agenti. [Pagina del plugin](/foundry/it/plugins/assurance/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+
+## foundry-risk
+
+0 agenti. [Pagina del plugin](/foundry/it/plugins/risk/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+
+## foundry-sales
+
+0 agenti. [Pagina del plugin](/foundry/it/plugins/sales/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+
+## foundry-support
+
+0 agenti. [Pagina del plugin](/foundry/it/plugins/support/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+
+## foundry-marketing
+
+0 agenti. [Pagina del plugin](/foundry/it/plugins/marketing/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+
 ## foundry-oss
 
 4 agenti. [Pagina del plugin](/foundry/it/plugins/oss/)

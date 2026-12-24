@@ -3,7 +3,7 @@
   "releaseDate": "2026-12-18",
   "preRelease": true,
   "roadmap": {
-    "ticked": 88,
+    "ticked": 89,
     "total": 1007,
     "revised": "2026-12-24"
   },
@@ -16,7 +16,7 @@
     "seconds": 37
   },
   "gates": 20,
-  "pluginCount": 19,
+  "pluginCount": 24,
   "plugins": [
     {
       "id": "foundry-ai",
@@ -26,6 +26,15 @@
       "defaultEnabled": false,
       "agents": 4,
       "skills": 4
+    },
+    {
+      "id": "foundry-assurance",
+      "slug": "assurance",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 3
     },
     {
       "id": "foundry-business",
@@ -97,7 +106,16 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
-      "skills": 4
+      "skills": 5
+    },
+    {
+      "id": "foundry-marketing",
+      "slug": "marketing",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 3
     },
     {
       "id": "foundry-ops",
@@ -160,7 +178,25 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
-      "skills": 6
+      "skills": 7
+    },
+    {
+      "id": "foundry-risk",
+      "slug": "risk",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 3
+    },
+    {
+      "id": "foundry-sales",
+      "slug": "sales",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
     },
     {
       "id": "foundry-security",
@@ -174,6 +210,15 @@
     {
       "id": "foundry-service",
       "slug": "service",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
+    },
+    {
+      "id": "foundry-support",
+      "slug": "support",
       "version": "0.3.4",
       "status": "incubating",
       "defaultEnabled": false,

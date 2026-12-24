@@ -314,6 +314,56 @@ Agents write their artifact with the `blackboard_write` tool of the `foundry` MC
 | Agent | Use it when | Writes |
 |---|---|---|
 
+## foundry-assurance
+
+0 agents. [Plugin page](/foundry/en/plugins/assurance/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+
+## foundry-risk
+
+0 agents. [Plugin page](/foundry/en/plugins/risk/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+
+## foundry-sales
+
+0 agents. [Plugin page](/foundry/en/plugins/sales/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+
+## foundry-support
+
+0 agents. [Plugin page](/foundry/en/plugins/support/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+
+## foundry-marketing
+
+0 agents. [Plugin page](/foundry/en/plugins/marketing/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|
+
 ## foundry-oss
 
 4 agents. [Plugin page](/foundry/en/plugins/oss/)
