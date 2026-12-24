@@ -45,7 +45,7 @@ function statusOf(f, rule, { failOn, failOnTemplates, triage }) {
 
 const tally = (items, key) => Object.fromEntries([...new Set(items.map(key))].sort().map((k) => [k, items.filter((i) => key(i) === k).length]));
 
-export function buildReport({ o, today, preset = null, effective = null, results = null, triage = null, failOn = 'high', ledger = null, stopped = null }) {
+export function buildReport({ o, today, preset = null, effective = null, results = null, triage = null, failOn = 'high', ledger = null, stopped = null, stoppedIn = '.' }) {
   const base = {
     tool: { name: 'emberdoor-scan', version: version() },
     scannedAt: new Date().toISOString(),
@@ -55,7 +55,7 @@ export function buildReport({ o, today, preset = null, effective = null, results
     failOn,
   };
   if (stopped) {
-    return { ...base, layers: [], rules: null, findings: [], couldNotMeasure: [{ layer: 'decisions', path: '.emberdoor', reason: stopped }], defences: [], notes: [], counts: {}, exitCode: 2, verdict: 'could-not-measure' };
+    return { ...base, layers: [], rules: null, findings: [], couldNotMeasure: [{ layer: 'decisions', path: stoppedIn, reason: stopped }], defences: [], notes: [], counts: {}, exitCode: 2, verdict: 'could-not-measure' };
   }
   const findings = results.findings.map((f) => {
     const rule = effective.rules.get(f.ruleId);

@@ -10,6 +10,7 @@ import { loadCatalogue, PRESETS } from './catalogue.mjs';
 import { readBounded, decode } from './safe-fs.mjs';
 import { SEVERITIES, LIMITS } from './limits.mjs';
 import { safe } from './safe-text.mjs';
+import { STATE_DIRS } from '../names.mjs';
 
 const DAY = 86_400_000;
 export const MAX_DAYS = 180;
@@ -21,15 +22,22 @@ const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const rank = (s) => SEVERITIES.indexOf(s);
 const after = (today, days) => new Date(Date.parse(today) + days * DAY).toISOString().slice(0, 10);
 
-export class DecisionError extends Error {}
-const must = (ok, file, what) => { if (!ok) throw new DecisionError(`${path.basename(file)}: ${safe(what, 160)}`); };
+/** `folder`: the state folder the file is in, or `.` for a file elsewhere, whose place is not repeated. */
+export class DecisionError extends Error {
+  constructor(message, file = '') {
+    super(message);
+    const folder = path.basename(path.dirname(file));
+    this.folder = STATE_DIRS.includes(folder) ? folder : '.';
+  }
+}
+const must = (ok, file, what) => { if (!ok) throw new DecisionError(`${path.basename(file)}: ${safe(what, 160)}`, file); };
 
 function load(file, required) {
   const r = readBounded(file, path.dirname(file), LIMITS.stateBytes);
   if (r.status === 'absent') { must(!required, file, 'the file does not exist'); return null; }
   must(r.status === 'ok', file, r.reason);
   let value;
-  try { value = JSON.parse(decode(r.buffer)); } catch { throw new DecisionError(`${path.basename(file)}: is not valid JSON`); }
+  try { value = JSON.parse(decode(r.buffer)); } catch { throw new DecisionError(`${path.basename(file)}: is not valid JSON`, file); }
   must(object(value), file, 'is not a JSON object');
   return value;
 }

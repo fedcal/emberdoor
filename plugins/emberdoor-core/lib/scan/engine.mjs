@@ -12,14 +12,24 @@ import { scanMachine } from './machine.mjs';
 import { buildReport } from './report.mjs';
 import { EXAMPLE_ROOTS, LIMITS } from './limits.mjs';
 import { startClock, TimeUp } from './clock.mjs';
+import { NEW_STATE_DIR, stateBases } from '../state-folders.mjs';
 
 const realOr = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
 
 const FILES = { config: 'scan.json', baseline: 'scan-baseline.json', suppressions: 'scan-suppressions.json' };
 
+const present = (file) => { try { fs.lstatSync(file); return true; } catch (e) { return e.code !== 'ENOENT' && e.code !== 'ENOTDIR'; } };
+
+/** The user's own file, in the state folder that holds it. In two of them, none is chosen in silence. */
+function ownFile(home, name) {
+  const found = stateBases(home).map((base) => path.join(base, name)).filter(present);
+  if (new Set(found.map(realOr)).size > 1) throw new DecisionError(`${name} is in ${found.map((f) => `~/${path.basename(path.dirname(f))}`).join(' and in ')}; keep one, or name the one to use`);
+  return found[0] ?? path.join(home, NEW_STATE_DIR, name);
+}
+
 /** Named on the command line, or else the user's own. Never the scanned project's unasked. */
 function decisionFiles(o) {
-  const own = (name) => path.join(o.home, '.emberdoor', name);
+  const own = (name) => ownFile(o.home, name);
   return {
     config: o.configFile ?? own(FILES.config),
     baseline: o.noBaseline ? null : o.baselineFile ?? own(FILES.baseline),
@@ -40,12 +50,11 @@ function loadDecisions(o, today) {
 
 /** The project's decision files that exist and are not in use: said, so the choice is visible. */
 function unapplied(ctx, o, files) {
-  const dir = path.join(o.target ?? o.root, '.emberdoor');
   const used = new Set(Object.values(files).filter(Boolean).map(realOr));
   const flags = { config: '--config', baseline: '--baseline', suppressions: '--suppressions' };
-  for (const [kind, name] of Object.entries(FILES)) {
+  for (const dir of stateBases(o.target ?? o.root)) for (const [kind, name] of Object.entries(FILES)) {
     const file = path.join(dir, name);
-    if (fs.existsSync(file) && !used.has(realOr(file))) ctx.note(`.emberdoor/${name} of the scanned project is not applied; name it with ${flags[kind]} if you trust this checkout`);
+    if (fs.existsSync(file) && !used.has(realOr(file))) ctx.note(`${path.basename(dir)}/${name} of the scanned project is not applied; name it with ${flags[kind]} if you trust this checkout`);
   }
 }
 
@@ -82,7 +91,7 @@ export function scan(options) {
     decisions = loadDecisions(o, today);
   } catch (e) {
     if (!(e instanceof DecisionError)) throw e;
-    return buildReport({ o, today, stopped: e.message });
+    return buildReport({ o, today, stopped: e.message, stoppedIn: e.folder });
   }
   const { config, baseline, suppressions, files } = decisions;
   const preset = o.preset ?? config.preset ?? 'baseline';
@@ -117,6 +126,6 @@ export function scan(options) {
   const triage = (f) => accepted(f, { suppressions, baseline, today });
   const failOn = o.failOn ?? config.failOn ?? 'high';
   const report = buildReport({ o, today, preset, effective, results, triage, failOn, ledger });
-  const decidedBy = o.configFile ? '--config' : Object.keys(config).length ? '~/.emberdoor/scan.json' : null;
+  const decidedBy = o.configFile ? '--config' : Object.keys(config).length ? `~/${path.basename(path.dirname(files.config))}/scan.json` : null;
   return { ...report, decidedBy };
 }

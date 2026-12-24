@@ -23,6 +23,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   days. The scanned project's decision files apply only when named.
   On Windows mode bits do not say who may write or run a file: the report says once that file
   permissions were not checked, and exits 2.
+  A project set up under the earlier name is scanned the same way: `.foundry/` and `.emberdoor/` are both
+  read when both exist, and each finding names its folder.
   Limits: see the how-to and the Limits page. Not done in this slice (M96): the exit-code box awaits an
   independent review, SARIF is not validated against a committed schema, the self-scan in CI is
   non-blocking, nothing has run on Windows, and there is no `emberdoor doctor --security`.

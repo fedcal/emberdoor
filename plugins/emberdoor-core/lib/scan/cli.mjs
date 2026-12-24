@@ -10,6 +10,7 @@ import { toText } from './format.mjs';
 import { toReview, toCheckResult } from './contracts.mjs';
 import { SEVERITIES } from './limits.mjs';
 import { safe } from './safe-text.mjs';
+import { stateFiles } from '../state-folders.mjs';
 
 export const USAGE = `usage: emberdoor scan [--path <dir>] [--scope user|project|all] [--format text|json|sarif] [--json]
        [--fail-on ${SEVERITIES.join('|')}] [--fail-on-templates] [--rules ${PRESETS.join('|')}]
@@ -75,9 +76,10 @@ function command(args, { root, home = os.homedir() }) {
     baselineFile: o.write ? undefined : resolve(o.baselineFile), noBaseline: o.noBaseline || o.write,
   });
   if (o.write && report.rules) {
-    const file = resolve(o.baselineFile) ?? path.join(root, '.emberdoor', 'scan-baseline.json');
+    const file = resolve(o.baselineFile) ?? stateFiles(root, 'scan-baseline.json')[0];
+    const shown = o.baselineFile ?? `${path.basename(path.dirname(file))}/${path.basename(file)}`;
     const n = writeBaseline(file, report.findings.filter((f) => f.ruleId !== 'secret-literal'), report.today);
-    console.log(`baseline written: ${n} finding(s). Credential findings are never baselined.`);
+    console.log(`baseline written to ${safe(shown, 300)}: ${n} finding(s). Credential findings are never baselined.`);
     console.log('It is applied only when named: pass --baseline <file> on later runs.');
     return report.couldNotMeasure.length ? 2 : 0;
   }

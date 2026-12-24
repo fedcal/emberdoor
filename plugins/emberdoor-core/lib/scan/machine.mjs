@@ -10,6 +10,7 @@ import { judgeMcp } from './mcp.mjs';
 import { judgeMarketplaces } from './marketplaces.mjs';
 import { safe } from './safe-text.mjs';
 import { LIMITS } from './limits.mjs';
+import { stateBases } from '../state-folders.mjs';
 
 const ASSET_DIRS = ['rules', 'agents', 'skills', 'commands', 'output-styles'];
 
@@ -49,9 +50,10 @@ function projectLayers(ctx) {
   instructionFile(ctx, path.join(root, 'CLAUDE.md'), root, { ...project, path: 'CLAUDE.md' });
   instructionFile(ctx, path.join(root, 'CLAUDE.local.md'), root, { ...local, path: 'CLAUDE.local.md' });
   for (const name of ASSET_DIRS) assetsUnder(ctx, path.join(root, '.claude', name), root, 'project', 'active', `.claude/${name}/`);
-  assetsUnder(ctx, path.join(root, '.emberdoor', 'memory'), root, 'project', 'active', '.emberdoor/memory/');
+  const state = stateBases(root).map((base) => path.basename(base));
+  for (const name of state) assetsUnder(ctx, path.join(root, name, 'memory'), root, 'project', 'active', `${name}/memory/`);
   if (fs.existsSync(path.join(root, '.claude-plugin', 'marketplace.json'))) ctx.note('.claude-plugin/marketplace.json: scan the plugins it lists with --path');
-  emberdoorConfig(ctx, path.join(root, '.emberdoor', 'config.json'), root, { ...project, path: '.emberdoor/config.json' });
+  for (const name of state) emberdoorConfig(ctx, path.join(root, name, 'config.json'), root, { ...project, path: `${name}/config.json` });
   return [shared, mine];
 }
 
