@@ -170,7 +170,7 @@ describe('stack independence: an invented stack, declared by the project (#213)'
   test('a declared stack with the id of a shipped one replaces it', () => {
     const own = stacksFor({ verify: { stacks: [{ id: 'go', markers: ['go.mod'], profile: { test: 'gotestsum ./...' }, recognise: { test: ['gotestsum'] } }] } }, data);
     assert.deepEqual(verifyProfile(project({ 'go.mod': 'module x\n' }), { verify: { stacks: own.stacks.slice(0, 1) } }, data).commands.test, ['gotestsum ./...']);
-    assert.deepEqual(commandEvents('go test ./...', { data: own }), [], 'the shipped go patterns went with the shipped entry');
+    assert.deepEqual(commandEvents('go test ./...', { data: own }).filter((e) => e.type === 'verify'), [], 'the shipped go patterns went with the shipped entry');
   });
 
   test('verify.profiles comes first, over a declared stack and over a shipped one', () => {
@@ -218,7 +218,7 @@ describe('the stack-neutral rule: no known stack, nothing declared (#213)', () =
     const dir = project({ '.github/workflows/ci.yml': WORKFLOW });
     const profile = verifyProfile(dir, {}, data);
     assert.equal(profile.status, 'project-checks');
-    const kinds = (line) => commandEvents(line, { data, checks: profile.checks }).map((e) => e.kind);
+    const kinds = (line) => commandEvents(line, { data, checks: profile.checks }).filter((e) => e.type === 'verify').map((e) => e.kind);
     assert.deepEqual(kinds('./quux glorp --strict'), ['check']);
     assert.deepEqual(kinds('./quux glorp'), [], 'fewer arguments than the CI step is another command');
     assert.deepEqual(kinds('./quux tidy --fix'), ['lint']);
