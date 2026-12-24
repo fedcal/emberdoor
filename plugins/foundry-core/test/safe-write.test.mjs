@@ -12,7 +12,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, REFUSED } from '../lib/safe-write.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
+import { safeWrite, safeAppend,safeMkdir, checkWritable, refusedWrites, REFUSED } from '../lib/safe-write.mjs';
 import { findProgram, programsOnPath, planCommand, planSpawn } from '../scripts/win-spawn.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -97,20 +98,33 @@ describe('safe-write', () => {
     assert.equal(fs.readFileSync(path.join(root, 'x', 'deep', 'f'), 'utf8'), 'one two');
   });
 
-  test('under .foundry no folder may be a link, not even one that stays inside; .foundry itself may', (t) => {
-    const root = tempDir();
-    fs.mkdirSync(path.join(root, 'state', 'real'), { recursive: true });
-    if (!link(path.join(root, 'state'), path.join(root, '.foundry'))) return t.skip('no links here');
-    safeWrite(root, path.join(root, '.foundry', 'w', 'f'), 'one');
-    assert.equal(fs.readFileSync(path.join(root, 'state', 'w', 'f'), 'utf8'), 'one');
-    link(path.join(root, 'state', 'real'), path.join(root, 'state', 'alias'));
-    link(root, path.join(root, 'state', 'w', 'up'));
-    for (const at of [['alias', 'f'], ['w', 'up', 'f']]) {
-      for (const write of Object.values(writers)) assert.throws(() => write(root, path.join(root, '.foundry', ...at), 'x'), refused(/(alias|up) is a link,/));
-    }
-    assert.throws(() => safeMkdir(root, path.join(root, '.foundry', 'alias', 'new')), refused(/alias is a link,/));
-    assert.deepEqual([fs.readdirSync(path.join(root, 'state', 'real')), fs.existsSync(path.join(root, 'f'))], [[], false]);
-  });
+  for (const dir of STATE_DIRS) {
+    test(`under ${dir} no folder may be a link, not even one that stays inside; ${dir} itself may`, (t) => {
+      const root = tempDir();
+      fs.mkdirSync(path.join(root, 'state', 'real'), { recursive: true });
+      if (!link(path.join(root, 'state'), path.join(root, dir))) return t.skip('no links here');
+      safeWrite(root, path.join(root, dir, 'w', 'f'), 'one');
+      assert.equal(fs.readFileSync(path.join(root, 'state', 'w', 'f'), 'utf8'), 'one');
+      link(path.join(root, 'state', 'real'), path.join(root, 'state', 'alias'));
+      link(root, path.join(root, 'state', 'w', 'up'));
+      for (const at of [['alias', 'f'], ['w', 'up', 'f']]) {
+        for (const write of Object.values(writers)) assert.throws(() => write(root, path.join(root, dir, ...at), 'x'), refused(/(alias|up) is a link,/));
+      }
+      assert.throws(() => safeMkdir(root, path.join(root, dir, 'alias', 'new')), refused(/alias is a link,/));
+      assert.deepEqual([fs.readdirSync(path.join(root, 'state', 'real')), fs.existsSync(path.join(root, 'f'))], [[], false]);
+    });
+
+    test(`${dir} may not lead below another state folder`, (t) => {
+      const root = tempDir();
+      const other = STATE_DIRS.find((d) => d !== dir);
+      fs.mkdirSync(path.join(root, other, 'scratch'), { recursive: true });
+      if (!link(path.join(root, other), path.join(root, 'way'))) return t.skip('no links here');
+      link(path.join(root, other, 'scratch'), path.join(root, other, 'memory'));
+      link(path.join(root, other), path.join(root, dir));
+      for (const write of Object.values(writers)) assert.throws(() => write(root, path.join(root, dir, 'memory', 'f'), 'x'), refused(/memory is a link,/));
+      assert.deepEqual(fs.readdirSync(path.join(root, other, 'scratch')), []);
+    });
+  }
 
   test('replacing keeps the permissions, leaves no temporary file, and respects read-only', { skip: !POSIX || process.getuid?.() === 0 }, () => {
     const root = tempDir();

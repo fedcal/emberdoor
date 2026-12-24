@@ -923,7 +923,7 @@ proprietà aggiuntive rifiutate.
 | `target` | `string` | sì | — |
 | `dimension` | `string` | sì | — |
 | `verdict` | `string` | sì | `pass` \| `pass-with-comments` \| `block` |
-| `findings` | `array<$ref https://fedcal.github.io/foundry/schemas/finding.v1.schema.json>` | sì | — |
+| `findings` | `array<$ref finding.v1>` | sì | — |
 | `metrics` | `object` | no | — |
 | `summary` | `string` | sì | length 0–900 |
 
@@ -941,7 +941,7 @@ proprietà aggiuntive rifiutate.
 | `head` | `string` | sì | pattern `^[0-9a-f]{7,64}$` |
 | `dimension` | `string` | sì | length 1–∞ |
 | `mergeVerdict` | `string` | sì | `ready` \| `ready-with-fixes` \| `not-ready` |
-| `findings` | `array<$ref https://fedcal.github.io/foundry/schemas/finding.v1.schema.json>` | sì | — |
+| `findings` | `array<$ref finding.v1>` | sì | — |
 | `declinedToJudge` | `array<object>` | sì | — |
 | `dispositions` | `object` | no | — |
 | `summary` | `string` | sì | length 0–900 |

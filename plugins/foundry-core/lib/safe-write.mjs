@@ -6,8 +6,9 @@
  * the person running it. Here:
  *   - every folder between the project root and the file may be a link only if it leads to another
  *     place inside the project; one that leads outside, or nowhere, is refused;
- *   - below `.foundry` no folder may be a link at all: one that leads back into the project would
- *     carry a write to the blackboard over the settings;
+ *   - below the state folder, under every name (names.mjs, STATE_DIRS), no folder may be a link at
+ *     all: one that leads back into the project would carry a write to the blackboard over the
+ *     settings;
  *   - the file itself is never reached through a link, wherever that leads;
  *   - a whole file is written to a new file beside it, opened exclusively, and renamed over it. A
  *     rename replaces a link and does not follow it;
@@ -22,11 +23,12 @@
  *
  * `foundry-business/hooks/safe-write.mjs` and `foundry-growth/hooks/safe-write.mjs` are copies of
  * this file, because a plugin cannot import from another; test/safe-write.test.mjs keeps them equal.
- * Node standard library only.
+ * Node standard library only; the only other module it imports is names.mjs, copied beside it.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { STATE_DIRS } from './names.mjs';
 
 /** Far above any real state file. Beyond it, reading would only cost memory. */
 const MAX_READ = 5_000_000;
@@ -99,7 +101,7 @@ function realFolder(root, dir, create) {
   const realRoot = fs.realpathSync.native(root);
   let real = realRoot;
   let named = root;
-  const state = path.join(root, '.foundry');
+  const states = STATE_DIRS.map((name) => path.join(root, name));
   for (const part of path.relative(root, dir).split(path.sep).filter(Boolean)) {
     named = path.join(named, part);
     let next = path.join(real, part);
@@ -113,7 +115,7 @@ function realFolder(root, dir, create) {
       try { next = fs.realpathSync.native(next); } catch { throw refuse(root, named, 'is a link that leads nowhere'); }
       if (!isInside(realRoot, next)) throw refuse(root, named, 'is a link that leads outside the project');
       // Inside too: `blackboard -> ..` would turn a write to the blackboard into one to config.json.
-      if (named !== state && isInside(state, named)) throw refuse(root, named, 'is a link');
+      if (states.some((state) => named !== state && isInside(state, named))) throw refuse(root, named, 'is a link');
       st = fs.statSync(next);
     }
     if (!st.isDirectory()) throw refuse(root, named, 'is not a folder');

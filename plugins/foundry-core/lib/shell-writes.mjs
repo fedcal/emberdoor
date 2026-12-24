@@ -47,9 +47,11 @@ import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './switchboard-write.mjs';
+import { writeNames, secretExempt, secretIn, protectedGlob } from './write-rules.mjs';
 import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
-import { writeNames, secretExempt, secretIn, protectedGlob } from './write-rules.mjs';
+import { STATE_DIRS } from './names.mjs';
+import { secondFolder } from './state-folder-rules.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -58,6 +60,8 @@ const PASSTHROUGH = new Set(['', 'cat', 'tee', 'dd', 'sponge']);
 const PWSH_CONTENT = new Set(['set-content', 'sc', 'add-content', 'ac', 'out-file', 'new-item', 'ni', 'tee-object',
   'echo', 'write-output', 'write', 'write-host']);
 const NOT_FILES = new Set(['mkdir', 'rmdir', 'md']);
+const MAKES_FOLDERS = new Set(['mkdir', 'md']);
+const DELETES = new Set(['rm', 'unlink', 'remove-item', 'ri', 'del', 'erase', 'rd']);
 const GIT_PATH_WRITERS = new Set(['checkout', 'restore', 'rm', 'mv', 'apply']);
 const DEVICE = /^(?:\/dev\/|(?:nul|con|\$null)$)/i;
 const GLOB_CHARS = /[*?[]/;
@@ -243,10 +247,12 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
     contents.push(...stdin);
   }
   const skip = new Set(scriptArgs);
+  const everywhere = (t) => [state.cwd, ...state.places].map((c) => [t, c]);
   const targets = fileTargets(seg, state)
     .filter(([t]) => t && !skip.has(t))
-    .flatMap(([t, cwd]) => (cwd === undefined ? [state.cwd, ...state.places].map((c) => [t, c]) : [[t, cwd]]));
-  return { targets, contents, scripts };
+    .flatMap(([t, cwd]) => (cwd === undefined ? everywhere(t) : [[t, cwd]]));
+  const folders = MAKES_FOLDERS.has(name) ? operands.flatMap(everywhere) : [];
+  return { targets, contents, scripts, created: DELETES.has(name) ? folders : [...targets, ...folders] };
 }
 
 /* ------------------------------------------------------------------ one command */
@@ -280,6 +286,7 @@ function collect(cmd, cwd, dialect, depth, out, reading) {
     const piece = readSegment(ws, seg, { meta: meta[i], bodies, dialect, state });
     group.targets.push(...piece.targets);
     group.contents.push(...piece.contents);
+    out.created.push(...piece.created);
     produced.push(...piece.contents);
     if (!seg.name && piece.targets.length) group.contents.push(...produced);
     for (const script of piece.scripts) {
@@ -406,6 +413,23 @@ function resolveTarget(word, cwd, ctx) {
 
 /* ------------------------------------------------------------------ judgement */
 
+const NAMES_STATE = new RegExp(STATE_DIRS.map((d) => d.replace('.', '\\.')).join('|'));
+
+/**
+ * The second state folder a command would create (lib/state-folder-rules.mjs), or null. Only where
+ * the command says so plainly: a path under a variable or after a `cd` that cannot be followed is
+ * left alone, because the folder may belong to another project, and nothing is loosened by it.
+ */
+function secondFolderOf(created, where) {
+  const ctx = { ...where, budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
+  for (const [word, dir] of created) {
+    if (dir === null || !NAMES_STATE.test(word) || withSubst(clean(word)).includes(SUBST)) continue;
+    const hit = (resolveTarget(word, dir, ctx)?.files ?? []).map(secondFolder).find(Boolean);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 /**
  * Judge every write `cmd` makes by the rules of lib/write-rules.mjs.
  *
@@ -415,13 +439,14 @@ function resolveTarget(word, cwd, ctx) {
  *        working directory
  * @returns {{ secret: { detector: object, rel: string|null }|null,
  *             protected: { rel: string, realRel: string|null, hit: string }|null,
- *             unchecked: boolean }}
+ *             second: { own: string, other: string }|null, unchecked: boolean }}
  *          `secret`: inline content written to a non-exempt file trips a detector (the scan runs
  *          only when `secretScan` is on). `protected`: a target matches a protected glob.
+ *          `second`: the command would create a state folder beside the one the project has.
  *          `unchecked`: something was too wide or too deep to read; the gate asks.
  */
 export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = 'bash' }) {
-  const found = { groups: [], overflow: false };
+  const found = { groups: [], created: [], overflow: false };
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
   const typed = String(cmd);
@@ -431,7 +456,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const readings = shellReadings(typed, { pwsh });
   for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading);
   const ctx = { dialect, fallback: toPosix(policy.root), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
-  const verdict = { secret: null, protected: null, unchecked: found.overflow };
+  const verdict = { secret: null, protected: null, unchecked: found.overflow, second: secondFolderOf(found.created, ctx) };
   const judged = new Set();
   const known = new Map();
   for (const group of found.groups) {

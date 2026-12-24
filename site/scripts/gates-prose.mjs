@@ -220,6 +220,20 @@ export const GATES = {
     },
     input: 'Write src/app.js (file exists, session demo-session never read it)',
   },
+  'second-state-folder': {
+    kind: 'limit', script: 'guard-write.mjs, guard-bash.mjs', override: null,
+    en: {
+      summary: 'Refuses a write that would create a second state folder in a project that already has one, and names the folder to use.',
+      fires: 'The project was started when the plugin had another name, so its state folder has that name, and a file tool or a shell command would create the folder under the present name beside it. The names are listed in `lib/names.mjs`. Once both folders exist this gate says nothing: both are read, and the stricter value of each setting applies.',
+      miss: 'A shell path held in a variable or written after a `cd` that cannot be followed, a write made by a child process, a git command that brings the other folder, and a folder you create yourself. A second folder can only tighten a project, never loosen it. `enforcement: "off"` switches this gate off with the others.',
+    },
+    it: {
+      summary: 'Rifiuta una scrittura che creerebbe una seconda cartella di stato in un progetto che ne ha già una, e indica la cartella da usare.',
+      fires: 'Il progetto è nato quando il plugin aveva un altro nome, quindi la sua cartella di stato ha quel nome, e uno strumento file o un comando shell creerebbe accanto la cartella con il nome attuale. I nomi sono elencati in `lib/names.mjs`. Quando le cartelle sono già due questo gate tace: vengono lette entrambe e vale il valore più severo di ogni impostazione.',
+      miss: 'Un percorso shell contenuto in una variabile o scritto dopo un `cd` che non si può seguire, una scrittura fatta da un processo figlio, un comando git che porta l\'altra cartella e una cartella che crei tu. Una seconda cartella può solo rendere più severo un progetto, mai allentarlo. `enforcement: "off"` spegne questo gate insieme agli altri.',
+    },
+    input: 'Write <the other name>/scratch/notes.md, in a project whose folder is <its folder>',
+  },
   'foundry-config': {
     kind: 'ask-write', script: 'guard-write.mjs', override: null,
     en: {

@@ -26,6 +26,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { FILTERS, namedByProject, runGit } from '../lib/safe-git.mjs';
 import { safeMkdir } from '../lib/safe-write.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
+import { hasState, stateBase } from '../lib/state-folders.mjs';
 
 const fail = (code, message) => {
   process.stderr.write(`review-package: ${message}\n`);
@@ -66,12 +68,12 @@ const root = git('rev-parse', '--show-toplevel').trim();
 const uncommitted = () => {
   if (namedByProject(root, FILTERS)) return 'NOT REVIEWED: uncommitted changes, if any. They were not counted, because the git settings of this project name a filter program';
   // A submodule has settings of its own, so nothing is asked of its working tree.
-  const dirty = git('status', '--porcelain', '--untracked-files=all', '--ignore-submodules=dirty', '--', ':(top)', ':(top,exclude).foundry/scratch')
+  const dirty = git('status', '--porcelain', '--untracked-files=all', '--ignore-submodules=dirty', '--', ':(top)', ...STATE_DIRS.map((d) => `:(top,exclude)${d}/scratch`))
     .split('\n').filter(Boolean).length;
   return dirty ? `NOT REVIEWED: ${dirty} uncommitted path(s) in the working tree` : 'working tree: clean';
 };
-const defaultDir = () => (fs.existsSync(path.join(root, '.foundry'))
-  ? path.join(root, '.foundry', 'scratch', 'review')
+const defaultDir = () => (hasState(root)
+  ? path.join(stateBase(root), 'scratch', 'review')
   : fs.mkdtempSync(path.join(os.tmpdir(), 'review-package-')));
 // Unique without looking at any directory: blackboard_write stores under the session's project
 // root, which need not be this work tree. The digits after -r also order rounds on one commit.
@@ -80,7 +82,7 @@ const branch = git('rev-parse', '--abbrev-ref', 'HEAD').trim().replace(/[^a-zA-Z
 const wave = `${branch}-${head.slice(0, 7)}-r${Date.now()}${String(randomInt(1000)).padStart(3, '0')}`;
 const file = out ? path.resolve(out) : path.join(defaultDir(), `${base.slice(0, 7)}-${head.slice(0, 7)}.diff`);
 
-if (!out && file.startsWith(path.join(root, '.foundry') + path.sep)) safeMkdir(root, path.dirname(file));
+if (!out && STATE_DIRS.some((d) => file.startsWith(path.join(root, d) + path.sep))) safeMkdir(root, path.dirname(file));
 else fs.mkdirSync(path.dirname(file), { recursive: true });
 fs.rmSync(file, { force: true });
 fs.writeFileSync(file, [

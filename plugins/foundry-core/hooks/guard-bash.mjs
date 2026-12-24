@@ -53,6 +53,8 @@ import { writesSwitchboard } from '../lib/switchboard-write.mjs';
 import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
+import { secondFolderReason } from '../lib/state-folder-rules.mjs';
+import { stateName } from '../lib/state-folders.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 
@@ -252,9 +254,10 @@ const CANNOT_PROMPT =
 const UNCHECKED_WRITE =
   'This shell command names more write targets, a wider glob or more deeply nested shell commands than the gate can check, ' +
   'so it cannot tell whether a protected path is written. Confirm this is intended, or write the files one at a time.';
-const PROTECTED_OVERRIDE =
-  'If it is genuinely required, add an override to `.foundry/overrides.json`:\n' +
-  '{"overrides":[{"gate":"protected-path","reason":"<why>","expires":"<YYYY-MM-DD>"}]}';
+/** How to suspend a gate, naming the state folder this project has. */
+const overrideHint = (gate) =>
+  `If it is genuinely required, add an override to \`${stateName(root)}/overrides.json\`:\n` +
+  `{"overrides":[{"gate":"${gate}","reason":"<why>","expires":"<YYYY-MM-DD>"}]}`;
 
 // command_name is third-party text that lands in a reason Claude reads: keep it to a skill
 // identifier's alphabet and length, so a skill cannot smuggle instructions in through its name.
@@ -266,9 +269,7 @@ const blockReason = (rule, fromSkill, skill, warn) => {
     : `Foundry gate \`${rule.id}\` blocked this command.`;
   const warnNote = fromSkill && warn ? `\n${WARN_CANNOT_PROMPT}` : '';
   if (NEVER_OVERRIDABLE.has(rule.id)) return `${head}\n${rule.why}${warnNote}\n${NO_OVERRIDE}`;
-  return `${head}\n${rule.why}${warnNote}\n\n` +
-    `If it is genuinely required, add an override to \`.foundry/overrides.json\`:\n` +
-    `{"overrides":[{"gate":"${rule.id}","reason":"<why>","expires":"<YYYY-MM-DD>"}]}`;
+  return `${head}\n${rule.why}${warnNote}\n\n${overrideHint(rule.id)}`;
 };
 
 // Fail closed (Hazard H1, 2026-12-05): a payload that is not a JSON object, or carries no string
@@ -352,6 +353,13 @@ if (secretWrite) {
     `The content a shell command writes${rel ? ` to \`${rel}\`` : ' to a file'} is scanned as a Write to that file is. This rule has no override.`);
 }
 
+// A second state folder beside the project's own, refused as guard-write refuses it.
+const second = writeVerdicts.map((v) => v.second).find(Boolean) ?? null;
+if (second) {
+  recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', tool, ...skillFields });
+  decide('PreToolUse', 'deny', secondFolderReason(second));
+}
+
 /** Escalate a write to a protected path as guard-write does; returns when there is nothing to ask. */
 function escalateProtectedWrite() {
   if (!protectedWrite && !uncheckedWrite) return;
@@ -362,7 +370,7 @@ function escalateProtectedWrite() {
     : UNCHECKED_WRITE;
   if (!fromSkill) decide('PreToolUse', 'ask', `Foundry gate \`protected-path\`: ${why}`);
   decide('PreToolUse', 'deny',
-    `Foundry gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}\n\n${PROTECTED_OVERRIDE}`);
+    `Foundry gate \`protected-path\` blocked a shell command that skill \`${skill}\` injected while loading.\n${why}\n${CANNOT_PROMPT}\n\n${overrideHint('protected-path')}`);
 }
 const finish = () => { escalateProtectedWrite(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;

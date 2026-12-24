@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 import {
   BEGIN, END, CARD_MAX_LINES, REFERENCE_MAX_LINES, extractCard,
 } from '../../plugins/foundry-core/lib/lateral.mjs';
@@ -39,7 +40,7 @@ const agentFiles = (root) => {
   const out = [];
   const plugins = path.join(root, 'plugins');
   if (!fs.existsSync(plugins)) return out;
-  for (const p of fs.readdirSync(plugins).sort()) {
+  for (const p of pluginFolders(plugins)) {
     const dir = path.join(plugins, p, 'agents');
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) out.push(path.posix.join('plugins', p, 'agents', f));

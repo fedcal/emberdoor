@@ -1,0 +1,99 @@
+/**
+ * How several configurations that govern the same place become one: per setting, the strictest
+ * vote wins (fact-0026). Used for the state folders of nested projects (gatePolicy) and for several
+ * state folders at one level (config). Pure, no imports; every input is a validated configuration
+ * (readConfig), never a raw file.
+ *
+ * `STRICTEST` has one entry per kernel setting. A setting without one would silently take the value
+ * of a single folder, so `test/state-folders.test.mjs` fails when the kernel gains a setting and
+ * this table does not. Each entry is associative: merging a level first and the levels after gives
+ * the same result as merging everything at once.
+ */
+
+/** A scale id no scale has: lib/scales.mjs resolves an unknown id to the strictest scale. */
+const CONFLICTING = 'conflicting-scales';
+
+const lowest = (key) => (cfgs) => Math.min(...cfgs.map((c) => c[key]));
+
+/** The last of `order` any vote names; a value `order` does not know counts as the strictest. */
+const highest = (key, order) => (cfgs) => {
+  const rank = (v) => (order.includes(v) ? order.indexOf(v) : order.length - 1);
+  return cfgs.map((c) => c[key]).reduce((a, b) => (rank(a) >= rank(b) ? a : b));
+};
+
+/** On unless every vote is off. */
+const onSomewhere = (get) => (cfgs) => cfgs.some((c) => get(c) !== false);
+
+const listOf = (v) => (Array.isArray(v) ? v : []);
+
+/** Classes that gate a tool are the union; those that exempt it hold only when every vote has them. */
+function connectors(cfgs) {
+  const of = (c, cls) => listOf(c.connectors?.toolClasses?.[cls]);
+  const union = (cls) => [...new Set(cfgs.flatMap((c) => of(c, cls)))];
+  const everywhere = (cls) => of(cfgs[0], cls).filter((p) => cfgs.every((c) => of(c, cls).includes(p)));
+  return {
+    gate: cfgs.some((c) => c.connectors?.gate !== false),
+    toolClasses: { outward: union('outward'), irreversible: union('irreversible'), read: everywhere('read'), local: everywhere('local') },
+  };
+}
+
+function memoryRetrieval(cfgs) {
+  const all = (key) => cfgs.map((c) => c.memoryRetrieval[key]);
+  return {
+    ...cfgs[0].memoryRetrieval,
+    maxFacts: Math.min(...all('maxFacts')),
+    minScore: Math.max(...all('minScore')),
+    promptMinScore: Math.max(...all('promptMinScore')),
+  };
+}
+
+function tokenBudgets(cfgs) {
+  const out = new Map();
+  for (const [name, budget] of cfgs.flatMap((c) => Object.entries(c.tokenBudgets))) {
+    if (!out.has(name) || budget.tokens < out.get(name).tokens) out.set(name, budget);
+  }
+  return Object.fromEntries(out);
+}
+
+/** The shortest excerpt any vote allows, and an export only when every vote switched it on. */
+function diagnose(cfgs) {
+  const limits = cfgs.map((c) => c.diagnose?.maxFieldChars).filter(Number.isInteger);
+  if (cfgs.every((c) => c.diagnose === undefined)) return undefined;
+  return {
+    ...(limits.length && { maxFieldChars: Math.min(...limits) }),
+    export: cfgs.every((c) => c.diagnose?.export === true),
+  };
+}
+
+/** The one value set; two different ones become an id no scale has. Unset is the least strict scale. */
+function scale(cfgs) {
+  const set = [...new Set(cfgs.map((c) => c.scale).filter((v) => typeof v === 'string'))];
+  return set.length > 1 ? CONFLICTING : set[0];
+}
+
+export const STRICTEST = Object.freeze({
+  indexTokenBudget: lowest('indexTokenBudget'),
+  handoffSummaryTokenBudget: lowest('handoffSummaryTokenBudget'),
+  enforcement: highest('enforcement', ['off', 'warn', 'gate']),
+  protectedPaths: (cfgs) => [...new Set(cfgs.flatMap((c) => listOf(c.protectedPaths)))],
+  readBeforeWrite: onSomewhere((c) => c.readBeforeWrite),
+  secretScan: onSomewhere((c) => c.secretScan),
+  verifyOnStop: onSomewhere((c) => c.verifyOnStop),
+  memoryRetrieval,
+  tokenBudgets,
+  scale,
+  lateral: (cfgs) => ({ enabled: cfgs.some((c) => c.lateral?.enabled === true) }),
+  lateralStrike: highest('lateralStrike', ['off', 'warn', 'block']),
+  connectors,
+  // What is recorded or printed: the vote that records and prints less wins.
+  hookTiming: (cfgs) => (cfgs.some((c) => c.hookTiming === false) ? false : cfgs[0].hookTiming),
+  diagnose,
+  runtime: (cfgs) => ({ unsupported: cfgs.some((c) => c.runtime?.unsupported === 'block') ? 'block' : 'warn' }),
+});
+
+/** `own` with each setting of `keys` replaced by the strictest vote of `cfgs`. An unset result is left out. */
+export function strictest(cfgs, own, keys = Object.keys(STRICTEST)) {
+  const merged = keys.map((key) => [key, STRICTEST[key](cfgs)]);
+  const kept = Object.entries(own).filter(([key]) => !keys.includes(key));
+  return Object.fromEntries([...kept, ...merged.filter(([, value]) => value !== undefined)]);
+}

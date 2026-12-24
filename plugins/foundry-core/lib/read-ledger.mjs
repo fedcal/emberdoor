@@ -16,6 +16,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { safeAppend, readPlain } from './safe-write.mjs';
 import { projectRoot, foundryInitialised } from './foundry.mjs';
+import { stateBase } from './state-folders.mjs';
 
 const LEDGER_NAME = 'read-ledger.txt';
 const SAFE_SESSION = /^[A-Za-z0-9_-]{1,128}$/;
@@ -62,7 +63,7 @@ export function ledgerKey(file, root, opts = {}) {
 export function ledgerFile(root, sessionId) {
   const dir = sessionDirName(sessionId);
   if (!dir) return null;
-  return path.join(root, '.foundry', 'scratch', dir, LEDGER_NAME);
+  return path.join(stateBase(root), 'scratch', dir, LEDGER_NAME);
 }
 
 /** Record that the session has seen `file`. Never throws: telemetry must not break a session. */

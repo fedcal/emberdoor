@@ -23,7 +23,7 @@ Una riga `FAIL` è un fallimento; `CNM` significa could-not-measure; `note` è u
 | `` the first `node` the hooks would find is inside this project — not started, version unknown `` | Gli hook avviano `node` dal PATH, e il primo trovato appartiene al progetto in cui sei. La riga lo nomina; Foundry non lo ha eseguito. Se non è tuo, cancellalo. Togli dal `PATH` la cartella corrente e le voci relative. |
 | `` `node` on PATH could not be started — the gate hooks would block every gated call `` | Ogni hook di gate avvia `node` dal PATH e un hook che non parte viene bloccato (`onFailure: "block"`): ogni chiamata gated è bloccata. Correggi il `PATH`, oppure esegui `/plugin` e disabilita il plugin per recuperare, poi riesegui `foundry doctor`. |
 | `node runtime ${m[2]} on PATH is older than Node ${NODE_FLOOR}, the tested floor` | Fallisce solo se il `node` nel PATH è più vecchio della soglia indicata nella riga. Installa un Node più recente; verifica con `node --version`. |
-| `.foundry state directory exists` | Il progetto non è mai stato inizializzato. Esegui `foundry init` nella radice del progetto. |
+| `project state directory exists` | Il progetto non è mai stato inizializzato. Esegui `foundry init` nella radice del progetto. |
 | `config.json is not valid JSON — every setting in it is being ignored` | Correggi la sintassi JSON di `.foundry/config.json`. Finché non lo fai ogni impostazione è ignorata e valgono i default. |
 | `` config.json missing — running on built-in defaults; run `foundry init` `` | Manca `.foundry/config.json`. Esegui `foundry init` o crea il file; nel frattempo valgono i default. |
 | `config.json present and parses as JSON` | Informativa: il file esiste ed è JSON valido. |

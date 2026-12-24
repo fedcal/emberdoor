@@ -86,6 +86,8 @@ foundry — Foundry for Claude Code
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
+  foundry migrate [--apply]     bring rules, agent memory and local install entries written under a former name
+                                or checkout path to the present one (preview unless --apply)
 
 Project root: /home/me/project
 ```
@@ -149,7 +151,7 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 
 | Check | Fails when |
 |---|---|
-| `.foundry` state directory exists | the directory is missing |
+| project state directory exists | the directory is missing |
 | `config.json` present and parses as JSON | the file is missing, or is not valid JSON — in which case every setting in it is being ignored |
 | every setting in `config.json` has the right type | a setting parses but has the wrong type, e.g. `"protectedPaths": "**/*.lock"` where an array is expected |
 | enforcement level is valid | `enforcement` is not `gate`, `warn` or `off` |
@@ -176,7 +178,7 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 $ foundry doctor
   ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
          <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-  ok   .foundry state directory exists
+  ok   project state directory exists
          /home/me/project/.foundry
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
@@ -195,7 +197,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 54 files, 18 entries)
+  ok   hook integrity: match (foundry-core: 59 files, 18 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -605,6 +607,38 @@ Exit codes follow the check convention:
 
 A marketplace-mode install copies no files, so its record lists none and `uninstall` only reverts
 the settings entries.
+
+---
+
+## `foundry migrate`
+
+Brings what a project keeps under an earlier name of the plugin, or under the path of a checkout that
+moved, to the present one. It is a preview unless you pass `--apply`.
+
+```
+foundry migrate [--dry-run | --apply]
+```
+
+Written with `--apply`, never through a link:
+
+- each `deny`, `ask` and `allow` rule on one of our tools, skills, agents or commands gets one equal
+  rule under the present name, in the same settings file: the project's `settings.json` and
+  `settings.local.json`, and your own `settings.json`. The old rule stays and no wildcard is added;
+- agent memory folders are renamed; when both names exist, neither is touched;
+- hook, MCP and `CLAUDE.md` entries of a local install point at this checkout.
+
+`allow` rules come last. One is held back, with the reason, while a `deny` or `ask` rule of the same
+kind has no equivalent, because the copy could go past it. Inside a Claude Code session no `allow`
+rule is written: run the command in your own terminal.
+
+Only listed: managed settings, rules that hold a path, names in `config.json`, `overrides.json` and
+`approvals.json`, and the state folder, which keeps working under its name.
+
+| Exit | Meaning |
+|---|---|
+| `0` | nothing left to do |
+| `1` | something to do, or something left undone |
+| `2` | wrong usage |
 
 ---
 

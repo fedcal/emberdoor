@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkIntegrity } from './integrity.mjs';
 import { declaredServers, probeServer } from './mcp-probe.mjs';
-import { installedPlugins, hookOverlaps, ruleFileAgents } from './coexistence.mjs';
+import { installedPlugins, isFoundry, hookOverlaps, ruleFileAgents } from './coexistence.mjs';
 import { connectorTierCheck, defaultFiles } from './connector-tiers.mjs';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -97,9 +97,9 @@ export async function coexistenceChecks({ pluginRoot, projectRoot, home, enabled
   const inventory = installedPlugins(home, projectRoot, enabled);
   const foundryRoots = [{ name: foundryName, root: pluginRoot }];
   for (const p of inventory.plugins) {
-    if (/^foundry-/.test(p.name) && p.name !== foundryName && fs.existsSync(p.root)) foundryRoots.push({ name: p.name, root: p.root });
+    if (isFoundry(p.name) && p.name !== foundryName && fs.existsSync(p.root)) foundryRoots.push({ name: p.name, root: p.root });
   }
-  const pluginRoots = [...foundryRoots, ...inventory.plugins.filter((p) => !/^foundry-/.test(p.name))];
+  const pluginRoots = [...foundryRoots, ...inventory.plugins.filter((p) => !isFoundry(p.name))];
   // In a source checkout the sibling Foundry plugins sit next to this one; their agents count too.
   const parent = path.dirname(pluginRoot);
   for (const name of fs.readdirSync(parent)) {

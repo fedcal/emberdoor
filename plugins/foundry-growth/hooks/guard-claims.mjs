@@ -88,7 +88,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { STATE_DIRS } from './names.mjs';
 import { safeAppend, readPlain } from './safe-write.mjs';
+import { hasState, stateBase, stateFiles, stateName } from './state-folders.mjs';
 
 const GATE = 'growth-claim-substantiation';
 const MAX_SCAN = 200_000;   // chars actually pattern-matched; bounds worst-case work
@@ -107,7 +109,11 @@ const OUTBOUND_DIR = /(^|\/)(growth|marketing|launch|pitch|press|deck|decks|camp
 const OUTBOUND_FILE = /(landing[-_.]?page|launch[-_.]?post|press[-_.]?release|pitch|one[-_.]?pager|announcement|testimonial|prospectus|sales[-_.]?copy|ad[-_.]?copy|positioning|personal[-_.]?brand|investor[-_.]?update)/i;
 
 /** Code, tests, fixtures and Foundry's own authoring tree. Never scanned. */
-const EXCLUDED_PATH = /(^|\/)(node_modules|\.git|\.foundry|plugins|scripts|site|dist|build|coverage|vendor|test|tests|__tests__|spec|fixtures|snapshots|examples)(\/|$)/;
+const EXCLUDED_DIRS = [
+  'node_modules', '.git', ...STATE_DIRS, 'plugins', 'scripts', 'site', 'dist', 'build', 'coverage', 'vendor',
+  'test', 'tests', '__tests__', 'spec', 'fixtures', 'snapshots', 'examples',
+];
+const EXCLUDED_PATH = new RegExp(`(^|/)(${EXCLUDED_DIRS.map((d) => d.replace('.', '\\.')).join('|')})(/|$)`);
 
 /** Prose only. A .ts or .py file under growth/ is code about growth, not copy. */
 const PROSE_EXT = new Set(['.md', '.mdx', '.markdown', '.txt', '.html', '.htm', '.rst', '.adoc', '.tex']);
@@ -398,10 +404,10 @@ function denyUnreadable(root, problem, input) {
   process.exit(2);
 }
 
-/** Same defaults and same file as the kernel: `.foundry/config.json`. */
-function readConfig(root) {
+/** Same defaults and same file as the kernel: `config.json` in a state folder. */
+function readConfig(file) {
   try {
-    const raw = JSON.parse(readPlain(path.join(root, '.foundry', 'config.json')));
+    const raw = JSON.parse(readPlain(file));
     return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   } catch {
     return {};
@@ -409,9 +415,9 @@ function readConfig(root) {
 }
 
 /** An override applies only while it is unexpired; one with no expiry never applied at all. */
-function overridden(root, gateId) {
+function overridden(file, gateId) {
   try {
-    const all = JSON.parse(readPlain(path.join(root, '.foundry', 'overrides.json')));
+    const all = JSON.parse(readPlain(file));
     const entry = (all.overrides || []).find((o) => o && o.gate === gateId);
     if (!entry || typeof entry.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.expires)) return false;
     const at = Date.parse(entry.expires); // 31 February parses, as 3 March
@@ -436,14 +442,13 @@ function policyChain(cwd) {
     ancestors.push(dir);
     if (path.dirname(dir) === dir) break;
   }
-  const hasFoundry = (d) => fs.existsSync(path.join(d, '.foundry'));
   let top = -1;
   ancestors.forEach((d, i) => { if (fs.existsSync(path.join(d, '.git'))) top = i; });
   if (top === -1) {
-    const nearest = ancestors.find(hasFoundry);
+    const nearest = ancestors.find(hasState);
     return nearest ? [nearest] : [];
   }
-  return ancestors.slice(0, top + 1).filter(hasFoundry);
+  return ancestors.slice(0, top + 1).filter(hasState);
 }
 
 /**
@@ -455,10 +460,11 @@ function policyChain(cwd) {
 function claimPolicy(cwd) {
   const chain = policyChain(cwd);
   if (!chain.length) return null;
-  const configured = chain.filter((d) => fs.existsSync(path.join(d, '.foundry', 'config.json')));
+  const configured = chain.filter((d) => fs.existsSync(path.join(stateBase(d), 'config.json')));
   const root = configured[0] || chain[0];
-  // Every governing .foundry/ votes; one with no config.json counts as defaults (armed).
-  const cfgs = chain.map(readConfig);
+  // Every governing state folder votes, each one of a level that has several (state-folders.mjs);
+  // one with no config.json counts as defaults (armed).
+  const cfgs = chain.flatMap((d) => stateFiles(d, 'config.json')).map((file) => readConfig(file));
   const off = cfgs.every((c) => c.enforcement === 'off' || (c.growth && c.growth.claimGuard === false));
   return { root, chain, off };
 }
@@ -474,7 +480,7 @@ const joinText = (v) => {
 function joinKeys(root) {
   // readConfig reads a plain file only: a pipe in its place would hold the hook. A value from the
   // project reaches the log only when it is one of the known levels.
-  const level = readConfig(root).enforcement;
+  const level = readConfig(path.join(stateBase(root), 'config.json')).enforcement;
   const enforcement = ['off', 'warn', 'gate'].includes(level) ? level : 'gate';
   let version = 'unknown';
   try { version = JSON.parse(fs.readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8')).version; } catch { /* unknown */ }
@@ -493,7 +499,7 @@ let timedRoot = '';
 process.once('exit', (code) => {
   try {
     if (!timedRoot) return;
-    if (readConfig(timedRoot).hookTiming === false) return;
+    if (readConfig(path.join(stateBase(timedRoot), 'config.json')).hookTiming === false) return;
     recordMetric(timedRoot, {
       kind: 'hook_timing', hook: 'guard-claims', event: joinText(joinContext.hook_event_name) || 'unknown',
       tool: joinText(joinContext.tool_name) || 'none', exit: typeof code === 'number' ? code : 0,
@@ -513,7 +519,7 @@ function recordMetric(root, event) {
     // As foundry-core's recordMetric (M100 review F7, F15): timings in their own file. safeAppend
     // skips a log that is a link or not a plain file, and never waits on one.
     const name = event.kind === 'hook_timing' ? 'timings.jsonl' : 'events.jsonl';
-    safeAppend(root, path.join(root, '.foundry', 'metrics', name), `${JSON.stringify({ ts: new Date().toISOString(), ...keys, ...event })}\n`);
+    safeAppend(root, path.join(stateBase(root), 'metrics', name), `${JSON.stringify({ ts: new Date().toISOString(), ...keys, ...event })}\n`);
   } catch {
     /* telemetry must never break a session */
   }
@@ -574,7 +580,7 @@ try {
   timedRoot = root;
   // An override counts only when every governing .foundry/ has it: a planted nested
   // overrides.json must not suspend the gate on its own (review of c50b36c).
-  if (policy.chain.every((d) => overridden(d, GATE))) silent();
+  if (policy.chain.flatMap((d) => stateFiles(d, 'overrides.json')).every((file) => overridden(file, GATE))) silent();
   if (problem) denyUnreadable(root, problem, input);
 
   const file = ti.file_path;
@@ -626,10 +632,10 @@ try {
         'Advisory, not a block: approve if each one already cites evidence that exists in this repository.\n\n' +
         `${body}\n\n` +
         'Retracting a published claim costs more than cutting an unpublished one.\n' +
-        `To suspend this gate with a recorded reason and an expiry, add to \`.foundry/overrides.json\`:\n` +
+        `To suspend this gate with a recorded reason and an expiry, add to \`${stateName(root)}/overrides.json\`:\n` +
         `{"overrides":[{"gate":"${GATE}","reason":"<why>","expires":"<YYYY-MM-DD>"}]}\n` +
         `An entry with no \`expires\` is ignored, by the same kernel rule that governs every Foundry gate. ` +
-        `To turn it off permanently instead, set \`{"growth":{"claimGuard":false}}\` in \`.foundry/config.json\`.`,
+        `To turn it off permanently instead, set \`{"growth":{"claimGuard":false}}\` in \`${stateName(root)}/config.json\`.`,
     },
   });
 } catch (err) {

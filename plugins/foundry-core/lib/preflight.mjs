@@ -19,6 +19,7 @@ import { compareVersions, parseVersion, detectClaudeCodeVersion } from './runtim
 import { policyOverride } from './foundry.mjs';
 import { ledgerFile } from './read-ledger.mjs';
 import { safeWrite } from './safe-write.mjs';
+import { NEW_STATE_DIR, stateName } from './state-folders.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const RUNTIME_SUPPORT_FILE = path.join(HERE, '..', 'data', 'runtime-support.json');
@@ -172,14 +173,14 @@ export function sessionPreflightMessage(result) {
  * start. `enforcement: "warn"` does not soften this to a prompt (fact-0009). The reason names the
  * version, the gap and the upgrade; it never says which setting switches the block off.
  */
-export function runtimeBlockReason(result) {
+export function runtimeBlockReason(result, stateDir = NEW_STATE_DIR) {
   if (!result.block) return null;
   if (result.error) {
     return `Foundry preflight blocked this call: the check could not run (${result.error}), so Foundry cannot confirm that the protections this project has switched on are working, and this project blocks in that case. Reinstall or update the foundry-core plugin. Do not work around this denial.`;
   }
   const enabled = result.rows.filter((p) => p.state !== 'off');
   if (!enabled.length) return null;
-  const tail = `A person who accepts the gap for a while can record a dated override for \`${RUNTIME_GATE_ID}\` in \`.foundry/overrides.json\`. Do not work around this denial.`;
+  const tail = `A person who accepts the gap for a while can record a dated override for \`${RUNTIME_GATE_ID}\` in \`${stateDir}/overrides.json\`. Do not work around this denial.`;
   if (!result.version) {
     return `Foundry preflight blocked this call: Foundry could not read the Claude Code version (${result.reason}), so it cannot confirm that the protections this project has switched on are working, and this project blocks in that case. `
       + `Run \`foundry doctor\` from a terminal where \`claude\` is on PATH. ${tail}`;
@@ -216,7 +217,8 @@ export function runPreflight({ cfg, root, env = process.env, detect = detectClau
  */
 export function gateRuntimeBlock(policy, { env = process.env, detect } = {}) {
   if (policy?.cfg?.runtime?.unsupported !== 'block') return null;
-  const reason = runtimeBlockReason(runPreflight({ cfg: policy.cfg, root: policy.root, env, ...(detect && { detect }) }));
+  const result = runPreflight({ cfg: policy.cfg, env, ...(detect && { detect }) });
+  const reason = runtimeBlockReason(result, policy.root && stateName(policy.root));
   if (!reason) return null;
   if (policyOverride(policy, RUNTIME_GATE_ID)) return null;
   return { reason };
