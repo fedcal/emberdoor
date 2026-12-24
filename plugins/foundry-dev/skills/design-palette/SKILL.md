@@ -121,7 +121,7 @@ Treat 2 as red.
 
 For each state, in the component: the icon is in the markup, the word is text, and the message role
 fits its urgency (`status` for success and information, `alert` for an error that needs action now).
-The colour is the third signal. Then take the colour away (greyscale, forced colours) and read the
+The colour is the third signal; `design-controls` has such messages ready. Then take the colour away (greyscale, forced colours) and read the
 screen again.
 
 ## Exit criteria

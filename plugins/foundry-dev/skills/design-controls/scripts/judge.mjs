@@ -32,7 +32,7 @@ function labels(f) {
     if (alone && (name || f.labelsOf(n).some((l) => f.spoken(l)))) return [];
     return [placeholder
       ? finding('placeholder-as-label', n, `the placeholder ${quoted(placeholder)} is the only visible label, and it goes when a person types`)
-      : finding('no-visible-label', n, 'no label that can be seen')];
+      : finding('no-visible-label', n, 'no label tied to it that can be seen')];
   });
 }
 

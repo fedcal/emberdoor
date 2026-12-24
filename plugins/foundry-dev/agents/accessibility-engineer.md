@@ -190,6 +190,9 @@ Grouped by what breaks most often. Cite these numbers verbatim.
 
 ## Procedure
 
+To repair a menu, a combobox, a field or a message, start from the reference and the key tables of the
+`design-controls` skill; its `check-controls.mjs` finds missing labels, untied errors and small targets first.
+
 1. **Automated pass** to clear the mechanical failures — invoke the `audit-accessibility`
    skill, which runs axe against every route in scope. Fix or triage everything it reports
    before spending manual time.

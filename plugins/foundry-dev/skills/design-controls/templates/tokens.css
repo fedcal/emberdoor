@@ -1,10 +1,10 @@
 /* Foundry reference: the values. Apache-2.0. Colours made with design-palette from #0b5fff; replace them with yours.
    Components read the roles only. tokens.manifest.json says which pairs must stay readable. */
 :root {
-  --brand-50: #ecf3ff; --brand-300: #a0c1ff; --brand-320: #96bbff; --brand-380: #7ba9ff; --brand-600: #0b5fff; --brand-650: #004fe2; --brand-710: #0143c1; --brand-880: #092865;
+  --brand-50: #ecf3ff; --brand-200: #c4d5ff; --brand-300: #a0c1ff; --brand-320: #96bbff; --brand-380: #7ba9ff; --brand-600: #0b5fff; --brand-650: #004fe2; --brand-710: #0143c1; --brand-880: #092865;
   --neutral-0: #ffffff; --neutral-50: #f6f7f8; --neutral-70: #f2f3f4; --neutral-100: #ecedef; --neutral-200: #d7d9dd; --neutral-300: #bec1c6; --neutral-400: #a1a5ac; --neutral-500: #858991;
-  --neutral-600: #6b6f76; --neutral-680: #575a61; --neutral-800: #3c3e42; --neutral-850: #323337; --neutral-900: #27292b; --neutral-920: #222325; --neutral-950: #1a1b1c; --neutral-960: #101112;
-  --red-70: #ffefeb; --red-300: #ffa795; --red-390: #ff7961; --red-500: #e54f36; --red-700: #9b1f0a; --red-740: #891f0e; --red-880: #50170e; --red-930: #3a120b;
+  --neutral-600: #6b6f76; --neutral-680: #575a61; --neutral-740: #4a4d53; --neutral-800: #3c3e42; --neutral-850: #323337; --neutral-900: #27292b; --neutral-920: #222325; --neutral-950: #1a1b1c; --neutral-960: #101112;
+  --red-70: #ffefeb; --red-200: #ffcdc2; --red-300: #ffa795; --red-390: #ff7961; --red-500: #e54f36; --red-700: #9b1f0a; --red-740: #891f0e; --red-880: #50170e; --red-930: #3a120b;
   --green-70: #e6f9e9; --green-300: #8fd49d; --green-510: #2e9f53; --green-700: #00672d; --green-880: #0d361a;
   --amber-70: #fdf1de; --amber-300: #e4ba70; --amber-500: #b27f00; --amber-700: #704e00; --amber-880: #3d2900;
   --sky-70: #eaf4ff; --sky-300: #8fc6ff; --sky-500: #338ddf; --sky-700: #005798; --sky-880: #0d2f4e;
@@ -56,7 +56,7 @@
   --color-surface-sunken: var(--neutral-920);
   --color-surface-overlay: var(--neutral-900);
   --color-surface-hover: var(--neutral-850);
-  --color-surface-active: var(--neutral-800);
+  --color-surface-active: var(--neutral-740);
   --color-surface-selected: var(--brand-880);
   --color-text-default: var(--neutral-100);
   --color-text-muted: var(--neutral-300);
@@ -64,14 +64,14 @@
   --color-border-subtle: var(--neutral-800);
   --color-border-strong: var(--neutral-500);
   --color-action-primary: var(--brand-380);
-  --color-action-primary-hover: var(--brand-320);
-  --color-action-primary-active: var(--brand-300);
+  --color-action-primary-hover: var(--brand-300);
+  --color-action-primary-active: var(--brand-200);
   --color-action-disabled: var(--neutral-850);
   --color-text-on-accent: var(--neutral-950);
   --color-focus-ring: var(--brand-380);
   --color-surface-danger: var(--red-390);
   --color-surface-danger-hover: var(--red-300);
-  --color-surface-danger-active: var(--red-300);
+  --color-surface-danger-active: var(--red-200);
   --color-text-on-danger: var(--neutral-950);
   --color-text-danger: var(--red-300); --color-border-danger: var(--red-500); --color-surface-danger-subtle: var(--red-880);
   --color-text-success: var(--green-300); --color-border-success: var(--green-510); --color-surface-success-subtle: var(--green-880);
@@ -88,7 +88,7 @@
     --color-surface-sunken: var(--neutral-920);
     --color-surface-overlay: var(--neutral-900);
     --color-surface-hover: var(--neutral-850);
-    --color-surface-active: var(--neutral-800);
+    --color-surface-active: var(--neutral-740);
     --color-surface-selected: var(--brand-880);
     --color-text-default: var(--neutral-100);
     --color-text-muted: var(--neutral-300);
@@ -96,14 +96,14 @@
     --color-border-subtle: var(--neutral-800);
     --color-border-strong: var(--neutral-500);
     --color-action-primary: var(--brand-380);
-    --color-action-primary-hover: var(--brand-320);
-    --color-action-primary-active: var(--brand-300);
+    --color-action-primary-hover: var(--brand-300);
+    --color-action-primary-active: var(--brand-200);
     --color-action-disabled: var(--neutral-850);
     --color-text-on-accent: var(--neutral-950);
     --color-focus-ring: var(--brand-380);
     --color-surface-danger: var(--red-390);
     --color-surface-danger-hover: var(--red-300);
-    --color-surface-danger-active: var(--red-300);
+    --color-surface-danger-active: var(--red-200);
     --color-text-on-danger: var(--neutral-950);
     --color-text-danger: var(--red-300); --color-border-danger: var(--red-500); --color-surface-danger-subtle: var(--red-880);
     --color-text-success: var(--green-300); --color-border-success: var(--green-510); --color-surface-success-subtle: var(--green-880);

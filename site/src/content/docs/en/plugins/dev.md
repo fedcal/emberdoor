@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, Angular and Spring Boot code. It ships 19 agents and 19 skills. It assumes Angular on the frontend and Spring Boot 3 with PostgreSQL on the backend; the architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
+`foundry-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, Angular and Spring Boot code. It ships 19 agents and 20 skills. It assumes Angular on the frontend and Spring Boot 3 with PostgreSQL on the backend; the architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
 
 ## Enable it
 
@@ -105,6 +105,7 @@ Each rule below separates an agent from its closest neighbour.
 | `audit-accessibility` | `/foundry-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:audit-accessibility /checkout --level AA` |
 | `decompose-service` | `/foundry-dev:decompose-service <candidate-module> [--since 12.months]` | `/foundry-dev:decompose-service src/billing --since 12.months` |
 | `design-api-contract` | `/foundry-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/foundry-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
+| `design-controls` | `/foundry-dev:design-controls [built page, build folder or URL] [--main '<selector>']` | `/foundry-dev:design-controls dist/invoice/index.html` |
 | `design-palette` | `/foundry-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/foundry-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/foundry-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/foundry-dev:design-tokens --audit --themes light,dark --src src/` |
 | `evolve-schema` | `/foundry-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/foundry-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
@@ -127,6 +128,7 @@ Each rule below separates an agent from its closest neighbour.
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
 | `decompose-service` | Use before any "let's make it a microservice" conversation. | codebase + git history -> review.v1 + adr.v1 (+ plan.v1 if splitting) |
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
+| `design-controls` | Use when writing or changing a form, a dropdown, a menu, a button or a message, when choosing between a select and a combobox, when a delete needs a confirmation or an undo, or when an interface feels unfinished. | a component to write, or a built page -> controls that obey the rules + check report |
 | `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart. | seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report |
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
@@ -149,6 +151,7 @@ Each rule below separates an agent from its closest neighbour.
 | `audit-accessibility` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `decompose-service` | inherited | inherited | you or Claude | all tools |  | no |
 | `design-api-contract` | inherited | inherited | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
+| `design-controls` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `design-palette` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `design-tokens` | `sonnet` | `medium` | you or Claude | all tools |  | no |
 | `evolve-schema` | inherited | inherited | you or Claude | all tools |  | no |
@@ -237,6 +240,7 @@ and a stale pinned version number is worse than no number because it is confiden
 - `database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.
 - `audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria. The manual checklist needs a human or a browser session.
 - `design-palette` and `apply-visual-style` read tokens and stylesheets, not the rendered page. The colour-vision check is a model, and its result for tritan vision is an approximation. The only visual style with a recipe is glassmorphism.
+- `design-controls` checks the built page, not the source of a framework. It presses no keys and hears no screen reader. Date pickers, tables and file upload have no reference.
 - `supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.
 - On a codebase with neither Angular nor Spring, the Angular and Spring agents lose most of their value.
 - `security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code.

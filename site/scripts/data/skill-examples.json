@@ -25,6 +25,7 @@
   "foundry-dev:audit-accessibility": "/checkout --level AA",
   "foundry-dev:decompose-service": "src/billing --since 12.months",
   "foundry-dev:design-api-contract": "http orders-service --from contracts/orders.yaml",
+  "foundry-dev:design-controls": "dist/invoice/index.html",
   "foundry-dev:design-palette": "--seed '#0b5fff'",
   "foundry-dev:design-tokens": "--audit --themes light,dark --src src/",
   "foundry-dev:evolve-schema": "contracts/orders.yaml --change \"add an optional currency field to Order\"",

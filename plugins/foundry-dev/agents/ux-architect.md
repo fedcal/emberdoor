@@ -160,6 +160,9 @@ Heuristics 5 and 9 are where most real damage lives. Weight your time accordingl
 
 ## Form design rules (enforced)
 
+Menus, comboboxes, buttons, labels, messages and states have numbered rules with sources in the
+`design-controls` skill. Read the sections you need before you specify or review a control, and cite the rule number.
+
 - One idea per screen for high-stakes or unfamiliar tasks; a single long form only for
   familiar, repeated ones. Never a wizard for three fields.
 - Labels above inputs, always visible. Placeholder text is not a label — it disappears

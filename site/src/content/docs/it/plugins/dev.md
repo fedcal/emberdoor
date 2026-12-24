@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular e Spring Boot. Contiene 19 agenti e 19 skill. Presuppone Angular sul frontend e Spring Boot 3 con PostgreSQL sul backend; gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular e Spring Boot. Contiene 19 agenti e 20 skill. Presuppone Angular sul frontend e Spring Boot 3 con PostgreSQL sul backend; gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 
@@ -105,6 +105,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `audit-accessibility` | `/foundry-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:audit-accessibility /checkout --level AA` |
 | `decompose-service` | `/foundry-dev:decompose-service <candidate-module> [--since 12.months]` | `/foundry-dev:decompose-service src/billing --since 12.months` |
 | `design-api-contract` | `/foundry-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/foundry-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
+| `design-controls` | `/foundry-dev:design-controls [built page, build folder or URL] [--main '<selector>']` | `/foundry-dev:design-controls dist/invoice/index.html` |
 | `design-palette` | `/foundry-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/foundry-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/foundry-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/foundry-dev:design-tokens --audit --themes light,dark --src src/` |
 | `evolve-schema` | `/foundry-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/foundry-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
@@ -127,6 +128,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `audit-accessibility` | Use before shipping UI, for a conformance evidence pack, or when an audit must be reproducible by someone else. | route list -> review.v1 with WCAG 2.2 SC-mapped findings |
 | `decompose-service` | Use before any "let's make it a microservice" conversation. | codebase + git history -> review.v1 + adr.v1 (+ plan.v1 if splitting) |
 | `design-api-contract` | Use before writing any handler, client or producer. Not for internal module interfaces or database schemas. | requirement.v1 -> contracts/**/*.yaml + review.v1 |
+| `design-controls` | Use when writing or changing a form, a dropdown, a menu, a button or a message, when choosing between a select and a combobox, when a delete needs a confirmation or an undo, or when an interface feels unfinished. | a component to write, or a built page -> controls that obey the rules + check report |
 | `design-palette` | Use when a product has a logo and no palette, when alert or status colours must be chosen, when dark mode needs its own colours, or when someone asks whether red and green can be told apart. | seed colour or existing tokens -> options -> chosen palette (CSS, JSON, manifest) + check report |
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
@@ -149,6 +151,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `audit-accessibility` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `decompose-service` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `design-api-contract` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash` |  | no |
+| `design-controls` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-palette` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `design-tokens` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
@@ -239,6 +242,7 @@ sbagliato con sicurezza.
 - `database-architect`, `migration-engineer` e `optimise-query` presuppongono PostgreSQL. Comportamento dei lock, output di `EXPLAIN` e DDL cambiano altrove.
 - `audit-accessibility` esegue prima un passaggio automatico; l'automazione non decide la maggior parte dei criteri WCAG. La checklist manuale richiede una persona o una sessione di browser.
 - `design-palette` e `apply-visual-style` leggono token e fogli di stile, non la pagina renderizzata. Il controllo sulla visione dei colori è un modello, e il risultato per la visione tritan è un'approssimazione. L'unico stile visivo con una ricetta è il glassmorphism.
+- `design-controls` controlla la pagina costruita, non i sorgenti di un framework. Non preme tasti e non ascolta uno screen reader. Per calendari, tabelle e caricamento di file non c'è un riferimento.
 - `supply-chain-guardian` richiede nell'ambiente un generatore di SBOM e una fonte di vulnerabilità. Ne dichiara l'assenza invece di indovinare.
 - Su un codebase senza Angular né Spring, gli agenti Angular e Spring perdono quasi tutto il loro valore.
 - `security-review` e `threat-model` sono difensivi: producono classi di debolezza, rilevamenti e mitigazioni, mai codice di exploit.

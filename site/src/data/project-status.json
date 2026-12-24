@@ -61,7 +61,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
-      "skills": 19
+      "skills": 20
     },
     {
       "id": "foundry-economics",

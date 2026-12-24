@@ -70,6 +70,21 @@ describe('the reference obeys the other skills', () => {
     const r = run('design-tokens/scripts/check-token-contrast.mjs', path.join(TEMPLATES, 'tokens.css'), '--complete');
     assert.equal(r.status, 0, r.stdout + r.stderr);
   });
+  test('hover and pressed can be told from rest, and from each other, in both themes', () => {
+    const css = read('tokens.css');
+    const hex = Object.fromEntries([...css.matchAll(/(--[a-z]+-\d+): (#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+    const light = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0.05);
+    for (const theme of ['light', 'dark']) {
+      const block = css.slice(css.indexOf(`[data-theme='${theme}'] {`)).split('}')[0];
+      const role = (name) => light(hex[block.match(new RegExp(`${name}: var\\((--[a-z]+-\\d+)\\)`))[1]]);
+      for (const [rest, hover, active] of [['--color-surface-default', '--color-surface-hover', '--color-surface-active'], ['--color-action-primary', '--color-action-primary-hover', '--color-action-primary-active'], ['--color-surface-danger', '--color-surface-danger-hover', '--color-surface-danger-active']]) {
+        for (const [a, b] of [[rest, hover], [hover, active]]) {
+          const ratio = Math.max(role(a), role(b)) / Math.min(role(a), role(b));
+          assert.ok(ratio >= 1.1, `${theme}: ${a} and ${b} differ by ${ratio.toFixed(2)}:1`); // 1.1 is our own line, no standard sets one
+        }
+      }
+    }
+  });
   test('the quick accessibility scan', () => { const r = run('audit-accessibility/scripts/static-scan.mjs', TEMPLATES); assert.equal(r.status, 0, r.stdout); });
   test('components use roles only: no colour, no primitive, no request to another site', () => {
     const css = read('controls.css').replace(/\/\*[\s\S]*?\*\//g, '');

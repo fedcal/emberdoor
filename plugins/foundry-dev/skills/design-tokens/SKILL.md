@@ -154,7 +154,8 @@ a much cheaper mistake.
 
 The value of tier 3 is that a consumer can re-skin one instance without a new class or an
 `!important`. Create a tier-3 token only when a divergence actually exists; a tier-3 token
-that merely aliases a semantic token is noise.
+that merely aliases a semantic token is noise. `design-controls` has buttons, fields and lists written with
+the roles alone, in every state.
 
 ### Hard rules
 

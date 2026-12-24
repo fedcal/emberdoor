@@ -15,6 +15,14 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **`design-controls` (`foundry-dev`): the details of dropdowns, buttons, labels and messages.** Numbered rules
+  with their sources, a reference in plain HTML, CSS and JavaScript with every state in light and dark, and
+  `check-controls.mjs`, which finds on a built page fields without a visible label, vague buttons, rival main
+  actions, missing states and small targets, and says what it did not check. The agents and skills that write
+  or review interfaces point to it.
+
 ### Changed
 
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**

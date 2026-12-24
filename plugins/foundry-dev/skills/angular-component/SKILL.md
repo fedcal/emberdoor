@@ -159,7 +159,9 @@ Non-negotiable properties of anything you generate:
 7. Every state the component can be in — empty, loading, error, populated — has markup, or a
    comment stating which parent owns that state. A component with only the populated state is
    incomplete (see `ux-architect`).
-8. No subscription without `takeUntilDestroyed()` or the `async` pipe.
+8. A field, a button, a list that opens or a message follows the numbered rules of the `design-controls`
+   skill, and starts from its reference when the project has no such component.
+9. No subscription without `takeUntilDestroyed()` or the `async` pipe.
 
 ## Step 5 — Tests first when the component has behaviour
 

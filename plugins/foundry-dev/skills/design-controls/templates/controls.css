@@ -86,12 +86,16 @@ select.input {
 }
 .popup[data-side='top'] { inset-block: auto calc(100% + var(--space-1)); }
 .popup[data-align='end'] { inset-inline: auto 0; }
+/* Suggestions are as wide as their field: long ones go to a second line. */
+.field .popup { max-width: 100%; }
 .popup ul { margin: 0; padding: 0; list-style: none; }
 .item {
   display: flex; gap: var(--space-3); align-items: center; width: 100%; min-height: var(--target); min-width: var(--target); padding: var(--space-2) var(--space-3);
   border: 0; border-radius: var(--radius); background: transparent; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer;
 }
 .item:is(:hover, .is-hover) { background: var(--color-surface-hover); }
+/* Inside a list the ring stays inside the row, so that the edge of the list does not cut it. */
+.item:is(:focus-visible, .is-focus) { outline-offset: calc(-1 * var(--ring)); }
 /* The row the keyboard is on: a ring too, because a tint alone is easy to miss. */
 .item[data-active='true'] { background: var(--color-surface-hover); outline: var(--ring-gap) solid var(--color-focus-ring); outline-offset: calc(-1 * var(--ring-gap)); }
 .item[aria-selected='true'] { background: var(--color-surface-selected); font-weight: 600; }

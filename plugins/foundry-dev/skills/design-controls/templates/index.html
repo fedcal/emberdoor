@@ -17,7 +17,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-6); align-items: start; }
   .states { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
   .states li { display: grid; gap: var(--space-1); justify-items: start; }
-  .shown { position: static; width: 100%; max-width: none; box-shadow: none; }
+  .popup.shown { position: static; width: 100%; max-width: none; box-shadow: none; }
   figure { margin: 0; }
   figure figcaption { margin-block-end: var(--space-2); }
 </style>
@@ -137,7 +137,7 @@
   <h2>Fields</h2>
   <div class="grid">
     <div class="field"><label for="f1">Company name</label><input class="input" id="f1" autocomplete="organization" value="Rossi Ltd"></div>
-    <div class="field"><label for="f2">Order number <span class="optional">(optional)</span></label><p class="help" id="f2-help">On the first page of the order, for example 4471-B.</p><input class="input is-focus" id="f2" aria-describedby="f2-help"></div>
+    <div class="field"><label for="f2">Order number <span class="optional">(optional)</span></label><p class="help" id="f2-help">On the first page of the order, for example 4471B.</p><input class="input is-focus" id="f2" aria-describedby="f2-help"></div>
     <div class="field"><label for="f3">Due date</label><input class="input" id="f3" value="12 March 2025" aria-invalid="true" aria-describedby="f3-error" aria-errormessage="f3-error"><p class="field-error" id="f3-error"><svg class="icon" aria-hidden="true"><use href="#icon-error"/></svg><span>The due date is in the past. Enter today or a later day, for example 15 January 2027.</span></p></div>
     <div class="field"><label for="f4">VAT number</label><p class="help" id="f4-help">You can fill this in after you choose a country.</p><input class="input" id="f4" disabled aria-describedby="f4-help"></div>
     <div class="field"><label for="f5">Invoice number</label><p class="help" id="f5-help">Given by the register. It cannot be changed.</p><input class="input" id="f5" readonly value="2026-118" aria-describedby="f5-help"></div>
