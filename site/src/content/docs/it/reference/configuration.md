@@ -31,7 +31,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
 | `hookTiming` | `boolean` | `true` | true or false | ogni hook (evento hook_timing, lib/emberdoor.mjs) |
 | `secretScan` | `boolean` | `true` | true or false | hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali) |
-| `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify |
+| `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify e receipt-relay |
 | `memoryRetrieval` | `object` | `{"maxFacts":8,"minScore":1,"promptMinScore":3}` | an object; sub-keys `maxFacts` (a positive number), `minScore` (a number >= 0), `promptMinScore` (a number >= 0) | `maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context |
 | `tokenBudgets` | `object` | `{}` | `{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }` | hook session-end (solo avviso) |
 | `scale` | `string` | non impostata (si risolve in `solo`) | a scale id such as "solo", "sme" or "enterprise" | hook connector-gate; `emberdoor doctor`, `emberdoor profile --scale` |

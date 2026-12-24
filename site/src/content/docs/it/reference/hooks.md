@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
-`emberdoor-core` registra 15 script di hook su 12 eventi in `plugins/emberdoor-core/hooks/hooks.json`, in 18 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`; su `PreToolUse` il primo copre anche lo strumento `Monitor`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`emberdoor-core` registra 16 script di hook su 12 eventi in `plugins/emberdoor-core/hooks/hooks.json`, in 20 voci (`guard-bash.mjs` è registrato quattro volte: `Bash` e `PowerShell`, ciascuno su `PreToolUse` e `PreSkillShellCommand`; su `PreToolUse` il primo copre anche lo strumento `Monitor`). Ogni voce che imposta `onFailure: "block"` è un gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 Tutte le voci usano la *forma exec* degli hook (`command` + `args`, mai una pipeline di shell), così girano senza modifiche su Linux, macOS e Windows.

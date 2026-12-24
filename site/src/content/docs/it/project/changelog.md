@@ -19,6 +19,65 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Changed
+
+- **The completion gate asks for a verification receipt** (M94). `stop-verify` rebuilds a `receipt.v1` from the
+  transcript and git on `Stop` and `SubagentStop`. A claim is `verified` only when a command of the claimed kind
+  exited 0 after the last edit of the turn, edits made through the shell or an MCP tool included. A turn that
+  edits code claims completion whatever its wording. `verify.gate: "phrase"` keeps the old phrase match.
+- **Only positive evidence counts.** The command must be one the gate reads in full (one simple command, or a
+  list whose exit status is the check's), run in the project, finished, with no option that skips tests,
+  filters them to nothing or ignores failures. Output that contradicts a pass (a failed count above 0, no test
+  run, every test skipped, nothing from a runner that always prints) is not a pass. The refusal says why and
+  what would count.
+- **What a verification command is no longer depends on a list of known stacks.** Declared `verify.profiles`
+  come first, then a recognised stack, then the steps the project's CI runs. A CI step that is not a check
+  (`terraform init`, `./configure`) never backs a claim. `emberdoor doctor` reports an undetected profile as a
+  note saying what the gate will do and what it accepts.
+- **The gate decides from what ran, not from how the message is worded** (M94). It warns when nothing proves
+  a claim: no command of the claimed kind started after the last edit, one failed, or its result cannot be
+  read. The warning names the run, and the receipt says `not-verified`.
+- **What 0.3.5 refused is still refused, and nothing more by default** (M94): one of a short list of English
+  phrases, such as "all tests pass", with no check behind it. `verify.refuse: "claims"` also refuses a message
+  that says in other words, or in a subagent's reply, that tests, a build or checks passed when the record
+  contradicts it or holds nothing. On 628 recorded stops that rule made 6 refusals, of which 1 was right, so it
+  is not the default.
+- **A receipt says `verified` only for what was proved, and in doubt it says `not-verified` with a warning** (M94).
+  An edit, a run and the commit belong to one checkout, so tests run in another worktree back nothing. A pass
+  clears a failure of the same tool in the same directory only. A runner's summary counts only when no other
+  command of the line may have printed it and no unknown text follows it. An exit code the line prints outranks
+  the summary. Naming `main` or the CI no longer waives a claim, and a write the line does not name warns
+  instead of refusing. A script such as `npm test` that exits 0 must show a test that ran. A pass speaks for the
+  languages of its stack: the warning names the edited files that no test which ran covers, and a command declared
+  in `verify.profiles` may cover them all. Whatever may change the files after a pass, such as a removed directory,
+  an install, a script or a subagent, puts that pass in doubt; `git branch -f` does not.
+
+### Fixed
+
+- "Not verified: I did not run the tests here" was refused beside a build, lint or type check claim.
+- gdUnit4 exits 0 when it finds no tests; its words for that are now read as no test run.
+- `.tsv`, `.jsonl`, `.ndjson`, `.parquet`, `.bak`, `.orig` files and issue templates were taken for code.
+- **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
+  background notice in any wording, an interrupted, timed-out or empty result is no evidence. Once the run
+  has ended, the exit code in the runtime's own notice counts.
+- Runs the gate credited without reading them: lists under `set -e`, escaped quotes, `bash -n`, `cd ~/other`,
+  here-documents fed to a shell, nested substitutions, `make -i`, `-Dmaven.test.failure.ignore`,
+  `go test -run=^$`, `pytest --collectonly`, a line ending in a backslash or a bare redirection.
+- Writes the gate did not see: `git restore <file>`, `npm run format`, `npm pkg set`, MCP tools that write a
+  path, PowerShell `[IO.File]::Write…`, a long interpreter script, and the writes of an interrupted call.
+- Honest work refused: a documentation edit after a passing run, a refusal bound that failed for some agent
+  ids, a sibling worktree or a planted `.git` taken for the project, paths compared without case or drive
+  letter.
+- A secret in a command or a "not verified" statement was stored in the receipt; values are now masked.
+- A failing run after a passing one was still called verified. The latest conclusive run decides, and a narrower
+  pass never clears a wider failure.
+- Honest reports refused: "Not tested.", and "2 tests still fail" beside a run that did fail.
+- `npm test 2>&1 | tail -20` was refused although it showed the runner's passing summary. A complete summary
+  of a known runner now counts, and the receipt says `provedBy: output` with no exit code.
+- "The handler did not run on retry" no longer waives a claim: the statement must be about the checks.
+- `sed -i '' … README.md` and a one-liner that only prints were taken for edits of code.
+- A claim and a long message no longer take quadratic time; every claim match in the message is read.
+
 ## [0.3.5] — 2026-12-24
 
 ### Added
