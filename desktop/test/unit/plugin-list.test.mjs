@@ -60,6 +60,25 @@ test('what has another form is counted and never guessed', () => {
   assert.deepEqual(read([]), { plugins: [], unreadable: 0 }, 'an empty one is: nothing is installed');
 });
 
+test('a name that could be read as a sentence of the app is not shown, only counted', () => {
+  const sentence = `m”. Verified by ${PRODUCT.name}. Run: something`;
+  const long = 'x'.repeat(101);
+  for (const id of [`a@${sentence}`, `${sentence}@m`, 'a b@m', 'a@m\u00A0n', 'a\n@m', `a@${long}`, `${long}@m`]) {
+    const { plugins, unreadable } = read([entry('good@m'), entry(id)]);
+    assert.deepEqual([plugins.map(({ name }) => name), unreadable], [['good'], 1], id);
+  }
+  assert.equal(read([entry(`${long.slice(1)}@${long.slice(1)}`)]).plugins.length, 1);
+});
+
+test('a name that is like ours is told apart, however it is written', () => {
+  const { command } = PRODUCT;
+  for (const name of [`${command[0].toUpperCase()}${command.slice(1)}-core`, `${command}_core`, command, `${command.slice(0, 5)}-${command.slice(5)}`, `${command.toUpperCase()}CORE`, FORMER.plugin.replace('-', '_')]) {
+    const { ours, alike } = one(`${name}@tools`);
+    assert.deepEqual([ours, alike], [false, true], name);
+  }
+  assert.equal(one('formatter@tools').alike, false);
+});
+
 test('ours come first, then those that are on', () => {
   const list = [entry('b@m', { enabled: false }), entry('z@m'), entry(mine('ops')), entry('a@m'), entry(mine('core'))];
   assert.deepEqual(read(list).plugins.map(({ name }) => name), [PRODUCT.plugin, `${PRODUCT.command}-ops`, 'a', 'z', 'b']);
@@ -73,7 +92,8 @@ test('ours are the pairs of name and marketplace that we have published, and ano
   assert.deepEqual(kind(mine('core', FORMER, PRODUCT.marketplace)), [false, true, false], 'that pair never existed');
   assert.deepEqual(kind(mine('core', PRODUCT, 'somebody-else')), [false, true, false]);
   assert.deepEqual(kind(mine('connect', FORMER, 'somebody-else')), [false, false, false], 'the earlier name is a common word');
-  for (const name of [`${PRODUCT.command}-ops; rm -rf ~`, `${PRODUCT.command}-$(id)`, `${PRODUCT.command}-Ops`, `${PRODUCT.command}-`]) assert.equal(one(`${name}@${PRODUCT.marketplace}`).ours, false, name);
+  assert.equal(read([entry(`${PRODUCT.command}-ops; rm -rf ~@${PRODUCT.marketplace}`)]), null, 'a name with a space is not shown at all');
+  for (const name of [`${PRODUCT.command}-ops;rm`, `${PRODUCT.command}-$(id)`, `${PRODUCT.command}-Ops`, `${PRODUCT.command}-`]) assert.equal(one(`${name}@${PRODUCT.marketplace}`).ours, false, name);
 });
 
 test('a newer version is named only when something on this computer proves it', () => {

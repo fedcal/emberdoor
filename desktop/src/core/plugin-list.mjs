@@ -23,7 +23,9 @@ const FAMILIES = Object.freeze([
 const SUFFIX = /^[a-z]{1,30}$/;
 
 const isText = (value) => typeof value === 'string' && value !== '';
-const isEntry = (one) => typeof one === 'object' && one !== null && /^.+@[^@]+$/su.test(isText(one.id) ? one.id : '')
+/** `name@marketplace`, with no space and not too long: anybody chooses these names, and one could be read as a sentence of the app. */
+const ID = /^\S{1,100}@[^\s@]{1,100}$/u;
+const isEntry = (one) => typeof one === 'object' && one !== null && ID.test(isText(one.id) ? one.id : '')
   && typeof one.version === 'string' && isText(one.scope);
 
 /** The scope or the plugin of a name such as `@acme/formatter@tools` can have an `@` too: the last one divides. */
@@ -32,11 +34,16 @@ function namesOf(id) {
   return { name: id.slice(0, at), place: id.slice(at + 1) };
 }
 
-/** Anybody can give a marketplace our name, so `ours` is a hint and no proof. `alike` has our name and comes from elsewhere. */
+/** A name as a person reads it in a hurry. */
+const inShort = (name) => name.toLowerCase().replace(/[-_]/g, '');
+/** The earlier name is a common word, so of that one only the name of the plugin itself counts. */
+const isAlike = (name) => inShort(name).startsWith(inShort(PRODUCT.command)) || inShort(name) === inShort(FORMER.plugin);
+
+/** Anybody can give a marketplace our name, so `ours` is a hint and no proof. `alike` has a name like ours and is not one of ours. */
 function familyOf(name, marketplace) {
   const family = FAMILIES.find(({ prefix, marketplaces }) => name.startsWith(prefix) && SUFFIX.test(name.slice(prefix.length)) && marketplaces.includes(marketplace));
   if (family) return { ours: true, alike: false, former: family.former };
-  return { ours: false, alike: name.startsWith(FAMILIES[0].prefix) || name === FORMER.plugin, former: false };
+  return { ours: false, alike: isAlike(name), former: false };
 }
 
 const versionOf = ({ version, readFromFolder, folderVersion }) => {
