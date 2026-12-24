@@ -35,7 +35,7 @@ Fixes from the independent review of M100, before release:
   redacted, to the closing quote, the end of the YAML block or the end of the line. Result blocks are
   read joined with a newline and with nothing. More names and the Google, GitLab and npm key shapes
   are covered. **This redacts the shapes listed in the `diagnose-session` skill; other credentials can
-  still print**, such as a plain word in prose or a name in another alphabet. Lines lose more readable text
+  still print**, such as a plain word in prose or a name in another language. Lines lose more readable text
   than before.
 - **The final check withholds one excerpt, not the whole report** (N4), and shares no code with the
   redactor. A record type, tool name or session id that looks like a credential is not printed (F1d).

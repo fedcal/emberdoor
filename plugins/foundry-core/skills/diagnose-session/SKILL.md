@@ -95,8 +95,10 @@ measured". Never write "no gates fired", "cost was low" or "the plan was followe
   password flag of database clients, `sshpass` and `docker login`, and URL userinfo.
 - Shapes found without a name: the write gate's detectors (`lib/secrets.mjs`), Google, GitLab and npm
   keys, a private key block to its footer, and a `Bearer` or `Basic` value.
-- Known to print: a value with no name beside it and no known shape, a plain word in prose ("the
-  password is" and one word), a name in another alphabet, and a JSON key that is itself a password.
+- Known to print: a value with no name beside it and no known shape (a `.pgpass` line, a webhook
+  URL's path); a plain word after a name with no separator (`password abc` on a line of its own, "the
+  password is: abc"); a name in another language or alphabet, or one not listed (`PIN`); a JSON key
+  that is itself a password.
 - Tool names and session ids that look like a credential print as `withheld`; a record type this
   command does not know prints as `other`.
 - A second check with rules of its own then reads each excerpt as it would be printed. On a hit that
