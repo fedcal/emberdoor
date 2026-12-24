@@ -152,7 +152,7 @@
         "checkedOn": "2026-12-24"
       },
       {
-        "instrument": "ADA Title II web rule, 28 CFR 35.200 to 35.205",
+        "instrument": "ADA Title II web rule, 28 CFR 35.200 to 35.204",
         "url": "https://www.ecfr.gov/current/title-28/part-35/subpart-H",
         "note": "Read by software for na-ada-title-iii-web: sections 35.200 to 35.204, with 42 U.S.C. 12182(a) on govinfo.gov and the Department of Justice guidance at https://www.ada.gov/resources/web-guidance/. No court decision was opened.",
         "checkedOn": "2026-12-24"
@@ -555,7 +555,7 @@
       "controlId": "na-ada-title-iii-web",
       "theme": "accessibility",
       "instrument": "Americans with Disabilities Act, Title II (28 CFR 35.200 to 35.204) and Title III (42 U.S.C. 12182), as applied to web and mobile services",
-      "requirement": "Public entities and places of public accommodation must not discriminate on the basis of disability. That Title III reaches websites and apps is non-binding Department of Justice guidance, not the wording of the statute. For Title II, a rule adopts WCAG 2.1 Level AA for state and local government web content and mobile apps from 26 April 2027 (population of 50,000 or more) and 26 April 2028 (smaller entities and special districts), with exceptions; before those dates a missing WCAG level is not a gap under that rule.",
+      "requirement": "Public entities and places of public accommodation must not discriminate on the basis of disability. Title III has no wording on websites or apps: that it reaches them rests on case law and on non-binding Department of Justice guidance. For Title II, a rule adopts WCAG 2.1 Level AA for state and local government web content and mobile apps from 26 April 2027 (population of 50,000 or more) and 26 April 2028 (smaller entities and special districts), with exceptions; before those dates a missing WCAG level is not a gap under that rule.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -570,9 +570,10 @@
         "doc: whether the entity is a Title II public entity, and of what population, or a Title III public accommodation",
         "doc: which exceptions are relied on (28 CFR 35.201 and 35.204)",
         "doc: any accessibility remediation plan and its milestones",
-        "ask: has counsel checked how courts apply Title III to websites; no decision was opened for this pack"
+        "ask: has counsel checked how courts apply Title III to websites; the court decisions were not opened for this pack"
       ],
-      "severity": "high"
+      "severity": "high",
+      "unverifiedCitation": true
     },
     {
       "controlId": "na-section-508",

@@ -191,8 +191,8 @@ lette. Non è consulenza legale.
 
 ### Altri paesi: chi, da quando, tranne
 
-La stessa lettura ha riguardato 35 controlli dei due pack degli altri paesi. Undici mantengono `unverifiedCitation`,
-perché citano almeno un testo che non è stato aperto, e un passo di ciascun controllo dice quale. I testi brasiliani,
+La stessa lettura ha riguardato 35 controlli dei due pack degli altri paesi. Sedici mantengono `unverifiedCitation`,
+perché si basano su almeno un testo che non è stato aperto, e un passo di ciascun controllo dice quale. I testi brasiliani,
 giapponesi e cinesi sono stati letti nella loro lingua: le parole usate nei pack sono nostre.
 
 | Obbligo | Chi | Da quando | Principali eccezioni e limiti |

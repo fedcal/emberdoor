@@ -24,7 +24,7 @@ const REQUIREMENT = {
   'na-state-privacy-patchwork': [/thresholds/, /but not Utah/],
   'na-state-breach-notification': [/access to or acquisition of/, /depending on the state/, /no-harm exceptions/],
   'na-section-508': [/^Federal agencies/, /WCAG 2\.0 Level A and AA/, /undue burden/, /does not bind state and local bodies/],
-  'na-ada-title-iii-web': [/WCAG 2\.1 Level AA/, /26 April 2027/, /26 April 2028/, /not a gap under that rule/, /not the wording of the statute/],
+  'na-ada-title-iii-web': [/WCAG 2\.1 Level AA/, /26 April 2027/, /26 April 2028/, /not a gap under that rule/, /Title III has no wording on websites/],
   'na-nyc-ll144-aedt': [/employment agencies/, /substantially assists or replaces/, /from the past year/, /at least 10 business days/],
   'ca-accessibility': [/except the smallest private ones/, /phase in from 5 December 2027.*not a gap/, /50 or more employees.*WCAG 2\.0 Level AA/],
   'uk-gdpr-reform': [/since 5 February 2026/, /Art\. 30\) did not change/],
@@ -64,6 +64,11 @@ const NOT_OPENED = {
   'br-lgpd-security-and-incidents': /15\/2024.*not opened/,
   'au-disability-discrimination-web': /WCAG level.*not opened/,
   'cn-data-security-classification': /Cybersecurity Law.*not opened/,
+  'na-ada-title-iii-web': /court decisions were not opened/,
+  'jp-appi-third-party-and-transfers': /equivalent countries, which was not opened/,
+  'cn-pipl-consent-and-basis': /consolidated text was not opened/,
+  'cn-pipl-cross-border': /consolidated text was not opened/,
+  'cn-pipl-impact-assessment': /consolidated text was not opened/,
 };
 
 test('each control says whom it binds, from when and with which exceptions', () => {
