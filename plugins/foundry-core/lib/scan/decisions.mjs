@@ -1,88 +1,101 @@
 /**
  * The files by which a person accepts findings: scan.json, the baseline and the suppressions.
- * Each is validated whole before any rule runs; an invalid one stops the scan (REQ-ECCX-007).
+ * Trusted: the ones under the user's home, and the ones named on the command line. A file of the
+ * project being scanned is applied only when named: a repository does not decide what is accepted
+ * about itself. Each is validated whole before any rule runs; an invalid one stops the scan.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCatalogue, PRESETS } from './catalogue.mjs';
-import { readBounded } from './safe-fs.mjs';
+import { readBounded, decode } from './safe-fs.mjs';
 import { SEVERITIES, LIMITS } from './limits.mjs';
 import { safe } from './safe-text.mjs';
 
 const DAY = 86_400_000;
+export const MAX_DAYS = 180;
+export const FORMAT = 2;
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
+const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const rank = (s) => SEVERITIES.indexOf(s);
+const after = (today, days) => new Date(Date.parse(today) + days * DAY).toISOString().slice(0, 10);
 
 export class DecisionError extends Error {}
-const must = (ok, file, what) => { if (!ok) throw new DecisionError(`${path.basename(file)}: ${safe(what, 120)}`); };
+const must = (ok, file, what) => { if (!ok) throw new DecisionError(`${path.basename(file)}: ${safe(what, 160)}`); };
 
 function load(file, required) {
   const r = readBounded(file, path.dirname(file), LIMITS.stateBytes);
   if (r.status === 'absent') { must(!required, file, 'the file does not exist'); return null; }
   must(r.status === 'ok', file, r.reason);
-  try {
-    const value = JSON.parse(r.buffer.toString('utf8').replace(/^\uFEFF/, ''));
-    must(value && typeof value === 'object' && !Array.isArray(value), file, 'is not a JSON object');
-    return value;
-  } catch (e) {
-    if (e instanceof DecisionError) throw e;
-    throw new DecisionError(`${path.basename(file)}: is not valid JSON`);
-  }
+  let value;
+  try { value = JSON.parse(decode(r.buffer)); } catch { throw new DecisionError(`${path.basename(file)}: is not valid JSON`); }
+  must(object(value), file, 'is not a JSON object');
+  return value;
 }
 
 const CONFIG_KEYS = ['preset', 'disable', 'severity', 'failOn', 'exampleRoots', 'suppressionMaxDays', 'baselineMaxAgeDays'];
+const days = (v) => Number.isInteger(v) && v >= 1 && v <= MAX_DAYS;
 
-export function loadConfig(file, required = false) {
+export function loadConfig(file, { today, required = false }) {
   const c = file ? load(file, required) : null;
   if (!c) return {};
   const ids = new Map(loadCatalogue().map((r) => [r.id, r]));
+  const limit = after(today, MAX_DAYS);
   for (const k of Object.keys(c)) must(CONFIG_KEYS.includes(k), file, `unknown key ${k}`);
   must(c.preset === undefined || PRESETS.includes(c.preset), file, 'unknown preset');
   must(c.failOn === undefined || SEVERITIES.includes(c.failOn), file, 'unknown failOn severity');
+  must(c.disable === undefined || (Array.isArray(c.disable) && c.disable.every(object)), file, 'disable is a list of entries');
   for (const d of c.disable ?? []) {
-    must(ids.has(d?.rule), file, `disable names an unknown rule ${d?.rule}`);
+    must(ids.has(d.rule), file, `disable names an unknown rule ${d.rule}`);
     must(text(d.reason) && isDate(d.expires), file, `disable of ${d.rule} needs a reason and an expires date`);
+    must(d.expires <= limit, file, `disable of ${d.rule} expires more than ${MAX_DAYS} days ahead`);
   }
+  must(c.severity === undefined || object(c.severity), file, 'severity is an object of rule ids');
   for (const [id, v] of Object.entries(c.severity ?? {})) {
     const level = typeof v === 'string' ? v : v?.level;
     must(ids.has(id) && SEVERITIES.includes(level), file, `severity of ${id} is not valid`);
-    must(rank(level) <= rank(ids.get(id).severity) || text(v?.reason), file, `lowering ${id} needs a reason`);
+    if (rank(level) <= rank(ids.get(id).severity)) continue;
+    must(text(v?.reason) && isDate(v?.expires), file, `lowering ${id} needs a reason and an expires date`);
+    must(v.expires <= limit, file, `the lowering of ${id} expires more than ${MAX_DAYS} days ahead`);
   }
   must(c.exampleRoots === undefined || (Array.isArray(c.exampleRoots) && c.exampleRoots.every(text)), file, 'exampleRoots is a list of names');
+  must(c.suppressionMaxDays === undefined || days(c.suppressionMaxDays), file, `suppressionMaxDays is 1 to ${MAX_DAYS}`);
+  must(c.baselineMaxAgeDays === undefined || (Number.isInteger(c.baselineMaxAgeDays) && c.baselineMaxAgeDays >= 1), file, 'baselineMaxAgeDays is a whole number of days');
   return c;
 }
+
+const version = (v, file) => {
+  must(v.version !== 1, file, 'version 1 was written before acceptances were bound to content; review the findings and write it again');
+  must(v.version === FORMAT && Array.isArray(v.entries), file, `is not a version ${FORMAT} file`);
+};
 
 export function loadBaseline(file, required = false) {
   const b = file ? load(file, required) : null;
   if (!b) return null;
-  must(b.version === 1 && Array.isArray(b.entries) && b.entries.every((e) => text(e?.fingerprint)), file, 'is not a version 1 baseline');
+  version(b, file);
+  must(b.entries.every((e) => text(e?.fingerprint)), file, 'each entry needs a fingerprint');
   return b;
 }
 
-export function loadSuppressions(file, { today, maxDays = 180, required = false }) {
+export function loadSuppressions(file, { today, maxDays = MAX_DAYS, required = false }) {
   const s = file ? load(file, required) : null;
   if (!s) return [];
-  must(s.version === 1 && Array.isArray(s.entries), file, 'is not a version 1 suppression file');
-  const limit = new Date(Date.parse(today) + maxDays * DAY).toISOString().slice(0, 10);
+  version(s, file);
+  const limit = after(today, maxDays);
   for (const e of s.entries) {
     must(text(e?.ruleId) && text(e.reason) && text(e.owner) && isDate(e.expires), file, 'each entry needs ruleId, reason, owner and expires');
-    must(text(e.fingerprint) || text(e.path), file, `the entry for ${e.ruleId} names neither a fingerprint nor a path`);
+    must(e.ruleId !== 'secret-literal', file, 'a credential finding is never accepted: remove the value');
+    must(text(e.fingerprint), file, `the entry for ${e.ruleId} has no fingerprint; a path alone would accept any later content`);
     must(e.expires <= limit, file, `the entry for ${e.ruleId} expires more than ${maxDays} days ahead`);
-    must(e.ruleId !== 'secret-literal' || (text(e.fingerprint) && !e.path), file, 'a secret is suppressed by fingerprint only');
   }
   return s.entries;
 }
 
-const glob = (pattern) => new RegExp(`^${pattern.split(/(\*\*|\*)/).map((p) => (p === '**' ? '.*' : p === '*' ? '[^/]*' : p.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('')}$`);
-
-const covers = (e, f) => e.ruleId === f.ruleId && (e.fingerprint ? e.fingerprint === f.fingerprint : e.path.length <= 200 && glob(e.path).test(f.path));
-
-const RUNNING_LAYERS = new Set(['active', 'project-local', 'plugin-installed']);
+const covers = (e, f) => e.ruleId === f.ruleId && e.fingerprint === f.fingerprint && (e.path === undefined || e.path === f.path);
 
 /** The suppression or baseline entry that accepts a finding, if any. */
 export function accepted(finding, { suppressions, baseline, today }) {
-  if (finding.ruleId === 'secret-literal' && RUNNING_LAYERS.has(finding.sourceKind)) return null;
+  if (finding.ruleId === 'secret-literal') return null;
   const entry = suppressions.find((e) => covers(e, finding) && e.expires >= today);
   if (entry) return { status: 'suppressed', suppression: { reason: safe(entry.reason), owner: safe(entry.owner), expires: entry.expires } };
   const known = baseline?.entries.find((e) => e.fingerprint === finding.fingerprint);
@@ -93,6 +106,6 @@ export function writeBaseline(file, findings, today) {
   const entries = findings.map((f) => ({ fingerprint: f.fingerprint, ruleId: f.ruleId, firstSeen: f.firstSeen ?? today }))
     .sort((a, b) => (a.fingerprint < b.fingerprint ? -1 : 1));
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify({ version: 1, created: today, entries }, null, 2)}\n`);
+  fs.writeFileSync(file, `${JSON.stringify({ version: FORMAT, created: today, entries }, null, 2)}\n`);
   return entries.length;
 }

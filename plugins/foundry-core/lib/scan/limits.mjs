@@ -6,6 +6,7 @@ export const LIMITS = Object.freeze({
   files: 5_000,
   depth: 20,
   matchesPerRule: 20,
+  totalBytes: 60_000_000,
 });
 
 export const SEVERITIES = Object.freeze(['critical', 'high', 'medium', 'low', 'info']);

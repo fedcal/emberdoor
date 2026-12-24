@@ -8,6 +8,20 @@ const SECTIONS = [
   ['baselined', 'Baselined'], ['suppressed', 'Suppressed'],
 ];
 
+/** What narrows the scan, said beside the verdict and not only above it. */
+function weakened(report) {
+  const rules = report.rules;
+  if (!rules) return '';
+  const parts = [
+    rules.preset !== 'baseline' && rules.preset !== 'strict' ? `preset ${rules.preset}` : null,
+    report.failOn !== 'high' ? `fail on ${report.failOn}` : null,
+    rules.disabled.length ? `${rules.disabled.length} rule(s) disabled` : null,
+    rules.regraded.length ? `${rules.regraded.length} rule(s) regraded` : null,
+  ].filter(Boolean);
+  if (!parts.length) return '';
+  return ` [${parts.join('; ')}${report.decidedBy ? `; from ${report.decidedBy}` : ''}]`;
+}
+
 export function toText(report) {
   const out = [`foundry scan ${report.tool.version}: ${report.mode === 'path' ? 'a directory' : `scope ${report.scope}`}, fail on ${report.failOn}`];
   if (report.rules) {
@@ -32,6 +46,6 @@ export function toText(report) {
   if (absent.length) out.push('', `Layers not present: ${absent.map((l) => l.layer).join(', ')}`);
   if (report.defences.length) out.push('', 'Defences seen (they change no severity)', ...report.defences.map((d) => `  ${d}`));
   if (report.notes.length) out.push('', 'Notes', ...report.notes.map((n) => `  ${n}`));
-  out.push('', `verdict: ${report.verdict} (exit ${report.exitCode})`);
+  out.push('', `verdict: ${report.verdict} (exit ${report.exitCode})${weakened(report)}`);
   return `${out.join('\n')}\n`;
 }

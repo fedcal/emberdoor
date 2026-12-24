@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { walk, toPosix, inside } from './safe-fs.mjs';
 import { settingsFile, mcpFile, instructionFile, foundryConfig, readJson, guarded } from './sources.mjs';
+import { judgeOtherFile } from './scripts.mjs';
+import { declared, serversAndHooks } from './components.mjs';
 import { judgeHooks } from './commands.mjs';
 import { judgeMcp } from './mcp.mjs';
 import { judgeMarketplaces } from './marketplaces.mjs';
@@ -11,8 +13,11 @@ import { LIMITS } from './limits.mjs';
 
 const ASSET_DIRS = ['rules', 'agents', 'skills', 'commands', 'output-styles'];
 
-/** Markdown under a configuration directory; links that leave `base` are reported, not followed. */
-function markdownUnder(ctx, dir, base, layer, sourceKind, prefix) {
+/**
+ * Everything under a configuration directory: Markdown as instructions, the rest as files a
+ * configuration can run. Links that leave `base` are reported, not followed.
+ */
+function assetsUnder(ctx, dir, base, layer, sourceKind, prefix) {
   if (!fs.existsSync(dir)) return;
   const at = (rel) => ({ layer, sourceKind, path: `${prefix}${rel}` });
   if (!inside(fs.realpathSync(base), fs.realpathSync(dir))) {
@@ -20,13 +25,14 @@ function markdownUnder(ctx, dir, base, layer, sourceKind, prefix) {
     ctx.cnm(at(''), 'a link leads out of the tree; not followed');
     return;
   }
-  const { files, links, gaps } = walk(dir);
+  if (fs.statSync(dir).isFile()) { instructionFile(ctx, dir, base, at('')); return; }
+  const { files, links, gaps } = walk(dir, base);
   for (const gap of gaps) ctx.cnm(at(gap.path), gap.reason);
-  for (const link of links) {
-    if (link.escapes) { ctx.add('link-escapes-tree', at(link.rel), { key: link.rel }); ctx.cnm(at(link.rel), 'a link leads out of the tree; not followed'); }
-    else instructionFile(ctx, path.join(dir, link.rel), base, at(link.rel));
+  for (const link of links) { ctx.add('link-escapes-tree', at(link.rel), { key: link.rel }); ctx.cnm(at(link.rel), 'a link leads out of the tree or nowhere; not followed'); }
+  for (const rel of files) {
+    const file = path.join(dir, rel);
+    guarded(ctx, at(rel), () => (/\.(md|markdown|mdc)$/i.test(rel) ? instructionFile(ctx, file, base, at(rel)) : judgeOtherFile(ctx, file, base, at(rel), rel)));
   }
-  for (const rel of files.filter((f) => f.endsWith('.md'))) instructionFile(ctx, path.join(dir, rel), base, at(rel));
 }
 
 function projectLayers(ctx) {
@@ -42,8 +48,9 @@ function projectLayers(ctx) {
   mcpFile(ctx, path.join(root, '.mcp.json'), root, { ...project, path: '.mcp.json' });
   instructionFile(ctx, path.join(root, 'CLAUDE.md'), root, { ...project, path: 'CLAUDE.md' });
   instructionFile(ctx, path.join(root, 'CLAUDE.local.md'), root, { ...local, path: 'CLAUDE.local.md' });
-  for (const name of ASSET_DIRS) markdownUnder(ctx, path.join(root, '.claude', name), root, 'project', 'active', `.claude/${name}/`);
-  markdownUnder(ctx, path.join(root, '.foundry', 'memory'), root, 'project', 'active', '.foundry/memory/');
+  for (const name of ASSET_DIRS) assetsUnder(ctx, path.join(root, '.claude', name), root, 'project', 'active', `.claude/${name}/`);
+  assetsUnder(ctx, path.join(root, '.foundry', 'memory'), root, 'project', 'active', '.foundry/memory/');
+  if (fs.existsSync(path.join(root, '.claude-plugin', 'marketplace.json'))) ctx.note('.claude-plugin/marketplace.json: scan the plugins it lists with --path');
   foundryConfig(ctx, path.join(root, '.foundry', 'config.json'), root, { ...project, path: '.foundry/config.json' });
   return [shared, mine];
 }
@@ -56,8 +63,9 @@ function userLayer(ctx) {
   if (!fs.existsSync(path.join(claude, 'settings.json'))) ctx.layer('user', '~/.claude/settings.json', 'absent');
   const settings = settingsFile(ctx, path.join(claude, 'settings.json'), home, { ...at, path: '~/.claude/settings.json' }, dirs);
   instructionFile(ctx, path.join(claude, 'CLAUDE.md'), home, { ...at, path: '~/.claude/CLAUDE.md' });
-  for (const name of ASSET_DIRS) markdownUnder(ctx, path.join(claude, name), home, 'user', 'active', `~/.claude/${name}/`);
+  for (const name of ASSET_DIRS) assetsUnder(ctx, path.join(claude, name), home, 'user', 'active', `~/.claude/${name}/`);
   const state = readJson(ctx, path.join(home, '.claude.json'), home, { ...at, path: '~/.claude.json' }, { max: LIMITS.stateBytes, secrets: false });
+  if (state) ctx.judged += state.mcpServers || state.projects?.[ctx.root]?.mcpServers ? 1 : 0;
   judgeMcp(ctx, state?.mcpServers, { ...at, path: '~/.claude.json' }, { search: true });
   judgeMcp(ctx, state?.projects?.[ctx.root]?.mcpServers, { layer: 'local', sourceKind: 'project-local', path: '~/.claude.json' }, { search: true });
   return settings;
@@ -67,18 +75,18 @@ function pluginLayer(ctx, name, install) {
   const layer = `plugin:${name}`;
   const at = (p) => ({ layer, sourceKind: 'plugin-installed', path: `${layer}/${p}` });
   if (!fs.existsSync(install)) { ctx.cnm(at(''), 'the installed plugin directory does not exist'); return; }
-  const dirs = { base: install, pluginRoot: install, projectDir: ctx.root, home: ctx.home, prefix: `${layer}/` };
-  const hooks = readJson(ctx, path.join(install, 'hooks', 'hooks.json'), install, at('hooks/hooks.json'));
+  const base = fs.realpathSync(install);
+  const dirs = { base, pluginRoot: base, projectDir: ctx.root, home: ctx.home, prefix: `${layer}/` };
+  const hooks = readJson(ctx, path.join(base, 'hooks', 'hooks.json'), base, at('hooks/hooks.json'));
   judgeHooks(ctx, hooks?.hooks, at('hooks/hooks.json'), dirs);
-  mcpFile(ctx, path.join(install, '.mcp.json'), install, at('.mcp.json'));
-  const manifest = readJson(ctx, path.join(install, '.claude-plugin', 'plugin.json'), install, at('.claude-plugin/plugin.json'));
-  for (const [key, judge] of [['hooks', (v) => judgeHooks(ctx, v.hooks ?? v, at('.claude-plugin/plugin.json'), dirs)], ['mcpServers', (v) => judgeMcp(ctx, v.mcpServers ?? v, at('.claude-plugin/plugin.json'))]]) {
-    for (const value of [manifest?.[key]].flat().filter(Boolean)) {
-      const json = typeof value === 'string' ? readJson(ctx, path.resolve(install, value), install, at(toPosix(value))) : value;
-      if (json) judge(json); else ctx.cnm(at('.claude-plugin/plugin.json'), `the ${key} file named by the manifest was not read`);
-    }
+  mcpFile(ctx, path.join(base, '.mcp.json'), base, at('.mcp.json'), dirs);
+  const manifestAt = at('.claude-plugin/plugin.json');
+  const manifest = readJson(ctx, path.join(base, '.claude-plugin', 'plugin.json'), base, manifestAt);
+  if (manifest) serversAndHooks(ctx, manifest, base, manifestAt, base, ctx.root);
+  const { components } = declared(ctx, base, fs.existsSync(path.join(base, '.claude-plugin', 'plugin.json')) ? ['.claude-plugin/plugin.json'] : [], (rel) => at(rel));
+  for (const dir of new Set([...ASSET_DIRS, 'workflows', 'hooks', ...components])) {
+    assetsUnder(ctx, path.join(base, dir), base, layer, 'plugin-installed', `${layer}/${dir}${/\.\w+$/.test(dir) ? '' : '/'}`);
   }
-  for (const dir of ASSET_DIRS) markdownUnder(ctx, path.join(install, dir), install, layer, 'plugin-installed', `${layer}/${dir}/`);
 }
 
 /** Installed plugins that are enabled by the merged `enabledPlugins`, later layers winning. */
@@ -100,6 +108,7 @@ function plugins(ctx, settingsLayers) {
 }
 
 export function scanMachine(ctx, scope) {
+  ctx.machine = true;
   const layers = [];
   const machine = { layer: 'user', path: '~/.claude' };
   if (scope !== 'project') layers.push(guarded(ctx, machine, () => userLayer(ctx)));

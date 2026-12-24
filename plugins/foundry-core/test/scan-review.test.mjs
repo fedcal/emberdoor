@@ -230,7 +230,7 @@ describe('false positives, each beside the thing that must still fire', () => {
     for (const [u, p, h] of [['<DB-USER>', '<DB-PASSWORD>', 'db'], ['app', '${PGPASSWORD}', 'db.internal'], ['app', '{{password}}', 'db'], ['user', 'password', 'localhost'], ['app', 'x', '127.0.0.1']]) {
       assert.ok(!fires(db(u, p, h), 'secret-literal'), `${p}@${h}`);
     }
-    for (const [u, p, h] of [['user', 'password', 'db.prod.example.net'], ['app', 'S3cr3t-Kq81', 'localhost'], ['app', '${P:-S3cr3t}', 'db'], ['user', 'password', 'localhost.evil.net'], ['user', 'password', 'localhost:1,evil.net']]) {
+    for (const [u, p, h] of [['user', 'password', 'db.prod.example.net'], ['app', 'S3cr3t-Kq81', 'localhost'], ['app', '${P}S3cr3t', 'db'], ['user', 'password', 'localhost.evil.net'], ['user', 'password', 'localhost:1,evil.net']]) {
       assert.ok(fires(db(u, p, h), 'secret-literal'), `${p}@${h}`);
     }
   });

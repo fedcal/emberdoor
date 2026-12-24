@@ -28,6 +28,7 @@ const asFinding = (f, rule) => ({
 function statusOf(f, rule, { failOn, failOnTemplates, triage }) {
   const decided = triage(f);
   if (decided) return decided;
+  if (f.review) return { status: 'review' };
   if (!RUNNING.has(f.sourceKind) && !rule.anyKind && !failOnTemplates) return { status: 'not-running' };
   if (rule.heuristic) return { status: 'review' };
   return { status: rank(rule.severity) <= rank(failOn) ? 'violation' : 'advisory' };

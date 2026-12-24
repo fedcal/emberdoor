@@ -16,7 +16,7 @@ const descriptor = (rule) => ({
   properties: { ...(SECURITY_SEVERITY[rule.severity] ? { 'security-severity': SECURITY_SEVERITY[rule.severity] } : {}) },
 });
 
-const uri = (path) => path.split('/').map(encodeURIComponent).join('/');
+const uri = (path) => path.replace(/\p{Surrogate}/gu, '\uFFFD').split('/').map(encodeURIComponent).join('/');
 
 export function toSarif(report) {
   const kept = report.findings.slice(0, SARIF_LIMIT);
@@ -39,7 +39,7 @@ export function toSarif(report) {
     runs: [{
       tool: { driver: { name: report.tool.name, version: report.tool.version, informationUri: 'https://fedcal.github.io/foundry', rules } },
       automationDetails: { id: 'foundry/agent-surface/' },
-      invocations: [{ executionSuccessful: true, toolExecutionNotifications: report.couldNotMeasure.map((c) => ({ level: 'warning', message: { text: `could not measure ${c.path}: ${c.reason}` } })) }],
+      invocations: [{ executionSuccessful: report.verdict !== 'could-not-measure', toolExecutionNotifications: report.couldNotMeasure.map((c) => ({ level: 'warning', message: { text: `could not measure ${c.path}: ${c.reason}` } })) }],
       results,
       ...(report.findings.length > kept.length ? { properties: { truncated: report.findings.length - kept.length } } : {}),
     }],

@@ -1,11 +1,13 @@
 /** Reading one configuration or instruction file into the collectors, with its failures. */
-import { readBounded } from './safe-fs.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { readBounded, inside, decode, toPosix } from './safe-fs.mjs';
 import { judgeSettings } from './permissions.mjs';
-import { judgeHooks, judgeHelpers } from './commands.mjs';
+import { judgeHooks, judgeHelpers, judgeCommand } from './commands.mjs';
 import { judgeMcp } from './mcp.mjs';
 import { judgeMarketplaces } from './marketplaces.mjs';
 import { judgeInstruction } from './instructions.mjs';
-import { scanSecrets } from './secrets-scan.mjs';
+import { scanSecrets, scanParsed } from './secrets-scan.mjs';
 import { LIMITS } from './limits.mjs';
 
 /** A file whose shape breaks a rule is could-not-measure, never a crash or a pass. */
@@ -16,7 +18,12 @@ export function guarded(ctx, at, judge) {
 /** Text of a file, or null after recording why it is not there. */
 export function readText(ctx, file, base, at, max = LIMITS.fileBytes) {
   const r = readBounded(file, base, max);
-  if (r.status === 'ok') { ctx.layer(at.layer, at.path, 'read'); return r.buffer.toString('utf8').replace(/^\uFEFF/, ''); }
+  if (r.status === 'ok') {
+    const text = decode(r.buffer);
+    if (!text.includes('\0')) { ctx.layer(at.layer, at.path, 'read'); return text; }
+    ctx.cnm(at, 'holds NUL bytes; it was read without them');
+    return text.replaceAll('\0', '');
+  }
   if (r.status === 'absent') return null;
   if (r.status === 'escapes') ctx.add('link-escapes-tree', at, { key: at.path });
   ctx.layer(at.layer, at.path, 'could-not-measure');
@@ -32,7 +39,10 @@ export function readJson(ctx, file, base, at, { max, secrets = true } = {}) {
   if (secrets) scanSecrets(ctx, text, at);
   try {
     const value = JSON.parse(text);
-    if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      if (secrets) scanParsed(ctx, value, text, at);
+      return value;
+    }
     ctx.cnm(at, 'is not a JSON object');
   } catch {
     ctx.cnm(at, 'is not valid JSON');
@@ -43,26 +53,61 @@ export function readJson(ctx, file, base, at, { max, secrets = true } = {}) {
 export function settingsFile(ctx, file, base, at, dirs) {
   const settings = readJson(ctx, file, base, at);
   if (!settings) return null;
+  ctx.judged += 1;
   const seen = judgeSettings(ctx, settings, at);
   judgeHooks(ctx, settings.hooks, at, dirs);
   judgeHelpers(ctx, settings, at, dirs);
-  judgeMcp(ctx, settings.mcpServers, at);
+  judgeMcp(ctx, settings.mcpServers, at, { dirs });
   judgeMarketplaces(ctx, settings.extraKnownMarketplaces, at);
   ctx.settingsSeen.push({ ...seen, at });
   return settings;
 }
 
-export function mcpFile(ctx, file, base, at) {
+export function mcpFile(ctx, file, base, at, dirs) {
   const json = readJson(ctx, file, base, at);
-  if (json) judgeMcp(ctx, json.mcpServers ?? json, at);
+  if (!json) return;
+  ctx.judged += 1;
+  judgeMcp(ctx, json.mcpServers ?? json, at, { dirs: dirs ?? { base, pluginRoot: path.dirname(file), projectDir: path.dirname(file), home: null } });
 }
 
-export function instructionFile(ctx, file, base, at) {
+/** Paths after `@` in a memory file: the harness loads them with it. */
+function importsOf(text) {
+  const outside = text.replace(/^\s{0,3}(```|~~~)[\s\S]*?^\s{0,3}\1/gm, '').replace(/`[^`\n]{0,500}`/g, '');
+  const found = [...outside.matchAll(/(?<![\w`@.-])@((?:~\/|\.{1,2}\/|\/)?[\w.-]+(?:\/[\w.-]+)*)/g)].map((m) => m[1].replace(/\.$/, ''));
+  return [...new Set(found)].filter((p) => p.includes('/') || /\.(md|txt|json|ya?ml)$/i.test(p)).slice(0, 50);
+}
+
+function followImports(ctx, text, file, base, at, depth) {
+  for (const spec of importsOf(text)) {
+    const fromHome = spec.startsWith('~/');
+    const target = fromHome ? (ctx.home && path.join(ctx.home, spec.slice(2))) : path.resolve(path.dirname(file), spec);
+    const within = target && [base, ctx.machine ? ctx.home : null].find((b) => b && inside(b, target));
+    if (!within) { ctx.cnm(at, 'an @ import leads outside what is scanned; not read'); continue; }
+    // A name after `@` that is no file is a mention, not an import.
+    let st;
+    try { st = fs.statSync(target); } catch { continue; }
+    if (!st.isFile()) continue;
+    if (depth >= 5) { ctx.cnm(at, '@ imports nest too deeply to follow'); return; }
+    const prefix = at.path.slice(0, at.path.length - toPosix(path.relative(base, file)).length);
+    instructionFile(ctx, target, within, { ...at, path: `${prefix}${toPosix(path.relative(within, target))}` }, { depth: depth + 1, imports: true });
+  }
+}
+
+export function instructionFile(ctx, file, base, at, { depth = 0, imports = /(^|[\\/])(CLAUDE(\.local)?|AGENTS)\.md$/i.test(file) } = {}) {
+  const once = `read\0${file}\0${at.layer}\0${at.path}`;
+  if (ctx.seen.has(once)) return;
+  ctx.seen.add(once);
   const text = readText(ctx, file, base, at);
-  if (text !== null) judgeInstruction(ctx, text, at);
+  if (text === null) return;
+  ctx.judged += 1;
+  const dirs = { base, pluginRoot: path.dirname(file), projectDir: ctx.machine ? ctx.root : base, home: ctx.machine ? ctx.home : null };
+  judgeInstruction(ctx, text, at, { onHooks: (command) => judgeCommand(ctx, { command }, at, dirs, 'frontmatter hook') });
+  if (imports) followImports(ctx, text, file, base, at, depth);
 }
 
 export function foundryConfig(ctx, file, base, at) {
   const json = readJson(ctx, file, base, at);
-  if (json?.enforcement === 'off') ctx.add('foundry-gates-off', at, { key: 'enforcement', detail: 'enforcement is off' });
+  if (!json) return;
+  ctx.judged += 1;
+  if (json.enforcement === 'off') ctx.add('foundry-gates-off', at, { key: 'enforcement', content: 'off', detail: 'enforcement is off' });
 }

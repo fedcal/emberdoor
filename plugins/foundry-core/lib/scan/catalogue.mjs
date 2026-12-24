@@ -34,7 +34,9 @@ export function effectiveRules(preset, config, today) {
       disabled.push({ rule: rule.id, reason: safe(reason), expires });
       continue;
     }
-    const change = config.severity?.[rule.id];
+    const wanted = config.severity?.[rule.id];
+    const change = wanted?.expires < today ? undefined : wanted;
+    if (wanted && !change) notes.push(`scan.json: the severity of ${rule.id} expired on ${wanted.expires}; the rule keeps its own`);
     const severity = typeof change === 'string' ? change : change?.level;
     if (severity && severity !== rule.severity) regraded.push({ rule: rule.id, from: rule.severity, to: severity, reason: change?.reason ? safe(change.reason) : null });
     rules.set(rule.id, severity ? { ...rule, severity } : rule);

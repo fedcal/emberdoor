@@ -15,8 +15,28 @@ export function inside(base, file) {
 
 const realOr = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
 
+/** A UNC or protocol-relative path: merely inspecting one can contact its host on Windows. */
+export const isNetworkPath = (p) => /^(\\\\|\/\/)/.test(String(p));
+
+/** Where a link points, read without following it. */
+const linkTarget = (p) => { try { return fs.readlinkSync(p); } catch { return ''; } };
+
+/** UTF-8, or UTF-16 by its byte-order mark or the pattern of its zero bytes. */
+export function decode(buffer) {
+  if (buffer[0] === 0xff && buffer[1] === 0xfe) return buffer.subarray(2).toString('utf16le');
+  if (buffer[0] === 0xfe && buffer[1] === 0xff) return Buffer.from(buffer.subarray(2, buffer.length - (buffer.length % 2))).swap16().toString('utf16le');
+  const sample = buffer.subarray(0, 4_000);
+  let even = 0;
+  let odd = 0;
+  for (let i = 0; i < sample.length; i += 1) if (sample[i] === 0) { if (i % 2) odd += 1; else even += 1; }
+  if (odd > sample.length * 0.3 && even < sample.length * 0.02) return buffer.toString('utf16le');
+  return buffer.toString('utf8').replace(/^\uFEFF/, '');
+}
+
 /** { status: 'ok' | 'absent' | 'cnm' | 'escapes', buffer?, reason? } */
 export function readBounded(file, base, max = LIMITS.fileBytes) {
+  if (!inside(base, file) && !inside(realOr(base), file)) return { status: 'escapes', reason: 'is outside the tree; not read' };
+  if (isNetworkPath(linkTarget(file))) return { status: 'escapes', reason: 'a link leads to a network path; not followed' };
   try {
     fs.lstatSync(file);
   } catch (e) {
@@ -40,37 +60,55 @@ export function readBounded(file, base, max = LIMITS.fileBytes) {
   }
 }
 
-/** Every file and link under `base`, sorted. `.git` is not content; `node_modules` is reported. */
-export function walk(base) {
+/**
+ * Every file under `root`, sorted, reading links that stay inside `within` under the link's own
+ * name. `.git` is not content; `node_modules` is reported. `links` are those not followed.
+ */
+export function walk(root, within = root) {
   const files = [];
   const links = [];
   const gaps = [];
-  const visit = (dir, depth) => {
+  const limit = realOr(within);
+  const full_ = () => {
+    if (files.length + links.length < LIMITS.files) return false;
+    if (!gaps.some((g) => g.cap)) gaps.push({ path: '.', reason: `more than ${LIMITS.files} files; the rest was not read`, cap: true });
+    return true;
+  };
+  const visit = (dir, depth, stack) => {
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
     } catch (e) {
-      gaps.push({ path: toPosix(path.relative(base, dir)) || '.', reason: `directory cannot be listed (${e.code})` });
+      gaps.push({ path: toPosix(path.relative(root, dir)) || '.', reason: `directory cannot be listed (${e.code})` });
       return;
     }
+    const here = [...stack, realOr(dir)];
     for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
       const full = path.join(dir, e.name);
-      const rel = toPosix(path.relative(base, full));
-      if (files.length + links.length >= LIMITS.files) {
-        if (!gaps.some((g) => g.cap)) gaps.push({ path: rel, reason: `more than ${LIMITS.files} files; the rest was not read`, cap: true });
-        return;
-      }
+      const rel = toPosix(path.relative(root, full));
+      if (full_()) return;
+      let isDir = e.isDirectory();
+      let isFile = e.isFile();
       if (e.isSymbolicLink()) {
-        links.push({ rel, escapes: !inside(realOr(base), realOr(full)) || !fs.existsSync(full) });
-      } else if (e.isDirectory()) {
-        if (e.name === '.git') continue;
-        if (e.name === 'node_modules') gaps.push({ path: rel, reason: 'vendored node_modules is not inspected', vendored: true });
-        else if (rel.endsWith('.claude/worktrees')) gaps.push({ path: rel, reason: 'agent worktrees are copies and are not inspected', vendored: true });
+        const real = isNetworkPath(linkTarget(full)) ? null : realOr(full);
+        let st = null;
+        try { if (real && inside(limit, real)) st = fs.statSync(real); } catch { /* broken */ }
+        if (!st) { links.push({ rel, escapes: true }); continue; }
+        isDir = st.isDirectory();
+        isFile = st.isFile();
+        if (isDir && here.some((s) => inside(real, s))) { gaps.push({ path: rel, reason: 'a link loops back into its own tree; not expanded' }); continue; }
+      }
+      const name = e.name.toLowerCase();
+      if (isDir) {
+        if (name === '.git') continue;
+        if (name === 'node_modules') gaps.push({ path: rel, reason: 'vendored node_modules is not inspected', vendored: true });
+        else if (/\.claude\/worktrees$/i.test(rel)) gaps.push({ path: rel, reason: 'agent worktrees are copies and are not inspected', vendored: true });
         else if (depth >= LIMITS.depth) gaps.push({ path: rel, reason: `deeper than ${LIMITS.depth} directories; not read` });
-        else visit(full, depth + 1);
-      } else if (e.isFile()) files.push(rel);
+        else visit(full, depth + 1, here);
+      } else if (isFile) files.push(rel);
+      else gaps.push({ path: rel, reason: 'is not a regular file; not read' });
     }
   };
-  visit(base, 0);
+  visit(root, 0, []);
   return { files, links, gaps };
 }

@@ -51,8 +51,17 @@ function listRules(json) {
 
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 
-/** Returns the exit code. */
-export function scanCommand(args, { root, home = os.homedir() }) {
+/** Returns the exit code. A failure of the scanner is "could not measure", never "findings". */
+export function scanCommand(args, options) {
+  try {
+    return command(args, options);
+  } catch (e) {
+    console.error(`foundry scan could not finish (${safe(e?.code ?? e?.name ?? 'error', 60)}); nothing was established`);
+    return 2;
+  }
+}
+
+function command(args, { root, home = os.homedir() }) {
   const startedAt = new Date();
   const { o, error } = parse(args);
   if (error) { console.error(`${error}\n${USAGE}`); return 2; }
@@ -68,6 +77,7 @@ export function scanCommand(args, { root, home = os.homedir() }) {
     const file = resolve(o.baselineFile) ?? path.join(root, '.foundry', 'scan-baseline.json');
     const n = writeBaseline(file, report.findings.filter((f) => f.ruleId !== 'secret-literal'), report.today);
     console.log(`baseline written: ${n} finding(s). Credential findings are never baselined.`);
+    console.log('It is applied only when named: pass --baseline <file> on later runs.');
     return report.couldNotMeasure.length ? 2 : 0;
   }
   const format = o.format ?? (o.json ? 'json' : 'text');

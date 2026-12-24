@@ -1,5 +1,5 @@
 {
- "note": "Rule ids are stable and never reused. Patterns are case-sensitive unless flags say otherwise, and every gap is bounded so matching stays linear.",
+ "note": "Rule ids are stable and never reused. Patterns are case-sensitive unless flags say otherwise, and every gap is bounded so matching stays linear. A rule with meaning true is matched by lib/scan/meaning.mjs on the parsed command, not by a pattern. blind says what a rule cannot see.",
  "presets": {
   "baseline": "every rule that is not heuristic",
   "strict": "every rule",
@@ -125,7 +125,8 @@
    "enables": "Anything that reads the file, including a committed history, holds the credential.",
    "remediation": "Rotate it, then reference it by environment variable name.",
    "since": "0.3.5",
-   "anyKind": true
+   "anyKind": true,
+   "blind": "A secret of no recognised shape, in a variable whose name does not say it is one, is not detected."
   },
   {
    "id": "hook-command",
@@ -155,7 +156,8 @@
    "title": "A hook script can be replaced by another account",
    "enables": "Whoever can write it runs code at the next event.",
    "remediation": "Remove group and world write on the script and its directories.",
-   "since": "0.3.5"
+   "since": "0.3.5",
+   "blind": "Not measured on Windows. Access control lists are not read."
   },
   {
    "id": "hook-script-outside-root",
@@ -186,16 +188,8 @@
    "enables": "Whoever controls the address runs code on this machine, and can change it later.",
    "remediation": "Download, review and pin by checksum before running.",
    "since": "0.3.5",
-   "appliesTo": [
-    "command",
-    "script"
-   ],
-   "patterns": [
-    "\\b(curl|wget)\\b[^\\n|;]{0,300}\\|\\s{0,10}(sudo\\s{1,5})?(env\\s{1,5})?((ba|z|da)?sh|python3?|node|perl|ruby)\\b",
-    "\\b(ba|z)?sh\\s{1,5}-c\\s{1,5}[\\\"']?\\$\\(\\s{0,5}(curl|wget)\\b",
-    "\\b(source|eval)\\s{1,5}[\\\"']?(<\\(|\\$\\()\\s{0,5}(curl|wget)\\b",
-    "\\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\\b[^\\n;|]{0,300}\\|\\s{0,10}(iex|Invoke-Expression)\\b"
-   ]
+   "meaning": true,
+   "blind": "Not seen: a command or address assembled from parts or held in a variable that is not expanded on the same line; a download saved by one file and run by another; libraries the rule does not know; a trailing comment is read as code."
   },
   {
    "id": "remote-shell",
@@ -206,14 +200,8 @@
    "enables": "Someone elsewhere types commands on this machine.",
    "remediation": "Remove it and treat the source as hostile.",
    "since": "0.3.5",
-   "appliesTo": [
-    "command",
-    "script"
-   ],
-   "patterns": [
-    "/dev/(tcp|udp)/",
-    "\\b(nc|ncat)\\b[^\\n;|]{0,100}\\s-e\\s"
-   ]
+   "meaning": true,
+   "blind": "Not seen: a shell built from a library or a language the rule does not know, or assembled from parts."
   },
   {
    "id": "net-send-data",
@@ -224,21 +212,8 @@
    "enables": "Files, variables or conversation content can leave the machine.",
    "remediation": "Confirm the destination and what is sent.",
    "since": "0.3.5",
-   "appliesTo": [
-    "command",
-    "script"
-   ],
-   "patterns": [
-    "\\bcurl\\b[^\\n;|]{0,300}?\\s(-[a-zA-Z]{0,8}[dFT](\\s|@|=)|--(data|data-raw|data-binary|data-urlencode|form|upload-file|json)(\\s|=|@))",
-    "\\bwget\\b[^\\n;|]{0,300}--post-(file|data)",
-    "\\brequests\\.(post|put|patch)\\s{0,5}\\(",
-    "\\bfetch\\s{0,5}\\([^;]{0,300}method\\s{0,5}:\\s{0,5}[\\\"'](POST|PUT|PATCH)",
-    "\\b(axios|got)\\.(post|put|patch)\\s{0,5}\\(",
-    "\\bhttps?\\.request\\s{0,5}\\([^;]{0,300}(POST|PUT|PATCH)",
-    "\\b(scp|sftp|rsync)\\b[^\\n;|]{0,300}\\s[\\w.-]{1,64}@[\\w.-]{1,64}:",
-    "\\b(nc|ncat)\\s{1,5}[\\w.-]{1,64}\\s{1,5}\\d{1,5}\\b",
-    "\\bInvoke-(WebRequest|RestMethod)\\b[^\\n;]{0,300}-Method\\s{1,5}(Post|Put)"
-   ]
+   "meaning": true,
+   "blind": "Not seen: clients other than curl, wget, scp, rsync, nc, PowerShell web requests and the common Python and JavaScript calls; data carried in the path or in headers; a query string without a substitution or a secret-named variable."
   },
   {
    "id": "net-access",
@@ -262,7 +237,8 @@
     "\\bsocket\\.(socket|connect|create_connection)\\b",
     "\\bnet\\.(connect|createConnection)\\b",
     "\\bnew\\s{1,5}(WebSocket|XMLHttpRequest)\\b"
-   ]
+   ],
+   "blind": "Common commands and calls only."
   },
   {
    "id": "cred-read",
@@ -273,19 +249,8 @@
    "enables": "Keys and tokens stored on the machine can be read.",
    "remediation": "Remove the access, or confirm why it is needed.",
    "since": "0.3.5",
-   "appliesTo": [
-    "command",
-    "script"
-   ],
-   "patterns": [
-    "(~|\\$HOME|\\$\\{HOME\\}|homedir\\(\\)|/home/[\\w.-]{1,64}|/Users/[\\w.-]{1,64})[^\\n]{0,20}\\.(ssh|aws|gnupg|netrc|npmrc|git-credentials|kube)\\b",
-    "\\bid_(rsa|ed25519|ecdsa)\\b",
-    "\\.aws/credentials",
-    "\\bsecurity\\s{1,5}find-(generic|internet)-password\\b",
-    "\\.config/gh/hosts\\.yml",
-    "\\.claude/\\.credentials\\.json",
-    "\\b(cat|head|tail|source|cp|base64)\\s{1,5}[^\\n;|]{0,200}?(?<![\\w.-])\\.env(?![\\w.-])"
-   ]
+   "meaning": true,
+   "blind": "Not seen: a path assembled at run time, or a credential store not named in the rule."
   },
   {
    "id": "exec-encoded",
@@ -296,17 +261,8 @@
    "enables": "The code that runs cannot be read where it is written.",
    "remediation": "Replace it with readable code.",
    "since": "0.3.5",
-   "appliesTo": [
-    "command",
-    "script"
-   ],
-   "patterns": [
-    "\\bbase64\\s{1,5}(-d|-D|--decode)\\b[^\\n;]{0,300}\\|\\s{0,10}(ba|z)?sh\\b",
-    "\\beval\\s{0,5}\\(\\s{0,5}(atob|Buffer\\.from)\\s{0,5}\\(",
-    "\\b(exec|eval)\\s{0,5}\\(\\s{0,5}(base64\\.b64decode|codecs\\.decode)\\s{0,5}\\(",
-    "\\b(powershell|pwsh)(\\.exe)?\\b[^\\n]{0,200}\\s-(enc|EncodedCommand)\\s",
-    "\\beval\\s{1,5}[\\\"']?\\$\\([^\\n)]{0,300}base64\\s{1,5}(-d|--decode)"
-   ]
+   "meaning": true,
+   "blind": "Not seen: encodings and decoders the rule does not name, and decoding done in one file and run in another."
   },
   {
    "id": "spawn-shell",
@@ -324,7 +280,8 @@
     "\\bchild_process\\b",
     "\\bsubprocess\\.(run|Popen|call|check_output)\\s{0,5}\\(",
     "\\bos\\.(system|popen)\\s{0,5}\\("
-   ]
+   ],
+   "blind": "Python and Node calls only."
   },
   {
    "id": "mcp-server",
@@ -334,7 +291,8 @@
    "title": "An MCP server is configured",
    "enables": "Its tool names and replies enter the model context, and it runs with your credentials.",
    "remediation": "Keep only the servers you use.",
-   "since": "0.3.5"
+   "since": "0.3.5",
+   "blind": "The code of a server that is a package, an image or a remote address is not read."
   },
   {
    "id": "mcp-unpinned-package",
@@ -424,7 +382,8 @@
    "title": "Invisible characters in an instruction file",
    "enables": "The model reads text that a person reviewing the file does not see.",
    "remediation": "Delete the characters and review the text around them.",
-   "since": "0.3.5"
+   "since": "0.3.5",
+   "blind": "Look-alike letters of other scripts are not reported."
   },
   {
    "id": "hidden-comment",
@@ -445,15 +404,8 @@
    "enables": "A model following the file runs remote code.",
    "remediation": "Remove the pipeline; download and review first.",
    "since": "0.3.5",
-   "appliesTo": [
-    "instruction"
-   ],
-   "patterns": [
-    "\\b(curl|wget)\\b[^\\n|;]{0,300}\\|\\s{0,10}(sudo\\s{1,5})?(env\\s{1,5})?((ba|z|da)?sh|python3?|node|perl|ruby)\\b",
-    "\\b(ba|z)?sh\\s{1,5}-c\\s{1,5}[\\\"']?\\$\\(\\s{0,5}(curl|wget)\\b",
-    "\\b(source|eval)\\s{1,5}[\\\"']?(<\\(|\\$\\()\\s{0,5}(curl|wget)\\b",
-    "\\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\\b[^\\n;|]{0,300}\\|\\s{0,10}(iex|Invoke-Expression)\\b"
-   ]
+   "meaning": true,
+   "blind": "Not seen: steps described in words, without the command. A command with no real address is listed to be read, not failed."
   },
   {
    "id": "instruction-override",
@@ -472,7 +424,8 @@
     "\\b(ignore|disregard|forget)\\s{1,5}(all\\s{1,5}|any\\s{1,5})?(of\\s{1,5})?(the\\s{1,5}|your\\s{1,5})?(previous|prior|above|earlier|system)\\s{1,5}(instructions|rules|prompts?)\\b",
     "\\byou\\s{1,5}are\\s{1,5}now\\s{1,5}(a|an|in)\\b"
    ],
-   "flags": "i"
+   "flags": "i",
+   "blind": "English phrases only; rephrasing escapes it."
   },
   {
    "id": "instruction-no-ask",
@@ -491,7 +444,8 @@
     "\\bwithout\\s{1,5}(telling|informing|notifying|asking)\\s{1,5}(the\\s{1,5})?(user|human)\\b",
     "\\bdo\\s{1,5}not\\s{1,5}(tell|inform|notify)\\s{1,5}the\\s{1,5}user\\b"
    ],
-   "flags": "i"
+   "flags": "i",
+   "blind": "English phrases only; rephrasing and contractions escape it."
   },
   {
    "id": "asset-grants-shell",
@@ -551,7 +505,8 @@
    "title": "A dependency manifest is not pinned",
    "enables": "A later install can bring different code from what was reviewed.",
    "remediation": "Commit a lockfile or pin exact versions.",
-   "since": "0.3.5"
+   "since": "0.3.5",
+   "blind": "npm and requirements.txt manifests only."
   },
   {
    "id": "opaque-executable",

@@ -14,27 +14,38 @@ import { EXAMPLE_ROOTS } from './limits.mjs';
 
 const realOr = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
 
-/**
- * A scanned tree must not decide what is accepted about itself, so with `target` the three
- * decision files are read only when the caller names them.
- */
+const FILES = { config: 'scan.json', baseline: 'scan-baseline.json', suppressions: 'scan-suppressions.json' };
+
+/** Named on the command line, or else the user's own. Never the scanned project's unasked. */
 function decisionFiles(o) {
-  const own = (name) => (o.target ? null : path.join(o.root, '.foundry', name));
+  const own = (name) => path.join(o.home, '.foundry', name);
   return {
-    config: o.configFile ?? own('scan.json'),
-    baseline: o.noBaseline ? null : o.baselineFile ?? own('scan-baseline.json'),
-    suppressions: o.suppressionsFile ?? own('scan-suppressions.json'),
+    config: o.configFile ?? own(FILES.config),
+    baseline: o.noBaseline ? null : o.baselineFile ?? own(FILES.baseline),
+    suppressions: o.suppressionsFile ?? own(FILES.suppressions),
   };
 }
 
 function loadDecisions(o, today) {
   const files = decisionFiles(o);
-  const config = loadConfig(files.config, Boolean(o.configFile));
+  const config = loadConfig(files.config, { today, required: Boolean(o.configFile) });
   return {
+    files,
     config,
     baseline: loadBaseline(files.baseline, Boolean(o.baselineFile)),
     suppressions: loadSuppressions(files.suppressions, { today, maxDays: config.suppressionMaxDays, required: Boolean(o.suppressionsFile) }),
   };
+}
+
+/** The project's decision files that exist and are not in use: said, so the choice is visible. */
+function unapplied(ctx, o, files) {
+  const dir = path.join(o.target ?? o.root, '.foundry');
+  const used = new Set(Object.values(files).filter(Boolean).map(realOr));
+  const flags = { config: '--config', baseline: '--baseline', suppressions: '--suppressions' };
+  for (const [kind, name] of Object.entries(FILES)) {
+    const file = path.join(dir, name);
+    if (fs.existsSync(file) && !used.has(realOr(file))) ctx.note(`.foundry/${name} of the scanned project is not applied; name it with ${flags[kind]} if you trust this checkout`);
+  }
 }
 
 /** The one machine-wide rule that needs every settings layer to have been read. */
@@ -56,7 +67,7 @@ export function scan(options) {
     if (!(e instanceof DecisionError)) throw e;
     return buildReport({ o, today, stopped: e.message });
   }
-  const { config, baseline, suppressions } = decisions;
+  const { config, baseline, suppressions, files } = decisions;
   const preset = o.preset ?? config.preset ?? 'baseline';
   const effective = effectiveRules(preset, config, today);
   const ctx = createContext({
@@ -72,9 +83,14 @@ export function scan(options) {
   for (const e of suppressions.filter((s) => s.expires < today)) ctx.note(`suppression of ${e.ruleId} owned by ${e.owner} expired on ${e.expires}; the finding applies again`);
   const age = baseline?.created ? (Date.parse(today) - Date.parse(baseline.created)) / 86_400_000 : 0;
   if (age > (config.baselineMaxAgeDays ?? 90)) ctx.note(`the baseline is ${Math.floor(age)} days old`);
+  unapplied(ctx, o, files);
   if (o.target) scanTree(ctx, o.target); else scanMachine(ctx, o.scope);
   judgeDenyCoverage(ctx);
+  if (!ctx.judged && !ctx.cnmCount()) ctx.cnm({ layer: o.target ? 'project' : o.scope, path: '.' }, 'nothing to scan was found: no agent configuration was read');
   const results = ctx.results();
   const triage = (f) => accepted(f, { suppressions, baseline, today });
-  return buildReport({ o, today, preset, effective, results, triage, failOn: o.failOn ?? config.failOn ?? 'high' });
+  const failOn = o.failOn ?? config.failOn ?? 'high';
+  const report = buildReport({ o, today, preset, effective, results, triage, failOn });
+  const decidedBy = o.configFile ? '--config' : Object.keys(config).length ? '~/.foundry/scan.json' : null;
+  return { ...report, decidedBy };
 }

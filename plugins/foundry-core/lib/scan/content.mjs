@@ -1,4 +1,10 @@
-/** Pattern rules over text: commands, scripts and instructions. Matched text is never shown. */
+/**
+ * Content rules over commands, scripts and instructions: patterns from the catalogue, matched on
+ * statements rather than raw lines, and the meaning rules of meaning.mjs. Matched text is never
+ * shown.
+ */
+import { analyseCode, analyseInstruction } from './meaning.mjs';
+import { statements, languageOf } from './read-shell.mjs';
 
 const compiled = new WeakMap();
 
@@ -13,18 +19,36 @@ export const lineAt = (text, index) => {
   return line;
 };
 
-/** `kind` is command, script or instruction. `offset` shifts line numbers for an excerpt. */
-export function matchContent(ctx, text, kind, at, { offset = 0, label = '', numbered = true } = {}) {
+/** Pattern matches as `{ id, line, key }`: on the whole text for prose, per statement for code. */
+function patternHits(ctx, units, kind) {
+  const hits = [];
   for (const rule of ctx.rules.values()) {
     if (!rule.patterns || !rule.appliesTo.includes(kind)) continue;
-    let hits = 0;
-    for (const re of patternsOf(rule)) {
-      re.lastIndex = 0;
-      for (let m = re.exec(text); m && hits < 20; m = re.exec(text)) {
-        hits += 1;
-        const line = numbered ? lineAt(text, m.index) + offset : null;
-        ctx.add(rule.id, at, { line, key: m[0], detail: label });
+    let n = 0;
+    for (const unit of units) {
+      for (const re of patternsOf(rule)) {
+        re.lastIndex = 0;
+        for (let m = re.exec(unit.text); m && n < 40; m = re.exec(unit.text)) {
+          n += 1;
+          hits.push({ id: rule.id, line: unit.line ?? lineAt(unit.text, m.index), key: m[0] });
+        }
       }
     }
+  }
+  return hits;
+}
+
+/**
+ * `kind` is command, script or instruction. `offset` shifts line numbers for an excerpt; `file`
+ * gives the language of a script; `content` is what an acceptance of a match accepts.
+ */
+export function matchContent(ctx, text, kind, at, { offset = 0, label = '', numbered = true, file = '', content = text } = {}) {
+  const lang = kind === 'command' ? 'sh' : languageOf(file, text);
+  const hits = kind === 'instruction'
+    ? [...analyseInstruction(text), ...patternHits(ctx, [{ text }], kind)]
+    : [...analyseCode(text, lang), ...patternHits(ctx, statements(text, lang), kind)];
+  for (const h of hits) {
+    const line = numbered ? h.line + offset : null;
+    ctx.add(h.id, at, { line, key: `${h.key} ${numbered ? '' : label}`.trim(), content, detail: label, review: h.review });
   }
 }
