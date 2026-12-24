@@ -15,7 +15,8 @@ authentication, money or secrets. Say which of these you checked.
 All of this is advice the skills give. None of these skills blocks a tool call.
 
 Artifacts go to `.foundry/blackboard/<wave>/<skill-or-agent>.json` through `blackboard_write`,
-which validates them. The wave is the branch name with `/` replaced by `-`. The blackboard is not
+which validates them. The wave is the branch name with `/` replaced by `-`. A review round uses
+`<branch>-<head, 7 characters>`, so that a re-review never overwrites the findings before it. The blackboard is not
 committed: if the project keeps design notes or plans in the repository, write them there too, in
 the format it already uses. With no `blackboard_write` tool, show the JSON in the reply and say it
 was not validated.

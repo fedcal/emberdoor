@@ -22,7 +22,7 @@ metadata: { foundry.vertical: workflow, foundry.io: "review.v2 -> dispositions" 
 
 4. **Fix one at a time**, highest severity first, using `foundry-workflow:test-first`.
 5. **Record**: copy the `review.v2`, add `dispositions`, and write it with `blackboard_write`,
-   agent `receive-review`. Keep every finding and its id. For a person's comments, turn each into
+   agent `receive-review`, in the same wave as that review. Keep every finding and its id. For a person's comments, turn each into
    a `finding.v1` first.
 6. **Ask for a re-review** of the new commits with `foundry-workflow:request-review`. After five
    rounds on one finding, stop: park it with your ruling and tell the human.

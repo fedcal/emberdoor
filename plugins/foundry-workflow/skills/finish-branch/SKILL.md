@@ -9,7 +9,8 @@ metadata: { foundry.vertical: workflow, foundry.io: "branch + reviews -> verdict
 
 1. **Verify now**: run the project's tests, build and lint on the committed tree. Earlier output
    does not count. List anything uncommitted.
-2. **Close the review**, passing every review file of this branch, oldest first:
+2. **Close the review**, passing every `review.v2` of this branch (`.foundry/blackboard/<branch>-*/`), each review
+   before the dispositions that answer it:
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/scripts/review-status.mjs" --head "$(git rev-parse HEAD)" <review.json>...

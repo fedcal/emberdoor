@@ -21,7 +21,7 @@ Not for a security audit or for code you have not committed.
    It prints the file it wrote. Exit 3 means `base` is not an ancestor or the range is empty: fix
    the range, do not review something else.
 4. **Dispatch `foundry-workflow:code-reviewer`** with: the package path; what was asked (design,
-   plan or the request itself); constraints and review focus points; the test output; the wave.
+   plan or the request itself); constraints and review focus points; the test output; and a wave of its own for this round, `<branch>-<head, 7 characters>`.
    Give it the material, not your opinion of the code.
 5. Hand its `review.v2` to `foundry-workflow:receive-review`.
 
