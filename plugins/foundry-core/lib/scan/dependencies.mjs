@@ -1,0 +1,27 @@
+/** Dependency manifests shipped inside a plugin or skill. */
+import path from 'node:path';
+import { readJson, readText } from './sources.mjs';
+
+const LOCKS = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'];
+export const isManifest = (rel) => /(^|\/)(package\.json|requirements[\w.-]*\.txt)$/.test(rel);
+
+export function dependencyFile(ctx, base, rel, at, files) {
+  const file = path.join(base, rel);
+  if (rel.endsWith('.txt')) {
+    const text = readText(ctx, file, base, at);
+    const loose = (text ?? '').split('\n').some((l) => l.trim() && !/^\s*(#|-)/.test(l) && !l.includes('=='));
+    if (loose) ctx.add('deps-unpinned', at, { key: rel, detail: 'a requirement has no exact version' });
+    return;
+  }
+  const json = readJson(ctx, file, base, at);
+  if (!json) return;
+  for (const name of ['preinstall', 'install', 'postinstall', 'prepare']) {
+    if (typeof json.scripts?.[name] === 'string') ctx.add('install-script', at, { key: `${name} ${json.scripts[name]}`, detail: `${name} script` });
+  }
+  const specs = Object.values({ ...json.dependencies, ...json.optionalDependencies });
+  const dir = rel.slice(0, -'package.json'.length);
+  const locked = LOCKS.some((l) => files.includes(`${dir}${l}`));
+  if (!locked && specs.some((v) => !/^\d+\.\d+\.\d+/.test(String(v)))) {
+    ctx.add('deps-unpinned', at, { key: rel, detail: 'version ranges and no lockfile' });
+  }
+}
