@@ -57,7 +57,7 @@
     {
       "id": "emberdoor-delivery",
       "slug": "delivery",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "status": "incubating",
       "defaultEnabled": false,
       "agents": 0,
