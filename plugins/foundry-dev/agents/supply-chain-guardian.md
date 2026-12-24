@@ -83,6 +83,9 @@ build, not from the manifest: manifests declare ranges, builds resolve versions.
 - Store SBOMs as release artifacts with the build they describe. An SBOM that is not
   attached to a specific immutable artifact digest cannot answer "are we affected?" during
   an incident, which is the only moment it matters.
+- A runtime past its end of support gets no fix for the next advisory. Run
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/eol-check.mjs" --root <project>`: exit 1 names each version out of
+  support with its date and source; exit 2 is "could not measure", never "supported".
 
 ### 2 — Vulnerability triage: reachable vs unreachable
 

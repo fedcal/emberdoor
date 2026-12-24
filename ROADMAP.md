@@ -4093,8 +4093,8 @@ from **9 to ≥ 20**, and `verifiedOn` moving from `null` to a CI-recorded date.
 
 - [ ] `node -p "require('./plugins/foundry-dev/references/stack-versions.json').verifiedOn"` is
       a date.
-- [ ] A `requires-python = ">=3.10"` fixture reports EOL.
-- [ ] A missing upstream snapshot exits 2.
+- [x] A `requires-python = ">=3.10"` fixture reports EOL.
+- [x] A missing upstream snapshot exits 2.
 
 **Agents:** `tech-scout`, `release-engineer`, `pipeline-engineer`.
 

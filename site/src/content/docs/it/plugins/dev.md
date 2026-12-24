@@ -224,13 +224,20 @@ Nessuna chiave è specifica di questo plugin. Il comportamento segue le chiavi d
 `references/stack-versions.json` è un **risolutore**, non un elenco di versioni. Non contiene
 deliberatamente alcun numero di versione: dice a un agente come leggere dai file su disco le
 versioni che il progetto usa davvero, e quale endpoint upstream interrogare per sapere "che cosa è
-attuale oggi". Il campo `verifiedOn` è `null` in questo repository, il che obbliga un agente a
-trattare ogni affermazione su una "release corrente" come ignota e a risolverla in diretta prima di
-asserirla.
+attuale oggi". Il campo `verifiedOn` è una data solo quando l'ha registrata un'esecuzione della CI, e
+accanto è salvato l'indirizzo di quell'esecuzione. Finché è `null`, un agente deve trattare ogni
+affermazione su una "release corrente" come ignota e verificarla in diretta.
 
 La ragione è scritta nel file: un asset di marketplace sopravvive alla release contro cui è stato
 scritto, e un numero di versione fissato e ormai vecchio è peggio di nessun numero perché è
 sbagliato con sicurezza.
+
+`references/stack-lifecycle.json` risponde a un'altra domanda: quali versioni sono ancora supportate, e fino
+a quando. Le sue 22 voci coprono runtime, framework, strumenti di build e minimi degli store. Ogni voce
+indica la pagina del produttore e il giorno in cui è stata letta, e scade dopo 90 giorni. Se un produttore
+non pubblica una data di fine, la voce lo dice. Un job mensile della CI rilegge le pagine e propone le
+modifiche per la revisione. `scripts/eol-check.mjs` confronta un progetto con la tabella
+([guida](/foundry/it/how-to/check-runtime-support/)).
 
 ## Limiti
 

@@ -223,12 +223,19 @@ No key is specific to this plugin. Behaviour follows the core keys `enforcement`
 
 `references/stack-versions.json` is a **resolver**, not a version list. It deliberately contains no
 version numbers: it tells an agent how to read the versions the project actually uses from files on
-disk, and which upstream endpoint to query for "what is current today". Its `verifiedOn` field is
-`null` in this repository, which obliges an agent to treat every "current release" claim as unknown
-and resolve it live before asserting it.
+disk, and which upstream endpoint to query for "what is current today". Its `verifiedOn` field is a
+date only when a CI run recorded it, and the address of that run is stored beside it. While it is
+`null`, an agent must treat every "current release" claim as unknown and resolve it live.
 
 The reason is stated in the file: a marketplace asset outlives the release it was written against,
 and a stale pinned version number is worse than no number because it is confidently wrong.
+
+`references/stack-lifecycle.json` answers a different question: which versions are still supported, and
+until when. Its 22 entries cover runtimes, frameworks, build tools and store minimums. Every entry names
+the vendor's own page and the day it was read, and expires after 90 days. A vendor that publishes no end
+date is recorded as such. A monthly CI job reads the pages again and proposes the changes for review.
+`scripts/eol-check.mjs` compares a project with the table
+([how-to](/foundry/en/how-to/check-runtime-support/)).
 
 ## Limits
 
