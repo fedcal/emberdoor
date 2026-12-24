@@ -139,6 +139,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   removes that one only. `emberdoor migrate` keeps the record in the same way.
 - In local mode the installer names each settings file that limits one of our skills under its former name,
   and the entry to add under the present one. It does not change that file for you.
+- `fanout --dry-run` prints each command quoted for sh, bash and zsh, so that a pasted line gives `claude`
+  the same arguments as a real run, and says that the quoting is not for PowerShell or cmd.exe.
+- On Windows the search for a program knows a project by its state folder under either name.
 
 ## [0.3.5] — 2026-12-24
 
