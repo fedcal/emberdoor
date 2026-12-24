@@ -51,6 +51,19 @@ absent value, items of a list are separated by `;`, and the parts of a source ar
 `source.url`. A sheet that separates cells with `;` and writes `3,5` is read as it is. Dates are always
 `2027-03-01`.
 
+### Files that name people
+
+Many registers name people: an owner, a reviewer, whoever decided. Keep those files, and the answers in
+`.foundry/decisions.jsonl`, out of git unless you decide otherwise. Foundry never edits your ignore file.
+Add the lines yourself:
+
+```text title=".gitignore"
+.foundry/registers/
+.foundry/decisions.jsonl
+```
+
+A file git already tracks stays tracked until you remove it from the index.
+
 ## The three results
 
 | Exit | Meaning | What to do |

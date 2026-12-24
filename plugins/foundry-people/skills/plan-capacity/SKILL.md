@@ -106,3 +106,8 @@ For each gap give the options and let the person choose: somebody learns it, som
 - [ ] Every need comes from a line of the plan, and no row of the example is left.
 - [ ] Each need with one holder is named in your reply.
 - [ ] No row about a person was written without that person's own statement.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/skill-needs.*` and `.foundry/registers/skill-holders.*` and `.foundry/registers/skills-held.*`. Never edit their ignore file unasked.

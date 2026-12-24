@@ -43,3 +43,8 @@ Then `foundry register check tech-debt`.
 | 2 | could not measure | say what is missing and ask. Never call it clean |
 
 A disposition is a recommendation with its evidence, never a guarantee that a migration is safe.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/landscape.*` and `.foundry/registers/tech-debt.*`. Never edit their ignore file unasked.

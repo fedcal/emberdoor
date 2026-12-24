@@ -125,3 +125,8 @@ A result nobody measured is written as "not measured", never as a success.
 - [ ] `decisionOwner` is a name the person gave you in this conversation or in a project file.
 - [ ] No row of the example is left, and no score lacks a `claim`.
 - [ ] `chosen` and `why` were written only after the person's own answer.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/strategy-cases.*`. Never edit their ignore file unasked.

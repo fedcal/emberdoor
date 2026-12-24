@@ -100,3 +100,8 @@ The person decides whether to change the process. Do not rewrite it, and do not 
 - [ ] Both checks answer 0, or each finding and each missing measure is named in your reply.
 - [ ] Every step has an output, or the finding was shown to the person.
 - [ ] No time is called measured without a record, and no row of the example is left.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/processes.*` and `.foundry/registers/process-steps.*`. Never edit their ignore file unasked.

@@ -76,3 +76,8 @@ Close with the boundary sentences and the notices the commands print.
 - It does not say that an obligation applies to you, that the list is complete, or that anything was filed.
 - It files, signs and sends nothing. That is the officer's act.
 - It drafts no minutes and no resolutions, and reviews no contract.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/legal-entities.*` and `.foundry/registers/obligations.*`. Never edit their ignore file unasked.

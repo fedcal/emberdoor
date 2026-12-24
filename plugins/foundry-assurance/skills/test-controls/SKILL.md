@@ -67,3 +67,8 @@ the control; whether it is serious is for them and the examiner to say.
 
 - It does not say that a control works, or that the business can rely on it.
 - It does not correct the exceptions it finds.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/control-tests.*`. Never edit their ignore file unasked.

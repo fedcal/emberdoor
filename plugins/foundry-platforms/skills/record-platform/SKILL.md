@@ -38,3 +38,8 @@ The check does not compare the register with the tenant or with the branch you c
 | 0 | the rows keep every rule | say so, with the number of rows and the boundary sentence |
 | 1 | findings, one per line | fix the row with the user, or report it. Never edit a row to silence a rule |
 | 2 | could not measure | say what is missing and ask. Never call it clean |
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/customisations.*`. Never edit their ignore file unasked.

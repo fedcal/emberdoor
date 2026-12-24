@@ -66,3 +66,8 @@ Close a risk only when the cause is gone, and write why.
   `risk-review` in foundry-pmo.
 - It does not say whether insurance is enough, or whether a rule applies to you.
 - The check cannot see a risk nobody wrote down.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/enterprise-risks.*`. Never edit their ignore file unasked.

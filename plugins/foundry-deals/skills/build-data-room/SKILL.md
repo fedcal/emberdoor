@@ -93,3 +93,8 @@ script with `--accept <row id>`.
 - [ ] Both commands exit 0, or every finding is listed with the person who will close it.
 - [ ] No `none-exists` without a person's name.
 - [ ] The owner knows that nothing was sent.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/data-room.*`. Never edit their ignore file unasked.

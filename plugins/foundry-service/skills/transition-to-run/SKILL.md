@@ -37,3 +37,8 @@ Needs the `landscape` register of `foundry-dev` (skill `keep-technology-register
 
 No availability figure is stated unless it was computed from the user's own records, and nothing is operated while
 the user is away.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/services.*` and `.foundry/registers/readiness.*`. Never edit their ignore file unasked.

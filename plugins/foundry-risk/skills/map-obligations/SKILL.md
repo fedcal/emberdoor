@@ -60,3 +60,8 @@ Close with the boundary sentence and the notice the command prints. Never sum th
 
 - It does not find the obligations nobody named. Say which areas were not looked at.
 - It does not judge whether a control is enough, and quotes no fine or penalty.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/obligation-controls.*` and `.foundry/registers/obligations.*`. Never edit their ignore file unasked.

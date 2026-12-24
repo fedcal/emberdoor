@@ -63,3 +63,8 @@ Close with the boundary sentence.
 
 - It does not examine anything, and does not say how often a rule requires an examination.
 - It keeps no second programme: if the project already has an audit programme, use its units and dates.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/audit-units.*`. Never edit their ignore file unasked.

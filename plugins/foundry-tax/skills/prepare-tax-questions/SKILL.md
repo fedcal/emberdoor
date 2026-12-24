@@ -100,3 +100,8 @@ into a rule for other cases: a new case is a new row.
 - [ ] Every date and every text has an official page read today.
 - [ ] Every country with no pack was named.
 - [ ] No sentence says that a tax is due, a cost is deductible or a position is right.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/tax-positions.*` and `.foundry/registers/obligations.*`. Never edit their ignore file unasked.

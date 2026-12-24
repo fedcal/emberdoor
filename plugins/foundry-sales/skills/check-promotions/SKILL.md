@@ -60,3 +60,8 @@ The 70 above only shows the shape.
 
 The floor is compared before rounding, taxes and shipping. An offer that only your shop knows about
 is not checked. A person publishes.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/price-book.*` and `.foundry/registers/promotions.*`. Never edit their ignore file unasked.

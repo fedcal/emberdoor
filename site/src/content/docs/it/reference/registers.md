@@ -52,6 +52,19 @@ valore assente, gli elementi di un elenco sono separati da `;` e le parti di una
 `source.url`. Un foglio che separa le celle con `;` e scrive `3,5` viene letto così com'è. Le date sono
 sempre nella forma `2027-03-01`.
 
+### File che nominano persone
+
+Molti registri nominano persone: un responsabile, un revisore, chi ha deciso. Tieni quei file, e le risposte in
+`.foundry/decisions.jsonl`, fuori da git, salvo tua decisione diversa. Foundry non modifica mai il tuo file di
+esclusione. Aggiungi tu le righe:
+
+```text title=".gitignore"
+.foundry/registers/
+.foundry/decisions.jsonl
+```
+
+Un file che git già traccia resta tracciato finché non lo togli dall'indice.
+
 ## I tre risultati
 
 | Codice | Significato | Che cosa fare |

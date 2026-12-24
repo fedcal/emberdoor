@@ -71,3 +71,8 @@ write it as a file and run `foundry notice stamp <file> --acts audit-opinion,ass
 - It does not judge whether a document is right or sufficient. The examiner does.
 - It sends nothing. The person delivers the file.
 - A plain path without a fingerprint also passes the check, so later changes to that file are not seen.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/audit-requests.*`. Never edit their ignore file unasked.

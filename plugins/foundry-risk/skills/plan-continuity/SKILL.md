@@ -62,3 +62,8 @@ Close with the boundary sentence.
 
 - It runs no exercise and touches no system.
 - It does not say that you would recover in time. Only an exercise shows that.
+
+## Names of people
+
+These rows name people, so the file stays out of git unless the user decides otherwise. Say so before writing
+it, and give them the line for their ignore file: `.foundry/registers/critical-activities.*`. Never edit their ignore file unasked.
