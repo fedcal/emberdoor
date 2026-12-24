@@ -40,6 +40,30 @@ test('an address that says more than where it goes gives only its site, and does
   assert.deepEqual(readDelivery(STRICT).environments.map(({ covered }) => covered), [false, false, false], 'an ordinary one is whole');
 });
 
+test('an address whose path is itself the credential, such as an invitation, gives only its site', () => {
+  for (const secret of ['a8F3k2L9s0Q1w2E3r4T5', '3f2504e0-4f89-41d3-9a0c-0305e82c3301']) {
+    const text = inFile((file) => { file.environments[0].url = `${LIVE}/invite/${secret}`; });
+    const facts = readDelivery(text);
+    assert.ok(facts.environments.some(({ url, covered, opens }) => url === LIVE && covered && !opens), secret);
+    assert.ok(!JSON.stringify([facts, openForm(text)]).includes(secret), secret);
+  }
+  const usual = `${LIVE}/teams/room-booking/2026/release-notes`;
+  assert.ok(readDelivery(inFile((file) => { file.environments[0].url = usual; })).environments.some(({ url, opens }) => url === usual && opens));
+});
+
+test('a label that says a password is shown nowhere, and none can be typed', () => {
+  for (const label of ['password: zebra-Zebra9', 'pwd=zebra-Zebra9', 'token : zebra-Zebra9']) {
+    const text = inFile((file) => { file.environments[0].label = label; file.environments[1].forgeEnvironment = label; });
+    const facts = readDelivery(text);
+    assert.doesNotMatch(JSON.stringify([facts, openForm(text)]), /zebra/i, label);
+    assert.equal(facts.environments.filter(({ remoteName }) => remoteName === null).length, 1, 'nor is the platform asked about it');
+    assert.ok(codes(reviewOf(STRICT, edit(openForm(STRICT).draft, { 'environments.0.label': label }))).includes('environments.0.label: secret'), label);
+  }
+  for (const label of ['Collaudo clienti', 'Live: Europe', 'Pre-production (EU)']) {
+    assert.ok(readDelivery(inFile((file) => { file.environments[0].label = label; })).environments.some(({ name }) => name === label), label);
+  }
+});
+
 test('no other text of the file brings a credential to the page of the project', () => {
   for (const field of ['label', 'role', 'approval']) assert.ok(!JSON.stringify(readDelivery(inFile((file) => { file.environments[0][field] = TOKEN; }))).includes(TOKEN), field);
   assert.ok(!JSON.stringify(readDelivery(inFile((file) => { file.tenant = TOKEN; }))).includes(TOKEN));

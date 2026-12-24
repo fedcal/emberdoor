@@ -91,7 +91,7 @@ describe('a project that has a delivery file', () => {
     await s.page.waitForFunction(() => innerWidth === 640, null, { timeout: 5000 });
     const lines = await s.page.locator('[id^=view-]').evaluateAll((all) => all.map((one) => { const words = [...one.querySelectorAll('*')].findLast((e) => e.children.length === 0 && e.textContent.trim() !== '' && !/^\d+$/.test(e.textContent)); return [words.textContent, Math.round(words.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(words).lineHeight))]; }));
     assert.deepEqual(lines.filter(([, count]) => count !== 1), []);
-    assert.equal(lines.length, 8);
+    assert.equal(lines.length, 9);
     await size(1280, 800, 1);
     await s.page.locator('#language-en').click();
   });

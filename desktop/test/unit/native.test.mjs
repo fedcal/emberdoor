@@ -40,7 +40,7 @@ const ANSWERS = {
  
   'project.inspect': { claude: found, foundry: { state: 'found', enabled: false }, node: { state: 'absent' } },
   'project.doctor': { verdict: 'failed', checks: [{ status: 'fail', label: 'one', detail: 'more' }], unparsed: ['odd'] },
-  'config.review': { outcome: 'wrong', errors: [{ field: 'environments.0.id', code: 'required' }, { field: 'components', code: 'at-least-one' }, { field: 'tenant', code: 'slug' }, { field: 'tracker.site', code: 'site' }, { field: '', code: 'hidden-secret', line: 7 }] },
+  'config.review': { outcome: 'wrong', errors: [{ field: 'environments.0.id', code: 'required' }, { field: 'components', code: 'at-least-one' }, { field: 'tenant', code: 'slug' }, { field: 'tracker.site', code: 'site' }, { field: '', code: 'hidden-secret', line: 7 }], errorsMore: 12 },
 };
 const ask = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : ANSWERS[command] });
 
@@ -84,7 +84,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   for (const page of ['approvals', 'cycle', 'project'].flatMap((view) => [full[view], italian[view]])) assert.doesNotMatch(page, /PAY-|1\.8\.0|Dario Conti/, 'nothing invented under a project');
   assert.match(full.cycle, /sviluppo[\s\S]*collaudo[\s\S]*produzione/i);
   assert.match(full.approvals, /I do not know whether a decision waits for you/);
-  assert.match(italian.config, /id="config-errors"/);
+  assert.match(italian.config, /id="config-errors"[\s\S]*Da correggere: 14[\s\S]*e altri 12/, 'the two that still stand, and those that the window was not given');
   assert.match(italian.approvals, /Approvazioni/);
 });
 
@@ -190,7 +190,7 @@ test('every item of a list has its own fields, and no id is there twice', async 
 });
 
 test('what the command line says of the file, and that it was not asked, has its words in both languages', async () => {
-  const reasons = ['no-check', 'no-file', 'could-not-measure', 'foundry', 'cannot-ask', 'disabled', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
+  const reasons = ['no-check', 'no-file', 'could-not-measure', 'foundry', 'cannot-ask', 'disabled', 'state-unknown', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
   const checks = [{ verdict: 'ready', reason: null, count: 0 }, { verdict: 'findings', reason: null, count: 3 }, ...reasons.map((reason) => ({ verdict: 'not-checked', reason, count: 0 }))];
   for (const language of ['en', 'it']) for (const check of checks) {
     const answers = { ...ANSWERS, 'config.check': check, 'app.state': { ...ANSWERS['app.state'], settings: defaultPreferences(language) } };
@@ -233,7 +233,7 @@ test('every state that a page can be in has its words, in both languages', async
     ...[{ comments: 2, strict: false }, { strict: false }, { kept: ['images', 'notes'] }].map((more) => ({ 'config.open': { ...opened, ...more } })),
     ...['passed', 'failed', 'not-measured', 'unreadable'].map((verdict) => ({ 'project.inspect': { claude: found, foundry: found, node: found }, 'project.doctor': { verdict, checks: ['ok', 'fail', 'cnm', 'note'].map((status) => ({ status, label: status, detail: '' })), unparsed: [], examined: { folder: '/work/above', here: false } } })),
     { 'project.doctor': { verdict: 'passed', checks: [], unparsed: [], examined: null, at: '2026-12-24T10:00:00.000Z' } },
-    ...['disabled', 'other-marketplace'].map((reason) => ({ 'project.doctor': { verdict: 'not-run', reason, checks: [], unparsed: [], examined: null } })),
+    ...['disabled', 'state-unknown', 'other-marketplace'].map((reason) => ({ 'project.doctor': { verdict: 'not-run', reason, checks: [], unparsed: [], examined: null } })),
     { 'project.doctor': { verdict: 'not-run', reason: 'too-old', checks: [], unparsed: [] }, 'project.inspect': { claude: { state: 'absent' }, foundry: { state: 'unknown' }, node: { state: 'old', version: '18.0.0' } } },
     { 'project.inspect': { claude: { state: 'unknown' }, foundry: { state: 'absent' }, node: { state: 'unknown' } } },
     { 'project.inspect': { claude: { state: 'found', version: '1.0' }, foundry: { state: 'unknown', reason: 'cannot-ask' }, node: found } },

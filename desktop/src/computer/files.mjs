@@ -26,10 +26,19 @@ export async function resolveInside(directory, file) {
   } catch { return null; }
 }
 
+/** Where a path leads, links followed; for what is not there, the path as it is written. */
+const placeOf = (file) => realpath(file).catch(() => path.resolve(file));
+
 /** Whether two paths are the same place, links followed. */
 export async function samePlace(one, other) {
-  const [a, b] = await Promise.all([one, other].map((file) => realpath(file).catch(() => path.resolve(file))));
+  const [a, b] = await Promise.all([one, other].map(placeOf));
   return a === b;
+}
+
+/** Whether `file` is `directory` itself or something in it, links followed. */
+export async function isWithin(directory, file) {
+  const relative = path.relative(...await Promise.all([directory, file].map(placeOf)));
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
 
 const DISK = Object.freeze({ copyFile, rename: createReplace() });

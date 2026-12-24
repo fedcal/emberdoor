@@ -46,6 +46,16 @@ test('failed or missing evidence blocks an approval, and does not block a reject
 test('what the dialog shows cannot pretend to be a line of the app', () => {
   assert.equal(plain('Dario\nNot a demo\u202Eabc\u200B'), 'Dario\uFFFDNot a demo\uFFFDabc\uFFFD');
   assert.equal(plain('v1.4.0\u3164\u2800\u034F\u115F\u1160\uFFA0'), `v1.4.0${'\uFFFD'.repeat(6)}`, 'a letter that looks like nothing');
+  // Every character that Unicode says a program may leave out when it draws: a text with one can look the same as another.
+  const seen = [];
+  for (let code = 0; code <= 0x10FFFF; code += 1) {
+    if (code >= 0xD800 && code <= 0xDFFF) continue;
+    const one = String.fromCodePoint(code);
+    if (/\p{Default_Ignorable_Code_Point}/u.test(one) && plain(`a${one}b`) !== 'a\uFFFDb') seen.push(code.toString(16));
+  }
+  assert.deepEqual(seen, []);
+  assert.equal(plain('v1.4.0\uFE0F'), 'v1.4.0\uFFFD', 'a number counts as an emoji in Unicode, and is none here');
+  assert.deepEqual([plain('\u2764\uFE0F ok'), plain('\u2764\uFE0F\uFE0F')], ['\u2764\uFE0F ok', '\u2764\uFE0F\uFFFD'], 'after an emoji it has its use, once');
   assert.equal([...plain('è'.repeat(500))].length, 201);
   assert.equal(plain('Bianca Neri'), 'Bianca Neri');
   assert.equal(plain('production.                    Enforced by GitHub'), 'production. Enforced by GitHub');

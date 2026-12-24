@@ -7,6 +7,7 @@
 import path from 'node:path';
 import { pathsOf, searchDirectories } from './environment.mjs';
 import { FORMER, MARKETPLACES, PRODUCT } from '../core/identity.mjs';
+import { chooseInstall, isOnHere } from '../core/plugin-state.mjs';
 
 const VERSION_BUDGET_MS = 10_000;
 const VERSION = /(\d{1,6}\.\d{1,6}\.\d{1,6})/;
@@ -31,8 +32,22 @@ export async function findProgram(names, { searchPath, platform, files }) {
   return null;
 }
 
+/**
+ * PATH without the folders of the opened project, which can come from anyone: a `gh`, a `node` or a `claude` in it is
+ * not the person's. When the project is the home folder, or above it, the person's own programs are in it: nothing is left out.
+ * A folder is looked at both as the system follows it and as `findProgram` joins it, because `..` after a link differs.
+ */
+export async function withoutProject(searchPath, { project, platform, home, files }) {
+  if (!project || await files.isWithin(project, home)) return searchPath;
+  const { delimiter, normalize } = pathsOf(platform);
+  const folders = searchDirectories(searchPath, platform);
+  const inside = await Promise.all(folders.map(async (folder) => await files.isWithin(project, folder) || files.isWithin(project, normalize(folder))));
+  return folders.filter((_, i) => !inside[i]).join(delimiter);
+}
+
+/** `machine.signal`, when there is one, stops it: nobody waits for the answer any more. */
 async function askVersion(program, machine) {
-  const result = await machine.run(program, ['--version'], { cwd: machine.home, env: machine.env, timeoutMs: VERSION_BUDGET_MS });
+  const result = await machine.run(program, ['--version'], { cwd: machine.home, env: machine.env, timeoutMs: VERSION_BUDGET_MS, signal: machine.signal });
   const version = result.code === 0 ? VERSION.exec(result.stdout)?.[1] : null;
   return version ? { state: 'found', version, program } : unknown(result.reason ?? 'no-version');
 }
@@ -74,36 +89,49 @@ const PLUGINS = Object.freeze([
   { plugin: PRODUCT.plugin, command: PRODUCT.command, former: false, marketplaces: MARKETPLACES },
   { plugin: FORMER.plugin, command: FORMER.command, former: true, marketplaces: [FORMER.marketplace] },
 ]);
-const isOn = (install) => install.enabled === true || install.projectEnabled === true;
 
 /** The installation of a plugin that counts in this project, or null. Claude Code writes its id as `<plugin>@<marketplace>`. */
-function installOf(list, project, { plugin, command, former, marketplaces }) {
+function installOf(list, isHere, { plugin, command, former, marketplaces }) {
   const start = `${plugin}@`;
   const mine = list.filter((p) => p && typeof p === 'object' && String(p.id ?? '').startsWith(start) && typeof p.installPath === 'string');
-  const install = mine.find((p) => p.projectPath === project) ?? mine.find((p) => p.enabled === true) ?? mine[0];
+  const install = chooseInstall(mine, isHere);
   if (!install) return null;
   const marketplace = install.id.slice(start.length);
-  return { install, plugin, command, former, marketplace, ours: marketplaces.includes(marketplace), enabled: isOn(install) };
+  return { install, plugin, command, former, marketplace, ours: marketplaces.includes(marketplace), enabled: isOnHere(install, isHere) };
 }
 
 /** Of the two names the one that is on and ours; so who is in the middle of the change is not told that it is off. */
-function chooseInstall(list, project) {
-  const found = PLUGINS.map((names) => installOf(list, project, names)).filter(Boolean);
+function chooseName(list, isHere) {
+  const found = PLUGINS.map((names) => installOf(list, isHere, names)).filter(Boolean);
   return found.find(({ enabled, ours }) => enabled && ours) ?? found[0] ?? null;
 }
 
+/** Answers whether the folder of an installation is the folder asked about, which can be written in more than one way. */
+export async function hereIn(list, folder, files) {
+  const named = [...new Set(list.map((one) => one?.projectPath).filter((one) => typeof one === 'string'))];
+  const same = await Promise.all(named.map((one) => files.samePlace(one, folder)));
+  const here = new Set(named.filter((_, i) => same[i]));
+  return (one) => here.has(one);
+}
+
+/** Asks Claude Code which plugins are installed: how the program ended, and its `list`, or null when it gave none. */
+export async function askForPlugins(machine, program, folder, signal) {
+  const { code, reason, stdout } = await machine.run(program, ['plugin', 'list', '--json'], { cwd: folder, env: machine.env, timeoutMs: VERSION_BUDGET_MS, signal });
+  let list = null;
+  try { list = JSON.parse(stdout); } catch { /* It is no list: null says so. */ }
+  return { code, reason, list: code === 0 && Array.isArray(list) ? list : null };
+}
+
 /**
- * Asks Claude Code which plugins are installed. The answer names a directory; it is accepted only
- * inside Claude Code's own plugin directory, so a project cannot point the app at its own code.
+ * The answer of Claude Code names a directory; it is accepted only inside Claude Code's own plugin directory, so a
+ * project cannot point the app at its own code.
  */
 export async function locateFoundry(machine, claude, project) {
   if (claude.state !== 'found') return unknown('no-claude');
   if (!claude.program) return unknown('cannot-ask');
-  const result = await machine.run(claude.program, ['plugin', 'list', '--json'], { cwd: project, env: machine.env, timeoutMs: VERSION_BUDGET_MS });
-  let list;
-  try { list = JSON.parse(result.stdout); } catch { return unknown(result.reason ?? 'no-list'); }
-  if (result.code !== 0 || !Array.isArray(list)) return unknown(result.reason ?? 'no-list');
-  const chosen = chooseInstall(list, project);
+  const { list, reason } = await askForPlugins(machine, claude.program, project);
+  if (!list) return unknown(reason ?? 'no-list');
+  const chosen = chooseName(list, await hereIn(list, project, machine.files));
   if (!chosen) return absent();
   const { install, command, ...known } = chosen;
   const cli = await machine.files.resolveInside(machine.pluginsDirectory, pathsOf(machine.platform).join(install.installPath, 'bin', `${command}.mjs`));

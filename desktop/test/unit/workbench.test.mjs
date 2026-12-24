@@ -15,7 +15,7 @@ function setup({ version = '99.0.0', node = 'v24.0.0', doctor = done('  ok   one
     if (args[0] === 'plugin') return done(JSON.stringify([{ id: `${names.plugin}@${names.marketplace}`, version, enabled: true, installPath: '/h/.claude/plugins/core', ...plugin }]));
     return doctor;
   };
-  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => a === b };
+  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => a === b, isWithin: async () => false };
   return { started, workbench: createWorkbench({ env: { SHELL: '/bin/zsh', HOME: '/h', ...env }, platform: 'linux', home: '/h', files, run }) };
 }
 
@@ -35,7 +35,7 @@ test('every program gets a full path, no token of the app, and a PATH of absolut
 test('on Windows the folder of the plugins is a path of Windows', async () => {
   const asked = [];
   const run = async (file, args) => (args[0] === '--version' ? done(file.endsWith('node.exe') ? 'v24.0.0' : '2.1.358') : done(JSON.stringify([{ id: `${PRODUCT.plugin}@${PRODUCT.marketplace}`, version: '99.0.0', enabled: true, installPath: 'C:\\p' }])));
-  const files = { isFile: async (f) => f.endsWith('.exe'), readJson: async () => null, resolveInside: async (inside, f) => { asked.push(inside); return f; } };
+  const files = { isFile: async (f) => f.endsWith('.exe'), readJson: async () => null, isWithin: async () => false, resolveInside: async (inside, f) => { asked.push(inside); return f; } };
   await createWorkbench({ env: { Path: 'C:\\bin' }, platform: 'win32', home: 'C:\\Users\\p', files, run }).inspect('C:\\project');
   assert.deepEqual(asked, ['C:\\Users\\p\\.claude\\plugins']);
 });

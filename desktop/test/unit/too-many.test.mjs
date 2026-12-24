@@ -49,6 +49,31 @@ test('names that no field shows are given up to fifty, clean, and the others are
   assert.deepEqual([one.kept, one.keptMore], [['pay\uFFFDyap\uFFFD'], 0]);
 });
 
+test('thousands of credentials under long names make a short answer, which counts all of them', async () => {
+  const token = `gh${'p'}_${'a1B2c3D4e5F6g7H8i9J0'}`;
+  const tokens = Array.from({ length: 8_000 }, (_, i) => `"${token}${i % 10}"`).join();
+  const depth = 60;
+  const name = (i) => `${'n'.repeat(190)}${i}`;
+  const nested = `${Array.from({ length: depth }, (_, i) => `{"${name(i)}":`).join('')}[${tokens}]${'}'.repeat(depth)}`;
+  const text = `// ${token}x\n${STRICT.trimEnd().replace(/\}$/, `,"x": ${nested}}`)}`;
+  assert.ok(text.length < 256 * 1024, 'a file that the app reads');
+  const form = openForm(text);
+  assert.deepEqual([form.errors.length, form.errorsMore], [50, 8_001 - 50]);
+  assert.ok(form.errors.every(({ field, line }) => [...field].length <= 201 && line === 1 + STRICT.trimEnd().split('\n').length), 'each says its line');
+  const s = await open(text);
+  const wrong = await s.review({ tenant: 'cards' });
+  assert.deepEqual([wrong.outcome, wrong.errors.length, wrong.errorsMore], ['wrong', 50, 8_001 - 50]);
+  assert.ok(JSON.stringify([form, wrong]).length < 100_000, `${JSON.stringify([form, wrong]).length} letters`);
+});
+
+test('what is wrong in a field is always given, whatever else is wrong', () => {
+  const token = `gh${'p'}_${'a1B2c3D4e5F6g7H8i9J0'}`;
+  const { errors, errorsMore } = openForm(inFile((f) => { f.tenant = 'Not A Slug'; f.x = Array(80).fill(token); f.components = Array.from({ length: 50 }, () => ({ id: 'A B', path: '/x', stack: 'S S' })); }));
+  assert.equal(errors.filter(({ code }) => code !== 'hidden-secret').length, 1 + 150);
+  assert.deepEqual([errors.filter(({ code }) => code === 'hidden-secret').length, errorsMore], [50, 30]);
+  assert.equal(openForm(STRICT).errorsMore, 0);
+});
+
 /** The commands on a file, with the question of the system answered. */
 async function open(text) {
   const asked = [];
@@ -57,7 +82,8 @@ async function open(text) {
   const commands = await createCommands(PARTS, testHost({ cycle: { read: createDemoCycle().read }, writer, askToWrite: async (what) => { asked.push(what); return false; }, chooseFolder: async () => folder }));
   await commands['project.choose']();
   const form = await commands['config.open']({ project: folder });
-  return { asked, async write(changes) {
+  const review = (changes) => commands['config.review']({ project: folder, draft: edit(form.draft, changes) });
+  return { asked, review, async write(changes) {
     const { review } = await commands['config.review']({ project: folder, draft: edit(form.draft, changes) });
     await commands['config.write']({ project: folder, id: review.id });
     return review;

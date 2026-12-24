@@ -17,6 +17,7 @@ export const testHost = (more = {}) => ({
   workbench: { inspect: async (p) => p, doctor: async (p) => p, checkDelivery: async () => ({ verdict: 'not-checked', reason: 'no-check', count: 0 }) },
   connections: { check: async () => null },
   remote: { read: async () => ({ state: 'no-program' }) },
+  plugins: { read: async () => ({ state: 'unknown', reason: 'no-claude' }) },
   log: { read: async () => [], clear: async () => {} },
   openClaude: async () => ({ outcome: 'opened' }), openPage: async () => {}, showFile: () => {}, chooseFolder: async () => null,
   ...more,

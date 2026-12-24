@@ -77,10 +77,14 @@ export const FormGroup = ({ group }) => (group.list ? <ItemList group={group} />
 /** A file can have thousands of the same mistake: the page draws the first ones, and counts all of them. */
 const MOST_ERRORS = 50;
 
-/** Every problem in one place, each a link to its field (WCAG 2.2 SC 3.3.1). A place that no field shows has no link. */
-export function ErrorSummary({ errors, shows }) {
+/**
+ * Every problem in one place, each a link to its field (WCAG 2.2 SC 3.3.1). A place that no field shows has no link.
+ * `left` is how many there are besides, which the window was not given.
+ */
+export function ErrorSummary({ errors, left = 0, shows }) {
   const { t, session } = useInterface();
-  const { first, more } = firstOf(errors, MOST_ERRORS);
+  const { first, more: notDrawn } = firstOf(errors, MOST_ERRORS);
+  const more = notDrawn + left;
   const item = ({ field, code, line }, i) => {
     const says = t(`invalid.${code}`, { line });
     const target = shows(field);
@@ -88,6 +92,6 @@ export function ErrorSummary({ errors, shows }) {
   };
   return (
     <Message id="config-errors" tone="danger" role="group" labelledBy="config-errors-title" focusable
-      body={<><Words id="config-errors-title" tone="danger" label>{t('form.errors', { count: errors.length })}</Words><List items={first.map(item)} />{more > 0 && <Words tone="danger">{t('form.more', { count: more })}</Words>}</>} />
+      body={<><Words id="config-errors-title" tone="danger" label>{t('form.errors', { count: errors.length + left })}</Words><List items={first.map(item)} />{more > 0 && <Words tone="danger">{t('form.more', { count: more })}</Words>}</>} />
   );
 }

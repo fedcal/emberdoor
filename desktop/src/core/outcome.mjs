@@ -18,6 +18,8 @@ export function outcomeOf(reply) {
   if (data === null) return refused('cancelled');
   if (data?.errors?.length > 0) return refused('to-correct');
   if (data?.verdict === 'not-run' || data?.verdict === 'not-checked' || data?.outcome === 'refused') return refused(data.reason);
+  // The list of the plugins did not come (src/computer/plugins.mjs).
+  if (data?.state === 'unknown') return refused(data.reason);
   // One that broke off after its beginning.
   if (data?.ended) return refused(data.ended);
   const state = data?.verdict ?? data?.outcome ?? data?.state;

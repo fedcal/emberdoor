@@ -57,8 +57,8 @@ export function formCommands({ project, delivery, writer, askToWrite }) {
     const folder = project.seen(request);
     if (opened?.folder !== folder) throw new CommandError('not-open');
     const { inside, text } = opened;
-    const { errors, next, places, review: difference } = reviewOf(text, request.draft);
-    if (errors.length > 0) return { outcome: 'wrong', errors };
+    const { errors, errorsMore, next, places, review: difference } = reviewOf(text, request.draft);
+    if (errors.length > 0) return { outcome: 'wrong', errors, errorsMore };
     const now = await writer.read(folder);
     if (now.problem !== null || now.folder !== inside || now.text !== text) return { outcome: 'changed' };
     if (!difference) return { outcome: 'nothing' };

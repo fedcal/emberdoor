@@ -40,12 +40,13 @@ export const namesAUser = (text) => /:\/\/[^\s@]{0,500}@/.test(text);
 
 /**
  * What may be shown of an address, `{ text, covered }`: its site alone when it has a user, a password, a query, what
- * follows `#`, or something that works as a password; and nothing of it when no site can be read out of it.
+ * follows `#`, or something that works as a password; and nothing of it when no site can be read out of it. A path can be
+ * the credential, as in an invitation. The name of a site is often generated too, and is none.
  */
 export function shownAddress(text) {
   const url = URL.canParse(text) ? new URL(text) : null;
   if (!url?.host) return /[@?#]/.test(text) || looksLikeSecret(text) ? { text: COVER, covered: true } : { text, covered: false };
-  const whole = !(isSecretAddress(url) || url.search || url.hash || looksLikeToken(text) || looksLikeToken(url.href));
+  const whole = !(isSecretAddress(url) || url.search || url.hash || looksLikeSecret(url.pathname) || looksLikeToken(text) || looksLikeToken(url.href));
   if (whole) return { text, covered: false };
   return { text: looksLikeToken(url.host) ? COVER : `${url.protocol}//${url.host}`, covered: true };
 }

@@ -36,7 +36,7 @@ function setup(check, plugin = {}) {
     if (args.includes('delivery')) { started.push({ args, cwd: options.cwd }); return check; }
     return done('__foundry_path__\n/a\n__foundry_path__\n\n__foundry_path__\n');
   };
-  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async () => true };
+  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async () => true, isWithin: async () => false };
   return { started, workbench: createWorkbench({ env: { SHELL: '/bin/zsh', HOME: '/h' }, platform: 'linux', home: '/h', files, run }) };
 }
 
@@ -52,7 +52,7 @@ test('the check of the installed plugin runs in the project, offline, under the 
 });
 
 test('every answer has its sentence in both languages', () => {
-  const reasons = ['no-check', 'no-file','could-not-measure', 'foundry', 'cannot-ask', 'disabled', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
+  const reasons = ['no-check', 'no-file','could-not-measure', 'foundry', 'cannot-ask', 'disabled', 'state-unknown', 'other-marketplace', 'too-old', 'node', 'node-old', 'timeout', 'too-much', 'stopped', 'failed'];
   for (const check of [{ verdict: 'ready', count: 0 }, { verdict: 'findings', count: 2 }, ...reasons.map((reason) => ({ verdict: 'not-checked', reason, count: 0 }))]) {
     const [key] = checkSummary(check);
     for (const language of ['en', 'it']) assert.ok(TEXTS[language][key], `${language} ${key}`);

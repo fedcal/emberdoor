@@ -19,7 +19,7 @@ import { PRODUCT } from './identity.mjs';
 import { firstOf } from './first-of.mjs';
 import { parseJson } from './parse-json.mjs';
 import { plain } from './plain.mjs';
-import { COVER, looksLikeSecret, looksLikeToken, shownAddress } from './secrets.mjs';
+import { COVER, looksLikeToken, saysSecret, shownAddress } from './secrets.mjs';
 
 export const DELIVERY_NAME = 'delivery.json';
 /** Where it is in a project that has no folder yet. */
@@ -66,14 +66,14 @@ function readAddress(address) {
 
 const textOr = (value, other) => (typeof value === 'string' && value !== '' ? value : other);
 /** The same for a text that is shown, where a credential may have been typed by mistake. */
-const shownOr = (value, other) => { const text = textOr(value, other); return text !== null && looksLikeSecret(text) ? COVER : text; };
+const shownOr = (value, other) => { const text = textOr(value, other); return text !== null && saysSecret(text) ? COVER : text; };
 
 const orderOf = ({ order }) => (Number.isInteger(order) ? order : 0);
 
 /** What the platform calls an environment. It is sent there and shown, so what may be a credential is no name. */
 function remoteNameOf(id, written) {
   if (written === undefined) return id;
-  return typeof written === 'string' && written !== '' && written.length <= LONGEST_NAME && !looksLikeSecret(written) ? written : null;
+  return typeof written === 'string' && written !== '' && written.length <= LONGEST_NAME && !saysSecret(written) ? written : null;
 }
 
 function readEnvironment({ id, label, role, approval, url, forgeEnvironment }) {

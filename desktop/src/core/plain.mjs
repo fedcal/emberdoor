@@ -4,11 +4,14 @@
  * the text around are shown as a mark, a run of spaces is one space, and long text is cut.
  */
 const LONGEST = 200;
-/** The last ones count as letters or signs, and look like nothing. */
-const HIDDEN = /[\p{C}\p{Zl}\p{Zp}\u034F\u115F\u1160\u2800\u3164\uFFA0]/u;
+/**
+ * Control and format characters, those that Unicode lets a program leave out when it draws, and U+2800, which is a sign with
+ * nothing in it. U+FE0F stays only after an emoji, where it asks for the coloured form; anywhere else it is not seen.
+ */
+const HIDDEN = /(?<!\p{Extended_Pictographic})\uFE0F|(?!\uFE0F)[\p{C}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u;
 const EACH_HIDDEN = new RegExp(HIDDEN, 'gu');
 
-/** For our own files: a text that shows one thing and holds another is not accepted at all. */
+/** For our own files, and for what is typed: a text that shows one thing and holds another is not accepted at all. */
 export const hidesSomething = (text) => HIDDEN.test(text);
 
 /** One line, at its full length: for a path, or what a program printed. */

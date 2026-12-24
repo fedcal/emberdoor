@@ -12,6 +12,8 @@ import { isWorking } from '../../core/session.mjs';
 
 /** Besides what was read: whether something was typed, the difference, whether the file is another one by now, and what the command line says of it. */
 const fresh = (read) => ({ ...read, unsaved: false, review: null, changed: false, check: null });
+/** Nothing is said to be wrong. */
+const RIGHT = Object.freeze({ errors: [], errorsMore: 0 });
 const put = ({ get, change }, next) => change({ form: { ...get().form, ...next } });
 /** Every request says which project it is about: the one on the page. */
 const here = (kit) => ({ project: kit.get().project?.path });
@@ -36,7 +38,7 @@ function editing(kit) {
   }
   /** The errors name an item by its place, so they go when the places change. */
   function editList(list, next, focus, said, values) {
-    if (!edit(next, { errors: [] })) return;
+    if (!edit(next, RIGHT)) return;
     if (said) say(said, values);
     moveTo(focus(valueAt(get().form.draft, list).length));
   }
@@ -51,12 +53,12 @@ function editing(kit) {
 }
 
 /** What a page shows after an answer about the difference. What was typed stays until the person reads the file again. */
-function show(kit, { outcome, errors, review }) {
+function show(kit, { outcome, errors, errorsMore, review }) {
   const { change, moveTo, say } = kit;
   if (outcome === 'changed') { put(kit, { review: null, changed: true }); say('form.changed'); moveTo('config-errors'); }
-  if (outcome === 'wrong') { put(kit, { errors, review: null }); moveTo('config-errors'); }
-  if (outcome === 'nothing') { put(kit, { errors: [], review: null, unsaved: false }); change({ unsaved: false }); say('form.nothing'); }
-  if (outcome === 'shown') { put(kit, { errors: [], review }); moveTo('config-review'); }
+  if (outcome === 'wrong') { put(kit, { errors, errorsMore, review: null }); moveTo('config-errors'); }
+  if (outcome === 'nothing') { put(kit, { ...RIGHT, review: null, unsaved: false }); change({ unsaved: false }); say('form.nothing'); }
+  if (outcome === 'shown') { put(kit, { ...RIGHT, review }); moveTo('config-review'); }
 }
 
 /** After writing, without a notice of its own: that the file was written is what the person waits for. */

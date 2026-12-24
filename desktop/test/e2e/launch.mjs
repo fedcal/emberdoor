@@ -34,7 +34,7 @@ async function install(installed, names) {
 }
 
 async function writeClaude(bin, home, installed, { plugin, marketplace }, version) {
-  await writeFile(path.join(home, 'plugins.json'), JSON.stringify([{ id: `${plugin}@${marketplace}`, version, enabled: true, installPath: installed }]));
+  await writeFile(path.join(home, 'plugins.json'), JSON.stringify([{ id: `${plugin}@${marketplace}`, version, scope: 'user', enabled: true, installPath: installed }]));
   if (WINDOWS) {
     const manifest = path.join(bin, 'node_modules', '@anthropic-ai', 'claude-code');
     await mkdir(manifest, { recursive: true });
