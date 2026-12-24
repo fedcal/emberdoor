@@ -29,6 +29,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **Foundry's git calls no longer start programs that a project's own git configuration names.** Opening
   a session in a project received as an archive, or in a folder that holds its own git data, could start
   one. The session start still says the branch and the last commit, and no longer counts changed files.
+- **`memory_write` and `blackboard_write` refuse a credential**, with the same check as the write gate. The
+  answer names the kind of credential, never the value. Facts stored before are not checked again.
 - **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
   some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
   `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.

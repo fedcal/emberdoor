@@ -47,7 +47,7 @@ import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './switchboard-write.mjs';
-import { writeNames, secretExempt, findSecret, protectedGlob } from './write-rules.mjs';
+import { writeNames, secretExempt, secretIn, protectedGlob } from './write-rules.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
 const ECHO = new Set(['echo', 'printf', 'print']);
@@ -409,8 +409,8 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     const opaque = resolved.some((r) => r.unknown || r.overflow);
     verdict.unchecked ||= resolved.some((r) => r.overflow);
     // The exemptions hold only when every target of the pipeline is provably exempt.
-    if (!verdict.secret && policy.cfg.secretScan && group.contents.length && (opaque || !named.every(secretExempt))) {
-      const detector = findSecret(group.contents.join('\n'));
+    if (!verdict.secret && group.contents.length && (opaque || !named.every(secretExempt))) {
+      const detector = secretIn(policy.cfg, group.contents.join('\n'));
       if (detector) verdict.secret = { detector, rel: named[0]?.rel ?? null };
     }
     for (const n of verdict.protected ? [] : named) {

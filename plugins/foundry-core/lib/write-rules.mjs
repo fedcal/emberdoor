@@ -145,6 +145,12 @@ export function findSecret(content) {
   return null;
 }
 
+/**
+ * The secret check of every place that stores text: the write gate, the shell gate, the memory
+ * tools. Returns the detector that matched, or null. `cfg` is the governing configuration.
+ */
+export const secretIn = (cfg, text) => (cfg.enforcement !== 'off' && cfg.secretScan ? findSecret(text) : null);
+
 const SECRET_ADVICE =
   'Move the value to an environment variable or a secret manager and reference it by name.\n' +
   'If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .example file.';

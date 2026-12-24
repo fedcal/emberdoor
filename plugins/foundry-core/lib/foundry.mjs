@@ -13,6 +13,7 @@ import { validConnectors } from './outward-tools.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { safeWrite, safeAppend, safeMkdir, refusedWrites } from './safe-write.mjs';
+import { secretIn, secretReason } from './write-rules.mjs';
 
 /* ------------------------------------------------------------------ paths */
 
@@ -621,7 +622,22 @@ function withFactLock(p, fn) {
   }
 }
 
+/**
+ * Throw when `value` holds what looks like a credential, exactly as the write gate would refuse it
+ * in a file. Every string in `value` is read as it is, and once more as the JSON it is stored in.
+ * The message names the kind of credential, never the text.
+ */
+export function refuseSecret(root, tool, subject, value) {
+  const strings = [];
+  const json = JSON.stringify(value, (_key, v) => { if (typeof v === 'string') strings.push(v); return v; }, 2);
+  const secret = secretIn(gatePolicy(root)?.cfg ?? config(root), [...strings, json].join('\n'));
+  if (!secret) return;
+  recordMetric(root, { kind: 'gate_blocked', gate: `secret:${secret.id}`, tool });
+  throw new Error(secretReason(secret, subject));
+}
+
 export function writeFact(root, fact, today = null, schemaDir = null, { idFloor = 0 } = {}) {
+  refuseSecret(root, 'memory_write', 'this fact', fact);
   const p = ensureDirs(root);
   return withFactLock(p, () => writeFactLocked(root, fact, today, schemaDir, p, idFloor));
 }

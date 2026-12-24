@@ -15,7 +15,7 @@ import { checkoutInfo, highestFactNumber } from '../lib/worktrees.mjs';
 import {
   resolveProjectRoot, projectRoot, paths, config,
   searchFacts, writeFact, buildIndex, activeFacts,
-  listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText,
+  listRunbooks, recordMetric, validate, loadSchema, estimateTokens, indexText, refuseSecret,
 } from '../lib/foundry.mjs';
 import { safeWrite, REFUSED } from '../lib/safe-write.mjs';
 
@@ -312,6 +312,7 @@ const handlers = {
     // Authoritative fields last: a data.schema in the caller's payload otherwise
     // overwrote the id the artifact was actually validated against.
     const payload = envelope(data, schema, agent);
+    refuseSecret(ROOT, 'blackboard_write', 'this artifact', payload); // before the contract, whose errors quote values
     const errors = validateArtifact(loaded, payload);
     if (errors.length) {
       return text(`Rejected: artifact does not satisfy ${schema}.\n${bullets(errors)}\nFix and call again.`, true);

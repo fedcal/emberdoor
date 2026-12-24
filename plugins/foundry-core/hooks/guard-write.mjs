@@ -21,7 +21,7 @@ import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { isKnown, ledgerFile, sessionDirName } from '../lib/read-ledger.mjs';
 import { refusedWrites } from '../lib/safe-write.mjs';
 import {
-  isSwitchboardFile, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
+  isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason,
 } from '../lib/write-rules.mjs';
 
 failClosedOnCrash('guard-write');
@@ -87,8 +87,8 @@ const { rel, names } = where;
 
 // `.example`, `.sample` and `.template` files hold placeholders: secretExempt() skips them, and
 // nothing else (no directory is exempt, issue #180).
-if (cfg.secretScan && content && !secretExempt(where)) {
-  const secret = findSecret(content);
+if (content && !secretExempt(where)) {
+  const secret = secretIn(cfg, content);
   if (secret) {
     recordMetric(root, { kind: 'gate_blocked', gate: `secret:${secret.id}`, file: rel });
     decide('PreToolUse', 'deny', secretReason(secret));
