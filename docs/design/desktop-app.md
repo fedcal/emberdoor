@@ -1,8 +1,9 @@
 # The desktop app: people, screens, components
 
-Status: a proposal for the maintainer, with a clickable prototype. It does not say that a screen exists:
-the screen map does. Colours are in [desktop-palette.md](desktop-palette.md), values in
-`desktop/src/ui/palette.mjs`, `look.mjs` and `aspect.mjs` beside it. Nobody outside the project has tried it yet.
+Status: the look is chosen (the bold one), and the prototype can be clicked. This page does not say that a
+screen exists: the screen map does. How to build it is in [desktop-handover.md](desktop-handover.md), colours
+in [desktop-palette.md](desktop-palette.md), values in `desktop/src/ui/`: `palette.mjs`, `look.mjs`,
+`layout.mjs` and `aspect.mjs`. Nobody outside the project has tried it yet.
 
 ## Who it is for
 
@@ -62,8 +63,8 @@ is not ready.
 | Office | who works on what, who waits for whom | later | M171, and the study on `work/desktop-agents` |
 | Conversation, command line | talk to the session or to one agent | later | the study on `work/desktop-agents` |
 
-The preview's navigation has six places: Home, Approvals, Cycle, Connections, Settings, About. Environments
-is the second view of Cycle. A later screen is not shown empty: its place, its links, its counts, its search
+The preview's navigation has two groups. The project: Home, Approvals, Cycle, Connections. The app: Settings,
+Contributors, About. Environments is the second view of Cycle. A later screen is not shown empty: its place, its links, its counts, its search
 results and the sentences that name it are all absent until it exists. Home then shows what runs where in
 place of problems and spending.
 
@@ -88,60 +89,99 @@ command for an agent is not approving a release: the two have different words an
 
 - **Copper means "you can act here" or "this is chosen".** The copper light stands only behind what waits
   for the person. When nothing waits, it is off.
-- **Glass only on what floats**: top bar, side panel, search, dialogs. At most two blurred layers, never one
-  on another. Text, tables, menus and decisions stand on solid surfaces.
+- **Glass only on what floats**: top bar, menus, side panel, search, dialogs. At most two blurred layers,
+  never one on another. Decisions and tables stand on sheets, which are not blurred.
 - **The line of the cycle** is the signature: top bar, Home, Cycle.
 - The app follows the system's light or dark.
 
-| Surface | Without blur |
-|---|---|
-| Top bar, search | `GLASS[theme].solid`, same edge |
-| Frame of panels and dialogs | the same solid; the sheet inside is already solid |
-| Footer | already solid: nothing passes behind it, so a blur would cost and show nothing |
-
-The solid version also serves less transparency, more contrast, and any platform where blur is missing or
-slow. A native blur would need a dependency, to choose when a native target starts; the design does not.
-
-### Calm or bold
-
-The prototype has both, for the maintainer to choose. Only one goes in the app. Structure, words, order and
-keyboard are the same; the values change.
-
-| | Calm: `look.mjs` | Bold: `aspect.mjs` on top of it |
+| Part | Token | What it is |
 |---|---|---|
-| Behind everything | one flat colour | `FIELD`: a blue light always, a copper light only while something waits for the person |
-| Cards, navigation, footer | solid | `SHEET`: translucent, with a lit upper edge (`shine`) and a soft shadow |
-| Top bar and menus | solid menu, glass bar | `BOLD_GLASS`: both glass, and the light passes behind them |
-| Cycle line | thin, white | `PATH`: what is done is lit, the last stretch turns copper towards the person, what has not begun is an unlit track |
-| Titles | 28, 600 | `BOLD_TYPE`: larger and lighter; the text people read keeps its size |
-| Space | `SPACE` | the same by `AIR`; controls and rows are not changed |
-| Motion | three pulses, then still | also `ENTRANCE`: sheets rise once, the light comes up, the path fills. Then nothing moves by itself |
+| Behind everything | `FIELD`, `LIGHTS`, `placeLight` | a blue light always, a copper light only while something waits for the person. Each light is a part of the window, so any size is filled |
+| Cards, navigation, footer | `SHEET` | translucent, with a lit upper edge (`shine`) and a soft shadow. Not blurred: only the field passes behind, and it is already soft |
+| Top bar, menus, panels | `GLASS` | blurred, `GLASS[theme].blur` |
+| Cycle line | `PATH`, `PATH_SIZE` | what is done is lit, the last stretch turns copper towards the person, what has not begun is an unlit track |
+| Motion | `ENTRANCE`, `MOTION` | sheets rise once, the light comes up, the path fills. Then nothing moves by itself |
 
-- **A sheet is translucent but not blurred.** Only the field passes behind it, and the field is already soft.
-  So the rule of two blurred layers holds with any number of cards.
-- **Text on a sheet is measured where the light is strongest**, for each light alone and for both together.
+- **Text on a sheet is measured where the light is strongest**, for each light alone and for all together.
   `text-muted`, `text-link` and the edges are stronger there: take them from `ON_FIELD`.
-- On the thin glass of the bar only `text-default` may be written.
-- Less transparency: `SOLID_SHEET`, no field, no blur. More contrast: the same, and no glow. Forced colours:
-  the system's own edges. A mark made only of a fill and a glow vanishes there, so every step of the line has
-  a border, also the one that waits for the person.
-- The bold look costs more to draw: two or three large gradients, and up to two blurs. The cost has not been
-  measured. A slow machine can use `SOLID_SHEET` and keep the rest.
-- React Native: gradients need `experimental_backgroundImage` or a picture of the field; on the web, CSS. A
-  picture is the choice that depends on nothing.
+- On the thin glass of the bar only `text-default` may be written: `ON_GLASS` says what may stand where.
+- **`SOLID` takes the place of field, sheets and glass** for less transparency, for more contrast, and on a
+  computer that draws without its graphics card. Every surface is there with the same names, so nothing changes place or size.
+- Forced colours: the system's own edges. A mark made only of a fill and a glow vanishes there, so every step
+  of the line has a border, also the one that waits for the person.
+
+### How the light is drawn
+
+React Native has a gradient only as an experimental property, and the app does not need it. `Light` is one
+small component of the platform adapter, as `Select` is, placed with `placeLight(light, size)`:
+
+- **In the desktop window** a plain element with a radial gradient in the style. No picture, no change to the
+  content policy of the window.
+- **On a native target** React Native's own `Image`, stretched, from a picture of 128 x 128 and about 4 KB.
+  `node desktop/scripts/light-picture.mjs <directory>` computes the pictures from `FIELD`; nobody draws them, and
+  they are not kept in the repository.
+
+**What it costs to draw.** Measured on 2026-12-24 in Electron 45.8.2 with a hidden, off-screen window, on an Apple
+silicon Mac: Home and Cycle of the prototype, scrolled one step for each picture. Middle value of several rounds.
+
+| Surface | Graphics card | Full look | With pictures instead of gradients | Without blur | Solid |
+|---|---|---|---|---|---|
+| 1440 x 900 | on | 7.9 to 8.2 ms | 4.4 to 8.2 | 4.4 to 7.8 | 8.1 to 8.2 |
+| 5120 x 2880 | on | 8.7 to 8.9 | 9.1 to 9.6 | 8.8 to 9.3 | 8.7 to 8.9 |
+| 1440 x 900 | off | 4.2 | 4.2 | 4.2 | 4.2 |
+| 2560 x 1440 | off | 4.2 to 8.4 | 4.7 to 8.7 | 4.4 to 8.5 | 4.8 to 8.3 |
+
+- All are far below the 16.7 ms of a 60 Hz screen, also the slow ones: 95 of 100 stay under 13 ms.
+- **On this computer the looks cannot be told apart.** 4.2 and 8.3 are one and two beats of the 240 Hz asked for, not
+  two speeds. Gradient or picture makes no difference either, so the desktop keeps the gradient.
+- The one trace is without the graphics card at 2560: the drawing process works 3.7 to 4.2 ms for a picture
+  with the full look, 2.4 to 3.3 with the solid one. It agrees with being solid there, and does
+  not prove it is needed.
+- **Not measured:** a slow computer, and any with Linux, which is where the first preview goes; the time spent inside the
+  graphics card; a real window on a screen; the entrance. The computer was also busy with other work. Repeat it on
+  the Linux machine before the preview, with the real app.
+
+## Window, width and zoom
+
+What counts is the width the app has **after** the zoom: a window of 960 at 200% has 480. All of it is in
+`layout.mjs`, as plain numbers.
+
+| Class | From | Navigation | Page, gap, card, section | Panels |
+|---|---|---|---|---|
+| `narrow` | 0 | behind "Menu" | 12, 12, 16, 16 | one column |
+| `medium` | 640 | icons with their word below, 112 | 20, 16, 20, 20 | the main one alone, two small ones side by side |
+| `wide` | 1200 | full, 252 | 28, 22, 26, 28 | main 8 of 12 and side 4 |
+| `widest` | 1600 | full, 264 | 40, 28, 32, 36 | main 6, side 3, a third panel 3 |
+
+- **The least window is 960 x 640 and it opens at 1280 x 800.** No screen needs more. `wide` starts at 1200 and
+  not before, because beside a full navigation and a side panel the line of five steps has no room.
+- Density multiplies the spaces (`spacing(widthClass, density)`), so the two settings work together. No space
+  goes under 8. Text sizes do not change with either; titles follow the class (`TITLES`).
+- **The cycle line stands upright** when a step would have less than `LEAST_STEP` (92). It is measured, not
+  guessed from the class, because the number of steps is free. It never scrolls sideways.
+- **Large screens get more columns, not longer lines.** Text stops at `MOST.text`, help at `MOST.detail`,
+  forms and choices at their own limit. A form has its steps beside it. Cards with a line stand side by side as
+  often as `CYCLE_CARD` fits. A page starts at the left; a button is as wide as its words.
+- Under 520 of height (`SHORT`) the top bar scrolls away with the page.
+- **Zoom** is 80 to 200%, in the footer and, larger, in Settings: minus, the value, plus, and "Back to 100%"
+  when it is not 100. At the ends the button is unavailable and says why. The new value is said once, in the
+  middle of the window and to a screen reader, and stays written in the footer.
+- **Full screen** has a button in the footer. While it is on, the same button is "Leave full screen", with an
+  edge, in every width. Escape closes what is open first, then leaves.
+- On macOS the usual title bar needs no space. If it is hidden one day, `windowButtons` gives the space to
+  leave, and nothing in full screen.
 
 ## Tokens
 
-| Group | Holds |
-|---|---|
-| `PALETTE`, `CUES` | colour by role in four themes; the sign and shape of each state |
-| `GLASS`, `ON_GLASS`, `LIGHT`, `MOST_BLURRED_LAYERS` | floating surfaces and what may stand on them |
-| `FIELD`, `SHEET`, `SOLID_SHEET`, `ON_FIELD`, `BOLD_GLASS`, `PATH`, `BOLD_TYPE`, `AIR`, `ENTRANCE` | the bold look; not needed if the calm one is chosen |
-| `ELEVATION`, `RADIUS`, `SPACE`, `TYPE` | height, corners, spaces, text |
-| `DENSITY`, `TARGET` | comfortable (44) and compact (32) controls; never under 24 |
-| `CONTROL`, `MENU`, `TINT`, `FEEDBACK` | buttons and fields, dropdown menus, where you are in a list, times of an answer |
-| `FOOTER` | the line at the bottom of the window |
-| `MOTION`, `NO_MOTION`, `BREAKPOINTS` | durations and their still version; widths where the layout changes |
+| Group | File | Holds |
+|---|---|---|
+| `PALETTE`, `CUES` | palette | colour by role in four themes; the sign and shape of each state |
+| `SOLID`, `FIELD`, `LIGHTS`, `SHEET`, `GLASS`, `ON_FIELD`, `ON_GLASS`, `MOST_BLURRED_LAYERS`, `PATH`, `PATH_SIZE`, `ENTRANCE` | aspect | surfaces and light, the line, the entrance |
+| `WIDTHS`, `SHORT`, `SPACING`, `TITLES`, `MENU_WIDTH`, `SPANS`, `MOST`, `CYCLE_CARD`, `LEAST_STEP` | layout | everything that follows the width |
+| `ELEVATION`, `RADIUS`, `SPACE`, `TYPE` | look | height, corners, spaces inside a card, text |
+| `DENSITY`, `TARGET` | look | comfortable (44) and compact (32) controls; never under 24 |
+| `CONTROL`, `MENU`, `TINT`, `FEEDBACK`, `FOOTER` | look | buttons and fields, lists that open, where you are in a list, times of an answer, the foot |
+| `MOTION`, `NO_MOTION` | look | durations and their still version |
 
 A component uses tokens only. A new theme is a new entry with the same role names.
 
@@ -153,8 +193,11 @@ Steps, environments, platforms, rooms and menu items are lists of any length wit
 | Component | Purpose and properties | States | Keyboard | Never |
 |---|---|---|---|---|
 | Button | one action: `kind` (main, secondary, danger, link), `label`, `onPress`, `busy`, `unavailable` (the reason) | rest, hover, focus, pressed, busy, unavailable | Enter, Space | two main ones on a screen; "OK"; unavailable without a reason; a second run while busy |
-| Dropdown menu | choose one of many: `label`, `help`, `groups`, `value`, `none`, `load`, `unavailable`, `onPick` | closed, open, where you are, chosen, unavailable, searching, no result, loading, error | arrows, Home, End, Page Up and Down, letters, Enter; Escape and Tab close and focus returns | a system select; an action, except one last entry that opens something new |
-| Choice | two to four options side by side: `label`, `options`, `value` | rest, hover, focus, chosen | Tab, Enter, Space | more than four |
+| Choice | one of up to seven, all in sight: `label`, `help`, `options`, `value` | rest, hover, focus, chosen | Tab, Enter, Space | hiding three options in a list |
+| Short list | one of a few known values: the system's own list, dressed with our values | closed, open, chosen, unavailable, wrong | the system's | redrawing it by hand |
+| Field with suggestions | one of many, or of a list that comes from a server: `label`, `help`, `example`, `groups`, `none`, `load`, `value` | closed, open, where you are, chosen, nothing found, loading, not loaded, wrong | as in `design-controls` | deleting what was typed; opening because it took the focus |
+| Menu of actions | the project menu: `label`, `items`, `onPick` | closed, open, where you are, current, unavailable with its reason | as in `design-controls` | holding values that belong in a list |
+| Zoom | `value`, `values`, `onChange` | rest, at an end | each sign is a button | changing without saying the new value |
 | Field | one answer: `label`, `help`, `error`, `optional`, `value` | rest, focus, wrong, read only | Tab | a placeholder as label; clearing text after an error |
 | Environment form | an ordered list: `names`, `approver` | named, nameless, just removed (undo) | as Field and Button | removing the last one, the customers' |
 | State tag | a state in a word: `tone`, `text` | seven tones | none | colour without word and sign |
@@ -168,34 +211,21 @@ Steps, environments, platforms, rooms and menu items are lists of any length wit
 | Panel, dialog, search | one layer at a time: `title`, `content` | open, closed | Escape closes, focus returns to the opener | a layer on a layer |
 | Room, desk | an agent and its place: `agent`, `size` | seven states | each desk is a button | "working" from a silent source |
 
-### The dropdown menu in detail
+The rules for lists, buttons, labels, errors and feedback are those of Foundry's own skill `design-controls`
+(`references/rules.md`), with their sources. They are not repeated here. What this app adds:
 
-- The list starts at the button's edge and is as wide or wider, from `MENU.least` to `MENU.most`. It takes
-  the free space below, or opens upward when there is more above, and stands above everything.
+- **An open list** starts at the control's edge, from `MENU.least` to `MENU.most` wide. It takes the free space
+  below, or opens upward when there is more above, and stands above everything.
 - **Where you are** is a light tint with a thin bar; **what is chosen** has the copper check, bold text and
-  the selected surface. The bar is there because the tint alone does not reach 3:1.
-- From `MENU.searchFrom` choices a search field appears with its icon, "Search..." and the number of
-  results. It has the only focus ring. Group titles stay visible while the list moves.
-- An unavailable choice keeps its full text colour, has a dash, and says why.
-- It opens in `MENU.open`, at once with less motion.
-- Measured on every row, tinted or chosen, in the four themes: text 9.66:1 or more, help 6.09:1 or more,
-  the check mark 4.19:1 or more (3:1 is asked of a sign).
-
-### The footer in detail
-
-On the left what was read and when, and "Example data" when it is so. In the middle one running activity
-with its true amounts, or nothing. On the right the new version or the current one, help, and "Created by
-federicocalo.dev". In a window under `BREAKPOINTS.compact`, help and author move into "More". The content
-always ends above it.
-
-### Rules for controls
-
-- **Actions.** A verb and its object: "Prepare the project without starting". What cannot be undone asks
-  first, names the thing and repeats it on the red button. What can be undone happens at once, with Undo.
-- **Labels.** Always visible. "Optional" is written. An error stands under its field and says how to fix it.
-- **Feedback.** A press is answered within `FEEDBACK.answer`. A wait changes the button's words, keeps its
-  width and blocks a second run; the result appears beside it and is announced. A notice stays until it is
-  closed or the person does something else, so nobody reads against a clock.
+  the selected surface. The bar is there because the tint alone does not reach 3:1. Measured on every row,
+  tinted or chosen, in the four themes: text 9.66:1 or more, help 6.09:1 or more, the check 4.19:1 or more.
+- **A busy button** keeps its words and its width: the turning sign fits in the margin (`CONTROL.busy`). What
+  is going on, then the result, is written beside it.
+- **Going back says what comes back**: "Put the draft back", not "Undo".
+- **The foot.** On the left what was read and when, and "Example data" when it is so. In the middle one running
+  activity with its true amounts, or nothing. On the right zoom, full screen, the version, help, and "Created
+  by federicocalo.dev". Under `wide` the last three move into "More", and so does "Full screen" until it is on. The
+  content always ends above it.
 
 ### One word for one thing
 
@@ -227,29 +257,24 @@ refused. "Stop the session" is always in reach.
 
 ## Accessibility
 
-The target is WCAG 2.2 AA; this is not a conformance claim. Checked by script in the prototype: names of
-controls, visible focus, focus returning to the opener, sizes, nothing past the edge in windows 1440,
-1024, 900 and 720 wide (720 is 1440 at 200% zoom), menus inside the window and on top, less motion, less
-transparency, more contrast. Contrast of the token pairs: `desktop/scripts/check-palette.mjs`. Not done: a
-screen reader, axe, a person with a colour vision deficiency.
+The target is WCAG 2.2 AA; this is not a conformance claim. Checked by script in the prototype:
+
+- **axe-core 4.14.1**, 351 pictures of the preview's screens: every page in dark, light and high contrast, full
+  and solid look, 1280, 960 x 640 and 480 x 320, with menu, search, detail, question and suggestions open; and 30 more
+  for a project of which only the files are known. No finding. Contrast over gradients is left open by axe:
+  the token tests measure it.
+- **Sizes**, 1,188 pictures: each zoom step from 80 to 200% in the smallest window, and widths up to 3440, in both
+  densities, with long names, errors, nothing to show and seven environments. Nothing runs off sideways, nothing is cut, no
+  step is squeezed. At 3440 two things are left: names over 100 characters long, and New project, which takes a third of the width.
+- **Every state of every page, with the later screens**, 848 pictures, texts 40% longer among them: nothing cut.
+- **Keyboard**: every page and menu; focus is always seen, never hidden, and goes back where it was.
+- **Less motion, less transparency, more contrast**: nothing moves, no blur, nothing lost.
+
+Contrast of the token pairs: `desktop/scripts/check-palette.mjs`. Not done: a screen reader, a person with a
+colour vision deficiency, a person who uses the app every day.
 
 ## Stores
 
-Name, version, mark and addresses stand in one object, so a store build can replace them. No logo of
+The app is called Emberdoor, "the app of Foundry". Name, version, mark and addresses stand in one place each, so a
+store build can replace them. The mark is "La soglia", an arch and a person on the threshold, from the brand kit. No logo of
 another company is used: platforms are written as text.
-
-## Build order for the preview
-
-1. Swap the colours, add `look.mjs`, and give plain buttons a real edge: today a plain button paints its
-   border like the surface, so in forced colours every menu item looks selected.
-2. Button, Field, Dropdown menu, Choice, State tag, Message, Notice, with their states as tests.
-3. Navigation, top bar, footer, panel, About, Contributors, Settings, Welcome.
-4. Four answers, cycle line and evidence; then Home, Cycle and Approvals on demo data, marked as such.
-5. New project with the environments form; Connections, as M167 and M168 arrive.
-
-If time runs out, search and glass wait first: the solid version is complete without them.
-
-Dependencies: none for these steps. On the web a menu can use the browser's top layer (`popover`); a native
-target would use `Modal`. Icons stay an adapter that draws SVG on the web; `react-native-svg` would be
-needed on native. The command line will need a terminal component and a pseudo terminal, for the study to
-choose.

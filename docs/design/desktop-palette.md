@@ -1,4 +1,4 @@
-# The colours of Foundry Desktop
+# The colours of the desktop app
 
 The values are in [`desktop/src/ui/palette.mjs`](../../desktop/src/ui/palette.mjs), a plain module with
 no dependency. This page says why they are what they are and how to use them. They are measured by
