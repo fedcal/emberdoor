@@ -72,12 +72,13 @@ Transitions come from the timeline endpoint per issue; that is one call per item
 ```bash
 curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $JIRA_PROJECT_KEY AND updated >= -90d ORDER BY created ASC" \
-  --data-urlencode "fields=summary,status,issuetype,resolution,assignee,labels,created,updated,resolutiondate" \
+  --data-urlencode "fields=*navigable" \
   --data-urlencode "expand=changelog" \
   --data-urlencode "maxResults=100"
 ```
 
-`fields` is required in practice: the endpoint returns only ids by default. The JQL must be
+`fields` is required: the endpoint returns only ids by default. `*navigable` includes the custom
+fields, so story points and sprint arrive under the ids resolved by name. The JQL must be
 bounded (it needs a restriction such as `project = X`). While the response carries
 `nextPageToken`, repeat the call adding `--data-urlencode "nextPageToken=<value>"`; the last page
 has none. The response gives **no total**: if you stop before the last page, set `status: partial`

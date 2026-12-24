@@ -34,13 +34,14 @@ two different base paths, a routine source of 404s.
 ```bash
 curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $KEY AND updated >= -90d ORDER BY created ASC" \
-  --data-urlencode "fields=summary,status,issuetype,resolution,assignee,labels,created,updated,resolutiondate" \
+  --data-urlencode "fields=*navigable" \
   --data-urlencode "expand=changelog" \
   --data-urlencode "maxResults=100"
 ```
 
 The older `/rest/api/3/search` (with `startAt` and `total`) is being removed by Atlassian. On the
-new endpoint, pass `fields` (the default is ids only) and use a bounded JQL. Paginate with
+new endpoint, pass `fields` (the default is ids only; `*navigable` keeps the custom fields) and use a
+bounded JQL. Paginate with
 `nextPageToken` until a response has none; there is no total, so a read that stopped early is
 reported as truncated, never as complete. **Order by a stable field** — an unordered paginated
 query can return duplicates and skip items when the data changes mid-read.

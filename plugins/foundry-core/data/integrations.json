@@ -57,6 +57,11 @@
       "title": "GitHub: about protected branches",
       "read": "2026-12-24"
     },
+    "gh-plans": {
+      "url": "https://docs.github.com/en/get-started/learning-about-github/githubs-plans",
+      "title": "GitHub: plans",
+      "read": "2026-12-24"
+    },
     "gh-rulesets": {
       "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
       "title": "GitHub: about rulesets",
@@ -115,6 +120,11 @@
     "slack-remove": {
       "url": "https://slack.com/help/articles/360003125231-Remove-apps-and-customized-integrations",
       "title": "Slack Help: remove apps",
+      "read": "2026-12-24"
+    },
+    "slack-apps": {
+      "url": "https://slack.com/help/articles/360001537467-Guide-to-apps-in-Slack",
+      "title": "Slack Help: guide to apps",
       "read": "2026-12-24"
     },
     "slack-free": {
@@ -346,8 +356,8 @@
       },
       {
         "text": {
-          "en": "Install the kernel. In the panel you can choose to install it for you, for the repository, or for you in this repository only.",
-          "it": "Installa il kernel. Nel pannello puoi scegliere se installarlo per te, per il repository o solo per te in questo repository."
+          "en": "Install the kernel. Typed this way it is installed for you, in all your projects (Claude Code 2.1.339 or later). To choose another scope, type /plugin install foundry-core and pick it in the panel.",
+          "it": "Installa il kernel. Scritto così viene installato per te, in tutti i tuoi progetti (Claude Code 2.1.339 o successivo). Per un altro ambito scrivi /plugin install foundry-core e sceglilo nel pannello."
         },
         "commands": [
           "/plugin install foundry-core@foundry"
@@ -596,8 +606,8 @@
         },
         {
           "text": {
-            "en": "To check on GitHub: profile picture, Settings, Applications, tab Authorized OAuth Apps, then Revoke next to GitHub CLI if it is still listed.",
-            "it": "Per controllare su GitHub: immagine del profilo, Settings, Applications, scheda Authorized OAuth Apps, poi Revoke accanto a GitHub CLI se compare ancora."
+            "en": "To check on GitHub: profile picture, Settings, Applications, tab Authorized OAuth Apps, then Revoke next to GitHub CLI if it is still listed ([UNVERIFIED]: the name shown in the list).",
+            "it": "Per controllare su GitHub: immagine del profilo, Settings, Applications, scheda Authorized OAuth Apps, poi Revoke accanto a GitHub CLI se compare ancora ([UNVERIFIED]: il nome mostrato nell'elenco)."
           },
           "sources": [
             "gh-oauth"
@@ -607,15 +617,15 @@
       "paid": [
         {
           "text": {
-            "en": "Branch protection on private repositories needs a paid GitHub plan; on public repositories it is available on the free plan. Rulesets have their own plan conditions.",
-            "it": "La protezione dei branch sui repository privati richiede un piano GitHub a pagamento; sui repository pubblici è disponibile nel piano gratuito. I ruleset hanno condizioni di piano proprie."
+            "en": "GitHub lists protected branches among the features that a free plan does not have on private repositories. Rulesets have their own plan conditions.",
+            "it": "GitHub elenca i branch protetti tra le funzioni che il piano gratuito non ha sui repository privati. I ruleset hanno condizioni di piano proprie."
           },
           "unprotected": {
             "en": "Without it, a private repository's main branch accepts direct pushes: nothing on GitHub forces a review or a passing check.",
             "it": "Senza, il branch principale di un repository privato accetta push diretti: nulla su GitHub impone una revisione o un controllo superato."
           },
           "sources": [
-            "gh-branches",
+            "gh-plans",
             "gh-rulesets"
           ]
         }
@@ -662,6 +672,7 @@
         "gh-logout",
         "gh-oauth",
         "gh-branches",
+        "gh-plans",
         "gh-rulesets"
       ],
       "unverified": [
@@ -767,8 +778,8 @@
       "steps": [
         {
           "text": {
-            "en": "Open id.atlassian.com/manage-profile/security/api-tokens and choose Create API token with scopes. Give it a name and a short expiry (1 to 365 days), select Jira, select only the read scopes above, and create it. Copy it once.",
-            "it": "Apri id.atlassian.com/manage-profile/security/api-tokens e scegli Create API token with scopes. Dai un nome e una scadenza breve (da 1 a 365 giorni), seleziona Jira, seleziona solo gli scope di lettura qui sopra e crealo. Copialo una volta."
+            "en": "Open id.atlassian.com/manage-profile/security/api-tokens and choose Create API token with scopes. Give it a name and a short expiry (1 to 365 days), select Jira, select only the read scopes above ([UNVERIFIED]: that the screen lists them under these names), and create it. Copy it once.",
+            "it": "Apri id.atlassian.com/manage-profile/security/api-tokens e scegli Create API token with scopes. Dai un nome e una scadenza breve (da 1 a 365 giorni), seleziona Jira, seleziona solo gli scope di lettura qui sopra ([UNVERIFIED]: che la schermata li elenchi con questi nomi) e crealo. Copialo una volta."
           },
           "sources": [
             "jira-tokens"
@@ -1083,11 +1094,11 @@
         },
         {
           "text": {
-            "en": "Add the app to each channel it must post in. In the channel, type /invite followed by the app's name.",
-            "it": "Aggiungi l'app a ogni canale in cui deve pubblicare. Nel canale digita /invite seguito dal nome dell'app."
+            "en": "Add the app to each channel it must post in: click the channel name in its header, then the Agents & apps tab.",
+            "it": "Aggiungi l'app a ogni canale in cui deve pubblicare: clicca il nome del canale nell'intestazione, poi la scheda Agents & apps."
           },
           "sources": [
-            "slack-post"
+            "slack-apps"
           ]
         },
         {
@@ -1208,6 +1219,7 @@
         "slack-post",
         "slack-revoke",
         "slack-remove",
+        "slack-apps",
         "slack-free",
         "slack-mcp",
         "ps-readhost",
@@ -1219,8 +1231,8 @@
           "it": "Nessun passaggio è stato eseguito su un account reale: comandi e nomi dei menu vengono dalle fonti."
         },
         {
-          "en": "The /invite command and the exact label of the token field.",
-          "it": "Il comando /invite e l'etichetta esatta del campo del token."
+          "en": "The exact label of the token field.",
+          "it": "L'etichetta esatta del campo del token."
         }
       ]
     },
@@ -1530,8 +1542,8 @@
       "disconnect": [
         {
           "text": {
-            "en": "Revoke the key in Linear. Workspace admins see existing keys under Settings, Administration, API; your own keys are on the Security & Access page.",
-            "it": "Revoca la chiave in Linear. Gli amministratori vedono le chiavi esistenti in Settings, Administration, API; le tue sono nella pagina Security & Access."
+            "en": "Revoke the key in Linear. Workspace admins see existing keys under Settings, Administration, API; for your own key, look on the Security & Access page where you created it ([UNVERIFIED]).",
+            "it": "Revoca la chiave in Linear. Gli amministratori vedono le chiavi esistenti in Settings, Administration, API; per la tua, guarda nella pagina Security & Access dove l'hai creata ([UNVERIFIED])."
           },
           "sources": [
             "linear-keys"
