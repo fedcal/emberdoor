@@ -43,10 +43,16 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   and revoke any credential you find.
 - **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
   ran out. Such an entry, or one with a date that does not exist, no longer applies, and `foundry doctor` names it.
-- **Every shell rule reads the commands inside a command**, such as those in a substitution or a group, nested
-  too. Some of them were read by a few rules only, or not at all when the command around them just prints.
-- **A write to a protected path is asked about in more forms**: less common redirections, and more spellings of
-  the output option of `sort`.
+- **Every shell rule reads the commands inside a command**, such as those in a substitution, in a group or in an
+  option that starts a program, nested too. Some of them were read by a few rules only, or not at all when the
+  command around them just prints.
+- **Comments and commands written over several lines are read as the shell reads them** by every shell rule. Both are
+  ordinary, so expect a question or a refusal you did not see before.
+- **The shell gate is registered for the Monitor tool by name.** Claude Code's documentation says that from 2.1.314 the
+  `Bash` registration already covered it. The action ledger of `foundry-business` now records Monitor and PowerShell too.
+- **A settings file is recognised under another name of the same file on disk**, a hard link.
+- **A write to a protected path is asked about in more forms**: less common redirections, more spellings of
+  the output option of `sort`, and a write after a `cd` that fails.
 - **An override lifts only the rule it names.** With one in place, a command that broke a second rule was
   not always stopped for it. Every rule now answers on its own, and each override used is recorded.
 - A contract now refuses an unknown key called like something every object has, such as `constructor`.

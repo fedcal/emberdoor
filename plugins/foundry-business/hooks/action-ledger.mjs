@@ -539,6 +539,7 @@ function configured(table, tool, text) {
   return hit;
 }
 
+const SHELL_TOOLS = new Set(['Bash', 'PowerShell', 'Monitor']);
 const SKILL_EVENT = 'PreSkillShellCommand';
 const SKILL_NAME_MAX = 80;
 const skillName = (raw) => String(raw ?? '').replace(/[^\w:.-]/g, '').slice(0, SKILL_NAME_MAX) || 'unnamed';
@@ -558,8 +559,8 @@ function classifyConnector(tool, cfg) {
 }
 
 function classifyCall(tool, ti, table, root) {
-  // External programs (git, gh, npm, curl) read the same under PowerShell as under Bash.
-  if (tool === 'Bash' || tool === 'PowerShell') {
+  // External programs (git, gh, npm, curl) read the same under PowerShell as under Bash; Monitor runs a Bash command.
+  if (SHELL_TOOLS.has(tool)) {
     const command = typeof ti.command === 'string' ? ti.command.slice(0, MAX_CLASSIFY) : '';
     if (!command.trim()) return null;
     let best = { cls: 'routine', target: null };
@@ -664,7 +665,8 @@ async function main() {
     action: (verdict.shell ? recordable(verdict.action, NAMED_PROGRAMS) : maskText(verdict.action)).slice(0, MAX_ACTION),
     target: verdict.target ? maskText(verdict.target).slice(0, MAX_ACTION) : null,
     permissionMode: short(input.permission_mode),
-    outcome: outcomeOf(input.hook_event_name, input.tool_response),
+    // Monitor answers while its command still runs: how that ends is not known here.
+    outcome: tool === 'Monitor' && input.hook_event_name === 'PostToolUse' ? 'pending' : outcomeOf(input.hook_event_name, input.tool_response),
     authorisedBy: authorisation(cfg, verdict.cls),
     ...(input.hook_event_name === SKILL_EVENT && { phase: 'pre', source: 'skill-injection', skill: skillName(input.command_name) }),
     ...(verdict.connector && { source: 'connector', approvedBy: approverOf(root, tool) }),

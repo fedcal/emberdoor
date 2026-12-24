@@ -3,21 +3,20 @@
  * zsh's `=( … )` and `( … )` as commands of their own; the rules of guard-bash that read words in order
  * (the first `git`, the options after `rm`) need each one alone, and the one around it without them.
  *
- * nestedCommands() gives every inner command, innermost first, then the outer one, with `X` where an
- * inner one stood; `quoted` says that it stands inside "…", at any depth. Quotes are followed as the shell does: nothing runs inside '…'; `$(` and a backtick
+ * nestedCommands() gives every inner command, innermost first, then the outer one, with `${X}` where an
+ * inner one stood; `quoted` says that it stands inside "…", at any depth, `around` that others stood in it. Quotes are followed as the shell does: nothing runs inside '…'; `$(` and a backtick
  * run inside "…", a plain parenthesis does not. Every character lands in one result, so the whole is
- * linear. It never fails: where quotes are out of step (a comment with an apostrophe) an inner command
- * can be missed, so callers judge the command as typed as well. Node standard library only.
+ * linear. It never fails. It knows no comments: lib/shell-comments.mjs gives it the text without them. Node standard library only.
  */
 export function nestedCommands(command) {
   const cmd = String(command);
   const found = [];
-  const open = (kind, quoted) => ({ kind, quoted, quote: '', text: [] });
+  const open = (kind, quoted) => ({ kind, quoted, quote: '', text: [], around: false });
   const stack = [open('', false)];
   const close = () => {
-    const { text, quoted } = stack.pop();
-    found.push({ text: text.join(''), quoted });
-    if (stack.length) stack[stack.length - 1].text.push('X');
+    const { text, quoted, around } = stack.pop();
+    found.push({ text: text.join(''), quoted, around });
+    if (stack.length) { stack[stack.length - 1].text.push('${X}'); stack[stack.length - 1].around = true; }
   };
   for (let i = 0; i < cmd.length; i += 1) {
     const ch = cmd[i];

@@ -104,6 +104,7 @@ read-before-write non si applica alle scritture da shell.
 
 Ogni limite indica dove il comportamento è documentato.
 
+- **Un programma può avviarne un altro in modi che il gate non conosce.** Le regole leggono i comandi dentro un comando e quelli nelle opzioni che la maggior parte dei programmi usa per questo. Un'opzione in un'altra forma, o un comando che un programma legge da un file, non si vede.
 - **Pattern sul testo grezzo.** Le regole Bash cercano pattern nella stringa del comando, non in una
   shell analizzata. Una variabile, un alias o un'altra indirezione possono eluderle, e
   una prosa che somiglia a un comando può attivarle: `python3 -c "print('chmod 777 x')"` viene
@@ -118,8 +119,9 @@ Ogni limite indica dove il comportamento è documentato.
   limita a leggerli, quindi rifiuta anche alcuni comandi innocui. Non vede uno script che li scrive senza
   nominarli nella riga di comando, un nome composto da più pezzi, né un comando git che riscrive l'intero
   progetto. Attraverso un link simbolico con un altro nome rifiuta i modi consueti di scrivere e non vede
-  quelli più rari; attraverso un hard link non ne vede nessuno, come misura un test. Vedi [foundry-config-write](/foundry/it/reference/gates/foundry-config-write/).
-- **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con gli stessi due matcher, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/foundry/it/reference/hooks/).
+  quelli più rari; un hard link vale come il file stesso. Vedi [foundry-config-write](/foundry/it/reference/gates/foundry-config-write/).
+- **Comandi iniettati dalle skill.** I comandi che una skill inietta al caricamento girano senza gate su Claude Code precedente alla 2.1.332. Dalla 2.1.332, `hooks.json` registra `PreSkillShellCommand` con un matcher `Bash` e uno `PowerShell`, e `PreToolUse` con `Bash|Monitor` e `PowerShell`, tutti con `guard-bash.mjs`. Un comando eseguito dallo strumento PowerShell è giudicato dalle stesse nove regole Bash. Vedi [Hook](/foundry/it/reference/hooks/).
+- **Code Mode.** Con il Code Mode sperimentale di Claude Code, Claude scrive del JavaScript che chiama gli strumenti. La sua documentazione dice che gli hook girano per ognuna di quelle chiamate, quindi i gate le leggono; Foundry non lo ha provato, e nessun gate legge il JavaScript stesso. Vedi [Hook](/foundry/it/reference/hooks/).
 - **Un Claude Code più vecchio viene segnalato, non corretto.** Foundry non può far eseguire una protezione a una versione vecchia. Te lo dice: `foundry doctor` stampa `protection INACTIVE on Claude Code <versione>` ed esce con 1, e l'hook session-start nomina la lacuna una volta per sessione. Per impostazione predefinita si limita a dirlo (`runtime.unsupported: "warn"`); nega le chiamate solo con `"block"`. La versione è letta da `AI_AGENT`, una variabile che Claude Code imposta ma non documenta, misurata in un hook solo sulla 2.1.339, e altrimenti da `claude --version`, che è il `claude` nel PATH e può non essere la sessione in esecuzione. Quando nessuna delle due risponde il risultato è could-not-measure, non una lacuna con un nome. Tra la 2.1.332 e la 2.1.336 `foundry doctor` esce con 2, perché il comportamento di `ask` in headless è stato misurato solo sulla 2.1.337. Vedi [Compatibilità](/foundry/it/reference/compatibility/#il-preflight).
 - **Un comando in background può passare per finito.** Claude Code sposta un comando in background quando
   raggiunge il timeout, quando lo chiedi tu o per consegnare un messaggio, e il risultato non riporta errori.

@@ -13,7 +13,7 @@ Blocca `rm` con un'opzione ricorsiva e una di forza insieme.
 | | |
 |---|---|
 | Script dell'hook | `guard-bash.mjs` |
-| Registrato su | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registrato su | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decisione | deny; con `warn` ask (comando iniettato da una skill: deny) |
 | Id di override | `rm-recursive-force` in `.foundry/overrides.json`, con motivo e data di scadenza |
 

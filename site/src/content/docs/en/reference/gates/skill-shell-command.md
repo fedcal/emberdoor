@@ -13,7 +13,7 @@ Applies the Bash rules to a shell command a skill injects while it loads.
 | | |
 |---|---|
 | Hook script | `guard-bash.mjs` |
-| Registered on | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registered on | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decision | deny at `gate` and at `warn` |
 | Override id | same id as the rule that fired (`foundry-config-write` has none) |
 

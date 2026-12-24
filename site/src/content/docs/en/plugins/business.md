@@ -121,9 +121,9 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 <!-- gen:hooks:start -->
 | Event | Matcher | Script | Timeout | On failure | What it does |
 |---|---|---|---|---|---|
-| `PostToolUse` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUse` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUse` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
-| `PostToolUseFailure` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUseFailure` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUseFailure` | `mcp__.*` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PreSkillShellCommand` | `Bash\|PowerShell` | `action-ledger.mjs` | 10 s |  | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 <!-- gen:hooks:end -->

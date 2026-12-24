@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SECRETS, DOCUMENTED_EXAMPLES } from './secrets.mjs';
 import { foldName } from './fold-name.mjs';
+import { STATE_DIRS } from './names.mjs';
 
 // Case-insensitive volumes are the default on macOS and Windows: `.GitHub/Workflows/ci.yml`
 // is the same file as `.github/workflows/ci.yml` there, so the protected-path match folds case.
@@ -29,7 +30,8 @@ export const FOLD_CASE = process.platform === 'darwin' || process.platform === '
 
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
 // rule off, approvals.json satisfies the two-person rule.
-export const SWITCHBOARD = /(^|[\\/])\.foundry[\\/]+(?:config|overrides|approvals)\.json$/i;
+const STATE_DIR = STATE_DIRS.map((dir) => dir.replace('.', '\\.')).join('|');
+export const SWITCHBOARD = new RegExp(`(^|[\\\\/])(?:${STATE_DIR})[\\\\/]+(?:config|overrides|approvals)\\.json$`, 'i');
 /** Is `name` one of those files, under any spelling a volume opens it by? */
 export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
 

@@ -13,7 +13,7 @@ Blocks a download piped into a shell, and (PowerShell) an encoded command that c
 | | |
 |---|---|
 | Hook script | `guard-bash.mjs` |
-| Registered on | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registered on | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decision | deny; at `warn` ask (a skill-injected command: deny) |
 | Override id | `curl-pipe-shell` in `.foundry/overrides.json`, with a reason and an expiry date |
 

@@ -18,6 +18,10 @@
  * normalised text AND its PowerShell twin from `lib/shell-pwsh.mjs` runs beside it, under the
  * same gate id, so one override covers an action whichever shell runs it.
  *
+ * On PreToolUse the matcher names `Monitor` beside `Bash`: that tool runs a shell command too. From Claude Code
+ * 2.1.314 a `Bash` matcher alone would fire for it too (hooks documentation, read 2026-12-24). Its input carries
+ * `command` as a string (25 recorded calls, 2.1.332 to 2.1.358).
+ *
  * Shell writes (ROADMAP M82). Claude Code's auto and bypassPermissions modes route many edits
  * through the shell, where the Write|Edit matcher of guard-write never fires. So every file a
  * command writes is found by lib/shell-writes.mjs and judged by the rules guard-write applies
@@ -42,6 +46,7 @@
 import {
   readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
 } from '../lib/foundry.mjs';
+import { shellReadings } from '../lib/shell-comments.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
@@ -49,7 +54,7 @@ import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
-import { nestedCommands } from '../lib/nested-commands.mjs';
+import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -61,9 +66,6 @@ const segments = (cmd) => unescape(cmd).split(/\|\||&&|[;|&\n]/);
 // `echo $(rm -rf /)` are both still read as the delete they are, and so is `cat <(rm -rf /)`.
 const tokenise = (segment) =>
   segment.split(/\s+/).filter(Boolean).map((t) => t.replace(/^[<>=](?=\()/, '').replace(/^[$('"`]+|[)'"`]+$/g, '')).filter(Boolean);
-// The command as typed, then each command the shell runs inside it on its own, and what is around
-// them: `x=$(rm -rf /)`, `git log <(git push --force)`, `git -C "$(pwd)" push --force`.
-const everyCommand = (cmd) => (tool === POWERSHELL ? [cmd] : [cmd, ...nestedCommands(cmd).map((n) => n.text)]);
 
 const OPTION = /^-{1,2}[a-zA-Z][a-zA-Z-]*$/;
 const isCommandWord = (token, name) => new RegExp(`^(?:[\\w./-]*/)?${name}$`).test(token);
@@ -84,7 +86,7 @@ const hasOption = (flags, shorts, long) =>
  * the rest of the segment for every `rm` token, which was quadratic in `rm rm rm ...` (appsec
  * review of 0873b87; a hook that times out lets the call through).
  */
-const rmRecursiveForce = (cmd) => everyCommand(cmd).flatMap(segments).some((segment) => {
+const rmRecursiveForce = (cmd) => segments(cmd).some((segment) => {
   const tokens = tokenise(segment);
   let recursive = false;
   let force = false;
@@ -119,7 +121,7 @@ const gitSubcommand = (tokens, name) => {
 };
 
 const forEachGitSubcommand = (cmd, name, fn) =>
-  everyCommand(cmd).flatMap(segments).some((segment) => {
+  segments(cmd).some((segment) => {
     const args = gitSubcommand(tokenise(segment), name);
     return args ? fn(args, args.filter((a) => OPTION.test(a))) : false;
   });
@@ -182,7 +184,8 @@ const RULES = [
     id: 'foundry-config-write',
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
     // What names these files and is not proven to only read them is refused too.
-    test: (c) => writesSwitchboard(c, sessionCwd) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd }),
+    whole: true,
+    test: (c) => shellReadings(c, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd)) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd }),
     why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names these files passes only when the gate can prove that it just reads them, so an ordinary command can be refused too. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
   },
   {
@@ -280,7 +283,11 @@ const commandField = toolInputOf(input)?.command;
 const unreadable = problem || (typeof commandField === 'string' ? null : 'tool_input.command is missing or not a string');
 const fromSkill = input.hook_event_name === SKILL_EVENT;
 const POWERSHELL = 'PowerShell';
-const tool = input.tool_name === POWERSHELL ? POWERSHELL : 'Bash';
+// Monitor runs its `command` in the same shell as Bash. Its other form watches a web socket (`ws`) and has no
+// command: there is nothing to read then.
+const MONITOR = 'Monitor';
+const tool = [POWERSHELL, MONITOR].includes(input.tool_name) ? input.tool_name : 'Bash';
+if (!problem && tool === MONITOR && commandField === undefined && toolInputOf(input)?.ws) noOpinion();
 
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
 const policy = gatePolicy(payloadCwd(input));
@@ -317,7 +324,9 @@ if (command.length > MAX_COMMAND_CHARS) {
 // the command without the heredoc bodies that are data (lib/heredoc-data.mjs).
 const full = tool === POWERSHELL ? normalisePwsh(command) : command;
 const text = tool === POWERSHELL ? full : commandRulesText(command);
-const normalised = unescape(text);
+// Each rule reads every one of these: the command as typed, without its comments, with its lines joined,
+// and each command the shell runs inside it or an option starts, on its own (lib/run-options.mjs).
+const texts = everyCommand(text, { pwsh: tool === POWERSHELL });
 const skill = fromSkill ? skillName(input.command_name) : null;
 const skillFields = fromSkill ? { event: SKILL_EVENT, skill } : {};
 
@@ -357,11 +366,13 @@ const finish = () => { escalateProtectedWrite(); noOpinion(); };
 // A rule with no entry in the twin table still runs its Bash test on the normalised text;
 // test/powershell-gate.test.mjs fails until the twin is written.
 const pwshTwin = (rule) => Boolean(PWSH_TWINS[rule.id]?.(text));
-const hits = (rule) => (rule.test ? rule.test(text) : rule.re.test(normalised)) || (tool === POWERSHELL && pwshTwin(rule));
+const reads = (rule) => (rule.test ? (t) => rule.test(t) : (t) => rule.re.test(unescape(t)));
+const hits = (rule) => (rule.whole ? rule.test(text) : texts.some(reads(rule))) || (tool === POWERSHELL && pwshTwin(rule));
 // Writing Foundry's own config is judged before the mention-only exemption: `echo … > file`
 // is an echo stage, and the exemption would otherwise let it through unread.
 const CONFIG_RULE = RULES.find((r) => r.id === 'foundry-config-write');
-const mentionOnly = tool === POWERSHELL ? isPwshMentionOnly(command) : isMentionOnly(text);
+// And only with options known to start nothing: `git grep -O…`, `less +!…` run a command.
+const mentionOnly = tool === POWERSHELL ? isPwshMentionOnly(command) && onlyPrints(command, { others: true }) : isMentionOnly(text) && onlyPrints(text);
 if (mentionOnly && !hits(CONFIG_RULE)) finish();
 for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
   const hit = hits(rule);

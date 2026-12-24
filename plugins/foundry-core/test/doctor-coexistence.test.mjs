@@ -149,14 +149,14 @@ describe('hook coexistence with other plugins and settings', () => {
     const r = doctor(ctx);
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /note\s+1 hook event overlaps? with other plugins or settings/);
-    assert.match(r.stdout, /PreToolUse\/Bash .*foundry-core.*fixture-guard@fixture-market/);
+    assert.match(r.stdout, /PreToolUse\/Bash\|Monitor .*foundry-core.*fixture-guard@fixture-market/);
   });
 
   test('a wildcard matcher overlaps every Foundry matcher on that event', () => {
     const ctx = setup();
     installFixture(ctx.home, 'wide@m', bashGate('*'));
     const r = doctor(ctx);
-    assert.match(r.stdout, /PreToolUse\/Bash .*wide@m/);
+    assert.match(r.stdout, /PreToolUse\/Bash\|Monitor .*wide@m/);
     assert.match(r.stdout, /PreToolUse\/Write\|Edit\|NotebookEdit .*wide@m/);
   });
 
@@ -165,7 +165,7 @@ describe('hook coexistence with other plugins and settings', () => {
     installFixture(ctx.home, 'regex@m', bashGate('Edit.*'));
     const r = doctor(ctx);
     assert.match(r.stdout, /PreToolUse\/Write\|Edit\|NotebookEdit .*regex@m/);
-    assert.doesNotMatch(r.stdout, /PreToolUse\/Bash .*regex@m/);
+    assert.doesNotMatch(r.stdout, /PreToolUse\/Bash\|Monitor .*regex@m/);
   });
 
   test('an event Foundry does not use is not an overlap', () => {
@@ -187,7 +187,7 @@ describe('hook coexistence with other plugins and settings', () => {
     const ctx = setup();
     write(path.join(ctx.project, '.claude', 'settings.json'), { hooks: bashGate() });
     const r = doctor(ctx);
-    assert.match(r.stdout, /PreToolUse\/Bash .*project settings/);
+    assert.match(r.stdout, /PreToolUse\/Bash\|Monitor .*project settings/);
   });
 
   test('other Foundry plugins in the registry are not reported against Foundry', () => {

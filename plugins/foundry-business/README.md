@@ -80,9 +80,9 @@ Declared input → output: `docs/adr + parked items -> measured outcomes and dis
 <!-- gen:hooks:start -->
 | Event | Matcher | Script | What it does |
 |---|---|---|---|
-| `PostToolUse` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUse` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUse` | `mcp__.*` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
-| `PostToolUseFailure` | `Bash\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
+| `PostToolUseFailure` | `Bash\|PowerShell\|Monitor\|Write\|Edit\|WebFetch` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PostToolUseFailure` | `mcp__.*` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 | `PreSkillShellCommand` | `Bash\|PowerShell` | `action-ledger.mjs` | Appends one ledger row for each outward or irreversible action; records only, never gates, never prints. |
 <!-- gen:hooks:end -->

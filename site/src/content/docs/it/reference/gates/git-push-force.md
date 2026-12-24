@@ -13,7 +13,7 @@ Blocca `git push` con un flag di forza o un refspec con `+`.
 | | |
 |---|---|
 | Script dell'hook | `guard-bash.mjs` |
-| Registrato su | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registrato su | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decisione | deny; con `warn` ask (comando iniettato da una skill: deny) |
 | Id di override | `git-push-force` in `.foundry/overrides.json`, con motivo e data di scadenza |
 

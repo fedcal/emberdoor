@@ -97,8 +97,9 @@ describe('another name for the settings', () => {
     if (!linked) return t.skip('links not permitted here');
     answers(forms(['cp a T -S x', 'python3 w.py T'], 'file-link.json'), 'none');
   });
-  test('through a hard link, every write passes: a limit', (t) => {
+  test('through a hard link, the writes the gate knows are refused', (t) => {
     if (!linked) return t.skip('links not permitted here');
-    answers(forms(PLAIN, 'hard.json'), 'none');
+    answers(forms(PLAIN, 'hard.json'), 'deny foundry-config-write');
+    answers(forms(['cat T', 'python3 w.py T'], 'hard.json'), 'none');
   });
 });

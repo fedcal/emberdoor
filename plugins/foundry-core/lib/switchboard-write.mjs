@@ -41,6 +41,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
 
@@ -61,13 +62,15 @@ const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
-const SWITCHBOARD_FILES = ['config.json', 'overrides.json', 'approvals.json'];
 // STATE_DIRS (lib/names.mjs): the folders that hold the switchboard, one per name the product has had.
 // Every rule here and in lib/switchboard-reads.mjs is built from that list.
 export { STATE_DIRS };
+const SWITCHBOARD_FILES = SETTINGS_FILES;
 const DIR_NAMES = STATE_DIRS.map((d) => d.slice(1)).join('|');
 /** The start of such a folder's name, or its name without the dot: a word worth looking at. */
 const DIR_START = `\\.(?:${STATE_DIRS.map((d) => d[1]).join('|')})`;
+/** Where a `cd` that cannot be followed may lead. `~/site.example` is no start of a newer folder name. */
+const CD_HINT = new RegExp(STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`).join('|'), 'i');
 const DIR_HINT = new RegExp(`${DIR_START}|${DIR_NAMES}`, 'i');
 const PROPERTY_ACCESS = new RegExp(`([)\\]]\\??)\\.(?=${DIR_NAMES})`, 'gi');
 const SWITCHBOARD_WORD = /config|overrides|approvals/i;
@@ -382,7 +385,9 @@ function realLookup(abs) {
 
 function realIsSwitchboard(abs, state) {
   const real = realResolve(abs, state);
-  return real === null || isSwitchboardPath(real);
+  if (real === null || isSwitchboardPath(real)) return true;
+  if (!state.hardLinked.has(real)) state.hardLinked.set(real, hardLinkedSettings(real, state.start));
+  return state.hardLinked.get(real);
 }
 
 export function resolveAgainst(cwd, t) {
@@ -410,7 +415,7 @@ function isProtected(target, state, cwd = state.cwd) {
 }
 
 export function changeDirectory(arg, state) {
-  if (arg && new RegExp(DIR_START, 'i').test(arg)) state.cdMentionedFoundry = true;
+  if (arg && CD_HINT.test(arg)) state.cdMentionedFoundry = true;
   if (!arg || arg === '-' || arg.startsWith('~') || /[$`￾]/.test(arg)) { state.cwd = null; return; }
   const a = toPosix(arg.replace(/\\(?=[^\\/])/g, ''));
   if (state.cwd === null && !isAbsolute(a)) return;
@@ -503,6 +508,8 @@ export function gitParts(args, state) {
 function sortOutputs(args) {
   return args.flatMap((a, i) => {
     const m = /^-[bcCdfghiMmnRrsuVz]+o(.*)$/s.exec(a) ?? /^--o(?:u(?:t(?:p(?:ut?)?)?)?)?(?:=(.*))?$/s.exec(a);
+    // `$O`, `-$O`: it may be that option, and then a later word is the file.
+    if (!m && /^-?[$￾]/.test(a)) return args.slice(i + 1).filter((t) => !isOption(t));
     return m ? [m[1] || args[i + 1]].filter(Boolean) : [];
   });
 }
@@ -648,6 +655,8 @@ function readingWritesSwitchboard(text, cwd, reading) {
   const { segments, dqSubst } = tokenize(text, reading);
   const state = {
     cwd: start.length > MAX_CWD ? null : start,
+    start,
+    hardLinked: new Map(),
     cdMentionedFoundry: false,
     real: new Map(),
     mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),

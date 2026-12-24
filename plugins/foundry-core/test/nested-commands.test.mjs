@@ -77,13 +77,13 @@ test('words that every object has are ordinary names', async () => {
 
 test('the reader gives each command once, and stays linear', () => {
   const texts = (c) => nestedCommands(c).map((n) => n.text.trim());
-  assert.deepEqual(texts('a $(b `c`) "d $(e)" \'$(f)\' <(g)'), ['c', 'b X', 'e', 'g', "a X \"d X\" '$(f)' <X"]);
+  assert.deepEqual(texts('a $(b `c`) "d $(e)" \'$(f)\' <(g)'), ['c', 'b ${X}', 'e', 'g', "a ${X} \"d ${X}\" '$(f)' <${X}"]);
   assert.deepEqual(nestedCommands('a $(b) "$(c)"').map((n) => n.quoted), [false, true, false]);
-  assert.deepEqual(texts('a $(b'), ['b', 'a X']);
+  assert.deepEqual(texts('a $(b'), ['b', 'a ${X}']);
   for (const unit of ['$(', '`', '(', ')', '"$(', "'", '\\']) {
     const from = process.cpuUsage();
     const total = nestedCommands(unit.repeat(Math.floor(100_000 / unit.length))).reduce((n, c) => n + c.text.length, 0);
-    assert.ok(total <= 200_000, `${unit}: ${total}`);
+    assert.ok(total <= 400_000, `${unit}: ${total}`);
     assert.ok(process.cpuUsage(from).user < 3e6, unit);
   }
 });

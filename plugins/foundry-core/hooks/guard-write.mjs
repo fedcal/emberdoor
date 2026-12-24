@@ -23,6 +23,7 @@ import { refusedWrites } from '../lib/safe-write.mjs';
 import {
   isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason,
 } from '../lib/write-rules.mjs';
+import { hardLinkedSettings } from '../lib/settings-link.mjs';
 
 failClosedOnCrash('guard-write');
 const { input, problem } = await readGateInput();
@@ -99,7 +100,7 @@ if (content && !secretExempt(where)) {
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
-if (names.some(isSwitchboardFile) || isSwitchboardFile(file)) {
+if (names.some(isSwitchboardFile) || isSwitchboardFile(file) || hardLinkedSettings(where.target, stateRoot)) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: rel });
   decide('PreToolUse', 'ask', switchboardReason(rel));
 }

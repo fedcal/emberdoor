@@ -47,7 +47,8 @@ import {
   CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
 } from './switchboard-write.mjs';
-import { nestedCommands } from './nested-commands.mjs';
+import { everyCommand } from './run-options.mjs';
+import { shellReadings } from './shell-comments.mjs';
 import { writeNames, secretExempt, secretIn, protectedGlob } from './write-rules.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
@@ -244,7 +245,7 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
   const skip = new Set(scriptArgs);
   const targets = fileTargets(seg, state)
     .filter(([t]) => t && !skip.has(t))
-    .map(([t, cwd]) => [t, cwd === undefined ? state.cwd : cwd]);
+    .flatMap(([t, cwd]) => (cwd === undefined ? [state.cwd, ...state.places].map((c) => [t, c]) : [[t, cwd]]));
   return { targets, contents, scripts };
 }
 
@@ -258,7 +259,7 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
 function collect(cmd, cwd, dialect, depth, out, reading) {
   const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
   const { segments, meta } = tokenize(text, reading);
-  const state = { cwd, cdMentionedFoundry: false, real: new Map(), mentionsSwitchboard: false };
+  const state = { cwd, cdMentionedFoundry: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [] };
   const subshells = [];
   const produced = [];
   let group = null;
@@ -269,7 +270,13 @@ function collect(cmd, cwd, dialect, depth, out, reading) {
     }
     if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [] }; out.groups.push(group); }
     const seg = parse(ws);
-    if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
+    if (i && meta[i - 1].end !== '&&') state.places = state.waiting;
+    if (CD.has(seg.name)) {
+      const before = state.cwd;
+      changeDirectory(seg.operands[0], state);
+      state.waiting = placesAfter(state, before);
+      state.places = [];
+    }
     const piece = readSegment(ws, seg, { meta: meta[i], bodies, dialect, state });
     group.targets.push(...piece.targets);
     group.contents.push(...piece.contents);
@@ -282,8 +289,21 @@ function collect(cmd, cwd, dialect, depth, out, reading) {
   });
 }
 
-/** What runs inside "…": the tokenizer keeps a quoted string whole, so `"$(cp a b)"` is read here. */
-const quotedCommands = (cmd) => nestedCommands(liftHeredocs(cmd.replaceAll(MARK, ' ')).text.replace(MARKED, ' ')).filter((n) => n.quoted).map((n) => n.text);
+/** What the tokenizer does not split off: a command inside "…", one an option starts, the words after a `$(…)`. */
+function hiddenCommands(cmd, pwsh) {
+  const text = liftHeredocs(cmd.replaceAll(MARK, ' ')).text.replace(MARKED, ' ');
+  return everyCommand(text, { pwsh, quotedOnly: true }).filter((t) => t !== text);
+}
+
+/**
+ * A folder that is not there: the `cd` fails and the shell stays where it was, so both places count. Not for what
+ * follows with `&&`, which then does not run: `mkdir a && cd a && …`.
+ */
+const MAX_PLACES = 8;
+function placesAfter(state, before) {
+  const places = [...new Set([...state.places, ...state.waiting, before])];
+  return state.cwd === null || isDirectory('.', state.cwd) ? [] : places.slice(0, MAX_PLACES);
+}
 
 /* ------------------------------------------------------------------ resolution */
 
@@ -405,15 +425,24 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   // Both readings of a backslash inside double quotes (lib/switchboard-write.mjs, tokenize): a
   // target or a secret either one finds is judged.
   const typed = String(cmd);
-  // And, where a backslash joins two lines, the joined command, which is what the shell reads: `<\`
-  // and `<<` are a here-string there, and the lines below it commands.
-  const joined = dialect === 'bash' && typed.includes('\\\n') ? [typed.replaceAll('\\\n', '')] : [];
-  const quoted = dialect === 'bash' ? quotedCommands(typed) : [];
-  for (const text of [typed, ...joined, ...quoted]) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading);
+  // And every text the shell may read in it (lib/shell-comments.mjs): where a backslash joins two lines, `<\`
+  // and `<<` are a here-string, and the lines below it commands.
+  const pwsh = dialect === 'powershell';
+  const readings = shellReadings(typed, { pwsh });
+  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) collect(text, cwd ? toPosix(cwd) : '', dialect, 0, found, reading);
   const ctx = { dialect, fallback: toPosix(policy.root), budget: { targets: MAX_TARGETS, dirs: MAX_GLOB_DIRS } };
   const verdict = { secret: null, protected: null, unchecked: found.overflow };
+  const judged = new Set();
+  const known = new Map();
   for (const group of found.groups) {
-    const resolved = group.targets.map(([word, dir]) => resolveTarget(word, dir, ctx)).filter(Boolean);
+    const key = JSON.stringify([group.targets, group.contents]);
+    if (judged.has(key)) continue;
+    judged.add(key);
+    // One word is met many times and in several texts: it is judged once, and counts once against the budget.
+    const resolved = [...new Set(group.targets.map((target) => JSON.stringify(target)))].map((name) => {
+      if (!known.has(name)) known.set(name, resolveTarget(...JSON.parse(name), ctx));
+      return known.get(name);
+    }).filter(Boolean);
     if (!resolved.length) continue;
     const named = resolved.flatMap((r) => r.files.map((file) => writeNames({ policy, stateRoot, cwd: stateRoot, file })));
     const opaque = resolved.some((r) => r.unknown || r.overflow);
