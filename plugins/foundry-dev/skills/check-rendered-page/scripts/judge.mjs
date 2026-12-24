@@ -1,0 +1,89 @@
+// Foundry: judges what the page check measured. Apache-2.0. Pure functions, no browser, no file access.
+//
+// The collector returns facts. Every threshold and every excuse is here, so that they are tested on
+// every platform, with or without a browser.
+
+/** Text from a page is data. It is cut short, stripped of control and direction characters, and quoted. */
+export function clean(value, max = 60) {
+  const flat = String(value ?? '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat;
+}
+
+const quoted = (value, max) => JSON.stringify(clean(value, max));
+
+/** Why a hidden, covered or cut piece of text is not a finding; null when it is one. */
+export function excuseFor(kind, fact) {
+  if (fact.allowed) return `allowed by ${clean(fact.allowed, 120)}`;
+  if (fact.excused) return fact.excused;
+  if (kind === 'hidden' && fact.outOfFlow) return 'positioned over the page (a menu, a dialog or a toast at rest)';
+  return null;
+}
+
+function textFindings(fact) {
+  const found = [];
+  const about = fact.text ? `text ${quoted(fact.text)}` : '';
+  if (fact.seen && !fact.shown) found.push({ kind: 'hidden-text', excuse: excuseFor('hidden', fact), detail: `${about} takes space and is never visible (${clean(fact.how)})` });
+  if (fact.shown && fact.covered) found.push({ kind: 'covered-text', excuse: excuseFor('covered', fact), detail: `${about} is under ${clean(fact.coveredBy, 120)} wherever the page is scrolled` });
+  if (fact.shown && fact.cut) found.push({ kind: 'cut-text', excuse: excuseFor('cut', { ...fact, excused: fact.cut.excused }), detail: `${about} is cut by ${clean(fact.cut.by, 120)} (${fact.cut.axis}, ${Math.round(fact.cut.px)} px outside)` });
+  return found.map((f) => ({ ...f, element: clean(fact.el, 160) }));
+}
+
+function sidewaysFindings(facts) {
+  if (!(facts.scrollWidth > facts.viewportWidth + 1)) return [];
+  const over = `the page is ${Math.round(facts.scrollWidth)} px wide in a ${facts.viewportWidth} px window`;
+  if (facts.wide.length === 0) return [{ kind: 'sideways-scroll', element: 'the page', detail: `${over}; no single element was found to cause it` }];
+  return facts.wide.map((w) => ({
+    kind: 'sideways-scroll', element: clean(w.el, 160), excuse: w.allowed ? `allowed by ${clean(w.allowed, 120)}` : null,
+    detail: `${over}; this element reaches ${Math.round(w.right)} px`,
+  }));
+}
+
+const eventFinding = {
+  script: (e) => ({ kind: 'script-error', element: clean(e.where || 'the page', 160), detail: `uncaught ${quoted(e.message, 160)}` }),
+  resource: (e) => ({ kind: 'failed-resource', element: clean(e.url, 160), detail: `${clean(e.type || 'resource').toLowerCase()} did not load: ${clean(e.reason, 80)}` }),
+};
+
+/** One width: `{ findings, excused, notes, blank }`. */
+export function judgeWidth(facts, events = []) {
+  const raw = [
+    ...facts.texts.flatMap(textFindings),
+    ...sidewaysFindings(facts),
+    ...facts.images.map((i) => ({ kind: 'broken-image', element: clean(i.el, 160), excuse: i.allowed ? `allowed by ${clean(i.allowed, 120)}` : null, detail: `source ${quoted(i.src, 120)} did not load as an image` })),
+    ...events.filter((e) => eventFinding[e.kind]).map((e) => eventFinding[e.kind](e)),
+  ];
+  const notes = events.filter((e) => e.kind === 'console').map((e) => `console error ${quoted(e.message, 160)}`);
+  if (facts.hasViewportMeta === false && facts.mobile) notes.push('no viewport meta tag: a phone lays the page out 980 px wide and shrinks it');
+  for (const [what, count] of Object.entries(facts.notMeasured ?? {})) if (count) notes.push(`NOT MEASURED  ${count} ${clean(what)}`);
+  return {
+    findings: raw.filter((f) => !f.excuse),
+    excused: raw.filter((f) => f.excuse),
+    notes,
+    blank: !(facts.visibleChars > 0) && !(facts.visibleMedia > 0),
+  };
+}
+
+const unique = (list) => [...new Set(list)];
+
+/** The same defect on several widths is one line that names them all. */
+export function merge(perWidth) {
+  const byKey = new Map();
+  for (const { label, result } of perWidth) {
+    for (const f of result.findings) {
+      const key = `${f.kind}\u0000${f.element}`;
+      const known = byKey.get(key);
+      byKey.set(key, known ? { ...known, widths: unique([...known.widths, label]) } : { ...f, widths: [label] });
+    }
+  }
+  return [...byKey.values()];
+}
+
+/** 2 when anything stopped the page from being measured or it is blank, else 1 with findings, else 0. */
+export function verdict(perWidth, failures = []) {
+  const blank = perWidth.filter((w) => w.result.blank).map((w) => w.label);
+  const findings = merge(perWidth);
+  if (blank.length > 0 || perWidth.length === 0) return { code: 2, findings, blank };
+  if (findings.length > 0) return { code: 1, findings, blank };
+  return { code: failures.length > 0 ? 2 : 0, findings, blank };
+}
