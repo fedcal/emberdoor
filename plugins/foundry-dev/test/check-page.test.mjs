@@ -385,20 +385,23 @@ describe('what cannot be measured is 2', { skip }, () => {
 });
 
 describe('the command, end to end', { skip }, () => {
-  test('without --root nothing the page asks for leaves the machine; with --root it does', async () => {
+  test('the switches for no network really stop a request, to an address as to a name', async () => {
     let hits = 0;
-    const server = http.createServer((_, res) => { hits += 1; res.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); res.end('ok'); });
+    const server = http.createServer((_, res) => { hits += 1; res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<h1>reached</h1>'); });
     await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
+    const offline = await launch(found, { offline: true });
     try {
       const { port } = server.address();
-      const ws = `new WebSocket('ws://127.0.0.1:${port}/w');`;
-      const page = write('egress/index.html', doc(`<img src="http://127.0.0.1:${port}/a.png" alt="" onerror="this.remove()"><script>fetch('http://localhost:${port}/b').catch(() => {}); ${ws}</script>`));
-      const closed = await run([page, '--widths', '390', '--out', path.join(tmp, 'egress-off')]);
-      assert.equal(hits, 0, closed.all);
-      assert.match(closed.all, /blocked, because a file opened without --root/);
-      await run([page, '--widths', '390', '--root', path.dirname(page), '--out', path.join(tmp, 'egress-on')]);
-      assert.ok(hits > 0, 'the control: the listener is reachable when the network is allowed');
+      const urls = [`http://127.0.0.1:${port}/`, `http://localhost:${port}/`];
+      for (const url of urls) await assert.rejects(measure(offline.client, { url }, PHONE, { allow: [], out: tmp }), /did not load/, url);
+      assert.equal(hits, 0);
+      await measure(browser.client, { url: urls[0] }, PHONE, { allow: [], out: tmp });
+      assert.ok(hits > 0, 'the control: the same address is reached by a browser with a network');
+      const page = write('egress/index.html', doc('<img src="https://assets.example/a.png" alt="">'));
+      const served = await measure(offline.client, target(page), PHONE, { allow: [], out: tmp });
+      assert.deepEqual(served.events.filter((e) => e.kind !== 'console').map((e) => e.kind), ['blocked'], 'the folder is still served');
     } finally {
+      await offline.close();
       server.close();
       server.closeAllConnections?.();
     }

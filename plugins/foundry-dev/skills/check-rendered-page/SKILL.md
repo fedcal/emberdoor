@@ -94,8 +94,9 @@ A built file is served to the page from one folder, without dot files and withou
 - **With `--root`** you say the folder is a build meant to be published: the page can read it and can
   reach the network. Never name a home, download or project folder.
 
-A URL, and any address the page asks for when the network is on, is really requested, addresses on this
-machine or its local network included: run it on pages the person is content to open.
+A URL, and any address the page asks for when the network is on, is really requested. Chrome refuses
+some requests to this machine or its local network, which is not a guarantee: run it on pages the person
+is content to open.
 
 ## Limits
 
