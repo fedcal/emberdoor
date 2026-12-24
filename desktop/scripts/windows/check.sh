@@ -12,7 +12,7 @@ PROOF=${PROOF_TO:-$APP_DIR/out/proof}
 mkdir -p "$PROOF"
 
 unmeasured() { echo "could not measure: $1" >&2; exit 2; }
-command -v wine > /dev/null || command -v /opt/wine-stable/bin/wine > /dev/null || unmeasured 'there is no Wine here: use container.sh'
+command -v wine > /dev/null || unmeasured 'there is no Wine here: use container.sh'
 [ "$(id -u)" -ne 0 ] || unmeasured 'run it as a person, not as root'
 
 results=()
