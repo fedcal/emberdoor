@@ -40,7 +40,7 @@ A design records at least two approaches, whatever its size. When only one way i
 
 ## Three scripts
 
-`request-review` runs `review-package.mjs`. It writes one file holding a commit range, refuses a range whose base is not an ancestor of its head, and names the directory for this review round, so that no round overwrites an earlier one.
+`request-review` runs `review-package.mjs`. It writes one file holding a commit range, refuses a range whose base is not an ancestor of its head, and names the directory for this review round, so that no round overwrites an earlier one. The file also says how many uncommitted paths were left out. If the project's own Git settings name a filter program, it says that they were not counted, because counting would start it.
 
 `finish-branch` runs `review-status.mjs` over the files of every round. It exits 0 when nothing is left, and 1 while any of these holds:
 
@@ -51,7 +51,7 @@ A design records at least two approaches, whatever its size. When only one way i
 
 Each review names its author: a `reviewer`, a `person` or `self`, with the name of an agent or a role and never a private address. The script reads that field, not file names. Only a reviewer reviews commits. A self review counts only when a person who did not ask for changes has a record on the same commit. A person's record alone adds findings and reviews nothing.
 
-It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it but carries the same branch name or reviewed a commit of this branch, two commits or two kinds of author in one round directory, no commit between base and head, or a Git older than 2.38 where a merge has to be recomputed. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects and runs any merge driver the repository configures.
+It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it but carries the same branch name or reviewed a commit of this branch, two commits or two kinds of author in one round directory, no commit between base and head, a Git older than 2.38 where a merge has to be recomputed, or a merge to recompute in a project whose own Git settings name a merge program. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects. It starts no merge program that the project names.
 
 ### Checks the schema cannot express
 
@@ -129,4 +129,4 @@ This plugin registers no hooks.
 - `review-status.mjs` trusts `base` and `head` as each review file states them.
 - A round deleted from disk is not detected.
 - A round is not detected as left out after its branch was both renamed and rewritten.
-- A merge driver configured in the repository counts as part of Git's automatic merge: what it writes passes without review.
+- A merge driver in the Git settings of your own account counts as part of Git's automatic merge: what it writes passes without review.

@@ -26,7 +26,7 @@ const KEYWORDS = [...kw[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
 const FORMATS = [...fm[1].matchAll(/^\s+'?([\w-]+)'?:/gm)].map((m) => m[1]);
 
 const typeOf = (p) => {
-  if (p.$ref) return `$ref ${p.$ref}`;
+  if (p.$ref) return `$ref ${p.$ref.replace(/^https:.*\/|\.schema\.json$/g, '')}`; // finding.v1
   if (p.const !== undefined) return `const ${JSON.stringify(p.const)}`;
   const t = Array.isArray(p.type) ? p.type.join('\\|') : p.type ?? 'any';
   return p.type === 'array' && p.items ? `${t}<${typeOf(p.items)}>` : t;

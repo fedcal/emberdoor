@@ -17,7 +17,7 @@ Foundry is a personal open source project. There is no support contract and no o
 | Report a wrong or missing page | [Documentation is wrong](https://github.com/fedcal/foundry/issues/new?template=docs-wrong.yml) or [Documentation is missing](https://github.com/fedcal/foundry/issues/new?template=docs-missing.yml) |
 | Propose a new agent or skill | The New agent or skill form in the [issue chooser](https://github.com/fedcal/foundry/issues/new/choose) |
 | Report a vulnerability | [Security](/foundry/en/project/security/). Never a public issue. |
-| Report a Code of Conduct problem | [`CODE_OF_CONDUCT.md`](https://github.com/fedcal/foundry/blob/main/CODE_OF_CONDUCT.md): write through the contact on [federicocalo.dev](https://federicocalo.dev), not in public |
+| Report a Code of Conduct problem | [`CODE_OF_CONDUCT.md`](https://github.com/fedcal/foundry/blob/main/CODE_OF_CONDUCT.md): write through the contact on [federicocalo.dev](https://federicocalo.dev/en/), not in public |
 
 Search the documentation first, in particular [Troubleshoot a Foundry error](/foundry/en/how-to/troubleshooting/) and [Limits](/foundry/en/start/limits/).
 

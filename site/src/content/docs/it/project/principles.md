@@ -1,6 +1,6 @@
 ---
 title: Principi
-description: "I principi che Foundry applica a sé stesso, ciascuno con il controllo, gate o job di CI che lo fa rispettare oggi, o l'indicazione che nessun meccanismo lo fa."
+description: "I principi che Foundry applica a sé stesso, ciascuno con il controllo, gate o job di CI che oggi lo fa rispettare, o con la nota che nessuno lo fa."
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"

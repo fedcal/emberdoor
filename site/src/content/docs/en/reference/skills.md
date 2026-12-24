@@ -1,6 +1,6 @@
 ---
 title: Skills
-description: "Every Foundry skill: the exact slash command with its argument hint, one concrete example, runtime settings and input to output, generated from the skill files."
+description: "Every Foundry skill: the exact slash command with its argument hint, one example, runtime settings and input to output, generated from the skill files."
 sidebar:
   order: 12
 last_reviewed: "2026-12-24"

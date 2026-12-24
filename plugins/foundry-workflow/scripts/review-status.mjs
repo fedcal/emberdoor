@@ -32,13 +32,14 @@
  *      carries the same branch name or, with --base, is of a commit of base..head.
  * Exit 0 closed, 1 something is open, 2 could not tell (never treat 2 as a pass): an unreadable
  * file, two commits or two kinds of author in one directory, an empty base..head, a git that cannot recompute a merge
- * (needs 2.38). It reads what the files say; it does not run the tests they name. Recomputing a
- * merge writes tree objects and runs a merge driver the repository configures for those paths.
+ * (needs 2.38), a merge to recompute where the repository's own settings name a merge program, which
+ * is not started. It reads what the files say; it does not run the tests they name. Recomputing a
+ * merge writes tree objects.
  * Node standard library only.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { MERGE_PROGRAMS, namedByProject, runGit } from '../lib/safe-git.mjs';
 
 const NEEDS = { fixed: ['testName'], held: ['evidence'], rejected: ['evidence'], parked: ['ruling', 'decidedBy'], deferred: ['reason'] };
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
@@ -82,8 +83,7 @@ function whyOpen(finding, disposition) {
   return null;
 }
 
-const GIT = ['-c', 'core.fsmonitor=false'];
-const git = (...args) => execFileSync('git', [...GIT, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+const git = (...args) => runGit(process.cwd(), args, { maxBuffer: 64 * 1024 * 1024, timeoutMs: 60_000 });
 const attempt = (...args) => {
   try {
     return git(...args).split('\n').filter(Boolean);
@@ -187,10 +187,15 @@ function standing(id, { listedIn }, dispositions) {
 function isUntouchedBaseMerge(commit, base) {
   const [, first, other, ...more] = attempt('rev-list', '--parents', '-n', '1', commit)?.[0].split(' ') ?? [];
   if (!other || more.length || !contains(base, other)) return false;
-  const r = spawnSync('git', [...GIT, 'merge-tree', '--write-tree', first, other], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (r.status === 1) return false; // a conflict: somebody resolved it
-  if (r.status !== 0) unknown(`git cannot recompute the merge ${commit.slice(0, 7)} (needs git 2.38 or later)`);
-  return r.stdout.split('\n')[0] === attempt('rev-parse', `${commit}^{tree}`)?.[0];
+  if (namedByProject(process.cwd(), MERGE_PROGRAMS)) unknown(`the merge ${commit.slice(0, 7)} is not recomputed: the git settings of this project name a merge program, which is not started`);
+  let merged;
+  try {
+    merged = git('merge-tree', '--write-tree', first, other);
+  } catch (e) {
+    if (e.status === 1) return false; // a conflict: somebody resolved it
+    return unknown(`git cannot recompute the merge ${commit.slice(0, 7)} (needs git 2.38 or later)`);
+  }
+  return merged.split('\n')[0] === attempt('rev-parse', `${commit}^{tree}`)?.[0];
 }
 
 /** --head less the untouched merges of the base on top of it that no round reviewed. */
