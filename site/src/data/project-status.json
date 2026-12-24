@@ -16,7 +16,7 @@
     "seconds": 37
   },
   "gates": 20,
-  "pluginCount": 14,
+  "pluginCount": 19,
   "plugins": [
     {
       "id": "foundry-ai",
@@ -55,13 +55,22 @@
       "skills": 4
     },
     {
+      "id": "foundry-deals",
+      "slug": "deals",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
+    },
+    {
       "id": "foundry-dev",
       "slug": "dev",
       "version": "0.3.4",
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
-      "skills": 19
+      "skills": 20
     },
     {
       "id": "foundry-economics",
@@ -70,7 +79,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
-      "skills": 5
+      "skills": 6
     },
     {
       "id": "foundry-growth",
@@ -118,6 +127,15 @@
       "skills": 1
     },
     {
+      "id": "foundry-platforms",
+      "slug": "platforms",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
+    },
+    {
       "id": "foundry-pmo",
       "slug": "pmo",
       "version": "0.3.4",
@@ -142,7 +160,34 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 5,
-      "skills": 5
+      "skills": 6
+    },
+    {
+      "id": "foundry-security",
+      "slug": "security",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
+    },
+    {
+      "id": "foundry-service",
+      "slug": "service",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
+    },
+    {
+      "id": "foundry-tax",
+      "slug": "tax",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 0,
+      "skills": 1
     }
   ]
 }

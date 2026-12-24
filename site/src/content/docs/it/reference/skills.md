@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-90 skill sono distribuite nei tredici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
+98 skill sono distribuite nei tredici plugin. Questa pagina è generata dal frontmatter di ogni `plugins/<plugin>/skills/<name>/SKILL.md` e da `site/scripts/data/skill-examples.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-skills.mjs`; la CI la esegue con `--check`.
 
 Una skill si invoca come `/<plugin>:<skill> <argomenti>`. Nella colonna Invocazione `<x>` è obbligatorio e `[x]` è opzionale. Le skill che non impostano `model` o `effort` li ereditano dalla sessione.
 
@@ -54,7 +54,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## foundry-research
 
-5 skill. [Pagina del plugin](/foundry/it/plugins/research/)
+6 skill. [Pagina del plugin](/foundry/it/plugins/research/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
@@ -62,6 +62,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `docs-site` | `/foundry-research:docs-site [--audit \| --bootstrap] [--path docs/]` | `/foundry-research:docs-site --audit --path docs/` |
 | `evaluate-technology` | `/foundry-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/foundry-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
 | `research-domain` | `/foundry-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/foundry-research:research-domain "freight invoicing" --jurisdiction IT` |
+| `technology-roadmap` | `/foundry-research:technology-roadmap` (nessun argomento) | `/foundry-research:technology-roadmap` |
 | `write-readme` | `/foundry-research:write-readme [path/to/README.md] [--audit]` | `/foundry-research:write-readme README.md --audit` |
 
 | Skill | Quando usarlo | Input → output |
@@ -70,6 +71,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `docs-site` | Use when a project has scattered markdown, a wiki nobody trusts, or a docs site with no owner and no build gates. Produces a plan.v1 with machine-checkable gates, or a review.v1 when auditing. Not for writing page prose and not for generating API reference. | repository -> plan.v1 \| review.v1 |
 | `evaluate-technology` | Use when choosing a framework, database, queue, auth provider, observability vendor or any dependency that will be expensive to remove. Fixes weights before scoring, measures maintenance signals instead of citing popularity, resolves licence compatibility from the repository LICENSE, prices operational burden and exit cost in days, then attacks its own result. Not for reversible choices like a formatter or a one-file utility. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
 | `research-domain` | Use when the team cannot name the users, the workflow being replaced, or the domain vocabulary. Fixes the questions first, searches several distinct angles, records every claim with a source tier and two dates, resolves contradictions by rule, and synthesises a domain brief plus fact.v1 entries of type domain and glossary. Not for competitor analysis, pricing, or usability research on an existing product. | research question -> domain brief + fact.v1[] |
+| `technology-roadmap` | Use when a project has accepted decisions and no single plan of them, or a dependency is reaching end of life. Not for comparing candidates (use evaluate-technology) or for a delivery plan. | accepted ADRs -> technology-roadmap register |
 | `write-readme` | Use when a project has no README, a README that is a wall of badges and marketing, or one where a newcomer cannot get a working result. Includes an anti-pattern list and a measurable first-success gate. Not for full documentation sites and not for API reference. | repository -> README.md + review.v1 |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
@@ -78,13 +80,14 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `docs-site` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evaluate-technology` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` |  | no |
 | `research-domain` | `opus` | `high` | tu o Claude | Strumenti vietati: `Write`, `Edit`, `NotebookEdit` | `foundry-research:domain-researcher` | sì |
+| `technology-roadmap` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `write-readme` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
 ## foundry-dev
 
-19 skill. [Pagina del plugin](/foundry/it/plugins/dev/)
+20 skill. [Pagina del plugin](/foundry/it/plugins/dev/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
@@ -98,6 +101,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-tokens` | `/foundry-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/foundry-dev:design-tokens --audit --themes light,dark --src src/` |
 | `evolve-schema` | `/foundry-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/foundry-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
 | `harden-headers` | `/foundry-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/foundry-dev:harden-headers https://staging.example.com --audit` |
+| `keep-technology-registers` | `/foundry-dev:keep-technology-registers` (nessun argomento) | `/foundry-dev:keep-technology-registers` |
 | `optimise-query` | `/foundry-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/foundry-dev:optimise-query GET /orders --target-ms 200` |
 | `python-service` | `/foundry-dev:python-service [service-name] [--review]` | `/foundry-dev:python-service invoice-api --review` |
 | `secret-hygiene` | `/foundry-dev:secret-hygiene <repo path> [--scan-history] [--incident]` | `/foundry-dev:secret-hygiene . --scan-history` |
@@ -120,6 +124,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-tokens` | Use when colours and spacing are hard-coded, when dark mode is being added, when a design system is drifting, or when a rebrand must not become a find-and-replace. | stylesheets -> token layer + theme files + contrast report |
 | `evolve-schema` | Use before editing any published OpenAPI, AsyncAPI, JSON Schema, Avro, Protobuf or event-store schema. Not for internal DTOs nobody else consumes. | schema change -> review.v1 + expand-contract plan.v1 + deprecation entries |
 | `harden-headers` | Use when adding security headers, when a review flags a missing or weak header, or when a CSP has been stuck in report-only or weakened with unsafe-inline. | app config -> header policy + report-only rollout plan + tests |
+| `keep-technology-registers` | Use when somebody maintains more than one system, before modernising or retiring one, or when a shortcut is being accepted. Not for choosing a new technology (use evaluate-technology) or for one architecture decision (use write-adr). | repository and owner answers -> landscape and tech-debt registers |
 | `optimise-query` | Use when an endpoint is slow, a query times out, a table scan appears in a plan, or statement count scales with row count. | finding.v1 -> review.v1 + fact.v1(metric) |
 | `python-service` | Use when starting a new Python service, adding FastAPI to an existing Python codebase, or auditing an existing service against these conventions. | requirement.v1 -> review.v1 |
 | `secret-hygiene` | Use when a scanner or review finds a credential in code, config, logs, an image or CI, when onboarding a repository of unknown provenance, or before making a repository public. Removing a secret from git history does not un-leak it - rotation is mandatory. | repo + history -> rotation runbook + prevention controls |
@@ -142,6 +147,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `design-tokens` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `harden-headers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
+| `keep-technology-registers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `optimise-query` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-dev:persistence-engineer` | no |
 | `python-service` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-dev:fastapi-engineer` | no |
 | `secret-hygiene` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
@@ -354,13 +360,14 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 ## foundry-economics
 
-5 skill. [Pagina del plugin](/foundry/it/plugins/economics/)
+6 skill. [Pagina del plugin](/foundry/it/plugins/economics/)
 
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `ai-spend-report` | `/foundry-economics:ai-spend-report [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--model <id>]` | `/foundry-economics:ai-spend-report --since 2026-11-01 --until 2026-11-30` |
 | `budget-tracking` | `/foundry-economics:budget-tracking [setup\|review] [--period YYYY-MM]` | `/foundry-economics:budget-tracking review --period 2026-11` |
 | `business-plan` | `/foundry-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/foundry-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
+| `cash-forecast` | `/foundry-economics:cash-forecast [--weeks N]` | `/foundry-economics:cash-forecast --weeks 13` |
 | `estimate-project` | `/foundry-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/foundry-economics:estimate-project docs/scope.md --class budgetary` |
 | `tco-model` | `/foundry-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/foundry-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
 
@@ -369,6 +376,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `ai-spend-report` | Use when asked what Claude Code is costing, which agent is expensive, whether a model downgrade is safe, or whether the memory system pays for itself. Reads prices only from pricing.json and reports token counts with no money when it is absent. | events.jsonl + pricing.json -> estimate.v1 |
 | `budget-tracking` | Use when a project has a budget and someone must know whether it will hold, when a monthly cost review is due, when a variance needs explaining, or when a re-baseline is being proposed. Turns a one-off estimate into a control instrument. | estimate.v1 -> estimate.v1 + risk.v1 |
 | `business-plan` | Use for build-or-not decisions, board and funding papers, new product lines, and any argument that ends in "it will pay for itself". | estimate.v1 -> estimate.v1 + risk.v1 |
+| `cash-forecast` | Use when asked "how long does our money last", "can we pay salaries in March", "what if a client pays less", or before a hire, a purchase or a loan talk. Every sum is made by a tested script, never by the model. | bank export + cash-plan.json -> cash-forecast.json + cash-forecast.md |
 | `estimate-project` | Use when asked how much something will cost or how long it will take, when a plan needs numbers before commitment, or when an existing estimate must be re-baselined. | plan.v1 -> estimate.v1 |
 | `tco-model` | Use for build-vs-buy decisions, vendor comparisons, architecture choices with different run-cost profiles, and any time someone quotes a build cost as if it were the cost. | estimate.v1 -> estimate.v1 |
 
@@ -377,8 +385,45 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `ai-spend-report` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-economics:ai-cost-controller` | sì |
 | `budget-tracking` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-economics:cost-engineer` | no |
 | `business-plan` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-economics:business-case-analyst` | no |
+| `cash-forecast` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `estimate-project` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-economics:cost-engineer` | no |
 | `tco-model` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-economics:cost-engineer` | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## foundry-tax
+
+1 skill. [Pagina del plugin](/foundry/it/plugins/tax/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `prepare-tax-questions` | `/foundry-tax:prepare-tax-questions [year or period]` | `/foundry-tax:prepare-tax-questions 2026` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `prepare-tax-questions` | Use when someone asks "what do I have to pay and when", "can I deduct this", "do I charge VAT to this customer", before a meeting with the accountant, or at the first sale, employee or server in a new country. | contracts + official pages -> tax-positions + obligations registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `prepare-tax-questions` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## foundry-deals
+
+1 skill. [Pagina del plugin](/foundry/it/plugins/deals/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `build-data-room` | `/foundry-deals:build-data-room [sale\|purchase\|funding]` | `/foundry-deals:build-data-room sale` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `build-data-room` | Use when someone says "we are selling", "a buyer wants to look at our documents", "prepare the data room" or "are we ready for due diligence". | project documents -> .foundry/registers/data-room.json |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `build-data-room` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
@@ -487,5 +532,59 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 | `security-advisory` | `sonnet` | `medium` | solo tu | tutti gli strumenti |  | no |
 | `triage-inbox` | `sonnet` | `medium` | tu o Claude | Strumenti vietati: `Edit` |  | no |
 | `version-bump` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## foundry-security
+
+1 skill. [Pagina del plugin](/foundry/it/plugins/security/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `triage-alerts` | `/foundry-security:triage-alerts` (nessun argomento) | `/foundry-security:triage-alerts` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `triage-alerts` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:blackboard_write` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## foundry-service
+
+1 skill. [Pagina del plugin](/foundry/it/plugins/service/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `transition-to-run` | `/foundry-service:transition-to-run` (nessun argomento) | `/foundry-service:transition-to-run` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `transition-to-run` | Use before declaring a system in service, or when a system others use has no written contract. Not for writing the objectives (use define-slo), deploying, or running an incident. | landscape, runbooks and SLO files -> services and readiness registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `transition-to-run` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+
+## foundry-platforms
+
+1 skill. [Pagina del plugin](/foundry/it/plugins/platforms/)
+
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `record-platform` | `/foundry-platforms:record-platform` (nessun argomento) | `/foundry-platforms:record-platform` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `record-platform` | Use before working on a packaged platform or before the vendor's next release. It reads project files only and never signs in to a tenant. | repository and owner answers -> platform-profile and customisations registers |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `record-platform` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.

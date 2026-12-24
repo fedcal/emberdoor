@@ -1,7 +1,7 @@
 {
   "schema": "departments.v1",
   "checkedOn": "2026-12-24",
-  "_comment": "One row per department. \"planned\" needs no edit when the plugin appears: foundry departments reads its real state from the plugin manifest, and \"shipped\" is written at the release. The data-engineering and tax plugins (ROADMAP Q149, Q150) have no row until they have a name.",
+  "_comment": "One row per department. \"planned\" needs no edit when the plugin appears: foundry departments reads its real state from the plugin manifest, and \"shipped\" is written at the release. The data-engineering plugin (ROADMAP Q149) has no row until it has a name.",
   "lines": {
     "firm": "The firm's own functions",
     "technology": "Technology and engineering",
@@ -413,6 +413,15 @@
       "owner": "risk manager",
       "status": "planned",
       "milestone": "M125",
+      "emits": [],
+      "accepts": []
+    },
+    {
+      "id": "foundry-tax",
+      "line": "finance",
+      "owner": "whoever answers for tax, with the tax adviser",
+      "status": "planned",
+      "milestone": "M123",
       "emits": [],
       "accepts": []
     },

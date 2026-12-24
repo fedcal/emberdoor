@@ -153,6 +153,17 @@
       ]
     },
     {
+      "name": "foundry-tax",
+      "source": "./plugins/foundry-tax",
+      "description": "[incubating] Go to the tax adviser with facts, dated official texts, dates and questions. Gives no tax advice.",
+      "category": "business",
+      "tags": [
+        "tax",
+        "deadlines",
+        "adviser"
+      ]
+    },
+    {
       "name": "foundry-deals",
       "source": "./plugins/foundry-deals",
       "description": "[incubating] Prepare a sale, a purchase or a funding round: a data room index with every document answered for.",

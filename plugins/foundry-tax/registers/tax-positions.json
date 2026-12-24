@@ -1,0 +1,33 @@
+{
+  "format": "register.1",
+  "id": "tax-positions",
+  "title": "Tax position register",
+  "purpose": "Where did we choose how to treat something for tax, on which facts and which text, and what must the adviser tell us?",
+  "boundary": "A clean check says every position has its facts, a dated text and a question for an adviser. It does not say a position is right, or that an authority will accept it.",
+  "requirements": ["REQ-CONS-FIN-023"],
+  "regulated": ["tax-return-filing", "tax-representation"],
+  "fields": {
+    "treatment": { "type": "text", "about": "What you did or plan to do, in one sentence. A fact about you, not a ruling.", "required": true },
+    "country": { "type": "text", "about": "The country whose tax it is, as two capital letters.", "required": true, "pattern": "[A-Z]{2}" },
+    "tax": { "type": "text", "about": "Which tax, named as its authority names it.", "required": true },
+    "period": { "type": "text", "about": "The year or period it touches, for example 2026.", "required": true },
+    "facts": { "type": "list", "about": "The contracts, invoices or records that show what really happened.", "required": true, "min": 1, "of": { "type": "evidence" } },
+    "authority": { "type": "source", "about": "The official page or text you read, and the day you read it.", "required": true },
+    "uncertainty": { "type": "choice", "about": "How sure the person or the adviser is. Leave not-determined until one of them says it.", "required": true, "values": ["low", "medium", "high", "not-determined"] },
+    "assessedBy": { "type": "person", "about": "Who judged the uncertainty." },
+    "question": { "type": "text", "about": "What the adviser must answer, so that yes, no or a number closes it.", "required": true },
+    "state": { "type": "choice", "about": "Where the question stands.", "required": true, "values": ["to-ask", "asked", "answered"] },
+    "adviser": { "type": "person", "about": "Who was asked." },
+    "answer": { "type": "evidence", "about": "The letter or message with the answer." },
+    "answeredOn": { "type": "date", "about": "The day of the answer.", "notFuture": true }
+  },
+  "rules": [
+    { "id": "uncertainty-judged-by-nobody", "kind": "need", "when": { "uncertainty": { "not": "not-determined" } }, "fields": ["assessedBy"], "why": "How sure a position is, is a person's judgement." },
+    { "id": "asked-nobody", "kind": "need", "when": { "state": "asked" }, "fields": ["adviser"], "why": "A question is asked when somebody has it." },
+    { "id": "answered-without-answer", "kind": "need", "when": { "state": "answered" }, "fields": ["adviser", "answer", "answeredOn"], "why": "An answer counts when you can show who gave it, when, and in which words." },
+    { "id": "same-position-twice", "kind": "unique", "fields": ["country", "tax", "period", "treatment"], "why": "Two rows for one position can disagree." }
+  ],
+  "example": [
+    { "id": "training-abroad", "treatment": "An online course sold to a company in another country was invoiced without tax", "country": "XX", "tax": "Example sales tax", "period": "2026", "facts": ["contracts/example-course.pdf", "invoices/2026-014.pdf"], "authority": { "title": "Example authority, services sold abroad", "url": "https://example.com/services-abroad", "checkedOn": "2026-12-24" }, "uncertainty": "not-determined", "question": "Was it right to invoice this course without tax, given that the buyer is a company in another country?", "state": "to-ask" }
+  ]
+}

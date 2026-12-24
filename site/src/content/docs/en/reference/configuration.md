@@ -117,9 +117,14 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |
 | `business.strategyMinOptions` | `number` | `foundry-business` | `registers/strategy-options.json` | `config.json: "business.strategyMinOptions" must be a number, got null — declared by foundry-business` |
 | `business.processRunbookAbove` | `number` | `foundry-business` | `registers/processes.json` | `config.json: "business.processRunbookAbove" must be a number, got null — declared by foundry-business` |
+| `deals.dataRoomFiles` | `array` | `foundry-deals` | `registers/data-room.json` | `config.json: "deals.dataRoomFiles" must be an array, got null — declared by foundry-deals` |
+| `architecture.deployableUnits` | `array` | `foundry-dev` | `registers/landscape.json` | `config.json: "architecture.deployableUnits" must be an array, got null — declared by foundry-dev` |
+| `finance.treasury` | `object` | `foundry-economics` | `scripts/cash-forecast.mjs` | `config.json: "finance.treasury" must be an object, got null — declared by foundry-economics` |
+| `finance.tolerances` | `object` | `foundry-economics` | `scripts/cash-forecast-check.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by foundry-economics` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
 | `people.maxPeople` | `number` | `foundry-people` | `registers/skill-holders.json` | `config.json: "people.maxPeople" must be a number, got null — declared by foundry-people` |
 | `people.hoursPerWeek` | `number` | `foundry-people` | `registers/skill-needs.json` | `config.json: "people.hoursPerWeek" must be a number, got null — declared by foundry-people` |
+| `security.alertQueue` | `object` | `foundry-security` | `registers/alert-queue.json` | `config.json: "security.alertQueue" must be an object, got null — declared by foundry-security` |
 <!-- /gen:pluginKeys -->
 
 ## Default protected paths

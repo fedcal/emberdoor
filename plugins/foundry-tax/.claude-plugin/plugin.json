@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-tax",
+  "displayName": "Foundry Tax",
+  "version": "0.3.4",
+  "description": "Go to the tax adviser with facts, dated official texts, dates and questions. Gives no tax advice.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "foundry",
+    "tax",
+    "deadlines",
+    "adviser"
+  ],
+  "metadata": {
+    "foundry.vertical": "tax",
+    "foundry.contracts": "v1",
+    "foundry": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "foundry-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

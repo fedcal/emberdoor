@@ -25,7 +25,7 @@
         "en": "Cost, plan and govern the work.",
         "it": "Calcolano i costi, pianificano e governano il lavoro."
       },
-      "plugins": ["economics", "deals", "pmo", "business", "people"]
+      "plugins": ["economics", "tax", "deals", "pmo", "business", "people"]
     },
     {
       "id": "social",

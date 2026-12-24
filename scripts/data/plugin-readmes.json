@@ -234,6 +234,27 @@
     ],
     "config": { "keys": ["finance.treasury", "finance.tolerances"], "note": "Neither has a default. `ai-spend-report` reads `events.jsonl` and `pricing.json`." }
   },
+  "foundry-tax": {
+    "summary": "foundry-tax is a plugin that takes you to the tax adviser with a list: the facts, the official texts read today, the dates and the questions. It gives no tax advice and files nothing.",
+    "forWho": [
+      "You are about to meet the accountant or tax adviser and have documents but no list of questions.",
+      "You sell, employ somebody or run a server in a new country and do not know which dates and questions that raises."
+    ],
+    "notFor": [
+      "Keeping the books or closing a period.",
+      "Deciding what is due or deductible. That is the adviser's answer, and it is recorded as theirs."
+    ],
+    "example": {
+      "skill": "foundry-tax:prepare-tax-questions",
+      "text": "Prepare the questions for 2026. The skill records each choice that touches tax with its facts, the official text and one question for the adviser, and puts the tax dates on the `obligations` calendar."
+    },
+    "limits": [
+      "A clean check does not say a position is right, or that an authority will accept it.",
+      "No country's taxes, rates or dates ship with it, and no tax pack exists yet.",
+      "It reports what is late, not what is close."
+    ],
+    "config": { "keys": [], "note": "It has no key of its own." }
+  },
   "foundry-deals": {
     "summary": "foundry-deals is a plugin that prepares a sale, a purchase or a funding round: it builds the index of the data room and finds what is missing, changed or shared by mistake. It sends nothing.",
     "forWho": [
