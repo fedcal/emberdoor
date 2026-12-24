@@ -2,7 +2,7 @@
  * What a platform answered about the project: asked only from the button, always with the time it was read. The rules of
  * what may be said are in core/remote-view.mjs. Without the part `remote` nothing of this is drawn.
  */
-import { canBeAsked, countsOf, decisionsIn, environmentIn, heldIn, LATER_WORDS, stepOf, turnOf, whatOf } from '../core/remote-view.mjs';
+import { canBeAsked, countsOf, decisionsIn, environmentIn, heldIn, isOutdated, LATER_WORDS, readingOf, stepOf, turnOf, whatOf } from '../core/remote-view.mjs';
 import { visible } from '../core/plain.mjs';
 import { isWorking } from '../core/session.mjs';
 import { when } from '../core/when.mjs';
@@ -11,31 +11,33 @@ import { useInterface } from './platform.mjs';
 import { Badge, Facts, Frame, List, Message, Row, Section, Stack } from './surfaces.jsx';
 import { Heading, Words } from './text.jsx';
 
-/** Where the person puts right what kept the app from reading. For the others the way is to read again. */
-const FIX = { 'no-file': ['config', null, 'file'], 'no-repository': ['config', 'group-forge', 'repository'], 'no-program': ['connect', null, 'connect'], 'signed-out': ['connect', null, 'connect'] };
+/** Where the person puts right what kept the app from reading. For the others the way is to read again, and without a file the page itself says it. */
+const FIX = { 'no-repository': ['config', 'group-forge', 'repository'], 'no-program': ['connect', null, 'connect'], 'signed-out': ['connect', null, 'connect'] };
 
 /** The answer, and the words that need the platform, the language and the clock of the person. */
 export function useRemote() {
   const { t, session, state } = useInterface();
-  const { remote, delivery, settings: { language } } = state;
+  const { delivery, settings: { language } } = state;
+  const remote = readingOf(state);
   const platform = remote?.platform ?? delivery?.platform;
   const time = (iso, style) => when(iso, language, style);
   const what = (one) => { const named = whatOf(one); return named.version ? visible(named.version) : t('remote.what.commit', named); };
   return {
-    remote: remote ?? null, platform, time, what,
+    remote, changed: isOutdated(state), platform, time, what,
     offered: Boolean(session.askRemote) && canBeAsked(delivery),
     say: (key, values) => t(`remote.${key}`, { platform, ...values }),
     dated: (one) => t('remote.what.time', { what: what(one), time: time(one.at) }),
   };
 }
 
-/** The button that reads, what it does, and while it reads how long that can take. */
+/** The button that reads, what it does, and while it reads how long that can take. When an older reading is of another file, why it is gone. */
 export function AskRemote({ primary }) {
   const { session, state } = useInterface();
-  const { remote, offered, say } = useRemote();
+  const { remote, changed, offered, say } = useRemote();
   if (!offered) return null;
   return (
     <>
+      {changed && <Message id="remote-changed" tone="warning">{say('changed')}</Message>}
       <Button id="ask-remote" primary={primary} starts="remote.ask" onPress={session.askRemote}>{say(remote ? 'ask.again' : 'ask')}</Button>
       {isWorking(state, 'remote.ask') ? <Words quiet small>{say('asking')}</Words> : !remote && <Words quiet small>{say('explain')}</Words>}
     </>

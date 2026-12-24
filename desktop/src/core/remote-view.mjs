@@ -2,6 +2,8 @@
  * What the pages may say of what a platform answered (state `remote`, src/parts/remote). Nothing here is a guess: what
  * the platform did not say stays "not read", and an empty list is "nothing" only when the whole of it was read.
  */
+import { isSameName } from './remote-paths.mjs';
+
 const SHORT = 7;
 /** The states of a deployment that the app has a word for. Any other is the platform's own, and is shown as it is. */
 const TRYING = Object.freeze(['queued', 'pending', 'in_progress', 'waiting']);
@@ -13,6 +15,20 @@ export const RESULTS = Object.freeze(['passed', 'failed', 'running', 'skipped', 
 export const whatOf = ({ version, commit }) => (version ? { version } : { commit: commit.slice(0, SHORT) });
 
 const isAnswer = (remote) => remote?.state === 'read';
+/** Whether a reading is of what the delivery file says now: the same platform, repository and environments, each under the name that was read. */
+function isOf(delivery, { state, platform, repository, asked, environments }) {
+  if (delivery?.state !== 'found' || delivery.platform !== platform || !isSameName(delivery.repository, asked ?? repository)) return false;
+  if (state !== 'read') return true;
+  const isThere = ({ id, remoteName }) => environments.some((one) => one.id === id && isSameName(one.name, remoteName));
+  return delivery.environments.length === environments.length && delivery.environments.every(isThere);
+}
+/**
+ * The reading that a page may show or count, null when there is none. The file can change after it, by the form or by another
+ * program: then it is of something else. Nobody looks at the state `remote` without asking here.
+ */
+export const readingOf = ({ delivery, remote }) => (remote && isOf(delivery, remote) ? remote : null);
+/** There was a reading, and the file has changed since. */
+export const isOutdated = ({ delivery, remote }) => Boolean(remote) && !isOf(delivery, remote);
 /** Only a review waits for a person. A timer, or another rule of the platform, does not. */
 const forPerson = ({ reason }) => reason === 'review';
 /** What holds it: this person, another one, somebody that the platform does not name, a timer, or another rule. */

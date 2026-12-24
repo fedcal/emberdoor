@@ -2,7 +2,7 @@ import { doctorSummary } from '../../core/doctor-output.mjs';
 import { isNewEnough } from '../../core/foundry-version.mjs';
 import { FORMER, MARKETPLACES } from '../../core/identity.mjs';
 import { canBeDecided } from '../../core/release.mjs';
-import { heldIn } from '../../core/remote-view.mjs';
+import { heldIn, readingOf } from '../../core/remote-view.mjs';
 import { visible } from '../../core/plain.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
@@ -138,10 +138,11 @@ function ExampleHome() {
 }
 
 export default function HomeScreen() {
-  const { t, state: { project, example, delivery, doctor, remote } } = useInterface();
+  const { t, state } = useInterface();
+  const { project, example, delivery, doctor } = state;
   if (example) return <ExampleHome />;
   if (!project) return <Panels><Panel as="main"><OpenProject /></Panel><Panel as="side"><ExampleOffer /></Panel></Panels>;
-  const called = heldIn(remote).mine.length > 0;
+  const called = heldIn(readingOf(state)).mine.length > 0;
   const checked = ['passed', 'not-measured'].includes(doctor?.verdict);
   return (
     <Panels>

@@ -5,27 +5,23 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
+import { deliveryText } from '../named-there.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { goTo, launch } from './launch.mjs';
 import { answerAsPlatform, refuseEverybody, takeAway } from './stand-in-gh.mjs';
 
 const PAGES = ['project', 'cycle', 'approvals'];
-/** The project of test/delivery.fixture.json, with the names that its environments have on the platform. */
-async function file() {
-  const delivery = JSON.parse(await readFile(new URL('../delivery.fixture.json', import.meta.url), 'utf8'));
-  const there = { collaudo: 'Collaudo clienti', produzione: 'production' };
-  return JSON.stringify({ ...delivery, environments: delivery.environments.map((one) => ({ ...one, forgeEnvironment: there[one.id] ?? one.id })) });
-}
 
 describe('reading a project from its platform', { skip: process.platform === 'win32' }, () => {
   let s;
   const asked = async () => (await readFile(path.join(s.home, 'gh.txt'), 'utf8').catch(() => '')).trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  const writeDelivery = (text) => writeFile(path.join(s.project, PRODUCT.folder, DELIVERY_NAME), text);
   const said = (words) => s.page.locator('#status', { hasText: words }).waitFor();
   const text = async (view) => { await goTo(s.page, view); return s.page.locator('main').innerText(); };
   before(async () => {
     s = await launch({ claude: false });
     await mkdir(path.join(s.project, PRODUCT.folder), { recursive: true });
-    await writeFile(path.join(s.project, PRODUCT.folder, DELIVERY_NAME), await file());
+    await writeDelivery(deliveryText());
     await answerAsPlatform(s, { wait: 60 });
     await s.chooseFolder(s.project);
     await s.page.locator('#choose').click();
@@ -79,6 +75,22 @@ describe('reading a project from its platform', { skip: process.platform === 'wi
     }
     await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); w.webContents.setZoomFactor(1); w.setContentSize(1280, 800); });
     await s.page.locator('#view-cycle').waitFor();
+  });
+
+  test('when another program changes the file, what was read goes from every page until it is read again', async () => {
+    const number = () => s.page.locator('#view-approvals').innerText().then((words) => /1/.test(words));
+    await writeDelivery(deliveryText({ names: { produzione: 'production-eu' } }));
+    for (const view of PAGES) {
+      await goTo(s.page, view);
+      await s.page.locator('#remote-changed').waitFor();
+      assert.doesNotMatch(await text(view), /v1\.[45]\.0|What waits for you|Nothing waits/, view);
+    }
+    assert.equal(await number(), false, 'the number is gone too');
+    await writeDelivery(deliveryText({ names: { produzione: 'Production' } }));
+    await s.page.locator('#ask-remote').click();
+    await s.page.locator('[data-turn=mine]').waitFor();
+    assert.equal(await s.page.locator('#remote-changed').count(), 0, 'the page has the file that was just read');
+    assert.equal(await number(), true);
   });
 
   test('a reading that does not come takes the old facts away, says why, and leads to where it is put right', async () => {

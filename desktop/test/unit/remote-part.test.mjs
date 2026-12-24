@@ -15,6 +15,7 @@ import { createSession } from '../../src/core/session.mjs';
 import { answer, createCommands } from '../../src/main/commands.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
 import { testHost } from '../host.mjs';
+import { CHANGED, deliveryText } from '../named-there.mjs';
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 const EXAMPLE = JSON.parse(read('remote.fixture.json'));
@@ -204,6 +205,25 @@ test('it is asked when the person asks, replaced whole, and gone with the projec
   assert.deepEqual([session.getState().remote.state, session.getState().remote.environments], ['offline', []]);
   await session.chooseProject();
   assert.equal(session.getState().remote, null);
+});
+
+test('the number in the menu is of the file as it is now, and a reading brings the file that it read', async () => {
+  let text = deliveryText();
+  const answers = { 'project.choose': () => ({ name: 'rooms', path: '/work/rooms' }), 'delivery.read': () => readDelivery(text), 'remote.ask': () => EXAMPLE };
+  const session = createSession({ parts: PARTS, ask: async (name) => (answers[name] ? { ok: true, data: answers[name]() } : { ok: false, error: 'unexpected' }) });
+  const approvals = PARTS.find(({ id }) => id === 'approvals');
+  const count = () => approvals.count(session.getState());
+  await session.chooseProject();
+  await session.askRemote();
+  assert.equal(count(), 1);
+  for (const [name, changed] of Object.entries(CHANGED)) {
+    text = changed;
+    await session.show('cycle');
+    assert.equal(count(), 0, name);
+    text = deliveryText();
+    await session.askRemote();
+    assert.equal(count(), 1, `${name}: the reading read the file as it is, so the page has it too`);
+  }
 });
 
 test('the log tells a reading from one that did not come', () => {

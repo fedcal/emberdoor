@@ -2,7 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { countsOf, decisionsIn, environmentIn, heldIn, stepOf, whatOf } from '../../src/core/remote-view.mjs';
+import { readDelivery } from '../../src/core/delivery-file.mjs';
+import { countsOf, decisionsIn, environmentIn, heldIn, isOutdated, readingOf, stepOf, whatOf } from '../../src/core/remote-view.mjs';
+import { CHANGED, deliveryText } from '../named-there.mjs';
 
 const ANSWER = JSON.parse(await readFile(new URL('../remote.fixture.json', import.meta.url), 'utf8'));
 const [item] = ANSWER.waiting.items;
@@ -12,6 +14,36 @@ const held = (part) => waiting({ items: [{ ...item, ...part }] });
 const production = (part) => ({ ...waiting({}), environments: ANSWER.environments.map((one) => (one.id === 'produzione' ? { ...one, ...part } : one)) });
 const last = ANSWER.environments[2].last;
 const shown = (remote) => { const { state, say } = stepOf(remote, 'produzione'); return [state, say]; };
+
+test('a reading counts only while the file says what was read', () => {
+  const delivery = readDelivery(deliveryText());
+  const counts = (file, remote = ANSWER) => { const state = { delivery: file, remote }; return [readingOf(state) === remote, isOutdated(state)]; };
+  assert.deepEqual(counts(delivery), [true, false]);
+  for (const [name, text] of Object.entries(CHANGED)) assert.deepEqual(counts(readDelivery(text)), [false, true], name);
+  assert.deepEqual(counts(null), [false, true], 'the file is not known');
+  const { environments } = delivery;
+  for (const [name, list] of [['one more', [...environments, { ...environments[0], id: 'demo', remoteName: 'demo' }]], ['one less', environments.slice(1)], ['another id', environments.map((one, i) => (i ? one : { ...one, id: 'demo' }))], ['no good name', environments.map((one, i) => (i ? one : { ...one, remoteName: null }))]]) assert.deepEqual(counts({ ...delivery, environments: list }), [false, true], name);
+  assert.deepEqual(counts({ ...delivery, environments: environments.toReversed() }), [true, false], 'another order is no other thing');
+  assert.deepEqual([readingOf({ delivery, remote: null }), isOutdated({ delivery, remote: null })], [null, false], 'nothing was read');
+});
+
+test('what was read under a name counts for that name in any case, and for the name that the file has when the repository moved', () => {
+  const counts = (change, remote) => readingOf({ delivery: readDelivery(deliveryText(change)), remote }) === remote;
+  assert.ok(counts({ forge: { repository: 'Acme/Room-Booking' }, names: { produzione: 'Production' } }, ANSWER));
+  const moved = { ...ANSWER, repository: 'acme/new-name', asked: 'acme/room-booking' };
+  assert.ok(counts({}, moved));
+  assert.ok(!counts({ forge: { repository: 'acme/new-name' } }, moved), 'corrected: it is read again under the new name');
+});
+
+test('why nothing was read counts for the repository that was tried', () => {
+  const failed = (part) => ({ ...ANSWER, release: null, waiting: null, environments: [], ...part });
+  const counts = (forge, remote) => readingOf({ delivery: readDelivery(deliveryText({ forge })), remote }) === remote;
+  assert.ok(counts({}, failed({ state: 'no-access' })));
+  assert.ok(!counts({ repository: 'acme/another' }, failed({ state: 'no-access' })));
+  assert.ok(counts({ repository: undefined }, failed({ state: 'no-repository', repository: null })));
+  assert.ok(!counts({}, failed({ state: 'no-repository', repository: null })), 'it was written since');
+  assert.ok(!counts({}, failed({ state: 'no-file', platform: null, repository: null })), 'it is there again');
+});
 
 test('nothing waits only when all of it was read and nobody is waited for', () => {
   assert.equal(decisionsIn(waiting({ state: 'none' })), 'nothing');

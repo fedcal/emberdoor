@@ -25,7 +25,8 @@ may approve it. It is a picture of one moment and shows its time. Approving stay
 - **Limits.** 20 seconds for a call, 90 for a reading, 1 MiB for an answer, 4 calls at once, 150 in all, and none twice. No retry: the person can ask again.
 - **It stops with what it was for.** When another project is opened, or the window closes, the calls that are going are stopped, no other is made, and the answer is not given to anyone.
 - **Nothing on the disk.** A reading is in memory until the next one, or until another project is opened.
-- **Names.** An environment is looked for under `forgeEnvironment` of the delivery file, or else its id, letter for letter. When what is written there is not a name, the environment is `unreadable`: the facts of another one are never shown in its place.
+- **Names.** An environment is looked for under `forgeEnvironment` of the delivery file, or else its id, without regard to upper and lower case, as GitHub does: ["Environment names are not case sensitive"](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments). Asked on 24 December 2026 for the deployments of `production`, two public repositories answered with those of `Production`. Apart from the case the whole name has to be the same. When what is written there is not a name, the environment is `unreadable`: the facts of another one are never shown in its place.
+- **Only for the file as it is.** The delivery file can change after a reading, in the form or by another program. A reading counts only while the file has the platform, the repository and the environments that were read, each under the same name on the platform. The one rule is `readingOf` in `src/core/remote-view.mjs`, and every page and the number in the menu go through it. When it does not count, the pages are as before a reading, and where the app can ask they say to read again. A page reads the file when it is shown, and again after each reading.
 
 ## Which deployment is the last one
 
@@ -59,7 +60,7 @@ the others stay.
 
 | What happens | How it is seen | What the person reads | What is left | What next |
 |---|---|---|---|---|
-| There is no delivery file, or it cannot be read | the delivery file | `no-file` | nothing was started | write it, or repair it |
+| There is no delivery file, or it cannot be read | the delivery file | `no-file` in the notice, and the page says what is wrong with the file | nothing was started | write it, or repair it |
 | The file names no repository on github.com | the delivery file | `no-repository` | nothing was started | complete the file |
 | `gh` is not there, or not signed in | no program; its code 4, or 401 | `no-program`, `signed-out` | nothing else is asked | install it, or sign in with it |
 | No access, or no such repository | 403, 404 | `no-access`: GitHub gives the same answer for both | nothing else is asked | ask for access |
@@ -70,6 +71,7 @@ the others stay.
 | The list was cut, or one run could not be read | the count, or the page is full | `more: true` | what was read is shown | look on GitHub |
 | It broke off after the first question | what ended it: a limit, the sign-in, no answer, the time or the number of calls | `ended` says which, in place of "read" | what was read before it stays; the other parts are `unfinished` | what `ended` asks for |
 | The repository has another name now | the name in the first answer | `repository` is the present one, `asked` the one of the file | the whole reading | check that it is still yours, and correct the file |
+| The delivery file says something else after the reading | the file is compared with what was read | that it has changed, where the app can ask | nothing of the reading is shown or counted | read again |
 | The tags could not be read | the state of that question, in `versions` | the commit, and that versions are not known | the rest | try again |
 | Another project is opened, or the window closes, meanwhile | the open project says so | nothing: the reading is stopped and dropped | the new project has no reading | ask again |
 

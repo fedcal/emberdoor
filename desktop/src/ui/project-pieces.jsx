@@ -5,7 +5,7 @@
 import { titleOf } from '../core/form-places.mjs';
 import { nextStep } from '../core/next-step.mjs';
 import { canBeDecided, stepsOf } from '../core/release.mjs';
-import { canBeAsked, heldIn } from '../core/remote-view.mjs';
+import { canBeAsked, heldIn, readingOf } from '../core/remote-view.mjs';
 import { Button } from './controls.jsx';
 import { CycleLine, FourAnswers } from './path.jsx';
 import { useInterface } from './platform.mjs';
@@ -84,7 +84,9 @@ export function MoreEnvironments() {
 
 /** Where the releases of the project go, as its file says: with what its platform answered, or in one sentence what is not known. */
 export function Environments({ primary, lead }) {
-  const { t, session, state: { delivery, remote } } = useInterface();
+  const { t, session, state } = useInterface();
+  const { delivery } = state;
+  const remote = readingOf(state);
   const stepFor = useRemoteStep();
   const read = remote?.state === 'read';
   // Until it was read, reading is the main thing to do here. Where the app cannot ask, the pages of the platform are.
@@ -118,11 +120,12 @@ export function NoFacts({ title }) {
 
 /** On the page of the decisions: the app does not know whether one waits, and where they are. */
 export function DecisionsElsewhere() {
-  const { t, session, state: { delivery, remote } } = useInterface();
+  const { t, session, state } = useInterface();
+  const { delivery } = state;
   if (!delivery) return <Reading />;
   if (delivery.state !== 'found') return <NoFacts title={t('approvals.unknown')} />;
   const { platform } = delivery;
-  if (remote?.state === 'read') return <RemoteDecisions><PlatformPages delivery={delivery} /></RemoteDecisions>;
+  if (readingOf(state)?.state === 'read') return <RemoteDecisions><PlatformPages delivery={delivery} /></RemoteDecisions>;
   const toAsk = Boolean(session.askRemote) && canBeAsked(delivery);
   return (
     <Section id="no-facts" lead fill title={t('approvals.unknown')} badge={<Badge tone="unmeasured">{t('delivery.unmeasured')}</Badge>}>

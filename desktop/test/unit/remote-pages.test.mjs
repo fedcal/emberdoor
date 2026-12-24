@@ -10,30 +10,35 @@ import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
+import { CHANGED, deliveryText } from '../named-there.mjs';
 import { bundleScreens, textsOutsideText } from '../native/bundle.mjs';
 
 const read = (name) => readFile(new URL(`../${name}`, import.meta.url), 'utf8');
-const FILE = await read('delivery.fixture.json');
+const FILE = deliveryText();
+/** The file that a reading is of. A name that could not be asked is an empty one there. */
+const fileOf = (remote) => (remote ? deliveryText({ forge: { repository: remote.asked ?? remote.repository }, names: Object.fromEntries(remote.environments.map(({ id, name }) => [id, name ?? ''])) }) : FILE);
 const EXAMPLE = JSON.parse(await read('remote.fixture.json'));
 const guides = guidesFor(readGuides(JSON.parse(await read('guides.fixture.json'))), 'linux');
 const PAGES = ['project', 'cycle', 'approvals'];
-const PROBLEMS = ['no-file', 'no-repository', 'no-program', 'signed-out', 'no-access', 'offline', 'limit', 'unfinished', 'unreadable'];
+const PROBLEMS = ['no-repository', 'no-program', 'signed-out', 'no-access', 'offline', 'limit', 'unfinished', 'unreadable'];
 const found = { state: 'found', version: '1.0', enabled: true };
 let bundled;
 before(async () => { bundled = await bundleScreens(); });
 after(() => bundled?.remove());
 
-/** The three pages with this answer; `null` is before anybody asked. */
-async function pages(remote, { language = 'en', file = FILE } = {}) {
+const factsOf = (file) => ({ ...readDelivery(file), folder: '.emberdoor', other: null });
+/** The three pages with this answer; `null` is before anybody asked. `after` is what the file says when it was changed after the reading. */
+async function pages(remote, { language = 'en', file = fileOf(remote), after = file } = {}) {
   const answers = {
     'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'guides.read': guides, 'cycle.read': createDemoCycle().read(), 'display.read': { zoom: 100, zooms: [100], fullScreen: false },
-    'project.choose': { name: 'rooms', path: '/work/rooms' }, 'project.inspect': { claude: found, foundry: found, node: found }, 'delivery.read': { ...readDelivery(file), folder: '.emberdoor', other: null }, 'config.open': openForm(file), 'remote.ask': remote,
+    'project.choose': { name: 'rooms', path: '/work/rooms' }, 'project.inspect': { claude: found, foundry: found, node: found }, 'delivery.read': factsOf(file), 'config.open': openForm(file), 'remote.ask': remote,
   };
   const ask = async (command) => ({ ok: true, data: answers[command] });
   const session = createSession({ ask, parts: PARTS });
   await session.start();
   await session.chooseProject();
   if (remote) await session.askRemote();
+  answers['delivery.read'] = factsOf(after);
   const drawn = {};
   for (const page of PAGES) { await session.show(page); drawn[page] = bundled.drawing.draw(session, ask); }
   return drawn;
@@ -70,6 +75,23 @@ test('what was read is shown with where and when, and never as what runs now', a
   assert.match(cycle, /v1\.5\.0 waits for you[\s\S]*id="see-decisions"[\s\S]*Latest release/, 'in the cycle the way to it is beside the line');
   assert.doesNotMatch((await pages(withWaiting({ items: [], state: 'none' }))).cycle, /see-decisions/);
   assert.match(approvals, /What waits for you[\s\S]*You may approve it\. The decision is taken on GitHub[\s\S]*Decide on GitHub/);
+});
+
+test('when the file has changed since the reading, nothing of it is shown or counted, and the page says to read again', async () => {
+  const sentence = { en: /The delivery file has changed since the last reading, so what was read is not shown\. Read again\./, it: /Il file di consegna è cambiato dopo l’ultima lettura, quindi quello che era stato letto non si vede\. Leggi di nuovo\./ };
+  for (const language of ['en', 'it']) for (const [name, after] of Object.entries(CHANGED)) {
+    const canAsk = ['another environment there', 'another repository'].includes(name);
+    for (const [page, drawn] of Object.entries(await pages(EXAMPLE, { language, after }))) {
+      const where = `${language} ${name} ${page}`;
+      assert.doesNotMatch(drawn, /v1\.[45]\.0|, read on |, letto il |id="(waits-for-you|see-decisions|open-release|held-)/, where);
+      assert.doesNotMatch(drawn, /Nothing waits|Nulla aspetta|untried/, where);
+      assert.equal(/id="remote-changed"/.test(drawn), canAsk, where);
+      assert.equal(sentence[language].test(drawn), canAsk, where);
+      assert.equal(/id="ask-remote"/.test(drawn), canAsk, where);
+      assert.deepEqual([textsOutsideText(drawn), ids(drawn).filter((id, i, all) => all.indexOf(id) !== i)], [[], []], where);
+    }
+  }
+  for (const drawn of Object.values(await pages(EXAMPLE))) assert.doesNotMatch(drawn, /remote-changed/);
 });
 
 test('what waits is of this person only when the platform says so', async () => {
@@ -159,7 +181,7 @@ test('why nothing was read is said on each page with what to do, and no fact is 
     for (const [name, page] of Object.entries(await pages(remote, { language }))) {
       assert.match(page, /id="remote-problem"/, `${name} ${state}`);
       assert.match(page, /id="ask-remote"/);
-      assert.equal(/id="fix-remote"/.test(page), ['no-file', 'no-repository', 'no-program', 'signed-out'].includes(state), state);
+      assert.equal(/id="fix-remote"/.test(page), ['no-repository', 'no-program', 'signed-out'].includes(state), state);
       assert.equal(/You can read again after|Puoi leggere di nuovo dopo/.test(page), state === 'limit');
       assert.doesNotMatch(page, /v1\.4\.0|v1\.5\.0|Nothing waits|Nulla aspetta/);
       assert.doesNotMatch(page, /, read on |, letto il /, 'what failed was not read');
