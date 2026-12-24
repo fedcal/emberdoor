@@ -7,7 +7,8 @@
  * that needs an approval. It writes nothing anywhere.
  *
  * Exit: 1 when there is a finding, even if something else could not be read; 2 when nothing was
- * found and something could not be measured; 0 when the file is complete. Complete does not mean that
+ * found and something could not be measured, which includes an online check that read nothing, whatever
+ * the file asks for; 0 when the file is complete. Complete does not mean that
  * it works: nothing was tried. What no version of this command can read (`not-checkable`) leaves the
  * code as it is, and is listed apart: it is for a person to look at, and it would otherwise make 0 impossible.
  */
@@ -34,10 +35,10 @@ function ignoredKeys(t) {
   ];
 }
 
-export function verdictOf(problems, capabilities, unreadable) {
+export function verdictOf({ problems = [], capabilities = [], unreadable = false, notRead = null }) {
   if (unreadable) return { exitCode: 2, verdict: 'could-not-measure' };
   if (problems.length || capabilities.some((c) => c.finding)) return { exitCode: 1, verdict: 'findings' };
-  if (capabilities.some((c) => c.state === 'could-not-measure')) return { exitCode: 2, verdict: 'could-not-measure' };
+  if (notRead || capabilities.some((c) => c.state === 'could-not-measure')) return { exitCode: 2, verdict: 'could-not-measure' };
   return { exitCode: 0, verdict: 'complete' };
 }
 
@@ -46,8 +47,8 @@ export async function check(ctx, { online = false } = {}) {
   const read = readTenant(ctx.root, ctx.kernel);
   const t = read.tenant;
   const base = { command: 'check', format: 1, file: TENANT_FILE, mode: online ? 'online' : 'offline', tenant: t?.tenant ?? null };
-  const nothing = { asked: null, capabilities: [], notCheckable: [], ignored: [], costs: [], planFacts: [], reads: [] };
-  if (!t) return { ...base, ...verdictOf(read.problems, [], read.unreadable), problems: read.problems, ...nothing };
+  const nothing = { asked: null, notRead: null, capabilities: [], notCheckable: [], ignored: [], costs: [], planFacts: [], reads: [] };
+  if (!t) return { ...base, ...verdictOf(read), problems: read.problems, ...nothing };
 
   const facts = loadPlanFacts();
   const platforms = loadPlatforms();
@@ -56,9 +57,10 @@ export async function check(ctx, { online = false } = {}) {
   const capabilities = buildCapabilities(t, { platforms, facts, known: loadKnownValues(), files, remotes: remotesOf(ctx.root), online: reading });
   return {
     ...base,
-    ...verdictOf([], capabilities, false),
+    ...verdictOf({ capabilities, notRead: reading?.notRead ?? null }),
     problems: [],
     asked: reading?.asked ?? null,
+    notRead: reading?.notRead ?? null,
     capabilities,
     notCheckable: capabilities.filter((c) => c.state === 'not-checkable').map((c) => c.id),
     ignored: ignoredKeys(t),

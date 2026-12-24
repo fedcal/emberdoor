@@ -59,6 +59,9 @@ foundry delivery check
 | `1` | something to fix: a key or a file is missing, wrong or not enforced |
 | `2` | something could not be measured. This is not a pass |
 
+Do not make exit code `0` the only condition for merging a change that can edit the delivery file: whoever edits the file decides
+what complete means. A person should review it.
+
 The answer and what to fix come first. Then the check lists what it cannot tell, and then every part with its state and who does the work.
 
 - It looks whether the folders, scripts and runbooks that the file names are in the project. It does not run them.

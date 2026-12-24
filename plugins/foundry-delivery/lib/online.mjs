@@ -4,7 +4,9 @@
  *   readOnline(tenant, ctx) -> {
  *     private,        true, false, or null when it was not read
  *     asked,          { host, repository, variable } or null when nothing was asked
- *     environments,   { [id]: { status: 'ok'|'not-found'|'could-not-measure'|'unsupported', reason, approval } }
+ *     notRead,        a message when the platform told us nothing at all, else null. It does not depend on
+ *                     whether an environment needs an approval: a report must never look complete without it
+ *     environments,  { [id]: { status: 'ok'|'not-found'|'could-not-measure'|'unsupported', reason, approval } }
  *     reads }         every call that was made: operation, host, path, outcome (never a header)
  *
  * No answer is ever turned into "enforced" or into "not enforced": it stays could-not-measure. Whether
@@ -28,7 +30,7 @@ function otherPipeline(tenant) {
 export async function readOnline(tenant, ctx) {
   const targets = tenant.environments.filter(needsApproval);
   const nothing = (status, reason) => ({
-    private: null, asked: null, reads: [], environments: Object.fromEntries(targets.map((e) => [e.id, { status, reason, approval: null }])),
+    private: null, asked: null, notRead: reason, reads: [], environments: Object.fromEntries(targets.map((e) => [e.id, { status, reason, approval: null }])),
   });
   const other = otherPipeline(tenant);
   if (other) return nothing('could-not-measure', other);
@@ -36,10 +38,12 @@ export async function readOnline(tenant, ctx) {
   if (!opened.adapter) return nothing(opened.status, opened.reason);
 
   const repo = await opened.adapter.readRepository();
+  if (repo.status !== 'ok') {
+    return { ...nothing('could-not-measure', repo.reason ?? say('repository-not-found')), asked: opened.asked, reads: opened.client.log() };
+  }
   const environments = {};
   for (const e of targets) {
-    if (repo.status !== 'ok') environments[e.id] = { status: 'could-not-measure', reason: repo.reason ?? say('repository-not-found'), approval: null };
-    else if (e.forgeEnvironment) environments[e.id] = { approval: null, ...await opened.adapter.readEnvironment(e.forgeEnvironment) };
+    if (e.forgeEnvironment) environments[e.id] = { approval: null, ...await opened.adapter.readEnvironment(e.forgeEnvironment) };
   }
-  return { private: repo.status === 'ok' ? repo.private : null, asked: opened.asked, environments, reads: opened.client.log() };
+  return { private: repo.private, asked: opened.asked, notRead: null, environments, reads: opened.client.log() };
 }

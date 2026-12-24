@@ -5,9 +5,19 @@
 import { clean } from './text.mjs';
 
 const WIDTH = 18;
-const COMPLETE = { offline: 'The file is complete. Nothing was tried.', online: 'The file is complete, and the rules that were read hold. No deployment was tried.' };
 const OTHER = { findings: 'There is something to fix.', 'could-not-measure': 'Could not measure everything: this is not a pass.' };
-const verdictLine = (r) => `${OTHER[r.verdict] ?? COMPLETE[r.mode]} (exit ${r.exitCode})`;
+
+/** What a complete file may claim: about the platform's rules, only what was read. */
+function completeLine(r) {
+  if (r.mode === 'offline') return 'The file is complete. Nothing was tried.';
+  const approvals = r.capabilities.filter((c) => c.id.startsWith('approval:'));
+  const enforced = approvals.filter((c) => c.state === 'enforced');
+  const rules = !approvals.length ? 'No environment needs an approval, so no rule was read.'
+    : enforced.length < approvals.length ? 'Not every approval is enforced by the platform: see below.'
+      : 'The platform enforces the approvals it was asked about.';
+  return `The file is complete. ${rules} No deployment was tried.`;
+}
+const verdictLine = (r) => `${OTHER[r.verdict] ?? completeLine(r)} (exit ${r.exitCode})`;
 
 /** One part: its state, who does it, then what is missing and what a person should know. */
 function partLines(c) {
@@ -57,6 +67,7 @@ export function renderCheck(r, { plans = false } = {}) {
     `Delivery of ${r.tenant ? clean(r.tenant) : '(no valid delivery file)'}: ${r.mode} check of ${r.file}`,
     verdictLine(r),
     ...(r.asked ? [`Asked: ${r.asked.host}, repository ${clean(r.asked.repository)}, with the credential in ${clean(r.asked.variable)}`] : []),
+    ...(r.notRead ? [`The code platform told us nothing: ${clean(r.notRead.text, 400)}`] : []),
     ...problemLines(r),
     ...section('To fix', toFix.flatMap(partLines)),
     ...section('Not measured', unread.flatMap(partLines)),

@@ -42,6 +42,7 @@ statements about plans are English texts of the data files; `id` and `provider` 
 | `ignored[]` | string | keys that are in the file and that this version does nothing with |
 | `costs[]` | `{ id, what, note, page }` | what costs money, on whose account. `note` is a message. `page` may be null |
 | `planFacts[]` | `{ id, statement, source, readOn }` | what a vendor's plan offers, where that was read and when |
+| `notRead` | message or null | why an online check read nothing at all. With it the verdict is never `complete`. Null offline |
 | `reads[]` | `{ operation, host, method, path, attempts, outcome }` | every call that was made. Empty offline |
 
 When the command itself fails, the document holds only `command`, `format`, `verdict`, `exitCode` and `reason`, a message.

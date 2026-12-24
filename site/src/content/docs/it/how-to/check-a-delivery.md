@@ -59,6 +59,9 @@ foundry delivery check
 | `1` | c'è qualcosa da sistemare: una chiave o un file manca, è sbagliato o non è imposto |
 | `2` | qualcosa non si è potuto misurare. Non è un esito positivo |
 
+Non fare del codice di uscita `0` l'unica condizione per unire una modifica che può cambiare il file di consegna: chi modifica il file
+decide che cosa vuol dire completo. Una persona deve rivederlo.
+
 Il risultato e le cose da sistemare vengono per primi. Seguono ciò che il controllo non può sapere, poi ogni parte con il suo stato e con chi svolge il lavoro.
 
 - Guarda se le cartelle, gli script e i runbook indicati nel file si trovano nel progetto. Non li esegue.
