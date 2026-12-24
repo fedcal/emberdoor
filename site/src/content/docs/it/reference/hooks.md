@@ -441,7 +441,7 @@ I gate basati su regole leggono `.emberdoor/overrides.json`, creato da `emberdoo
 {
   "_comment": "Each override must state why it exists and when it expires. Expired overrides stop applying.",
   "overrides": [
-    { "gate": "git-push-force", "reason": "Rewriting a botched release tag on a private fork", "expires": "2026-09-15" }
+    { "gate": "git-push-force", "reason": "Rewriting a botched release tag on a private fork", "expires": "<YYYY-MM-DD>" }
   ]
 }
 ```

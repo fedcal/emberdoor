@@ -30,7 +30,7 @@ L'elenco viene dal [README](https://github.com/fedcal/emberdoor/blob/main/README
 Sono distribuiti quattordici plugin, ciascuno un dipartimento con i propri agenti e le proprie skill. Ogni plugin dipende dal kernel, `emberdoor-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
 
 ```bash
-ls plugins | wc -l                # 14
+ls -d plugins/*/.claude-plugin | wc -l # 14
 ls -d plugins/*/agents/* | wc -l  # 82
 ls -d plugins/*/skills/* | wc -l  # 94
 ```
@@ -52,7 +52,7 @@ ls -d plugins/*/skills/* | wc -l  # 94
 | `emberdoor-growth` | Crescita: posizionamento, lancio, pubblico, raccolta fondi, reputazione | 6 | 6 |
 | `emberdoor-business` | Governance per un'azienda gestita come flotta di agenti | 3 | 4 |
 
-La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri dieci dipartimenti sono pianificati e non costruiti: contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
+La tabella conta i file per directory; la pagina di ogni plugin sotto [Plugin](/it/plugins/extensions/) li elenca. Altri dipartimenti sono pianificati e non costruiti, tra cui contabilità, marketing, vendite, supporto, persone, acquisti, sicurezza, infrastruttura, mobile e standard. Aspettano il gate della Track V e sono descritti nella sezione 3.3 della [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
 
 ## Stato
 

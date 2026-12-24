@@ -14,7 +14,7 @@
     "project": ["project"]
   },
   "strings": {
-    "en": { "main": "Main", "menu": "Menu", "versionLabel": "Version {v}, open the changelog" },
-    "it": { "main": "Principale", "menu": "Menu", "versionLabel": "Versione {v}, apri il registro delle modifiche" }
+    "en": { "main": "Site sections", "menu": "Menu", "versionLabel": "Version {v}, open the changelog" },
+    "it": { "main": "Sezioni del sito", "menu": "Menu", "versionLabel": "Versione {v}, apri il registro delle modifiche" }
   }
 }

@@ -24,7 +24,7 @@ Recupera il fatto con `node plugins/emberdoor-core/bin/emberdoor.mjs memory sear
 
 ## Cronologia
 
-Le date sono quelle dei tag git (`git tag --sort=creatordate`). Ogni riga riporta la modifica che un utente noterebbe, presa da `CHANGELOG.md`. Il repository non ha commit tra il 2026-09-03 e il 2026-11-29.
+Fino alla release 0.3.5 il prodotto si chiamava Foundry e i nomi di plugin e comandi iniziavano con `foundry`; le righe usano i nomi attuali. Le date sono quelle dei tag git (`git tag --sort=creatordate`). Ogni riga riporta la modifica che un utente noterebbe, presa da `CHANGELOG.md`. Il repository non ha commit tra il 2026-09-03 e il 2026-11-29.
 
 | Data | Rilascio | Che cosa è cambiato per un utente |
 |---|---|---|

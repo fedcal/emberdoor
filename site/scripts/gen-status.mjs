@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
 import { emit, escapeRegExp, readRepo, repoRoot } from './lib/gen-util.mjs';
 import { countSections, newestRevisionDate } from './lib/roadmap-site.mjs';
+import { countGateRows, statusProblems } from './lib/status-counts.mjs';
 
 const core = JSON.parse(readRepo('plugins/emberdoor-core/.claude-plugin/plugin.json'));
 const version = core.version;
@@ -39,11 +40,9 @@ const plugins = pluginFolders(join(repoRoot, 'plugins'))
 
 // Gate count: rows of the generated gates index.
 const gatesIndex = readRepo('site/src/content/docs/en/reference/gates/index.md');
-const gates = (gatesIndex.match(/^\| \[`[^`]+`\]\(\/en\/reference\/gates\//gm) ?? []).length;
-if (gates === 0) {
-  console.error('gen-status: no row found in reference/gates/index.md; has the form of its links changed?');
-  process.exit(1);
-}
+const gates = countGateRows(gatesIndex);
+const gatePages = readdirSync(join(repoRoot, 'site/src/content/docs/en/reference/gates'))
+  .filter((f) => f.endsWith('.md') && f !== 'index.md').length;
 
 // Roadmap progress, recounted from ROADMAP.md by the roadmap's own rule (the same count gen-roadmap checks).
 const roadmapText = readRepo('ROADMAP.md');
@@ -75,5 +74,12 @@ const status = {
   pluginCount: plugins.length,
   plugins,
 };
+
+const problems = statusProblems(status, gatePages);
+if (problems.length > 0) {
+  console.error('gen-status: a count the site prints is zero, missing or inconsistent; nothing was written:');
+  for (const p of problems) console.error('  ' + p);
+  process.exit(2);
+}
 
 emit('gen-status', { 'site/src/data/project-status.json': JSON.stringify(status, null, 2) + '\n' }, process.argv.slice(2));

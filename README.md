@@ -57,7 +57,7 @@ Rules applied, not suggested: this is how the work of the departments is guarant
 | [`subagent-firewall`](https://emberdoor.federicocalo.dev/en/reference/gates/subagent-firewall/) | A subagent reply exceeds 900 estimated tokens (three times `handoffSummaryTokenBudget`, default 300) | A reply under that line, however long it feels |
 | [Contract validation](https://emberdoor.federicocalo.dev/en/concepts/contracts/) | `blackboard_write` receives an artifact that fails its versioned JSON Schema (nineteen schemas) | Whether a valid artifact is true |
 
-All 20 gates are listed under [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/). Read the [Limits](https://emberdoor.federicocalo.dev/en/start/limits/) before you rely on one: the Bash rules match raw command text, and Claude Code's auto and bypassPermissions modes route many edits through Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), open). A file written through the shell is judged by the secret and protected-path rules only when the command itself names the target and the content (`sed -i`, a heredoc, `tee`, a redirection, `cp`, `mv`); a write made by a child process (`npm install`, a script, `make`), by another program's inline code or through a variable is not judged.
+All 21 gates are listed under [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/). Read the [Limits](https://emberdoor.federicocalo.dev/en/start/limits/) before you rely on one: the Bash rules match raw command text, and Claude Code's auto and bypassPermissions modes route many edits through Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), open). A file written through the shell is judged by the secret and protected-path rules only when the command itself names the target and the content (`sed -i`, a heredoc, `tee`, a redirection, `cp`, `mv`); a write made by a child process (`npm install`, a script, `make`), by another program's inline code or through a variable is not judged.
 
 ## Install
 
@@ -106,7 +106,7 @@ There is no bare `emberdoor` command. Claude Code puts each plugin's `bin/` dire
 
 ## Profiles
 
-A profile enables a set of plugins and only tightens settings. Since 0.2.9 it never adds `allow` rules, never sets `defaultMode` and never lowers `enforcement`; it prints the loosening part as JSON for you to apply in your editor. The profiles ship in the repository's `profiles/` directory, not inside an installed plugin, so a marketplace install cannot find them. Run the command from a clone, inside your project:
+A profile enables a set of plugins and only tightens settings. Since 0.2.9 it never adds `allow` rules, never sets `defaultMode` and never lowers `enforcement`; it prints the loosening part as JSON for you to apply in your editor. The profiles ship in the repository's `profiles/` directory, not inside an installed plugin. After a marketplace install, run the CLI from the copy of the marketplace that Claude Code keeps (see [Installation](https://emberdoor.federicocalo.dev/en/start/installation/)), or from a clone, inside your project:
 
 ```bash
 node /path/to/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile oss-library
@@ -116,12 +116,12 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-Fourteen plugins, 82 agents, 94 skills and nineteen contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
+Fourteen plugins, 82 agents, 94 skills and nineteen contract schemas. `emberdoor-core` is the kernel: gates, contracts, governed memory, MCP server and CLI. The others are departments, listed on the [Plugins page](https://emberdoor.federicocalo.dev/en/plugins/). Every plugin declares `dependencies: [emberdoor-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
-ls plugins | wc -l                      # 14 plugins
+ls -d plugins/*/.claude-plugin | wc -l # 14 plugins
 ls -d plugins/*/agents/* | wc -l        # 82 agents
 ls -d plugins/*/skills/* | wc -l        # 94 skills
 ls plugins/emberdoor-core/schemas | wc -l # 19 schemas

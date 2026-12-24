@@ -1,8 +1,7 @@
-// The layout that the site makes from plain Markdown (site/src/lib/compose.mjs), and one figure it shows.
+// The layout that the site makes from plain Markdown (site/src/lib/compose.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { sections, tableToCards, cards } from '../../../site/src/lib/compose.mjs';
+import { sections, tableToCards, cards } from '../src/lib/compose.mjs';
 
 const h2 = (id, text) => `<div class="sl-heading-wrapper level-h2"><h2 id="${id}">${text}</h2><a class="sl-anchor-link" href="#${id}"></a></div>`;
 
@@ -31,9 +30,4 @@ test('any other table stays a table', () => {
   const table = '<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>x</td><td>y</td></tr></tbody></table>';
   assert.equal(tableToCards(table), table);
   assert.equal(cards(table), table);
-});
-
-test('the home page never says that zero gates are enforced', () => {
-  const status = JSON.parse(readFileSync(new URL('../../../site/src/data/project-status.json', import.meta.url), 'utf8'));
-  assert.ok(status.gates > 0);
 });

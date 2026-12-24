@@ -55,7 +55,6 @@ Non misurato, al 2026-12-05:
   valutazione dei risultati è progettata e non è stata eseguita. È l'argomento più forte contro
   Emberdoor.
 - L'adozione. Nessun utente esterno è stato misurato.
-- I «dieci minuti» del quickstart su una macchina pulita per ciascun sistema operativo.
 
 ## Punti deboli
 
