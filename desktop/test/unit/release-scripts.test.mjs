@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { generateKeyPairSync } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -50,6 +52,11 @@ test('withdrawing and widening a release keep what was withdrawn and move the da
   assert.deepEqual([next.withdrawn, next.rollout, next.released], [['0.1.0', '0.2.0'], 10, '2027-01-02T00:00:00.000Z']);
   assert.equal(changeManifest(first, { rollout: 100 }).rollout, 100);
   assert.equal(first.rollout, 10);
+});
+
+test('a build says who delivers it, or is not marked at all', () => {
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/release/mark.mjs', import.meta.url))]);
+  assert.equal(run.status, 2);
 });
 
 test('a manifest is signed only with a key the app trusts', () => {

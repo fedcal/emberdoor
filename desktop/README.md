@@ -7,8 +7,11 @@ project's configuration, and shows the promotions that wait for a person.
 demo. It was run on macOS arm64; Windows and Linux are built only by a workflow that has not run yet.
 
 It needs no account and sends no data about you. A released copy asks this repository's site and releases
-for a newer version, and can be told not to; a development copy asks nobody. You use your own accounts,
-plans and Claude Code; the app never asks for a sign-in or a token. It is not made or endorsed by Anthropic.
+for a newer version, and can be told not to; a development copy, or one from a store, asks nobody. You use
+your own accounts, plans and Claude Code; the app never asks for a sign-in or a token.
+
+Created by [federicocalo.dev](https://federicocalo.dev). It is an independent project, not affiliated with or
+endorsed by Anthropic.
 
 ## Run it
 
@@ -24,7 +27,10 @@ npm start
 ## Test and build
 
 ```bash
-npm test                          # the core, the shell and the texts, without a window
+npm test                          # the rules, the screens without a browser, the texts
+npm run test:coverage             # the same, with a threshold for the core and the services
+npm run vulnerabilities           # asks the npm registry about the locked packages
+npm run window                    # builds the screens into build/window
 npm run test:e2e                  # starts the real app in a temporary home
 npm run licences                  # THIRD-PARTY-NOTICES.md is up to date
 npm run package                   # an unsigned app for this system, in out/
@@ -43,14 +49,24 @@ measured. How a release is made, withdrawn and signed: `.foundry/runbooks/deskto
 
 ## Where things are
 
-| Folder | What it holds |
-|---|---|
-| `src/core` | the rules, in plain Node.js |
-| `src/main` | Electron: the window, the system dialogs, the list of commands |
-| `src/preload` | the one function the page can call |
-| `src/renderer` | the page |
-| `src/locales` | the texts, in English and Italian |
+| Folder | What it holds | What it may use |
+|---|---|---|
+| `src/core` | the rules, and the lists of platforms, places for credentials, languages and guides | nothing outside itself |
+| `src/locales` | the texts, in English and Italian | nothing |
+| `src/services` | what the app remembers, behind one port | `core` |
+| `src/ui` | the screens, in React Native. All of the look is in `theme.mjs`, `colours.mjs` and `kit.jsx` | `core`, `locales` |
+| `src/web` | the adapter that shows the screens in the window | `ui`, `core` |
+| `src/computer` | files and programs of this computer | `core`, Node.js |
+| `src/main` | Electron: the window, the system dialogs, the list of commands | all but the screens |
+| `src/preload` | the one function the page can call | Electron |
 
-Why it is built this way: [ADR-0010](../docs/adr/0010-build-the-desktop-app-with-electron.md). What it
+`test/unit/boundaries.test.mjs` reads the imports and fails when a folder uses another it may not.
+
+- **To add a platform:** an entry in `src/core/platforms.mjs` and its texts in `src/locales`.
+- **To add a language:** `src/core/preferences.mjs`, a file of texts, and `src/locales/index.mjs`.
+- **To keep data in another way:** a store with the port described in `src/services/records.mjs`, and one line in `test/unit/data-store.test.mjs`.
+- **To change what is stored:** raise the format and add a migration beside it, with a test that starts from the old file.
+
+Why it is built this way: [ADR-0010](../docs/adr/0010-write-the-desktop-interface-in-react-native.md). What it
 must do: [requirements](../docs/requirements/desktop-app.md). What can go wrong:
 [threat model](docs/threat-model.md).

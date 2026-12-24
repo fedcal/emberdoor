@@ -2,7 +2,7 @@
 
 A proposal in the format of [`ROADMAP.md`](../../ROADMAP.md). `DA-1` to `DA-6` are placeholders: the
 roadmap's owner assigns numbers and order. Requirements: [`desktop-app.md`](desktop-app.md), cited as
-`-001` for `REQ-DESK-001`. Architecture: [ADR-0010](../adr/0010-build-the-desktop-app-with-electron.md),
+`-001` for `REQ-DESK-001`. Architecture: [ADR-0010](../adr/0010-write-the-desktop-interface-in-react-native.md),
 **proposed**. No effort was estimated.
 
 | Slice | What a person can see | Depends on | Accounts the maintainer must open |
@@ -26,11 +26,13 @@ which the real window passes its test, moving from **0** to **3**. Today: 1, mac
 
 - [x] The end-to-end test passes on macOS arm64, and the package passes its checks there (-003, -006, -014, -016).
 - [ ] `.github/workflows/desktop.yml` passes on Windows, macOS and Linux (-019).
-- [x] `npm run prove` exits 0 on macOS arm64, with nine pictures (-038).
-- [ ] ADR-0010 is accepted, and `CLAUDE.md` allows `npm` under `desktop/`.
+- [x] `npm run prove` exits 0 on macOS arm64, with eleven pictures (-038).
+- [x] The maintainer allows npm packages under `desktop/` (2026-12-24), and `CLAUDE.md` says so.
+- [ ] ADR-0010 is accepted. React Native already is; the shell is not.
+- [ ] The palette and the design of the screens are the ones the maintainer chose, taken in the theme file and the shared components only.
 - [ ] A person does the three tasks with a screen reader, and the result is written down (-012).
 
-**Carries:** -001 to -012, -014 to -020, -038.
+**Carries:** -001 to -012, -014 to -020, -038 to -043.
 
 #### DA-2 · Connect · target: unassigned
 
@@ -58,8 +60,9 @@ from **2** to **1**.
 - [ ] `foundry doctor --json` exists, and the reader of prose is deleted (-013).
 - [ ] A change made in the app shows its difference and passes `foundry delivery check` (-027).
 - [ ] A program can be chosen by hand (-026).
+- [ ] A person creates a project from the app without a terminal (-044).
 
-**Carries:** -013, -026, -027.
+**Carries:** -013, -026, -027, -044.
 
 #### DA-4 · The real cycle · target: unassigned
 
@@ -79,7 +82,7 @@ moving from **every card** to **0**.
 **Outcome.** By DA-5, a person installs it without a workaround, measured by systems with a verified
 installation on a computer that never had it, moving from **0** to **3**.
 
-**The maintainer first:** the legal answers (-036); an Apple Developer account; the Windows route. An
+**The maintainer first:** the statement that Electron stays, or a trial of the same window in Tauri (ADR-0010); the legal answers (-036); an Apple Developer account; the Windows route. An
 individual in Italy cannot use Azure Artifact Signing: what remains is a registered organisation, the
 Store, a certificate, or SignPath Foundation.
 
@@ -104,6 +107,11 @@ staying at **1**.
 - [ ] The same recorded session gives the same state in the app and in M66's page (-030).
 
 **Carries:** -030.
+
+## Not scheduled
+
+A native app for Windows or macOS, and an app for a phone. The screens and the logic are ready to be tried
+there, and nobody has tried. Until one is dated, React Native gives only the possibility.
 
 ## Upkeep, for as long as the app is distributed
 

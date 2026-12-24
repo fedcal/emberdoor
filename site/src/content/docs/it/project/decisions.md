@@ -124,7 +124,7 @@ Questa pagina è generata dalla sezione 7.2 di [`ROADMAP.md`](https://github.com
 | [0005](https://github.com/fedcal/foundry/blob/main/docs/adr/0005-security-levels-as-category-decisions.md) | <span lang="en">Set security strictness per category at one of four named levels, as decisions over the registered gates</span> | accepted | 2026-12-08 | — |
 | [0006](https://github.com/fedcal/foundry/blob/main/docs/adr/0006-configuration-layers.md) | <span lang="en">Resolve configuration from global, team and local layers; local wins unless the team locks the key</span> | accepted | 2026-12-08 | — |
 | [0007](https://github.com/fedcal/foundry/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | <span lang="en">Roll version numbers over after patch 10 and stop using them to mark phases</span> | accepted | 2026-12-08 | <span lang="en">— (ADR-0001, in part)</span> |
-| [0010](https://github.com/fedcal/foundry/blob/main/docs/adr/0010-build-the-desktop-app-with-electron.md) | <span lang="en">Build the desktop app with Electron, in its own directory, and decide only in a system dialog</span> | proposed | 2026-12-24 | — |
+| [0010](https://github.com/fedcal/foundry/blob/main/docs/adr/0010-write-the-desktop-interface-in-react-native.md) | <span lang="en">Write the desktop interface once in React Native, and show it in one Electron window</span> | proposed | 2026-12-24 | — |
 
 ## Domande aperte
 

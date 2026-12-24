@@ -16,7 +16,7 @@ supersedes the old one.
 | [0005](0005-security-levels-as-category-decisions.md) | Set security strictness per category at one of four named levels, as decisions over the registered gates | accepted | 2026-12-08 | — |
 | [0006](0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
-| [0010](0010-build-the-desktop-app-with-electron.md) | Build the desktop app with Electron, in its own directory, and decide only in a system dialog | proposed | 2026-12-24 | — |
+| [0010](0010-write-the-desktop-interface-in-react-native.md) | Write the desktop interface once in React Native, and show it in one Electron window | proposed | 2026-12-24 | — |
 
 ## Status values
 

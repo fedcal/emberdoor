@@ -107,9 +107,10 @@ jobs:
       - name: End-to-end test
         run: |
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run --auto-servernum npm run test:e2e; else npm run test:e2e; fi
-      - name: Mark the build as a release
+      # Windows is delivered by the Store only, which updates it: that is fixed into the build here.
+      - name: Mark the build as a release, and say who delivers it
         if: needs.guard.outputs.release == 'true'
-        run: node scripts/release/mark.mjs
+        run: node scripts/release/mark.mjs "$([ "$RUNNER_OS" = Windows ] && echo store || echo direct)"
       - name: Build the package and set its fuses
         run: npm run package -- --distribute
       - name: Start the package and check its hardening, then use it screen by screen

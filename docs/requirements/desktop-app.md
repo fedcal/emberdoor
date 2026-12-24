@@ -1,6 +1,6 @@
 # Requirements: the desktop app (REQ-DESK, 2026-12-24)
 
-What Foundry Desktop must do. The architecture is [ADR-0010](../adr/0010-build-the-desktop-app-with-electron.md),
+What Foundry Desktop must do. The architecture is [ADR-0010](../adr/0010-write-the-desktop-interface-in-react-native.md),
 **proposed**. The slices are in [`desktop-app-milestones.md`](desktop-app-milestones.md); `DA-1` to
 `DA-6` are placeholders until the roadmap's owner assigns numbers.
 
@@ -12,16 +12,20 @@ The maintainer, 2026-12-24, relayed by the coordinator:
    approvers, then sees and approves the delivery.
 2. Foundry provides only the integration. The costs are borne by whoever uses the software.
 3. The app must show how to integrate Foundry with the person's platforms.
+4. The interface is written in React Native, to be more open to any change.
+5. The app says "Created by federicocalo.dev", has a page for all the contributors, and leads to the repository, the author's site and the documentation.
+6. Everything is developed in a professional and flexible way.
 
 ## Counts
 
-38 requirements. By slice: DA-1 20, DA-2 5, DA-3 3, DA-4 3, DA-5 6, DA-6 1. By priority: 35 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 19; built with a limit that its state names, or written and not run: 7; planned: 12.
+44 requirements. By slice: DA-1 25, DA-2 5, DA-3 4, DA-4 3, DA-5 6, DA-6 1. By priority: 41 `must`, 2 `should`, 1 `could`. Built and tested on macOS arm64: 23; built with a limit that its state names, or written and not run: 8; planned: 13.
 
 ## What is an assumption, and whose
 
 | Assumption | Whose |
 |---|---|
-| The weights that choose Electron: security of the decision first, then upkeep | architect |
+| The weights in ADR-0010: no terminal first, then upkeep and openness to other platforms | architect |
+| Electron as the shell, until the trial or the statement that ADR-0010 asks for | coordinator |
 | Until the delivery cycle defines its file, the configuration is kept by the app, outside the project | architect |
 | The recorded person is the account of the computer, and the app says that it cannot verify it | architect |
 | "Connected" is shown only after a check; a value entered by a person is not a check | architect |
@@ -31,7 +35,7 @@ The maintainer, 2026-12-24, relayed by the coordinator:
 ## Not in scope
 
 Running the delivery (it belongs to the project's own CI), selling or hosting anything, signing in to
-Claude, storing the value of a secret, an app for phones.
+Claude, storing the value of a secret, an app for phones. The layers leave one possible; none is scheduled.
 
 ## Requirements
 
@@ -61,6 +65,7 @@ As a project lead, I want the results in words I can scan so that I know what to
 
 - **Given** the plugin is installed, **when** the person runs the checks, **then** each line has a word, a mark and a colour, and the summary follows the exit code.
 - **Given** the text cannot be read or disagrees with the exit code, **when** it is shown, **then** the summary says so and never says passed.
+- **Given** a version of the plugin that is too old for the checks, **when** the person asks for them, **then** they are not run, and the app says to update the plugin.
 
 ### REQ-DESK-004 · The configuration is checked before it is saved
 
@@ -68,8 +73,9 @@ Priority: must · Slice: DA-1 · State: built
 
 As a project lead, I want to enter the tenant, tools, environments and approvers and learn what is wrong at once.
 
-- **Given** two environments with the same address, or a production without an approver, **when** the person saves, **then** nothing is saved, and each problem links to its field.
+- **Given** two environments with the same address, or an environment that needs an approval and has no approver, **when** the person saves, **then** nothing is saved, and each problem links to its field.
 - **Given** a valid form, **when** it is saved and the project is opened again, **then** the same values are shown, and nothing was written in the project.
+- **Given** changes not saved, **when** the person opens another folder, **then** the app asks before losing them. Closing the window does not ask yet.
 
 ### REQ-DESK-005 · The app holds names of credentials, never values
 
@@ -77,8 +83,9 @@ Priority: must · Slice: DA-1 · State: built
 
 As the owner of a token, I want the app to refuse it so that it cannot leak it.
 
-- **Given** a text with the shape of a known token, **when** the person saves, **then** it is refused, not repeated in the message, and in no file.
-- **Given** a credential field, **when** it is saved, **then** it is a reference to where the credential is kept.
+- **Given** a credential, **when** it is entered, **then** it is a place from a list and a name in the strict form of that place, and there is no field for its value.
+- **Given** each kind of real credential, **when** it is typed in any field, for any place, **then** it is refused, not repeated in the message, and in no file.
+- **Given** the page, **when** it is read, **then** it says that this is a help and not a guarantee.
 
 ### REQ-DESK-006 · Only a person decides
 
@@ -89,6 +96,7 @@ As an approver, I want the decision to need my own answer so that no program can
 - **Given** a script in the page, **when** it calls every command, **then** every promotion is still waiting.
 - **Given** the system dialog, **when** the person presses Enter without choosing, **then** nothing is decided.
 - **Given** a promotion that changes while the dialog is open, **when** the person answers, **then** nothing is decided, and the app says why.
+- **Given** a new command, **when** it is written, **then** it cannot reach the function that decides.
 
 ### REQ-DESK-007 · Invented data is marked as a demo
 
@@ -142,6 +150,7 @@ As a person who uses a keyboard, a zoom or a screen reader, I want to do everyth
 - **Given** each view, in both languages and both themes, **when** axe-core runs, **then** it finds nothing.
 - **Given** only the keyboard, **when** a person opens a project, runs the checks and changes view, **then** it is possible.
 - **Given** a window 320 pixels wide, **when** each view is shown, **then** nothing is cut off sideways.
+- **Given** a zoom of 100% or 200%, **when** something is being said, **then** it does not cover what has the focus.
 - **Given** a person with a screen reader, **when** they do the same tasks, **then** the result is written down (**not done**).
 
 ### REQ-DESK-013 · `foundry doctor` has a `--json` output
@@ -159,6 +168,7 @@ Priority: must · Slice: DA-1 · State: built
 As a user, I want the page to have no more power than a page.
 
 - **Given** the page, **when** it tries to reach the network, navigate, open a window, parse HTML or use Node.js, **then** it fails.
+- **Given** a message from any other window, **when** it arrives, **then** no command runs.
 
 ### REQ-DESK-015 · The window can ask only for listed commands
 
@@ -175,7 +185,8 @@ Priority: must · Slice: DA-1 · State: built
 
 As a user, I want the app I install to refuse to be driven by others.
 
-- **Given** a built package, **when** it is checked, **then** its fuses are set, only the app is inside, it starts, and it refuses a debugger port.
+- **Given** a built package, **when** it is checked, **then** its fuses are set, only the app is inside, it starts, and it refuses every switch but its own check.
+- **Given** a built package, **when** it is checked, **then** its size and the time to start are under their limits.
 
 ### REQ-DESK-017 · Nothing is sent anywhere
 
@@ -192,6 +203,7 @@ Priority: must · Slice: DA-1 · State: built
 As a user of the plugins, I want nothing to change for me.
 
 - **Given** the plugins and the app, **when** the tests run, **then** neither imports the other, and the app has no runtime dependency.
+- **Given** the screens, **when** the tests run, **then** they use React Native only, and all of them are drawn without a browser.
 
 ### REQ-DESK-019 · The app is built and tested on three systems
 
@@ -227,6 +239,7 @@ Priority: must · Slice: DA-2 · State: built, read from the shared file when it
 As a project lead, I want to connect a platform without searching elsewhere.
 
 - **Given** a platform, **when** its guide is opened, **then** it has the steps, the least permissions, how to check, how to disconnect, what needs a paid plan and what is not available yet.
+- **Given** the system of the person, **when** a guide has commands, **then** only the commands of that system are shown, and those nobody tried say so.
 - **Given** the list, **when** it is shown, **then** the first guide is how to add Foundry to an existing project.
 
 ### REQ-DESK-023 · The guides have one source
@@ -237,6 +250,7 @@ As the maintainer, I want to write each step once.
 
 - **Given** the bilingual file that generates the site's pages, **when** the app is built, **then** the view shows the same content, with no network.
 - **Given** a file with a missing language, an unknown field or an address that is not https, **when** the app is built, **then** the build fails.
+- **Given** a file with a newer format, **when** it is shown, **then** the page says to update the app.
 
 ### REQ-DESK-024 · Links open in the system browser, from the list only
 
@@ -361,3 +375,62 @@ As the maintainer, I want proof that I can repeat, not a claim.
 - **Given** the sources, **when** `npm run prove` runs, **then** it builds the app, starts it, opens a project, the guides, the form and the approvals, saves a picture of each screen, closes it, and stops nothing else.
 - **Given** an error in the console, a request outside the app, a refused secret found in a file, or an app that does not close, **when** the command ends, **then** its exit code is 1.
 - **Given** no build, no display, or a planted problem that is not seen, **when** the command ends, **then** its exit code is 2.
+
+### REQ-DESK-039 · What the app remembers survives its updates
+
+Priority: must · Slice: DA-1 · State: built
+
+As a person who updates the app, I want to find what I entered.
+
+- **Given** a configuration or preferences saved by an older version, **when** they are read, **then** they are shown in the new form, and what no longer fits is empty and said.
+- **Given** a file saved by a newer version, **when** it is read or a save is asked, **then** the file is left as it is, and the app says to update.
+- **Given** a damaged file, **when** a new one is saved, **then** the damaged one is kept beside it.
+- **Given** another way to keep data, **when** it is written, **then** it passes the same tests as the files, and no screen and no rule changes.
+
+### REQ-DESK-040 · Platforms and environments are data
+
+Priority: must · Slice: DA-1 · State: built
+
+As a team with its own tools, we want the app to follow us.
+
+- **Given** a new platform, **when** its entry and its texts are added, **then** its fields are shown, checked and saved with no change to a screen.
+- **Given** a project, **when** its environments are entered, **then** they can be any number up to 50, with any names, in the order a version goes through them, and each says whether a person approves first.
+
+### REQ-DESK-041 · Every operation says how it ended
+
+Priority: must · Slice: DA-1 · State: built
+
+As a user, I want to know what happened, now and later.
+
+- **Given** an operation, **when** it ends, **then** it is done, not done with the reason, or "could not tell".
+- **Given** the list of the last operations, **when** the person reads it, **then** it has the time, the operation and how it ended, and no name, folder or value.
+- **Given** that list, **when** the person deletes it, **then** it is empty, and it was never sent anywhere.
+
+### REQ-DESK-042 · The app says who made it and where to go
+
+Priority: must · Slice: DA-1 · State: built
+
+As a visitor, I want to know whose work this is.
+
+- **Given** any page, **when** it is read to its foot, **then** it says "Created by federicocalo.dev" or "Creata da federicocalo.dev".
+- **Given** the About page, **when** it is opened, **then** it has the version, the licence, the licences of the software inside, the line that the project is not affiliated with or endorsed by Anthropic, and the ways to the repository, the author's site, the contributors and the documentation in the language of the app.
+- **Given** one of those addresses, **when** the tests run, **then** it is on the app's list, and the documentation is a page the site has.
+
+### REQ-DESK-043 · All the contributors have a page
+
+Priority: must · Slice: DA-1 · State: built; the shared file is on another branch
+
+As a contributor, I want to be named.
+
+- **Given** the file the site uses, **when** the app is built, **then** its page shows the same people, with no network and no pictures.
+- **Given** a person who asked to be left out, **when** the package is checked, **then** nothing about them is inside.
+- **Given** a build without that file, **when** the page is shown, **then** it says that the people are invented.
+
+### REQ-DESK-044 · A project is created from the app
+
+Priority: must · Slice: DA-3 · State: planned
+
+As a person who does not use a terminal, I want to start a project from the app so that nothing has to be prepared for me.
+
+- **Given** an empty folder, **when** the person asks to create a project, **then** the app shows what will be written, and writes it only after they accept.
+- **Given** a folder that already has files, **when** the person asks the same, **then** no file is replaced.

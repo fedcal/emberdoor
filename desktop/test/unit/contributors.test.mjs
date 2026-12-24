@@ -12,8 +12,10 @@ const broken = (change) => { const raw = fixture(); change(raw.people[0], raw); 
 
 test('the list says when it is an example, who made Foundry, and what each person did', () => {
   const { fixture: marked, people, automations } = readContributors(fixture());
-  assert.deepEqual([marked, people.map((p) => p.name), people.map((p) => p.isCreator), automations.length], [true, ['example-one', 'Example Person'], [true, false], 1]);
-  assert.deepEqual([people[0].did[0].it, people[0].pages.map((p) => p.id)], ['codice', ['example-one/profile', 'example-one/link']]);
+  const one = people[0].id;
+  assert.ok([...people, ...automations].every(({ id }) => id.replace('[bot]', '').length > 39), 'no account on GitHub can have these names');
+  assert.deepEqual([marked, people.map((p) => p.name), people.map((p) => p.isCreator), automations.length], [true, [one, 'Example Person'], [true, false], 1]);
+  assert.deepEqual([people[0].did[0].it, people[0].pages.map((p) => p.id)], ['codice', [`${one}/profile`, `${one}/link`]]);
   assert.equal(readContributors({ schema: 'contributors.v2' }).newer, true);
 });
 
@@ -23,7 +25,7 @@ test('a missing language, a repeated account or an address that may not be opene
   assert.throws(broken((p, raw) => raw.people.push(p)), /twice/);
   assert.throws(broken((p) => { p.github = 'a/b'; }), /not one/);
   for (const link of ['http://example.com', 'javascript:alert(1)', 'https://a:b@example.com']) assert.throws(broken((p) => { p.link = link; }), /not an address/, link);
-  assert.throws(broken((p) => { p.profile = 'https://example.com/example-one'; }), /not an address/, 'a profile is on GitHub');
+  assert.throws(broken((p) => { p.profile = 'https://example.com/someone'; }), /not an address/, 'a profile is on GitHub');
 });
 
 test('the copy for the app is the shared file without the people who asked to be left out', async (t) => {

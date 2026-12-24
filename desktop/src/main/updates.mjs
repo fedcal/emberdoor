@@ -54,7 +54,7 @@ async function assembleUpdater({ app, session, autoUpdater, source, busy }) {
   const allow = allowHosts(config.hosts);
   const transport = createTransport({ fetch: lockedFetch(session, allow), feedBase: config.feedBase, downloadBase: config.downloadBase, allow });
   const organisation = await organisationForbids(organisationFile(process.platform, process.env));
-  const off = offReason({ organisation, packaged: app.isPackaged, store: Boolean(process.windowsStore || process.mas), release: build?.release === true, keys: config.keys });
+  const off = offReason({ organisation, packaged: app.isPackaged, store: build?.distribution === 'store' || Boolean(process.windowsStore || process.mas), release: build?.release === true, keys: config.keys });
   const settings = path.join(data, 'updates.json');
   const mac = process.platform === 'darwin';
   const updater = createUpdater({
