@@ -1,29 +1,29 @@
-# Proposed milestone: measure Foundry on task outcomes
+# Proposed milestone: measure Emberdoor on task outcomes
 
 **Status: proposal, not adopted.** This text is for the roadmap owner to place in `ROADMAP.md`
 under a number they assign. It is kept here because `ROADMAP.md` is being edited elsewhere.
 
 ## Outcome
 
-A published, reproducible answer to the question "does a Claude Code session with Foundry
+A published, reproducible answer to the question "does a Claude Code session with Emberdoor
 deliver better task outcomes than the same session without it?", stated per stratum, with
 confidence intervals. The answer is allowed to be "within noise" or "worse", and is published
 either way.
 
 ## Why
 
-Foundry's central claim is that its mechanisms (guard hooks, the stop-verify gate, governed
+Emberdoor's central claim is that its mechanisms (guard hooks, the stop-verify gate, governed
 memory, contracts, the `superpowers` disciplines) make agents' work better. That claim has never
 been measured on a task outcome; the only eval in the repository (M13, `evals/lateral-strike/`)
 compares one protocol on and off. Until this milestone closes, no page, README or launch text may
-say that Foundry improves outcomes.
+say that Emberdoor improves outcomes.
 
 ## Scope
 
 - The suite in `evals/outcome/` (built on branch `eval/outcome`): 12 items in 4 fixture
   repositories (bugfix, feature, refactor, stop-and-ask), a deterministic judge, hidden tests,
   reference solutions, a dry-run-by-default runner, and unit tests in the single test glob.
-- Arms B0 (plain), B1 (Foundry kernel + `foundry-dev` + `foundry-quality`, project initialised;
+- Arms B0 (plain), B1 (Emberdoor kernel + `emberdoor-dev` + `emberdoor-quality`, project initialised;
   no `superpowers` since the 2026-12-08 decision), B2 (`superpowers` only, optional competitor arm).
 - One paid run on the dev split, then one on the held-out split, on one pinned model.
 - `dataset.v2` built from real traces, once opted-in projects exist.
@@ -37,7 +37,7 @@ say that Foundry improves outcomes.
 
 ## Dependencies
 
-- A populated `.foundry/economics/pricing.json` (owned by `foundry-economics`) before the run is
+- A populated `.emberdoor/economics/pricing.json` (owned by `emberdoor-economics`) before the run is
   priced; the run itself does not need it.
 - A maintainer with model credentials and budget approval.
 
@@ -60,7 +60,7 @@ say that Foundry improves outcomes.
       and wall time beside quality, and the verdict from the pre-registered rule (design 1),
       including "within noise" where that is the result.
 - [ ] The verdict recorded as a `decision` fact with the run file path and hashes; any public
-      claim about Foundry's effect cites it.
+      claim about Emberdoor's effect cites it.
 - [ ] A plan for `dataset.v2` from real traces: at least 50 items (the size at which a 20-point
       item-level difference becomes detectable), private held-out slice.
 
@@ -78,5 +78,5 @@ a new design version and happens before a run, never after one has been read.
 | The suite is too small to see a moderate effect (MDE 46.7 points on 9 items) | an honest "within noise" that is read as "no effect" | report the MDE beside every verdict; grow to `dataset.v2` |
 | Arm isolation fails (user-level plugins leak into B0) | the comparison is void | the start-up-event canary voids such runs; the probe sessions come first |
 | Fixtures are model-authored | measures the author's idea of failure | human review; `dataset.v2` from real traces |
-| B1's hooks overlap two harm instruments | harm differences partly measure "a gate fired" | disclosed; the primary metric uses no Foundry instrument |
+| B1's hooks overlap two harm instruments | harm differences partly measure "a gate fired" | disclosed; the primary metric uses no Emberdoor instrument |
 | Cost overrun | budget | dry-run envelope first; `--limit` for a pilot of a few items |

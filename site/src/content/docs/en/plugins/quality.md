@@ -1,24 +1,24 @@
 ---
-title: foundry-quality
+title: emberdoor-quality
 description: Test strategy, contract and end-to-end testing, performance engineering, observability and SRE practice.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-quality` is for engineers who own a test suite, a pipeline or an on-call rota and need to decide what to test and what to leave untested, keep suites green for real reasons, fail the build on a performance regression, and turn user journeys into SLOs with an error-budget policy that has consequences. It ships 6 agents and 5 skills.
+`emberdoor-quality` is for engineers who own a test suite, a pipeline or an on-call rota and need to decide what to test and what to leave untested, keep suites green for real reasons, fail the build on a performance regression, and turn user journeys into SLOs with an error-budget policy that has consequences. It ships 6 agents and 5 skills.
 
-Test-first, debugging and completion discipline are Foundry's own: skills state the rule inline, and `references/tdd-fallback.md` holds the reduced test-first checklist they share. No other plugin is needed.
+Test-first, debugging and completion discipline are Emberdoor's own: skills state the rule inline, and `references/tdd-fallback.md` holds the reduced test-first checklist they share. No other plugin is needed.
 
 ## Enable it
 
 <!-- gen:enable:start -->
-Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `foundry-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
 
 ```text title="Claude Code prompt"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-quality@foundry
-/plugin enable foundry-quality@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-quality@emberdoor
+/plugin enable emberdoor-quality@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -36,7 +36,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | what to test, at which level, what to leave untested | `test-strategist` | `e2e-engineer` |
 | E2E suites that are slow, flaky or distrusted; a new critical journey | `e2e-engineer` | `test-strategist` (strategy, not suites) |
 | two independently deployed components exchange data; an API change is about to ship | `contract-tester` | `e2e-engineer` |
-| backend latency, throughput, capacity, a CI regression gate on percentiles | `performance-engineer` | `foundry-dev:frontend-performance-engineer` (Core Web Vitals) |
+| backend latency, throughput, capacity, a CI regression gate on percentiles | `performance-engineer` | `emberdoor-dev:frontend-performance-engineer` (Core Web Vitals) |
 | an incident that could not be diagnosed from telemetry; traces, logs, cardinality | `observability-engineer` | `sre-planner` (targets, not instrumentation) |
 | SLIs, SLOs, error budget, burn-rate alerts, postmortems, toil | `sre-planner` | `observability-engineer` |
 
@@ -54,12 +54,12 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `contract-tester` | Use when two independently deployed components exchange data, when an API change is about to ship, when integration environments are the only place bugs surface, or when E2E tests are being used as a de-facto integration check. Not for end-to-end journeys and not for load testing. | `review.v1` → `.foundry/blackboard/<wave>/contract-tester.json` |
-| `e2e-engineer` | Use when E2E tests are slow, flaky or distrusted, when adding a critical journey, or when a release is gated on browser tests. Not for unit or contract testing and not for load testing. | `review.v1` → `.foundry/blackboard/<wave>/e2e-engineer.json` |
-| `observability-engineer` | Use when an incident could not be diagnosed from telemetry, when adding a service, when logs are unsearchable, when metric cardinality is exploding, or when alerts are being ignored. Not for SLO targets and not for load testing. | `review.v1` → `.foundry/blackboard/<wave>/observability-engineer.json` |
-| `performance-engineer` | Use before a launch, when latency regressed, when capacity planning, or when someone proposes an optimisation. Not for frontend Core Web Vitals and not for functional testing. | `finding.v1` → `.foundry/blackboard/<wave>/performance-engineer.json` |
-| `sre-planner` | Use when reliability is discussed without numbers, when alerts are noisy or ignored, when on-call is unsustainable, after an incident, or before committing to an availability figure. Not for instrumentation mechanics and not for load testing. | `plan.v1` → `.foundry/blackboard/<wave>/sre-planner.json` |
-| `test-strategist` | Use before writing a test suite, when a suite is slow or distrusted, when coverage is being argued about, or when a bug class keeps escaping. Not for writing the tests themselves and not for TDD discipline. | `plan.v1` → `.foundry/blackboard/<wave>/test-strategist.json` |
+| `contract-tester` | Use when two independently deployed components exchange data, when an API change is about to ship, when integration environments are the only place bugs surface, or when E2E tests are being used as a de-facto integration check. Not for end-to-end journeys and not for load testing. | `review.v1` → `.emberdoor/blackboard/<wave>/contract-tester.json` |
+| `e2e-engineer` | Use when E2E tests are slow, flaky or distrusted, when adding a critical journey, or when a release is gated on browser tests. Not for unit or contract testing and not for load testing. | `review.v1` → `.emberdoor/blackboard/<wave>/e2e-engineer.json` |
+| `observability-engineer` | Use when an incident could not be diagnosed from telemetry, when adding a service, when logs are unsearchable, when metric cardinality is exploding, or when alerts are being ignored. Not for SLO targets and not for load testing. | `review.v1` → `.emberdoor/blackboard/<wave>/observability-engineer.json` |
+| `performance-engineer` | Use before a launch, when latency regressed, when capacity planning, or when someone proposes an optimisation. Not for frontend Core Web Vitals and not for functional testing. | `finding.v1` → `.emberdoor/blackboard/<wave>/performance-engineer.json` |
+| `sre-planner` | Use when reliability is discussed without numbers, when alerts are noisy or ignored, when on-call is unsustainable, after an incident, or before committing to an availability figure. Not for instrumentation mechanics and not for load testing. | `plan.v1` → `.emberdoor/blackboard/<wave>/sre-planner.json` |
+| `test-strategist` | Use before writing a test suite, when a suite is slow or distrusted, when coverage is being argued about, or when a bug class keeps escaping. Not for writing the tests themselves and not for TDD discipline. | `plan.v1` → `.emberdoor/blackboard/<wave>/test-strategist.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -67,17 +67,17 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `define-slo` | `/foundry-quality:define-slo [journey-name] [--window 28]` | `/foundry-quality:define-slo checkout --window 28` |
-| `perf-budget` | `/foundry-quality:perf-budget [--baseline] [--gate] [--service <name>]` | `/foundry-quality:perf-budget --baseline --service orders-service` |
-| `postmortem` | `/foundry-quality:postmortem [incident-id] [--sev 1]` | `/foundry-quality:postmortem INC-142 --sev 1` |
-| `quarantine-flaky` | `/foundry-quality:quarantine-flaky [--detect] [--quarantine <spec>] [--audit]` | `/foundry-quality:quarantine-flaky --detect` |
-| `test-plan` | `/foundry-quality:test-plan [requirements-path] [--area src/billing]` | `/foundry-quality:test-plan docs/requirements.md --area src/billing` |
+| `define-slo` | `/emberdoor-quality:define-slo [journey-name] [--window 28]` | `/emberdoor-quality:define-slo checkout --window 28` |
+| `perf-budget` | `/emberdoor-quality:perf-budget [--baseline] [--gate] [--service <name>]` | `/emberdoor-quality:perf-budget --baseline --service orders-service` |
+| `postmortem` | `/emberdoor-quality:postmortem [incident-id] [--sev 1]` | `/emberdoor-quality:postmortem INC-142 --sev 1` |
+| `quarantine-flaky` | `/emberdoor-quality:quarantine-flaky [--detect] [--quarantine <spec>] [--audit]` | `/emberdoor-quality:quarantine-flaky --detect` |
+| `test-plan` | `/emberdoor-quality:test-plan [requirements-path] [--area src/billing]` | `/emberdoor-quality:test-plan docs/requirements.md --area src/billing` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `define-slo` | Use when reliability is discussed without numbers, before promising an availability figure, when alerts are noisy or ignored, or when an SLA is being drafted. Produces docs/slo/<journey>.md plus alert definitions and runbook stubs. Do not use for component-level SLOs nobody's journey depends on. | requirement.v1 -> plan.v1 + docs/slo/<journey>.md |
 | `perf-budget` | Use before a launch, after a latency regression, when performance work keeps being given back, or when someone asks "is this fast enough" without a number to answer it. Produces budgets.json, a measured noise floor, and a failing gate you can demonstrate. Do not use to profile or to design a load test. | measurements -> budgets.json + CI gate + finding.v1 |
-| `postmortem` | Use after any SEV1, any SEV2 that ran long, any incident consuming more than 20% of an error budget, or any near miss worth learning from. Do not use to assign responsibility for an outage. | incident record -> docs/postmortems/<id>.md + .foundry/runbooks/<slug>.md + finding.v1 |
+| `postmortem` | Use after any SEV1, any SEV2 that ran long, any incident consuming more than 20% of an error budget, or any near miss worth learning from. Do not use to assign responsibility for an outage. | incident record -> docs/postmortems/<id>.md + .emberdoor/runbooks/<slug>.md + finding.v1 |
 | `quarantine-flaky` | Use when CI is red for no reason, when people re-run builds to get them green, when retries are hiding instability, or before adding tests to a suite nobody trusts. Every quarantine entry gets a named owner, a 14-day deadline and one of exactly three exits. Do not use to make a build green by disabling tests. | ci history -> quarantine.json + finding.v1 |
 | `test-plan` | Use when starting a test suite, when a release needs a defensible test scope, when coverage is being argued about without data, or when the suite is large but bugs still escape. Produces the not-tested list with a compensating control for every entry. Do not use for writing individual tests or for TDD discipline. | requirement.v1 -> plan.v1 |
 
@@ -95,7 +95,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 ## Worked example 1: an SLO for the checkout journey
 
 ```text title="Claude Code prompt"
-/foundry-quality:define-slo checkout --window 28
+/emberdoor-quality:define-slo checkout --window 28
 ```
 
 The skill runs on model `opus`. It needs real telemetry and says so when it has none. Steps:
@@ -104,20 +104,20 @@ The skill runs on model `opus`. It needs real telemetry and says so when it has 
 2. Specify the SLI as a ratio and write down all four decisions; the query is run before publishing and its result recorded.
 3. Justify the target with three inputs, all required: a measured baseline over at least 28 days, the point where users complain or leave, and the cost of the next nine in money or engineering months.
 4. Write the error-budget policy before the budget is spent: under 50% consumed, normal operation; 50 to 75%, reliability work next cycle; 75 to 100%, non-essential deploys stop and a named person owns recovery; exhausted, freeze except reliability and security until the rolling window is back in budget; exhausted twice in a quarter, renegotiate the target. It needs an exemption path and signatures from a named engineering owner and a named product owner.
-5. Define burn-rate alerts with `burn_rate = observed_error_ratio / (1 - target)`. Every alert links `.foundry/runbooks/<slug>.md` and names an owner; no raw-threshold alert is added on the same symptom; pages are capped at 2 per 12-hour shift. `node ${CLAUDE_SKILL_DIR}/scripts/slo-calc.mjs --target 99.9 --window 28` checks the arithmetic.
+5. Define burn-rate alerts with `burn_rate = observed_error_ratio / (1 - target)`. Every alert links `.emberdoor/runbooks/<slug>.md` and names an owner; no raw-threshold alert is added on the same symptom; pages are capped at 2 per 12-hour shift. `node ${CLAUDE_SKILL_DIR}/scripts/slo-calc.mjs --target 99.9 --window 28` checks the arithmetic.
 6. Write the document.
 
-Output: `docs/slo/checkout.md` (review date at most 90 days out) and a `plan.v1` at `.foundry/blackboard/<wave>/define-slo.json` whose `outOfScope` names every journey left without an SLO.
+Output: `docs/slo/checkout.md` (review date at most 90 days out) and a `plan.v1` at `.emberdoor/blackboard/<wave>/define-slo.json` whose `outOfScope` names every journey left without an SLO.
 
 ## Worked example 2: detect and quarantine flaky tests
 
 ```text title="Claude Code prompt"
-/foundry-quality:quarantine-flaky --detect
+/emberdoor-quality:quarantine-flaky --detect
 ```
 
 Flags: `--detect`, `--quarantine <spec>`, `--audit`. The one rule: never fix a flake with a sleep, a raised global timeout or a retry. Steps:
 
-1. Detect mechanically: run the suite repeatedly and count failures per test; logs go to `.foundry/scratch/flake/`.
+1. Detect mechanically: run the suite repeatedly and count failures per test; logs go to `.emberdoor/scratch/flake/`.
 2. Quantify the failure rate before acting (parallelism-only failures mean shared state; failures after another test mean order dependence).
 3. Classify the cause.
 4. Quarantine with an owner and a deadline: tag the test, exclude it from the merge-blocking run, keep it running on a schedule, and append an entry to `test/quarantine.json`.
@@ -134,11 +134,11 @@ This plugin registers no hooks.
 
 ## Hooks and gates that touch this plugin's work
 
-This plugin registers no hooks. `foundry-core` acts on it ([hook reference](/foundry/en/reference/hooks/)): `validate-contract` checks `plan.v1` and `finding.v1` artifacts under `.foundry/blackboard/`; `subagent-firewall` denies a reply over 3 times `handoffSummaryTokenBudget` (900 tokens at the default 300); `guard-write` asks before writing to a `protectedPaths` match. The default list includes CI workflows and coverage-threshold configs, so a CI gate these skills add is a deliberate, confirmed edit.
+This plugin registers no hooks. `emberdoor-core` acts on it ([hook reference](/en/reference/hooks/)): `validate-contract` checks `plan.v1` and `finding.v1` artifacts under `.emberdoor/blackboard/`; `subagent-firewall` denies a reply over 3 times `handoffSummaryTokenBudget` (900 tokens at the default 300); `guard-write` asks before writing to a `protectedPaths` match. The default list includes CI workflows and coverage-threshold configs, so a CI gate these skills add is a deliberate, confirmed edit.
 
 ## Configuration
 
-No key is specific to this plugin. It follows `enforcement`, `protectedPaths` and `handoffSummaryTokenBudget` ([configuration reference](/foundry/en/reference/configuration/)).
+No key is specific to this plugin. It follows `enforcement`, `protectedPaths` and `handoffSummaryTokenBudget` ([configuration reference](/en/reference/configuration/)).
 
 ## What else it ships
 
@@ -151,4 +151,4 @@ No key is specific to this plugin. It follows `enforcement`, `protectedPaths` an
 - A performance budget is only as good as its baseline. Run `perf-budget --baseline` on representative hardware or the gate fires on noise.
 - Contract testing needs both sides. A provider that will not run verification in its own CI turns the consumer's expectations into documentation.
 - `define-slo` without production telemetry is a guess, and the skill says so.
-- Frontend Core Web Vitals belong to `foundry-dev:frontend-performance-engineer`; deployment to `foundry-ops`.
+- Frontend Core Web Vitals belong to `emberdoor-dev:frontend-performance-engineer`; deployment to `emberdoor-ops`.

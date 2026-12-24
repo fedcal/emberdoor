@@ -77,7 +77,7 @@ function runNode(args, env, limit) {
 
 /** Run the files with Node's runner: what a person reads goes to the screen, the results to a file. */
 async function runFiles(files, limit) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-box-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-box-'));
   const results = path.join(dir, 'results.jsonl');
   // The first is set inside another `node --test` and changes what the inner runner prints. The second
   // can choose which tests run, so a failing one would go unseen.

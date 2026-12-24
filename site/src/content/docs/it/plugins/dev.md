@@ -1,28 +1,28 @@
 ---
-title: foundry-dev
+title: emberdoor-dev
 description: Architettura, modellazione del dominio, protocolli, dati, sicurezza, identità, UX e accessibilità, Angular, Spring Boot e Python.
 sidebar:
   order: 3
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, Spring Boot e Python. Contiene 19 agenti e 19 skill. Gli agenti di implementazione coprono Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, Spring Boot e Python. Contiene 19 agenti e 19 skill. Gli agenti di implementazione coprono Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 
 <!-- gen:enable:start -->
-Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-dev@foundry
-/plugin enable foundry-dev@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-dev@emberdoor
+/plugin enable emberdoor-dev@emberdoor
 ```
 <!-- gen:enable:end -->
 
 ## Quando installarlo
 
-- Un prodotto ha il colore del brand e gli serve il resto: testo, pulsanti e ogni avviso, in tema chiaro, scuro e ad alto contrasto, con il contrasto misurato e una verifica per chi vede i colori in modo diverso ([guida](/foundry/it/how-to/choose-a-palette/)).
+- Un prodotto ha il colore del brand e gli serve il resto: testo, pulsanti e ogni avviso, in tema chiaro, scuro e ad alto contrasto, con il contrasto misurato e una verifica per chi vede i colori in modo diverso ([guida](/it/how-to/choose-a-palette/)).
 - Una decisione costa cara da invertire (confini, modello di consistenza, topologia, build o buy) e serve un `adr.v1` con due opzioni reali, non una preferenza.
 - Stai per scrivere un controller, un'entità, un componente Angular o una migrazione e vuoi che le convenzioni già presenti nel codice vengano rilevate prima (standalone o NgModule, signal o decorator, Flyway o Liquibase).
 - Una modifica tocca autenticazione, autorizzazione, upload di file, richieste in uscita o segreti, e richiede un threat model o una security review verificata prima del merge.
@@ -73,25 +73,25 @@ Ogni regola separa un agente dal vicino più prossimo.
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `accessibility-engineer` | Use before shipping any UI, when procurement or law requires a conformance statement, or when a component uses ARIA. Not for visual design, interaction design or performance. | `finding.v1` → `.foundry/blackboard/<wave>/accessibility-engineer.json` |
-| `angular-engineer` | Use when writing or reviewing Angular components, services, routes, forms or state, when migrating an NgModule/Zone.js codebase, or when deciding between signals and RxJS. Not for visual design, accessibility auditing or Core Web Vitals budgeting. | `handoff.v1` → `.foundry/blackboard/<wave>/angular-engineer.json` |
-| `appsec-reviewer` | Use on a diff before merge, on a module before release, or on a whole service during an audit. Every finding is verified against the real code path before it is reported. Produces finding.v1 / review.v1. | `review.v1` → `.foundry/blackboard/<wave>/appsec-reviewer.json` |
-| `database-architect` | Use for PostgreSQL-first schema design decisions — normalisation and deliberate denormalisation, primary key strategy (UUIDv7 vs bigint identity), index design and EXPLAIN-driven verification, partitioning, constraints as the last line of defence, multi-tenancy isolation models, and retention/archival policy. Delegate here before creating a table, before adding an index, and whenever a data model decision will be expensive to reverse. | `adr.v1` → `.foundry/blackboard/<wave>/database-architect.json` |
-| `domain-modeler` | Use before any boundary decision, to turn a fuzzy problem domain into named bounded contexts, a context map with explicit relationship patterns, aggregates with stated invariants, a ubiquitous language glossary and event-storming output — then translate all of it into traceable requirement.v1 artifacts. Do not use for database schema design, ORM mapping or class-level refactoring. | `requirement.v1` → `.foundry/blackboard/<wave>/domain-modeler.json` |
-| `fastapi-engineer` | Use for FastAPI service code — dependency injection with Depends(), Pydantic v2 request/response schemas, async SQLAlchemy 2.0 sessions and Alembic migrations, OAuth2/JWT wiring, exception handlers, OpenAPI generation, pytest/httpx testing, and uvicorn deployment readiness (lifespan events, health vs readiness, graceful shutdown, background tasks vs a real task queue). Delegate here before writing or reviewing any FastAPI router, dependency, Pydantic schema, database session or startup/shutdown hook. | `review.v1` → `.foundry/blackboard/<wave>/fastapi-engineer.json` |
-| `frontend-performance-engineer` | Use when a page feels slow, before a launch, when adding a third-party tag, or when a bundle budget breaks the build. Not for feature implementation, accessibility or visual design. | `finding.v1` → `.foundry/blackboard/<wave>/frontend-performance-engineer.json` |
-| `identity-engineer` | Use when adding login, adding a new client type (SPA, mobile, CLI, machine), introducing tenants, or when an auth decision is being made by default rather than deliberately. Produces adr.v1 for decisions and finding.v1 for defects. | `adr.v1` → `.foundry/blackboard/<wave>/identity-engineer.json` |
-| `integration-architect` | Use when two systems must exchange data across a process, team or vendor boundary. Decides sync vs async, delivery semantics, idempotency, transactional outbox, saga and compensation, anti-corruption layer, backpressure, retry policy and dead-letter handling, then emits an adr.v1 decision or a review.v1 audit of an existing integration. Do not use for in-process module design or for payload field naming. | `adr.v1` → `.foundry/blackboard/<wave>/integration-architect.json` |
-| `migration-engineer` | Use for changing a database schema without downtime — expand/migrate/contract sequencing, Flyway or Liquibase conventions, backfilling large tables in batches, PostgreSQL lock avoidance (CREATE INDEX CONCURRENTLY, SET lock_timeout, NOT VALID constraints), and honest reversibility analysis. Delegate here before any ALTER TABLE that will run against a live database. | `plan.v1` → `.foundry/blackboard/<wave>/migration-engineer.json` |
-| `persistence-engineer` | Use for JPA/Hibernate correctness and performance — fetch strategies, N+1 detection, entity graphs, projections and DTO queries, optimistic locking, JDBC batching, second-level cache decisions, and knowing when to abandon JPA for jOOQ or plain SQL. Delegate here whenever an entity mapping, a repository method or a slow ORM-backed endpoint is in question. | `review.v1` → `.foundry/blackboard/<wave>/persistence-engineer.json` |
-| `protocol-engineer` | Use to pick a wire protocol and use it correctly — HTTP/1.1 vs HTTP/2 vs HTTP/3, REST maturity, gRPC, GraphQL, WebSocket, SSE, AMQP, Kafka, MQTT, CoAP — and to get transport and authorization mechanics right (TLS, mTLS, OAuth 2.x/OIDC flows, token binding). Cites the governing RFC or standard for every claim and states when each protocol is the wrong choice. Do not use for business payload design or for broker capacity planning. | `adr.v1` → `.foundry/blackboard/<wave>/protocol-engineer.json` |
-| `python-engineer` | Use for general-purpose Python application and library code that is not a FastAPI service — type hints and static typing with mypy/pyright, packaging and dependency management with pyproject.toml (uv, Poetry, Hatch, pip-tools), async/await and structured concurrency, error-handling architecture, performance profiling, and pytest test design. Delegate here before writing or reviewing any Python module, CLI tool, library, worker or batch/data-processing script. For FastAPI routers, Pydantic API schemas or async SQLAlchemy request sessions, use fastapi-engineer instead. | `review.v1` → `.foundry/blackboard/<wave>/python-engineer.json` |
-| `security-architect` | Use before freezing a design, whenever a new trust boundary appears (new integration, new tenant model, new public endpoint, new file upload, new queue consumer), and after any security incident. Produces risk.v1 artifacts. | `risk.v1` → `.foundry/blackboard/<wave>/security-architect.json` |
-| `service-versioning-engineer` | Use for compatibility across service boundaries — SemVer applied to services versus APIs, choosing between URI, media-type and header versioning, consumer-driven contract testing, deprecation windows with RFC 8594 Sunset and RFC 9745 Deprecation headers, coordinating a release that spans several services, and surviving database/API version skew during a rolling deploy. Delegate here before making any change that a different team's code can observe. | `adr.v1` → `.foundry/blackboard/<wave>/service-versioning-engineer.json` |
-| `solution-architect` | Use for decisions that are expensive to reverse — component boundaries, consistency and state models, runtime and deployment topology, build-vs-buy, technology selection. Drives backwards from ISO/IEC 25010 quality attributes to structure, forces at least two genuinely different options, scores them against weighted attributes and emits an adr.v1 artifact plus a fitness function per decision. Do not use for writing code, tuning a query, or designing a payload. | `adr.v1` → `.foundry/blackboard/<wave>/solution-architect.json` |
-| `spring-engineer` | Use for Spring Boot 3 application code — package structure, dependency injection, configuration binding, transaction boundaries, Bean Validation, RFC 9457 error handling, Testcontainers integration tests, virtual-threads vs reactive choices, Actuator and graceful shutdown. Delegate here before writing or reviewing any controller, service, or Spring configuration class. | `review.v1` → `.foundry/blackboard/<wave>/spring-engineer.json` |
-| `supply-chain-guardian` | Use before a release, when adding a dependency, when a CVE lands, or when hardening CI. | `review.v1` → `.foundry/blackboard/<wave>/supply-chain-guardian.json` |
-| `ux-architect` | Use before building a flow, when a flow has high abandonment, when a form is painful, or when a design system is drifting. Not for WCAG conformance testing, visual branding or performance budgets. | `review.v1` → `.foundry/blackboard/<wave>/ux-architect.json` |
+| `accessibility-engineer` | Use before shipping any UI, when procurement or law requires a conformance statement, or when a component uses ARIA. Not for visual design, interaction design or performance. | `finding.v1` → `.emberdoor/blackboard/<wave>/accessibility-engineer.json` |
+| `angular-engineer` | Use when writing or reviewing Angular components, services, routes, forms or state, when migrating an NgModule/Zone.js codebase, or when deciding between signals and RxJS. Not for visual design, accessibility auditing or Core Web Vitals budgeting. | `handoff.v1` → `.emberdoor/blackboard/<wave>/angular-engineer.json` |
+| `appsec-reviewer` | Use on a diff before merge, on a module before release, or on a whole service during an audit. Every finding is verified against the real code path before it is reported. Produces finding.v1 / review.v1. | `review.v1` → `.emberdoor/blackboard/<wave>/appsec-reviewer.json` |
+| `database-architect` | Use for PostgreSQL-first schema design decisions — normalisation and deliberate denormalisation, primary key strategy (UUIDv7 vs bigint identity), index design and EXPLAIN-driven verification, partitioning, constraints as the last line of defence, multi-tenancy isolation models, and retention/archival policy. Delegate here before creating a table, before adding an index, and whenever a data model decision will be expensive to reverse. | `adr.v1` → `.emberdoor/blackboard/<wave>/database-architect.json` |
+| `domain-modeler` | Use before any boundary decision, to turn a fuzzy problem domain into named bounded contexts, a context map with explicit relationship patterns, aggregates with stated invariants, a ubiquitous language glossary and event-storming output — then translate all of it into traceable requirement.v1 artifacts. Do not use for database schema design, ORM mapping or class-level refactoring. | `requirement.v1` → `.emberdoor/blackboard/<wave>/domain-modeler.json` |
+| `fastapi-engineer` | Use for FastAPI service code — dependency injection with Depends(), Pydantic v2 request/response schemas, async SQLAlchemy 2.0 sessions and Alembic migrations, OAuth2/JWT wiring, exception handlers, OpenAPI generation, pytest/httpx testing, and uvicorn deployment readiness (lifespan events, health vs readiness, graceful shutdown, background tasks vs a real task queue). Delegate here before writing or reviewing any FastAPI router, dependency, Pydantic schema, database session or startup/shutdown hook. | `review.v1` → `.emberdoor/blackboard/<wave>/fastapi-engineer.json` |
+| `frontend-performance-engineer` | Use when a page feels slow, before a launch, when adding a third-party tag, or when a bundle budget breaks the build. Not for feature implementation, accessibility or visual design. | `finding.v1` → `.emberdoor/blackboard/<wave>/frontend-performance-engineer.json` |
+| `identity-engineer` | Use when adding login, adding a new client type (SPA, mobile, CLI, machine), introducing tenants, or when an auth decision is being made by default rather than deliberately. Produces adr.v1 for decisions and finding.v1 for defects. | `adr.v1` → `.emberdoor/blackboard/<wave>/identity-engineer.json` |
+| `integration-architect` | Use when two systems must exchange data across a process, team or vendor boundary. Decides sync vs async, delivery semantics, idempotency, transactional outbox, saga and compensation, anti-corruption layer, backpressure, retry policy and dead-letter handling, then emits an adr.v1 decision or a review.v1 audit of an existing integration. Do not use for in-process module design or for payload field naming. | `adr.v1` → `.emberdoor/blackboard/<wave>/integration-architect.json` |
+| `migration-engineer` | Use for changing a database schema without downtime — expand/migrate/contract sequencing, Flyway or Liquibase conventions, backfilling large tables in batches, PostgreSQL lock avoidance (CREATE INDEX CONCURRENTLY, SET lock_timeout, NOT VALID constraints), and honest reversibility analysis. Delegate here before any ALTER TABLE that will run against a live database. | `plan.v1` → `.emberdoor/blackboard/<wave>/migration-engineer.json` |
+| `persistence-engineer` | Use for JPA/Hibernate correctness and performance — fetch strategies, N+1 detection, entity graphs, projections and DTO queries, optimistic locking, JDBC batching, second-level cache decisions, and knowing when to abandon JPA for jOOQ or plain SQL. Delegate here whenever an entity mapping, a repository method or a slow ORM-backed endpoint is in question. | `review.v1` → `.emberdoor/blackboard/<wave>/persistence-engineer.json` |
+| `protocol-engineer` | Use to pick a wire protocol and use it correctly — HTTP/1.1 vs HTTP/2 vs HTTP/3, REST maturity, gRPC, GraphQL, WebSocket, SSE, AMQP, Kafka, MQTT, CoAP — and to get transport and authorization mechanics right (TLS, mTLS, OAuth 2.x/OIDC flows, token binding). Cites the governing RFC or standard for every claim and states when each protocol is the wrong choice. Do not use for business payload design or for broker capacity planning. | `adr.v1` → `.emberdoor/blackboard/<wave>/protocol-engineer.json` |
+| `python-engineer` | Use for general-purpose Python application and library code that is not a FastAPI service — type hints and static typing with mypy/pyright, packaging and dependency management with pyproject.toml (uv, Poetry, Hatch, pip-tools), async/await and structured concurrency, error-handling architecture, performance profiling, and pytest test design. Delegate here before writing or reviewing any Python module, CLI tool, library, worker or batch/data-processing script. For FastAPI routers, Pydantic API schemas or async SQLAlchemy request sessions, use fastapi-engineer instead. | `review.v1` → `.emberdoor/blackboard/<wave>/python-engineer.json` |
+| `security-architect` | Use before freezing a design, whenever a new trust boundary appears (new integration, new tenant model, new public endpoint, new file upload, new queue consumer), and after any security incident. Produces risk.v1 artifacts. | `risk.v1` → `.emberdoor/blackboard/<wave>/security-architect.json` |
+| `service-versioning-engineer` | Use for compatibility across service boundaries — SemVer applied to services versus APIs, choosing between URI, media-type and header versioning, consumer-driven contract testing, deprecation windows with RFC 8594 Sunset and RFC 9745 Deprecation headers, coordinating a release that spans several services, and surviving database/API version skew during a rolling deploy. Delegate here before making any change that a different team's code can observe. | `adr.v1` → `.emberdoor/blackboard/<wave>/service-versioning-engineer.json` |
+| `solution-architect` | Use for decisions that are expensive to reverse — component boundaries, consistency and state models, runtime and deployment topology, build-vs-buy, technology selection. Drives backwards from ISO/IEC 25010 quality attributes to structure, forces at least two genuinely different options, scores them against weighted attributes and emits an adr.v1 artifact plus a fitness function per decision. Do not use for writing code, tuning a query, or designing a payload. | `adr.v1` → `.emberdoor/blackboard/<wave>/solution-architect.json` |
+| `spring-engineer` | Use for Spring Boot 3 application code — package structure, dependency injection, configuration binding, transaction boundaries, Bean Validation, RFC 9457 error handling, Testcontainers integration tests, virtual-threads vs reactive choices, Actuator and graceful shutdown. Delegate here before writing or reviewing any controller, service, or Spring configuration class. | `review.v1` → `.emberdoor/blackboard/<wave>/spring-engineer.json` |
+| `supply-chain-guardian` | Use before a release, when adding a dependency, when a CVE lands, or when hardening CI. | `review.v1` → `.emberdoor/blackboard/<wave>/supply-chain-guardian.json` |
+| `ux-architect` | Use before building a flow, when a flow has high abandonment, when a form is painful, or when a design system is drifting. Not for WCAG conformance testing, visual branding or performance budgets. | `review.v1` → `.emberdoor/blackboard/<wave>/ux-architect.json` |
 <!-- gen:agents:end -->
 
 ## Skill
@@ -99,25 +99,25 @@ Ogni regola separa un agente dal vicino più prossimo.
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `angular-component` | `/foundry-dev:angular-component <ComponentName> [--path src/app/<feature>] [--kind presentational\|container] [--dry-run]` | `/foundry-dev:angular-component OrderCard --path src/app/orders --kind presentational` |
-| `api-deprecation` | `/foundry-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/foundry-dev:api-deprecation "GET /v1/orders" --phase announce` |
-| `apply-visual-style` | `/foundry-dev:apply-visual-style [style \| --check styles.css]` | `/foundry-dev:apply-visual-style glassmorphism` |
-| `audit-accessibility` | `/foundry-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:audit-accessibility /checkout --level AA` |
-| `decompose-service` | `/foundry-dev:decompose-service <candidate-module> [--since 12.months]` | `/foundry-dev:decompose-service src/billing --since 12.months` |
-| `design-api-contract` | `/foundry-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/foundry-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
-| `design-palette` | `/foundry-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/foundry-dev:design-palette --seed '#0b5fff'` |
-| `design-tokens` | `/foundry-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/foundry-dev:design-tokens --audit --themes light,dark --src src/` |
-| `evolve-schema` | `/foundry-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/foundry-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
-| `harden-headers` | `/foundry-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/foundry-dev:harden-headers https://staging.example.com --audit` |
-| `optimise-query` | `/foundry-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/foundry-dev:optimise-query GET /orders --target-ms 200` |
-| `python-service` | `/foundry-dev:python-service [service-name] [--review]` | `/foundry-dev:python-service invoice-api --review` |
-| `secret-hygiene` | `/foundry-dev:secret-hygiene <repo path> [--scan-history] [--incident]` | `/foundry-dev:secret-hygiene . --scan-history` |
-| `security-review` | `/foundry-dev:security-review <path\|--diff> [--base origin/main] [--wave w4] [--asvs 1\|2\|3]` | `/foundry-dev:security-review --diff --base origin/main --wave w4` |
-| `spring-endpoint` | `/foundry-dev:spring-endpoint <HTTP method> <path> [--module <name>]` | `/foundry-dev:spring-endpoint POST /orders --module orders` |
-| `threat-model` | `/foundry-dev:threat-model <path> [--wave w1] [--scope <module>] [--crown-jewel <asset>]` | `/foundry-dev:threat-model src/payments --wave w1 --crown-jewel card-tokens` |
-| `ux-review` | `/foundry-dev:ux-review <flow-name> [--routes /checkout,/checkout/payment] [--persona first-time\|expert] [--out .foundry/blackboard/<wave>]` | `/foundry-dev:ux-review checkout --routes /checkout,/checkout/payment --persona first-time` |
-| `write-adr` | `/foundry-dev:write-adr "<decision title>" [--supersedes NNNN] [--status proposed\|accepted]` | `/foundry-dev:write-adr "Use UUIDv7 for primary keys" --status proposed` |
-| `write-migration` | `/foundry-dev:write-migration <change description> [--table <name>] [--phase expand\|migrate\|contract]` | `/foundry-dev:write-migration "add orders.currency" --table orders --phase expand` |
+| `angular-component` | `/emberdoor-dev:angular-component <ComponentName> [--path src/app/<feature>] [--kind presentational\|container] [--dry-run]` | `/emberdoor-dev:angular-component OrderCard --path src/app/orders --kind presentational` |
+| `api-deprecation` | `/emberdoor-dev:api-deprecation <endpoint \| field \| version> [--phase mark\|announce\|measure\|sunset\|remove]` | `/emberdoor-dev:api-deprecation "GET /v1/orders" --phase announce` |
+| `apply-visual-style` | `/emberdoor-dev:apply-visual-style [style \| --check styles.css]` | `/emberdoor-dev:apply-visual-style glassmorphism` |
+| `audit-accessibility` | `/emberdoor-dev:audit-accessibility <url-or-route> [--pages routes.txt] [--level AA] [--out .emberdoor/blackboard/<wave>]` | `/emberdoor-dev:audit-accessibility /checkout --level AA` |
+| `decompose-service` | `/emberdoor-dev:decompose-service <candidate-module> [--since 12.months]` | `/emberdoor-dev:decompose-service src/billing --since 12.months` |
+| `design-api-contract` | `/emberdoor-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/emberdoor-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
+| `design-palette` | `/emberdoor-dev:design-palette [--seed '#rrggbb'] [--check tokens.css] [--state error=#rrggbb]` | `/emberdoor-dev:design-palette --seed '#0b5fff'` |
+| `design-tokens` | `/emberdoor-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/emberdoor-dev:design-tokens --audit --themes light,dark --src src/` |
+| `evolve-schema` | `/emberdoor-dev:evolve-schema <contract-file> [--change "<what you want to change>"]` | `/emberdoor-dev:evolve-schema contracts/orders.yaml --change "add an optional currency field to Order"` |
+| `harden-headers` | `/emberdoor-dev:harden-headers <app path or URL> [--audit] [--rollout]` | `/emberdoor-dev:harden-headers https://staging.example.com --audit` |
+| `optimise-query` | `/emberdoor-dev:optimise-query <endpoint \| query file \| test name> [--target-ms <n>]` | `/emberdoor-dev:optimise-query GET /orders --target-ms 200` |
+| `python-service` | `/emberdoor-dev:python-service [service-name] [--review]` | `/emberdoor-dev:python-service invoice-api --review` |
+| `secret-hygiene` | `/emberdoor-dev:secret-hygiene <repo path> [--scan-history] [--incident]` | `/emberdoor-dev:secret-hygiene . --scan-history` |
+| `security-review` | `/emberdoor-dev:security-review <path\|--diff> [--base origin/main] [--wave w4] [--asvs 1\|2\|3]` | `/emberdoor-dev:security-review --diff --base origin/main --wave w4` |
+| `spring-endpoint` | `/emberdoor-dev:spring-endpoint <HTTP method> <path> [--module <name>]` | `/emberdoor-dev:spring-endpoint POST /orders --module orders` |
+| `threat-model` | `/emberdoor-dev:threat-model <path> [--wave w1] [--scope <module>] [--crown-jewel <asset>]` | `/emberdoor-dev:threat-model src/payments --wave w1 --crown-jewel card-tokens` |
+| `ux-review` | `/emberdoor-dev:ux-review <flow-name> [--routes /checkout,/checkout/payment] [--persona first-time\|expert] [--out .emberdoor/blackboard/<wave>]` | `/emberdoor-dev:ux-review checkout --routes /checkout,/checkout/payment --persona first-time` |
+| `write-adr` | `/emberdoor-dev:write-adr "<decision title>" [--supersedes NNNN] [--status proposed\|accepted]` | `/emberdoor-dev:write-adr "Use UUIDv7 for primary keys" --status proposed` |
+| `write-migration` | `/emberdoor-dev:write-migration <change description> [--table <name>] [--phase expand\|migrate\|contract]` | `/emberdoor-dev:write-migration "add orders.currency" --table orders --phase expand` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
@@ -144,7 +144,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `angular-component` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
-| `api-deprecation` | `opus` | `high` | tu o Claude | tutti gli strumenti | `foundry-dev:service-versioning-engineer` | no |
+| `api-deprecation` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-dev:service-versioning-engineer` | no |
 | `apply-visual-style` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `audit-accessibility` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `decompose-service` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
@@ -153,15 +153,15 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `design-tokens` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `evolve-schema` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
 | `harden-headers` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
-| `optimise-query` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-dev:persistence-engineer` | no |
-| `python-service` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-dev:fastapi-engineer` | no |
+| `optimise-query` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:persistence-engineer` | no |
+| `python-service` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:fastapi-engineer` | no |
 | `secret-hygiene` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `TodoWrite` |  | no |
-| `security-review` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `TodoWrite` | `foundry-dev:appsec-reviewer` | sì |
-| `spring-endpoint` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-dev:spring-engineer` | no |
-| `threat-model` | ereditato | ereditato | tu o Claude | tutti gli strumenti | `foundry-dev:security-architect` | no |
+| `security-review` | ereditato | ereditato | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `TodoWrite` | `emberdoor-dev:appsec-reviewer` | sì |
+| `spring-endpoint` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:spring-engineer` | no |
+| `threat-model` | ereditato | ereditato | tu o Claude | tutti gli strumenti | `emberdoor-dev:security-architect` | no |
 | `ux-review` | `opus` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `write-adr` | ereditato | ereditato | tu o Claude | tutti gli strumenti |  | no |
-| `write-migration` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `foundry-dev:migration-engineer` | no |
+| `write-migration` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti | `emberdoor-dev:migration-engineer` | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
@@ -169,7 +169,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 ## Esempio 1: threat model di un modulo pagamenti
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:threat-model src/payments --wave w1 --crown-jewel card-tokens
+/emberdoor-dev:threat-model src/payments --wave w1 --crown-jewel card-tokens
 ```
 
 La skill è delegata a `security-architect` e rifiuta di partire senza quattro elementi: un percorso di repository esistente, un crown jewel con nome, un id di wave (default `w1`) e un responsabile con nome per l'output. Poi esegue otto fasi, ciascuna con un budget di tempo:
@@ -183,12 +183,12 @@ La skill è delegata a `security-architect` e rifiuta di partire senza quattro e
 7. Emissione (10 min): un oggetto `risk.v1` per ogni minaccia sopravvissuta. `additionalProperties` è `false`: un campo in più fa fallire la scrittura.
 8. Autoverifica: la checklist di uscita.
 
-Output: l'array `risk.v1` in `.foundry/blackboard/w1/security-architect.json` e la checklist in `.foundry/blackboard/w1/security-architect.checklist.md`. Gli appunti di lavoro vanno in `.foundry/scratch/<session>/`.
+Output: l'array `risk.v1` in `.emberdoor/blackboard/w1/security-architect.json` e la checklist in `.emberdoor/blackboard/w1/security-architect.checklist.md`. Gli appunti di lavoro vanno in `.emberdoor/scratch/<session>/`.
 
 ## Esempio 2: security review di un branch
 
 ```text title="Prompt di Claude Code"
-/foundry-dev:security-review --diff --base origin/main --wave w4
+/emberdoor-dev:security-review --diff --base origin/main --wave w4
 ```
 
 La skill viene eseguita in un fork da `appsec-reviewer` (`context: fork`) con gli strumenti `Read Grep Glob Bash Write TodoWrite`. In modalità diff le righe modificate sono il punto di partenza, non il perimetro: un'annotazione di autorizzazione cancellata riguarda ogni rotta sotto di essa, quindi il revisore legge la catena di filtri circostante. Passi:
@@ -198,7 +198,7 @@ La skill viene eseguita in un fork da `appsec-reviewer` (`context: fork`) con gl
 3. Applicare il gate di verifica a ogni candidato: raggiungibilità, controllo dell'attaccante, controllo esistente, conseguenza e un tentativo onesto di confutazione. Superate tutte e cinque il verdetto è `confirmed`; raggiungibilità non provata dà `plausible` con gravità limitata a `medium`; un controllo fallito dà `refuted` a `info`, conservato nell'artefatto con il `path:line` che lo neutralizza.
 4. Scrivere `review.v1`.
 
-Output: `.foundry/blackboard/w4/appsec-reviewer.json`, validato contro `review.v1`, con `verdict: block` quando un finding confermato lo giustifica. La risposta contiene solo percorso, verdetto, conteggi per gravità e tasso di confutazione. Senza `--base` il diff è `HEAD~1`, dichiarato in `summary`. Il livello ASVS predefinito è 2 (`--asvs 1|2|3`).
+Output: `.emberdoor/blackboard/w4/appsec-reviewer.json`, validato contro `review.v1`, con `verdict: block` quando un finding confermato lo giustifica. La risposta contiene solo percorso, verdetto, conteggi per gravità e tasso di confutazione. Senza `--base` il diff è `HEAD~1`, dichiarato in `summary`. Il livello ASVS predefinito è 2 (`--asvs 1|2|3`).
 
 ## Controlli misurati
 
@@ -211,9 +211,9 @@ Questi script di controllo sostengono le skill di design e accessibilità. Richi
 | `skills/apply-visual-style/scripts/check-glass.mjs` | il testo su una superficie traslucida, sopra lo sfondo più scuro e quello più chiaro che può incontrare |
 | `skills/audit-accessibility/scripts/static-scan.mjs` | i candidati per tre difetti (un gestore di click su un elemento che non è un controllo, un `tabindex` positivo, un contorno di focus rimosso) in HTML, JSX, TSX, Vue, Svelte, Astro, Angular e fogli di stile; non vede `addEventListener` |
 
-Un limite più basso di quello predefinito richiede la registrazione di chi l'ha deciso: un nome, una data passata e un motivo di almeno tre parole. Nel manifest la registrazione è `loweredBy`; per `check-glass.mjs --min` sotto 4.5 è `--lowered-by 'persona, AAAA-MM-GG, motivo'`. Ogni esecuzione la stampa, e senza di essa l'esecuzione esce con `2`. La separazione predefinita della palette, 0.08, è un numero scelto da Foundry, non da uno standard.
+Un limite più basso di quello predefinito richiede la registrazione di chi l'ha deciso: un nome, una data passata e un motivo di almeno tre parole. Nel manifest la registrazione è `loweredBy`; per `check-glass.mjs --min` sotto 4.5 è `--lowered-by 'persona, AAAA-MM-GG, motivo'`. Ogni esecuzione la stampa, e senza di essa l'esecuzione esce con `2`. La separazione predefinita della palette, 0.08, è un numero scelto da Emberdoor, non da uno standard.
 
-`/foundry-dev:design-palette` mostra le opzioni con i loro numeri e scrive i file solo dopo la tua scelta. `/foundry-dev:apply-visual-style` affianca allo stile un'opzione semplice e aspetta che tu scelga.
+`/emberdoor-dev:design-palette` mostra le opzioni con i loro numeri e scrive i file solo dopo la tua scelta. `/emberdoor-dev:apply-visual-style` affianca allo stile un'opzione semplice e aspetta che tu scelga.
 
 ## Hook
 
@@ -223,16 +223,16 @@ Questo plugin non registra hook.
 
 ## Hook e gate che toccano il lavoro di questo plugin
 
-Questo plugin non registra hook propri. Questi gate di `foundry-core` agiscono sul suo lavoro ([riferimento hook](/foundry/it/reference/hooks/)):
+Questo plugin non registra hook propri. Questi gate di `emberdoor-core` agiscono sul suo lavoro ([riferimento hook](/it/reference/hooks/)):
 
-- `validate-contract` (PostToolUse su `Write`/`Edit`) valida ogni `.foundry/blackboard/**/*.json` scritto dagli agenti e rimanda indietro gli errori di schema perché l'agente li corregga.
+- `validate-contract` (PostToolUse su `Write`/`Edit`) valida ogni `.emberdoor/blackboard/**/*.json` scritto dagli agenti e rimanda indietro gli errori di schema perché l'agente li corregga.
 - `subagent-firewall` (SubagentStop) rifiuta una risposta oltre 3 volte `handoffSummaryTokenBudget` (default 300, quindi 900 token) e rimanda l'agente a scrivere un artefatto.
 - `guard-write` chiede conferma prima di una scrittura su un percorso di `protectedPaths` (migrazioni applicate, lockfile, workflow CI); `write-migration` e `secret-hygiene` lo incontrano più spesso. `secretScan` blocca un pattern di credenziale scritto in un file tracciato.
-- `security-review` applica la disciplina di revisione propria di Foundry: ogni finding è verificato sul percorso di codice reale prima di essere riportato.
+- `security-review` applica la disciplina di revisione propria di Emberdoor: ogni finding è verificato sul percorso di codice reale prima di essere riportato.
 
 ## Configurazione
 
-Nessuna chiave è specifica di questo plugin. Il comportamento segue le chiavi di core `enforcement`, `protectedPaths`, `secretScan`, `readBeforeWrite` e `handoffSummaryTokenBudget` ([riferimento configurazione](/foundry/it/reference/configuration/)). `references/stack-versions.json` è un resolver, descritto sotto.
+Nessuna chiave è specifica di questo plugin. Il comportamento segue le chiavi di core `enforcement`, `protectedPaths`, `secretScan`, `readBeforeWrite` e `handoffSummaryTokenBudget` ([riferimento configurazione](/it/reference/configuration/)). `references/stack-versions.json` è un resolver, descritto sotto.
 
 ## Che cos'altro contiene
 
@@ -247,14 +247,14 @@ La ragione è scritta nel file: un asset di marketplace sopravvive alla release 
 scritto, e un numero di versione fissato e ormai vecchio è peggio di nessun numero perché è
 sbagliato con sicurezza.
 
-Quali versioni sono ancora supportate, e fino a quando, è un'altra domanda, a cui risponde `foundry eol` in
-[`foundry-core`](/foundry/it/plugins/core/#date-di-supporto): `supply-chain-guardian` lo usa
-([guida](/foundry/it/how-to/check-runtime-support/)). Un job mensile della CI rilegge le pagine dei produttori e
+Quali versioni sono ancora supportate, e fino a quando, è un'altra domanda, a cui risponde `emberdoor eol` in
+[`emberdoor-core`](/it/plugins/core/#date-di-supporto): `supply-chain-guardian` lo usa
+([guida](/it/how-to/check-runtime-support/)). Un job mensile della CI rilegge le pagine dei produttori e
 registra `verifiedOn` nella stessa proposta.
 
 ## Limiti
 
-- Non esegue CI né rilascia: è `foundry-ops`. Non possiede strategia di test, SLO o budget di prestazioni in CI: è `foundry-quality`. Il lato legale di una dichiarazione di accessibilità è `foundry-legal`.
+- Non esegue CI né rilascia: è `emberdoor-ops`. Non possiede strategia di test, SLO o budget di prestazioni in CI: è `emberdoor-quality`. Il lato legale di una dichiarazione di accessibilità è `emberdoor-legal`.
 - `accessibility-engineer` corregge l'accessibilità; non decide se una dichiarazione di conformità sia onesta.
 - `database-architect`, `migration-engineer` e `optimise-query` presuppongono PostgreSQL. Comportamento dei lock, output di `EXPLAIN` e DDL cambiano altrove.
 - `audit-accessibility` esegue prima un passaggio automatico; l'automazione non decide la maggior parte dei criteri WCAG. La checklist manuale richiede una persona o una sessione di browser.

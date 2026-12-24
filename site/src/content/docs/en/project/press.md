@@ -27,7 +27,7 @@ For anyone who writes, talks or makes a video about Emberdoor. Every text on thi
 
 ## Download the kit
 
-[Download the kit](/foundry/press/brand-kit.zip), a zip of about 10 MB: logos, app icons, images for social media, pieces for a video, the font and this sheet. File names are in Italian: *su scuro* means “for a dark background”, *su chiaro* “for a light background”, *nero* black, *bianco* white.
+[Download the kit](/emberdoor/press/brand-kit.zip), a zip of about 10 MB: logos, app icons, images for social media, pieces for a video, the font and this sheet. File names are in Italian: *su scuro* means “for a dark background”, *su chiaro* “for a light background”, *nero* black, *bianco* white.
 
 | Folder | What is inside |
 | --- | --- |
@@ -49,7 +49,7 @@ Each figure is read from the repository when this page is made.
 | Latest version of the framework | 0.3.4, before 1.0 | 18 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licence | Apache-2.0 | 18 December 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugins | 14 | 24 December 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
-| Checks on what the agent does | 21 | 24 December 2026 | [list of the checks](/foundry/en/reference/gates/) |
+| Checks on what the agent does | 21 | 24 December 2026 | [list of the checks](/en/reference/gates/) |
 | Automatic tests | 4424 passed, 0 failed, on macOS | 24 December 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Works with | Claude Code only | 24 December 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
 | Desktop app | First version. No package to download yet: Linux is planned first, Mac later. So far it has been tried only on a Mac. | 24 December 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
@@ -71,12 +71,12 @@ What they do **not** do:
 
 - the app does not run agents and does not release anything; the approvals are a demo with invented data;
 - the framework does not turn the text of your `CLAUDE.md` into rules;
-- the checks are not a sandbox and do not see everything: [the limits are written down](/foundry/en/start/limits/);
+- the checks are not a sandbox and do not see everything: [the limits are written down](/en/start/limits/);
 - nobody has measured yet whether they improve the result of a project.
 
 ## Who makes it
 
-Created by [federicocalo.dev](https://federicocalo.dev/en/), with AI help. One person maintains it, and [the project is open to contributors](/foundry/en/project/contributing/).
+Created by [federicocalo.dev](https://federicocalo.dev/en/), with AI help. One person maintains it, and [the project is open to contributors](/en/project/contributing/).
 
 - **Press contact:** To be supplied by the maintainer.
 - **Short biography:** To be supplied by the maintainer.
@@ -116,7 +116,7 @@ It has not been measured, so the project does not claim it.
 
 ### I found a security problem. Where do I write?
 
-Not in public: follow [the security page](/foundry/en/project/security/).
+Not in public: follow [the security page](/en/project/security/).
 
 ## The logo
 

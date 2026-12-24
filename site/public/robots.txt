@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fedcal.github.io/foundry/sitemap-index.xml
+Sitemap: https://emberdoor.federicocalo.dev/sitemap-index.xml

@@ -1,22 +1,22 @@
 ---
-title: foundry-oss
+title: emberdoor-oss
 description: Governance open source — diritti di decisione, processo RFC, triage delle issue, versionamento semantico, comunicazione dei rilasci e disclosure coordinata.
 sidebar:
   order: 9
 last_reviewed: "2026-12-08"
 ---
 
-`foundry-oss` serve a chi mantiene un progetto open source e vuole che la metà non di codice sia decisa e registrata: chi decide, come una proposta diventa una decisione, come una casella di issue diventa un elenco di azioni, come un numero di versione segue il diff reale e come si gestisce una segnalazione di sicurezza privata. Contiene 4 agenti e 5 skill.
+`emberdoor-oss` serve a chi mantiene un progetto open source e vuole che la metà non di codice sia decisa e registrata: chi decide, come una proposta diventa una decisione, come una casella di issue diventa un elenco di azioni, come un numero di versione segue il diff reale e come si gestisce una segnalazione di sicurezza privata. Contiene 4 agenti e 5 skill.
 
 ## Abilitarlo
 
 <!-- gen:enable:start -->
-Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `foundry-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
 
 ```text title="Prompt di Claude Code"
-/plugin marketplace add fedcal/foundry
-/plugin install foundry-oss@foundry
-/plugin enable foundry-oss@foundry
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-oss@emberdoor
+/plugin enable emberdoor-oss@emberdoor
 ```
 <!-- gen:enable:end -->
 
@@ -49,10 +49,10 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `community-manager` | Use to design and repair the contributor funnel — good-first-issue curation that is genuinely completable, publicly stated response-time expectations, review etiquette, recognition, Code of Conduct enforcement as a written procedure with named handlers, and maintainer burnout controls. Measures the funnel with CHAOSS metrics computed from real repository data. Do not use for deciding governance rights, triaging a specific issue's technical validity, or writing release notes. | `plan.v1` → `.foundry/blackboard/<wave>/community-manager.json` |
-| `governance-architect` | Use when an open source project must decide who decides — BDFL vs maintainer council vs consensus, when a change requires an RFC, how maintainers are onboarded and removed, how conflicts are resolved, CLA vs DCO, and who takes over when the lead disappears. Sizes governance to measured project scale (contributor count, bus factor, dependent count) instead of copying a foundation charter. Emits adr.v1 plus a bus-factor risk.v1. Do not use for triaging issues, writing release notes, or drafting the day-to-day CONTRIBUTING guide. | `adr.v1` → `.foundry/blackboard/<wave>/governance-architect.json` |
-| `issue-triager` | Use to triage open issues and pull requests as a repeatable protocol — reproducibility check, label taxonomy, severity separated from priority, duplicate detection, converting a vague report into an actionable one, closing politely with a stated reason, and a stale policy with humane windows. Emits one finding.v1 per item plus a review.v1 roll-up and exact gh commands to apply. Do not use to design governance, curate the contributor funnel, or write release notes. | `review.v1` → `.foundry/blackboard/<wave>/issue-triager.json` |
-| `release-communicator` | Use to decide and communicate a release — SemVer 2.0.0 applied to the real diff including behavioural and performance regressions, a changelog written for humans from Conventional Commits, upgrade and migration guides, deprecation notices with dated timelines, and security advisories published as GHSA. Reads the actual diff and tags, never the author's stated intent. Do not use to triage issues, design governance, or run the private phase of a vulnerability disclosure. | `handoff.v1` → `.foundry/blackboard/<wave>/release-communicator.json` |
+| `community-manager` | Use to design and repair the contributor funnel — good-first-issue curation that is genuinely completable, publicly stated response-time expectations, review etiquette, recognition, Code of Conduct enforcement as a written procedure with named handlers, and maintainer burnout controls. Measures the funnel with CHAOSS metrics computed from real repository data. Do not use for deciding governance rights, triaging a specific issue's technical validity, or writing release notes. | `plan.v1` → `.emberdoor/blackboard/<wave>/community-manager.json` |
+| `governance-architect` | Use when an open source project must decide who decides — BDFL vs maintainer council vs consensus, when a change requires an RFC, how maintainers are onboarded and removed, how conflicts are resolved, CLA vs DCO, and who takes over when the lead disappears. Sizes governance to measured project scale (contributor count, bus factor, dependent count) instead of copying a foundation charter. Emits adr.v1 plus a bus-factor risk.v1. Do not use for triaging issues, writing release notes, or drafting the day-to-day CONTRIBUTING guide. | `adr.v1` → `.emberdoor/blackboard/<wave>/governance-architect.json` |
+| `issue-triager` | Use to triage open issues and pull requests as a repeatable protocol — reproducibility check, label taxonomy, severity separated from priority, duplicate detection, converting a vague report into an actionable one, closing politely with a stated reason, and a stale policy with humane windows. Emits one finding.v1 per item plus a review.v1 roll-up and exact gh commands to apply. Do not use to design governance, curate the contributor funnel, or write release notes. | `review.v1` → `.emberdoor/blackboard/<wave>/issue-triager.json` |
+| `release-communicator` | Use to decide and communicate a release — SemVer 2.0.0 applied to the real diff including behavioural and performance regressions, a changelog written for humans from Conventional Commits, upgrade and migration guides, deprecation notices with dated timelines, and security advisories published as GHSA. Reads the actual diff and tags, never the author's stated intent. Do not use to triage issues, design governance, or run the private phase of a vulnerability disclosure. | `handoff.v1` → `.emberdoor/blackboard/<wave>/release-communicator.json` |
 <!-- gen:agents:end -->
 
 ## Skill e sottocomandi
@@ -60,11 +60,11 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 <!-- gen:skills:start -->
 | Skill | Invocazione | Esempio |
 |---|---|---|
-| `bootstrap-oss` | `/foundry-oss:bootstrap-oss [repo-path] [--band B0\|B1\|B2\|B3] [--dry-run]` | `/foundry-oss:bootstrap-oss . --band B1 --dry-run` |
-| `rfc` | `/foundry-oss:rfc <new\|discuss\|decide\|record> [rfc-number-or-slug]` | `/foundry-oss:rfc new retry-budget` |
-| `security-advisory` | `/foundry-oss:security-advisory <intake\|score\|plan\|publish> [report-id]` | `/foundry-oss:security-advisory intake report-2026-014` |
-| `triage-inbox` | `/foundry-oss:triage-inbox [--limit 100] [--since 30d] [--apply\|--dry-run] [--only issues\|prs]` | `/foundry-oss:triage-inbox --limit 50 --since 30d --dry-run --only issues` |
-| `version-bump` | `/foundry-oss:version-bump [--from <tag>] [--to HEAD] [--write-changelog]` | `/foundry-oss:version-bump --from v0.2.8 --to HEAD --write-changelog` |
+| `bootstrap-oss` | `/emberdoor-oss:bootstrap-oss [repo-path] [--band B0\|B1\|B2\|B3] [--dry-run]` | `/emberdoor-oss:bootstrap-oss . --band B1 --dry-run` |
+| `rfc` | `/emberdoor-oss:rfc <new\|discuss\|decide\|record> [rfc-number-or-slug]` | `/emberdoor-oss:rfc new retry-budget` |
+| `security-advisory` | `/emberdoor-oss:security-advisory <intake\|score\|plan\|publish> [report-id]` | `/emberdoor-oss:security-advisory intake report-2026-014` |
+| `triage-inbox` | `/emberdoor-oss:triage-inbox [--limit 100] [--since 30d] [--apply\|--dry-run] [--only issues\|prs]` | `/emberdoor-oss:triage-inbox --limit 50 --since 30d --dry-run --only issues` |
+| `version-bump` | `/emberdoor-oss:version-bump [--from <tag>] [--to HEAD] [--write-changelog]` | `/emberdoor-oss:version-bump --from v0.2.8 --to HEAD --write-changelog` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
@@ -89,15 +89,15 @@ Due skill prendono un sottocomando come primo argomento: <!-- count-exempt -->
 
 | Skill | Sottocomandi | Forma |
 |---|---|---|
-| `rfc` | `new`, `discuss`, `decide`, `record` | `/foundry-oss:rfc <new\|discuss\|decide\|record> [rfc-number-or-slug]` |
-| `security-advisory` | `intake`, `score`, `plan`, `publish` | `/foundry-oss:security-advisory <intake\|score\|plan\|publish> [report-id]` |
+| `rfc` | `new`, `discuss`, `decide`, `record` | `/emberdoor-oss:rfc <new\|discuss\|decide\|record> [rfc-number-or-slug]` |
+| `security-advisory` | `intake`, `score`, `plan`, `publish` | `/emberdoor-oss:security-advisory <intake\|score\|plan\|publish> [report-id]` |
 
 `security-advisory` dichiara `disable-model-invocation: true`: lo digita una persona e il modello non avvia mai una disclosure di sua iniziativa.
 
 ## Esempio 1: ricavare la prossima versione dal diff
 
 ```text title="Prompt di Claude Code"
-/foundry-oss:version-bump --from v1.4.0 --to HEAD --write-changelog
+/emberdoor-oss:version-bump --from v1.4.0 --to HEAD --write-changelog
 ```
 
 La skill usa il modello `sonnet`. Passi:
@@ -110,17 +110,17 @@ La skill usa il modello `sonnet`. Passi:
 6. Per un major, scrivere le note di migrazione.
 7. Emettere il contratto.
 
-Output: un `review.v1` con `dimension: "semver"` e `target: "v1.4.0..HEAD"` in `.foundry/blackboard/<wave>/version-bump.json`, un `finding.v1` per ogni modifica classificata (`critical` per una rottura silenziosa, `high` per una rottura esplicita, `medium` per deriva di comportamento) e `metrics` `{ previous, proposedFromDiff, proposedFromCommits, breaking, features, fixes, mislabelledCommits }`. `verdict` è `block` quando una modifica incompatibile non ha una sezione di migrazione. Poi la skill passa il lavoro a `release-communicator`.
+Output: un `review.v1` con `dimension: "semver"` e `target: "v1.4.0..HEAD"` in `.emberdoor/blackboard/<wave>/version-bump.json`, un `finding.v1` per ogni modifica classificata (`critical` per una rottura silenziosa, `high` per una rottura esplicita, `medium` per deriva di comportamento) e `metrics` `{ previous, proposedFromDiff, proposedFromCommits, breaking, features, fixes, mislabelledCommits }`. `verdict` è `block` quando una modifica incompatibile non ha una sezione di migrazione. Poi la skill passa il lavoro a `release-communicator`.
 
 ## Esempio 2: valutare una segnalazione di vulnerabilità privata
 
 ```text title="Prompt di Claude Code"
-/foundry-oss:security-advisory score SA-2026-001
+/emberdoor-oss:security-advisory score SA-2026-001
 ```
 
-La skill usa il modello `sonnet`. Quattro regole non si piegano: nulla di rilevante per la sicurezza entra in un canale pubblico prima della pubblicazione (nessuna issue, titolo di PR, messaggio di commit, nome di test o di branch); chi segnala è un collaboratore; un advisory non si pubblica prima che la release corretta sia scaricabile; lo stato del repository non si inventa. Le fasi sono: intake, riproduzione e determinazione dell'impatto, punteggio CVSS, piano di correzione e backport, embargo, pubblicazione, riconoscimenti e chiusura. Il punteggio produce un vettore e una motivazione che rivedi prima della pubblicazione. Gli appunti privati vanno in `.foundry/scratch/<session>/advisory-<id>.md`.
+La skill usa il modello `sonnet`. Quattro regole non si piegano: nulla di rilevante per la sicurezza entra in un canale pubblico prima della pubblicazione (nessuna issue, titolo di PR, messaggio di commit, nome di test o di branch); chi segnala è un collaboratore; un advisory non si pubblica prima che la release corretta sia scaricabile; lo stato del repository non si inventa. Le fasi sono: intake, riproduzione e determinazione dell'impatto, punteggio CVSS, piano di correzione e backport, embargo, pubblicazione, riconoscimenti e chiusura. Il punteggio produce un vettore e una motivazione che rivedi prima della pubblicazione. Gli appunti privati vanno in `.emberdoor/scratch/<session>/advisory-<id>.md`.
 
-La pubblicazione non la fa mai il modello: la skill scrive i comandi, comprese le chiamate `gh` che completano il GHSA e richiedono un CVE, in `.foundry/blackboard/release/publish.sh` perché li esegua una persona, e ti chiede di verificare la fascia derivata da GitHub invece di darla per scontata.
+La pubblicazione non la fa mai il modello: la skill scrive i comandi, comprese le chiamate `gh` che completano il GHSA e richiedono un CVE, in `.emberdoor/blackboard/release/publish.sh` perché li esegua una persona, e ti chiede di verificare la fascia derivata da GitHub invece di darla per scontata.
 
 ## Hook
 
@@ -130,11 +130,11 @@ Questo plugin non registra hook.
 
 ## Hook e gate che toccano il lavoro di questo plugin
 
-Questo plugin non registra hook. `foundry-core` agisce così ([riferimento hook](/foundry/it/reference/hooks/)): `guard-bash` valuta ogni comando `gh`, quindi un force push o una riscrittura della cronologia in un passo di rilascio viene bloccato; `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`; `validate-contract` controlla gli artefatti `review.v1` e `adr.v1`.
+Questo plugin non registra hook. `emberdoor-core` agisce così ([riferimento hook](/it/reference/hooks/)): `guard-bash` valuta ogni comando `gh`, quindi un force push o una riscrittura della cronologia in un passo di rilascio viene bloccato; `guard-write` chiede conferma prima di scrivere su un percorso di `protectedPaths`; `validate-contract` controlla gli artefatti `review.v1` e `adr.v1`.
 
 ## Configurazione
 
-Nessuna chiave è specifica di questo plugin. Segue `enforcement`, `protectedPaths`, `secretScan` e `handoffSummaryTokenBudget` ([riferimento configurazione](/foundry/it/reference/configuration/)). Il profilo `oss-library` lo abilita.
+Nessuna chiave è specifica di questo plugin. Segue `enforcement`, `protectedPaths`, `secretScan` e `handoffSummaryTokenBudget` ([riferimento configurazione](/it/reference/configuration/)). Il profilo `oss-library` lo abilita.
 
 ## Che cosa contiene
 
@@ -156,13 +156,13 @@ Tredici template di governance in `templates/` (contati dalla directory: dieci f
 | `ISSUE_TEMPLATE/feature_request.yml` | raccolta strutturata delle proposte |
 | `ISSUE_TEMPLATE/config.yml` | configurazione del selettore di issue |
 
-`templates/labels.json` è la tassonomia di label da cui parte `triage-inbox`. La skill `foundry-pmo:github-setup` ha un proprio `labels.json`, diverso (per esempio `type:feat` dove questo ha `type:feature`). Scegline uno prima di usarle entrambe sullo stesso repository.
+`templates/labels.json` è la tassonomia di label da cui parte `triage-inbox`. La skill `emberdoor-pmo:github-setup` ha un proprio `labels.json`, diverso (per esempio `type:feat` dove questo ha `type:feature`). Scegline uno prima di usarle entrambe sullo stesso repository.
 
 ## Limiti
 
 - Solo GitHub. Template di issue, advisory GHSA, Projects v2 e ruleset non hanno qui un equivalente GitLab o Codeberg. Senza `gh` autenticato, `triage-inbox`, `version-bump` e `security-advisory` descrivono le azioni invece di applicarle.
 - Il punteggio CVSS è un giudizio strutturato, non una consultazione. `security-advisory score` produce un vettore e una motivazione da rivedere.
-- Non esegue i rilasci in CI: `release-engineer` in `foundry-ops` rilascia la versione che questo plugin decide e comunica.
+- Non esegue i rilasci in CI: `release-engineer` in `emberdoor-ops` rilascia la versione che questo plugin decide e comunica.
 - Non conduce la fase privata di una disclosure oltre le fasi della skill e non pubblica mai.
-- I template sono punti di partenza, non artefatti di conformità. Un progetto con obblighi normativi esegue anche `foundry-legal`.
+- I template sono punti di partenza, non artefatti di conformità. Un progetto con obblighi normativi esegue anche `emberdoor-legal`.
 - Su un progetto interno a codice chiuso la maggior parte non si applica.

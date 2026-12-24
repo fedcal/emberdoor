@@ -10,7 +10,7 @@ revision **2e** (`ROADMAP.md` §11) and is the traceability table behind it.
 **What is decided.** The maintainer's decisions of 2026-12-08 are in `ROADMAP.md` §7.2:
 **D26** (the P0 parity work starts now, alongside Track V; catalogue breadth waits for the Track V
 gate), **D27** and **D35** (the paid outcome-eval pilot is approved, and waits for M82 and six
-security preconditions), **D28** and **D33** (superpowers is removed totally; no Foundry asset may
+security preconditions), **D28** and **D33** (superpowers is removed totally; no Emberdoor asset may
 invoke or require it; the name appears only on comparison pages, as the comparison arm of the
 outcome eval and in the `NOTICE` attribution), **D29** and **D34** (configuration in global, team
 and local layers; local wins except for keys the team locks), **D31** (M96, M97, M98, M99, M101,
@@ -45,7 +45,7 @@ in revision 2g, and the 276 `REQ-CONS-…` requirements are in
 | REQ-MKT | `parity/competitors-and-communication.md` §6 and §11 | 15 |
 | REQ-BENCH-E | `benchmarks/2026-12-08-measurement-quality.md` §7 | 18 |
 | REQ-BENCH-P | `benchmarks/2026-12-08-performance.md` §Requirements (merged as `867f7d3`) | 8 |
-| REQ-GRAPH | `parity/graphify.md` §4: the project-graph plugin `foundry-graph` (ids 001–033). Ids 034–062 were issued by this register on 2026-12-08, one for each of the 29 capabilities that analysis declined (its Appendix A, verdict DECLINE) and the maintainer accepted as requirements (D32) | 62 |
+| REQ-GRAPH | `parity/graphify.md` §4: the project-graph plugin `emberdoor-graph` (ids 001–033). Ids 034–062 were issued by this register on 2026-12-08, one for each of the 29 capabilities that analysis declined (its Appendix A, verdict DECLINE) and the maintainer accepted as requirements (D32) | 62 |
 | REQ-EXT | the external LLM review supplied by the maintainer (a digest kept outside the repository, in the session scratchpad); its claims about third parties are the reviewer's and unverified unless `competitors-and-communication.md` §11.2 verified them. REQ-EXT-CFG-001 is the maintainer's configuration-for-teams requirement of 2026-12-08 (amended the same day to three user-facing layers) | 14 |
 | REQ-DOC | the 2026-12-08 docs audit; each defect was verified in code by this revision (file and line in the row) | 3 |
 | REQ-ORCH | the 2026-12-08 orchestration finding (turn limits, ignored worktrees, network errors); branch `chore/agent-turn-limits`, commit `f32385c`, not merged | 3 |
@@ -104,7 +104,7 @@ A cluster groups requirements that state the same need, or interlocking parts of
 | CL-11 | Test-first and fail-first evidence, test-quality checks, defects linked to test ids | M94 | 4 | SP-014, K410E-010, SP-032, ECCS-026 | K410E-010 (fail-first for bug fixes) is the bug-fix case of SP-014 (test-first order); ECCS-026 links the failing test id to the defect |
 | CL-12 | Compatibility preflight: no gate silently inactive | M95 | 2 | ECCX-032, EXT-006 | ECCX-032 = EXT-006 |
 | CL-13 | Hook and configuration registry: effective state, failure policy, input bounds, MCP health, doctor surface, install preview, docs drift | M95 | 8 | ECCP-001, ECCP-004, ECCP-006, ECCP-016, ECCP-018, ECCP-019, DOC-002, DOC-003 | DOC-002 and DOC-003 are instances of ECCP-001's "one registry, docs generated from data" |
-| CL-14 | Agent-surface scanner core: `foundry scan`, rule catalogue as data, source kind, severity, contracts, exit codes 0/1/2, baseline and suppressions, SARIF, false-positive corpus, CI and doctor | M96 | 11 | ECCX-001, ECCX-002, ECCX-003, ECCX-004, ECCX-005, ECCX-006, ECCX-007, ECCX-008, ECCX-009, ECCX-015, ECCX-016 | ECCX-001..009 are one scanner; ECCX-015 and -016 are its quality and CI halves |
+| CL-14 | Agent-surface scanner core: `emberdoor scan`, rule catalogue as data, source kind, severity, contracts, exit codes 0/1/2, baseline and suppressions, SARIF, false-positive corpus, CI and doctor | M96 | 11 | ECCX-001, ECCX-002, ECCX-003, ECCX-004, ECCX-005, ECCX-006, ECCX-007, ECCX-008, ECCX-009, ECCX-015, ECCX-016 | ECCX-001..009 are one scanner; ECCX-015 and -016 are its quality and CI halves |
 | CL-15 | Scanner extensions: plugin/MCP provenance offline, leak sweep, fix proposals, hook-script writability, hidden content, CI workflow rules, pre-install audit | M96 | 8 | ECCX-010, ECCX-011, ECCX-012, ECCX-013, ECCX-014, ECCX-024, ECCA-016, K410E-007 | ECCA-016 = ECCX-011 (pre-publication leak sweep); K410E-007 is ECCX-010 run before install instead of after |
 | CL-16 | Security levels per category (ADR-0005): four levels, presets, merge and floors, disclosure, enforced/partial/advisory labels | M97 | 5 | ECCX-022, ECCX-025, ECCX-027, ECCX-028, ECCX-029 | — |
 | CL-17 | New runtime gates: git hook bypass, secret-bearing path reads, outbound network commands, untrusted-content quarantine, write-time insecure patterns | M97 | 6 | ECCX-017, ECCP-003, ECCX-018, ECCX-019, ECCX-023, K410E-019 | ECCX-017 = ECCP-003 (gate `--no-verify` and `core.hooksPath`) |
@@ -115,14 +115,14 @@ A cluster groups requirements that state the same need, or interlocking parts of
 | CL-22 | Measured token overhead: structural format detection, per-subagent attribution, golden-fixture ingest, cost per wave, published context cost, recall threshold honoured | M88 | 7 | BENCH-E-006, BENCH-E-007, BENCH-E-008, BENCH-E-009, MKT-006, DOC-001, BENCH-P-006 | BENCH-E-006..008 and BENCH-P-006 are the defects that keep M88's "measured" figure from being measured; DOC-001 sets the recall figure M88 budgets |
 | CL-23 | Orchestration resilience: turn budgets, stop reasons, checkpoint before the cap, salvage of partial work, delegation completion, context pressure, overlap and isolation proof, network-failure recovery | M101 | 11 | BENCH-E-010, BENCH-E-011, BENCH-E-012, ECCA-010, ECCP-027, ECCP-035, SP-021, SP-022, ORCH-001, ORCH-002, ORCH-003 | BENCH-E-010..012 = ORCH-001..003 measured; ECCA-010 is the completion half; ECCP-027 is the single-session checkpoint; SP-021 = ECCP-035 (overlap) and SP-022 = ORCH-002 (isolation proof) |
 | CL-24 | Bounded loops and measured improvement: loop contract, keep/revert, parallel attempts, verified checkpoints | M101 | 6 | ECCA-011, ECCA-012, ECCS-015, ECCS-016, K410E-016, K410E-017 | ECCA-011 = ECCS-015 (bounded loop contract); K410E-017 = ECCS-016 (keep/revert loop); K410E-016 and ECCA-012 are its variants |
-| CL-25 | Learning within the one memory model: event-derived candidates, fact usage, session recap, episodic recall over Foundry records, export/import as candidates, evolution proposals | M102 | 6 | ECCP-007, ECCP-008, ECCP-009, ECCP-010, ECCP-012, ECCP-014 | one memory model: every ECCP input enters as a candidate for memory-curator |
+| CL-25 | Learning within the one memory model: event-derived candidates, fact usage, session recap, episodic recall over Emberdoor records, export/import as candidates, evolution proposals | M102 | 6 | ECCP-007, ECCP-008, ECCP-009, ECCP-010, ECCP-012, ECCP-014 | one memory model: every ECCP input enters as a candidate for memory-curator |
 | CL-26 | Raw-transcript recall and a user-scope fact root | M102 (ECCP-013: §9) | 3 | SP-030, ECCP-011, ECCP-013 | — |
 | CL-27 | Activation (trigger) testing and behavioural compliance per asset | M103 | 5 | K410E-001, K410E-002, K410E-003, ECCS-005, SP-024 | K410E-001..003 = ECCS-005 + SP-024 at different granularity (activation vs behaviour under pressure); one runner |
 | CL-28 | Catalogue hygiene: collisions, freshness, lifecycle, lint, dependency declaration, self-test, authoring skill, declaration audit, command index, invisible Unicode | M103 | 10 | ECCS-001, ECCS-002, ECCS-003, ECCS-006, ECCS-007, K410E-006, K410E-008, ECCA-008, ECCA-009, ECCP-036 | ECCS-006 lint, ECCA-009 declaration audit and ECCP-036 hygiene are one validate-assets extension; ECCS-001 adds collisions |
 | CL-29 | Catalogue-scale routing, listing budget, department routing and asset health | M103 | 6 | K410E-004, K410E-005, ECCP-028, K410B-001, ECCP-015, K410E-009 | K410E-004 = ECCP-028 (route instead of loading eagerly); K410B-001 is the department case; ECCP-015 = K410E-009 (asset health from use) |
 | CL-30 | Stack packs as data, per-project selection, language review packs, locale and i18n checks | M104 | 6 | ECCS-018, ECCS-004, ECCP-017, ECCA-001, ECCS-019, K410E-022 | ECCS-019 = K410E-022 (locale and i18n completeness); ECCS-004 = ECCP-017 (select from repository evidence) |
 | CL-31 | Pilot harness and the portability decision | M105 | 8 | ECCP-029, ECCP-030, ECCP-031, ECCP-032, K410E-018, SP-031, MKT-011, EXT-007 | ECCP-029 = K410E-018 capability matrix; MKT-011 = EXT-007 (portability decided with evidence) |
-| CL-32 | Outcome evaluation redesign: Foundry-only B1, arm hashes, measured envelope, pilot, two-level scoring, eval receipts, platform eval reproduction | M84 | 10 | SP-004, BENCH-E-013, BENCH-E-014, BENCH-E-015, BENCH-E-017, BENCH-E-018, MKT-003, ECCP-034, EXT-004, EXT-011 | SP-004 = BENCH-E-013 (B1 is Foundry only); ECCP-034 = BENCH-E-018 (run receipts); EXT-011 = BENCH-E-017; EXT-004 is already an M84 box |
+| CL-32 | Outcome evaluation redesign: Emberdoor-only B1, arm hashes, measured envelope, pilot, two-level scoring, eval receipts, platform eval reproduction | M84 | 10 | SP-004, BENCH-E-013, BENCH-E-014, BENCH-E-015, BENCH-E-017, BENCH-E-018, MKT-003, ECCP-034, EXT-004, EXT-011 | SP-004 = BENCH-E-013 (B1 is Emberdoor only); ECCP-034 = BENCH-E-018 (run receipts); EXT-011 = BENCH-E-017; EXT-004 is already an M84 box |
 | CL-33 | Rule-enforcement proof: first-party comparator arm and the enforceability dataset page | M83 | 2 | MKT-002, MKT-009 | — |
 | CL-34 | Published limits: disciplines, declined domains, security cells, network and telemetry inventory, affiliation, schema-valid is not correct | M89 | 6 | SP-034, ECCS-025, ECCX-030, MKT-010, MKT-013, EXT-001 | each is a line on the M89 limits page |
 | CL-35 | Category-honest first screen and positioning | M90 | 3 | MKT-001, EXT-008, EXT-013 | EXT-008 is tested against MKT-001's substitution test (competitors §11.3) |
@@ -150,7 +150,7 @@ A cluster groups requirements that state the same need, or interlocking parts of
 | CL-57 | Project graph, asking it safely: a command-line query surface with exit codes and a token budget; a stale or missing graph is could-not-measure | M107 | 2 | GRAPH-007, GRAPH-009 | — |
 | CL-58 | Project graph as orientation, measured: context-broker uses the graph when fresh; the token effect is measured before any claim | M107 | 2 | GRAPH-010, GRAPH-011 | GRAPH-011 is the claim rule for GRAPH-010: no sentence about tokens before a run file exists |
 | CL-59 | Project graph, trust and packaging: nothing leaves the machine, published limits, packaging by the runbook, the clean-room rule | M107 | 4 | GRAPH-029, GRAPH-031, GRAPH-032, GRAPH-033 | GRAPH-029 and GRAPH-031 add entries to the M89 limits page; GRAPH-033 answers the source's licence change (MIT at 0.8.25, Apache-2.0 at 0.9.128) |
-| CL-60 | Project graph, depth and reach: symbol tier, external-index importers, Foundry records as nodes, deterministic grouping, several roots, the opt-in reading pass, non-code inputs | M108 | 7 | GRAPH-003, GRAPH-022, GRAPH-012, GRAPH-020, GRAPH-025, GRAPH-023, GRAPH-024 | GRAPH-022 is the route to languages the zero-dependency rule keeps out of the standard-library tier |
+| CL-60 | Project graph, depth and reach: symbol tier, external-index importers, Emberdoor records as nodes, deterministic grouping, several roots, the opt-in reading pass, non-code inputs | M108 | 7 | GRAPH-003, GRAPH-022, GRAPH-012, GRAPH-020, GRAPH-025, GRAPH-023, GRAPH-024 | GRAPH-022 is the route to languages the zero-dependency rule keeps out of the standard-library tier |
 | CL-61 | Project graph, consumers: MCP tools, impact of a change, the kernel blast-radius gate, the lateral probe, review scope, tests and traceability | M108 | 6 | GRAPH-008, GRAPH-013, GRAPH-014, GRAPH-015, GRAPH-016, GRAPH-017 | GRAPH-013 is the structural half of ECCS-012 (declined in CL-52); GRAPH-014 is a kernel gate and depends on M82; GRAPH-015 extends the lateral eval (M13, M14) |
 | CL-62 | Project graph, outputs for people: a local viewer, a report and a token-bounded map, text exports | M108 | 3 | GRAPH-018, GRAPH-019, GRAPH-021 | GRAPH-019 implements the token-bounded map of ECCA-015(b) (CL-09); GRAPH-018 adds one panel to CL-38 (M66) |
 | CL-63 | Project graph, operating it: freshness without a daemon, settings in the three layers, measured size and time | M108 | 3 | GRAPH-026, GRAPH-027, GRAPH-030 | GRAPH-027 places its keys in the layers of EXT-CFG-001 (CL-55) and adds nothing to the layer model; GRAPH-030 uses the bench surface of CL-53 |
@@ -175,9 +175,9 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-SP-001 | Normative texts no longer declare a superpowers dependency | parity/superpowers.md | P0 | CL-01 | M92 |
 | REQ-SP-002 | No asset invokes a `superpowers:` skill | parity/superpowers.md | P0 | CL-01 | M92 |
 | REQ-SP-003 | Fallback files are retired once owned skills exist | parity/superpowers.md | P0 | CL-01 | M92 |
-| REQ-SP-004 | Outcome-eval arms measure Foundry without superpowers | parity/superpowers.md | P0 | CL-32 | M84 |
+| REQ-SP-004 | Outcome-eval arms measure Emberdoor without superpowers | parity/superpowers.md | P0 | CL-32 | M84 |
 | REQ-SP-005 | Coexistence with an installed superpowers is detected and configurable | parity/superpowers.md | P0 | CL-01 | §9: deliberately deferred trade, permanently (D28: total removal of superpowers, no coexistence testing); revisit never — third-party name collisions in general are reported by REQ-ECCS-001 |
-| REQ-SP-006 | Bilingual site, README and NOTICE describe Foundry as self-contained | parity/superpowers.md | P0 | CL-01 | M92 |
+| REQ-SP-006 | Bilingual site, README and NOTICE describe Emberdoor as self-contained | parity/superpowers.md | P0 | CL-01 | M92 |
 | REQ-SP-010 | Discipline routing is injected, budgeted and measured | parity/superpowers.md | P0 | CL-02 | M93 |
 | REQ-SP-011 | A change needing design cannot reach code before an approved design record | parity/superpowers.md | P1 | CL-03 | M93 |
 | REQ-SP-012 | Plans are a validated contract (`plan.v2`) with task interfaces and test steps | parity/superpowers.md | P1 | CL-03 | M93 |
@@ -195,13 +195,13 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-SP-024 | Discipline assets ship with behavioural pressure tests | parity/superpowers.md | P1 | CL-27 | M93 |
 | REQ-SP-025 | Rationalisations are a data file used by assets and by gates | parity/superpowers.md | P1 | CL-08 | M93 |
 | REQ-SP-026 | Session diagnosis with cited evidence and redaction | parity/superpowers.md | P2 | CL-21 | M100 |
-| REQ-SP-027 | Discipline settings live in `.foundry/config.json` with profiles | parity/superpowers.md | P0 | CL-02 | M93 |
+| REQ-SP-027 | Discipline settings live in `.emberdoor/config.json` with profiles | parity/superpowers.md | P0 | CL-02 | M93 |
 | REQ-SP-028 | Rulings made on the human's behalf reach the human and memory | parity/superpowers.md | P1 | CL-07 | M93 |
 | REQ-SP-029 | Visual companion for design decisions | parity/superpowers.md | P2 | CL-38 | M66 |
 | REQ-SP-030 | Optional transcript recall without runtime dependencies | parity/superpowers.md | P2 | CL-26 | M102 (D74, revision 2i; §9 until then) |
 | REQ-SP-031 | Discipline assets are harness-neutral in wording | parity/superpowers.md | P2 | CL-31 | M105 |
 | REQ-SP-032 | Test-quality checks (mirror assertions, mock assertions) | parity/superpowers.md | P2 | CL-11 | M94 |
-| REQ-SP-033 | Contribution policy for agent-authored PRs to Foundry | parity/superpowers.md | P2 | CL-01 | M92 |
+| REQ-SP-033 | Contribution policy for agent-authored PRs to Emberdoor | parity/superpowers.md | P2 | CL-01 | M92 |
 | REQ-SP-034 | Published limits name what the disciplines cannot enforce | parity/superpowers.md | P0 | CL-34 | M89 |
 | REQ-ECCA-001 | Language review packs on one review engine | parity/ecc-agents-commands-rules.md | P1 | CL-30 | M104 |
 | REQ-ECCA-002 | Bounded, stack-aware build and type-error repair | parity/ecc-agents-commands-rules.md | P1 | CL-06 | M93 |
@@ -233,7 +233,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-ECCS-012 | Code-level impact analysis and downstream regression ledger | parity/ecc-skills.md | P2 | CL-52 | §9: no capacity in horizon; revisit when M15 is released and a user asks for code-level impact |
 | REQ-ECCS-015 | Bounded loop contract | parity/ecc-skills.md | P1 | CL-24 | M101 |
 | REQ-ECCS-016 | Measured improvement loop | parity/ecc-skills.md | P2 | CL-24 | M101 |
-| REQ-ECCS-017 | Post-deploy verification of a live target | parity/ecc-skills.md | P2 | CL-52 | §9: no capacity in horizon; revisit when M94 receipts ship and an E1 project deploys with Foundry |
+| REQ-ECCS-017 | Post-deploy verification of a live target | parity/ecc-skills.md | P2 | CL-52 | §9: no capacity in horizon; revisit when M94 receipts ship and an E1 project deploys with Emberdoor |
 | REQ-ECCS-026 | Defects and requirements linked to fixed test ids | parity/ecc-skills.md | P1 | CL-11 | M94 |
 | REQ-ECCS-014 | Project conventions captured and enforced | parity/ecc-skills.md | P1 | CL-18 | M98 |
 | REQ-ECCS-018 | Stack packs: extending stacks as data, with a published boundary | parity/ecc-skills.md | P1 | CL-30 | M104 |
@@ -251,7 +251,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-ECCP-004 | Each hook's failure policy and input bounds are declared, tested and stated consistently | parity/ecc-platform.md | P1 | CL-13 | M95 |
 | REQ-ECCP-005 | Hook latency has a budget, measured on three operating systems | parity/ecc-platform.md | P1 | CL-53 | M100 |
 | REQ-ECCP-006 | MCP servers that keep failing are visible, and calls to them can be held | parity/ecc-platform.md | P2 | CL-13 | M95 |
-| REQ-ECCP-007 | Repeated friction becomes a reviewable learning candidate, derived from Foundry's own events | parity/ecc-platform.md | P1 | CL-25 | M102 |
+| REQ-ECCP-007 | Repeated friction becomes a reviewable learning candidate, derived from Emberdoor's own events | parity/ecc-platform.md | P1 | CL-25 | M102 |
 | REQ-ECCP-008 | Fact usefulness is measured, and confidence changes only through the curator with that evidence | parity/ecc-platform.md | P1 | CL-25 | M102 |
 | REQ-ECCP-009 | The next session knows what the last one did, from a mechanical recap | parity/ecc-platform.md | P1 | CL-25 | M102 |
 | REQ-ECCP-010 | Episodic recall: search what earlier sessions did, with citations | parity/ecc-platform.md | P1 | CL-25 | M102 |
@@ -261,8 +261,8 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-ECCP-014 | Recurring memory can be turned into an asset proposal, never installed automatically | parity/ecc-platform.md | P2 | CL-25 | M102 |
 | REQ-ECCP-015 | Skill and agent health is measured from their outcomes | parity/ecc-platform.md | P2 | CL-29 | M103 |
 | REQ-ECCP-016 | The install shows its full plan, including hooks, settings edits and token cost, before writing anything | parity/ecc-platform.md | P1 | CL-13 | M95 |
-| REQ-ECCP-017 | Foundry recommends plugins and a profile from what the repository shows | parity/ecc-platform.md | P2 | CL-30 | M104 |
-| REQ-ECCP-018 | Doctor checks the user's whole instruction surface, not only Foundry's | parity/ecc-platform.md | P1 | CL-13 | M95 |
+| REQ-ECCP-017 | Emberdoor recommends plugins and a profile from what the repository shows | parity/ecc-platform.md | P2 | CL-30 | M104 |
+| REQ-ECCP-018 | Doctor checks the user's whole instruction surface, not only Emberdoor's | parity/ecc-platform.md | P1 | CL-13 | M95 |
 | REQ-ECCP-019 | Doctor output is machine-readable, as check results, without a composite score | parity/ecc-platform.md | P2 | CL-13 | M95 |
 | REQ-ECCP-020 | The office shows which gates stopped whom, and why | parity/ecc-platform.md | P1 | CL-38 | M66 |
 | REQ-ECCP-021 | The office shows tokens, cost and context pressure per session and per agent, labelled | parity/ecc-platform.md | P1 | CL-38 | M66 |
@@ -270,18 +270,18 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-ECCP-023 | The office shows what is installed and whether it is intact | parity/ecc-platform.md | P2 | CL-38 | M66 |
 | REQ-ECCP-024 | The office can replay a past session and export a redacted snapshot | parity/ecc-platform.md | P2 | CL-38 | M66 |
 | REQ-ECCP-025 | The user is told when an agent needs them | parity/ecc-platform.md | P2 | CL-38 | M66 |
-| REQ-ECCP-026 | An optional Foundry statusline | parity/ecc-platform.md | P2 | CL-38 | M66 |
+| REQ-ECCP-026 | An optional Emberdoor statusline | parity/ecc-platform.md | P2 | CL-38 | M66 |
 | REQ-ECCP-027 | Context pressure is signalled, and a checkpoint can be required at a threshold | parity/ecc-platform.md | P1 | CL-23 | M101 |
 | REQ-ECCP-028 | Skill discovery stays within the eager-token budget at catalogue scale | parity/ecc-platform.md | P1 | CL-29 | M103 |
 | REQ-ECCP-029 | A harness capability matrix and adapter record exist before any pilot harness | parity/ecc-platform.md | P1 | CL-31 | M105 |
-| REQ-ECCP-030 | Foundry assets are emitted for a pilot harness from a neutral form, with degradation stated | parity/ecc-platform.md | P2 | CL-31 | M105 |
+| REQ-ECCP-030 | Emberdoor assets are emitted for a pilot harness from a neutral form, with degradation stated | parity/ecc-platform.md | P2 | CL-31 | M105 |
 | REQ-ECCP-031 | The kernel MCP server works from any MCP-capable harness | parity/ecc-platform.md | P2 | CL-31 | M105 |
 | REQ-ECCP-032 | The agent-surface audit covers other harnesses' configuration | parity/ecc-platform.md | P2 | CL-31 | M105 |
 | REQ-ECCP-033 | Every blocking gate has a measured false-block rate and a regression corpus | parity/ecc-platform.md | P1 | CL-20 | M100 |
 | REQ-ECCP-034 | Eval runs carry receipts and can be re-scored offline | parity/ecc-platform.md | P2 | CL-32 | M84 |
 | REQ-ECCP-035 | Parallel agents are warned before they edit the same code | parity/ecc-platform.md | P2 | CL-23 | M101 |
 | REQ-ECCP-036 | Shipped assets contain no invisible Unicode, no personal paths and no unknown hook keys | parity/ecc-platform.md | P1 | CL-28 | M103 |
-| REQ-ECCX-001 | `foundry scan`: a deterministic, zero-dependency agent-surface scanner | parity/ecc-security-scanner.md | P0 | CL-14 | M96 |
+| REQ-ECCX-001 | `emberdoor scan`: a deterministic, zero-dependency agent-surface scanner | parity/ecc-security-scanner.md | P0 | CL-14 | M96 |
 | REQ-ECCX-002 | Surface coverage: every place that executes, grants or instructs | parity/ecc-security-scanner.md | P0 | CL-14 | M96 |
 | REQ-ECCX-003 | Rule catalogue as data, with configurable rule sets | parity/ecc-security-scanner.md | P1 | CL-14 | M96 |
 | REQ-ECCX-004 | Source kind: separate "running now" from "shipped as an example" | parity/ecc-security-scanner.md | P0 | CL-14 | M96 |
@@ -311,16 +311,16 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-ECCX-028 | Disclosure at install and an audit trail of level changes | parity/ecc-security-scanner.md | P1 | CL-16 | M97 |
 | REQ-ECCX-029 | Every cell labelled enforced, partial or advisory — with its limit | parity/ecc-security-scanner.md | P1 | CL-16 | M97 |
 | REQ-ECCX-030 | Additions to the published limits (M89) | parity/ecc-security-scanner.md | P1 | CL-34 | M89 |
-| REQ-ECCX-031 | Release provenance for Foundry's own hooks: an anchor outside the plugin directory | parity/ecc-security-scanner.md | P1 | CL-19 | M99 |
+| REQ-ECCX-031 | Release provenance for Emberdoor's own hooks: an anchor outside the plugin directory | parity/ecc-security-scanner.md | P1 | CL-19 | M99 |
 | REQ-ECCX-032 | Compatibility preflight: no gate silently inactive | parity/ecc-security-scanner.md | P0 | CL-12 | M95 |
-| REQ-K410E-001 | Activation eval runner for Foundry skills and agents | parity/claude-skills-engineering.md | P0 | CL-27 | M103 |
+| REQ-K410E-001 | Activation eval runner for Emberdoor skills and agents | parity/claude-skills-engineering.md | P0 | CL-27 | M103 |
 | REQ-K410E-002 | Description-change gate on pull requests | parity/claude-skills-engineering.md | P1 | CL-27 | M103 |
 | REQ-K410E-003 | Published activation register | parity/claude-skills-engineering.md | P0 | CL-27 | M103 |
 | REQ-K410E-004 | Prompt-time routing hint for assets measured as silent | parity/claude-skills-engineering.md | P1 | CL-29 | M103 |
 | REQ-K410E-005 | Listing and description budget gate | parity/claude-skills-engineering.md | P1 | CL-29 | M103 |
 | REQ-K410E-006 | Asset self-test: bundled scripts, declared outputs and a periodic claims sweep | parity/claude-skills-engineering.md | P1 | CL-28 | M103 |
 | REQ-K410E-007 | Pre-install audit of third-party skills and plugins | parity/claude-skills-engineering.md | P1 | CL-15 | M96 |
-| REQ-K410E-008 | Authoring skill for Foundry assets, activation cases first | parity/claude-skills-engineering.md | P1 | CL-28 | M103 |
+| REQ-K410E-008 | Authoring skill for Emberdoor assets, activation cases first | parity/claude-skills-engineering.md | P1 | CL-28 | M103 |
 | REQ-K410E-009 | Local asset usage ledger and evidence-backed retro | parity/claude-skills-engineering.md | P2 | CL-29 | M103 |
 | REQ-K410E-010 | Fail-first proof for bug fixes | parity/claude-skills-engineering.md | P0 | CL-11 | M94 |
 | REQ-K410E-011 | Session forensics: check a summary against the record | parity/claude-skills-engineering.md | P1 | CL-10 | M94 |
@@ -380,7 +380,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-MKT-005 | A deterministic "which of my CLAUDE.md rules are enforced" audit | parity/competitors-and-communication.md | P1 | CL-18 | M98 |
 | REQ-MKT-006 | Published context cost, matching what the platform shows for official-marketplace plugins | parity/competitors-and-communication.md | P0 | CL-22 | M88 |
 | REQ-MKT-007 | Directory and list presence plan with preconditions | parity/competitors-and-communication.md | P1 | CL-37 | M91 |
-| REQ-MKT-008 | Launch artefact built around one falsifiable, numbered claim from Foundry's own run file | parity/competitors-and-communication.md | P0 | CL-37 | M91 |
+| REQ-MKT-008 | Launch artefact built around one falsifiable, numbered claim from Emberdoor's own run file | parity/competitors-and-communication.md | P0 | CL-37 | M91 |
 | REQ-MKT-009 | A dataset page about rule enforceability, from the M83 corpus | parity/competitors-and-communication.md | P2 | CL-33 | M83 |
 | REQ-MKT-010 | Published, testable no-network and no-telemetry inventory | parity/competitors-and-communication.md | P1 | CL-34 | M89 |
 | REQ-MKT-011 | Multi-harness stance decided with evidence, not promised | parity/competitors-and-communication.md | P2 | CL-31 | M105 |
@@ -400,7 +400,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-BENCH-E-010 | Stop reason is recorded | benchmarks/2026-12-08-measurement-quality.md | P1 (planner-assigned) | CL-23 | M101 |
 | REQ-BENCH-E-011 | Checkpoint warning before the cap | benchmarks/2026-12-08-measurement-quality.md | P1 (planner-assigned) | CL-23 | M101 |
 | REQ-BENCH-E-012 | Partial results are salvageable | benchmarks/2026-12-08-measurement-quality.md | P1 (planner-assigned) | CL-23 | M101 |
-| REQ-BENCH-E-013 | B1 is Foundry only | benchmarks/2026-12-08-measurement-quality.md | P0 (planner-assigned) | CL-32 | M84 |
+| REQ-BENCH-E-013 | B1 is Emberdoor only | benchmarks/2026-12-08-measurement-quality.md | P0 (planner-assigned) | CL-32 | M84 |
 | REQ-BENCH-E-014 | Envelope from measured tokens | benchmarks/2026-12-08-measurement-quality.md | P1 (planner-assigned) | CL-32 | M84 |
 | REQ-BENCH-E-015 | Pilot before M84 | benchmarks/2026-12-08-measurement-quality.md | P1 (planner-assigned) | CL-32 | M84 |
 | REQ-BENCH-E-016 | `receipt.v1` re-derived from the transcript | benchmarks/2026-12-08-measurement-quality.md | P0 (planner-assigned) | CL-10 | M94 |
@@ -417,7 +417,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-GRAPH-009 | A stale or missing graph is "could not measure", never an answer | parity/graphify.md | P0 | CL-57 | M107 |
 | REQ-GRAPH-010 | `context-broker` orients through the graph when it is fresh, and says which path it took | parity/graphify.md | P0 | CL-58 | M107 |
 | REQ-GRAPH-011 | The token effect is measured against the real alternative, and no claim precedes a run | parity/graphify.md | P0 | CL-58 | M107 |
-| REQ-GRAPH-012 | Foundry's own records are nodes: facts, runbooks, ADRs, requirements, assets | parity/graphify.md | P1 | CL-60 | M108 |
+| REQ-GRAPH-012 | Emberdoor's own records are nodes: facts, runbooks, ADRs, requirements, assets | parity/graphify.md | P1 | CL-60 | M108 |
 | REQ-GRAPH-013 | Impact of a change: the files, tests and records that depend on it | parity/graphify.md | P1 | CL-61 | M108 |
 | REQ-GRAPH-014 | A kernel gate escalates a write whose blast radius reaches a protected path | parity/graphify.md | P1 | CL-61 | M108 |
 | REQ-GRAPH-015 | The lateral protocol may use one graph lookup as its probe | parity/graphify.md | P2 | CL-61 | M108 |
@@ -452,21 +452,21 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-EXT-011 | Two-level evaluation: hard gates without compensation, then a criteria vector; per-agent rubrics; humans before judges | external review, evaluation framework | P1 (planner-assigned) | CL-32 | M84 |
 | REQ-EXT-012 | Track over time: task success, failed verification, reviewer FP/FN, interventions, rework, cost per accepted task, p50/p90 time, bypass and false-block frequency | external review, "track over time" | P1 (planner-assigned) | CL-20 | M100 |
 | REQ-EXT-013 | Ruflo added to the competitor analysis and the Compared-with page | external review, competitor list | P2 (planner-assigned) | CL-35 | M90 |
-| REQ-DOC-001 | prompt-context.mjs hard-codes minScore 3 and ignores memoryRetrieval.minScore (config default 1) | docs audit 2026-12-08, verified: plugins/foundry-core/hooks/prompt-context.mjs:23, lib/foundry.mjs:185 | P1 (planner-assigned) | CL-22 | M88 |
-| REQ-DOC-002 | `business.*` keys are absent from CONFIG_RULES, so doctor reports them as unknown settings while foundry-business reads them | docs audit, verified: lib/foundry.mjs:208-233 and :279; foundry-business/hooks/action-ledger.mjs:515,615,643 | P1 (planner-assigned) | CL-13 | M95 |
+| REQ-DOC-001 | prompt-context.mjs hard-codes minScore 3 and ignores memoryRetrieval.minScore (config default 1) | docs audit 2026-12-08, verified: plugins/emberdoor-core/hooks/prompt-context.mjs:23, lib/emberdoor.mjs:185 | P1 (planner-assigned) | CL-22 | M88 |
+| REQ-DOC-002 | `business.*` keys are absent from CONFIG_RULES, so doctor reports them as unknown settings while emberdoor-business reads them | docs audit, verified: lib/emberdoor.mjs:208-233 and :279; emberdoor-business/hooks/action-ledger.mjs:515,615,643 | P1 (planner-assigned) | CL-13 | M95 |
 | REQ-DOC-003 | CI has no documentation link check and no docs-versus-config-keys drift check (the M02 counts gate exists) | docs audit, verified: .github/workflows/docs.yml runs npm ci and build only | P2 (planner-assigned) | CL-13 | M95 |
 | REQ-ORCH-001 | Specialist turn budgets too small: 6 of 8 stopped at 30-40 turns before writing; f32385c (doubles maxTurns, floor 60, unmerged) is a stopgap below the measured p90 of 55 and max of 327 calls | orchestration finding 2026-12-08; benchmark §4.1; branch chore/agent-turn-limits | P1 (planner-assigned) | CL-23 | M101 |
 | REQ-ORCH-002 | Agents dispatched with isolation: worktree ignored their assigned worktree | orchestration finding 2026-12-08 | P1 (planner-assigned) | CL-23 | M101 |
 | REQ-ORCH-003 | Network errors (ENOTFOUND) killed whole batches with nothing durable | orchestration finding 2026-12-08; benchmark §4.1 | P1 (planner-assigned) | CL-23 | M101 |
 | REQ-BENCH-P-001 | Hooks time themselves (hook_timing event, in-process time, allowlisted) | benchmarks/2026-12-08-performance.md (G1) | P1 (planner-assigned) | CL-53 | M100 |
-| REQ-BENCH-P-002 | A benchmark command: foundry bench hooks [--n N] [--json] | benchmarks/2026-12-08-performance.md (G2) | P1 (planner-assigned) | CL-53 | M100 |
+| REQ-BENCH-P-002 | A benchmark command: emberdoor bench hooks [--n N] [--json] | benchmarks/2026-12-08-performance.md (G2) | P1 (planner-assigned) | CL-53 | M100 |
 | REQ-BENCH-P-003 | A hook latency budget (spawn to exit), gated in CI on all three operating systems | benchmarks/2026-12-08-performance.md (G3, G6, G7) | P1 (planner-assigned) | CL-53 | M100 |
 | REQ-BENCH-P-004 | Regression gate with history by commit SHA and a stated noise floor | benchmarks/2026-12-08-performance.md (G3) | P2 (planner-assigned) | CL-53 | M100 |
 | REQ-BENCH-P-005 | Memory recall and memory_write do not scale with fact count (defects D1-D3: 56.6 ms p50 per write at 2,000 facts) | benchmarks/2026-12-08-performance.md (D1, D2, D3) | P1 (planner-assigned) | CL-54 | M102 |
 | REQ-BENCH-P-006 | Measured, not estimated, plugin surface; folded descriptions counted (defect D4) | benchmarks/2026-12-08-performance.md (G4, D4) | P1 (planner-assigned) | CL-22 | M88 |
 | REQ-BENCH-P-007 | MCP tool latency is visible (p50/p95 per tool, measured) | benchmarks/2026-12-08-performance.md (G5) | P2 (planner-assigned) | CL-53 | M100 |
 | REQ-BENCH-P-008 | Cold start measured on Windows, apart from warm figures | benchmarks/2026-12-08-performance.md (G7) | P2 (planner-assigned) | CL-53 | M85 |
-| REQ-EXT-CFG-001 | Configuration for teams: framework defaults < global (per machine) < team (per project, tracked) < local (per user, untracked); team locks that no personal layer loosens; loosening is a human action; foundry config show --origin; an ADR, and migration of today's single project config file to the team layer | maintainer decision 2026-12-08, amended the same day (relayed by the coordinator) | P0 (planner-assigned) | CL-55 | M95 |
+| REQ-EXT-CFG-001 | Configuration for teams: framework defaults < global (per machine) < team (per project, tracked) < local (per user, untracked); team locks that no personal layer loosens; loosening is a human action; emberdoor config show --origin; an ADR, and migration of today's single project config file to the team layer | maintainer decision 2026-12-08, amended the same day (relayed by the coordinator) | P0 (planner-assigned) | CL-55 | M95 |
 | REQ-GRAPH-034 | Add a URL to the corpus: fetch a web page, post, abstract, PDF, image or video. Sends content or a request off the machine: off by default, and every send is explicit and consented (D32) | parity/graphify.md Appendix A row G011; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-64 | M109 |
 | REQ-GRAPH-035 | A fetch guard that refuses private addresses and file redirects, shipped with every fetcher | parity/graphify.md Appendix A row G127; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-64 | M109 |
 | REQ-GRAPH-036 | Semantic extraction through a model backend chosen by API key (the source names Gemini). Sends content or a request off the machine: off by default, and every send is explicit and consented (D32) | parity/graphify.md Appendix A row G033; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-64 | M109 |
@@ -478,9 +478,9 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-GRAPH-042 | Workspace shortcut files exported through an external command-line tool (the source names Google Workspace). Sends content or a request off the machine: off by default, and every send is explicit and consented (D32) | parity/graphify.md Appendix A row G014; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-64 | M109 |
 | REQ-GRAPH-043 | Live database schema introspection (the source names PostgreSQL). Sends content or a request off the machine: off by default, and every send is explicit and consented (D32) | parity/graphify.md Appendix A row G017; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-64 | M109 |
 | REQ-GRAPH-044 | An update check. Sends content or a request off the machine: off by default, and every send is explicit and consented (D32) | parity/graphify.md Appendix A row G116; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-64 | M109 |
-| REQ-GRAPH-045 | Continuous multi-repository graphs as a hosted product. Sends content or a request off the machine: off by default, and every send is explicit and consented (D32); whether Foundry operates a service is Q124 | parity/graphify.md Appendix A row G129; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-64 | M109 |
-| REQ-GRAPH-046 | save-result: answers written back into the corpus, through Foundry's one memory model (Q125) | parity/graphify.md Appendix A row G084; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-65 | M109 |
-| REQ-GRAPH-047 | reflect: a lessons file built from saved answers, through Foundry's one memory model (Q125) | parity/graphify.md Appendix A row G085; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-65 | M109 |
+| REQ-GRAPH-045 | Continuous multi-repository graphs as a hosted product. Sends content or a request off the machine: off by default, and every send is explicit and consented (D32); whether Emberdoor operates a service is Q124 | parity/graphify.md Appendix A row G129; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-64 | M109 |
+| REQ-GRAPH-046 | save-result: answers written back into the corpus, through Emberdoor's one memory model (Q125) | parity/graphify.md Appendix A row G084; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-65 | M109 |
+| REQ-GRAPH-047 | reflect: a lessons file built from saved answers, through Emberdoor's one memory model (Q125) | parity/graphify.md Appendix A row G085; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-65 | M109 |
 | REQ-GRAPH-048 | A query log, disclosed when the plugin is enabled (the source keeps it under the user's cache directory, on by default) | parity/graphify.md Appendix A row G092; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-65 | M109 |
 | REQ-GRAPH-049 | A section written into CLAUDE.md on install, as a human action with the diff shown | parity/graphify.md Appendix A row G107; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-65 | M109 |
 | REQ-GRAPH-050 | hook-guard: a reminder, and an opt-in one-time block, before raw reads, registered in the hook registry | parity/graphify.md Appendix A row G108; declined there, accepted by the maintainer as a requirement (D32); id issued by this register | P2 (planner-assigned) | CL-65 | M109 |
@@ -509,7 +509,7 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-CMP-011 | Tests that were deleted or skipped appear in the receipt | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-68 | M140 |
 | REQ-CMP-012 | A change cannot loosen the rules that judge it | parity/2026-12-17-refresh.md | P0 (planner-assigned) | CL-68 | M140 |
 | REQ-CMP-013 | Competitive watch, for any project | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-46 | M25 |
-| REQ-CMP-014 | An agent switching Foundry's hooks off is noticed and recorded | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-70 | M97 |
+| REQ-CMP-014 | An agent switching Emberdoor's hooks off is noticed and recorded | parity/2026-12-17-refresh.md | P1 (planner-assigned) | CL-70 | M97 |
 
 ## 4. Id gaps (not missing rows)
 

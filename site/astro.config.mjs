@@ -3,37 +3,37 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { waiting } from '../brand/source/press.mjs';
 
-// Published to GitHub Pages as a project site. To move to a custom domain,
-// put the hostname in site/public/CNAME and set `site` to it with base '/'.
+// Published to GitHub Pages on its own domain, which is set in the repository's Pages settings: `site`
+// repeats it and the base path is '/'. A CNAME file would be ignored, because a workflow publishes.
 export default defineConfig({
-  site: 'https://fedcal.github.io',
-  base: '/foundry',
+  site: 'https://emberdoor.federicocalo.dev',
+  base: '/',
   trailingSlash: 'ignore',
   // The explanation/ page moved into concepts/ (one Diataxis quadrant, one sidebar group).
   redirects: {
-    '/en/explanation/task-coverage': '/foundry/en/concepts/task-coverage/',
-    '/it/explanation/task-coverage': '/foundry/it/concepts/task-coverage/',
-    '/en/about': '/foundry/en/project/',
-    '/it/about': '/foundry/it/project/',
-    '/en/roadmap': '/foundry/en/project/roadmap/',
-    '/it/roadmap': '/foundry/it/project/roadmap/',
+    '/en/explanation/task-coverage': '/en/concepts/task-coverage/',
+    '/it/explanation/task-coverage': '/it/concepts/task-coverage/',
+    '/en/about': '/en/project/',
+    '/it/about': '/it/project/',
+    '/en/roadmap': '/en/project/roadmap/',
+    '/it/roadmap': '/it/project/roadmap/',
   },
   integrations: [
     starlight({
-      title: 'Foundry',
+      title: 'Emberdoor',
       description:
-        'Foundry is a framework built on Claude that reproduces the departments of a large IT consulting company and makes them work together on your project.',
+        'Emberdoor is a framework built on Claude that reproduces the departments of a large IT consulting company and makes them work together on your project.',
       logo: { src: './src/assets/mark.svg', replacesTitle: false },
       favicon: '/favicon.svg',
       social: [
-        { icon: 'github', label: 'GitHub', href: 'https://github.com/fedcal/foundry' },
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/fedcal/emberdoor' },
         { icon: 'external', label: 'federicocalo.dev', href: 'https://federicocalo.dev' },
       ],
-      editLink: { baseUrl: 'https://github.com/fedcal/foundry/edit/main/site/' },
+      editLink: { baseUrl: 'https://github.com/fedcal/emberdoor/edit/main/site/' },
       routeMiddleware: './src/routeData.ts',
       lastUpdated: true,
       pagination: true,
-      customCss: ['./src/styles/foundry.css'],
+      customCss: ['./src/styles/emberdoor.css'],
       components: {
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',
@@ -43,12 +43,12 @@ export default defineConfig({
         LanguageSelect: './src/components/LanguageSelect.astro',
       },
       head: [
-        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/foundry/apple-touch-icon.png' } },
-        { tag: 'meta', attrs: { property: 'og:image', content: 'https://fedcal.github.io/foundry/og.png' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+        { tag: 'meta', attrs: { property: 'og:image', content: 'https://emberdoor.federicocalo.dev/og.png' } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
         { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Emberdoor: an arch with a glowing ball on its threshold, and the line "The departments of an IT consulting company, working together on your project."' } },
-        { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://fedcal.github.io/foundry/og.png' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://emberdoor.federicocalo.dev/og.png' } },
       ],
       defaultLocale: 'en',
       locales: {
@@ -113,7 +113,7 @@ export default defineConfig({
             {
               label: 'Compared',
               translations: { it: 'Confronti' },
-              items: [{ slug: 'project/foundry-and-superpowers' }, { slug: 'start/why-foundry' }],
+              items: [{ slug: 'project/emberdoor-and-superpowers' }, { slug: 'start/why-emberdoor' }],
             },
             {
               label: 'Community',

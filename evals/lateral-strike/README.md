@@ -15,7 +15,7 @@ node evals/lateral-strike/run.mjs --execute --k 3    # real run (costs model tok
 | Property | Value |
 |---|---|
 | Built by | `node evals/lateral-strike/build-dataset.mjs --until bb6bb37f6045f12c1b5fc7a72399a1d7757b0b5d --out evals/lateral-strike/dataset.v1.jsonl`, with no model calls. The build is deterministic, and two builds produced the same bytes. |
-| sha256 | `b504d005e2a158a6e160d4a9061f2cddf5f55d7deaeda62cf50f96971ec09c5a`, pinned by `plugins/foundry-core/test/lateral-eval.test.mjs` |
+| sha256 | `b504d005e2a158a6e160d4a9061f2cddf5f55d7deaeda62cf50f96971ec09c5a`, pinned by `plugins/emberdoor-core/test/lateral-eval.test.mjs` |
 | Source | 55 non-merge commits of this repository. All items are real and none are synthetic. |
 | Items | 99 |
 | By agent | `context-broker` 53, `technical-writer` 18, `test-strategist` 13, `appsec-reviewer` 8, `evidence-grader` 4, `solution-architect` 3 |
@@ -56,7 +56,7 @@ Each item carries the following fields:
 | Arm | Agent text | Prompt prefix |
 |---|---|---|
 | C0 | the block stripped (current behaviour) | none |
-| C1 | the generated block | `Foundry lateral: on` |
+| C1 | the generated block | `Emberdoor lateral: on` |
 | C2 | the generated block | marker, plus "a strike.v1 record is required" |
 | C3 | a one-line pointer instead of the block | marker |
 
