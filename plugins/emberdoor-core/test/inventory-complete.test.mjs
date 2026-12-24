@@ -1,0 +1,182 @@
+/**
+ * When the inventory may call itself complete or fresh (REQ-ADOPT-001, -006): everything that could
+ * not be opened, was too large, had a name that cannot be used or was cut by a limit makes the
+ * result "not complete" and the exit code 2, and the lists it touches say so.
+ */
+import { test, after, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { cleanup, tmpDir } from './scan-helpers.mjs';
+import { project, run, stored, entry, git, ENV } from './inventory-helpers.mjs';
+import { dockerfile, dotenv, yamlBlocks } from '../lib/inventory/env-declare.mjs';
+import { envReads } from '../lib/inventory/env-read.mjs';
+import { loadRules } from '../lib/inventory/build.mjs';
+import { readManifest } from '../lib/inventory/modules.mjs';
+import { walk } from '../lib/scan/safe-fs.mjs';
+
+after(cleanup);
+const POSIX = process.platform !== 'win32';
+const CLOSED = { skip: (!POSIX || process.getuid?.() === 0) && 'needs a user that a mode can stop' };
+
+/** Exit 2 from every command, the reason by name, and no word of a complete or fresh inventory. */
+function notComplete(root, named, ...args) {
+  const built = run(root, 'build', ...args);
+  assert.equal(built.code, 2, built.all);
+  assert.match(built.err, named);
+  assert.match(built.out, /not complete/i);
+  const inv = stored(root);
+  assert.equal(inv.complete, false);
+  assert.ok(inv.environment.mayBeIncomplete.length > 0, 'the lists of variables carry the caveat');
+  assert.ok(inv.reading.mayBeIncomplete.length > 0, 'the reading list carries the caveat');
+  const status = run(root, 'status');
+  assert.equal(status.code, 2);
+  assert.doesNotMatch(status.out, /fresh/);
+  for (const view of ['env', 'reading', 'modules', 'files', 'ignored']) {
+    const shown = run(root, 'show', view);
+    assert.equal(shown.code, 2, view);
+    assert.match(shown.out, /not complete/i, view);
+  }
+  assert.equal(run(root, 'show', 'env', '--json').code, 2);
+  return inv;
+}
+
+describe('REQ-ADOPT-001: complete is said only when everything was read', () => {
+  for (const ignored of [false, true]) {
+    test(`a folder git cannot open${ignored ? ', which its rules ignore' : ''}`, CLOSED, () => {
+      const root = project({ 'a.js': '1\n', ...(ignored ? { '.gitignore': 'closed/\n' } : {}), 'closed/b.js': '1\n', 'closed/.env': 'X=1\n' }, { add: false });
+      fs.chmodSync(path.join(root, 'closed'), 0o000);
+      try { notComplete(root, /could-not-measure: closed\//); } finally { fs.chmodSync(path.join(root, 'closed'), 0o755); }
+    });
+  }
+
+  test('any other warning of git', () => {
+    const root = project({ 'a.js': '1\n' });
+    git(root, 'config', 'core.excludesFile', path.join(root, 'closed-rules'));
+    fs.writeFileSync(path.join(root, 'closed-rules'), 'x\n');
+    if (!POSIX || process.getuid?.() === 0) return;
+    fs.chmodSync(path.join(root, 'closed-rules'), 0o000);
+    assert.equal(run(root, 'build').code, 2);
+    assert.equal(run(root, 'status').code, 2);
+  });
+
+  test('a file that is too large, of code and of variables', () => {
+    const long = 'x'.repeat(1_100_000);
+    const code = notComplete(project({ 'big.js': `process.env.ONLY_HERE;\n//${long}\n`, '.env': 'ONLY_HERE=\n' }), /could-not-measure: big\.js is larger than the limit/);
+    assert.equal(entry(code, 'big.js').reason, 'too-large');
+    notComplete(project({ '.env': `REAL=1\n#${long}\n`, 'a.js': 'process.env.REAL;\n' }), /could-not-measure: \.env /);
+  });
+
+  test('two names that are not UTF-8 are two entries', () => {
+    const root = project({ 'a.js': '1\n' });
+    const blob = git(root, 'hash-object', '-w', 'a.js').trim();
+    const row = (byte) => Buffer.concat([Buffer.from(`100644 ${blob}\tx`), Buffer.from([byte, 0])]);
+    execFileSync('git', ['-C', root, 'update-index', '-z', '--index-info'], { env: ENV, input: Buffer.concat([row(0xff), row(0xfe)]) });
+    const inv = notComplete(root, /has a name this program cannot open/);
+    assert.equal(inv.entries.filter((e) => e.reason === 'unusable-name').length, 2);
+    assert.equal(new Set(inv.entries.map((e) => e.path)).size, inv.entries.length);
+  });
+
+  test('more names in one file than the limit', () => {
+    const many = (line) => Array.from({ length: 5200 }, (_, i) => line(i)).join('\n');
+    notComplete(project({ 'a.js': many((i) => `process.env.N${i};`) }), /could-not-measure: a\.js .*limit/);
+    notComplete(project({ 'a.sh': many((i) => `echo $N${i}`) }), /could-not-measure: a\.sh .*limit/);
+    notComplete(project({ 'package.json': { exports: Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`./e${i}`, `./f${i}.js`])) } }), /could-not-measure: package\.json .*limit/);
+  });
+
+  test('an environment file that is a link is not read, and the lists say so', { skip: !POSIX && 'links need a privilege on Windows' }, () => {
+    const root = project({ 'a.js': 'process.env.A;\n', 'shared/x': '1\n' });
+    fs.symlinkSync('shared/x', path.join(root, '.env'));
+    assert.equal(run(root, 'build').code, 0);
+    assert.match(stored(root).environment.mayBeIncomplete.join(), /1 environment file\(s\) not opened/);
+  });
+
+  test('all read: exit 0, and no caveat', () => {
+    const root = project({ 'a.js': 'process.env.A;\n', '.env': 'A=1\n' });
+    const built = run(root, 'build');
+    assert.equal(built.code, 0);
+    assert.doesNotMatch(built.all, /not complete/i);
+    assert.deepEqual([stored(root).complete, stored(root).environment.mayBeIncomplete, stored(root).reading.mayBeIncomplete], [true, [], []]);
+  });
+});
+
+describe('REQ-ADOPT-006: fresh is said only when nothing changed', () => {
+  const T = new Date('2026-01-01T00:00:00Z');
+  for (const [name, rel, before, later] of [
+    ['an environment file', '.env', 'A=one\n', 'A=one\nNEW_NAME=two\n'], ['a file listed by path only', 'data.json', '{}', '{"a":1}'], ['a file with a default in it', 'a.js', "process.env.A || 'x'", "process.env.B || 'x'"],
+  ]) {
+    test(`${name} changed and given its old time back`, () => {
+      const root = project({ [rel]: before });
+      const file = path.join(root, rel);
+      fs.utimesSync(file, T, T);
+      assert.equal(run(root, 'build').code, 0);
+      assert.equal(run(root, 'status').code, 0);
+      fs.writeFileSync(file, later);
+      fs.utimesSync(file, T, T);
+      const s = run(root, 'status');
+      assert.equal(s.code, 1);
+      assert.ok(s.out.includes(rel));
+    });
+  }
+
+  test('a submodule that moved to another commit', () => {
+    const root = project({ 'b.js': '1\n' });
+    const at = (c) => git(root, 'update-index', '--add', '--cacheinfo', `160000,${c.repeat(40)},lib`);
+    at('1');
+    assert.equal(run(root, 'build').code, 0);
+    assert.equal(run(root, 'status').code, 0);
+    at('2');
+    const s = run(root, 'status');
+    assert.equal(s.code, 1);
+    assert.match(s.out, /changed +lib/);
+  });
+
+  test('an inventory made under the earlier rules is not called fresh', () => {
+    const root = project({ 'a.md': 'a\n' });
+    run(root, 'build');
+    const file = path.join(root, '.emberdoor', 'inventory', 'inventory.json');
+    fs.writeFileSync(file, JSON.stringify({ ...stored(root), rules: 1 }));
+    assert.equal(run(root, 'status').code, 2);
+  });
+});
+
+describe('one hostile file does not hold the command', () => {
+  const N = 900_000;
+  const quick = (name, f) => test(name, () => {
+    const start = Date.now();
+    f();
+    assert.ok(Date.now() - start < 20_000, `${Date.now() - start} ms`);
+  });
+  const rules = loadRules();
+  const spaces = ' '.repeat(N);
+  quick('a read followed by spaces', () => { for (const t of [`process.env${spaces}x`, `process.env.A${spaces}x`, `process.env.A ||${spaces}x`, `{ A }${spaces}x`, `process.env${' \n'.repeat(N / 2)}`]) envReads(t, 'javascript', rules); });
+  quick('a list item followed by spaces', () => { for (const t of [`- A${spaces}x`, `- "A${spaces}x`, `- ${'"#'.repeat(N / 2)}`, `A: ${' #'.repeat(N / 2)}\u2028`, `- A${' #'.repeat(N / 2)}\u2028`]) yamlBlocks(`environment:\n  ${t}\n`, ['environment']); });
+  quick('a Dockerfile of continued lines', () => dockerfile(`FROM x\nENV A=1 \\\n${'B=1 \\\n'.repeat(N / 6)}C=1\n`));
+  quick('a Dockerfile of open quotes', () => dockerfile(`FROM x\nENV A=${'"\''.repeat(N / 2)}\n`));
+  quick('variables with quotes, spaces and signs', () => { for (const t of [`A="${'\\"'.repeat(N / 2)}`, `A=${' #'.repeat(N / 2)}\u2028`, `A${spaces}x`, `A=${spaces}x`, 'A="x\n'.repeat(N / 5), 'x\n'.repeat(N / 2)]) dotenv(t); });
+  quick('a manifest of many scripts', () => {
+    const scripts = Object.fromEntries(Array.from({ length: 40_000 }, (_, i) => [`s${i}`, '']));
+    const read = readManifest('package.json', JSON.stringify({ name: 'x', scripts }, null, 1));
+    assert.deepEqual([read.scripts.length, read.scripts[0].line, read.scripts.at(-1).line], [40_000, 4, 40_003]);
+    readManifest('package.json', JSON.stringify({ name: '"'.repeat(N / 2) }));
+  });
+  quick('text made for the search for assignments', () => {
+    const root = project({ 'a.md': 'password'.repeat(120_000), 'b.md': `password${' '.repeat(950_000)}x`, 'c.md': 'password '.repeat(100_000), 'd.md': '://'.repeat(300_000), 'e.js': 'process.env.A || '.repeat(50_000), 'f.md': '<password>'.repeat(90_000) });
+    assert.equal(run(root, 'build').code, 0);
+  });
+  quick('many files that read the same name', () => {
+    const root = project({ '.env': 'A=1\n', ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`s${i}.sh`, 'echo $A\n'.repeat(4900)])) });
+    assert.equal(run(root, 'build').code, 0);
+  });
+  test('folders of links that lead to each other are cut by a limit, and it is said', { skip: !POSIX && 'links need a privilege on Windows', timeout: 50_000 }, () => {
+    const root = tmpDir('inventory-links-');
+    fs.mkdirSync(path.join(root, '.emberdoor'));
+    fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), '{}');
+    for (let i = 0; i < 12; i += 1) { fs.mkdirSync(path.join(root, `d${i}`)); for (let k = 0; k < 6 && i < 11; k += 1) fs.symlinkSync(`../d${i + 1}`, path.join(root, `d${i}`, `l${k}`)); }
+    const r = run(root, 'build');
+    assert.equal(r.code, 2);
+    assert.match(r.err, /more than \d+ folders/);
+    assert.ok(walk(root).gaps.some((g) => g.cap));
+  });
+});

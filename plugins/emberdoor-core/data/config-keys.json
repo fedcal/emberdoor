@@ -10,7 +10,7 @@
     "maxFileBytes": {
       "type": "number",
       "readBy": ["lib/inventory/cli.mjs"],
-      "description": "A larger file is listed as skipped (too-large) and not opened. Default 1000000."
+      "description": "A larger file is listed as skipped (too-large) and not opened, and the inventory is then not complete: exit 2. Default 1000000."
     }
   }
 }

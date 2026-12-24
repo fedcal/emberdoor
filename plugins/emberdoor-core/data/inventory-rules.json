@@ -1,8 +1,8 @@
 {
-  "_": "What `inventory build` looks for (ROADMAP M137). classes: the first pattern that matches the path, case ignored unless the class says exact-case, gives the class; no match with a known language is `source`, anything else is `other`. languages: by extension. envReaders: how a language reads an environment variable. `dot` is followed by the name; `open` is followed by the argument, which is a name only when it is a quoted identifier, and a dynamic read otherwise; `bare` is the whole environment handed on, a dynamic read. A language with no reader is reported as not measured. sensitiveNames: files never opened. entryPoints: file names that start a program by convention, relative to the module. Patterns are written to run in linear time.",
-  "version": 1,
+  "_": "What `inventory build` looks for (ROADMAP M137). classes: the first pattern that matches the path, case ignored unless the class says exact-case, gives the class; no match with a known language is `source`, anything else is `other`. languages: by extension. envReaders: how a language reads an environment variable. `dot` is followed by the name; `open` is followed by the argument, which is a name only when it is a quoted identifier, and a dynamic read otherwise; `bare` is the whole environment handed on, a dynamic read. A language with no reader is reported as not measured. sensitiveNames: files never opened. safeClasses: the classes whose files may be hashed, measured and put on the reading list, once lib/inventory/safety.mjs finds nothing in their name or text that speaks against it; every other class is listed by path only. A test is safe only when it is code. entryPoints: file names that start a program by convention, relative to the module. Patterns are written to run in linear time.",
+  "version": 2,
   "classes": [
-    ["environment", ["(^|/)\\.env(\\.[^/]*)?$", "(^|/)[^/]*\\.env$", "(^|/)\\.envrc$"]],
+    ["environment", ["(^|/)[^/]*\\.env(?!elop|oy|ironment)[^/]*$", "(^|/)\\.env[^/]*/[^/]+$", "(^|/)env([^a-z0-9/.][^/]*|\\.(txt|local|dev|development|prod|production|stag|staging|stage|test|example|sample|template|dist|default|defaults|bak|backup|old|orig|save|[0-9]+)[^/]*)?$", "(^|/)\\.(flaskenv|environment|dev\\.vars)([^a-z/][^/]*)?$"]],
     ["agent-instructions", ["(^|/)(CLAUDE|CLAUDE\\.local|AGENTS|GEMINI)\\.md$", "(^|/)\\.cursorrules$", "(^|/)\\.cursor/rules/", "(^|/)copilot-instructions\\.md$", "(^|/)\\.claude/(agents|skills|commands|rules)/.*\\.md$"], "exact-case"],
     ["licence", ["(^|/)(licen[cs]e|copying|notice|copyright|third[-_]party[-_](notices|licen[cs]es))([-_.][^/]*)?$"]],
     ["changelog", ["(^|/)(changelog|changes|history|release[-_]notes)(\\.[^/]*)?$"]],
@@ -42,7 +42,7 @@
   "envReaders": {
     "javascript": {
       "dot": ["\\b(?:process|import\\.meta|Bun)\\.env\\s*(?:\\?\\.|\\.)\\s*"],
-      "open": ["\\b(?:process|import\\.meta|Bun)\\.env\\s*(?:\\?\\.)?\\s*\\[", "\\bDeno\\.env\\.(?:get|has)\\("],
+      "open": ["\\b(?:process|import\\.meta|Bun)\\.env(?:\\s*\\?\\.)?\\s*\\[", "\\bDeno\\.env\\.(?:get|has)\\("],
       "bare": ["\\b(?:process|import\\.meta|Bun)\\.env\\b(?!\\s*(?:\\?\\.|\\.|\\[))", "\\bDeno\\.env\\.toObject\\("],
       "destructured": true
     },
@@ -60,9 +60,10 @@
     "scala": { "like": "java" },
     "csharp": { "open": ["\\bEnvironment\\.GetEnvironmentVariable\\("], "bare": ["\\bEnvironment\\.GetEnvironmentVariables\\("] },
     "ruby": { "open": ["\\bENV\\s*\\[", "\\bENV\\.fetch\\("], "bare": ["\\bENV\\.(?:to_h|each)\\b"] },
-    "php": { "open": ["\\bgetenv\\((?!\\s*\\))", "\\$_ENV\\s*\\["], "bare": ["\\bgetenv\\(\\s*\\)"] }
+    "php": { "open": ["\\bgetenv\\((?!\\s*\\))", "\\benv\\((?!\\s*\\))", "\\$_ENV\\s*\\["], "bare": ["\\bgetenv\\(\\s*\\)"] }
   },
-  "sensitiveNames": ["(^|/)\\.(ssh|aws|gnupg|azure|kube)/", "\\.(pem|key|p12|pfx|keystore|jks|secret|tfstate|tfvars)$", "\\.tfstate\\.[^/]*$", "(^|/)id_(rsa|dsa|ecdsa|ed25519)[^/]*$", "(^|/)\\.(npmrc|pypirc|netrc|htpasswd)$", "(^|/)(credentials|secrets)(\\.(json|ya?ml|toml|ini|properties))?$", "(^|/)service-account[^/]*\\.json$"],
+  "safeClasses": ["agent-instructions", "licence", "changelog", "issue-template", "decision-record", "document", "source", "test", "build"],
+  "sensitiveNames": ["(^|/)\\.(ssh|aws|gnupg|azure|kube)/", "\\.(pem|key|p12|pfx|keystore|jks|secret|tfstate|tfvars)$", "\\.tfstate\\.[^/]*$", "(^|/)id_(rsa|dsa|ecdsa|ed25519)[^/]*$", "(^|/)[._]?(npmrc|pypirc|netrc|htpasswd|pgpass|my\\.cnf|git-credentials|vault[-_]pass(word)?|kubeconfig)$", "(^|/)(credentials|secrets|passwords)(\\.(json|ya?ml|toml|ini|properties|txt|csv|cfg|conf|bak|old))?$", "(^|/)service-account[^/]*\\.json$"],
   "entryPoints": {
     "node": ["^(src/)?(index|main|server|cli)\\.[cm]?[jt]sx?$"],
     "python": ["^(src/)?([^/]+/)?__main__\\.py$", "^manage\\.py$", "^(src/|app/)?(main|app|cli)\\.py$"],

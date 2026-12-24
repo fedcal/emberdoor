@@ -1145,9 +1145,11 @@ function help() {
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
   emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
-                                of environment variables, never a value; --budget <tokens> makes a reading
-                                list (exit 0 every file accounted for, 2 a file could not be read)
-  emberdoor inventory status      is the inventory still true (exit 0 fresh, 1 a file changed, 2 none usable)
+                                of environment variables; a file that may hold values is listed by path only;
+                                --budget <tokens> makes a reading list (exit 0 everything was read, 2 something
+                                could not be read whole)
+  emberdoor inventory status      is the inventory still true (exit 0 fresh, 1 a file changed, 2 none usable or
+                                not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,

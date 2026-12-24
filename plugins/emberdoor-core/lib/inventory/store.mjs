@@ -9,11 +9,12 @@ import crypto from 'node:crypto';
 import { paths } from '../emberdoor.mjs';
 import { CouldNotMeasure } from './files.mjs';
 import { FORMAT } from './build.mjs';
+import { NOT_READ } from './safety.mjs';
 
 const MAX_BYTES = 256 * 1024 * 1024;
 const NAME = 'inventory.json';
 /** The folder keeps itself out of git, so that no project has to change its own ignore file. */
-const IGNORE = '# Rebuilt from the tree: lists paths and variable names, never values.\n*\n';
+const IGNORE = '# Rebuilt from the tree: lists paths and names.\n*\n';
 
 export const relOf = (root) => path.relative(root, path.join(paths(root).base, 'inventory', NAME)).split(path.sep).join('/');
 
@@ -69,8 +70,8 @@ export function readInventory(root) {
   try { v = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { throw new CouldNotMeasure('the inventory cannot be read'); }
   if (isObject(v) && v.format !== FORMAT) throw new CouldNotMeasure('the inventory was written by another version');
   const ok = isObject(v) && typeof v.complete === 'boolean' && isObject(v.counts) && isObject(v.environment) && isObject(v.reading)
-    && listOf(v.entries, (e) => place_(e) && text(e.class) && text(e.state)) && listOf(v.modules, (m) => place_(m) && listOf(m.stacks, (s) => text(s?.id)) && listOf(m.entryPoints, (e) => text(e?.file)) && Array.isArray(m.tests) && Array.isArray(m.commands))
-    && listOf(v.environment.variables, (x) => isObject(x) && text(x.name) && listOf(x.declaredIn, place_) && listOf(x.readIn, place_)) && listOf(v.failures, place_) && listOf(v.ignored, text) && Number.isFinite(v.maxFileBytes);
+    && listOf(v.entries, (e) => place_(e) && text(e.class) && text(e.state) && (e.notRead === undefined || Object.hasOwn(NOT_READ, e.notRead))) && listOf(v.modules, (m) => place_(m) && listOf(m.stacks, (s) => text(s?.id)) && listOf(m.entryPoints, (e) => text(e?.file)) && Array.isArray(m.tests) && Array.isArray(m.commands))
+    && listOf(v.environment.variables, (x) => isObject(x) && text(x.name) && listOf(x.declaredIn, (d) => place_(d) && ['present', 'empty', 'reference'].includes(d.value)) && listOf(x.readIn, place_)) && listOf(v.failures, place_) && listOf(v.ignored, text) && Number.isFinite(v.maxFileBytes);
   if (!ok) throw new CouldNotMeasure('the inventory has not the shape this version writes');
   return v;
 }

@@ -5,9 +5,10 @@
  *   status                      is the inventory still true?
  *   show [modules|env|reading|files|ignored] [--json]
  *
- * Exit codes. build: 0 every file accounted for, 2 a file could not be read (named; the rest is
- * written) or nothing could be established. status: 0 fresh, 1 a file changed (named), 2 no usable
- * inventory. show: 0, or 2 with no usable inventory. A usage error is 2.
+ * Exit codes. build: 0 everything was read, 2 something was not (named; the rest is written and marked
+ * not complete) or nothing could be established. status: 0 fresh, 1 a file changed (named), 2 no
+ * usable inventory. show: 0, or 2 when the inventory is not complete (it is printed) or not usable. A
+ * usage error is 2.
  *
  * No message here quotes a file: an error of this program is a name and a reason it wrote itself.
  */
@@ -15,7 +16,8 @@ import { config } from '../emberdoor.mjs';
 import { safe } from '../scan/safe-text.mjs';
 import { CouldNotMeasure } from './files.mjs';
 import { buildInventory, scanEntries, mark, SKIPPED } from './build.mjs';
-import { ORDER } from './reading-list.mjs';
+import { ORDER, WITHHELD } from './reading-list.mjs';
+import { NOT_READ } from './safety.mjs';
 import { stackFinder } from './stack-seam.mjs';
 import { initialised, readInventory, relOf, writeInventory } from './store.mjs';
 
@@ -23,11 +25,14 @@ const PROGRAM = 'emberdoor';
 const COMMAND = `${PROGRAM} inventory`;
 const VIEWS = ['modules', 'env', 'reading', 'files', 'ignored'];
 export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status | show [${VIEWS.join('|')}] [--json]
-build: 0 every file accounted for, 2 a file could not be read or nothing could be established
-status: 0 fresh, 1 a file changed, 2 no usable inventory`;
+build: 0 everything was read, 2 something could not be read whole (named) or nothing could be established
+status: 0 fresh, 1 a file changed, 2 no usable inventory, or one that is not complete
+show: 0 printed, 2 not complete or none usable`;
 
 const SHOWN = 20;
 const show = (p) => safe(p, 400);
+/** The first line of a view when something was not read; the lists below it are then short. */
+const caveat = (inv) => (inv.complete ? [] : [`Not complete: ${plural(inv.failures.length, 'path')} could not be read whole, so what follows may miss something.`]);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const some = (list, line, more) => [...list.slice(0, SHOWN).map(line), ...(list.length > SHOWN ? [`    … and ${list.length - SHOWN} more${more ? `: ${more}` : ''}`] : [])];
 
@@ -90,6 +95,8 @@ function summary(inv, root) {
   return [
     `${plural(c.entries, 'file')}: ${c.scanned} scanned, ${c.skipped} skipped (list from ${inv.basis === 'git' ? 'git' : 'the file system: there is no git repository'}).`,
     ...Object.entries(c.skippedBy).map(([reason, n]) => `  skipped ${n}: ${SKIPPED[reason] ?? show(reason)}`),
+    ...Object.entries(c.notRead ?? {}).map(([why, n]) => `  listed by path only ${n}: ${WITHHELD}: ${NOT_READ[why] ?? show(why)}`),
+    ...(c.partlyUnderstood ? [`${plural(c.partlyUnderstood, 'file')} partly understood: a line gave its number and no name. See: ${COMMAND} show env`] : []),
     `${plural(inv.ignored.length, 'ignored path')}, one line for a whole folder.`,
     `Classes: ${Object.entries(c.classes).map(([k, n]) => `${show(k)} ${n}`).join(', ')}.`,
     `${plural(inv.modules.length, 'module')}, ${plural(inv.modules.reduce((n, m) => n + m.entryPoints.length, 0), 'entry point')}. See: ${COMMAND} show modules`,
@@ -109,9 +116,9 @@ function build(root, args, { out, errOut }) {
   if (!initialised(root)) { errOut(`could-not-measure: this project has no ${PROGRAM} state folder yet; run \`${PROGRAM} init\` first`); return 2; }
   const inv = buildInventory(root, { budget: s.budget, maxFileBytes: s.maxFileBytes, stacksIn: stackFinder(config(root)) });
   writeInventory(root, inv);
-  out([...summary(inv, root), ...readingLines(inv.reading)].join('\n'));
+  out([...caveat(inv), ...summary(inv, root), ...readingLines(inv.reading)].join('\n'));
   if (inv.complete) return 0;
-  errOut([...failureLines(inv.failures), 'The other entries were written; the inventory is marked incomplete.'].join('\n'));
+  errOut([...failureLines(inv.failures), 'The other entries were written; the inventory is marked not complete.'].join('\n'));
   return 2;
 }
 
@@ -143,7 +150,7 @@ function status(root, args, { out, errOut }) {
   const rows = [...d.changed.map((p) => `changed  ${show(p)}`), ...d.added.map((p) => `added    ${show(p)}`), ...d.removed.map((p) => `removed  ${show(p)}`)];
   if (rows.length) out(rows.join('\n'));
   if (!inv.complete || d.failures.length || d.rulesDiffer) {
-    const why = d.rulesDiffer ? 'it was built with other rules' : 'a file could not be read';
+    const why = d.rulesDiffer ? 'it was built with other rules' : 'something could not be read whole';
     errOut([...failureLines(d.failures.length ? d.failures : inv.failures), `could-not-measure: the inventory cannot be trusted as complete, because ${why}; run ${COMMAND} build`].join('\n'));
     return 2;
   }
@@ -158,17 +165,18 @@ function view(root, args, { out, errOut }) {
   if (extra.length || (what !== null && !VIEWS.includes(what))) { errOut(USAGE); return 2; }
   const inv = load(root, errOut);
   if (!inv) return 2;
-  if (!inv.complete) errOut('This inventory is incomplete: a file could not be read when it was built.');
-  if (json) { out(JSON.stringify(what === null ? inv : { modules: inv.modules, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what], null, 2)); return 0; }
+  const code = inv.complete ? 0 : 2;
+  if (code) errOut('This inventory is not complete: something could not be read whole when it was built.');
+  if (json) { out(JSON.stringify(what === null ? inv : { modules: inv.modules, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what], null, 2)); return code; }
   const lines = {
     modules: () => moduleLines(inv),
     env: () => envLines(inv.environment),
     reading: () => readingLines(inv.reading, { all: true }),
-    files: () => inv.entries.map((e) => `${e.state.padEnd(8)} ${show(e.class).padEnd(18)} ${show(e.path)}${e.reason ? `  (${SKIPPED[e.reason] ?? show(e.reason)})` : ''}`),
+    files: () => inv.entries.map((e) => `${e.state.padEnd(8)} ${show(e.class).padEnd(18)} ${show(e.path)}${e.reason ? `  (${SKIPPED[e.reason] ?? show(e.reason)})` : e.notRead ? `  (${WITHHELD}: ${NOT_READ[e.notRead]})` : ''}`),
     ignored: () => inv.ignored.map(show),
   };
-  out((what === null ? summary(inv, root) : lines[what]()).join('\n'));
-  return 0;
+  out([...caveat(inv), ...(what === null ? summary(inv, root) : lines[what]())].join('\n'));
+  return code;
 }
 
 /** Returns the exit code. A failure of this program is "could not measure", with no text of a file. */
@@ -188,7 +196,7 @@ export function inventoryCheck(root) {
   try {
     const inv = readInventory(root);
     if (!inv) return { status: 'note', label: `inventory: none; \`${COMMAND} build\` records what is in this repository` };
-    if (!inv.complete) return { status: 'note', label: `inventory: incomplete, ${plural(inv.failures.length, 'file')} could not be read when it was built` };
+    if (!inv.complete) return { status: 'note', label: `inventory: not complete, ${plural(inv.failures.length, 'path')} could not be read whole when it was built` };
     return { status: 'ok', label: `inventory: ${plural(inv.entries.length, 'file')}; \`${COMMAND} status\` says whether it is still true` };
   } catch (e) {
     return { status: 'note', label: `inventory: not usable (${e instanceof CouldNotMeasure ? show(e.message) : 'internal error'})` };

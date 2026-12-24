@@ -72,9 +72,13 @@ lockstep: one release number, one tag `vX.Y.Z`.
   can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
 - **`emberdoor inventory`** (M137, first slice): `build` records one entry for every file git knows and every
   ignored environment file, with modules, entry points, and the names of environment variables, where they
-  are declared and where they are read, never a value. `--budget` makes a reading list that names what it
-  leaves out. `status` exits 0 when nothing changed, 1 naming what did, 2 with no usable inventory. `show`
-  prints it, and `emberdoor doctor` has one line about it. Two settings: `inventory.readingBudget` (no
+  are declared and where they are read. A file gets a hash, a size and a place on the reading list only when it is
+  known to be safe: a known kind of code or document, with nothing in its name, folder or text that recalls an
+  environment, credentials or settings with values. Any other file is listed by path only, "not read, may hold
+  values", with the reason. A name is kept only from a line the reader understands. `build` exits 2, and the
+  inventory says "not complete", when a file or folder could not be opened, was too large, had an unusable name or
+  was cut by a limit. `--budget` makes a reading list that names what it leaves out. `status` exits 0 when nothing
+  changed, 1 naming what did, 2 with no usable or no complete inventory. `show` prints it, and `emberdoor doctor` has one line about it. Two settings: `inventory.readingBudget` (no
   default) and `inventory.maxFileBytes`. Existing documents are listed and not converted. Not done in this
   slice: public interfaces, commands outside `package.json`, a reading pass that can be continued, and the
   `context-broker` and `emberdoor-init` changes; nothing has run on Windows. A how-to page in both languages.

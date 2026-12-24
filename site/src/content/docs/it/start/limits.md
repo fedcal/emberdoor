@@ -198,8 +198,11 @@ L'elenco completo è nella [pagina sull'analisi](/it/how-to/scan-agent-surface/#
 comprende.
 
 - I documenti esistenti sono elencati e non convertiti.
-- Tiene i valori d'ambiente fuori dal proprio output e dai propri file. Non impedisce a un agente di
-  aprire un file `.env` con i propri strumenti.
+- Conserva nomi di variabili, non valori, ed elenca solo con il percorso i file che possono contenere valori. In
+  un file insolito un pezzo di valore può ancora essere preso per un nome. Non impedisce a un agente di aprire un
+  file `.env` con i propri strumenti.
+- Dice "not complete" (non completo) ed esce con 2 quando qualcosa non è stato letto per intero, come un file
+  oltre 1.000.000 di byte.
 - Le letture di una variabile sono testo confrontato: i due elenchi delle differenze indicano dove
   guardare, non sono una prova.
 - Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.

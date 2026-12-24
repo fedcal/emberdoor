@@ -64,7 +64,7 @@ describe('REQ-ADOPT-001: every file is accounted for once', () => {
     assert.equal(entry(inv, 'gone.txt').reason, 'absent');
     assert.equal(entry(inv, 'inner/').reason, 'nested-repository');
     assert.equal(entry(inv, 'vendor/sub').reason, 'submodule');
-    assert.equal(entry(inv, 'logo.bin').binary, true);
+    assert.equal(entry(inv, 'logo.bin').notRead, 'kind');
     assert.equal(entry(inv, '.env').class, 'environment');
     assert.equal(entry(inv, 'site/reference/agents.md').class, 'document');
     assert.deepEqual(inv.ignored.filter((p) => p !== '.emberdoor/inventory/').sort(), ['node_modules/', 'out/'], 'one line for a whole folder');
@@ -234,8 +234,8 @@ describe('REQ-ADOPT-005: the reading list', () => {
     const reason = (p) => reading.leftOut.find((f) => f.path === p).reason;
     assert.match(reason('huge.md'), /larger than the whole budget/);
     assert.match(reason('src/index.js'), /after the budget/);
-    assert.match(reason('pic.png'), /not text/);
-    assert.match(reason('.env'), /holds a value/);
+    assert.match(reason('pic.png'), /^not read, may hold values: /);
+    assert.match(reason('.env'), /^not read, may hold values: it is an environment file/);
     const shown = run(root, 'show', 'reading').out;
     for (const f of reading.leftOut) assert.ok(shown.includes(f.path), f.path);
   });

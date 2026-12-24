@@ -14,31 +14,43 @@ const join = (dir, target) => { const p = path.posix.normalize(dir ? `${dir}/${t
 /** The manifests this file reads. Their text is parsed while the tree is scanned and then dropped. */
 export const isReadManifest = (rel) => /(?:^|\/)(?:package\.json|pyproject\.toml)$/.test(rel);
 
-function keyLine(lines, key, after = 0) {
-  const quoted = `${JSON.stringify(key)}`;
-  for (let i = after; i < lines.length; i += 1) {
-    const from = lines[i].indexOf(quoted);
-    if (from !== -1 && /^\s*:/.test(lines[i].slice(from + quoted.length))) return i + 1;
+/** `(key, after) => line`: where a key of a JSON text is written, from line `after` on. The text is read once. */
+function keyLines(text) {
+  const at = new Map();
+  let line = 1;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === '\n') line += 1;
+    if (text[i] !== '"') continue;
+    const start = i;
+    for (i += 1; i < text.length && text[i] !== '"'; i += 1) if (text[i] === '\\') i += 1;
+    let next = i + 1;
+    while (next < text.length && ' \t\r\n'.includes(text[next])) next += 1;
+    if (text[next] !== ':') continue;
+    const key = text.slice(start, i + 1);
+    if (at.has(key)) at.get(key).push(line); else at.set(key, [line]);
   }
-  return after || 1;
+  return (key, after = 1) => at.get(JSON.stringify(key))?.find((n) => n >= after) ?? after;
 }
+
+const MAX_TARGETS = 200;
 
 function packageJson(text) {
   let doc;
   try { doc = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return { error: 'is not valid JSON' }; }
   if (!isObject(doc)) return { error: 'is not a JSON object' };
-  const lines = text.split('\n');
+  const lineOf = keyLines(text);
   const targets = [];
+  let cut = false;
   const visit = (value, line, depth) => {
-    if (targets.length > 200) return;
+    if (targets.length >= MAX_TARGETS) { cut = true; return; }
     if (typeof value === 'string') { if (!value.includes('*')) targets.push({ target: value, line }); }
-    else if (depth < 8 && value && typeof value === 'object') Object.values(value).forEach((v) => visit(v, line, depth + 1));
+    else if (value && typeof value === 'object') { if (depth < 8) Object.values(value).forEach((v) => visit(v, line, depth + 1)); else cut = true; }
   };
-  for (const key of ['main', 'module', 'browser', 'bin', 'exports']) if (doc[key] !== undefined) visit(doc[key], keyLine(lines, key), 0);
-  const at = keyLine(lines, 'scripts');
-  const scripts = Object.keys(isObject(doc.scripts) ? doc.scripts : {}).filter((n) => scriptName(n)).map((name) => ({ name, line: keyLine(lines, name, at - 1) }));
+  for (const key of ['main', 'module', 'browser', 'bin', 'exports']) if (doc[key] !== undefined) visit(doc[key], lineOf(key), 0);
+  const at = lineOf('scripts');
+  const scripts = Object.keys(isObject(doc.scripts) ? doc.scripts : {}).filter((n) => scriptName(n)).map((name) => ({ name, line: lineOf(name, at) }));
   const name = packageName(doc.name);
-  return { name: name && { value: name, line: keyLine(lines, 'name') }, targets, scripts };
+  return { name: name && { value: name, line: lineOf('name') }, targets, scripts, cut };
 }
 
 /** Three tables of pyproject.toml, line by line: the names of the package and of its commands. */

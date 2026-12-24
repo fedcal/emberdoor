@@ -48,7 +48,7 @@ describe('REQ-ADOPT-004: no environment value leaves its file', () => {
     '.env': [
       `API_TOKEN=${secret(FAKE.GH)}`, `PLAIN=${secret()}`, `export QUOTED="${secret()}"`, `SINGLE='${secret()}' # ${secret()}`, 'EMPTY=',
       `MULTI="first ${secret()}`, `${secret()}=`, `${secret()}=second`, `last"`, 'AFTER=1',
-      `CONT=one \\`, `${secret()}=`,
+      `CONT=one \\`, `${secret()}=`, '',
       `KEY=-----BEGIN ${'PRIVATE'} KEY-----`, `${secret()}=`, `-----END ${'PRIVATE'} KEY-----`,
       `${secret()} is malformed`, `: ${secret()}=x`, `=${secret()}`, `bad-${secret()}=${secret()}`,
       `${secret(['aGVsbG8', 'gd29ybGQgdGhpcyBpcw'].join(''))}==`,
@@ -98,9 +98,10 @@ describe('REQ-ADOPT-004: no environment value leaves its file', () => {
     const inv = stored(root);
     const listed = new Set(inv.reading.read.map((f) => f.path));
     for (const f of ['.env', '.env.example', 'compose.yml', '.github/workflows/ci.yml', 'deploy.yaml', 'Dockerfile', 'src/a.js', 'src/b.py', 'notes.md', 'id_rsa']) assert.ok(!listed.has(f), `${f} holds a value and must not be on the reading list`);
-    for (const e of inv.entries.filter((x) => x.holdsValue)) assert.ok(!('sha256' in e) && !('bytes' in e) && !('tokens' in e), `${e.path}: a hash or a size of a value can be guessed back`);
+    assert.deepEqual(inv.entries.filter((e) => 'sha256' in e).map((e) => e.path), ['ok/pyproject.toml'], 'only what is known to be safe has a hash');
+    for (const e of inv.entries.filter((x) => x.notRead)) assert.ok(!('sha256' in e) && !('bytes' in e) && !('tokens' in e), `${e.path}: a hash or a size of a value can be guessed back`);
     const found = new Set(inv.environment.variables.map((v) => v.name));
-    for (const name of ['API_TOKEN', 'PLAIN', 'QUOTED', 'SINGLE', 'EMPTY', 'MULTI', 'AFTER', 'CONT', 'KEY', 'OPEN', 'DB_PASSWORD', 'URL', 'MIXED', 'BLOCK', 'LISTED', 'QUOTED_ITEM', 'PASSED', 'CI_SECRET', 'CI_REF', 'STEP', 'K8S', 'K8S_REF', 'A', 'B', 'C', 'OLD', 'D', 'C1', 'C2', 'FAR', 'SET', 'T', 'PUT']) assert.ok(found.has(name), `${name} is listed`);
+    for (const name of ['API_TOKEN', 'PLAIN', 'QUOTED', 'SINGLE', 'EMPTY', 'MULTI', 'AFTER', 'CONT', 'KEY', 'DB_PASSWORD', 'URL', 'MIXED', 'BLOCK', 'LISTED', 'QUOTED_ITEM', 'PASSED', 'CI_SECRET', 'CI_REF', 'STEP', 'K8S', 'K8S_REF', 'A', 'B', 'C', 'OLD', 'D', 'C1', 'C2', 'FAR', 'SET', 'T', 'PUT']) assert.ok(found.has(name), `${name} is listed`);
   });
 
   test('a malformed line gives its file and number and nothing else', () => {
