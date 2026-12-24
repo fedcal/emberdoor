@@ -2,7 +2,7 @@
 title: Keep GitHub issues and milestones in step with ROADMAP.md
 trigger: sync roadmap, roadmap to github, github issues out of date, roadmap milestones, apply roadmap sync, roadmap-sync workflow, drift
 owner: maintainer
-lastVerified: 2026-12-17
+lastVerified: 2026-12-24
 risk: medium
 ---
 
@@ -29,8 +29,8 @@ and workflow rules below.
 
 - Do not edit issue bodies or tick boxes on GitHub to record progress. They are overwritten. Tick the
   box in `ROADMAP.md`.
-- Not for Projects v2: the token needs `gh auth refresh -s project,read:project` first, and the sync
-  does not write projects.
+- Not for Projects v2: the sync does not write projects. `scripts/project-fill.mjs` does
+  (see `publish-release` step 12).
 - Not for deleting anything. The tool never deletes a milestone, label or issue and never sets a due date.
 
 ## Parameters
@@ -83,7 +83,8 @@ Order: milestones (create, retitle), labels (`--force`), issues (create, edit, c
 rows, then milestones that must close. Calls are sequential with a 400 ms pause (`--delay`), and a
 rate-limit error is retried with backoff. A failed step is printed and the run continues; it exits 1
 and lists the failures. **Re-running resumes**: the plan is recomputed from GitHub each time and
-issues are matched by the id at the start of the title, so nothing is duplicated.
+the sync's own issues are matched by the id at the start of the title (see "Which issues are the
+sync's own"), so nothing is duplicated.
 
 ### 3. Verify, twice
 
@@ -140,6 +141,15 @@ roadmap item, and the sync did not adopt, rewrite or count it. What to do: read 
 report, retitle it without the id; if it is a squat, close or delete it. If the sync created the real
 issue for that id, nothing else is needed. If the id has no roadmap issue yet, the sync creates its own.
 
+## Which issues are the sync's own
+
+Among trusted authors, an issue belongs to a roadmap id only if its title starts with the id **and** it
+carries the `roadmap` label or the `<!-- roadmap-sync:ID -->` body marker for that id. The sync writes
+both. A bug titled `M94: …` is not the roadmap item: it is listed under **TITLED LIKE A ROADMAP ITEM,
+NOT THE SYNC'S (ignored)**, which never fails a run, and it can never be a duplicate or an orphan (#254).
+Issues named by number in §5.12 are still matched by that number. To hand an existing issue to the sync,
+add the `roadmap` label before the first apply; without it the sync creates a second issue.
+
 ## Drift (exit 1): the roadmap wins, a human decides
 
 The tool reports these and does not overwrite them:
@@ -148,7 +158,7 @@ The tool reports these and does not overwrite them:
 |---|---|---|
 | `orphan` | an issue titled with a roadmap id the roadmap no longer has | restore the item in the roadmap, or close the issue by hand |
 | `closed-unticked` | closed on GitHub while the roadmap still has unticked boxes | reopen it, or tick the boxes in `ROADMAP.md` if the work is done |
-| `duplicate-id` | two issue titles start with the same id | read both first. A real bug or task about the milestone: retitle it with the id at the end, `… (M94)`, and leave it open. A true duplicate: close it. The tool skips that id until then, and the dry run on every pull request fails (seen 2026-12-17: #263 against #141) |
+| `duplicate-id` | two of the sync's own issues start with the same id | read both first. A true duplicate: close it, and remove its `roadmap` label and marker. A bug or task wrongly labelled `roadmap`: remove the label. The tool skips that id until then, and the dry run on every pull request fails |
 | `id-conflict` | the issue named in §5.12 (`#13 (it is M64)`) already carries another id | retitle it by hand or fix the row |
 
 ## Rollback
@@ -167,8 +177,8 @@ they carry history.
 - **Anchors follow GitHub's rule, not ours.** `· ` becomes a double hyphen and `.` and `/` vanish. The
   tool computes them (`slugify` in `scripts/lib/roadmap-parse.mjs`); if a heading is renamed, the old
   link breaks and the next sync rewrites the body.
-- **Matching is by id prefix in the title.** Retitle an issue away from `Mnn · ` and the next apply
-  creates a new one. Never do that by hand.
+- **Matching is by id prefix in the title, on the sync's own issues only.** Retitle one away from
+  `Mnn · ` and the next apply creates a new one. Never do that by hand.
 - **`gh issue list` shows labels as objects.** The tool normalises them; a fake state for tests goes through `--existing`.
 - **A foreign issue never blocks, but it can be confusing.** Two issues titled `M01 · ...` (the roadmap's
   and someone else's) can both be listed in a search; the roadmap's has the `roadmap` label, the
@@ -190,6 +200,9 @@ they carry history.
 
 ## Changelog
 
+- 2026-12-24 - A title prefix is no longer an identity (#254): only labelled or marked issues are matched.
+  Verified: unit tests, and the `--json --bodies` plan against the live repository was the same before and
+  after apart from the new, empty `unmarked` list.
 - 2026-12-17 - `duplicate-id` fix corrected: retitle a real issue, close only a true duplicate. Verified:
   after retitling #263 the dry run against the live repository reported no drift.
 - 2026-12-08 - Hardened after a security review: trusted authors, write ceiling, apply only on `main`,
