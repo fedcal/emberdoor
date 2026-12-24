@@ -72,6 +72,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- **The refusal of `foundry-config-write` says what to do instead** (#272). It also stops harmless commands whose
+  text only names Foundry's configuration. The message now sends you to the Write or Edit tool for an ordinary
+  file, and to `--body-file` or `git commit -F` for an issue, a pull request or a commit. This entry does not change
+  what is refused: an exception wide enough to help also let real writes pass, and one narrow enough to be
+  proven safe helped with none of the commands it was meant for. 99 such commands are now tests, as known
+  false alarms.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

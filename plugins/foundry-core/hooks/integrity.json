@@ -3,7 +3,7 @@
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
     "hooks/connector-gate.mjs": "784ba3a86cfc719f1b650523e4a998a25c93fced79bda057e52f5415ecf49802",
-    "hooks/guard-bash.mjs": "5a677e2bc7e772e8a65f4d1a540d79bec1454836e8c9037160320b91dd3a9bf0",
+    "hooks/guard-bash.mjs": "2eb422f7902d577665513d5a2fc6ebdfc77f88d8dbd25885cf1276373bdc5e96",
     "hooks/guard-write.mjs": "421e48c64a491ef778a3e0ac4c2efdcff6aae1aae0eca753d3a2627d7a7035e5",
     "hooks/hooks.json": "0bbebac2faf01f7acbc7df601f910ed8836df945b063068bdc28b3bfa55950f5",
     "hooks/lateral-inject.mjs": "4fca5d4358a5c242d51144b3639954720d5420b075b5ab97fe31860ef7882770",

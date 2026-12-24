@@ -173,7 +173,8 @@ const RULES = [
     // The session's cwd seeds the walk: Claude Code keeps a `cd .foundry` across Bash calls.
     // What names these files and is not proven to only read them is refused too.
     test: (c) => writesSwitchboard(c, sessionCwd) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd }),
-    why: 'Writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. A command that names these files passes only when the gate can prove that it just reads them, so an ordinary command can be refused too. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
+    // Harmless commands are refused too, and stay so: test/fixtures/known-false-alarms.json (issue #272).
+    why: 'This command writes Foundry\'s own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
   },
   {
     id: 'rm-recursive-force',
