@@ -2,11 +2,10 @@
  * What the app does with the programs on this computer: look for them, and run `foundry doctor` and `foundry delivery check`.
  * The CLI that runs is the installed plugin's, never a copy inside the project being looked at.
  */
-import path from 'node:path';
 import { notChecked, parseCheck } from '../core/delivery-check.mjs';
 import { isNewEnough } from '../core/foundry-version.mjs';
 import { visible } from '../core/plain.mjs';
-import { childEnvironment, readShell } from './environment.mjs';
+import { childEnvironment, pathsOf, readShell } from './environment.mjs';
 import { parseDoctor } from '../core/doctor-output.mjs';
 import { locateClaude, locateFoundry, locateNode } from './locate.mjs';
 
@@ -26,9 +25,10 @@ function whyNot(foundry, node) {
 }
 
 /** The checks look at the nearest folder with the product or Git in it, which may not be the one that is open. */
-async function examinedBy(files, stateFolder, project) {
-  if (!stateFolder || !path.isAbsolute(stateFolder)) return null;
-  const folder = path.dirname(stateFolder);
+async function examinedBy(files, platform, stateFolder, project) {
+  const { isAbsolute, dirname } = pathsOf(platform);
+  if (!stateFolder || !isAbsolute(stateFolder)) return null;
+  const folder = dirname(stateFolder);
   return { folder: visible(folder), here: await files.samePlace(folder, project) };
 }
 
@@ -39,8 +39,9 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
   async function describeMachine({ again }) {
     if (again || !shell) shell = await readShell({ env, platform, home, run });
     const { searchPath, claudeDirectory } = shell;
+    const { join } = pathsOf(platform);
     const passed = childEnvironment(claudeDirectory ? { ...env, CLAUDE_CONFIG_DIR: claudeDirectory } : env, searchPath, platform);
-    return { env: passed, searchPath, platform, home, files, run, pluginsDirectory: path.join(claudeDirectory ?? path.join(home, '.claude'), 'plugins') };
+    return { env: passed, searchPath, platform, home, files, run, pluginsDirectory: join(claudeDirectory ?? join(home, '.claude'), 'plugins') };
   }
 
   async function look(project, { again }) {
@@ -69,7 +70,7 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
     const result = await ask(project, ['doctor']);
     if (result.refused) return notRun(result.refused);
     const { stateFolder, ...parsed } = parseDoctor(result);
-    return { ...parsed, examined: await examinedBy(files, stateFolder, project), at: now() };
+    return { ...parsed, examined: await examinedBy(files, platform, stateFolder, project), at: now() };
   }
 
   /** Offline: it reads the delivery file, and asks no platform. */

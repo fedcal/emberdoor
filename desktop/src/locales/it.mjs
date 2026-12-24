@@ -27,6 +27,7 @@ export default {
   'error.too-large': 'Il testo è troppo lungo. Non è stato salvato nulla.',
   'error.too-often': 'È stato chiesto troppe volte di seguito. Attendi dieci secondi, poi riprova.',
   'error.busy': 'È ancora in corso. Attendi che finisca.',
+  'error.in-use': 'Il file non si è potuto sostituire: probabilmente un altro programma lo sta usando. Non è cambiato nulla. Attendi un momento, poi riprova.',
   'error.newer': 'È stato salvato da una versione più recente di questa app. Non è stato letto né cambiato niente. Aggiorna l’app.',
 
   'log.app.state': 'Avvio',

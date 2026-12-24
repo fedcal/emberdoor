@@ -4,9 +4,11 @@
  */
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, open, rename, rm, statfs } from 'node:fs/promises';
+import { mkdir, open, rm, statfs } from 'node:fs/promises';
 import path from 'node:path';
+import { CommandError } from '../../core/command-error.mjs';
 import { UpdateProblem } from '../../core/update/problem.mjs';
+import { createReplace } from '../replace.mjs';
 
 /** Room to unpack beside the file itself, and some left for the system. */
 const SPARE_BYTES = 200 * 1024 ** 2;
@@ -39,11 +41,17 @@ async function store(pieces, partial, { size, sha256 }) {
   if (hash.digest('hex') !== sha256) throw new UpdateProblem('damaged');
 }
 
-/** What the disk itself says, in the words of the updater. */
-const WORDS = { ENOSPC: 'no-space', EDQUOT: 'no-space', EROFS: 'read-only', EACCES: 'read-only', EPERM: 'read-only' };
+/** What the disk itself says, in the words of the updater. Windows gives EPERM for a file that another program holds. */
+const WORDS = { ENOSPC: 'no-space', EDQUOT: 'no-space', EROFS: 'read-only', EACCES: 'read-only', EPERM: 'read-only', EBUSY: 'in-use' };
+function inWords(error, platform) {
+  if (error instanceof UpdateProblem) return error;
+  if (error instanceof CommandError || (platform === 'win32' && error.code === 'EPERM')) return new UpdateProblem('in-use');
+  return WORDS[error.code] ? new UpdateProblem(WORDS[error.code]) : error;
+}
 
-export function createDownloads({ directory, open: openRemote, free = freeBytes }) {
-  const clear = () => rm(directory, { recursive: true, force: true });
+export function createDownloads({ directory, open: openRemote, free = freeBytes, platform = process.platform, replace = createReplace() }) {
+  // On Windows a file may be held for a moment: it is tried again, as in replace.mjs.
+  const clear = () => rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 
   async function fetch(version, file) {
     const target = path.join(directory, file.name);
@@ -53,11 +61,11 @@ export function createDownloads({ directory, open: openRemote, free = freeBytes 
       await mkdir(directory, { recursive: true, mode: 0o700 });
       if ((await free(directory)) < file.size * 2 + SPARE_BYTES) throw new UpdateProblem('no-space');
       await store(openRemote(version, file.name), `${target}.part`, file);
-      await rename(`${target}.part`, target);
+      await replace(`${target}.part`, target);
       return target;
     } catch (error) {
       await rm(`${target}.part`, { force: true }).catch(() => {});
-      throw error instanceof UpdateProblem || !WORDS[error.code] ? error : new UpdateProblem(WORDS[error.code]);
+      throw inWords(error, platform);
     }
   }
 

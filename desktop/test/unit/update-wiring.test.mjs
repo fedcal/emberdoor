@@ -66,7 +66,7 @@ test('the organisation can switch updates off, and a file that cannot be read do
   const directory = await mkdtemp(path.join(os.tmpdir(), 'foundry-policy-'));
   const file = path.join(directory, 'policy.json');
   assert.equal(await organisationForbids(file), false);
-  for (const [text, forbidden] of [['{"updates":"disabled"}', true], ['{"updates":"enabled"}', false], ['{', true], ['{}', true]]) {
+  for (const [text, forbidden] of [['{"updates":"disabled"}', true], ['{"updates":"enabled"}', false], ['\uFEFF{"updates":"enabled"}', false], ['\uFEFF{"updates":"disabled"}', true], ['{', true], ['{}', true]]) {
     await writeFile(file, text);
     assert.equal(await organisationForbids(file), forbidden, text);
   }

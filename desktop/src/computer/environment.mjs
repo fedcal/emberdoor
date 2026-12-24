@@ -16,6 +16,9 @@ const PASSED_ON = [
 const MARK = '__foundry_path__';
 const SHELL_BUDGET_MS = 5000;
 
+/** The rules for paths of the system that is looked at, which in a test is not the one the test runs on. */
+export const pathsOf = (platform) => (platform === 'win32' ? path.win32 : path.posix);
+
 /** Reads a variable whatever its case: on Windows the name is `Path`. */
 export function readVariable(env, name) {
   const key = Object.keys(env).find((k) => k.toUpperCase() === name.toUpperCase());
@@ -28,13 +31,13 @@ const QUIET = { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' };
 /** The PATH passed on has absolute directories only, and Windows is told not to look in the current folder. */
 export function childEnvironment(env, searchPath, platform) {
   const kept = PASSED_ON.map((name) => [name, readVariable(env, name)]).filter(([, value]) => value !== undefined);
-  const { delimiter } = platform === 'win32' ? path.win32 : path.posix;
+  const { delimiter } = pathsOf(platform);
   return { ...Object.fromEntries(kept), PATH: searchDirectories(searchPath, platform).join(delimiter), NoDefaultCurrentDirectoryInExePath: '1', ...QUIET };
 }
 
 /** Absolute directories only: an empty or relative entry would mean the current directory. */
 export function searchDirectories(searchPath, platform) {
-  const { isAbsolute, delimiter } = platform === 'win32' ? path.win32 : path.posix;
+  const { isAbsolute, delimiter } = pathsOf(platform);
   return String(searchPath ?? '').split(delimiter).map((d) => d.replace(/^"|"$/g, '')).filter((d) => d && isAbsolute(d));
 }
 

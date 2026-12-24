@@ -11,10 +11,12 @@ const reasonOf = (error) => String(error.code ?? (error.killed ? 'timeout' : 'st
  */
 export function run(file, args, { cwd, env, timeoutMs }) {
   return new Promise((resolve) => {
-    execFile(file, args, { cwd, env, timeout: timeoutMs, maxBuffer: MAX_OUTPUT, windowsHide: true, shell: false, encoding: 'utf8' }, (error, stdout, stderr) => {
+    const started = () => execFile(file, args, { cwd, env, timeout: timeoutMs, maxBuffer: MAX_OUTPUT, windowsHide: true, shell: false, encoding: 'utf8' }, (error, stdout, stderr) => {
       if (!error) return resolve({ code: 0, stdout, stderr, reason: null });
       if (typeof error.code === 'number') return resolve({ code: error.code, stdout, stderr, reason: null });
       return resolve({ code: null, stdout, stderr, reason: reasonOf(error) });
     });
+    // What Node.js refuses before it starts anything, it says at once and not to the function above.
+    try { started(); } catch (error) { resolve({ code: null, stdout: '', stderr: '', reason: reasonOf(error) }); }
   });
 }

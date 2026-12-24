@@ -7,8 +7,9 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { writeJson } from '../files.mjs';
 
+/** Squirrel.Mac exists on macOS only, so the path is always one of macOS. */
 export function squirrelFeed(zip, version) {
-  const url = pathToFileURL(zip).href;
+  const url = pathToFileURL(zip, { windows: false }).href;
   return { currentRelease: version, releases: [{ version, updateTo: { version, url, name: version, notes: '', pub_date: new Date(0).toISOString() } }] };
 }
 

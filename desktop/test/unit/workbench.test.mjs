@@ -32,6 +32,14 @@ test('every program gets a full path, no token of the app, and a PATH of absolut
   assert.deepEqual([started.at(-1).file, started.at(-1).args, started.at(-1).env.PATH], ['/a/node', [`/h/.claude/plugins/core/bin/${PRODUCT.command}.mjs`, 'doctor'], '/a']);
 });
 
+test('on Windows the folder of the plugins is a path of Windows', async () => {
+  const asked = [];
+  const run = async (file, args) => (args[0] === '--version' ? done(file.endsWith('node.exe') ? 'v24.0.0' : '2.1.358') : done(JSON.stringify([{ id: `${PRODUCT.plugin}@${PRODUCT.marketplace}`, version: '99.0.0', enabled: true, installPath: 'C:\\p' }])));
+  const files = { isFile: async (f) => f.endsWith('.exe'), readJson: async () => null, resolveInside: async (inside, f) => { asked.push(inside); return f; } };
+  await createWorkbench({ env: { Path: 'C:\\bin' }, platform: 'win32', home: 'C:\\Users\\p', files, run }).inspect('C:\\project');
+  assert.deepEqual(asked, ['C:\\Users\\p\\.claude\\plugins']);
+});
+
 test('the checks of a plugin that is too old, or of an unknown version, are never started', async () => {
   for (const names of [PRODUCT, FORMER]) for (const version of ['0.3.4', '0.3.4-02e2', '0.2.10', '', 'latest']) {
     const { started, workbench } = setup({ version, names });

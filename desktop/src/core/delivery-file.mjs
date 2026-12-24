@@ -11,6 +11,7 @@
  * like others. `url` is then in the form that programs use, `xn--`. `pages` are those of the project on its platform.
  */
 import { PRODUCT } from './identity.mjs';
+import { parseJson } from './parse-json.mjs';
 import { plain } from './plain.mjs';
 
 export const DELIVERY_NAME = 'delivery.json';
@@ -74,7 +75,7 @@ export const UNREAD = Object.freeze({ ...nothing('unreadable'), ...NEW_PLACE });
 export function readDelivery(text) {
   if (text === null) return nothing('absent');
   let file;
-  try { file = JSON.parse(text); } catch { return nothing('unreadable'); }
+  try { file = parseJson(text); } catch { return nothing('unreadable'); }
   if (!isRecord(file)) return nothing('unreadable');
   if (file.schema !== FORMAT) return nothing(/^tenant\.v\d+$/.test(file.schema) ? 'newer' : 'unreadable');
   const { environments, tenant } = file;

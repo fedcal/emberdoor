@@ -215,6 +215,12 @@ test('when the disk is full, or refuses, the saved document stays where it was a
   }
 });
 
+test('a document that an editor of Windows saved again with its mark is still read', async () => {
+  const { store, plant } = createFiles();
+  await plant('things', 'a', '\uFEFF{"by":"hand"}');
+  assert.deepEqual(await store.read('things', 'a'), { state: 'found', content: { by: 'hand' } });
+});
+
 test('a file that may be moved and not copied is moved beside, and the new one takes its place', async () => {
   const { directory, plant, raw, aside } = createFiles();
   const store = createJsonStore(directory, { disk: { copyFile: async () => { throw Object.assign(new Error('no'), { code: 'EACCES' }); }, rename } });
