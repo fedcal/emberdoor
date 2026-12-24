@@ -1,4 +1,5 @@
 /** What things stand on: sheets, wells, messages, lists and tables. */
+import { Children } from 'react';
 import { Text, View } from 'react-native';
 import { useInterface } from './platform.mjs';
 import { Heading, Mark, Words } from './text.jsx';
@@ -18,6 +19,12 @@ export function Row({ children, apart }) {
 export function Tiles({ children, id, role }) {
   const { styles } = useInterface();
   return <View id={id} role={role} style={[styles.stack, styles.tiles]}>{children}</View>;
+}
+
+/** Fields of a form, two beside each other where there is room. They are read and reached from left to right, then down. */
+export function Fields({ children }) {
+  const { styles } = useInterface();
+  return <View style={styles.fields}>{Children.map(children, (one) => one && <View style={styles.fieldPlace}>{one}</View>)}</View>;
 }
 
 /** The columns of a page, and what stands in them: `main`, `side`, `third` or `half`. */

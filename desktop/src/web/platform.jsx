@@ -46,6 +46,9 @@ function enter(id) {
   });
 }
 
+/** Of a group of choices, the one that is taken, or else the first: the group itself takes no keyboard. */
+const placeToType = (element) => (element?.getAttribute('role') === 'radiogroup' ? element.querySelector('input:checked') ?? element.querySelector('input') : element);
+
 const nameOf = (key) => `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 
 function describe({ title, language, theme, surround }) {
@@ -72,7 +75,7 @@ export const platform = Object.freeze({
   ask: (command, input) => window.foundry.ask(command, input),
   listen: (name, hear) => { window.foundry.listen(name, hear); },
   semantics,
-  focus: (id) => document.getElementById(id)?.focus(),
+  focus: (id) => placeToType(document.getElementById(id))?.focus(),
   Select,
   Radio,
   Icon,

@@ -1,5 +1,4 @@
 import { hostOf, isEnforced } from '../../core/approvals.mjs';
-import { repositoryAddress } from '../../core/config.mjs';
 import { canBeDecided } from '../../core/release.mjs';
 import { Badge, Button, ExampleNote, ExampleOffer, Facts, Frame, Heading, List, Message, NotRead, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -30,7 +29,7 @@ function OnPlatform({ item, names, demo }) {
   const { t, session, state } = useInterface();
   const platform = item.enforcedBy;
   const host = hostOf(item.page);
-  const repository = hostOf(repositoryAddress(state.draft));
+  const repository = hostOf(state.delivery?.pages[0]?.url ?? '');
   return (
     <>
       <Words>{t('approvals.onPlatform', { platform })}</Words>
