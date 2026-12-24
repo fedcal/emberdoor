@@ -86,6 +86,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   start the script that ships with the plugin (#383).
 - `validate-assets` fails when a plugin lacks the licence or has another text than the root file, or when a
   shipped file points to something an installed plugin does not have. Each message says what to write instead.
+- **`github-setup` and `github-operator` no longer start every ruleset in `evaluate` mode**, which GitHub
+  offers only with GitHub Enterprise. Elsewhere a new ruleset starts `disabled`, the open pull requests
+  it would stop are listed, then it is set `active`; an existing ruleset keeps its enforcement (#387).
 
 ## [0.3.5] — 2026-12-24
 
