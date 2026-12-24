@@ -22,30 +22,34 @@ fissi. I [Gate](/foundry/it/concepts/gates/) li elencano tutti.
 
 ## Ogni regola, il suo interruttore e la sua deroga
 
-Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con un id di deroga accetta una voce a scadenza in `.foundry/overrides.json`; una regola "nessuno" no. Le nove regole Bash sono `foundry-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell` and `history-rewrite`.
+<!-- gen:gates:start -->
+
+Generata dalle pagine sotto [Gate](/foundry/it/reference/gates/). Una regola con un id di deroga accetta una voce a scadenza in `.foundry/overrides.json`; una regola "nessuno" no. Le regole Bash (9) sono `foundry-config-write`, `rm-recursive-force`, `git-push-force`, `git-reset-hard-remote`, `git-clean-force`, `db-drop`, `chmod-777`, `curl-pipe-shell` e `history-rewrite`.
 
 | Regola | Script hook | Decisione | Deroga | Interruttore |
 |---|---|---|---|---|
-| [`chmod-777`](/foundry/it/reference/gates/chmod-777/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
+| [`chmod-777`](/foundry/it/reference/gates/chmod-777/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`command-too-long`](/foundry/it/reference/gates/command-too-long/) | `guard-bash.mjs` | deny | nessuno | `enforcement: "off"` |
-| [`connector`](/foundry/it/reference/gates/connector/) | `connector-gate.mjs` | ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver | nessuno | `connectors.gate: false` |
-| [`curl-pipe-shell`](/foundry/it/reference/gates/curl-pipe-shell/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
-| [`db-drop`](/foundry/it/reference/gates/db-drop/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
-| [`foundry-config-write`](/foundry/it/reference/gates/foundry-config-write/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | none | `enforcement: "off"` |
-| [`foundry-config`](/foundry/it/reference/gates/foundry-config/) | `guard-write.mjs` | ask at `gate` and at `warn` | nessuno | `enforcement: "off"` |
-| [`git-clean-force`](/foundry/it/reference/gates/git-clean-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
-| [`git-push-force`](/foundry/it/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
-| [`git-reset-hard-remote`](/foundry/it/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
-| [`history-rewrite`](/foundry/it/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
-| [`protected-path`](/foundry/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask at `gate` and at `warn` | `overrides.json` | `protectedPaths: []` |
-| [`read-before-write`](/foundry/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask at `gate` and at `warn` | `overrides.json` | `readBeforeWrite: false` |
-| [`rm-recursive-force`](/foundry/it/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; at `warn` ask (a skill-injected command: deny) | `overrides.json` | `enforcement: "off"` |
-| [`secrets`](/foundry/it/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny at `gate` and at `warn` | nessuno | `secretScan: false` |
-| [`skill-shell-command`](/foundry/it/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny at `gate` and at `warn` | `overrides.json` | `enforcement: "off"` |
-| [`strike-check`](/foundry/it/reference/gates/strike-check/) | `strike-check.mjs` | block (strike-check: add context at `warn`) | nessuno | `lateralStrike: "off"` (default) |
-| [`subagent-firewall`](/foundry/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block (strike-check: add context at `warn`) | nessuno | `enforcement: "off"` |
-| [`unreadable-input`](/foundry/it/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny at `gate` and at `warn` | nessuno | `enforcement: "off"` |
-| [`verify-before-claiming`](/foundry/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block (strike-check: add context at `warn`) | nessuno | `verifyOnStop: false` |
+| [`connector`](/foundry/it/reference/gates/connector/) | `connector-gate.mjs` | ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore | nessuno | `connectors.gate: false` |
+| [`curl-pipe-shell`](/foundry/it/reference/gates/curl-pipe-shell/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`db-drop`](/foundry/it/reference/gates/db-drop/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`foundry-config`](/foundry/it/reference/gates/foundry-config/) | `guard-write.mjs` | ask con `gate` e con `warn` | nessuno | `enforcement: "off"` |
+| [`foundry-config-write`](/foundry/it/reference/gates/foundry-config-write/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | nessuno | `enforcement: "off"` |
+| [`git-clean-force`](/foundry/it/reference/gates/git-clean-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`git-push-force`](/foundry/it/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`git-reset-hard-remote`](/foundry/it/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`history-rewrite`](/foundry/it/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`protected-path`](/foundry/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` | `overrides.json` | `protectedPaths: []` |
+| [`read-before-write`](/foundry/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` | `overrides.json` | `readBeforeWrite: false` |
+| [`rm-recursive-force`](/foundry/it/reference/gates/rm-recursive-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`secrets`](/foundry/it/reference/gates/secrets/) | `guard-write.mjs`, `guard-bash.mjs` | deny con `gate` e con `warn` | nessuno | `secretScan: false` |
+| [`skill-shell-command`](/foundry/it/reference/gates/skill-shell-command/) | `guard-bash.mjs` | deny con `gate` e con `warn` | `overrides.json` | `enforcement: "off"` |
+| [`strike-check`](/foundry/it/reference/gates/strike-check/) | `strike-check.mjs` | block (strike-check: aggiunge contesto con `warn`) | nessuno | `lateralStrike: "off"` (default) |
+| [`subagent-firewall`](/foundry/it/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block (strike-check: aggiunge contesto con `warn`) | nessuno | `enforcement: "off"` |
+| [`unreadable-input`](/foundry/it/reference/gates/unreadable-input/) | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` | deny con `gate` e con `warn` | nessuno | `enforcement: "off"` |
+| [`verify-before-claiming`](/foundry/it/reference/gates/verify-before-claiming/) | `stop-verify.mjs` | block (strike-check: aggiunge contesto con `warn`) | nessuno | `verifyOnStop: false` |
+
+<!-- gen:gates:end -->
 
 ## Che cosa il gate di completamento non dimostra
 
