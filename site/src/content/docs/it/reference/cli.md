@@ -516,7 +516,7 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 | Comando | Che cosa fa |
 |---|---|
 | `emberdoor packs [list] [--json]` | ogni pacchetto caricato (`kind/id`, formato, plugin, numero di controlli, genitore) e ogni problema di caricamento |
-| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | un pacchetto risolto in JSON: dati del genitore uniti, controlli ereditati e delle suddivisioni elencati, ciascuno con `allowedStatuses` e, con un profilo, la sua `applicability` |
+| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | un pacchetto risolto in JSON: dati del genitore uniti, controlli ereditati e delle suddivisioni elencati, ciascuno con `allowedStatuses` e, con un profilo, la sua `applicability`. `in-scope` vuol dire che il profilo corrisponde; quando un obbligo inizia più avanti lo dice `applicability.start`, per esempio `scope only; from 2027-12-02` |
 | `emberdoor packs check <ref> [--control <id>]` | esegue i `checks[]` dei controlli con il runner e stampa JSON `check-result.v1` |
 
 `<ref>` è `kind/id`, oppure `id` quando un solo tipo lo usa. `--plugins-dir <dir>` legge un'altra

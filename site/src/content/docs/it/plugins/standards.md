@@ -27,21 +27,35 @@ Legge solo testo semplice, in UTF-8 o UTF-16. Ogni altro file viene nominato e l
 immagini, file oltre 16 MB, un repository dentro il progetto, un collegamento che porta fuori, un file che non c'è più.
 
 Aggiungi `--allow images` quando hai guardato le immagini, o sai che non citano nulla. La risposta può allora essere 0,
-e l'ultima riga dice comunque quante non sono state lette. Un'immagine si riconosce dal contenuto, non dal nome.
+e l'ultima riga dice comunque quante non sono state lette. Un'immagine si riconosce da tutto il contenuto, non dal
+nome: un file tagliato, o con altro dopo la fine, non lo è. I TIFF restano un 2.
 
-Due gruppi vengono stampati e non sono segnalazioni:
+Ogni citazione di un'edizione ritirata è una segnalazione, anche quando la riga dice che è stata ritirata o
+sostituita: quelle parole possono riguardare altro, per esempio un certificato. Queste righe sono stampate in un
+secondo gruppo, da leggere.
+
+Un gruppo viene stampato e non è una segnalazione:
 
 - **Esiste un'edizione più recente.** L'editore non ha ritirato la precedente, e una legge o un contratto può
   nominarla. Un esempio è EN 301 549 V3.2.1: la V4.1.1 è pubblicata, e il 24 dicembre 2026 la Gazzetta ufficiale
   nominava la V3.2.1 per la direttiva sull'accessibilità dei siti web.
-- **Nominata come vecchia.** La frase lo dice proprio accanto alla citazione: "ritirata", "sostituita da" quella
-  più recente, oppure "da" quella vecchia "a" quella più recente. Con un "non", un "ma" o un "ancora" nella frase
-  è una segnalazione.
 
 Aggiungi `--all` per vedere chi cita ogni voce dell'elenco, comprese le edizioni attuali.
 
 Un'edizione nuova è un altro documento. I numeri dei punti cambiano, quindi correggere solo l'anno può rendere
 sbagliato un testo.
+
+### Tenere una citazione di proposito
+
+Scrivi a mano un'eccezione in `.emberdoor/overrides.json`, dove stanno gli override dei gate:
+
+```json
+{"overrides":[{"gate":"old-edition:iso-27001-2013","reason":"la nomina il contratto del 2016","expires":"2027-06-30"}]}
+```
+
+Dopo `old-edition:` c'è l'`id` della voce nell'elenco. L'eccezione vale per ogni citazione di quell'edizione nel
+progetto, fino al suo ultimo giorno. Senza un motivo o senza un ultimo giorno non scusa nulla. Quello che scusa viene
+comunque stampato, e l'ultima riga lo conta: `excused by hand: 1`.
 
 ## L'elenco
 

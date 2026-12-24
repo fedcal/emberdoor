@@ -263,6 +263,7 @@ tre valori possibili: `true`, `false` e `"unknown"`. Ciò che manca dal profilo 
    fatto che lo ha deciso.
 3. Se ogni obbligo del controllo inizia dopo oggi, il controllo viene emesso come `not-applicable` con una
    motivazione che comincia con «Applies from» e il giorno. Il report lo elenca a parte, per giorno, e non fra le lacune.
+   `emberdoor packs show` non lo decide: dice `in-scope` e aggiunge `scope only; from` con il giorno.
 4. Altrimenti viene valutato sulle evidenze.
 
 "Unknown" non viene mai ridotto a "false". Quella riduzione è il modo più comune in cui uno

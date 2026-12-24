@@ -36,6 +36,8 @@ Overridable ids are eight of the nine Bash rules (`rm-recursive-force`,
 `emberdoor-config-write`, has no override: it guards `overrides.json` itself, so an entry naming it
 has no effect. Secret
 detection, the completion-claim check, the subagent firewall and the connector gate have no override id.
+One more kind of id is not a gate's: `old-edition:<id>` keeps a citation on purpose in the search of
+[emberdoor-standards](/en/plugins/standards/#keep-a-citation-on-purpose).
 
 1. Open `.emberdoor/overrides.json` in your editor. Create it if it does not exist.
 2. Add one entry with the id from the block message. All three fields are required in practice:

@@ -7,6 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { isImage } from './images.mjs';
 import { runGit } from './safe-git.mjs';
 
 export const MAX_BYTES = 16 * 1024 * 1024;
@@ -40,22 +41,6 @@ function decoded(bytes) {
     return text.includes('\0') || /^\s*(?:%PDF-|\{\\rtf)/.test(text) ? null : text;
   } catch { return null; }
 }
-
-const at = (bytes, offset, words) => bytes.toString('latin1', offset, offset + words.length) === words;
-/** How each kind of image begins. Two marks are short, so the size or the fields after them must fit as well. */
-const IMAGE = [
-  (b) => at(b, 0, '\x89PNG\r\n\x1a\n') && at(b, 12, 'IHDR'),
-  (b) => at(b, 0, '\xff\xd8\xff'),
-  (b) => at(b, 0, 'GIF87a') || at(b, 0, 'GIF89a'),
-  (b) => at(b, 0, 'RIFF') && at(b, 8, 'WEBP'),
-  (b) => at(b, 0, 'II*\0') || at(b, 0, 'MM\0*'),
-  (b) => at(b, 4, 'ftyp') && /^(?:avi[fs]|hei[cx]|mif1)$/.test(b.toString('latin1', 8, 12)),
-  (b) => at(b, 0, 'BM') && b.length >= 26 && b.readUInt32LE(2) === b.length,
-  (b) => at(b, 0, 'icns') && b.length >= 8 && b.readUInt32BE(4) === b.length,
-  (b) => (at(b, 0, '\0\0\x01\0') || at(b, 0, '\0\0\x02\0')) && b.length >= 10 && b.readUInt16LE(4) > 0 && b[9] === 0,
-];
-/** An image by its content, whatever its name. With a packed file or a PDF inside it is more than an image. */
-const isImage = (bytes) => IMAGE.some((begins) => begins(bytes)) && !bytes.includes('PK\x03\x04', 0, 'latin1') && !bytes.includes('%PDF-', 0, 'latin1');
 
 /** The bytes of a regular file, or why not. The size is checked while reading too: a file can grow. */
 function bytesOf(file) {

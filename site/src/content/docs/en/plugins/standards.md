@@ -27,19 +27,33 @@ Only plain text is read, in UTF-8 or UTF-16. Every other file is named and the a
 files, files above 16 MB, a repository inside the project, a link that leads out of it, a file that is gone.
 
 Add `--allow images` when you have looked at the images, or know that they cite nothing. The answer can then be 0,
-and the last line still says how many were not read. An image is recognised by its content, not by its name.
+and the last line still says how many were not read. An image is recognised by its whole content, not by its name:
+a file cut short, or with something after its end, is not one. TIFF stays a 2.
 
-Two groups are printed and are not findings:
+Every citation of a withdrawn edition is a finding, also when the line says that it was withdrawn or replaced:
+the words may mean something else, such as a certificate. Those lines are printed as a second group, to be read.
+
+One group is printed and is not a finding:
 
 - **A newer edition exists.** The publisher has not withdrawn the older one, and a law or a contract may name
   it. EN 301 549 V3.2.1 is an example: V4.1.1 is published, and on 24 December 2026 the Official Journal
   named V3.2.1 for the Web Accessibility Directive.
-- **Named as old.** The sentence says so right beside the citation: "withdrawn", "replaced by" the newer edition,
-  or "from" the old one "to" the newer one. With a "not", a "but" or a "still" in the sentence it is a finding.
 
 Add `--all` to see who cites each entry of the list, the current editions too.
 
 A newer edition is another document. Clause numbers move, so changing the year alone can make a text wrong.
+
+### Keep a citation on purpose
+
+Write an exception by hand in `.emberdoor/overrides.json`, where the overrides of the gates are:
+
+```json
+{"overrides":[{"gate":"old-edition:iso-27001-2013","reason":"the contract of 2016 names it","expires":"2027-06-30"}]}
+```
+
+After `old-edition:` comes the `id` of the entry in the list. The exception holds for every citation of that
+edition in the project, until its last day. Without a reason or a last day it excuses nothing. What it excuses
+is still printed, and the last line counts it: `excused by hand: 1`.
 
 ## The list
 

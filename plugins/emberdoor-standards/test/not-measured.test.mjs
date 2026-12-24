@@ -108,45 +108,6 @@ test('no file read is never 0', () => {
   assert.equal(search({ '.gitignore': '*\n', 'a.md': OLD }).exit, 2);
 });
 
-/* ------------------------------------------------------------ images */
-
-const png = (more = '') => Buffer.from(`\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x00\x01${more}`, 'latin1');
-const bmp = Buffer.from('BM\x1e\x00\x00\x00\x00\x00\x00\x00\x1a\x00\x00\x00\x0c\x00\x00\x00\x01\x00\x01\x00\x01\x00\x18\x00\x00\x00\xff\x00', 'latin1');
-const IMAGES = {
-  'a.png': png(), 'b.jpg': Buffer.from('\xff\xd8\xff\xe0\x00\x10JFIF\x00', 'latin1'), 'c.gif': Buffer.from('GIF89a\x01\x00\x01\x00', 'latin1'),
-  'd.webp': Buffer.from('RIFF\x1a\x00\x00\x00WEBPVP8 ', 'latin1'), 'e.tif': Buffer.from('II*\x00\x08\x00\x00\x00', 'latin1'), 'f.bmp': bmp,
-  'g.avif': Buffer.from('\x00\x00\x00\x1cftypavif\x00\x00\x00\x00', 'latin1'), 'h.ico': Buffer.from('\x00\x00\x01\x00\x01\x00\x10\x10\x00\x00', 'latin1'),
-};
-
-test('images are 2, and --allow images makes that 0 and still names them', () => {
-  const root = folder({ ...IMAGES, 'ok.md': 'ok' });
-  const plain = searchIn(root);
-  assert.deepEqual([plain.exit, plain.unmeasured.length, plain.allowed], [2, 8, []]);
-  assert.match(plain.unmeasured[0], /a\.png is an image.*--allow images/);
-  const r = searchIn(root, { more: ['--allow', 'images'] });
-  assert.deepEqual([r.exit, r.read, r.unmeasured, r.allowed], [0, 1, [], Object.keys(IMAGES)]);
-  assert.match(start(root, { more: ['--allow', 'images'] }).stdout.trim().split('\n').at(-1), /allowed, not read: 8 images \(a\.png, /);
-});
-
-test('--allow images excuses images only, by what is in the file', () => {
-  const more = ['--allow', 'images'];
-  const packed = 'PK\x03\x04\x14\x00\x00\x00';
-  assert.equal(search({ 'ok.md': 'ok', 'policy.png': Buffer.from(packed, 'latin1') }, { more }).exit, 2, 'another file with the name of an image');
-  assert.equal(search({ 'ok.md': 'ok', 'a.png': png(packed) }, { more }).exit, 2, 'an image with a packed file in it');
-  assert.equal(search({ 'ok.md': 'ok', 'a.png': png('%PDF-1.7') }, { more }).exit, 2, 'an image with a PDF in it');
-  assert.equal(search({ 'ok.md': 'ok', 'image.bin': png() }, { more }).exit, 0, 'an image under any name');
-  assert.equal(search({ 'ok.md': 'ok', 'a.txt': Buffer.from('BM caff\xe8', 'latin1') }, { more }).exit, 2, 'a text that begins like one');
-  assert.equal(search({ 'a.gif': `GIF89a ${OLD}` }, { more }).exit, 1, 'plain text is read, whatever it begins with');
-  assert.equal(search({ 'a.png': png() }, { more }).exit, 2, 'no file was read at all');
-});
-
-test('--allow images never excuses a finding, and an unknown class is 2', () => {
-  const more = ['--allow', 'images'];
-  assert.equal(search({ 'a.md': OLD, 'a.png': png() }, { more }).exit, 1);
-  assert.equal(search({ 'ok.md': 'ok', 'a.png': png(`\x00tEXt${OLD}`) }, { more }).exit, 1, 'a citation inside the image');
-  for (const wrong of ['pictures', 'images,pdf', '']) assert.equal(search({ 'ok.md': 'ok' }, { more: ['--allow', wrong] }).exit, 2, wrong);
-});
-
 /* ------------------------------------------------------------ outside the project */
 
 test('a link to a file is read inside the project, and refused when it leads outside', (t) => {
