@@ -421,3 +421,13 @@ Agents write their artifact with the `blackboard_write` tool of the `foundry` MC
 
 | Agent | Use it when | Writes |
 |---|---|---|
+
+## foundry-standards
+
+0 agents. [Plugin page](/foundry/en/plugins/standards/)
+
+| Agent | Model | Effort | Max turns | Tools | Notes |
+|---|---|---|---|---|---|
+
+| Agent | Use it when | Writes |
+|---|---|---|

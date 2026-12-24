@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Foundry include 25 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
+Foundry include 26 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `foundry-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
 
 ## Kernel
 
@@ -67,6 +67,7 @@ Stabiliscono che cosa è vero e che cosa è consentito.
 | [`foundry-legal`](/foundry/it/plugins/legal/) | Motore di conformità con pack di giurisdizione. | stabile | no | 5 | 5 |
 | [`foundry-assurance`](/foundry/it/plugins/assurance/) | Il fascicolo per una verifica: richieste, prove sui controlli, piano di audit. | in incubazione | no | 0 | 3 |
 | [`foundry-risk`](/foundry/it/plugins/risk/) | Rischi, obblighi e continuità dell'intera attività. | in incubazione | no | 0 | 3 |
+| [`foundry-standards`](/foundry/it/plugins/standards/) | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. | in incubazione | no | 0 | 1 |
 
 ## Come leggere lo stato
 

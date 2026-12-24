@@ -70,6 +70,7 @@ Real-task coverage (ROADMAP §2.2)
   foundry-sales      no catalogue
   foundry-security   no catalogue
   foundry-service    no catalogue
+  foundry-standards  no catalogue
   foundry-support    no catalogue
   foundry-tax        no catalogue
 ```

@@ -110,5 +110,6 @@
   "foundry-security:triage-alerts": "",
   "foundry-service:transition-to-run": "",
   "foundry-platforms:record-platform": "",
+  "foundry-standards:check-editions": "docs",
   "foundry-support:report-experience": "study.json"
 }

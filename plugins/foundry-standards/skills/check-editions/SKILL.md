@@ -1,7 +1,7 @@
 ---
 name: check-editions
 description: Find which files still cite an edition of a standard that its publisher has withdrawn, and which entries of the dated standards list must be read again. Use when someone asks "do our documents cite old standards", before a tender, a policy or a contract that names standards goes out, or when an entry of the list is past its day. Not for deciding whether a standard or a law applies, for assessing a project against one (foundry-legal compliance-scan), or for the text of a standard, which is a protected work.
-allowed-tools: Read Grep Glob WebFetch Bash(node *find-old-editions.mjs *) Bash(foundry.mjs register check standards *) Bash(foundry.mjs register show standards*)
+allowed-tools: Read Grep Glob Bash(foundry.mjs register show *) Bash(foundry.mjs register check *) Bash(foundry.mjs register example *)
 disallowed-tools: mcp__*
 argument-hint: "[folder or file]"
 user-invocable: true

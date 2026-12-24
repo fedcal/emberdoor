@@ -57,7 +57,7 @@ citations.
 
 | Instrument | Typically references | Adds beyond WCAG |
 |---|---|---|
-| EN 301 549 (EU harmonised standard) | WCAG criteria for web content and documents | clauses for non-web software, hardware, real-time communication, biometrics, authoring tools, documentation and support services, and preservation of accessibility information |
+| EN 301 549 (on 24 December 2026 the Official Journal names V3.2.1 for the Web Accessibility Directive; no reference for the European Accessibility Act was found) | WCAG criteria for web content and documents | clauses for non-web software, hardware, real-time communication, biometrics, authoring tools, documentation and support services, and preservation of accessibility information |
 | European Accessibility Act, as transposed | the accessibility requirements of the Directive, in practice via EN 301 549 | scope defined by product and service categories rather than by entity type; conformity documentation and retention duties |
 | Web Accessibility Directive (EU public sector) | the harmonised standard | a prescribed accessibility statement with a model template, a feedback mechanism and an enforcement route |
 | Italian Stanca Law and AgID guidelines | the technical requirements referenced by the guidelines | a declaration produced through the AgID procedure, a self-assessment where required, and an annual review cadence |

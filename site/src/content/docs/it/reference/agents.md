@@ -421,3 +421,13 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
+
+## foundry-standards
+
+0 agenti. [Pagina del plugin](/foundry/it/plugins/standards/)
+
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|

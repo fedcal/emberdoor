@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-Foundry ships 25 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
+Foundry ships 26 plugins. Each one is a department: a set of agents and skills for one kind of work. `foundry-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
 
 ## Kernel
 
@@ -67,6 +67,7 @@ Establish what is true and what is allowed.
 | [`foundry-legal`](/foundry/en/plugins/legal/) | Compliance engine with jurisdiction packs. | stable | no | 5 | 5 |
 | [`foundry-assurance`](/foundry/en/plugins/assurance/) | The file for an examination: requests, control tests, audit plan. | incubating | no | 0 | 3 |
 | [`foundry-risk`](/foundry/en/plugins/risk/) | Risks, obligations and continuity of the whole business. | incubating | no | 0 | 3 |
+| [`foundry-standards`](/foundry/en/plugins/standards/) | Which files still cite a withdrawn edition of a standard, with a dated list to check them against. | incubating | no | 0 | 1 |
 
 ## How to read the status
 

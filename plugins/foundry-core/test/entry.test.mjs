@@ -28,6 +28,7 @@ const STARTED = {
   'plugins/foundry-research/scripts/report-survey.mjs': [],
   'plugins/foundry-sales/scripts/check-catalogue.mjs': [],
   'plugins/foundry-sales/scripts/check-price-floor.mjs': [],
+  'plugins/foundry-standards/scripts/find-old-editions.mjs': ['--no-such-option'],
   'plugins/foundry-support/scripts/experience-metrics.mjs': [],
   'scripts/quickstart-timing.mjs': ['--runs', '0'],
   'scripts/release-tags.mjs': ['--no-such-option'],
