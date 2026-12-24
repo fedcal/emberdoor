@@ -164,6 +164,19 @@ versione precedente ne ha lasciati uscire con 0 ben 70.
 
 L'elenco completo è nella [pagina sull'analisi](/foundry/it/how-to/scan-agent-surface/#che-cosa-non-vede).
 
+## Che cosa `foundry inventory` non fa
+
+[`foundry inventory`](/foundry/it/how-to/inventory-a-repository/) registra i file di un repository. Non li
+comprende.
+
+- I documenti esistenti sono elencati e non convertiti.
+- Tiene i valori d'ambiente fuori dal proprio output e dai propri file. Non impedisce a un agente di
+  aprire un file `.env` con i propri strumenti.
+- Le letture di una variabile sono testo confrontato: i due elenchi delle differenze indicano dove
+  guardare, non sono una prova.
+- Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.
+- Non è mai stato eseguito su Windows.
+
 ## Che cosa Foundry non è
 
 - **Non è una sandbox.** Vedi le classi di aggiramento qui sopra.

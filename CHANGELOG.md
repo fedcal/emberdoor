@@ -26,6 +26,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
   non-blocking, nothing has run on Windows, and there is no `foundry doctor --security`.
 - The `audit-agent-surface` skill now runs the scanner and interprets its report.
 - A how-to page, "Scan your agent configuration", in English and Italian.
+- **`foundry inventory`** (M137, first slice): `build` records one entry for every file git knows and every
+  ignored environment file, with modules, entry points, and the names of environment variables, where they
+  are declared and where they are read, never a value. `--budget` makes a reading list that names what it
+  leaves out. `status` exits 0 when nothing changed, 1 naming what did, 2 with no usable inventory. `show`
+  prints it, and `foundry doctor` has one line about it. Two settings: `inventory.readingBudget` (no
+  default) and `inventory.maxFileBytes`. Existing documents are listed and not converted. Not done in this
+  slice: public interfaces, commands outside `package.json`, a reading pass that can be continued, and the
+  `context-broker` and `foundry-init` changes; nothing has run on Windows. A how-to page in both languages.
 
 ### Changed
 

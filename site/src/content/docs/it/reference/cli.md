@@ -52,6 +52,11 @@ foundry — Foundry for Claude Code
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   foundry packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
                                 2 could-not-measure) [--control <id>] [--plugins-dir <dir>]
+  foundry inventory build       one entry for every file git knows, with modules, entry points and the NAMES
+                                of environment variables, never a value; --budget <tokens> makes a reading
+                                list (exit 0 every file accounted for, 2 a file could not be read)
+  foundry inventory status      is the inventory still true (exit 0 fresh, 1 a file changed, 2 none usable)
+  foundry inventory show [modules|env|reading|files|ignored]   what was found [--json]
   foundry scan                  what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,
                                 1 findings, 2 could-not-measure)
@@ -132,6 +137,7 @@ $ foundry doctor
   ok   protection active: a gate that outlasts its timeout or cannot start denies the call (`onFailure: "block"`) — Claude Code 2.1.295 or later
   ok   protection active: shell commands that a skill injects while it loads are checked by guard-bash (`PreSkillShellCommand`) — Claude Code 2.1.332 or later
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
+ note  inventory: none; `foundry inventory build` records what is in this repository
  note  scale: not set; resolves to "solo" (run `foundry profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
   ok   0 active facts (0 expired or superseded)
@@ -177,6 +183,22 @@ errore d'uso. I file di decisioni del progetto analizzato valgono solo se indica
 `--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
 convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
 codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/foundry/it/how-to/scan-agent-surface/).
+
+## `foundry inventory`
+
+Registra che cosa c'è in un repository, senza rete: una voce per ogni file, i moduli e i punti di
+ingresso, e i nomi delle variabili d'ambiente, mai un valore.
+
+| Comando | Che cosa fa | Uscita |
+|---|---|---|
+| `inventory build [--budget <token>]` | scrive `.foundry/inventory/inventory.json`, che git ignora; con un budget crea anche un elenco di lettura | 0 ogni file è registrato, 2 un file non è leggibile o l'inventario non è stato creato |
+| `inventory status` | indica ogni file modificato, aggiunto o rimosso dopo la creazione | 0 aggiornato, 1 superato, 2 nessuno utilizzabile o incompleto |
+| `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | mostra che cosa è stato trovato | 0 mostrato, 2 nessuno utilizzabile |
+
+Un errore d'uso esce con 2. `build` richiede un progetto in cui è già stato eseguito `foundry init`, e non
+lo crea. È una prima parte (M137): i documenti esistenti sono elencati e non convertiti, e le interfacce
+pubbliche non sono misurate. Vedi
+[Fai l'inventario di un repository esistente](/foundry/it/how-to/inventory-a-repository/).
 
 ## `foundry memory`
 

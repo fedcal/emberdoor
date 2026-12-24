@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 
 ## Progress
 
-92 of 1007 exit-criteria boxes are ticked (9%).
+95 of 1007 exit-criteria boxes are ticked (9%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -46,14 +46,14 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 12 | 192 | 6% | 12 / 192 |
 | 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134) | 0 | 138 | 0% | 0 / 138 |
 | 5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136) | 0 | 10 | 0% | 0 / 10 |
-| 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 0 | 26 | 0% | 0 / 26 |
+| 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 3 | 26 | 12% | 3 / 26 |
 | 5.18 Revision 2k milestone: adapting to a platform update (M139) | 0 | 10 | 0% | 0 / 10 |
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
 | 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 0 | 50 | 0% | 0 / 50 |
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 85 | 0% | 0 / 85 |
 | 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 50 | 0% | 0 / 50 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
-| **All of section 5** | **92** | **1007** | **9%** | **86 / 950** |
+| **All of section 5** | **95** | **1007** | **9%** | **89 / 950** |
 
 ## Being worked on now
 
@@ -308,11 +308,11 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.17 Revision 2j milestones: adopting an existing repository (M137–M138)
 
-2 milestones; 0 of 26 milestone boxes ticked.
+2 milestones; 3 of 26 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
-| <a id="m137"></a>**M137** | Adopting an existing repository, the first slice: the whole context, and the common conversion | not started, 0 of 17 | order is an open question | unassigned (D100, D101, D102; order: Q155) | [M94](#m94), [M10](#m10), [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M137+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m137--adopting-an-existing-repository-the-first-slice-the-whole-context-and-the-common-conversion--target-unassigned-d100-d101-d102-order-q155) |
+| <a id="m137"></a>**M137** | Adopting an existing repository, the first slice: the whole context, and the common conversion | in progress, 3 of 17 | order is an open question | unassigned (D100, D101, D102; order: Q155) | [M94](#m94), [M10](#m10), [M11](#m11) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M137+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m137--adopting-an-existing-repository-the-first-slice-the-whole-context-and-the-common-conversion--target-unassigned-d100-d101-d102-order-q155) |
 | <a id="m138"></a>**M138** | Adopting an existing repository, the rest: git history, more formats, structure | not started, 0 of 9 | order is an open question | unassigned (D100, D101, D102; order: Q155) | [M137](#m137), [M100](#m100) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M138+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m138--adopting-an-existing-repository-the-rest-git-history-more-formats-structure--target-unassigned-d100-d101-d102-order-q155) |
 
 ### 5.18 Revision 2k milestone: adapting to a platform update (M139)
