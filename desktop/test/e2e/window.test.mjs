@@ -217,8 +217,11 @@ describe('the window after the app was closed', () => {
     let last = first;
     try {
       const usual = await place(first);
-      const { x, y } = usual.bounds;
-      const bounds = await inWindow(first, (w, _screen, v) => { w.setBounds(v); return w.getBounds(); }, { x: x + 7, y: y + 5, width: 1010, height: 690 });
+      // Inside what this screen has free, or the app rightly makes it smaller when it opens again.
+      const area = await inWindow(first, (_w, screen) => screen.getPrimaryDisplay().workArea);
+      const wanted = { x: area.x + 7, y: area.y + 5, width: Math.min(1010, area.width - 7), height: Math.min(690, area.height - 5) };
+      const bounds = await inWindow(first, (w, _screen, v) => { w.setBounds(v); return w.getBounds(); }, wanted);
+      assert.notDeepEqual(bounds, usual.bounds);
       await ask(first, { zoom: 150 });
       await inWindow(first, (w) => w.maximize());
       await ask(first, { fullScreen: true });

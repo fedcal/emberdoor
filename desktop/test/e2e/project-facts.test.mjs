@@ -15,12 +15,19 @@ const FIXTURE = fileURLToPath(new URL('../delivery.fixture.json', import.meta.ur
 describe('a project that has a delivery file', () => {
   let s;
   let file;
+  const size = (width, height, zoom) => s.app.evaluate(({ BrowserWindow }, [w, h, z]) => { const [one] = BrowserWindow.getAllWindows(); one.setContentSize(w, h); one.webContents.setZoomFactor(z); }, [width, height, zoom]);
+  /** The window opens no larger than the screen, and the width decides where things are: each test has the one it says. */
+  const wide = async (width) => {
+    await size(width, 800, 1);
+    await s.page.waitForFunction((w) => innerWidth === w, width, { timeout: 5000 });
+  };
   before(async () => {
     s = await launch({ claude: false });
     // The folder of a project that was made before the change of name.
     file = path.join(s.project, FORMER.folder, DELIVERY_NAME);
     await mkdir(path.dirname(file), { recursive: true });
     await cp(FIXTURE, file);
+    await wide(1280);
     await s.chooseFolder(s.project);
     await s.page.locator('#choose').click();
     await s.page.locator('[data-program=node]').waitFor();
@@ -111,7 +118,6 @@ describe('a project that has a delivery file', () => {
   });
 
   test('at 200% every word of the menu stays whole, with its scroll bar there', async () => {
-    const size = (width, height, zoom) => s.app.evaluate(({ BrowserWindow }, [w, h, z]) => { const [one] = BrowserWindow.getAllWindows(); one.setContentSize(w, h); one.webContents.setZoomFactor(z); }, [width, height, zoom]);
     await s.page.locator('#view-settings').click();
     await s.page.locator('#language-it').click();
     await size(1280, 800, 2);
@@ -161,5 +167,17 @@ describe('a project that has a delivery file', () => {
       await check(`${theme}, plain`);
       for (const choice of ['transparency-system', 'contrast-system', 'motion-system', 'density-comfortable']) await s.page.locator(`#${choice}`).click();
     }
+  });
+
+  // Last: it leaves another project open.
+  test('in a window of medium width the menu has no project button: another project is opened from Home, after the example is closed', async () => {
+    await wide(1024);
+    await s.page.locator('#view-project').click();
+    await s.page.locator('#open-example').click();
+    await s.page.locator('#close-example').click();
+    const other = path.join(s.home, 'other');
+    await s.chooseFolder(other);
+    await s.page.locator('#choose').click();
+    await s.page.getByText(other).first().waitFor();
   });
 });

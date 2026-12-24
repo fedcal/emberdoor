@@ -37,8 +37,11 @@ export async function proveDialogs(s) {
   await s.chooseFolder(project);
   await s.answerDialogs(CANCEL);
   const view = (name) => page.locator(`#view-${name}`).click();
-  await page.locator('#change-project').click();
-  await page.locator('#change-project').filter({ hasText: 'questions' }).waitFor();
+  // From Home: the menu has a project button only in some widths, and the window is no wider than the screen.
+  await view('project');
+  if (await page.locator('#close-example').count() > 0) await page.locator('#close-example').click();
+  await page.locator('#choose').click();
+  await page.getByText(project).first().waitFor();
 
   for (const [language, words] of Object.entries(WORDS)) {
     await view('settings');
