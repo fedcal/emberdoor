@@ -22,7 +22,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings
   with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
   empty. The first two are the obligations calendar and `sign-offs`, both in `foundry-core`.
-- **Thirteen incubating departments**, each a plugin that is off until you enable it and is not part of the
+- **Twelve incubating departments**, each a plugin that is off until you enable it and is not part of the
   `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
   no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
   or a web page is asked for.
@@ -32,8 +32,6 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   - `foundry-service`: service definitions and the readiness review.
   - `foundry-platforms`: vendor platform profile and customisation register.
   - `foundry-people`: what a plan needs, who can show it, what is missing. It never rates a person.
-  - `foundry-accounting`: a double-entry journal checked to the last cent, final entries and closed periods
-    that show any later change, a trial balance and reconciliations that tie out. No country's rules ship yet.
   - `foundry-tax`: facts, dated texts, dates and questions for the adviser. It gives no tax advice.
   - `foundry-deals`: the data room for a sale, a purchase or a funding round.
   - `foundry-sales`: prices and offers checked against the floor you set. It sets no price.
