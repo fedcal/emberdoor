@@ -30,7 +30,8 @@ import { checkoutInfo, highestFactNumber } from './worktrees.mjs';
 
 const TITLE_MAX = 80; // fact.v1
 const GIT_TIMEOUT_MS = 3000;
-const LEARNED = '.foundry/memory/learned.jsonl';
+/** The file of the refusals, as a person is told where it is. */
+export const LEARNED = '.foundry/memory/learned.jsonl';
 
 const hashOf = (sentence) => crypto.createHash('sha256').update(correctionKey(sentence)).digest('hex');
 const learnedFile = (root) => path.join(paths(root).memory, 'learned.jsonl');

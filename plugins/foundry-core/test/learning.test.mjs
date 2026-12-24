@@ -221,6 +221,10 @@ describe('the file with the refusals', () => {
       assert.match(d.stdout, /CNM\s+refused rules: could-not-measure[^\n]*line 1/);
     });
   }
+  test('a scratch folder that cannot be written is not told as a rule that failed', () => {
+    fs.rmSync(paths(root).scratch, { recursive: true, force: true }); fs.writeFileSync(paths(root).scratch, 'not a folder');
+    assert.equal(hook("That's not what I asked for.", 'a'), null);
+  });
   test('a file that cannot be opened does not stop the capture', () => {
     fs.mkdirSync(file());
     hook("That's not what I asked for.", 'a'); hook(RULE, 'a');

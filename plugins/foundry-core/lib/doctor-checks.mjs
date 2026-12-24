@@ -18,7 +18,7 @@ import { checkIntegrity } from './integrity.mjs';
 import { declaredServers, probeServer } from './mcp-probe.mjs';
 import { installedPlugins, hookOverlaps, ruleFileAgents, nameCollisions, isOwnPlugin } from './coexistence.mjs';
 import { connectorTierCheck, defaultFiles } from './connector-tiers.mjs';
-import { refusals, unexplained } from './learning.mjs';
+import { LEARNED, refusals, unexplained } from './learning.mjs';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -86,7 +86,7 @@ export function refusalChecks(root) {
   if (!odd.length) return [{ status: 'ok', label: `${plural(r.entries.length, 'rule', 'rules')} learned from repeated corrections, each with its trace` }];
   return [{
     status: 'note', label: `${plural(odd.length, 'refused rule', 'refused rules')} with no trace of the rule: not in the facts, not written on this machine, not in the git history`,
-    detail: `${odd.map((e) => `${e.fact ?? 'no fact named'}, ${e.on ?? 'no date'}, ${e.words.slice(0, 12)}`).join('\n')}\nIf nobody here refused it, remove the line from .foundry/memory/learned.jsonl.`,
+    detail: `${odd.map((e) => `${e.fact ?? 'no fact named'}, ${e.on ?? 'no date'}, ${e.words.slice(0, 12)}`).join('\n')}\nIf nobody here refused it, remove the line from ${LEARNED}.`,
   }];
 }
 

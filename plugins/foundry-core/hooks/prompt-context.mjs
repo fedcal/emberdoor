@@ -22,13 +22,12 @@ const cfg = config(root);
 let rules = [];
 let stuck = '';
 if (foundryInitialised(root)) {
+  let kept = false;
   try {
     const said = notRefused(root, extractCorrections(prompt));
-    if (said.length) {
-      recordCorrections(root, said, new Date(), input.session_id);
-      rules = promoteRepeated(root, cfg.learning.correctionSessions);
-    }
-  } catch (e) { stuck = `Foundry could not turn a repeated correction into a rule: ${e.message}. It still waits in \`foundry memory candidates\`.`; }
+    if (said.length) { recordCorrections(root, said, new Date(), input.session_id); kept = true; }
+  } catch { /* best effort */ }
+  try { if (kept) rules = promoteRepeated(root, cfg.learning.correctionSessions); } catch (e) { stuck = `Foundry could not turn a repeated correction into a rule: ${e.message}. It still waits in \`foundry memory candidates\`.`; }
 }
 // The hook's own threshold, `memoryRetrieval.promptMinScore` (default 3), not `minScore` (default
 // 1), which belongs to the memory_search tool and is already on disk in most projects (#163).
