@@ -17,11 +17,11 @@ const BUDGET_MS = 60_000;
 /** Limits a change should not pass unseen. Measured on macOS arm64, 2026-12-24, with room for the other systems. */
 const MAX_INSTALLED_MIB = 400;
 /**
- * 1028 KiB measured with the reading of GitHub inside, and 10 percent; 1062 once the pages show it. Half is the window,
- * most of it React; then come the texts in two languages and the guides. What was not needed was taken out first: before
- * raising it again, do the same.
+ * 1128 KiB measured with the Plugins page inside, and 10 percent. Half is the window, most of it React; then come the texts
+ * in two languages and the guides. Files that only the window uses are already out. Before raising it again, take out what
+ * is there twice: the texts, about 115 KiB, are both in the window and beside it, and the main process needs few of them.
  */
-const MAX_OWN_KIB = 1130;
+const MAX_OWN_KIB = 1240;
 const MAX_START_MS = 15_000;
 const program = programIn(outputDirectory());
 const run = (args, env) => startPackage(args, { env, budgetMs: BUDGET_MS });
