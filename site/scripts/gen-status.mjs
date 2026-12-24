@@ -6,6 +6,7 @@
 // Node standard library only.
 import { readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { pluginFolders } from '../../plugins/foundry-core/lib/plugins.mjs';
 import { emit, escapeRegExp, readRepo, repoRoot } from './lib/gen-util.mjs';
 import { countSections, newestRevisionDate } from './lib/roadmap-site.mjs';
 
@@ -21,10 +22,8 @@ if (!heading) {
 
 const count = (dir) => (existsSync(join(repoRoot, dir)) ? readdirSync(join(repoRoot, dir)).length : 0);
 
-const plugins = readdirSync(join(repoRoot, 'plugins'), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(join(repoRoot, 'plugins', d.name, '.claude-plugin', 'plugin.json')))
-  .map((d) => d.name)
-  .sort()
+const plugins = pluginFolders(join(repoRoot, 'plugins'))
+  .filter((d) => existsSync(join(repoRoot, 'plugins', d, '.claude-plugin', 'plugin.json')))
   .map((name) => {
     const j = JSON.parse(readRepo(`plugins/${name}/.claude-plugin/plugin.json`));
     return {

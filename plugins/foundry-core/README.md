@@ -106,7 +106,7 @@ Declared input → output: `session -> fact.v1`.
 | `indexTokenBudget` | positive number | `4000` | Cap on `.foundry/memory/INDEX.md`. Facts over the budget are left out of the index, not deleted. |
 | `handoffSummaryTokenBudget` | positive number | `300` | Target size of a subagent's returned summary, read by the context firewall. |
 | `enforcement` | "gate" \| "warn" \| "off" | `"gate"` | `gate` blocks; `warn` downgrades denials to a user prompt; `off` disables every guard hook, the subagent firewall and the connector gate. |
-| `protectedPaths` | array of glob strings | 41 globs | Writes to a matching path escalate to the user. The default list holds CI workflows, lockfiles, applied migrations, Foundry's own config files and the lint, formatter and coverage-threshold configs. |
+| `protectedPaths` | array of glob strings | 44 globs | Writes to a matching path escalate to the user. The default list holds CI workflows, lockfiles, applied migrations, Foundry's own config files and the lint, formatter and coverage-threshold configs. |
 | `readBeforeWrite` | boolean | `true` | Ask on the first write to an existing file the session never read. |
 | `secretScan` | boolean | `true` | Deny writes that put a credential pattern into a tracked file. |
 | `verifyOnStop` | boolean | `true` | Enables the `verify-before-claiming` gate on `Stop`. |

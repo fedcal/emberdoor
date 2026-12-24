@@ -1694,7 +1694,7 @@ function pluginSkillNames(...pluginNames) {
 function hookKeysByEvent(settings) {
   const out = {};
   for (const [event, entries] of Object.entries(settings.hooks || {})) {
-    out[event] = entries.flatMap((e) => (e.hooks || []).map((h) => JSON.stringify([h.type, h.command, h.args || []])));
+    out[event] = entries.flatMap((e) => (e.hooks || []).map((h) => JSON.stringify([e.matcher || '', h.type, h.command, h.args || []])));
   }
   return out;
 }

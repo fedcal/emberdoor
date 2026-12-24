@@ -23,6 +23,8 @@ import { randomInt } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { STATE_DIRS } from './lib/names.mjs';
+import { hasState, stateBase } from './lib/state-folders.mjs';
 
 const fail = (code, message) => {
   process.stderr.write(`review-package: ${message}\n`);
@@ -59,10 +61,10 @@ if (!diff.trim()) fail(3, `nothing changed between ${refs[0]} and ${refs[1]}`);
 
 const root = git('rev-parse', '--show-toplevel').trim();
 // The packages themselves are not work left out of the review.
-const dirty = git('status', '--porcelain', '--untracked-files=all', '--', ':(top)', ':(top,exclude).foundry/scratch')
+const dirty = git('status', '--porcelain', '--untracked-files=all', '--', ':(top)', ...STATE_DIRS.map((d) => `:(top,exclude)${d}/scratch`))
   .split('\n').filter(Boolean).length;
-const defaultDir = () => (fs.existsSync(path.join(root, '.foundry'))
-  ? path.join(root, '.foundry', 'scratch', 'review')
+const defaultDir = () => (hasState(root)
+  ? path.join(stateBase(root), 'scratch', 'review')
   : fs.mkdtempSync(path.join(os.tmpdir(), 'review-package-')));
 // Unique without looking at any directory: blackboard_write stores under the session's project
 // root, which need not be this work tree. The digits after -r also order rounds on one commit.

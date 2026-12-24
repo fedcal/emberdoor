@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  resolveProjectRoot, paths, ensureDirs, config, configIssues,
+  resolveProjectRoot, paths, ensureDirs, config, configIssues, readConfig,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
   estimateTokens, validate, loadSchema, mergePermissions,
   configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS,
@@ -19,7 +19,7 @@ import {
 import { loadPluginConfigKeys } from '../lib/plugin-config.mjs';
 import { profilesDirs, profilesOverrideIgnored } from '../lib/profiles-dir.mjs';
 import {
-  STATE_REL, readState, inspectAll, inspectFile, sourceFor, sha256, toPosix, revertMerges, leftInPlace,
+  recordRel, readState, inspectAll, inspectFile, sourceFor, sha256, toPosix, revertMerges, leftInPlace,
   pruneEmptyDirs, confined, mkdirConfined, unsafeSharedFiles,
 } from '../lib/install-record.mjs';
 import { spawnSync } from 'node:child_process';
@@ -31,7 +31,9 @@ import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 const NODE_FLOOR = 22;
 import { listCandidates } from '../lib/corrections.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
-import { enabledPluginNames as enabledPluginsIn } from '../lib/plugins.mjs';
+import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
+import { migrateCommand } from '../lib/migrate.mjs';
+import { STATE_DIRS, profileConfig } from '../lib/names.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
@@ -82,6 +84,7 @@ const commands = {
   profile,
   uninstall: () => installRecord('uninstall'),
   repair: () => installRecord('repair'),
+  migrate: (args) => { process.exitCode = migrateCommand(args, { root: ROOT }); },
   help,
 };
 
@@ -131,7 +134,8 @@ function init() {
   // Wave artefacts hold intermediate output — code excerpts, security findings —
   // and were committed by default. The install record is machine-local, and a committed one is
   // an input someone else wrote that `foundry uninstall` and `repair` would act on.
-  const entries = ['.foundry/scratch/', '.foundry/metrics/', '.foundry/blackboard/', '.foundry/install-state.json'];
+  // For the state folder under every name: a second one must not end up in git either.
+  const entries = STATE_DIRS.flatMap((dir) => ['scratch/', 'metrics/', 'blackboard/', 'install-state.json'].map((f) => `${dir}/${f}`));
   const current = fs.existsSync(gitignore) ? fs.readFileSync(gitignore, 'utf8') : '';
   const missing = entries.filter((e) => !current.includes(e));
   if (missing.length) {
@@ -139,7 +143,7 @@ function init() {
   }
 
   buildIndex(ROOT);
-  console.log(`${created ? 'Initialised' : 'Repaired'} Foundry state in ${path.relative(process.cwd(), P.base) || '.foundry'}`);
+  console.log(`${created ? 'Initialised' : 'Repaired'} Foundry state in ${path.relative(process.cwd(), P.base) || path.basename(P.base)}`);
   console.log('Next: seed memory with the `foundry-init` skill, then run `foundry doctor`.');
 }
 
@@ -174,7 +178,7 @@ async function doctor() {
   // The hooks run `node` from PATH, which need not be the binary running this command.
   checks.push(nodeRuntimeCheck());
 
-  add(fs.existsSync(P.base), '.foundry state directory exists', P.base);
+  add(fs.existsSync(P.base), `${path.basename(P.base)} state directory exists`, P.base);
   // Three states, not two. "absent" used to take the else branch, so doctor printed
   // "ok config.json present" for a file that does not exist — the same class of lie the
   // check was written to stop. Absent means every setting is a default, which is exactly
@@ -427,7 +431,7 @@ function memory([sub = 'index', ...args]) {
       if (idx.omitted.length > 40) console.log(`    ... and ${idx.omitted.length - 40} more`);
       console.log('\n  These are retrievable with `memory_search` but never reach the always-loaded index.');
       console.log('  Consolidate several into one fact, expire what no longer holds, or raise');
-      console.log('  `indexTokenBudget` in .foundry/config.json and pay for it every session.');
+      console.log(`  \`indexTokenBudget\` in ${path.basename(P.base)}/config.json and pay for it every session.`);
     }
     console.log('\nRetire a fact by setting `expires`, not by deleting it: the history of a decision is part of its value.');
     return;
@@ -479,9 +483,8 @@ function pluginSurface() {
   let skills = 0;
   let total = 0;
   let counted = 0;
-  for (const name of fs.readdirSync(pluginsDir)) {
+  for (const name of pluginFolders(pluginsDir)) {
     const dir = path.join(pluginsDir, name);
-    if (!fs.statSync(dir).isDirectory()) continue;
     if (enabled && !enabled.has(name)) continue;
     counted += 1;
     const agentDir = path.join(dir, 'agents');
@@ -835,8 +838,9 @@ function profile(args) {
   // A lower scale drops rules such as the distinct approver: ranked with the scales matrix of
   // the shipped profiles (never a caller's), whether it comes from --scale or the profile.
   const rankScales = loadScales(path.join(profilesDir({ allowOverride: false }), SCALES_FILENAME)).scales;
-  const wanted = { ...(prof.foundryConfig || {}), ...(scale !== undefined ? { scale } : {}) };
-  const currentCfg = config(ROOT);
+  const wanted = { ...profileConfig(prof),...(scale !== undefined ? { scale } : {}) };
+  // What this file says, not config(): with two state folders that is a merge of both files.
+  const currentCfg = readConfig(ROOT).config;
   const guardedCfg = guardConfig(currentCfg, wanted, { protectedDefault: DEFAULT_PROTECTED_PATHS, scaleOrder: rankScales ? rankScales.order : null,
   });
   const cfg = guardedCfg.config;
@@ -937,8 +941,8 @@ function installRecord(action) {
   const read = readState(ROOT);
   if (read.error) {
     console.error(read.error === 'absent'
-      ? `No install record at ${toPosix(STATE_REL)}: nothing to ${action}. Foundry cannot tell which files it wrote; none were touched.`
-      : `Install record ${toPosix(STATE_REL)} is unreadable (${read.detail}); none were touched.`);
+      ? `No install record at ${recordRel(ROOT)}: nothing to ${action}. Foundry cannot tell which files it wrote; none were touched.`
+      : `Install record ${recordRel(ROOT)} is unreadable (${read.detail}); none were touched.`);
     process.exit(2);
   }
   const { state } = read;
@@ -965,7 +969,7 @@ function installRecord(action) {
     if (by('drift').length) console.log('  note: drift means modified since install, so kept; review it and delete it yourself.');
     if (by('ok').some((r) => r.entry.preexisting)) console.log('  note: keep means the file existed before the install, so it is never removed.');
     console.log('Left in place:');
-    for (const l of leftInPlace(state)) console.log(`  - ${l}`);
+    for (const l of leftInPlace(state, path.basename(P.base))) console.log(`  - ${l}`);
 
     if (apply) {
       const claude = path.join(ROOT, '.claude');
@@ -985,9 +989,9 @@ function installRecord(action) {
       revertMerges(ROOT, state, true);
       // Refused (unsafe) entries stay recorded too, so a later uninstall can still remove them.
       const remaining = [...by('unsafe').map((r) => r.entry), ...by('drift').map((r) => r.entry), ...skipped];
-      const recordFile = path.join(ROOT, STATE_REL);
+      const recordFile = read.file;
       if (!confined(ROOT, recordFile).ok) {
-        console.log(`  unsafe ${toPosix(STATE_REL)}: the record is no longer a plain file inside the project, left untouched`);
+        console.log(`  unsafe ${toPosix(path.relative(ROOT, recordFile))}: the record is no longer a plain file inside the project, left untouched`);
         findings += 1;
       } else if (remaining.length) {
         fs.writeFileSync(recordFile, JSON.stringify({ ...state, files: remaining, merged: {} }, null, 2) + '\n');
@@ -1095,6 +1099,8 @@ function help() {
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
+  foundry migrate [--apply]     bring rules, agent memory and local install entries written under a former name
+                                or checkout path to the present one (preview unless --apply)
 
 Project root: ${ROOT}`);
 }

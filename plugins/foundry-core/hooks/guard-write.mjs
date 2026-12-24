@@ -19,6 +19,8 @@ import {
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { isKnownAnywhere, sessionDirName } from '../lib/read-ledger.mjs';
+import { secondFolder, secondFolderReason } from '../lib/state-folder-rules.mjs';
+import { stateName } from '../lib/state-folders.mjs';
 import {
   SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
 } from '../lib/write-rules.mjs';
@@ -94,6 +96,13 @@ if (cfg.secretScan && content && !secretExempt(where)) {
   }
 }
 
+// A second state folder beside the project's own (lib/state-folder-rules.mjs).
+const second = secondFolder(where.target);
+if (second) {
+  recordMetric(root, { kind: 'gate_blocked', gate: 'second-state-folder', file: rel });
+  decide('PreToolUse', 'deny', secondFolderReason(second));
+}
+
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
@@ -128,7 +137,7 @@ if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {
     recordMetric(root, { kind: 'gate_escalated', gate: 'read-before-write', file: rel });
     decide('PreToolUse', 'ask',
       `\`${rel}\` already exists and has not been read in this session, so this write would replace content that was never seen.\n` +
-      `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in .foundry/overrides.json.`);
+      `Read the file first, or confirm the overwrite. To switch this check off for a while, add an expiring override for the gate \`read-before-write\` in ${stateName(root)}/overrides.json.`);
   }
 }
 noOpinion();

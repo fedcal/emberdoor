@@ -140,8 +140,8 @@ describe('F1c: `foundry profile` never loosens an initialised project, whoever r
   const FORMS = {
     symlink: 'node p.mjs',
     variable: 'C="$P/bin/foundry.mjs"; node "$C"',
-    glob: 'node "$P"/bin/f*.mjs',
-    escaped: 'node "$P"/bin/foundr\\y.mjs',
+    glob: 'node "$P"/bin/*.mjs',
+    escaped: 'node "$P"/bin/\\foundry.mjs',
   };
 
   test('isTTY forced on every stream, through a symlinked CLI, with and without --force', () => {
