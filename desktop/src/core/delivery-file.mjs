@@ -2,7 +2,7 @@
  * What a project says about its own delivery, in `.foundry/delivery.json` (tenant.v1 and environment.v1 of the
  * Foundry plugins). This is the only place that knows the format. The file states things; it does not prove them.
  *
- *   { state: 'absent' | 'unreadable' | 'newer' | 'found', tenant, platform, environments, pages }
+ *   { state: 'absent' | 'gone' | 'unreadable' | 'newer' | 'found', tenant, platform, environments, pages }
  *
  * An environment is { id, name, role, approval, url, opens, unusual }: `approval` is null when the file names none,
  * `opens` is true when its address may be opened, and `unusual` when the name of the site has letters that can look
@@ -60,6 +60,8 @@ function pagesOf(forge) {
   return { platform: platform.name, pages: Object.entries(platform.pages).map(([id, page]) => ({ id, url: `${platform.site}/${repository}${page}` })) };
 }
 
+/** When the folder of the project itself is not there: this says nothing about its file. */
+export const GONE = Object.freeze(nothing('gone'));
 /** What is known of a file that could not be read. */
 export const UNREAD = Object.freeze(nothing('unreadable'));
 

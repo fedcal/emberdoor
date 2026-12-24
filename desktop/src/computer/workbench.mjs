@@ -12,7 +12,7 @@ import { parseDoctor } from '../core/doctor-output.mjs';
 import { locateClaude, locateFoundry, locateNode } from './locate.mjs';
 
 const DOCTOR_BUDGET_MS = 60_000;
-const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [], examined: null });
+const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [], examined: null, at: null });
 /** Why a started program gave no result; anything else means that it never started. */
 const UNFINISHED = { timeout: 'timeout', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much', stopped: 'stopped' };
 
@@ -33,7 +33,7 @@ async function examinedBy(files, stateFolder, project) {
   return { folder: visible(folder), here: await files.samePlace(folder, project) };
 }
 
-export function createWorkbench({ env, platform, home, files, run }) {
+export function createWorkbench({ env, platform, home, files, run, now = () => new Date().toISOString() }) {
   let shell = null;
 
   /** The login shell can take seconds, so it is asked when the person looks for programs, and remembered. */
@@ -70,7 +70,7 @@ export function createWorkbench({ env, platform, home, files, run }) {
     const result = await ask(project, ['doctor']);
     if (result.refused) return notRun(result.refused);
     const { stateFolder, ...parsed } = parseDoctor(result);
-    return { ...parsed, examined: await examinedBy(files, stateFolder, project) };
+    return { ...parsed, examined: await examinedBy(files, stateFolder, project), at: now() };
   }
 
   /** Offline: it reads the delivery file, and asks no platform. */
