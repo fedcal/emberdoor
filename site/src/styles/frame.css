@@ -1,0 +1,181 @@
+/* Emberdoor: the light behind the page, the glass bar, the side panels, the sheet a page is read on. */
+
+html {
+  background: var(--base);
+}
+body {
+  background: none;
+  color: var(--text-muted);
+}
+
+/* Two bodies of light, fixed behind everything. They move with the page only (motion.css). */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  inset: -20vmax;
+}
+body::before {
+  background:
+    radial-gradient(42vmax 36vmax at 76% 26%, var(--ambient), transparent),
+    radial-gradient(38vmax 34vmax at 22% 82%, var(--ambient), transparent);
+}
+body::after {
+  background: radial-gradient(40vmax 36vmax at 82% 72%, var(--calling), transparent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--sl-color-text-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+::selection {
+  background: var(--call);
+  color: var(--on-call);
+}
+
+/* ---- the bar: the one blurred layer over a page ---- */
+.page > header.header {
+  inset: 0.5rem 0.75rem auto;
+  width: auto;
+  height: calc(var(--sl-nav-height) - 0.5rem);
+  padding-block: 0;
+  padding-inline-start: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background-color: var(--sheet-solid);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 var(--shine), 0 18px 44px -20px var(--shade);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .page > header.header {
+    background-color: var(--bar);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .page > header.header {
+    background-color: var(--sheet-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+:root[data-glass='off'] .page > header.header {
+  background-color: var(--sheet-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.site-title {
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.site-title:hover {
+  color: var(--sl-color-text-accent);
+}
+button[data-open-modal] {
+  border-color: var(--edge-strong);
+  border-radius: var(--r-control);
+  background-color: var(--well);
+}
+.nav-menu__panel {
+  border-radius: var(--r-inner);
+  margin-top: 0.5rem;
+}
+/* The round menu button stands inside the bar, which now has a margin. */
+.sl-menu-button {
+  top: calc((var(--sl-nav-height) + 0.5rem - var(--sl-menu-button-size)) / 2);
+  inset-inline-end: 1.5rem;
+}
+
+/* ---- the side panels ---- */
+.sidebar-pane {
+  background-color: var(--sl-color-black);
+}
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    inset-block: calc(var(--sl-nav-height) + 0.75rem) 0.75rem;
+    inset-inline-start: 0.75rem;
+    width: calc(var(--sl-sidebar-width) - 0.75rem);
+    border: 1px solid var(--edge);
+    border-radius: var(--r-card);
+    background-color: var(--sheet);
+    box-shadow: inset 0 1px 0 var(--shine), 0 28px 60px -32px var(--shade);
+  }
+}
+.sidebar-content a {
+  border-radius: var(--r-control);
+  transition: background-color var(--quick) var(--curve), box-shadow var(--quick) var(--curve);
+}
+.sidebar-content a:hover {
+  background-color: var(--well);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:is(:hover, :focus) {
+  background-color: var(--chosen);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--chosen-edge), 0 8px 24px -10px var(--call-glow);
+}
+.right-sidebar {
+  border: 0;
+}
+.right-sidebar-panel a {
+  color: var(--text-muted);
+  border-inline-start: 2px solid var(--edge);
+  border-radius: 0;
+  padding-block: 0.3rem;
+  transition: border-color var(--quick), color var(--quick);
+}
+.right-sidebar-panel a:hover {
+  border-color: var(--lit);
+}
+.right-sidebar-panel a[aria-current='true'] {
+  color: var(--sl-color-text-accent);
+  border-color: var(--chosen-edge);
+  font-weight: 600;
+}
+.right-sidebar-panel h2 {
+  font-size: var(--sl-text-sm);
+}
+mobile-starlight-toc nav {
+  top: calc(var(--sl-nav-height) + 0.25rem);
+  inset-inline: 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-inner);
+  background-color: var(--sl-color-bg-nav);
+}
+mobile-starlight-toc summary {
+  border: 0;
+}
+@media (min-width: 50rem) {
+  mobile-starlight-toc nav {
+    inset-inline-start: calc(var(--sl-content-inline-start, 0rem) + 0.75rem);
+  }
+}
+
+/* ---- the sheet: long text is read on a calm, nearly solid surface ---- */
+:root[data-has-sidebar] {
+  --sl-content-width: 50rem;
+}
+.content-panel + .content-panel {
+  border-top: 0;
+  padding-top: 0;
+}
+:root:not([data-has-hero]) .content-panel:first-child {
+  padding-bottom: 1.25rem;
+}
+:root[data-has-sidebar]:not(:has(.masthead--index)) .content-panel + .content-panel > .sl-container {
+  padding: clamp(1.125rem, 3.4vw, 2.25rem);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background-color: var(--read);
+  box-shadow: inset 0 1px 0 var(--shine), 0 40px 90px -50px var(--shade);
+}
+@media (max-width: 49.99rem) {
+  .content-panel {
+    padding-inline: 0.75rem;
+  }
+}

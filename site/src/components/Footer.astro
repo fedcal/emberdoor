@@ -10,6 +10,9 @@ const strings = {
     license: 'Apache-2.0 licensed',
     source: 'Source on GitHub',
     security: 'Security',
+    look: 'Movement and glass on this site',
+    still: 'Less motion',
+    solid: 'Solid surfaces',
     disclaimer:
       'Emberdoor is an independent open source project. It is not affiliated with, endorsed by, or sponsored by Anthropic.',
   },
@@ -18,6 +21,9 @@ const strings = {
     license: 'Licenza Apache-2.0',
     source: 'Codice su GitHub',
     security: 'Sicurezza',
+    look: 'Movimento e vetro in questo sito',
+    still: 'Meno movimento',
+    solid: 'Superfici piene',
     disclaimer:
       'Emberdoor è un progetto open source indipendente. Non è affiliato, approvato o sponsorizzato da Anthropic.',
   },
@@ -51,4 +57,16 @@ const version = emberdoorVersion();
     <a href="https://github.com/fedcal/emberdoor">{strings.source}</a>
   </p>
   <p class="emberdoor-footer__note">{strings.disclaimer}</p>
+  {/* Shown by the script, because without it the buttons do nothing. */}
+  <div class="look print:hidden" role="group" aria-label={strings.look} hidden>
+    <button type="button" data-look="motion" aria-pressed="false">{strings.still}</button>
+    <button type="button" data-look="glass" aria-pressed="false">{strings.solid}</button>
+  </div>
 </footer>
+
+<script>
+  import { controls, pages, pointer } from '../lib/look';
+  document.querySelectorAll<HTMLElement>('.look').forEach(controls);
+  pointer();
+  pages();
+</script>

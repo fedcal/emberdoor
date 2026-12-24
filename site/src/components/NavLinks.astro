@@ -79,9 +79,12 @@ const { links, version, strings } = navLinks(lang, Astro.url.pathname, topicOf(r
     border-radius: 999px;
     padding: 0.0625rem 0.5rem;
   }
-  /* `.site-nav a` is more specific and would leave the pill open at the bottom. */
+  /* `.site-nav a` is more specific: without this rule it takes the room at the sides of the number away. */
   .site-nav a.site-nav__version {
-    border-bottom: 1px solid var(--sl-color-gray-5);
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 999px;
+    font-size: var(--sl-text-xs);
   }
   .site-nav a.site-nav__version[aria-current] {
     border-color: var(--sl-color-accent);
