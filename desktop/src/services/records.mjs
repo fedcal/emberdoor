@@ -13,9 +13,13 @@
  *
  * The format is handled here, once for every store. A document is `{ format, id, value }`. An older one is
  * brought forward step by step; one from a newer app is never read, changed or replaced. Whenever the old one
- * could not be read whole, or had an older form, saving leaves a copy of it beside the new one.
+ * could not be read whole, had an older form, or is not the one that this app read or wrote last, saving leaves a copy of it beside the new one.
  */
 export class NewerFormat extends Error {}
+
+const isObject = (value) => typeof value === 'object' && value !== null;
+/** Whether `stored` has something that `next` has no place for. */
+export const losesFrom = (stored, next) => isObject(stored) && Object.entries(stored).some(([key, value]) => !isObject(next) || !Object.hasOwn(next, key) || losesFrom(value, next[key]));
 
 const formatOf = (content) => (Number.isInteger(content?.format) ? content.format : 1);
 
@@ -24,6 +28,9 @@ const formatOf = (content) => (Number.isInteger(content?.format) ? content.forma
  * saving would lose something of the value that is there.
  */
 export function createRecords(store, { collection, format, migrations = {}, isWhole = () => true }) {
+  /** Each document as this app read or wrote it last, to notice what another program changed. */
+  const seen = new Map();
+
   function read({ state, content }) {
     if (state !== 'found') return { state, value: null, migrated: false };
     const from = formatOf(content);
@@ -39,16 +46,21 @@ export function createRecords(store, { collection, format, migrations = {}, isWh
 
   /** `{ state: 'absent' | 'found' | 'damaged' | 'newer', value, migrated }`, and `aside` when the document is gone and this is the one left beside it. */
   async function load(id) {
-    const document = await store.read(collection, id);
-    return { ...read(document), ...(document.aside ? { aside: true } : {}) };
+    const stored = await store.read(collection, id);
+    seen.set(id, JSON.stringify(stored.content));
+    return { ...read(stored), ...(stored.aside ? { aside: true } : {}) };
   }
 
   /** `{ kept }`: whether a copy of the old document was left beside the new one. */
   async function save(id, value) {
-    const old = await load(id);
+    const stored = await store.read(collection, id);
+    const old = read(stored);
+    const changed = JSON.stringify(stored.content) !== seen.get(id);
     if (old.state === 'newer') throw new NewerFormat(collection);
-    const kept = !old.aside && (old.state === 'damaged' || old.migrated || (old.state === 'found' && !isWhole(old.value)));
-    await store.write(collection, id, { format, id: id ?? null, value }, { keep: kept });
+    const kept = !stored.aside && (old.state === 'damaged' || old.migrated || (old.state === 'found' && (changed || !isWhole(old.value))));
+    const next = { format, id: id ?? null, value };
+    await store.write(collection, id, next, { keep: kept });
+    seen.set(id, JSON.stringify(next));
     return { kept };
   }
 
