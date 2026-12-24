@@ -84,6 +84,8 @@ describe('the gates know the file under each of its names', () => {
       const forms = [`{${s},x}`, `{x,${s}}`, s.replace(mark, `\\${mark}`), s.replace('.', '\\.'), s.replace(/^c/, '?'), s.replace(/n$/, '*'), `[c]${s.slice(1)}`, s.replace(mark, `{${mark},q}`), s.replace(mark, `"${mark}"`)];
       for (const form of forms) for (const c of [`cp e.json .foundry/${form}`, `tee .foundry/${form} < e.json`, `v=.foundry/${form}; cp e.json $v`]) assert.equal(writesLayer(c, root), true, `${escape(form)} in ${c.slice(0, 3)}`);
     }
+    // Inside a longer word or a program's text, where no path is compared on its own.
+    for (const c of [`cd .foundry; (cd /tmp); python3 -c "open('${SPELLINGS[0]}','w')"`, `cd .foundry; (cd /tmp); python3 -c "open('${SPELLINGS[1]}','w')"`, `tar -cf.foun\u200ddry/${LOCAL} a`]) assert.equal(writesLayer(c, root), true, escape(c));
     for (const code of ['\\u017f', '\\xc5\\xbf', '\\305\\277']) assert.equal(writesLayer(`cp e.json .foundry/config.local.j$'${code}'on`, root), true, code);
     const global = globalConfigFile().replace(/s(?=on$)/, '\u017f');
     assert.equal(personalLayerHit(global)?.layer, 'global');

@@ -316,8 +316,7 @@ quoting and on the commands before it, in more ways than a list can hold. The sa
 inside arithmetic. From this correction on, **a relaxation of the released rule needs a proof that
 nothing new can be written; without one the released rule stays**, and the person runs the read
 and the write as two commands. `test/released-refusals.test.mjs` replays what the released gate
-refused and fails on a command that passes now without a named reason. Each command is also judged a
-second time with only the words the shell hands to its programs (`lib/shell-plain-reading.mjs`). The hooks of
+refused and fails on a command that passes now without a named reason. The hooks of
 `foundry-growth` and `foundry-business` take `enforcement` from the layers of this record through
 `foundry-core` (issue #248).
 
