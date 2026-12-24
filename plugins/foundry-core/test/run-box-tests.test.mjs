@@ -82,7 +82,9 @@ describe('each part of the proof is needed by itself', () => {
     'no summary of the whole run': (r) => { r.summaries.pop(); },
     'the summary of the whole run says no': (r) => { r.summaries[2].success = false; },
     'the summary counts a test that was not seen': (r) => { r.summaries[1].passed = 2; },
-    'one test proves nothing': (r) => { r.results.push({ ...passed(two), skipped: true }); },
+    // Node 22 answers so when the body or a hook of a suite throws, and the tests in it may never have been declared.
+    'a suite failed, and every summary is good': (r) => { r.results.push({ ...passed(two), name: 's', suite: true, failed: true }); },
+    'one test proves nothing':(r) => { r.results.push({ ...passed(two), skipped: true }); },
     'one file ran nothing, and its summary agrees': (r) => { r.results.pop(); r.summaries[1].passed = 0; },
     'nothing was written at all': (r) => { Object.assign(r, { results: [], summaries: [] }); },
   };

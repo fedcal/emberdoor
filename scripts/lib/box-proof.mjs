@@ -32,6 +32,7 @@ export function proofOf(files, { status, results, summaries }) {
   const cut = files.filter((f) => !good(inFile(summaries, f)));
   const agrees = files.every((f) => inFile(summaries, f)[0]?.passed === inFile(ran, f).length);
   const finished = status === 0 && good(summaries.filter((s) => s.file === null)) && agrees;
-  const holds = finished && !skipped && !empty.length && !cut.length;
+  // A suite that failed too: Node 22 still writes that all went well when its body or a hook of it throws.
+  const holds = finished && !results.some((e) => e.failed) && !skipped && !empty.length && !cut.length;
   return { ran: ran.length, skipped, failed, empty, cut, code: failed ? 1 : holds ? 0 : 2 };
 }
