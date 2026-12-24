@@ -163,6 +163,13 @@
       "to": "page is generated at the site root. Without this file the root returns 404."
     },
     {
+      "id": "site-readme-domain",
+      "why": "The section told how to move to a custom domain; the move is made.",
+      "path": "^site/README\\.md$",
+      "from": "## Moving to a custom domain\n\nThe site is published at `https://$to.federicocalo.dev` as a project site. To serve it from a\nsubdomain instead:\n\n1. Add a DNS `CNAME` record pointing your subdomain (for example `docs.federicocalo.dev`) at\n   `fedcal.github.io`.\n2. Create `site/public/CNAME` containing only that hostname.\n3. In `astro.config.mjs`, set `site` to `https://<your-subdomain>` and change `base` to `'/'`.\n4. Update the internal links, which currently include the `` base — a repository-wide\n   search for `/$to/` finds them.\n5. Push. GitHub Pages picks up the `CNAME` file from the built artifact and issues a certificate,\n   which can take up to an hour on first setup.\n\nDo not add `public/CNAME` before the DNS record resolves: Pages will serve the site on a hostname\nthat does not exist yet, and the default `github.io` URL stops working in the meantime.",
+      "to": "## The domain\n\nThe site is published at `https://$to.federicocalo.dev`. Three things must agree: the DNS `CNAME`\nrecord of that host, which points at `fedcal.github.io`; `site/public/CNAME`, which holds only the\nhostname; and `site` in `astro.config.mjs`, with `base` at `'/'`.\n\nTo change the host, add the DNS record first and wait until it resolves: Pages answers on the new host\nas soon as `public/CNAME` is published. GitHub then issues a certificate, which can take up to an hour."
+    },
+    {
       "id": "site-readme-links",
       "why": "Internal links carry no base path any more.",
       "path": "^site/README\\.md$",
@@ -178,7 +185,6 @@
   ],
   "byHand": [
     { "what": ".foundry/config.json, overrides.json, approvals.json", "why": "a script never writes the files that decide whether the gates are on" },
-    { "what": "site/README.md, section \"Moving to a custom domain\"", "why": "it describes the move that has now been made" },
     { "what": "ROADMAP.md, risk R25, and memory fact fact-0031", "why": "both are about the old name: close them, do not rename them" },
     { "what": "stubs at the old hook and command paths", "why": "local installs hold absolute paths to the old folders; stubs.mjs, in a commit of its own" },
     { "what": "the state folder of this repository", "why": "last: people on an earlier release look only for the old folder" }
