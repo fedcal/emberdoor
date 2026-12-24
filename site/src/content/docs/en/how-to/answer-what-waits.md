@@ -35,7 +35,8 @@ Run the command in **your own terminal**. It shows the question and asks you to 
 foundry decide d-3f9a1c20be --choose "ten hours a week" --by "Ada Example"
 ```
 
-- An agent cannot do this. It has no terminal of its own, so the command refuses it.
+- The shell an agent uses has no terminal, so the command refuses it there. This is a guard and not a lock:
+  see [Limits](#limits).
 - Your answer is one line in `.foundry/decisions.jsonl`. An agent that tries to write that file is stopped
   and you are asked.
 - "Approved by the user" in a report counts for nothing. Only that line does.

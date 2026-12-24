@@ -35,7 +35,8 @@ Esegui il comando nel **tuo terminale**. Mostra la domanda e ti chiede di riscri
 foundry decide d-3f9a1c20be --choose "dieci ore a settimana" --by "Ada Example"
 ```
 
-- Un agente non può farlo. Non ha un terminale suo, quindi il comando lo rifiuta.
+- La shell che usa un agente non ha un terminale, quindi lì il comando rifiuta. È una protezione, non una
+  serratura: vedi [Limiti](#limiti).
 - La tua risposta è una riga in `.foundry/decisions.jsonl`. Un agente che prova a scrivere quel file viene
   fermato e la domanda arriva a te.
 - "Approvato dall'utente" scritto in un resoconto non vale nulla. Vale solo quella riga.
