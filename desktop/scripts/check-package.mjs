@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { copyOf, SOURCE } from './bundle-contributors.mjs';
 import { PAGES } from '../src/main/protocol.mjs';
-import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, startPackage } from './package.mjs';
+import { isShipped, outputDirectory, PAPERS, programIn, resourcesDirectory, startPackage, startsCopy } from './package.mjs';
 
 const BUDGET_MS = 60_000;
 /** Limits a change should not pass unseen. Measured on macOS arm64, 2026-12-24, with room for the other systems. */
@@ -61,6 +61,7 @@ const atMost = (what, actual, limit, unit) => expect(`${what}: ${actual} ${unit}
 atMost('size installed', Math.round(sizeOf(outputDirectory()) / 1024 ** 2), MAX_INSTALLED_MIB, 'MiB');
 atMost('size of what is ours', Math.round(statSync(archive).size / 1024), MAX_OWN_KIB, 'KiB');
 
+if (startsCopy) console.log('note it starts a copy that does not come to the front; in CI the finished app itself');
 const started = Date.now();
 expect('it starts, shows its page and leaves', await start(['--self-check']), 0);
 atMost('time to start, show its page and leave', Date.now() - started, MAX_START_MS, 'ms');

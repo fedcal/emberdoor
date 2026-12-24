@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, readlink, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { control, debVersion, INSTALL_DIRECTORY, layOut, POSTINST } from '../../scripts/release/deb.mjs';
+import { control, debArchitecture, debVersion, INSTALL_DIRECTORY, layOut, POSTINST } from '../../scripts/release/deb.mjs';
 import { isShipped, PAPERS } from '../../scripts/package.mjs';
 import { STORE_LOGOS, systemIcon, WINDOW_ICON } from '../../scripts/icons.mjs';
 import { LOGOS } from '../../scripts/release/msix.mjs';
@@ -75,6 +75,7 @@ test('a manifest is signed only with a key the app trusts', () => {
 
 test('the Debian package keeps the sandbox and orders a beta before its release', () => {
   assert.equal(debVersion('0.2.0-beta.1'), '0.2.0~beta.1');
+  assert.deepEqual(['x64', 'arm64'].map(debArchitecture), ['amd64', 'arm64']);
   assert.match(control('0.2.0', 100, 'A <a@example.com>'), /^Package: emberdoor\nVersion: 0\.2\.0\n/);
   assert.match(POSTINST, /chmod 4755 .*chrome-sandbox/);
   assert.doesNotMatch(POSTINST, /no-sandbox/);

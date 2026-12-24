@@ -58,13 +58,30 @@ export function resourcesDirectory() {
 }
 
 /**
+ * On macOS a program comes to the front when it starts, even with no window. On a person's own computer the checks
+ * start a copy that says it is an agent: its Info.plist and its signature differ from the finished one, and nothing
+ * else. In CI nobody is there, and the finished one itself is started.
+ */
+export const startsCopy = process.platform === 'darwin' && !process.env.CI;
+
+function quietCopy(directory) {
+  const bundle = path.join(outputDirectory(), `${manifest.productName}.app`);
+  execFileSync('/bin/cp', ['-Rc', bundle, directory]);
+  const copy = path.join(directory, path.basename(bundle));
+  execFileSync('/usr/bin/plutil', ['-replace', 'LSUIElement', '-bool', 'true', path.join(copy, 'Contents', 'Info.plist')]);
+  execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', copy], { stdio: 'pipe' });
+  return programIn(directory);
+}
+
+/**
  * Starts the finished app and answers with its exit code: null when it had to be stopped, text when it
  * did not start. Its temporary files go to a folder of their own, which is removed afterwards.
  */
 export async function startPackage(args, { env = {}, budgetMs }) {
   const temporary = await mkdtemp(path.join(os.tmpdir(), 'foundry-desktop-package-'));
+  const program = startsCopy ? quietCopy(temporary) : programIn(outputDirectory());
   const code = await new Promise((resolve) => {
-    const child = spawn(programIn(outputDirectory()), args, { env: { ...process.env, TMPDIR: temporary, TEMP: temporary, TMP: temporary, ...env }, stdio: 'ignore' });
+    const child = spawn(program, args, { env: { ...process.env, TMPDIR: temporary, TEMP: temporary, TMP: temporary, ...env }, stdio: 'ignore' });
     const timer = setTimeout(() => child.kill('SIGKILL'), budgetMs);
     child.on('error', (error) => { clearTimeout(timer); resolve(error.code); });
     child.on('exit', (exit) => { clearTimeout(timer); resolve(exit); });
