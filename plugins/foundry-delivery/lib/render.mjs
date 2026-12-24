@@ -49,9 +49,14 @@ const factsLine = (late) => late.map((x) => clean(x)).join(', ');
 const againLine = (r) => `      computed again from step ${r.keeps}, because of what arrived late: ${factsLine(r.late)}. Asked for in the delivery file, said by ${nameOf(r.account)}, not verified`;
 const redLine = (p) => `      problem: the last ${clean(p.test)} tests in ${clean(p.environment)} are not good after they had passed: ${clean(p.ref)}, ${p.at}`;
 const askLine = (c) => `      if ${factsLine(c.late.map((l) => `${l.ref} (${l.at})`))} arrived late, a person can ask in the delivery file, under reconciliations, to compute the state again from step ${c.keeps.seq} (${c.keeps.state}): late ${factsLine(c.late.map((l) => `${l.ref} at ${l.at}`))}, upTo ${c.upTo}`;
+/** Reading a state ends with exit 0 also when it is `rejected`, so the text opens with it: one line for each. */
+const rejectedLines = (releases) => releases.filter((x) => x.state === 'rejected')
+  .map((x) => `REJECTED: release ${clean(x.id)}, because of ${x.cause.kind} ${clean(x.cause.ref)}`);
 
 export function renderStatus(r) {
-  const out = [...heading(r, 'Recorded state'), ...problemLines(r.problems)];
+  // Every release ever rejected stays in the record: only the one that was asked for opens the text.
+  const asked = r.releases.length === 1 && !r.tasks.length ? r.releases : [];
+  const out = [...rejectedLines(asked), ...heading(r, 'Recorded state'), ...problemLines(r.problems)];
   for (const [title, list] of [['Tasks', r.tasks], ['Releases', r.releases]]) {
     if (!list.length) continue;
     out.push(title);
@@ -95,7 +100,7 @@ export function renderVerify(r) {
 }
 
 export function renderReconcile(r) {
-  const out = [`Reconciliation of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems)];
+  const out = [...rejectedLines(r.subjects.filter((s) => s.kind === 'release')), `Reconciliation of${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems)];
   for (const s of r.subjects) {
     out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ?? 'nothing recorded'}  [${s.outcome}]`, ...behind(s));
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);

@@ -119,7 +119,7 @@ names the project gave them: do not expect a fixed list.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id`, `state`, `since` | string | the key, the recorded state, and when the platform said it began |
+| `id`, `state`, `since` | string | the key, the recorded state, and when the platform said it began. A later step can name a result that holds the release there: see `cause` |
 | `stateLabel` | string or null | the project's own name for the state |
 | `reconciled[]` | `{ step, keeps, late[], account }` | each time the state was computed again because facts arrived late. `step` is the number of the step that says so, `keeps` the last earlier step that still counts, `late[]` the references of the facts. `account` is what the delivery file says: show it as "said by", never as verified |
 | `ageSeconds` | number | from `since` to now |
@@ -155,8 +155,10 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 
 ## `reconcile`
 
-`verdict` is `ok`, `refused`, `findings` (exit 1: everything was read and written, and a release has `problems`), `could-not-measure` or
-`unsupported` (no adapter reads this platform: every real project today). With no task and no release named, it looks at everything
+`verdict` is `ok`, `refused`, `findings` (exit 1: everything was read and written, and a release has a `red-after-pass` problem), `could-not-measure`
+(also when the only problems are `unproven-after-pass`) or `unsupported` (no adapter reads this platform: every real project today).
+**Exit 0 is not the permission to go to production:** it says that the state was read, and that state can be `rejected`. No command of this version gives
+that permission. The text output opens with a line `REJECTED: ...` for each rejected release; in this document read `state` and `cause`. With no task and no release named, it looks at everything
 that has not ended and at the release that went live last.
 `calls[]` has the form of `reads[]` in `check`; a push has `host: null`. `subjects[]`:
 
@@ -165,7 +167,8 @@ that has not ended and at the release that went live last.
 | `kind`, `id`, `state` | string | the task or release and its recorded state after the run |
 | `outcome` | `ok`, `refused`, `could-not-measure` | |
 | `reason` | string or null | why it was not `ok` |
-| `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
+| `cause` | `{ kind, ref }` or null | the fact behind the last step |
+| `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote. With `from` equal to `to`, the result in `cause` holds the release in that state |
 | `enforcement`, `cannotPromote` | as in `status` | releases only |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again. Empty with `ok` |
 | `problems[]` | `{ code, environment, test, ref, at }` | a named kind of test had passed, and its last run on the same digests is no pass. `code` is `red-after-pass` when it failed, `unproven-after-pass` when it skipped a test, ran none or could not be measured. A release on its way waits; one that is live stays `live`. One that a red run ended before production is `rejected` and has no entry here |

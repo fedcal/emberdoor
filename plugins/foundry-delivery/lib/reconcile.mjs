@@ -9,8 +9,9 @@
  * its two writes (the record, then the check) are made only when they are not there yet.
  *
  * Exit: 0 written or nothing to write; 1 refused, or a release in production or on its way there has
- * tests that are red after a pass; 2 could not measure. A task whose facts could not be read adds
- * nothing to the record.
+ * tests that are red after a pass; 2 could not measure, also when the last result after a pass proves
+ * nothing. A task whose facts could not be read adds nothing to the record. Exit 0 is never the
+ * permission to go to production: it is also the answer for a release that is `rejected`.
  */
 import { TENANT_FILE, parseTenant } from './tenant.mjs';
 import { createGit } from './git.mjs';
@@ -23,7 +24,7 @@ import { caseTwin, isItemKey } from './ids.mjs';
 import { utcSeconds } from './text.mjs';
 import { settle } from './settle.mjs';
 import { cannotPromote, decisionsIn, weakestOf } from './decisions.mjs';
-import { counting } from './history.mjs';
+import { counting, entries } from './history.mjs';
 import { pastFiles } from './past-files.mjs';
 import { ON_ITS_WAY, problemsAfterPass } from './release-rules.mjs';
 
@@ -31,6 +32,9 @@ const PUSHES = 5;
 const EXIT = { ok: 0, refused: 1, findings: 1, 'could-not-measure': 2, unsupported: 2 };
 /** What is known to be wrong wins over what could not be measured, and both over ok. */
 const worst = (outcomes) => ['refused', 'findings', 'could-not-measure', 'unsupported'].find((o) => outcomes.includes(o)) ?? 'ok';
+
+/** What the problems of the releases mean for the run: a red test is known to be wrong, the others prove nothing. */
+const problemOutcomes = (subjects) => subjects.flatMap((s) => s.problems).map((p) => (p.code === 'red-after-pass' ? 'findings' : 'could-not-measure'));
 
 /** The tenant file of the default branch on the remote: a change under review does not judge itself. */
 function tenantOfRemote(record, kernel) {
@@ -175,7 +179,7 @@ async function writeCheck(adapter, r) {
 function problemsOf(r, tenant) {
   const counted = counting(r.steps);
   if (r.kind !== 'release' || !r.facts || !(counted.at(-1)?.to === 'live' || ON_ITS_WAY.includes(counted.at(-1)?.to))) return [];
-  return problemsAfterPass(r.facts, tenant, counted.findLast((s) => s.to === 'cut')?.at ?? '');
+  return problemsAfterPass(r.facts, tenant, entries(counted).findLast((s) => s.to === 'cut')?.at ?? '');
 }
 
 function shown(r, check, tenant) {
@@ -183,7 +187,7 @@ function shown(r, check, tenant) {
   const outcome = r.outcome === 'ok' && check.status === 'could-not-measure' ? 'could-not-measure' : r.outcome;
   const decisions = decisionsIn(counting(r.steps), tenant);
   return {
-    kind: r.kind, id: r.id, outcome, reason: r.reason ?? check.reason ?? null, state: last?.to ?? null,
+    kind: r.kind, id: r.id, outcome, reason: r.reason ?? check.reason ?? null, state: last?.to ?? null, cause: last?.cause ?? null,
     ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) } : {}),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
     unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, problems: problemsOf(r, tenant), waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
@@ -217,7 +221,7 @@ export async function reconcile(ctx, options = {}) {
     subjects.push(shown(w.outcome === 'ok' ? r : { ...r, added: [] }, check, tenant));
   }
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
-  return end(worst([w.outcome, ...subjects.map((s) => s.outcome), ...(subjects.some((s) => s.problems.length) ? ['findings'] : [])]), w.reason, {
+  return end(worst([w.outcome, ...subjects.map((s) => s.outcome), ...problemOutcomes(subjects)]), w.reason, {
     tenant: tenant.tenant, record: { branch: RECORD_BRANCH, tip: w.tip }, problems: w.problems, subjects, calls: [...opened.client.log(), ...push],
   });
 }

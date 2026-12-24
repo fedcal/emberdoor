@@ -28,14 +28,15 @@ const TASK = Object.freeze({
   cancelled: end(),
 });
 
+/** From a state to itself: a result holds the release there, and the record names it. */
 const RELEASE = Object.freeze({
-  cut: next(['in_acceptance', 'rejected', 'superseded'], 'pipeline', 'its digests seen in the acceptance environment, and every test that it names passed there'),
-  in_acceptance: next(['cut', 'accepted', 'rejected', 'superseded'], 'person who accepts', 'the acceptance of a named person'),
-  accepted: next(['awaiting_approval', 'rejected', 'superseded'], 'pipeline', 'the promotion rule, which this version does not have'),
-  awaiting_approval: next(['approval_expired', 'rejected', 'deploying', 'superseded'], 'person who approves', 'an approval on the platform'),
-  approval_expired: next(['awaiting_approval', 'rejected', 'superseded'], 'release owner', 'the approval asked again, with every check repeated'),
-  deploying: next(['verifying', 'rolling_back'], 'pipeline', 'the new digests seen in production'),
-  verifying: next(['live', 'rolling_back'], 'pipeline', 'the checks passed for the whole observation time'),
+  cut: next(['cut', 'in_acceptance', 'rejected', 'superseded'],'pipeline', 'its digests seen in the acceptance environment, and every test that it names passed there'),
+  in_acceptance: next(['in_acceptance', 'cut', 'accepted', 'rejected', 'superseded'], 'person who accepts', 'the acceptance of a named person'),
+  accepted: next(['accepted', 'awaiting_approval', 'rejected', 'superseded'], 'pipeline', 'the promotion rule, which this version does not have'),
+  awaiting_approval: next(['awaiting_approval', 'approval_expired', 'rejected', 'deploying', 'superseded'], 'person who approves', 'an approval on the platform'),
+  approval_expired: next(['approval_expired', 'awaiting_approval', 'rejected', 'superseded'], 'release owner', 'the approval asked again, with every check repeated'),
+  deploying: next(['deploying', 'verifying', 'rolling_back'], 'pipeline', 'the new digests seen in production'),
+  verifying: next(['verifying', 'live', 'rolling_back'], 'pipeline', 'the checks passed for the whole observation time'),
   live: end(),
   rolling_back: next(['rolled_back', 'rollback_failed'], 'pipeline', 'the previous digests seen in production'),
   rolled_back: end(),

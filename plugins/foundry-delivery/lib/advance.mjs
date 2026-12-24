@@ -11,11 +11,11 @@
  */
 import { createHash } from 'node:crypto';
 import { allowed } from './states.mjs';
-import { timesIn, viewAt } from './facts.mjs';
+import { timesIn, verdictOf, viewAt } from './facts.mjs';
 import { nextTask } from './task-rules.mjs';
 import { nextRelease } from './release-rules.mjs';
 import { SEAMS } from './seams.mjs';
-import { counting } from './history.mjs';
+import { counting, entries, isHeld } from './history.mjs';
 import { sameAccount } from './decisions.mjs';
 import { kindsIn } from './tenant.mjs';
 
@@ -27,7 +27,7 @@ export const hashOf = (bytes) => `sha256:${createHash('sha256').update(bytes).di
 
 /** One fact as an entry of `evidence`: only the fields the contract knows, and only when they are there. */
 export function evidenceOf([kind, f]) {
-  const keep = { status: f.status ?? f.kind, commit: f.commit, tree: f.tree, environment: f.environment, enforcement: f.enforcement, account: f.by ?? f.assignee, digests: f.digests };
+  const keep = { status: kind === 'test' ? verdictOf(f) : f.status ?? f.kind, commit: f.commit, tree: f.tree, environment: f.environment, enforcement: f.enforcement, account: f.by ?? f.assignee, digests: f.digests };
   return { kind, ref: f.ref, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v !== undefined && v !== null)) };
 }
 
@@ -40,12 +40,15 @@ const requiredKinds = (t) => [...new Set(['unit', ...t.components.flatMap((c) =>
 /** What the rules need beside the facts, at one moment. */
 function context({ kind, tenant, releases, seams }, steps, time) {
   const last = steps.at(-1);
-  const common = { enteredAt: last?.at ?? '' };
+  const began = entries(steps);
+  const common = { enteredAt: began.at(-1)?.at ?? '' };
   if (kind === 'release') {
-    const sinceCut = steps.slice(Math.max(0, steps.findLastIndex((s) => s.to === 'cut')));
+    const sinceCut = began.slice(Math.max(0, began.findLastIndex((s) => s.to === 'cut')));
+    const cutAt = sinceCut[0]?.at ?? '';
     return {
       ...common,
-      cutAt: sinceCut[0]?.at ?? '',
+      cutAt,
+      held: steps.filter((s) => isHeld(s) && s.at >= cutAt).map((s) => ({ ref: s.cause.ref, at: s.at })),
       acceptedOn: (sinceCut.findLast((s) => s.to === 'accepted')?.evidence ?? []).filter((e) => e.kind === 'decision').map((e) => e.ref),
       acceptance: withRole(tenant, 'acceptance'),
       production: withRole(tenant, 'production')[0] ?? null,

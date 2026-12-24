@@ -125,8 +125,13 @@ se per te conta, fallo vietare dalla piattaforma.
 
 **Quando un test fallisce dopo essere passato.** Conta l'ultima esecuzione. Prima della produzione il rilascio diventa `rejected` e ne serve uno nuovo. Mentre la produzione sta cambiando,
 il rilascio aspetta un nuovo esito positivo. Se è già in produzione resta `live`. In questi ultimi due casi `reconcile` segnala il problema con codice di uscita 1.
-Un'esecuzione che ha saltato un test, o che non si è potuta misurare, non chiude il rilascio: lo fa aspettare, e dopo un nuovo esito positivo va accettato e approvato di nuovo. Se non indichi un'attività o un rilascio, `reconcile` guarda sempre anche l'ultimo rilascio andato in produzione.
-Un'esecuzione fallita che qualcuno elimina prima che `reconcile` la veda non lascia traccia, e nemmeno una arrivata dopo l'inizio del rilascio in produzione.
+Un'esecuzione che ha saltato un test, o che non si è potuta misurare, non chiude il rilascio. Il rilascio aspetta, con codice di uscita 2, e dopo un nuovo esito positivo va accettato e approvato di nuovo.
+Ciò che fa aspettare un rilascio viene registrato. Se poi qualcuno elimina quell'esecuzione, l'esito positivo precedente non torna a valere: la risposta è il codice di uscita 2.
+Un'esecuzione che qualcuno elimina prima che `reconcile` la veda non lascia traccia, e nemmeno una arrivata quando il rilascio era già `live`.
+Se non indichi un'attività o un rilascio, `reconcile` guarda sempre anche l'ultimo rilascio andato in produzione.
+
+**Non usare il codice di uscita 0 come permesso per andare in produzione.** Dice che lo stato è stato letto, anche quando il rilascio è `rejected`: in quel caso la prima riga del testo lo dice e indica l'esecuzione.
+Nessun comando di questa versione dà quel permesso. Resta all'approvazione sulla tua piattaforma.
 
 **Quando cambi il file della consegna.** Ogni passo registrato è giudicato con il file del commit che indica: i passi vecchi restano validi e solo quelli nuovi seguono il file nuovo.
 Contano solo i commit del branch predefinito. Per questo `reconcile` ha bisogno di tutta la storia: in GitHub Actions imposta `fetch-depth: 0` per `actions/checkout`. Un clone parziale termina con codice di uscita 2.

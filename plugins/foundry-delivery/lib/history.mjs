@@ -5,6 +5,11 @@
  * the cause `reconciled` names an earlier step (`step/<seq>`) and starts again from there: the steps in
  * between stay where they are and no longer count.
  *
+ * A step from a state to the same state says that a result holds the release there (lib/release-rules.mjs).
+ * It counts, so it has to be given again like every other; but the release entered no state with it.
+ *
+ *   isHeld(step)       -> boolean
+ *   entries(steps)     -> the steps with which a state began
  *   isReconciled(step) -> boolean
  *   keptBy(step)       -> the number of the step it starts again from, or null
  *   counting(steps)    -> the steps that count, in order, without the reconciled ones themselves
@@ -14,7 +19,9 @@ export const RECONCILED = 'reconciled';
 const STEP = /^step\/([1-9]\d{0,5})$/;
 
 export const isReconciled = (step) => step.cause.kind === RECONCILED;
-const markOf = (step) => step.evidence.find((e) => e.kind === RECONCILED) ?? null;
+export const isHeld = (step) => !isReconciled(step) && step.from === step.to;
+export const entries = (steps) => steps.filter((s) => !isHeld(s));
+const markOf =(step) => step.evidence.find((e) => e.kind === RECONCILED) ?? null;
 
 export function keptBy(step) {
   const m = STEP.exec(markOf(step)?.ref ?? '');

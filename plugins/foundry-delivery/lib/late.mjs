@@ -12,7 +12,8 @@
  *   requestIn(tenant, subject, upTo) -> the request of the delivery file about this very record, or null
  *   releaseFacts(releases) -> [{ id, to, at, ref }]  the steps that count, as facts for a task
  */
-import { counting, isReconciled } from './history.mjs';
+import { verdictOf } from './facts.mjs';
+import { counting, entries, isReconciled } from './history.mjs';
 
 /** The kind of evidence for each list of facts. */
 const KINDS = {
@@ -56,7 +57,7 @@ function before(release, late) {
 export const without = (sources, late) => (late.length ? { facts: drop(sources.facts, late, null), releases: sources.releases.map((r) => before(r, late)) } : sources);
 
 function entryOf({ kind, ref, at, field, fact }) {
-  const status = fact.status ?? fact.kind ?? fact.state ?? (['merged', 'closed'].includes(field) ? field : undefined);
+  const status = kind === 'test' ? verdictOf(fact) : fact.status ?? fact.kind ?? fact.state ?? (['merged', 'closed'].includes(field) ? field : undefined);
   const keep = { status, commit: fact.commit, tree: fact.tree, environment: fact.environment, enforcement: fact.enforcement, account: fact.by ?? fact.assignee, digests: fact.digests };
   return { kind, ref, at, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v !== undefined && v !== null)) };
 }
@@ -72,4 +73,4 @@ export function requestIn(tenant, { kind, id }, upTo) {
 }
 
 export const releaseFacts = (releases) => [...releases].sort((a, b) => (a.steps[0].at < b.steps[0].at ? -1 : 1))
-  .flatMap((r) => counting(r.steps).map((s) => ({ id: r.id, to: s.to, at: s.at, ref: releaseRef(r.id) })));
+  .flatMap((r) => entries(counting(r.steps)).map((s) => ({ id: r.id, to: s.to, at: s.at, ref: releaseRef(r.id) })));

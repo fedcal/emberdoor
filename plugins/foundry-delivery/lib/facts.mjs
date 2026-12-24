@@ -135,6 +135,8 @@ export const sameDigests = (a, b) => Boolean(a?.length && b?.length) && byCompon
 /** A result counts as passed only when at least one test ran and none was skipped. */
 export const passed = (t) => t?.status === 'pass' && t.ran > 0 && t.skipped === 0;
 export const failed = (t) => t?.status === 'fail';
+/** The word for a result in the record: `pass` only when it proves something. */
+export const verdictOf = (t) => (passed(t) || failed(t) ? t.status : 'could-not-measure');
 
 /**
  * Since when the results of one kind have been good without a break: the first pass after the last result

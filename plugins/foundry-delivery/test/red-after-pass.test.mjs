@@ -154,7 +154,7 @@ describe('it is shown as a problem', () => {
   });
 
   test('a release that waits says why, and one that has ended says nothing more', async () => {
-    for (const [test1, expected] of [[run(125, 'could-not-measure'), [1, 'awaiting_approval', 1]], [run(160, 'fail'), [1, 'verifying', 1]], [run(125, 'fail'), [0, 'rejected', 0]]]) {
+    for (const [test1, expected] of [[run(125, 'could-not-measure'), [2,'awaiting_approval', 1]], [run(160, 'fail'), [1, 'verifying', 1]], [run(125, 'fail'), [0, 'rejected', 0]]]) {
       p = await platform({ releases: { 'r-7': releaseFacts((f) => { f.tests.push(test1); }) } });
       const r = await reconcile(p.ctx(p.clone()), release);
       assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].problems.length], expected);

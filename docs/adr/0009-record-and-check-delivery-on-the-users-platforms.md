@@ -230,6 +230,13 @@ stateDiagram-v2
   live --> [*]
   rolled_back --> [*]
   rejected --> [*]
+  cut --> cut: held, the last result of a named test proves nothing
+  in_acceptance --> in_acceptance: held, as above
+  accepted --> accepted: held, as above
+  awaiting_approval --> awaiting_approval: held, as above
+  approval_expired --> approval_expired: held, as above
+  deploying --> deploying: held, as above or by a failed test of acceptance
+  verifying --> verifying: held, as above or by a failed test of acceptance
 ```
 
 - **A yes opens one step:** the one of the environment it names, given by a named account after what it approves was there. Where the delivery
@@ -241,10 +248,12 @@ stateDiagram-v2
 - **The last result counts.** A red run after a pass, on the same digests and of a kind the environment names, takes the pass away. Before production it ends the release:
   a step `rejected` names the run. Only waiting would leave nothing in the record, and once the platform deleted the run the old pass would count again. The way out is a new release.
   A task that was `mergeable` goes back.
-- **Once production is being changed, a red run of acceptance holds the release** before `live` until there is a new pass, and is reported as a problem. It does not roll production back.
-  A release that is already `live` stays `live`, because it is, and the red run is reported at every run. In both cases no step names it: deleted later, it leaves no trace.
-- **A last result that proves nothing** (skipped, or not measured) holds the release where it is and is reported as a problem. After a new pass the acceptance and the approval are given again;
-  once it is deployed only the tests have to be good again.
+- **Once production is being changed, a red run of acceptance holds the release** before `live` until there is a new pass, and is reported as a problem, exit 1. It does not roll production back.
+  A release that is already `live` stays `live`, because it is, and the red run is reported at every run. No step names that one: deleted later, it leaves no trace.
+- **A last result that proves nothing** (skipped, no test ran, or not measured) after a pass holds the release where it is, and is "could not measure", exit 2. After a new pass the acceptance
+  and the approval are given again; once it is deployed only the tests have to be good again.
+- **What holds a release is written down,** as one step from the state to itself that names the result, never as a pass. So a result that was seen and then deleted is a deleted fact, and the
+  pass before it does not count again. Such a step begins no state: times and earlier words count as before.
 - **A recorded step counts only while the platforms give it again,** with its accounts, verdicts and digests. One step that differs stops the run.
 - **Each step is judged with the delivery file of the commit it names,** so a later change of the file stops no record. Only commits that the default branch itself went
   through count, by first parent: a file that was only on another branch never judges. A step may not name an older file than the step before.
