@@ -9,7 +9,14 @@ import { openLedger } from './verify-ledger.mjs';
 import { waitsFor } from './states.mjs';
 import { stateLabel } from './labels.mjs';
 import { linkFor } from './links.mjs';
+import { decisionsIn, weakestOf } from './decisions.mjs';
 import { clean } from './text.mjs';
+
+/** What only a release has: its items, and whose word it rests on. */
+function releasePart(steps, tenant) {
+  const decisions = decisionsIn(steps, tenant);
+  return { items: steps[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)), enforcement: weakestOf(decisions), decisions };
+}
 
 function entry(kind, id, steps, { tenant, now }) {
   const last = steps.at(-1);
@@ -21,7 +28,7 @@ function entry(kind, id, steps, { tenant, now }) {
     waitsFor: waitsFor(kind, last.to), cause: { ...last.cause, link: linkFor(tenant, last.cause.ref) }, steps: steps.length,
     link: linkFor(tenant, kind === 'task' ? item?.ref ?? `item/${id}` : `release/${id}`),
     stated: steps.flatMap((s) => s.evidence).filter((e) => e.kind === 'statement').map((e) => e.ref.slice('statement/'.length)),
-    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee } : { items: steps[0].evidence.filter((e) => e.kind === 'item').map((e) => e.ref.slice('item/'.length)) }),
+    ...(kind === 'task' ? { assignment: last.assignment ?? 0, assignee } : releasePart(steps, tenant)),
   };
 }
 

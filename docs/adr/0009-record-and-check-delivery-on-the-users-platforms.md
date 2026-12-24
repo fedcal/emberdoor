@@ -209,14 +209,16 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> cut
   cut --> in_acceptance: digests chosen by source tree, deployed, observed, tests passed
-  cut --> rejected: deploy or tests failed
+  cut --> rejected: deploy or tests failed, or somebody rejects
   in_acceptance --> cut: displaced by a hotfix
-  in_acceptance --> accepted: a named person accepts on the platform, or acceptance is manual
-  in_acceptance --> rejected: a named person rejects
+  in_acceptance --> accepted: a named person accepts, on the platform or, when acceptance is manual, by a word that is only stated
+  in_acceptance --> rejected: somebody rejects
   accepted --> awaiting_approval: rollback rehearsed, promotion allowed
+  accepted --> rejected: somebody rejects
   awaiting_approval --> approval_expired: the platform's limit passed
   approval_expired --> awaiting_approval: started again, all checks repeated
-  awaiting_approval --> rejected: approval refused
+  approval_expired --> rejected: somebody rejects
+  awaiting_approval --> rejected: approval refused, or somebody rejects
   awaiting_approval --> deploying: approved on the platform, or done by hand
   deploying --> verifying: new digest observed
   deploying --> rolling_back: failed, or old or mixed digests observed
@@ -230,7 +232,13 @@ stateDiagram-v2
   rejected --> [*]
 ```
 
-- **`accepted` by a manual acceptance** is marked so. The promotion then answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
+- **A yes opens one step:** the one of the environment it names, given by a named account after what it approves was there. Where the delivery
+  file says that the platform holds the job, only the platform's own answer counts.
+- **A manual acceptance waits for a person too.** Tests alone accept nothing. A word that was only stated counts when it comes from an account the
+  delivery file expects, and it is marked `stated`. The promotion then answers "evidence complete, acceptance not enforced" (REQ-DELIV-041).
+- **A no closes** from the cut until production is being changed, whenever it was given and whoever gave it. In the same second as a yes, it wins.
+- **Tested** means that every kind of test the environment names is there and passed: `functional` and `commands.verify`. One that names none never counts.
+- **A recorded step counts only while the platforms give it again,** with its accounts, verdicts and digests. One step that differs stops the run.
 - **`superseded`** ends a release that has not reached `deploying` when a newer one is cut. An accepted one is superseded only by a person.
 - **The pivot is `deploying` in production.** Everything before it can be dropped unseen by users. After it, the only automatic
   way back is the previous digest. A `forward-only` release has none and must name a repair path first (REQ-DELIV-047).

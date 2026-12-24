@@ -16,8 +16,8 @@ import { clean } from './text.mjs';
 const RECORD_ONLY = ['receipt', 'promotion'];
 const by = (kind, more = () => true) => (e) => e.kind === kind && more(e);
 const passed = (more) => by('test', (e) => e.status === 'pass' && more(e));
-const decidedIn = (env, manualKind) => (e) => (e.kind === 'decision' && ['accepted', 'approved'].includes(e.status) && e.environment === env)
-  || (e.kind === manualKind && e.enforcement === 'manual' && e.environment === env);
+const decidedIn = (env, word) => by('decision', (e) => e.status === word && e.environment === env);
+const doneByHand = (env) => by('deployment', (e) => e.enforcement === 'manual' && e.environment === env);
 const at = (env) => [
   [`seen in ${env}`, by('observation', (e) => e.environment === env)],
   [`tests in ${env}`, passed((e) => e.environment === env)],
@@ -35,9 +35,9 @@ function factsOf(kind, tenant) {
   }
   return [
     ['release', by('release')],
-    ...ids('acceptance').flatMap((env) => [...at(env), [`acceptance in ${env}`, decidedIn(env, 'release')]]),
+    ...ids('acceptance').flatMap((env) => [...at(env), [`acceptance in ${env}`, decidedIn(env, 'accepted')]]),
     ['promotion rule', by('promotion')],
-    ...ids('production').flatMap((env) => [[`approval for ${env}`, decidedIn(env, 'deployment')], ...at(env)]),
+    ...ids('production').flatMap((env) => [[`approval for ${env}`, (e) => decidedIn(env, 'approved')(e) || doneByHand(env)(e)], ...at(env)]),
   ];
 }
 

@@ -3,6 +3,7 @@
  *
  *   readTenant(root, kernel)       { tenant, problems, unreadable }  the file of the working tree
  *   parseTenant(text, kernel)      the same for a text read elsewhere (the default branch)
+ *   kindsIn(environment)           the kinds of test that have to pass there
  *
  * `tenant` is null whenever there is a problem: nothing works with a file that is wrong in part.
  * A problem has a dotted `path` and a `message`, and neither ever holds a value of the file: a value
@@ -20,6 +21,12 @@ import { clean } from './text.mjs';
 export const TENANT_FILE = '.foundry/delivery.json';
 /** What a tracker's own state may be mapped to. */
 export const ITEM_STATES = Object.freeze(['planned', 'ready', 'in-progress', 'blocked', 'cancelled', 'done', 'accepted', 'rejected']);
+
+/**
+ * The kinds of test that an environment names, as an adapter has to report them: `functional` for the
+ * result of `functional.command` there, `verify` for the one of `commands.verify`, which counts as one test.
+ */
+export const kindsIn = (environment) => [...(environment?.functional ? ['functional'] : []), ...(environment?.commands?.verify ? ['verify'] : [])];
 
 const MAX_BYTES = 256 * 1024;
 const HIDDEN = '(hidden: it looks like a credential)';

@@ -4,9 +4,10 @@
  *
  *   nextTask(state, view, ctx) -> null | { to, cause: [kind, fact], uses: [[kind, fact], ...] }
  *
- * ctx = { required: [kind], development: [environment id], before, reworkSince, releases, receipt }
+ * ctx = { required: [kind], development: [environment id], kinds, before, reworkSince, releases, receipt }
  *   required      the kinds of test a candidate needs, from the tenant file
  *   development   the environments with that role, in order: the task has to pass in each. None: it waits
+ *   kinds         { environment id: [kind] }: the tests that each of them names. None named: any that passed
  *   before        the state a blocked task was in
  *   reworkSince   when a rejected release sent the task back; a change merged before it does not count
  *   releases      the steps of the releases that contain the task, as facts { id, to, at, ref }
@@ -96,8 +97,8 @@ const RULES = {
     return seen ? step('in_functional_test', ...seen.reverse().map((o) => ['observation', o])) : null;
   }),
   in_functional_test: (v, c, now) => whileCurrent(v, c, now, (candidate) => {
-    const passes = inEach(c, (env) => outcomeOf(v.tests.filter((x) => x.environment === env && sameDigests(x.digests, candidate.digests))).pass);
-    return passes ? step('mergeable', ...passes.reverse().map((t) => ['test', t]), ['candidate', candidate]) : null;
+    const passes = inEach(c, (env) => outcomeOf(v.tests.filter((x) => x.environment === env && sameDigests(x.digests, candidate.digests)), c.kinds[env]).passes);
+    return passes ? step('mergeable', ...passes.reverse().flat().map((t) => ['test', t]), ['candidate', candidate]) : null;
   }),
   mergeable: (v, c, now) => {
     const { change, head, base } = now;

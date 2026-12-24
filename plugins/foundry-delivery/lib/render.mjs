@@ -35,6 +35,18 @@ const heading = (r, what) => [`${what} of ${r.tenant ? clean(r.tenant) : '(no te
 const ending = (r, words) => `${words[r.verdict] ?? r.verdict}${r.reason ? `: ${clean(r.reason, 400)}` : ''} (exit ${r.exitCode})`;
 const problemLines = (problems) => problems.map((p) => `  problem   ${clean(p.path)}: ${clean(p.message, 400)}`);
 
+/** What stood behind the weakest yes of a release: never only "accepted" or "live". */
+const BEHIND = {
+  enforced: 'enforced: the platform held the job until a person answered',
+  stated: 'stated: a person said so, and no platform enforced it',
+  manual: 'manual: somebody acted by hand, and no platform asked a person',
+};
+const behind = (x) => (x.enforcement ? [`      ${BEHIND[x.enforcement]}`] : []);
+function decisionLine(d) {
+  const who = d.account ? `${d.account.provider} ${d.account.accountId}` : 'nobody known';
+  return `      ${d.decision}${d.environment ? ` in ${clean(d.environment)}` : ''} by ${clean(who)}, ${d.enforcement}${d.listed === false ? ', not among the approvers of the delivery file' : ''}`;
+}
+
 export function renderStatus(r) {
   const out = [...heading(r, 'Recorded state'), ...problemLines(r.problems)];
   for (const [title, list] of [['Tasks', r.tasks], ['Releases', r.releases]]) {
@@ -42,7 +54,8 @@ export function renderStatus(r) {
     out.push(title);
     for (const x of list) {
       const who = x.assignee ? `, assignee ${x.assignee.provider} ${x.assignee.accountId}` : '';
-      out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${x.state})` : x.state}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
+      out.push(`  ${clean(x.id)}  ${x.stateLabel ? `${clean(x.stateLabel)} (${x.state})` : x.state}${x.enforcement ? `, ${x.enforcement}` : ''}  since ${x.since} (${age(x.ageSeconds)})${who}${x.items ? `, items ${x.items.join(', ') || 'none'}` : ''}`);
+      out.push(...behind(x), ...(x.decisions ?? []).map(decisionLine));
       if (x.waitsFor) out.push(`      next: ${x.waitsFor.actor}. Waits for ${x.waitsFor.needs}`);
       if (x.stated.length) out.push(`      stated by a person, not given by the platform: ${x.stated.map((s) => clean(s)).join(', ')}`);
       out.push(`      because of ${x.cause.kind} ${x.cause.ref}${x.cause.link ? ` ${x.cause.link}` : ''}`);
@@ -50,7 +63,7 @@ export function renderStatus(r) {
     out.push('');
   }
   if (!r.tasks.length && !r.releases.length && r.verdict === 'shown') out.push('Nothing is recorded yet.', '');
-  out.push(ending(r, { shown: 'This is what the record holds; reconcile asks the platforms again', findings: 'The record has problems: run foundry delivery verify-ledger', unknown: 'Not found', 'could-not-measure': 'Could not measure' }));
+  out.push(ending(r, { shown: 'This is what the record holds. A step states a fact and does not prove it; reconcile asks the platforms again', findings: 'The record has problems: run foundry delivery verify-ledger', unknown: 'Not found', 'could-not-measure': 'Could not measure' }));
   return out.join('\n');
 }
 
@@ -81,7 +94,7 @@ export function renderVerify(r) {
 export function renderReconcile(r) {
   const out = [`Reconciliation of ${r.tenant ? clean(r.tenant) : '(no tenant)'}`, '', ...problemLines(r.problems)];
   for (const s of r.subjects) {
-    out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ?? 'nothing recorded'}  [${s.outcome}]`);
+    out.push(`  ${s.kind} ${clean(s.id)}: ${s.state ?? 'nothing recorded'}  [${s.outcome}]`, ...behind(s));
     for (const a of s.added) out.push(`      ${a.from ?? '(start)'} -> ${a.to}  ${a.at}  ${a.cause.kind} ${clean(a.cause.ref)}`);
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);

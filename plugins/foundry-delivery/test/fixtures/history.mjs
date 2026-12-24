@@ -38,13 +38,15 @@ export const taskFacts = (edit) => copy({
     test(30, 'unit', 'fail', { commit: sha('one') }),
     test(51, 'unit', 'pass', { commit: sha('two'), tree: sha('tree-two') }),
     test(55, 'end-to-end', 'pass', { commit: sha('two'), tree: sha('tree-two') }),
+    test(65, 'verify', 'pass', { commit: sha('two'), environment: 'development', digests: digestsOf('two') }),
     test(70, 'functional', 'pass', { commit: sha('two'), environment: 'development', digests: digestsOf('two') }),
   ],
   deployments: [{ environment: 'development', status: 'succeeded', digests: digestsOf('two'), at: at(60), ref: 'deployment/501' }],
   observations: [{ environment: 'development', digests: digestsOf('two'), at: at(61), ref: 'run/1061' }],
 }, edit);
 
-const smoke = (n, environment, status = 'pass') => test(n, 'smoke', status, { environment, digests: digestsOf('r7') });
+/** A result against what is deployed. The example file names both kinds for acceptance, and `verify` for production. */
+const deployedTest = (n, kind, environment) => test(n, kind, 'pass', { environment, digests: digestsOf('r7') });
 const decision = (n, kind, environment, by) => ({ kind, environment, enforcement: 'enforced', by, at: at(n), ref: `approval/${n}` });
 export const releaseFacts = (edit) => copy({
   id: 'r-7', commit: sha('merge'), tree: sha('tree-merge'), digests: digestsOf('r7'), previous: digestsOf('r6'),
@@ -57,7 +59,10 @@ export const releaseFacts = (edit) => copy({
     { environment: 'acceptance', digests: digestsOf('r7'), at: at(101), ref: 'run/1101' },
     { environment: 'production', digests: digestsOf('r7'), at: at(151), ref: 'run/1151' },
   ],
-  tests: [smoke(105, 'acceptance'), smoke(152, 'production'), smoke(185, 'production')],
+  tests: [
+    deployedTest(103, 'verify', 'acceptance'), deployedTest(105, 'functional', 'acceptance'),
+    deployedTest(152, 'verify', 'production'), deployedTest(185, 'verify', 'production'),
+  ],
   decisions: [decision(120, 'accepted', 'acceptance', person('1001')), decision(140, 'approved', 'production', person('1002'))],
   displaced: [], successors: [],
 }, edit);

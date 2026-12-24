@@ -105,7 +105,13 @@ precedente. I comandi che lo usano sono costruiti e provati su una piattaforma s
 | `foundry delivery verify-ledger` | trova un passo modificato, rimosso o fuori ordine, e un branch riscritto dopo la tua ultima lettura |
 
 **Un passo dichiara un fatto e non lo dimostra.** Chi può scrivere sul branch può aggiungere un passo ben formato. Per questo `reconcile` non parte mai dal solo stato
-registrato: ricalcola la storia dalle piattaforme e rifiuta quando le due non concordano. `why` dà il link alla piattaforma che conserva ogni fatto, e segna quelli che si trovano solo nel registro.
+registrato: ricalcola la storia dalle piattaforme e non aggiunge nulla se queste non ridanno ogni passo registrato, con i suoi account, risultati e digest. `why` dà il link alla
+piattaforma che conserva ogni fatto, e segna quelli che si trovano solo nel registro.
+
+**Chi fa avanzare un rilascio.** I test superati da soli non accettano nulla: un rilascio aspetta una persona identificata, anche dove l'approvazione è `manual`. Dove il file di
+delivery dice `platform`, conta solo l'approvazione della piattaforma. Un sì vale per l'ambiente che nomina, quando arriva dopo i test a cui si riferisce. Un rifiuto vale da chiunque,
+in qualsiasi momento finché la produzione non sta cambiando. `status` mostra accanto a ogni rilascio se la parola era imposta da una piattaforma (`enforced`), solo dichiarata
+(`stated`) o data a mano (`manual`), e chi l'ha data.
 
 **Che cosa gli serve.** Il job che scrive il registro ha bisogno del permesso di scrivere nel repository. Su GitHub è `contents: write`, più `checks: write` per il
 controllo sul commit, e nient'altro. Il permesso vale per ogni branch non protetto: proteggi quello principale e tieni questo job separato da build e test.

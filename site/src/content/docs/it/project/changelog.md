@@ -27,8 +27,10 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   whether an environment really holds a deployment for a person. It exits 0, 1 or 2; 2 is never a pass. The delivery
   cycle itself is not available, and the formats can change until its first release.
 - `foundry delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
-  `foundry/delivery` of the user's repository, computed from facts and never merged or forced. No platform can be read
-  into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
+  `foundry/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
+  compared with the facts again, and one that differs stops the run. A release waits for a named person at
+  acceptance, a rejection always counts, and `status` says whether a platform enforced the word. No platform can be
+  read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
 - `foundry delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - A project can name the states and environments of the cycle in its own words, and state that a platform deleted an old

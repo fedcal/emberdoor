@@ -4,16 +4,23 @@
  *
  *   nextRelease(state, release, ctx) -> null | { to, cause: [kind, fact], uses: [[kind, fact], ...] }
  *
- * ctx = { acceptance: [environment], production: environment|null, enteredAt, cutAt, promotion }
+ * ctx = { acceptance: [environment], production: environment|null, approvers, enteredAt, cutAt, promotion }
  *   acceptance  the environments with that role, in order: the release has to pass in each
+ *   approvers   whom the delivery file expects to approve, by role
  *   enteredAt   when the release came into its present state: what happened in an environment before it
  *               belongs to an earlier attempt and does not count. What sends a release back must be
  *               strictly later, or two facts of the same second would send it back and forth for ever
  *   cutAt       when the release was last cut. The environments of acceptance may be used one after the
  *               other, so what happened in each of them counts from here
  *   promotion   (release, role) => { status, ref?, at? }: lib/seams.mjs
+ *
+ * A yes opens one step: the one of the environment it names, after everything it is about was there
+ * (lib/decisions.mjs says whose word counts). A no closes from the cut to the deployment in production,
+ * whenever it was given and whoever gave it, so every rule asks for it first: in the same second, it wins.
  */
+import { opens } from './decisions.mjs';
 import { firstOf, lastOf, outcomeOf, passed, sameDigests } from './facts.mjs';
+import { kindsIn } from './tenant.mjs';
 import { utcSeconds } from './text.mjs';
 
 const step = (to, cause, ...uses) => ({ to, cause, uses: [cause, ...uses].filter(([, f]) => f) });
@@ -22,22 +29,36 @@ const minutesAfter = (time, minutes) => utcSeconds(Date.parse(time) + minutes * 
 /** What happened in one environment since `since`: by default, since the release came into its present state. */
 function inside(r, c, environment, since = c.enteredAt) {
   const here = (x) => environment && x.environment === environment.id && x.at >= since;
+  const named = kindsIn(environment);
+  const tests = outcomeOf(r.tests.filter((t) => here(t) && sameDigests(t.digests, r.digests)), named);
   return {
     seen: lastOf(r.observations, here),
     deployed: lastOf(r.deployments, (d) => here(d) && !d.rollback && sameDigests(d.digests, r.digests)),
     undone: lastOf(r.deployments, (d) => here(d) && d.rollback),
-    tests: outcomeOf(r.tests.filter((t) => here(t) && sameDigests(t.digests, r.digests))),
-    decision: (...kinds) => lastOf(r.decisions, (d) => here(d) && kinds.includes(d.kind)),
+    // An environment that names no test never counts as tested: nothing says what tested means there.
+    tests: named.length ? tests : { ...tests, passes: null },
+    decision: (kind) => lastOf(r.decisions, (d) => here(d) && d.kind === kind),
+    yes: (kind) => lastOf(r.decisions, (d) => here(d) && d.kind === kind && opens(d, environment, c.approvers)),
   };
 }
 
-/** Where the platform enforces no acceptance, the record says that nobody was asked by a machine. */
-const byHand = (r, c, e) => ((e.approval ?? 'manual') === 'manual' ? { ref: r.ref, at: c.enteredAt, enforcement: 'manual', environment: e.id } : null);
+/** A rejection since the cut, of any environment that this release has to pass, or of none in particular. */
+function refused(r, c) {
+  const mine = [...c.acceptance, c.production].filter(Boolean).map((e) => e.id);
+  const no = lastOf(r.decisions, (d) => d.kind === 'rejected' && d.at >= c.cutAt && (!d.environment || mine.includes(d.environment)));
+  return no ? step('rejected', ['decision', no]) : null;
+}
 
-/** The word given in one acceptance environment, after the tests had passed there on these digests. */
-function wordIn(r, c, e) {
-  const here = r.tests.filter((t) => t.environment === e.id && t.at >= c.cutAt && passed(t) && sameDigests(t.digests, r.digests));
-  return here.length ? inside(r, c, e, firstOf(here).at).decision('accepted', 'rejected') : null;
+/** When every kind of test the environment names had passed there once, on these digests; null before. */
+function testedAt(r, c, e) {
+  const first = kindsIn(e).map((kind) => firstOf(r.tests.filter((t) => t.kind === kind && t.environment === e.id && t.at >= c.cutAt && passed(t) && sameDigests(t.digests, r.digests))));
+  return first.length && first.every(Boolean) ? first.map((t) => t.at).sort().at(-1) : null;
+}
+
+/** The acceptance given in one environment, once the tests it is about had passed there. */
+function acceptedIn(r, c, e) {
+  const from = testedAt(r, c, e);
+  return from ? inside(r, c, e, from).yes('accepted') : null;
 }
 
 const newer = (r) => lastOf(r.successors);
@@ -55,6 +76,8 @@ function promoted(r, c, asked = null) {
   return asked ? step('awaiting_approval', asked, rule) : step('awaiting_approval', rule);
 }
 
+const testsOf = (list) => list.map((t) => ['test', t]);
+
 const RULES = {
   cut: (r, c) => {
     if (newer(r)) return step('superseded', ['release', newer(r)]);
@@ -63,26 +86,22 @@ const RULES = {
     if (broken) return step('rejected', ['deployment', broken.deployed]);
     const red = each.find((x) => x.tests.failure);
     if (red) return step('rejected', ['test', red.tests.failure]);
-    const no = c.acceptance.map((e) => wordIn(r, c, e)).find((d) => d?.kind === 'rejected');
-    if (no) return step('rejected', ['decision', no]);
-    if (!each.length || !each.every((x) => x.seen && sameDigests(x.seen.digests, r.digests) && x.tests.pass)) return null;
-    return step('in_acceptance', ...each.reverse().flatMap((x) => [['test', x.tests.pass], ['observation', x.seen]]));
+    if (!each.length || !each.every((x) => x.seen && sameDigests(x.seen.digests, r.digests) && x.tests.passes)) return null;
+    return step('in_acceptance', ...each.reverse().flatMap((x) => [...testsOf(x.tests.passes), ['observation', x.seen]]));
   },
   in_acceptance: (r, c) => {
     if (newer(r)) return step('superseded', ['release', newer(r)]);
     const moved = lastOf(r.displaced, (x) => x.at > c.enteredAt);
     if (moved) return step('cut', ['release', moved]);
-    const words = c.acceptance.map((e) => wordIn(r, c, e) ?? byHand(r, c, e));
-    const no = words.find((d) => d?.kind === 'rejected');
-    if (no) return step('rejected', ['decision', no]);
-    if (!words.length || !words.every(Boolean)) return null;
-    return step('accepted', ...words.reverse().map((d) => [d.kind ? 'decision' : 'release', d]));
+    const words = c.acceptance.map((e) => acceptedIn(r, c, e));
+    return words.length && words.every(Boolean) ? step('accepted', ...words.reverse().map((d) => ['decision', d])) : null;
   },
   accepted: (r, c) => droppedByPerson(r, c) ?? promoted(r, c),
   awaiting_approval: (r, c) => {
-    const { decision, deployed } = inside(r, c, c.production);
-    const d = decision('approved', 'rejected', 'expired');
-    if (d) return step({ approved: 'deploying', rejected: 'rejected', expired: 'approval_expired' }[d.kind], ['decision', d]);
+    const { decision, yes, deployed } = inside(r, c, c.production);
+    if (decision('expired')) return step('approval_expired', ['decision', decision('expired')]);
+    if (yes('approved')) return step('deploying', ['decision', yes('approved')]);
+    // Nothing holds production: a person deploys, and it is recorded as done by hand.
     if ((c.production?.approval ?? 'manual') === 'manual' && deployed) return step('deploying', ['deployment', { ...deployed, enforcement: 'manual' }]);
     return droppedByPerson(r, c);
   },
@@ -97,10 +116,12 @@ const RULES = {
     return deployed?.status === 'succeeded' && seen && seen.at >= deployed.at ? step('rolling_back', ['observation', seen]) : null;
   },
   verifying: (r, c) => {
-    const { failure, pass } = inside(r, c, c.production).tests;
+    const { failure, passes } = inside(r, c, c.production).tests;
     if (failure) return step('rolling_back', ['test', failure]);
     const until = minutesAfter(c.enteredAt, c.production?.observationMinutes ?? 0);
-    return pass && pass.at >= until ? step('live', ['test', pass]) : null;
+    // Each kind the environment names has to be good at the end of the time, not only the last to answer.
+    const named = passes?.filter((t) => kindsIn(c.production).includes(t.kind));
+    return named?.every((t) => t.at >= until) ? step('live', ...testsOf(named)) : null;
   },
   rolling_back: (r, c) => {
     const { seen, undone } = inside(r, c, c.production);
@@ -114,8 +135,12 @@ const RULES = {
   },
 };
 
+/** The states in which nothing of this release is in production yet. */
+const BEFORE_PRODUCTION = ['cut', 'in_acceptance', 'accepted', 'awaiting_approval', 'approval_expired'];
+
 export function nextRelease(state, release, ctx) {
   // The first step names the items, so the record can answer which release carries a task.
   if (state === null) return step('cut', ['release', release], ...release.items.map((key) => ['item', { ref: `item/${key}`, at: release.at }]));
-  return RULES[state]?.(release, ctx) ?? null;
+  const no = BEFORE_PRODUCTION.includes(state) ? refused(release, ctx) : null;
+  return no ?? RULES[state]?.(release, ctx) ?? null;
 }

@@ -17,12 +17,14 @@
  *   candidates   { commit, tree, digests }
  *   tests        { kind, status, ran, skipped, commit, tree?, environment?, digests? }
  *                `kind` is the project's own name; with an `environment` it ran against what is deployed
- *                there. With no test that ran, or any skipped, a `pass` is not one
+ *                there, and the kinds that count are the ones of `kindsIn` (lib/tenant.mjs). With no test
+ *                that ran, or any skipped, a `pass` is not one
  *   deployments  { environment, status, digests, rollback? }
  *   observations { environment, digests }                  what runs there, as the project's `observe` said
  * release = { id, commit, tree, digests, previous: digests|null, items: [key], at, ref,
  *             deployments[], observations[], tests[], decisions[], displaced[], successors[] }
  *   decisions    { kind, environment, enforcement, by: account|null }
+ *                `enforced` only when the platform itself held the job until this account answered
  */
 import { ITEM_STATES } from './tenant.mjs';
 import { isItemKey, isReleaseId } from './ids.mjs';
@@ -134,8 +136,12 @@ export const sameDigests = (a, b) => Boolean(a?.length && b?.length) && byCompon
 export const passed = (t) => t?.status === 'pass' && t.ran > 0 && t.skipped === 0;
 export const failed = (t) => t?.status === 'fail';
 
-/** The last result of each kind among `tests`: which one failed, or whether all passed and at least one is there. */
-export function outcomeOf(tests) {
-  const last = [...new Set(tests.map((t) => t.kind))].map((kind) => lastOf(tests, (t) => t.kind === kind));
-  return { failure: last.find(failed) ?? null, pass: last.length > 0 && last.every(passed) ? lastOf(last) : null };
+/**
+ * The last result of each kind among `tests`, and of each kind in `required`: which one failed, and all
+ * of them, the latest first, when every one is there and passed. A kind nobody required can fail all the same.
+ */
+export function outcomeOf(tests, required = []) {
+  const last = [...new Set([...required, ...tests.map((t) => t.kind)])].map((kind) => lastOf(tests, (t) => t.kind === kind));
+  const good = last.length > 0 && last.every(passed);
+  return { failure: last.find(failed) ?? null, passes: good ? [...last].sort((a, b) => (later(a, b) ? -1 : 1)) : null };
 }

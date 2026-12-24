@@ -61,10 +61,10 @@ describe('a task', () => {
   stopsAt('a failed end-to-end test sends it back', 'in_development', (f) => { f.tests[2].status = 'fail'; });
   stopsAt('a result with no test that ran is not a pass', 'in_verification', (f) => { f.tests[1].ran = 0; });
   stopsAt('a result with one test skipped is not a pass', 'in_verification', (f) => { f.tests[2].skipped = 1; });
-  stopsAt('functional tests with one skipped do not count', 'in_functional_test', (f) => { f.tests[3].skipped = 1; });
+  stopsAt('functional tests with one skipped do not count', 'in_functional_test', (f) => { f.tests.at(-1).skipped = 1; });
   stopsAt('a result that could not be measured is not a pass', 'in_verification', (f) => { f.tests[2].status = 'could-not-measure'; });
-  stopsAt('a failed functional test sends it back', 'in_development', (f) => { f.tests[3].status = 'fail'; });
-  stopsAt('functional tests of other digests do not count', 'in_functional_test', (f) => { f.tests[3].digests = digestsOf('other'); });
+  stopsAt('a failed functional test sends it back', 'in_development', (f) => { f.tests.at(-1).status = 'fail'; });
+  stopsAt('functional tests of other digests do not count', 'in_functional_test', (f) => { f.tests.at(-1).digests = digestsOf('other'); });
   stopsAt('other digests in development do not count', 'dev_queued', (f) => { f.observations[0].digests = digestsOf('other'); });
   stopsAt('a new commit on a mergeable change needs its own candidate', 'in_verification', (f) => { f.changes[0].heads.push({ commit: sha('three'), at: at(75) }); });
   stopsAt('a source tree that moved leaves the candidate behind', 'in_verification', (f) => { f.changes[0].bases.push({ tree: sha('tree-three'), at: at(75) }); });
@@ -101,7 +101,7 @@ describe('a release', () => {
     f.observations[1].digests = digestsOf('other');
     f.observations.push({ environment: 'production', digests: digestsOf('r6'), at: at(160), ref: 'run/1160' });
   });
-  ends('a failed test in production is rolled back', ['verifying', 'rolling_back'], (f) => { f.tests[1].status = 'fail'; f.tests.pop(); });
+  ends('a failed test in production is rolled back', ['verifying', 'rolling_back'], (f) => { f.tests[2].status = 'fail'; f.tests.pop(); });
   ends('a rollback that fails stops there', ['rolling_back', 'rollback_failed'], (f) => {
     f.deployments[1].status = 'failed'; f.observations.pop(); f.deployments.push({ ...undo, status: 'failed', at: at(155) });
   });
@@ -125,13 +125,6 @@ describe('a release', () => {
       f.decisions.push({ ...f.decisions[1], kind: 'requested', ref: 'approval/141' });
     }));
     assert.equal(path(steps).at(-1), 'approval_expired');
-  });
-
-  test('with manual acceptance it passes and the step says so', () => {
-    const t = tenant((x) => { x.environments[1].approval = 'manual'; });
-    const steps = release(releaseFacts((f) => { f.decisions.shift(); }), { tenant: t });
-    assert.deepEqual(path(steps), TO_LIVE);
-    assert.equal(steps[2].evidence[0].enforcement, 'manual');
   });
 });
 
@@ -162,8 +155,12 @@ describe('what a platform hands over', () => {
 test('a step that the facts do not give again is not confirmed', () => {
   const again = release(releaseFacts());
   assert.equal(again.every((s) => confirms(again, s)), true);
+  // Another run wrote it, and the keys and the entries came in another order: the same step.
+  const reordered = { ...Object.fromEntries(Object.entries(again[1]).reverse()), evidence: [...again[1].evidence].reverse(), actor: { kind: 'engine', run: 'run/7' }, previous: null };
+  assert.equal(confirms(again, reordered), true);
   const forged = { ...again[2], cause: { kind: 'decision', ref: 'approval/999' } };
   assert.equal(confirms(again, forged), false);
+  assert.equal(confirms(again, { ...again[2], seq: 4 }), false, 'at another place of the history');
 });
 
 describe('any number and any names of environments and of kinds of test', () => {

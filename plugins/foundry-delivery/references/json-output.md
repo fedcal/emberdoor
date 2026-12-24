@@ -129,6 +129,8 @@ names the project gave them: do not expect a fixed list.
 | `link` | string or null | the page of the item or release |
 | `assignment`, `assignee` | number, object or null | tasks only. `assignee` is `{ provider, accountId }`; the record has no name |
 | `items[]` | string | releases only: the keys it carries |
+| `enforcement` | `enforced`, `stated`, `manual`, null | releases only: the weakest word it rests on. Show it beside the state: `accepted` and `live` alone say too much. `enforced`: a platform held the job until a person answered. `stated`: a person said so. `manual`: done by hand. null: nobody said yes yet |
+| `decisions[]` | `{ environment, decision, enforcement, account, listed }` | releases only: each word the record rests on. `decision` is `accepted`, `approved`, `deployed` (by hand), `rejected`, `expired` and the like. `account` is `{ provider, accountId }` or null. `listed` is false for an account that is not among the approvers of the delivery file, null when it lists nobody |
 
 ## `why`
 
@@ -161,7 +163,8 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 | `outcome` | `ok`, `refused`, `could-not-measure` | |
 | `reason` | string or null | why it was not `ok` |
 | `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
-| `unconfirmed[]` | number | recorded steps that the platforms do not give again |
+| `enforcement` | as in `status` | releases only |
+| `unconfirmed[]` | number | recorded steps that the platforms do not give again. With `ok`, only steps that a person stated |
 | `stated[]` | string | facts taken from a person's statement in this run |
 | `canState` | `{ refs, upTo, step }` or null | what a statement would have to name, when the platform no longer has a fact. `step` is `{ seq, from, to, at }`: show the move, because a person answers for it |
 | `waitsFor` | object or null | above |

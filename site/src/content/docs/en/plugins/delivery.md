@@ -105,7 +105,12 @@ one before. The commands that work on it are built and tested against a simulate
 | `foundry delivery verify-ledger` | finds a step that was edited, removed or reordered, and a branch that was rewritten since you last read it |
 
 **A step states a fact and does not prove it.** Anyone who can write to the branch can add a well-formed step. So `reconcile` never starts from the recorded state
-alone: it computes the history again from the platforms and refuses when the two disagree. `why` gives the link to the platform that holds each fact, and marks the ones that only the record holds.
+alone: it computes the history again from the platforms and adds nothing unless they give every recorded step again, with its accounts, results and digests. `why` gives the
+link to the platform that holds each fact, and marks the ones that only the record holds.
+
+**Who moves a release on.** Passed tests accept nothing by themselves: a release waits for a named person, also where the approval is `manual`. Where the delivery file says
+`platform`, only the platform's own approval counts. A yes counts for the environment it names, when it comes after the tests it is about. A rejection counts from anybody, at any time
+until production is being changed. `status` shows beside each release whether the word was `enforced` by a platform, only `stated`, or `manual`, and who gave it.
 
 **What it needs.** The job that writes the record needs permission to write to the repository. On GitHub that is `contents: write`, and `checks: write` for the
 check on the commit, and nothing more. The permission covers every branch without protection, so protect the main one and keep this job apart from build and test.

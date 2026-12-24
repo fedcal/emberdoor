@@ -21,6 +21,7 @@ import { lastOf, problemIn } from './facts.mjs';
 import { caseTwin, isItemKey } from './ids.mjs';
 import { utcSeconds } from './text.mjs';
 import { settle } from './settle.mjs';
+import { decisionsIn, weakestOf } from './decisions.mjs';
 
 const PUSHES = 5;
 const EXIT = { ok: 0, refused: 1, 'could-not-measure': 2, unsupported: 2 };
@@ -159,11 +160,12 @@ async function writeCheck(adapter, r) {
   return written.status === 'ok' ? { status: 'written' } : { status: 'could-not-measure', reason: written.reason ?? 'the check could not be written' };
 }
 
-function shown(r, check) {
+function shown(r, check, tenant) {
   const last = r.steps.at(-1) ?? null;
   const outcome = r.outcome === 'ok' && check.status === 'could-not-measure' ? 'could-not-measure' : r.outcome;
   return {
     kind: r.kind, id: r.id, outcome, reason: r.reason ?? check.reason ?? null, state: last?.to ?? null,
+    ...(r.kind === 'release' ? { enforcement: weakestOf(decisionsIn(r.steps, tenant)) } : {}),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
     unconfirmed: r.unconfirmed, stated: r.stated, canState: r.canState, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
   };
@@ -192,7 +194,7 @@ export async function reconcile(ctx, options = {}) {
   for (const r of w.results) {
     // Without the record, no check: the check never says more than the record does.
     const check = w.outcome === 'ok' && r.kind === 'task' ? await writeCheck(opened.adapter, r) : { status: 'none' };
-    subjects.push(shown(w.outcome === 'ok' ? r : { ...r, added: [] }, check));
+    subjects.push(shown(w.outcome === 'ok' ? r : { ...r, added: [] }, check, tenant));
   }
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
   return end(worst([w.outcome, ...subjects.map((s) => s.outcome)]), w.reason, {
