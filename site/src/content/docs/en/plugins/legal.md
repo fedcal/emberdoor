@@ -123,6 +123,56 @@ Codice Privacy (D.Lgs. 196/2003), Garante measures, Legge 4/2004 (Stanca) and th
 accessibility guidelines, the Codice dell'Amministrazione Digitale (D.Lgs. 82/2005), the Codice dei
 contratti pubblici (D.Lgs. 36/2023) and the Italian NIS2 transposition supervised by ACN.
 
+### Italian duties and global standards: who, from when, except
+
+Software read the texts named here on 2026-12-24, and the source notes in each pack say which parts.
+The two ISO/IEC 27701:2025 controls keep `unverifiedCitation`, because the clauses are sold and were not
+read. This is not legal advice.
+
+| Duty or standard | Who | From when | Main exceptions and limits |
+|---|---|---|---|
+| Garante, cookies (10 June 2021) | whoever runs a site that uses trackers | in force | no new request for consent except in stated cases, such as after six months |
+| Garante, system administrators (27 November 2008) | controllers | still treated as a guideline, as far as the GDPR allows | ordinary administrative and accounting processing |
+| Garante, employee email logs (6 June 2024) | employers | non-binding guidance | 21 days as an orientation; longer with documented special conditions |
+| Law 300/1970, Art. 4, remote monitoring | employers | in force | work tools and access recorders need no agreement (Art. 4(2)), but information is still due (Art. 4(3)) |
+| Law 4/2004 and AgID guidelines, accessibility | public bodies, the other bodies in Art. 3(1), and private entities above EUR 500 million of average turnover | in force; declaration reviewed by 23 September each year | since 28 June 2025 not for services covered by Legislative Decree 82/2022 (its Art. 25(3)); disproportionate burden (Art. 3-ter) |
+| AgID, acquiring and sharing software (9 May 2019) | public administrations, not their suppliers | in force | public order and security, national defence, elections (CAD Art. 69) |
+| CAD Art. 50-ter, interoperability | bodies subject to the CAD | in force | systems already active may stay (Art. 50-ter(7)) |
+| Public contracts (Legislative Decree 36/2023; Law 136/2010) | bidders and contractors | in force | checking performance is the authority's task |
+| ACN, cloud for public administrations (27 June 2024) | public administrations; private providers are qualified | in force | data in the EU, with documented exceptions |
+| NIS2 in Italy (Legislative Decree 138/2024) | essential and important entities | entities first listed in 2026: **not yet**, reports from 1 January 2027 and measures by 31 July 2027 | Art. 3(14), 3(15) and 32(3) |
+| AgID, digital preservation (May 2021) | whoever must keep documents and keeps them in digital form, private parties included | in force | an outside service is optional |
+| OWASP ASVS 5.0.0 | whoever chooses it or accepts it in a contract | no date of its own | web applications and services; what is asked depends on the level |
+| WCAG 2.2 Level AA | whom a law or a contract makes it bind | no date of its own | ISO/IEC 40500:2025 is the October 2023 version; exceptions are in each criterion |
+| CISA minimum elements for an SBOM (2026) | nobody by itself | voluntary guidance | a contract or a law may ask for an SBOM |
+| SLSA v1.2, Build L2 | whoever chooses it | no date of its own | a signature without provenance does not reach a build level |
+
+### Other countries: who, from when, except
+
+The same reading covered 35 controls of the two packs for the other countries. Eleven keep
+`unverifiedCitation`, because they cite at least one text that was not opened, and a step of each control
+names it. The Brazilian, Japanese and Chinese texts were read in their own language: the English words are ours.
+
+| Duty | Who | From when | Main exceptions and limits |
+|---|---|---|---|
+| US, Colorado SB26-189, automated decisions | developers and deployers | **not yet**: decisions made from 1 January 2027 | replaces the 2024 text, whose present enforcement was not established; insurers and HIPAA entities (6-1-1708) |
+| US, ADA Title II web rule | state and local government | **not yet**: 26 April 2027, or 26 April 2028 for small entities and special districts | 28 CFR 35.201 and 35.204; Title III has no web wording |
+| US, Section 508 | federal agencies, not state and local bodies | in force | undue burden, unaltered legacy ICT, national security systems |
+| US, retention of audit records | auditors of issuers | in force, seven years | sets no general retention period for the issuer |
+| US, FTC Safeguards Rule | financial institutions under FTC jurisdiction | in force | fewer than 5,000 consumers: no written risk assessment, incident plan or board report |
+| US, calls, texts and commercial email | senders | in force | prior consent for autodialers and artificial or prerecorded voices, not for every call |
+| US, state privacy, health, biometric and breach laws | above each state's thresholds | state by state | duties differ: Utah has no appeal and no assessments, Texas asks for no written biometric consent |
+| New York City, Local Law 144 | employers and employment agencies | in force; later amendments not established | only tools that substantially assist or replace the decision |
+| Canada, federal digital accessibility | federally regulated entities | **not yet**: 5 December 2027, and 5 December 2028 for private entities | private entities below 100 employees (web) or 500 (new apps and documents) |
+| United Kingdom, Data (Use and Access) Act 2025 | controllers and processors | 5 February 2026 | records of processing (Art. 30) did not change |
+| United Kingdom, PECR | whoever stores or reads information on a device, or sends direct marketing | Schedule A1 since 5 February 2026 | strict necessity, transmission, statistics, appearance, emergency help |
+| Brazil, LGPD | controllers | in force | small agents may offer a contact channel instead of an encarregado |
+| India, Digital Personal Data Protection Act | Data Fiduciaries | **not yet**: 13 May 2027, the government's reading of an eighteen-month term | section 17; extra duties only for entities the government notifies |
+| Japan, APPI | handlers of personal information | in force; changes of Act 56 of 2026 by 16 July 2028 | listed exceptions to consent; countries designated as equivalent |
+| Australia, automated decisions in the privacy policy | APP entities | 10 December 2026 | many businesses with turnover of AUD 3 million or less |
+| Australia, overseas disclosure | APP entities | in force | APP 8.2 and 8.3 |
+| China, PIPL cross-border provision | handlers | in force, eased since 22 March 2024 | contract, HR management, emergency, fewer than 100,000 people without sensitive data; not for important data |
+
 ### Pack format
 
 Packs are read by the kernel loader in `foundry-core` (`foundry packs`), so any enabled plugin can
@@ -190,8 +240,8 @@ not certain, name the instrument only and set `unverifiedCitation: true`.
 
 ## Limits
 
-- Every pack shipped here is **unverified**: `lastReviewed` is `null`. The `sources` arrays say where
-  to check, not that anyone has. Citations may be wrong or out of date, and the engine says so in every report.
+- Treat every pack shipped here as **unverified**: `lastReviewed` is `null`. The `sources` arrays say where
+  to check; a `note` there says which parts software read, and `checkedOn` on which day. Citations may be wrong or out of date, and the engine says so in every report.
 - Coverage is uneven by design. The EU and global baseline packs are the deepest; APAC and LATAM
   are grouped into a single pack of 26 controls and are not comprehensive.
 - The engine assesses evidence in the repository. Obligations discharged outside the codebase —
