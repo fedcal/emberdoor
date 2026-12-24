@@ -187,10 +187,9 @@ Fixes from the independent review of M100, before release:
   running. That step is shown, not run by any template, so #316 stays open. Never run on GitHub.
 - **The refusal of `foundry-config-write` says what to do instead** (#272). It also stops harmless commands whose
   text only names Foundry's configuration. The message now sends you to the Write or Edit tool for an ordinary
-  file, and to `--body-file` or `git commit -F` for an issue, a pull request or a commit. This entry does not change
-  what is refused: an exception wide enough to help also let real writes pass, and one narrow enough to be
-  proven safe helped with none of the commands it was meant for. 99 such commands are now tests, as known
-  false alarms.
+  file, and to `--body-file` or `git commit -F` for an issue, a pull request or a commit. Fewer such commands are
+  stopped: other work goes on beside a plain read, and beside a saved text that names the files. 99 of them are
+  now tests: 12 go on and 87 are still refused.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).
