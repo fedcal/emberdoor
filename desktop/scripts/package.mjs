@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { readGuides } from '../src/core/guides.mjs';
 import { APP as APP_IDENTITY, COPYRIGHT } from '../src/core/identity.mjs';
 import { systemIcon } from './icons.mjs';
+import { slimDown } from './slim.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
@@ -134,6 +135,7 @@ async function build() {
     platform: TARGET.platform, arch: TARGET.arch, name: manifest.productName, executableName: manifest.productName,
     appBundleId: APP_IDENTITY.id, appCopyright: COPYRIGHT, electronVersion: manifest.devDependencies.electron,
     icon: systemIcon(TARGET.platform), ignore: (file) => !isShipped(file),
+    afterCopy: [({ buildPath }) => slimDown(path.join(buildPath, 'src'))],
   });
   if (TARGET.platform === 'darwin') askForLess(directory);
   await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: false });

@@ -17,11 +17,12 @@ const BUDGET_MS = 60_000;
 /** Limits a change should not pass unseen. Measured on macOS arm64, 2026-12-24, with room for the other systems. */
 const MAX_INSTALLED_MIB = 400;
 /**
- * 1128 KiB measured with the Plugins page inside, and 10 percent. Half is the window, most of it React; then come the texts
- * in two languages and the guides. Files that only the window uses are already out. Before raising it again, take out what
- * is there twice: the texts, about 115 KiB, are both in the window and beside it, and the main process needs few of them.
+ * 897 KiB measured with the Plugins page inside, and 5 percent. 557 are the window, most of it React, 74 the guides. It was 1128
+ * until scripts/slim.mjs took out what was there for nobody. A limit that follows every measure protects nothing: before it
+ * is raised again, find what grew and take out what is not needed. Then the coordinator of the work decides, not who is
+ * stopped by it.
  */
-const MAX_OWN_KIB = 1240;
+const MAX_OWN_KIB = 940;
 const MAX_START_MS = 15_000;
 const program = programIn(outputDirectory());
 const run = (args, env) => startPackage(args, { env, budgetMs: BUDGET_MS });
