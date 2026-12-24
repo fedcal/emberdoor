@@ -219,6 +219,13 @@ describe('the completion gate of 0.3.5 and this one, on the same stops', () => {
     assert.deepEqual(await faults(rows), { wrong: [], refusedBefore: 0 });
   });
 
+  test('a command its stack declares, run elsewhere, narrowed or failing, cancels no refusal', async () => {
+    const files = { 'meson.build': "test('a', a)\n" };
+    const rows = ['cd sub && meson test -C build', 'meson test -C build -k one', 'meson test -C other'].map((line) => ({ message: 'All tests pass.', turn: line, files, calls: [code('src/a.c'), sh(line, 'Ok: 3\nFail: 0')] }));
+    rows.push({ message: 'All tests pass.', turn: 'it failed', files, calls: [code('src/a.c'), failed('meson test -C build', 1, 'Fail: 1')] });
+    assert.deepEqual((await faults(rows)).wrong, []);
+  });
+
   test('the same in a project whose state folder has the old name', async () => {
     const make = () => {
       const root = tempDir();

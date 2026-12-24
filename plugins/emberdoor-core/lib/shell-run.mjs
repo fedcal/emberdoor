@@ -333,6 +333,12 @@ export function commandEvents(line, ctx = {}) {
   /** Where a directory is: 'unplaced' when it cannot be known, 'elsewhere' in another project, null in this one. */
   const outOfPlace = (dir) => (dir === null ? 'unplaced' : inProject(dir) ? null : 'elsewhere');
   const checkoutOf = (dir) => (dir === null || !inProject(dir) ? null : places ? places.place(dir, null, { directory: true }).checkout : '');
+  /** Was the command started at the top of a checkout: the project's folder, or a worktree's? */
+  const atTop = (dir) => {
+    if (dir === null || !places) return dir !== null;
+    const p = places.place(dir, null, { directory: true });
+    return p.inside && (p.rel === null || p.rel === p.checkout);
+  };
   const relative = (dir) => (dir !== null && places ? places.place(dir, null, { directory: true }).rel ?? '' : '');
   const events = [];
   let body = 0; // the next here-document body
@@ -484,6 +490,7 @@ export function commandEvents(line, ctx = {}) {
             ownOutput: log === null,
             log,
             dir: relative(dirs[0] ?? state.cwd),
+            atRoot: atTop(state.cwd),
             checkout: dirs.includes(null) ? null : checkoutOf(dirs[0] ?? state.cwd),
             several: runsSeveral(seg, dirs[0] ?? state.cwd),
             rewrites: flaw === null && opaqueWrite(seg, data),

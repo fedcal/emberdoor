@@ -85,14 +85,29 @@ const HARMLESS = /^(?:-v+|-q+|-s|-B|-race|--race|-j\d*|--(?:verbose|quiet|silent
 /** Variables that change how a run prints, not what it runs. */
 const HARMLESS_ENV = /^(?:CI|NODE_ENV|TZ|LANG|LC_ALL|(?:NO|FORCE)_COLOR|PYTHONUNBUFFERED|RUST_BACKTRACE)$/;
 
+/** The words of a command without its quotes and redirections, to compare one command with another. */
+function plainWords(command) {
+  const words = String(command).trim().split(/\s+/);
+  const out = [];
+  for (let i = 0; i < words.length; i += 1) {
+    if (REDIRECT.test(words[i])) { if (/[<>]$/.test(words[i])) i += 1; continue; }
+    out.push(words[i].replace(/^['"]|['"]$/g, ''));
+  }
+  return out.join(' ');
+}
+
+/** Is it a command of the project's stack, word for word, run from the top of the checkout? */
+const asDeclared = (run, declared) => run.atRoot !== false && declared.some((d) => d.kind === run.kind && plainWords(d.cmd) === plainWords(run.command));
+
 /**
- * Did this run cover all there is of its kind? Only when it is a command the project names itself (`own`), or
+ * Did this run cover all there is of its kind? Only when it is a command the project names itself (`own`),
+ * one its stack declares (`declared`, data/stacks.json) run as written from the top of the checkout, or
  * nothing in it selects: a word or an option not known to be harmless may. `python -m unittest a.B`, `ctest -R x`,
  * `just test one` and `tox -e py312` say no here without a rule of their own.
  */
-export function isWhole(run, own = []) {
+export function isWhole(run, own = [], declared = []) {
   if ((run.env ?? []).some((name) => !HARMLESS_ENV.test(name))) return false;
-  if (own.includes(run.command)) return true;
+  if (own.includes(run.command) || asDeclared(run, declared)) return true;
   const { places, filtered, suite } = selection(run.command);
   const known = run.command.split(/\s+/).slice(1).every((w, i, all) => !w.startsWith('-') || HARMLESS.test(w) || w === '--' || (w === '-m' && /unittest|pytest/.test(all[i + 1] ?? '')));
   return known && !filtered && places.length === 0 && (run.kind !== 'test' || suite === null || WIDER_GOALS.has(suite));

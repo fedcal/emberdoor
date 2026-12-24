@@ -88,7 +88,7 @@ describe('Dart and Flutter', () => {
 describe('C and C++', () => {
   const files = { 'CMakeLists.txt': 'enable_testing()\n', 'build/x.txt': 'x', 'web/x.txt': 'x' };
   const PASSED = '100% tests passed, 0 tests failed out of 5';
-  for (const line of ['ctest --test-dir build', 'cd build && ctest', 'cd build && ctest --output-on-failure', 'cmake --build build && ctest --test-dir build', 'make test']) {
+  for (const line of ['ctest --test-dir build', 'cd build && ctest', 'cd build && ctest --output-on-failure', 'cmake --build build && ctest --test-dir build', 'ninja -C build test', 'make test']) {
     test(`verified, in the words of an older and of the current CMake: ${line}`, () => {
       for (const output of [PASSED, '100% tests passed out of 5\n\nTotal Test time (real) =   0.01 sec']) {
         const r = turn(files, 'src/a.cpp', line, output);
@@ -96,13 +96,8 @@ describe('C and C++', () => {
       }
     });
   }
-  // An option the gate does not read may select, so the pass is written as a part of the checks.
-  test('a directory given with -C: the word is partly', () => {
-    assert.equal(turn(files, 'src/a.cpp', 'ninja -C build test', PASSED).state, 'partly');
-    for (const line of ['meson test -C build', 'meson compile -C build && meson test -C build']) assert.equal(turn({ ...files, 'meson.build': "test('a', a)\n" }, 'src/a.c', line, MESON(3, 0)).state, 'partly', line);
-  });
   test('meson: the summary shows how many ran', () => {
-    assert.equal(turn({ ...files, 'meson.build': "test('a', a)\n" }, 'src/a.c', 'cd build && meson test', MESON(3, 0)).state, 'verified');
+    for (const line of ['meson test -C build', 'cd build && meson test', 'meson compile -C build && meson test -C build']) assert.equal(turn({ ...files, 'meson.build': "test('a', a)\n" }, 'src/a.c', line, MESON(3, 0)).state, 'verified', line);
     for (const output of ['No tests defined.', MESON(0, 0), MESON(2, 1), `${MESON(2, 0)}Timeout:            1   \n`, SILENT]) assert.notEqual(turn(files, 'src/a.c', 'meson test -C build', output).state, 'verified', output);
   });
   test('no proof: no test found, a failed test, a list of tests, a silent run, a build alone, another language', () => {
