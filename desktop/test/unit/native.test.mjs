@@ -77,6 +77,28 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   assert.match(pages[11], /Approvazioni/);
 });
 
+test('the page says what the app does not check, and where a link leads', async () => {
+  const promotions = ANSWERS['cycle.read'].promotions.map((p) => (p.page ? { ...p, page: 'https://login.invalid/release' } : p));
+  const config = { ...emptyConfig(), tools: { ...emptyConfig().tools, repository: { url: 'https://github.com/acme/pay', credential: { store: '', name: '' } } } };
+  const drawn = async ({ source, marketplace, repository = config }) => {
+    const answers = { ...ANSWERS, 'cycle.read': { ...ANSWERS['cycle.read'], source, promotions }, 'config.load': { state: 'saved', config: repository }, 'project.inspect': { ...ANSWERS['project.inspect'], foundry: { ...found, marketplace } } };
+    const answer = async (command, input) => ({ ok: true, data: command === 'settings.change' ? input : answers[command] });
+    const session = createSession(answer);
+    await session.start();
+    await session.chooseProject();
+    return Object.fromEntries(['project', 'approvals'].map((view) => { session.show(view); return [view, drawing.draw(session, answer)]; }));
+  };
+  const wrong = await drawn({ source: 'forge', marketplace: 'somebody-else' });
+  assert.match(wrong.approvals, /Named approvers\. This app does not check them/);
+  assert.match(wrong.approvals, /This page is on login\.invalid, and the repository in your configuration is on github\.com/);
+  assert.match(wrong.project, /somebody-else[\s\S]*This is not the usual marketplace of Foundry/);
+  const right = await drawn({ source: 'forge', marketplace: 'foundry', repository: { ...config, tools: { ...config.tools, repository: { url: 'https://login.invalid/acme', credential: { store: '', name: '' } } } } });
+  assert.doesNotMatch(right.approvals, /and the repository in your configuration is on/);
+  assert.match(right.approvals, /Opens login\.invalid in your browser/);
+  assert.match((await drawn({ source: 'demo', marketplace: 'foundry' })).approvals, /a page for examples: this release is invented/);
+  assert.doesNotMatch(right.project, /not the usual marketplace/);
+});
+
 test('the stand-in is strict', () => {
   for (const props of [{ className: 'x' }, { 'aria-current': 'page' }, { dataSet: {} }, { onClick() {} }, { role: 'paragraph' }, { style: { display: 'grid' } }, { style: { position: 'sticky' } }, { style: { color: 'red' } }, { style: { padding: '1rem' } }, { style: { backgroundColor: 'var(--x)' } }]) {
     assert.throws(() => drawing.drawWrong(props), undefined, JSON.stringify(props));
