@@ -58,8 +58,8 @@
       "it": "Ingegneria: architettura, progettazione delle API, sicurezza, integrazioni, UX e accessibilità."
     },
     "security": {
-      "en": "Defensive security operations: the alert queue and its escalations.",
-      "it": "Sicurezza operativa difensiva: la coda degli allarmi e le escalation."
+      "en": "Defensive security operations: the alert queue, vulnerability triage and the written permission without which no active test is prepared.",
+      "it": "Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità e il permesso scritto senza il quale nessun test attivo si prepara."
     },
     "service": {
       "en": "Service management: service definitions and the readiness review.",

@@ -107,7 +107,9 @@
   "foundry-research:report-survey": "study.json",
   "foundry-research:write-readme": "README.md --audit",
   "foundry-sales:check-promotions": "exports/products.csv",
+  "foundry-security:authorise-security-test": "",
   "foundry-security:triage-alerts": "",
+  "foundry-security:triage-vulnerabilities": "",
   "foundry-service:transition-to-run": "",
   "foundry-platforms:record-platform": "",
   "foundry-support:report-experience": "study.json"

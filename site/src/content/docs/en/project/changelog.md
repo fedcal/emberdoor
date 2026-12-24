@@ -28,7 +28,10 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   or a web page is asked for.
   - `foundry-risk`: enterprise risks, obligations and their controls, business continuity.
   - `foundry-assurance`: audit plan, control tests, the file for an examination.
-  - `foundry-security`: the alert queue and its escalations.
+  - `foundry-security`: the alert queue and its escalations; the written permission for an active security test,
+    compared by code with each planned test (window, hours, activity, targets, fingerprint of the signed document);
+    reported vulnerabilities of hosts, system packages and edge devices split into reachable, not determined and
+    not reachable with evidence, against saved copies of the KEV and EPSS lists.
   - `foundry-service`: service definitions and the readiness review.
   - `foundry-platforms`: vendor platform profile and customisation register.
   - `foundry-people`: what a plan needs, who can show it, what is missing. It never rates a person.

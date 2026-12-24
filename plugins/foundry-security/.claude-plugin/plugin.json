@@ -3,7 +3,7 @@
   "name": "foundry-security",
   "displayName": "Foundry Security",
   "version": "0.3.4",
-  "description": "Defensive security operations: an alert queue where each alert ends in one disposition and each escalation is complete.",
+  "description": "Defensive security operations: the alert queue, vulnerability triage and the written permission without which no active test is prepared.",
   "author": {
     "name": "Federico Calò",
     "url": "https://federicocalo.dev"
@@ -15,7 +15,8 @@
     "claude-code",
     "foundry",
     "security-operations",
-    "alert-triage"
+    "alert-triage",
+    "vulnerability-triage"
   ],
   "metadata": {
     "foundry.vertical": "security",

@@ -301,7 +301,7 @@
     {
       "name": "foundry-security",
       "source": "./plugins/foundry-security",
-      "description": "[incubating] Defensive security operations: an alert queue where each alert ends in one disposition and each escalation is complete.",
+      "description": "[incubating] Defensive security operations: the alert queue, vulnerability triage and the written permission without which no active test is prepared.",
       "category": "security",
       "tags": [
         "security-operations",
