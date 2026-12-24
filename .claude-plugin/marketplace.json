@@ -196,7 +196,7 @@
     {
       "name": "foundry-delivery",
       "source": "./plugins/foundry-delivery",
-      "description": "[incubating] Delivery on your own platforms: one file for tracker, chat, components and environments, a check of what is missing or not enforced by your plan, and one record of tasks and releases.",
+      "description": "[incubating] Delivery on your own platforms: one file for tracker, chat, components and environments, and a check of what is missing, what is not enforced and what costs money.",
       "category": "delivery",
       "tags": [
         "delivery",

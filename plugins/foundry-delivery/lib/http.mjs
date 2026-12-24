@@ -5,17 +5,24 @@
  *   request(operationId, path, { method, body }) ->
  *     { status: 'ok', data }  { status: 'not-found' }  { status: 'could-not-measure', reason }
  *
+ * A `reason` is a message of lib/messages.mjs: { code, values, text }.
+ *
  * - Every call names an operation of data/operations.json. A name that is not there throws, and so
  *   does a call that writes under an operation of tier `read`: both are defects of an adapter.
  * - Reads are retried on a network error, a time-out, 408, 429, 502, 503 and 504. Writes never are:
  *   the next run computes the state again and sees whether the write arrived. Nothing else retries.
  * - The wait is random(0, min(20 s, 1 s x 2^attempt)), or what Retry-After asks when that is longer.
  * - A run has limits of its own (LIMITS). Past them the answer is could-not-measure, never a guess.
+ * - `readOnly` makes a client that can only read: anything but GET and HEAD throws, whatever the table says.
+ * - A platform that says its rate limit is used up is not asked again in this run.
  * - Redirects are not followed, and an answer is never quoted: it is hostile text.
  *
  * Which limit stops first: `attempts` for one call, `retries` for a run whose platform is unwell,
  * `failures` for a platform that is down, `calls` and `totalMs` for everything else.
  */
+import { say } from './messages.mjs';
+import { utcSeconds } from './text.mjs';
+
 export const LIMITS = Object.freeze({
   attempts: 3,            // for one call
   retries: 3,             // for a run, or a tenth of its calls when that is more
@@ -73,19 +80,28 @@ async function readBody(response) {
 }
 
 function refusal(status, provider) {
-  if (status === 401) return `${provider} answered 401: the credential was refused`;
-  if (status === 403) return `${provider} answered 403: the credential may not read this, or a rate limit was reached`;
-  if (status >= 300 && status < 400) return `${provider} answered with a redirect, which is not followed`;
-  return `${provider} answered ${status}`;
+  const code = status === 401 ? 'credential-refused' : status === 403 ? 'read-forbidden' : status >= 300 && status < 400 ? 'redirect-not-followed' : 'platform-error';
+  return say(code, code === 'platform-error' ? { platform: provider, status } : { platform: provider });
+}
+
+/** When the limit is used up: the message, or null. */
+function limitReached(response, provider) {
+  if (![403, 429].includes(response.status) || response.headers.get('x-ratelimit-remaining') !== '0') return null;
+  const reset = Number(response.headers.get('x-ratelimit-reset'));
+  const until = Number.isSafeInteger(reset) && reset > 0 && reset < 1e11 ? utcSeconds(reset * 1000) : null;
+  return say('rate-limit', { platform: provider, until });
 }
 
 /** One attempt: { result } when it is final, { reason, retryAfter } when it may be tried again. */
 async function attemptOnce({ url, method, headers, body, timeoutMs, provider, now }) {
   const none = (reason) => ({ result: { status: 'could-not-measure', reason } });
   try {
-    const response = await fetch(url, {
-      method, headers, body, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs),
-    });
+    const response = await fetch(url, { method, headers, body, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+    const limited = limitReached(response, provider);
+    if (limited) {
+      await response.body?.cancel();
+      return { ...none(limited), limited };
+    }
     if (RETRYABLE.has(response.status)) {
       await response.body?.cancel();
       return { reason: refusal(response.status, provider), retryAfter: retryAfterMs(response.headers.get('retry-after'), now()) };
@@ -95,27 +111,31 @@ async function attemptOnce({ url, method, headers, body, timeoutMs, provider, no
       return response.status === 404 ? { result: { status: 'not-found' } } : none(refusal(response.status, provider));
     }
     const text = await readBody(response);
-    if (text === null) return none(`${provider} sent an answer larger than ${LIMITS.bytes} bytes`);
+    if (text === null) return none(say('answer-too-large', { platform: provider, bytes: LIMITS.bytes }));
     if (text === '') return { result: { status: 'ok', data: null } };
-    try { return { result: { status: 'ok', data: JSON.parse(text) } }; } catch { return none(`${provider} sent an answer that is not JSON`); }
+    try { return { result: { status: 'ok', data: JSON.parse(text) } }; } catch { return none(say('answer-not-json', { platform: provider })); }
   } catch (err) {
-    return { reason: err?.name === 'TimeoutError' ? `${provider} did not answer in ${timeoutMs} ms` : `${provider} could not be reached`, retryAfter: 0 };
+    const late = err?.name === 'TimeoutError';
+    return { reason: late ? say('no-answer-in-time', { platform: provider, ms: timeoutMs }) : say('platform-unreachable', { platform: provider }), retryAfter: 0 };
   }
 }
 
 export function createClient({
   provider, baseUrl, headers, operations, run, now = Date.now, sleep = sleepFor, random = Math.random,
+  readOnly = false,
 }) {
   const base = checkBase(baseUrl);
   const shared = run ?? createRun({ now });
   const calls = [];
   let failures = 0;
+  let limited = null;
 
   /** Why no further request may start, or null. */
   const stop = () => {
-    if (failures >= LIMITS.failures) return `${provider} failed ${LIMITS.failures} times in a row and is left alone for this run`;
-    if (now() - shared.startedAt >= LIMITS.totalMs) return 'the time limit of the run was reached';
-    if (shared.calls >= LIMITS.calls) return `the limit of ${LIMITS.calls} calls in a run was reached`;
+    if (limited) return limited;
+    if (failures >= LIMITS.failures) return say('platform-left-alone', { platform: provider, times: LIMITS.failures });
+    if (now() - shared.startedAt >= LIMITS.totalMs) return say('run-time-limit');
+    if (shared.calls >= LIMITS.calls) return say('run-call-limit', { calls: LIMITS.calls });
     return null;
   };
   const mayRetry = () => shared.retries < Math.max(LIMITS.retries, Math.floor(shared.calls / 10));
@@ -125,10 +145,11 @@ export function createClient({
     let reason = null;
     for (;;) {
       const stopped = stop();
-      if (stopped) return { made, result: { status: 'could-not-measure', reason: reason ? `${reason}; ${stopped}` : stopped } };
+      if (stopped) return { made, result: { status: 'could-not-measure', reason: reason ?? stopped } };
       shared.calls += 1;
       made += 1;
       const answer = await attemptOnce({ ...request, timeoutMs: operation.timeoutMs, provider, now });
+      limited = answer.limited ?? null;
       if (answer.result) { failures = 0; return { made, result: answer.result }; }
       reason = answer.reason;
       const last = operation.tier !== 'read' || made >= LIMITS.attempts || !mayRetry();
@@ -136,7 +157,7 @@ export function createClient({
       const tooLong = now() - shared.startedAt + wait >= LIMITS.totalMs;
       if (last || tooLong) {
         failures += 1;
-        const why = !last && answer.retryAfter ? `${reason}; it asked to wait longer than this run may last` : reason;
+        const why = !last && answer.retryAfter ? say('wait-too-long', { platform: provider }) : reason;
         return { made, result: { status: 'could-not-measure', reason: why } };
       }
       shared.retries += 1;
@@ -150,6 +171,7 @@ export function createClient({
       if (!operation) throw new Error(`"${operationId}" is not in the operation table`);
       if (operation.performedBy && operation.performedBy !== 'engine') throw new Error(`"${operationId}" is not done by Foundry`);
       if (operation.tier === 'read' && !READS.has(method)) throw new Error(`"${operationId}" is a read and cannot use ${method}`);
+      if (readOnly && (!READS.has(method) || body !== undefined)) throw new Error(`this client only reads and cannot use ${method}`);
       const url = addressOf(base, path);
       const { made, result } = await attempts(operation, {
         url, method,

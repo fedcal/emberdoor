@@ -1,19 +1,18 @@
 ---
 title: foundry-delivery
-description: "In incubazione. Controlla la consegna che le tue piattaforme eseguono: cosa è configurato, cosa manca, cosa il tuo piano non impone e cosa costa."
+description: "In incubazione. Controlla la consegna che le tue piattaforme eseguono: cosa è configurato, cosa manca, cosa la tua piattaforma non impone e cosa costa."
 sidebar:
   order: 6.5
 last_reviewed: "2026-12-24"
 ---
 
-`foundry-delivery` è per un gruppo che ha già un tracker, una chat, una CI e degli ambienti, ma dove nessuno sa dire
-in un solo posto se sono pronti a portare un'attività in produzione. Li descrivi in un file. Un comando dice
-che cosa è configurato, che cosa manca, che cosa il tuo piano non impone e che cosa costerà.
+`foundry-delivery` risponde in un solo posto a una domanda: prima della produzione viene davvero chiesto a una persona? È per un gruppo che
+ha già un tracker, una chat, una pipeline e degli ambienti. Li descrivi in un file. Un comando dice che cosa è configurato, che cosa manca,
+che cosa la tua piattaforma non impone e che cosa costa.
 
 :::caution[In incubazione]
-Questo plugin non è finito ed è spento per impostazione predefinita. Il formato del file e quello dell'output possono
-cambiare fino al primo rilascio del ciclo di consegna. Il ciclo **non è disponibile**: leggi
-[che cosa non fa ancora](#che-cosa-non-fa-ancora).
+Questo plugin è spento per impostazione predefinita, e oggi è un controllo. Il ciclo di consegna che prepara **non è disponibile**: leggi
+[che cosa non fa ancora](#che-cosa-non-fa-ancora). Il formato del file è fissato; altre parti lo useranno.
 :::
 
 ## Attivarlo
@@ -30,22 +29,27 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 ## Che cosa fa oggi
 
-- Legge `.foundry/delivery.json`, la descrizione della tua consegna, e lo rifiuta quando una chiave è sconosciuta, quando
-  due ambienti sono di produzione o quando un valore sembra una credenziale. Il valore non viene mai mostrato.
+- Legge `.foundry/delivery.json`, la descrizione della tua consegna. Rifiuta una chiave sconosciuta, due ambienti di produzione e un
+  valore che sembra una credenziale, senza mostrarlo. Riconosce i tipi di credenziale noti, non tutti.
+- Guarda se le cartelle, gli script e i runbook indicati nel file sono nel progetto, e se il file nomina il repository da cui viene
+  questa cartella. Non esegue nulla.
 - Elenca ogni parte con il suo stato e con chi la svolge: la tua piattaforma, Foundry, una persona o nessuno.
 - Dice quale piano del tuo fornitore offre ciò che manca, con la pagina che lo afferma e il giorno in cui è stata letta.
-- Con `--online` legge da GitHub se un ambiente ferma davvero un rilascio in attesa di una persona. Fa chiamate di sola
-  lettura, con il tuo token.
-- Chiede conferma prima che Claude scriva `.foundry/delivery.json`, ogni volta. Un override non elimina la domanda.
+- Con `--online` legge da GitHub se un ambiente ha una regola che ferma un job finché una persona non approva. Fa chiamate di sola
+  lettura, con il tuo token. Non legge i tuoi workflow: aspetta solo un job che nomina l'ambiente.
+- Chiede conferma prima che Claude scriva `.foundry/delivery.json` con uno strumento per i file o con un comando che nomina il file. Un
+  override non elimina la domanda. [Alcuni modi non vengono visti](#hook).
 
 [Controllare una consegna](/foundry/it/how-to/check-a-delivery/) lo spiega passo per passo.
 
 ## Che cosa non fa ancora
 
 - Non tiene un registro delle attività e dei rilasci.
-- Non rifiuta una build che non è stata provata. Finché non lo farà, la produzione è protetta solo dalle regole della tua forge.
+- Non rifiuta una build che non è stata provata. Finché non lo farà, la produzione è protetta solo dalle regole della tua piattaforma del codice.
 - Non dà un database o dei file separati a ogni attività.
-- `--online` legge solo GitHub. GitLab e Azure DevOps risultano non supportati, con codice di uscita 2.
+- `--online` legge solo il sito pubblico di GitHub. Con GitLab, Azure DevOps, un tuo server o un'altra pipeline il codice di uscita è 2.
+- Non legge se le automazioni del tracker e della chat sono attive. Le elenca perché tu le guardi.
+- Accetta un solo ambiente di produzione.
 
 ## Che cosa non farà mai
 
@@ -84,12 +88,14 @@ Questo plugin non registra hook.
 <!-- gen:hooks:end -->
 
 La domanda su `.foundry/delivery.json` arriva dai gate di scrittura di
-[`foundry-core`](/foundry/it/plugins/core/), quindi funziona anche quando questo plugin è spento. Quei gate non vedono un
-programma che scrive il file da sé, come `node -e` o `python -c`.
+[`foundry-core`](/foundry/it/plugins/core/), quindi funziona anche quando questo plugin è spento. Quei gate leggono il testo di un
+comando: non chiedono quando un programma scrive il file da sé (`node -e`, `python -c`), quando il nome del file arriva da una variabile o
+da un altro comando, o quando lo cambia git (`git apply`, `git checkout`). Rivedi il file in una pull request come ogni altro.
 
 ## Contratti
 
 Il file segue `tenant.v1` e ogni suo ambiente segue `environment.v1`. I campi sono in
-[Contratti](/foundry/it/reference/contracts/). Un esempio per Spring Boot, Angular e tre ambienti è in
+[Contratti](/foundry/it/reference/contracts/). Entrambi sono pubblicati: una modifica è una nuova versione. Per un campo che non hanno,
+usa `extra`: nulla lo legge, e il controllo lo nomina. Un esempio per Spring Boot, Angular e tre ambienti è in
 `plugins/foundry-delivery/examples/spring-boot-angular/delivery.json`. L'output di `--json` è descritto in
 `plugins/foundry-delivery/references/json-output.md`.

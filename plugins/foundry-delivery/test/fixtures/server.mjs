@@ -3,6 +3,7 @@
  * were made and that no credential was printed. Loopback only.
  *
  *   const s = await recordingServer({ 'GET /repos/a/b': { status: 200, json: {...} } })
+ *   the table may be a function of the key, for answers that change with the state of a test
  *   an answer is an object, a list (one per request, the last one repeats) or a function (call, n) => object
  *   { status, json | text, headers, hang }     hang: never answers
  */
@@ -20,7 +21,7 @@ export async function recordingServer(routes = {}) {
       const n = counts.get(key) ?? 0;
       counts.set(key, n + 1);
       calls.push({ method: req.method, path: req.url, authorization: req.headers.authorization ?? null, body: Buffer.concat(chunks).toString('utf8') });
-      const route = routes[key] ?? { status: 404, json: { message: 'Not Found' } };
+      const route = (typeof routes === 'function' ? routes(key) : routes[key]) ?? { status: 404, json: { message: 'Not Found' } };
       const answer = typeof route === 'function' ? route(calls.at(-1), n) : Array.isArray(route) ? route[Math.min(n, route.length - 1)] : route;
       if (answer.hang) return;
       res.writeHead(answer.status ?? 200, { 'content-type': 'application/json', ...answer.headers });

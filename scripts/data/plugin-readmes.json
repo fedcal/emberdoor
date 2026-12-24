@@ -377,7 +377,7 @@
     }
   },
   "foundry-delivery": {
-    "summary": "foundry-delivery is an incubating plugin that checks the delivery your own platforms run: what is configured, what is missing, what your plan does not enforce and what costs money.",
+    "summary": "foundry-delivery is an incubating plugin that checks the delivery your own platforms run: what is configured, what is missing, what your platform does not enforce and what costs money.",
     "forWho": [
       "The project has an acceptance or a production environment and nobody can say whether its approval is enforced or only a habit.",
       "Tracker, chat, CI and environments are described in five places, and you want one checked file.",
@@ -386,21 +386,22 @@
     "notFor": [
       "Deploying, approving or writing pipelines. Your CI and your forge do that; pipelines belong to `foundry-ops`.",
       "Moving tickets or sending messages. The vendors' own apps do that.",
-      "A finished delivery cycle. This plugin is incubating: it has no promotion rule, and its file format may change until the first release of the cycle."
+      "A finished delivery cycle. This plugin is incubating: today it is a check. It keeps no history of releases and refuses no build."
     ],
     "example": {
       "skill": "foundry-delivery:check-delivery",
       "text": "Describe the delivery of this project. The skill reads the repository, asks for what it does not say, writes `.foundry/delivery.json` after you confirm, and runs `foundry delivery check`: a private repository on a plan without required reviewers is reported as `manual`, with the plan that offers them and the page that says so."
     },
     "limits": [
-      "Offline, the check reads the file only: an approval is shown as configured, never as enforced.",
-      "`--online` reads GitHub only. GitLab and Azure DevOps are reported as unsupported, exit 2.",
+      "The check tries nothing: `complete` means that the file has what is needed and that the files it names exist, not that a delivery works.",
+      "Offline, an approval is only what the file says. `enforced` appears only with `--online`, and holds only for a job that names the environment: the check does not read your workflows.",
+      "`--online` reads GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit 2.",
       "The facts about plans carry the date they were read. A vendor may have changed its plans since.",
-      "A program that writes the delivery file itself (`node -e`, `python -c`) is not seen by the write gate."
+      "The write gate reads the text of a command. It does not ask when a program writes the delivery file itself (`node -e`, `python -c`), when its name comes from a variable, or when git changes it."
     ],
     "config": {
       "keys": [],
-      "note": "The plugin reads `.foundry/delivery.json` (contract `tenant.v1`). `limits.modelUsdPerRun` in that file is the spending limit of a run."
+      "note": "The plugin reads `.foundry/delivery.json` (contract `tenant.v1`)."
     }
   }
 }

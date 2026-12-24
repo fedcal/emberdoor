@@ -23,12 +23,14 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 - **`foundry-delivery`**, an incubating plugin, off by default. `foundry delivery check` reads
   `.foundry/delivery.json` and says which parts of the way to production are configured, what is missing, what the
-  user's plan does not enforce and what costs money. `--online` asks GitHub, with the user's own read-only token,
-  whether an environment really holds a deployment for a person. It exits 0, 1 or 2; 2 is never a pass. The delivery
-  cycle itself is not available, and the formats can change until its first release.
-- Two incubating contracts, `tenant.v1` and `environment.v1`.
-- A write to `.foundry/delivery.json`, by a file tool or by a shell command, is always asked. A project's own
-  `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
+  user's platform does not enforce and what costs money. `--online` asks GitHub, with the user's own read-only token,
+  whether an environment has a rule that holds a job until a person approves. It exits 0 when the file is complete,
+  1 when there is something to fix and 2 when something could not be measured; 2 is never a pass. It tries nothing and
+  writes nothing. Every sentence of `--json` has a code, so that a program can show it in another language. The delivery
+  cycle itself is not available.
+- Two contracts, `tenant.v1` and `environment.v1`: the delivery file of a project and its environments.
+- A write to `.foundry/delivery.json`, by a file tool or by a shell command that names it, is always asked. A project's
+  own `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
 
 ### Changed
 
@@ -48,6 +50,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- A contract now refuses an unknown key called like something every object has, such as `constructor`.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

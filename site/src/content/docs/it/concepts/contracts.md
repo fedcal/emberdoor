@@ -65,8 +65,8 @@ Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in `pass`, `review`, `fail` o `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto della lavagna; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow" (pilota opzionale, M13): skip o scan, gli angoli, quello scelto, i controlli di inversione | `mode`, `class`, `why` |
-| `tenant.v1` | In incubazione. Il file di consegna di un progetto, `.foundry/delivery.json`, scritto da una persona e letto da `foundry-delivery` (niente `producedBy`) | `tenant`, `components`, `environments` |
-| `environment.v1` | In incubazione. Un ambiente dentro `tenant.v1`: il ruolo, l'ordine, i comandi e l'approvazione che usa (niente `producedBy`) | `id`, `role`, `order` |
+| `tenant.v1` | Il file di consegna di un progetto, `.foundry/delivery.json`, scritto da una persona e letto da `foundry-delivery` (niente `producedBy`) | `tenant`, `components`, `environments` |
+| `environment.v1` | Un ambiente dentro `tenant.v1`: il ruolo, l'ordine, i comandi e l'approvazione che usa (niente `producedBy`) | `id`, `role`, `order` |
 
 Tre di questi codificano una regola più che una forma. `adr.v1` richiede almeno due opzioni, perché
 un record di decisione con una sola opzione è una giustificazione scritta a posteriori.

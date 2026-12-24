@@ -3,7 +3,7 @@
   "name": "foundry-delivery",
   "displayName": "Foundry Delivery",
   "version": "0.3.4",
-  "description": "Checks and records a delivery that your own platforms run: what is missing, what a plan does not enforce.",
+  "description": "Checks the delivery that your own platforms run: what is missing, what is not enforced, what costs money.",
   "author": {
     "name": "Federico Calò",
     "url": "https://federicocalo.dev"

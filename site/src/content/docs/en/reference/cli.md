@@ -58,7 +58,7 @@ foundry — Foundry for Claude Code
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
   foundry delivery check        what is configured and missing on the way to production, from .foundry/delivery.json
-                                (plugin foundry-delivery, incubating; exit 0 ready, 1 findings, 2 could-not-measure)
+                                (plugin foundry-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
   foundry packs [list]          every pack the kernel loader reads from enabled plugins
   foundry packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
@@ -388,7 +388,7 @@ short enough to check by eye.
 ## `foundry delivery`
 
 ```
-foundry delivery check [--online] [--json]
+foundry delivery check [--online] [--plans] [--json]
 ```
 
 Provided by the plugin [`foundry-delivery`](/foundry/en/plugins/delivery/), which is incubating and off by default. The kernel

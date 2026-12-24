@@ -953,7 +953,7 @@ export function validate(schema, data, { schemaDir = null, pointer = '#', seen =
     }
     if (schema.additionalProperties === false && schema.properties) {
       for (const key of Object.keys(data)) {
-        if (!(key in schema.properties)) fail(`unexpected property "${key}"`);
+        if (!Object.hasOwn(schema.properties, key)) fail(`unexpected property "${key}"`);
       }
     }
   }

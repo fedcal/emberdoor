@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fedcal.github.io/foundry/schemas/tenant.v1.schema.json",
-  "title": "Delivery tenant",
-  "description": "The one file of a project's delivery, `.foundry/delivery.json`, tracked by git: which tracker, chat and forge the user connected, the components, the environments, who is expected to approve and the spending limits. Every account named here is the user's, and a credential is only ever the name of a variable. The rules that need more than one field (values of stateMap, a command or a skip in endToEnd, unique ids and orders, one production environment, no value shaped like a secret anywhere) are enforced by foundry-delivery (lib/tenant.mjs), because the validator subset has no conditionals. INCUBATING: docs/adr/0009 is still proposed, so this contract may change until the first release that ships foundry-delivery; after that a change is a v2.",
+  "title": "Delivery of a project",
+  "description": "The one file of a project's delivery, `.foundry/delivery.json`, tracked by git: which tracker, chat, code platform and pipeline the user connected, the components, the environments, who is expected to approve and the spending limits. Every account named here is the user's, and a credential is only ever the name of a variable. The rules that need more than one field or a list of known values (a known platform, values of stateMap, a command or a skip in endToEnd, unique ids and orders, one production environment, no value shaped like a secret anywhere) are enforced by foundry-delivery (lib/tenant.mjs), because the validator subset has no conditionals. Published: a change to this format is a v2. A field it does not have goes in `extra` until then.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,23 +29,20 @@
       "properties": {
         "provider": {
           "type": "string",
-          "enum": [
-            "jira",
-            "github",
-            "gitlab",
-            "azure-devops"
-          ]
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in foundry-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
         },
         "site": {
           "type": "string",
-          "pattern": "^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$",
           "maxLength": 300,
-          "description": "address of the user's site. No user, password or path"
+          "pattern": "^(?!.*/\\.{1,2}(/|$))https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~-]+)*/?$",
+          "description": "address of the user's site, with its path when it has one. No user, password or query"
         },
         "project": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_./-]{0,99}$",
-          "description": "project key on the tracker, e.g. ORD"
+          "maxLength": 300,
+          "pattern": "^(?!(.*/)?\\.{1,2}(/|$))(?! )[^\\u0000-\\u001f\\u007f/\\\\?#%:@\"<>|*]{1,100}(?<! )(/(?! )[^\\u0000-\\u001f\\u007f/\\\\?#%:@\"<>|*]{1,100}(?<! )){0,5}$",
+          "description": "project key or name on the tracker, e.g. ORD"
         },
         "credentials": {
           "type": "object",
@@ -71,30 +68,32 @@
       }
     },
     "chat": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "provider"
-      ],
-      "description": "What the user connected with the vendor's own app. Foundry holds no chat credential and sends no message.",
-      "properties": {
-        "provider": {
-          "type": "string",
-          "enum": [
-            "slack",
-            "teams"
-          ]
-        },
-        "channel": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 100,
-          "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
-        },
-        "connectedBy": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
-          "description": "the vendor's app that sends the notices, e.g. github-app"
+      "type": "array",
+      "maxItems": 10,
+      "description": "What the user connected with the vendors' own apps, one entry for each channel. Foundry holds no chat credential and sends no message.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "a platform listed in foundry-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "connectedBy": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "the vendor's app that sends the notices, e.g. github-app"
+          }
         }
       }
     },
@@ -107,20 +106,24 @@
       "properties": {
         "provider": {
           "type": "string",
-          "enum": [
-            "github",
-            "gitlab",
-            "azure-devops"
-          ]
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in foundry-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
+        },
+        "site": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^(?!.*/\\.{1,2}(/|$))https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~-]+)*/?$",
+          "description": "address of the user's own server. Left out for the vendor's public one"
         },
         "repository": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}(/[A-Za-z0-9_.-]{1,100}){1,5}$",
+          "maxLength": 400,
+          "pattern": "^(?!(.*/)?\\.{1,2}(/|$))(?! )[^\\u0000-\\u001f\\u007f/\\\\?#%:@\"<>|*]{1,100}(?<! )(/(?! )[^\\u0000-\\u001f\\u007f/\\\\?#%:@\"<>|*]{1,100}(?<! )){1,5}$",
           "description": "owner and name, e.g. example/orders"
         },
         "defaultBranch": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}$"
+          "pattern": "^(?![-/.])(?!.*\\.\\.)[^\\u0000- \\u007f~^:?*\\[\\\\]{1,200}$"
         },
         "credentials": {
           "type": "object",
@@ -133,6 +136,22 @@
               "description": "Read-only token. The NAME of an environment variable, never its value"
             }
           }
+        }
+      },
+      "description": "the code platform"
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider"
+      ],
+      "description": "The pipeline, when it is not the code platform's own",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in foundry-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
         }
       }
     },
@@ -161,13 +180,30 @@
           "stack": {
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
-            "description": "e.g. maven or node; custom needs `verify`. In this version the id is not compared with a list of known stacks"
+            "description": "e.g. maven or node; custom needs `verify`"
           },
           "artifact": {
-            "type": "string",
-            "pattern": "^[a-z0-9][a-z0-9.-]*(:[0-9]{1,5})?(/[a-z0-9][a-z0-9._-]*)+$",
-            "maxLength": 300,
-            "description": "name in the registry, with no tag and no digest"
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name"
+            ],
+            "description": "what a build of this component produces",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                "description": "container, package, file or store. The check names the values it knows. A new one is a change of the program, not of this format"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                "description": "name in the registry or the store, or the file. No version, no tag and no digest"
+              }
+            }
           },
           "verify": {
             "type": "array",
@@ -179,7 +215,7 @@
               "maxLength": 500,
               "pattern": "^[^\\u0000-\\u0008\\u000a-\\u001f\\u007f]+$"
             },
-            "description": "Runs the component's tests, for a custom stack. One entry per argument; no shell reads it"
+            "description": "Runs the component's tests, for a custom stack. One entry per argument; no shell reads it. It runs from the root of the repository, and paths in it start there"
           },
           "results": {
             "type": "array",
@@ -195,17 +231,13 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "unit",
-                    "integration",
-                    "end-to-end"
-                  ]
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                  "description": "unit, integration, or any name the project gives to a step of its verification. Every kind named here must pass before a task goes on"
                 },
                 "format": {
                   "type": "string",
-                  "enum": [
-                    "junit-xml"
-                  ]
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                  "description": "format of the files. The check names the ones it knows, e.g. junit-xml and trx"
                 },
                 "glob": {
                   "type": "string",
@@ -233,12 +265,32 @@
             "maxLength": 500,
             "pattern": "^[^\\u0000-\\u0008\\u000a-\\u001f\\u007f]+$"
           },
-          "description": "Runs the end-to-end tests on a throwaway stack. One entry per argument; no shell reads it"
+          "description": "Runs the end-to-end tests on a throwaway stack. One entry per argument; no shell reads it. It runs from the root of the repository, and paths in it start there"
         },
         "results": {
-          "type": "string",
-          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*(^|[\\\\/])\\.\\.([\\\\/]|$))[^\\u0000-\\u001f\\u007f]{1,300}$",
-          "description": "Glob of the result files. Relative to the repository root; no parent directory, no drive"
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "format",
+              "glob"
+            ],
+            "properties": {
+              "format": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                "description": "format of the files. The check names the ones it knows, e.g. junit-xml and trx"
+              },
+              "glob": {
+                "type": "string",
+                "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*(^|[\\\\/])\\.\\.([\\\\/]|$))[^\\u0000-\\u001f\\u007f]{1,300}$",
+                "description": "Glob of the result files. Relative to the repository root; no parent directory, no drive"
+              }
+            }
+          }
         },
         "skip": {
           "type": "boolean"
@@ -252,65 +304,37 @@
     },
     "environments": {
       "type": "array",
-      "minItems": 1,
-      "maxItems": 20,
+      "maxItems": 50,
       "items": {
         "$ref": "environment.v1.schema.json"
-      }
+      },
+      "description": "may be empty, for a library that nobody deploys"
     },
-    "approvers": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Who is expected to approve. It enforces nothing: the online check compares it with the platform's reviewers and reports a difference.",
-      "properties": {
-        "acceptance": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 20,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "provider",
-              "accountId"
-            ],
-            "properties": {
-              "provider": {
-                "type": "string",
-                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
-                "description": "the platform the account is on"
-              },
-              "accountId": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
-                "description": "the platform's own account id. Never a name or an e-mail address"
-              }
-            }
-          }
-        },
-        "production": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 20,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "provider",
-              "accountId"
-            ],
-            "properties": {
-              "provider": {
-                "type": "string",
-                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
-                "description": "the platform the account is on"
-              },
-              "accountId": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$",
-                "description": "the platform's own account id. Never a name or an e-mail address"
-              }
-            }
+    "notUsed": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "Roles this project does without, and why. The check then does not ask for them",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "reason"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "development",
+              "acceptance",
+              "production"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
           }
         }
       }
@@ -337,11 +361,8 @@
       "properties": {
         "overlap": {
           "type": "string",
-          "enum": [
-            "warn",
-            "refuse"
-          ],
-          "description": "what to do when two open tasks touch the same files"
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "warn or refuse: what to do when two open tasks touch the same files. The check names the values it knows. A new one is a change of the program, not of this format"
         },
         "throwaway": {
           "type": "object",
@@ -365,6 +386,41 @@
           }
         }
       }
+    },
+    "stateLabels": {
+      "type": "array",
+      "maxItems": 60,
+      "description": "The project's own names for states of the cycle, shown beside them. A label is not a new state",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "state",
+          "label"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,40}$",
+            "description": "task or release. The check names the values it knows. A new one is a change of the program, not of this format"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]{1,30}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          }
+        }
+      }
+    },
+    "extra": {
+      "type": "object",
+      "description": "Free space for a field that the format does not have yet. Nothing reads it, it is still searched for credentials, and the check names its keys"
     }
   }
 }

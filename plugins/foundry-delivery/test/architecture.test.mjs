@@ -32,12 +32,12 @@ describe('M152 · imports (-059)', () => {
   });
 });
 
-describe('M153 · the engine knows no platform (-010, -015)', () => {
+describe('M152 · the engine knows no platform (-010, -015)', () => {
   const engine = files.filter((f) => !f.rel.startsWith('lib/adapters/'));
 
   test('no name of a provider, a chat, a forge or a build tool outside the adapters and the data', () => {
     const p = loadPlatforms();
-    const providers = [p.tracker, p.chat, p.forge].flatMap((g) => Object.entries(g).flatMap(([id, v]) => [id, v.name]));
+    const providers = [p.tracker, p.chat, p.forge, p.ci].flatMap((g) => Object.entries(g).flatMap(([id, v]) => [id, v.name]));
     const names = [...new Set([...providers, 'maven', 'gradle', 'docker', 'kubernetes', 'kubectl', 'aws', 'azure', 'gcloud', 'angular'])];
     const re = new RegExp(`\\b(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'i');
     assert.match('GitHub', re);
@@ -61,7 +61,27 @@ describe('M153 · the engine knows no platform (-010, -015)', () => {
   });
 });
 
-describe('M153 · operations (-010)', () => {
+test('no program is started and no file is written: the check only reads', () => {
+  assert.deepEqual(holding(/node:child_process|node:worker_threads/), []);
+  assert.deepEqual(holding(/writeFile|appendFile|mkdir|\brmSync|\bunlink|createWriteStream|renameSync|O_WRONLY|O_RDWR|O_CREAT/), []);
+});
+
+describe('a real platform is only read', () => {
+  const adapters = files.filter((f) => f.rel.startsWith('lib/adapters/'));
+
+  test('no adapter holds a write: no other method, no body, no query language that needs a POST', () => {
+    assert.ok(adapters.length >= 2);
+    assert.deepEqual(holding(/['"`](POST|PUT|PATCH|DELETE)['"`]|\bbody:|graphql/i, adapters), []);
+  });
+
+  test('every operation is a read, and every client can only read, whatever a caller passes', () => {
+    for (const o of loadOperations().values()) assert.deepEqual([o.tier, o.writes], ['read', null], o.id);
+    assert.deepEqual(holding(/createClient\(/, files.filter((f) => f.rel !== 'lib/http.mjs')), ['lib/adapters/index.mjs']);
+    assert.match(files.find((f) => f.rel === 'lib/adapters/index.mjs').text, /\.\.\.ctx\.http\?\.client, readOnly: true \}/);
+  });
+});
+
+describe('M152 · operations (-010)', () => {
   test('each one has a tier, a time-out, who performs it and what it does', () => {
     const operations = [...loadOperations().values()];
     assert.ok(operations.length > 0);
@@ -70,11 +90,6 @@ describe('M153 · operations (-010)', () => {
       assert.ok(['engine', 'session', 'platform'].includes(o.performedBy), o.id);
       assert.ok(o.timeoutMs > 0 && o.timeoutMs <= 60_000, o.id);
       assert.ok(o.what, o.id);
-      if (o.tier === 'read') assert.equal(o.writes, null, o.id);
-      if (o.performedBy === 'engine') {
-        assert.notEqual(o.tier, 'irreversible', `${o.id}: Foundry does nothing that cannot be undone`);
-        assert.ok(o.tier === 'read' || ['record', 'check'].includes(o.writes), `${o.id} writes ${o.writes}`);
-      }
     }
   });
 

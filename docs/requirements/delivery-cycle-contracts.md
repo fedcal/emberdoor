@@ -27,6 +27,13 @@ major version. An unknown provider value becomes `unmapped`, with the native val
 
 ## tenant.v1
 
+> **What was built, 2026-12-24.** The schemas in `plugins/foundry-core/schemas/` are the authority. They differ from the example
+> below, after a review that tried the file on real projects: `approvers` is inside each environment; `chat` is a list; `artifact` is
+> `{ kind, name }`; every `results` is a list of `{ format, glob }`; an environment may have `label` and `components`; `notUsed` says which roles
+> the project does without; `ci` names a pipeline that is not the code platform's; `forge.site` and a path in `tracker.site` allow the company's own
+> servers; `format`, `approval` and `rollback.strategy` take any name, and the check knows the values; `extra` is free space.
+> What a person states about a deleted run will have a file of its own.
+
 `.foundry/delivery.json`, tracked by git, read by the engine from the default branch only.
 
 ```json

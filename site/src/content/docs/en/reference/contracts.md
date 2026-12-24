@@ -49,8 +49,8 @@ node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboar
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to a status | the kernel check runner, `lib/checks.mjs` |
 | `pack.v2` | A jurisdiction, tax or standard pack: controls, normative force, crosswalks, runnable checks, validator data | any plugin's `packs/`, read by the kernel loader `lib/packs.mjs` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
-| `tenant.v1` | Incubating. The delivery file of a project | a person; read by `foundry-delivery` |
-| `environment.v1` | Incubating. One environment inside `tenant.v1` | a person; read by `foundry-delivery` |
+| `tenant.v1` | The delivery file of a project | a person; read by `foundry-delivery` |
+| `environment.v1` | One environment inside `tenant.v1` | a person; read by `foundry-delivery` |
 
 ---
 
@@ -616,11 +616,14 @@ The trace of one "Scan wide, strike narrow" pass (`plugins/foundry-core/referenc
 
 ## `tenant.v1`
 
-**Incubating.** The delivery file of a project, `.foundry/delivery.json`. A person writes it and `foundry delivery check` reads it; no agent
+The delivery file of a project, `.foundry/delivery.json`. A person writes it and `foundry delivery check` reads it; no agent
 produces it, so it has no `producedBy`. Required: `schema`, `tenant`, `components`, `environments`. `credentials` holds names of variables,
 never values. The rules between fields (one production environment at most, no repeated id or order, a skip needs a reason) live in
-`plugins/foundry-delivery/lib/tenant.mjs`, because the validator implements no conditional keyword. The format can change until the
-first release of the delivery cycle.
+`plugins/foundry-delivery/lib/tenant.mjs`, because the validator implements no conditional keyword.
+
+Where a list of values may grow (a vendor, a format of test results, a kind of artifact, a kind of approval, a way to go back), the
+contract takes any name and the check says which ones it knows. A field that the contract does not have goes in `extra`: nothing reads it,
+it is still searched for credentials, and the check names its keys. `notUsed` says which roles the project does without, and why.
 
 ```json
 {
@@ -635,8 +638,9 @@ first release of the delivery cycle.
 
 ## `environment.v1`
 
-**Incubating.** One environment inside `tenant.v1`. Required: `schema`, `id`, `role`, `order`. A command is a list of arguments, and never
-a line for a shell. What a role needs beyond that (an acceptance environment needs `forgeEnvironment`, `commands` and a way to test) is
+One environment inside `tenant.v1`. Required: `schema`, `id`, `role`, `order`. A command is a list of arguments, and never
+a line for a shell. `label` is the project's own name for it.
+`approvers` are account ids, never names. What a role needs beyond that (an acceptance environment needs `forgeEnvironment`, `commands` and a way to test) is
 reported by `foundry delivery check`, and not refused here.
 
 ```json
@@ -673,7 +677,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `adr.v1` | `schemas/adr.v1.schema.json` | `schema`, `producedBy`, `number`, `title`, `status`, `date`, `context`, `options`, `decision` | 13 |
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
-| `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 13 |
+| `environment.v1` | `schemas/environment.v1.schema.json` | `schema`, `id`, `role`, `order` | 17 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
@@ -685,7 +689,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
-| `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 11 |
+| `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -765,17 +769,21 @@ additional properties rejected.
 |---|---|---|---|
 | `schema` | `const "environment.v1"` | yes | — |
 | `id` | `string` | yes | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `label` | `string` | no | pattern `^[^\u0000-\u001f\u007f]+$`; length 1–60 |
 | `role` | `string` | yes | `development` \| `acceptance` \| `production` \| `other` |
 | `order` | `integer` | yes | 1–99 |
+| `components` | `array<string>` | no | items 1–50 |
 | `url` | `string` | no | pattern `^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$`; length 0–300 |
-| `forgeEnvironment` | `string` | no | pattern `^[^\u0000-\u001f\u007f]+$`; length 1–255 |
+| `forgeEnvironment` | `string` | no | pattern `^(?!\.{1,2}$)[^\u0000-\u001f\u007f]+$`; length 1–255 |
 | `commands` | `object` | no | — |
 | `timeoutMinutes` | `integer` | no | 1–1440 |
 | `observationMinutes` | `integer` | no | 0–10080 |
 | `functional` | `object` | no | — |
 | `credentials` | `array<string>` | no | items 0–30 |
-| `approval` | `string` | no | `platform` \| `manual` |
+| `approval` | `string` | no | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
+| `approvers` | `array<object>` | no | items 1–20 |
 | `rollback` | `object` | no | — |
+| `extra` | `object` | no | — |
 
 ### `estimate.v1` fields
 
@@ -985,14 +993,17 @@ additional properties rejected.
 | `schema` | `const "tenant.v1"` | yes | — |
 | `tenant` | `string` | yes | pattern `^[a-z0-9][a-z0-9-]{0,62}$` |
 | `tracker` | `object` | no | — |
-| `chat` | `object` | no | — |
+| `chat` | `array<object>` | no | items 0–10 |
 | `forge` | `object` | no | — |
+| `ci` | `object` | no | — |
 | `components` | `array<object>` | yes | items 1–50 |
 | `endToEnd` | `object` | no | — |
-| `environments` | `array<$ref environment.v1.schema.json>` | yes | items 1–20 |
-| `approvers` | `object` | no | — |
+| `environments` | `array<$ref environment.v1.schema.json>` | yes | items 0–50 |
+| `notUsed` | `array<object>` | no | items 0–3 |
 | `limits` | `object` | no | — |
 | `tasks` | `object` | no | — |
+| `stateLabels` | `array<object>` | no | items 0–60 |
+| `extra` | `object` | no | — |
 
 ### `tracker-item.v1` fields
 

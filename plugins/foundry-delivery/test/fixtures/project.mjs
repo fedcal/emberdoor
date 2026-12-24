@@ -35,10 +35,21 @@ export function tenant(edit = (t) => t) {
   return edit(t) ?? t;
 }
 
-/** A project directory holding `file` (an object or raw text) as .foundry/delivery.json. */
-export function project(file) {
+/** Everything the example names, as empty folders and files. */
+const NAMED = { folders: ['backend', 'frontend'], files: ['ci/e2e.mjs', 'ci/functional.mjs', 'deploy/deploy.mjs', 'deploy/observe.mjs', 'deploy/smoke.mjs', '.foundry/runbooks/rollback-orders.md'] };
+
+/** A project directory holding `file` (an object or raw text) as .foundry/delivery.json, and what the example names. */
+export function project(file, { files = true } = {}) {
   const dir = tempDir();
   fs.mkdirSync(path.join(dir, '.foundry'));
+  if (files) {
+    for (const f of NAMED.folders) fs.mkdirSync(path.join(dir, f));
+    for (const f of NAMED.files) {
+      const at = path.join(dir, ...f.split('/'));
+      fs.mkdirSync(path.dirname(at), { recursive: true });
+      fs.writeFileSync(at, '');
+    }
+  }
   if (file !== undefined) {
     fs.writeFileSync(path.join(dir, '.foundry', 'delivery.json'), typeof file === 'string' ? file : JSON.stringify(file, null, 2));
   }

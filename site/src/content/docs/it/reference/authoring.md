@@ -817,8 +817,8 @@ by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the ke
 `strike.v1` is the trace of the opt-in "Scan wide, strike narrow" pilot (M13); it is written under the agent name
 `<agent>.strike`, and its cross-field rules live in `lib/strike.mjs`.
 `tenant.v1` and `environment.v1` describe a delivery file, `.foundry/delivery.json`, that a person writes and
-`foundry-delivery` reads; no agent emits them. Both are incubating: they may change until the first release of
-the delivery cycle (docs/adr/0009), and after that a change is a `v2`.
+`foundry-delivery` reads; no agent emits them. A field they do not have goes in `extra`,
+which nothing reads, until a `v2` has it.
 `handoff.v2` supersedes `handoff.v1` (addressee, `awaiting-reply`); new work uses v2 and `v1` stays
 valid until nothing references it.
 

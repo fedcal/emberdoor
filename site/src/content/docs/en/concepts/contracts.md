@@ -65,8 +65,8 @@ They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to `pass`, `review`, `fail` or `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | A jurisdiction, tax or standard pack read by the kernel pack loader (a data file, not a blackboard artifact; no `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass (opt-in pilot, M13): skip or scan, the angles, the chosen one, the inversion checks | `mode`, `class`, `why` |
-| `tenant.v1` | Incubating. The delivery file of a project, `.foundry/delivery.json`, written by a person and read by `foundry-delivery` (no `producedBy`) | `tenant`, `components`, `environments` |
-| `environment.v1` | Incubating. One environment inside `tenant.v1`: its role, its order, and the commands and approval it uses (no `producedBy`) | `id`, `role`, `order` |
+| `tenant.v1` | The delivery file of a project, `.foundry/delivery.json`, written by a person and read by `foundry-delivery` (no `producedBy`) | `tenant`, `components`, `environments` |
+| `environment.v1` | One environment inside `tenant.v1`: its role, its order, and the commands and approval it uses (no `producedBy`) | `id`, `role`, `order` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`

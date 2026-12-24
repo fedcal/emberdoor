@@ -13,5 +13,7 @@ const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data
 const read = (name) => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8'));
 
 export const loadPlatforms = () => read('platforms.json');
+/** Values of the delivery file that its format leaves open. */
+export const loadKnownValues = () => read('known-values.json');
 export const loadPlanFacts = () => read('plans.json').facts;
 export const loadOperations = () => new Map(read('operations.json').operations.map((o) => [o.id, Object.freeze(o)]));

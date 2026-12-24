@@ -18,7 +18,7 @@ describe('a complete tenant', () => {
     const r = check(tenant());
     assert.equal(r.status, 0, r.all);
     assert.deepEqual(r.data.problems, []);
-    for (const id of ['tracker', 'chat', 'forge', 'ci', 'component:api', 'component:web', 'end-to-end',
+    for (const id of ['tracker', 'chat:slack', 'forge', 'ci', 'component:api', 'component:web', 'end-to-end',
       'environment:development', 'environment:acceptance', 'environment:production',
       'approval:acceptance', 'approval:production', 'rollback:production',
       'record', 'promotion-rule', 'plan-and-cost-check', 'machine-gates', 'throwaway-data']) {
@@ -39,7 +39,7 @@ describe('a complete tenant', () => {
   test('an approval the file states is never shown as enforced offline', () => {
     const c = cap(check(tenant()), 'approval:production');
     assert.notEqual(c.state, 'enforced');
-    assert.match(c.notes.join(' '), /--online/);
+    assert.match(c.notes.map((n) => n.text).join(' '), /--online/);
   });
 
   test('the kernel validates the example against tenant.v1, and refuses it changed', () => {
@@ -55,7 +55,7 @@ describe('a file that is wrong', () => {
   test('an unknown key exits 1 and names the key and its path (-001)', () => {
     const r = check(tenant((t) => { t.tracker.boardColumn = 'x'; }));
     assert.equal(r.status, 1, r.all);
-    assert.match(problem(r, 'tracker').message, /boardColumn/);
+    assert.match(problem(r, 'tracker').text, /boardColumn/);
   });
 
   for (const [what, value] of [['a token', MARKER_TOKEN], ['a key id that has the shape of a name', MARKER_AWS]]) {
@@ -92,16 +92,16 @@ describe('a file that is wrong', () => {
   test('two production environments exit 1; none is reported as absent (-005)', () => {
     const two = check(tenant((t) => { t.environments.push({ ...t.environments[2], id: 'live', order: 4 }); }));
     assert.equal(two.status, 1);
-    assert.match(problem(two, 'environments').message, /production, live/);
+    assert.match(problem(two, 'environments').text, /production, live/);
     const none = check(tenant((t) => { t.environments.pop(); }));
     assert.equal(none.status, 1);
     assert.equal(cap(none, 'environment:production').state, 'absent');
   });
 
   test('duplicate ids and duplicate orders exit 1', () => {
-    assert.match(problem(check(tenant((t) => { t.environments[1].order = 1; })), 'environments').message, /order/);
-    assert.match(problem(check(tenant((t) => { t.environments[1].id = 'development'; })), 'environments').message, /development/);
-    assert.match(problem(check(tenant((t) => { t.components[1].id = 'api'; })), 'components').message, /api/);
+    assert.match(problem(check(tenant((t) => { t.environments[1].order = 1; })), 'environments').text, /order/);
+    assert.match(problem(check(tenant((t) => { t.environments[1].id = 'development'; })), 'environments').text, /development/);
+    assert.match(problem(check(tenant((t) => { t.components[1].id = 'api'; })), 'components').text, /api/);
   });
 
   test('an end-to-end skip needs a reason, and a state map a neutral state', () => {
@@ -121,7 +121,17 @@ describe('a file that is wrong', () => {
   test('no file at all is could-not-measure, not a pass', () => {
     const r = foundryJson(project(), ['check']);
     assert.equal(r.status, 2, r.all);
-    assert.match(r.data.problems[0].message, /delivery\.json/);
+    assert.match(r.data.problems[0].text, /delivery\.json/);
+  });
+
+  test('characters that change how a line is read do not reach the output, in text or in JSON', () => {
+    const dir = project(tenant((t) => { t.endToEnd = { skip: true, reason: 'nothing \u202e to \u009b test yet' }; }));
+    for (const args of [['check'], ['check', '--json']]) {
+      const r = foundry(dir, args);
+      assert.equal(r.status, 0, r.all);
+      assert.match(r.out, /nothing \? to \? test yet/);
+      assert.ok(!/[\u202e\u009b]|\\u202e|\\u009b/.test(r.out));
+    }
   });
 
   test('control characters in a key cannot reach the terminal', () => {
@@ -138,5 +148,25 @@ describe('arguments', () => {
       assert.equal(r.status, args.length ? 2 : 0, `${args}: ${r.all}`);
       assert.match(r.all, /foundry delivery check/);
     }
+  });
+});
+
+describe('platforms are data, and environments are the project\'s', () => {
+  test('a platform nobody listed is a problem that names the known ones', () => {
+    const r = check(tenant((t) => { t.tracker.provider = 'trello'; }));
+    assert.equal(r.status, 1, r.all);
+    assert.match(problem(r, 'tracker.provider').text, /Known: jira, github/);
+    assert.equal(check(tenant((t) => { t.forge.provider = 'constructor'; })).status, 1);
+  });
+
+  test('seven environments with names of their own, and a kind of test of their own, exit 0', () => {
+    const r = check(tenant((t) => {
+      const like = (id, role, order) => ({ ...structuredClone(t.environments.find((e) => e.role === role)), id, order });
+      t.environments = [like('integration', 'development', 1), like('team-b', 'development', 2), { schema: 'environment.v1', id: 'demo', role: 'other', order: 3, forgeEnvironment: 'demo', commands: { deploy: ['node', 'deploy/deploy.mjs'], observe: ['node', 'deploy/observe.mjs'] } },
+        like('collaudo', 'acceptance', 4), like('pre-production', 'acceptance', 5), like('load', 'acceptance', 6), like('live-eu', 'production', 7)];
+      t.components[0].results.push({ kind: 'security-scan', format: 'junit-xml', glob: 'scan/*.xml' });
+    }));
+    assert.equal(r.status, 0, r.all);
+    for (const id of ['environment:collaudo', 'environment:demo', 'approval:load', 'approval:live-eu']) assert.ok(cap(r, id), id);
   });
 });

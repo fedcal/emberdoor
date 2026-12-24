@@ -165,7 +165,9 @@ const VALID = {
     schema: 'tenant.v1', tenant: 'orders',
     tracker: { provider: 'jira', site: 'https://example.atlassian.net', project: 'ORD', credentials: { user: 'JIRA_EMAIL', token: 'JIRA_TOKEN' }, stateMap: { 'To Do': 'ready' } },
     components: [{ id: 'api', path: 'backend', stack: 'maven' }],
-    environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1 }],
+    chat: [{ provider: 'slack', channel: '#orders' }], ci: { provider: 'jenkins' },
+    environments: [{ schema: 'environment.v1', id: 'development', label: 'Sviluppo', role: 'development', order: 1, components: ['api'], approvers: [{ provider: 'github', accountId: '1002' }] }],
+    notUsed: [{ role: 'acceptance', reason: 'one customer only' }], stateLabels: [{ kind: 'task', state: 'planned', label: 'Da fare' }], extra: { anything: [1] },
   },
 };
 
@@ -340,11 +342,16 @@ const INVALID = {
     ['missing role', (d) => without(d, 'role'), 'missing required property "role"'],
     ['role outside enum', (d) => ({ ...d, role: 'staging' }), '#/role: must be one of'],
     ['a command as one line for a shell', (d) => ({ ...d, commands: { deploy: 'node deploy.mjs' } }), '#/commands/deploy'],
-    ['an approval nobody defined', (d) => ({ ...d, approval: 'automatic' }), '#/approval: must be one of'],
+    ['an approval that is not a name', (d) => ({ ...d, approval: 'By mail' }), '#/approval: does not match'],
     ['a credential name in lower case', (d) => ({ ...d, credentials: ['prod role'] }), '#/credentials/0'],
     ['unexpected property', (d) => ({ ...d, password: 'x' }), 'unexpected property "password"'],
   ],
   'tenant.v1': [
+    ['a label with no text', (d) => ({ ...d, stateLabels: [{ kind: 'task', state: 'planned', label: '' }] }), '#/stateLabels/0/label'],
+    ['a role left out with no reason', (d) => ({ ...d, notUsed: [{ role: 'acceptance' }] }), 'missing required property "reason"'],
+    ['a site with a password in it', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://a:b@example.com' } }), '#/tracker/site'],
+    ['a site with a path that goes up', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://example.com/../x' } }), '#/tracker/site'],
+    ['one chat that is not in a list', (d) => ({ ...d, chat: d.chat[0] }), '#/chat'],
     ['missing environments', (d) => without(d, 'environments'), 'missing required property "environments"'],
     ['a value in place of a credential name', (d) => ({ ...d, tracker: { ...d.tracker, credentials: { token: 'a value, not a name' } } }), '#/tracker/credentials/token'],
     ['an address with user info', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://user:pass@example.com' } }), '#/tracker/site'],

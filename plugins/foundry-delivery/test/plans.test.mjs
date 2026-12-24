@@ -17,16 +17,16 @@ const servers = [];
 after(async () => { for (const s of servers) await s.close(); cleanTemps(); });
 
 const REPO = '/repos/example/orders';
-const reviewers = (...ids) => ({
+const reviewers = (name, ...ids) => ({
   id: 1,
-  name: 'x',
+  name,
   protection_rules: [{ id: 2, type: 'required_reviewers', prevent_self_review: true, reviewers: ids.map((id) => ({ type: 'User', reviewer: { id, login: 'someone' } })) }],
   deployment_branch_policy: null,
   can_admins_bypass: false,
 });
-const NONE = { id: 1, name: 'x', protection_rules: [{ id: 3, type: 'branch_policy' }], can_admins_bypass: true };
-const answers = ({ isPrivate, acceptance = reviewers(1001), production }) => ({
-  [`GET ${REPO}`]: { json: { id: 9, private: isPrivate, visibility: isPrivate ? 'private' : 'public', default_branch: 'main' } },
+const NONE = { id: 1, name: 'production', protection_rules: [{ id: 3, type: 'branch_policy' }], can_admins_bypass: true };
+const answers = ({ isPrivate, acceptance = reviewers('acceptance', 1001), production }) => ({
+  [`GET ${REPO}`]: { json: { id: 9, full_name: 'example/orders', private: isPrivate, visibility: isPrivate ? 'private' : 'public', default_branch: 'main' } },
   [`GET ${REPO}/environments/acceptance`]: { json: acceptance },
   [`GET ${REPO}/environments/production`]: { json: production },
 });
@@ -58,7 +58,7 @@ describe('the approval of production', () => {
     assert.equal(c.plan.offeredBy, 'GitHub Enterprise');
     assert.match(c.plan.source, /^https:\/\/docs\.github\.com\//);
     assert.match(c.plan.readOn, /^\d{4}-\d\d-\d\d$/);
-    assert.match(c.notes.join(' '), /anyone who can run the workflow can deploy/);
+    assert.match(c.notes.map((n) => n.text).join(' '), /anyone who can run the workflow can deploy/);
     assert.equal(r.status, 1, 'the file says platform and the platform enforces nothing');
   });
 
@@ -73,21 +73,21 @@ describe('the approval of production', () => {
     const c = (await onlineJson(answers({ isPrivate: false, production: NONE }))).cap('approval:production');
     assert.equal(c.state, 'manual');
     assert.equal(c.plan, null);
-    assert.match(c.notes.join(' '), /public/);
+    assert.match(c.notes.map((n) => n.text).join(' '), /public/);
   });
 
   test('with reviewers it is enforced, exit 0', async () => {
-    const r = await onlineJson(answers({ isPrivate: false, production: reviewers(1002) }));
+    const r = await onlineJson(answers({ isPrivate: false, production: reviewers('production', 1002) }));
     assert.equal(r.cap('approval:production').state, 'enforced');
     assert.equal(r.status, 0, r.text);
   });
 
   test('reviewers that differ from the file, self-review and an administrator bypass are said', async () => {
-    const production = { ...reviewers(7), can_admins_bypass: true };
+    const production = { ...reviewers('production', 7), can_admins_bypass: true };
     production.protection_rules[0].prevent_self_review = false;
-    const notes = (await onlineJson(answers({ isPrivate: false, production }))).cap('approval:production').notes.join(' ');
+    const notes = (await onlineJson(answers({ isPrivate: false, production }))).cap('approval:production').notes.map((n) => n.text).join(' ');
     assert.match(notes, /not a reviewer on the platform: 1002/);
-    assert.match(notes, /not in the tenant file: 7/);
+    assert.match(notes, /not in the delivery file: 7/);
     assert.match(notes, /may approve it too/);
     assert.match(notes, /bypass/);
   });
@@ -102,14 +102,14 @@ describe('the approval of production', () => {
 });
 
 describe('no answer is could-not-measure, exit 2, never enforced', () => {
-  const good = () => answers({ isPrivate: false, production: reviewers(1002) });
+  const good = () => answers({ isPrivate: false, production: reviewers('production', 1002) });
   const cases = {
     'the platform is down': { [`GET ${REPO}`]: { status: 503 } },
     'the token may not read the environment': { [`GET ${REPO}/environments/production`]: { status: 403, json: {} } },
     'the answer is not JSON': { [`GET ${REPO}/environments/production`]: { text: '<html>' } },
-    'the rules have an unknown shape': { [`GET ${REPO}/environments/production`]: { json: { protection_rules: 'yes' } } },
+    'the rules have an unknown shape': { [`GET ${REPO}/environments/production`]: { json: { name: 'production', protection_rules: 'yes' } } },
     'the rules are missing': { [`GET ${REPO}/environments/production`]: { json: { message: 'something else' } } },
-    'a reviewer has an unknown shape': { [`GET ${REPO}/environments/production`]: { json: { protection_rules: [{ type: 'required_reviewers', reviewers: [{ type: 'Robot', reviewer: {} }] }] } } },
+    'a reviewer has an unknown shape': { [`GET ${REPO}/environments/production`]: { json: { name: 'production', protection_rules: [{ type: 'required_reviewers', reviewers: [{ type: 'Robot', reviewer: {} }] }] } } },
     'the visibility is missing': { [`GET ${REPO}`]: { json: { id: 1 } } },
   };
   for (const [name, change] of Object.entries(cases)) {
@@ -167,7 +167,7 @@ describe('the plan facts', () => {
     assert.equal(new Set(facts.map((f) => f.id)).size, facts.length);
   });
   test('the check prints both', async () => {
-    const r = await online(answers({ isPrivate: true, production: NONE }));
+    const r = await online(answers({ isPrivate: true, production: NONE }), { args: ['--plans'] });
     for (const f of facts.filter((x) => x.provider === 'github')) assert.ok(r.text.includes(`${f.source}, read ${f.readOn}`), f.id);
   });
 });

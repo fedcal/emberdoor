@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { buildCapabilities } from '../lib/capabilities.mjs';
+import { loadKnownValues, loadPlanFacts, loadPlatforms } from '../lib/data.mjs';
 import { PLUGIN, cleanTemps, foundry, foundryJson, project, tenant } from './fixtures/project.mjs';
 
 after(cleanTemps);
@@ -31,6 +33,13 @@ describe('a partial tenant (-002)', () => {
     assert.equal(r.status, 1);
     assert.equal(cap(r, 'tracker').state, 'partial');
     assert.deepEqual(cap(r, 'tracker').missing, ['tracker.credentials.user', 'tracker.credentials.token']);
+  });
+
+  test('a component with no artifact or no results is partial, and says which key is missing', () => {
+    const c = cap(check(tenant((t) => { delete t.components[0].artifact; t.components[1].results = []; })), 'component:api');
+    assert.deepEqual([c.state, c.finding, c.missing], ['partial', true, ['components.0.artifact']]);
+    const web = cap(check(tenant((t) => { t.components[1].results = []; })), 'component:web');
+    assert.deepEqual([web.finding, web.missing], [true, ['components.1.results']]);
   });
 
   test('no tracker and no chat are absent, are not findings, and name the account to create (-065)', () => {
@@ -71,12 +80,9 @@ describe('who does the work (-067) and with which account (-065)', () => {
 
   test('a part that is not built says so', () => {
     const r = check(tenant());
+    assert.equal(cap(r, 'record').state, 'not-built');
     assert.equal(cap(r, 'promotion-rule').state, 'not-built');
     assert.equal(cap(r, 'throwaway-data').state, 'not-built');
-  });
-
-  test('the chat capability prints the exact subscription of the vendor app', () => {
-    assert.match(cap(check(tenant()), 'chat').notes.join(' '), /\/github subscribe example\/orders workflows deployments/);
   });
 });
 
@@ -90,4 +96,40 @@ describe('the pages', () => {
       assert.equal(r.status, 1, r.all);
     });
   }
+});
+
+describe('the automations of tracker and chat: missing or not checkable', () => {
+  const files = { isFile: () => true, isFolder: () => true };
+  const build = (t) => buildCapabilities(t, { platforms: loadPlatforms(), facts: loadPlanFacts(), known: loadKnownValues(), files });
+  const of = (list, id) => list.find((c) => c.id === id);
+  const said = (c) => c.notes.map((n) => n.text).join(' ');
+
+  test('without a tracker or a chat they are missing, and that is not a finding', () => {
+    const list = build(tenant((t) => { delete t.tracker; delete t.chat; }));
+    for (const id of ['automation:tracker', 'automation:chat']) assert.deepEqual([of(list, id).state, of(list, id).finding], ['missing', false], id);
+  });
+
+  test('nothing reads them, so they are not checkable, with the reason, who may set them up and the guide', () => {
+    for (const provider of Object.keys(loadPlatforms().tracker)) {
+      const c = of(build(tenant((t) => { t.tracker.provider = provider; })), 'automation:tracker');
+      assert.deepEqual([c.state, c.finding, c.doneBy.kind], ['not-checkable', false, 'platform'], provider);
+      assert.ok(c.reason.text && c.needs.text, provider);
+      assert.match(said(c), /https:\/\//, provider);
+    }
+    const chat = of(build(tenant()), 'automation:chat:slack');
+    assert.equal(chat.state, 'not-checkable');
+    assert.match(chat.needs.text, /permission to install apps/);
+    assert.match(said(chat), /\/github subscribe example\/orders workflows deployments/);
+  });
+
+  test('a pair with no known guide is not called missing: this version does not know', () => {
+    const c = of(build(tenant((t) => { t.forge.provider = 'gitlab'; })), 'automation:chat:slack');
+    assert.deepEqual([c.state, c.reason.code], ['not-checkable', 'automation-no-guide']);
+  });
+
+  test('the report lists what no program checked, in both forms', () => {
+    const r = foundryJson(project(tenant()), ['check']);
+    assert.deepEqual(r.data.notCheckable, ['automation:tracker', 'automation:chat:slack']);
+    assert.match(foundry(project(tenant()), ['check']).out, /Look at these yourself[^\n]*automation:tracker, automation:chat:slack/);
+  });
 });

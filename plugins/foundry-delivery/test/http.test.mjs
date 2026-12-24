@@ -1,4 +1,4 @@
-// M153 · the one HTTP client and the one retry policy: REQ-DELIV-012, -057 and the limits of ADR-0009.
+// M152 · the one HTTP client and the one retry policy: REQ-DELIV-012, -057 and the limits of ADR-0009.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -42,11 +42,12 @@ describe('what is retried', () => {
     });
   }
   test('a time-out on a read is tried again, at most 3 attempts', async () => {
-    const { client, server } = await setup({ 'GET /x': { hang: true } });
+    const { client } = await setup({ 'GET /x': { hang: true } });
     const r = await client.request('slow.read', '/x');
     assert.equal(r.status, 'could-not-measure');
-    assert.match(r.reason, /did not answer/);
-    assert.equal(server.calls.length, 3);
+    assert.match(r.reason.text, /did not answer/);
+    // Counted by the client: on a busy machine a request can be given up before the server sees it.
+    assert.equal(client.log()[0].attempts, 3);
   });
   test('a write is never retried: the next run computes it again', async () => {
     const { client, server } = await setup({ 'POST /c': { status: 503 } });
@@ -71,7 +72,7 @@ describe('how long it waits', () => {
     const { client, time, server } = await setup({ 'GET /x': { status: 429, headers: { 'retry-after': '3600' } } });
     const r = await client.request('thing.read', '/x');
     assert.equal(r.status, 'could-not-measure');
-    assert.match(r.reason, /asked to wait/);
+    assert.match(r.reason.text, /asked to wait/);
     assert.deepEqual([time.slept, server.calls.length], [[], 1]);
   });
   test('without it, full jitter: random(0, min(20 s, 1 s x 2^attempt))', async () => {
@@ -94,7 +95,7 @@ describe('the limits of one run', () => {
     assert.ok(Math.max(...perCall) <= LIMITS.attempts, perCall.join());
     assert.equal(server.calls.length - 3, 3, 'three calls, three retries, then nothing');
     assert.deepEqual(perCall.slice(3), [0, 0, 0]);
-    assert.match((await client.request('thing.read', '/x')).reason, /left alone/);
+    assert.match((await client.request('thing.read', '/x')).reason.text, /left alone/);
   });
   test('the 101st call is not made', async () => {
     const { client, server } = await setup({ 'GET /x': { json: 1 } });
@@ -105,7 +106,7 @@ describe('the limits of one run', () => {
   test('nothing starts after five minutes', async () => {
     const { client, server, time } = await setup({ 'GET /x': { json: 1 } });
     time.advance(LIMITS.totalMs + 1);
-    assert.match((await client.request('thing.read', '/x')).reason, /time limit/);
+    assert.match((await client.request('thing.read', '/x')).reason.text, /time limit/);
     assert.equal(server.calls.length, 0);
   });
 });
@@ -132,7 +133,7 @@ describe('what it refuses', () => {
     servers.push(other);
     const { client } = await setup({ 'GET /x': { status: 301, headers: { location: `${other.url}/y` } } });
     const r = await client.request('thing.read', '/x');
-    assert.match(r.reason, /redirect/);
+    assert.match(r.reason.text, /redirect/);
     assert.equal(other.calls.length, 0);
   });
   test('an answer that is not JSON, or too large, is could-not-measure and is not echoed', async () => {
@@ -140,7 +141,7 @@ describe('what it refuses', () => {
     for (const p of ['/a', '/b']) {
       const r = await client.request('thing.read', p);
       assert.equal(r.status, 'could-not-measure');
-      assert.ok(!r.reason.includes('MARKER') && r.reason.length < 300, r.reason);
+      assert.ok(!r.reason.text.includes('MARKER') && r.reason.text.length < 300, r.reason.text);
     }
   });
 });
@@ -148,10 +149,31 @@ describe('what it refuses', () => {
 test('the log and the reasons never hold the credential', async () => {
   const { client } = await setup({ 'GET /x': { status: 401, json: {} } });
   const r = await client.request('thing.read', '/x');
-  assert.match(r.reason, /credential was refused/);
+  assert.match(r.reason.text, /credential was refused/);
   assert.ok(!JSON.stringify([r, client.log()]).includes('SECRET-VALUE'));
   assert.deepEqual(
     client.log().map(({ operation, method, path, outcome, attempts }) => ({ operation, method, path, outcome, attempts })),
     [{ operation: 'thing.read', method: 'GET', path: '/x', outcome: 'could-not-measure', attempts: 1 }],
   );
+});
+
+describe('a client for reading only', () => {
+  test('nothing but GET leaves it, even for an operation that may write', async () => {
+    const { client, server } = await setup({ 'GET /x': { json: 1 } }, { readOnly: true });
+    assert.equal((await client.request('thing.read', '/x')).status, 'ok');
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) await assert.rejects(client.request('check.write', '/c', { method }), /only reads/);
+    await assert.rejects(client.request('thing.read', '/x', { body: {} }), /only reads/);
+    assert.equal(server.calls.length, 1);
+  });
+
+  test('a used-up rate limit is final: no retry, no further call, and it says when it starts again', async () => {
+    for (const status of [403, 429]) {
+      const headers = { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1798110000' };
+      const { client, server } = await setup({ 'GET /x': { status, headers, json: {} }, 'GET /y': { json: 1 } });
+      const [x, y] = [await client.request('thing.read', '/x'), await client.request('thing.read', '/y')];
+      assert.match(x.reason.text, /rate limit of Example was reached; it starts again at 2026-12-24T/);
+      assert.deepEqual(y.reason, x.reason);
+      assert.equal(server.calls.length, 1);
+    }
+  });
 });
