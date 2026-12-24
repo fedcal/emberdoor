@@ -238,6 +238,16 @@ describe('found on real pages, 2026-12-24', () => {
     const r = good(`${GOOD}\n.prose :where(h2):not(:where([class~="not-prose"],.x *)){margin-top:.25rem;margin-bottom:3rem}`);
     assert.match(lines(r, 'HEADING SPACE')[0], /\.prose h2/);
   });
+  test('a list inside :is() is read as the elements it names, not as the text around them', () => {
+    const headings = good(`${GOOD}\n.prose :is(h1,h2,h3):not(:where(.plain *)){line-height:1.2}`);
+    assert.equal(headings.code, 0, headings.all);
+    const space = good(`${GOOD}\n.prose :is(h2,h3){margin-top:.25rem;margin-bottom:3rem}`);
+    assert.match(lines(space, 'HEADING SPACE')[0], /\.prose h2, \.prose h3/);
+    const text = good(`${GOOD}\n.prose :is(p,li){line-height:1.1}`);
+    assert.match(lines(text, 'LINE HEIGHT')[0], /\.prose p, \.prose li/);
+    const many = `:is(${'a,b'.repeat(40)})`.repeat(12);
+    assert.notEqual(check({ 's.css': `${many}{font-size:20px}` }).code, null);
+  });
   test('a token that refers to itself is not a family, and a monospaced font is not a text family', () => {
     const r = good(`${GOOD}\n:root{--m:var(--m)}\n.t{font-family:var(--m)}\n.u{font-family:plexMono}`);
     assert.equal(r.code, 2, r.all);

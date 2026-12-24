@@ -78,13 +78,23 @@ function longhands(d) {
   return [['font-size', size], ['font-family', tokens.slice(i + 1).join(' ')], ...(height ? [['line-height', height]] : [])].map(([name, value]) => ({ ...d, name, value }));
 }
 
-/** `.prose :where(h2):not(.plain)` as `.prose h2`: what the functions of a selector add is not used here. */
-function simpleSelector(selector) {
-  let s = selector;
-  for (let round = 0; round < 8 && s.includes('('); round += 1) {
-    s = s.replace(/:(?:not|has|nth-[a-z-]{1,20})\([^()]{0,400}\)/g, '').replace(/:(?:where|is)\(([^()]{0,400})\)/g, (_, inner) => (inner.includes(',') || inner.startsWith(':') ? '' : inner));
+const MAX_SELECTORS = 32; // what one selector may stand for, once its :is() lists are written out
+
+/**
+ * The plain selectors that one selector stands for: `.prose :is(h2,h3):not(.plain)` is `.prose h2` and `.prose h3`.
+ * What :not(), :has() and :nth-…() add is not used here.
+ */
+function plainSelectors(selector) {
+  let all = [selector];
+  for (let round = 0; round < 8 && all.some((s) => s.includes('(')); round += 1) {
+    all = all.flatMap((one) => {
+      const s = one.replace(/:(?:not|has|nth-[a-z-]{1,20})\([^()]{0,400}\)/g, '');
+      const list = /:(?:where|is)\(([^()]{0,400})\)/.exec(s);
+      if (!list) return [s];
+      return splitList(list[1]).map((inner) => s.slice(0, list.index) + (inner.startsWith(':') ? '' : inner) + s.slice(list.index + list[0].length));
+    }).slice(0, MAX_SELECTORS);
   }
-  return s;
+  return [...new Set(all.map((s) => s.trim()))].filter(Boolean);
 }
 
 /** The element a selector ends on, without its classes and attributes: `.prose h2.big` gives `h2`. */
@@ -201,7 +211,7 @@ export function modelFromSources(sources, reading = null) {
   const always = read.filter((d) => d.conditions.length === 0);
   const rules = always.filter((d) => !d.name.startsWith('--'))
     .flatMap((d) => longhands({ ...d, value: expand(d.value, tokens) }))
-    .flatMap((d) => splitList(d.selector).map((selector) => ({ ...d, selector: simpleSelector(selector) })));
+    .flatMap((d) => splitList(d.selector).flatMap(plainSelectors).map((selector) => ({ ...d, selector })));
   const named = (name) => new Map(rules.filter((d) => d.name === name).map((d) => [d.selector, d.value]));
   const inMedia = read.filter((d) => d.conditions.length > 0 && /^(?:font|max-width|margin)/.test(d.name)).length;
   if (inMedia) notes.push(`${inMedia} declarations about type inside a condition (@media, @supports, @container) were not read`);
