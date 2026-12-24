@@ -304,6 +304,14 @@ environment Claude Code starts hooks with, switch hooks off in `.claude/settings
 the plugin itself. What the record closes is the way that needs none of that: a command whose
 text does not show what it writes.
 
+Corrected 2026-12-24, for the false blocks of issues #230, #272 and #294. A target a variable spells
+in part is judged by the letters around the variable; a variable the command fills from a file or
+from another command, or in a spelling the gate cannot follow, still counts as anything. A heredoc
+body stored in a data file is not read when every other command of the call is known not to run it.
+After a `cd` that cannot be followed, a command whose every part only reads passes. The hooks of
+`foundry-growth` and `foundry-business` take `enforcement` from the layers of this record through
+`foundry-core` (issue #248).
+
 ## Consequences
 
 <!-- adr.v1: consequences.positive / .negative / .risks -->
@@ -334,7 +342,7 @@ text does not show what it writes.
 | The managed path is writable by an ordinary user (WSL's `/etc/foundry`, a machine where the user is a local administrator) | `foundry config show --origin` shows `managed` on keys nobody in the organisation set; Foundry does not check the file's owner |
 | A stop gate with a persistent defect sends every turn back once | the count of `gate_could_not_measure` events in the project's metrics grows by two per turn |
 | `git` is missing, slow or fails inside a repository, so the local layer is ignored | `foundry doctor` exits 2 with a could-not-measure line naming the local file |
-| A machine that runs the test suite has a real global or managed Foundry file, which changes what every hook test sees | hook tests fail on that machine only; tests must supply their own lookup roots |
+| A machine that runs the test suite has a real global or managed Foundry file, which changes what every hook test sees | every test file starts from an empty home directory (`test/fixtures/own-home.mjs`), so a global file changes nothing; the managed path does not move, so `own-home.test.mjs` fails naming the file |
 | An agent runs a script or a program that writes a layer file and then starts a new session that trusts it | that session's start names the loosened key, with its file and value, to the person |
 | A read-only command the list does not know is blocked, and the person switches the gate off | the deny reason names the read commands that pass; the corpus of ordinary commands in `layer-command.test.mjs` grows with every report |
 | The suite has run on macOS only: the Windows paths (`%APPDATA%`, `C:\Program Files`) are covered by tests that set the variables, not by a Windows run | the first CI run on Windows and Linux |

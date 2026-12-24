@@ -20,12 +20,13 @@
  *    which let any harness that imports .claude/ hooks with its own payload shape (Hazard H1)
  *    through ungated. The deny is exit 2 with the reason on stderr, after the off-switches, so a
  *    project that never ran `foundry init` or switched the gate off is still never blocked.
- *  - Node standard library only, and no import from foundry-core: a plugin may be installed
- *    without its siblings, so this file is entirely self-contained.
+ *  - Node standard library only. The `enforcement` level is asked of foundry-core when it is
+ *    installed beside this plugin (hooks/kernel-policy.mjs), so a personal or managed layer counts
+ *    here as it does for the kernel's own gates (issue #248). Without it, the team file decides.
  *
  * Opt-in follows the kernel convention in plugins/foundry-core/hooks/guard-write.mjs:
  * silent until `.foundry/` exists (i.e. `foundry init` has run), off when
- * `.foundry/config.json` sets `enforcement: "off"` or `growth.claimGuard: false`, and
+ * the configuration sets `enforcement: "off"` or `.foundry/config.json` `growth.claimGuard: false`, and
  * suppressed by an active, expiring override on gate `growth-claim-substantiation`.
  *
  * ---------------------------------------------------------------------------------------
@@ -79,8 +80,8 @@
  *  9. Silent unless `.foundry/` exists; silent under enforcement "off", growth.claimGuard
  *     false, or an unexpired override; still firing under an expired or expiry-less override.
  *
- * DEGRADATION: there is nothing to degrade to. The hook has no dependency on foundry-core,
- * on an MCP server, on `gh` or on network access. Unreadable config
+ * DEGRADATION: without foundry-core the enforcement level comes from `.foundry/config.json` alone.
+ * The hook has no dependency on an MCP server, on `gh` or on network access. Unreadable config
  * and unwritable metrics resolve to the defaults and to silence; an unreadable PAYLOAD is the
  * one failure that denies (item 2), because silence there is the gate failing open.
  */
@@ -88,6 +89,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layeredEnforcement } from './kernel-policy.mjs';
 
 const GATE = 'growth-claim-substantiation';
 const MAX_SCAN = 200_000;   // chars actually pattern-matched; bounds worst-case work
@@ -281,7 +283,7 @@ function excerpt(text, at, len) {
 /**
  * How long this hook waits for more stdin and how much it reads (ROADMAP M95): the `stdin` limits
  * it declares in data/hook-registry.json, or the defaults. Self-contained twin of foundry-core's
- * stdinLimits(), because this plugin imports nothing from foundry-core.
+ * stdinLimits(), because the hook must read its input with no sibling installed.
  */
 const STDIN_DEFAULTS = Object.freeze({ idleMs: 2000, maxBytes: 32 * 1024 * 1024 });
 function stdinLimits() {
@@ -360,7 +362,7 @@ function emit(payload) {
 function denyOnCrash(err) {
   let policy = null;
   try {
-    policy = claimPolicy(crashCwd);
+    policy = claimPolicy(crashCwd, crashLevel);
   } catch {
     policy = { root: process.cwd(), off: false };
   }
@@ -373,6 +375,8 @@ function denyOnCrash(err) {
 }
 
 let crashCwd = '';
+/** The layered enforcement level, once it is known. */
+let crashLevel = null;
 
 function silent() {
   process.exit(0);
@@ -411,8 +415,8 @@ async function readPayload() {
  * channel Claude Code documents for PreToolUse (https://code.claude.com/docs/en/hooks, "Exit
  * code 2" and "PreToolUse decision control": exit 2 "routes the same way as deny", stderr is the
  * reason) and the one other harnesses that import .claude/ hooks understand. The same channel
- * and wording as foundry-core's failClosed(), duplicated because this plugin imports nothing
- * from foundry-core. Only top-level field NAMES are quoted, never a value.
+ * and wording as foundry-core's failClosed(), duplicated because this hook must be able to refuse
+ * with no sibling installed. Only top-level field NAMES are quoted, never a value.
  */
 function denyUnreadable(root, problem, input) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'unreadable-input', hook: 'guard-claims' });
@@ -482,15 +486,21 @@ function policyChain(cwd) {
  * foundry-core's gatePolicy(): `root` (overrides, metrics) is the nearest `.foundry/` with a
  * config.json; the gate is off only when EVERY governing config.json switches it off, so nothing
  * planted below an initialised project, and nothing set above an inner one, can disarm it.
+ *
+ * `level` is the enforcement level with every configuration layer applied, or null when
+ * foundry-core could not be asked. `off` switches the gate off. A level above what every team file
+ * says (`off`) was set by a personal or managed layer, so those team votes no longer count.
  */
-function claimPolicy(cwd) {
+function claimPolicy(cwd, level = null) {
   const chain = policyChain(cwd);
   if (!chain.length) return null;
   const configured = chain.filter((d) => fs.existsSync(path.join(d, '.foundry', 'config.json')));
   const root = configured[0] || chain[0];
   // Every governing .foundry/ votes; one with no config.json counts as defaults (armed).
   const cfgs = chain.map(readConfig);
-  const off = cfgs.every((c) => c.enforcement === 'off' || (c.growth && c.growth.claimGuard === false));
+  const flagOff = (c) => Boolean(c.growth) && c.growth.claimGuard === false;
+  const raised = level !== null && level !== 'off' && cfgs.every((c) => c.enforcement === 'off');
+  const off = level === 'off' || cfgs.every((c) => flagOff(c) || (!raised && c.enforcement === 'off'));
   return { root, chain, off };
 }
 
@@ -553,7 +563,8 @@ try {
   if (!problem && toolName !== 'Write' && toolName !== 'Edit') silent();
 
   // Opt-in, kernel convention: nothing happens until `foundry init` created `.foundry/`.
-  const policy = claimPolicy(typeof input.cwd === 'string' ? input.cwd : '');
+  crashLevel = await layeredEnforcement(crashCwd, input.session_id);
+  const policy = claimPolicy(crashCwd, crashLevel);
   if (!policy || policy.off) silent();
   const { root } = policy;
   // An override counts only when every governing .foundry/ has it: a planted nested

@@ -234,7 +234,7 @@ db/migrations/**
 
 **Chiavi dei plugin.** I plugin leggono le loro chiavi (come `growth.claimGuard` o `business.actionLedger`) solo dal file del team, quindi `foundry config show` segnala come rifiutato un valore personale o gestito per una di esse. `overrides.json` e `approvals.json` non hanno una variante personale.
 
-**Chi legge cosa.** I gate, gli altri hook del kernel, il server MCP e la CLI leggono i livelli. `foundry profile` e `foundry uninstall` leggono e scrivono solo il file del team, quindi un valore personale non viene mai copiato nel file tracciato, e nessun comando scrive un livello personale. Gli hook di `foundry-growth` e `foundry-business` leggono solo il file del team.
+**Chi legge cosa.** I gate, gli altri hook del kernel, il server MCP e la CLI leggono i livelli. `foundry profile` e `foundry uninstall` leggono e scrivono solo il file del team, quindi un valore personale non viene mai copiato nel file tracciato, e nessun comando scrive un livello personale. Gli hook di `foundry-growth` e `foundry-business` prendono `enforcement` dagli stessi livelli, tramite il `foundry-core` installato accanto a loro, e le proprie chiavi dal file del team; quando `foundry-core` non si può caricare, entrambi vengono dal file del team.
 
 ### `foundry config show`
 

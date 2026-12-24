@@ -20,8 +20,9 @@
  *    field, an unwritable directory — it exits 0 in silence and writes nothing. A hook that
  *    crashes on a payload is worse than no hook, and Claude Code treats a hook error as
  *    non-blocking, so a crash would be an invisible gap rather than a visible failure.
- *  - Node standard library only, and no import from foundry-core: a plugin may be installed
- *    without its siblings, so this file is entirely self-contained.
+ *  - Node standard library only. The `enforcement` level is asked of foundry-core when it is
+ *    installed beside this plugin (hooks/kernel-policy.mjs), so a personal or managed layer counts
+ *    here as it does for the kernel's own gates (issue #248). Without it, the team file decides.
  *
  * Opt-in follows the kernel convention in plugins/foundry-core/hooks/guard-write.mjs:
  * silent until `.foundry/` exists (i.e. `foundry init` has run), off when `.foundry/config.json`
@@ -117,14 +118,15 @@
  *     `tool_input` or `tool_response` is written: counts and metadata only. A `local` (Foundry's
  *     own server) or `read` name appends nothing.
  *
- * DEGRADATION: nothing to degrade to. No dependency on foundry-core, an MCP server, git, gh,
- * or network access. Every failure resolves to silence, which is the same as not
+ * DEGRADATION: without foundry-core the enforcement level comes from `.foundry/config.json` alone.
+ * No dependency on an MCP server, gh or network access. Every failure resolves to silence, which is the same as not
  * being installed.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layeredEnforcement } from './kernel-policy.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals, validConnectors } from './outward-tools.mjs';
 
 // The connector table this plugin ships: a byte-identical copy of foundry-core's (M17), so the
@@ -145,7 +147,7 @@ const CLASS_NAMES = Object.keys(SEVERITY);
 /**
  * How long this hook waits for more stdin and how much it reads (ROADMAP M95): the `stdin` limits
  * it declares in data/hook-registry.json, or the defaults. Self-contained twin of foundry-core's
- * stdinLimits(), because this plugin imports nothing from foundry-core.
+ * stdinLimits(), because the hook must read its input with no sibling installed.
  */
 const STDIN_DEFAULTS = Object.freeze({ idleMs: 2000, maxBytes: 32 * 1024 * 1024 });
 function stdinLimits() {
@@ -684,7 +686,7 @@ async function main() {
   const root = projectRoot(input.cwd);
   if (!fs.existsSync(path.join(root, '.foundry'))) return;
   const cfg = readConfig(root);
-  if (cfg.enforcement === 'off') return;
+  if (((await layeredEnforcement(nonEmptyString(input.cwd) ? input.cwd : '', input.session_id)) ?? cfg.enforcement) === 'off') return;
   // Only the ledger's own flag may switch it off beyond this point. `enforcement: "warn"`
   // softens Bash rules and nothing else (fact-0009), so it is deliberately not read again here.
   if (isObject(cfg.business) && cfg.business.actionLedger === false) return;

@@ -95,7 +95,7 @@ Declared input → output: `repository + requirement.v1 -> adr.v1 + docs/growth/
 ## Configuration
 
 <!-- gen:config:start -->
-foundry-growth has no configuration file of its own. It reads `growth.claimGuard` from the project config under `.foundry/`. `growth.claimGuard: false` or `enforcement: "off"` disables the claim gate; a time-boxed entry in `.foundry/overrides.json` overrides it once. Key reference: [Configuration](https://fedcal.github.io/foundry/en/reference/configuration/).
+foundry-growth has no configuration file of its own. It reads `growth.claimGuard` from the project config under `.foundry/`. `growth.claimGuard: false` or `enforcement: "off"` disables the claim gate (`enforcement` follows every configuration layer, as in `foundry-core`); a time-boxed entry in `.foundry/overrides.json` overrides it once. Key reference: [Configuration](https://fedcal.github.io/foundry/en/reference/configuration/).
 <!-- gen:config:end -->
 
 ## Limits
