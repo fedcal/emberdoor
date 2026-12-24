@@ -15,7 +15,7 @@ import { approvalOf } from './github.mjs';
 import { changeOf, checkOf, deploymentOf, isCommit, isObject, issueOf, itemHistory, releaseOf, statusOf, testsFrom } from './github-facts.mjs';
 import { isItemKey, isReleaseId } from '../ids.mjs';
 
-export const LIMITS = Object.freeze({ size: 50, pages: 4, events: 2, checks: 2, commits: 3, closeTasks: 15, closeReleases: 3, environments: 10 });
+export const LIMITS = Object.freeze({ size: 50, pages: 4, events: 2, checks: 2, commits: 3, closeTasks: 10, closeReleases: 3, environments: 10 });
 const SHAPE = 'the platform answered in a shape this version does not know';
 const NOT_FOUND = 'the platform has none, or this credential may not see it';
 const DELETED = 'the platform gives none: either none ran, or it no longer keeps them';

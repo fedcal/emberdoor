@@ -11,9 +11,10 @@
  *   could-not-measure   the platform no longer has, or never had, a fact a recorded step names
  *
  * Platforms delete old runs. For that one case a person may state the gap in the delivery file, which is
- * read from the default branch: which facts are gone, and the hash of the last step looked at. The steps
- * up to that one are then taken as they are, everything after is computed from the facts, and the next
- * step is marked `statement`. `canState` is what such a statement would have to name; `stated` what one did.
+ * read from the default branch: which facts are gone, and the hash of the one step that rests on them.
+ * That step is then taken as it is, everything after it is computed from the facts again, and the next
+ * step is marked `statement`. Only the first step in doubt can be stated, and `canState` shows its move,
+ * so nobody is led to approve a step that somebody forged further on. `stated` is what was used.
  * `unconfirmed` are the numbers of the recorded steps that the facts do not give again.
  */
 import { advance, bytesOf, confirms, hashOf } from './advance.mjs';
@@ -27,54 +28,49 @@ function referencesIn(value, found = new Set()) {
   return found;
 }
 
-/** What the person stated about this subject, when it covers the doubt exactly; otherwise null. */
-function statementFor({ tenant, kind, id, steps }, doubt) {
-  for (const s of tenant.statements ?? []) {
-    if (s.subject.kind !== kind || s.subject.id !== id || !doubt.refs.every((r) => s.refs.includes(r))) continue;
-    // The hash names one step, and through `previous` every step before it.
-    const upTo = steps.findIndex((x) => hashOf(bytesOf(x)) === s.upTo);
-    if (upTo >= doubt.last) return { covered: upTo + 1, refs: doubt.refs, by: s.by };
-  }
-  return null;
+/** The facts a step names and the platform does not give. What Foundry or a person says is never one. */
+function goneFrom(step, known) {
+  const ours = ['receipt', 'promotion', 'statement'];
+  return [...new Set([step.cause, ...step.evidence].filter((e) => !ours.includes(e.kind) && !known.has(e.ref)).map((e) => e.ref))];
 }
 
-/** The facts a doubted step names and the platform does not give, when the first doubt is one of those. */
-function goneIn(doubted, input) {
-  const known = referencesIn([input.facts, input.releases]);
-  // These come from Foundry or from a person, so the platform cannot have deleted them.
-  const ours = ['receipt', 'promotion', 'statement'];
-  const goneOf = (s) => [s.cause, ...s.evidence].filter((e) => !ours.includes(e.kind) && !known.has(e.ref)).map((e) => e.ref);
-  const refs = [...new Set(doubted.flatMap(goneOf))];
-  return { refs, first: doubted.length > 0 && goneOf(doubted[0]).length > 0 };
-}
+/** The statement about exactly this step, which its hash names, and about every fact missing from it. */
+const statementOn = ({ tenant, kind, id }, step, refs) => (tenant.statements ?? [])
+  .find((s) => s.subject.kind === kind && s.subject.id === id && s.upTo === hashOf(bytesOf(step)) && refs.every((r) => s.refs.includes(r))) ?? null;
 
 const marksOf = (refs, by, steps) => refs.map((ref) => ({ kind: 'statement', ref: `statement/${ref}`, status: 'stated', account: by }))
   .filter((m) => !steps.some((s) => s.evidence.some((e) => e.ref === m.ref)));
 
 export function settle(input) {
   const recorded = input.steps;
-  const compare = (base, stated) => {
+  const known = referencesIn([input.facts, input.releases]);
+  const compare = (base, marks) => {
     const again = [...base, ...advance({ ...input, steps: base })];
-    const added = advance({ ...input, stated });
+    const added = advance({ ...input, stated: marks });
     const steps = [...recorded, ...added];
-    return { added, steps, again, agree: steps.at(-1)?.to === again.at(-1)?.to, doubted: recorded.filter((s) => !base.includes(s) && !confirms(again, s)) };
+    return { added, steps, again, agree: steps.at(-1)?.to === again.at(-1)?.to, doubted: recorded.slice(base.length).filter((s) => !confirms(again, s)) };
   };
   const plain = compare([], []);
   const done = (c, outcome, reason, more = {}) => ({
     outcome, reason, added: outcome === 'ok' ? c.added : [], steps: outcome === 'ok' ? c.steps : recorded, unconfirmed: plain.doubted.map((s) => s.seq), stated: [], canState: null, ...more,
   });
-  if (plain.agree) return done(plain, 'ok', null);
-
-  const gone = goneIn(plain.doubted, input);
-  if (gone.refs.length) {
-    const last = recorded.lastIndexOf(plain.doubted.at(-1));
-    const statement = gone.first ? statementFor(input, { refs: gone.refs, last }) : null;
-    if (statement) {
-      const c = compare(recorded.slice(0, statement.covered), marksOf(statement.refs, statement.by, recorded));
-      if (c.agree) return done(c, 'ok', null, { stated: statement.refs });
+  // One step at a time: a statement lets one step stand, and everything after it is computed again.
+  let c = plain;
+  let marks = [];
+  let stated = [];
+  while (!c.agree) {
+    const [step] = c.doubted;
+    const refs = step ? goneFrom(step, known) : [];
+    const s = refs.length ? statementOn(input, step, refs) : null;
+    if (!s) {
+      const gone = c.doubted.flatMap((x) => goneFrom(x, known))[0];
+      if (!gone) return done(plain, 'refused', `the record says ${recorded.at(-1).to}, and the platforms give ${c.again.at(-1)?.to ?? 'no state'}`);
+      const canState = refs.length ? { refs, upTo: hashOf(bytesOf(step)), step: { seq: step.seq, from: step.from, to: step.to, at: step.at } } : null;
+      return done(plain, 'could-not-measure', `the record names ${gone}, which the platform does not give`, { canState });
     }
-    const canState = gone.first ? { refs: gone.refs, upTo: hashOf(bytesOf(recorded[last])) } : null;
-    return done(plain, 'could-not-measure', `the record names ${gone.refs[0]}, which the platform does not give`, { canState });
+    marks = [...marks, ...marksOf(refs, s.by, recorded)];
+    stated = [...stated, ...refs];
+    c = compare(recorded.slice(0, recorded.indexOf(step) + 1), marks);
   }
-  return done(plain, 'refused', `the record says ${recorded.at(-1).to}, and the platforms give ${plain.again.at(-1)?.to ?? 'no state'}`);
+  return done(c, 'ok', null, { stated });
 }

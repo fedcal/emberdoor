@@ -142,7 +142,7 @@ carry. A fact:
 | `status` | `recorded`, `missing` | |
 | `ref`, `link` | string or null | the reference in the record and the page that holds it |
 | `at` | string or null | time of the step |
-| `heldBy` | `platform`, `record-only`, null | where to ask: at the link, or nowhere but the record |
+| `heldBy` | `platform`, `record-only`, `stated`, null | where to ask: at the link, nowhere but the record, or the person who stated it |
 | `step`, `detail` | number, object | the step and its commit, tree, digests, environment, account, enforcement |
 
 ## `verify-ledger`
@@ -163,6 +163,6 @@ are sentences: show both. `proves` is empty unless the verdict is `intact`.
 | `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again |
 | `stated[]` | string | facts taken from a person's statement in this run |
-| `canState` | `{ refs, upTo }` or null | what a statement would have to name, when the platform no longer has a fact |
+| `canState` | `{ refs, upTo, step }` or null | what a statement would have to name, when the platform no longer has a fact. `step` is `{ seq, from, to, at }`: show the move, because a person answers for it |
 | `waitsFor` | object or null | above |
 | `check` | `written`, `unchanged`, `none`, `could-not-measure` | the check on the last commit |

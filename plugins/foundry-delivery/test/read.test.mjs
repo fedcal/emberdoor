@@ -171,6 +171,26 @@ describe('limits', () => {
     assert.match(far[0].reason, /not looked at closely/);
   });
 
+  test('a busy repository stays inside the calls of a run: fewer items are followed, and nothing is lost', async () => {
+    const edit = (d) => {
+      const ids = Array.from({ length: 50 }, (_, i) => 100 + i);
+      d.issues = ids.map((n) => issue(n, { assignees: [{ id: 5 }] }));
+      d.pulls = ids.map((n) => pull(1000 + n, { body: `Closes #${n}`, state: 'closed', merged_at: time(6), closed_at: time(6), merge_commit_sha: sha(`m-${n}`) }));
+      for (const n of ids) d.timelines[n] = [{ event: 'assigned', created_at: time(2), assignee: { id: 5 } }];
+      d.releases = Array.from({ length: 30 }, (_, i) => ({ ...d.releases[0], id: i + 1, tag_name: i % 2 ? `v2-${i}` : `v1-${i}`, published_at: time(28 - (i % 28)) }));
+      d.environments = Array.from({ length: 14 }, (_, i) => ({ name: `env-${i}`, protection_rules: [] }));
+      d.deployments = Array.from({ length: 90 }, (_, i) => ({ id: i + 1, environment: `env-${i % 14}`, sha: sha('tag-v2'), ref: 'main', created_at: time(8), updated_at: time(8) }));
+      for (const x of d.deployments) d.statuses[x.id] = [{ id: 1, state: 'success', created_at: time(8) }];
+    };
+    const { r, server } = await get({}, { edit });
+    assert.equal(r.exitCode, 0, JSON.stringify(r.gaps));
+    assert.ok(server.calls.length <= 80, `${server.calls.length} calls`);
+    const followed = r.tasks.filter((t) => fact(t, 'checks').status !== 'not-known' || !/closely/.test(fact(t, 'checks').reason));
+    assert.ok(followed.length >= 5 && followed.length < 50, `${followed.length} followed`);
+    assert.equal(r.environments.length, 10);
+    assert.ok(r.gaps.every((g) => !g.failed));
+  });
+
   test('the rate limit: stops at once, keeps what was read, exits 2 and says when it ends', async () => {
     const limit = { status: 403, json: { message: 'secret text' }, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Date.parse('2026-12-24T11:00:00Z') / 1000) } };
     const { r, server } = await get({}, { over: (url) => (url.startsWith(`${REPO}/pulls`) ? limit : null) });

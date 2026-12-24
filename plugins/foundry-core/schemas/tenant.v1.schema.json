@@ -437,7 +437,7 @@
           "upTo": {
             "type": "string",
             "pattern": "^sha256:[a-f0-9]{64}$",
-            "description": "hash of the last recorded step the person looked at. reconcile prints it. Later steps are not covered"
+            "description": "hash of the one recorded step the person states. reconcile prints it with its move. Later steps are not covered"
           },
           "by": {
             "type": "object",

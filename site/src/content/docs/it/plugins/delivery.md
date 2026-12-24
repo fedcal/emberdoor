@@ -73,7 +73,7 @@ mostrare, lo stato è *non noto*, con il motivo. Per questo un ticket chiuso con
 |---|---|
 | meno controlli che sul sito | conta l'ultimo tentativo di ogni controllo. La pagina di GitHub conta ogni tentativo, e considera passato quello saltato |
 | *no longer keeps them* | GitHub elimina i risultati vecchi. Nessun risultato non è un esito positivo |
-| *not looked at closely* | un'esecuzione segue 15 ticket e 3 rilasci. Chiedi gli altri con la loro chiave |
+| *not looked at closely* | un'esecuzione segue 10 ticket e 3 rilasci. Chiedi gli altri con la loro chiave |
 | *reading stopped* | un'esecuzione legge le 200 voci cambiate per ultime |
 | *not given*, codice di uscita 2 | manca un permesso, manca la rete, oppure il limite di chiamate è finito, con l'ora in cui riparte |
 | una modifica *from a fork* | chiunque può scrivere "closes #1" in una modifica da un fork, quindi conta solo quando è stata unita |
@@ -115,7 +115,7 @@ Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions v
 `git update-ref -d refs/foundry/delivery`: il clone riparte da ciò che il branch contiene ora.
 
 **Quando la piattaforma ha eliminato una vecchia esecuzione.** Un passo registrato può indicare un'esecuzione che non esiste più. In quel caso `reconcile` si ferma
-con codice di uscita 2 e mostra quali fatti mancano e l'hash dell'ultimo passo. Se sai che cosa è successo, dichiaralo nel file della consegna, in un commit revisionato:
+con codice di uscita 2 e mostra quali fatti mancano, il passo che si basa su di essi e il suo hash. Guarda il passo indicato. Se sai che cosa è successo, dichiaralo nel file della consegna, in un commit revisionato:
 
 ```json
 {
@@ -130,7 +130,7 @@ con codice di uscita 2 e mostra quali fatti mancano e l'hash dell'ultimo passo. 
 }
 ```
 
-Vale per quei fatti fino a quel passo, e per nulla di ciò che segue. Il passo successivo del registro è segnato `statement`, e `status` dice che lo ha dichiarato una persona.
+Vale per quel solo passo. Tutto ciò che segue viene ricalcolato. Il passo successivo del registro è segnato `statement`, e `status` dice che lo ha dichiarato una persona.
 
 **Che cosa contiene.** Chiavi, commit, digest, riferimenti e id di account; nessun nome, indirizzo o messaggio. Su un repository pubblico il registro è pubblico.
 

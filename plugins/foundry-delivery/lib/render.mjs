@@ -58,7 +58,7 @@ function whyLine(f) {
   if (f.status === 'missing') return `  ${f.fact.padEnd(32)}missing`;
   const d = f.detail;
   const parts = [f.ref, f.at, d.commit && `commit ${d.commit}`, d.tree && `tree ${d.tree}`, d.environment, d.enforcement, d.account && `${d.account.provider} ${d.account.accountId}`,
-    f.link ?? 'no link known', f.heldBy === 'record-only' && 'only the record says so'];
+    f.link ?? 'no link known', f.heldBy === 'record-only' && 'only the record says so', f.heldBy === 'stated' && 'a person stated it: the platform no longer gave it'];
   return `  ${f.fact.padEnd(32)}${parts.filter(Boolean).map((x) => clean(x)).join('  ')}`;
 }
 
@@ -86,7 +86,7 @@ export function renderReconcile(r) {
     if (s.reason) out.push(`      ${clean(s.reason, 400)}`);
     if (s.unconfirmed.length) out.push(`      the platforms do not give again the recorded steps ${s.unconfirmed.join(', ')}`);
     if (s.stated.length) out.push(`      stated by a person, not given by the platform: ${s.stated.map((x) => clean(x)).join(', ')}`);
-    if (s.canState) out.push(`      if the platform deleted it, a person can state so in the delivery file, under statements: refs ${s.canState.refs.map((x) => clean(x)).join(', ')}, upTo ${s.canState.upTo}`);
+    if (s.canState) out.push(`      if the platform deleted it, a person can state in the delivery file, under statements, that step ${s.canState.step.seq} (${s.canState.step.from ?? 'start'} -> ${s.canState.step.to}, ${s.canState.step.at}) is true: refs ${s.canState.refs.map((x) => clean(x)).join(', ')}, upTo ${s.canState.upTo}`);
     if (s.waitsFor) out.push(`      next: ${s.waitsFor.actor}. Waits for ${s.waitsFor.needs}`);
   }
   out.push('', ending(r, { ok: 'Done', refused: 'Refused', 'could-not-measure': 'Could not measure', unsupported: 'Not supported' }));

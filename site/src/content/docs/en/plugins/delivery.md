@@ -73,7 +73,7 @@ the state is *not known*, with the reason. So a merged and closed item is not sh
 |---|---|
 | fewer checks than on the site | the last attempt of each check is counted. GitHub's page counts every attempt, and a skipped one as passed |
 | *no longer keeps them* | GitHub deletes old results. No result is not a pass |
-| *not looked at closely* | one run follows 15 items and 3 releases. Ask for another one by its key |
+| *not looked at closely* | one run follows 10 items and 3 releases. Ask for another one by its key |
 | *reading stopped* | one run reads the 200 entries that changed last |
 | *not given*, exit code 2 | a missing right, the network, or the rate limit, with the time when it starts again |
 | a change *from a fork* | anyone can write "closes #1" in a change from a fork, so it counts only once it is merged |
@@ -115,7 +115,7 @@ GitHub lets only an app write a check, and the token of GitHub Actions counts as
 `git update-ref -d refs/foundry/delivery`: the clone starts again from what the branch holds now.
 
 **When the platform deleted an old run.** A recorded step may name a run that no longer exists. `reconcile` then stops with exit code 2 and
-prints which facts are gone and the hash of the last step. If you know what happened, state it in the delivery file, in a reviewed commit:
+prints which facts are gone, the step that rests on them and its hash. Look at the step it shows. If you know what happened, state it in the delivery file, in a reviewed commit:
 
 ```json
 {
@@ -130,7 +130,7 @@ prints which facts are gone and the hash of the last step. If you know what happ
 }
 ```
 
-It covers those facts up to that step, and nothing after it. The next step in the record is marked `statement`, and `status` says that a person stated it.
+It covers that one step. Everything after it is computed again. The next step in the record is marked `statement`, and `status` says that a person stated it.
 
 **What it holds.** Keys, commits, digests, references and account ids; no name, address or message. On a public repository the record is public.
 
