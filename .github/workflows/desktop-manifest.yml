@@ -1,9 +1,10 @@
 name: Desktop app manifest
 
 # Changes who is offered a released version of the desktop app: a larger share of a staged release, or a
-# withdrawal. With neither, it only moves the dates on: the app does not believe a list older than 90 days,
+# withdrawal. With neither, it only moves the dates on: the app does not believe a list older than 60 days,
 # so this has to run at least that often. It edits the manifest published on the site, signs it again and
-# hands it back as an artefact. A person reviews it in a pull request: nothing reaches anybody until that is merged.
+# hands it back as an artefact. A person reads it, adds the second signature on their own computer, and opens
+# a pull request: nothing reaches anybody until that is merged.
 
 on:
   workflow_dispatch:
@@ -30,8 +31,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  guard:
+    name: Approval and branches of the environment
+    # As in desktop-release.yml: the protection is checked before any job names the environment.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # to read the protection of the environment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check the environment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node desktop/scripts/release/guard.mjs environment
+
   sign:
     name: Change and sign the manifest
+    needs: guard
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: desktop-release

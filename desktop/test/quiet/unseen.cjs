@@ -2,8 +2,9 @@
 
 /**
  * Whether a window may really be shown, because nobody can see it: UNSEEN_DISPLAY asks for it, and the display is
- * an Xvfb that an `xvfb-run` above this very process has started. The variable alone is never enough, so one that
- * was left in a person's shell shows nothing on their screen. Outside Linux it means nothing.
+ * an Xvfb that an `xvfb-run` above this very process has started. So a variable that was left in a person's shell shows
+ * nothing on an ordinary desktop. It does show windows where the whole desktop is itself an `xvfb-run` that somebody
+ * watches from elsewhere, as a remote one may be: do not set it there. Outside Linux it means nothing.
  */
 const { readFileSync } = require('node:fs');
 

@@ -254,7 +254,7 @@ test('every state that a page can be in has its words, in both languages', async
     { 'project.inspect': { claude: { state: 'unknown' }, foundry: { state: 'absent' }, node: { state: 'unknown' } } },
     { 'project.inspect': { claude: { state: 'found', version: '1.0' }, foundry: { state: 'unknown', reason: 'cannot-ask' }, node: found } },
     { 'guides.read': null, 'contributors.read': null, 'about.read': null },
-    ...['idle', 'checking', 'current', 'downloading', 'ready', 'downloaded'].map((phase) => ({ 'updates.read': { ...ANSWERS['updates.read'], phase } })),
+    ...['idle', 'checking', 'current', 'downloading', 'ready', 'downloaded'].map((phase) => ({ 'updates.read': { ...ANSWERS['updates.read'], phase, asOf: '2027-01-02T00:00:00.000Z' } })),
     ...[['off', 'no-key'], ['failed', 'offline'], ['blocked', 'read-only']].map(([phase, reason]) => ({ 'updates.read': { ...ANSWERS['updates.read'], phase, reason, notes: null } })),
   ];
   for (const language of ['en', 'it']) for (const more of states) {

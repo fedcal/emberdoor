@@ -16,7 +16,7 @@ import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
 import { createJsonStore } from '../computer/json-store.mjs';
 import { run } from '../computer/run.mjs';
-import { readUpdateConfig } from '../computer/update/assemble.mjs';
+import { reachable, readUpdateConfig } from '../computer/update/assemble.mjs';
 import { dataDirectory } from '../computer/update/system.mjs';
 import { createWorkbench } from '../computer/workbench.mjs';
 import { commandsOf, newsOf } from '../core/part.mjs';
@@ -196,7 +196,7 @@ if (refused !== null) {
   app.enableSandbox();
   // Chromium would write the keys of its connections there, for whoever started the app with it.
   delete process.env.SSLKEYLOGFILE;
-  app.commandLine.appendSwitch('host-resolver-rules', resolverRules(readUpdateConfig(SOURCE).hosts));
+  app.commandLine.appendSwitch('host-resolver-rules', resolverRules(reachable(readUpdateConfig(SOURCE))));
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
   app.on('web-contents-created', (_event, contents) => lockContents(contents));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

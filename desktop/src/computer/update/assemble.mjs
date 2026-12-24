@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { APP } from '../../core/identity.mjs';
-import { offReason } from '../../core/update/off.mjs';
+import { UpdateProblem } from '../../core/update/problem.mjs';
+import { offReason, SIGNATURES } from '../../core/update/off.mjs';
 import { createUpdater } from '../../core/update/updater.mjs';
 import { readJson } from '../files.mjs';
 import { createDownloads } from './downloads.mjs';
@@ -20,6 +21,9 @@ const EVERY_MS = 4 * 60 * 60 * 1000;
 /** `{ hosts, feedBase, downloadBase, page, keys }`. Read before the app is ready too, because the hosts are then fixed. */
 export const readUpdateConfig = (source) => JSON.parse(readFileSync(path.join(source, 'data', 'update.json'), 'utf8'));
 
+/** The names that have to be looked up: none in an app that asks nobody. */
+export const reachable = ({ keys, hosts }) => (keys.length < SIGNATURES ? [] : hosts);
+
 /** Downloading and installing is turned on in the build, once signed updates have been tried. */
 export const installMode = (build, mac) => (build?.install !== 'auto' ? 'notice' : mac ? 'restart' : 'manual');
 
@@ -30,8 +34,13 @@ function lockedFetch(session, allow) {
   own.setUserAgent(APP.name.replaceAll(' ', ''));
   // Chromium adds the computer's language to every request: it says something about the person.
   own.webRequest.onBeforeSendHeaders(({ requestHeaders }, callback) => callback({ requestHeaders: Object.fromEntries(Object.entries(requestHeaders).filter(([name]) => name.toLowerCase() !== 'accept-language')) }));
-  own.webRequest.onBeforeRequest(({ url }, callback) => callback({ cancel: !allow(url) }));
-  return (url, init) => own.fetch(url, init);
+  let refused = false;
+  own.webRequest.onBeforeRequest(({ url }, callback) => { const cancel = !allow(url); refused ||= cancel; callback({ cancel }); });
+  /** Electron calls a redirect that was cancelled above a failed connection, as if there were no network. One request at a time. */
+  return async (url, init) => {
+    refused = false;
+    try { return await own.fetch(url, init); } catch (error) { throw refused ? new UpdateProblem('address') : error; }
+  };
 }
 
 /** `store` has a document for the person's choices and one for the name behind this copy's share; `changed()` is called at each step. */
@@ -44,6 +53,7 @@ export async function assembleUpdater({ electron: { app, session, autoUpdater },
   const off = offReason({ organisation, packaged: app.isPackaged, store: build?.distribution === 'store' || Boolean(process.windowsStore || process.mas), release: build?.release === true, keys: config.keys });
   const mac = process.platform === 'darwin';
   const updater = createUpdater({
+    built: build?.built,
     current: app.getVersion(), target: `${process.platform}-${process.arch}`, off: () => off, busy, changed,
     bucket: await createBucket(store.name),
     store: store.choices,

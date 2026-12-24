@@ -7,9 +7,11 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import os from 'node:os';
 import path from 'node:path';
 import { assemble } from '../../scripts/release/assemble.mjs';
-import { guard } from '../../scripts/release/guard.mjs';
-import { PACKAGES } from '../../scripts/release/manifest.mjs';
+import { guard, guardEnvironment } from '../../scripts/release/guard.mjs';
+import { PACKAGES } from '../../src/core/update/packages.mjs';
 import { readNotes } from '../../scripts/release/version.mjs';
+import { createVerify } from '../../src/computer/update/verify.mjs';
+import { readManifest } from '../../src/core/update/manifest.mjs';
 import { dataDirectory, organisationFile } from '../../src/computer/update/system.mjs';
 import { allowHosts, createTransport } from '../../src/computer/update/transport.mjs';
 import { APP } from '../../src/core/identity.mjs';
@@ -32,16 +34,16 @@ async function started(t, { keys = [], policy = null } = {}) {
   await writeFile(path.join(root, 'data', 'build.json'), '{"release":true,"distribution":"direct"}');
   const organisationPath = path.join(root, 'policy.json');
   if (policy) await writeFile(organisationPath, policy);
-  const seen = {};
+  const seen = { count: 0 };
   const own = {
     setPermissionRequestHandler: () => {}, setUserAgent: (agent) => { seen.agent = agent; },
     webRequest: { onBeforeRequest: (hook) => { seen.request = hook; }, onBeforeSendHeaders: (hook) => { seen.headers = hook; } },
-    fetch: async () => { throw new Error('no network'); },
+    fetch: async () => { seen.count += 1; throw new Error('no network'); },
   };
   const electron = { app: { isPackaged: true, getPath: () => root, getVersion: () => '0.1.0' }, session: { fromPartition: () => own }, shell: {}, autoUpdater: {} };
-  const read = commands(testHost({ electron, source: root, checking: true, organisationPath }))['updates.read'];
-  await read();
-  return { ...seen, state: read };
+  const all = commands(testHost({ electron, source: root, checking: true, organisationPath }));
+  await all['updates.read']();
+  return { ...seen, state: all['updates.read'], check: all['updates.check'], asked: () => seen.count };
 }
 const answer = (hook, details) => { let said; hook(details, (value) => { said = value; }); return said; };
 
@@ -63,6 +65,31 @@ test('the organisation’s file reaches the app, and a build with no key says so
   assert.equal((await (await started(t)).state()).reason, 'no-key');
 });
 
+test('with fewer than two keys the app asks the network nothing, whoever asks for it', async (t) => {
+  const pinned = () => generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
+  for (const keys of [[], [pinned()]]) {
+    const { state, check, asked } = await started(t, { keys });
+    await check();
+    assert.deepEqual([(await state()).phase, (await state()).reason, asked()], ['off', 'no-key', 0]);
+  }
+  const { check, asked } = await started(t, { keys: [pinned(), pinned()] });
+  await check();
+  while (asked() === 0) await new Promise((resolve) => { setTimeout(resolve, 5); });
+  assert.deepEqual(JSON.parse(text('src/data/update.json')).keys, [], 'and this is how the app is delivered');
+});
+
+/** Empty until the first list is there: it needs the second signature, which a person makes, before it is merged. */
+test('a list on the site is one that an installed app believes', () => {
+  const folder = new URL('../../../site/public/desktop/', import.meta.url);
+  const { keys } = JSON.parse(text('src/data/update.json'));
+  for (const channel of ['stable', 'beta']) {
+    const file = new URL(`${channel}.json`, folder);
+    if (!existsSync(file)) continue;
+    assert.ok(createVerify(keys)(readFileSync(file, 'utf8'), readFileSync(new URL(`${channel}.json.sig`, folder), 'utf8')), channel);
+    readManifest(readFileSync(file, 'utf8'), channel);
+  }
+});
+
 test('a manifest larger than one could be is refused', async () => {
   const fetch = async () => ({ ok: true, status: 200, url: '', body: [Buffer.alloc(65 * 1024, 'a')] });
   const transport = createTransport({ fetch, feedBase: 'https://github.com/', downloadBase: 'https://github.com/', allow: allowHosts(HOSTS) });
@@ -70,7 +97,7 @@ test('a manifest larger than one could be is refused', async () => {
 });
 
 /** git and gh as a release finds them; each option breaks one of the things the guard checks. */
-function computer({ onMain = true, kind = 'tag', reviewers = '1' } = {}) {
+function computer({ onMain = true, kind = 'tag', reviewers = '1', limited = 'true', mayUse = 'tag desktop-v*\nbranch main\n' } = {}) {
   const calls = [];
   return {
     calls,
@@ -78,7 +105,7 @@ function computer({ onMain = true, kind = 'tag', reviewers = '1' } = {}) {
       calls.push([program, ...args].join(' '));
       if (args.includes('merge-base') && !onMain) throw new Error('not an ancestor');
       if (args.includes('cat-file')) return `${kind}\n`;
-      if (program === 'gh') { if (reviewers === null) throw new Error('404'); return reviewers; }
+      if (program === 'gh') { if (reviewers === null) throw new Error('404'); return args[1].endsWith('/deployment-branch-policies') ? mayUse : args.at(-1).includes('custom_branch_policies') ? limited : reviewers; }
       return '';
     },
   };
@@ -90,6 +117,16 @@ test('a release stops off main, on a lightweight tag, and without a required rev
   assert.throws(() => guarded(computer({ onMain: false })), /not on main/);
   assert.throws(() => guarded(computer({ kind: 'commit' })), /annotated/);
   for (const reviewers of ['0', '', null]) assert.throws(() => guarded(computer({ reviewers })), /required reviewer/, String(reviewers));
+});
+
+test('neither a release nor a change of a manifest goes on when other branches could use the key', () => {
+  const open = [{ limited: 'null' }, { limited: 'false' }, { mayUse: '' }, { mayUse: 'branch main\n' }, { mayUse: 'branch *\nbranch main\ntag desktop-v*' }, { mayUse: 'branch main\nbranch desktop-v*' }];
+  for (const given of open) {
+    assert.throws(() => guarded(computer(given)), /is not limited to/, JSON.stringify(given));
+    assert.throws(() => guardEnvironment({ repository: 'a/b', run: computer(given).run }), /is not limited to/);
+  }
+  assert.throws(() => guardEnvironment({ repository: 'a/b', run: computer({ reviewers: '0' }).run }), /required reviewer/);
+  guardEnvironment({ repository: 'a/b', run: computer().run });
 });
 
 test('a dry run goes through the same checks on a tag it keeps to itself', () => {
@@ -112,15 +149,17 @@ test('a dry run rehearses manifest and signature with a key of its own, and offe
   assert.deepEqual((await readdir(folder)).filter((name) => name.endsWith('.json') || name.endsWith('.sig')), []);
 });
 
-test('with no key pinned a release has no manifest and its notes say so; with one it has', async (t) => {
+test('with too few keys pinned a release has no manifest and its notes say so; with two it has', async (t) => {
   const folder = await temporary(t);
   await writeFile(path.join(folder, debOf('0.1.0-beta.1')), 'bytes');
   const notesOut = path.join(await temporary(t), 'notes.md');
-  assert.equal((await assemble({ version: '0.1.0-beta.1', folder, releasing: true, keys: [], notesOut })).manifest, false);
-  assert.match(await readFile(notesOut, 'utf8'), /does not tell you about newer versions/);
-  assert.equal(existsSync(path.join(folder, 'beta.json')), false);
-  const key = generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
-  assert.equal((await assemble({ version: '0.1.0-beta.1', folder, releasing: true, keys: [key], notesOut })).manifest, true);
+  const keys = [1, 2].map(() => generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' }).toString('base64'));
+  for (const few of [[], keys.slice(1)]) {
+    assert.equal((await assemble({ version: '0.1.0-beta.1', folder, releasing: true, keys: few, notesOut })).manifest, false);
+    assert.match(await readFile(notesOut, 'utf8'), /does not tell you about newer versions/);
+    assert.equal(existsSync(path.join(folder, 'beta.json')), false);
+  }
+  assert.equal((await assemble({ version: '0.1.0-beta.1', folder, releasing: true, keys, notesOut })).manifest, true);
   assert.ok(existsSync(path.join(folder, 'beta.json')));
 });
 

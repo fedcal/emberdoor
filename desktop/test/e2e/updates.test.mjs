@@ -1,4 +1,4 @@
-/** What the updater adds to the app: three names that can be looked up, a session of its own, and a folder that keeps its place. No other computer is asked. */
+/** What the updater adds to the app: a session of its own, and a folder that keeps its place. No other computer is asked. */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile, realpath } from 'node:fs/promises';
@@ -6,7 +6,7 @@ import path from 'node:path';
 import { APP } from '../../src/core/identity.mjs';
 import { goTo, launch } from './launch.mjs';
 
-const { hosts, feedBase } = JSON.parse(await readFile(new URL('../../src/data/update.json', import.meta.url), 'utf8'));
+const { hosts, feedBase, keys } = JSON.parse(await readFile(new URL('../../src/data/update.json', import.meta.url), 'utf8'));
 
 describe('the updater in the app', { skip: process.platform === 'win32' && 'the folder of a person cannot be moved there' }, () => {
   let s;
@@ -24,14 +24,13 @@ describe('the updater in the app', { skip: process.platform === 'win32' && 'the 
     await assert.rejects(access(path.join(path.dirname(used), APP.name)), 'no second folder with the name');
   });
 
-  /** Asked of this computer's memory only, never of the network: a name that may be looked up is not in it, one that may not is refused. */
-  test('only the names of the updater can be looked up', async () => {
+  /** Asked of this computer's memory only, never of the network: a name that may be looked up would not be in it, one that may not is refused. */
+  test('no name can be looked up while the app has no key, not even those of the updater', async () => {
     const answers = await s.app.evaluate(async ({ session }, names) => Object.fromEntries(await Promise.all(names.map(async (name) => [name, await session.fromPartition('updates').resolveHost(name, { source: 'localOnly' }).then(() => 'known', (error) => error.message)]))), [...hosts, 'example.com', `not.${hosts[0]}`]);
     assert.equal(hosts.length, 3);
-    for (const [name, answer] of Object.entries(answers)) {
-      if (hosts.includes(name)) assert.match(answer, /known|ERR_DNS_CACHE_MISS/, name);
-      else assert.match(answer, /ERR_NAME_NOT_RESOLVED/, name);
-    }
+    // When the first key goes in, those of the updater become known: then this test has to say so.
+    assert.deepEqual(keys, []);
+    for (const [name, answer] of Object.entries(answers)) assert.match(answer, /ERR_NAME_NOT_RESOLVED/, name);
   });
 
   test('the window cannot use those names, and the updater nothing else', async () => {

@@ -12,9 +12,11 @@ import { isShipped, PAPERS, strays } from '../../scripts/package.mjs';
 import { STORE_LOGOS, systemIcon, WINDOW_ICON } from '../../scripts/icons.mjs';
 import { LOGOS } from '../../scripts/release/msix.mjs';
 import { APP } from '../../src/core/identity.mjs';
-import { changeManifest, newManifest } from '../../scripts/release/manifest.mjs';
+import { markOf } from '../../scripts/release/mark.mjs';
+import { changeManifest, newManifest, withdrawnBefore } from '../../scripts/release/manifest.mjs';
 import { signManifest } from '../../scripts/release/sign.mjs';
 import { checkVersion, readNotes } from '../../scripts/release/version.mjs';
+import { createVerify } from '../../src/computer/update/verify.mjs';
 import { readManifest } from '../../src/core/update/manifest.mjs';
 
 const tags = ['desktop-v0.1.0', 'desktop-v0.2.0-beta.1', 'v0.3.4'];
@@ -40,7 +42,7 @@ test('the manifest lists the signed packages that are there, and reads back as t
   const manifest = await newManifest({ version: '0.2.0', folder, notes, rollout: 10 });
   assert.deepEqual(Object.keys(manifest.files), ['darwin-arm64', 'linux-x64']);
   assert.equal(readManifest(JSON.stringify(manifest), 'stable').rollout, 10);
-  assert.equal((Date.parse(manifest.expires) - Date.parse(manifest.released)) / 86_400_000, 90);
+  assert.equal((Date.parse(manifest.expires) - Date.parse(manifest.released)) / 86_400_000, 60);
   await rm(folder, { recursive: true, force: true });
 });
 
@@ -56,8 +58,8 @@ test('withdrawing and widening a release keep what was withdrawn and move the da
   const first = { withdrawn: ['0.1.0'], rollout: 10, released: '2027-01-01T00:00:00.000Z' };
   const next = changeManifest(first, { withdraw: '0.2.0', now: new Date('2027-01-02T00:00:00Z') });
   assert.deepEqual([next.withdrawn, next.rollout, next.released], [['0.1.0', '0.2.0'], 10, '2027-01-02T00:00:00.000Z']);
-  assert.equal(next.expires, '2027-04-02T00:00:00.000Z');
-  assert.deepEqual(changeManifest(next, { now: new Date('2027-03-01T00:00:00Z') }), { ...next, released: '2027-03-01T00:00:00.000Z', expires: '2027-05-30T00:00:00.000Z' }, 'with nothing to change it only says that the list still holds');
+  assert.equal(next.expires, '2027-03-03T00:00:00.000Z');
+  assert.deepEqual(changeManifest(next, { now: new Date('2027-03-01T00:00:00Z') }), { ...next, released: '2027-03-01T00:00:00.000Z', expires: '2027-04-30T00:00:00.000Z' }, 'with nothing to change it only says that the list still holds');
   assert.equal(changeManifest(first, { rollout: 100 }).rollout, 100);
   assert.equal(first.rollout, 10);
 });
@@ -65,14 +67,47 @@ test('withdrawing and widening a release keep what was withdrawn and move the da
 test('a build says who delivers it, or is not marked at all', () => {
   const run = spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/release/mark.mjs', import.meta.url))]);
   assert.equal(run.status, 2);
+  const now = new Date('2027-01-02T00:00:00Z');
+  assert.deepEqual(markOf(['direct'], { platform: 'linux', now }), { release: true, distribution: 'direct', install: 'notice', built: '2027-01-02T00:00:00.000Z' });
+  assert.equal(markOf(['direct', 'auto'], { platform: 'darwin' }).install, 'auto');
+  for (const [given, platform] of [[['direct', 'auto'], 'linux'], [['store', 'auto'], 'win32'], [['store', 'auto'], 'darwin']]) assert.throws(() => markOf(given, { platform }), { exit: 1 }, `${given} ${platform}`);
+});
+
+test('a new release still says which versions were withdrawn before it', async () => {
+  const site = await folderWith();
+  assert.deepEqual(withdrawnBefore('0.3.0', site), [], 'the first release has nothing before it');
+  const folder = await folderWith('emberdoor_0.2.0_amd64.deb', 'emberdoor_0.3.0_amd64.deb');
+  const before = await newManifest({ version: '0.2.0', folder, notes, withdrawn: ['0.1.0'] });
+  await writeFile(path.join(site, 'stable.json'), JSON.stringify(before));
+  assert.deepEqual([withdrawnBefore('0.3.0', site), withdrawnBefore('0.3.0-beta.1', site)], [['0.1.0'], []]);
+  assert.deepEqual((await newManifest({ version: '0.3.0', folder, notes, withdrawn: withdrawnBefore('0.3.0', site) })).withdrawn, ['0.1.0']);
+  await writeFile(path.join(site, 'stable.json'), '{');
+  assert.throws(() => withdrawnBefore('0.3.0', site), /cannot be read/);
+  await Promise.all([site, folder].map((one) => rm(one, { recursive: true, force: true })));
+});
+
+test('release notes with characters that nobody sees are refused', async () => {
+  const app = await folderWith();
+  await mkdir(path.join(app, 'release-notes'));
+  for (const [text, good] of [['Two\nlines', true], ['Two\u202elines', false]]) {
+    for (const language of ['en', 'it']) await writeFile(path.join(app, 'release-notes', `1.0.0.${language}.md`), text);
+    if (good) assert.equal(readNotes('1.0.0', app).en, text); else assert.throws(() => readNotes('1.0.0', app), /not seen/);
+  }
+  await rm(app, { recursive: true, force: true });
 });
 
 test('a manifest is signed only with a key the app trusts', () => {
   const pair = () => generateKeyPairSync('ed25519');
-  const [mine, other] = [pair(), pair()];
-  const pinned = [mine.publicKey.export({ format: 'der', type: 'spki' }).toString('base64')];
+  const [mine, second, other] = [pair(), pair(), pair()];
+  const pinned = [mine, second].map(({ publicKey }) => publicKey.export({ format: 'der', type: 'spki' }).toString('base64'));
   const pem = ({ privateKey }) => privateKey.export({ format: 'pem', type: 'pkcs8' });
-  assert.match(signManifest('text', pem(mine), pinned), /^[A-Za-z0-9+/=]+\n$/);
+  const first = signManifest('text', pem(mine), pinned);
+  assert.match(first.text, /^[A-Za-z0-9+/=]+\n$/);
+  assert.deepEqual([first.missing, createVerify(pinned)('text', first.text)], [1, false]);
+  const both = signManifest('text', pem(second), pinned, first.text);
+  assert.deepEqual([both.missing, both.text.trim().split('\n').length, createVerify(pinned)('text', both.text)], [0, 2, true]);
+  assert.equal(signManifest('text', pem(mine), pinned, both.text).text.trim().split('\n').length, 2, 'signing again adds nothing');
+  assert.deepEqual(signManifest('a new text', pem(mine), pinned, both.text).missing, 1, 'the signatures of the text before are dropped');
   assert.equal(signManifest('text', pem(other), pinned), null);
 });
 

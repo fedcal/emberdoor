@@ -107,7 +107,12 @@ jobs:
         if: needs.guard.outputs.release == 'true'
         env:
           AUTO_INSTALL: ${{ vars.DESKTOP_AUTO_INSTALL == 'true' && 'auto' || 'notice' }}
-        run: node scripts/release/mark.mjs "$([ "$RUNNER_OS" = Windows ] && echo store || echo direct)" "$AUTO_INSTALL"
+        run: |
+          case "$RUNNER_OS" in
+            Windows) node scripts/release/mark.mjs store ;;
+            macOS) node scripts/release/mark.mjs direct "$AUTO_INSTALL" ;;
+            *) node scripts/release/mark.mjs direct ;;
+          esac
       # A release refuses the example data; a dry run is allowed to carry it.
       - name: Build the package and set its fuses
         env:
@@ -336,7 +341,8 @@ jobs:
           node scripts/release/assemble.mjs > said.txt
           cat said.txt >> "$GITHUB_OUTPUT"
           npm sbom --sbom-format cyclonedx > "release/$APP_SLUG-$VERSION.cdx.json"
-      # The only step that sees the update key, and it runs one script.
+      # The only step that sees an update key, and it runs one script. The app wants a second signature, which a person
+      # makes elsewhere with a key that is not here.
       - name: Sign the manifest
         if: needs.guard.outputs.release == 'true' && steps.assemble.outputs.manifest == 'true'
         working-directory: desktop

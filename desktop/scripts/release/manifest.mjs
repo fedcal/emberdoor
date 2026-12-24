@@ -12,22 +12,29 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hashFile } from '../../src/computer/update/downloads.mjs';
-import { APP } from '../../src/core/identity.mjs';
 import { FIRST_GOOD } from '../../src/core/foundry-version.mjs';
-import { readManifest } from '../../src/core/update/manifest.mjs';
+import { readManifest, VALID_DAYS } from '../../src/core/update/manifest.mjs';
+import { PACKAGES } from '../../src/core/update/packages.mjs';
 import { Broken, readNotes } from './version.mjs';
 
-/** The only names a release may offer to the updater, by system. */
-export const PACKAGES = Object.freeze([
-  ['darwin-arm64', (v) => `${APP.file}-${v}-mac-arm64.zip`],
-  ['linux-x64', (v) => `${APP.slug}_${v}_amd64.deb`],
-]);
+const PUBLISHED = fileURLToPath(new URL('../../../site/public/desktop/', import.meta.url));
+const channelOf = (version) => (version.includes('-') ? 'beta' : 'stable');
 
-/** How long a manifest is believed. After that the app says that it cannot tell, so it has to be made again before. */
-const VALID_DAYS = 90;
+/**
+ * The versions that were withdrawn, from the manifest of the same channel that is on the site: a new release that forgot
+ * them would stop telling those who still have one. No manifest there is a first release; one that cannot be read stops this.
+ */
+export function withdrawnBefore(version, folder = PUBLISHED) {
+  const file = path.join(folder, `${channelOf(version)}.json`);
+  let text;
+  try { text = readFileSync(file, 'utf8'); } catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+  try { return readManifest(text, channelOf(version)).withdrawn; } catch { throw new Broken(`${file} is there and cannot be read: which versions were withdrawn is not known`); }
+}
+
+/** After `VALID_DAYS` the app says that it cannot tell, so a manifest has to be made again before. */
 const dated = (now) => ({ released: now.toISOString(), expires: new Date(now.getTime() + VALID_DAYS * 24 * 60 * 60 * 1000).toISOString() });
 
-export async function newManifest({ version, folder, rollout = 100, now = new Date(), notes = readNotes(version) }) {
+export async function newManifest({ version, folder, rollout = 100, now = new Date(), notes = readNotes(version), withdrawn = withdrawnBefore(version) }) {
   const present = new Set(readdirSync(folder));
   const unsigned = [...present].find((name) => name.includes('UNSIGNED'));
   if (unsigned) throw new Broken(`${unsigned}: a package marked unsigned is never offered`);
@@ -37,8 +44,7 @@ export async function newManifest({ version, folder, rollout = 100, now = new Da
     if (present.has(name)) files[target] = { name, size: statSync(path.join(folder, name)).size, sha256: await hashFile(path.join(folder, name)) };
   }
   if (Object.keys(files).length === 0) throw new Error(`no package of ${version} in ${folder}`);
-  const channel = version.includes('-') ? 'beta' : 'stable';
-  return { schema: 1, channel, version, ...dated(now), rollout, withdrawn: [], plugins: { from: FIRST_GOOD }, notes, files };
+  return { schema: 1, channel: channelOf(version), version, ...dated(now), rollout, withdrawn, plugins: { from: FIRST_GOOD }, notes, files };
 }
 
 /** A change keeps the list of what was withdrawn, and moves both dates on so that the app believes it, and for longer. */

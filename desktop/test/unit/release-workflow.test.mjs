@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PACKAGES } from '../../scripts/release/manifest.mjs';
+import { PACKAGES } from '../../src/core/update/packages.mjs';
 
 const read = (name) => readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const release = read('desktop-release.yml');
@@ -73,6 +73,15 @@ test('a dry run goes through the guard and the draft job, and neither signs nor 
   assert.match(draft, /if: needs\.guard\.outputs\.release == 'true' && steps\.assemble/);
   assert.match(draft, /if \[ "\$RELEASE" != true \]; then\n.*\n +ls desktop\/release\n +exit 0\n/);
   assert.equal(draft.match(/secrets\./g).length, 1);
+});
+
+test('the manifest is changed only from main, after the same guard, and before the key is anywhere near', () => {
+  const { guard, sign } = jobs(WORKFLOWS[1]);
+  assert.match(guard, /\n {4}if: github\.ref == 'refs\/heads\/main'\n/);
+  assert.match(guard, /run: node desktop\/scripts\/release\/guard\.mjs environment\n/);
+  assert.doesNotMatch(guard, /secrets\.|environment: /);
+  assert.match(sign, /\n {4}needs: guard\n/);
+  assert.match(jobs(release).build, /macOS\) node scripts\/release\/mark\.mjs direct "\$AUTO_INSTALL" ;;\n +\*\) node scripts\/release\/mark\.mjs direct ;;/);
 });
 
 test('a dry run attests nothing: an unsigned file never gets this repository’s provenance', () => {

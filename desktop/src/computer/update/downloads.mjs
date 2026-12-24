@@ -60,7 +60,7 @@ export function createDownloads({ directory, open: openRemote, free = freeBytes,
       await clear();
       await mkdir(directory, { recursive: true, mode: 0o700 });
       if ((await free(directory)) < file.size * 2 + SPARE_BYTES) throw new UpdateProblem('no-space');
-      await store(openRemote(version, file.name), `${target}.part`, file);
+      await store(openRemote(version, file), `${target}.part`, file);
       await replace(`${target}.part`, target);
       return target;
     } catch (error) {

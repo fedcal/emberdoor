@@ -16,18 +16,21 @@ import { fileURLToPath } from 'node:url';
 import { createDownloads } from '../src/computer/update/downloads.mjs';
 import { createTransport } from '../src/computer/update/transport.mjs';
 import { createVerify } from '../src/computer/update/verify.mjs';
+import { nameFor } from '../src/core/update/packages.mjs';
 import { createUpdater } from '../src/core/update/updater.mjs';
 
 const TARGET = 'linux-x64';
 const [INSTALLED, NEXT] = ['1.0.0', '1.1.0'];
 const PACKAGE = randomBytes(300 * 1024);
-const NAME = `Emberdoor-${NEXT}-${TARGET}.deb`;
+const NAME = nameFor(TARGET, NEXT);
 
 const keyPair = () => {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
   return { pinned: publicKey.export({ format: 'der', type: 'spki' }).toString('base64'), sign: (text) => sign(null, Buffer.from(text), privateKey).toString('base64') };
 };
-const [RELEASE, STRANGER] = [keyPair(), keyPair()];
+const [RELEASE, PERSON, STRANGER] = [keyPair(), keyPair(), keyPair()];
+/** As a release does: the workflow signs, then a person does. */
+const signedByBoth = (text) => `${RELEASE.sign(text)}\n${PERSON.sign(text)}\n`;
 
 function release(over = {}) {
   return JSON.stringify({
@@ -39,7 +42,7 @@ function release(over = {}) {
 
 /** What the server holds in one case. `null` is a file that is not there. */
 function serving({ manifest = release(), served, signature, packageBytes = PACKAGE, cut = false } = {}) {
-  return { '/feed/stable.json': served ?? manifest, '/feed/stable.json.sig': signature === undefined ? RELEASE.sign(manifest) : signature, [`/download/desktop-v${NEXT}/${NAME}`]: packageBytes, cut };
+  return { '/feed/stable.json': served ?? manifest, '/feed/stable.json.sig': signature === undefined ? signedByBoth(manifest) : signature, [`/download/desktop-v${NEXT}/${NAME}`]: packageBytes, cut };
 }
 
 async function startServer() {
@@ -63,7 +66,7 @@ function installation({ origin, directory, current = INSTALLED, free }) {
   return createUpdater({
     current, target: TARGET, off: () => null, busy: () => false, bucket: () => 0,
     store: { read: async () => kept, write: async (value) => { kept = value; } },
-    feed: transport.feed, verify: createVerify([RELEASE.pinned]),
+    feed: transport.feed, verify: createVerify([RELEASE.pinned, PERSON.pinned]),
     downloads: createDownloads({ directory, open: transport.open, ...(free === undefined ? {} : { free: async () => free }) }),
     install: { mode: 'manual', blocked: async () => null, apply: async () => {} },
     log: (error) => console.error(error.message),
@@ -71,14 +74,16 @@ function installation({ origin, directory, current = INSTALLED, free }) {
 }
 
 const changed = () => { const bytes = Buffer.from(PACKAGE); bytes[1000] ^= 1; return bytes; };
+const LATER = release();
 export const CASES = Object.freeze([
   { name: 'a later, signed version is found and its package verified', phase: 'downloaded' },
   { name: 'a package with one byte changed is refused', server: { packageBytes: changed() }, reason: 'damaged' },
   { name: 'a manifest changed after it was signed is refused', server: { served: release({ rollout: 99 }) }, reason: 'bad-signature' },
   { name: 'a manifest with no signature is refused', server: { signature: null }, reason: 'bad-signature' },
-  { name: 'a signature of an unknown key is refused', server: { signature: STRANGER.sign(release()) }, reason: 'bad-signature' },
+  { name: 'a signature of an unknown key does not count', server: { manifest: LATER, signature: `${STRANGER.sign(LATER)}\n${RELEASE.sign(LATER)}` }, reason: 'bad-signature' },
+  { name: 'one key alone is not enough, not even twice', server: { manifest: LATER, signature: `${RELEASE.sign(LATER)}\n${RELEASE.sign(LATER)}` }, reason: 'bad-signature' },
   { name: 'an earlier version is not installed over a later one', options: { current: '1.2.0' }, phase: 'current' },
-  { name: 'a list past its date is refused, though it is signed', server: { manifest: release({ released: '2026-01-01T00:00:00Z', expires: '2026-04-01T00:00:00Z' }) }, reason: 'expired' },
+  { name: 'a list past its date is refused, though it is signed', server: { manifest: release({ released: '2026-01-01T00:00:00Z', expires: '2026-03-01T00:00:00Z' }) }, reason: 'expired' },
   { name: 'a withdrawn version is not offered', server: { manifest: release({ withdrawn: [NEXT] }) }, phase: 'current' },
   { name: 'a download cut half way is refused', server: { cut: true }, reason: 'interrupted' },
   { name: 'with too little disk nothing is downloaded', options: { free: 1024 }, reason: 'no-space' },
