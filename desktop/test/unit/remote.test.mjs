@@ -13,6 +13,12 @@ test('the reading of a project is the one that the pages are drawn from', async 
   assert.deepEqual(await platform().read(), EXAMPLE);
 });
 
+test('upper and lower case do not make another environment, as the platform has it', async () => {
+  const there = { [PATHS.deployments('production')]: [{ ...ANSWERS[PATHS.deployments('production')][0], environment: 'Production' }], [PATHS.pending(701)]: [{ ...ANSWERS[PATHS.pending(701)][0], environment: { id: 31, name: 'Production' } }] };
+  const reading = await read(there);
+  assert.deepEqual(reading.environments, EXAMPLE.environments, 'the deployments are found');
+  assert.deepEqual(reading.waiting.items, [{ ...EXAMPLE.waiting.items[0], name: 'Production' }], 'and what waits is on its step');});
+
 /** Failure, what the top of the reading says, and until when. */
 const TOP = [
   ['no program', { programs: [] }, 'no-program'],
@@ -140,8 +146,10 @@ test('what the platform gives goes into the next question only when it is a numb
 });
 
 test('a deployment of another name is not taken for this one', async () => {
-  const other = [deployment(21, 'Production', 'a', '2026-12-20T11:00:00Z')];
-  assert.equal(environmentOf(await read({ [PATHS.deployments('production')]: other }), 'produzione').state, 'none');
+  for (const name of ['production-eu', 'Production – docs', ' production', 'productıon']) {
+    const other = [deployment(21, name, 'a', '2026-12-20T11:00:00Z')];
+    assert.equal(environmentOf(await read({ [PATHS.deployments('production')]: other }), 'produzione').state, 'none', name);
+  }
 });
 
 const AT = ['2026-12-20T01:00:00Z', '2026-12-20T02:00:00Z', '2026-12-20T03:00:00Z'];

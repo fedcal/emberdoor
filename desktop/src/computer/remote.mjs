@@ -10,7 +10,7 @@
 import { REPOSITORY } from '../core/delivery-file.mjs';
 import { answerOf, endsAll } from '../core/remote-answer.mjs';
 import { checksOf, deploymentsOf, itemsOf, lastOf, releaseOf, repositoryIn, resultOf, runsOf, versionsOf } from '../core/remote-facts.mjs';
-import { argumentsFor, pathsOf } from '../core/remote-paths.mjs';
+import { argumentsFor, isSameName, pathsOf } from '../core/remote-paths.mjs';
 import { ownProgram } from './own-program.mjs';
 
 const CALL_MS = 20_000;
@@ -92,7 +92,7 @@ async function checksOn(commit, { ask, paths }) {
 
 async function readWaiting(environments, { ask, paths, versionOf }) {
   const { state, runs, cut } = runsOf(await ask(paths.waiting));
-  const idsOf = (name) => environments.filter(({ remoteName }) => remoteName === name).map(({ id }) => id);
+  const idsOf = (name) => environments.filter(({ remoteName }) => isSameName(remoteName, name)).map(({ id }) => id);
   const found = await Promise.all(runs.map(async (run) => itemsOf(await ask(paths.pending(run.id)), run, { idsOf, versionOf })));
   return { state, more: cut || found.includes(null), items: found.filter(Boolean).flat() };
 }
@@ -106,8 +106,6 @@ async function readAll(repository, environments, { ask, now }) {
   const [waiting, ...found] = await Promise.all([readWaiting(environments, reading), ...environments.map((one) => readEnvironment(one, reading))]);
   return { versions, release, environments: found, waiting };
 }
-
-const isSame = (one, other) => one.toLowerCase() === other.toLowerCase();
 
 /** `describe` answers what the workbench knows of this computer; `env` is the app's own; `clock` never goes back. */
 export function createRemote({ describe, env, now = () => new Date(), clock = () => performance.now() }) {
@@ -128,7 +126,7 @@ export function createRemote({ describe, env, now = () => new Date(), clock = ()
       const present = repositoryIn(first, REPOSITORY);
       if (!present) return top('unreadable');
       const found = await readAll(present, environments, { ask, now });
-      return { ...top('read'), repository: present, asked: isSame(present, repository) ? null : repository, ...found, ended: ended(), until: until() };
+      return { ...top('read'), repository: present, asked: isSameName(present, repository) ? null : repository, ...found, ended: ended(), until: until() };
     },
   });
 }

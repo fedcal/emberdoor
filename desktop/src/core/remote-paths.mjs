@@ -16,6 +16,12 @@ export const LATEST = 10;
 /** How many deployments of an environment are looked at. One more is asked for: when it comes, there are others. */
 export const DEPLOYMENTS = 30;
 
+/**
+ * Whether two names are one for the platform, which does not tell upper from lower case in those of a repository or of an
+ * environment. Asked for the deployments of `production` it answers with those of `Production`. Two that are null are the same.
+ */
+export const isSameName = (one, other) => (one ?? '').toLowerCase() === (other ?? '').toLowerCase();
+
 /** `path` is the last word. Nothing here can add a field, a body or another method. */
 export const argumentsFor = (path) => ['api', '--method', 'GET', '--hostname', HOST, '--include', '--header', 'Accept: application/vnd.github+json', '--header', `X-GitHub-Api-Version: ${VERSION}`, path];
 

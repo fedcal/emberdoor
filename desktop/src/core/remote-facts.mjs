@@ -4,7 +4,7 @@
  * commit, is checked here.
  */
 import { partState } from './remote-answer.mjs';
-import { DEPLOYMENTS, LATEST, PER_PAGE } from './remote-paths.mjs';
+import { DEPLOYMENTS, isSameName, LATEST, PER_PAGE } from './remote-paths.mjs';
 
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value !== '';
@@ -45,11 +45,11 @@ export function versionsOf(answer, release) {
 
 const newestFirst = (one, other) => Date.parse(other.created_at) - Date.parse(one.created_at) || other.id - one.id;
 
-/** The deployments under exactly this name, the newest first. `cut` when there can be older ones. */
+/** The deployments of the environment with this name, and of no other, the newest first. `cut` when there can be older ones. */
 export function deploymentsOf(answer, name) {
   const { state, body } = open(answer, isListOf((one) => isId(one.id) && isCommit(one.sha) && isTime(one.created_at) && isText(one.environment)));
   if (body === null) return { state, list: [], cut: false };
-  const list = body.filter(({ environment }) => environment === name).toSorted(newestFirst);
+  const list = body.filter(({ environment }) => isSameName(environment, name)).toSorted(newestFirst);
   return { state: list.length > 0 ? 'read' : 'none', list, cut: body.length > DEPLOYMENTS };
 }
 
