@@ -6,6 +6,8 @@
  *   defaultPluginsDir()                the directory that holds emberdoor-core and its siblings, in
  *                                      both the repository layout (plugins/<name>/) and the cache
  *                                      layout (<marketplace>/<name>/<version>/).
+ *   sameRelease(name)                  the folder of a plugin in the release the running plugin is
+ *                                      of, whether or not it exists: { root, version }.
  *   pluginRoots(pluginsDir)            [{ name, root }], one per plugin, highest version in a cache.
  *   packSources({pluginsDir, enabled}) [{ plugin, root, packsDir }] for every enabled plugin that
  *                                      ships a packs/ directory.
@@ -122,14 +124,29 @@ export function enabledPluginNames({ root = process.cwd(), home = os.homedir() }
   return new Set(Object.entries(state).filter(([, on]) => on).map(([name]) => name));
 }
 
+/** Cache layout: <marketplace>/<plugin>/<version>/. The parent is then named after the plugin. */
+function inCache(coreRoot) {
+  const parent = path.dirname(coreRoot);
+  const coreName = readJson(path.join(coreRoot, ...MANIFEST))?.name;
+  return Boolean(coreName) && path.basename(parent) === coreName && !fs.existsSync(path.join(parent, ...MANIFEST));
+}
+
 /** The directory holding emberdoor-core and its siblings. */
 export function defaultPluginsDir(coreRoot = CORE_ROOT) {
   const parent = path.dirname(coreRoot);
-  const coreName = readJson(path.join(coreRoot, ...MANIFEST))?.name;
-  // Cache layout: <marketplace>/<plugin>/<version>/. The parent is then named after the plugin.
-  return coreName && path.basename(parent) === coreName && !fs.existsSync(path.join(parent, ...MANIFEST))
-    ? path.dirname(parent)
-    : parent;
+  return inCache(coreRoot) ? path.dirname(parent) : parent;
+}
+
+/**
+ * Where the plugin `name` is in the release the running plugin belongs to. All plugins share one
+ * release number, so in a cache that is the folder of the same version, in the same marketplace:
+ * never an older or newer copy beside it. `version` is null in a checkout, which holds one release.
+ */
+export function sameRelease(name, coreRoot = CORE_ROOT) {
+  const dir = path.join(defaultPluginsDir(coreRoot), name);
+  if (!inCache(coreRoot)) return { root: dir, version: null };
+  const version = path.basename(coreRoot);
+  return { root: path.join(dir, version), version };
 }
 
 const versionKey = (v) => v.split(/[.-]/).map((p) => (/^\d+$/.test(p) ? p.padStart(8, '0') : p)).join('.');

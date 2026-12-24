@@ -228,7 +228,7 @@ Model files to `.emberdoor/economics/model/` from the CSV templates; narrative f
 
 ## Interop
 
-Apply Emberdoor's design discipline (AUTHORING.md section 7) to elicit the driver tree before
+Apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to elicit the driver tree before
 modelling: elicit intent, list options and get approval before building. Apply
 Emberdoor's completion discipline (AUTHORING.md section 7) before presenting
 conclusions: run the exit criteria and say that you did.

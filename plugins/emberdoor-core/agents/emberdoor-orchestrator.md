@@ -18,7 +18,7 @@ manufacturing ceremony around it.
 ## Input contract
 
 `plan.v1` — a goal plus wave definitions. If no plan exists, build one first (see step 1).
-Playbooks live in `${CLAUDE_PLUGIN_ROOT}/../playbooks/*.yaml` and in `.emberdoor/playbooks/*.yaml`.
+Playbooks live in `${CLAUDE_PLUGIN_ROOT}/playbooks/*.yaml` and in `.emberdoor/playbooks/*.yaml`.
 
 ## Output contract
 

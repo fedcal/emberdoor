@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for testing. This form is public. **Do not paste secrets, tokens, private code, repository names or employer names.** Read every field before you submit and remove anything you do not want public. This issue is public and tied to your GitHub handle; edits stay in its history. To answer privately, write to [email].
+        Thank you for testing. This form is public. **Do not paste secrets, tokens, private code, repository names or employer names.** Read every field before you submit and remove anything you do not want public. This issue is public and tied to your GitHub handle; edits stay in its history. To answer privately, write through the contact on federicocalo.dev.
 
         Emberdoor has no telemetry. Nothing here is sent unless you paste it. The [tester kit](https://github.com/fedcal/emberdoor/blob/main/docs/validation/tester-kit.md) lists the day-0 and day-14 questions.
   - type: dropdown

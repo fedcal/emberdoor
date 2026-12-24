@@ -19,7 +19,7 @@ Each department is a plugin with its own agents and skills. Today's departments 
 - **Governed memory.** Decisions, conventions and facts are stored with a type, a source and an expiry, and only an index is loaded into each session. See [Memory](/en/concepts/memory/).
 - **Gates.** Hooks deny an unverified completion claim, a destructive command and a secret written to a file. A department's work counts only after the gates let it through. See [Gates](/en/concepts/gates/).
 
-The roadmap sets the long-term scope wider than what exists: every stack, servers, offensive and defensive security, every company department and the standards bodies. Ten departments of that scope are planned and not built, and they wait on the validation track described below.
+The roadmap sets the long-term scope wider than what exists: every stack, servers, offensive and defensive security, every company department and the standards bodies. More departments of that scope are planned and not built, and they wait on the validation track described below.
 
 ## Vision
 

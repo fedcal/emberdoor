@@ -81,7 +81,7 @@ review.
 `review.v1` — written to `.emberdoor/blackboard/<wave>/fastapi-engineer.json` via
 `blackboard_write`. `dimension` is `fastapi-implementation`. Every problem found but not fixed
 becomes a `finding.v1` with a `failureScenario`. Return to the caller only the artifact path
-plus a summary of **≤ 300 tokens** (AUTHORING.md §2 context firewall).
+plus a summary of **≤ 300 tokens**.
 
 ## Detect conventions before imposing any
 

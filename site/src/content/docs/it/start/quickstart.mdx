@@ -3,7 +3,7 @@ title: Guida rapida
 description: "Creare lo stato, seminare la memoria, interrogarla da un prompt, vedere scattare un gate e leggere il report dei token su un progetto reale, misurato su macOS."
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -16,11 +16,18 @@ quello stack.
 
 ## Impostare il comando una volta
 
-Non esiste un comando `emberdoor` nudo (vedi [Eseguire il comando emberdoor](/it/start/installation/#eseguire-il-comando-emberdoor)). Ogni comando qui sotto usa una variabile di shell che punta alla CLI del kernel. Sostituisci il percorso con quello di `emberdoor-core` sulla tua macchina; in un checkout del repository è `plugins/emberdoor-core/bin/emberdoor.mjs`.
+Non esiste un comando `emberdoor` nudo (vedi [Eseguire il comando emberdoor](/it/start/installation/#eseguire-il-comando-emberdoor)).
+Ogni comando qui sotto usa una variabile di shell che punta alla CLI del kernel. Dopo un'installazione
+dal marketplace, usa la copia che Claude Code ne conserva:
 
 ```bash
-CLI=/path/to/plugins/emberdoor-core/bin/emberdoor.mjs
+CLI=~/.claude/plugins/marketplaces/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs
 ```
+
+La disposizione di quella cartella la decide Claude Code (misurata con la 2.1.358). Se hai aggiunto il
+marketplace quando il progetto si chiamava Foundry, la cartella è `marketplaces/foundry/`. Se hai
+impostato `CLAUDE_CONFIG_DIR`, sostituisce `~/.claude`. In un checkout del repository il file è
+`plugins/emberdoor-core/bin/emberdoor.mjs`.
 
 Gli output catturati mostrano `$ emberdoor <comando>` come abbreviazione di `node "$CLI" <comando>`.
 
@@ -60,8 +67,8 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    ```
 
    Quel singolo comando crea `.emberdoor/{scratch,memory/facts,runbooks,blackboard,metrics}`, scrive
-   un `config.json` di default e un `overrides.json` vuoto, aggiunge `.emberdoor/scratch/` e
-   `.emberdoor/metrics/` al `.gitignore` e genera un `INDEX.md` vuoto.
+   un `config.json` di default e un `overrides.json` vuoto, aggiunge `.emberdoor/scratch/`,
+   `.emberdoor/metrics/` e `.emberdoor/blackboard/` al `.gitignore` e genera un `INDEX.md` vuoto.
 
    È idempotente. Rieseguirlo su un progetto esistente stampa `Repaired Emberdoor state in .emberdoor`
    e non sovrascrive mai un `config.json` o un `overrides.json` già presente — il che significa
@@ -117,7 +124,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    {/* gen:index */}
    ```text
    $ emberdoor memory index
-   1/1 facts listed, ~76 tokens, 0 omitted.
+   1/1 facts listed, ~78 tokens, 0 omitted.
    [exit 0]
    ```
    {/* /gen:index */}
@@ -195,7 +202,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    <Aside type="note">
    Nel codice i rilevatori di segreti non hanno alcuna via di override: negano sia con enforcement
    `gate` sia con `warn`. I file che finiscono in `.example`, `.sample` o `.template` sono esclusi
-   dalla scansione. Matrice completa in [Gate](/it/concepts/gates/).
+   dalla scansione, come i tre valori di esempio della documentazione AWS citati sopra. Matrice completa in [Gate](/it/concepts/gates/).
    </Aside>
 
 6. ### Leggere il report dei token
@@ -209,18 +216,18 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    $ emberdoor tokens
    Emberdoor token accounting
 
-     memory index (always loaded)   ~76 tokens  (budget 4000) [estimated]
+     memory index (always loaded)   ~78 tokens  (budget 4000) [estimated]
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
      runbooks, retrieved on demand  ~0 tokens [estimated]
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-     plugin surface (upper bound)    ~21362 tokens — 82 agent and 94 skill descriptions across all 14 plugins in the tree [estimated]
+     plugin surface (upper bound)    ~22033 tokens — 82 agent and 99 skill descriptions across all 15 plugins in the tree [estimated]
                                     no settings file names an enabled plugin, so this is a ceiling, not a measurement
 
      eager loading would cost       ~61 tokens per session [estimated]
-     index-first costs              ~76 tokens per session [estimated]
-     saving                         ~0 tokens per session (-25%) [estimated]
+     index-first costs              ~78 tokens per session [estimated]
+     saving                         ~0 tokens per session (-28%) [estimated]
 
-     The saving above is about memory only. Emberdoor would add at most ~21362 tokens [estimated]
+     The saving above is about memory only. Emberdoor would add at most ~22033 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -232,7 +239,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
    ```
    {/* /gen:tokens */}
 
-   Con un solo fatto l'indice costa più del fatto stesso, quindi il risparmio è negativo (`-25%`). Il rapporto diventa positivo con l'accumularsi dei fatti, perché l'indice resta limitato. Ogni cifra è una stima da un conteggio di caratteri: usala per confrontare configurazioni. `/cost` e `/usage` danno le cifre fatturate. Il blocco `Measured usage` resta vuoto finché non esegui `emberdoor usage ingest`; vedi [`emberdoor usage ingest`](/it/reference/cli/#emberdoor-usage-ingest).
+   Con un solo fatto l'indice costa più del fatto stesso, quindi il risparmio è negativo (la percentuale nel blocco qui sopra). Il rapporto diventa positivo con l'accumularsi dei fatti, perché l'indice resta limitato. Ogni cifra è una stima da un conteggio di caratteri: usala per confrontare configurazioni. `/cost` e `/usage` danno le cifre fatturate. Il blocco `Measured usage` resta vuoto finché non esegui `emberdoor usage ingest`; vedi [`emberdoor usage ingest`](/it/reference/cli/#emberdoor-usage-ingest).
 
 7. ### Confermare che lo stato sia sano
 
@@ -259,7 +266,7 @@ impieghi qui è quello di leggere e di scegliere i tuoi fatti.
      ok   adversarial-verification: opus/xhigh; no scale override can change it
      ok   nothing under .emberdoor is a link Emberdoor would have to write through
      ok   1 active facts (0 expired or superseded)
-     ok   index within budget (~76/4000 tokens)
+     ok   index within budget (~78/4000 tokens)
      ok   no duplicate fact titles
      ok   every decision and risk records its reasoning
      ok   0 runbooks, all mutating ones document rollback

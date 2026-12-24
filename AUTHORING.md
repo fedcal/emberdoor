@@ -1,7 +1,7 @@
 # Emberdoor Asset Authoring Contract
 
 **This file is normative.** Every agent, skill, hook, workflow and command in this repository
-MUST comply with it. It is the single source of truth that keeps fourteen plugins written by
+MUST comply with it. It is the single source of truth that keeps fifteen plugins written by
 different authors behaving like one system.
 
 Read this file if you write or change an asset: an agent, a skill, a hook, a workflow or a
@@ -131,6 +131,17 @@ Fields added since 2.1.250 (2.1.332 manifest schema; none is used by Emberdoor t
 | `${CLAUDE_PROJECT_DIR}` | project root (stays at main checkout in worktrees) | project-local paths |
 | `${CLAUDE_SKILL_DIR}` | the skill's own directory | scripts referenced in `allowed-tools` |
 | `${user_config.KEY}` | plugin `userConfig` value | configurable endpoints/paths |
+
+An installed plugin is only its own folder: the root of this repository and the other plugins are not
+beside it. `scripts/validate-assets.mjs` therefore fails when:
+
+- `LICENSE` is missing from a plugin folder, or differs from the one at the root;
+- a link in a shipped Markdown file leaves the plugin folder (outside it, use the full address);
+- a `${CLAUDE_PLUGIN_ROOT}` or `${CLAUDE_SKILL_DIR}` path leaves the plugin folder (`/../`) or does not exist;
+- a shipped Markdown file gives a path through `plugins/emberdoor-…/`, or runs a bundled script as
+  `node scripts/…`;
+- a shipped file names `AUTHORING.md` without its full address. Prefer the rule in one clause and no
+  citation; else link the first mention only, because every agent and skill pays for the address.
 
 In worktrees `${CLAUDE_PROJECT_DIR}` does **not** follow the worktree — read `cwd` from hook stdin.
 
@@ -705,10 +716,13 @@ Every agent declares, verbatim, in its body:
 Schemas live in `plugins/emberdoor-core/schemas/*.schema.json` (JSON Schema 2020-12) and are
 versioned by filename: `finding.v1`, `adr.v1`, `plan.v1`, `requirement.v1`, `risk.v1`,
 `estimate.v1`, `compliance-check.v1`, `review.v1`, `handoff.v1`, `handoff.v2`, `fact.v1`, `tracker-item.v1`,
-`check-result.v1`, `pack.v2`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
+`check-result.v1`, `pack.v2`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
 by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the kernel loader (`lib/packs.mjs`).
 `strike.v1` is the trace of the opt-in "Scan wide, strike narrow" pilot (M13); it is written under the agent name
 `<agent>.strike`, and its cross-field rules live in `lib/strike.mjs`.
+`tenant.v1` and `environment.v1` describe a delivery file, `.emberdoor/delivery.json`, that a person writes and
+`emberdoor-delivery` reads; no agent emits them. A field they do not have goes in `extra`,
+which nothing reads, until a `v2` has it.
 `handoff.v2` supersedes `handoff.v1` (addressee, `awaiting-reply`); new work uses v2 and `v1` stays
 valid until nothing references it.
 

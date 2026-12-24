@@ -1,6 +1,6 @@
 ---
 title: About Emberdoor
-description: What Emberdoor is, who it is for and not for, the fourteen departments that exist today, and an honest status line with figures dated 2026-12-24.
+description: What Emberdoor is, who it is for and not for, the fifteen departments that exist today, and an honest status line with figures dated 2026-12-24.
 sidebar:
   order: 1
 last_reviewed: "2026-12-24"
@@ -27,18 +27,18 @@ The list comes from the [README](https://github.com/fedcal/emberdoor/blob/main/R
 
 ## What exists today
 
-Fourteen plugins ship, each one a department with its own agents and skills. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
+Fifteen plugins ship, each one a department with its own agents and skills. Every plugin depends on the kernel, `emberdoor-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
 
 ```bash
-ls plugins | wc -l                # 14
+ls -d plugins/*/.claude-plugin | wc -l # 15
 ls -d plugins/*/agents/* | wc -l  # 82
-ls -d plugins/*/skills/* | wc -l  # 94
+ls -d plugins/*/skills/* | wc -l  # 99
 ```
 
 | Plugin | Department | Agents | Skills |
 |---|---|---|---|
 | `emberdoor-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 9 |
-| `emberdoor-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 19 |
+| `emberdoor-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 22 |
 | `emberdoor-quality` | Quality: test strategy, contract and end-to-end testing, performance, observability, SRE | 6 | 5 |
 | `emberdoor-workflow` | Workflow: design, plan, test first, debugging, review, finishing a branch (incubating) | 1 | 7 |
 | `emberdoor-research` | Research and documentation: domain research, technical discovery, docs engineering | 5 | 5 |
@@ -49,10 +49,11 @@ ls -d plugins/*/skills/* | wc -l  # 94
 | `emberdoor-economics` | Economics: cost engineering, business cases, AI cost, public funding | 5 | 5 |
 | `emberdoor-legal` | Legal: compliance engine with jurisdiction packs, licences, IP | 5 | 4 |
 | `emberdoor-oss` | Open source: contribution workflow, RFCs, triage, releases | 4 | 5 |
-| `emberdoor-growth` | Growth: positioning, launch, audience, fundraising, reputation | 6 | 6 |
+| `emberdoor-growth` | Growth: positioning, launch, audience, fundraising, reputation | 6 | 7 |
 | `emberdoor-business` | Business governance for a company run as an agent fleet | 3 | 4 |
+| `emberdoor-delivery` | Incubating. A check of the way to production on the user's own platforms | 0 | 1 |
 
-The table counts files by directory; each plugin page under [Plugins](/en/plugins/extensions/) lists them. Ten more departments are planned and not built: accounting, marketing, sales, support, people, procurement, security, infrastructure, mobile and standards. They wait on the Track V gate and are described in section 3.3 of the [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
+The table counts files by directory; each plugin page under [Plugins](/en/plugins/extensions/) lists them. More departments are planned and not built, among them accounting, marketing, sales, support, people, procurement, security, infrastructure, mobile and standards. They wait on the Track V gate and are described in section 3.3 of the [roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md).
 
 ## Status
 
@@ -60,7 +61,7 @@ Figures below were taken on 2026-12-24.
 
 | Fact | State | Source |
 |---|---|---|
-| Version | 0.3.4, tagged 2026-12-18 | `plugins/emberdoor-core/.claude-plugin/plugin.json`, `git tag` |
+| Version | 0.3.5, tagged 2026-12-24 | `plugins/emberdoor-core/.claude-plugin/plugin.json`, `git tag` |
 | Stability | Pre-1.0. Interfaces can change between releases. | README |
 | Maintainers | One. The roadmap rates the loss of the maintainer as risk R1, "existential". | `ROADMAP.md` section 7 |
 | External users | None evidenced. On 2026-12-05 the roadmap recorded 0 stars, 0 forks and every issue filed by the maintainer. | `ROADMAP.md` section 5.13 |

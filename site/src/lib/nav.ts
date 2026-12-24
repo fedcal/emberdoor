@@ -10,7 +10,7 @@ export interface NavLink {
   href: string;
   /** The current page is the link target itself. */
   isPage: boolean;
-  /** The current page belongs to the section the link opens. */
+  /** The current page belongs to the section the link opens, and has no entry of its own. */
   isSection: boolean;
 }
 
@@ -37,15 +37,17 @@ const trim = (p: string) => p.replace(/\/+$/, '');
 export function navLinks(lang: Lang, pathname: string, topic: string | undefined) {
   const here = trim(pathname);
   const href = (p: string) => `${BASE}/${lang}/${p}`;
+  const v = emberdoorVersion();
+  const versionHref = href(nav.version.path);
+  // One entry at a time: a page with an entry of its own, such as the roadmap, does not light its section too.
+  const hasOwnEntry = [...nav.items.map((i) => href(i.path)), versionHref].some((h) => trim(h) === here);
   const links: NavLink[] = nav.items.map((i) => ({
     key: i.key,
     label: i.label[lang],
     href: href(i.path),
     isPage: trim(href(i.path)) === here,
-    isSection: i.topic === topic,
+    isSection: !hasOwnEntry && i.topic === topic,
   }));
-  const v = emberdoorVersion();
-  const versionHref = href(nav.version.path);
   return {
     links,
     version: {

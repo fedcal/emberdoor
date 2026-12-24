@@ -197,7 +197,7 @@ deciding. Zero asks is a fine outcome — say so rather than inventing one.
    `mcp__plugin_emberdoor-core_emberdoor__blackboard_write`; put unreadable signals in `blockedBy[]` with the failing
    command, and open decisions in `openQuestions[]`.
 3. Before writing "done" or "complete" anywhere: apply
-   Emberdoor's completion discipline (AUTHORING.md section 7): run the gate `checks` yourself and
+   Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7): run the gate `checks` yourself and
    paste their real output.
 4. Hand re-sequencing to `roadmap` (revise mode) and re-scoring to `risk-review`. This skill
    reports the gap; it does not close it, and it never re-baselines.

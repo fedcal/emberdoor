@@ -15,7 +15,9 @@ Retrieve full facts with the `emberdoor` MCP tool `memory_search`. Do not read
 `.foundry/memory/facts/` directly — the index-first path is the point.
 Before publishing or releasing, read the `publish-release` runbook with `runbook_get` and follow it.
 
-## Local checks — all three must pass before a commit
+## Local checks
+
+All three must pass before anything merges into `main`. On a work branch, run the tests you touched.
 
 ```bash
 node scripts/validate-assets.mjs                    # assets against AUTHORING.md
@@ -26,7 +28,7 @@ node --test 'plugins/*/test/*.test.mjs'  # unit tests, every plugin
 ## Conventions specific to this repository
 
 - Assets are English. Only `site/src/content/docs/it/` is Italian.
-- The kernel has **no runtime dependencies**. `npm` is allowed only under `site/`.
+- The kernel has **no runtime dependencies**. `npm` is allowed only under `site/` and `desktop/`.
 - Never edit a published contract schema; add `vN+1`.
 - GitHub Actions are pinned by commit SHA with the version in a trailing comment.
 - Never assert a version number, price, action SHA or legal citation that was not verified.

@@ -217,7 +217,7 @@ deliberately left without an SLO.
   a `risk.v1` with an owner rather than writing an objective the rota cannot honour.
 - **Alerting backend cannot express multi-window conditions** → implement the long window and add
   a manual resolve-check step in the runbook; record the reduced fidelity as a finding.
-- **Working method** → apply Emberdoor's design discipline (AUTHORING.md section 7) to elicit journeys from
+- **Working method** → apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to elicit journeys from
   stakeholders and Emberdoor's planning discipline (AUTHORING.md section 7) to shape the waves. The reduced rules are in
   `${CLAUDE_PLUGIN_ROOT}/references/tdd-fallback.md` §"Reduced planning and design rule".
 
@@ -234,7 +234,7 @@ execution (`postmortem`, `sre-planner`).
   minutes, the dependency ceiling, the 14.4/6/3/1 burn-rate table with trigger error rates and
   worst-case detection times, and flags alert windows that see too few events to be valid.
   Node.js >= 22, no dependencies, no clock read.
-  `node scripts/slo-calc.mjs --target 99.9 --window 28 --rps 45 --deps 99.95,99.9,99.99`
+  `node "${CLAUDE_SKILL_DIR}/scripts/slo-calc.mjs" --target 99.9 --window 28 --rps 45 --deps 99.95,99.9,99.99`
   Exit code 1 means the target exceeds the dependency ceiling and is fiction.
 - `references/burn-rate-math.md` — the arithmetic worked out.
 - `references/burn-rate-queries.md` — recording and alerting rule shapes for a

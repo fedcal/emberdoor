@@ -20,7 +20,9 @@
       "`memory_search` is keyword scoring, not semantic search. A fact whose title uses different words from your query may not surface.",
       "The `Stop` gate reads the last 400 lines of the transcript. A verification command run much earlier in a very long turn may not be seen."
     ],
-    "config": { "core": true }
+    "config": {
+      "core": true
+    }
   },
   "emberdoor-research": {
     "summary": "emberdoor-research is a plugin that adds domain research, technology evaluation and documentation engineering agents for engineers who must decide before they build.",
@@ -42,7 +44,14 @@
       "`evidence-verifier` verifies one claim at a time and returns `refuted` for a claim it cannot establish, so it will sometimes reject something true.",
       "`docs-architect` does not write page prose and `technical-writer` does not decide structure, navigation or ownership."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "handoffSummaryTokenBudget"], "note": "`memory_search` also reads `memoryRetrieval`." }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "handoffSummaryTokenBudget"
+      ],
+      "note": "`memory_search` also reads `memoryRetrieval`."
+    }
   },
   "emberdoor-dev": {
     "summary": "emberdoor-dev is a plugin that adds engineering agents for architecture, protocols, security, UX and accessibility, Angular, Spring, FastAPI and databases, for developers shipping a real service.",
@@ -50,7 +59,9 @@
       "You are about to make a decision that is expensive to reverse: component boundaries, a schema, an API contract, an auth flow.",
       "A change touches authentication, data access, file handling or outbound requests and needs an adversarial review before merge.",
       "Your stack includes Angular, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
-        "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable."
+      "A site or page is about to be built and nobody has written down what is different about this business, or which fonts it may use.",
+      "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable.",
+      "A page is about to be called done and nobody has checked it at phone, tablet and desktop widths."
     ],
     "notFor": [
       "Running CI or deploying. That is `emberdoor-ops`.",
@@ -62,13 +73,23 @@
       "text": "Threat-model a payments module. The skill refuses to start without a repository path, a named crown jewel, a wave id and an owner for the output, then runs eight phases and writes one `risk.v1` object per surviving threat, each bound to a named test."
     },
     "limits": [
+      "`check-rendered-page` needs a Chromium-family browser already on the machine and measures only the state at rest, in a headless browser rather than a real phone.",
       "`database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.",
       "`audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria, so the manual checklist needs a human or a browser session.",
       "`design-palette` and `apply-visual-style` read tokens and stylesheets, not the page. The colour-vision check is a model, and its tritan result is an approximation.",
-        "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
+      "`design-direction` finds an empty or generic answer, not a poor one, and its signs of a generated look are dated opinions that never fail a build. `design-typography` measures stylesheets; its limits are house rules, and taste stays with a person.",
+      "`supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.",
       "`security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "secretScan", "readBeforeWrite", "handoffSummaryTokenBudget"] }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "secretScan",
+        "readBeforeWrite",
+        "handoffSummaryTokenBudget"
+      ]
+    }
   },
   "emberdoor-quality": {
     "summary": "emberdoor-quality is a plugin that adds test strategy, contract and end-to-end testing, performance, observability and SRE agents for teams whose releases keep escaping bugs.",
@@ -91,7 +112,13 @@
       "A performance budget is only as good as its baseline. Run `perf-budget --baseline` on representative hardware or the gate fires on noise.",
       "`define-slo` without production telemetry is a guess, and the skill says so."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "handoffSummaryTokenBudget"] }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "handoffSummaryTokenBudget"
+      ]
+    }
   },
   "emberdoor-ai": {
     "summary": "emberdoor-ai is a plugin that adds RAG, LLM evaluation, agent architecture and prompt engineering agents for teams building LLM features in production.",
@@ -114,7 +141,13 @@
       "An eval built only from items you invented measures your imagination, not the system's risk.",
       "A prompt change cannot fix a retrieval failure; `rag-engineer` says so."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "handoffSummaryTokenBudget"] }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "handoffSummaryTokenBudget"
+      ]
+    }
   },
   "emberdoor-data": {
     "summary": "emberdoor-data is a plugin that adds data analysis, classical machine learning, model evaluation and MLOps agents for analysts and engineers who must trust a number before shipping it.",
@@ -137,7 +170,14 @@
       "Fairness measurement needs subgroup labels. Without a recorded protected attribute, the evaluation states the breakdown is impossible.",
       "Drift detection compares distributions and does not explain them."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "secretScan", "handoffSummaryTokenBudget"] }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "secretScan",
+        "handoffSummaryTokenBudget"
+      ]
+    }
   },
   "emberdoor-ops": {
     "summary": "emberdoor-ops is a plugin that adds pipeline, container, Kubernetes, infrastructure-as-code, cloud and release agents for teams between a merged commit and a running system.",
@@ -160,7 +200,12 @@
       "Infrastructure code targets Terraform and OpenTofu. CloudFormation, Pulumi and CDK are not.",
       "These agents write configuration; they do not hold your cloud credentials and do not apply anything. `terraform apply`, `kubectl apply` and `docker push` remain yours to run."
     ],
-    "config": { "keys": ["protectedPaths"], "note": "Protected globs include `.github/workflows/**`, `**/*.lock`, `package-lock.json` and `db/migrations/**` by default; a write to one asks for confirmation." }
+    "config": {
+      "keys": [
+        "protectedPaths"
+      ],
+      "note": "Protected globs include `.github/workflows/**`, `**/*.lock`, `package-lock.json` and `db/migrations/**` by default; a write to one asks for confirmation."
+    }
   },
   "emberdoor-pmo": {
     "summary": "emberdoor-pmo is a plugin that adds requirements, roadmap, backlog, flow-metrics, risk and tracker agents for delivery leads who need a plan that survives contact with reality.",
@@ -184,7 +229,14 @@
       "Monte Carlo forecasting needs at least 6 complete periods; below that the interval widens and is marked `low-confidence`.",
       "Azure DevOps is not covered by `tracker-operator`."
     ],
-    "config": { "keys": ["connectors", "handoffSummaryTokenBudget", "enforcement", "scale"] }
+    "config": {
+      "keys": [
+        "connectors",
+        "handoffSummaryTokenBudget",
+        "enforcement",
+        "scale"
+      ]
+    }
   },
   "emberdoor-business": {
     "summary": "emberdoor-business is a plugin that adds governance machinery for a business run as an agent fleet: role design, an action ledger, decision review and evidence grading.",
@@ -207,7 +259,14 @@
       "The ledger under `.emberdoor/audit/` is not gitignored by `emberdoor init`, so it is committed unless you ignore it. Credentials are masked in the usual shapes; a value with nothing beside it that says what it is stays. Rows written by earlier versions may hold one: the [plugin page](https://emberdoor.federicocalo.dev/en/plugins/business/#credentials-in-the-ledger) says how to check.",
       "`evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right."
     ],
-    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation"], "note": "`business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
+    "config": {
+      "keys": [
+        "business.actionLedger",
+        "business.actionClasses",
+        "business.authorisation"
+      ],
+      "note": "`business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent."
+    }
   },
   "emberdoor-economics": {
     "summary": "emberdoor-economics is a plugin that adds cost-estimation, TCO, business-case, FinOps, AI-spend and funding agents for teams that need a number behind a decision.",
@@ -230,7 +289,10 @@
       "`.emberdoor/metrics/` is gitignored by `emberdoor init`, so the history stays on one machine unless you collect it.",
       "Funding rules differ per programme. `funding-analyst` produces evidence structure and budget mechanics; it does not certify eligibility."
     ],
-    "config": { "keys": [], "note": "`ai-spend-report` reads `events.jsonl` and `pricing.json`." }
+    "config": {
+      "keys": [],
+      "note": "`ai-spend-report` reads `events.jsonl` and `pricing.json`."
+    }
   },
   "emberdoor-legal": {
     "summary": "emberdoor-legal is a plugin that adds a compliance engine over jurisdiction packs, plus privacy, AI-governance, accessibility-claim and licensing agents, for teams that must show evidence, not assert compliance.",
@@ -253,7 +315,10 @@
       "Coverage is uneven. The EU and global baseline packs are the deepest; APAC and LATAM share one pack of 26 controls.",
       "Obligations discharged outside the repository (a signed DPA, a completed DPIA) appear as `undetermined` unless you point the profile at them."
     ],
-    "config": { "keys": [], "note": "Packs are JSON files under the plugin; the project profile chooses which apply." }
+    "config": {
+      "keys": [],
+      "note": "Packs are JSON files under the plugin; the project profile chooses which apply."
+    }
   },
   "emberdoor-oss": {
     "summary": "emberdoor-oss is a plugin that adds governance, issue triage, release communication and community agents for maintainers of open-source projects hosted on GitHub.",
@@ -276,14 +341,23 @@
       "Without an authenticated `gh`, `triage-inbox`, `version-bump` and `security-advisory` describe the actions instead of performing them.",
       "CVSS scoring is a structured judgement, not a lookup. `security-advisory score` produces a vector and a rationale you review."
     ],
-    "config": { "keys": ["enforcement", "protectedPaths", "secretScan", "handoffSummaryTokenBudget"], "note": "The `oss-library` profile enables this plugin." }
+    "config": {
+      "keys": [
+        "enforcement",
+        "protectedPaths",
+        "secretScan",
+        "handoffSummaryTokenBudget"
+      ],
+      "note": "The `oss-library` profile enables this plugin."
+    }
   },
   "emberdoor-growth": {
     "summary": "emberdoor-growth is a plugin that adds positioning, launch, audience, fundraising, personal-brand and collaborator agents, with a claim gate that blocks unsubstantiated marketing claims.",
     "forWho": [
       "The project works and nobody knows it exists.",
       "A launch date is being discussed and nobody has written down what would count as it going well.",
-      "You are about to approach a funder and the deck has never been stress-tested."
+      "You are about to approach a funder and the deck has never been stress-tested.",
+      "A page shows numbers, quotations, logos or ratings and each needs a source before it is published."
     ],
     "notFor": [
       "Financial models. Projections, unit economics and NPV belong to `emberdoor-economics`.",
@@ -296,6 +370,7 @@
       "text": "Position the project against a shell script, for solo maintainers. The skill decides who the project is for, tests the one-sentence claim for falsifiability, states the non-goals, and writes `docs/growth/positioning.md` plus an `adr.v1`."
     },
     "limits": [
+      "`check-claim-sources` reads English and Italian words and markup. It cannot know whether a claim is true or whether its source says it.",
       "The claim gate is lexical. It flags a document that quotes \"trusted by 10,000 developers\" as an example of what not to write; approve it and move on.",
       "Search results are personalised and time-varying. A recorded crowding count is a dated observation, not a repeatable measurement.",
       "`emberdoor doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
@@ -328,6 +403,34 @@
         "scale"
       ],
       "note": "The skills read `scale` as advice: at `solo`, a small change may skip the written plan and the human approval steps."
+    }
+  },
+  "emberdoor-delivery": {
+    "summary": "emberdoor-delivery is an incubating plugin that checks the delivery your own platforms run: what is configured, what is missing, what your platform does not enforce and what costs money.",
+    "forWho": [
+      "The project has an acceptance or a production environment and nobody can say whether its approval is enforced or only a habit.",
+      "Tracker, chat, CI and environments are described in five places, and you want one checked file.",
+      "You want to know what a delivery will cost, and on whose account, before the first run."
+    ],
+    "notFor": [
+      "Deploying, approving or writing pipelines. Your CI and your forge do that; pipelines belong to `emberdoor-ops`.",
+      "Moving tickets or sending messages. The vendors' own apps do that.",
+      "A finished delivery cycle. This plugin is incubating: today it is a check. It keeps no history of releases and refuses no build."
+    ],
+    "example": {
+      "skill": "emberdoor-delivery:check-delivery",
+      "text": "Describe the delivery of this project. The skill reads the repository, asks for what it does not say, writes `.emberdoor/delivery.json` after you confirm, and runs `emberdoor delivery check`: a private repository on a plan without required reviewers is reported as `manual`, with the plan that offers them and the page that says so."
+    },
+    "limits": [
+      "The check tries nothing: `complete` means that the file has what is needed and that the files it names exist, not that a delivery works.",
+      "Offline, an approval is only what the file says. `enforced` appears only with `--online`, and holds only for a job that names the environment: the check does not read your workflows.",
+      "`--online` reads GitHub's public site only. GitLab, Azure DevOps, a server of your own and another pipeline give exit 2.",
+      "The facts about plans carry the date they were read. A vendor may have changed its plans since.",
+      "The write gate reads the text of a command. It does not ask when a program writes the delivery file itself (`node -e`, `python -c`), when its name comes from a variable, or when git changes it."
+    ],
+    "config": {
+      "keys": [],
+      "note": "The plugin reads `.emberdoor/delivery.json` (contract `tenant.v1`)."
     }
   }
 }

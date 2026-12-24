@@ -16,7 +16,8 @@
  *     only directories the installer copies into;
  *   - no component between the project root and the file may be a symlink or junction, and the
  *     real path of the nearest existing ancestor must lie inside the real project root;
- *   - the restore source is the running plugin's own tree, never the record's `repo` field.
+ *   - the restore source is the release the running plugin belongs to (sameRelease), never the
+ *     record's `repo` field.
  * Safe default: a recorded file whose bytes no longer match its hash (`drift`) is never deleted
  * and never overwritten, and there is deliberately no flag to force either.
  */
@@ -24,10 +25,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { safeWrite } from './safe-write.mjs';
-import { PRODUCT_NAMES, idNamed, isOwnPluginKey, ownPlugin, pluginAliases } from './names.mjs';
-import { pluginFolders } from './plugins.mjs';
+import { OWN_PLUGINS, PRODUCT_NAMES, idNamed, isOwnPluginKey, ownPlugin, pluginAliases, pluginNamed } from './names.mjs';
+import { sameRelease } from './plugins.mjs';
 import { NEW_STATE_DIR, stateFiles } from './state-folders.mjs';
 
 export const STATE_VERSION = 1;
@@ -42,8 +42,6 @@ export function recordRel(root) {
 /** The only directories `scripts/install.mjs` copies files into. Anything else is unsafe. */
 export const RECORDED_PREFIXES = Object.freeze(['.claude/agents/', '.claude/skills/']);
 
-/** The `plugins/` directory that holds the running emberdoor-core: the only restore source. */
-const PLUGINS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PLUGIN_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 export function sha256(buf) {
@@ -159,10 +157,10 @@ export function readState(root) {
  *   unsafe   the recorded path is not a safe relative path, or reaches outside the project
  *            through a symlink
  */
-export function inspectFile(root, entry, pluginsRoot = PLUGINS_ROOT) {
+export function inspectFile(root, entry) {
   const full = resolveRecorded(root, entry?.path);
   if (!full) return { entry, status: 'unsafe', full: null };
-  const target = installTargetOf(entry, pluginsRoot);
+  const target = installTargetOf(entry);
   if (!target.ok) return { entry, status: 'unsafe', full: null, detail: target.reason };
   const safe = confined(root, full);
   if (!safe.ok) return { entry, status: 'unsafe', full: null, detail: safe.reason };
@@ -176,8 +174,8 @@ export function inspectFile(root, entry, pluginsRoot = PLUGINS_ROOT) {
   return { entry, status, full };
 }
 
-export function inspectAll(root, state, pluginsRoot = PLUGINS_ROOT) {
-  return state.files.map((entry) => inspectFile(root, entry, pluginsRoot));
+export function inspectAll(root, state) {
+  return state.files.map((entry) => inspectFile(root, entry));
 }
 
 /**
@@ -190,58 +188,60 @@ export function inspectAll(root, state, pluginsRoot = PLUGINS_ROOT) {
  * easy to compute from the shell). A file of the person's own that has exactly the name of a
  * shipped Emberdoor agent or skill file is still indistinguishable; that residual is documented.
  */
-export function installTargetOf(entry, pluginsRoot = PLUGINS_ROOT) {
+export function installTargetOf(entry) {
   const rel = entry?.source?.rel;
   if (typeof rel !== 'string' || entry?.path !== `.claude/${rel}`) return { ok: false, reason: 'not where the installer puts its source' };
   if (ownPlugin(entry.source.plugin) === null) return { ok: false, reason: 'not an Emberdoor plugin' };
-  if (!sourceFor(entry, pluginsRoot)) return { ok: false, reason: 'no such file in the Emberdoor plugin' };
+  if (!sourceFor(entry)) return { ok: false, reason: notInstalled(entry.source.plugin) ?? 'no such file in the Emberdoor plugin' };
   return { ok: true };
+}
+
+/** Why a plugin of ours cannot vouch for a file: this release of it is not in the cache. Else null. */
+function notInstalled(plugin) {
+  const places = [plugin, ...pluginAliases(plugin)].map((p) => sameRelease(p));
+  if (places[0].version === null || places.some((p) => fs.existsSync(p.root))) return null;
+  return `${plugin} ${places[0].version} is not installed: install it, or run this command from the clone the project was set up with`;
 }
 
 /** A hook the installer could have added, read from the JSON text of its key, whatever our name was. */
 const EMBERDOOR_HOOK = new RegExp(`[\\\\/]+plugins[\\\\/]+(?:${PRODUCT_NAMES.join('|')})(?:-[a-z0-9]+)*[\\\\/]+hooks[\\\\/]+[^\\\\/"]+\\.mjs`);
 /** Every MCP server name we ship, and the names our own server had. */
-function shippedMcpServers(pluginsRoot = PLUGINS_ROOT) {
-  const names = new Set();
-  let dirs = [];
-  try { dirs = pluginFolders(pluginsRoot); } catch { return names; }
-  for (const d of dirs) {
-    const cfg = readJsonFile(path.join(pluginsRoot, d, '.mcp.json'));
-    for (const n of Object.keys(cfg?.mcpServers || {})) for (const x of [n, ...pluginAliases(n)]) names.add(x);
-  }
-  return names;
+function shippedMcpServers() {
+  const plugins = PRODUCT_NAMES.flatMap((product) => OWN_PLUGINS.map((short) => pluginNamed(product, short)));
+  const servers = plugins.flatMap((p) => Object.keys(readJsonFile(path.join(sameRelease(p).root, '.mcp.json'))?.mcpServers || {}));
+  return new Set(servers.flatMap((n) => [n, ...pluginAliases(n)]));
 }
 
 /**
  * Where `repair` copies a missing file from, or null when there is no trustworthy source.
- * Always the plugin tree the running CLI belongs to; the record's `repo` field is ignored,
- * because whoever edited the record chose it. `pluginsRoot` exists for tests.
+ * Always the release the running CLI belongs to; the record's `repo` field is ignored,
+ * because whoever edited the record chose it.
  *
  * A record written while the product had another name says so in the plugin's name and sometimes in
  * the file's own (an agent called after the product); the same file is then looked for under our
  * other names (names.mjs).
  */
-export function sourceFor(entry, pluginsRoot = PLUGINS_ROOT) {
+export function sourceFor(entry) {
   const { plugin, rel } = entry?.source || {};
   if (typeof plugin !== 'string' || typeof rel !== 'string') return null;
   // One spelling per product name, never every combination: a forged record chooses the length.
   const rels = new Set([rel, ...PRODUCT_NAMES.map((n) => rel.split('/').map((part) => idNamed(n, part)).join('/'))]);
   for (const p of [plugin, ...pluginAliases(plugin)]) {
     for (const r of rels) {
-      const file = shippedFile(p, r, pluginsRoot);
+      const file = shippedFile(p, r);
       if (file) return file;
     }
   }
   return null;
 }
 
-function shippedFile(plugin, rel, pluginsRoot) {
+function shippedFile(plugin, rel) {
   if (!PLUGIN_NAME.test(plugin) || plugin.includes('..')) return null;
   if (!rel) return null;
   const parts = rel.split('/');
   if (parts.some((p) => !p || p === '.' || p === '..' || /[\\:]/.test(p))) return null;
   if (!['agents', 'skills'].includes(parts[0])) return null;
-  const base = path.join(pluginsRoot, plugin);
+  const base = sameRelease(plugin).root;
   const file = path.join(base, ...parts);
   if (!confined(base, file).ok) return null;
   try { return fs.lstatSync(file).isFile() ? file : null; } catch { return null; }
@@ -278,13 +278,18 @@ export function revertMerges(root, state, apply) {
     // removed, never another plugin, a person's own hook or another MCP server (re-review of 03a6e37).
     for (const key of m.settings.enabledPlugins || []) {
       if (!isOwnPluginKey(key)) { actions.push(`settings.json: refused enabledPlugins "${key}" (not an Emberdoor plugin)`); continue; }
-      if (next.enabledPlugins && key in next.enabledPlugins) {
-        delete next.enabledPlugins[key];
-        actions.push(`settings.json: remove enabledPlugins "${key}"`);
+      // Claude Code renames an id after a plugin changed its name, and the record does not follow:
+      // the same plugin in the same marketplace is then the entry that was added.
+      const [name, marketplace] = key.split('@');
+      const there = [key, ...pluginAliases(name).map((alias) => `${alias}@${marketplace}`)].find((k) => next.enabledPlugins && Object.hasOwn(next.enabledPlugins, k));
+      if (there) {
+        delete next.enabledPlugins[there];
+        actions.push(`settings.json: remove enabledPlugins "${there}"`);
       }
     }
-    // The record says only that the installer added one; under which name depends on its release.
-    for (const id of m.settings.marketplace ? PRODUCT_NAMES : []) {
+    // The names the installer added. `true`, written up to 0.3.5, does not say which.
+    const added = m.settings.marketplace;
+    for (const id of PRODUCT_NAMES.filter((n) => added === true || (Array.isArray(added) && added.includes(n)))) {
       if (!next.extraKnownMarketplaces?.[id]) continue;
       delete next.extraKnownMarketplaces[id];
       actions.push(`settings.json: remove extraKnownMarketplaces "${id}"`);

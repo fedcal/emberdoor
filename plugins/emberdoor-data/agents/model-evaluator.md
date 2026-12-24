@@ -62,8 +62,7 @@ calibration measure, the per-subgroup breakdown, and the baseline comparison. Ev
 subgroup data, an unmet fairness threshold, an uncalibrated probability used as if it were one)
 becomes a `finding.v1` with a `failureScenario`.
 
-Return to the caller only the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall). Never paste a full prediction table into the parent context.
+Return to the caller only the artifact path plus a summary of **≤ 300 tokens**. Never paste a full prediction table into the parent context.
 
 ## Detect the stack before scoring
 

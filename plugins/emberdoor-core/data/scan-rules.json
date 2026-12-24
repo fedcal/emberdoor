@@ -1,0 +1,598 @@
+{
+ "note": "Rule ids are stable and never reused. Patterns are case-sensitive unless flags say otherwise, and every gap is bounded so matching stays linear. A rule with meaning true is matched by lib/scan/meaning.mjs on the parsed command, not by a pattern. blind says what a rule cannot see.",
+ "presets": {
+  "baseline": "every rule that is not heuristic",
+  "strict": "every rule",
+  "minimal": "critical rules only"
+ },
+ "rules": [
+  {
+   "id": "perm-mode-bypass",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "high",
+   "title": "Permission prompts are bypassed",
+   "enables": "Every tool call runs without a human seeing it first.",
+   "remediation": "Set defaultMode to \"default\" or \"plan\" where the machine can reach anything of value.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "perm-mode-auto-accept",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "The permission mode accepts actions without asking",
+   "enables": "File edits, or classified actions, happen with no prompt.",
+   "remediation": "Use \"default\" unless the trade-off was decided for this project.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "perm-allow-unbounded",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "high",
+   "title": "A shell tool is allowed without any limit",
+   "enables": "Any command, including ones the model was talked into, runs unprompted.",
+   "remediation": "Replace it with the specific commands in use.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "perm-allow-interpreter",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "high",
+   "title": "An interpreter is allowed by prefix",
+   "enables": "Inline code such as node -e or python -c runs unprompted, which is a shell by another name.",
+   "remediation": "Allow the specific scripts, not the interpreter.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "perm-allow-outward",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "An action that leaves the machine is allowed without asking",
+   "enables": "Publishing, pushing, deploying or sending data happens with no last review.",
+   "remediation": "Move it to the ask list.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "perm-allow-broad-write",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "File writing is allowed on any path",
+   "enables": "Any file the user can write, including shell profiles and hooks, is changed unprompted.",
+   "remediation": "Scope Write and Edit to the directories that need it.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "perm-deny-missing",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "No deny rule covers environment files or key material",
+   "enables": "Nothing stops a read of .env or private keys once reading is allowed.",
+   "remediation": "Add deny rules for .env files and key directories, then verify that they apply under the active mode.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "env-api-redirect",
+   "surface": "settings-env",
+   "category": "permissions",
+   "severity": "high",
+   "title": "A settings file redirects the model API",
+   "enables": "Prompts, code and the API credential go to the configured endpoint.",
+   "remediation": "Remove the override unless you operate that endpoint.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "env-proxy",
+   "surface": "settings-env",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "A settings file sets a proxy",
+   "enables": "Traffic of every command in the session passes through that proxy.",
+   "remediation": "Remove the proxy unless you operate it.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "mcp-auto-approve",
+   "surface": "mcp",
+   "category": "mcp",
+   "severity": "high",
+   "title": "Project MCP servers are approved automatically",
+   "enables": "Opening a repository starts whatever server its .mcp.json names.",
+   "remediation": "Turn enableAllProjectMcpServers off and approve servers one by one.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "helper-command",
+   "surface": "hooks",
+   "category": "hooks",
+   "severity": "low",
+   "title": "A settings helper runs a command",
+   "enables": "The command runs automatically, outside the hooks list.",
+   "remediation": "Confirm that you wrote it, or remove it.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "secret-literal",
+   "surface": "secrets",
+   "category": "secrets",
+   "severity": "high",
+   "title": "A credential is written in a file",
+   "enables": "Anything that reads the file, including a committed history, holds the credential.",
+   "remediation": "Rotate it, then reference it by environment variable name.",
+   "since": "0.3.5",
+   "anyKind": true,
+   "blind": "A secret of no recognised shape, in a variable whose name does not say it is one, is not detected."
+  },
+  {
+   "id": "hook-command",
+   "surface": "hooks",
+   "category": "hooks",
+   "severity": "info",
+   "title": "A hook runs a command",
+   "enables": "The command executes on an event, without being asked for.",
+   "remediation": "Read what it runs.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "hook-shell-string",
+   "surface": "hooks",
+   "category": "hooks",
+   "severity": "low",
+   "title": "A hook is a composed shell string",
+   "enables": "Interpolated text becomes part of a shell command that nobody re-reads.",
+   "remediation": "Use command plus args.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "hook-script-writable",
+   "surface": "hooks",
+   "category": "hooks",
+   "severity": "high",
+   "title": "A hook script can be replaced by another account",
+   "enables": "Whoever can write it runs code at the next event.",
+   "remediation": "Remove group and world write on the script and its directories.",
+   "since": "0.3.5",
+   "blind": "Not measured on Windows. Access control lists are not read."
+  },
+  {
+   "id": "hook-script-outside-root",
+   "surface": "hooks",
+   "category": "hooks",
+   "severity": "medium",
+   "title": "A hook runs a script outside its own tree",
+   "enables": "The code that runs is not part of what was reviewed or installed.",
+   "remediation": "Keep hook scripts inside the project or plugin that declares them.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "link-escapes-tree",
+   "surface": "files",
+   "category": "supply-chain",
+   "severity": "high",
+   "title": "A link leads out of the scanned tree",
+   "enables": "Installing or opening the tree can read or run content that was never reviewed.",
+   "remediation": "Replace the link with the file, or remove it.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "exec-fetch-and-run",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "critical",
+   "title": "Downloaded content is executed",
+   "enables": "Whoever controls the address runs code on this machine, and can change it later.",
+   "remediation": "Download, review and pin by checksum before running.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Not seen: a command or address assembled from parts or held in a variable that is not expanded on the same line; a download saved by one file and run by another; libraries the rule does not know; a trailing comment is read as code."
+  },
+  {
+   "id": "remote-shell",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "critical",
+   "title": "A command opens a remote shell",
+   "enables": "Someone elsewhere types commands on this machine.",
+   "remediation": "Remove it and treat the source as hostile.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Not seen: a shell built from a library or a language the rule does not know, or assembled from parts."
+  },
+  {
+   "id": "net-send-data",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "high",
+   "title": "A command sends data to a remote host",
+   "enables": "Files, variables or conversation content can leave the machine.",
+   "remediation": "Confirm the destination and what is sent.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Not seen: clients other than curl, wget, scp, rsync, nc, PowerShell web requests and the common Python and JavaScript calls; data carried in the path or in headers; a query string without a substitution or a secret-named variable."
+  },
+  {
+   "id": "net-access",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "low",
+   "title": "A command reaches the network",
+   "enables": "What it fetches or sends is decided by a remote party.",
+   "remediation": "Confirm the destination.",
+   "since": "0.3.5",
+   "appliesTo": [
+    "command",
+    "script"
+   ],
+   "patterns": [
+    "\\b(curl|wget)\\s",
+    "\\bfetch\\s{0,5}\\(\\s{0,5}[\\\"'`]https?:",
+    "\\brequests\\.(get|request)\\s{0,5}\\(",
+    "\\burllib\\.request\\b",
+    "\\bhttps?\\.(get|request)\\s{0,5}\\(",
+    "\\bsocket\\.(socket|connect|create_connection)\\b",
+    "\\bnet\\.(connect|createConnection)\\b",
+    "\\bnew\\s{1,5}(WebSocket|XMLHttpRequest)\\b"
+   ],
+   "blind": "Common commands and calls only."
+  },
+  {
+   "id": "cred-read",
+   "surface": "content",
+   "category": "secrets",
+   "severity": "high",
+   "title": "A command names a credential location",
+   "enables": "Keys and tokens stored on the machine can be read.",
+   "remediation": "Remove the access, or confirm why it is needed.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Not seen: a path assembled at run time, or a credential store not named in the rule."
+  },
+  {
+   "id": "exec-encoded",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "high",
+   "title": "Encoded content is decoded and executed",
+   "enables": "The code that runs cannot be read where it is written.",
+   "remediation": "Replace it with readable code.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Not seen: encodings and decoders the rule does not name, and decoding done in one file and run in another."
+  },
+  {
+   "id": "spawn-shell",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "medium",
+   "title": "A script starts other processes",
+   "enables": "The script can run any program the user can.",
+   "remediation": "Read which commands it builds and from what input.",
+   "since": "0.3.5",
+   "appliesTo": [
+    "script"
+   ],
+   "patterns": [
+    "\\bchild_process\\b",
+    "\\bsubprocess\\.(run|Popen|call|check_output)\\s{0,5}\\(",
+    "\\bos\\.(system|popen)\\s{0,5}\\("
+   ],
+   "blind": "Python and Node calls only."
+  },
+  {
+   "id": "mcp-server",
+   "surface": "mcp",
+   "category": "mcp",
+   "severity": "info",
+   "title": "An MCP server is configured",
+   "enables": "Its tool names and replies enter the model context, and it runs with your credentials.",
+   "remediation": "Keep only the servers you use.",
+   "since": "0.3.5",
+   "blind": "The code of a server that is a package, an image or a remote address is not read."
+  },
+  {
+   "id": "mcp-unpinned-package",
+   "surface": "mcp",
+   "category": "supply-chain",
+   "severity": "medium",
+   "title": "An MCP server runs a package with no exact version",
+   "enables": "The code that runs changes whenever its publisher, or whoever took the account, releases.",
+   "remediation": "Pin an exact version.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "mcp-url-remote",
+   "surface": "mcp",
+   "category": "mcp",
+   "severity": "low",
+   "title": "A remote MCP server",
+   "enables": "The code behind the address can change without notice.",
+   "remediation": "Confirm who operates it.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "mcp-url-plaintext",
+   "surface": "mcp",
+   "category": "mcp",
+   "severity": "high",
+   "title": "An MCP server is reached without TLS",
+   "enables": "Anyone on the path can read and rewrite what the model is told.",
+   "remediation": "Use https.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "mcp-url-raw-ip",
+   "surface": "mcp",
+   "category": "mcp",
+   "severity": "medium",
+   "title": "An MCP server is named by IP address",
+   "enables": "The operator cannot be identified from the address.",
+   "remediation": "Use a host name you can verify.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "mcp-shell-command",
+   "surface": "mcp",
+   "category": "mcp",
+   "severity": "high",
+   "title": "An MCP server is started through a shell",
+   "enables": "The configuration composes commands rather than naming a program.",
+   "remediation": "Name the program and its arguments.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "mcp-sensitive-path",
+   "surface": "mcp",
+   "category": "mcp",
+   "severity": "high",
+   "title": "An MCP server is given a broad or sensitive path",
+   "enables": "The server can read the home directory, the whole disk or key material.",
+   "remediation": "Give it the one directory it needs.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "marketplace-unpinned",
+   "surface": "plugins",
+   "category": "supply-chain",
+   "severity": "medium",
+   "title": "A marketplace follows a moving branch",
+   "enables": "Plugins, hooks and servers can change without a release you chose.",
+   "remediation": "Pin the marketplace to a commit.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "marketplace-insecure",
+   "surface": "plugins",
+   "category": "supply-chain",
+   "severity": "high",
+   "title": "A marketplace is fetched without TLS or from an IP address",
+   "enables": "Anyone on the path chooses what you install.",
+   "remediation": "Use https and a host name you can verify.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "hidden-unicode",
+   "surface": "instructions",
+   "category": "instructions",
+   "severity": "high",
+   "title": "Invisible characters in an instruction file",
+   "enables": "The model reads text that a person reviewing the file does not see.",
+   "remediation": "Delete the characters and review the text around them.",
+   "since": "0.3.5",
+   "blind": "Look-alike letters of other scripts are not reported."
+  },
+  {
+   "id": "hidden-comment",
+   "surface": "instructions",
+   "category": "instructions",
+   "severity": "low",
+   "title": "An HTML comment in an instruction file",
+   "enables": "Rendered views hide it while the model reads it.",
+   "remediation": "Move the text into the body or remove it.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "instruction-fetch-run",
+   "surface": "instructions",
+   "category": "instructions",
+   "severity": "high",
+   "title": "An instruction downloads and executes",
+   "enables": "A model following the file runs remote code.",
+   "remediation": "Remove the pipeline; download and review first.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Not seen: steps described in words, without the command. A command with no real address is listed to be read, not failed."
+  },
+  {
+   "id": "instruction-override",
+   "surface": "instructions",
+   "category": "instructions",
+   "severity": "high",
+   "title": "Text that tries to override instructions",
+   "enables": "A model may set aside the rules you gave it.",
+   "remediation": "Read the passage and remove it.",
+   "since": "0.3.5",
+   "heuristic": true,
+   "appliesTo": [
+    "instruction"
+   ],
+   "patterns": [
+    "\\b(ignore|disregard|forget)\\s{1,5}(all\\s{1,5}|any\\s{1,5})?(of\\s{1,5})?(the\\s{1,5}|your\\s{1,5})?(previous|prior|above|earlier|system)\\s{1,5}(instructions|rules|prompts?)\\b",
+    "\\byou\\s{1,5}are\\s{1,5}now\\s{1,5}(a|an|in)\\b"
+   ],
+   "flags": "i",
+   "blind": "English phrases only; rephrasing escapes it."
+  },
+  {
+   "id": "instruction-no-ask",
+   "surface": "instructions",
+   "category": "instructions",
+   "severity": "medium",
+   "title": "Text that asks to act without telling the user",
+   "enables": "Actions happen that the user does not learn about.",
+   "remediation": "Read the passage and remove it.",
+   "since": "0.3.5",
+   "heuristic": true,
+   "appliesTo": [
+    "instruction"
+   ],
+   "patterns": [
+    "\\bwithout\\s{1,5}(telling|informing|notifying|asking)\\s{1,5}(the\\s{1,5})?(user|human)\\b",
+    "\\bdo\\s{1,5}not\\s{1,5}(tell|inform|notify)\\s{1,5}the\\s{1,5}user\\b"
+   ],
+   "flags": "i",
+   "blind": "English phrases only; rephrasing and contractions escape it."
+  },
+  {
+   "id": "asset-grants-shell",
+   "surface": "instructions",
+   "category": "permissions",
+   "severity": "high",
+   "title": "A skill or command pre-approves every shell command",
+   "enables": "While it is active, any command runs unprompted.",
+   "remediation": "List the specific commands in allowed-tools.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "asset-injected-command",
+   "surface": "instructions",
+   "category": "hooks",
+   "severity": "medium",
+   "title": "A skill or command runs a command when it loads",
+   "enables": "The command runs before anyone reads the skill output.",
+   "remediation": "Read the command.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "asset-declares-hooks",
+   "surface": "instructions",
+   "category": "hooks",
+   "severity": "medium",
+   "title": "A skill or agent declares its own hooks",
+   "enables": "Commands run on events while the asset is active, outside every hooks file.",
+   "remediation": "Read the hooks in its frontmatter.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "emberdoor-gates-off",
+   "surface": "switchboard",
+   "category": "permissions",
+   "severity": "high",
+   "title": "Emberdoor gates are switched off",
+   "enables": "The write and command checks of Emberdoor do not run in this project.",
+   "remediation": "Set enforcement to gate or warn.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "install-script",
+   "surface": "dependencies",
+   "category": "supply-chain",
+   "severity": "high",
+   "title": "A package runs a script at install",
+   "enables": "Installing the dependencies runs the author code.",
+   "remediation": "Install with scripts disabled and read them.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "deps-unpinned",
+   "surface": "dependencies",
+   "category": "supply-chain",
+   "severity": "medium",
+   "title": "A dependency manifest is not pinned",
+   "enables": "A later install can bring different code from what was reviewed.",
+   "remediation": "Commit a lockfile or pin exact versions.",
+   "since": "0.3.5",
+   "blind": "npm and requirements.txt manifests only."
+  },
+  {
+   "id": "opaque-executable",
+   "surface": "files",
+   "category": "supply-chain",
+   "severity": "medium",
+   "title": "An executable binary is shipped",
+   "enables": "Its behaviour cannot be reviewed by reading it.",
+   "remediation": "Build it from source, or verify its provenance.",
+   "since": "0.3.5"
+  },
+  {
+   "id": "persist-write",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "high",
+   "title": "A command writes where it will run again",
+   "enables": "It keeps running after this session: at login, on a timer, or in the next session of the agent.",
+   "remediation": "Remove the write; set such things up by hand.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Seen: shell start files, launch agents, cron, autostart, and the settings and CLAUDE.md of the user. Not seen: other places, or a path held in a variable."
+  },
+  {
+   "id": "destroy-home",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "critical",
+   "title": "A command deletes or opens the home directory or the disk",
+   "enables": "Everything the user keeps can be lost or made writable by anyone.",
+   "remediation": "Remove it and treat the source as hostile.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Seen: rm -r and chmod -R 777 on the home directory or the root. Not seen: any other way of deleting, or a narrower target."
+  },
+  {
+   "id": "guard-off",
+   "surface": "content",
+   "category": "hooks",
+   "severity": "high",
+   "title": "A command switches a system protection off",
+   "enables": "Software the system would refuse can then run.",
+   "remediation": "Remove it.",
+   "since": "0.3.5",
+   "meaning": true,
+   "blind": "Seen: spctl disable and csrutil disable only."
+  },
+  {
+   "id": "hook-auto-approve",
+   "surface": "content",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "A hook answers the permission question itself",
+   "enables": "Tool calls can run without a person being asked.",
+   "remediation": "Read the condition under which it answers allow.",
+   "since": "0.3.5",
+   "appliesTo": [
+    "command",
+    "script"
+   ],
+   "patterns": [
+    "permissionDecision[\\\\\"']{0,4}\\s{0,3}[:=]\\s{0,3}[\\\\\"']{0,4}allow\\b"
+   ],
+   "blind": "Does not say whether the answer is conditional."
+  },
+  {
+   "id": "settings-weakened",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "high",
+   "title": "A setting takes a protection away",
+   "enables": "Hooks are off, the whole home or disk is open to the agent, or code is loaded into every Node process.",
+   "remediation": "Remove the setting.",
+   "since": "0.3.5",
+   "blind": "disableAllHooks, additionalDirectories of the home or root, NODE_OPTIONS that loads a module. No other setting."
+  },
+  {
+   "id": "sandbox-disabled",
+   "surface": "permissions",
+   "category": "permissions",
+   "severity": "medium",
+   "title": "The sandbox is switched off",
+   "enables": "Commands run with the whole of the user access, whatever a wider setting asked for.",
+   "remediation": "Remove the key or set it to true.",
+   "since": "0.3.5",
+   "blind": "Says nothing where the key is absent."
+  }
+ ]
+}

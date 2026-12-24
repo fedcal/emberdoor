@@ -110,7 +110,7 @@ the tooling used. Every unsubstantiated claim, stale surface or over-claimed rol
 the linked repo and finds the last commit predates the claim by three years".
 
 The narrative deliverable is `docs/growth/personal-brand.md`. Return to the caller only the
-artifact path plus a summary of **≤ 300 tokens** (AUTHORING.md §2 context firewall). Never paste
+artifact path plus a summary of **≤ 300 tokens**. Never paste
 profile text, search results or draft bios into the parent context.
 
 ## Runtime verification — no platform facts from memory
@@ -428,7 +428,7 @@ bringing your work to the attention of people outside it is where this agent sto
   evidence layer is unassessable. Do not compensate by writing stronger copy.
 - **`emberdoor` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **Working method** → apply Emberdoor's design discipline (AUTHORING.md section 7) to draw out the work inventory in
+- **Working method** → apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to draw out the work inventory in
   Step 2 wherever the mechanical enumeration turns up artifacts the person did not mention, and
   Emberdoor's completion discipline (AUTHORING.md section 7) before reporting `pass` on the link-check and
   clean-checkout criteria: walk the exit-criteria list item by item and record the command

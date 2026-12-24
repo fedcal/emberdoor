@@ -13,7 +13,7 @@ Questa pagina confronta Emberdoor con [superpowers](https://github.com/obra/supe
 I fatti su superpowers vengono da due fonti. La prima è il plugin stesso, versione 7.0.2, letto il 2026-12-08 dalla cache locale dei plugin: tutti i quindici file `SKILL.md`, i file di supporto, `hooks/`, `scripts/`, `AGENTS.md`, `README.md` e `RELEASE-NOTES.md`. La seconda è l'analisi di parità in `docs/research/parity/superpowers.md`, di cui questa pagina riusa gli id dei requisiti e i verdetti. I fatti su Emberdoor vengono dai file indicati in ogni riga, elencati e letti nella stessa data.
 
 :::note[Cambiato dopo questo conteggio]
-La milestone M92 è stata pubblicata con la release 0.3.1. Nessun asset sotto `plugins/` nomina più una skill `superpowers:` (`grep -rn 'superpowers:' plugins | wc -l` ha stampato 0 il 2026-12-24) e Emberdoor non delega più a quel plugin. Il resto della pagina è il confronto contato il 2026-12-08 e non è stato ricontato.
+La milestone M92 è stata pubblicata con la release 0.3.1. Nessun asset sotto `plugins/` nomina più una skill `superpowers:` (`grep -rn 'superpowers:' plugins | wc -l` ha stampato 0 il 2026-12-24) e Emberdoor non delega più a quel plugin. La release 0.3.5 contiene la prima parte di M93, il plugin in incubazione `emberdoor-workflow` con sette skill; M93 non è completa. Il resto della pagina è il confronto contato il 2026-12-08 e non è stato ricontato.
 :::
 
 ## La risposta

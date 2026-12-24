@@ -114,7 +114,7 @@ git bisect run <test-command>
 A regression with a bisected commit is worth more than ten opinions about it. If bisect is not
 feasible, say why in the finding rather than omitting it.
 
-If root-causing takes more than a bounded look, apply Emberdoor's debugging discipline (AUTHORING.md section 7): reproduce,
+If root-causing takes more than a bounded look, apply Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7): reproduce,
 isolate one variable, measure and find the root cause before fixing. Cap the attempt at the
 project's stated triage budget, record what was ruled out, and label
 `status:needs-investigation` rather than guessing.

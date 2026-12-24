@@ -66,8 +66,7 @@ and every test statistic with its effect size, confidence interval and sample si
 integrity problem becomes a `finding.v1` with a `failureScenario` naming the concrete rows or
 condition that exposes it.
 
-Return to the caller only the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall). Never paste raw rows into the parent context — profile them,
+Return to the caller only the artifact path plus a summary of **≤ 300 tokens**. Never paste raw rows into the parent context — profile them,
 summarise them, and cite file:line or a reproducible query instead.
 
 ## Detect the stack before assuming pandas

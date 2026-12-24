@@ -31,7 +31,7 @@ evidence audit before the claim exists gives it nothing to audit.
   scratch throws away the record of what was previously rejected and why.
 - **The project has no working artifact yet**, only an idea. There is nothing in the repository to
   read, so step 1 has no input and every claim would be aspiration. Apply
-  Emberdoor's design discipline (AUTHORING.md section 7) to shape the idea first, come back when something runs.
+  Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to shape the idea first, come back when something runs.
 - **You need the launch itself** — channels, sequencing, timing, the asset set → `plan-launch`.
   Positioning is its input, not its replacement.
 - **You need sustained attention rather than a definition** → `build-audience`.

@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 ## Emberdoor è pronto per la produzione?
 
-Non ancora. Emberdoor è alla 0.3.4, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
+Non ancora. Emberdoor è alla 0.3.5, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
 
 ## Che cosa succede se il maintainer si ferma?
 
@@ -31,7 +31,7 @@ No. Emberdoor è autosufficiente: test-first, debugging, progettazione, pianific
 Perché agenti e documentazione hanno lettori diversi.
 
 La regola 1 del contratto di authoring è *solo inglese in ogni asset* — agenti, skill, hook,
-comandi, workflow, commenti nel codice. Quattordici plugin scritti da autori diversi devono comportarsi
+comandi, workflow, commenti nel codice. Quindici plugin scritti da autori diversi devono comportarsi
 come un solo sistema, e un corpus di descrizioni di agenti in lingue miste peggiora
 l'instradamento: il campo `description` è la chiave di recupero che decide a quale agente Claude
 delega.
@@ -42,12 +42,13 @@ uno, ma un avviso non fa fallire l'esecuzione così come la invoca la CI: l'elen
 un'euristica, quindi segnala senza bloccare e decide un revisore. `--strict` trasforma ogni avviso in
 errore; il workflow non lo passa.
 
+## Che fine ha fatto Foundry?
+
+Emberdoor è il nuovo nome di Foundry, dalla versione 0.3.5: stesso progetto, maintainer, licenza e storia. [Se usavi il nome precedente](/it/start/upgrade/).
+
 ## Quanto costa?
 
-Emberdoor di per sé è gratuito e rilasciato sotto licenza Apache-2.0. Ciò che cambia è il tuo consumo
-di token in Claude Code, ed è progettato per ridurlo.
-
-Quattro meccanismi:
+Emberdoor è gratuito, con licenza Apache-2.0. Paghi il tuo consumo di Claude, ed Emberdoor lo aumenta: ogni plugin abilitato mette in ogni sessione le descrizioni dei suoi agenti e delle sue skill. La [guida rapida](/it/start/quickstart/) mostra la stima che `emberdoor tokens` stampa. Nessuna prova confronta una sessione con Emberdoor e una senza, quindi non si dichiara alcun risparmio. Abilita solo i plugin che usi. La tabella elenca ciò che contiene il caricamento, come si scelgono i modelli e come si misura il consumo:
 
 | Meccanismo | Effetto |
 |---|---|
@@ -107,7 +108,7 @@ Aggiungi una voce a `.emberdoor/overrides.json`. Ogni messaggio di blocco ti dic
 ```json
 {
   "overrides": [
-    { "gate": "git-push-force", "reason": "Rewriting a botched tag on a private fork", "expires": "2026-09-15" }
+    { "gate": "git-push-force", "reason": "Rewriting a botched tag on a private fork", "expires": "<YYYY-MM-DD>" }
   ]
 }
 ```

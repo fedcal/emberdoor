@@ -182,7 +182,7 @@ gh run watch --exit-status
 gh run list --limit 20 --json workflowName,conclusion,createdAt,updatedAt
 ```
 
-Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
 reporting done: paste the run URL and the two duration numbers.
 
 Then emit `plan.v1` to `.emberdoor/blackboard/<wave>/pipeline-engineer.json` via `blackboard_write`:

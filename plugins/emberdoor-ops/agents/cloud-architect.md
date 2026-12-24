@@ -220,7 +220,7 @@ decision is once implemented.
 - Image shape for the chosen runtime: `container-engineer`.
 - CI authentication to the chosen provider: `pipeline-engineer`.
 - Detailed unit-economics modelling and forecasting: `emberdoor-economics`.
-- Apply Emberdoor's design discipline (AUTHORING.md section 7) before narrowing to three
+- Apply Emberdoor's design discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before narrowing to three
   options: elicit intent, list options and get approval before building — the failure mode here is anchoring on the first target someone named.
 
 ## Deliberately not covered

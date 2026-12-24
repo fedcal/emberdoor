@@ -40,6 +40,11 @@ jobs:
         # Exit 1 when a tasks.json entry points at an asset or test that no longer exists, 2 when
         # nothing could be measured. Plugins without a catalogue are listed, not failed.
         run: node scripts/task-coverage.mjs
+      - name: Agent-surface scan of this repository (ROADMAP M96), reported, not blocking
+        # The log carries the result. It does not fail the run yet: the matches still open are in
+        # documentation and in comments, and accepting them is an owned, dated decision for a person.
+        continue-on-error: true
+        run: node plugins/emberdoor-core/bin/emberdoor.mjs scan --path .
       # Unit tests moved to the `test` job below: they run on every OS x Node line, not only here.
       - name: Syntax check every executable asset
         run: |
@@ -155,7 +160,8 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          for dir in plugins/*/; do
+          # The marketplace lists what is shipped: plugins/ also holds pointers at former names.
+          for dir in $(jq -r '.plugins[].source' .claude-plugin/marketplace.json); do
             echo "--- ${dir}"
             claude plugin validate "$dir" --strict || fail=1
           done
@@ -201,6 +207,7 @@ jobs:
         working-directory: site
       - run: npm run build
         working-directory: site
+      - run: node --test 'site/test/*.test.mjs'
 
   secrets:
     name: No credentials committed

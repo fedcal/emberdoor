@@ -24,7 +24,7 @@ repaid.
 ## When not to use this
 
 - The test fails consistently → it is not flaky, it found something. Apply
-  Emberdoor's debugging discipline (AUTHORING.md section 7).
+  Emberdoor's debugging discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7).
 - You want a green build before a deadline → quarantining without the record below is just
   deleting tests slowly. Refuse.
 - The whole suite fails intermittently → that is infrastructure, not flakiness. Look at the CI
@@ -256,7 +256,7 @@ performance regressions that look like flakes but are consistent slowdowns
 
 - `scripts/flake-report.mjs` — turns collected CI JUnit XML into per-test flake rates,
   so Step 2 is quantified rather than argued.
-  `node scripts/flake-report.mjs <runs-dir> --runs 20`
+  `node "${CLAUDE_SKILL_DIR}/scripts/flake-report.mjs" <runs-dir> --runs 20`
   Expects `<runs-dir>/<zero-padded-run-id>/*.xml` with an optional
   `meta.json` containing `{"commit": "<sha>"}`. With commit metadata it reports true
   flakiness (the same commit producing both a pass and a fail); without it, it reports

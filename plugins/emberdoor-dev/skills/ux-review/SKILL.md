@@ -30,6 +30,8 @@ stuck — which is frequently somewhere no heuristic points at.
   different standard with a different method and a different output.
 - The question is "which of these two designs is nicer". Not answerable by this method and
   probably not worth answering.
+- The page works and only looks like every other one. `design-direction` says how much must change, and
+  leaves a good page alone.
 - You are designing a flow that does not exist yet. Use `ux-architect` in design mode; come
   back here once there is something to walk through.
 

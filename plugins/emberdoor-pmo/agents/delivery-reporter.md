@@ -223,7 +223,7 @@ inventing an ask to look useful.
 - Risk re-scoring surfaced by the report: hand to `risk-manager`.
 - Reading the repository: reuse the queries owned by `github-operator`.
 - WIP breaches, ageing items and cycle-time data: consume from `backlog-manager`.
-- Claiming a milestone is complete: apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+- Claiming a milestone is complete: apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
   writing "done" anywhere: run the gate `checks` yourself and paste their real output.
 
 ## Exit criteria

@@ -80,6 +80,16 @@ test('keeps measured results, lines about the old name, and only the released pa
   assert.equal(text(s, 'CHANGELOG.md'), 'Emberdoor\n## [Unreleased]\nEmberdoor\n## [0.3.4] — 2026-12-18\nFoundry\n');
 });
 
+test('in the unreleased changelog keeps the command for a computer of before, and nothing else', () => {
+  const command = '  claude plugin install <name>@foundry --scope project\n';
+  for (const rel of ['CHANGELOG.md', 'site/src/content/docs/en/project/changelog.md', 'site/src/content/docs/it/project/changelog.md']) {
+    assert.equal(text(command, rel), command);
+    assert.equal(text(`- Run \`${command.trim()}\`.\n`, rel).includes('foundry'), false);
+    assert.equal(text('  claude plugin install emberdoor-core@foundry\n', rel).includes('foundry'), false);
+  }
+  assert.equal(text(command, 'README.md').includes('foundry'), false);
+});
+
 test('a published schema is never edited; the name in an accepted value asks for vN+1', () => {
   const rel = 'plugins/foundry-core/schemas/plan.v1.schema.json';
   const s = '"description": "Foundry"\n"enum": ["foundry-core"]\n';
