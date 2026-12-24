@@ -99,7 +99,7 @@ JS
 
 # Runs inside the virtual display. It never adds a switch beyond the app's own --self-check: the app refuses others.
 see_the_app() {
-  local out=$APP_DIR/out/Emberdoor-win32-x64 code pid seen='' name
+  local out code pid seen='' name
   name=$(node --input-type=module -e "import { APP } from './src/core/identity.mjs'; console.log(APP.file)") || return 2
   out=$APP_DIR/out/$name-win32-x64
   [ -f "$out/$name.exe" ] || { echo 'there is no package to start'; return 2; }
@@ -123,9 +123,12 @@ see_the_app() {
   echo "folders in the person's roaming data after the starts:"
   /bin/ls "${WINEPREFIX:-$HOME/.wine}"/drive_c/users/*/AppData/Roaming
   bare_electron
-  # Only the app's own self-check says that the page was shown. Anything else did not measure the app.
-  [ "$code" -eq 0 ] && return 0
-  return 2
+  # The app's own answers are 0, 1 (the page is not as expected) and 3 (refused). Anything else did not measure it.
+  case $code in
+    0) return 0 ;;
+    1 | 3) return 1 ;;
+    *) return 2 ;;
+  esac
 }
 start_app() { timeout -k 10 600 xvfb-run --auto-servernum --server-args='-screen 0 1280x900x24' "$APP_DIR/scripts/windows/check.sh" --see; }
 
