@@ -24,7 +24,7 @@
  * receipt says so under `limitations`.
  */
 import { isTestFile } from './test-order.mjs';
-import { spawnSync } from 'node:child_process';
+import { FILTERS, namedByProject, runGit } from './safe-git.mjs';
 import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.mjs';
 import { loadStacks, verifyProfile, isNonCode, KINDS } from './stacks.mjs';
 import { MAX_BLOCKS } from './receipt.mjs';
@@ -43,18 +43,26 @@ const MAX_CHANGED = 200;
 const posix = (f) => String(f ?? '').replace(/\\/g, '/');
 const isDoc = (file, data) => isNonCode(file, data);
 
+/** What `git status` says; only the commit where the project's settings name a program that status would start. */
+function statusLines(root, limitations) {
+  if (namedByProject(root, FILTERS)) {
+    const commit = runGit(root, ['rev-parse', '--verify', 'HEAD']).trim();
+    limitations.push('The changed files are not listed: the git settings of this project name a filter program, which is not started.');
+    return [`# branch.oid ${commit}`, '# branch.upstream ?'];
+  }
+  return runGit(root, ['status', '--porcelain=v2', '--branch', '--untracked-files=all', '--ignore-submodules=dirty']).split('\n');
+}
+
 /** Commit, base commit and changed files, or nulls with the reason git could not say. */
 export function gitState(root) {
-  const run = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 5000, windowsHide: true });
   const out = { commit: null, baseCommit: null, changedFiles: [], limitations: [] };
-  let status;
-  try { status = run(['status', '--porcelain=v2', '--branch', '--untracked-files=all']); } catch (err) { status = { error: err }; }
-  if (status.error || status.status !== 0) {
-    out.limitations.push(`git could not be read (${status.error?.code ?? `exit ${status.status}`}); the commit and the changed files are unknown.`);
+  let lines;
+  try { lines = statusLines(root, out.limitations); } catch (err) {
+    out.limitations.push(`git could not be read (${err.code ?? `exit ${err.status}`}); the commit and the changed files are unknown.`);
     return out;
   }
   let upstream = false;
-  for (const line of status.stdout.split('\n')) {
+  for (const line of lines) {
     if (line.startsWith('# branch.oid ')) { const oid = line.slice(13).trim(); if (/^[0-9a-f]{7,64}$/.test(oid)) out.commit = oid; continue; }
     if (line.startsWith('# branch.upstream ')) { upstream = true; continue; }
     const fields = { 1: 8, 2: 9, u: 10 }[line[0]];
@@ -69,8 +77,9 @@ export function gitState(root) {
   }
   if (!out.commit) out.limitations.push('git has no commit on this branch yet; the receipt is not tied to a commit.');
   if (upstream && out.commit) {
-    const base = run(['merge-base', 'HEAD', '@{upstream}']);
-    if (base.status === 0 && /^[0-9a-f]{7,64}$/.test(base.stdout.trim())) out.baseCommit = base.stdout.trim();
+    let base = '';
+    try { base = runGit(root, ['merge-base', 'HEAD', '@{upstream}']).trim(); } catch { /* no upstream: said below */ }
+    if (/^[0-9a-f]{7,64}$/.test(base)) out.baseCommit = base;
   }
   if (!out.baseCommit) out.limitations.push('The base commit is unknown: the branch has no upstream to compare with.');
   return out;

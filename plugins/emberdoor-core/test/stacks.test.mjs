@@ -243,7 +243,7 @@ describe('emberdoor doctor: verify profile reports a state, it does not fail on 
     const check = verifyProfileCheck(project({ 'notes.txt': 'no manifest here\n' }), {});
     assert.equal(check.status, 'note');
     assert.match(check.label, /^verify profile: not detected/);
-    assert.match(check.label, /not blocked/);
+    assert.match(check.label, /warned about .*only a phrase such as "all tests pass" is refused/);
     assert.match(check.detail, /verify.*profiles/);
   });
 
@@ -285,7 +285,7 @@ describe('emberdoor doctor: verify profile reports a state, it does not fail on 
   test('this repository, which has no manifest at its root, gets an ok line from its CI steps', () => {
     const check = verifyProfileCheck(path.join(HERE, '..', '..', '..'), {});
     assert.equal(check.status, 'ok', check.label);
-    assert.match(check.detail, /node scripts\/validate-assets\.mjs/);
+    assert.ok(verifyProfile(path.join(HERE, '..', '..', '..'), {}).checks.some((c) => c.command === 'node scripts/validate-assets.mjs'), 'the line shows only the first 8');
   });
 });
 
