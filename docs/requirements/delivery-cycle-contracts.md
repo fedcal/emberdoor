@@ -1,7 +1,7 @@
 # Contract proposals for the delivery cycle (2026-12-24)
 
 Text only. **No schema file exists for any of these**, and none is added until
-[ADR-0009](../adr/0009-run-the-delivery-cycle-in-the-projects-ci.md) is accepted. Each becomes a new file in
+[ADR-0009](../adr/0009-record-and-check-delivery-on-the-users-platforms.md) is accepted. Each becomes a new file in
 `plugins/foundry-core/schemas/` (fact-0015), JSON Schema 2020-12, `additionalProperties: false`, in the
 slice named. No published schema is edited (fact-0003).
 
@@ -13,7 +13,7 @@ slice named. No published schema is edited (fact-0003).
 | `environment.v1` | DC-1 | none | a part of `tenant.v1` with its own id, so that a promotion can point to it |
 | `delivery-step.v1` | DC-2 | `.foundry/audit/actions.jsonl` (fact-0013) | the audit file records what a session did on one machine. A step is one transition, shared, in order |
 | `promotion.v1` | DC-3 | `receipt.v1` (`wave1/m94`), `check-result.v1` | the receipt has no digest, environment or approval. Check results are referenced, not copied |
-| `message.v1` | DC-7 | `handoff.v2` | a handoff passes work between agents, with artefacts and an expected output. A message tells a person in a channel what to do |
+| `message.v1` | **withdrawn** | `handoff.v2` | Foundry sends no message (A10). See below |
 | `tracker-item.v2` | DC-6 | `tracker-item.v1` | closed (`additionalProperties: false`), no Azure DevOps, no revision. M63 already lists a v2, so there must be **one** v2, decided there |
 
 `signal.v1` and `change-impact.v1` (M15), `workpaper.v1` (M113) and `loop.v1` (M101) were checked
@@ -36,16 +36,10 @@ major version. An unknown provider value becomes `unmapped`, with the native val
     "provider": "jira",
     "site": "https://example.atlassian.net",
     "project": "ORD",
-    "credentials": { "user": "JIRA_EMAIL", "token": "JIRA_API_TOKEN" },
-    "stateMap": { "To Do": "ready", "In Progress": "in-progress", "Done": "done" },
-    "columns": { "in_development": "In Progress", "delivered": "Done" }
+    "credentials": { "user": "JIRA_EMAIL", "token": "JIRA_READ_TOKEN" },
+    "stateMap": { "To Do": "ready", "In Progress": "in-progress", "Done": "done" }
   },
-  "chat": {
-    "provider": "slack",
-    "credentials": { "token": "SLACK_BOT_TOKEN" },
-    "channels": { "action": "C0000000001", "incident": "C0000000002" },
-    "events": ["action-needed", "failure", "released"]
-  },
+  "chat": { "provider": "slack", "channel": "#orders-deploys", "connectedBy": "github-app" },
   "forge": { "provider": "github", "repository": "example/orders", "defaultBranch": "main" },
   "components": [
     {
@@ -63,14 +57,9 @@ major version. An unknown provider value becomes `unmapped`, with the native val
   "environments": ["see environment.v1"],
   "approvers": {
     "acceptance": [{ "provider": "github", "accountId": "1001" }],
-    "production": [{ "provider": "github", "accountId": "1002" }],
-    "deputies": [{ "provider": "github", "accountId": "1003" }]
+    "production": [{ "provider": "github", "accountId": "1002" }]
   },
-  "approval": { "remindAfterHours": 24, "escalateAfterHours": 48, "expireAfterHours": 168 },
-  "automation": {
-    "reconcileMinutes": 30,
-    "allow": ["tracker.transition", "tracker.link", "chat.post", "deploy:development", "deploy:acceptance"]
-  },
+  "limits": { "modelUsdPerRun": 5, "confirmPaidCi": true },
   "tasks": { "overlap": "warn", "throwaway": { "databaseUrl": "TASK_DB_URL", "database": "orders_task_{item}", "files": ".foundry/scratch/tasks/{item}" } }
 }
 ```
@@ -78,12 +67,13 @@ major version. An unknown provider value becomes `unmapped`, with the native val
 | Field | Rule |
 |---|---|
 | `tenant` | required, never changed: it is part of every idempotency key |
-| `tracker`, `chat` | optional; absent means the capability is `absent` |
-| `credentials` | names only. A value that does not match the name pattern is refused and not printed |
+| `tracker`, `chat` | optional; absent means the capability is `absent`, and the rest works |
+| `credentials` | names only. A value that does not match the name pattern is refused and not printed. The tracker's needs read access only |
+| `chat` | what the user connected with the vendor's app. Foundry holds no chat credential and calls no chat; the check prints the subscription to use |
 | `components` | at least one. `stack` is an id of `data/stacks.json` (M94), or `custom` with its own `verify` command |
 | `endToEnd` | a command as a list of arguments, or `{ "skip": true, "reason": "…" }` |
-| `approval` | `remind < escalate < expire`; on GitHub `expire` is below 720 hours |
-| `automation.allow` | only operations with tier `outward`. An `irreversible` one makes the file invalid |
+| `approvers` | who is expected to approve. It enforces nothing: the check compares it with the platform's reviewers and reports a difference |
+| `limits` | `modelUsdPerRun` is passed to Claude Code. With no value, a headless paid run does not start. CI limits are set on the platform |
 | `tasks.overlap` | `warn` or `refuse`. M101's default for agents working in parallel is `refuse`; between people it is `warn`, because the source-tree rule already protects the merge |
 
 A list of arguments is never passed through a shell. `{item}` is replaced only by a value that
@@ -108,7 +98,7 @@ matches the id pattern.
   "observationMinutes": 30,
   "functional": { "command": ["./ci/functional.sh"], "results": "functional/reports/*.xml", "dataPrefix": "run-" },
   "credentials": ["PROD_DEPLOY_ROLE"],
-  "approval": { "mechanism": "platform", "preventSelfReview": true },
+  "approval": "platform",
   "rollback": { "strategy": "previous-digest", "runbook": ".foundry/runbooks/rollback-orders.md", "rehearsalMaxAgeDays": 90 }
 }
 ```
@@ -121,19 +111,20 @@ This is where the cycle meets any target. Three commands belong to the project, 
 | `observe` | `FOUNDRY_ENVIRONMENT`, `FOUNDRY_COMPONENT` | one digest per target, one per line, exit 0. No line: nothing runs. Exit 2: could not measure |
 | `verify` | the same, and the address | exit 0 or 1 |
 
-There is no `rollback` command: a rollback is `deploy` with the previous digest, so the path used in
+The user's pipeline runs them; Foundry generates that pipeline and runs only `observe` itself. There is no `rollback` command: a rollback is `deploy` with the previous digest, so the path used in
 an emergency is the one used every day. `previous-digest` is the only automatic strategy; `manual`
 names a runbook and a release with it is `forward-only`.
 
 A role of `acceptance` or `production` requires `functional` or `verify`, and `production` requires
-`approval` and `rollback`. `approval.mechanism` is `platform` or `person-started` (ADR-0009, §10).
+`approval` and `rollback`. `approval` is `platform` or `manual` (ADR-0009, §10). `platform` is what the user states;
+the online check reads the platform's rule, and if it is not there reports `manual`, whatever the file says.
 
-The rehearsal's evidence is a step in the ledger, not the runbook's `last_rehearsed`, which is
-written by hand (`deploy-strategy`). The runbook's field may be filled from the ledger.
+The rehearsal's evidence is a step in the record, not the runbook's `last_rehearsed`, which is
+written by hand (`deploy-strategy`). The runbook's field may be filled from it.
 
 ## delivery-step.v1
 
-One file of the ledger. The state names are those of ADR-0009, sections 4 and 5.
+One file of the record. The state names are those of ADR-0009, sections 4 and 5.
 
 ```json
 {
@@ -151,14 +142,13 @@ One file of the ledger. The state names are those of ADR-0009, sections 4 and 5.
   "evidence": [
     { "kind": "candidate", "ref": "evidence/4f2a/candidate.json" },
     { "kind": "receipt", "ref": "evidence/4f2a/receipt.json" }
-  ],
-  "effects": ["sha256:1111111111111111111111111111111111111111111111111111111111111111"]
+  ]
 }
 ```
 
 `subject.kind` is `task`, `release` or `environment`. `actor.kind` is `engine` or `person`; a person
-has an `accountId`. `previous` is the hash of the step before, `null` for `seq` 1. `effects` are the
-keys of the outbox entries added in the same commit.
+has an `accountId`. `previous` is the hash of the step before, `null` for `seq` 1. `cause.ref` names the
+fact on the platform that holds it.
 
 ## promotion.v1
 
@@ -187,7 +177,7 @@ The answer to "may these digests go to this environment", with what was read to 
     { "id": "rollback-rehearsed", "status": "pass", "ref": "environments/acceptance/0012.json" }
   ],
   "approval": {
-    "mechanism": "platform", "state": "approved", "independent": true,
+    "kind": "enforced", "state": "approved", "independent": true,
     "by": { "provider": "github", "accountId": "1002" }, "at": "2026-12-24T11:00:00Z"
   },
   "verdict": "allowed",
@@ -198,33 +188,20 @@ The answer to "may these digests go to this environment", with what was read to 
 - `status` uses the four values of `check-result.v1`: `pass`, `review`, `fail`, `could-not-measure`.
 - `verdict` is computed: `allowed` only if every check of the target's role is `pass` and the approval counts; otherwise `refused`, or `could-not-measure` if nothing failed and something could not be read.
 - `path: "hotfix"` changes the list of checks: no `functional:development`, and `same-tree` compares with the hotfix branch.
+- `approval.kind` is `enforced` (the platform held the job until a person approved), `stated` (a person said so, with a link) or `manual` (nothing
+  held it). For production only `enforced` gives `approval.state: "approved"`. With `manual`, the verdict covers the evidence and says so: "evidence complete, approval not enforced".
 - `forward-only` needs `repairPath`. `independent` is false when the author approved.
-- For production the check runs twice: before the approval is asked, with `approval.state: "pending"`, and in the deploy job.
+- For production the check runs twice: before the approval is asked, with `approval.state: "pending"` and everything the approver needs to see (REQ-DELIV-063), and again in the deploy job.
 
-## message.v1
+## message.v1, withdrawn
 
-```json
-{
-  "schema": "message.v1",
-  "tenant": "orders",
-  "subject": { "kind": "release", "id": "r-2026-12-24-1" },
-  "event": "action-needed",
-  "channel": "action",
-  "to": [{ "provider": "github", "accountId": "1002" }],
-  "title": "Approve orders r-2026-12-24-1 for production",
-  "facts": [{ "label": "Can be rolled back", "value": "yes, rehearsed 2026-12-20" }],
-  "action": { "label": "Open the approval", "url": "https://github.com/example/orders/actions/runs/123456" },
-  "deadline": "2026-12-31T11:00:00Z",
-  "replaces": true
-}
-```
+The task asked for a message contract. Decision A10 removes its use: the vendors' apps for Slack and Teams send the messages, and
+Foundry sends none. A contract with no producer and no reader would be a promise with nothing behind it. A first
+shape is in git at commit `0862923`.
 
-`event` is `action-needed`, `failure`, `released`, `halted` or `step` (off by default). `title` has at
-most 150 characters, `facts` at most 10 pairs, each value at most 200. Values are plain text and the
-adapter escapes them. `action.url` must begin with an address of the tenant's forge, tracker or environments.
-`replaces` updates the subject's last message. The person's chat id is found by the adapter from a
-map in the tenant file; without it, the message names no one. There is no field for a reply: the
-chat is output only.
+It comes back only if DC-0 shows that a refusal by Foundry does not reach the chat through the vendor's app. What
+stays is a rule on text, checked by REQ-DELIV-050 and -052: a run's title says what a person must do, in at most 150
+characters, and its summary holds no secret, name or unescaped markup.
 
 ## tracker-item.v2, for M63 to decide
 
@@ -233,17 +210,17 @@ Everything in v1, with these changes. v1 stays valid, and readers accept both.
 | Change | Why |
 |---|---|
 | `provider` gains `azure-devops` | second group of adapters |
-| `revision` (string, the provider's version or update time), required | a write can be refused when the item changed after it was read |
+| `revision` (string, the provider's version or update time), required | an item that changed between two reads is noticed |
 | `assignees` items become `{accountId}`; the text form ends with v1 | an assignment needs an id; a display name is personal data and not unique |
 | `components`, `declaredPaths` (string arrays, optional) | overlap found before the work starts |
 | `requirement` (id) beside `tracesTo` | an exact link, not a text trace |
-| no delivery state | the delivery state lives in the ledger. Two copies would drift |
+| no delivery state | the delivery state is computed in the record. Two copies would drift |
 
 If M63 is not decided when DC-6 starts, the adapter returns v1 and keeps `revision` and `accountId`
-in a side record of the ledger keyed by provider and `sourceId`. Nothing then blocks on M63.
+in a side file of the record keyed by provider and `sourceId`. Nothing then blocks on M63.
 
 ## Evolution
 
 Adding an optional field is not possible in a closed schema without a new version, so each contract
-starts with what the pilot needs and the first change makes a v2. The ledger holds old versions for
+starts with what the pilot needs and the first change makes a v2. The record holds old versions for
 ever: the engine must read every version it ever wrote, and a test keeps one fixture of each.

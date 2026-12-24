@@ -16,7 +16,7 @@ supersedes the old one.
 | [0005](0005-security-levels-as-category-decisions.md) | Set security strictness per category at one of four named levels, as decisions over the registered gates | accepted | 2026-12-08 | — |
 | [0006](0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
-| [0009](0009-run-the-delivery-cycle-in-the-projects-ci.md) | Run the delivery cycle in the project's own CI, over an append-only ledger in its repository | proposed | 2026-12-24 | — |
+| [0009](0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Foundry keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 
 ## Status values
 
