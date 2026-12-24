@@ -46,8 +46,8 @@ Each figure is read from the repository when this page is made.
 
 | Fact | Value | Date | Source |
 | --- | --- | --- | --- |
-| Latest version of the framework | 0.3.4, before 1.0 | 18 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
-| Licence | Apache-2.0 | 18 December 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
+| Latest version of the framework | 0.3.5, before 1.0 | 24 December 2026 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
+| Licence | Apache-2.0 | 24 December 2026 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugins | 14 | 24 December 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Checks on what the agent does | 21 | 24 December 2026 | [list of the checks](/en/reference/gates/) |
 | Automatic tests | 4424 passed, 0 failed, on macOS | 24 December 2026 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
@@ -65,7 +65,7 @@ The tests show that the checks do what they are written for, not that projects t
 - refuses an answer that claims, in English, that the tests pass, if no test, build or lint run succeeded in that turn;
 - validates the format of the handoffs between agents.
 
-**Emberdoor Desktop, the app**, opens a project, shows what is installed, keeps the configuration on the computer and runs the checks of the framework. The checks need a plugin newer than 0.3.4, the latest one released: they will work from the next version.
+**Emberdoor Desktop, the app**, opens a project, shows what is installed, keeps the configuration on the computer and runs the checks of the framework.
 
 What they do **not** do:
 

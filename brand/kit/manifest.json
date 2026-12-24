@@ -1751,8 +1751,8 @@
    "path": "press/scheda-stampa.it.html",
    "group": "Stampa",
    "purpose": "Scheda per la stampa e regole dei loghi, in italiano",
-   "bytes": 17623,
-   "sha256": "38070b695a7deba4f410a019fb83b9db2dde840120028c5dad1d4658c8b52f4e",
+   "bytes": 17508,
+   "sha256": "444be384902f31c9194f740234fe4dba1f08fc487e3beea432cce7fe8adc38dc",
    "named": true,
    "approved": "2026-12-24"
   },
@@ -1760,8 +1760,8 @@
    "path": "press/press-sheet.en.html",
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
-   "bytes": 17595,
-   "sha256": "b0196cdddefb713f1c7b8ceab4dccc2c7229fd074dbe930ca6d1279ed7b90406",
+   "bytes": 17489,
+   "sha256": "830f1e8d4e4549d1702f21fe3c697082d950b077ed7fda509329eaf278d38b11",
    "named": true,
    "approved": "2026-12-24"
   },
