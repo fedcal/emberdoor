@@ -9,6 +9,7 @@ import path from 'node:path';
 import { setTimeout as after } from 'node:timers/promises';
 import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
+import { followEnding } from './ending.mjs';
 import { launch } from './launch.mjs';
 
 /** It writes down its number, answers the first question at once, and is slow with all the others. */
@@ -19,8 +20,9 @@ const WAYS = [
   { what: 'a page that ends by itself', skip: false, leave: (window) => window.webContents.forcefullyCrashRenderer() },
 ];
 
-for (const { what, skip, leave } of WAYS) test(`${what} stops the programs that are going, and no other is started`, { skip, timeout: 90_000 }, async () => {
+for (const { what, skip, leave } of WAYS) test(`${what} stops the programs that are going, and no other is started`, { skip, timeout: 90_000 }, async (t) => {
   const s = await launch({ claude: false });
+  let ending = null;
   try {
     await mkdir(path.join(s.project, PRODUCT.folder), { recursive: true });
     await writeFile(path.join(s.project, PRODUCT.folder, DELIVERY_NAME), await readFile(new URL('../delivery.fixture.json', import.meta.url), 'utf8'));
@@ -34,6 +36,7 @@ for (const { what, skip, leave } of WAYS) test(`${what} stops the programs that 
     await s.page.evaluate((project) => { globalThis.emberdoor.ask('remote.ask', { project }); }, s.project);
     while ((await started()).length < 3) await after(50);
     assert.ok((await started()).some(isGoing), 'a slow one is going');
+    ending = await followEnding(s.app);
     await s.app.evaluate(({ BrowserWindow }, act) => { new Function('window', `(${act})(window)`)(BrowserWindow.getAllWindows()[0]); }, String(leave));
     await after(1000);
     const before = await started();
@@ -41,6 +44,7 @@ for (const { what, skip, leave } of WAYS) test(`${what} stops the programs that 
     await after(4500);
     assert.deepEqual(await started(), before);
   } finally {
+    if (ending) t.diagnostic(await ending());
     await s.close();
   }
 });

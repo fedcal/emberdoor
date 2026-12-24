@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
+import { ASK_MS, UNANSWERED } from '../../src/main/page-watch.mjs';
+import { followEnding } from './ending.mjs';
 import { goTo, launch } from './launch.mjs';
 
 const WORD = 'hunter2-Hunter2';
@@ -64,13 +66,20 @@ describe('a project that comes from somebody else', () => {
     assert.equal(wide, 0, 'the page is wider than its window');
   });
 
-  test('a page that ends is opened again and says so', LIMIT, async () => {
-    await s.app.evaluate(({ BrowserWindow }) => {
+  // The first is a crash. In the second the page goes on for ever, so nothing in the system ends it: the app has to see it.
+  for (const [what, within, end] of [
+    ['ends', 10_000, (contents) => contents.forcefullyCrashRenderer()],
+    ['is frozen', (UNANSWERED + 2) * ASK_MS, (contents) => { contents.executeJavaScript('for (;;);').catch(() => {}); }],
+  ]) test(`a page that ${what} is opened again and says so`, LIMIT, async (t) => {
+    const ending = await followEnding(s.app, within);
+    const opened = s.app.evaluate(({ BrowserWindow }, act) => {
       const { webContents } = BrowserWindow.getAllWindows()[0];
       const again = new Promise((resolve) => { webContents.once('did-finish-load', resolve); });
-      webContents.forcefullyCrashRenderer();
+      new Function('contents', `(${act})(contents)`)(webContents);
       return again;
-    });
+    }, String(end));
+    t.diagnostic(await ending());
+    await opened;
     // The test tool gives up on a page that has crashed, so this asks the window itself.
     const said = await s.script(`new Promise((resolve) => {
       const until = Date.now() + 60_000;
