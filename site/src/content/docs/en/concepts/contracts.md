@@ -1,9 +1,9 @@
 ---
 title: Contracts between agents
-description: "The fifteen versioned schemas agents hand each other, how a validation failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The nineteen versioned schemas agents hand each other, how a validation failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 When one agent hands another a paragraph of prose, the receiver has to interpret it, and any
@@ -39,11 +39,11 @@ the schema refuses it — with no human in the loop, because the rejection goes 
 agent that wrote it.
 
 Every artifact schema requires `schema` and `producedBy`; `pack.v2` describes a data file a plugin ships, so it
-requires `schema` only. Every one of the fifteen sets
+requires `schema` only. Every one of the nineteen sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The fifteen contracts
+## The nineteen contracts
 
 They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -65,6 +65,10 @@ They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to `pass`, `review`, `fail` or `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | A jurisdiction, tax or standard pack read by the kernel pack loader (a data file, not a blackboard artifact; no `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass (opt-in pilot, M13): skip or scan, the angles, the chosen one, the inversion checks | `mode`, `class`, `why` |
+| `design.v1` | A design record written before code: intent, options weighed, who decided, and as-built behaviour labelled as observed | `intent`, `why`, `size`, `goals`, `approaches` |
+| `plan.v2` | Ordered tasks with files, interfaces and test steps; `plan.v1` (waves and gates) stays valid and unchanged | `goal`, `reuseSearch`, `tasks` |
+| `debug.v1` | A debugging record: reproduction, hypotheses with their results, root cause, regression test | `symptom`, `reproduction`, `hypotheses`, `status` |
+| `review.v2` | The review of one commit range, with what was not judged and a disposition per finding; `review.v1` stays valid | `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`
@@ -127,7 +131,7 @@ INVALID against finding.v1:
   - #: missing required property "failureScenario"
 ```
 
-Exit code `1`. In-session, the `contract_validate` tool does the same for either an inline object
+Exit code `1`. It is `0` for a valid file and `2` when the file cannot be read. In-session, the `contract_validate` tool does the same for either an inline object
 or a file path.
 
 ## Reading a JSON-pointer error
@@ -148,15 +152,19 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the fifteen contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the nineteen contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.
 
-Keywords outside that subset — `oneOf`, `anyOf`, `allOf`, `if`/`then`, `patternProperties`,
-`uniqueItems`, `dependentRequired` — are **ignored, not rejected**. A schema that relies on them
-will appear to validate anything. Do not author one; every Foundry schema is written against the
-supported subset on purpose.
+A schema that uses any other keyword (`oneOf`, `anyOf`, `allOf`, `if`/`then`, `patternProperties`,
+`uniqueItems`, `dependentRequired` included) is **rejected, not partly checked**. So is
+`additionalProperties` with any value but `false`, and the tuple form of `items`. Annotations such as
+`title`, `description` and `$defs` are accepted and ignored. For `oneOf` the first line of the validator's answer is:
+
+```text
+#: unsupported schema keyword "oneOf" — ignoring it would let this schema validate anything
+```
 
 One more consequence of the subset: when a `type` check fails, validation of that subtree stops.
 Passing a string where an object is expected produces one error, not a list of every field the
@@ -174,12 +182,12 @@ version as their output contract; runs are rerun months later and expected to be
 
 The practical rules:
 
-- **Additive and non-breaking** — a new optional property or a widened `maxLength` — may go into `v1`. A new enum value goes into `v2`, as `AUTHORING.md` §4 says: a consumer that rejects unknown values breaks on it.
-- **Anything that could invalidate an existing artifact** — a new `required` field, a narrowed enum,
-  a tightened `pattern`, a removed property — is `v2`.
+- **Never edit a published `vN` file.** `CONTRIBUTING.md` says so: add `vN+1` and migrate the
+  consumers. A new `required` field, a narrowed enum, a tightened `pattern`, a removed property or a
+  new enum value all need the new file.
 - Version lives in the filename, so `v1` and `v2` coexist in the schema directory and both resolve.
 - Migrating means updating each agent's declared output contract to `v2`, in a change you can
   review, and leaving old artifacts valid against `v1`.
 
-`foundry-core` records the family it ships in `plugin.json` as `metadata.foundry.contracts: "v1"`,
+`foundry-core` records the family it ships in `plugin.json` as `metadata["foundry.contracts"]: "v1"`,
 so a vertical can tell which contract generation the installed kernel provides.

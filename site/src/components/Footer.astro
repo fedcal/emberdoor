@@ -6,7 +6,7 @@ import { foundryVersion } from '../lib/nav';
 const lang = Astro.currentLocale === 'it' ? 'it' : 'en';
 const strings = {
   en: {
-    built: 'Foundry is built and maintained by',
+    built: 'Created by ',
     license: 'Apache-2.0 licensed',
     source: 'Source on GitHub',
     security: 'Security',
@@ -14,7 +14,7 @@ const strings = {
       'Foundry is an independent open source project. It is not affiliated with, endorsed by, or sponsored by Anthropic.',
   },
   it: {
-    built: 'Foundry è realizzato e mantenuto da',
+    built: 'Creato da ',
     license: 'Licenza Apache-2.0',
     source: 'Codice su GitHub',
     security: 'Sicurezza',
@@ -28,16 +28,26 @@ const version = foundryVersion();
 <Default><slot /></Default>
 
 <footer class="foundry-footer">
+  {/* The compiler drops the line breaks between these, so each space is written out. */}
   <p class="foundry-footer__main">
     {strings.built}
+    {' '}
     <a href="https://federicocalo.dev" rel="noopener">federicocalo.dev</a>
+    {' '}
     <span aria-hidden="true">·</span>
+    {' '}
     <a href={`/foundry/${lang}/project/changelog/`}>v{version}</a>
+    {' '}
     <span aria-hidden="true">·</span>
+    {' '}
     <a href={`/foundry/${lang}/project/security/`}>{strings.security}</a>
+    {' '}
     <span aria-hidden="true">·</span>
+    {' '}
     <a href="https://github.com/fedcal/foundry/blob/main/LICENSE">{strings.license}</a>
+    {' '}
     <span aria-hidden="true">·</span>
+    {' '}
     <a href="https://github.com/fedcal/foundry">{strings.source}</a>
   </p>
   <p class="foundry-footer__note">{strings.disclaimer}</p>

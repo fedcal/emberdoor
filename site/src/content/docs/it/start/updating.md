@@ -3,7 +3,7 @@ title: Aggiornare Foundry
 description: "Come ricevere una nuova release di Foundry, attivare l'aggiornamento automatico, fissare il marketplace a un tag e cosa significano i tag per plugin."
 sidebar:
   order: 6
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Foundry è un marketplace Claude Code ospitato in git. Pubblicare una release significa spingerla su
@@ -37,7 +37,7 @@ claude plugin update foundry-dev@foundry     # un comando per ogni plugin instal
 ```
 
 Claude Code installa una nuova copia **solo se è cambiata la `version` nel `plugin.json`** di quel
-plugin. Foundry porta tutti e tredici i plugin al numero di release a ogni release, quindi ogni
+plugin. Foundry porta tutti e quattordici i plugin al numero di release a ogni release, quindi ogni
 plugin installato ha una versione nuova dopo ciascuna. Se il comando risponde
 `... is already at the latest version`, la versione più recente ce l'hai già.
 
@@ -71,7 +71,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/foundry#v0.2.9
+claude plugin marketplace add fedcal/foundry#v0.3.4
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il
@@ -81,7 +81,7 @@ dimostrare che il tag si installa. Per cambiare il riferimento, rimuovi il marke
 
 ## A che cosa servono i tag per plugin
 
-Dodici dei tredici plugin dichiarano la dipendenza dal kernel con un intervallo di versione:
+Ogni plugin tranne il kernel dichiara la dipendenza dal kernel con un intervallo di versione:
 `foundry-core` `^0.3.0`. Claude Code risolve un intervallo confrontandolo con i tag git chiamati
 `<nome-plugin>--v<versione>` nel repository che ospita il plugin. I plugin di Foundry usano sorgenti
 con percorso relativo, quindi quei tag stanno in `fedcal/foundry`, accanto al tag di release `vX.Y.Z`:
@@ -89,7 +89,7 @@ con percorso relativo, quindi quei tag stanno in `fedcal/foundry`, accanto al ta
 | Tag | Significato |
 |---|---|
 | `vX.Y.Z` | La release dell'intero repository. È l'identità di una release; non si sposta mai. |
-| `foundry-core--vX.Y.Z` (e uno per plugin, tredici in tutto) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
+| `foundry-core--vX.Y.Z` (e uno per plugin, quattordici in tutto) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
 
 Che cosa dice la documentazione che succede, e perché i tag contano:
 
@@ -131,13 +131,13 @@ La cattura qui sotto gira su un progetto temporaneo installato con `--mode local
 <!-- gen:repair -->
 ```text
 $ foundry repair
-Foundry repair (dry run: nothing is changed; pass --apply to act), 15 recorded file(s), mode local
+Foundry repair (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
   Install matches its record.
 $ echo $?
 0
 
 $ foundry repair
-Foundry repair (dry run: nothing is changed; pass --apply to act), 15 recorded file(s), mode local
+Foundry repair (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
   restore .claude/skills/foundry-init/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   note: drift means modified since install; repair never overwrites it. Delete it and repair again to reset it.
@@ -145,7 +145,7 @@ $ echo $?
 1
 
 $ foundry repair --apply
-Foundry repair (apply), 15 recorded file(s), mode local
+Foundry repair (apply), 16 recorded file(s), mode local
   restore .claude/skills/foundry-init/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   note: drift means modified since install; repair never overwrites it. Delete it and repair again to reset it.
@@ -154,7 +154,7 @@ $ echo $?
 1
 
 $ foundry uninstall
-Foundry uninstall (dry run: nothing is changed; pass --apply to act), 15 recorded file(s), mode local
+Foundry uninstall (dry run: nothing is changed; pass --apply to act), 16 recorded file(s), mode local
   remove .claude/agents/context-broker.md
   remove .claude/agents/foundry-orchestrator.md
   remove .claude/agents/memory-curator.md
@@ -163,6 +163,7 @@ Foundry uninstall (dry run: nothing is changed; pass --apply to act), 15 recorde
   remove .claude/skills/audit-agent-surface/references/threat-model.md
   remove .claude/skills/audit-agent-surface/SKILL.md
   remove .claude/skills/contracts/SKILL.md
+  remove .claude/skills/diagnose-session/SKILL.md
   remove .claude/skills/foundry-init/SKILL.md
   remove .claude/skills/handoff/SKILL.md
   remove .claude/skills/memory/SKILL.md
@@ -185,6 +186,7 @@ Foundry uninstall (dry run: nothing is changed; pass --apply to act), 15 recorde
   edit settings.json: remove PreCompact hook
   edit settings.json: remove SessionEnd hook
   edit settings.json: remove PostModelSwitch hook
+  edit settings.json: remove PermissionDenied hook
   edit .mcp.json: remove server "foundry"
   note: drift means modified since install, so kept; review it and delete it yourself.
 Left in place:

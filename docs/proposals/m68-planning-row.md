@@ -1,7 +1,8 @@
 # PROPOSAL: a planning row for AUTHORING.md section 2
 
-**Status: PENDING MAINTAINER DECISION. Not adopted.** Nothing in `AUTHORING.md`,
-`agent-classes.json` or any agent's `model:` / `effort:` changes because of this file. (The request
+**Status: decided, not applied.** On 2026-12-08 the maintainer decided that the row joins the table
+(decision D48 in `ROADMAP.md`, milestone M68, which also removes this file). Nothing in `AUTHORING.md`,
+`agent-classes.json` or any agent's `model:` / `effort:` has changed yet. (The request
 named "section 7.2"; `AUTHORING.md` has no 7.2, and the work-class table is in section 2, so the
 proposal targets that table.)
 

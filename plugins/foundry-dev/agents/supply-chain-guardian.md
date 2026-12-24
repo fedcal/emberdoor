@@ -83,6 +83,9 @@ build, not from the manifest: manifests declare ranges, builds resolve versions.
 - Store SBOMs as release artifacts with the build they describe. An SBOM that is not
   attached to a specific immutable artifact digest cannot answer "are we affected?" during
   an incident, which is the only moment it matters.
+- A runtime past its end of support gets no fix for the next advisory. Run
+  `foundry.mjs eol check --json` (from `foundry-core`, on PATH): exit 1 names each version out of support with its date and source; exit 2 is
+  "could not measure", never "supported". Report what it lists under `notJudged` as not checked.
 
 ### 2 — Vulnerability triage: reachable vs unreachable
 

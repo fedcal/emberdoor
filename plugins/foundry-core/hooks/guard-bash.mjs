@@ -40,7 +40,7 @@
  * a data heredoc writes, and what secret its body holds, are judged as before.
  */
 import {
-  readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric,
+  readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, projectRoot, policyOverride, decide, noOpinion, recordMetric, idText,
 } from '../lib/foundry.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
@@ -307,7 +307,8 @@ const full = tool === POWERSHELL ? normalisePwsh(command) : command;
 const text = tool === POWERSHELL ? full : commandRulesText(command);
 const normalised = unescape(text);
 const skill = fromSkill ? skillName(input.command_name) : null;
-const skillFields = fromSkill ? { event: SKILL_EVENT, skill } : {};
+// The log holds the name only when it is an id (M100 re-review N5); `skill` is for the message.
+const skillFields = fromSkill ? { event: SKILL_EVENT, skill: idText(input.command_name ?? 'unnamed') } : {};
 
 // Shell writes, judged as guard-write judges a Write (lib/shell-writes.mjs). PowerShell is read
 // twice, normalised and as typed: normalising can change the text of a string literal.

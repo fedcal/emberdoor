@@ -3,7 +3,7 @@ title: verify-before-claiming
 description: "Blocca uno Stop il cui messaggio finale dichiara il lavoro finito o riuscito quando nel turno nessun comando di verifica è andato a buon fine."
 sidebar:
   order: 18
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Blocca uno Stop il cui messaggio finale dichiara il lavoro finito o riuscito quando nel turno nessun comando di verifica è andato a buon fine.
@@ -14,7 +14,7 @@ Blocca uno Stop il cui messaggio finale dichiara il lavoro finito o riuscito qua
 |---|---|
 | Script dell'hook | `stop-verify.mjs` |
 | Registrato su | `Stop` (matcher `-`, 25 s) |
-| Decisione | block (strike-check: aggiunge contesto con `warn`) |
+| Decisione | block con `gate` e con `warn` |
 | Id di override | nessuno |
 | Chiave di configurazione | `verifyOnStop: false` |
 

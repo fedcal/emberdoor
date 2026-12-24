@@ -80,4 +80,4 @@ A Track V installer whose run meets the terms of roadmap row E4 also fills an E4
 ## Open items
 
 - The [privacy review](./privacy-review-2026-12-07.md) approved this kit with changes. Fill `[full name]` and `[email]` before sending the notice.
-- The `foundry gates report` command ships in the same release as this kit (`plugins/foundry-core/lib/gates-report.mjs`). The review's requirements for it (allow-listed output) must hold before any V4 paste is requested. Until it ships, V4 cannot be measured as the roadmap defines it.
+- The `foundry gates report` command shipped in release 0.2.10 (`plugins/foundry-core/lib/gates-report.mjs`). The review's requirements for it (allow-listed output) must hold before any V4 paste is requested.

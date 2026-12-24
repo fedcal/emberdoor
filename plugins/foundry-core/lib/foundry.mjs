@@ -214,6 +214,8 @@ function configDefaults() {
     // switched on (lib/preflight.mjs). 'warn' tells the user at session start and in doctor;
     // 'block' also denies every gated call. The default is 'warn'.
     runtime: { unsupported: 'warn' }, // 'warn' | 'block'
+    // M100: write a `hook_timing` event (duration only, no command, no path) per hook run.
+    hookTiming: true,
   };
 }
 
@@ -240,6 +242,7 @@ const CONFIG_RULES = {
     expected: 'an array of glob strings (note the plural: ["**/*.lock"], not "**/*.lock")',
   },
   readBeforeWrite: bool,
+  hookTiming: bool,
   secretScan: bool,
   verifyOnStop: bool,
   memoryRetrieval: { check: isPlainObject, expected: 'an object' },
@@ -256,6 +259,15 @@ const CONFIG_RULES = {
   // M17: the Tier 2 connector gate. Absent means on; only `gate: false` (or enforcement "off")
   // switches it off (fact-0009). toolClasses maps a class to expressions over full mcp__ names.
   connectors: { check: validConnectors, expected: 'an object { "gate": true|false, "toolClasses": { "local"|"read"|"outward"|"irreversible": ["<regex>", ...] } }' },
+  // M100: `foundry transcript`. `maxFieldChars` caps every excerpt it prints (and the whole of a
+  // `slice` line); `export` is false until the person switches it on, and only then may a
+  // diagnosis be written to a file. An unknown sub-key is refused, as for `lateral`.
+  diagnose: {
+    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'maxFieldChars' || k === 'export')
+      && (v.maxFieldChars === undefined || (Number.isInteger(v.maxFieldChars) && v.maxFieldChars >= 100 && v.maxFieldChars <= 2000))
+      && (v.export === undefined || typeof v.export === 'boolean'),
+    expected: 'an object of the form { "maxFieldChars": 500, "export": false } (maxFieldChars an integer from 100 to 2000)',
+  },
   // M95: the compatibility preflight. An unknown sub-key is refused, as for `lateral`: a typo
   // beside `unsupported` must not look like a setting that is in force.
   runtime: {
@@ -808,19 +820,160 @@ export function metricsFiles(root) {
     .filter((f) => fs.existsSync(f));
 }
 
+/* ------------------------------------------------------------ M100 event context */
+
+/**
+ * The join keys of the hook run in progress, set when the payload is read. A gate event carries
+ * them so it can be joined to a transcript line without guessing from timestamps. Strings only,
+ * bounded: a payload field is third-party text. Never a prompt, never a command.
+ */
+let eventContext = { session: '', agentType: '', toolUseId: '', hookEvent: '', tool: '', cwd: '' };
+let lastMetricsRoot = '';
+/**
+ * What a name in the metrics log may look like. A value is kept whole or stored as `other`. Removing
+ * characters would keep the letters of whatever it held (re-review N5) and invent names such as
+ * `claude-x-11m` for `claude-x-1[1m]`, in a log that cannot be corrected (third review B3).
+ *
+ * Two rules, because only a model name needs `/`, `@` or `[1m]`, and those are also what e-mail
+ * addresses and paths are made of (B4, CWE-359):
+ *  - NAME (tool, agent, hook, skill, plugin, session, tool-use id, wave, workflow): `/` and `@` only
+ *    as `@scope/name`. A leading `-` or `C--` is refused: that is how Claude Code names a project folder.
+ *  - MODEL (model, from, to): `/` only after `anthropic`, `@` only before a date, `default` or `latest`.
+ * No pattern sees an address or a folder already rewritten with allowed characters (`anna.rossi`).
+ * foundry-growth's guard-claims.mjs holds a copy of NAME; its test compares the two.
+ */
+const NAME = /^(?:@[a-z0-9][a-z0-9._-]{0,63}\/)?(?!-|[A-Za-z]--)[A-Za-z0-9_][A-Za-z0-9._:-]{0,127}$/;
+const MODEL = /^(?:(?!-|[A-Za-z]--)[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|(?:anthropic\/)?claude-[a-z0-9.-]{1,80}(?:@(?:[0-9]{8}|default|latest))?)(?:\[[0-9]{1,4}[km]\])?$/;
+export const isName = (v) => typeof v === 'string' && NAME.test(v);
+export const isModelName = (v) => typeof v === 'string' && MODEL.test(v);
+const ctxText = (v) => (typeof v !== 'string' || v === '' ? '' : isName(v) ? v : 'other');
+
+export function setEventContext(input) {
+  if (!isPlainObject(input)) return;
+  eventContext = {
+    session: ctxText(input.session_id),
+    agentType: ctxText(input.agent_type),
+    toolUseId: ctxText(input.tool_use_id),
+    hookEvent: ctxText(input.hook_event_name),
+    tool: ctxText(input.tool_name),
+    cwd: typeof input.cwd === 'string' ? input.cwd : '',
+  };
+}
+
+let rulesetVersionCache = '';
+/** `foundry-core@<manifest version>`: gate events across a release are not comparable otherwise. */
+export function rulesetVersion() {
+  if (rulesetVersionCache) return rulesetVersionCache;
+  try {
+    const manifest = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.claude-plugin', 'plugin.json');
+    rulesetVersionCache = `foundry-core@${JSON.parse(fs.readFileSync(manifest, 'utf8')).version}`;
+  } catch {
+    rulesetVersionCache = 'foundry-core@unknown';
+  }
+  return rulesetVersionCache;
+}
+
+/** The five join keys of REQ-BENCH-E-001, each non-empty. `none` means the payload had no value. */
+function joinKeys(root) {
+  let enforcement = 'unknown';
+  try { enforcement = config(root).enforcement; } catch { /* keep unknown */ }
+  return {
+    session: eventContext.session || 'none',
+    agentType: eventContext.agentType || 'main',
+    toolUseId: eventContext.toolUseId || 'none',
+    rulesetVersion: rulesetVersion(),
+    enforcement,
+  };
+}
+
+// M100 review F15: `hook_timing` lines go to their own file, so a busy session's timings never
+// roll gate events out of `events.jsonl`. Both files keep one rolled generation.
+const TIMINGS_FILE = 'timings.jsonl';
+const NAME_FIELDS = ['tool', 'agentType', 'agent', 'hook', 'session', 'skill', 'plugin', 'toolUseId', 'wave', 'workflow'];
+const MODEL_FIELDS = ['model', 'from', 'to'];
+const shortHash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 16);
+/** A name field as it is stored: a name whole, `other` for anything else, `none` when empty. */
+export const idText = (v) => (v === '' ? 'none' : isName(v) ? v : 'other');
+export const modelText = (v) => (v === '' ? 'none' : isModelName(v) ? v : 'other');
+
+/**
+ * Counts and ids only (M100 review F4): a name field is a name or `other`, also when the payload sent an object; on a gate event a
+ * path becomes `fileHash`, and an override reason becomes its length and hash.
+ */
+function sanitiseEvent(event) {
+  const out = { ...event };
+  for (const k of NAME_FIELDS) if (out[k] !== undefined && out[k] !== null) out[k] = idText(out[k]);
+  for (const k of MODEL_FIELDS) if (out[k] !== undefined && out[k] !== null) out[k] = modelText(out[k]);
+  if (typeof out.kind === 'string' && out.kind.startsWith('gate_')) {
+    if (typeof out.file === 'string') { out.fileHash = shortHash(out.file); delete out.file; }
+    if (typeof out.reason === 'string') { out.reasonLength = out.reason.length; out.reasonHash = shortHash(out.reason); delete out.reason; }
+  }
+  return out;
+}
+
+const APPEND_FLAGS = fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT
+  | (fs.constants.O_NOFOLLOW ?? 0) | (fs.constants.O_NONBLOCK ?? 0);
+
+/**
+ * Append one line to a metrics file that is, and stays, a regular file (M100 review F7). The file
+ * is rolled only when it is a regular file; it is opened without following a link and without
+ * blocking (a FIFO with no reader fails at once), and the descriptor is checked before writing. A
+ * FIFO, a link, a device or a directory is skipped: telemetry is lost, the hook never waits. The
+ * same holds when the metrics directory itself is a link (re-review N6): O_NOFOLLOW covers only the
+ * last part of a path, and a cloned repository can ship such a link.
+ */
+function appendMetricLine(dir, name, line) {
+  if (!fs.lstatSync(dir).isDirectory()) return;
+  const file = path.join(dir, name);
+  try {
+    const st = fs.lstatSync(file);
+    if (st.isFile() && st.size >= METRICS_MAX_BYTES) fs.renameSync(file, path.join(dir, name.replace(/\.jsonl$/, '.1.jsonl')));
+  } catch { /* no log yet, or another process rolled it first */ }
+  let fd;
+  try { fd = fs.openSync(file, APPEND_FLAGS, 0o644); } catch { return; }
+  try {
+    if (fs.fstatSync(fd).isFile()) fs.writeSync(fd, `${line}\n`);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 export function recordMetric(root, event) {
   try {
     const p = ensureDirs(root);
-    const file = path.join(p.metrics, 'events.jsonl');
-    try {
-      if (fs.statSync(file).size >= METRICS_MAX_BYTES) fs.renameSync(file, path.join(p.metrics, 'events.1.jsonl'));
-    } catch { /* no log yet, or another process rolled it first */ }
-    const line = JSON.stringify({ ts: new Date().toISOString(), ...event });
-    fs.appendFileSync(file, line + '\n');
+    lastMetricsRoot = root;
+    const keys = typeof event.kind === 'string' && event.kind.startsWith('gate_') ? joinKeys(root) : {};
+    const line = JSON.stringify(sanitiseEvent({ ts: new Date().toISOString(), ...keys, ...event }));
+    appendMetricLine(p.metrics, event.kind === 'hook_timing' ? TIMINGS_FILE : 'events.jsonl', line);
   } catch {
     /* telemetry must never break a session */
   }
 }
+
+/**
+ * Hook runtime cost (M100): every hook script that imports this module times itself, from
+ * process start (Node start-up included, which is what a tool call pays) to exit, and writes one
+ * `hook_timing` event: `{ hook, event, tool, exit, duration_ms }`. The event holds a hook name
+ * (the script's file name) and a tool NAME; it never holds a command, a path or text. Silent
+ * before `foundry init` and when `hookTiming` is false.
+ */
+function installHookTimer() {
+  const script = process.argv[1];
+  if (!script || path.basename(path.dirname(script)) !== 'hooks') return;
+  const hook = path.basename(script).replace(/\.mjs$/, '');
+  process.once('exit', (code) => {
+    try {
+      const duration = Math.round(performance.now() * 10) / 10;
+      const root = lastMetricsRoot || projectRoot(eventContext.cwd || undefined);
+      if (!foundryInitialised(root) || config(root).hookTiming === false) return;
+      recordMetric(root, {
+        kind: 'hook_timing', hook, event: eventContext.hookEvent || 'unknown', tool: eventContext.tool || 'none',
+        exit: typeof code === 'number' ? code : 0, duration_ms: duration,
+      });
+    } catch { /* telemetry must never break a session */ }
+  });
+}
+installHookTimer();
 
 /* ------------------------------------------------------ schema validation */
 
@@ -1073,6 +1226,7 @@ export async function readHookInput() {
     // `null`, an array or a scalar parse fine and then crash the first `input.cwd`: exit 1 with
     // a stack trace on stderr. A non-object is as unreadable as invalid JSON.
     const parsed = JSON.parse(raw);
+    setEventContext(parsed);
     return isPlainObject(parsed) ? parsed : {};
   } catch {
     return {};
@@ -1105,6 +1259,7 @@ export async function readGateInput() {
     const kind = parsed === null ? 'null' : Array.isArray(parsed) ? 'an array' : `a ${typeof parsed}`;
     return { input: {}, problem: `stdin is JSON ${kind}, not an object` };
   }
+  setEventContext(parsed);
   return { input: parsed, problem: null };
 }
 
