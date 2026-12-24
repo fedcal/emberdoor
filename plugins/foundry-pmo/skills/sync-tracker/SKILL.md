@@ -46,7 +46,7 @@ gh auth status
 ```
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/myself"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
 ```bash
@@ -70,7 +70,7 @@ Transitions come from the timeline endpoint per issue; that is one call per item
 **Jira**
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $JIRA_PROJECT_KEY AND updated >= -90d ORDER BY created ASC" \
   --data-urlencode "fields=*navigable" \
   --data-urlencode "expand=changelog" \

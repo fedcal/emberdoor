@@ -32,7 +32,7 @@ Auth: HTTP Basic with email and API token. REST v3 for issues, Agile 1.0 for boa
 two different base paths, a routine source of 404s.
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $KEY AND updated >= -90d ORDER BY created ASC" \
   --data-urlencode "fields=*navigable" \
   --data-urlencode "expand=changelog" \
@@ -53,7 +53,7 @@ History comes from `changelog.histories[]`, filtered to `items[].field == "statu
 Custom fields are per-instance. Resolve by name:
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/field"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
 ```
 
 ## Linear

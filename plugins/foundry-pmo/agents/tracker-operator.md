@@ -72,8 +72,8 @@ gh api repos/{owner}/{repo} --jq '.permissions'
 ```
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/myself"
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/project/$JIRA_PROJECT_KEY"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$JIRA_PROJECT_KEY"
 ```
 
 ```bash

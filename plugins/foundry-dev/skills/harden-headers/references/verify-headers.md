@@ -16,8 +16,9 @@ curl -sSI "$BASE/api/v1/ping"
 curl -sSI "$BASE/definitely-not-a-real-path"
 # Redirect - headers must survive the 30x
 curl -sSI "$BASE/old-path"
-# Authenticated page
-curl -sSI -H "Cookie: __Host-session=<value>" "$BASE/account"
+# Authenticated page. Read the session value at a hidden prompt, in the same shell:
+#   read -rs SESSION_COOKIE && export SESSION_COOKIE
+printf '%s' "$SESSION_COOKIE" | sed 's/[\\"]/\\&/g; s/.*/header = "Cookie: __Host-session=&"/' | curl -sSI --config - "$BASE/account"
 
 # Duplicate enforced CSP (must be exactly 1)
 curl -sSI "$BASE/" | grep -ci '^content-security-policy:'

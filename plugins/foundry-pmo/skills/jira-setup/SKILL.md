@@ -17,24 +17,42 @@ license: Apache-2.0
 Exact calls, idempotent by construction. Re-running a completed setup produces **zero changes**;
 if it does not, that is a defect here rather than a quirk of Jira.
 
+Every call below feeds the credential to `curl` on standard input. Keep that form in the calls you
+add: `-u` or an `Authorization` argument would show the token in the process list.
+
+Scopes of a scoped API token for the write calls, as Atlassian's OpenAPI files state them for
+OAuth 2.0 (read on 2026-12-24):
+
+| Write | Scope |
+|---|---|
+| issue types, issue type schemes, statuses, workflows, custom fields | `manage:jira-configuration` |
+| screens | `manage:jira-project` |
+| saved filters | `write:jira-work` |
+| boards | `write:board-scope:jira-software` |
+| sprints | `write:sprint:jira-software` |
+
+Not verified: that the API token screen offers these names, that a scoped token is accepted on each
+of these calls, and what automation rules need. A scope never replaces the Jira permission the call
+also requires.
+
 Default posture is `--dry-run`: print the calls, apply after approval. Credentials come from
 `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_API_TOKEN` in the environment, and are never printed.
 
 ## Step 1 — Preflight, and read the permissions honestly
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/myself"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/mypermissions?projectKey=$JIRA_PROJECT_KEY&permissions=ADMINISTER_PROJECTS,CREATE_ISSUES,EDIT_ISSUES,MANAGE_SPRINTS_PERMISSION"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/mypermissions?projectKey=$JIRA_PROJECT_KEY&permissions=ADMINISTER_PROJECTS,CREATE_ISSUES,EDIT_ISSUES,MANAGE_SPRINTS_PERMISSION"
 ```
 
 Jira's permission model is the main thing that decides what this skill can do, and it differs
 between **company-managed** and **team-managed** projects. Detect which:
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/project/$JIRA_PROJECT_KEY" 
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$JIRA_PROJECT_KEY" 
 ```
 
 | Project style | Consequence |
@@ -93,7 +111,7 @@ maintains and a queue nobody watches.
 Resolve every custom field **by name**, at runtime:
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/field"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
 ```
 
 Find `Story Points` (or `Story point estimate` in team-managed projects) and `Sprint` in the
@@ -106,11 +124,11 @@ the team answers with blanks, and blanks train people to skip fields that do mat
 ## Step 5 — `--board`
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/agile/1.0/board?projectKeyOrId=$JIRA_PROJECT_KEY"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/agile/1.0/board?projectKeyOrId=$JIRA_PROJECT_KEY"
 ```
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/agile/1.0/board/$BOARD_ID/sprint?state=active,future"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/agile/1.0/board/$BOARD_ID/sprint?state=active,future"
 ```
 
 Jira is the only one of the four supported trackers where a sprint is a first-class object with

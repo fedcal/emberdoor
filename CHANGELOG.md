@@ -34,6 +34,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- The Jira, Slack and session-cookie `curl` instructions no longer put the credential on the command
+  line, where the process list shows it: it is read on standard input, with quotes and backslashes
+  escaped. A test fails if an asset passes one as an argument. `jira-setup` states the scopes of its
+  write calls and what about them is not verified (#305).
 - The Jira instructions use `/rest/api/3/search/jql` with explicit fields and `nextPageToken`, never
   report a truncated read as complete, and no longer say API tokens cannot be scoped (#301).
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked

@@ -50,7 +50,7 @@ Credentials come from the environment (`SLACK_BOT_TOKEN`), never from a file, ne
 command that gets logged. Verify identity and scopes before anything else:
 
 ```bash
-curl -sS -H "Authorization: Bearer $SLACK_BOT_TOKEN" https://slack.com/api/auth.test
+printf '%s' "$SLACK_BOT_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/header = "Authorization: Bearer &"/' | curl -sS --config - https://slack.com/api/auth.test
 ```
 
 Every Slack Web API response carries `"ok": true|false` with a machine-readable `error` string,

@@ -14,8 +14,14 @@ the most common first-hour mistake.
 
 HTTP Basic, email plus an API token created from the Atlassian account page. Never a password.
 
+A credential never goes on the command line, where the process list shows it: `-u` and `-H
+"Authorization: ..."` are not used. `printf` is a shell builtin, `sed` escapes backslashes and
+quotes on the way, and `curl --config -` reads the result on standard input. The exit status of the
+pipeline is the one of `curl`. A command that sends a body from standard input (`--data @-`) cannot
+use this form: send the body from a file.
+
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/myself"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
 An API token can be created **with scopes** or without. Without scopes it can do whatever its
@@ -28,7 +34,7 @@ permissions: use the least-privileged account that works, and say which account 
 ## Project style decides what is possible
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/project/$KEY"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/project/$KEY"
 ```
 
 `style` is `classic` (company-managed) or `next-gen` (team-managed).
@@ -71,7 +77,7 @@ Per-instance ids. `customfield_10016` is story points on one instance and someth
 the next, and the API returns a value either way — so the failure is silent.
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" "$JIRA_BASE_URL/rest/api/3/field"
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/field"
 ```
 
 Resolve `Story Points` (company-managed) or `Story point estimate` (team-managed) and `Sprint` by
@@ -80,7 +86,7 @@ name, at runtime, every run. Cache within a run, never across runs.
 ## Search and pagination
 
 ```bash
-curl -sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
+printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/user = "&"/' | curl -sS --config - -G "$JIRA_BASE_URL/rest/api/3/search/jql" \
   --data-urlencode "jql=project = $KEY ORDER BY created ASC" \
   --data-urlencode "fields=summary,status" --data-urlencode "maxResults=100"
 ```

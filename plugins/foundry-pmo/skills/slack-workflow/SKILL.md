@@ -24,7 +24,7 @@ meaningful sense: people have read it, and deleting it leaves a visible gap.
 ## Step 0 — Preflight
 
 ```bash
-curl -sS -H "Authorization: Bearer $SLACK_BOT_TOKEN" https://slack.com/api/auth.test
+printf '%s' "$SLACK_BOT_TOKEN" | sed 's/[\\"]/\\&/g; s/.*/header = "Authorization: Bearer &"/' | curl -sS --config - https://slack.com/api/auth.test
 ```
 
 **Slack returns HTTP 200 even when the call failed.** Parse the `ok` field; on `false`, report the
