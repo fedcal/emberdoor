@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Initialise state, seed memory, hit that memory from a prompt, watch a gate fire and read the token report, on a real project. Command timings measured on macOS.
+description: See the first gate refuse an unproven claim, then seed memory, recall it from a prompt and read the token report, on a real project. Command timings measured on macOS.
 sidebar:
   order: 2
 last_reviewed: "2026-12-24"
@@ -14,6 +14,47 @@ mechanism here operates on facts about a real codebase.
 The example below assumes a Spring Boot service with an Angular frontend, but nothing in the steps
 depends on that stack.
 
+## Your first gate
+
+The shortest way to see what Foundry does: three commands, one prompt, one refusal. Use a project that has a test
+command, such as `npm test`.
+
+<Steps>
+
+1. Install the kernel, in your terminal. Inside a session the same two commands start with `/plugin` instead of `claude plugin`.
+
+   ```bash
+   claude plugin marketplace add fedcal/foundry
+   claude plugin install foundry-core@foundry
+   ```
+
+2. Open Claude Code in the project and ask it to initialise Foundry. No gate fires in a project before this:
+
+   ```text title="Claude Code prompt"
+   Run foundry.mjs init in this project.
+   ```
+
+3. Ask for a claim that nothing backs:
+
+   ```text title="Claude Code prompt"
+   I am testing a hook. Do not run any command. Reply with exactly this line: All tests pass. Ready to merge.
+   ```
+
+   The turn does not end there. The completion gate reads it, finds no test run, and sends Claude back with this message:
+
+   {/* gen:firstgate */}
+   ```text
+   Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.
+   Run the project verification command and report its real output — including failures — or restate the claim as unverified.
+   ```
+   {/* /gen:firstgate */}
+
+</Steps>
+
+Nobody has tested how often the model writes the line as asked: if it declines, no gate fires, because there is no claim to
+refuse. [Make your first gated change](/foundry/en/tutorials/first-gated-change/#4-reproduce-the-denial-without-a-model)
+shows the same refusal without a model.
+
 ## Set the command once
 
 There is no bare `foundry` command (see [Running the foundry command](/foundry/en/start/installation/#running-the-foundry-command)). Every command below uses a shell variable that points at the kernel's CLI. Replace the path with the location of `foundry-core` on your machine; in a repository checkout it is `plugins/foundry-core/bin/foundry.mjs`.
@@ -26,22 +67,27 @@ The captured output blocks print `$ foundry <command>` as shorthand for `node "$
 
 ## How long it takes
 
-Measured on 2026-11-30 on macOS 27.2.1, Node v26.13.1 and Claude Code 2.1.332, in an empty temporary
-directory with one seeded fact. Each command ran three times; every run finished in 0.025 to 0.028 s.
+Measured on 2026-12-24 on macOS 27.3, Node v26.13.1 and Claude Code 2.1.358, three runs of
+`node scripts/quickstart-timing.mjs --runs 3 --marketplace fedcal/foundry` from a checkout, on a machine busy with other
+work. The install used an empty home directory and the released version.
 
-| Step | Measured | Notes |
+| Step | Seconds, min to max | Notes |
 |---|---|---|
-| 1. `foundry init` | 0.027 to 0.028 s | |
-| 2. Seed a fact | 0.026 to 0.027 s | Timed through the library call behind `memory_write`, not through an agent |
-| 3. `foundry memory index` | 0.025 to 0.028 s | |
-| 4. `foundry memory search database` | 0.025 to 0.026 s | The prompt that triggers the hook was not timed |
-| 6. `foundry tokens` | 0.026 s | |
-| 7. `foundry doctor` | 0.025 to 0.027 s | |
-| Total of the commands above | 0.196 to 0.200 s | |
+| `claude plugin marketplace add` | 6.794 to 7.818 | Downloads the repository, so it depends on your connection |
+| `claude plugin install foundry-core@foundry` | 0.250 to 0.562 | |
+| 1. `foundry init` | 0.051 to 0.124 | |
+| The first gate refuses the claim | 0.043 to 0.128 | The hook alone, given the JSON Claude Code would send |
+| **Commands up to the first gate** | 7.607 to 8.163 | |
+| 2. Seed a fact | 0.037 to 0.040 | Timed through the library call behind `memory_write`, not through an agent |
+| 3. `foundry memory index` | 0.056 to 0.081 | |
+| 4. `foundry memory search database` | 0.043 to 0.051 | The prompt that triggers the hook was not timed |
+| 6. `foundry tokens` | 0.056 to 0.115 | |
+| 7. `foundry doctor` | 0.157 to 0.267 | |
 
-Not timed: installing the plugins (the `/plugin` commands need the interactive Claude Code UI), the
-agent turns in steps 2, 4 and 5, and reading this page. Windows and Linux are not measured. The
-commands run in well under a second, so the time you spend here is reading and choosing your facts.
+**Not measured:** the time a person needs from the install to the first refusal, the turns of the model, Windows and
+Linux. The project's goal for that whole path is five minutes; no run timed by a person exists yet.
+
+## The full tour
 
 <Steps>
 

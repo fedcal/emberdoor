@@ -107,6 +107,14 @@ jobs:
         # One leg per OS is enough: the newest supported line.
         if: matrix.node == needs.node-lts.outputs.newest
         run: node scripts/quickstart-timing.mjs --runs 3
+      - name: Time the install commands too, from this checkout and without an account
+        # Reported, not gating: the step above is the gate. Never run on Linux or Windows before
+        # 2026-12-24, so a failure here must be read, not hidden behind a red matrix.
+        if: matrix.node == needs.node-lts.outputs.newest
+        continue-on-error: true
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.352
+          node scripts/quickstart-timing.mjs --runs 3 --marketplace "$GITHUB_WORKSPACE"
 
   tests-complete:
     name: Unit tests pass on every OS and Node line

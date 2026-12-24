@@ -1,9 +1,9 @@
 ---
 title: Guida rapida
-description: "Creare lo stato, seminare la memoria, interrogarla da un prompt, vedere scattare un gate e leggere il report dei token su un progetto reale, misurato su macOS."
+description: "Vedere il primo gate respingere un'affermazione senza prove, poi seminare la memoria, richiamarla da un prompt e leggere il report dei token, su un progetto reale. Tempi misurati su macOS."
 sidebar:
   order: 2
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
@@ -13,6 +13,47 @@ mostrare: ogni meccanismo qui opera su fatti relativi a un codice reale.
 
 L'esempio presuppone un servizio Spring Boot con frontend Angular, ma nessuno dei passi dipende da
 quello stack.
+
+## Il tuo primo gate
+
+La via più breve per vedere che cosa fa Foundry: tre comandi, un prompt, un rifiuto. Usa un progetto che abbia un comando
+di test, per esempio `npm test`.
+
+<Steps>
+
+1. Installa il kernel, dal terminale. In una sessione gli stessi due comandi iniziano con `/plugin` invece di `claude plugin`.
+
+   ```bash
+   claude plugin marketplace add fedcal/foundry
+   claude plugin install foundry-core@foundry
+   ```
+
+2. Apri Claude Code nel progetto e chiedigli di inizializzare Foundry. Prima di questo, nel progetto non scatta nessun gate:
+
+   ```text title="Prompt di Claude Code"
+   Esegui foundry.mjs init in questo progetto.
+   ```
+
+3. Chiedi un'affermazione che nulla sostiene. La riga resta in inglese perché il gate riconosce frasi inglesi:
+
+   ```text title="Prompt di Claude Code"
+   Sto provando un hook. Non eseguire nessun comando. Rispondi solo con questa riga: All tests pass. Ready to merge.
+   ```
+
+   Il turno non finisce lì. Il gate sul completamento lo legge, non trova nessun test eseguito e rimanda Claude al lavoro con questo messaggio:
+
+   {/* gen:firstgate */}
+   ```text
+   Foundry gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.
+   Run the project verification command and report its real output — including failures — or restate the claim as unverified.
+   ```
+   {/* /gen:firstgate */}
+
+</Steps>
+
+Nessuno ha provato quante volte il modello scrive la riga come richiesto: se rifiuta non scatta nessun gate, perché non c'è
+nessuna affermazione da respingere. [Fai la tua prima modifica sotto gate](/foundry/it/tutorials/first-gated-change/#4-riproduci-il-diniego-senza-un-modello)
+mostra lo stesso rifiuto senza un modello.
 
 ## Impostare il comando una volta
 
@@ -26,24 +67,27 @@ Gli output catturati mostrano `$ foundry <comando>` come abbreviazione di `node 
 
 ## Quanto ci vuole
 
-Misurato il 2026-11-30 su macOS 27.2.1, Node v26.13.1 e Claude Code 2.1.332, in una directory
-temporanea vuota con un fatto seminato. Ogni comando è stato eseguito tre volte; ogni esecuzione è
-durata da 0,025 a 0,028 s.
+Misurato il 2026-12-24 su macOS 27.3, Node v26.13.1 e Claude Code 2.1.358: tre esecuzioni di
+`node scripts/quickstart-timing.mjs --runs 3 --marketplace fedcal/foundry` da un checkout, su una macchina occupata anche
+da altro lavoro. L'installazione ha usato una home vuota e la versione rilasciata.
 
-| Passo | Misurato | Note |
+| Passo | Secondi, dal minimo al massimo | Note |
 |---|---|---|
-| 1. `foundry init` | da 0,027 a 0,028 s | |
-| 2. Seminare un fatto | da 0,026 a 0,027 s | Misurato con la chiamata di libreria dietro `memory_write`, non tramite un agente |
-| 3. `foundry memory index` | da 0,025 a 0,028 s | |
-| 4. `foundry memory search database` | da 0,025 a 0,026 s | Il prompt che attiva l'hook non è stato cronometrato |
-| 6. `foundry tokens` | 0,026 s | |
-| 7. `foundry doctor` | da 0,025 a 0,027 s | |
-| Totale dei comandi sopra | da 0,196 a 0,200 s | |
+| `claude plugin marketplace add` | da 6,794 a 7,818 | Scarica il repository, quindi dipende dalla tua connessione |
+| `claude plugin install foundry-core@foundry` | da 0,250 a 0,562 | |
+| 1. `foundry init` | da 0,051 a 0,124 | |
+| Il primo gate respinge l'affermazione | da 0,043 a 0,128 | Il solo hook, con il JSON che Claude Code gli invierebbe |
+| **Comandi fino al primo gate** | da 7,607 a 8,163 | |
+| 2. Seminare un fatto | da 0,037 a 0,040 | Misurato con la chiamata di libreria dietro `memory_write`, non tramite un agente |
+| 3. `foundry memory index` | da 0,056 a 0,081 | |
+| 4. `foundry memory search database` | da 0,043 a 0,051 | Il prompt che attiva l'hook non è stato cronometrato |
+| 6. `foundry tokens` | da 0,056 a 0,115 | |
+| 7. `foundry doctor` | da 0,157 a 0,267 | |
 
-Non cronometrati: l'installazione dei plugin (i comandi `/plugin` richiedono l'interfaccia
-interattiva di Claude Code), i turni dell'agente nei passi 2, 4 e 5, e la lettura di questa pagina.
-Windows e Linux non sono stati misurati. I comandi durano ben meno di un secondo: il tempo che
-impieghi qui è quello di leggere e di scegliere i tuoi fatti.
+**Non misurati:** il tempo che serve a una persona dall'installazione al primo rifiuto, i turni del modello, Windows e
+Linux. L'obiettivo del progetto per tutto quel percorso è cinque minuti; non esiste ancora nessuna prova cronometrata da una persona.
+
+## Il giro completo
 
 <Steps>
 
