@@ -3,20 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Foundry</title>
+    <title>Emberdoor</title>
     <!--
       Starlight maps every locale under a prefix, including the default one, so no
-      page is generated at the site root. Without this file the repository homepage
-      URL returns 404. The base path is part of every internal link on a project
-      Pages site: /foundry/en/, never /en/.
+      page is generated at the site root. Without this file the root returns 404.
     -->
     <!-- The first language of the browser that the site has, English otherwise. -->
     <script>
       const known = (navigator.languages || [navigator.language]).map((l) => String(l).slice(0, 2).toLowerCase());
-      location.replace(known.find((l) => l === 'it' || l === 'en') === 'it' ? '/foundry/it/' : '/foundry/en/');
+      location.replace(known.find((l) => l === 'it' || l === 'en') === 'it' ? '/it/' : '/en/');
     </script>
-    <noscript><meta http-equiv="refresh" content="0; url=/foundry/en/" /></noscript>
-    <link rel="canonical" href="https://fedcal.github.io/foundry/en/" />
+    <noscript><meta http-equiv="refresh" content="0; url=/en/" /></noscript>
+    <link rel="canonical" href="https://emberdoor.federicocalo.dev/en/" />
     <style>
       body {
         font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -37,11 +35,11 @@
     </style>
   </head>
   <body>
-    <h1>Foundry</h1>
+    <h1>Emberdoor</h1>
     <p>Redirecting to the documentation&hellip;</p>
     <p>
-      <a href="/foundry/en/">English</a> &middot;
-      <a href="/foundry/it/">Italiano</a>
+      <a href="/en/">English</a> &middot;
+      <a href="/it/">Italiano</a>
     </p>
   </body>
 </html>

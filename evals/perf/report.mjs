@@ -37,7 +37,7 @@ if (cli && (which === 'all' || which === 'cli')) {
   for (const [k, s] of Object.entries(cli.scaling)) {
     out.push(row([k, s.seedSeconds, s.writeFactLast50.p50, s.writeFactLast50.p95, s.memoryIndex.p50, s.memoryIndex.p95, s.indexBytes, s.searchHit1pct.p50, s.searchHit1pct.p95, s.searchNoHit.p50, s.promptContextHit.p50, s.promptContextHit.p95, s.promptContextNoHit.p50, s.promptContextNoHit.p95, s.tokens.p50]));
   }
-  out.push('\n### `foundry gates report` vs metrics log size (ms)\n');
+  out.push('\n### `emberdoor gates report` vs metrics log size (ms)\n');
   out.push(head(['log', 'lines', 'exit', 'p50', 'p95', 'p99', 'max']));
   for (const [k, v] of Object.entries(cli.gatesReport)) out.push(row([k, v.lines, v.exitCodes.join(','), ...q(v)]));
   out.push('');

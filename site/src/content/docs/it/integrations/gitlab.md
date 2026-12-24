@@ -9,9 +9,9 @@ last_reviewed: "2026-12-24"
 
 Leggere le issue GitLab e la loro cronologia in un formato comune, con glab, lo strumento a riga di comando di GitLab.
 
-## Cosa può fare Foundry
+## Cosa può fare Emberdoor
 
-- Leggere le issue con la cronologia di stati ed etichette e normalizzarle (`/foundry-pmo:sync-tracker`).
+- Leggere le issue con la cronologia di stati ed etichette e normalizzarle (`/emberdoor-pmo:sync-tracker`).
 
 ## Cosa non può fare
 
@@ -22,15 +22,15 @@ Leggere le issue GitLab e la loro cronologia in un formato comune, con glab, lo 
 ## Come si collega
 
 - **CLI**: glab, con l'accesso al tuo account GitLab.
-- **MCP**: GitLab ha anche un proprio server MCP, che il gruppo o l'istanza deve consentire. Le istruzioni di Foundry non lo usano.
+- **MCP**: GitLab ha anche un proprio server MCP, che il gruppo o l'istanza deve consentire. Le istruzioni di Emberdoor non lo usano.
 
 ## Prima di iniziare
 
-- Foundry aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/).
+- Emberdoor aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/).
 
   ```text title="Prompt di Claude Code"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
   /reload-plugins
   ```
 
@@ -47,13 +47,13 @@ Leggere le issue GitLab e la loro cronologia in un formato comune, con glab, lo 
 
 | Permesso | Perché |
 |---|---|
-| `api, write_repository` | Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Foundry basta leggere. Anche l'accesso dal browser concede la scrittura. Sul tuo server GitLab l'applicazione integrata chiede openid, profile, read\_user, write\_repository e api, quindi può leggere e scrivere. Per gitlab.com la pagina di GitLab non lo dice a parte: aspettati lo stesso. |
+| `api, write_repository` | Ciò che la documentazione GitLab richiede per un token personale usato con glab. Permette di scrivere, anche se a Emberdoor basta leggere. Anche l'accesso dal browser concede la scrittura. Sul tuo server GitLab l'applicazione integrata chiede openid, profile, read\_user, write\_repository e api, quindi può leggere e scrivere. Per gitlab.com la pagina di GitLab non lo dice a parte: aspettati lo stesso. |
 
-Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di crearne uno.
+Leggi [dove va un token](/it/integrations/#dove-va-un-token) prima di crearne uno.
 
 ## Passaggi
 
-1. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
+1. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Emberdoor non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
 
    ```bash title="Terminale"
    cd "/path/to/your/project"
@@ -86,8 +86,8 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    ```
 
    ```text title="Prompt di Claude Code"
-   /foundry-pmo:sync-tracker --provider gitlab --dry-run
-   /foundry-pmo:sync-tracker --provider gitlab
+   /emberdoor-pmo:sync-tracker --provider gitlab --dry-run
+   /emberdoor-pmo:sync-tracker --provider gitlab
    ```
 
 ## Scollegare e revocare
@@ -107,7 +107,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
 
 Le iterazioni (gli sprint di GitLab) richiedono il livello Premium o Ultimate.
 
-**Se manca.** Nel livello Free i report di Foundry non hanno dati sugli sprint. Fonte: [GitLab: iterations](https://docs.gitlab.com/user/group/iterations/).
+**Se manca.** Nel livello Free i report di Emberdoor non hanno dati sugli sprint. Fonte: [GitLab: iterations](https://docs.gitlab.com/user/group/iterations/).
 
 ## Errori comuni
 
@@ -137,4 +137,4 @@ Le iterazioni (gli sprint di GitLab) richiedono il livello Premium o Ultimate.
 - [glab: installation options](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/installation_options.md), letta il 2026-12-24
 - [GitLab: OAuth applications](https://docs.gitlab.com/integration/oauth_provider/), letta il 2026-12-24
 
-Foundry è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/foundry-core/data/integrations.json`; non modificarla a mano.
+Emberdoor è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/emberdoor-core/data/integrations.json`; non modificarla a mano.

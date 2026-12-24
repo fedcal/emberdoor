@@ -1,0 +1,453 @@
+// The kernel pack loader (ROADMAP M12, §4.7). pack.v1 keeps loading unchanged; pack.v2 adds kind,
+// layering, editions, normative force, owners, crosswalks, runnable checks, evidence scope, data,
+// dated changes and a rate-table pointer. The fixture packs are fictitious by construction.
+import { test, describe, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  loadPacks, loadEnabledPacks, findPack, resolvePack, controlsOf, evaluatePredicate, applicability,
+  allowedStatuses, boundStatus, checkSpecs, runControlChecks, mergeData, COMPLIANCE_STATUSES, UNVERIFIED,
+} from '../lib/packs.mjs';
+import { packProblems, packFormat, V1_FACTS } from '../lib/pack-rules.mjs';
+import { packSources, pluginRoots, enabledPluginNames, defaultPluginsDir } from '../lib/plugins.mjs';
+import { checkResultProblems } from '../lib/checks.mjs';
+import { validate, loadSchema } from '../lib/emberdoor.mjs';
+import { checkPacks } from '../../../scripts/lib/pack-gate.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO_PLUGINS = path.resolve(HERE, '..', '..');
+const LEGAL_PACKS = path.join(REPO_PLUGINS, 'emberdoor-legal', 'packs');
+const FX = path.join(HERE, 'fixtures', 'packs');
+const FX_PLUGINS = path.join(FX, 'plugins');
+const FX_PROJECT = path.join(FX, 'project');
+const SCHEMA_DIR = path.join(HERE, '..', 'schemas');
+
+const temps = [];
+after(() => { for (const d of temps) fs.rmSync(d, { recursive: true, force: true }); });
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'packs-')); temps.push(d); return d; };
+const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const fixture = (rel) => readJson(path.join(FX_PLUGINS, rel));
+const fxLoaded = () => loadPacks({ sources: packSources({ pluginsDir: FX_PLUGINS }) });
+
+/** A throwaway plugins dir: { '<plugin>/<file>.json': doc }. */
+function pluginsDir(files) {
+  const dir = tmp();
+  for (const [rel, doc] of Object.entries(files)) {
+    const [plugin, name] = rel.split('/');
+    fs.mkdirSync(path.join(dir, plugin, 'packs'), { recursive: true });
+    fs.writeFileSync(path.join(dir, plugin, 'packs', name), typeof doc === 'string' ? doc : JSON.stringify(doc));
+  }
+  return dir;
+}
+const errorsOf = (doc, file) => packProblems(doc, { file }).filter((p) => p.level === 'error').map((p) => p.message);
+
+describe('pack.v1: the five shipped packs load unchanged through the kernel loader', () => {
+  const COUNTS = { 'global-baseline': 40, eu: 39, it: 16, 'north-america': 26, 'uk-apac-latam': 26 };
+  const loaded = loadPacks({ sources: packSources({ pluginsDir: REPO_PLUGINS }) });
+
+  test('identical control counts and control ids, read from disk', () => {
+    const legal = loaded.packs.filter((p) => p.plugin === 'emberdoor-legal');
+    assert.deepEqual(Object.fromEntries(legal.map((p) => [p.id, p.controls.length])), COUNTS);
+    for (const p of legal) {
+      const disk = readJson(path.join(LEGAL_PACKS, `${p.id}.json`));
+      assert.deepEqual(p.controls.map((c) => c.controlId), disk.controls.map((c) => c.controlId));
+      assert.equal(p.format, 'pack.v1');
+      assert.equal(p.kind, 'jurisdiction');
+    }
+  });
+
+  test('no shipped pack fails to load', () => {
+    assert.deepEqual(loaded.problems.filter((p) => p.level !== 'warning'), []);
+  });
+
+  test('a control is carried unchanged apart from its origin', () => {
+    const disk = readJson(path.join(LEGAL_PACKS, 'eu.json')).controls[0];
+    const { origin, ...rest } = findPack(loaded, 'eu').pack.controls[0];
+    assert.deepEqual(rest, disk);
+    assert.equal(origin.plugin, 'emberdoor-legal');
+  });
+
+  test('a fact outside the §4 vocabulary is a warning in pack.v1 and evaluates as unknown, never false', () => {
+    // On a fixture, not on a shipped pack: a shipped pack with such a fact is a defect (#162).
+    const disk = readJson(path.join(LEGAL_PACKS, 'eu.json'));
+    const ctl0 = { ...disk.controls[0], controlId: 'fx-outside-vocabulary', appliesWhen: { anyOf: ['product.hovercraft'] } };
+    const fx = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'fx-v1/eu.json': { ...disk, controls: [ctl0] } }) }) });
+    const warned = fx.problems.filter((p) => p.level === 'warning');
+    assert.ok(warned.some((p) => /product\.hovercraft.*not in the fact vocabulary/.test(p.message)), JSON.stringify(fx.problems));
+    const pack = resolvePack(fx, 'jurisdiction/eu');
+    const r = applicability(pack, pack.controls[0], { 'product.hovercraft': false });
+    assert.notEqual(r.status, 'not-applicable');
+  });
+
+  test('no shipped pack names a fact outside the vocabulary (#162)', () => {
+    assert.deepEqual(loaded.problems.filter((p) => /fact vocabulary/.test(p.message)), []);
+  });
+
+  test('eu-en301549-conformance applies to a desktop application through the fact the profile derivation emits', () => {
+    // skills/compliance-scan/references/profile-derivation.md derives `product.desktop-app`
+    // (Electron, Tauri, a native desktop build target) beside web-ui and mobile-app.
+    assert.ok(V1_FACTS.product.includes('desktop-app'));
+    const derivation = fs.readFileSync(path.join(REPO_PLUGINS, 'emberdoor-legal', 'skills', 'compliance-scan', 'references', 'profile-derivation.md'), 'utf8');
+    const product = derivation.slice(derivation.indexOf('### `product.*`'), derivation.indexOf('### `deployment.*`'));
+    assert.match(product, /^\| `desktop-app` \|/m);
+    const eu = resolvePack(loaded, 'jurisdiction/eu');
+    const ctl = eu.controls.find((c) => c.controlId === 'eu-en301549-conformance');
+    const base = { 'markets.eu': true, 'product.web-ui': false, 'product.mobile-app': false, 'org.sells-to-eu-public-sector': false };
+    assert.equal(applicability(eu, ctl, { ...base, 'product.desktop-app': true }).status, 'in-scope');
+    assert.equal(applicability(eu, ctl, { ...base, 'product.desktop-app': false }).status, 'not-applicable');
+  });
+
+  test('PACK-FORMAT.md §4 and the loader vocabulary are the same table', () => {
+    const md = fs.readFileSync(path.join(LEGAL_PACKS, 'PACK-FORMAT.md'), 'utf8');
+    const section = md.slice(md.indexOf('## 4.'), md.indexOf('## 5.'));
+    const table = {};
+    for (const [, ns, facts] of section.matchAll(/^\| `([a-z]+)\.` \| (.+) \|$/gm)) table[ns] = [...facts.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+    assert.deepEqual(table, V1_FACTS);
+  });
+});
+
+describe('discovery over every enabled plugin', () => {
+  test('a disabled plugin contributes no packs; null enablement means every plugin', () => {
+    assert.equal(loadEnabledPacks({ pluginsDir: REPO_PLUGINS, enabled: new Set(['emberdoor-core']) }).packs.length, 0);
+    assert.equal(loadEnabledPacks({ pluginsDir: REPO_PLUGINS, enabled: new Set(['emberdoor-legal']) }).packs.length, 5);
+    assert.equal(loadEnabledPacks({ pluginsDir: FX_PLUGINS, enabled: null }).packs.length, 4);
+    assert.deepEqual(loadEnabledPacks({ pluginsDir: FX_PLUGINS, enabled: new Set(['fx-tax']) }).packs.map((p) => p.key), ['tax/eu', 'tax/it']);
+  });
+
+  test('enabledPluginNames merges user, project and local scopes; false disables', () => {
+    const home = tmp();
+    const root = tmp();
+    assert.equal(enabledPluginNames({ root, home }), null);
+    fs.mkdirSync(path.join(home, '.claude'));
+    fs.mkdirSync(path.join(root, '.claude'));
+    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: { 'emberdoor-legal@emberdoor': true, 'fx-tax@emberdoor': true } }));
+    fs.writeFileSync(path.join(root, '.claude', 'settings.local.json'), JSON.stringify({ enabledPlugins: { 'fx-tax@emberdoor': false } }));
+    assert.deepEqual([...enabledPluginNames({ root, home })], ['emberdoor-legal']);
+  });
+
+  test('a cache layout contributes the highest version of each plugin only', () => {
+    const cache = tmp();
+    for (const v of ['0.9.0', '0.10.0']) {
+      fs.mkdirSync(path.join(cache, 'fx-tax', v, 'packs'), { recursive: true });
+      fs.copyFileSync(path.join(FX_PLUGINS, 'fx-tax', 'packs', 'eu.json'), path.join(cache, 'fx-tax', v, 'packs', 'eu.json'));
+    }
+    assert.deepEqual(pluginRoots(cache).map((p) => path.basename(p.root)), ['0.10.0']);
+    assert.equal(loadPacks({ sources: packSources({ pluginsDir: cache }) }).packs.length, 1);
+  });
+
+  test('defaultPluginsDir finds the siblings in the repository layout and in a cache layout', () => {
+    assert.equal(defaultPluginsDir(path.join(REPO_PLUGINS, 'emberdoor-core')), REPO_PLUGINS);
+    const cache = tmp();
+    const core = path.join(cache, 'emberdoor-core', '0.2.3');
+    fs.mkdirSync(path.join(core, '.claude-plugin'), { recursive: true });
+    fs.writeFileSync(path.join(core, '.claude-plugin', 'plugin.json'), '{"name":"emberdoor-core"}');
+    assert.equal(defaultPluginsDir(core), cache);
+  });
+});
+
+describe('parent chain, kinds and subdivisions', () => {
+  const loaded = fxLoaded();
+
+  test('the fixture packs, one of each kind, load with no problem', () => {
+    assert.deepEqual(loaded.problems, []);
+    assert.deepEqual(new Set(loaded.packs.map((p) => p.kind)), new Set(['jurisdiction', 'tax', 'standard']));
+    assert.ok(loaded.packs.every((p) => p.format === 'pack.v2'));
+  });
+
+  test('a kind: tax pack with parent: eu inherits invoice.requiredFields[]', () => {
+    const it = resolvePack(loaded, 'tax/it');
+    assert.deepEqual(it.chain, ['tax/eu', 'tax/it']);
+    assert.deepEqual(it.data.invoice.requiredFields, fixture('fx-tax/packs/eu.json').data.invoice.requiredFields);
+    assert.deepEqual(it.data.invoice.mandatoryMentions, ['fixture-mention-x']);
+    assert.equal(it.rateTableSource.kind, 'user-table', 'the nearest rateTableSource wins');
+    assert.equal(it.changes.length, 1, 'dated changes are inherited');
+    assert.equal(findPack(loaded, 'tax/eu').pack.data.invoice.mandatoryMentions, undefined, 'the parent is not mutated');
+  });
+
+  test('mergeData: objects merge, arrays and scalars are replaced, inputs untouched', () => {
+    const a = { x: { list: [1, 2], keep: 1 } };
+    const out = mergeData(a, { x: { list: [3] } });
+    assert.deepEqual(out, { x: { list: [3], keep: 1 } });
+    assert.deepEqual(a, { x: { list: [1, 2], keep: 1 } });
+  });
+
+  test('identity is (kind, id): a tax eu and the jurisdiction eu coexist, and parent stays in its kind', () => {
+    const both = loadPacks({ sources: [...packSources({ pluginsDir: REPO_PLUGINS }), ...packSources({ pluginsDir: FX_PLUGINS })] });
+    assert.deepEqual(both.problems.filter((p) => p.level === 'error'), []);
+    assert.ok(findPack(both, 'tax/eu').pack && findPack(both, 'jurisdiction/eu').pack);
+    assert.match(findPack(both, 'eu').error, /ambiguous/);
+    assert.deepEqual(resolvePack(both, 'tax/it').chain, ['tax/eu', 'tax/it']);
+  });
+
+  test('a missing parent or a cycle rejects the pack and says why', () => {
+    const base = fixture('fx-tax/packs/it.json');
+    const a = { ...base, pack: { ...base.pack, id: 'a', parent: 'b' } };
+    const b = { ...base, pack: { ...base.pack, id: 'b', parent: 'a' }, controls: [] };
+    const orphan = { ...base, pack: { ...base.pack, id: 'orphan', parent: 'nowhere' }, controls: [] };
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/a.json': a, 'p/b.json': b, 'p/orphan.json': orphan }) }) });
+    assert.equal(r.packs.length, 0);
+    assert.ok(r.problems.some((p) => /cycle/.test(p.message)));
+    assert.ok(r.problems.some((p) => /parent "nowhere" is not a loaded tax pack/.test(p.message)));
+  });
+
+  test('subdivision controls are listed with their subdivision and gated by its predicate', () => {
+    const na = resolvePack(loaded, 'jurisdiction/fx-na');
+    const sub = controlsOf(na).find((c) => c.subdivision === 'fx-na-s1');
+    assert.equal(na.controls.length, 1);
+    const all = { 'markets.us': true, 'markets.us-ca': true, 'data.personal': true };
+    assert.equal(applicability(na, sub, all).status, 'in-scope');
+    assert.equal(applicability(na, sub, { ...all, 'markets.us-ca': false }).status, 'not-applicable');
+    assert.deepEqual(applicability(na, sub, { 'markets.us': true, 'data.personal': true }).unknown, ['markets.us-ca']);
+  });
+
+  test('two packs defining one controlId: the second is rejected', () => {
+    const std = fixture('fx-standards/packs/fx-std.json');
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/fx-std.json': std, 'q/fx-std2.json': { ...std, pack: { ...std.pack, id: 'fx-std2' } } }) }) });
+    assert.equal(r.packs.length, 1);
+    assert.match(r.problems[0].message, /already defined/);
+  });
+});
+
+describe('formats: pack.v1 stays frozen, an unknown format is refused', () => {
+  test('format detection', () => {
+    assert.equal(packFormat({ pack: {}, controls: [] }), 'pack.v1');
+    assert.equal(packFormat({ schema: 'pack.v2' }), 'pack.v2');
+    assert.equal(packFormat({ schema: 'pack.v3' }), null);
+  });
+
+  test('a pack.v3 file is rejected, never read as v1 or v2', () => {
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v3', pack: {}, controls: [] } }) }) });
+    assert.equal(r.packs.length, 0);
+    assert.match(r.problems[0].message, /unknown pack format/);
+  });
+
+  test('a pack.v1 file that gains a pack.v2 key, an unknown theme or an unknown header key is refused', () => {
+    const eu = readJson(path.join(LEGAL_PACKS, 'eu.json'));
+    const c0 = eu.controls[0];
+    const cases = [
+      [{ ...eu, controls: [{ ...c0, normative: 'guidance' }] }, /unknown key "normative"/],
+      [{ ...eu, controls: [{ ...c0, theme: 'tax' }] }, /theme "tax" is not one of/],
+      [{ ...eu, pack: { ...eu.pack, kind: 'tax' } }, /header has unknown key "kind"/],
+      [{ ...eu, data: {} }, /unknown top-level key "data"/],
+    ];
+    for (const [doc, re] of cases) assert.ok(errorsOf(doc, 'eu.json').some((m) => re.test(m)), String(re));
+  });
+
+  test('unparseable JSON is reported, not thrown', () => {
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': '{ nope' }) }) });
+    assert.match(r.problems[0].message, /unparseable JSON/);
+  });
+});
+
+describe('normative force: guidance never yields non-compliant', () => {
+  const std = resolvePack(fxLoaded(), 'standard/fx-std');
+  const guidance = std.controls.find((c) => c.normative === 'guidance');
+  const control = std.controls.find((c) => c.normative === 'control');
+
+  test('for every status, a guidance control is bounded below non-compliant', () => {
+    for (const s of COMPLIANCE_STATUSES) assert.notEqual(boundStatus(guidance, s), 'non-compliant');
+    assert.equal(boundStatus(guidance, 'non-compliant'), 'partial');
+    assert.ok(!allowedStatuses(guidance).includes('non-compliant'));
+  });
+
+  test('a requirement or control keeps the whole ladder; a bad status throws', () => {
+    assert.equal(boundStatus(control, 'non-compliant'), 'non-compliant');
+    assert.deepEqual(allowedStatuses({}), [...COMPLIANCE_STATUSES]);
+    assert.throws(() => boundStatus(guidance, 'failed'), TypeError);
+  });
+
+  test('even when every guidance check fails, the checks yield evidence and the status stays bounded', async () => {
+    const results = await runControlChecks(guidance, { projectDir: FX_PROJECT });
+    assert.deepEqual(results.map((r) => r.status), ['fail', 'review']);
+    assert.ok(results.every((r) => !('verdict' in r) && r.schema === 'check-result.v1'));
+    assert.equal(boundStatus(guidance, 'non-compliant'), 'partial');
+  });
+});
+
+describe('crosswalks: mapsTo without source and sourceDate', () => {
+  const std = fixture('fx-standards/packs/fx-std.json');
+  const unsourced = { ...std, controls: [{ ...std.controls[0], mapsTo: [{ controlId: 'gbl-x' }, { controlId: 'gbl-y', source: 'https://example.test/x' }] }, std.controls[1]] };
+
+  test('fails validation, at the [UNVERIFIED] level', () => {
+    const found = packProblems(unsourced, { file: 'fx-std.json' }).filter((p) => p.level === 'unverified');
+    assert.equal(found.length, 2);
+    assert.ok(found.every((p) => p.message.includes(UNVERIFIED)));
+  });
+
+  test('the validate-assets gate turns it into an error for a shipped pack', () => {
+    const gate = checkPacks(pluginsDir({ 'p/fx-std.json': unsourced }));
+    assert.equal(gate.errors.length, 2);
+    assert.match(gate.errors[0].message, /\[UNVERIFIED\]/);
+  });
+
+  test('the runtime loader keeps the pack and labels each mapping, never trusting it', () => {
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/fx-std.json': unsourced }) }) });
+    const maps = r.packs[0].controls[0].mapsTo;
+    assert.deepEqual(maps.map((m) => [m.verified, m.label]), [[false, UNVERIFIED], [false, UNVERIFIED]]);
+    assert.equal(fxLoaded().packs.find((p) => p.id === 'fx-std').controls[0].mapsTo[0].verified, true);
+  });
+});
+
+describe('rates, retention and adoption', () => {
+  const eu = fixture('fx-tax/packs/eu.json');
+  const std = fixture('fx-standards/packs/fx-std.json');
+  const withData = (data) => ({ ...eu, data: { ...eu.data, ...data } });
+
+  test('no rate value is ever shipped: a numeric rate anywhere in data is an error', () => {
+    for (const data of [{ vatRate: 22 }, { reduced: { standardRate: '22%' } }, { table: [{ rates: [4, 10] }] }]) {
+      assert.ok(errorsOf(withData(data), 'eu.json').some((m) => /never ships a rate value/.test(m)), JSON.stringify(data));
+    }
+    assert.ok(errorsOf({ ...eu, rateTableSource: { ...eu.rateTableSource, value: 22 } }, 'eu.json').some((m) => /unexpected property "value"/.test(m)));
+  });
+
+  test('retention is a pointer, never a period count', () => {
+    for (const retention of [10, '10 years', '6']) {
+      assert.ok(errorsOf(withData({ records: { retention } }), 'eu.json').some((m) => /retention is a pointer/.test(m)));
+    }
+  });
+
+  test('a voluntary standard never loads with always: true, and keys on an adopts.* fact', () => {
+    const cases = [
+      { ...std, pack: { ...std.pack, appliesWhen: { always: true } } },
+      { ...std, pack: { ...std.pack, appliesWhen: { allOf: ['markets.eu'] } } },
+      { ...std, pack: (({ appliesWhen, ...h }) => h)(std.pack) },
+      { ...std, controls: [{ ...std.controls[0], appliesWhen: { always: true } }, std.controls[1]] },
+      { ...std, controls: [{ ...std.controls[0], controlId: 'fxstd-c1' }, std.controls[1]] },
+    ];
+    for (const doc of cases) assert.ok(errorsOf(doc, 'fx-std.json').length > 0);
+  });
+
+  test('pack.v2 rejects a fact outside the vocabulary, but accepts adopts.* and site.*', () => {
+    const bad = { ...std, controls: [{ ...std.controls[0], appliesWhen: { allOf: ['markets.atlantis'] } }, std.controls[1]] };
+    assert.ok(errorsOf(bad, 'fx-std.json').some((m) => /not in the fact vocabulary/.test(m)));
+    assert.deepEqual(errorsOf(std, 'fx-std.json'), []);
+  });
+
+  test('check rules: script confinement, per-kind fields, id length, duplicate ids', () => {
+    const ctl = std.controls[0];
+    const withChecks = (checks) => ({ ...std, controls: [{ ...ctl, checks }, std.controls[1]] });
+    const cases = [
+      [[{ id: 'a', kind: 'script', target: '../x.mjs' }], /inside the plugin root/],
+      [[{ id: 'a', kind: 'script', target: 'x.mjs', pattern: 'y' }], /do not apply to a script/],
+      [[{ id: 'a', kind: 'regex', target: 'a/*.md' }], /needs a pattern/],
+      [[{ id: 'a', kind: 'glob', target: 'a', args: ['x'] }], /args apply to a script/],
+      [[{ id: 'a', kind: 'glob', target: 'a' }, { id: 'a', kind: 'glob', target: 'b' }], /duplicate check id/],
+    ];
+    for (const [checks, re] of cases) assert.ok(errorsOf(withChecks(checks), 'fx-std.json').some((m) => re.test(m)), String(re));
+    const long = { ...std, controls: [{ ...ctl, controlId: `std-${'x'.repeat(60)}`, checks: [{ id: 'y'.repeat(30), kind: 'glob', target: 'a' }] }] };
+    assert.ok(errorsOf(long, 'fx-std.json').some((m) => /longer than 80/.test(m)));
+  });
+
+  test('the pack id must equal the filename', () => {
+    assert.ok(errorsOf(std, 'other.json').some((m) => /does not equal the filename/.test(m)));
+  });
+});
+
+describe('applicability is three-valued', () => {
+  const std = resolvePack(fxLoaded(), 'standard/fx-std');
+  const guidance = std.controls.find((c) => c.normative === 'guidance');
+
+  test('unknown never collapses into false', () => {
+    assert.equal(evaluatePredicate({ anyOf: ['markets.eu', 'markets.uk'] }, { 'markets.eu': false }).value, 'unknown');
+    assert.equal(evaluatePredicate({ anyOf: ['markets.eu', 'markets.uk'] }, { 'markets.eu': false, 'markets.uk': false }).value, false);
+    assert.equal(evaluatePredicate({ allOf: ['markets.eu'], noneOf: ['data.health'] }, { 'markets.eu': true, 'data.health': true }).value, false);
+    assert.equal(evaluatePredicate({ always: true }, {}).value, true);
+  });
+
+  test('a standard is undetermined until adoption is known, then in scope or not applicable', () => {
+    assert.deepEqual(applicability(std, guidance, {}).unknown, ['adopts.fx-std', 'site.fixture-exempt']);
+    assert.equal(applicability(std, guidance, { 'adopts.fx-std': false }).status, 'not-applicable');
+    assert.equal(applicability(std, guidance, { 'adopts.fx-std': true, 'site.fixture-exempt': false }).status, 'in-scope');
+    assert.equal(applicability(std, guidance, { 'adopts.fx-std': true, 'site.fixture-exempt': true }).status, 'not-applicable');
+  });
+});
+
+describe('pack checks run through the M11 runner', () => {
+  const loaded = fxLoaded();
+
+  test('each check is one valid check-result.v1, checkId <controlId>-<id>, scripts run from their plugin', async () => {
+    const ctl = resolvePack(loaded, 'standard/fx-std').controls[0];
+    assert.deepEqual(checkSpecs(ctl).map((s) => s.checkId), ['std-fxstd-2026-c1-policy-doc', 'std-fxstd-2026-c1-policy-owner', 'std-fxstd-2026-c1-policy-script']);
+    const results = await runControlChecks(ctl, { projectDir: FX_PROJECT });
+    assert.deepEqual(results.map((r) => [r.kind, r.status]), [['glob', 'pass'], ['regex', 'pass'], ['script', 'pass']]);
+    const { schema, dir } = loadSchema('check-result.v1', SCHEMA_DIR);
+    for (const r of results) {
+      assert.deepEqual(validate(schema, r, { schemaDir: dir }), []);
+      assert.deepEqual(checkResultProblems(r), []);
+      assert.equal(r.plugin, 'fx-standards');
+    }
+  });
+
+  test('a json-path check in a tax pack reads the project, not the plugin', async () => {
+    const ctl = resolvePack(loaded, 'tax/it').controls[0];
+    assert.deepEqual((await runControlChecks(ctl, { projectDir: FX_PROJECT })).map((r) => r.status), ['pass']);
+    assert.deepEqual((await runControlChecks(ctl, { projectDir: tmp() })).map((r) => r.status), ['could-not-measure']);
+  });
+});
+
+describe('the fixtures exercise every pack.v2 field in the §4.7 table', () => {
+  const { schema } = loadSchema('pack.v2', SCHEMA_DIR);
+  const docs = fs.readdirSync(FX_PLUGINS).flatMap((p) => fs.readdirSync(path.join(FX_PLUGINS, p, 'packs')).map((f) => fixture(`${p}/packs/${f}`)));
+  const controls = docs.flatMap((d) => [...d.controls, ...(d.subdivisions ?? []).flatMap((s) => s.controls)]);
+  const checks = controls.flatMap((c) => c.checks ?? []);
+  const facts = controls.flatMap((c) => Object.values(c.appliesWhen).flat()).concat(docs.flatMap((d) => Object.values(d.pack.appliesWhen ?? {}).flat()));
+  const get = (o, p) => p.split('.').reduce((x, k) => x?.[k], o);
+
+  test('every top-level, header, control and check property', () => {
+    const missing = [
+      ...Object.keys(schema.properties).filter((k) => !docs.some((d) => k in d)).map((k) => `top-level ${k}`),
+      ...Object.keys(schema.properties.pack.properties).filter((k) => !docs.some((d) => k in d.pack)).map((k) => `pack.${k}`),
+      ...Object.keys(schema.properties.controls.items.properties).filter((k) => !controls.some((c) => k in c)).map((k) => `control.${k}`),
+      ...['id', 'kind', 'target', 'args', 'pattern', 'flags', 'path', 'expect', 'equals', 'heuristic'].filter((k) => !checks.some((c) => k in c)).map((k) => `check.${k}`),
+    ];
+    assert.deepEqual(missing, []);
+  });
+
+  test('every enum value the table names', () => {
+    const covered = (values, seen) => values.filter((v) => !seen.includes(v));
+    assert.deepEqual(covered(['jurisdiction', 'tax', 'standard'], docs.map((d) => d.pack.kind)), []);
+    assert.deepEqual(covered(['requirement', 'control', 'guidance'], controls.map((c) => c.normative)), []);
+    assert.deepEqual(covered(['full', 'partial', 'none'], controls.map((c) => c.repoObservable)), []);
+    assert.deepEqual(covered(['script', 'glob', 'regex', 'json-path'], checks.map((c) => c.kind)), []);
+    assert.ok(facts.some((f) => f.startsWith('adopts.')) && facts.some((f) => f.startsWith('site.')));
+    assert.ok(controls.some((c) => !['governance', 'privacy', 'security', 'ai', 'accessibility', 'licensing', 'records', 'resilience', 'consumer'].includes(c.theme)));
+  });
+
+  test('every validator data block the table names', () => {
+    const paths = ['invoice.requiredFields', 'invoice.mandatoryMentions', 'invoice.numbering', 'einvoicing.segments', 'einvoicing.format',
+      'einvoicing.channel', 'einvoicing.issuedWhen', 'einvoicing.rejectionModel', 'reporting', 'records.retention', 'revenueFramework', 'identifiers'];
+    assert.deepEqual(paths.filter((p) => !docs.some((d) => get(d.data, p) !== undefined)), []);
+    assert.ok(docs.some((d) => d.pack.watch?.nextEdition !== undefined));
+    assert.ok(controls.some((c) => c.mapsTo?.every((m) => m.source && m.sourceDate)));
+  });
+});
+
+describe('emberdoor packs: the CLI agents read packs through', () => {
+  const BIN = path.join(HERE, '..', 'bin', 'emberdoor.mjs');
+  const cli = (args, cwd = FX_PROJECT) => spawnSync(process.execPath, [BIN, 'packs', ...args, '--plugins-dir', FX_PLUGINS], {
+    cwd, encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: cwd },
+  });
+
+  test('list exits 0 over clean fixtures; show resolves the parent chain with allowedStatuses', () => {
+    const list = cli(['list', '--json']);
+    assert.equal(list.status, 0, list.stderr);
+    assert.equal(JSON.parse(list.stdout).packs.length, 4);
+    const show = cli(['show', 'tax/it']);
+    assert.equal(show.status, 0, show.stderr);
+    const it = JSON.parse(show.stdout);
+    assert.deepEqual(it.data.invoice.requiredFields, ['fixture-field-a', 'fixture-field-b', 'fixture-field-c']);
+    assert.ok(it.controls.every((c) => Array.isArray(c.allowedStatuses)));
+  });
+
+  test('check exits 1 when a check fails and prints check-result.v1; an unknown ref is 2', () => {
+    const r = cli(['check', 'standard/fx-std', '--control', 'std-fxstd-2026-g1-advice']);
+    assert.equal(r.status, 1, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout).map((x) => x.status), ['fail', 'review']);
+    assert.equal(cli(['show', 'nowhere']).status, 2);
+  });
+});

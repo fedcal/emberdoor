@@ -1,0 +1,21 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "business",
+  "keys": {
+    "actionLedger": {
+      "type": "boolean",
+      "readBy": ["hooks/action-ledger.mjs"],
+      "description": "false switches the action ledger off. Absent or true, it records outward and irreversible actions."
+    },
+    "actionClasses": {
+      "type": "object",
+      "readBy": ["hooks/action-ledger.mjs"],
+      "description": "Extends the built-in action table: routine, outward and irreversible each hold regular expressions, or { tool, pattern } objects."
+    },
+    "authorisation": {
+      "type": ["string", "object"],
+      "readBy": ["hooks/action-ledger.mjs"],
+      "description": "The authorisation reference written on a ledger row: one string for every class, or an object with one string per class."
+    }
+  }
+}

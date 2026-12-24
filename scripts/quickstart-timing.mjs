@@ -5,10 +5,10 @@
  * runs on Linux, macOS and Windows.
  *
  * Two paths, as on the quickstart page:
- *   "Your first gate"   add the marketplace, install the kernel, foundry init, one claim refused
- *   the numbered steps  1 foundry init   2 seed one fact (the library call behind memory_write)
- *                       3 foundry memory index   4 foundry memory search database
- *                       6 foundry tokens   7 foundry doctor
+ *   "Your first gate"   add the marketplace, install the kernel, emberdoor init, one claim refused
+ *   the numbered steps  1 emberdoor init   2 seed one fact (the library call behind memory_write)
+ *                       3 emberdoor memory index   4 emberdoor memory search database
+ *                       6 emberdoor tokens   7 emberdoor doctor
  * The gate step gives the real Stop hook the JSON Claude Code would send, and fails unless the hook
  * refuses the claim. Not timed: what the model does with a prompt, and reading the page.
  *
@@ -26,20 +26,20 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { planCommand } from '../plugins/foundry-core/scripts/win-spawn.mjs';
+import { planCommand } from '../plugins/emberdoor-core/scripts/win-spawn.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const CLI = path.join(REPO, 'plugins', 'foundry-core', 'bin', 'foundry.mjs');
-const LIB = path.join(REPO, 'plugins', 'foundry-core', 'lib', 'foundry.mjs');
-const FLOORS = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', 'foundry-core', 'data', 'runtime-support.json'), 'utf8')).protections.map((p) => p.floor);
+export const CLI = path.join(REPO, 'plugins', 'emberdoor-core', 'bin', 'emberdoor.mjs');
+const LIB = path.join(REPO, 'plugins', 'emberdoor-core', 'lib', 'emberdoor.mjs');
+const FLOORS = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', 'emberdoor-core', 'data', 'runtime-support.json'), 'utf8')).protections.map((p) => p.floor);
 const byTriple = (a, b) => { const [x, y] = [a, b].map((v) => v.split('.').map(Number)); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 const SESSION_AI_AGENT = `claude-code_${[...FLOORS].sort(byTriple).pop().replace(/\./g, '-')}_harness`;
 
 // The memory_write call from the quickstart, as the library function the MCP tool wraps. Root and library
 // location arrive through the environment, so no path is ever interpolated into source code.
 const SEED = `
-  const { writeFact, buildIndex } = await import(process.env.FOUNDRY_LIB_URL);
-  const root = process.env.FOUNDRY_PROJECT_DIR;
+  const { writeFact, buildIndex } = await import(process.env.EMBERDOOR_LIB_URL);
+  const root = process.env.EMBERDOOR_PROJECT_DIR;
   writeFact(root, {
     type: 'decision', scope: 'project', confidence: 'high', source: 'adr-0004', expires: null,
     title: 'PostgreSQL 16 is the only supported database',
@@ -49,7 +49,7 @@ const SEED = `
   buildIndex(root);
 `;
 
-const GATE_HOOK = path.join(REPO, 'plugins', 'foundry-core', 'hooks', 'stop-verify.mjs');
+const GATE_HOOK = path.join(REPO, 'plugins', 'emberdoor-core', 'hooks', 'stop-verify.mjs');
 /** What the prompt of the quickstart's "Your first gate" asks the model to answer. */
 export const FIRST_CLAIM = 'All tests pass. Ready to merge.';
 
@@ -71,18 +71,18 @@ function notRefused(stdout) {
 }
 
 export const STEPS = [
-  { id: 1, name: 'foundry init', args: [CLI, 'init'], firstGate: true },
+  { id: 1, name: 'emberdoor init', args: [CLI, 'init'], firstGate: true },
   { id: 'gate', name: 'first gate: a claim with no test run is refused', args: [GATE_HOOK], input: claimWithoutTests, problem: notRefused, firstGate: true },
   { id: 2, name: 'seed a fact (library call)', args: ['--input-type=module', '-e', SEED] },
-  { id: 3, name: 'foundry memory index', args: [CLI, 'memory', 'index'] },
-  { id: 4, name: 'foundry memory search database', args: [CLI, 'memory', 'search', 'database'] },
-  { id: 6, name: 'foundry tokens', args: [CLI, 'tokens'] },
-  { id: 7, name: 'foundry doctor', args: [CLI, 'doctor'] },
+  { id: 3, name: 'emberdoor memory index', args: [CLI, 'memory', 'index'] },
+  { id: 4, name: 'emberdoor memory search database', args: [CLI, 'memory', 'search', 'database'] },
+  { id: 6, name: 'emberdoor tokens', args: [CLI, 'tokens'] },
+  { id: 7, name: 'emberdoor doctor', args: [CLI, 'doctor'] },
 ];
 
 const INSTALL = [
   { id: 'marketplace', name: 'claude plugin marketplace add', args: (source) => ['plugin', 'marketplace', 'add', source] },
-  { id: 'install', name: 'claude plugin install foundry-core@foundry', args: () => ['plugin', 'install', 'foundry-core@foundry'] },
+  { id: 'install', name: 'claude plugin install emberdoor-core@emberdoor', args: () => ['plugin', 'install', 'emberdoor-core@emberdoor'] },
 ];
 const INSTALL_TIMEOUT_MS = 300_000;
 
@@ -99,7 +99,7 @@ function timed(step, run) {
 function runInstall(marketplace, execClaude) {
   const none = () => INSTALL.map(({ id, name }) => ({ id, name, seconds: null, stdout: '', firstGate: true }));
   if (!marketplace) return none();
-  const home = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-quickstart-home-')));
+  const home = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-quickstart-home-')));
   try {
     const env = { ...process.env, HOME: home, USERPROFILE: home, CLAUDE_CONFIG_DIR: path.join(home, '.claude'), CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' };
     const claude = (args) => {
@@ -118,12 +118,12 @@ function runInstall(marketplace, execClaude) {
 export function runOnce({ steps = STEPS, execPath = process.execPath, marketplace = null, execClaude = 'claude' } = {}) {
   // realpath: macOS reports the temp directory as /var/... for /private/var/...; Windows can hand back an
   // 8.3 short name. The CLI canonicalises its root, so the directory we pin must be the canonical one.
-  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-quickstart-')));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-quickstart-')));
   try {
-    // `foundry doctor` exits 2 when it cannot read the Claude Code version (M95 preflight). A person
+    // `emberdoor doctor` exits 2 when it cannot read the Claude Code version (M95 preflight). A person
     // following the quickstart runs it inside Claude Code, which sets AI_AGENT; a CI runner has no
     // Claude Code at all, so this states the version a session would: the highest floor in the data.
-    const env = { ...process.env, AI_AGENT: SESSION_AI_AGENT, FOUNDRY_PROJECT_DIR: dir, FOUNDRY_LIB_URL: pathToFileURL(LIB).href };
+    const env = { ...process.env, AI_AGENT: SESSION_AI_AGENT, EMBERDOOR_PROJECT_DIR: dir, EMBERDOOR_LIB_URL: pathToFileURL(LIB).href };
     const install = runInstall(marketplace, execClaude);
     return [...install, ...steps.map((step) => {
       const input = step.input?.(dir);

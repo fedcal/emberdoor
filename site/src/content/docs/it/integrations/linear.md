@@ -9,9 +9,9 @@ last_reviewed: "2026-12-24"
 
 Leggere le issue Linear e la loro cronologia in un formato comune, tramite l'API di Linear con una tua chiave.
 
-## Cosa può fare Foundry
+## Cosa può fare Emberdoor
 
-- Leggere issue, cycle e cronologia e normalizzarle (`/foundry-pmo:sync-tracker`).
+- Leggere issue, cycle e cronologia e normalizzarle (`/emberdoor-pmo:sync-tracker`).
 
 ## Cosa non può fare
 
@@ -29,11 +29,11 @@ Leggere le issue Linear e la loro cronologia in un formato comune, tramite l'API
 
 ## Prima di iniziare
 
-- Foundry aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/).
+- Emberdoor aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/).
 
   ```text title="Prompt di Claude Code"
-  /plugin install foundry-pmo@foundry
-  /plugin enable foundry-pmo@foundry
+  /plugin install emberdoor-pmo@emberdoor
+  /plugin enable emberdoor-pmo@emberdoor
   /reload-plugins
   ```
 
@@ -53,13 +53,13 @@ Leggere le issue Linear e la loro cronologia in un formato comune, tramite l'API
 |---|---|
 | `Read` | Basta per leggere issue e cronologia. Limita la chiave ai team che ti servono. |
 
-Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di crearne uno.
+Leggi [dove va un token](/it/integrations/#dove-va-un-token) prima di crearne uno.
 
 ## Passaggi
 
 1. In Linear apri Settings, Account, Security & Access e crea una chiave API personale con il solo permesso Read, limitata ai tuoi team. Fonte: [Linear: API and webhooks](https://linear.app/docs/api-and-webhooks), [Linear: GraphQL API](https://linear.app/developers/graphql).
 
-2. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Foundry non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
+2. Apri un terminale e vai nella cartella del progetto: un terminale nuovo si apre altrove, dove Emberdoor non è configurato e i gate tacciono. Esegui i passaggi seguenti in questa stessa finestra.
 
    ```bash title="Terminale"
    cd "/path/to/your/project"
@@ -94,8 +94,8 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
    ```
 
    ```text title="Prompt di Claude Code"
-   /foundry-pmo:sync-tracker --provider linear --dry-run
-   /foundry-pmo:sync-tracker --provider linear
+   /emberdoor-pmo:sync-tracker --provider linear --dry-run
+   /emberdoor-pmo:sync-tracker --provider linear
    ```
 
 ## Scollegare e revocare
@@ -116,7 +116,7 @@ Leggi [dove va un token](/foundry/it/integrations/#dove-va-un-token) prima di cr
 
 Il piano gratuito include l'accesso API e limita il numero di issue e di team.
 
-**Se manca.** Non risulta mancare alcuna protezione su cui Foundry conta. Il limite riguarda quante issue e quanti team puoi avere. Fonte: [Linear: pricing](https://linear.app/pricing).
+**Se manca.** Non risulta mancare alcuna protezione su cui Emberdoor conta. Il limite riguarda quante issue e quanti team puoi avere. Fonte: [Linear: pricing](https://linear.app/pricing).
 
 ## Errori comuni
 
@@ -141,4 +141,4 @@ Il piano gratuito include l'accesso API e limita il numero di issue e di team.
 - [Claude Code: environment variables](https://code.claude.com/docs/en/env-vars), letta il 2026-12-24
 - [PowerShell: Invoke-RestMethod](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod), letta il 2026-12-24
 
-Foundry è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/foundry-core/data/integrations.json`; non modificarla a mano.
+Emberdoor è un progetto indipendente. Non è un prodotto ufficiale dei fornitori citati qui, né è approvato da loro. Questa pagina è generata da `plugins/emberdoor-core/data/integrations.json`; non modificarla a mano.

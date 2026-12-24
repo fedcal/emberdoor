@@ -17,8 +17,8 @@ const html = (s: string) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
         <ul>
           {g.plugins.map((p) => (
             <li>
-              <a href={`/foundry/${lang}/plugins/${p}/`}>
-                <code>foundry-{p}</code>
+              <a href={`/${lang}/plugins/${p}/`}>
+                <code>emberdoor-{p}</code>
               </a>
               <span set:html={' ' + html(lines[p][lang])} />
             </li>

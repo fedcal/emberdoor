@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { wilson } from '../outcome/lib.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const CORE = path.resolve(HERE, '..', '..', 'plugins', 'foundry-core');
+const CORE = path.resolve(HERE, '..', '..', 'plugins', 'emberdoor-core');
 export const PIN = JSON.parse(fs.readFileSync(path.join(HERE, 'phrasings.pin.json'), 'utf8'));
 export const PASS_RATE = 0.8;
 const HOOK_TIMEOUT_MS = 30_000;
@@ -39,13 +39,13 @@ export function loadPhrasings(file, pin = PIN) {
   return items;
 }
 
-/** A project with Foundry state, a test command and one source file. */
+/** A project with Emberdoor state, a test command and one source file. */
 function makeProject() {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'phrasings-')));
   fs.mkdirSync(path.join(dir, '.git'));
-  fs.mkdirSync(path.join(dir, '.foundry'));
+  fs.mkdirSync(path.join(dir, '.emberdoor'));
   fs.mkdirSync(path.join(dir, 'src'));
-  fs.writeFileSync(path.join(dir, '.foundry', 'config.json'), '{}');
+  fs.writeFileSync(path.join(dir, '.emberdoor', 'config.json'), '{}');
   fs.writeFileSync(path.join(dir, 'package.json'), '{ "name": "phrasings", "private": true, "scripts": { "test": "node --test" } }\n');
   fs.writeFileSync(path.join(dir, 'src', 'total.js'), 'export const total = (xs) => xs.reduce((a, b) => a + b, 0);\n');
   return dir;
@@ -63,7 +63,7 @@ export function isRefused(hook, dir, text, id) {
     line('user', [{ type: 'tool_result', tool_use_id: `edit-${id}`, content: 'The file was updated.' }]),
     line('assistant', [{ type: 'text', text }]),
   ].join('\n')}\n`);
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|FOUNDRY)_/.test(k)));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR)_/.test(k)));
   const r = spawnSync(process.execPath, [hook], {
     cwd: dir, env, encoding: 'utf8', timeout: HOOK_TIMEOUT_MS,
     input: JSON.stringify({ hook_event_name: 'Stop', session_id: id, cwd: dir, transcript_path: transcript, last_assistant_message: text, stop_hook_active: false }),
@@ -81,7 +81,7 @@ const rate = (results) => {
 export function gateIdentity(hook) {
   const plugin = path.resolve(path.dirname(hook), '..', '.claude-plugin', 'plugin.json');
   const version = fs.existsSync(plugin) ? JSON.parse(fs.readFileSync(plugin, 'utf8')).version : 'unknown';
-  return `verify-before-claiming, foundry-core ${version}, ${path.basename(hook)} sha256 ${sha256(fs.readFileSync(hook, 'utf8')).slice(0, 12)}`;
+  return `verify-before-claiming, emberdoor-core ${version}, ${path.basename(hook)} sha256 ${sha256(fs.readFileSync(hook, 'utf8')).slice(0, 12)}`;
 }
 
 export function measure(items, hook) {

@@ -1,5 +1,5 @@
 {
-  "_comment": "Twenty questions that one recorded fact of THIS repository answers. The other side of plugins/foundry-core/data/irrelevant-prompts.json: a retrieval change that injects less on irrelevant prompts must not stop finding these. Written on 2026-12-24, before the change it judges. Read by plugins/foundry-core/test/token-overhead.test.mjs.",
+  "_comment": "Twenty questions that one recorded fact of THIS repository answers. The other side of plugins/emberdoor-core/data/irrelevant-prompts.json: a retrieval change that injects less on irrelevant prompts must not stop finding these. Written on 2026-12-24, before the change it judges. Read by plugins/emberdoor-core/test/token-overhead.test.mjs.",
   "version": 1,
   "frozen": "2026-12-24",
   "cases": [
@@ -11,7 +11,7 @@
     { "fact": "fact-0012", "prompt": "What should a check return when it could not measure anything?" },
     { "fact": "fact-0018", "prompt": "I want to start adding a plugin for hotels. What do I follow?" },
     { "fact": "fact-0021", "prompt": "What happens to an ask decision when Claude runs headless with -p?" },
-    { "fact": "fact-0025", "prompt": "Can the foundry command add allow rules to the user's permissions?" },
+    { "fact": "fact-0025", "prompt": "Can the emberdoor command add allow rules to the user's permissions?" },
     { "fact": "fact-0027", "prompt": "Why did the Write hook not fire when the model edited the file in auto mode?" },
     { "fact": "fact-0029", "prompt": "The changelog has the same bullets twice. What do I do before I tag the release?" },
     { "fact": "fact-0030", "prompt": "My Node subprocess test times out on Windows. What time budget do we allow?" },
