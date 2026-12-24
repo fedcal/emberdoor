@@ -42,7 +42,9 @@ export function Contents() {
   const { t, session, state: { form }, widthClass } = useInterface();
   if (widthClass !== 'wide' && widthClass !== 'widest') return null;
   const item = ({ id }) => {
-    const wrong = standing(form.errors, form.draft).filter(({ field }) => placeOf(field)?.group.id === id).length;
+    // A list inside an item counts for the part that the item is in.
+    const partOf = (place) => (place?.owners[0] ?? place)?.group.id;
+    const wrong = standing(form.errors, form.draft).filter(({ field }) => partOf(placeOf(field)) === id).length;
     return { key: id, content: <><Link onPress={() => session.moveTo(`group-${id}`)}>{t(`form.group.${id}`)}</Link>{wrong > 0 && <Words tone="danger" small>{t('form.errors', { count: wrong })}</Words>}</> };
   };
   return <Section id="contents" title={t('form.contents')}><List items={FORM.map(item)} /></Section>;

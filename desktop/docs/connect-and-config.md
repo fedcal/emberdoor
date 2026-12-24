@@ -72,6 +72,18 @@ They are data: `FORM` (`src/core/delivery-fields.mjs`) is a list of groups `{ id
 `{ id, list: true, ordered, least, most, fields }`. A screen goes through `FORM` and names no field. In a list the fields are those of
 `<list>.<number>.<field>`; only a list that is `ordered` has the button to move.
 
+The items of a list can have `lists` of their own, as the approvers of an environment: `environments.<number>.approvers` is then the
+name of a list, for the actions too, and `environments.<number>.approvers.<number>.accountId` that of a field.
+
+The forms and limits are those of the contracts `tenant.v1` and `environment.v1`, and `test/unit/delivery-contract.test.mjs` compares
+them with the files of the plugins. It opens and saves every example of the plugin too. To run it against the plugins of another folder:
+`DESKTOP_PLUGINS=<folder> node --test test/unit/delivery-contract.test.mjs`. Where the files are not there, it says so and is skipped.
+
+| Mark of a field | What it means |
+|---|---|
+| `with` | it says nothing without the field named here: both, or neither (`artifact.kind`, `artifact.name`) |
+| `open` | the contract takes other values than the choices. One that is in the file is shown as it is written there, and stays |
+
 `wordsOf(group, field)` answers the keys: `label` (with `{number}` in a list), `hint` or null, and `choice(one)`. The title of a group is
 `form.group.<id>`, its explanation the same with `.explain`, an empty choice `form.none`.
 

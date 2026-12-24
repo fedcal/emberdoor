@@ -246,8 +246,8 @@ describe('without Claude Code, Foundry and Node.js', () => {
     for (const list of ['components', 'environments']) await s.page.locator(`[id="${list}.add"]`).click();
     for (const zoom of [1, 2]) {
       await s.app.evaluate(({ BrowserWindow }, factor) => BrowserWindow.getAllWindows()[0].webContents.setZoomFactor(factor), zoom);
-      await s.page.locator('[id="approvers.production.add"]').click();
-      await s.page.getByRole('button', { name: 'Remove: Who approves production, 1' }).click();
+      await s.page.getByRole('button', { name: 'Add an approver: Environment 1' }).click();
+      await s.page.getByRole('button', { name: 'Remove: Environment 1, Approver 1' }).click();
       await s.page.getByText('Removed from the form', { exact: false }).waitFor();
       await s.script("document.getElementById('page').focus()");
       const seen = new Set();

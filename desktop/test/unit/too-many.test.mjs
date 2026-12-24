@@ -28,10 +28,10 @@ test('a list with more items than a delivery file may have is not made a form, a
   assert.deepEqual([state, draft, problem.code, problem.field, problem.count, problem.most], ['unreadable', null, 'many', 'components', 80_000, 50]);
   assert.throws(() => reviewOf(huge, openForm(null).draft), /not open/);
   assert.ok(processorMs(started) < 2_000);
-  for (const [change, field, most] of [[(f) => { f.environments = Array.from({ length: 21 }, (_, i) => environment(i)); }, 'environments', 20], [(f) => { f.approvers = { production: Array(21).fill({ provider: 'github', accountId: '1' }) }; }, 'approvers.production', 20]]) {
+  for (const [change, field, most] of [[(f) => { f.environments = Array.from({ length: 51 }, (_, i) => environment(i)); }, 'environments', 50], [(f) => { f.environments[1].approvers = Array(21).fill({ provider: 'github', accountId: '1' }); }, 'environments.1.approvers', 20]]) {
     assert.deepEqual([openForm(inFile(change)).problem.field, openForm(inFile(change)).problem.most], [field, most]);
   }
-  assert.equal(openForm(inFile((f) => { f.environments = Array.from({ length: 20 }, (_, i) => environment(i)); })).state, 'found', 'as many as it may have');
+  assert.equal(openForm(inFile((f) => { f.environments = Array.from({ length: 50 }, (_, i) => environment(i)); })).state, 'found', 'as many as it may have');
   for (const language of ['en', 'it']) assert.match(translator(language)('form.problem.many', { line: 5, what: 'Parts', count: 80_000, most: 50 }), /80000.*50/);
 });
 
@@ -111,9 +111,9 @@ test('a difference with tens of thousands of comments gives the page and the que
 
 test('the question names what changes, whatever the page showed', async () => {
   const s = await open(STRICT);
-  await s.write({ 'environments.2.url': 'https://new.example', 'approvers.production': [{ provider: 'github', accountId: '4242', from: null }], 'environments.0.id': 'dev' });
+  await s.write({ 'environments.2.url': 'https://new.example', 'environments.2.approvers': [{ provider: 'github', accountId: '4242', from: null }], 'environments.0.id': 'dev' });
   const question = await questionOf(s.asked[0]);
-  for (const name of ['environments.produzione.url', 'approvers.production.4242', 'environments.sviluppo.id']) assert.ok(question.includes(name), `${name} in ${question}`);
+  for (const name of ['environments.produzione.url', 'environments.produzione.approvers.4242', 'environments.sviluppo.id']) assert.ok(question.includes(name), `${name} in ${question}`);
 });
 
 test('a page that ends is opened again, a few times, and then the app says so and closes', () => {

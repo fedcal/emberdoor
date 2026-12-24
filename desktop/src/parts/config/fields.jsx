@@ -22,7 +22,9 @@ function FormField({ group, field, name, within }) {
   if (field.kind !== 'choice' && field.kind !== 'yes-no') return <Field {...same} hint={t(words.hint)} required={field.required} onSubmit={session.reviewForm} />;
   const choices = field.kind === 'yes-no' ? ['yes', 'no'] : field.choices;
   const none = { value: '', text: t('form.none') };
-  const options = [...(field.required && choices.length <= IN_SIGHT ? [] : [none]), ...choices.map((value) => ({ value, text: t(words.choice(value)) }))];
+  // A value of the file that this version has no words for stands as it is written there.
+  const other = field.open && same.value !== '' && !choices.includes(same.value) ? [{ value: same.value, text: same.value }] : [];
+  const options = [...(field.required && choices.length <= IN_SIGHT ? [] : [none]), ...choices.map((value) => ({ value, text: t(words.choice(value)) })), ...other];
   return <Choice {...same} inSight={options.length <= IN_SIGHT} options={options} />;
 }
 
@@ -39,37 +41,47 @@ function Group({ group }) {
   );
 }
 
-function Item({ group, index }) {
+/** One item. `owner` is the item that its list belongs to, `{ title, level }`, when it is inside another one. */
+function Item({ group, list, index, owner }) {
   const { t, session } = useInterface();
-  const at = `${group.id}.${index}`;
+  const at = `${list}.${index}`;
   const title = t(`form.item.${group.id}`, { number: index + 1 });
+  const whole = owner ? `${owner.title}, ${title}` : title;
+  const level = owner ? owner.level + 1 : 3;
   return (
     <Frame well role="group" labelledBy={`item-${at}`} data={{ item: at }}>
-      <Heading level={3} id={`item-${at}`}>{title}</Heading>
+      <Heading level={level} id={`item-${at}`}>{title}</Heading>
       <Fields>{group.fields.map((field) => <FormField key={field.id} group={group} field={field} name={`${at}.${field.id}`} within={`item-${at}`} />)}</Fields>
+      {group.lists?.map((inner) => <Items key={inner.id} group={inner} list={`${at}.${inner.id}`} owner={{ title: whole, level }} />)}
       <Row>
-        {group.ordered && index > 0 && <Button id={`${at}.earlier`} name={t('form.earlier.name', { name: title })} onPress={() => session.moveFormItem(group.id, index)}>{t('form.earlier')}</Button>}
-        <Button id={`${at}.remove`} name={t('form.remove.name', { name: title })} onPress={() => session.removeFormItem(group.id, index)}>{t('form.remove')}</Button>
+        {group.ordered && index > 0 && <Button id={`${at}.earlier`} name={t('form.earlier.name', { name: whole })} onPress={() => session.moveFormItem(list, index)}>{t('form.earlier')}</Button>}
+        <Button id={`${at}.remove`} name={t('form.remove.name', { name: whole })} onPress={() => session.removeFormItem(list, index)}>{t('form.remove')}</Button>
       </Row>
     </Frame>
   );
 }
 
-function ItemList({ group }) {
+/** What a list is for, its items, and the button that adds one. `list` is its dotted name. */
+function Items({ group, list, owner }) {
   const { t, session, state: { form } } = useInterface();
-  const { id, most } = group;
-  const items = valueAt(form.draft, id);
-  const problem = useProblem()(id);
+  const items = valueAt(form.draft, list);
+  const problem = useProblem()(list);
+  const add = t(`form.add.${group.id}`);
   return (
-    <Section id={`group-${id}`} focusable title={t(`form.group.${id}`)}>
-      <Words quiet>{t(`form.group.${id}.explain`)}</Words>
-      {problem && <Problem id={`${id}-error`}>{problem}</Problem>}
-      {items.map((_, i) => <Item key={i} group={group} index={i} />)}
-      {items.length < most
-        ? <Button id={`${id}.add`} meaning={{ describedBy: problem ? `${id}-error` : undefined }} onPress={() => session.addFormItem(id)}>{t(`form.add.${id}`)}</Button>
-        : <Words quiet>{t('form.full', { most })}</Words>}
-    </Section>
+    <>
+      <Words quiet>{t(`form.group.${group.id}.explain`)}</Words>
+      {problem && <Problem id={`${list}-error`}>{problem}</Problem>}
+      {items.map((_, i) => <Item key={i} group={group} list={list} index={i} owner={owner} />)}
+      {items.length < group.most
+        ? <Button id={`${list}.add`} name={owner && t('form.add.name', { add, name: owner.title })} meaning={{ describedBy: problem ? `${list}-error` : undefined }} onPress={() => session.addFormItem(list)}>{add}</Button>
+        : <Words quiet>{t('form.full', { most: group.most })}</Words>}
+    </>
   );
+}
+
+function ItemList({ group }) {
+  const { t } = useInterface();
+  return <Section id={`group-${group.id}`} focusable title={t(`form.group.${group.id}`)}><Items group={group} list={group.id} /></Section>;
 }
 
 export const FormGroup = ({ group }) => (group.list ? <ItemList group={group} /> : <Group group={group} />);

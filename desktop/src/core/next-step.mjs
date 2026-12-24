@@ -10,9 +10,8 @@
  *   again      the same, and the last check did not pass
  *   see        nothing of the above
  */
-import { valueAt } from './at.mjs';
 import { checkOf, connectionOf } from './connection.mjs';
-import { NEEDS } from './delivery-fields.mjs';
+import { platformsNamed } from './delivery-fields.mjs';
 import { writtenFor } from './delivery-form.mjs';
 
 const step = (kind, more = {}) => ({ kind, guide: null, field: null, missing: [], ...more });
@@ -23,7 +22,7 @@ export function nextStep(known) {
   if (unsaved) return step('unsaved');
   if (delivery.state === 'absent') return step('write');
   if (delivery.state !== 'found' || !form.draft || !guides?.guides) return null;
-  if (Object.keys(NEEDS).every((group) => valueAt(form.draft, `${group}.provider`) === '')) return step('name');
+  if (platformsNamed(form.draft).length === 0) return step('name');
   const named = guides.guides.map((guide) => ({ guide, setup: writtenFor(guide.id, form.draft) })).filter(({ setup }) => setup);
   const incomplete = named.find(({ setup }) => setup.missing.length > 0);
   if (incomplete) return step('complete', { guide: incomplete.guide, field: incomplete.setup.missing[0], missing: incomplete.setup.missing });
