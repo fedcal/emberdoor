@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { PERMISSION_MODE_RANK, canonicalMode } from './foundry.mjs';
+import { hasState } from './state-folders.mjs';
 
 /**
  * What `foundry profile` may change in an initialised project, and what it leaves for a person.
@@ -79,7 +80,7 @@ export function unsafeProjectRoot(root, homes = homeDirs()) {
     try { link = fs.lstatSync(p).isSymbolicLink(); } catch { /* absent: fine */ }
     if (link) return `${p} is a symbolic link: Foundry does not write settings through a link`;
   }
-  if (!fs.existsSync(path.join(root, '.git')) && !fs.existsSync(path.join(root, '.foundry'))) {
+  if (!fs.existsSync(path.join(root, '.git')) && !hasState(root)) {
     return `${root} is neither a git repository nor a Foundry project; run this inside a repository`;
   }
   return null;

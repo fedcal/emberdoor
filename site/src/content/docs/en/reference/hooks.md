@@ -7,7 +7,7 @@ last_reviewed: "2026-12-24"
 ---
 
 <!-- gen:summary -->
-`foundry-core` registers 15 hook scripts on 12 events in `plugins/foundry-core/hooks/hooks.json`, in 18 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`foundry-core` registers 15 hook scripts on 12 events in `plugins/foundry-core/hooks/hooks.json`, in 18 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
 <!-- /gen:summary -->
 
 All entries use hook *exec form* (`command` + `args`, never a shell pipeline), so they run unmodified on Linux, macOS and Windows.
@@ -23,7 +23,7 @@ metric.
 |---|---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | 15 s | — |
 | `UserPromptSubmit` | all | `prompt-context.mjs` | 20 s | — |
-| `PreToolUse` | `Bash` | `guard-bash.mjs` | 15 s | `block` |
+| `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` |
@@ -111,7 +111,7 @@ older versions injected commands run ungated. Commands from the `Bash` tool and 
 <!-- gen:rules -->
 | Rule id | Reason shown to the model | Gate page |
 |---|---|---|
-| `foundry-config-write` | Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit. | [gate page](/foundry/en/reference/gates/foundry-config-write/) |
+| `foundry-config-write` | This command writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [gate page](/foundry/en/reference/gates/foundry-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [gate page](/foundry/en/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [gate page](/foundry/en/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [gate page](/foundry/en/reference/gates/git-reset-hard-remote/) |
@@ -323,7 +323,7 @@ Violations are recorded as a `contract_violation` metric; a clean artifact recor
 Matcher `startup|resume|clear|compact|fork`. Does nothing if `.foundry/` does not exist. Otherwise injects, in
 this order: the compatibility warning, when a protection that is on is not active or not measured on
 your Claude Code version; the memory index; the list of runbooks with their triggers and the instruction to
-follow rather than improvise; the git branch, the number of uncommitted files and the last commit;
+follow rather than improvise; the git branch and the last commit;
 and a closing line telling the model to retrieve full facts through `memory_search` rather than
 reading `.foundry/memory/facts/`.
 

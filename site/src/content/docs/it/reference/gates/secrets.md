@@ -13,7 +13,7 @@ Nega una Write, Edit o NotebookEdit con una credenziale in uno di dieci formati,
 | | |
 |---|---|
 | Script dell'hook | `guard-write.mjs`, `guard-bash.mjs` |
-| Registrato su | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
+| Registrato su | `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s) |
 | Decisione | deny con `gate` e con `warn` |
 | Id di override | nessuno |
 | Chiave di configurazione | `secretScan: false` |

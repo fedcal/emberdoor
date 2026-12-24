@@ -20,16 +20,19 @@ A `FAIL` line is a failure; `CNM` means could-not-measure; `note` is advice. The
 
 | Line | Fix |
 |---|---|
+| `` the first `node` the hooks would find is inside this project — not started, version unknown `` | The hooks start `node` from PATH, and the first one found belongs to the project you are in. The line names it; Foundry did not run it. If it is not yours, delete it. Take the current folder and relative entries out of `PATH`. |
 | `` `node` on PATH could not be started — the gate hooks would block every gated call `` | Every gate hook runs `node` from PATH, and a hook that cannot start is blocked (`onFailure: "block"`), so every gated call is blocked. Fix `PATH`, or run `/plugin` and disable the plugin to recover, then rerun `foundry doctor`. |
 | `node runtime ${m[2]} on PATH is older than Node ${NODE_FLOOR}, the tested floor` | Fails only when the `node` on PATH is older than the floor named in the line. Install a newer Node; check with `node --version`. |
-| `.foundry state directory exists` | The project was never initialised. Run `foundry init` in the project root. |
+| `project state directory exists` | The project was never initialised. Run `foundry init` in the project root. |
 | `config.json is not valid JSON — every setting in it is being ignored` | Fix the JSON syntax in `.foundry/config.json`. Until you do, every setting in it is ignored and the built-in defaults apply. |
 | `` config.json missing — running on built-in defaults; run `foundry init` `` | No `.foundry/config.json`. Run `foundry init`, or create the file; the defaults apply meanwhile. |
 | `config.json present and parses as JSON` | Informational: the file exists and is valid JSON. |
 | `every enabled plugin declares its config keys correctly` | A plugin's `data/config-keys.json` was refused; the detail line names the plugin, the file and the reason (not valid JSON, a type outside `boolean`, `string`, `number`, `object`, `array`, a namespace that is a kernel setting, or one another plugin declared first). Fix the file in that plugin, or disable the plugin. See [Configuration](/foundry/en/reference/configuration/#plugin-owned-keys). |
 | `every setting in config.json has the right type` | The detail lines under it are the config issue messages listed in the next table. Correct each named key. |
 | `enforcement level is valid ("${cfg.enforcement}")` | `enforcement` must be `gate`, `warn` or `off`. Fix the value in `.foundry/config.json`. |
+| `nothing under .foundry is a link Foundry would have to write through` | The detail names each link. Look at where it leads. If you did not make it, delete it; if you did, put a real folder or file in its place. See [Links in a project](/foundry/en/reference/cli/#links-in-a-project). |
 | `${facts.length} active facts (${all.length - facts.length} expired or superseded)` | Informational: always passes. |
+| `` memory/INDEX.md is missing or does not match the stored facts — run `foundry memory index` `` | Informational: `foundry doctor` does not write. Run `foundry memory index` to rebuild the file. |
 | `index within budget (~${idx.tokens}/${cfg.indexTokenBudget} tokens)` | More facts than `indexTokenBudget` allows. Run `foundry memory prune` to list the facts that fell outside the budget, then consolidate or expire them. |
 | `` index not built — run `foundry init` first `` | Run `foundry init` first. |
 | `no duplicate fact titles` | Two active facts share a title; the detail names them. Retire or rename one. |
@@ -73,7 +76,7 @@ The block message reads `Foundry gate \`<id>\` blocked this command.`, then the 
 
 | Rule id | Message | Fix |
 |---|---|---|
-| `foundry-config-write` | `Writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), which decides whether every gate is on and what it lets through. Change it yourself, in an editor or in a reviewed commit.` | Edit the three `.foundry` settings files yourself, in an editor or a reviewed commit. The rule has no override: an entry naming it in `overrides.json` has no effect. |
+| `foundry-config-write` | `` This command writes Foundry's own configuration (.foundry/config.json, overrides.json or approvals.json, or the .foundry directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. `` | Edit the three `.foundry` settings files yourself, in an editor or a reviewed commit. The rule has no override: an entry naming it in `overrides.json` has no effect. |
 | `rm-recursive-force` | `Recursive forced delete. Delete specific paths, or move them to a scratch directory first.` | Delete named paths, or move them aside first. |
 | `git-push-force` | `Force push rewrites shared history. Use --force-with-lease, and never on the default branch.` | Use `git push --force-with-lease`; the rule still matches `-f` and `+refspec` forms. |
 | `git-reset-hard-remote` | `Discards every local commit and working change down to that ref. Stash or branch first.` | Only refs that discard commits (`origin/…`, `upstream/…`, `HEAD~n`, `@{u}`) match; a bare `git reset --hard` does not. |

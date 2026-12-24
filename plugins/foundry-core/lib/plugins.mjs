@@ -9,12 +9,16 @@
  *   pluginRoots(pluginsDir)            [{ name, root }], one per plugin, highest version in a cache.
  *   packSources({pluginsDir, enabled}) [{ plugin, root, packsDir }] for every enabled plugin that
  *                                      ships a packs/ directory.
+ *   pluginFolders(pluginsDir)          the plugin folders of a checkout, without the folders kept
+ *                                      at the paths of a former name (stubs).
+ *   currentProduct(coreRoot)           the name the running plugin ships under (lib/names.mjs).
  */
 
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ownPlugin, pluginNamed } from './names.mjs';
 
 const CORE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = ['.claude-plugin', 'plugin.json'];
@@ -24,6 +28,71 @@ function readJson(file) {
 }
 
 const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
+
+/* ------------------------------------------------ folders under plugins/ in a checkout */
+
+/**
+ * A stub is a file kept at the path a script of ours had before a rename: this line, then one
+ * import of the same script's present path. A local install starts scripts by absolute path, so
+ * without the stub its gates would stop.
+ */
+export const STUB_MARK = '// Stub at an old path.';
+const STUB = new RegExp(`^(?:#![^\\r\\n]*\\r?\\n)?${STUB_MARK.replace(/[.]/g, '\\.')}[^\\r\\n]*\\r?\\nimport '\\.\\./\\.\\./([a-z0-9-]+)/[a-z0-9-]+/[A-Za-z0-9._-]+\\.mjs';\\s*$`);
+
+/** The plugin a stub leads to, or null when the text is anything but a stub. */
+function stubTarget(text) {
+  const plugin = STUB.exec(text)?.[1];
+  return plugin && ownPlugin(plugin) !== null ? plugin : null;
+}
+
+export const isStub = (text) => stubTarget(text) !== null;
+
+/**
+ * Is a folder made of these file texts only stubs? Judged on every file, so that a plugin which
+ * lost its manifest, or a file added beside the stubs, still reaches every check.
+ */
+export function onlyStubs(folderName, texts) {
+  return ownPlugin(folderName) !== null && texts.length > 0
+    && texts.every((t) => { const to = stubTarget(t); return to !== null && to !== folderName; });
+}
+
+/** The text of every file below `dir`; an entry that is not a plain file or folder reads as ''. */
+function textsBelow(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return textsBelow(full);
+    return [e.isFile() ? fs.readFileSync(full, 'utf8') : ''];
+  });
+}
+
+export function isStubFolder(dir) {
+  if (ownPlugin(path.basename(dir)) === null || fs.existsSync(path.join(dir, ...MANIFEST))) return false;
+  return onlyStubs(path.basename(dir), textsBelow(dir));
+}
+
+/**
+ * The names of the plugin folders in a checkout's plugins/, sorted: every folder that is not made
+ * only of stubs. One without a manifest is included, for the caller to report. The one way any
+ * script here lists plugins/. Throws when `pluginsDir` cannot be read.
+ */
+export function pluginFolders(pluginsDir) {
+  return fs.readdirSync(pluginsDir).filter((n) => isDir(path.join(pluginsDir, n)) && !isStubFolder(path.join(pluginsDir, n))).sort();
+}
+
+/** The product name in this plugin's own manifest: `foundry-core` gives `foundry`. */
+export function currentProduct(coreRoot = CORE_ROOT) {
+  const name = readJson(path.join(coreRoot, ...MANIFEST))?.name;
+  const short = ownPlugin(name);
+  if (!short) throw new Error(`${path.join(coreRoot, ...MANIFEST)} does not name a plugin of this product`);
+  return name.slice(0, -(short.length + 1));
+}
+
+/** A plugin name of ours as it is spelled now; any other name unchanged. */
+function presentName(name) {
+  const short = ownPlugin(name);
+  if (short === null) return name;
+  try { return pluginNamed(currentProduct(), short); } catch { return name; }
+}
 
 /**
  * Claude Code merges `enabledPlugins` across scopes — user, then project, then project-local — and
@@ -44,7 +113,8 @@ export function enabledPluginNames({ root = process.cwd(), home = os.homedir() }
     if (!raw) continue;
     const entries = Array.isArray(raw) ? raw.map((k) => [k, true]) : Object.entries(raw);
     for (const [key, on] of entries) {
-      state[String(key).split('@')[0]] = Boolean(on);
+      // A settings file may still use a former name of ours: Claude Code follows the rename.
+      state[presentName(String(key).split('@')[0])] = Boolean(on);
       sawAny = true;
     }
   }

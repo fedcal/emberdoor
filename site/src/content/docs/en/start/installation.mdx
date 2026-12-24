@@ -199,7 +199,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor
 ```text
   ok   node runtime v26.13.1 on PATH (Node 22 is the tested floor)
          /usr/local/bin/node — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-  ok   .foundry state directory exists
+  ok   project state directory exists
          /home/me/acme-api/.foundry
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
@@ -237,7 +237,7 @@ active/expired split at a glance.
 | `/plugin install` cannot resolve `foundry-core@foundry` | The marketplace was never added, or was added under a different name | Re-run `/plugin marketplace add fedcal/foundry` |
 | Hooks never fire, `/mcp` does not list `foundry` | The session started before the plugin was installed | Restart Claude Code or run `/reload-plugins` |
 | `foundry: command not found` | There is no bare `foundry` command; Claude Code adds the `bin/` directory, not a shim | Call `node <plugin-root>/bin/foundry.mjs`, or alias it |
-| ` FAIL  .foundry state directory exists` | The project was never initialised | Run `foundry init` |
+| ` FAIL  project state directory exists` | The project was never initialised | Run `foundry init` |
 | ` FAIL  enforcement level is valid` | `.foundry/config.json` holds something other than `gate`, `warn` or `off` | Fix the value. A wrong type or an unknown key does not stop the other settings: each bad key falls back to its default on its own, and `foundry doctor` names it under `every setting in config.json has the right type` |
 | ` FAIL  index within budget` | More facts than the index budget allows | Consolidate narrow facts, or expire them; see `foundry memory prune`. Raising `indexTokenBudget` taxes every future session |
 | ` FAIL  every decision and risk records its reasoning` | A `decision` or `risk` fact has no `**Why:**` line | Rewrite the fact through `memory_write`; the check is a literal search for `**Why:**` |
