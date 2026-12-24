@@ -40,7 +40,7 @@ test('two stacked offers under the floor are reported while still drafts: 1', ()
 });
 
 test('exactly at the floor is not under it: 0', () => {
-  const r = floor(project({ prices: [mug], offers: [offer('a'), offer('b', { value: 25, stacksWith: ['a'] })], sales: rule }));
+  const r = floor(project({ prices: [mug], offers: [offer('a'), offer('b', { value: 25, stacksWith: ['a'] })], sales: { promotions: { ...rule.promotions, percentCombination: 'one-after-another' } } }));
   assert.equal(r.status, 0, r.stdout);
 });
 
@@ -53,7 +53,7 @@ test('offers that do not stack, or never share a day, are not added up', () => {
 
 test('the worst set of three is found, and a floor on the row wins over the rule', () => {
   const offers = [offer('a', { value: 10 }), offer('b', { value: 10, stacksWith: ['a'] }), offer('c', { value: 10, stacksWith: ['a', 'b'] })];
-  const r = floor(project({ prices: [{ ...mug, floor: 15 }], offers, sales: rule }));
+  const r = floor(project({ prices: [{ ...mug, floor: 15 }], offers, sales: { promotions: { ...rule.promotions, percentCombination: 'one-after-another' } } }));
   assert.equal(r.status, 1);
   assert.match(r.stdout, /a \+ b \+ c reaches 14\.58 EUR, under the floor of 15/);
 });

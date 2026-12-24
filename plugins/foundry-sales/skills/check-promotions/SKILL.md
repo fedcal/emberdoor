@@ -44,11 +44,13 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-catalogue.mjs --root . --export <file>
 Settings in `.foundry/config.json`, none with a default. Ask for them; never pick a number.
 
 ```json
-{ "sales": { "promotions": { "priceFloor": { "percentOfPrice": 70 } },
+{ "sales": { "promotions": { "priceFloor": { "percentOfPrice": 70 },
+                           "percentCombination": "added" },
              "catalogue": { "requiredAttributes": ["title"], "availability": ["in-stock", "out-of-stock"] } } }
 ```
 
-The 70 above only shows the shape.
+The 70 above only shows the shape. `percentCombination` is what the shop does with two percentages that
+stack, `added` or `one-after-another`: ask, never guess.
 
 ## Read the result
 

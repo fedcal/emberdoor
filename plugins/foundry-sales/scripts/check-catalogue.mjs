@@ -57,6 +57,10 @@ export function run(argv) {
     if (price === null) findings.push(`${who}: price "${text}" is not a plain number`);
     else if (price !== entry.price) findings.push(`${who}: the export shows ${price} ${row.currency}, the price book says ${entry.price}`);
   });
+  const listed = new Set(sheet.rows.map((r) => `${r.product}\u0000${r.currency}`));
+  for (const p of prices) {
+    if (!listed.has(`${p.product}\u0000${p.currency}`)) findings.push(`${p.product}: the price book has a ${p.currency} price for it, and it is not in the export`);
+  }
   return finish({ findings, unmeasured, boundary: BOUNDARY, checked: sheet.rows.length }, args.json);
 }
 

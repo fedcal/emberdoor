@@ -25,6 +25,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 
 ## Use it
 
+A level such as `satisfiedFrom` must split the scale: one that would count every answer, or none, answers 2.
+The rows dated outside the window are counted and said.
+
 ```bash
 node plugins/foundry-support/scripts/experience-metrics.mjs --study study.json --root .
 ```

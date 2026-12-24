@@ -131,7 +131,7 @@ node plugins/foundry-research/scripts/report-survey.mjs --study study.json [--ch
 
 The study names a CSV of responses with an `origin` column (`human` or `synthetic`) and the closed
 questions. Each percentage is printed with its n and base; synthetic rows never enter a figure; a
-base under `research.survey.minBase` (no default) is suppressed; a sample that is not a probability
+base under `research.survey.minBase` (no default) is suppressed and the run answers 2; a sample that is not a probability
 sample is described as the people who answered, not the population. With `--check`, a percentage in
 your text that no computation gives exits 1.
 

@@ -26,6 +26,9 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 
 ## Come si usa
 
+Una soglia come `satisfiedFrom` deve dividere la scala: se conterebbe tutte le risposte, o nessuna, l'esito
+è 2. Le righe con una data fuori dalla finestra vengono contate e dichiarate.
+
 ```bash
 node plugins/foundry-support/scripts/experience-metrics.mjs --study study.json --root .
 ```

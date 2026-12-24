@@ -16,6 +16,7 @@ const BOUNDARY = 'Boundary: each figure describes the people who answered in tha
 const COLUMNS = ['date', 'question', 'score'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isDay = (s) => typeof s === 'string' && DAY.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 const whole = (v) => Number.isInteger(v) && v > 0;
 
 function readJson(file) {
@@ -27,6 +28,12 @@ function questionProblem(q) {
   if (!Array.isArray(q.scale) || q.scale.length !== 2 || !q.scale.every(Number.isFinite) || q.scale[0] >= q.scale[1]) return '"scale" must be [lowest, highest]';
   const missing = KINDS[q.figure].needs.filter((k) => !Number.isFinite(q[k]));
   if (missing.length) return `say ${missing.join(' and ')}`;
+  // A level outside the scale, or at its bottom, makes a figure 100% or 0% whatever people answered.
+  const [low, high] = q.scale;
+  for (const k of KINDS[q.figure].needs) {
+    const onScale = k === 'detractorsTo' ? q[k] >= low && q[k] < high : q[k] > low && q[k] <= high;
+    if (!onScale) return `"${k}" must split the scale ${low} to ${high}: as written, every answer or none would count`;
+  }
   if (q.figure === 'top-minus-bottom' && q.detractorsTo >= q.promotersFrom) return '"detractorsTo" must be below "promotersFrom"';
   return null;
 }
@@ -60,7 +67,7 @@ function compute(opts, out) {
   }
   const min = readJson(path.join(opts.root, '.foundry', 'config.json')).value?.support?.experience?.minResponses;
   if (!whole(min)) out.unmeasured.push('how few answers are too few? Set support.experience.minResponses in .foundry/config.json');
-  if (!DAY.test(s.window?.from) || !DAY.test(s.window?.to) || s.window.from > s.window.to) out.unmeasured.push('the study needs "window": { "from", "to" } as YYYY-MM-DD');
+  if (!isDay(s.window?.from) || !isDay(s.window?.to) || s.window.from > s.window.to) out.unmeasured.push('the study needs "window": { "from", "to" } as YYYY-MM-DD');
   if (!isObject(s.questions) || !Object.keys(s.questions).length) out.unmeasured.push('the study names no question');
   for (const [name, q] of Object.entries(s.questions ?? {})) {
     const why = questionProblem(q);
@@ -82,9 +89,10 @@ function compute(opts, out) {
     const q = Object.hasOwn(s.questions, r.question) ? s.questions[r.question] : null;
     const x = /^-?\d+([.,]\d+)?$/.test(r.score) ? Number(r.score.replace(',', '.')) : NaN;
     if (!q) out.findings.push(`row ${i + 1}: the study has no question of that name`);
-    else if (!DAY.test(r.date)) out.findings.push(`row ${i + 1}: the date is not YYYY-MM-DD`);
+    else if (!isDay(r.date)) out.findings.push(`row ${i + 1}: the date is not YYYY-MM-DD`);
     else if (!(x >= q.scale[0] && x <= q.scale[1])) out.findings.push(`row ${i + 1}: the score is not on the scale ${q.scale.join(' to ')}`);
     else if (r.date >= s.window.from && r.date <= s.window.to) scores[r.question].push(x);
+    else out.outside = (out.outside ?? 0) + 1;
   });
   if (out.findings.length) return;
 
@@ -107,6 +115,7 @@ function print(out, json) {
   for (const f of out.figures) console.log(`${f.question}: ${f.value}${f.unit === '%' ? '%' : f.unit ? ` ${f.unit}` : ''} (${f.definition}), n=${f.n}, ${f.window.from} to ${f.window.to}, response rate ${f.responseRate}% of ${f.asked}`);
   for (const f of out.findings) console.log(`finding: ${f}`);
   for (const u of out.unmeasured) console.log(`could not measure: ${u}`);
+  if (out.outside) console.log(`${out.outside} row(s) outside the window were left out`);
   console.log(out.boundary);
 }
 

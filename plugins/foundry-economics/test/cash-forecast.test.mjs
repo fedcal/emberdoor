@@ -62,6 +62,15 @@ test('the forecast is computed from the bank balance, and its own check finds no
   assert.match(r.out, /13 weeks add up/);
 });
 
+test('a forecast without its two stamps cannot be called current: 2 (review M11)', () => {
+  const root = built();
+  edit(root, FORECAST, (f) => { delete f.plan; delete f.bankSha256; });
+  edit(root, '.foundry/economics/cash-plan.json', (plan) => { plan.lines[0].amount = '900.00'; });
+  const r = run('cash-forecast-check.mjs', root);
+  assert.equal(r.code, 2, r.all);
+  assert.match(r.out, /make it again/);
+});
+
 test('AC1: week 5 opens at another balance than week 4 closed: exit 1, week 5 named', () => {
   const root = built();
   edit(root, FORECAST, (f) => { f.weeks[4].opening = '9999.00'; });

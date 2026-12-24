@@ -41,14 +41,16 @@ node plugins/foundry-sales/scripts/check-price-floor.mjs --root .
 node plugins/foundry-sales/scripts/check-catalogue.mjs --root . --export products.csv
 ```
 
-Il primo somma le offerte cumulabili negli stessi giorni, nell'ordine peggiore per chi vende (prima
-le percentuali, poi gli importi), e confronta il risultato con il minimo scritto sulla riga del
+Il primo somma le offerte cumulabili negli stessi giorni, prima le percentuali e poi gli importi. Se il
+negozio somma due percentuali o le applica una dopo l'altra viene chiesto
+(`sales.promotions.percentCombination`: `added` o `one-after-another`); senza risposta l'esito è 2. Poi e confronta il risultato con il minimo scritto sulla riga del
 listino, oppure con `sales.promotions.priceFloor.percentOfPrice`. Contano anche le bozze, quindi la
 segnalazione arriva prima della pubblicazione.
 
 Il secondo confronta con il listino un'esportazione CSV o JSON del negozio (`product`, `price`,
 `currency`, `availability`, più le colonne in `sales.catalogue.requiredAttributes`). I valori di
-disponibilità ammessi stanno in `sales.catalogue.availability`.
+disponibilità ammessi stanno in `sales.catalogue.availability`. Un prodotto del listino che manca
+dall'esportazione è una segnalazione.
 
 Nessuna impostazione ha un valore predefinito. Uscita 0: nessuna segnalazione; 1: c'è una
 segnalazione; 2: non è stato possibile misurare.

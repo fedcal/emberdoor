@@ -40,13 +40,15 @@ node plugins/foundry-sales/scripts/check-price-floor.mjs --root .
 node plugins/foundry-sales/scripts/check-catalogue.mjs --root . --export products.csv
 ```
 
-The first adds up the offers that may be combined on the same days, assuming the order worst for
-you (percentages first, amounts after), and compares the result with the floor on the price-book
+The first adds up the offers that may be combined on the same days, percentages first and amounts after. Whether your shop adds two
+percentages or applies one after the other is asked (`sales.promotions.percentCombination`: `added` or
+`one-after-another`); unsaid, the answer is 2. It and compares the result with the floor on the price-book
 row, or with `sales.promotions.priceFloor.percentOfPrice`. Draft offers count, so the finding
 arrives before publication.
 
 The second compares a CSV or JSON export of the shop (`product`, `price`, `currency`,
-`availability`, plus the columns in `sales.catalogue.requiredAttributes`) with the price book.
+`availability`, plus the columns in `sales.catalogue.requiredAttributes`) with the price book. A product
+of the price book that the export does not have is a finding.
 Allowed availability values are `sales.catalogue.availability`.
 
 No setting has a default. Exit 0 is no finding, 1 a finding, 2 could not measure.

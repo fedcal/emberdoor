@@ -42,14 +42,25 @@ function table(question, rows, group, minBase) {
   return { question: question.id, group, base, suppressed: false, answers };
 }
 
+/**
+ * Is `written` the share n of base, rounded once to the decimals written? Whole numbers only, so that
+ * an exact half may be written either way and nothing is rounded twice.
+ */
+function rounds(written, { n, base }) {
+  const [units, decimals = ''] = written.split('.');
+  if (decimals.length > 6) return false;
+  const scaled = BigInt(`${units}${decimals}`);
+  const gap = 100n * BigInt(n) * 10n ** BigInt(decimals.length) - scaled * BigInt(base);
+  return (gap < 0n ? -gap : gap) * 2n <= BigInt(base);
+}
+
 /** Percentages written in a text that no computed figure gives at the precision written. */
-export function uncomputed(text, percents) {
+export function uncomputed(text, counts) {
   const out = [];
   text.split(/\r?\n/).forEach((line, i) => {
     for (const m of line.matchAll(/(\d+(?:[.,]\d+)?)\s?(?:%|per ?cent\b|per cento\b)/gi)) {
       const written = m[1].replace(',', '.');
-      const places = written.split('.')[1]?.length ?? 0;
-      if (!percents.some((p) => p.toFixed(places) === written)) out.push({ line: i + 1, written: m[0] });
+      if (!counts.some((c) => rounds(written, c))) out.push({ line: i + 1, written: m[0] });
     }
   });
   return out;
@@ -105,9 +116,14 @@ export function report(opts) {
   if (opts.check !== undefined) {
     const text = read(path.resolve(opts.root, opts.check), String);
     if (text.error) return { ...stop(`report to check ${text.error}`), code: 2 };
-    const percents = out.tables.flatMap((t) => (t.answers ?? []).map((a) => a.percent));
-    for (const u of uncomputed(text.value, percents)) out.findings.push(`${opts.check}:${u.line} says ${u.written}, which no computed figure gives`);
+    const counts = out.tables.flatMap((t) => (t.answers ?? []).map((a) => ({ n: a.n, base: t.base })));
+    for (const u of uncomputed(text.value, counts)) out.findings.push(`${opts.check}:${u.line} says ${u.written}, which no computed figure gives`);
     if (out.findings.length) out.code = 1;
+  }
+  const withheld = out.tables.filter((t) => t.suppressed).length;
+  if (withheld) {
+    out.unmeasured.push(`${withheld} table(s) withheld: the base is under ${minBase}`);
+    out.code = 2;
   }
   return out;
 }

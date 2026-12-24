@@ -51,7 +51,8 @@ export function run(argv, now = new Date()) {
     }
   }
   for (const p of usable) {
-    const low = lowest(p, active);
+    const low = lowest(p, active, salesConfig(args.root).promotions?.percentCombination);
+    if (low.unmeasured) { unmeasured.push(`${p.product}: ${low.unmeasured}`); continue; }
     if (!low.offers.length) continue;
     const floor = p.floor ?? (rule === null ? null : (p.price * rule) / 100);
     if (floor === null) { unmeasured.push(`${p.product}: no floor. Write one on the price-book row, or set sales.promotions.priceFloor.percentOfPrice in .foundry/config.json`); continue; }
