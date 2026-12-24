@@ -403,7 +403,7 @@ Paths are relative to the project root. "Metric" means one line appended to `.fo
 | `validate-contract.mjs` | the written `.json` under `.foundry/blackboard/` | metrics `contract_valid`, `contract_violation` |
 | `track-read.mjs` | the tool input path | `.foundry/scratch/<session>/read-ledger.txt`: a sha256 of the normalised path, no content, no path |
 | `lateral-inject.mjs` | `data/lateral-pilot.json`, the protocol card | metric `subagent_start` (agent, ids); context on stdout only when `lateral.enabled` is `true` |
-| `subagent-firewall.mjs` | the subagent's last message; its transcript, for counts only | metric `subagent_return` (agent, estimated tokens, ids, turns, `maxTurns`, `stopReason`, `artifactWritten`, wave, handoff status) |
+| `subagent-firewall.mjs` | the subagent's last message; its transcript, for counts only | metric `subagent_return` (agent, estimated tokens, ids, replies, `stopReason`, `artifactWritten`, wave, handoff status) |
 | `strike-check.mjs` | the subagent's last message, `data/lateral-pilot.json` | metric `strike_trace` |
 | `stop-verify.mjs` | the last 400 lines of the transcript | metric `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | nothing | plain text on stdout, handed to the compaction summariser |

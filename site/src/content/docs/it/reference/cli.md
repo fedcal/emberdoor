@@ -49,7 +49,7 @@ foundry — Foundry for Claude Code
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
                                 [--rules] adds one row per rule of .foundry/rules.json, by its id
-  foundry orchestration report  how many subagents left their work on disk, ran out of turns or were
+  foundry orchestration report  how many subagents left their work on disk, were cut off or were
                                 taken up again, per wave, from the local metrics log
                                 (exit 0 measured, 2 could-not-measure) [--wave <name>] [--json]
   foundry security              what the gates deny, ask and miss in this project, one line per
@@ -160,7 +160,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 48 files, 17 entries)
+  ok   hook integrity: match (foundry-core: 47 files, 17 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask

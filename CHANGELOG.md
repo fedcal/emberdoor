@@ -18,10 +18,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   one screen that says, for six categories, what the gates deny, ask and miss, and which setting decided
   it. The levels follow `enforcement`; no gate reads a level, and a test compares the table with the real
   hooks.
-- **`foundry orchestration report`** (M101, first slice): durable output, turn limit and salvage per wave.
-  `subagent_return` now also records turns, `maxTurns`, the reason for stopping and whether work was left on
-  disk, read from the subagent's own transcript, and `subagent_start` is a new local event. Whether Claude
-  Code calls the hook at the turn limit is not documented and was not observed.
+- **`foundry orchestration report`** (M101, first slice): durable output, cut-off and salvage per wave.
+  `subagent_return` now also records the replies given, the reason for stopping and whether work was left on
+  disk, read from the subagent's own transcript, and `subagent_start` is a new local event. The turn-limit
+  rate is not measured: Claude Code does not mark it, and replies are not what `maxTurns` counts.
 - Three how-to pages in English and Italian: write your own rules, read your security levels, see how
   your subagents ended.
 

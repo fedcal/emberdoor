@@ -11,8 +11,8 @@ import { describeStop } from '../lib/subagent-stop.mjs';
 
 const input = await readHookInput();
 const message = String(input.last_assistant_message || '');
-// A subagent that ends with no closing text is still a return: it handed its report over with
-// SubagentHandback, or it was stopped in the middle of its work, which is the one worth recording.
+// An empty last message is still a return, and may be the one worth recording: a subagent that was
+// stopped in the middle of its work has no closing text. It is never read as a short report.
 if (!message && !input.agent_type) noOpinion();
 
 const root = projectRoot(input.cwd);
@@ -36,7 +36,7 @@ const tokens = estimateTokens(message);
 const budget = cfg.handoffSummaryTokenBudget;
 const hardLimit = budget * HARD_LIMIT_MULTIPLIER;
 
-recordMetric(root, { kind: 'subagent_return', agent: input.agent_type, tokens, ...describeStop(input, { root }) });
+recordMetric(root, { kind: 'subagent_return', agent: input.agent_type, tokens, ...describeStop(input) });
 
 if (tokens <= hardLimit) noOpinion();
 

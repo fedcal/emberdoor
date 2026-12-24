@@ -5,25 +5,26 @@
  * "SubagentStop input", read 2026-12-24). Its own transcript, named by `agent_transcript_path`,
  * holds the rest, and this module reads four facts from it:
  *
- *   turns            how many replies the model gave: the distinct ids of its messages
- *   stopReason       completed   the last thing is its closing text, or its report through SubagentHandback
- *                    error       the last thing is an API error the runtime wrote down
- *                    turn-limit  it stopped in the middle of its work with all its turns used
- *                    unknown     it stopped in the middle of its work with turns left, or the turn
- *                                limit of the agent is not known. It is never counted as completed
+ *   replies          how many replies the model gave: the distinct ids of its messages
+ *   stopReason       completed  the last thing is its closing text, or its report through SubagentHandback
+ *                    error      the last thing is an API error the runtime wrote down
+ *                    cut-off    it stopped in the middle of its work
+ *                    unknown    its transcript could not be read
  *   artifactWritten  a blackboard artifact was accepted, or a commit succeeded
  *   handoff          the status of the last handoff.v2 it wrote, `partial` when it left the rest to others
+ *
+ * It does not say that a turn limit was reached. Replies are not what `maxTurns` counts: of 268 local
+ * runs of agents that declare a limit (2026-12-24), 34 gave more replies than the limit, also with one
+ * prompt and no compaction, and most of those ended with their report. Nothing in the transcript
+ * marks the limit either.
  *
  * Counts, ids and fixed words only: no text of the transcript leaves this module. Node standard
  * library only; it reads and never writes.
  */
 import fs from 'node:fs';
 import os from 'node:os';
-import path from 'node:path';
-import { parseFrontmatter } from './foundry.mjs';
-import { defaultPluginsDir, pluginRoots } from './plugins.mjs';
 
-export const STOP_REASONS = Object.freeze(['completed', 'turn-limit', 'error', 'unknown']);
+export const STOP_REASONS = Object.freeze(['completed', 'cut-off', 'error', 'unknown']);
 /** The largest transcript measured on 2026-12-24 was 53 MB, the median of 282 was 1.8 MB. */
 export const MAX_TRANSCRIPT_BYTES = 128 * 1024 * 1024;
 const CHUNK = 1024 * 1024;
@@ -64,7 +65,7 @@ function eachRecord(file, each) {
 export function readRun(file) {
   const ids = new Set();
   const pending = new Map();
-  const run = { turns: 0, end: 'none', artifactWritten: false, wave: null, handoff: null };
+  const run = { replies: 0, end: 'none', artifactWritten: false, wave: null, handoff: null };
   const read = eachRecord(file, (record) => {
     if (record.type === 'assistant') {
       if (record.isApiErrorMessage) { run.end = 'error'; return; }
@@ -94,31 +95,11 @@ export function readRun(file) {
       }
     }
   });
-  return read ? { ...run, turns: ids.size } : null;
+  return read ? { ...run, replies: ids.size } : null;
 }
 
-/** The `maxTurns` an agent declares, or null when its file or the field is not found. */
-export function declaredTurns(agentType, { root, home = os.homedir(), pluginsDir = defaultPluginsDir() } = {}) {
-  const [name, plugin] = String(agentType ?? '').split(':').reverse();
-  if (!SLUG.test(name ?? '')) return null;
-  const files = plugin
-    ? pluginRoots(pluginsDir).filter((p) => p.name === plugin).map((p) => path.join(p.root, 'agents', `${name}.md`))
-    : [path.join(root ?? '.', '.claude', 'agents', `${name}.md`), path.join(home, '.claude', 'agents', `${name}.md`)];
-  for (const file of files) {
-    let text;
-    try { text = fs.readFileSync(file, 'utf8'); } catch { continue; }
-    const cap = parseFrontmatter(text).data.maxTurns;
-    return Number.isInteger(cap) && cap > 0 ? cap : null;
-  }
-  return null;
-}
-
-/** Why it stopped, from how its transcript ends, its turns and its limit. */
-export function stopReasonOf(run, maxTurns) {
-  if (run.end === 'error') return 'error';
-  if (run.end === 'text' || run.end === 'report') return 'completed';
-  return maxTurns !== null && run.turns >= maxTurns ? 'turn-limit' : 'unknown';
-}
+/** Why it stopped, from how its transcript ends. */
+export const stopReasonOf = (run) => (run.end === 'error' ? 'error' : run.end === 'text' || run.end === 'report' ? 'completed' : 'cut-off');
 
 /** What joins the start of a subagent to its return: ids, whole or not at all. */
 export const startIds = (input) => ({
@@ -131,15 +112,14 @@ export const startIds = (input) => ({
  * records must not stop a session. Without a readable transcript the reason is `unknown`, and the
  * facts that could not be read are absent rather than false.
  */
-export function describeStop(input, options = {}) {
+export function describeStop(input) {
   const ids = startIds(input);
   try {
-    const maxTurns = declaredTurns(input.agent_type, options);
-    const file = typeof input.agent_transcript_path === 'string' ? input.agent_transcript_path.replace(/^~(?=[\\/])/, options.home ?? os.homedir()) : '';
+    const file = typeof input.agent_transcript_path === 'string' ? input.agent_transcript_path.replace(/^~(?=[\\/])/, os.homedir()) : '';
     const run = file ? readRun(file) : null;
-    if (!run) return { ...ids, stopReason: 'unknown', maxTurns };
+    if (!run) return { ...ids, stopReason: 'unknown' };
     return {
-      ...ids, turns: run.turns, maxTurns, stopReason: stopReasonOf(run, maxTurns), artifactWritten: run.artifactWritten,
+      ...ids, replies: run.replies, stopReason: stopReasonOf(run), artifactWritten: run.artifactWritten,
       ...(run.wave && { wave: run.wave }), ...(run.handoff && { handoff: run.handoff }),
     };
   } catch {

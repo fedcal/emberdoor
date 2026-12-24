@@ -1,14 +1,16 @@
 /**
  * `foundry orchestration report` (ROADMAP M101): how many subagents left their work on disk, how
- * many ran out of turns, and how much of the interrupted work was taken up again, per wave.
+ * many were cut off, and how much of the interrupted work was taken up again, per wave.
  *
  * It reads the local metrics log: `subagent_start` (hooks/lateral-inject.mjs) and `subagent_return`
  * (hooks/subagent-firewall.mjs). The rates are the ones of the benchmark of 2026-12-08, §4.3:
  *
  *   durable output  subagents that left a commit or an accepted blackboard artifact / dispatched
- *   turn limit      subagents that stopped with all their turns used / dispatched
+ *   cut off         subagents that stopped in the middle of their work / dispatched. The benchmark asks
+ *                   for the turn-limit rate; no evidence on this machine tells a turn limit from another
+ *                   cut (lib/subagent-stop.mjs), so the report says that it is not measured
  *   salvage         interrupted subagents that left a `partial` handoff and whose work the same
- *                   agent then completed in the same wave in fewer turns / interrupted
+ *                   agent then completed in the same wave in fewer replies / interrupted
  *
  * Every rate is printed with its two numbers. A run whose facts were not recorded is counted as
  * such and never as a success. Exit 0 measured, 1 usage, 2 could not measure.
@@ -19,15 +21,16 @@ import { STOP_REASONS } from './subagent-stop.mjs';
 const USAGE = 'usage: foundry orchestration report [--wave <name>] [--json]';
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const name = (v) => (typeof v === 'string' && NAME.test(v) ? v : null);
-const INTERRUPTED = new Set(['turn-limit', 'error', 'unknown']);
+const INTERRUPTED = new Set(['cut-off', 'error']);
 
 function parseEvents(lines) {
   return lines.flatMap((line, order) => {
     let e;
     try { e = JSON.parse(line); } catch { return []; }
     // SubagentStop also fires, with an empty agent type, for the summary of a context compaction
-    // (AUTHORING.md §1.5). That is not a subagent anyone dispatched.
-    return e && (e.kind === 'subagent_start' || e.kind === 'subagent_return') && e.agent ? [{ ...e, order }] : [];
+    // (AUTHORING.md §1.5). That is not a subagent anyone dispatched. `none` is an empty name as
+    // a log writer that reduces names may store it.
+    return e && (e.kind === 'subagent_start' || e.kind === 'subagent_return') && e.agent && e.agent !== 'none' ? [{ ...e, order }] : [];
   });
 }
 
@@ -46,7 +49,7 @@ export function runsOf(lines) {
     if (e.kind !== 'subagent_return') continue;
     Object.assign(run, {
       returned: true, recorded: STOP_REASONS.includes(e.stopReason), stopReason: e.stopReason, order: e.order,
-      turns: Number.isInteger(e.turns) ? e.turns : null, maxTurns: Number.isInteger(e.maxTurns) ? e.maxTurns : null,
+      replies: Number.isInteger(e.replies) ? e.replies : null,
       durable: run.durable === true || e.artifactWritten === true, partial: e.handoff === 'partial', wave: name(e.wave) ?? run.wave,
     });
   }
@@ -62,47 +65,49 @@ export function runsOf(lines) {
 
 /** Was the interrupted run `r` taken up again without starting over? */
 const salvaged = (r, runs) => r.partial && runs.some((later) => later.order > r.order && later.agent === r.agent && later.wave === r.wave
-  && later.stopReason === 'completed' && later.turns !== null && r.turns !== null && later.turns < r.turns);
+  && later.stopReason === 'completed' && later.replies !== null && r.replies !== null && later.replies < r.replies);
+
+function spread(runs) {
+  const n = runs.map((r) => r.replies).filter((v) => v !== null).sort((a, b) => a - b);
+  return n.length ? { median: n[Math.ceil(n.length / 2) - 1], p90: n[Math.ceil(n.length * 0.9) - 1], max: n.at(-1) } : null;
+}
 
 export function summariseWave(wave, runs) {
   const known = runs.filter((r) => r.recorded);
   const stopped = known.filter((r) => INTERRUPTED.has(r.stopReason));
   const count = (reason) => known.filter((r) => r.stopReason === reason).length;
-  const turns = known.map((r) => r.turns).filter((t) => t !== null).sort((a, b) => a - b);
   return {
     wave, dispatched: runs.length, noReturn: runs.filter((r) => !r.returned).length, notRecorded: runs.filter((r) => r.returned && !r.recorded).length,
-    completed: count('completed'), turnLimit: count('turn-limit'), error: count('error'), unknown: count('unknown'),
-    durable: known.filter((r) => r.durable).length, interrupted: stopped.length, salvaged: stopped.filter((r) => salvaged(r, runs)).length,
-    turns: turns.length ? { median: turns[Math.ceil(turns.length / 2) - 1], p90: turns[Math.ceil(turns.length * 0.9) - 1], max: turns.at(-1) } : null,
+    completed: count('completed'), cutOff: count('cut-off'), error: count('error'), unknown: count('unknown'),
+    durable: known.filter((r) => r.durable).length, interrupted: stopped.length, salvaged: stopped.filter((r) => salvaged(r, runs)).length, replies: spread(known), turnLimit: null,
   };
 }
 
-/** Turns used against the declared limit, per agent: what a limit is judged by. */
-export function budgetsOf(runs) {
-  const agents = [...new Set(runs.map((r) => r.agent))].sort();
-  return agents.map((agent) => {
-    const own = runs.filter((r) => r.agent === agent && r.recorded && r.turns !== null);
-    const turns = own.map((r) => r.turns).sort((a, b) => a - b);
-    return { agent, runs: own.length, p90: turns[Math.ceil(turns.length * 0.9) - 1] ?? null, max: turns.at(-1) ?? null, maxTurns: own.at(-1)?.maxTurns ?? null, atLimit: own.filter((r) => r.stopReason === 'turn-limit').length };
-  }).filter((b) => b.runs);
+/** Replies per agent, to see whose tasks run long. */
+export function repliesOf(runs) {
+  return [...new Set(runs.map((r) => r.agent))].sort().flatMap((agent) => {
+    const own = runs.filter((r) => r.agent === agent && r.recorded);
+    const replies = spread(own);
+    return replies ? [{ agent, runs: own.length, ...replies, cutOff: own.filter((r) => r.stopReason === 'cut-off').length }] : [];
+  });
 }
 
 const rate = (n, of) => (of ? `${n} of ${of} (${Math.round((100 * n) / of)}%)` : `${n} of ${of}`);
 
-function render(waves, budgets) {
+function render(waves, agents) {
   const lines = waves.flatMap((w) => [
     `wave ${w.wave}: ${w.dispatched} subagent(s)`,
     `  durable output  ${rate(w.durable, w.dispatched)}`,
-    `  turn limit      ${rate(w.turnLimit, w.dispatched)}`,
+    `  cut off         ${rate(w.cutOff, w.dispatched)}`,
     `  salvage         ${w.interrupted ? rate(w.salvaged, w.interrupted) : 'nothing was interrupted'}`,
-    `  ended           completed ${w.completed}, turn-limit ${w.turnLimit}, error ${w.error}, unknown ${w.unknown}`,
+    `  ended           completed ${w.completed}, cut-off ${w.cutOff}, error ${w.error}, unknown ${w.unknown}`,
     ...(w.noReturn ? [`  no return       ${w.noReturn}: still running, or ended without telling anyone`] : []),
     ...(w.notRecorded ? [`  not recorded    ${w.notRecorded}: returned before this version kept the reason`] : []),
-    ...(w.turns ? [`  turns           median ${w.turns.median}, p90 ${w.turns.p90}, most ${w.turns.max}`] : []),
+    ...(w.replies ? [`  replies         median ${w.replies.median}, p90 ${w.replies.p90}, most ${w.replies.max}`] : []),
     '',
   ]);
-  return [...lines, 'turns used against each agent\'s own limit',
-    ...budgets.map((b) => `  ${b.agent}: ${b.runs} run(s), p90 ${b.p90}, most ${b.max}, limit ${b.maxTurns ?? 'not declared'}, stopped at it ${b.atLimit}`)].join('\n');
+  return [...lines, 'turn limit: not measured. Claude Code does not say when a subagent reached it.', '', 'replies per agent',
+    ...agents.map((a) => `  ${a.agent}: ${a.runs} run(s), median ${a.median}, p90 ${a.p90}, most ${a.max}, cut off ${a.cutOff}`)].join('\n');
 }
 
 export function orchestrationCommand(args, { root, out = console.log, errOut = console.error } = {}) {
@@ -116,7 +121,7 @@ export function orchestrationCommand(args, { root, out = console.log, errOut = c
   if (!runs.length) return cnm(rest[2] ? 'no subagent of that wave is in the metrics log' : 'no subagent is in the metrics log');
   if (!runs.some((r) => r.recorded)) return cnm(`${runs.length} subagent(s) are in the log, and none has a recorded reason for stopping`);
   const waves = [...new Set(runs.map((r) => r.wave))].map((w) => summariseWave(w, runs.filter((r) => r.wave === w)));
-  const budgets = budgetsOf(runs);
-  out(json ? JSON.stringify({ status: 'measured', waves, budgets }, null, 2) : render(waves, budgets));
+  const agents = repliesOf(runs);
+  out(json ? JSON.stringify({ status: 'measured', waves, agents }, null, 2) : render(waves, agents));
   return 0;
 }

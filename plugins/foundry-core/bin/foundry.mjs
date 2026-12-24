@@ -1068,7 +1068,7 @@ function help() {
                                 from the local metrics log: counts and ids only, nothing is transmitted
                                 (exit 0 measured, 2 could-not-measure) [--json]
                                 [--rules] adds one row per rule of .foundry/rules.json, by its id
-  foundry orchestration report  how many subagents left their work on disk, ran out of turns or were
+  foundry orchestration report  how many subagents left their work on disk, were cut off or were
                                 taken up again, per wave, from the local metrics log
                                 (exit 0 measured, 2 could-not-measure) [--wave <name>] [--json]
   foundry security              what the gates deny, ask and miss in this project, one line per

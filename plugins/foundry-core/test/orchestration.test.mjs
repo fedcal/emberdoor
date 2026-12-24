@@ -11,7 +11,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { hookResult } from './hook-wire.mjs';
-import { readRun, stopReasonOf, declaredTurns, describeStop } from '../lib/subagent-stop.mjs';
+import { readRun, describeStop } from '../lib/subagent-stop.mjs';
 import { runsOf, summariseWave } from '../lib/orchestration-report.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -26,8 +26,6 @@ function project({ init = true, config } = {}) {
   fs.mkdirSync(path.join(root, '.git'));
   if (init) fs.mkdirSync(path.join(root, '.foundry', 'metrics'), { recursive: true });
   if (config) fs.writeFileSync(path.join(root, '.foundry', 'config.json'), JSON.stringify(config));
-  fs.mkdirSync(path.join(root, '.claude', 'agents'), { recursive: true });
-  fs.writeFileSync(path.join(root, '.claude', 'agents', 'scout.md'), '---\nname: scout\nmaxTurns: 3\n---\nbody\n');
   return root;
 }
 
@@ -59,27 +57,25 @@ describe('subagent_return says why the subagent stopped', () => {
     assert.ok(!JSON.stringify(event).includes(PRIVATE), 'no text of the transcript is recorded');
     return event;
   };
-  const facts = ({ stopReason, turns, maxTurns, artifactWritten }) => ({ stopReason, turns, maxTurns, artifactWritten });
+  const facts = ({ stopReason, replies, artifactWritten }) => ({ stopReason, replies, artifactWritten });
 
   test('completed, with a closing text', () => {
-    assert.deepEqual(facts(stop([uses('Read'), says()], { last_assistant_message: 'Done.' })), { stopReason: 'completed', turns: 2, maxTurns: 3, artifactWritten: false });
+    assert.deepEqual(facts(stop([uses('Read'), says()], { last_assistant_message: 'Done.' })), { stopReason: 'completed', replies: 2, artifactWritten: false });
   });
 
   test('completed, with the report handed over and no closing text', () => {
     assert.equal(stop([uses('Read'), uses('SubagentHandback', { message: PRIVATE })]).stopReason, 'completed');
   });
 
-  test('turn-limit: in the middle of its work, with every turn used', () => {
-    assert.deepEqual(facts(stop([uses('Read'), uses('Read'), uses('Bash', { command: 'git commit -m x' })])), { stopReason: 'turn-limit', turns: 3, maxTurns: 3, artifactWritten: true });
+  test('cut-off: in the middle of its work, with what it had committed', () => {
+    assert.deepEqual(facts(stop([uses('Read'), uses('Read'), uses('Bash', { command: 'git commit -m x' })])), { stopReason: 'cut-off', replies: 3, artifactWritten: true });
   });
 
-  test('error: the last thing is an API error, also when all the turns are used', () => {
+  test('error: the last thing is an API error', () => {
     assert.equal(stop([uses('Read'), apiError()]).stopReason, 'error');
-    assert.equal(stop([uses('Read'), uses('Read'), uses('Read'), apiError()]).stopReason, 'error');
   });
 
-  test('unknown, never completed, when it stops early with turns left or nothing can be read', () => {
-    assert.equal(stop([uses('Read')]).stopReason, 'unknown');
+  test('unknown, never completed, when its transcript cannot be read', () => {
     const unread = stop([], { agent_transcript_path: '/nowhere/agent.jsonl', last_assistant_message: 'All done.' });
     assert.equal(unread.stopReason, 'unknown');
     assert.equal('artifactWritten' in unread, false, 'a fact that was not read is absent, not false');
@@ -91,22 +87,16 @@ describe('subagent_return says why the subagent stopped', () => {
     assert.deepEqual([kept.artifactWritten, kept.wave, kept.handoff], [true, 'w7', 'partial']);
   });
 
-  test('a reply split over several records is one turn, and a cut last line is not an error', () => {
+  test('a reply split over several records is one reply, and a cut last line is not an error', () => {
     const root = project();
     const file = transcript(root, [says('m1'), reply({ type: 'tool_use', id: 't', name: 'Read', input: {} }, 'm1')]);
     fs.appendFileSync(file, '\n{"type":"assist');
-    assert.deepEqual([readRun(file).turns, readRun(file).end], [1, 'work']);
+    assert.deepEqual([readRun(file).replies, readRun(file).end], [1, 'work']);
     assert.equal(readRun(root), null);
   });
 
-  test('the limit comes from the agent\'s own file, plugin agents included', () => {
-    const root = project();
-    assert.equal(declaredTurns('scout', { root, home: root }), 3);
-    assert.equal(declaredTurns('foundry-core:foundry-orchestrator', { root }) > 0, true);
-    assert.equal(declaredTurns('Explore', { root, home: root }), null);
-    assert.equal(declaredTurns('../../etc/passwd', { root, home: root }), null);
-    assert.equal(stopReasonOf({ end: 'work', turns: 500 }, null), 'unknown', 'without a known limit, no turn limit is claimed');
-    assert.equal(describeStop({ agent_type: 5 }).stopReason, 'unknown');
+  test('a payload of the wrong type is recorded as unknown', () => {
+    assert.deepEqual(describeStop({ agent_type: 5, agent_id: {}, agent_transcript_path: 7 }), { stopReason: 'unknown' });
   });
 
   test('a start is recorded with the same id; neither hook writes anything before foundry init or under "off"', () => {
@@ -126,14 +116,14 @@ describe('subagent_return says why the subagent stopped', () => {
 
 describe('foundry orchestration report', () => {
   const start = (agentId, agent = 'scout', session = 's1') => ({ kind: 'subagent_start', agent, agentId, session });
-  const end = (agentId, stopReason, over = {}) => ({ kind: 'subagent_return', agent: 'scout', agentId, session: 's1', tokens: 10, turns: 10, maxTurns: 40, stopReason, artifactWritten: false, ...over });
-  // Wave w1: a1 done with a commit, a2 out of turns with a partial handoff, a3 takes it up, a4 lost to an
+  const end = (agentId, stopReason, over = {}) => ({ kind: 'subagent_return', agent: 'scout', agentId, session: 's1', tokens: 10, replies: 10, stopReason, artifactWritten: false, ...over });
+  // Wave w1: a1 done with a commit, a2 cut off with a partial handoff, a3 takes it up, a4 lost to an
   // error, a5 never returned. Wave w2, another session: b1 returned before the reason was kept.
   const LOG = [
     start('a1'), end('a1', 'completed', { artifactWritten: true, wave: 'w1' }),
-    start('a2'), end('a2', 'turn-limit', { artifactWritten: true, handoff: 'partial', turns: 40 }),
+    start('a2'), end('a2', 'cut-off', { artifactWritten: true, handoff: 'partial', replies: 40 }),
     start('a4'), end('a4', 'error'), start('a5'),
-    start('a3'), end('a3', 'completed', { artifactWritten: true, turns: 12 }),
+    start('a3'), end('a3', 'completed', { artifactWritten: true, replies: 12 }),
     { kind: 'gate_blocked', gate: 'db-drop' }, { kind: 'subagent_return', agent: 'old', tokens: 5, wave: 'w2' },
   ];
   const withLog = (records) => { const root = project(); fs.writeFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), `${records.map((r) => (typeof r === 'string' ? r : JSON.stringify(r))).join('\n')}\n`); return root; };
@@ -142,31 +132,32 @@ describe('foundry orchestration report', () => {
   test('prints the three rates of a wave, each with its two numbers', () => {
     const r = report(withLog(LOG), 'report');
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /wave w1: 5 subagent\(s\)\n {2}durable output {2}3 of 5 \(60%\)\n {2}turn limit {6}1 of 5 \(20%\)\n {2}salvage {9}1 of 2 \(50%\)/);
+    assert.match(r.stdout, /wave w1: 5 subagent\(s\)\n {2}durable output {2}3 of 5 \(60%\)\n {2}cut off {9}1 of 5 \(20%\)\n {2}salvage {9}1 of 2 \(50%\)/);
     assert.match(r.stdout, /no return {7}1:/);
     assert.match(r.stdout, /wave w2[\s\S]*not recorded {4}1/);
-    assert.match(r.stdout, /scout: 4 run\(s\), p90 40, most 40, limit 40, stopped at it 1/);
+    assert.match(r.stdout, /scout: 4 run\(s\), median 10, p90 40, most 40, cut off 1/);
+    assert.match(r.stdout, /turn limit: not measured/);
   });
 
-  test('work taken up again in as many turns, by another agent or without a handoff is not salvaged', () => {
+  test('work taken up again in as many replies, by another agent or without a handoff is not salvaged', () => {
     const wave = (over, first = {}) => summariseWave('w1', runsOf([
-      end('a', 'turn-limit', { wave: 'w1', handoff: 'partial', turns: 40, ...first }), end('b', 'completed', { wave: 'w1', turns: 12, ...over }),
+      end('a', 'cut-off', { wave: 'w1', handoff: 'partial', replies: 40, ...first }), end('b', 'completed', { wave: 'w1', replies: 12, ...over }),
     ].map((e) => JSON.stringify(e)))).salvaged;
     assert.equal(wave({}), 1);
-    assert.equal(wave({ turns: 40 }), 0);
+    assert.equal(wave({ replies: 40 }), 0);
     assert.equal(wave({ agent: 'other' }), 0);
     assert.equal(wave({ stopReason: 'error' }), 0);
     assert.equal(wave({}, { handoff: undefined }), 0);
   });
 
   test('a resumed subagent is one subagent, and its last return counts', () => {
-    const [run, ...others] = runsOf([start('a'), end('a', 'turn-limit', { artifactWritten: true }), start('a'), end('a', 'completed')].map((e) => JSON.stringify(e)));
+    const [run, ...others] = runsOf([start('a'), end('a', 'cut-off', { artifactWritten: true }), start('a'), end('a', 'completed')].map((e) => JSON.stringify(e)));
     assert.equal(others.length, 0);
     assert.deepEqual([run.stopReason, run.durable], ['completed', true]);
   });
 
   test('the summary of a context compaction is not a subagent', () => {
-    assert.deepEqual(runsOf([{ kind: 'subagent_return', agent: '', tokens: 900 }, { kind: 'subagent_return', tokens: 900 }].map((e) => JSON.stringify(e))), []);
+    assert.deepEqual(runsOf([{ kind: 'subagent_return', agent: '', tokens: 900 }, { kind: 'subagent_return', tokens: 900 }, { kind: 'subagent_return', agent: 'none', tokens: 900 }].map((e) => JSON.stringify(e))), []);
   });
 
   test('two waves in one session are not mixed with work that names none', () => {
@@ -190,6 +181,6 @@ describe('foundry orchestration report', () => {
 
   test('--json carries the same numbers', () => {
     const { waves } = JSON.parse(report(withLog(LOG), 'report', '--wave', 'w1', '--json').stdout);
-    assert.deepEqual([waves[0].durable, waves[0].turnLimit, waves[0].salvaged, waves[0].interrupted], [3, 1, 1, 2]);
+    assert.deepEqual([waves[0].durable, waves[0].cutOff, waves[0].turnLimit, waves[0].salvaged, waves[0].interrupted], [3, 1, null, 1, 2]);
   });
 });

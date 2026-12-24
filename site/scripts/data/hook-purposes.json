@@ -28,12 +28,12 @@
     "it": "Registra quali file la sessione ha letto o scritto, per il gate read-before-write. Non stampa nulla e non blocca mai."
   },
   "lateral-inject.mjs": {
-    "en": "Injects the \"Scan wide, strike narrow\" card into pilot subagents when `lateral.enabled` is `true`; silent otherwise.",
-    "it": "Inietta la card \"Scan wide, strike narrow\" nei subagent pilota quando `lateral.enabled` è `true`; altrimenti tace."
+    "en": "Injects the \"Scan wide, strike narrow\" card into pilot subagents when `lateral.enabled` is `true`; records that a subagent started.",
+    "it": "Inietta la card \"Scan wide, strike narrow\" nei subagent pilota quando `lateral.enabled` è `true`; registra che un subagent è partito."
   },
   "subagent-firewall.mjs": {
-    "en": "Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long.",
-    "it": "Misura il riepilogo restituito da un subagent e lo rimanda a scrivere un artefatto quando è troppo lungo."
+    "en": "Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long; records how the subagent ended.",
+    "it": "Misura il riepilogo restituito da un subagent e lo rimanda a scrivere un artefatto quando è troppo lungo; registra come è finito."
   },
   "strike-check.mjs": {
     "en": "Checks that a pilot agent ends its reply with a `STRIKE:` line; does nothing at `lateralStrike: \"off\"`.",

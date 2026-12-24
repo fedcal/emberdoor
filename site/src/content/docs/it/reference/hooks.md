@@ -408,7 +408,7 @@ scrittura di una metrica non fa mai fallire un hook.
 | `validate-contract.mjs` | il `.json` scritto sotto `.foundry/blackboard/` | metriche `contract_valid`, `contract_violation` |
 | `track-read.mjs` | il percorso nell'input dello strumento | `.foundry/scratch/<sessione>/read-ledger.txt`: uno sha256 del percorso normalizzato, nessun contenuto, nessun percorso |
 | `lateral-inject.mjs` | `data/lateral-pilot.json`, la scheda del protocollo | metrica `subagent_start` (agente, id); contesto su stdout solo se `lateral.enabled` è `true` |
-| `subagent-firewall.mjs` | l'ultimo messaggio del subagente; il suo trascritto, solo per i conteggi | metrica `subagent_return` (agente, token stimati, id, turni, `maxTurns`, `stopReason`, `artifactWritten`, ondata, stato dell'handoff) |
+| `subagent-firewall.mjs` | l'ultimo messaggio del subagente; il suo trascritto, solo per i conteggi | metrica `subagent_return` (agente, token stimati, id, risposte, `stopReason`, `artifactWritten`, ondata, stato dell'handoff) |
 | `strike-check.mjs` | l'ultimo messaggio del subagente, `data/lateral-pilot.json` | metrica `strike_trace` |
 | `stop-verify.mjs` | le ultime 400 righe del trascritto | metrica `gate_blocked` (`verify-before-claiming`) |
 | `precompact-persist.mjs` | niente | testo semplice su stdout, passato al riassuntore della compattazione |
