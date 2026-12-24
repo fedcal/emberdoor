@@ -78,5 +78,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: desktop/package-lock.json
+      # The only place where the x64 package runs on a real x64 processor: elsewhere it is imitated or ARM.
+      - name: This is the kind of processor that the package is for
+        run: test "$(uname -m)" = x86_64
       - name: Everything that has to be true on Linux (the same script runs in a container)
         run: desktop/scripts/linux/check.sh
