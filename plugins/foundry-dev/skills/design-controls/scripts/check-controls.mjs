@@ -107,7 +107,8 @@ function checkPage(html, page, read, opts, measured) {
   if (!opts.styles.has(key)) opts.styles.set(key, styleOf(sheets));
   const facts = factsOf({ nodes }, opts.styles.get(key), { main: opts.mainSelectors, measured });
   const results = judge(facts, { words: opts.wordList, main: opts.main, size: opts.size });
-  const excuse = (r) => r.node && r.level !== 'unchecked' && opts.allow.find((a) => a.selectors.some((s) => matches(r.node, s) === true));
+  // A person can answer for what depends on layout or meaning, not for a size or a file that was not read.
+  const excuse = (r) => r.node && (r.level !== 'unchecked' || r.person) && opts.allow.find((a) => a.selectors.some((s) => matches(r.node, s) === true));
   const missing = [...new Set(problems)].map((href) => ({ level: 'unchecked', kind: 'stylesheet', node: null, detail: `${JSON.stringify(clean(href, 120))} was not read: it is missing, remote or outside the build folder (--root, --base)` }));
   return {
     controls: facts.fields.length + facts.buttons.length + facts.links.length,

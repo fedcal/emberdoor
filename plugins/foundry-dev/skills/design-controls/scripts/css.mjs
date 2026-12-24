@@ -186,6 +186,15 @@ export function styleOf(sheets) {
       const win = winner(node, names);
       return win && value(win.value).toLowerCase();
     },
+    /**
+     * The values that hold only at times: at some widths, while a field near it is in use, or by a rule that cannot be
+     * told from the source (`:has`, `:nth-child`). Print and the preferences of a person are left out.
+     */
+    sometimes: (node, names) => near(node).filter((r) => names.includes(r.name) && !r.compiled.pseudoElement && !r.conditions.some((c) => /\bprint\b|prefers-|forced-colors/.test(c))).filter((r) => {
+      const now = matches(node, r.compiled);
+      if (r.conditions.length) return now !== false;
+      return now === null || (now === false && !r.compiled.compounds[0].parts.some((p) => /^focus(-visible)?$/.test(p.pseudo ?? '')) && matches(node, r.compiled, 'focus') === true);
+    }).map((r) => value(r.value).toLowerCase()),
     /** True when a rule gives a display to an element that carries `hidden`. */
     isShown: (node) => { const win = winner(node, ['display']); return Boolean(win) && value(win.value).toLowerCase() !== 'none'; },
   };

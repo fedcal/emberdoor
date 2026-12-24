@@ -93,10 +93,12 @@ Exit 0: nothing found. 1: findings. 2: something could not be checked. **2 is no
 | | `target-size`: under 24 px, with no free space around | rule 6.4 |
 | `ADVICE` | `main-actions` for equal buttons outside a form, `target-44`, `vague-link`, `title-only`, `no-focus-style`, `no-disabled-style`, `no-reduced-motion` | judge it; it does not change the exit code |
 | `NOT CHECKED` | `stylesheet` not read, `vague-text` in a language with no list, `main-actions` in a form or a dialog with no recognised main button, `target-size` not settled by the styles | give what is missing, or look by hand and say so |
+| | `main-actions` in separate parts of a page, a label that may be out of sight, a button that may stand for a label, "OK" in a dialog with a question | layout or meaning decides: look at the page, then put it right or answer with `--allow` |
 
 - `--main '<selector>'` names the main button when its class is not one the script knows. `--main none` says
   that the view has none, and is printed.
-- `--allow 'selector=reason'` excuses a control. A reason is required and is printed.
+- `--allow 'selector=reason'` excuses a control. A reason is required and is printed. It does not excuse a file
+  or a size that was not read.
 - `--words file.json` adds words or a language. The lists for English, Italian, French, German, Spanish and
   Portuguese are in `data/vague-labels.json`, and are Foundry's judgement.
 

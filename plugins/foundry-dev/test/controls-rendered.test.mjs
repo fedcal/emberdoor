@@ -304,6 +304,39 @@ describe('the reference, used with the keyboard', { skip }, () => {
       assert.match((await seen('#customer-error'))[0], says);
     }
   });
+  test('the error of a field that must be filled stays when the person moves on, and goes when they write', async () => {
+    await start();
+    await js('document.querySelector("#save").focus()');
+    await press('Enter');
+    await until('document.activeElement.id === "customer"');
+    assert.match((await seen('#customer-error'))[0], /^Choose the customer/);
+    await press('Tab');
+    await pause(300);
+    assert.notEqual(await focus(), 'customer');
+    assert.match((await seen('#customer-error'))[0], /^Choose the customer/);
+    assert.equal((await field()).wrong, 'true');
+    await js('document.querySelector("#customer").focus()');
+    await press('r');
+    assert.equal(await closed('#customer-error'), true);
+  });
+  test('a person who only passes through the empty field is not accused', async () => {
+    await start();
+    await press('Tab');
+    await pause(300);
+    assert.deepEqual(await field(), { value: '', wrong: null, open: 'false' });
+    assert.equal(await closed('#customer-error'), true);
+  });
+  test('Enter that ends a composed text takes no row', async () => {
+    await start('ro');
+    await pause(300);
+    await press('ArrowDown');
+    const rows = await seen(ROWS);
+    assert.ok(rows.length > 0);
+    assert.equal(await js('document.querySelector("#customer").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true }))'), true, 'the key is left to the browser');
+    assert.deepEqual([(await field()).value, await seen(ROWS)], ['ro', rows]);
+    await press('Enter');
+    assert.equal((await field()).value, 'Rossi Ltd');
+  });
   test('a wrong field is named and takes the focus; a right form is sent once', async () => {
     await start('Rossi Ltd');
     await js('document.querySelector("#email").value = ""; document.querySelector("#save").focus()');

@@ -67,6 +67,11 @@ FINDING  vague-text  bad-form.html:13  button: "Submit" does not say what happen
 Se lo script non riconosce il tuo pulsante principale, indicalo: `--main '.mio-pulsante'`. Se un elemento va
 bene così com'è, escludilo con un motivo: `--allow '#language=il valore mostrato dice già che è una lingua'`.
 
+Alcune cose non si possono decidere dal sorgente, perché dipendono dalla disposizione o dal significato: due
+pulsanti principali in parti separate di una pagina, o un'etichetta che gli stili nascondono solo a certe
+larghezze. Sono segnalate come `NOT CHECKED`, con il motivo. Guarda la pagina, poi correggila o rispondi con
+`--allow`.
+
 ## Limiti
 
 - Lo script legge la pagina. Non preme tasti e non ascolta uno screen reader: fallo a mano.

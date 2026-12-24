@@ -12,6 +12,8 @@ export const GOOD_TARGET = 44;
 const finding = (kind, node, detail) => ({ level: 'finding', kind, node, detail });
 const advice = (kind, node, detail) => ({ level: 'advice', kind, node, detail });
 const unchecked = (kind, node, detail) => ({ level: 'unchecked', kind, node, detail });
+/** Not checked, because it depends on the layout or on the meaning: a person can look and answer with --allow. */
+const ask = (kind, node, detail) => ({ ...unchecked(kind, node, detail), person: true });
 
 /** Text from a page is data: one line, no control or direction characters, quoted and cut. */
 export function clean(value, max = 60) {
@@ -21,32 +23,58 @@ export function clean(value, max = 60) {
 export const quoted = (value, max) => JSON.stringify(clean(value, max));
 const plain = (text) => text.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
-const wordsOf = (text) => plain(text).split(' ').filter((w) => [...w].length > 3);
+/** The word lists for the language of an element; all of them where the page names no language. */
+const listsFor = (f, n, words) => { const lang = f.langOf(n); return lang ? [words.languages[lang]].filter(Boolean) : Object.values(words.languages); };
+
+/** The button just before or just after a field, or after the wrapper that holds only that field. */
+function neighbours(f, n) {
+  const isBlock = (x) => ['main', 'header', 'footer', 'section', 'article', 'aside', 'nav', 'body', 'li', 'td'].includes(x.tag);
+  const counts = (x) => typeof x !== 'string' && (f.buttons.some((b) => f.holds(x, b)) || f.fields.some((o) => f.holds(x, o)) || Boolean(f.visibleText(x)));
+  let at = n;
+  for (;;) {
+    const row = (at.parent?.parts ?? []).filter(counts);
+    if (row.length > 1) { const i = row.indexOf(at); return [row[i - 1], row[i + 1]].filter((x) => x && f.buttons.includes(x)); }
+    if (!at.parent || at.parent.tag === '#root' || isBlock(at.parent)) return [];
+    at = at.parent;
+  }
+}
+
 /**
- * WCAG technique G167: a button beside a single field can be its label. The button must act on that field (it sends the
- * same form or search, or stands next to it) and say what the field is: a search, or a word of the field's own name.
+ * WCAG technique G167: a button beside a single field can be its label. Sure for a search whose field and button both
+ * say so, in words or, on an icon, in its name. A button that repeats the whole name of another field may do, and so
+ * may any button of a search: that is about meaning, so the answer is null. False: no button could be the label.
  */
-function labelledByButton(f, n) {
+function labelledByButton(f, n, words) {
   const isSearch = (x) => x.tag === 'search' || f.roleOf(x) === 'search';
   const home = closest(n.parent, (x) => x.tag === 'form' || isSearch(x));
   if (home && f.fields.filter((o) => f.holds(home, o)).length !== 1) return false;
-  const beside = (n.parent?.parts ?? []).filter((x) => typeof x !== 'string');
-  const at = beside.indexOf(n);
-  const acting = f.buttons.filter((b) => (home ? f.holds(home, b) && (isSearch(home) || ['submit', 'image'].includes(f.typeOf(b))) : b === beside[at - 1] || b === beside[at + 1]));
-  const search = Boolean(home && isSearch(home)) || f.typeOf(n) === 'search' || f.roleOf(n) === 'searchbox';
-  const own = wordsOf([f.nameOf(n), ...f.labelsOf(n).map((l) => f.spoken(l))].join(' '));
-  return acting.some((b) => (search ? Boolean(f.nameOf(b)) : wordsOf(f.visibleText(b)).some((w) => own.includes(w))));
+  const searchWords = Object.values(words.languages).flatMap((l) => l.search ?? []);
+  const says = (text) => plain(text).split(' ').some((w) => searchWords.includes(w));
+  const own = [f.nameOf(n), ...f.labelsOf(n).map((l) => f.spoken(l))].join(' ');
+  const face = (b) => f.faceOf(b) || f.nameOf(b) || (attr(b, 'title') ?? '').trim();
+  const acting = home ? f.buttons.filter((b) => f.holds(home, b) && (isSearch(home) || ['submit', 'image'].includes(f.typeOf(b)) || says(face(b)))) : neighbours(f, n);
+  if (says(own) && acting.some((b) => says(face(b)))) return true;
+  const search = says(own) || Boolean(home && (isSearch(home) || /\bsearch\b/i.test(attr(home, 'action') ?? ''))) || f.typeOf(n) === 'search' || f.roleOf(n) === 'searchbox' || /^(q|query|search)$/i.test(attr(n, 'name') ?? '');
+  const need = plain(own).split(' ');
+  return acting.some((b) => (search ? face(b) : need.every((w) => plain(f.faceOf(b)).split(' ').includes(w)))) ? null : false;
 }
 
-function labels(f) {
+const WAYS = "look at it, and if it is right say so with --allow 'selector=reason'";
+function labels(f, words) {
   return f.fields.flatMap((n) => {
-    if (f.labelsOf(n).some((l) => f.visibleText(l, n))) return [];
+    const sights = f.labelsOf(n).map((l) => f.labelSight(l, n));
+    if (sights.some((s) => s.seen)) return [];
     const placeholder = attr(n, 'placeholder')?.trim();
     const name = f.nameOf(n) && !(n.tag === 'select' && !attr(n, 'aria-label') && !attr(n, 'aria-labelledby'));
-    if ((name || f.labelsOf(n).some((l) => f.spoken(l))) && labelledByButton(f, n)) return [];
+    const byButton = name || f.labelsOf(n).some((l) => f.spoken(l)) ? labelledByButton(f, n, words) : false;
+    if (byButton) return [];
+    const kind = placeholder ? 'placeholder-as-label' : 'no-visible-label';
+    const perhaps = sights.find((s) => s.seen === null);
+    if (perhaps) return [ask(kind, n, `its label is there, and by its ${perhaps.why} it may be out of sight, always or at times: ${WAYS}`)];
+    if (byButton === null) return [ask(kind, n, `the button beside it is its only visible label. That is enough when the button makes clear what to type: ${WAYS}`)];
     return [placeholder
-      ? finding('placeholder-as-label', n, `the placeholder ${quoted(placeholder)} is the only visible label, and it goes when a person types`)
-      : finding('no-visible-label', n, 'no label tied to it that can be seen')];
+      ? finding(kind, n, `the placeholder ${quoted(placeholder)} is the only visible label, and it goes when a person types`)
+      : finding(kind, n, 'no label tied to it that can be seen')];
   });
 }
 
@@ -69,14 +97,15 @@ function errors(f) {
   return [...dangling, ...silent.map((n) => finding('error-not-tied', n, 'aria-invalid is set and nothing says what is wrong (aria-describedby)')), ...loose];
 }
 
-/** "Yes" under a question on the screen, and "OK" as the only choice of a dialog that informs, say enough. */
+/** "Yes" under a question on the screen, and "OK" as the only choice of a dialog that informs, say enough. Null: the dialog has a question. */
 function answers(f, n, text, lists) {
   const asked = closest(n.parent, (x) => ['fieldset', 'dialog'].includes(x.tag) || ['group', 'radiogroup', 'dialog', 'alertdialog'].includes(f.roleOf(x)));
   if (!asked) return false;
   const legend = asked.parts.find((x) => x.tag === 'legend');
   if (lists.some((l) => l.answer?.includes(text)) && /[?\uff1f]/.test(`${f.nameOf(legend ?? { ...asked, parts: [] })}`)) return true;
   const isDialog = asked.tag === 'dialog' || /dialog$/.test(f.roleOf(asked));
-  return isDialog && lists.some((l) => l.acknowledge?.includes(text)) && f.buttonLike.filter((b) => f.holds(asked, b) && f.visibleText(b)).length === 1;
+  if (!isDialog || !lists.some((l) => l.acknowledge?.includes(text)) || f.buttonLike.filter((b) => f.holds(asked, b) && f.faceOf(b)).length !== 1) return false;
+  return /[?\uff1f]/.test(f.visibleText(asked)) ? null : true;
 }
 
 function texts(f, words) {
@@ -88,11 +117,13 @@ function texts(f, words) {
       return [];
     }
     const lang = f.langOf(n);
-    const lists = lang ? [words.languages[lang]].filter(Boolean) : Object.values(words.languages);
+    const lists = listsFor(f, n, words);
     if (lists.length === 0) { missing.set(lang, (missing.get(lang) ?? 0) + 1); return []; }
     const asButton = f.buttonLike.includes(n);
     if (!lists.some((l) => l[asButton ? 'button' : 'link'].includes(plain(text)))) return [];
-    if (asButton && answers(f, n, plain(text), lists)) return [];
+    const enough = asButton ? answers(f, n, plain(text), lists) : false;
+    if (enough) return [];
+    if (enough === null) return [ask('vague-text', n, `${quoted(text)} is the only button of a dialog with a question in it. If it answers the question, it must say what happens; if the dialog only informs, ${WAYS}`)];
     const longer = plain(f.nameOf(n)).length > plain(text).length;
     if (!asButton || longer) return [advice('vague-link', n, `${quoted(text)} does not say where it leads or what it does by itself`)];
     return [finding('vague-text', n, `${quoted(text)} does not say what happens: a verb and its object do`)];
@@ -100,27 +131,47 @@ function texts(f, words) {
   return [...judged, ...[...missing].map(([lang, count]) => unchecked('vague-text', null, `${count} text(s) in the language ${quoted(lang)}, for which there is no word list (--words)`))];
 }
 
+const VERB_LAST = ['de', 'nl'];
+/** "Buy the small plan" and "Buy the large plan", where each block names its plan: one action, on two things. */
+function sameAction(f, [a, x], [b, y]) {
+  const isButton = (p) => f.buttonLike.includes(p);
+  const words = [a, b].map((n) => plain(f.faceOf(n)).split(' '));
+  const rest = [x, y].map((home, i) => { const own = plain(f.visibleText(home, isButton)).split(' '); return words[i].filter((w) => !own.includes(w)).join(' '); });
+  // The verb is looked at by itself: a text beside the button can hold every word of it.
+  return rest[0] === rest[1] && (words[0][0] === words[1][0] || (VERB_LAST.includes(f.langOf(a)) && words[0].at(-1) === words[1].at(-1)));
+}
+
 /**
- * Two actions that stand in two cards of the same kind, each card with a text of its own: the same choice, offered
- * for two things. They count as one.
+ * Two main actions of one view, by what the source shows. `same`: one action offered on the items of a list. `rival`:
+ * they stand together, in a form or in one block. `open`: each has a block with a text of its own, and only the
+ * layout and the meaning say whether a person meets them together.
  */
-function parallel(f, a, b) {
-  const shared = closest(a.parent, (x) => f.holds(x, b));
-  const card = (n) => shared?.parts.find((x) => typeof x !== 'string' && f.holds(x, n));
-  const [x, y] = [card(a), card(b)];
-  return Boolean(x && y) && x !== a && y !== b && x.tag === y.tag && classesOf(x).join(' ') === classesOf(y).join(' ')
-    && [[x, a], [y, b]].every(([home, n]) => f.visibleText(home) !== f.visibleText(n));
+function relation(f, a, b) {
+  let shared = a.parent;
+  while (shared.tag !== '#root' && !f.holds(shared, b)) shared = shared.parent;
+  const [x, y] = [a, b].map((n) => shared.parts.find((p) => typeof p !== 'string' && f.holds(p, n)));
+  const inForm = closest(a, (p) => p.tag === 'form') ?? false;
+  const together = inForm === closest(b, (p) => p.tag === 'form');
+  const isItem = ['li', 'tr', 'article'].includes(x.tag) || f.roleOf(x) === 'listitem' || (x.tag !== 'section' && classesOf(x).some((c) => classesOf(y).includes(c)));
+  if (x.tag === y.tag && x !== a && y !== b && isItem && sameAction(f, [a, x], [b, y])) return together ? 'open' : 'same';
+  if (f.maybeFrame(a) !== f.maybeFrame(b)) return 'open';
+  if (together) return 'rival';
+  return [x, y].every((home) => f.visibleText(home, (p) => f.buttonLike.includes(p)) && !f.buttonLike.includes(home)) ? 'open' : 'rival';
 }
 
 function mainActions(f, { main }) {
   if (main === 'none') return [];
   return [...Map.groupBy(f.buttonLike.filter((n) => f.roleOf(n) !== 'menuitem' && f.roleOf(n) !== 'tab'), f.viewOf).entries()].flatMap(([view, list]) => {
     const where = view ? `in ${view.tag}${attr(view, 'id') ? `#${attr(view, 'id')}` : ''}` : 'on the page';
-    const seen = list.filter((n) => f.visibleText(n));
+    const seen = list.filter((n) => f.faceOf(n));
     // An icon in the main colour is not the main action, unless it was named with --main.
     const named = [...new Map((main ? list : seen).filter(f.isMain).map((n) => [plain(f.nameOf(n)), n])).values()];
-    const mains = named.reduce((kept, n) => (kept.some((k) => parallel(f, k, n)) ? kept : [...kept, n]), []);
-    if (mains.length > 1) return [finding('main-actions', mains[1], `${mains.length} different main actions ${where}: ${mains.slice(0, 4).map((n) => quoted(f.nameOf(n), 40)).join(', ')}`)];
+    const mains = named.reduce((kept, n) => (kept.some((k) => relation(f, k, n) === 'same') ? kept : [...kept, n]), []);
+    if (mains.length > 1) {
+      const rival = mains.find((n, i) => mains.slice(0, i).some((k) => relation(f, k, n) === 'rival'));
+      const said = `${mains.length} different main actions ${where}: ${mains.slice(0, 4).map((n) => quoted(f.nameOf(n), 40)).join(', ')}`;
+      return [rival ? finding('main-actions', rival, said) : ask('main-actions', mains[1], `${said}. They stand in separate parts, and the source does not say whether a person meets them together: ${WAYS}`)];
+    }
     if (mains.length === 1 || seen.length < 2 || seen.some(f.isDanger) || (view && f.isFrame(view))) return [];
     // A form and a dialog lead to one thing. Other buttons, such as those of a pagination, may be equals.
     const mustLead = (view && (view.tag === 'dialog' || /dialog$/.test(f.roleOf(view)))) || Map.groupBy(seen, (n) => closest(n, (x) => x.tag === 'form')).entries().some(([form, own]) => form && own.length > 1);
@@ -189,6 +240,6 @@ function targets(f, { size }) {
 
 /** Everything judged on one page. `options`: `words`, `main`, `size` (false leaves target size out). */
 export function judge(facts, options) {
-  return [...labels(facts), ...errors(facts), ...texts(facts, options.words), ...mainActions(facts, options), ...states(facts), ...targets(facts, options)];
+  return [...labels(facts, options.words),...errors(facts), ...texts(facts, options.words), ...mainActions(facts, options), ...states(facts), ...targets(facts, options)];
 }
 export const selectorList = (text) => splitTop(text).map((s) => { const c = compile(s); if (!c.compounds) throw new Error(`cannot read the selector ${quoted(s)}`); return c; });

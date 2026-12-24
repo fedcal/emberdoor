@@ -80,12 +80,12 @@ of a menu, and going back to the text at the end of a combobox, are two of the w
 |---|---|---|
 | 4.1 | Every field has a label that can be seen, before and while typing. | [3.3.2 A] |
 | 4.2 | The placeholder is not the label, and holds nothing a person needs. | It goes away when typing starts [WAI forms]. |
-| 4.3 | One exception: a single field beside its named button, as in a search. The field still has a name for a screen reader. | Technique [G167] |
+| 4.3 | One exception: a single field beside its named button, as in a search. The field still has a name for a screen reader. | Technique [G167]. The check is sure only of a search whose field and button both say so. A button that repeats the whole name of another field is left to a person [ours] |
 | 4.4 | The accessible name contains the words that are seen. | People who speak to the computer say what they see [2.5.3 A]. |
 | 4.5 | Help stands between label and field, is always visible, and is tied to it with `aria-describedby`. | [3.3.2 A]; the place is [ours] |
 | 4.6 | An error stands at its field, tied to it, and says what is wrong and how to put it right, with the words of the label: "Enter a due date from today on, for example 15 January 2027". No "invalid", no "please", no blame. | [3.3.1 A], [3.3.3 AA], [GOV.UK error message] |
 | 4.7 | After a failed sending everything typed is still there, and the focus is on the first wrong field or on a list of the errors. | [GOV.UK error message]; the focus is [ours] |
-| 4.8 | A field is judged when it is left, not at each key. An error goes away as soon as it is put right. | [ours] |
+| 4.8 | A field is judged when it is left, not at each key. An error goes away as soon as it is put right, and not before: leaving a field that is still empty changes nothing. | [ours] |
 | 4.9 | Accept spaces, dashes and any usual form of a number, and tidy it yourself. | [ours] |
 | 4.10 | Give the field its type, its keyboard and its `autocomplete`. Nothing asked before is asked again. | [1.3.5 AA], [3.3.7 A] |
 | 4.11 | Mark the fewer: "(optional)" in words when most are required, or the opposite. | [ours] |

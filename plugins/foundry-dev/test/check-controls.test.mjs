@@ -62,7 +62,6 @@ describe('labels', () => {
     ['a custom combobox labelled by text', '<span id="l">City</span><div role="combobox" tabindex="0" aria-labelledby="l" style="min-height:44px;min-width:44px"></div>'],
     ['one search field beside its button (WCAG technique G167)', '<form role="search"><input type="search" aria-label="Search the shop"><button>Search</button></form>'],
     ['a search field and its button outside a form, side by side', '<div><input type="search" aria-label="Search the shop"><button type="button" aria-label="Search"><svg></svg></button></div>'],
-    ['a field whose button says the same word', '<form><textarea aria-label="Comment"></textarea><button>Post the comment</button></form>'],
     ['hidden and button inputs need none', '<input type="hidden" name="csrf"><input type="submit" value="Send the order">'],
     ['a field nobody can reach', '<div aria-hidden="true"><input tabindex="-1"></div><template><input></template><button>Print the page</button>'],
   ]) test(`${what}: no finding`, () => { const r = run(page(body)); assert.equal(r.code, 0, r.out); });
@@ -75,7 +74,7 @@ describe('labels', () => {
     ['a newsletter field with a placeholder', '<form><input type="email" aria-label="Email" placeholder="Email"><button>Subscribe now</button></form>', 'placeholder-as-label'],
     ['a search button that is not beside the field', '<p><button type="button">Search the shop</button></p><main><p><input type="search" aria-label="Search"></p></main>', 'no-visible-label'],
     ['a button in the same form that does not send it', '<form><textarea aria-label="Comment"></textarea><button type="button">Comment rules</button></form>', 'no-visible-label'],
-    ...['position:absolute;left:-9999px', 'opacity:0', 'font-size:0', 'text-indent:-9999px', 'position:absolute;top:-1000px', 'transform:translateX(-9999px)']
+    ...['position:absolute;left:-9999px', 'opacity:0', 'font-size:0', 'display:block;text-indent:-9999px', 'position:absolute;top:-1000px', 'display:block;transform:translateX(-9999px)']
       .map((css) => [`a label hidden by ${css}`, '<label for="a" class="q">Name</label><input id="a">', 'no-visible-label', `${SIZED}.q{${css}}`]),
     ['an empty label', '<label for="a"> </label><input id="a">', 'no-visible-label'],
     ['the text of its own options is not a label', '<label><select><option>Dark</option></select></label>', 'no-visible-label'],

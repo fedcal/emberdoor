@@ -58,6 +58,9 @@ describe('a combobox, by the Combobox pattern', () => {
     assert.deepEqual(key('Escape', { open: false, text: '' }), { native: true });
     assert.equal(key('Tab', { active: 1 }).pick, undefined);
   });
+  test('a key that belongs to a text being composed (Japanese, Chinese) is not ours; 229 is what Safari sends at the end', () => {
+    for (const k of ['Enter', 'ArrowDown', 'Escape']) for (const e of [{ isComposing: true }, { keyCode: 229 }]) assert.deepEqual(key(k, { active: 1 }, e), { native: true }, k);
+  });
   test('the keys that edit text stay with the browser', () => { for (const k of ['Home', 'End', 'ArrowLeft', 'ArrowRight', 'a', 'Backspace', ' ']) assert.equal(key(k, { active: 1 }).native, true, k); });
 });
 

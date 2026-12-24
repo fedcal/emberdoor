@@ -32,6 +32,8 @@
 
   /** Keys in the field of a combobox. -1 means that the person is in the text, not on a suggestion. */
   function comboboxKey(key, { open, active, count, text }, e = {}) {
+    // While Japanese or Chinese is being composed, every key belongs to the text. 229: Safari sends it for the Enter that ends it.
+    if (e.isComposing || e.keyCode === 229) return { native: true };
     if (key === 'ArrowDown') {
       if (!open) return { open: true, active: e.altKey ? -1 : 0 };
       return { active: count === 0 || active >= count - 1 ? -1 : active + 1 };
@@ -197,7 +199,8 @@
         if (!found) { error(input, problem); return false; }
         take(found.label);
       }
-      const missing = !text && sending ? texts.missing ?? '' : '';
+      if (!text && !sending) return !input.hasAttribute('aria-invalid'); // nothing was put right: an error that is there stays
+      const missing = text ? '' : texts.missing ?? '';
       error(input, missing);
       return !missing;
     };
@@ -216,10 +219,11 @@
     list.addEventListener('pointerdown', (e) => e.preventDefault()); // the focus stays in the field
     list.addEventListener('click', (e) => { const i = rows().indexOf(e.target.closest('[role="option"]')); if (i >= 0) pick(i); });
     input.addEventListener('blur', async () => {
+      const typed = Boolean(input.value.trim());
       const checked = check(); // before the rows go: it reads them first
       close();
-      // The person is already elsewhere, so the error is also announced.
-      if (!await checked && document.activeElement !== input) status.textContent = document.getElementById(input.getAttribute('aria-errormessage')).textContent;
+      // The person is already elsewhere, so a new error is also announced. That of an empty field was, when the form was sent.
+      if (!await checked && typed && document.activeElement !== input) status.textContent = document.getElementById(input.getAttribute('aria-errormessage')).textContent;
     });
     return { check };
   }

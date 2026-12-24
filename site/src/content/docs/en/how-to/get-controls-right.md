@@ -66,6 +66,10 @@ FINDING  vague-text  bad-form.html:13  button: "Submit" does not say what happen
 If the script does not recognise your main button, name it: `--main '.my-button'`. If a control is right as it
 is, excuse it with a reason: `--allow '#language=the value shown already says that it is a language'`.
 
+Some things cannot be decided from the source, because they depend on the layout or on the meaning: two main
+buttons in separate parts of a page, or a label that the styles hide only at some widths. They are reported as
+`NOT CHECKED` with the reason. Look at the page, then correct it or answer with `--allow`.
+
 ## Limits
 
 - The script reads the page. It does not press keys, and it does not hear a screen reader. Do both by hand.
