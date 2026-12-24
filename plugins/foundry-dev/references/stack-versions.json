@@ -94,7 +94,7 @@
         {
           "file": "live server",
           "how": "Server version decides which SQL features and lock optimisations are available.",
-          "command": "psql \"$DATABASE_URL\" -tAc 'select version()'"
+          "command": "psql service=app_dev -tAc 'select version()'"
         },
         {
           "file": "docker-compose.yml | compose.yaml",
@@ -151,9 +151,9 @@
     "postgresFeature": {
       "question": "Does this PostgreSQL server support feature X?",
       "commands": [
-        "psql \"$DATABASE_URL\" -tAc \"select current_setting('server_version_num')::int\"",
-        "psql \"$DATABASE_URL\" -tAc \"select count(*) from pg_proc where proname = '<FUNCTION>'\"",
-        "psql \"$DATABASE_URL\" -tAc \"select name, setting from pg_settings where name = '<GUC>'\""
+        "psql service=app_dev -tAc \"select current_setting('server_version_num')::int\"",
+        "psql service=app_dev -tAc \"select count(*) from pg_proc where proname = '<FUNCTION>'\"",
+        "psql service=app_dev -tAc \"select name, setting from pg_settings where name = '<GUC>'\""
       ]
     },
     "graalvmNative": {

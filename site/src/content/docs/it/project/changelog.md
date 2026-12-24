@@ -25,6 +25,12 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   one list meant for both the site and the desktop app. `scripts/contributors.mjs` proposes additions from
   GitHub's public data, writes only with `--apply` and leaves out whoever asked. The site footer and the
   README files credit [federicocalo.dev](https://federicocalo.dev) as the creator.
+- **Integration guides for GitHub, Jira Cloud, Slack, GitLab and Linear**, in English and Italian, from
+  one data file, `plugins/foundry-core/data/integrations.json`, which the documentation site and the
+  desktop app can both read. Each says what Foundry can and cannot do, permissions, steps, a check, how
+  to revoke, paid features, sources with the date read and what was not verified. A new page covers
+  adding Foundry to an existing project. No step was run against a real account. Teams, Azure DevOps and
+  the automatic delivery cycle are listed as not available.
 
 ### Changed
 
@@ -47,6 +53,17 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - Documentation site: the header no longer cuts the title and the links at tablet width. Below 80rem the
   links have a row of their own, and the home page menu closes when focus leaves it. The footer no
   longer joins words and links. `site/scripts/check-header.mjs` pins the rules in the build (#308).
+- No instruction puts a credential on a command line: the Jira, Slack, Linear and session-cookie
+  `curl` calls read it on standard input, escaped, and stop before `curl` if the variable is missing
+  or the escaping fails; `psql` and `pg_dump` connect by service name; GitLab calls go through `glab`.
+  A test knows the forms an asset could use to pass one. `jira-setup` states the scopes of its write
+  calls and what about them is not verified (#305). Known limits: a value containing a line break is
+  sent wrong; the test has no case for a literal password inside a database address.
+- A Jira search that returns nothing is no longer read as an empty board: a wrong token can get `200`
+  and no issues. `sync-tracker` reads through a new script that first proves the token and the project,
+  and reports "could not read" otherwise.
+- The Jira instructions use `/rest/api/3/search/jql` with explicit fields and `nextPageToken`, never
+  report a truncated read as complete, and no longer say API tokens cannot be scoped (#301).
 - **`foundry-ops` deployment templates no longer drop a waiting deployment or need a paid plan
   silently** (#302). Deploy and publish groups set `queue: max`; `ATTESTATIONS` says what a
   private repository can attest, and without it provenance is reported as NOT PROVEN; where no
