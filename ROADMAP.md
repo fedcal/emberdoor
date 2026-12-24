@@ -15,7 +15,8 @@ the firm layer and the department milestones M110 to M134. Revision 2f (2026-12-
 what 2e had left open. On 2026-12-17, revision 2j adds the adoption of an existing repository (M137, M138),
 revision 2k adapting a project to a platform update (M139) and revision 2l what the second comparison with
 other projects found (M140), and revision 2n visual design and engineering craft (M145 to M151). On 2026-12-24, revision 2o adds the
-end-to-end delivery cycle, the desktop application and the integration guides (M152 to M174). Each is listed in §11.
+end-to-end delivery cycle, the desktop application and the integration guides (M152 to M174), and revision 2p a first preview of the application and
+the first slices of new sectors (M175 to M186). Each is listed in §11.
 
 **Revision 2d, 2026-12-05: validation first, then breadth.** The maintainer's decisions D22–D25
 (§7.2) set the headline (**"rules applied, not suggested"**), put three plugins on the first
@@ -122,7 +123,16 @@ one milestone, M172 (§5.23; D130). Everything is built first; one closing trial
 blocks the first release of the cycle (D131, D132). The guides, the cycle and the application are released each on its own,
 and none waits for the others. The application's interface is written in React Native (D133). **None of it is available today.**
 Foundry prepares and checks the platforms' own automations; it moves no task and sends no message itself (D134).
-What the maintainer has still to decide is in Q186 to Q197 and Q199.
+What the maintainer has still to decide is in Q186 to Q193, Q195 to Q197 and Q199.
+
+**Revision 2p, 2026-12-24: a first preview, and what comes after it.** The maintainer asked for something to show soon (D146), and for more in the
+application and in the framework (D137 to D156). **M175 holds only what the first preview needs**: open or create a project, its environments, what
+GitHub says is running or waiting, the guides to connect platforms, a page with the links, the notice of a new version, no invented
+data. After it come the window and its menus (M176), the office of agents and the conversation (M177) and the stores (M178), all in §5.24;
+Foundry's own logo and kits (M179) and the check of menus, buttons and labels (M180), in §5.25; and one small first slice for each
+new sector (M181 to M186, §5.26). Those are built in parallel, now (D148), and the preview keeps priority over them. **None of it is available today.** The first preview
+is for Linux only (D150). Before it the maintainer has two things to settle, the legal questions and the name (Q196, Q197). The logo is chosen (D153). The
+other open points are Q195 and those from Q202 to Q221, without Q208 and Q213, which are closed. Target dates are on GitHub's release milestones, not in this file.
 
 **Status by exit-criteria checkboxes** (recounted on 2026-12-08 by command over every `- [x]` and
 `- [ ]` in each §5 section, milestone boxes and gate boxes together; the rule is: a line that
@@ -142,16 +152,19 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
 | **Revision 2n milestones** (§5.20, M145–M151) | 0 of 50 | 0% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
 | **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 0 of 85 | 0% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
-| **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 0 of 50 | 0% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the application when M170 is met, neither waits for the cycle; part of M165, M166 and M167 is built on branches that are not merged |
+| **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 0 of 51 | 0% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; part of M165, M166 and M167 is built on branches that are not merged |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 0 of 5 | 0% | added by revision 2o (D130); built on a branch that is not merged |
-| Phase 2 · Business departments | 0 of 79 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25 |
+| **Revision 2p · The preview, and the application after it** (§5.24, M175–M178) | 0 of 36 | 0% | added by revision 2p (D137 to D141, D143, D144, D146, D147, D149 to D152, D154, D155); M175 is a pre-release and comes before M170, the stable version; parts are built on branches that are not merged |
+| **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 0 of 14 | 0% | added by revision 2p (D143, D145); work has started on branches |
+| **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 0 of 47 | 0% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); parts are on branches that are not merged |
+| Phase 2 · Business departments | 0 of 80 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 0 of 38 | 0% | current work since D39 (revision 2f) |
 | Phase 4 · Stacks and mobile | 0 of 29 | 0% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 87 of 1007 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. |
+| **All of §5** | 87 of 1106 | 8% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. |
 
 
 ---
@@ -273,7 +286,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 
 - **§5.16 holds the milestones revision 2i added (M135–M136), §5.17 those of revision 2j (M137–M138),
   §5.18 the one of revision 2k (M139), §5.19 the one of revision 2l (M140), §5.20 those of revision 2n
-  (M145–M151), and §5.21 to §5.23 those of revision 2o (M152–M174).** Requirement ids of the form `REQ-ADOPT-…` are in `docs/requirements/repository-adoption.md`,
+  (M145–M151), §5.21 to §5.23 those of revision 2o (M152–M174), and §5.24 to §5.26 those of revision 2p (M175–M186).** Requirement ids of the form `REQ-ADOPT-…` are in `docs/requirements/repository-adoption.md`,
   those of the form `REQ-CMP-…` in `docs/research/parity/2026-12-17-refresh.md`, and those of the form
   `REQ-CRAFT-…` in `docs/requirements/design-and-craft.md`. Those of the form `REQ-DELIV-…` are in
   `docs/requirements/delivery-cycle.md`; those of the form `REQ-DESK-…` are on the branch `work/desktop-app`
@@ -458,10 +471,21 @@ Inputs added by revision 2o (2026-12-24):
 |---|---|---|
 | Requirements | the statements of the maintainer of 2026-12-24, relayed by the coordinator | recorded as D122 to D136; the 65 requirements in force drawn from them are in `docs/requirements/delivery-cycle.md` |
 | What exists on the market | `docs/research/delivery-system.md`, with its own sources and dates | read; it names four reasons not to build this, carried into R62, R64, R65 and R67 |
-| Architecture | ADR-0009 on the cycle; ADR-0010 on the application, on the branch `work/desktop-app`, written before D133 | read; the maintainer has decided neither (Q192, Q194) |
+| Architecture | ADR-0009 on the cycle; ADR-0010 on the application, on the branch `work/desktop-app`, written before D133 | read; the maintainer has decided neither (Q192, Q194). ADR-0010 was rewritten later that day, and its route confirmed (D149) |
 | Application and guides | the branch `work/desktop-app` and the branch of the integration guides, read without changing them | read on 2026-12-24; not merged, so no box is ticked on their account |
 | Ideas for sites | a comparison of public repositories about web design, kept outside this repository | five approved (D130); no text or code was copied from any of them |
 | Capacity | unchanged: one maintainer, 6 to 10 hours a week, with an agent fleet; no throughput baseline | **still missing as throughput**; no hours or dates are derived |
+
+Inputs added by revision 2p (2026-12-24):
+
+| Input | Source read | Status |
+|---|---|---|
+| Requirements | the statements of the maintainer of 2026-12-24, relayed by the coordinator | recorded as D137 to D156; no requirement file yet: each milestone says that its requirements are to be written before it is built |
+| Application | ADR-0010 as rewritten, ADR-0011, the description of the screens, the runbook for its releases and the study of the stores, on five branches, read without changing them | read; the maintainer confirmed the route of ADR-0010 (D149); ADR-0011 waits for Anthropic (Q203); nothing is merged, so no box is ticked on their account |
+| New sectors | three analyses, on creative work, on games, and on documents with the Claude suite, kept outside this repository, with their own sources and dates | read; their recommendations are Q207 to Q220. The addresses cited here are theirs and were not opened again |
+| Name, logo, trial project, first announcement | four reports of the same day, kept outside this repository | read: they are in Q197, D153, D154 and M175. The first trial on 16 cases showed nothing false |
+| Interface details, updates of the application's window | work under way on branches | **no report read**: M176 and M180 are written from the maintainer's words and from what the branches held |
+| Capacity | unchanged | **still missing as throughput**; no hours or dates are derived |
 
 
 ---
@@ -845,6 +869,10 @@ per industry.
 alternative is `foundry-ops`. It is an open question (Q191), so the count above does not change. Contract schemas go into
 `foundry-core` in either case, because a contract is checked only there (`fact-0015`). The desktop application (§5.22) is
 not a plugin: it lives in a top-level `desktop/` folder and has a release of its own.
+
+**Revision 2p.** Posts, images and video (M181 to M183) go into `foundry-marketing`, which is already counted (Q207). Games would be a
+new plugin, `foundry-games` (M184, Q212); that is open, so the count does not change. Office files and the table of surfaces (M185, M186)
+need no plugin. `foundry-office` stays the name of the monitor of agents (M66) and of nothing else.
 
 ### 3.4 Alternatives considered and rejected
 
@@ -2046,7 +2074,8 @@ It shipped:
 | **Revision 2k milestone** (§5.18) | no gate and no minor of its own; a patch | M139 | Adapting a project to a new version of a platform it depends on, proved first on Claude Code (D103). When it starts is Q164 |
 | **Revision 2l milestone** (§5.19) | no gate and no minor of its own; a patch | M140 | Proof that a passing test run means something: no test ran, tests were removed, a test cannot fail, or the change loosened its own rules. When it starts is Q170 |
 | **Revision 2n milestones** (§5.20) | no gate and no minor of their own; patches | M145 to M151 | Visual design and engineering craft: palettes and state colours, visual styles, mobile first, reuse, the choice of a pattern, and the existing frontend assets strengthened (D120, D121). When they start is Q180 |
-| **Revision 2o milestones** (§5.21 to §5.23) | no gate and no minor of their own; three separate releases: the guides (M166), the cycle after M163 and M164, the application after M170 | M152 to M174 | The end-to-end delivery cycle on the user's own platforms, with one record and a refusal to promote what was not tested; the integration guides; the desktop application; a direction, type and look for the sites made with Foundry (D122 to D136) |
+| **Revision 2o milestones** (§5.21 to §5.23) | no gate and no minor of their own; three separate releases: the guides (M166), the cycle after M163 and M164, the stable version of the application after M170 | M152 to M174 | The end-to-end delivery cycle on the user's own platforms, with one record and a refusal to promote what was not tested; the integration guides; the desktop application; a direction, type and look for the sites made with Foundry (D122 to D136) |
+| **Revision 2p milestones** (§5.24 to §5.26) | no gate and no minor of their own; the preview of the application is a pre-release with its own number | M175 to M186 | The first public preview of the application; its window, the office of agents and the conversation, the stores; Foundry's logo and kits; the check of interface details; first slices for posts, images, video, games, office files and the surfaces of the Claude suite (D137 to D152) |
 | **2. Business departments** | the Phase 2 gate | M66, M18–M33 | Every department as incubating checks: accounting (IT, EU, UK, US), finance, sales, marketing, social, support, HR, procurement, legal, product, strategy, operations |
 | **3. Security and infrastructure** | the Phase 3 gate | M34–M43 | Red team behind `engagement.v1`; blue team, DFIR, Linux, Windows Server, VPS, backup and recovery |
 | **4. Stacks and mobile** | the Phase 4 gate | M44–M54 | Lifecycle data, then React/Next.js, Node, Go, .NET, JVM, Python, Android, iOS, React Native, Flutter, store release |
@@ -3216,6 +3245,10 @@ from the same truth. A state the events do not support is shown as **unknown**, 
       CLI and by `foundry-office` from one event stream; the project map shows agents on files live,
       from events that record file paths locally only, under the allowlist `privacy-engineer`
       defines.
+- [ ] Added by revision 2p (D140): **one format for three readers**, the page, the pane and the application (M171, M177). Before the recorder is
+      written, each event gets the version of the format, a mark of the project that is not its path, and the events that say an agent waits for
+      a person, was refused, failed or ended. A field that only one source can fill may be missing, and is then shown as unknown. One
+      recorded session gives the same state in all three readers, and a test fails when a second format appears.
 
 **Agents:** `ux-architect` (design brief and review), `accessibility-engineer`,
 `frontend-performance-engineer` (frame budget), `test-strategist` (replay fixtures and latency
@@ -3511,7 +3544,7 @@ Also in scope:
 
 **Agents:** `positioning-strategist` (overlap), `privacy-engineer` (read-only), `audience-builder`.
 
-**Depends on:** M11 and M15.
+**Depends on:** M11 and M15. Its scaffold may be made earlier (by M181; D142, D148); the checks here keep their own order.
 
 **Added by revision 2e** (current work since D39, revision 2f; until then it waited for the Track V gate). Its boxes are in the exit criteria above.
 
@@ -5336,12 +5369,22 @@ M153 + M154 → M162 ;  M156 → M160 ;  M156 + M157 → M161
 M165 + M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 + M174 → M170 ;  M165 + M66 → M171
 M173 → the screens of M165, M167, M168, M169 and M171 ;  M165 → M174 (the application's page)
 M152 to M159 + M162 → M163 → M164 → the first release of the cycle ;  M145 → M172
-M166 → the guides are published ;  M170 → the first public download of the application
+M166 → the guides are published ;  M170 → the stable version of the application
 ```
 
 **The longest forced chain of revision 2o** is M152 → M153 → M154 → M155 → M156 → M157's and M159's full run → M163 →
 M164. M94, which is not merged, enters it at the receipt boxes of M154, and holds back the promotion, not the building. The guides and the application are not on it. No length is given in hours: nothing was
 estimated.
+
+Revision 2p adds these lines:
+
+```
+parts of M165, M166, M167, M168, M173 and M174 → M175 → the preview ;  M165 → M178 (the name and the identifier come with M175)
+M165 + M173 → M176, M177 ;  M66 → M171 (sessions started elsewhere) ;  the answers to Q203 and Q204 → the last boxes of M177
+the name and the logo of M179 → M175 ;  M181 → M182, M183 ;  M94 → M184 ;  M11 → M186
+```
+
+**What holds the preview back is not code alone.** It waits for two answers of the maintainer (Q196, Q197). M179, M180, M181 and M185 depend on nothing. No length is given: nothing was estimated.
 
 **Size, said plainly.** Revision 2g adds 24 milestones and fills one: 25 in all, with 144 exit
 criteria, on top of the 586 the file already had (730 now, 81 ticked). The designs behind them,
@@ -5424,9 +5467,13 @@ list afterwards; this file makes no `gh` writes. One GitHub milestone per phase,
 | `Revision 2l — The second comparison` (revision 2l) | create, no due date | one issue for M140, linking `docs/research/parity/2026-12-17-refresh.md`; the 2l boxes update the issues of M25, M60, M93, M97, M106, M112 and M115 |
 | `Revision 2n — Visual design and engineering craft` (revision 2n) | create, no due date | one issue per milestone M145–M151, each linking `docs/requirements/design-and-craft.md` |
 | `Revision 2o — Delivery cycle, desktop application and integration guides` (revision 2o) | create, no due date | one issue per milestone M152–M174; the 2o boxes update the issues of M25, M96 and M148 |
+| `Revision 2p — First preview, application, brand and new sectors` (revision 2p) | create, no due date | one issue per milestone M175–M186; the 2p boxes update the issues of M66 and M170, and changes of text those of M25, M146, M151, M165 and M173 |
 
 Issue titles take the form `M01 · Truthful surface`, so the stable ID leads. Each issue body links
 to its section in this file and copies its exit-criteria checkboxes. No due dates are set (§10).
+
+**Revision 2p (D146).** That holds for the milestones above, which the sync writes. GitHub also has **release milestones** (`Release 0.3.5` and those after
+it, and `App preview 1`), made and dated by the coordinator, outside this file and outside the sync. A target date lives there and is reviewed at each release.
 
 **Revision 2i (D96).** The sync workflow's ceiling is 300 writes per run; it was 60. The script's
 own default stays 25, and a dry run prints its write count before anything is applied. The
@@ -6317,7 +6364,7 @@ every weakness found, with the milestone that removes it or the limit that is pu
 
 This table is the **one place** that says which milestones are current work. It is written to be
 read by a program (the site's roadmap page reads it): **one row per milestone id, every id from
-M01 to M140 and M145 to M172, no ranges**, and a `State` taken from five values only.
+M01 to M140 and M145 to M186, no ranges**, and a `State` taken from five values only.
 
 - `now`: current work. Whether it is finished is read from its boxes, not from this table.
 - `after-m107-measurement`: starts when M107's token measurement has a run file.
@@ -6330,7 +6377,7 @@ comes first; Phase 6 comes last), which no numbered decision changed. A state sa
 worked on. It does not remove a technical dependency: a `now` milestone still waits for what its
 "Depends on" names (§5.11).
 
-Counted by the script that wrote the table: `now` 146, `later` 11, `open` 12, `after-m107-measurement` 1.
+Counted by command on 2026-12-24: `now` 156, `later` 15, `open` 10, `after-m107-measurement` 1.
 
 | Id | State | Decision | Note |
 |---|---|---|---|
@@ -6478,8 +6525,8 @@ Counted by the script that wrote the table: `now` 146, `later` 11, `open` 12, `a
 | M146 | open | D120 | added by revision 2n; when it starts is Q180; after M145 |
 | M147 | open | D120 | added by revision 2n; when it starts is Q180; after M145 |
 | M148 | now | D120, D130 | added by revision 2n; the check of the finished page starts now (D130), the order of the rest is Q180 |
-| M149 | open | D120 | added by revision 2n; when it starts is Q180 |
-| M150 | open | D120 | added by revision 2n; when it starts is Q180 |
+| M149 | now | D120, D148 | added by revision 2n; started with the disciplines (revision 2p) |
+| M150 | now | D120, D148 | added by revision 2n; started with the disciplines (revision 2p) |
 | M151 | open | D121 | added by revision 2n; when it starts is Q180; its last boxes after M147 to M150 |
 | M152 | now | D123, D132 | added by revision 2o; no dependency |
 | M153 | now | D123, D132 | added by revision 2o; after M152 |
@@ -6494,19 +6541,33 @@ Counted by the script that wrote the table: `now` 146, `later` 11, `open` 12, `a
 | M162 | now | D123, D128, D132 | added by revision 2o; after M153 and M154 |
 | M163 | later | D131, D132 | added by revision 2o; the closing trial of the cycle only, when the pilot slices are built |
 | M164 | later | D132 | added by revision 2o; after M163; needs the maintainer's accounts (Q186); the cycle is released after it |
-| M165 | now | D128, D132, D133 | added by revision 2o; React Native (D133); built on branches; its last box is Q194 |
+| M165 | now | D128, D132, D133 | added by revision 2o; React Native (D133); built on branches; its route is confirmed (D149) |
 | M166 | now | D122, D129, D131 | added by revision 2o; built on a branch; published when its review is clean, without waiting for the cycle or the application |
 | M167 | now | D128, D129 | added by revision 2o; after M165 and M166 |
 | M168 | now | D125, D128 | added by revision 2o; after M165 and M152 |
-| M169 | now | D126, D128 | added by revision 2o; after M168, M153 and M162; its screens are marked demonstrations until then |
-| M170 | later | D128 | added by revision 2o; after M165, M167 and M174; the application's own trial and signing; needs Q195 to Q197; does not wait for the cycle |
-| M171 | later | D128 | added by revision 2o; after M66 |
+| M169 | now | D126, D128 | added by revision 2o; after M168, M153 and M162; until then its screens are in no public build, except in the example project |
+| M170 | later | D128, D141 | added by revision 2o; the stable version; after M165, M167 and M174; the application's own trial and signing; needs Q195 to Q197; does not wait for the cycle |
+| M171 | later | D128, D140 | added by revision 2o; after M66; the sessions started outside the application |
 | M172 | now | D130 | added by revision 2o; built on a branch |
 | M173 | now | D135, D136 | added by revision 2o; the design of every screen, approved before it is built; work has started on a branch |
 | M174 | now | D135 | added by revision 2o; the site's part at once, the application's after M165; work has started on a branch |
+| M175 | now | D146, D150 | added by revision 2p; the first preview, for Linux; comes before every other line of revision 2p; needs Q196 and Q197 |
+| M176 | now | D143, D144 | added by revision 2p; after M165 and M173; the preview takes what is ready |
+| M177 | later | D140, D152 | added by revision 2p; after the preview; its last boxes need Q203 and Q204 |
+| M178 | later | D138, D141 | added by revision 2p; after the preview, and with a Windows package; needs Q206 |
+| M179 | now | D145 | added by revision 2p; name and logo first, for the preview: the logo is chosen (D153), the name is not (Q197) |
+| M180 | now | D143 | added by revision 2p; work has started on a branch |
+| M181 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45) |
+| M182 | later | D142 | added by revision 2p; after M181 |
+| M183 | later | D142 | added by revision 2p; after M181 |
+| M184 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45); its row and its receipt after M94 |
+| M185 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45) |
+| M186 | now | D142, D148 | added by revision 2p; first slice only; behind the preview (T45) |
 
 The boxes revision 2e added to M66, M24 to M33, M39 and M71 follow their milestones: current work
 since D39.
+
+**Since revision 2p (D148)** the departments are built in parallel; as the coordinator reads it, the order below is the one in which finished work is reviewed and brought in.
 
 **The build order of the departments (D53, revision 2i).** The table says what may be worked on;
 D53 says in which order the departments are built and reviewed:
@@ -8896,7 +8957,8 @@ assets exists on 2026-12-08.
 **Host.** `foundry-marketing` (planned, M25 and M26); `foundry-legal` for the rights and consent registers.
 
 **Extends, and does not duplicate:** Phase 2: M25 (marketing), M26 (social media). Where one of those milestones ships an asset first,
-this milestone adds to that asset instead of creating a second one.
+this milestone adds to that asset instead of creating a second one. The same holds for M179 (the kit of Foundry itself, the first real use of the brand kit) and for M181 to M183
+(posts, images and video), which take a first part of its requirements (revision 2p).
 
 **What the user configures:** spend ceilings and their tolerance (Q138); outward action classes; the approver; embargo dates. Every role agent is in the register of M110 with its reason
 (no usage signal: D52, revision 2i).
@@ -9744,7 +9806,7 @@ places that break it; a simulation made for tritan vision.
 
 **Agents:** `ux-architect`, `data-analyst` for chart series, `evidence-verifier` for cultural claims.
 
-**Depends on:** M145; M94 for the extraction; M128 for the brand kit, in either order.
+**Depends on:** M145; M94 for the extraction; M128 for the brand kit, in either order. The variants of Foundry's own logo are made in (M179), and are the first case for the first box.
 
 **Carries:** REQ-CRAFT-020 to -028.
 
@@ -9905,7 +9967,7 @@ loosened, no name changed, and no model or effort of an agent changed: that need
 
 **Agents:** the owners of each asset, with `test-strategist`.
 
-**Depends on:** the last box on M147 to M150; the stack split on M94 and M104. The rest on nothing.
+**Depends on:** the last box on M147 to M150; the stack split on M94 and M104. The rest on nothing. Menus, buttons, labels and feedback are a milestone of their own (M180, D143), because work here has started (T2).
 
 **Carries:** REQ-CRAFT-100 to -127.
 
@@ -9996,7 +10058,8 @@ file whose tests are all skipped, so its exit code alone proves nothing.
    ones, **hold** (rule 7). The *Account* boxes close together, in M164, so nothing waits for itself.
 6. **Three releases, not one** (a ruling of the coordinator, §7.2). The guides (M166) are published when their review is
    clean, because they describe what works today. The cycle waits for its own slices and its trials. The first public download
-   of the application waits for the application's own trial and its signing (M170), and not for the cycle.
+   of the application waits for the application's own trial and its signing (M170), and not for the cycle. Since revision 2p a
+   pre-release comes before it, under its own boxes (M175), and what waits for M170 is the stable version.
 7. **One branch until the first release.** The slices are reviewed one by one and brought together on `release/delivery`
    **(new)**, which takes `main` in at least at every release of Foundry. When the branch is created it is added to the push
    trigger of `.github/workflows/validate.yml`, so that the checks run on it as on `main`. A box **holds** when its proof passes on that branch, after
@@ -10334,7 +10397,7 @@ an empty repository and the first `mergeable` task, moving from **the number cou
 - [ ] *Script, `json-contract.test.mjs`.* `check`, `status`, `why` and `promote --check` print with `--json` the shapes recorded in the test, the same data as their text, and no credential. The fixture cycle completes with no application installed (-055).
 - [ ] *Script, `json-contract.test.mjs`.* The answer about a waiting approval holds the address of the platform's page, and no command of Foundry records an approval by itself (-042).
 
-**Owner.** Agents build. **If not met:** the command line is the only view, and M169 shows its demonstration data only.
+**Owner.** Agents build. **If not met:** the command line is the only view, and M169 shows the example project only.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `security-architect`.
 
@@ -10415,7 +10478,7 @@ The maintainer asked for a desktop application that works on Windows, macOS and 
 application to show how to connect Foundry to each platform (D128, D129). The application is built on the
 branches `work/desktop-app` and `work/desktop-rn`, the guides on their own; none is merged, so no box is ticked here.
 The desktop branches hold the requirements (`REQ-DESK-001` to `-038`), the slices and the decision record ADR-0010, on
-the choice of Electron. They are cited here by name, without a link, until they are merged.
+React Native screens shown in an Electron window. They are cited here by name, without a link, until they are merged.
 
 **What the application is.** A window on what Foundry already does: it reads the same files and runs the same
 commands as the command line, and it helps a person fill in one file. It is not the engine of the delivery cycle (a
@@ -10424,8 +10487,7 @@ platform's own page. It asks for no Claude login; it opens the user's own Claude
 
 **How it is built (D133).** The interface is written once, in React Native components, so that it can move to another shell or
 another kind of device. Today it is shown on the three systems through React Native Web in an Electron shell. That first route is
-the coordinator's choice (§7.2). That `npm` may be used under `desktop/` is the coordinator's reading of an answer, not a sentence of
-the maintainer. Q194 asks him about both. What React Native does not remove: Electron still has to be
+the coordinator's choice, which the maintainer has confirmed (§7.2, D149). `npm` may be used under `desktop/` (D137). What React Native does not remove: Electron still has to be
 kept up to date (R66). Builds with the native Windows and macOS platforms and a phone application become possible later; they are options
 with a trigger in §9, not planned work. A first version of the application exists without React Native (`work/desktop-app`, tried on
 macOS only) and moves to it on `work/desktop-rn`, so whatever that version proved is proved again.
@@ -10436,12 +10498,14 @@ the two cannot disagree.
 
 **How a box is proven:** the marks *Script*, *Account* and *Person*, and the exit codes 0, 1 and 2, are those of
 §5.21. Here too everything is built first and tried before it is released (D132), but on its own: the guides are
-published when their review is clean, the first public download of the application waits for M170, and neither waits for the
-cycle. **Until the cycle exists, every screen that needs it is marked as a demonstration.** Every file and command under
+published when their review is clean, the stable version of the application waits for M170, and neither waits for the
+cycle. A pre-release, the preview, comes before the stable version and has its own boxes (M175, §5.24). **Until the cycle exists, a screen that needs it
+is left out of any build that people download, or appears only inside the example project, marked as an example.** On the branches such screens
+may use demonstration data. Every file and command under
 `desktop/` is **(new)**: it exists only on the branches until they are merged.
 
 ```
-M165 → M167 ;  M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 + M174 → M170 → the first public download ;  M165 + M66 → M171 ;  M166 → the guides are published
+M165 → M167 ;  M166 → M167 ;  M165 + M152 → M168 ;  M168 + M153 + M162 → M169 ;  M165 + M167 + M174 → M170 → the stable version ;  M165 + M66 → M171 ;  M166 → the guides are published
 M173 → the screens of M165, M167, M168, M169 and M171 ;  M174 → the credit and the page on the site ;  M165 → M174 (the application's page)
 ```
 
@@ -10465,9 +10529,9 @@ systems and publishes nothing.
 - [ ] *Script, `npm --prefix desktop run prove`.* With an invented token in the environment, no file, page or log left by the run holds it, and no address outside the computer is called.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* An automatic accessibility check finds no violation on any screen in either language. It covers only part of WCAG 2.2 AA, and the result says so.
 - [ ] *Person.* Someone does the three tasks of the skeleton with a screen reader and with the keyboard only, and writes down what happened.
-- [ ] *Person.* The maintainer has answered Q194, on the decision record of the application rewritten for React Native: the route, and `npm` under `desktop/`, with the line of `CLAUDE.md` changed.
+- [ ] *Person.* The decision record of the application, rewritten for React Native, is marked accepted by the maintainer: the route is confirmed (D149) and so is `npm` under `desktop/` (D137). The line of `CLAUDE.md` is changed with the merge.
 
-**Owner.** Agents build and review; the maintainer answers Q194.
+**Owner.** Agents build and review; the maintainer accepts the record.
 **If not met:** the command line stays the only way in, and the site says nothing about an application.
 
 **Agents:** `ux-architect`, `accessibility-engineer`, `appsec-reviewer`, `pipeline-engineer`.
@@ -10598,30 +10662,35 @@ person. The approval button opens the platform's page; the application then read
 **Outcome.** By M170, a person installs the application without working around a warning and receives its updates. This is
 measured by the systems with a verified installation on a computer that never had it, moving from **0** to **3**.
 
-**Scope.** The application's own trial; signing, installers, the update channel, the notices of the licences, and the runbook for release, withdrawal and a
-lost key. The name "Foundry Desktop" is provisional (Q197): the application's identifier is chosen before the first
-installer, because every installed copy keeps it.
+**Scope.** The **stable version**: the application's own trial; signing, installers, the update channel, the notices of the licences, and the runbook for release, withdrawal and a
+lost key. The application has no name yet (D155, Q197). Its identifier is chosen before the first
+installer, the preview's included (M175), because every installed copy keeps it.
+
+**How it is released (D141).** On this repository's GitHub releases, under tags of its own (`desktop-v…`) and never marked as the latest release, which belongs to the
+plugins. The application reads a signed list of versions from the site. The preview only announces a new version; from this milestone on a signed update can
+install itself. A copy from a store is updated by the store (M178). A release asks for the maintainer's approval in a protected environment.
 
 **What the user configures:** whether to update at once or later.
 
 **Exit criteria:**
 
 - [ ] *Script, `npm --prefix desktop run prove`.* The application's own trial: the build that will be distributed is started, used and closed on Windows, macOS and Linux. It exits 1 on a fault, and 2 with no build or no display.
-- [ ] *Script, `npm --prefix desktop run prove`.* In a build made before the first release of the cycle, every screen that needs the cycle says that it is a demonstration, and one that does not say it exits 1.
-- [ ] *Script, `npm --prefix desktop run prove`.* In a build made before the first release of the cycle, the form of M168 does not write the project's file, whose format can still change.
+- [ ] *Script, `npm --prefix desktop run prove`.* In a build made before the first release of the cycle, a screen that needs the cycle is absent, or shows only the example project and says so on the page. Invented data anywhere else exits 1.
+- [ ] *Script, `npm --prefix desktop run prove`.* In a build made before the first release of the cycle, the form of M168 writes a draft that names itself so, and never the project's file, whose format can still change. A later version turns the draft into the file or says why it cannot.
 - [ ] *Account.* The three installations are written down, with the versions of the systems, on computers that never had the application.
 - [ ] *Script, `npm --prefix desktop run test:e2e`.* An update with a wrong signature is refused, and the installed version stays.
+- [ ] Added by revision 2p (D141). *Script, `npm --prefix desktop run test:e2e`.* A signed update installs only after the person's press, never while something runs or is not saved, and never goes back to an older version. When it is interrupted, or the disk is full, the installed version still starts.
 - [ ] *Script, `node desktop/scripts/check-support.mjs` **(new)**, on a schedule.* It exits 1 when the Electron in use is out of its support window, and 2 when it cannot learn it.
 - [ ] *Script, `npm --prefix desktop run licences`.* Every third-party component in the package is in the notices with its licence.
 - [ ] *Person.* The maintainer has answered Q195, Q196 and Q197: the signing accounts, the legal answers and the name.
 - [ ] *Person.* The runbook has been followed once for a release and once for a withdrawal.
 
 **Owner.** The maintainer holds the accounts and the keys; agents build the rest.
-**If not met:** there is no public download. An unsigned one would teach people to skip the warnings of their system.
+**If not met:** there is no stable version, and only the preview can be downloaded, where it opens without a warning (M175). An unsigned one would teach people to skip the warnings of their system.
 
 **Agents:** `release-engineer`, `supply-chain-guardian`, `licence-analyst`, `runbook-author`.
 
-**Depends on:** M165, M167 and M174. The first download says who made it (D135) and shows how to integrate Foundry, because the maintainer asked for that (D129), so it holds the *Connect* view and through it the guides of M166. It does not wait for the cycle: what needs the cycle stays a marked demonstration until it exists.
+**Depends on:** M165, M167 and M174. The stable version says who made it (D135) and shows how to integrate Foundry, because the maintainer asked for that (D129), so it holds the *Connect* view and through it the guides of M166. It does not wait for the cycle: what needs the cycle is left out, or shown only in the example project, until it exists.
 
 **Carries:** REQ-DESK-031 to -036.
 
@@ -10630,7 +10699,8 @@ installer, because every installed copy keeps it.
 **Outcome.** By M171, the application shows what the agents of a session are doing, from the record M66 already keeps. This is
 measured by the application's screens that show M66's record, moving from **0** to **1**.
 
-**Scope.** A view on the stream of M66, inside its own list of what may be shown. No second recorder.
+**Scope.** A view on the stream of M66, inside its own list of what may be shown. No second recorder. It shows sessions **started outside the application**. The
+sessions the application starts itself need no recorder and are in M177, which draws both in the same office and from the same format (D140).
 
 **What the user configures:** whether the view is on; it is off by default, like M66.
 
@@ -10652,11 +10722,11 @@ measured by the application's screens that show M66's record, moving from **0** 
 
 **Outcome.** By M173, the maintainer has used every screen of the application as a clickable prototype and approved it before it
 is built. This is measured by the screens of M165, M167, M168, M169 and M171 with an approved design, moving from **0** to **all of
-them**.
+them**. The screens of the preview (M175) come first; those of M176, M177 and M178 are added when their work starts.
 
 **Scope.** One set of tokens (colour, glass, type, space, movement) and the components made from them; every screen, with its empty, loading
 and error states, as a clickable prototype in Italian; the tasks of the person who uses it, walked step by step. The look is very
-modern and a little futuristic, with glass on small layers and other fitting patterns (D136). The palette keeps the colours the
+modern and a little futuristic, with glass on small layers and other fitting patterns (D136), and bolder than the first prototype (D151). The palette keeps the colours the
 maintainer said they like.
 
 **What every screen answers.** The person has to be part of the cycle (D136). The coordinator reads that so: in every step the person sees
@@ -10710,7 +10780,7 @@ only. The page says how to be added, corrected or left out.
 
 **Depends on:** M165, for the application's box only. The site's part waits for nothing: work has started on a branch, and it is published when its review is clean.
 
-**Carries:** no requirement of its own yet; D135 is its source.
+**Carries:** no requirement of its own yet; D135 is its source, and D139 for the application's page with the links to the repository, the site, the contributors and the documentation (tested in M175).
 
 ### 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)
 
@@ -10758,6 +10828,496 @@ show it has not been approved, and no page may say it.
 **Carries:** REQ-CRAFT-130 to -132.
 
 ---
+
+### 5.24 Revision 2p milestones: the first preview of the application, and what follows it (M175–M178)
+
+On 2026-12-24 the maintainer asked for several things in the application and for a first public preview soon (D137 to D147, D149 to D152, D154, D155).
+This section holds the preview and three pieces of work that come after it. What the preview needs from §5.22 it takes in small parts; the
+milestones there stay as they are and close on their own boxes.
+
+**Two downloads, not one.** The **preview** (M175) is a pre-release: it says so in its name, its number and its notes, and it is offered
+only for the systems on which it opens without a warning. The first one is for Linux (D150). The **stable version** waits for M170, on all three systems. Until revision 2p
+this file knew only the second and called it the first public download.
+
+**What gave way, and to whom.** The preview meets four rules written the same morning by revision 2o. Each line says what changes.
+
+| Rule of revision 2o | What the preview needs | What holds now | Whose call |
+|---|---|---|---|
+| no public download before M170 | a download before it | a pre-release may come first, under the boxes of M175. The reason of the old rule stays: nobody is told to pass a warning of their system | the maintainer asked for the preview (D146); its limits are the coordinator's |
+| a screen that needs the cycle is shown, marked as a demonstration | no invented data in the build people download | such a screen is left out, or appears only inside the example project, marked as an example on every page (M170) | the coordinator's |
+| the form does not write the project's file, whose format can still change (§5.21, rule 3) | a new project, with its environments | the form writes a **draft**: a file that names itself a draft, that no released command reads, and that a later version turns into the final file or explains why it cannot | the coordinator's |
+| no download before the name, the signature and the legal answers (Q195 to Q197) | the same three, earlier | the name and the legal answers are needed **before it**, because a preview is an installer too; for the legal answers a waiver of the maintainer, by name and date, is enough. The signature is not needed on Linux, and the first preview is for Linux only (D150) | the maintainer's |
+
+**What the preview shows of a delivery.** The delivery cycle is not available, and the preview does not say that it is. It reads what
+GitHub already knows about a repository: runs, environments, deployments and who has to approve. It writes nothing there.
+
+**How a box is proven:** the marks and the exit codes are those of §5.21. A command under `desktop/` exists only on the
+branches until they are merged. No work of §5.24 goes through `release/delivery`: it does not use the formats of the cycle.
+
+**What was read.** The records ADR-0010 and ADR-0011, the description of the screens, the runbook for a release of the
+application and the study of the stores are on the branches `work/desktop-rn`, `work/desktop-agents`, `work/desktop-palette`,
+`work/desktop-release` and `work/desktop-stores-research`, read on 2026-12-24. They are named without a link until they are merged.
+
+```
+parts of M165, M166, M167, M168, M173 and M174 → M175 → the preview
+M165 + M173 → M176, M177 ;  M66 → M171 (sessions started elsewhere) ;  M165 → M178 (the name and the identifier come with M175)
+```
+
+#### M175 · The first public preview of the application · target: unassigned (D146)
+
+**Outcome.** By M175, a person who does not use a terminal installs the preview and does five things with it: opens a project, creates one with
+its environments, sees what GitHub says is running or waiting, learns how to connect a platform, and finds who made it and where
+the documentation is. This is measured by the tasks done on the published file by someone who did not build it, moving from **0** to **5**.
+
+**Scope.** For Linux first (D150); macOS when the enrolment with Apple is made, Windows when a way to sign is chosen (Q195). Only this: open or create a project; the environments; the state read from GitHub; the *Connect* view with the guides; the page with
+the links; the notice of a new version; the example project. **Not in it:** the office and the conversation (M177), the stores (M178), an
+update that installs itself (M170), the approval inside the cycle (M169), costs, search.
+
+**What the user configures:** the project folder, the language, light or dark, and whether the application may look for new versions.
+
+**Exit criteria:**
+
+- [ ] *Script, `npm --prefix desktop run prove`.* The file that will be offered, not a build of the same source, is started, used and closed on each system offered; for the first preview that is Linux. It exits 2 with no build or no display. A system on which it was not run is not offered. The checks run with the version of the plugins that is published that day, and what is shown of the trial project (D147) is true.
+- [ ] *Script, `npm --prefix desktop run prove`.* A project is opened, and a new one is created through the form: the idea, the people, where the work is kept, the environments. Nothing is written before the change is shown and confirmed; no field takes a password or a token; what is written names itself a draft of a format that can change.
+- [ ] *Script, `npm --prefix desktop test`.* The state is read from recorded answers of GitHub. A request that would write exits 1. With no answer, no right to read, or half an answer, the screen says that it could not be read, and never that all is well.
+- [ ] *Script, `npm --prefix desktop run package -- --distribute`.* The build exits 1 if any invented project, person, guide or result is in it outside the example project. The example is opened by the person, works with nothing else installed, and says that it is an example on every page.
+- [ ] *Script, `npm --prefix desktop run prove`.* With the network off, the guides of the shared file open in both languages, and one page has the links to the repository, to federicocalo.dev, to the contributors, to the documentation, to the licences and to the privacy notice.
+- [ ] *Script, `npm --prefix desktop run test:e2e`.* A newer version is announced and never downloaded. A list of versions with a wrong signature, or older than the last one seen, is ignored. The person can turn the search off. No identifier of the person or the computer is sent.
+- [ ] *Script, the release workflow, run dry.* It refuses to publish a macOS file that is not signed and notarised, and any Windows file that is not signed. The Linux package has its checksum and its attestation. An Electron out of its support window, or a component missing from the notices, exits 1. The release is marked as a pre-release and never as the repository's latest.
+- [ ] *Account.* On each system offered, the published file is installed and opened on a computer that never had it, with no warning passed over. The versions of the systems are written down.
+- [ ] *Person.* Before the file is built, the maintainer has answered Q197 (name and identifier). The logo is chosen (D153): each file made from it that the preview shows has the maintainer's approval, or the preview shows its name in letters. For Q196 (the legal questions) there is an answer or a waiver, with name and date.
+- [ ] *Person.* The maintainer has made the two keys that sign the list of versions. Without them the preview may still go out, and its notes say what that costs: the copies already installed will never be told of a newer version.
+- [ ] *Person.* The maintainer has used every screen of the preview and approved it, and someone who did not build it does the five tasks with no help. Each place where they stopped is corrected or listed in the notes.
+- [ ] *Review.* The video, the notes and the post of the preview are compared with the published file by someone who made none of them. What the file does not do is taken out; the post invites people to try the preview and does not call it the launch (D154); no sentence says that the delivery cycle is available; the post says for which system the file is; and the page where people report a problem has no placeholder.
+
+**What leaves first.** What is not ready when the screens are frozen is left out of the preview and of the video; the preview does not wait for it. In
+this order: glass and movement, then creating a project, then the state read from GitHub. A box left behind this way stays open,
+and so does this milestone, until a later preview has it. Without opening a project, the guides and the page with the links there is no preview, and
+the post of the maintainer goes out with a video and the link to the framework (D146).
+
+**Owner.** Agents build and review; **the maintainer** holds the accounts and the keys, approves the release and publishes the post.
+**If not met:** the application stays on its branches, and the site says nothing about a download.
+
+**Agents:** `ux-architect`, `release-engineer`, `appsec-reviewer`, `accessibility-engineer`, `launch-strategist`.
+
+**Depends on:** nothing as a whole, so that it can close. It uses parts of other milestones (the shell and the barrier of M165, the file of M166, the *Connect* view of M167, the form of M168, the approved screens of M173, the contributors' file of M174), and those parts have to be on `main`. It is tested with the plugins published on that day. A box ticked here ticks none there.
+
+**Carries:** part of REQ-DESK-001 to -012, -021 to -027 and -031 to -036.
+
+#### M176 · A window that fits the person: size, zoom, spacing, menus, footer · target: unassigned (D143, D144)
+
+**Outcome.** By M176, the application can be used in a small window, at full screen and at any zoom it offers, and its menus and footer behave the same
+everywhere. This is measured by the pairs of size and zoom, in both languages, on which every screen passes the check, moving
+from **0** to **all of the pairs in the list**.
+
+**Scope.** Spacing that follows the size of the window, from tokens and never from a number in a screen; a smallest window; a zoom the person
+controls and that is remembered; full screen; one drop-down menu, one button, one field and one message used everywhere; a
+footer that says which project is open, whether what is shown is an example, and what is running. The values the coordinator gave are
+starting points and can be changed in one file: smallest window 960 by 640, first opening 1280 by 800, zoom from 80% to 200%.
+
+**What the user configures:** zoom, density, full screen, and the panels that are open.
+
+**Exit criteria:**
+
+- [ ] *Script, `npm --prefix desktop run test:e2e`.* At the smallest window, at the first opening size, at a wide one and at full screen, with zoom at its lowest, at 100% and at its highest, in both languages, nothing is cut, covered or out of reach on any screen.
+- [ ] *Script, the same command.* The window cannot be made smaller than its minimum; on a display smaller than that, it opens inside the display and scrolls. Size, place and zoom come back at the next start, also when the second display is gone.
+- [ ] *Script, the same command.* The menu opens, moves, chooses and closes with the keyboard, finds an entry by its first letters, stays inside the window near an edge, and gives the focus back to where it was.
+- [ ] *Script, `npm --prefix desktop test`.* A margin, a padding or a size written in a screen and not taken from the tokens exits 1. So does a second menu, button, field or message component.
+- [ ] *Script, `npm --prefix desktop run test:e2e`.* Every action shows that it was received, that it is going on, and how it ended. An error is tied to its field and read out by the accessibility tree; no state is told by colour alone.
+- [ ] *Script, the same command.* On every screen the footer names the project and says "example" when it is one; what it says is true after the project is changed.
+- [ ] *Person.* The maintainer has used the menus, the footer and the zoom, and approved them, with the date.
+
+**Owner.** Agents build and review; the maintainer approves.
+**If not met:** the sizes and the zoom that passed are the only ones offered.
+
+**Agents:** `ux-architect`, `accessibility-engineer`.
+
+**Depends on:** M165 and M173. The smallest window, the zoom, the menu and the footer are used by the preview (M175) as far as they are ready.
+
+**Carries:** no requirement of its own yet; D143 and D144 are its source.
+
+#### M177 · The office of agents, and a conversation with them · target: unassigned (D140)
+
+**Outcome.** By M177, a person who does not use a terminal starts a session of their own Claude Code from the application, sees its agents at work as if
+in an office, writes to the session, and answers when it asks for leave. This is measured by the steps of that path that need a terminal, moving
+from **all** to **0**.
+
+**What is possible, and what is not.** Read in the platform's documentation on 2026-12-24 and written in ADR-0011, which is not accepted yet.
+
+| What the maintainer asked for | Possible | Where |
+|---|---|---|
+| see the agents of a session that the application started | yes, with no recorder | here |
+| see the agents of a session started elsewhere | only through the record of M66 | M171 |
+| write to a session from the application | technically yes; [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) need an answer first (Q203) | here |
+| write to one agent | **we found no documented way for another program** in [the page on subagents](https://code.claude.com/docs/en/sub-agents); an agent can be stopped | §9 |
+| use the command line inside the application | today a link opens the person's own terminal in the project | here the link; the terminal in the window is Q202 and §9 |
+
+**Scope.** The office for sessions the application started: rooms for the steps, a desk for each agent, the person's own desk with only what waits
+for them, and a plain list with the same content. The conversation: text, requests for leave, stop, resume, a limit on spending. The program is the
+person's own, unmodified, and signs in by itself; the application sees no credential. It reads the **same event format as M66** and there is no second one.
+
+**What the user configures:** the spending limit of a session, office or list, movement on or off, and which project a session may touch.
+
+**Exit criteria:**
+
+- [ ] *Script, `npm --prefix desktop test`.* No command of the window allows a call: each one, called with everything an answer needs, leaves the call waiting. Only a person's yes in a dialog of the system allows it, for that call only, and a call that cannot be shown whole cannot be allowed there.
+- [ ] *Script, `npm --prefix desktop test`.* A session without Foundry's gates, or in a mode that does not ask, is stopped, with the reason.
+- [ ] *Script, `npm --prefix desktop test`.* An agent with no news for a minute is shown as unknown and never as at work. Use that the program does not report is worded "not known" and never zero.
+- [ ] *Script, `npm --prefix desktop test`.* No text of a conversation is in an event or in a file of the application. Text from agents, files and tasks is shown as plain text, and no command opens a link found in it.
+- [ ] *Script, `npm --prefix desktop test`.* A session of another project can be neither read nor commanded. Closing the application ends the sessions it started and no other.
+- [ ] *Script, `npm --prefix desktop test`.* The shared recording of M66 gives the same state in the office, in the list and on the page of M66. A message for one agent is refused with a sentence that says why.
+- [ ] *Script, `npm --prefix desktop run test:e2e`.* With 24 agents the office is reached and used with the keyboard only, has a still version, and its list has the same content and the same actions.
+- [ ] *Person.* Anthropic's answers to the four questions of ADR-0011 are written there, with the date and who gave them. Until then neither starting a session nor writing to it is in a build that is offered.
+- [ ] *Account.* The trial with the real program (Q204) is written down: the first contact, a request allowed and one refused, a refusal of Foundry's own, a stop, a limit reached, the application closed in the middle of an answer, on three systems.
+
+**Owner.** Agents build and review; the maintainer asks Anthropic and lends the account for the trial.
+**If not met:** the application shows which sessions are open elsewhere and offers the link to the person's terminal; both use what is documented.
+
+**Agents:** `ux-architect`, `agent-architect`, `appsec-reviewer`, `privacy-engineer`.
+
+**Depends on:** M165 and M173. The logic is written and tested with a stand-in on `work/desktop-agents`, and is connected to nothing. The format is agreed with (M66), and sessions started elsewhere are (M171).
+
+**Carries:** new requirements, to be written with `requirements-analyst` before a screen is built; ADR-0011.
+
+#### M178 · In the stores that can take the application · target: unassigned (D138, D141)
+
+**Outcome.** By M178, a person finds the application in the stores that can really hold it, and the site says why it is not in the others. This is
+measured by the stores of the table with either an accepted entry or a written reason, moving from **0** to **all of them**.
+
+**Which ones, as read on 2026-12-24.** Each address was opened that day. Where a row says "our conclusion", the page gives the rule and we apply it to this application. Nothing was tried.
+
+| Store | Possible | What decides it |
+|---|---|---|
+| Microsoft Store, as an MSIX package | yes, **not tried** | the package has to be built. [Microsoft signs an MSIX package again after its check](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options); an MSI or EXE installer has to be signed by its publisher. The right to run with full trust [has to be explained in the submission](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations) |
+| winget | yes | needs a public Windows release: the entry is [a manifest with the address of the installer, checked by program and by a moderator](https://learn.microsoft.com/en-us/windows/package-manager/package/repository) |
+| AppImage | yes, but not first | on Ubuntu 24.04 a rule of the system stops the protection of the browser engine; the fix made for `.deb` packages [does not cover AppImage, says a comment in Electron's own issue](https://github.com/electron/electron/issues/41066). So the `.deb` package comes first |
+| Homebrew, own list | yes | [a repository of one's own, named `homebrew-…`](https://docs.brew.sh/Taps). It waits for the signed macOS file, which is our rule (M175) |
+| Homebrew, official list | not now | when the owner submits, it asks for [at least 90 forks, 90 watchers or 225 stars](https://docs.brew.sh/Package-Acceptance-Policy). The project is far below |
+| Snap | only in its open form ("classic"), on request | [people review each request and its technical reasons](https://forum.snapcraft.io/t/process-for-reviewing-classic-confinement-snaps/1460); we ask only if a user wants it |
+| Flathub | unlikely | [its rules](https://docs.flathub.org/docs/for-app-authors/requirements) refuse an application whose main work depends on programs of the computer, with exceptions case by case. The manifest may hold nothing made with AI, and AI-made code in the application has to be disclosed |
+| Mac App Store | **no** | an application there [must run in Apple's closed environment](https://raw.githubusercontent.com/electron/electron/main/docs/tutorial/mac-app-store-submission-guide.md). That it could not run the person's `node` and `claude` from there is our conclusion |
+| App Store and Google Play on a phone | **no** | a phone does not have the programs the application needs, and it may not fetch them: [Apple, 2.5.2](https://developer.apple.com/app-store/review/guidelines/), [Google Play](https://support.google.com/googleplay/android-developer/answer/9888379). It would be another application (§9); our conclusion |
+| Official Debian and Fedora lists | not advised | Debian [builds with no network and asks not to bundle copies of other programs](https://www.debian.org/doc/debian-policy/ch-source.html), and an Electron application brings its own. Fedora: not verified. A recipe on AUR: not verified |
+
+**Scope.** The Microsoft Store and winget first; then what a user asks for. The texts and pictures of the entries in both languages, the privacy
+notice, the build for a store.
+
+**What the user configures:** nothing; a store updates its own copy.
+
+**Exit criteria:**
+
+- [ ] *Script, `npm --prefix desktop test`.* In a build for a store the application's own updates are off and cannot be turned on, and it never writes in its installation folder.
+- [ ] *Script, `npm --prefix desktop run prove`, on the MSIX package.* Installed on Windows, it starts `git`, `node` and the person's `claude`, and finds the same files as the build outside the store. What the closed environment hides is listed. It exits 2 with no package.
+- [ ] *Script, `node desktop/scripts/check-listing.mjs` **(new)**.* Each text of an entry is within the limit of its field, in both languages; says at its start which programs are needed; has no placeholder, and no claim without a source. A limit read too long ago exits 2.
+- [ ] *Script, `npm --prefix desktop run prove`.* A reviewer with nothing installed can use the example project from start to end.
+- [ ] *Person.* The traffic of the built application has been recorded, and the privacy notice published in both languages says what was seen.
+- [ ] *Person.* Q206 is answered before the first submission: the kind of account and the trader information.
+- [ ] *Account.* The Microsoft Store and winget have accepted an entry, installed afterwards on a computer that never had the application.
+- [ ] *Script, `npm --prefix site run gen:check`.* The table above comes from one file with source and date, and is on the site in both languages.
+
+**Owner.** **The maintainer** opens the accounts, as a private person (D138), and sends each entry; agents prepare it.
+**If not met:** GitHub stays the only place to download from.
+
+**Agents:** `release-engineer`, `technical-writer`, `licence-analyst`, `privacy-engineer`.
+
+**Depends on:** M165. It takes from the preview (M175) the name, the identifier and a build with no invented data, and needs a Windows package, which the first preview does not have. It does not wait for the stable version (M170: the store may be the way it reaches Windows, Q195).
+
+**Carries:** new requirements, to be written; the study of the stores.
+
+### 5.25 Revision 2p milestones: Foundry's own mark, and every detail of an interface (M179–M180)
+
+Two requests of the maintainer of 2026-12-24: a logo with a press kit and a media kit (D145), and care for every detail of the
+interface, in the application **and** in the framework (D143). The application's half of the second is M176. The marks of the boxes are those
+of §5.21. The kit of a user's own brand stays in M128, and the variants of any user's logo in M146: what is done here for
+Foundry is their first real use (D103).
+
+```
+M145 (its checker is on main) → M179 ;  M179 → M175 (name and logo only) ;  M151 and M176 use M180
+```
+
+#### M179 · A logo, a press kit and a media kit for the application and for Foundry · target: unassigned (D145)
+
+**Outcome.** By M179, someone who writes about Foundry, or the maintainer who prepares a post or a video, finds the right mark, texts, pictures and
+clips in one place, with what may be done with them. This is measured by the files of the kit that pass its check, moving from
+**0** to **all of them**; today a logo is chosen and none of its files is approved.
+
+**Scope.** The logo chosen by the maintainer among three proposals (D153), an arch with a dot on its threshold; its variants and the icons of the three systems; a press kit (names, short and
+long description, facts with their source, pictures of the screens, contact); a media kit (backgrounds, title cards, subtitles, the recording
+script of a video, sizes for posts). Italian and English. Every graphic file waits for the maintainer's approval.
+
+**What the user configures:** nothing. A project that wants its own kit uses M128 and M146.
+
+**Exit criteria:**
+
+- [ ] *Person.* The logo is chosen (D153, 2026-12-24) and the name is still open (Q197). Before this box is ticked the name is chosen too, and the maintainer has seen the logo at 16 and 32 pixels, in one colour, beside the marks it could be confused with and beside the name. Every graphic file made from it is approved by the maintainer in the page of the plan before it is published, and the date is written.
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-core/test/brand-kit.test.mjs` **(new)**.* From the chosen drawing come the light, dark and one-colour variants and the icons of the three systems in each size they ask for; the drawing keeps its hash; a missing size exits 1.
+- [ ] *Script, the checker of M145.* The mark has at least 3:1 on every background the kit allows, in the light, dark and high-contrast themes. A background that was not measured is not allowed by the kit.
+- [ ] *Script, `node scripts/check-brand-kit.mjs` **(new)**.* Every picture, font, sound and clip has its author, source and licence, and whether a model made it (`yes`, `no`, `not stated`). A file with no row, or with a licence that does not allow the use, exits 1.
+- [ ] *Script, the same command.* A number, a quotation or a comparison in the press texts with no source exits 1, and so does a sentence that calls available what §5.21 or §5.24 still has open.
+- [ ] *Review.* The texts say in plain words that the application runs Claude Code and that Foundry is not made by Anthropic. Neither the name nor the mark uses a name or a logo of Anthropic ([its rule](https://code.claude.com/docs/en/legal-and-compliance)).
+- [ ] *Person.* The first video has been watched to its end by someone who did not make it: subtitles in both languages, nothing shown that the published build does not do, and no private name, address or token on the screen.
+
+**Owner.** Agents draw and write; **the maintainer chooses, approves and publishes**.
+**If not met:** the preview uses its name in letters and no symbol, and the post uses pictures of the screens.
+
+**Agents:** `ux-architect`, `positioning-strategist`, `technical-writer`, `licence-analyst`.
+
+**Depends on:** nothing that is not on `main`. It uses the checker of (M145), and its colours come from the palette of (M173).
+
+**Carries:** no requirement of its own yet; D145 is its source.
+
+#### M180 · Menus, buttons, labels and feedback, checked on any built page · target: unassigned (D143)
+
+**Outcome.** By M180, whoever builds an interface with Foundry gets a reference for the small parts and a command that finds the usual mistakes in them, whatever
+framework made the page. This is measured by the kinds of mistake planted in the fixtures and found with their place, moving from **0** to **all of
+the kinds listed** below.
+
+**Scope.** A skill in `foundry-dev`, `design-controls` **(new)**: drop-down menus, buttons and calls to action, labels, fields, and what a person sees
+while something is going on and when it ends. A plain reference page, and `check-controls.mjs` **(new)** that reads a built page. It is a
+milestone of its own and not a box of M151, whose work has started and may not grow by this much (T2).
+
+**The kinds of mistake:** a field with no visible label; a placeholder used as a label; an error or a help text tied to nothing; a control with no name; a
+vague text on a button; two main actions side by side; a target that is too small; a focus that cannot be seen; no look for a control that is off or busy; a menu
+that the keyboard cannot use; an action that gives no sign of having been received.
+
+**What the user configures:** the smallest target, the vague texts of their language, and the names of their own components.
+
+**Exit criteria:**
+
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-dev/test/check-controls.test.mjs` **(new)**.* Each bad page gives exactly its own kinds of mistake, with the element, and exits 1. The reference page exits 0 with nothing to report.
+- [ ] *Script, the same command.* A label hidden from sight, a name taken from a picture, and a search field beside its button are each judged as the accessibility rules say, on a case that is right and on one that is wrong.
+- [ ] *Script, the same command.* Vague texts are found in English, Italian, Spanish, French, German and Portuguese. A page in a language with no list says that this was not checked and exits 2.
+- [ ] *Script, `node scripts/run-box-tests.mjs plugins/foundry-dev/test/controls-rendered.test.mjs` **(new)**, with a browser the user already has.* The menu is opened, moved through, chosen from and closed with the keyboard; near an edge it stays in view; the focus comes back. Without a browser these checks are listed as not done and the exit is 2.
+- [ ] *Script, the tests of the box above.* After an action the page shows that it was received, that it goes on, and how it ended, and the end is announced to a screen reader.
+- [ ] *Script, the tests of the first box.* The same mistake is found on pages built with plain HTML, React, Vue, Svelte and Angular.
+- [ ] *Review.* It is used on the site of Foundry and on the application (M176); each thing it found is corrected or is an issue, and each false alarm is a new fixture.
+
+**Owner.** Agents build and review.
+**If not met:** the skill ships as a reference without the command, and says so.
+
+**Agents:** `ux-architect`, `accessibility-engineer`, `test-strategist`.
+
+**Depends on:** nothing. It is being built on `work/interface-details`, which is not merged. The measure of the finished page on a phone stays in (M148), the general defects of the older assets in (M151).
+
+**Carries:** new requirements for `docs/requirements/design-and-craft.md`, to be numbered when the skill is reviewed.
+
+### 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Foundry works (M181–M186)
+
+The maintainer asked that Foundry also cover graphics, social media, video, video games, documents and the whole Claude suite (D142). Three
+analyses of 2026-12-24, kept outside this repository, studied them. Each gives a **first slice**, small enough to be useful alone. Only
+those are milestones here; what comes after is in the table at the end of this section and starts when a first slice has been used.
+
+**None of this is needed for the preview, and none may delay it.** The six are built in parallel with the departments, now (D148), and the preview goes
+first whenever both wait for the same person (T45). Parts of M181 and M185 are on branches that are not merged, so no box is ticked here. Questions Q207 to Q220 are the analysts' (Q208 and Q213 are closed), each with the answer we would give.
+
+**What is the same in all six.** Node's own library only. Local files; no network, no model and no account in a check. Exit 0, 1 and 2 as in
+§5.21; with both faults and things not measured the exit is 1 and both lists are printed. Every run ends with what it does **not**
+cover, and a clean run never says "compliant", "safe" or "ready to publish". Foundry **prepares and checks**; a person publishes.
+
+**One row for the rights of a file.** Posts, images, video, games and documents all need to know where a file comes from and what may be done with it.
+REQ-CONS-MKT-011 (M128) already describes the row. It is agreed once, before the first of them writes its own (Q144 asks where it lives).
+
+**A new mark, *Engine*.** Used by M184 only. It needs the real game engine, which is free and needs no account. It runs in a CI job of its own.
+
+```
+M181 → M182, M183 ;  M94 → M184 ;  M185 ;  M11 → M186
+```
+
+#### M181 · A post that a program can judge before a person publishes it · target: unassigned (D142, D148)
+
+**Outcome.** By M181, a post is a folder, and one command says what is wrong with it before anyone sees it. This is measured by the kinds of mistake found in
+the fixtures, moving from **0** to **8**: a text that is too long; a picture that is missing or wrong; no alternative text; a number or a quotation with no source; paid
+content without its wording; a file with no right to be used; a label the channel asks for and nobody planned; an approval of another content.
+
+**Scope.** The first piece of `foundry-marketing`: its scaffold, which M25 would have made, and one skill, `prepare-post` **(new)**. A post
+has its text for each channel, its pictures with their alternative text, its claims with their sources, who paid for it, whether a model made
+something, and who approved it. The limits of each channel are data with the address and the date they were read, never a number in the code.
+Every clean post gives a text ready to paste.
+
+**What the user configures:** the channels; after how many days a limit has to be read again (we suggest 90); the accepted wording for paid content; who may approve.
+
+**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-marketing/test/check-post.test.mjs` **(new)**.
+
+- [ ] *Script.* A text over the limit of its channel exits 1 with the limit, the length and the date read. The channels that count a link or an emoji in their own way are each proved on such a text.
+- [ ] *Script.* A limit with no row, or read too long ago, exits 2 and prints the address to read. A test finds no limit written in the code.
+- [ ] *Script.* A picture that is missing or of the wrong type, size, shape or weight exits 1, and so does one with no alternative text or with its file name in its place. A damaged file exits 2.
+- [ ] *Script.* A number, a percentage, a quotation or a rating with no source exits 1, in an English and in an Italian fixture. The rule is the one of M25, and a test fails when a second copy appears.
+- [ ] *Script.* Paid content without its wording at the start exits 1. "Paid: unknown" exits 2. The wording comes from data with its source, and the output says that it is not legal advice.
+- [ ] *Script.* A file with no rights row, with one that has expired, or with a licence that does not allow the use exits 1.
+- [ ] *Script.* A file that does not say whether a model made it exits 2. Where a channel asks for a label and none is planned, it exits 1 and shows the channel's own sentence.
+- [ ] *Script.* The approval belongs to the exact content: one character changed after it exits 1. The output says that a name in a file does not prove who approved.
+- [ ] *Script.* The skill has no tool that publishes, and a test proves it.
+- [ ] *Person.* The first real post has been prepared with it, and what it got wrong is an issue or a fixture.
+
+**Owner.** Agents build and review; a person publishes.
+**If not met:** it ships with the channels whose limits were read, and names the others as not covered.
+
+**Agents:** `audience-builder`, `licence-analyst`, `test-strategist`; no new one.
+
+**Depends on:** nothing unmerged. The checks of links and consent stay in (M25), the rest of social media in (M26), whose first part this takes.
+
+**Carries:** parts of REQ-CONS-MKT-005, -010, -011 and -014. Sources read by the analysis include [how X counts characters](https://docs.x.com/fundamentals/counting-characters), [Instagram's media rules](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media.md) and [LinkedIn's help pages](https://www.linkedin.com/help/linkedin/answer/a548372).
+
+#### M182 · One message as a set of images, each measured · target: unassigned (D142)
+
+**Outcome.** By M182, one message becomes images in the sizes asked for, and each is measured from its source file. This is measured by the kinds of
+mistake found in the fixtures, moving from **0** to **7**.
+
+**Scope.** One skill, `design-image-set` **(new)**, that draws again for each size and does not stretch one drawing; and a check that reads the drawing, not
+the pixels. **Foundry contains no image generator and calls none** (Q209). To export, it uses a browser the user already has.
+
+**What the user configures:** the sizes, the width at which a phone shows the image, the smallest text at that width, the areas to keep free.
+
+**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-marketing/test/check-image-set.test.mjs` **(new)**.
+
+- [ ] *Script.* A drawing or an export of the wrong size exits 1 with both sizes. An export older than its drawing exits 1; a missing one exits 2.
+- [ ] *Script.* Text that would be too small on the phone exits 1 with its computed size, groups that scale it included. A transformation it cannot follow exits 2.
+- [ ] *Script.* Text with too little contrast on a plain background exits 1. Text on a photograph or a gradient exits 2 and never 0. The calculation is the one of `foundry-dev`, and a test proves that the copy is identical.
+- [ ] *Script.* Text outside the area to keep free exits 1. Where a channel publishes no such area, the output says "chosen by you" and not the channel's name.
+- [ ] *Script.* A picture, a logo or a font with no rights row exits 1, and so does a number in the image that is in no source.
+- [ ] *Person.* Each finished image was opened and looked at, and what was seen is written apart from what was measured.
+
+**Owner.** Agents build and review; a person chooses the direction (M172).
+**If not met:** the checks of size, weight and rights ship alone.
+
+**Agents:** `ux-architect`, `accessibility-engineer`.
+
+**Depends on:** M181.
+
+**Carries:** new requirements, to be numbered; extends REQ-CONS-MKT-008.
+
+#### M183 · A video and its subtitles, checked before delivery · target: unassigned (D142)
+
+**Outcome.** By M183, a finished video and its subtitles are judged before they are delivered, whatever made them. This is measured by the kinds of mistake
+found in the fixtures, moving from **0** to **8**.
+
+**Scope.** One skill, `prepare-video` **(new)**: brief, script, scenes, subtitles, list of checks. Two commands: one reads the video file's own index, one
+reads the subtitles. The program that measures loudness belongs to the user and is optional. **No video or voice generator is included or called.**
+
+**What the user configures:** lines, characters and reading speed of subtitles; the languages; the loudness wanted, for which there is no default.
+
+**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-marketing/test/check-video.test.mjs` **(new)**.
+
+- [ ] *Script.* A length, a size or a shape outside the channel's limit exits 1. A file whose index cannot be read exits 2 with the reason.
+- [ ] *Script.* A video with sound and no subtitle file exits 1; subtitles drawn into the picture count only together with a text file.
+- [ ] *Script.* Subtitles that overlap, end before they start, end after the video, are too fast or too long exit 1, each with its number and time.
+- [ ] *Script.* A number that differs between the subtitles and the approved script exits 1; other words that differ are listed.
+- [ ] *Script.* Something shown with no rights row, or a recognisable person or voice with no reference to a consent, exits 1. The output says that the consent itself was not verified.
+- [ ] *Script.* With a loudness wanted and no program to measure it, the exit is 2 and says what is missing. One real run is made in CI; a run that was skipped is reported as such.
+- [ ] *Script.* Paid content, or content a model made, follows the rules of M181 and says so in the first scene and in the description.
+- [ ] *Person.* Someone watched the whole video, and wrote what no command can see: flashes, wrong pictures, a voice out of step.
+
+**Owner.** Agents build and review; a person watches.
+**If not met:** the check of the subtitles ships alone.
+
+**Agents:** `accessibility-engineer`, `licence-analyst`.
+
+**Depends on:** M181.
+
+**Carries:** new requirements, to be numbered. No other milestone holds video.
+
+#### M184 · A game that is said to run, runs · target: unassigned (D142, D148)
+
+**Outcome.** By M184, someone who reads "the game starts and its tests pass" knows that it started, ran for the time they chose with no error in
+its log, and that tests were really executed. This is measured by six faults a game can have while someone calls it working, moving from **0** to **6** found:
+an error while running, a scene that lost a part, an import that failed, no test found, a run that ended early, a run that hangs.
+
+**Scope.** Godot first: it is free, its scenes are text, and it [runs without a window](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html). One row for it in
+the data that recognises stacks (M94), one command and one skill, in a plugin of its own that is off by default (Q212). One reason to do it: a test runner for Godot, gdUnit4,
+[stops when it finds no test](https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd) and still ends with the code that means success.
+
+**What the user configures:** where the engine is, the scene to start, how long to run (with none, the command asks and exits 2), and the errors they accept, each with a reason.
+
+**Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-games/test/game-run.test.mjs` **(new)**.
+
+- [ ] *Script.* With a stand-in that replays recorded logs, each of the six faults exits 1 or 2 with the reason written beside it in the fixture, and the healthy game exits 0.
+- [ ] *Script.* No engine, a wrong path, another major version and the end of the time each exit 2, with four different reasons.
+- [ ] *Script.* A log that does not reach its end is never clean, even with exit code 0 and no error in it.
+- [ ] *Script, the tests of M94's stack data.* A Godot project is recognised; the counts of its test runners GUT and gdUnit4 are read; "no test cases found" counts as no test.
+- [ ] *Script.* The first run in a project is asked for, and refused in a session with no person, because opening a project runs its code.
+- [ ] *Engine, done first, because it can change the scope.* What a healthy run leaves at the end of its log is measured on the real engine. If it leaves nothing, a small file in Godot's own language is needed in the user's project, and Q215 has to be answered first.
+- [ ] *Engine.* After a run the user's own files are as before, apart from the import files the answer lists, and saved games on the computer were not touched.
+- [ ] *Engine.* The six faults, built as small real projects, give the same answers on Windows, macOS and Linux. The engine is downloaded at one version and its checksum is verified (Q214).
+- [ ] *Review.* Someone who did not write it plants a seventh fault. It is found, or it is added.
+
+**Owner.** Agents build and review; the maintainer releases.
+**If not met:** the limits page says that Foundry does not check games, and that the engine's exit code is not enough.
+
+**Agents:** `test-strategist`, `e2e-engineer`, `pipeline-engineer`, `appsec-reviewer`; no new one.
+
+**Depends on:** M94, for its row and its receipt; the command and its fixtures can be written before. The general rule on empty runs is in (M140).
+
+**Carries:** new requirements, to be numbered. **Boundary:** it says that a game ran. It never says that it is right, finished or good.
+
+#### M185 · One page that says where Foundry works, and where it only advises · target: unassigned (D142)
+
+**Outcome.** By M185, a reader sees on one page, for each surface of the Claude suite, what of Foundry loads there, what is ignored, and whether anyone has
+measured it. This is measured by the surfaces described from a dated source, moving from **0** to **22**.
+
+**Scope.** One data file, `scripts/data/surfaces.json` **(new)**; a page on the site in both languages, generated from it; and a command that says which
+surfaces would refuse a plugin. Nothing is added to anybody's session. It says nothing about other vendors' programs (D54).
+
+**What the user configures:** nothing.
+
+**Exit criteria:** unless it says otherwise, a *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-core/test/surfaces.test.mjs` **(new)**.
+
+- [ ] *Script, `node scripts/validate-assets.mjs`.* Each row has a state from a closed list (loads, ignored, refused, limited, not documented), an address and a date. A row without one exits 1 and is named.
+- [ ] *Script.* A field of its own says when it was measured, on which version and where the record is, or that it was not. A page that says "measured" or "supported" without that record exits 1.
+- [ ] *Script, `npm --prefix site run gen:check`.* The pages in both languages come from the file, and a page edited by hand exits 1.
+- [ ] *Script.* Where hooks do not load, the page says "Here Foundry advises. It does not block.", in its own language.
+- [ ] *Script, `node scripts/surface-check.mjs <plugin folder>` **(new)**.* It names the surfaces that refuse a plugin and the parts each ignores. On `foundry-core` as it is today it exits 1 for chat and for Cowork and names the folder `bin/`; it exits 0 for Claude Code, and 2 on a folder with no plugin.
+- [ ] *Script.* The checks before a commit call it only for the surfaces Foundry declares, today Claude Code alone. A row not read for a long time is listed as due, and does not stop a build.
+- [ ] *Person.* The maintainer has read the wording of the page before it is published.
+
+**Owner.** Agents build and review; the maintainer approves the wording.
+**If not met:** "Foundry targets Claude Code only" stays the only statement, as today.
+
+**Agents:** `technical-writer`, `docs-architect`.
+
+**Depends on:** nothing. It is used by (M89), (M105) and (M139), and informs Q168.
+
+**Carries:** new requirements, to be numbered. Sources read include [which surfaces load plugins](https://claude.com/docs/plugins/platform-support) and [how Cowork and chat use them](https://claude.com/docs/cowork/surfaces).
+
+#### M186 · What an office file still holds, before it is sent · target: unassigned (D142)
+
+**Outcome.** By M186, a person runs one command on a Word, Excel or PowerPoint file before sending it, and sees what the reader would find that was not
+meant for them. This is measured by the kinds of left-over content found in fixtures, moving from **0** to **12**: names in the properties, custom
+properties, comments, links to a private folder, macros, leftover placeholders, tracked changes, hidden text, hidden sheets, hidden rows and columns, speaker notes, hidden slides.
+
+**Scope.** `foundry document check <file>` **(new)** in the kernel, which already has the reader it needs, and one skill in `foundry-research` that says when to
+run it. No new plugin and no package. The name `foundry-office` is the monitor of agents (M66) and is not used for documents.
+
+**What the user configures:** the placeholders, the names allowed as author, and what is allowed for one run, such as tracked changes in a contract.
+
+**Exit criteria:** each *Script* box runs `node scripts/run-box-tests.mjs plugins/foundry-core/test/document-check.test.mjs` **(new)**.
+
+- [ ] *Script.* For each of the 12 kinds, a file that holds it exits 1 with the kind and the place, and the same file without it exits 0. A placeholder that the program split into pieces is found.
+- [ ] *Script.* Exit 0 is recorded as "a person has to look" and never as passed. The output lists what was looked at and what was not.
+- [ ] *Script.* A PDF, a file with a password, an old format, a damaged or an oversized file each exit 2 with the reason.
+- [ ] *Script.* A hostile file (a path that leaves the folder, two entries with one name, a part that grows when opened) exits 2. The command writes nothing, starts nothing, opens no connection, and leaves the file as it was.
+- [ ] *Script.* Names, addresses and comments are masked unless the user asks to see them. What was allowed for one run stays in the record.
+- [ ] *Script.* The record is a valid `check-result.v1`, and no published schema changes. The files for the tests are built by the tests; none is stored here.
+- [ ] *Person.* One file saved by each of the three programs gives the expected answer (Q220). Until then the page says "tested on generated files only".
+
+**Owner.** Agents build and review; the maintainer supplies the three files.
+**If not met:** the limits page says that Foundry does not check office files.
+
+**Agents:** `appsec-reviewer`, `test-strategist`, `technical-writer`.
+
+**Depends on:** M11. It can be used later by (M17), before an attachment leaves, and by (M112) and (M113).
+
+**Carries:** new requirements, to be numbered. **Boundary:** white text on white, text in a picture, embedded objects and what lies under a shape are not looked at, and the output says so. Microsoft documents [what such files can keep](https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f).
+
+**What comes after, not planned as milestones.** Each line gets a number when the slice it waits for has been used on real work.
+
+| After | What it adds | Waits for |
+|---|---|---|
+| M183 | flashes measured on the pictures; subtitles against the moment of the voice; the marks that say a file was made by a model | real use; a licence or a page not yet read |
+| M184 | every asset of a game has a source and a licence (first of all: it needs no engine) | the rights row; M184 or alongside it |
+| M184 | a recorded player finishes each level; old saves still open; texts translated; controls that can be changed; flashes and frame time; the sheet for the shops | M184, each in this order |
+| M184 | games for the web, then Unity, then Unreal | a user who asks; for Unity and Unreal, their terms read by a lawyer first |
+| M185 | `foundry doctor` says which surface it runs on; a person measures each surface with an account; the kernel moves so that chat and Cowork accept it | M185; Q168 for the last |
+| M186 | headings, alternative text and slide titles; formulas and totals; templates; numbers matched with their sources; PDF | M186; M106, M111 and M113 for some |
 
 ## 6. Cross-domain link map
 
@@ -10896,6 +11456,10 @@ bands are re-scored at every phase gate.
 | R68 | the closing trial by script uses stand-ins (M163) | its result is quoted as proof that the cycle works with Jira or GitHub | a user trusts a claim nobody has tested | Possible 0.35 | M163 states what it does not prove; only M164 closes an *Account* box | a page or a release note that names a platform and cites M163 |
 | R69 | the interface in React Native reaches the desktop through two layers, React Native Web and Electron (D133) | one of them lags behind or drops something the application needs, or a control loses what a screen reader reads | screens are written twice, or the application is not accessible | Possible 0.35 | the interface knows neither layer, and a test keeps it so (M165); the accessibility check and the person with a screen reader come after the move, not before; versions are pinned | a screen that needs code for one system only; T41 |
 | R70 | the application has to look very modern, with glass (D136), and has to be read by everyone | text on glass is hard to read, movement disturbs, or the blur is slow on an old computer | the look is chosen over the person who uses it | Possible 0.35 | glass on small layers only; contrast measured on the worst background; a solid version of every screen; keyboard and 200% tried on the prototype (M173) | a finding of the accessibility check; a task of M173 that someone cannot finish |
+| R71 | the first thing most people see of Foundry is a preview with a video (D146), before any interview or followed installation (D25) | it does less than people expect, it opens on Linux only (D150), so readers with another system cannot try it, or a first copy breaks something | the first impression is a bad one, and the launch of M91 starts from there | Possible 0.35 | it is called a preview everywhere, and the post says for which system; M175 compares the video with the file; the post makes no claim about results; it asks for people to interview | an issue that says "it does not do what the video shows" |
+| R72 | the office and the conversation (M177) rest on one option of Claude Code that is not in its public reference, and on [terms](https://code.claude.com/docs/en/legal-and-compliance) that can be read two ways | an update changes the option, or Anthropic says no | the part that asks a person for leave stops working, or has to be taken out | Likely 0.60 | it sits behind a port, and it refuses when it cannot ask; the list of sessions and the link use only what is documented; Q203 before any build has it | a test against each new version of Claude Code; the answer to Q203 |
+| R73 | revision 2p adds 12 milestones on the day revision 2o added 23, and every department is built in parallel (D148), on the same reviewer (R67) | what is built outgrows what is read, and the preview queues behind it | much is half done, and the preview is late | Almost certain 0.85 | the preview is reviewed first (T45); only first slices have a number; finished slices are brought in one by one | how many finished branches wait for a review |
+| R74 | limits of channels, stores and surfaces are copied from pages that change without notice | a limit changes after the date it was read | a check says "clean" and the platform refuses, or the page says "loads" and it does not | Almost certain 0.85 over the horizon | each limit is data with an address and a date; one that is too old exits 2 or is listed as due | the date in the row; a refusal by a platform |
 
 ### 7.2 Maintainer decisions and remaining open questions
 
@@ -11005,15 +11569,35 @@ revision.
 | D125 | Credentials (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Credentials stay with the user.** Foundry's files hold their names, never their values. | M152, M168 |
 | D126 | Production (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A person always approves production, and a rollback has been rehearsed before.** | M156, M169 |
 | D127 | Who deploys, and what (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The user's CI deploys, not a session.** The artefact that was tested is the one that is promoted, by its digest, and it is never built again. | M154, M155, M156 |
-| D128 | Desktop application (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A desktop application for Windows, macOS and Linux, open to users.** It configures a project, shows the cycle and leads to the approval. Its name is provisional (Q197). | M165, M167 to M171 |
+| D128 | Desktop application (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A desktop application for Windows, macOS and Linux, open to users.** It configures a project, shows the cycle and leads to the approval. It has no name yet (D155, Q197). | M165, M167 to M171 |
 | D129 | How to integrate (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The site and the application both show how to connect Foundry to each platform.** That one data file feeds both is the planner's way of doing it. | M166, M167 |
 | D130 | Sites made with Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9. | M148, M172, M25 |
 | D131 | Proof by script (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Things must also be proven by script.** (translated) Applied as: each exit box of §5.21 to §5.23 names who or what proves it, and a command says clean, not clean or could not measure. | §5.21 to §5.23, M163 |
 | D132 | Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Develop everything, at the end we do the tests."** (translated) How it is applied is the coordinator's reading (§5.21 and §7.2 of `ROADMAP.md`). | §5.21, M163, M164 |
-| D133 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native.** In his words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of the same answer, not a sentence of his (§7.2 of `ROADMAP.md`, and Q194). | §5.22, M165, M167 to M169 |
+| D133 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native.** In the maintainer's words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of the same answer, not a sentence of the maintainer (§7.2 of `ROADMAP.md`). Both were settled later that day, by D137 and D149. | §5.22, M165, M167 to M169 |
 | D134 | Tasks and messages (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself.** This is the first of two options explained to him with their consequences. He was told with it that creating Jira items from requirements stays, after a confirmation; that a person always approves production; and that acting directly may be proposed later, only where the automations fall short. | M157, M158, M159 |
 | D135 | The application's colours, and who made Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Create a colour palette for the desktop application. Also, both the documentation and the desktop application must say: created by federicocalo.dev, and have a page dedicated to all the contributors."** (translated) | M173, M174 |
 | D136 | The application's look, and the person in the cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"I like the colours of the application, but make it very modern, with glassmorphism and other suitable UI and UX paradigms. The graphics must be very modern and also a little futuristic. Design all the screens to be usable, made on purpose for the user, who must be included in the cycle."** (translated) | M173, and the screens of M165, M167 to M169 and M171 |
+| D137 | Packages from npm in the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Yes, I confirm that npm packages may be used."** (translated) The question was about the folder `desktop/`, so that is what this decides. Plugins are not in it (Q218). | §5.22, M165 |
+| D138 | Who publishes the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The maintainer publishes it as a private person, and it is free.** | M170, M175, M178 |
+| D139 | A page with the links (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The application has a page with links to the repository on GitHub, to federicocalo.dev, to all the contributors and to the documentation.** | M174, M175 |
+| D140 | The agents, seen and spoken to (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The application shows the agents at work "as if in an office", and lets a person talk to the agents and to the command line directly.** What of this is possible today is in M177. | M66, M171, M177 |
+| D141 | How the application is released (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **It is released on GitHub, signed, and updates itself. What is needed for every store is to be checked.** | M170, M175, M178 |
+| D142 | New sectors (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Foundry also covers graphics, social media, video, video games, documents and the whole Claude suite.** That it starts from six small slices is the analysts' proposal. | §5.26, M181 to M186 |
+| D143 | Every detail of the interface (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Drop-down menus, calls to action, labels and visible feedback matter, in the application and in the framework.** Of the application: "Also improve the footer of the desktop application and the various drop-down selectors" (translated). | M176, M180 |
+| D144 | The window (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"The desktop application has to work with flexible styles for margins and padding, but it must have a preset minimum width and minimum height, with a zoom that can be controlled, and work at full screen too."** (translated) The numbers in M176 are the coordinator's. | M176 |
+| D145 | Logo, press kit and media kit (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Also create a logo for the desktop application, and a whole press kit and media kit, for the logos, for the videos and everything."** (translated) Every graphic file is approved by the maintainer before it is used. | M179 |
+| D146 | Time to market, and a first preview (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Fix deadlines and releases and make them flexible according to progress, but consider that around 10 January I would like to publish a post on LinkedIn with a video of the application, as an MVP, that presents the application and the framework."** (translated) The post is the maintainer's. Each target date is the coordinator's and is kept on GitHub, not here. That what is late leaves the video, and does not move the date, is the coordinator's too. | §5.24, M175 |
+| D147 | A project to try the application on (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **A test project is created, and this repository may be used as a real one.** That the application is tried on a fresh copy of it, never on the folder where people work, is the coordinator's. | M175 |
+| D148 | Everything in parallel (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The departments, the foundations and the disciplines are developed in parallel, now.** The rest is the coordinator's: the new sectors of D142 count among them, only first slices are taken, they are brought in one by one, and the first preview stays ahead of all of it. | D53, §5.14.1, §5.26 |
+| D149 | Electron (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **React Native inside Electron is confirmed.** It closes the choice of ADR-0010. | M165, M175 |
+| D150 | Apple (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The enrolment with Apple comes later.** The coordinator's note adds what follows from it: the first preview is for Linux only, and macOS comes after. | M170, M175 |
+| D151 | A bolder look (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The look of the application is to be bolder** than the first prototype. | M173 |
+| D152 | The trial with the real Claude Code (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The real trial of the conversation is made after the post.** | M177 |
+| D153 | The logo (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The second proposal, "La soglia" (the threshold): an arch with a dot on its threshold.** Every graphic file made from it still waits for the maintainer's approval, in the page of the plan. | M175, M179 |
+| D154 | What the post is (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **The post of D146 is an invitation to try the preview. It is not the launch of D25.** M91 and its conditions stay as they are. | M91, M175 |
+| D155 | The name of the application (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **"Foundry Desktop" is dropped. The new name is English, similar to Foundry, and recalls the same concept. No trademark is registered for now.** The name itself is not chosen (Q197). | M170, M175, M179 |
+| D156 | The protections of the repository (maintainer, revision 2p, 2026-12-24, relayed by the coordinator) | **Four are turned on: release tags, a pull request for every change to `main`, only trusted actions, and updates with code analysis.** What each one does is in [`SECURITY.md`](SECURITY.md). | releases, CI |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
 
@@ -11021,11 +11605,41 @@ revision.
 
 > Per l'app mi piacciono i colori, ma rendila molto moderna, con glassmorphism altri paradigmi ui ux adeguati. Deve essere molto moderna come grafica e anche un pò futuristica. progetta tutte le schermate in maniera usabile, pensate apposta per l'utente, che deve essere incluso nel ciclo
 
+**The words of D137, D143 to D146, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
+
+> Si confermo che si poossono usare pacchetti npm
+
+> Migliora anche il footer dell'app desktop e l vari selettori dei menù a tendina
+
+> L'app desktop deve ragionare con stili flessibili a livello di margin e padding, però deve avere una minwdth e un minheight preimpostato con uno zoom controllabile e funzionare anche a schermo intero
+
+> Crea anche un logo per l'applicazione desktop e tutto un kit press e un kit media per i logo e per i video e tutto
+
+> Fissa delle scadenze e dei rilasci e rendili flessibili in base all'andamento però considera che intorno al 10 gennaio vorrei rilasciare un post su linkedin con un video dell'app per un mvp che presenta l'app e il framework
+
+The other decisions of revision 2p reached this file in the coordinator's words only, apart from "as if in an office". D148 to D152 were given while this
+revision was being written, and are taken from the coordinator's notes of the maintainer's answers.
+
+**The words of D153 to D156** (2026-12-24, in Italian, relayed by the coordinator). They are answers to questions with options; where the
+maintainer picked an option, the words are those of the option.
+
+> 2. La soglia
+
+> Post come invito a provare
+
+> Crea un nome simile che richiami lo stesso concetto
+
+> Deve essere inglese
+
+> PEr il momento non penso di registrare il marchio
+
+> Tag dei rilasci protetti, Aggiornamenti e analisi, Solo Actions fidate, PR obbligatoria su main
+
 **How the coordinator reads "included in the cycle".** In every step the person sees what happens, what waits for them, what they can decide, what
 happens if they do nothing, and how to stop. That the maintainer sees a clickable prototype before each screen is built is the coordinator's way
 of doing it too (M173).
 
-**A choice of the coordinator, not of the maintainer (revision 2o, 2026-12-24).** The first route to three systems: one
+**A choice of the coordinator, confirmed by the maintainer later that day (D149; revision 2o, 2026-12-24).** The first route to three systems: one
 interface written in React Native components, shown on Windows, macOS and Linux through React Native Web in the Electron shell
 that exists. The reason: [React Native's own list of further platforms](https://reactnative.dev/docs/out-of-tree-platforms) (read on
 2026-12-24) has Windows and macOS from partners and the web from the community, and no Linux platform of its own; only a community
@@ -11033,20 +11647,21 @@ renderer names Linux.
 
 **`npm` under `desktop/`: a reading, not his sentence.** The maintainer was asked a question that named the line of `CLAUDE.md` which
 allows `npm` under `site/` only. He answered "Claude can do everything. I would use React Native to be more open to any change" (translated;
-in Italian: "Claude può fare tutto"). The coordinator read it as leave to use `npm` under `desktop/` too. Until Q194 is answered the
-line of `CLAUDE.md` on `main` stays as it is.
+in Italian: "Claude può fare tutto"). The coordinator read it as leave to use `npm` under `desktop/` too. **Settled the same day by D137:** `npm` may be used
+under `desktop/`. The line of `CLAUDE.md` changes when the branch of the application is merged, and `fact-0002` with it.
 
 **How the coordinator read D132.** The slices are built on ADR-0009 now, which stays without a decision. The trial by script and the
 one with real accounts come at the end and block the first release of the cycle, not the building. Unit tests, checks before a commit,
 independent review and CI stay with each slice.
 
 **Two readings, still not confirmed.** The maintainer was told twice that D132 is read as leave to build on ADR-0009 and that the
-React Native interface runs inside Electron, and he raised no objection. That is not a confirmation: both stay the coordinator's
-(Q192, Q194).
+React Native interface runs inside Electron, and raised no objection. That is not a confirmation: the first stays the coordinator's
+(Q192). The second was confirmed later that day (D149).
 
 **A ruling of the coordinator on releases (revision 2o, 2026-12-24).** The guides, the cycle and the application are released
 separately. The guides are published when their review is clean; the cycle after M163 and M164; the first public download of the
-application after its own trial and its signing (M170), with the *Connect* view in it (M167). The first text of this revision had made the cycle wait for all three.
+application after its own trial and its signing (M170), with the *Connect* view in it (M167). Since revision 2p a pre-release, the
+preview, may come before that (D146, M175); what M170 holds back is the stable version. The first text of this revision had made the cycle wait for all three.
 
 **Rulings of the coordinator, not of the maintainer (revision 2o, 2026-12-24).** One of the two given that day stands: the
 stop rule of M164 cannot cancel the cycle in silence, and only the maintainer applies it (Q193). The other, that the test
@@ -11092,6 +11707,7 @@ written; this table says what replaced them.
 | D36, the response commitments beyond the first response: "initial assessment within 7 working days" and "fix within 30 days" (2026-12-08) | `SECURITY.md`, the site security pages | **D49, in part** | security fixes for the latest release only; a first response within 7 days |
 | D40, the mitigation kept when it replaced `fact-0019`: "a usage signal per role agent, unused ones reported" (2026-12-08) | §2.7 points 2 and 3; M103; M110; the last box of M115 to M134 | **D52, in part** | a complete department per service line; a stated reason per role agent; the order check, then contract or gate, then agent (§2.3). The row above that lists the usage signal as what still holds of `fact-0019` is read with this one |
 | D41, "no order among them is decided" (2026-12-08) | §2.7 | **D53, in part** | every service line is a priority; D39 (all are current work) |
+| D53, "this fixes the order in which they are built" (2026-12-08) | §2.7, §5.14.1 | **D148, in part** (the coordinator's reading) | the order in which finished work is reviewed and brought in; the building goes on in parallel |
 | D24, the pilot-harness clause as "the harness choice is Q68", and the reading that D39 might release multi-harness work (Q131) | §9, M105 | **D54, in part** | D24's limit of one or two pilot harnesses; M105 stays in the roadmap, not started |
 | D27 and D35, the pilot's model, `claude-sonnet-5-5` (2026-12-08) | M84 | **D61, in part** | the arms, the nine dev items, k = 3, the 54 runs, and D35's wait for M82 and the six security preconditions |
 | D29 and D34, "three user-facing layers" (global, team, local), and ADR-0006's "no managed layer now" (2026-12-08) | M95; `docs/adr/0006` | **D76, in part** | the three layers and their order; local wins except team locks (D34); the write gate on every layer. ADR-0006 is not edited: where it and D76 differ, D76 holds until a successor ADR is written |
@@ -11334,7 +11950,7 @@ are questions, and neither is the other. Always write the letter.
 | Q175 | The licence of `Dicklesworthstone/destructive_command_guard` grants nothing to Anthropic or to those acting for it, and counts analysing as use. May it be read with Claude? | the next comparison | Not read since 2026-12-17. It is a legal question; nobody here answers it |
 | Q176 | The 436 declined items have no id, so no comparison can check them. Does the numbering, the first box of M135, start before the rest of that milestone? | M135, Q152 | The planner's view: yes |
 | Q177 | What is the default level (off, warn, ask or deny) when tests were deleted or skipped, and when an agent switches Foundry's hooks off? | M140, M97 | The planner's view: deny for the first, as for any claim with no proof; ask for the second |
-| Q180 | In what order do M145 to M151 start, and do they start now? | M145 to M151, §5.14.1 | Now: M145, M147 and the defects of M151, which are partly built; then M146, M148, M149, M150 |
+| Q180 | In what order do M145 to M151 start, and do they start now? M148 started with D130, M149 and M150 with D148 as the coordinator applies it; the question is open for the other four | M145 to M151, §5.14.1 | Now: M145, M147 and the defects of M151, which are partly built; then M146, M148, M149, M150 |
 | Q181 | Two state colours count as separate at a distance of 0.08 in OKLab, for typical and simulated vision. No standard sets a number. Is this default right? | M145 | 0.08: common red and green pairs measure about 0.05 for simulated deutan vision; a project can change it |
 | Q182 | Does "palettes for logos" mean colour variants of an existing logo, or also the design of a logo? | M146 | Variants of an existing logo; Foundry draws none |
 | Q183 | When new code duplicates something that exists, does Foundry advise or block? | M149 | Advise; block only where a project asks for it |
@@ -11379,17 +11995,45 @@ column says what happens if there is no answer.
 | Q191 | Is the cycle a new plugin, `foundry-delivery`, or part of `foundry-ops`? | M152, §3.3 | A new plugin: not everyone who uses the kernel needs it, and a name is never changed later. With no answer: it is built under that name on its branch, and no release holds it |
 | Q192 | Is ADR-0009 accepted: the platforms run the delivery, Foundry keeps one record and refuses what was not tested? | the first release of the cycle | Decide after M163 and M164, with both results. With no answer: the formats stay open and nothing is released |
 | Q193 | The study's rule, written before the test, says to stop if the platforms alone leave two steps or fewer, or only settings. Now that the cycle is built first, does the rule still hold, and what does it stop? | M164, the first release | Keep it, and let it decide what is released: the set-up instructions alone, or the whole cycle. The maintainer applies it. With no answer: the cycle is not released |
-| Q194 | Is the first route of the application accepted: React Native components shown through React Native Web in an Electron shell? And is `npm` allowed under `desktop/`, which changes a line of `CLAUDE.md`? ADR-0010 has to be rewritten for the route | M165 | Yes to both: it is the one route that covers Linux with one interface, and the interface can leave Electron later. With no answer: it is built, and the branch is not merged |
-| Q195 | How is the application signed? ADR-0010 lists the routes, read on 2026-12-24: on macOS an Apple developer account; on Windows several, one of which is not open to an individual in Italy | M170 | Decide when M165 is met on three systems, on the facts of that day. With no answer: no public download |
-| Q196 | The four legal questions of the application (REQ-DESK-036) go to a lawyer. Who asks, and when? | M170 | The maintainer, before the first installer. With no answer: no public download |
-| Q197 | Is "Foundry Desktop" the name? The identifier inside the application can never change once it is installed somewhere | M170 | Decide together with the crowding of the name "foundry" (R25). With no answer: the name stays provisional and no installer leaves the project |
+| Q195 | The enrolment with Apple comes later (D150): when? And which way for Windows, where the maintainer needs an account too? | macOS and Windows, in M170 and in later previews | macOS: soon after the post. Windows: the Microsoft Store first, where [Microsoft signs an MSIX package](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options); a certificate or a free programme for open source later. With no answer: the application stays on Linux only |
+| Q196 | The four legal questions of the application (REQ-DESK-036) go to a lawyer. Who asks, and when? The preview is a download too, so it needs them as much as the stable version | M170, M175 | The maintainer, now. With no answer: no download of either kind, unless the maintainer waives this for the preview, in writing, with the date |
+| Q197 | What is the name of the application, and its identifier? The identifier can never change once a copy is installed | M170, M175, M179 | Decided so far (D155): not "Foundry Desktop"; an English name, similar to Foundry, with the same concept; no trademark registration for now. Our view on the rest: Foundry in the line below the name, and an identifier built on the maintainer's own domain, which stays right if the name changes. The candidates are with the maintainer and are not written here, because a name nobody has registered can be taken. Searching the trademark registers is a separate thing from registering, and nobody has done it. With no answer: no installer leaves the project, so no preview |
 | Q199 | Are these six assumptions right for the first release? One repository for each project; deployment to development before the merge; no paid model started from an event; no merge by Foundry; manual acceptance where the platform enforces none; no long-lived branches for each environment | M152 to M156 | Yes: each keeps the first release small, and the pilot needs none of the others. The first two are written into the formats, so they cost most to change later. With no answer: built that way |
+
+*Raised by revision 2p: the preview, the application after it, the brand and the new sectors.* Each view is ours (the planner's, or an analyst's whose
+study was read) and none is a decision. Open since revision 2o and needed **before the preview**: Q196 and Q197.
+
+| # | Question | Blocks | Our view; and what holds with no answer |
+|---|---|---|---|
+| Q202 | "Talk to the command line directly": is a link that opens the person's own terminal in the project enough, or is a terminal wanted inside the window? | M177 | The link first. The component that would do it, [`node-pty` 1.1.0](https://github.com/microsoft/node-pty/releases/tag/v1.1.0), has ready builds for macOS and Windows and none for Linux, where it is compiled at installation. A terminal in the window also asks the person to use a terminal. With no answer: the link |
+| Q203 | Who asks Anthropic the four questions of ADR-0011, and when? The main one: may a person use their own subscription from the window of another program? [Anthropic's page](https://code.claude.com/docs/en/legal-and-compliance) does not permit others to route requests through a subscription on behalf of their users, and says that this does not prevent a person from signing in to the unmodified program with their own | M177 | The maintainer, now, because the waiting time is not known. With no answer: the office and the conversation are in no build that is offered |
+| Q204 | The trial of M177 with the real Claude Code comes after the post (D152). On whose plan, and with which limit? | M177 | The maintainer's, with a limit of a few cents for each session. With no answer: it is proved with a stand-in only, and says so |
+| Q205 | The application has its own version numbers. After patch 10, does its minor number go up, as it does for the plugins? | M170 | Yes: one habit for both. With no answer: yes |
+| Q206 | Which kind of store account is used, and which trader information must be shown in the EU? Microsoft ties the kind of account to [whether distribution relates to a trade or profession](https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account) | M178 | Ask an accountant or a lawyer before the first store. The preview on GitHub does not wait for the answer. With no answer: no store |
+| Q207 | Do posts, images and video live in `foundry-marketing`, or in a plugin of their own? A name is never changed later | M181 to M183 | In `foundry-marketing`. They split off when video has three skills of its own, or its first users do no marketing. With no answer: there |
+| Q209 | Is it confirmed that Foundry never contains or calls a generator of images, video or voices? | M181 to M183 | Yes: it names the services and checks the files. [The rules of Anthropic's directory](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) do not take software that generates video, voices or music; for images they allow only a tool made for design. With no answer: yes |
+| Q210 | Which channels are really used, and which announcement is the first test? | M181 | Two channels, and the first release after the preview. With no answer: LinkedIn only |
+| Q211 | On Foundry's own content, is the use of a model declared also where no rule asks for it? | M179, M181 | Always recorded in the file; shown where a rule asks or the maintainer decides. With no answer: so |
+| Q212 | Are games a new plugin, `foundry-games`, off by default, or part of `foundry-quality`? | M184 | A new one, with one skill and no agent: its user is someone no plugin serves today. With no answer: built under that name on its branch, in no release |
+| Q214 | May the CI of Foundry download the real Godot, at one version and with its checksum, in a job of its own? | M184 | Yes: it is free, and nothing else proves that the stand-in tells the truth. With no answer: the *Engine* boxes stay open |
+| Q215 | `AUTHORING.md` says that all executable code is Node.js. May a small file in Godot's own language be copied into the user's project? | M184, perhaps | Yes, as a template like the pipeline files, after the user says yes, and with the rule changed to say so. With no answer: what needs it waits |
+| Q216 | On which real game is it tried, and who plays it? | leaving `incubating` | A small Godot game and one person who did not make it. With no answer: it stays `incubating` |
+| Q217 | Is D54 made clearer with these words? "Foundry is supported on Claude Code. Other vendors' programs stay out until M105 starts. Anthropic's other surfaces are listed in the surface table with what is documented and what is measured; a surface is called supported only when its rules have been measured there." | M185 | Yes: D142 names the whole suite and D54 says "Claude Code only". With no answer: D54 stays as it is, and the page only lists what is documented |
+| Q218 | D137 answers for `desktop/`. May plugins use packages from npm too? | M186 and what follows | Not now: nobody has to run an install to use a plugin (`AUTHORING.md`, `fact-0002`). With no answer: no |
+| Q219 | Do we ask Anthropic, before a submission, whether project memory and learned rules agree with [its directory's rules](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy)? | the submission; Q168 | Yes: the answer can change what is submitted. With no answer: nothing is submitted for the surfaces it concerns |
+| Q220 | Can the maintainer supply three files with invented content, saved by Word, Excel and PowerPoint, with a comment in each? | M186 | Yes, with no customer's data. With no answer: the page says "tested on generated files only" |
+| Q221 | One event format is read by the page of M66, by its pane and by the application. Does its schema stay with `foundry-office` or move to the kernel? | M66, M171, M177 | It stays while the plugin is incubating, and a test compares the application's copy with it. A schema in the kernel is frozen by `1.0.0`. With no answer: it stays |
 
 **Closed on the day it was raised, 2026-12-24** (the question, then the decision that answers it):
 
 | # | Question, as it was asked | Closed by | Answer |
 |---|---|---|---|
 | Q198 | Does "only the integration" mean that Slack, Teams and the board receive only what the platforms' own automations do, or may Foundry also post and move tasks with the user's own account? | D134 | Foundry prepares the platforms' automations and checks them. Acting directly stays in §9, with trigger T42 |
+| Q194 | Is the first route of the application accepted: React Native components shown through React Native Web in an Electron shell? And is `npm` allowed under `desktop/`, which changes a line of `CLAUDE.md`? | D137, D149 | Yes to both |
+| Q208 | When does `foundry-marketing` start? M25 holds its scaffold and depends on other work | D148, as the coordinator applies it | Now, with the scaffold and M181 only; M25 keeps its own checks |
+| Q213 | When do games start? | D148, as the coordinator applies it | Now, with M184 only; its row in the stack data waits for M94 |
+| Q200 | Which of the three proposals is the logo? | D153 | The second, "La soglia". Each file made from it is approved on its own |
+| Q201 | D25 puts the public launch after 10 interviews and 5 followed installations. The post of D146 comes before them. Is it the launch? `fact-0024` asks for a recorded decision to change that | D154 | No: it is an invitation to try. D25 and `fact-0024` do not change |
 
 ### 7.3 Research unknowns carried forward
 
@@ -11564,9 +12208,12 @@ orchestration finding.
 | W-98 | Where the user's platform cannot enforce an approval (a private repository on a lower plan, for example), Foundry cannot enforce it either: production is the act of a person that Foundry only records | S2 | ADR-0009; `docs/research/delivery-system.md` | **cannot be removed** | M152 says so before the first release; such an approval is called `manual`, never `approved` |
 | W-99 | The delivery templates can drop a production deployment that is waiting, and the gate puts some tools of three servers in the wrong class | S2 | issues #302 and #303 | the fix of each issue, before M155 and M166 | the issues are public |
 | W-100 | Nothing shows that a site made with a direction, rules for type and advice on the generated look is better than one made without | S3 | the comparison behind D130 | not planned: the paid comparison was not approved | M172 says it, and no page may claim it |
+| W-101 | A run of a game's tests that finds no test can end as a success, and nothing in Foundry notices: its tools check no game at all | S3 | the analysis of 2026-12-24; the code of gdUnit4 6.2.3 | M184 | the limits page says that Foundry does not check games |
+| W-102 | No page says what of Foundry holds on each surface of the Claude suite. The README names Claude Code only, and a plugin with a `bin/` folder is refused by chat and Cowork | S2 | the analysis of 2026-12-24; Q168 | M185 | the README's sentence stays |
+| W-103 | The fields planned for M66 cannot tell two projects apart, show that an agent waits for a person, or say which version of the format wrote them | S3 | ADR-0011 and `office-events.md`, on `work/desktop-agents` | a box of M66, before its recorder is written | nothing records yet, so no user is affected |
 
-Counted by command on 2026-12-24 (`grep -c '^| W-[0-9]' ROADMAP.md`): 98 rows; severity S1 10,
-S2 37, S3 43, S4 8; 17 rows cannot be removed or are not planned, and are published as
+Counted by command on 2026-12-24 (`grep -c '^| W-[0-9]' ROADMAP.md`): 101 rows; severity S1 10,
+S2 38, S3 45, S4 8; 17 rows cannot be removed or are not planned, and are published as
 permanent limits; 3 rows are fixed (W-27, W-79, W-81).
 
 #### 7.4.2 Weaknesses of the sources: what Foundry must not copy
@@ -11664,6 +12311,9 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T40 | Review hours (revision 2o) | the review of §5.21 and §5.22 takes more than half of the maintainer's weekly hours for two weeks running (the study's threshold) | the hours he states | no new slice starts; M157 to M159 and M169 wait, and the rest finishes first |
 | T41 | The route of the application (revision 2o) | a second screen needs code for one system only, T39 fires twice, or a user of M169 needs something on a phone that the platforms' own pages do not allow | the test of M165 that keeps the interface free of its shell; the issues | the options of §9 (native Windows and macOS builds, a phone application) are scored against the present route in a new decision record; the maintainer decides |
 | T42 | Acting directly (revision 2o) | M164, or a user of the cycle, names one task move or one notice that the platforms' own automations cannot do | the page of M164; an issue; a capability that `check` lists as done by nobody | for that case only, letting Foundry act is proposed to the maintainer (D134), with the token and the standing permission it would need |
+| T43 | The preview is not ready (revision 2p) | on the day the screens are frozen, a box of M175 that the preview cannot do without does not hold | the boxes of M175, read on that day | what is late leaves the preview and the video, in the order written in M175; the date does not move. If the least is missing, there is no download, and the post goes out with a video and the link to the framework. The maintainer decides which |
+| T44 | Anthropic's answer (revision 2p) | Anthropic answers one of the four questions with a no, or a new version of Claude Code no longer asks through the option M177 uses | the answer written in ADR-0011; the test against each new version | starting a session and writing to it leave the application; the list of sessions and the link stay. A new decision record looks for another way |
+| T45 | The preview waits behind other work (revision 2p) | a box of M175 waits for a review or for a person while a department or a milestone of §5.26 is getting one; or a second slice of a new sector starts before the first has been used on real work | the queue of reviews; the branches | the preview goes first and the other line is parked until that box holds; the second slice stops |
 
 **Rollback when a trigger fires:**
 
@@ -11685,6 +12335,9 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
   changes nothing for users. In a project that already tries the cycle, removing one step from the pipeline is enough: the
   delivery goes on, and the record stays readable as plain files. An installed application goes on working; only its
   download is withdrawn.
+- **Revision 2p work in flight.** A preview that has to be withdrawn is taken off the page of releases, and the list of versions
+  stops announcing it; a copy that is installed goes on working, and what it wrote is a draft and plain text. A parked sector leaves
+  nothing behind: its plugin is in no release until its first slice is complete.
 - **Who decides.** **The maintainer (fedcal).** Every trigger that fires is recorded as a `decision`
   fact through `memory_write`, with `supersedes` pointing at the previous roadmap decision. This
   file then gets a dated revision section in §11.
@@ -11745,6 +12398,15 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | A phone application (revision 2o) | **insufficient evidence of value**: D133 makes it possible; approvals on a phone are the platforms' own applications today | T41 fires: a user of M169 names what the platform's page does not let them do on a phone |
 | The paid comparison of sites made with and without the direction, type and look rules (revision 2o) | **insufficient evidence of value**: it was not approved | the maintainer approves its cost; M84 has a verdict to build on |
 | Third-party skills and plugins for web design as dependencies or copied text (revision 2o) | **deliberately deferred trade** (D28): Foundry writes its own rules and copies none | never as a copy; a pinned tool the user installs is a guide of M166 |
+| A terminal inside the window of the application (revision 2p) | **blocked by unresolved dependency**: the stable version of the component, [`node-pty` 1.1.0](https://github.com/microsoft/node-pty/releases/tag/v1.1.0), has no ready build for Linux and is compiled by a script at installation, which this repository does not run (ADR-0011). Q202 asks the maintainer | its stable version has ready builds for the three systems, or Q202 is answered "inside the window" |
+| Writing to one agent from the application (revision 2p) | **blocked by unresolved dependency**: we found no way for another program in [Claude Code's documentation](https://code.claude.com/docs/en/sub-agents); it can be done in the terminal | its documentation describes one |
+| The Mac App Store, and the application on a phone's stores (revision 2p) | **blocked by unresolved dependency**: their closed environments do not let it run the programs it needs (our conclusion; the rules and their addresses are in M178) | a version that needs no program of the computer is wanted (T41) |
+| Snap, Flathub, the official Homebrew list, and the official Debian and Fedora lists (revision 2p) | **insufficient evidence of value**: each asks for a manual approval, a following the project does not have, or a build from their own packages (addresses in M178; Fedora not verified) | a user asks for one of them by name |
+| A generator of images, video, music or voices, inside Foundry or called by it (revision 2p) | **deliberately deferred trade** (our view, Q209): cost, rights and the rules of Anthropic's directory | Q209 is answered otherwise |
+| Publishing a post, an image or a video by program (revision 2p) | **deliberately deferred trade** (D134): a person publishes | the approval ledger of M25 has been used on real posts and a user asks for it |
+| Games for the web, Unity and Unreal (revision 2p) | **insufficient evidence of value**; for Unity and Unreal, their terms were not read by a lawyer | M184 has been used on one real game and a user names the engine |
+| Checking a PDF; filling office templates; matching the numbers of a document with their sources (revision 2p) | **blocked by unresolved dependency**: a program outside the kernel for the first; M106, M111 and M113 for the others | M186 has been used on real files and those milestones are closed |
+| A screen with the costs of a project in the application (revision 2p) | **insufficient evidence of value**: the platforms give no common figure, and the application meters nothing (D122) | a user of the preview asks for it, and one platform's figure can be read |
 
 ---
 
@@ -12886,6 +13548,62 @@ to M25, M96 and M148 stay within that fifth.
 hours. It writes no memory fact: the decisions go through the memory tooling.
 
 **Version targets.** Unchanged. This file states no date for M152 to M174.
+
+### Revision 2p, 2026-12-24: a first preview of the application, and the first slices of new sectors
+
+**What caused it.** Statements of the maintainer on 2026-12-24, relayed by the coordinator (D137 to D156). No re-planning trigger of
+§8 fired. It is written on top of revision 2o, merged the same day (#317).
+
+**Counts, taken by command.**
+
+| What | Count |
+|---|---|
+| Decisions added | **20** (D137 to D156); the last nine were given while this was being written |
+| Questions added | **22** (Q200 to Q221), of which four were closed the same day: Q208 and Q213 by D148, Q200 by D153, Q201 by D154. Q194 is closed by D137 and D149; Q195 to Q197 are reworded |
+| Milestones added | **12** (M175 to M186, in new §5.24, §5.25 and §5.26), all `target: unassigned` |
+| Boxes | **99** added: 36 in §5.24, 14 in §5.25, 47 in §5.26, 1 on M66, 1 on M170. §5 goes from 1007 to 1106, with 87 ticked as before |
+| Risks, triggers, weaknesses | R71 to R74; T43 to T45; W-101 to W-103 |
+| Not now | 9 rows |
+| Plugins | none added: `foundry-games` is Q212 |
+
+**Names used before.** The analyses used placeholder names.
+
+| Placeholder | Milestone | Placeholder | Milestone |
+|---|---|---|---|
+| CRE-S1 | M181 | GM-1 | M184 |
+| CRE-G1 | M182 | SUITE-1 | M185 |
+| CRE-V1 | M183 | DOC-1 | M186 |
+
+GM-2 to GM-9, DOC-2 to DOC-5 and SUITE-2 to SUITE-4 have no number: they are lines in the last table of §5.26, or rows of §9.
+
+**What it changes in revision 2o.** The table at the start of §5.24 lists the rules that gave way. In short: a pre-release may come
+before M170; a screen that needs the cycle is left out or belongs to the example project, where before it was only marked; the form writes a
+draft. Two boxes of M170 are reworded for that, and one is added.
+
+**Where a request was not added to the milestone it was asked for (T2).** M170, M171, M173 and M151 have work under way. M170 takes one box,
+within a fifth of its nine. The office and the conversation are M177, and not M171, which has two boxes; the window, the menus and the footer are
+M176, and not M173; the check of interface details is M180, and not M151. Foundry's own logo and kits are M179: M128 and M146 are about the kit of any
+project, and point to it.
+
+**Where what was asked and what is possible differ.** Another program cannot write to one agent. A terminal inside the window has no ready build for
+Linux. The conversation waits for Anthropic. The first preview announces a new version and does not install it. The Mac App Store and the stores of
+phones cannot take this application. Each is said where it belongs (M175, M177, M178, §9), so that nobody promises it.
+
+**What the maintainer has not seen.** These are the coordinator's rulings and readings: that the preview is a pre-release, offered only where it opens without
+a warning; the draft that the form writes; the sizes and the zoom of M176; that the
+new sectors count among what D148 starts, and M149 and M150 with them, so that Q208 and Q213 are closed; that D53 now orders the review and not the building;
+that the first preview is for Linux only, as what follows from D150. These are the planner's: what leaves the preview first; that a legal waiver is possible (Q196); the split into twelve milestones; and every figure of risk in R71 to R74.
+
+**Dates.** This file still sets none (§10). On GitHub eight release milestones have a target date, set by the coordinator: seven are releases of the
+framework, and one is the first preview of the application, "App preview 1 — Desktop app, Linux only", on 9 January 2027. Each target can move (D146).
+
+**The start-now table.** M175 to M186 enter it: 8 as `now` and 4 as `later`. M149 and M150 move from `open` to `now` (D148). Counts: `now` 156, `later` 15,
+`open` 10, `after-m107-measurement` 1.
+
+**What this revision did not do.** It ticks no box, accepts no decision record and edits no plugin asset. It writes no memory fact: `fact-0002`, which
+allows `npm` only under `site/`, has to be replaced through the memory tooling because of D137.
+
+**Version targets.** Unchanged. This file states no date for M175 to M186.
 
 ### Revision 1, 2026-09-03
 
