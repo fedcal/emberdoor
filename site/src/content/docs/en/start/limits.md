@@ -10,6 +10,62 @@ Foundry applies a fixed set of rules through Claude Code hooks. This page states
 stop. The list of bypass classes was last reviewed on 2026-12-05; the security fixes in commits
 `fdbe3cf`, `c1ea8c2` and `e42bd85` that day show that the surface is still being closed.
 
+## The known limits, each with its evidence
+
+Checked against the code on 2026-12-24. Each row links the test, the file or the issue that shows the
+limit. A limit with an issue stays here until that issue is closed.
+
+| # | Limit | Evidence |
+|---:|---|---|
+| 1 | **Hooks are not a sandbox.** The gates match patterns on the text of a command. For isolation, use a container or a virtual machine. | [the Bash gate](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/hooks/guard-bash.mjs) |
+| 2 | **Not every file write through the shell is judged**, and no hook sees what a child process writes. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/shell-writes.test.mjs) |
+| 3 | **Claude Code can change under Foundry.** Which tool the model uses to edit, and which hooks run, are decided there. | [anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251) |
+| 4 | **The completion gate checks that a check command ran and passed**, not that it tested your change. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/hooks.test.mjs), [#141](https://github.com/fedcal/foundry/issues/141) |
+| 5 | **A gate that does not run protects nothing.** The gates before a tool call deny what they cannot read. A gate that is switched off, not initialised or not run by Claude Code decides nothing, and a crash of a `Stop` hook lets the turn end. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/gate-fail-closed.test.mjs), [#231](https://github.com/fedcal/foundry/issues/231) |
+| 6 | **Rules about style, length or judgement are not enforced.** A hook cannot decide them from a tool call. | [rule set](https://github.com/fedcal/foundry/blob/main/evals/rule-enforcement/README.md), [#110](https://github.com/fedcal/foundry/issues/110) |
+| 7 | **Nobody has measured whether Foundry leads to better work.** The evaluation is designed and has not been run. | [evaluation](https://github.com/fedcal/foundry/blob/main/evals/outcome/README.md), [#111](https://github.com/fedcal/foundry/issues/111) |
+| 8 | **Claude Code only.** Other coding agents are not supported. | [roadmap, section 9](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) |
+| 9 | **One maintainer**, and no succession plan. | [governance](https://github.com/fedcal/foundry/blob/main/GOVERNANCE.md) |
+| 10 | **No telemetry, so nobody sees a failure you do not report.** Foundry writes its records in your project, under `.foundry/metrics/` and `.foundry/audit/`, and sends them nowhere. One script of the plugins opens a connection: the latency probe, to the address you give it. Claude Code and the commands you run have their own network use. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/published-limits.test.mjs) |
+| 11 | **No gate judges whether a test is good or a review is deep.** | [#140](https://github.com/fedcal/foundry/issues/140) |
+| 12 | **Some domains and stacks are not covered.** They are [listed below](#what-is-not-covered). There are no stack packs yet. | [register](https://github.com/fedcal/foundry/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/foundry/issues/151) |
+| 13 | **There is no egress firewall.** The network rule matches the text of a command. In headless mode (`claude -p`) a question cannot be shown, so it becomes a denial. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/connector-gate.test.mjs), [#144](https://github.com/fedcal/foundry/issues/144) |
+| 14 | **A valid artifact is not a correct one.** A contract check proves the shape, not that the content is true. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/contracts.test.mjs) |
+| 15 | **Nobody has measured how often a request in plain words loads the right skill or agent.** | [#150](https://github.com/fedcal/foundry/issues/150) |
+| 16 | **The records do not show whether a gate helped.** In nine days of use on this repository, 5 of 11 blocks fired on text that was never executed (one person labelled them, 2026-12-08). | [measurement](https://github.com/fedcal/foundry/blob/main/docs/research/benchmarks/2026-12-08-measurement-quality.md), [#147](https://github.com/fedcal/foundry/issues/147) |
+| 17 | **The integrity check finds a changed hook, not an attacker.** Whoever can write the plugin directory can also write its manifest. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/integrity.test.mjs), [#146](https://github.com/fedcal/foundry/issues/146) |
+| 18 | **On an older Claude Code some protections do not run.** Foundry tells you and, unless you configure it, does not stop you. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/preflight-cli.test.mjs), [#142](https://github.com/fedcal/foundry/issues/142) |
+| 19 | **Work in a subagent that stops early can be lost.** On 2026-12-08, 6 of 8 subagents reached their turn limit, several before they had saved anything. | [observation](https://github.com/fedcal/foundry/blob/main/docs/research/benchmarks/2026-12-08-measurement-quality.md), [#148](https://github.com/fedcal/foundry/issues/148) |
+| 20 | **Memory gets slower with every fact.** One write took 0.49 ms with 19 facts and 56.6 ms with 2,000 (median, one machine, 2026-12-08). | [measurement](https://github.com/fedcal/foundry/blob/main/docs/research/benchmarks/2026-12-08-performance.md), [#149](https://github.com/fedcal/foundry/issues/149) |
+| 21 | **Independent, and a personal project.** Not affiliated with Anthropic. There is no paid version. | [notice](https://github.com/fedcal/foundry/blob/main/NOTICE), [FAQ](https://github.com/fedcal/foundry/blob/main/site/src/content/docs/en/project/faq.md) |
+| 22 | **What a repository commits under `.foundry/` applies when you first open it.** Its settings decide which gates are on, and the text of its memory index reaches the model unfiltered. Read that directory before you work in a repository you do not trust. Rules of your own with their own messages do not exist yet; the same will hold for them. | [test](https://github.com/fedcal/foundry/blob/main/plugins/foundry-core/test/published-limits.test.mjs), [#145](https://github.com/fedcal/foundry/issues/145) |
+| 23 | **A security report gets a first response within 7 days. Nothing else is promised**, no date for a fix included. | [security policy](https://github.com/fedcal/foundry/blob/main/SECURITY.md) |
+| 24 | **United States healthcare rules are not covered.** The North America pack names some of them, with citations nobody has verified. | [#209](https://github.com/fedcal/foundry/issues/209) |
+
+### What is not covered
+
+These were asked for or found in other tools, and declined for now. The ids are those of the
+[register](https://github.com/fedcal/foundry/blob/main/docs/requirements/parity-register.md), which holds
+the reason for each.
+
+| Id | Not covered | Looked at again when |
+|---|---|---|
+| `REQ-SP-005` | Working beside an installed superpowers plugin: not tested | never |
+| `REQ-MKT-015` | Reading the files of other methods as an input | after market validation, as a new requirement |
+| `REQ-ECCA-013` | Coordinating a large piece of work across agents and people | a user or a project asks |
+| `REQ-ECCA-014` | Reviewers for clinical, network-device or text-processing code | a user asks |
+| `REQ-ECCS-012` | Finding what a code change affects downstream | a user asks, after M15 |
+| `REQ-ECCS-017` | Checking a live system after a deployment | a project deploys with Foundry |
+| `REQ-ECCS-020` | General research with a search log that can be repeated | a user asks |
+| `REQ-K410B-031` | A systematic literature review | a user asks |
+| `REQ-ECCP-013` | One memory shared by all your projects | after 1.0 |
+| `REQ-K410E-020` | Checking the life of feature flags | after M54 |
+| `REQ-K410E-021` | Resilience experiments on a running system | after M34 |
+| `REQ-K410E-023` | A register of technical debt taken from the code | a project asks |
+
+Foundry gives no legal advice and holds no licence to practise: a result says what was found, or
+`undetermined`.
+
 ## Which rules are applied
 
 Foundry enforces its own gates: the completion-claim gate, the destructive-command rules, the

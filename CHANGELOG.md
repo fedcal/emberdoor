@@ -16,6 +16,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - **"Your first gate" on the quickstart page** (M85): three commands and one prompt that make the completion gate refuse a
   claim, with its real message. `scripts/quickstart-timing.mjs` times that path too, and with `--marketplace` the two install
   commands: 7.6 to 8.2 s of commands on macOS, three runs, 2026-12-24. Windows, Linux and a person's own time: not measured.
+- **The Limits page opens with 24 numbered limits, each linked to a test, a file or an issue** (M89), and with the 12
+  requests declined for now. It says that what a repository commits under `.foundry/` applies on first open, and that its
+  memory index reaches the model unfiltered. A test counts the limits and their links in both languages.
+- **`evals/rule-enforcement/`** (M83): 32 rules as people write them in `CLAUDE.md`, labelled and frozen, and a runner that counts
+  how many completion claims the gate refuses. No session has been run, so there is no enforcement rate yet.
 
 ### Changed
 
