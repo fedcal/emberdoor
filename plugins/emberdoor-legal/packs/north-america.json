@@ -24,9 +24,183 @@
         "instrument": "Office of the Privacy Commissioner of Canada — PIPEDA",
         "url": "https://www.priv.gc.ca/en/privacy-topics/privacy-laws-in-canada/",
         "checkedOn": "2026-08-27"
+      },
+      {
+        "instrument": "Colorado SB26-189 (2026 ch. 131), C.R.S. 6-1-1701 to 6-1-1709",
+        "url": "https://leg.colorado.gov/laws/session-laws/SB26-189/131/download",
+        "note": "Read by software for na-state-ai-discrimination: sections 1 and 5. Whether the 2024 text it replaces was being enforced on 24 December 2026 was not established.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Colorado SB25B-004 — earlier change of date",
+        "url": "https://leg.colorado.gov/laws/session-laws/SB25B-004/3/download",
+        "note": "Read by software for na-state-ai-discrimination: it moved the start of the 2024 text to 30 June 2026.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "18 U.S.C. 1519 and 1520",
+        "url": "https://www.govinfo.gov/link/uscode/18/1520",
+        "note": "Read by software for na-sox-records-retention: destruction of records, and audit workpapers. 2024 edition of the Code. 15 U.S.C. 7213(a)(2)(A)(i) was read on the same site.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "17 CFR 210.2-06 — Retention of audit and review records",
+        "url": "https://www.ecfr.gov/current/title-17/section-210.2-06",
+        "note": "Read by software for na-sox-records-retention: the seven-year period binds the accountant.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "CAN-SPAM Act, 15 U.S.C. 7702 and 7704",
+        "url": "https://www.govinfo.gov/link/uscode/15/7704",
+        "note": "Read by software for na-marketing-communications. 2024 edition of the Code.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Telephone Consumer Protection Act, 47 U.S.C. 227(b), and 47 CFR 64.1200",
+        "url": "https://www.ecfr.gov/current/title-47/section-64.1200",
+        "note": "Read by software for na-marketing-communications: paragraphs (a), (c) and (f)(9), with 47 U.S.C. 227(b) on govinfo.gov.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Texas Business and Commerce Code § 503.001",
+        "url": "https://tcss.legis.texas.gov/resources/BC/htm/BC.503.htm",
+        "note": "Read by software for na-biometric-statutes.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Washington RCW chapter 19.375",
+        "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=19.375&full=true",
+        "note": "Read by software for na-biometric-statutes.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Illinois biometric statute, as described by the US Court of Appeals for the Seventh Circuit",
+        "url": "https://www.govinfo.gov/content/pkg/USCOURTS-ca7-25-02185/pdf/USCOURTS-ca7-25-02185-0.pdf",
+        "note": "Read by software for na-biometric-statutes: a court opinion, not the statute, whose official site did not answer.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Illinois biometric statute, as described by the US District Court for the Southern District of Illinois, order of 11 July 2024",
+        "url": "https://www.govinfo.gov/content/pkg/USCOURTS-ilsd-3_21-cv-00750/pdf/USCOURTS-ilsd-3_21-cv-00750-1.pdf",
+        "note": "Read by software for na-biometric-statutes: page 2, on informed written consent, the public retention policy and the private right of action. A court order, not the statute.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Washington RCW chapter 19.373 (My Health My Data Act)",
+        "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true",
+        "note": "Read by software for na-state-health-data: sections .020 to .080. The Nevada statute was not opened.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "FTC Safeguards Rule, 16 CFR Part 314",
+        "url": "https://www.ecfr.gov/current/title-16/part-314",
+        "note": "Read by software for na-glba-safeguards: sections 314.1(b), 314.2(m), 314.4 and 314.6.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Virginia Code § 59.1-576 to 59.1-580",
+        "url": "https://law.lis.virginia.gov/vacodefull/title59.1/chapter53/",
+        "note": "Read by software for na-state-privacy-patchwork.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Connecticut General Statutes § 42-515 to 42-526",
+        "url": "https://www.cga.ct.gov/2026/sup/chap_743jj.htm",
+        "note": "Read by software for na-state-privacy-patchwork: the 2026 supplement, with the scope of § 42-516 in force since 1 July 2026. Public Act 26-64 (https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00064-R00SB-00004-PA.pdf), in force since 1 October 2026, changes § 42-515, 42-518(a), 42-520(a), 42-521(a) and 42-524(a); that page did not show it on 24 December 2026, and this control does not cover it.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Texas Business and Commerce Code chapter 541",
+        "url": "https://tcss.legis.texas.gov/resources/BC/htm/BC.541.htm",
+        "note": "Read by software for na-state-privacy-patchwork.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Utah Code chapter 13-61",
+        "url": "https://le.utah.gov/xcode/Title13/Chapter61/C13-61_2022050420231231.pdf",
+        "note": "Read by software for na-state-privacy-patchwork. For Colorado only the bill summary was read (https://leg.colorado.gov/bills/sb21-190); the Oregon text was not opened.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Florida Statutes § 501.171",
+        "url": "https://www.flsenate.gov/Laws/Statutes/2026/501.171",
+        "note": "Read by software for na-state-breach-notification.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "New York General Business Law § 899-aa",
+        "url": "https://www.nysenate.gov/legislation/laws/GBS/899-AA",
+        "note": "Read by software for na-state-breach-notification.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Texas Business and Commerce Code § 521.053",
+        "url": "https://tcss.legis.texas.gov/resources/BC/htm/BC.521.htm",
+        "note": "Read by software for na-state-breach-notification.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "FCC 23-111, paragraph 12 — every state has a breach notification law",
+        "url": "https://docs.fcc.gov/public/attachments/FCC-23-111A1.pdf",
+        "note": "Read by software for na-state-breach-notification: the statement dates from 2023.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "HIPAA Breach Notification Rule, 45 CFR 164.400 to 164.414",
+        "url": "https://www.ecfr.gov/current/title-45/part-164/subpart-D",
+        "note": "Read by software for na-hipaa-breach-notification.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Revised 508 Standards, 36 CFR Part 1194",
+        "url": "https://www.ecfr.gov/current/title-36/part-1194",
+        "note": "Read by software for na-section-508: E101, E103.4, E202 and E205, with 29 U.S.C. 794d on govinfo.gov and FAR subpart 39.2 on acquisition.gov.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "ADA Title II web rule, 28 CFR 35.200 to 35.204",
+        "url": "https://www.ecfr.gov/current/title-28/part-35/subpart-H",
+        "note": "Read by software for na-ada-title-iii-web: sections 35.200 to 35.204, with 42 U.S.C. 12182(a) on govinfo.gov and the Department of Justice guidance at https://www.ada.gov/resources/web-guidance/. No court decision was opened.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "New York City Local Law 144 of 2021, as adopted",
+        "url": "https://legistar.council.nyc.gov/View.ashx?GUID=F99584B7-57C8-469E-9637-46A0E780690E&ID=10399761&M=F",
+        "note": "Read by software for na-nyc-ll144-aedt: the law as adopted. The codified text was not opened.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "New York City DCWP rule on automated employment decision tools",
+        "url": "https://rules.cityofnewyork.us/wp-content/uploads/2023/04/DCWP-NOA-for-Use-of-Automated-Employment-Decisionmaking-Tools-2.pdf",
+        "note": "Read by software for na-nyc-ll144-aedt: definitions, bias audit, published results and notices.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Quebec S.Q. 2021, c. 25 — official English text as passed",
+        "url": "https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/LoisAnnuelles/en/2021/2021C25A.PDF",
+        "note": "Read by software for ca-quebec-law25: sections 3.1, 3.3, 9.1, 12.1, 17 and 27 of the private-sector act as amended in 2021. The consolidated act was not opened.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Accessible Canada Regulations, SOR/2021-241",
+        "url": "https://gazette.gc.ca/rp-pr/p2/2021/2021-12-22/html/sor-dors241-eng.html",
+        "note": "Read by software for ca-accessibility: sections 2 and 3, as published in the Gazette.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Regulations amending the Accessible Canada Regulations, SOR/2025-255",
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors255-eng.html",
+        "note": "Read by software for ca-accessibility: digital requirements by reference to CAN/ASC - EN 301 549, staff training (s. 19.8), the exemption of bands (section 2), and section 18 on coming into force.",
+        "checkedOn": "2026-12-24"
+      },
+      {
+        "instrument": "Ontario Regulation 191/11, section 14",
+        "url": "https://www.ontario.ca/laws/regulation/110191",
+        "note": "Read by software for ca-accessibility.",
+        "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. US privacy law is a moving patchwork: new state statutes take effect on a rolling basis, applicability thresholds differ by state and are frequently amended, and agency rulemaking changes obligations without changing the statute. lastReviewed is null: no citation here has been confirmed against the US Code, the CFR, state codes or the Canadian statutes. Controls flagged unverifiedCitation carry a citation not checked at section level, and no threshold, deadline or penalty figure is asserted anywhere in this pack. Confirm every control against the current official text and have qualified US and Canadian counsel confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. US privacy law is a moving patchwork: new state statutes take effect on a rolling basis, applicability thresholds differ by state and are frequently amended, and agency rulemaking changes obligations without changing the statute. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the sections listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites at least one text that was not opened, and a step names it. A duty that a control dates later is not due before that date, and its absence is not a gap until then; this does not change the control's other duties. None of this is legal advice. Confirm every control against the current official text and have qualified US and Canadian counsel confirm anything consequential."
   },
   "controls": [
     {
@@ -116,8 +290,8 @@
     {
       "controlId": "na-state-privacy-patchwork",
       "theme": "privacy",
-      "instrument": "US state comprehensive privacy laws (Virginia, Colorado, Connecticut, Utah, Texas, Oregon and others)",
-      "requirement": "Additional state statutes impose overlapping but non-identical duties: privacy notices, consumer rights including appeal of a denied request, opt-in consent for sensitive data in several states, data protection assessments for higher-risk processing, and universal opt-out mechanism recognition in several states.",
+      "instrument": "US state comprehensive privacy laws (Virginia Code § 59.1-576 to 580, Conn. Gen. Stat. § 42-515 to 526, Tex. Bus. & Com. Code ch. 541, Utah Code ch. 13-61; also Colorado, Oregon and others)",
+      "requirement": "Each within its own scope and thresholds, these statutes require a privacy notice and consumer rights. Several, such as Virginia, Connecticut and Texas but not Utah, add an appeal of refused requests, consent for sensitive data and assessments for higher-risk processing; some, such as Connecticut and, under listed conditions, Texas (§ 541.055(e)), require recognition of universal opt-out signals.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -125,9 +299,12 @@
         ]
       },
       "evidenceHints": [
-        "doc: which state laws the organisation has determined apply, and on what threshold analysis",
-        "code: whether the rights implementation includes an appeal path, required by several states",
-        "doc: data protection assessments for targeted advertising, sale, profiling and sensitive data"
+        "doc: which state laws the organisation has determined apply, on what threshold analysis and with which exemptions",
+        "code: whether the rights implementation includes an appeal path where the state requires one",
+        "doc: for Connecticut, the scope in force since 1 July 2026, which also covers anyone who processes sensitive data of consumers (residents of the state, except people whose dealings with the organisation are only in a job or business role), other than only to complete a payment, or offers their personal data for sale in trade or commerce, whatever the number of people and subject to the exemptions of § 42-517",
+        "code: for Utah, a notice and an opt-out before sensitive data is processed",
+        "doc: data protection assessments for targeted advertising, sale, profiling and sensitive data",
+        "ask: have the Oregon text, which was not opened, and the Colorado text, of which only the bill summary was read, been checked"
       ],
       "severity": "high",
       "unverifiedCitation": true
@@ -135,8 +312,8 @@
     {
       "controlId": "na-state-health-data",
       "theme": "privacy",
-      "instrument": "State consumer health data laws (for example Washington My Health My Data Act)",
-      "requirement": "Consumer health data outside HIPAA is subject to separate state regimes requiring specific consent for collection and separate authorisation for sale, a dedicated privacy notice, and rights of access and deletion. Geolocation near health facilities may itself be regulated.",
+      "instrument": "State consumer health data laws (for example the Washington My Health My Data Act, RCW 19.373)",
+      "requirement": "In Washington, collecting or sharing consumer health data must rest on consent, separate for sharing, or be necessary for a product or service the consumer requested, and selling it needs a separate signed authorization. A dedicated privacy policy, rights of access, withdrawal and deletion, and a ban on certain geofences around health facilities also apply.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -149,7 +326,9 @@
       "evidenceHints": [
         "code: any inference or field that could be read as health data, including wellness and fitness signals",
         "doc: a separate consumer health data privacy notice where required",
-        "code: precise geolocation collection and how it is scoped"
+        "code: precise geolocation, and any virtual boundary within 2,000 feet of a facility that gives health care in person",
+        "doc: answers to requests within 45 days, with an appeal",
+        "ask: does another state's law apply; the Nevada statute was not opened for this pack"
       ],
       "severity": "high",
       "unverifiedCitation": true
@@ -157,8 +336,8 @@
     {
       "controlId": "na-biometric-statutes",
       "theme": "privacy",
-      "instrument": "State biometric privacy statutes (for example the Illinois Biometric Information Privacy Act and the Texas biometric statute)",
-      "requirement": "Collection of biometric identifiers requires prior written notice and consent, a publicly available retention and destruction schedule, and prohibits sale or profit from biometric data. Illinois provides a private right of action, which makes this the highest litigation-exposure control in this pack.",
+      "instrument": "State biometric privacy statutes (Tex. Bus. & Com. Code § 503.001; Washington RCW 19.375; Illinois Biometric Information Privacy Act, read only through court opinions)",
+      "requirement": "State law differs. Illinois requires informed written consent and a public retention and destruction policy, and gives a private right of action; Texas requires notice and consent, limits disclosure and sets a destruction deadline, enforced by the attorney general; Washington accepts notice, consent or a mechanism that prevents later commercial use.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -170,8 +349,9 @@
       },
       "evidenceHints": [
         "code: face, fingerprint, voiceprint or gait processing anywhere in the product, including for liveness or fraud checks",
-        "doc: the published retention and destruction schedule",
-        "code: whether templates are deleted on the schedule, verified against the data store"
+        "doc: the published retention and destruction policy where Illinois residents are concerned",
+        "code: whether templates are deleted on time, in Texas at most one year after the purpose ends, verified against the data store",
+        "ask: has counsel read the Illinois statute, which was not opened for this pack; its rule on sale and profit was not established"
       ],
       "severity": "critical",
       "unverifiedCitation": true
@@ -242,7 +422,7 @@
     {
       "controlId": "na-hipaa-breach-notification",
       "theme": "resilience",
-      "instrument": "HIPAA Breach Notification Rule (45 CFR Part 164, Subpart D)",
+      "instrument": "HIPAA Breach Notification Rule (45 CFR 164.400 to 164.414)",
       "requirement": "Following discovery of a breach of unsecured protected health information, notification is provided to affected individuals, to the Secretary, and in larger breaches to the media, within the periods the rule prescribes. Business associates notify covered entities.",
       "appliesWhen": {
         "allOf": [
@@ -255,17 +435,17 @@
       },
       "evidenceHints": [
         "doc: a breach procedure distinguishing the HIPAA clock from state breach clocks",
-        "doc: the risk assessment methodology used to determine whether an incident is a breach",
+        "doc: the periods used — individuals without unreasonable delay and within 60 days, media above 500 residents of a state, the Secretary at the same time from 500 people and otherwise yearly",
+        "doc: the risk assessment methodology used to determine whether an incident is a breach, including the low-probability exception (164.402)",
         "ask: who decides, and can they be reached at 2am"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "na-glba-safeguards",
       "theme": "security",
-      "instrument": "Gramm-Leach-Bliley Act — Safeguards Rule",
-      "requirement": "Financial institutions maintain a written information security programme with a qualified individual responsible for it, a written risk assessment, access controls, encryption of customer information in transit and at rest, MFA, secure development practices, monitoring, a written incident response plan and periodic reporting to the governing body.",
+      "instrument": "Gramm-Leach-Bliley Act — FTC Safeguards Rule (16 CFR 314.1, 314.4 and 314.6)",
+      "requirement": "Financial institutions under FTC jurisdiction keep a written information security programme led by a qualified individual, with access controls, encryption, MFA, secure development and monitoring, and notify the FTC as soon as possible, and within 30 days of discovery, of an unauthorised acquisition of unencrypted information of at least 500 consumers. Those holding information on fewer than 5,000 consumers are exempt from the written risk assessment, the prescribed monitoring and testing, the written incident response plan and the board report.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -277,12 +457,13 @@
         ]
       },
       "evidenceHints": [
+        "ask: is the organisation a financial institution under FTC jurisdiction, or does another regulator supervise it",
         "doc: the written information security programme and the named qualified individual",
-        "config: MFA coverage on all systems holding customer information",
+        "config: MFA coverage on all systems holding customer information, or an equivalent approved in writing",
+        "config: encryption at rest and over external networks, or approved compensating controls where it is not feasible",
         "doc: the written risk assessment, with a date"
       ],
-      "severity": "critical",
-      "unverifiedCitation": true
+      "severity": "critical"
     },
     {
       "controlId": "na-sox-itgc",
@@ -304,26 +485,25 @@
     {
       "controlId": "na-sox-records-retention",
       "theme": "records",
-      "instrument": "Sarbanes-Oxley Act — records retention and integrity",
-      "requirement": "Records relevant to financial reporting and audit are retained for the required period and protected against alteration or destruction, including electronic records and communications held in engineering-managed systems.",
+      "instrument": "18 U.S.C. 1519 and 1520, 15 U.S.C. 7213 and 17 CFR 210.2-06 — destruction of records and retention of audit records (Sarbanes-Oxley Act)",
+      "requirement": "Auditors of issuers keep audit and review records for seven years; anyone, the issuer included, is barred from altering or destroying records to obstruct a federal matter. These sections set no general retention period for the issuer's own records, so the lack of one is not a gap under them.",
       "appliesWhen": {
         "allOf": [
           "org.us-public-company"
         ]
       },
       "evidenceHints": [
-        "config: retention and immutability settings on the relevant data stores and log archives",
-        "code: any routine that hard-deletes or rewrites financially relevant records",
-        "doc: the records retention schedule and who enforces it"
+        "doc: how deletion is stopped when an investigation, audit or proceeding is known or expected",
+        "code: any routine that hard-deletes or rewrites financially relevant records, and whether it can be suspended",
+        "ask: which other law, contract or internal rule sets a retention period for the issuer's own records"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "na-state-breach-notification",
       "theme": "resilience",
-      "instrument": "State data breach notification statutes (all fifty states, plus territories)",
-      "requirement": "Unauthorised acquisition of defined categories of personal information triggers notification to affected residents and, in many states, to the attorney general or consumer reporting agencies, within periods and on triggers that differ by state.",
+      "instrument": "State data breach notification statutes (all fifty states, plus territories; for example Fla. Stat. § 501.171, N.Y. Gen. Bus. Law § 899-aa, Tex. Bus. & Com. Code § 521.053)",
+      "requirement": "Unauthorised access to or acquisition of defined categories of personal information, depending on the state, triggers notice to affected residents and, in many states, to the attorney general or consumer reporting agencies. Periods, triggers and no-harm exceptions differ by state.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -333,7 +513,9 @@
       "evidenceHints": [
         "doc: an incident procedure that can determine residency of affected individuals",
         "code: whether the data model records enough to identify which residents are affected",
-        "doc: the encryption safe-harbour position, and whether the encryption actually qualifies"
+        "doc: the periods used per state, for example 30 days in Florida and New York and 60 in Texas",
+        "doc: the encryption safe-harbour position, and whether the encryption actually qualifies",
+        "ask: which other states' texts have been read; beyond Florida, New York and Texas they were not opened for this pack"
       ],
       "severity": "critical",
       "unverifiedCitation": true
@@ -379,8 +561,8 @@
     {
       "controlId": "na-ada-title-iii-web",
       "theme": "accessibility",
-      "instrument": "Americans with Disabilities Act, Titles II and III, as applied to web and mobile services",
-      "requirement": "Places of public accommodation and public entities must not discriminate on the basis of disability in the goods and services they offer, which in practice has been applied to websites and mobile applications. Title II has been the subject of a Department of Justice rule adopting a WCAG conformance level for state and local government web content and mobile apps, with compliance dates that must be confirmed.",
+      "instrument": "Americans with Disabilities Act, Title II (28 CFR 35.200 to 35.204) and Title III (42 U.S.C. 12182), as applied to web and mobile services",
+      "requirement": "Public entities and places of public accommodation must not discriminate on the basis of disability. Title III has no wording on websites or apps: that it reaches them rests on case law and on non-binding Department of Justice guidance. For Title II, a rule adopts WCAG 2.1 Level AA for state and local government web content and mobile apps from 26 April 2027 (population of 50,000 or more) and 26 April 2028 (smaller entities and special districts), with exceptions; before those dates a missing WCAG level is not a gap under that rule.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -392,8 +574,10 @@
       },
       "evidenceHints": [
         "cmd: an audit result stating the conformance level actually achieved, with the date",
-        "doc: whether the entity is a Title II public entity or a Title III public accommodation",
-        "doc: any accessibility remediation plan and its milestones"
+        "doc: whether the entity is a Title II public entity, and of what population, or a Title III public accommodation",
+        "doc: which exceptions are relied on (28 CFR 35.201 and 35.204)",
+        "doc: any accessibility remediation plan and its milestones",
+        "ask: has counsel checked how courts apply Title III to websites; the court decisions were not opened for this pack"
       ],
       "severity": "high",
       "unverifiedCitation": true
@@ -401,30 +585,30 @@
     {
       "controlId": "na-section-508",
       "theme": "accessibility",
-      "instrument": "Section 508 of the Rehabilitation Act and the Revised 508 Standards (36 CFR Part 1194)",
-      "requirement": "ICT developed, procured, maintained or used by federal agencies must conform to the Revised 508 Standards, which incorporate WCAG success criteria by reference and add requirements for software, hardware, documentation and support. Suppliers are normally asked for an accessibility conformance report.",
+      "instrument": "Section 508 of the Rehabilitation Act (29 U.S.C. 794d) and the Revised 508 Standards (36 CFR Part 1194, E202 and E205)",
+      "requirement": "Federal agencies ensure that ICT they develop, procure, maintain or use meets the Revised 508 Standards, which incorporate WCAG 2.0 Level A and AA, subject to exceptions such as undue burden and unaltered legacy ICT. Suppliers to agencies are commonly asked for an accessibility conformance report. This section does not bind state and local bodies.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
         ],
         "anyOf": [
           "org.sells-to-us-federal",
-          "users.public-sector"
+          "org.public-body"
         ]
       },
       "evidenceHints": [
-        "doc: an Accessibility Conformance Report (commonly a VPAT) with honest 'partially supports' entries",
+        "ask: is the public body a federal agency of the United States; if it is not (for example a state, local or foreign body), this section does not bind it",
+        "doc: an Accessibility Conformance Report (commonly a VPAT) with honest 'partially supports' entries, where an agency asks for one",
         "code: non-web software surfaces and generated documents, which the report must cover",
         "doc: accessibility of product documentation and of the support channel"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "na-nyc-ll144-aedt",
       "theme": "ai",
-      "instrument": "New York City Local Law 144 — automated employment decision tools",
-      "requirement": "Automated employment decision tools used to screen candidates or employees for hire or promotion in the city require an independent bias audit before use, publication of a summary of the results, and notice to candidates about the tool and the characteristics it assesses.",
+      "instrument": "New York City Local Law 144 of 2021 (Admin. Code § 20-870 to 20-874) — automated employment decision tools",
+      "requirement": "Employers and employment agencies using an automated tool that substantially assists or replaces hiring or promotion decisions in the city need an independent bias audit from the past year, publish a summary of its results and the tool's distribution date, and notify resident candidates and employees at least 10 business days before use.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -434,9 +618,10 @@
         ]
       },
       "evidenceHints": [
-        "doc: the independent bias audit and its publication date",
-        "code: where the tool sits in the hiring funnel and whether it substantially assists a decision",
-        "doc: the candidate notice and its timing relative to use"
+        "doc: the independent bias audit, its date and its publication",
+        "code: where the tool sits in the hiring funnel and how much its output weighs against other criteria",
+        "doc: the candidate notice and its timing relative to use",
+        "ask: has the law changed since adoption; the codified text was not opened for this pack"
       ],
       "severity": "high",
       "unverifiedCitation": true
@@ -444,8 +629,8 @@
     {
       "controlId": "na-state-ai-discrimination",
       "theme": "ai",
-      "instrument": "State legislation on algorithmic discrimination in consequential decisions (for example the Colorado AI Act)",
-      "requirement": "Developers and deployers of systems that make or substantially factor into consequential decisions about people face duties of care to avoid algorithmic discrimination, including impact assessments, disclosure to affected individuals and notification to the attorney general in defined circumstances. Effective dates have been amended more than once and must be confirmed.",
+      "instrument": "Colorado SB26-189 (C.R.S. 6-1-1701 to 6-1-1709) — automated decision-making technology in consequential decisions, as an example of state legislation",
+      "requirement": "In Colorado, for consequential decisions made from 1 January 2027, developers of covered automated decision-making technology give deployers documentation, and deployers give notice, explain adverse outcomes within 30 days, and offer correction and, where commercially reasonable, human review; both keep records for three years. The 2024 text, whose duty of care and impact assessments started on 30 June 2026 (SB25B-004), is replaced from that date; whether it was being enforced on 24 December 2026 was not established. Before 1 January 2027 nothing missing under the new text is a gap.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -457,18 +642,18 @@
         ]
       },
       "evidenceHints": [
-        "doc: an impact assessment covering the decision domain and the groups affected",
-        "code: the disclosure shown to the person subject to the decision",
-        "doc: which states the organisation has determined are in scope and on what basis"
+        "ask: does the organisation decide about people in Colorado, and does an exemption apply, such as those for insurers and HIPAA covered entities (6-1-1708)",
+        "doc: the documentation passed from developer to deployer, with intended uses, limits and training data categories",
+        "code: the notice shown before the decision, and the explanation, correction and review offered after an adverse one",
+        "doc: which other states the organisation has determined are in scope and on what basis"
       ],
-      "severity": "high",
-      "unverifiedCitation": true
+      "severity": "high"
     },
     {
       "controlId": "na-marketing-communications",
       "theme": "consumer",
-      "instrument": "CAN-SPAM Act and the Telephone Consumer Protection Act",
-      "requirement": "Commercial email must identify itself, include a valid physical postal address and a functioning opt-out honoured within the statutory period; calls and text messages to consumers are separately regulated and generally require prior express consent, with a documented record of that consent.",
+      "instrument": "CAN-SPAM Act (15 U.S.C. 7704) and Telephone Consumer Protection Act (47 U.S.C. 227; 47 CFR 64.1200)",
+      "requirement": "Commercial email is identifiable as an advertisement unless the recipient agreed beforehand, and carries a valid postal address and an opt-out honoured within 10 business days. Calls and texts made with an autodialer or an artificial or prerecorded voice need prior express consent, in writing when they advertise or telemarket, with listed exceptions; other telemarketing calls follow do-not-call and calling-hours rules.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -479,12 +664,12 @@
         ]
       },
       "evidenceHints": [
-        "code: every outbound send path, and whether each consults the suppression list",
-        "code: the unsubscribe handler and how long it takes to take effect",
+        "code: every outbound send path, whether each consults the suppression list, and which messages are purely transactional",
+        "code: the unsubscribe handler, how long it takes to take effect, and that it works for 30 days after sending",
+        "code: whether calls or texts are sent by an autodialer or a prerecorded or artificial voice",
         "doc: the record of consent for SMS or voice, per recipient"
       ],
-      "severity": "medium",
-      "unverifiedCitation": true
+      "severity": "medium"
     },
     {
       "controlId": "ca-pipeda-principles",
@@ -525,7 +710,7 @@
     {
       "controlId": "ca-quebec-law25",
       "theme": "privacy",
-      "instrument": "Quebec — Act to modernize legislative provisions as regards the protection of personal information (Law 25)",
+      "instrument": "Quebec — Act to modernize legislative provisions as regards the protection of personal information (Law 25, S.Q. 2021, c. 25)",
       "requirement": "Quebec imposes additional duties including a designated person in charge of protection of personal information, privacy impact assessments for information system projects and for transfers outside Quebec, confidentiality by default, and rights concerning automated decisions and portability.",
       "appliesWhen": {
         "allOf": [
@@ -534,9 +719,11 @@
         ]
       },
       "evidenceHints": [
+        "doc: the person in charge, who is the highest-ranking person unless the role is delegated in writing",
         "doc: the privacy impact assessment for the system, and for any transfer outside Quebec",
-        "code: default privacy settings on new accounts, which must be the most protective",
-        "code: the notice and explanation given where a decision is made exclusively by automated processing"
+        "code: default privacy settings of products and services offered to the public, which must be the most protective; the rule does not cover cookies",
+        "code: the notice and explanation given where a decision is made exclusively by automated processing",
+        "ask: have later amendments been checked; only the 2021 text was read, and the consolidated Act was not opened"
       ],
       "severity": "high",
       "unverifiedCitation": true
@@ -544,8 +731,8 @@
     {
       "controlId": "ca-accessibility",
       "theme": "accessibility",
-      "instrument": "Canada — Accessible Canada Act and provincial accessibility legislation (for example the Accessibility for Ontarians with Disabilities Act)",
-      "requirement": "Federally regulated entities publish accessibility plans, feedback processes and progress reports; provincial regimes impose web accessibility conformance obligations on covered organisations, generally by reference to a WCAG level.",
+      "instrument": "Canada — Accessible Canada Act and Regulations (SOR/2021-241, SOR/2025-255), and provincial legislation (for example Ontario Regulation 191/11, section 14)",
+      "requirement": "Federally regulated entities, except the smallest private ones, publish accessibility plans, feedback processes and progress reports; federal digital accessibility requirements phase in from 5 December 2027, and until the date that applies to the entity their absence is not a gap. Ontario requires public websites of the public sector and of organisations with 50 or more employees to meet WCAG 2.0 Level AA, with exceptions.",
       "appliesWhen": {
         "allOf": [
           "markets.canada"
@@ -556,9 +743,11 @@
         ]
       },
       "evidenceHints": [
-        "doc: the published accessibility plan and feedback process, where the entity is federally regulated",
+        "doc: the published accessibility plan and feedback process, where the entity is federally regulated; private entities averaging fewer than 10 employees are exempt",
+        "ask: which federal date applies — 5 December 2027 for the accessibility statement of federal public sector entities with a duty under these rules and for their web pages created or updated from then on, and, there and in private entities averaging 100 or more employees, for training the employees who develop, maintain or procure ICT; 5 December 2028 for web pages created or updated from then on by private entities averaging 100 or more employees, for public mobile apps launched and public documents made available from then on by the federal public sector and by private entities averaging 500 or more, and for the accessibility statement of those private entities, if they have a duty under these rules; band councils and some bodies acting for them are exempt until 31 December 2033; broadcasting, telecommunications and transport providers are outside the rules on public web pages, apps and documents, and some transport providers also outside those on staff web pages and training",
         "cmd: audit result against the WCAG level referenced by the applicable provincial regime",
-        "doc: whether the organisation meets the employee-count or sector trigger in the applicable province"
+        "doc: whether the organisation meets the employee-count or sector trigger in the applicable province",
+        "ask: has the consolidated federal text been checked; it was not opened, only the two Gazette publications were"
       ],
       "severity": "medium",
       "unverifiedCitation": true

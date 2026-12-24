@@ -111,7 +111,7 @@ export function registerCommand(args, { root, out = console.log, errOut = consol
   const { ids, strange } = id ? { ids: [id], strange: [] } : keptRegisters(root);
   if (!ids.length && !strange.length) { errOut('could not measure: this project keeps no register in .emberdoor/registers'); return 2; }
   const results = [
-    ...ids.map((x) => checkRegister(x, { root, on: o.on, file: o.file, loaded })),
+    ...ids.map((x) => checkRegister(x, { root, on: o.on, realDay: today(), file: o.file, loaded })),
     ...strange.map(({ name, message }) => ({ id: brief(name), code: 2, on: null, rows: 0, findings: [], unmeasured: [`${brief(name)} ${message}`], file: null, d: null })),
   ];
   if (o.json) out(printJson(results.map(({ d, ...r }) => ({ ...r, boundary: d?.boundary ?? null, notices: noticesFor(d?.regulated) }))));

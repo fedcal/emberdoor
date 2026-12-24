@@ -368,6 +368,12 @@ Questo plugin non ha agenti.
 
 Questo plugin non ha agenti.
 
+## emberdoor-infra
+
+0 agenti. [Pagina del plugin](/it/plugins/infra/)
+
+Questo plugin non ha agenti.
+
 ## emberdoor-service
 
 0 agenti. [Pagina del plugin](/it/plugins/service/)
@@ -377,6 +383,12 @@ Questo plugin non ha agenti.
 ## emberdoor-platforms
 
 0 agenti. [Pagina del plugin](/it/plugins/platforms/)
+
+Questo plugin non ha agenti.
+
+## emberdoor-standards
+
+0 agenti. [Pagina del plugin](/it/plugins/standards/)
 
 Questo plugin non ha agenti.
 

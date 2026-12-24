@@ -17,6 +17,10 @@ Apply in order. Never reorder for readability.
 4. **Remediation cost**, cheapest first among equals — so the top of the report is both severe and
    actionable this week.
 
+A duty whose outcome is "applies from <day>" (`evidence-standards.md`) is outside the ranking and is never
+called a gap. It has its own section, ordered by day, so that nobody mistakes it for a control that will
+never apply. That includes the later duties named in the `rationale` of a control with another status.
+
 ### Known prerequisite chains
 
 If the parent is not satisfied, every child is unreliable regardless of its own verdict. Say so
@@ -44,8 +48,8 @@ Automated technical assessment. Not legal advice. Have a qualified lawyer, DPO o
 confirm anything consequential before relying on this document.
 
 ## Reliability of this report
-- Packs loaded: <ids>. All packs carry lastReviewed: null — no citation has been verified
-  against an official text.
+- Packs loaded: <ids>. All packs carry lastReviewed: null — no qualified person has
+  confirmed them. What software read, and when, is in the source notes of each pack.
 - Profile confirmed by: <name/date> | NOT CONFIRMED (draft profile).
 - Facts unknown: <list>. Controls depending on them are undetermined, not compliant.
 - Scope: <what was assessed> / Excluded: <what was not>.
@@ -58,6 +62,7 @@ confirm anything consequential before relying on this document.
 | undetermined | n |
 | compliant | n |
 | not-applicable | n |
+| applies from a later day (emitted as not-applicable) | n |
 | **total** | **n (== controls loaded)** |
 
 ## Ranked gaps
@@ -72,6 +77,9 @@ confirm anything consequential before relying on this document.
 ## Open questions blocking assessment
 Numbered, each with who must answer it. This section is the real output when the profile is
 incomplete — do not bury it.
+
+## Applies from a later day
+| Day | Control and article | Duty | Not a gap before that day |
 
 ## Appendix A — compliant controls and their evidence
 ## Appendix B — not-applicable controls and the deciding fact

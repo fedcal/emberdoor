@@ -59,8 +59,18 @@ describe('H2: a licence nobody can act on is not an accounted asset', () => {
       assert.equal(r.code, 1, `${own} / ${licence}: ${r.out}`);
       assert.match(r.out, new RegExp(`the permission ended on ${ended}`));
     }
-    const r = check(project({ row: dated('2030-01-01', '2031-01-01') }));
+    const r = check(project({ row: dated('2098-01-01', '2099-01-01') }));
     assert.equal(r.code, 0, r.out);
+  });
+  test('a permission that has ended stays ended for a day in the past, and the answer says which day it is about', () => {
+    const on = (row, day) => script(ASSETS, [project({ row }), '--on', day]);
+    const ended = on(dated('2026-03-01', undefined), '2026-02-01');
+    assert.equal(ended.code, 1, ended.out);
+    assert.match(ended.out, /the permission ended on 2026-03-01/);
+    assert.match(ended.out, /this answer is about 2026-02-01, not about today/);
+    assert.equal(on(dated('2098-01-01', undefined), '2098-01-01').code, 0, 'on its last day');
+    assert.equal(on(dated('2098-01-01', undefined), '2098-01-02').code, 1, 'a day to come, after its end');
+    assert.doesNotMatch(on(dated('2098-01-01', undefined), new Date().toISOString().slice(0, 10)).out, /not about today/);
   });
   test('the same in a CSV register', () => {
     const root = project({ files: { '.emberdoor/registers/asset-rights.csv': 'id,file,origin,holder,licence.title,licence.url,licence.expires,expires\nhero,art/hero.png,licensed,Example,CC-BY-4.0,https://example.com/l,2020-01-01,2030-01-01\n' } });

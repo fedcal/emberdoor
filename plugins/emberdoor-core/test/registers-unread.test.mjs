@@ -214,3 +214,30 @@ test('covered: a condition on a field the other register does not have is refuse
   assert.match(l.problems[0].message, /lifecycle/);
   assert.equal(checkRegister('services', { root: temp(), loaded: l }).code, 2);
 });
+
+test('a permission that has ended stays ended for a day in the past; other dates are judged on the day asked', () => {
+  const s = setup(desc('ports', { until: { type: 'date' }, state: { type: 'text' }, review: { type: 'date' } }, [
+    { kind: 'due', field: 'until', permission: true },
+    { kind: 'forbid', when: { state: 'accepted', until: { past: true } }, permission: true },
+    { kind: 'due', field: 'review' },
+  ]));
+  const rules = (row, on) => { keep(s, 'ports', [{ id: 'a', ...row }]); return JSON.parse(cli(s, 'check', 'ports', '--json', '--on', on).out)[0].findings.map((f) => f.rule); };
+  assert.deepEqual(rules({ until: '2020-01-01', state: 'accepted', review: '2020-01-01' }, '2019-06-01'), ['rule-a', 'rule-b']);
+  assert.deepEqual(rules({ until: '2098-01-01', state: 'accepted' }, '2098-01-01'), [], 'on its last day');
+  assert.deepEqual(rules({ until: '2098-01-01', state: 'accepted' }, '2098-01-02'), ['rule-a', 'rule-b'], 'a day to come, after its end');
+  keep(s, 'ports', [{ id: 'a', until: '2020-01-01' }]);
+  assert.match(cli(s, 'check', 'ports', '--on', '2019-06-01').out, /judged as if it were 2019-06-01, not today/);
+});
+
+test('a rule marked as a permission must hold a date that can pass', () => {
+  const bad = (rule) => cli(setup(desc('ports', { until: { type: 'date' }, state: { type: 'text' } }, [rule])), 'list');
+  assert.match(bad({ kind: 'due', field: 'until', permission: 'yes' }).all, /permission must be true/);
+  assert.match(bad({ kind: 'forbid', when: { state: 'x' }, permission: true }).all, /permission needs a date that can be past/);
+  assert.match(bad({ kind: 'need', when: { state: 'x' }, fields: ['until'], permission: true }).all, /does not take permission/);
+});
+
+test('every shipped rule about the end of a permission is marked as one', () => {
+  const { registers } = loadDescriptions({ pluginsDir: path.resolve(import.meta.dirname, '..', '..'), enabled: null });
+  const ends = { 'public-ports': 'exception-ended', vulnerabilities: 'acceptance-ended', 'asset-rights': 'used-after-expiry', 'test-authorisations': 'authorisation-expired', readiness: 'acceptance-expired' };
+  for (const [id, rule] of Object.entries(ends)) assert.equal(registers.get(id).d.rules.find((r) => r.id === rule).permission, true, id);
+});

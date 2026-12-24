@@ -35,11 +35,14 @@ const TYPE_KEYS = {
   text: ['pattern'], number: ['min', 'max', 'whole'], date: ['notFuture'], time: ['notFuture'],
   choice: ['values'], ref: ['to'], path: ['file'], list: ['of', 'min', 'max'],
 };
-/** For each rule kind: the keys it needs, then the keys it may have. */
+/**
+ * For each rule kind: the keys it needs, then the keys it may have. `permission: true` says that the date
+ * ends something a person allowed: once it has passed today, no --on brings it back.
+ */
 export const RULE_KEYS = Object.freeze({
   need: [['when', 'fields'], []],
-  forbid: [['when'], []],
-  due: [['field'], ['when']],
+  forbid: [['when'], ['permission']],
+  due: [['field'], ['when', 'permission']],
   age: [['field', 'max', 'unit'], ['when']],
   compare: [['field', 'is', 'than'], ['when']],
   unique: [['fields'], ['when']],
@@ -175,6 +178,10 @@ function ruleProblems(at, r, d, known) {
   if (r.field !== undefined && !own(known, r.field)) return [...out, `${at}.field names "${r.field}", which is not declared`];
   if (r.when !== undefined) out.push(...conditionProblems(`${at}.when`, r.when, r.kind === 'covered' ? null : known));
   if (['due', 'age'].includes(r.kind) && !MOMENT.includes(known[r.field].type)) out.push(`${at}.field must be a date or a time`);
+  if (r.permission !== undefined && r.permission !== true) out.push(`${at}.permission must be true, or left out`);
+  if (r.permission && r.kind === 'forbid' && !(isObject(r.when) && Object.values(r.when).some((w) => isObject(w) && w.past === true))) {
+    out.push(`${at}.permission needs a date that can be past in "when"`);
+  }
   if (r.kind === 'age') {
     if (!['days', 'hours'].includes(r.unit)) out.push(`${at}.unit must be days or hours`);
     if (r.unit === 'hours' && known[r.field].type === 'date') out.push(`${at} counts hours, so its field must be a time`);

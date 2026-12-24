@@ -1,0 +1,148 @@
+---
+title: emberdoor-infra
+description: "Backup che contano solo dopo un ripristino provato, e cosa manca su un server Linux, letto da output salvati da una persona."
+sidebar:
+  order: 11
+last_reviewed: "2026-12-24"
+---
+
+`emberdoor-infra` è `incubating` e spento di default. Non si collega mai a un server. Una persona esegue i comandi sulle proprie
+macchine e riporta l'output.
+
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-infra@emberdoor
+/plugin enable emberdoor-infra@emberdoor
+```
+<!-- gen:enable:end -->
+
+## Dimostrare i backup
+
+Esegui `/emberdoor-infra:prove-backups`. Tiene una riga per ogni backup in `.emberdoor/registers/backups.json`. Prima scegli
+quanto può essere vecchio un ripristino: `maxRestoreAgeDays` sotto `infra.backups` nella configurazione del progetto. Non
+esiste un valore predefinito. Poi:
+
+```bash
+emberdoor.mjs register check backups
+```
+
+| Rilievo | Significato |
+|---|---|
+| `never-restored` | nessuno ha mai provato a ripristinarlo. Un job che dice di essere riuscito non cambia nulla |
+| `restore-too-old` | l'ultimo ripristino è più vecchio del tuo limite |
+| `restore-failed`, `restore-not-looked-at` | il ripristino è fallito, oppure è partito e nessuno ha confrontato i dati |
+| `restore-without-record` | una data senza un nome, un luogo, una durata o un file che la sostenga |
+| `job-log-is-not-a-restore`, `job-log-is-not-an-alert` | il log del job di backup è stato dato come prova |
+| `no-protected-copy`, `protection-not-explained` | chi controlla il sistema può cancellare la copia, o nessuno dice perché non può |
+| `alert-never-proven` | nessuno ha mostrato che il messaggio di un errore arriva a una persona |
+| `directory-without-a-plan` | Active Directory o un servizio simile, senza un piano per la perdita di tutte le repliche insieme |
+
+Il controllo esce con 0 se è pulito, 1 con rilievi e 2 quando non può misurare: nessun registro, nessuna riga o nessun limite
+scelto. Un backup mai provato non dà mai 0.
+
+## Vedere cosa manca su un server Linux
+
+Esegui `/emberdoor-infra:audit-linux-host`. Ti mostra `collect-host.sh`, un breve script da leggere e poi eseguire su un server
+Ubuntu o Debian. Lo script non cambia nessuna impostazione e scrive una cartella:
+
+```bash
+sudo sh collect-host.sh host-export
+```
+
+Riporta la cartella, aggiungi i tuoi file compose in `host-export/compose/` e la skill la controlla.
+
+| Regola | Che cosa chiede |
+|---|---|
+| `ssh-password-login` | la password è rifiutata, nelle impostazioni che SSH usa davvero? Un file `50-cloud-init.conf` può annullare quello principale |
+| `ssh-root-login`, `ssh-empty-passwords` | root entra solo con una chiave, e le password vuote sono rifiutate? |
+| `firewall-on`, `firewall-closed-by-default` | ufw è attivo, e chiude ciò che nessuna regola nomina? |
+| `firewall-lets-ssh-in` | ufw fa entrare la porta che SSH usa? Se ufw è spento: accenderlo ti chiuderebbe fuori? |
+| `docker-behind-the-firewall` | Docker pubblica una porta che ufw non può chiudere? |
+| `security-updates-automatic` | gli aggiornamenti di sicurezza sono installati, accesi e letti dall'archivio giusto? |
+| `reboot-pending` | un aggiornamento aspetta un riavvio? |
+
+Ogni rilievo dà il motivo, la pagina su cui si basa e il giorno in cui è stata letta. Il controllo esce con 0, 1 o 2 come
+l'altro. Un output che manca, è fallito o è stato tagliato dà 2.
+
+### Accettare una porta che deve essere pubblica
+
+La porta 443 di un negozio online è aperta apposta. Registra la decisione in `.emberdoor/registers/public-ports.json` ed esegui il
+controllo nello stesso progetto:
+
+```json
+{
+  "register": "public-ports",
+  "rows": [
+    {
+      "id": "shop-https",
+      "host": "shop-1",
+      "containers": ["shop-web-1", "web"],
+      "port": "443",
+      "decidedBy": "Ada Example",
+      "reason": "Il negozio è un sito pubblico",
+      "expiresOn": "2027-06-30"
+    }
+  ]
+}
+```
+
+`host` è il nome che il controllo stampa. `containers` contiene il container e il suo servizio compose. La porta compare allora
+come accettata, con la persona, il motivo e il giorno. Quando il giorno è passato, o mancano la persona, il motivo o il giorno, la
+porta torna a essere un rilievo. `emberdoor.mjs register check public-ports` dice quali righe non valgono più.
+
+## Correggere senza perdere l'accesso
+
+Le correzioni sono comandi da eseguire tu. Ognuna ha una **via di ritorno**, e quelle per SSH e il firewall cominciano con un
+annullamento a tempo: se resti chiuso fuori, il server torna indietro da solo dopo dieci minuti. Prima di iniziare apri la
+console del tuo fornitore. Se non ne hai una, non cambiare SSH o il firewall da lontano.
+
+## Agenti
+
+<!-- gen:agents:start -->
+Questo plugin non ha agenti.
+<!-- gen:agents:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `audit-linux-host` | `/emberdoor-infra:audit-linux-host [export folder]` | `/emberdoor-infra:audit-linux-host host-export` |
+| `prove-backups` | `/emberdoor-infra:prove-backups [system]` | `/emberdoor-infra:prove-backups "orders database"` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `audit-linux-host` | Use before a server goes live, after changing SSH or the firewall, or when nobody knows how a server was set up. It never connects to a host. Not for Windows Server, Kubernetes or Terraform environments. | output saved on the host -> missing rules with source, date and fix |
+| `prove-backups` | Use when someone says "we have backups", before a risky migration or upgrade, when a customer or an auditor asks for restore evidence, or when the last restore is old. A job log that says it succeeded is never accepted as proof. It runs no backup and no restore. Not for recovery objectives of a whole business (emberdoor-risk plan-continuity). | restore records + the owner's answers -> .emberdoor/registers/backups.json, checked |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `audit-linux-host` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`; Strumenti vietati: `mcp__*` |  | no |
+| `prove-backups` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->
+
+## Limiti
+
+- Il controllo del server e le correzioni sono stati provati solo su output inventati, mai su un server vero. Prova le
+  correzioni su una macchina che puoi perdere.
+- Legge ufw. Non legge le regole nftables, il firewall del fornitore, le regole nelle catene di Docker né una porta SSH
+  impostata in un socket di systemd.
+- Una porta accettata è una decisione che qualcuno ha scritto. Non dice che la porta è sicura. Due server con lo stesso nome
+  condividono le porte accettate.
+- Una risposta pulita riguarda queste nove regole nel giorno della raccolta. Non dice che il server è sicuro.
+- Un controllo pulito dei backup dice che le registrazioni ci sono, non che sono vere.
+
+Non ci sono ancora: Windows Server e Active Directory, un file di primo avvio per un server a noleggio e un agente di ruolo.

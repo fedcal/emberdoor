@@ -44,6 +44,8 @@ Ogni pagina di plugin elenca i suoi agenti (modello, effort, limite di turni, re
 | [`emberdoor-oss`](/it/plugins/oss/) | governance, processo RFC, triage, versionamento semantico, advisory di sicurezza |
 | [`emberdoor-delivery`](/it/plugins/delivery/) | in incubazione: un controllo della consegna che le tue piattaforme eseguono |
 | [`emberdoor-security`](/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. |
+| [`emberdoor-infra`](/it/plugins/infra/) | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. |
+| [`emberdoor-standards`](/it/plugins/standards/) | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. |
 | [`emberdoor-service`](/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. |
 | [`emberdoor-platforms`](/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. |
 | [`emberdoor-people`](/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |

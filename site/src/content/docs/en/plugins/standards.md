@@ -1,0 +1,135 @@
+---
+title: emberdoor-standards
+description: "Find the files that still cite a withdrawn edition of a standard, with a list of standards and EU acts that says when each entry was last read."
+sidebar:
+  order: 16
+last_reviewed: "2026-12-24"
+---
+
+`emberdoor-standards` is **incubating** and off by default. It answers two questions: which of your files still
+cite an edition that its publisher has withdrawn, and which entries of the list must be read again.
+
+Both checks end the same way: **0** nothing to report, **1** there is something to look at, **2** it could not
+be measured. A 2 is never a pass.
+
+## Find old editions in your files
+
+Skill `/emberdoor-standards:check-editions`, or the script alone, from the root of your project:
+
+```bash
+node <plugin folder>/scripts/find-old-editions.mjs --root . docs
+```
+
+It prints the file, the line and the newer edition. A folder you name is read whole. With no folder it reads
+the files git knows in the project; the last line names what git ignores, which is outside that scope.
+
+Only plain text is read, in UTF-8 or UTF-16. Every other file is named and the answer is 2: Word, PDF and image
+files, files above 16 MB, a repository inside the project, a link that leads out of it, a file that is gone.
+
+Add `--allow images` when you have looked at the images, or know that they cite nothing. The answer can then be 0,
+and the last line still says how many were not read. An image is recognised by its whole content, not by its name:
+a file cut short, or with something after its end, is not one. TIFF stays a 2.
+
+Every citation of a withdrawn edition is a finding, also when the line says that it was withdrawn or replaced:
+the words may mean something else, such as a certificate. Those lines are printed as a second group, to be read.
+
+One group is printed and is not a finding:
+
+- **A newer edition exists.** The publisher has not withdrawn the older one, and a law or a contract may name
+  it. EN 301 549 V3.2.1 is an example: V4.1.1 is published, and on 24 December 2026 the Official Journal
+  named V3.2.1 for the Web Accessibility Directive.
+
+Add `--all` to see who cites each entry of the list, the current editions too.
+
+A newer edition is another document. Clause numbers move, so changing the year alone can make a text wrong.
+
+### Keep a citation on purpose
+
+Write an exception by hand in `.emberdoor/overrides.json`, where the overrides of the gates are:
+
+```json
+{"overrides":[{"gate":"old-edition:iso-27001-2013","reason":"the contract of 2016 names it","expires":"2027-06-30"}]}
+```
+
+After `old-edition:` comes the `id` of the entry in the list. The exception holds for every citation of that
+edition in the project, until its last day. Without a reason or a last day it excuses nothing. What it excuses
+is still printed, and the last line counts it: `excused by hand: 1`.
+
+Whether it has ended is judged on the real day. `--on` only chooses the day the editions are judged on, and when
+that is not today the last line says so.
+
+## The list
+
+The list is `data/standards.json` in the plugin. Each entry has the number, the edition, the title, the
+publisher, the status, the publisher's address, the day it was read and the day it must be read again.
+`withdrawn` is written only when the publisher says so.
+
+```bash
+emberdoor.mjs register check standards --file <plugin folder>/data/standards.json
+```
+
+This names an entry with no source, an entry past its day, two current editions of one standard, and a law
+that points at no control. A law is held by a jurisdiction pack of
+[emberdoor-legal](/en/plugins/legal/); the list only points at it.
+
+To keep your own list, copy the file to `.emberdoor/registers/standards.json`, edit it, and pass it to the
+search with `--catalogue`.
+
+| What is read | Where |
+|---|---|
+| Editions and status of ISO standards | [ISO Open Data](https://committee.iso.org/open-data.html), deliverables metadata, licence ODC-By 1.0 |
+| Titles and dates of EU acts | the Publications Office of the European Union |
+| Everything else | the publisher's own page, linked in each entry |
+
+Standards are protected works. The list holds numbers, titles and our own short words, never the text of a
+clause or a table of controls.
+
+## Enable it
+
+<!-- gen:enable:start -->
+Install and enable it with the three lines below. The plugin ships `defaultEnabled: false`, so nothing loads until `/plugin enable` runs, and it depends on `emberdoor-core`, which the install pulls in. Restart Claude Code or run `/reload-plugins` afterwards.
+
+```text title="Claude Code prompt"
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-standards@emberdoor
+/plugin enable emberdoor-standards@emberdoor
+```
+<!-- gen:enable:end -->
+
+## Skills
+
+<!-- gen:skills:start -->
+| Skill | Invocation | Example |
+|---|---|---|
+| `check-editions` | `/emberdoor-standards:check-editions [folder or file]` | `/emberdoor-standards:check-editions docs` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `check-editions` | Use when someone asks "do our documents cite old standards", before a tender, a policy or a contract that names standards goes out, or when an entry of the list is past its day. Not for deciding whether a standard or a law applies, for assessing a project against one (emberdoor-legal compliance-scan), or for the text of a standard, which is a protected work. | project files + the dated standards list -> files that cite a withdrawn edition, entries to read again |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `check-editions` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+<!-- gen:skills:end -->
+
+## Agents
+
+<!-- gen:agents:start -->
+This plugin has no agents.
+<!-- gen:agents:end -->
+
+## Hooks
+
+<!-- gen:hooks:start -->
+This plugin registers no hooks.
+<!-- gen:hooks:end -->
+
+## What it does not do
+
+- It does not say that a standard applies to you, that you meet one, or that you are certified.
+- It does not see an edition cited without its year, a standard the list does not hold, or text packed inside
+  another format.
+- It does not read the publishers' pages by itself: a person, or the skill when you ask, opens them.
+- The list starts from the standards Emberdoor itself cites. It is not a complete list for any field.
