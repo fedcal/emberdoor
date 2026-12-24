@@ -77,8 +77,13 @@ const VARS = [
   },
   {
     name: 'CLAUDE_CONFIG_DIR', audience: 'runtime',
-    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `emberdoor migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. The hooks never write there.',
-    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `emberdoor migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. Gli hook non ci scrivono mai.',
+    en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `emberdoor migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. `emberdoor profile` and `scripts/install.mjs` find there, in `plugins/`, the name the marketplace is registered under. The hooks never write there.',
+    it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `emberdoor migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. `emberdoor profile` e `scripts/install.mjs` vi trovano, in `plugins/`, il nome con cui è registrato il marketplace. Gli hook non ci scrivono mai.',
+  },
+  {
+    name: 'CLAUDE_CODE_PLUGIN_CACHE_DIR', audience: 'runtime',
+    en: 'A Claude Code setting that moves its plugins folder, `~/.claude/plugins` when unset. `emberdoor profile` and `scripts/install.mjs` read there, and never write, the name the marketplace is registered under.',
+    it: 'Impostazione di Claude Code che sposta la sua cartella dei plugin, `~/.claude/plugins` se non è impostata. `emberdoor profile` e `scripts/install.mjs` vi leggono, senza mai scriverci, il nome con cui è registrato il marketplace.',
   },
   {
     name: 'CLAUDE_SKILL_DIR', audience: 'runtime',

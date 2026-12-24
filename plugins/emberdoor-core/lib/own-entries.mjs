@@ -11,7 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { PRODUCT_NAMES, STATE_DIRS, idNamed, isOwnPluginKey, ownPlugin, pluginNamed, MARKETPLACE_ID } from './names.mjs';
+import { PRODUCT_NAMES, STATE_DIRS, idNamed, isOwnPluginKey, ownPlugin, pluginNamed } from './names.mjs';
 import { readPlain } from './safe-write.mjs';
 export { currentProduct } from './plugins.mjs';
 
@@ -135,10 +135,13 @@ export function repointServers(existing, shipped) {
   return { servers, added, renamed, conflicts };
 }
 
-/** `enabledPlugins` as a record with our keys under the present name; nobody else's key changes. */
-export function presentPluginKeys(enabled, product) {
+/**
+ * `enabledPlugins` as a record with our keys under the present name and `marketplace`, the name our
+ * marketplace has on this computer (marketplace.mjs); nobody else's key changes.
+ */
+export function presentPluginKeys(enabled, product, marketplace) {
   const entries = Array.isArray(enabled) ? enabled.map((k) => [k, true]) : Object.entries(isObj(enabled) ? enabled : {});
-  const present = (key) => (isOwnPluginKey(key) ? `${pluginNamed(product, ownPlugin(key.slice(0, key.lastIndexOf('@'))))}@${MARKETPLACE_ID}` : key);
+  const present = (key) => (isOwnPluginKey(key) ? `${pluginNamed(product, ownPlugin(key.slice(0, key.lastIndexOf('@'))))}@${marketplace}` : key);
   const own = new Set(entries.map(([k]) => k));
   const off = new Set(entries.filter(([k, on]) => on === false && isOwnPluginKey(k)).map(([k]) => present(k)));
   // A key already spelled the present way wins over the same plugin under a former name, except that
@@ -182,8 +185,12 @@ export function rewireInstructions(text, product, stateDir) {
 
 /* ---------------------------------------------------------- the install record */
 
-/** The `merged` part and plugin names of an install record, under the present paths and names. */
-export function repointRecord(state, { product, locate }) {
+/**
+ * The `merged` part and plugin names of an install record, under the present paths and names. The
+ * recorded `enabledPlugins` follow only a caller that rewrites those of the settings, which gives
+ * `marketplace`: for any other they still name what the settings hold.
+ */
+export function repointRecord(state, { product, locate, marketplace = null }) {
   const merged = isObj(state?.merged) ? state.merged : {};
   const key = (recorded) => {
     try {
@@ -204,7 +211,7 @@ export function repointRecord(state, { product, locate }) {
         settings: {
           ...merged.settings,
           hooks: unique((merged.settings.hooks || []).map((h) => ({ ...h, key: key(h.key) }))),
-          enabledPlugins: Object.keys(presentPluginKeys(merged.settings.enabledPlugins || [], product)),
+          ...(marketplace ? { enabledPlugins: Object.keys(presentPluginKeys(merged.settings.enabledPlugins || [], product, marketplace)) } : {}),
         },
       } : {}),
       ...(merged.mcp ? { mcp: { ...merged.mcp, servers: unique((merged.mcp.servers || []).map((n) => (PRODUCT_NAMES.includes(n) ? product : n))) } } : {}),

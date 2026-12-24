@@ -37,6 +37,7 @@ import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/pl
 import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
+import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines } from '../lib/marketplace.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
@@ -697,11 +698,11 @@ function profilesDir({ allowOverride = !projectInitialised() } = {}) {
  * back to the manifest while `false` is a deliberate off switch. Dropping it re-enabled a
  * plugin the user had turned off — the opposite of the set union the docs promise.
  */
-function mergeEnabledPlugins(current, plugins) {
+function mergeEnabledPlugins(current, plugins, marketplace) {
   const kept = Array.isArray(current)
     ? Object.fromEntries(current.map((k) => [k, true]))
     : { ...(current || {}) };
-  for (const p of plugins) kept[`${p}@emberdoor`] = true;
+  for (const p of plugins) kept[`${p}@${marketplace}`] = true;
   return kept;
 }
 
@@ -839,6 +840,15 @@ function profile(args) {
     current = parsed;
   }
 
+  // An id is found only under the name the marketplace has on this computer (lib/marketplace.mjs).
+  let marketplace;
+  try { marketplace = marketplaceInUse({ plugin: 'emberdoor-core' }); } catch (err) {
+    if (!(err instanceof MarketplaceUnknown)) throw err;
+    console.error(`could-not-measure: ${err.message}. The name of the marketplace on this computer is not known, so nothing was written.`);
+    process.exitCode = 2;
+    return;
+  }
+
   // `emberdoor profile` is documented as the safe one-command way to configure a project, so
   // it must not quietly relax the project's permission posture. mergePermissions refuses to
   // loosen defaultMode and reports every rule it added; printing is the caller's job.
@@ -848,14 +858,11 @@ function profile(args) {
 
   const merged = {
     ...current,
-    extraKnownMarketplaces: {
-      ...(current.extraKnownMarketplaces || {}),
-      emberdoor: { source: { source: 'github', repo: 'fedcal/emberdoor' } },
-    },
+    extraKnownMarketplaces: declareMarketplace(current.extraKnownMarketplaces, marketplace),
     // Claude Code stores enabledPlugins as a record {"<plugin>@<marketplace>": bool}.
     // Spreading that object into an array threw "is not iterable" on every project
     // that already had plugins enabled — which is every real project.
-    enabledPlugins: mergeEnabledPlugins(current.enabledPlugins, plugins),
+    enabledPlugins: mergeEnabledPlugins(current.enabledPlugins, plugins, marketplace.id),
     permissions,
   };
   safeWrite(ROOT, settingsPath, JSON.stringify(merged, null, 2) + '\n');
@@ -876,6 +883,7 @@ function profile(args) {
 
   console.log(`Applied profile "${prof.id}".`);
   console.log(`  plugins:  ${plugins.join(', ')}`);
+  for (const line of marketplaceLines(marketplace)) console.log(`  ${line}`);
   console.log(`  settings: ${path.relative(ROOT, settingsPath)}`);
   for (const line of notices) console.log(`  ${line}`);
   console.log(`  config:   ${path.relative(ROOT, P.config)} (enforcement: ${cfg.enforcement})`);

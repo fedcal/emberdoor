@@ -283,8 +283,9 @@ export function revertMerges(root, state, apply) {
         actions.push(`settings.json: remove enabledPlugins "${key}"`);
       }
     }
-    // The record says only that the installer added one; under which name depends on its release.
-    for (const id of m.settings.marketplace ? PRODUCT_NAMES : []) {
+    // The names the installer added. `true`, written up to 0.3.5, does not say which.
+    const added = m.settings.marketplace;
+    for (const id of PRODUCT_NAMES.filter((n) => added === true || (Array.isArray(added) && added.includes(n)))) {
       if (!next.extraKnownMarketplaces?.[id]) continue;
       delete next.extraKnownMarketplaces[id];
       actions.push(`settings.json: remove extraKnownMarketplaces "${id}"`);

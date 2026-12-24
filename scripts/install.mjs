@@ -27,7 +27,8 @@ import {
   mkdirConfined,
 } from '../plugins/emberdoor-core/lib/install-record.mjs';
 import { safeWrite, safeMkdir, checkWritable, REFUSED } from '../plugins/emberdoor-core/lib/safe-write.mjs';
-import { MARKETPLACE_ID, ownPlugin, pluginNamed, profileConfig } from '../plugins/emberdoor-core/lib/names.mjs';
+import { ownPlugin, pluginNamed, profileConfig } from '../plugins/emberdoor-core/lib/names.mjs';
+import { MarketplaceUnknown, declareMarketplace, marketplaceInUse, marketplaceLines } from '../plugins/emberdoor-core/lib/marketplace.mjs';
 import { installHeldBy } from '../plugins/emberdoor-core/lib/migrate.mjs';
 import { withRejections } from '../plugins/emberdoor-core/lib/rule-twins.mjs';
 import { hasState, stateBase, stateName } from '../plugins/emberdoor-core/lib/state-folders.mjs';
@@ -62,8 +63,10 @@ const initialised = hasState(target) || gatePolicy(target) !== null;
 // have written another checkout's path or another name of ours (lib/own-entries.mjs).
 const PRODUCT = currentProduct();
 const locateHook = hookLocator(path.join(REPO, 'plugins'), PRODUCT);
+// Only marketplace mode writes plugin ids; they are found only under the name the marketplace has here.
+const marketplace = mode === 'marketplace' ? marketplaceHere() : null;
 const recorded = readState(target).state || null;
-const previous = recorded ? repointRecord(recorded, { product: PRODUCT, locate: locateHook }) : null;
+const previous = recorded ? repointRecord(recorded, { product: PRODUCT, locate: locateHook, marketplace: marketplace?.id }) : null;
 // What this run added to files it does not own, kept for `emberdoor uninstall` (M06).
 const merged = {
   settings: { created: false, enabledPlugins: [], marketplace: false, hooks: [], permissions: [] },
@@ -87,7 +90,9 @@ if (!plugins.includes('emberdoor-core')) plugins.unshift('emberdoor-core');
 console.log(`Installing Emberdoor into ${target}`);
 console.log(`  mode:    ${mode}`);
 console.log(`  profile: ${profile ? profile.id : '(none)'}`);
-console.log(`  plugins: ${plugins.join(', ')}\n`);
+console.log(`  plugins: ${plugins.join(', ')}`);
+for (const line of marketplace ? marketplaceLines(marketplace) : []) console.log(`  ${line}`);
+console.log('');
 
 if (args['dry-run']) {
   console.log('Dry run: nothing was written.');
@@ -108,15 +113,12 @@ merged.settings.created = !fs.existsSync(settingsPath);
 const settings = readJson(settingsPath) || {};
 
 if (mode === 'marketplace') {
-  merged.settings.marketplace = !settings.extraKnownMarketplaces?.emberdoor;
-  settings.extraKnownMarketplaces = {
-    ...(settings.extraKnownMarketplaces || {}),
-    emberdoor: { source: { source: 'github', repo: 'fedcal/emberdoor' } },
-  };
+  merged.settings.marketplace = settings.extraKnownMarketplaces?.[marketplace.id] ? false : [marketplace.id];
+  settings.extraKnownMarketplaces = declareMarketplace(settings.extraKnownMarketplaces, marketplace);
   // Same record-vs-array mismatch as the CLI: read either shape, write the record. A plugin the
   // project switched off stays off, unless this run was asked to install it.
-  const enabled = presentPluginKeys(settings.enabledPlugins, PRODUCT);
-  const wanted = plugins.map((p) => `${p}@${MARKETPLACE_ID}`);
+  const enabled = presentPluginKeys(settings.enabledPlugins, PRODUCT, marketplace.id);
+  const wanted = plugins.map((p) => `${p}@${marketplace.id}`);
   merged.settings.enabledPlugins = wanted.filter((k) => !enabled[k]);
   settings.enabledPlugins = { ...enabled, ...Object.fromEntries(wanted.map((k) => [k, true])) };
 } else {
@@ -171,8 +173,8 @@ if (failed) {
 }
 if (mode === 'marketplace') {
   console.log('\nIn Claude Code, run:');
-  console.log('  /plugin marketplace add fedcal/emberdoor');
-  for (const p of plugins) console.log(`  /plugin install ${p}@emberdoor`);
+  console.log(marketplace.registered ? `  /plugin marketplace update ${marketplace.id}` : '  /plugin marketplace add fedcal/emberdoor');
+  for (const p of plugins) console.log(`  /plugin install ${p}@${marketplace.id}`);
 } else {
   console.log('\nRestart Claude Code (or run /reload-plugins) to pick up the copied assets.');
 }
@@ -183,6 +185,15 @@ if (profile?.notes?.length) {
 }
 
 /* --------------------------------------------------------------- functions */
+
+/** The name of our marketplace on this computer. Exit 2, before any write, when it cannot be known. */
+function marketplaceHere() {
+  try { return marketplaceInUse({ plugin: 'emberdoor-core' }); } catch (err) {
+    if (!(err instanceof MarketplaceUnknown)) throw err;
+    console.error(`could-not-measure: ${err.message}. The name of the marketplace on this computer is not known. Nothing was written.`);
+    process.exit(2);
+  }
+}
 
 function installLocally() {
   const agentsDir = path.join(claudeDir, 'agents');
@@ -422,6 +433,13 @@ function copyRecorded(src, dst, plugin, rel) {
   });
 }
 
+/** The names the installer added, over all runs; `true`, from an older release, does not say which. */
+function addedMarketplaces(before, now) {
+  if (before === true) return true;
+  const ids = unique([...(before || []), ...(now || [])]);
+  return ids.length ? ids : false;
+}
+
 /** Write .emberdoor/install-state.json, unioning with what an earlier run recorded. */
 function writeInstallState() {
   const union = (a, b, key = (x) => JSON.stringify(x)) => {
@@ -442,7 +460,7 @@ function writeInstallState() {
     merged: {
       settings: {
         created: Boolean(pm.settings?.created) || merged.settings.created,
-        marketplace: Boolean(pm.settings?.marketplace) || merged.settings.marketplace,
+        marketplace: addedMarketplaces(pm.settings?.marketplace, merged.settings.marketplace),
         enabledPlugins: unique([...(pm.settings?.enabledPlugins || []), ...merged.settings.enabledPlugins]),
         hooks: union(pm.settings?.hooks, merged.settings.hooks),
         permissions: unique([...(pm.settings?.permissions || []), ...merged.settings.permissions]),

@@ -7,6 +7,16 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Fixed
+
+- `emberdoor profile` and `scripts/install.mjs` wrote plugin ids ending in `@emberdoor` also on a computer
+  where the marketplace is still registered under its former name, where Claude Code does not find them. They now
+  read the registered name, use it and say so; with none registered they use `emberdoor`. When the name
+  cannot be established they write nothing and exit 2. An entry of the project for that marketplace is no
+  longer overwritten, the installer prints the commands under the right name, and `emberdoor uninstall`
+  removes only the marketplace name the installer added. Settings that already hold `@emberdoor` ids keep
+  them: run `emberdoor profile <id>` again to add the ones that work.
+
 ## [0.3.5] — 2026-12-24
 
 ### Added
