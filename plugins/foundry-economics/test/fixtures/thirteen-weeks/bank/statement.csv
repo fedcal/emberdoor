@@ -1,0 +1,9 @@
+Example Bank;Account statement
+Period;01/12/2026 - 03/01/2027
+
+Data contabile;Descrizione;Importo;Saldo
+01/12/2026;Opening;;5.000,00
+15/12/2026;"Card payment; office";-300,00;4.700,00
+31/12/2026;Invoice 41;1.500,00;6.200,00
+31/12/2026;Bank fee;-12,50;6.187,50
+05/01/2027;Rent January;-800,00;5.387,50

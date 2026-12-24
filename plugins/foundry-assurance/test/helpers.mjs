@@ -1,0 +1,41 @@
+/** A throwaway project on disk, and the shipped `foundry register check` run over it. */
+import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PLUGINS = path.dirname(PLUGIN);
+const CLI = path.join(PLUGINS, 'foundry-core', 'bin', 'foundry.mjs');
+const made = [];
+after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+
+export const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+export const description = (id, plugin = path.basename(PLUGIN)) => JSON.parse(fs.readFileSync(path.join(PLUGINS, plugin, 'registers', `${id}.json`), 'utf8'));
+
+/** rows { registerId: rows[] }, files { path: text, or null to leave it out }, config: .foundry/config.json */
+export function project({ rows = {}, files = {}, config = {} }) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-register-'));
+  made.push(root);
+  const put = (rel, text) => {
+    const file = path.join(root, ...rel.split('/'));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  };
+  put('.foundry/config.json', JSON.stringify(config));
+  for (const [id, r] of Object.entries(rows)) put(`.foundry/registers/${id}.json`, JSON.stringify({ register: id, rows: r }));
+  for (const [rel, text] of Object.entries(files)) if (text !== null) put(rel, text);
+  return {
+    root,
+    check(id, on = '2026-12-24') {
+      const run = spawnSync(process.execPath, [CLI, 'register', 'check', id, '--on', on, '--json', '--plugins-dir', PLUGINS],
+        { cwd: root, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: root } });
+      let results;
+      try { results = JSON.parse(run.stdout); } catch { throw new Error(`exit ${run.status}: ${run.stdout}${run.stderr}`); }
+      return { ...results[0], code: run.status };
+    },
+  };
+}

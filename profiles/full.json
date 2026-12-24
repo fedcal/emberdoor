@@ -1,7 +1,7 @@
 {
   "id": "full",
   "name": "Everything",
-  "description": "All thirteen plugins. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.",
+  "description": "Every stable plugin; incubating ones are enabled one by one. Use to explore Foundry; in a real project pick a narrower profile to keep discovery cheap.",
   "plugins": [
     "foundry-core",
     "foundry-research",
@@ -43,6 +43,6 @@
     "github"
   ],
   "notes": [
-    "Every installed plugin's skill and agent descriptions are loaded for routing. Thirteen plugins is a real, if modest, standing cost — narrower is better once you know what you need."
+    "Every installed plugin's skill and agent descriptions are loaded for routing. This set is a real, if modest, standing cost — narrower is better once you know what you need."
   ]
 }

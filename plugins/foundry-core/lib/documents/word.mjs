@@ -1,0 +1,100 @@
+/** Word: tracked changes, text formatted as hidden, and the paragraphs to search for placeholders. */
+import { walk, attr, child, isOn } from './tree.mjs';
+import { NS } from './package.mjs';
+import { found } from './common.mjs';
+
+const isWord = (node) => NS.word.includes(node.uri);
+const TRACKED = /^(ins|del|moveFrom|moveTo|cellIns|cellDel|cellMerge|numberingChange|tblGridChange|\w+PrChange|tblPrExChange)$/;
+
+const wordParts = (pkg) => pkg.parts.filter((n) => isWord(pkg.tree(n)));
+
+/** true, false, or undefined when these run properties say nothing about hidden text. */
+function vanishOf(rPr) {
+  const node = child(rPr, 'vanish');
+  return node ? isOn(attr(node, 'val')) : undefined;
+}
+
+function readStyles(pkg) {
+  const styles = new Map();
+  let base = false;
+  let defaultParagraph;
+  for (const name of wordParts(pkg)) {
+    const root = pkg.tree(name);
+    if (root.local !== 'styles') continue;
+    base = vanishOf(child(child(child(root, 'docDefaults'), 'rPrDefault'), 'rPr')) ?? false;
+    for (const style of root.children.filter((n) => n.local === 'style')) {
+      const id = attr(style, 'styleId');
+      styles.set(id, { vanish: vanishOf(child(style, 'rPr')), parent: attr(child(style, 'basedOn'), 'val') });
+      if (attr(style, 'type') === 'paragraph' && attr(style, 'default') !== undefined && isOn(attr(style, 'default'))) defaultParagraph = id;
+    }
+  }
+  const lookup = (id) => {
+    for (let next = id, steps = 0; next !== undefined && steps < 20; steps += 1) {
+      const style = styles.get(next);
+      if (!style) return undefined;
+      if (style.vanish !== undefined) return style.vanish;
+      next = style.parent;
+    }
+    return undefined;
+  };
+  return { lookup, base, defaultParagraph };
+}
+
+/** The paragraphs of a part, each with its own runs (not those of a paragraph nested in one). */
+function paragraphsOf(root) {
+  const out = [];
+  const visit = [{ node: root, paragraph: null }];
+  while (visit.length) {
+    const { node, paragraph } = visit.pop();
+    let owner = paragraph;
+    if (isWord(node) && node.local === 'p') {
+      owner = { node, runs: [], text: '' };
+      out.push(owner);
+    }
+    if (owner && isWord(node)) {
+      if (node.local === 'r') owner.runs.push(node);
+      else if (node.local === 't') owner.text += node.text;
+      else if (node.local === 'tab' || node.local === 'br') owner.text += ' ';
+    }
+    for (let i = node.children.length - 1; i >= 0; i -= 1) visit.push({ node: node.children[i], paragraph: owner });
+  }
+  return out;
+}
+
+export function wordFindings(pkg) {
+  const findings = [];
+  const blocks = [];
+  const styles = readStyles(pkg);
+  for (const name of wordParts(pkg)) {
+    const root = pkg.tree(name);
+    let change = 0;
+    for (const node of walk(root)) {
+      if (isWord(node) && TRACKED.test(node.local)) {
+        change += 1;
+        findings.push(found('tracked-changes', name, `change ${change} (${node.local})`, attr(node, 'author')));
+      }
+      // Field codes that pull a file from the author's disk are searched as text below.
+      if (isWord(node) && (node.local === 'showingPlcHdr')) findings.push(found('placeholders', name, 'a content control still shows its prompt'));
+    }
+    if (root.local === 'styles' || root.local === 'numbering') continue;
+    const field = [...walk(root)].filter((n) => isWord(n) && (n.local === 'instrText' || n.local === 'fldSimple'))
+      .map((n) => (n.local === 'instrText' ? n.text : attr(n, 'instr') ?? '')).join(' ');
+    for (const match of field.matchAll(/\b(?:INCLUDEPICTURE|INCLUDETEXT|LINK|HYPERLINK)\b[^"]{0,80}"((?:file:|[A-Za-z]:\\|\\\\\\\\|\/Users\/|\/home\/)[^"]*)"/g)) {
+      findings.push(found('local-links', name, 'field code', match[1]));
+    }
+    paragraphsOf(root).forEach((paragraph, i) => {
+      const position = `paragraph ${i + 1}`;
+      if (paragraph.text.trim()) blocks.push({ part: name, position, text: paragraph.text });
+      const pStyle = attr(child(child(paragraph.node, 'pPr'), 'pStyle'), 'val') ?? styles.defaultParagraph;
+      const hidden = paragraph.runs.filter((run) => {
+        if (!run.children.some((n) => n.local === 't' && n.text.trim())) return false;
+        const rPr = child(run, 'rPr');
+        return vanishOf(rPr) ?? styles.lookup(attr(child(rPr, 'rStyle'), 'val')) ?? styles.lookup(pStyle) ?? styles.base;
+      });
+      if (hidden.length) {
+        findings.push(found('hidden-text', name, position, hidden.flatMap((r) => r.children.filter((n) => n.local === 't').map((n) => n.text)).join('')));
+      }
+    });
+  }
+  return { findings, blocks };
+}

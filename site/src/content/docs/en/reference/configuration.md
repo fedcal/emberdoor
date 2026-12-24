@@ -14,7 +14,7 @@ The tables on this page are generated from `plugins/foundry-core/lib/foundry.mjs
 they still match the code.
 
 :::caution[Claude Code asks before it writes this file]
-A write to `.foundry/config.json`, `overrides.json` or `approvals.json` from a Claude Code session is
+A write to `.foundry/config.json`, `overrides.json`, `approvals.json` or `decisions.jsonl` from a Claude Code session is
 always confirmed by a person, and `guard-bash` rule `foundry-config-write` denies a shell command that
 writes them. Edit the file in your editor or in a reviewed commit.
 :::
@@ -115,7 +115,38 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `business.actionLedger` | `boolean` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionLedger" must be true or false, got null — declared by foundry-business` |
 | `business.actionClasses` | `object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.actionClasses" must be an object, got null — declared by foundry-business` |
 | `business.authorisation` | `string or object` | `foundry-business` | `hooks/action-ledger.mjs` | `config.json: "business.authorisation" must be a string or an object, got null — declared by foundry-business` |
+| `business.strategyMinOptions` | `number` | `foundry-business` | `registers/strategy-options.json` | `config.json: "business.strategyMinOptions" must be a number, got null — declared by foundry-business` |
+| `business.processRunbookAbove` | `number` | `foundry-business` | `registers/processes.json` | `config.json: "business.processRunbookAbove" must be a number, got null — declared by foundry-business` |
+| `deals.dataRoomFiles` | `array` | `foundry-deals` | `registers/data-room.json` | `config.json: "deals.dataRoomFiles" must be an array, got null — declared by foundry-deals` |
+| `architecture.deployableUnits` | `array` | `foundry-dev` | `registers/landscape.json` | `config.json: "architecture.deployableUnits" must be an array, got null — declared by foundry-dev` |
+| `finance.treasury` | `object` | `foundry-economics` | `scripts/cash-forecast.mjs` | `config.json: "finance.treasury" must be an object, got null — declared by foundry-economics` |
+| `finance.tolerances` | `object` | `foundry-economics` | `scripts/cash-forecast-check.mjs` | `config.json: "finance.tolerances" must be an object, got null — declared by foundry-economics` |
+| `games.engine` | `string` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.engine" must be a string, got null — declared by foundry-games` |
+| `games.run` | `object` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.run" must be an object, got null — declared by foundry-games` |
+| `games.tests` | `object` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.tests" must be an object, got null — declared by foundry-games` |
+| `games.assets` | `object` | `foundry-games` | `scripts/check-assets.mjs` | `config.json: "games.assets" must be an object, got null — declared by foundry-games` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
+| `marketing.limitMaxAgeDays` | `number` | `foundry-marketing` | `lib/publication.mjs` | `config.json: "marketing.limitMaxAgeDays" must be a number, got null — declared by foundry-marketing` |
+| `marketing.disclosureWording` | `array` | `foundry-marketing` | `lib/publication.mjs` | `config.json: "marketing.disclosureWording" must be an array, got null — declared by foundry-marketing` |
+| `marketing.approvers` | `array` | `foundry-marketing` | `scripts/check-post.mjs`, `scripts/check-video.mjs` | `config.json: "marketing.approvers" must be an array, got null — declared by foundry-marketing` |
+| `marketing.assetFiles` | `array` | `foundry-marketing` | `registers/asset-rights.json` | `config.json: "marketing.assetFiles" must be an array, got null — declared by foundry-marketing` |
+| `marketing.phoneWidth` | `number` | `foundry-marketing` | `scripts/check-image-set.mjs` | `config.json: "marketing.phoneWidth" must be a number, got null — declared by foundry-marketing` |
+| `marketing.minTextPx` | `number` | `foundry-marketing` | `scripts/check-image-set.mjs` | `config.json: "marketing.minTextPx" must be a number, got null — declared by foundry-marketing` |
+| `marketing.maxLineChars` | `number` | `foundry-marketing` | `scripts/check-subtitles.mjs` | `config.json: "marketing.maxLineChars" must be a number, got null — declared by foundry-marketing` |
+| `marketing.maxLines` | `number` | `foundry-marketing` | `scripts/check-subtitles.mjs` | `config.json: "marketing.maxLines" must be a number, got null — declared by foundry-marketing` |
+| `marketing.maxCps` | `number` | `foundry-marketing` | `scripts/check-subtitles.mjs` | `config.json: "marketing.maxCps" must be a number, got null — declared by foundry-marketing` |
+| `marketing.languages` | `array` | `foundry-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.languages" must be an array, got null — declared by foundry-marketing` |
+| `marketing.loudnessTarget` | `number` | `foundry-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTarget" must be a number, got null — declared by foundry-marketing` |
+| `marketing.loudnessTolerance` | `number` | `foundry-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTolerance" must be a number, got null — declared by foundry-marketing` |
+| `marketing.truePeakMax` | `number` | `foundry-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.truePeakMax" must be a number, got null — declared by foundry-marketing` |
+| `people.maxPeople` | `number` | `foundry-people` | `registers/skill-holders.json` | `config.json: "people.maxPeople" must be a number, got null — declared by foundry-people` |
+| `people.hoursPerWeek` | `number` | `foundry-people` | `registers/skill-needs.json` | `config.json: "people.hoursPerWeek" must be a number, got null — declared by foundry-people` |
+| `research.survey` | `object` | `foundry-research` | `scripts/report-survey.mjs` | `config.json: "research.survey" must be an object, got null — declared by foundry-research` |
+| `risk.exerciseIntervalDays` | `number` | `foundry-risk` | `registers/critical-activities.json` | `config.json: "risk.exerciseIntervalDays" must be a number, got null — declared by foundry-risk` |
+| `sales.promotions` | `object` | `foundry-sales` | `scripts/check-price-floor.mjs` | `config.json: "sales.promotions" must be an object, got null — declared by foundry-sales` |
+| `sales.catalogue` | `object` | `foundry-sales` | `scripts/check-catalogue.mjs` | `config.json: "sales.catalogue" must be an object, got null — declared by foundry-sales` |
+| `security.alertQueue` | `object` | `foundry-security` | `registers/alert-queue.json` | `config.json: "security.alertQueue" must be an object, got null — declared by foundry-security` |
+| `support.experience` | `object` | `foundry-support` | `scripts/experience-metrics.mjs` | `config.json: "support.experience" must be an object, got null — declared by foundry-support` |
 <!-- /gen:pluginKeys -->
 
 ## Default protected paths

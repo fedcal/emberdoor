@@ -93,10 +93,10 @@ not in version control, not written by the user.
 
 **Foundry's own hooks carry a manifest.** Each Foundry plugin that wires hooks ships
 `hooks/integrity.json`: a sha256 (CRLF normalised to LF) for every hook script, every file those
-scripts import, and every `hooks.json` entry. Read it through `foundry doctor` rather than by hand:
+scripts import, and every `hooks.json` entry. Read it through `foundry.mjs doctor` rather than by hand:
 
 ```bash
-foundry doctor    # exit 0 ok, 1 a check failed, 2 a check could not measure
+foundry.mjs doctor    # exit 0 ok, 1 a check failed, 2 a check could not measure
 ```
 
 | `doctor` line | Finding |

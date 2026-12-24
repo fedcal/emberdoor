@@ -5,7 +5,7 @@
     "url": "https://federicocalo.dev"
   },
   "metadata": {
-    "description": "Foundry for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth and OSS governance.",
+    "description": "Foundry for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth and OSS governance, and incubating departments (risk, assurance, security, service, platforms, people, tax, deals, sales, support, marketing, games).",
     "version": "0.3.4"
   },
   "plugins": [
@@ -153,6 +153,28 @@
       ]
     },
     {
+      "name": "foundry-tax",
+      "source": "./plugins/foundry-tax",
+      "description": "[incubating] Go to the tax adviser with facts, dated official texts, dates and questions. Gives no tax advice.",
+      "category": "business",
+      "tags": [
+        "tax",
+        "deadlines",
+        "adviser"
+      ]
+    },
+    {
+      "name": "foundry-deals",
+      "source": "./plugins/foundry-deals",
+      "description": "[incubating] Prepare a sale, a purchase or a funding round: a data room index with every document answered for.",
+      "category": "business",
+      "tags": [
+        "data-room",
+        "due-diligence",
+        "transactions"
+      ]
+    },
+    {
       "name": "foundry-legal",
       "source": "./plugins/foundry-legal",
       "description": "Compliance engine with pluggable jurisdiction packs: global baseline, EU/Italy, North America, UK/APAC/LATAM, plus OSS licensing and IP.",
@@ -181,6 +203,89 @@
       ]
     },
     {
+      "name": "foundry-people",
+      "source": "./plugins/foundry-people",
+      "description": "[incubating] Which skills a plan needs, who holds them and what is missing. It never rates a person or advises on hiring.",
+      "category": "management",
+      "tags": [
+        "people",
+        "skills-gap",
+        "capacity"
+      ]
+    },
+    {
+      "name": "foundry-assurance",
+      "source": "./plugins/foundry-assurance",
+      "description": "[incubating] Prepares work for an examination: the requested files, the control tests, the audit plan. It gives no opinion.",
+      "category": "governance",
+      "tags": [
+        "audit",
+        "internal-audit",
+        "controls",
+        "evidence"
+      ]
+    },
+    {
+      "name": "foundry-risk",
+      "source": "./plugins/foundry-risk",
+      "description": "[incubating] Risks, obligations and continuity of the whole business, as records with an owner and a date a check can read.",
+      "category": "governance",
+      "tags": [
+        "risk",
+        "obligations",
+        "continuity",
+        "register"
+      ]
+    },
+    {
+      "name": "foundry-sales",
+      "source": "./plugins/foundry-sales",
+      "description": "[incubating] Checks a price list, its promotions and a shop's product export against the floor you set. It sets no price, states no legality and contacts nobody.",
+      "category": "sales",
+      "tags": [
+        "pricing",
+        "promotions",
+        "catalogue"
+      ]
+    },
+    {
+      "name": "foundry-support",
+      "source": "./plugins/foundry-support",
+      "description": "[incubating] Satisfaction figures computed from raw answers, each with its number of answers, period and response rate, and withheld below the minimum you set. It speaks to no customer.",
+      "category": "support",
+      "tags": [
+        "customer-experience",
+        "satisfaction",
+        "support"
+      ]
+    },
+    {
+      "name": "foundry-marketing",
+      "source": "./plugins/foundry-marketing",
+      "description": "[incubating] Checks for what leaves a project to be looked at: a post package, an image set, a finished video. Publishes nothing.",
+      "category": "marketing",
+      "tags": [
+        "marketing",
+        "social",
+        "video",
+        "licences",
+        "disclosure"
+      ]
+    },
+    {
+      "name": "foundry-games",
+      "source": "./plugins/foundry-games",
+      "description": "[incubating] Checks for a Godot game: a run read from its log, not its exit code, and a source and licence for every asset.",
+      "category": "games",
+      "tags": [
+        "games",
+        "godot",
+        "testing",
+        "assets",
+        "licences"
+      ]
+    },
+    {
       "name": "foundry-oss",
       "source": "./plugins/foundry-oss",
       "description": "Open source governance: contribution workflow, RFC process, issue triage, security policy, semantic versioning and release communication.",
@@ -191,6 +296,36 @@
         "rfc",
         "triage",
         "semver"
+      ]
+    },
+    {
+      "name": "foundry-security",
+      "source": "./plugins/foundry-security",
+      "description": "[incubating] Defensive security operations: an alert queue where each alert ends in one disposition and each escalation is complete.",
+      "category": "security",
+      "tags": [
+        "security-operations",
+        "alert-triage"
+      ]
+    },
+    {
+      "name": "foundry-service",
+      "source": "./plugins/foundry-service",
+      "description": "[incubating] Service management: what each running service promises, and a readiness review before it is declared in service.",
+      "category": "service",
+      "tags": [
+        "service-management",
+        "readiness-review"
+      ]
+    },
+    {
+      "name": "foundry-platforms",
+      "source": "./plugins/foundry-platforms",
+      "description": "[incubating] Vendor platforms: which ones a project touches, whose tenants they are, and every customisation with its upgrade impact.",
+      "category": "platforms",
+      "tags": [
+        "enterprise-platforms",
+        "customisations"
       ]
     }
   ]

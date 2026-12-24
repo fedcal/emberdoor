@@ -1,0 +1,127 @@
+{
+  "format": "register.1",
+  "id": "legal-entities",
+  "title": "Entity register",
+  "purpose": "Which legal entities do we have, and which statutory dates does each one carry?",
+  "boundary": "A clean check says each entity has its details and at least one dated obligation. It does not say every obligation is listed, or that anything was filed.",
+  "requirements": [
+    "REQ-CONS-FIN-026"
+  ],
+  "regulated": [
+    "legal-advice",
+    "officer-filing"
+  ],
+  "fields": {
+    "name": {
+      "type": "text",
+      "about": "The registered name.",
+      "required": true
+    },
+    "legalForm": {
+      "type": "text",
+      "about": "The form, as the public register writes it.",
+      "required": true
+    },
+    "jurisdiction": {
+      "type": "text",
+      "about": "The country, and the state or region when it has its own rules.",
+      "required": true
+    },
+    "registrationId": {
+      "type": "text",
+      "about": "The number in the public register.",
+      "required": true
+    },
+    "officers": {
+      "type": "list",
+      "about": "Who holds an office in it.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "person"
+      }
+    },
+    "registeredAddress": {
+      "type": "text",
+      "about": "The address in the public register.",
+      "required": true
+    },
+    "yearEnd": {
+      "type": "text",
+      "about": "The last day of its financial year, as MM-DD.",
+      "required": true,
+      "pattern": "(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
+    },
+    "source": {
+      "type": "source",
+      "about": "The register extract or deed these details come from, and the day it was read.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Does it still exist?",
+      "required": true,
+      "values": [
+        "active",
+        "dormant",
+        "winding-up",
+        "dissolved"
+      ]
+    },
+    "statutoryDates": {
+      "type": "list",
+      "about": "The ids of its rows in the obligations calendar.",
+      "of": {
+        "type": "ref",
+        "to": "obligations"
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "no-statutory-dates",
+      "kind": "need",
+      "when": {
+        "state": {
+          "not": "dissolved"
+        }
+      },
+      "fields": [
+        "statutoryDates"
+      ],
+      "why": "Nobody has recorded what this entity must do and by when."
+    },
+    {
+      "id": "registered-twice",
+      "kind": "unique",
+      "fields": [
+        "jurisdiction",
+        "registrationId"
+      ],
+      "why": "Two rows for one entity can disagree."
+    }
+  ],
+  "example": [
+    {
+      "id": "example-srl",
+      "name": "Example S.r.l.",
+      "legalForm": "S.r.l.",
+      "jurisdiction": "Italy",
+      "registrationId": "EX-000000",
+      "officers": [
+        "Ada Example"
+      ],
+      "registeredAddress": "Via Esempio 1, Bari",
+      "yearEnd": "12-31",
+      "source": {
+        "title": "Register extract",
+        "url": "https://example.com/source",
+        "checkedOn": "2026-12-24"
+      },
+      "state": "active",
+      "statutoryDates": [
+        "domain-2027"
+      ]
+    }
+  ]
+}

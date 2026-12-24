@@ -65,7 +65,7 @@ Then update `docs/adr/README.md` and write the replacement `fact.v1` through
 An ADR with `Review by: <date>` is a promise. Two mechanisms keep it honest:
 
 1. The `fact.v1` written for the ADR carries `expires: <same date>`, so once it lapses the next
-   index rebuild — `foundry memory index`, or the
+   index rebuild — `foundry.mjs memory index`, or the
    `mcp__plugin_foundry-core_foundry__memory_index` tool — leaves it out of
    `.foundry/memory/INDEX.md` and the decision stops being quoted as current.
 2. A grep gate you can run in CI or a scheduled job:

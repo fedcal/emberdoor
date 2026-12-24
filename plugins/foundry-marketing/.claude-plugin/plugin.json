@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-marketing",
+  "displayName": "Foundry Marketing",
+  "version": "0.3.4",
+  "description": "Checks for what leaves a project to be looked at: a post package, an image set, a finished video. Publishes nothing.",
+  "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "foundry", "marketing", "social", "video", "subtitles", "licences", "disclosure"],
+  "metadata": { "foundry.vertical": "marketing", "foundry.contracts": "v1", "foundry": { "status": "incubating" } },
+  "dependencies": [{ "name": "foundry-core", "version": "^0.3.0" }],
+  "defaultEnabled": false
+}

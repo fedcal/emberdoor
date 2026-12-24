@@ -3,7 +3,7 @@ title: secrets
 description: "Denies a Write, Edit or NotebookEdit whose text contains a credential in one of ten formats, and a shell command that writes such a credential inline to a file."
 sidebar:
   order: 14
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 Denies a Write, Edit or NotebookEdit whose text contains a credential in one of ten formats, and a shell command that writes such a credential inline to a file.

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { startedDirectly } from '../../scripts/lib/entry.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.join(here, '..', 'public', 'og.png');
@@ -25,7 +26,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
   <text x="90" y="540" font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#5a5d66">A framework for Claude Code · rules applied, not suggested</text>
 </svg>`;
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (startedDirectly(import.meta.url)) {
   await sharp(Buffer.from(svg)).png().toFile(out);
   const meta = await sharp(out).metadata();
   console.log(`wrote ${path.relative(process.cwd(), out)} ${meta.width}x${meta.height}, ${fs.statSync(out).size} bytes`);

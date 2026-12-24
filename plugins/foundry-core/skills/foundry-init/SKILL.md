@@ -1,6 +1,6 @@
 ---
 name: foundry-init
-description: Bootstrap Foundry in a project — create the .foundry state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. Use when a project has no .foundry directory yet, when `foundry doctor` reports missing state, or when the user asks to set up Foundry here.
+description: Bootstrap Foundry in a project — create the .foundry state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. Use when a project has no .foundry directory yet, when `foundry.mjs doctor` reports missing state, or when the user asks to set up Foundry here.
 disable-model-invocation: true
 argument-hint: "[profile]"
 metadata:

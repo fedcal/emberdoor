@@ -1,0 +1,16 @@
+{
+  "_comment": "The .foundry/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `foundry doctor` (foundry-core/lib/plugin-config.mjs).",
+  "namespace": "finance",
+  "keys": {
+    "treasury": {
+      "type": "object",
+      "readBy": ["scripts/cash-forecast.mjs"],
+      "description": "horizonWeeks: how many weeks ahead the cash forecast looks. No default: without it, or --weeks, the forecast is not made."
+    },
+    "tolerances": {
+      "type": "object",
+      "readBy": ["scripts/cash-forecast-check.mjs"],
+      "description": "bankBalance: the largest difference you accept between the forecast's opening balance and the bank export, in the currency of the forecast. No default: a difference with no limit chosen is reported as not measured."
+    }
+  }
+}

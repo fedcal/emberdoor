@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-assurance",
+  "displayName": "Foundry Assurance",
+  "version": "0.3.4",
+  "description": "Prepares work for an examination: the requested files, the control tests, the audit plan. It gives no opinion.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "foundry",
+    "audit",
+    "internal-audit",
+    "controls",
+    "evidence"
+  ],
+  "metadata": {
+    "foundry.vertical": "assurance",
+    "foundry.contracts": "v1",
+    "foundry": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "foundry-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}
