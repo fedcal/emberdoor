@@ -71,7 +71,8 @@ skill checks it. Keep the folder out of git: add `host-export/` to your ignore f
 
 Each finding gives its reason, the page it rests on and the day that page was read. The check exits 0, 1 or 2 like the other
 one. A rule is `kept` only when what it rests on was read whole. An output that is missing, failed, was cut or is of another
-kind is 2, and so is a compose folder that holds anything but `.yml` and `.yaml` files, or an export past the size limits
+kind is 2, and so is anything in the export that `collect-host.sh` does not make, a compose folder that holds anything but
+`.yml` and `.yaml` files, a ufw rule nobody can read, or an export past the size limits
 (2,000 bytes a line, 256 KiB a file, 1 MiB in all). Without a whole `sshd -T` the SSH files still give findings, and the
 answer is 2. A ufw rule that lets SSH in only from some address or on some interface is shown, and is 2: the check does not
 know where you connect from.
@@ -153,6 +154,9 @@ This plugin registers no hooks.
 - A Swarm service may show no published port in `docker ps`: its compose file is what tells.
 - It reads ufw. It does not read nftables rules, a provider's firewall, rules in Docker's own chains, or an SSH port set in a
   systemd socket.
+- No write gate covers `public-ports.json`: an agent that may edit files can write a row in it, so read the rows before you trust an accepted port.
+- A container with `network_mode: host` publishes no port in Docker's sense: ufw does apply to it, and this check does not list it.
+- `job-log` rules compare a record with the `jobRecord` of the same row only. One file given as both restore and alert record, or a record that is one blank line, is not recognised.
 - An accepted port is a decision somebody wrote down. It does not say that the port is safe. Two hosts with the same name
   share their accepted ports.
 - A clean answer is about these nine rules on the day of the export. It does not say that the host is secure.

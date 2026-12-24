@@ -121,7 +121,8 @@ const RULES = {
     return c.hit.flatMap((r) => {
       const [a, b] = [normal(r.row[rule.field], spec), other ? normal(r.row[other], spec) : limit];
       if (!isFilled(a) || !isFilled(b)) return [];
-      const twin = spec.type === 'path' && other && typeof a === 'string' && typeof b === 'string' && samePath(a, b, c.root);
+      const twin = spec.type === 'path' && other && typeof a === 'string' && typeof b === 'string' && samePath(a, b, c.files === false ? null : c.root);
+      if (twin === null) return [{ unmeasured: `row ${r.label}, ${rule.field}: it could not be compared with ${other}` }];
       if (compare(a, rule.is, twin ? a : b) !== false) return [];
       return [{ r, field: rule.field, message: `${show(r.row[rule.field])} must be ${rule.is} ${other ? `${other} ${show(r.row[other])}` : show(b)}` }];
     });
@@ -228,7 +229,7 @@ export function checkRows(d, rows, opts = {}) {
     for (const s of absent) if (!unset.has(s)) { unset.add(s); unmeasured.push(`${d.settings[s].ask} (set ${d.settings[s].key} in .emberdoor/config.json)`); }
     if (absent.length || (rule.kind === 'covered' && !hasOther(rule.register)) || (rule.kind === 'files' && !files)) continue;
     const ctx = {
-      rows: wrapped, on, now, root, known, maxWalk, others: own, val: (v) => (isObject(v) ? settings[v.setting] : v),
+      rows: wrapped, on, now, root, files: opts.files, known, maxWalk, others: own, val: (v) => (isObject(v) ? settings[v.setting] : v),
       hit: rule.kind === 'covered' ? [] : wrapped.filter((r) => matches(rule.when, r.row, on)),
     };
     for (const f of RULES[rule.kind](rule, ctx)) if (f.unmeasured) unmeasured.push(f.unmeasured); else add(f.r, f.field, rule.id, f.message, rule.why);

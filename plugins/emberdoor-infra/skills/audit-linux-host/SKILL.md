@@ -66,6 +66,8 @@ name or the day. Then propose one row for `.emberdoor/registers/public-ports.jso
 public-ports`), with `host` as the check prints it and `containers` holding the container and its compose service.
 Write it only when they say so, and run the check in the project's folder.
 
+No write gate covers `public-ports.json`: an agent that may edit files can write a row in it, so read the rows before you trust an accepted port.
+
 A row that has ended or lacks something accepts nothing: the port is a finding again. An accepted port is still
 listed, with the person and the day. The row names a person, so ask before it goes into git. Never remove a port from
 the export.

@@ -122,7 +122,8 @@ function fileProblems(v, file, rule) {
 
 /**
  * Do two project paths lead to the same thing? However they are written, through a link, or as a copy
- * with the same bytes: a report given twice under two names is one report.
+ * with the same bytes: a report given twice under two names is one report. null when the bytes could
+ * not be compared. Without a root nothing is asked of the file system.
  */
 export function samePath(a, b, root) {
   const written = (raw) => confineTarget(raw) ?? raw;
@@ -130,7 +131,7 @@ export function samePath(a, b, root) {
   const [x, y] = root ? [a, b].map((raw) => locate(raw, root).file) : [];
   if (!x || !y) return false;
   if (x === y) return true;
-  try { return readBytes(x).equals(readBytes(y)); } catch { return false; }
+  try { return readBytes(x).equals(readBytes(y)); } catch { return null; }
 }
 
 function evidenceProblems(v, ctx) {

@@ -164,7 +164,7 @@ describe('the firewall', () => {
   });
 
   test('a rule that cannot be read, no ufw at all, and another output are each not measured', async () => {
-    await unmeasured({ 'ufw-status.txt': saved(ufwStatus(['My App                     ALLOW IN    Anywhere'])) }, 'firewall-lets-ssh-in');
+    await unmeasured({ 'ufw-status.txt': saved(ufwStatus(['My App                     ALLOW IN    Anywhere'])) }, 'firewall-lets-ssh-in', 'firewall-closed-by-default');
     const ALL = ['firewall-lets-ssh-in', 'firewall-closed-by-default', 'firewall-on'];
     await unmeasured({ 'ufw-status.txt': saved('absent') }, ...ALL);
     await unmeasured({ 'ufw-status.txt': saved('ERROR: you need to be root') }, ...ALL);
@@ -217,7 +217,7 @@ describe('updates', () => {
     await finds(apt(ON[0], SECURITY), id);
     await finds(apt('APT::Periodic::Enable "0";', ...ON, SECURITY), id);
     await finds(apt(...ON, 'Unattended-Upgrade::Allowed-Origins:: "${distro_id}:${distro_codename}-updates";'), id);
-    assert.equal((await run(apt(...ON, SECURITY))).code, 0);
+    assert.equal((await run({ ...apt(...ON, SECURITY), 'os-release.txt': saved('ID=debian\nVERSION_CODENAME=trixie') })).code, 0);
   });
 
   test('a restart that is waiting', async () => {
@@ -306,7 +306,7 @@ describe('collect-host.sh', { skip: process.platform === 'win32' }, () => {
     fs.mkdirSync(path.join(root, 'run'));
     fs.mkdirSync(bin);
     for (const [name, body] of Object.entries(programs)) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
-    fs.writeFileSync(path.join(root, 'etc', 'os-release'), 'ID=debian\n');
+    fs.writeFileSync(path.join(root, 'etc', 'os-release'), 'ID=ubuntu\nVERSION_CODENAME=noble\n');
     fs.writeFileSync(path.join(root, 'etc', 'ssh', 'sshd_config'), 'Include /etc/ssh/sshd_config.d/*.conf\n');
     fs.writeFileSync(path.join(root, 'etc', 'ssh', 'sshd_config.d', '10-a.conf'), 'PasswordAuthentication no\n');
     const out = path.join(root, 'host-export');

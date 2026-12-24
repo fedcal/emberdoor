@@ -33,7 +33,7 @@ const MAIN = 'Include /etc/ssh/sshd_config.d/*.conf\nKbdInteractiveAuthenticatio
 export const SOUND = {
   'date.txt': saved('2026-12-24T08:00:00Z'),
   'host.txt': saved(HOST),
-  'os-release.txt': saved('PRETTY_NAME="Ubuntu 24.04 LTS"\nID=ubuntu'),
+  'os-release.txt': saved('PRETTY_NAME="Ubuntu 24.04 LTS"\nID=ubuntu\nVERSION_CODENAME=noble'),
   'sshd-effective.txt': saved(sshdOutput()),
   'etc-ssh.txt': saved(''),
   'etc-ssh/sshd_config': MAIN,

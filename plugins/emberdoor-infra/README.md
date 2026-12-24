@@ -17,6 +17,7 @@ Version 0.3.5 (from `.claude-plugin/plugin.json`). Status: incubating. Licence: 
 ## Not for
 
 - Connecting to a host. Its scripts have no way to do it, and its skill is told never to: a person runs the commands and brings back the output.
+- Guarding the accepted ports. No write gate covers `public-ports.json`: an agent that may edit files can write a row in it, so read the rows before you trust an accepted port.
 - Running backups or restores.
 - Windows Server, Kubernetes, or environments built with Terraform. `emberdoor-ops:provision-environment` does the last.
 

@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { startedDirectly } from '../lib/entry.mjs';
-import { NotMeasured, openExport } from '../lib/export.mjs';
+import { NotMeasured, SAVED, openExport } from '../lib/export.mjs';
 import { readAdded } from '../lib/firewall.mjs';
 import { judge } from '../lib/host-rules.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
@@ -20,10 +20,6 @@ const BOUNDARY = 'Boundary: this describes the saved output at the moment it was
 const FIXES = 'skills/audit-linux-host/references/fixes.md';
 const DAY_MS = 86_400_000;
 const { rules: RULES } = JSON.parse(fs.readFileSync(new URL('../data/host-rules.json', import.meta.url), 'utf8'));
-// Every output collect-host.sh saves. One that is missing, failed or cut is 2, whether or not a rule
-// needed it for its answer.
-const SAVED = ['date.txt', 'host.txt', 'os-release.txt', 'sshd-effective.txt', 'etc-ssh.txt', 'ufw-status.txt', 'ufw-added.txt', 'docker-ports.txt', 'apt-config.txt', 'unattended-upgrades.txt', 'reboot.txt'];
-
 function folderFrom(argv) {
   const unknown = argv.find((a) => a.startsWith('-') && a !== '--json');
   if (unknown) throw new NotMeasured(`unknown option ${unknown}`);
@@ -67,9 +63,10 @@ export async function check(argv, { now = Date.now(), root = process.cwd(), use 
     }
   };
   try {
-    const dir = folderFrom(argv);
+    // The kernel first: it is what prints a wrong folder name safely.
     const { parsers, engine, values } = await loadKernel();
     use(values);
+    const dir = folderFrom(argv);
     const exported = openExport(dir, parsers);
     out.host = read(() => hostName(exported));
     out.collected = read(() => collectedOn(exported, now));
@@ -77,6 +74,7 @@ export async function check(argv, { now = Date.now(), root = process.cwd(), use 
     // Exceptions that cannot be read accept nothing: the ports stay findings, and the answer is 2.
     const recorded = read(() => readPublicPorts({ root, on: engine.today(new Date(now)), engine }), []);
     for (const name of SAVED) read(() => exported.lines(name));
+    out.unmeasured.push(...exported.strays());
     // While ufw runs no rule needs the waiting rules, so their shape is looked at here.
     read(() => {
       const added = exported.lines('ufw-added.txt');
