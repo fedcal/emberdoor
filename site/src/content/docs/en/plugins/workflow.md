@@ -49,7 +49,7 @@ At `solo` scale, the default, a small change may skip the written plan and the h
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `code-reviewer` | Use after a task or feature is committed and before it is merged. Not for security audits. | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |
+| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |
 <!-- gen:agents:end -->
 
 ## Skills and subcommands
@@ -59,7 +59,7 @@ At `solo` scale, the default, a small change may skip the written plan and the h
 |---|---|---|
 | `debug-root-cause` | `/foundry-workflow:debug-root-cause [failing command or symptom]` | `/foundry-workflow:debug-root-cause "npm test -- auth fails with a 500"` |
 | `finish-branch` | `/foundry-workflow:finish-branch [base-branch]` | `/foundry-workflow:finish-branch main` |
-| `receive-review` | `/foundry-workflow:receive-review [review.v2 file or pull request]` | `/foundry-workflow:receive-review .foundry/blackboard/feat-csv/code-reviewer.json` |
+| `receive-review` | `/foundry-workflow:receive-review [review.v2 file or pull request]` | `/foundry-workflow:receive-review .foundry/blackboard/feat-csv-1a2b3c4/code-reviewer.json` |
 | `request-review` | `/foundry-workflow:request-review [base-ref]` | `/foundry-workflow:request-review main` |
 | `shape-change` | `/foundry-workflow:shape-change [what you want to change]` | `/foundry-workflow:shape-change "export a report as CSV"` |
 | `test-first` | `/foundry-workflow:test-first [behaviour to implement]` | `/foundry-workflow:test-first "quote a field that holds a comma"` |
@@ -67,13 +67,13 @@ At `solo` scale, the default, a small change may skip the written plan and the h
 
 | Skill | Use it when | Input → output |
 |---|---|---|
-| `debug-root-cause` | Use when a test, build or running program misbehaves, or when a fix has already failed once. |  |
-| `finish-branch` | Use when the work on a branch looks complete. |  |
-| `receive-review` | Use when review comments arrive, from an agent or a person, before changing code. |  |
-| `request-review` | Use after finishing a task or feature and before merging it. |  |
-| `shape-change` | Use when starting a feature or behaviour change whose design is not yet agreed. |  |
-| `test-first` | Use before implementing a feature or a bug fix in any language. |  |
-| `write-plan` | Use when a change takes more than one task or will be handed to another agent. |  |
+| `debug-root-cause` | Use when a test, build or running program misbehaves, or when a fix has already failed once. | symptom -> debug.v1 + regression test |
+| `finish-branch` | Use when the work on a branch looks complete. | branch + reviews -> verdict |
+| `receive-review` | Use when review comments arrive, from an agent or a person, before changing code. | review.v2 -> dispositions |
+| `request-review` | Use after finishing a task or feature and before merging it. | commit range -> review.v2 |
+| `shape-change` | Use when starting a feature or behaviour change whose design is not yet agreed. | request -> design.v1 |
+| `test-first` | Use before writing code that changes behaviour, in any language. | behaviour -> test + code |
+| `write-plan` | Use when a change takes more than one task or will be handed to another agent. | design.v1 -> plan.v2 |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|

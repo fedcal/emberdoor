@@ -49,7 +49,7 @@ Shape a CSV export before any code. The skill reads what exists, asks why, offer
 /foundry-workflow:shape-change "export a report as CSV"
 ```
 
-Declared input → output: see the skill.
+Declared input → output: `request -> design.v1`.
 <!-- gen:example:end -->
 
 ## Agents
@@ -57,7 +57,7 @@ Declared input → output: see the skill.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `code-reviewer` | Use after a task or feature is committed and before it is merged. Not for security audits. | `sonnet` | `medium` | only `Read`, `Grep`, `Glob`, `Bash`, `WebSearch`, `WebFetch`, `mcp:blackboard_write`; disallowed `Write`, `Edit`, `NotebookEdit`, `Agent` | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |
+| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `sonnet` | `medium` | only `Read`, `Grep`, `Glob`, `Bash`, `WebSearch`, `WebFetch`, `mcp:blackboard_write`; disallowed `Write`, `Edit`, `NotebookEdit`, `Agent` | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -65,13 +65,13 @@ Declared input → output: see the skill.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/foundry-workflow:debug-root-cause [failing command or symptom]` | Find the cause of a failure before changing code. |  |
-| `/foundry-workflow:finish-branch [base-branch]` | Verify a branch and let the human choose merge, pull request, keep or discard. |  |
-| `/foundry-workflow:receive-review [review.v2 file or pull request]` | Check each review finding against the code and record what was done with it. |  |
-| `/foundry-workflow:request-review [base-ref]` | Send a commit range to a fresh reviewer with what was asked for. |  |
-| `/foundry-workflow:shape-change [what you want to change]` | Settle what to build and why before editing source. |  |
-| `/foundry-workflow:test-first [behaviour to implement]` | Write a failing test, watch it fail, then write the smallest code that passes. |  |
-| `/foundry-workflow:write-plan [design record or requirement]` | Turn an agreed design into ordered tasks with files, interfaces and test steps. |  |
+| `/foundry-workflow:debug-root-cause [failing command or symptom]` | Find the cause of a failure before changing code. | symptom -> debug.v1 + regression test |
+| `/foundry-workflow:finish-branch [base-branch]` | Verify a branch and let the human choose merge, pull request, keep or discard. | branch + reviews -> verdict |
+| `/foundry-workflow:receive-review [review.v2 file or pull request]` | Check each review finding against the code and record what was done with it. | review.v2 -> dispositions |
+| `/foundry-workflow:request-review [base-ref]` | Send a commit range to a fresh reviewer with what was asked for. | commit range -> review.v2 |
+| `/foundry-workflow:shape-change [what you want to change]` | Settle what to build and why before editing source. | request -> design.v1 |
+| `/foundry-workflow:test-first [behaviour to implement]` | Turn each new behaviour into a test that is red before the code exists, then make it green. | behaviour -> test + code |
+| `/foundry-workflow:write-plan [design record or requirement]` | Turn an agreed design into ordered tasks with files, interfaces and test steps. | design.v1 -> plan.v2 |
 <!-- gen:skills:end -->
 
 ## Hooks

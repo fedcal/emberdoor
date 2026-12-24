@@ -56,7 +56,7 @@ L'`effort` nel frontmatter degli agenti accetta `low`, `medium`, `high`, `xhigh`
 
 ### Classi degli agenti
 
-82 agenti sono classificati in `data/agent-classes.json`: 38 architecture, 41 implementation, 2 extraction, 1 adversarial-verification. La seconda etichettatura cieca (`independentClass`) concorda con `class` per 63 dei 81 etichettati così e differisce per 18.
+82 agenti sono classificati in `data/agent-classes.json`: 38 architecture, 41 implementation, 2 extraction, 1 adversarial-verification. La seconda etichettatura cieca (`independentClass`) concorda con `class` in 63 casi su 81 etichettati così e differisce per 18.
 
 <!-- gen:models:end -->
 

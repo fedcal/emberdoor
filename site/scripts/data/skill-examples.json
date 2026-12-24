@@ -87,7 +87,7 @@
   "foundry-research:write-readme": "README.md --audit",
   "foundry-workflow:debug-root-cause": "\"npm test -- auth fails with a 500\"",
   "foundry-workflow:finish-branch": "main",
-  "foundry-workflow:receive-review": ".foundry/blackboard/feat-csv/code-reviewer.json",
+  "foundry-workflow:receive-review": ".foundry/blackboard/feat-csv-1a2b3c4/code-reviewer.json",
   "foundry-workflow:request-review": "main",
   "foundry-workflow:shape-change": "\"export a report as CSV\"",
   "foundry-workflow:test-first": "\"quote a field that holds a comma\"",

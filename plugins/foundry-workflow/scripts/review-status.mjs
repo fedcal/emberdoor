@@ -2,25 +2,33 @@
 /**
  * Says whether every finding of a branch's review.v2 files is closed.
  *
- *   node review-status.mjs [--head <sha>] <review.json>...     (oldest first)
+ *   node review-status.mjs [--head <sha> [--base <ref>]] <review.json>...
+ *
+ * Give each review before the dispositions that answer it.
  *
  * Contract:
  *   1. A finding with no disposition is open.
  *   2. A disposition counts only with its evidence: fixed needs testName, rejected evidence,
  *      parked ruling and decidedBy, deferred reason.
  *   3. A critical or high finding stays open when deferred, or parked by anyone but a human.
- *   4. With --head, one file must have reviewed that commit.
- *   5. A review of that commit saying not-ready with no finding anywhere blocks.
- *   6. When several files dispose of one finding, the last one wins.
+ *   4. With --head, one file must have reviewed that commit. With --base too, every commit of
+ *      base..head that is not a merge must lie in the range of some review (asked of git).
+ *   5. A review of --head is judged on its own: not-ready blocks unless that same file lists a
+ *      critical or high finding, which rules 1 to 3 then judge. Other rounds do not answer for it.
+ *   6. When several files dispose of one finding, the last one wins; a later file listing the
+ *      finding again without a disposition reopens it.
  * Exit 0 closed, 1 something is open, 2 could not tell (never treat 2 as a pass). It reads what
  * the files say; it does not run the tests they name. Node standard library only.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
 const NEEDS = { fixed: ['testName'], rejected: ['evidence'], parked: ['ruling', 'decidedBy'], deferred: ['reason'] };
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 const BLOCKING = new Set(['critical', 'high']);
+const VERDICTS = new Set(['ready', 'ready-with-fixes', 'not-ready']);
 const SHA = /^[0-9a-f]{7,64}$/;
+const isSha = (v) => typeof v === 'string' && SHA.test(v);
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
 
 const unknown = (message) => {
@@ -35,7 +43,9 @@ function load(file) {
   } catch {
     return unknown(`${file} is missing or not JSON`);
   }
-  if (doc?.schema !== 'review.v2' || !Array.isArray(doc.findings) || !SHA.test(doc.head)) unknown(`${file} is not a review.v2`);
+  if (doc?.schema !== 'review.v2' || !Array.isArray(doc.findings) || !isSha(doc.head)) unknown(`${file} is not a review.v2`);
+  if (!VERDICTS.has(doc.mergeVerdict)) unknown(`${file} has no readable mergeVerdict`);
+  if (doc.declinedToJudge !== undefined && !Array.isArray(doc.declinedToJudge)) unknown(`${file}: declinedToJudge is not a list`);
   if (doc.findings.some((f) => !filled(f?.id) || !SEVERITIES.includes(f.severity))) unknown(`${file} has a finding without an id or a known severity`);
   return doc;
 }
@@ -49,8 +59,9 @@ function collect(docs) {
   }
   const closed = new Map();
   for (const doc of docs) {
+    for (const f of doc.findings) closed.delete(f.id);
     for (const [status, entries] of Object.entries(doc.dispositions ?? {})) {
-      if (!NEEDS[status] || !Array.isArray(entries)) unknown(`unknown disposition "${status}"`);
+      if (!Object.hasOwn(NEEDS, status) || !Array.isArray(entries)) unknown(`unknown disposition "${status}"`);
       for (const entry of entries) {
         if (!findings.has(entry?.findingId)) unknown(`a disposition names no known finding: ${entry?.findingId}`);
         closed.set(entry.findingId, { ...entry, status });
@@ -70,11 +81,38 @@ function whyOpen(finding, disposition) {
   return null;
 }
 
-const args = process.argv.slice(2);
-const at = args.indexOf('--head');
-const head = at >= 0 ? args[at + 1] : null;
-const files = at >= 0 ? [...args.slice(0, at), ...args.slice(at + 2)] : args;
-if (!files.length || (at >= 0 && !SHA.test(head ?? ''))) unknown('usage: review-status.mjs [--head <sha>] <review.json>...');
+const git = (...args) => execFileSync('git', ['-c', 'core.fsmonitor=false', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+const commits = (...range) => git('rev-list', ...range).split('\n').filter(Boolean);
+
+/** Commits of base..head that no review's range holds. */
+function unreviewed(base, head, docs) {
+  let wanted;
+  try {
+    wanted = commits('--no-merges', '--end-of-options', `${base}..${head}`);
+  } catch {
+    return unknown(`git cannot list ${base}..${head.slice(0, 7)}`);
+  }
+  const seen = new Set(docs.flatMap((d) => {
+    if (!isSha(d.base)) return [];
+    try {
+      return commits(`${d.base}..${d.head}`);
+    } catch {
+      return []; // a range that no longer exists covers nothing
+    }
+  }));
+  return wanted.filter((c) => !seen.has(c));
+}
+
+const files = process.argv.slice(2);
+const option = (name) => {
+  const i = files.indexOf(name);
+  return i < 0 ? null : (files.splice(i, 2)[1] ?? '');
+};
+const head = option('--head');
+const base = option('--base');
+if (!files.length || (head !== null && !SHA.test(head)) || (base !== null && (head === null || !base || base.startsWith('-')))) {
+  unknown('usage: review-status.mjs [--head <sha> [--base <ref>]] <review.json>...');
+}
 
 const docs = files.map(load);
 const { findings, closed } = collect(docs);
@@ -83,10 +121,16 @@ const problems = [...findings.values()]
   .filter((r) => r.why)
   .map((r) => `open ${r.f.id} [${r.f.severity}] ${r.f.title ?? ''}: ${r.why}`);
 
-if (head) {
+if (head !== null) {
   const ofHead = docs.filter((d) => head.startsWith(d.head) || d.head.startsWith(head));
   if (!ofHead.length) problems.push(`commit ${head.slice(0, 7)} has not been reviewed`);
-  else if (!findings.size && ofHead.some((d) => d.mergeVerdict === 'not-ready')) problems.push('the review says not-ready and lists no finding');
+  else if (ofHead.some((d) => d.mergeVerdict === 'not-ready' && !d.findings.some((f) => BLOCKING.has(f.severity)))) {
+    problems.push(`the review of ${head.slice(0, 7)} says not-ready and lists no critical or high finding: see what it could not check`);
+  }
+}
+if (base !== null) {
+  const missed = unreviewed(base, head, docs);
+  if (missed.length) problems.push(`${missed.length} commit(s) in no reviewed range, for example ${missed[0].slice(0, 7)}`);
 }
 
 const lines = [

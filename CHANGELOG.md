@@ -7,6 +7,13 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- `foundry-workflow`, a new plugin (`incubating`, off by default): seven skills for shaping, planning,
+  test-first work, debugging, review and finishing a branch, and the `code-reviewer` agent. They are
+  advice: the plugin registers no hook (M93, first slice).
+- Contracts `design.v1`, `plan.v2`, `debug.v1` and `review.v2`. `plan.v1` and `review.v1` are unchanged.
+
 ### Fixed
 
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked

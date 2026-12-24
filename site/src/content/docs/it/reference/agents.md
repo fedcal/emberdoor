@@ -312,4 +312,4 @@ Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server M
 
 | Agente | Quando usarlo | Scrive |
 |---|---|---|
-| `code-reviewer` | Use after a task or feature is committed and before it is merged. Not for security audits. | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |
+| `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.foundry/blackboard/<wave>/code-reviewer.json` |

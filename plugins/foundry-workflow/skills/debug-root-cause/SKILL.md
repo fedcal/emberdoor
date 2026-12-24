@@ -2,7 +2,9 @@
 name: debug-root-cause
 description: Find the cause of a failure before changing code. Use when a test, build or running program misbehaves, or when a fix has already failed once.
 argument-hint: "[failing command or symptom]"
-metadata: { foundry.vertical: workflow, foundry.io: "symptom -> debug.v1 + regression test" }
+metadata:
+  foundry.vertical: workflow
+  foundry.io: "symptom -> debug.v1 + regression test"
 ---
 
 # Debug to the root cause

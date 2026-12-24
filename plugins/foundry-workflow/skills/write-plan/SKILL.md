@@ -2,12 +2,14 @@
 name: write-plan
 description: Turn an agreed design into ordered tasks with files, interfaces and test steps. Use when a change takes more than one task or will be handed to another agent.
 argument-hint: "[design record or requirement]"
-metadata: { foundry.vertical: workflow, foundry.io: "design.v1 -> plan.v2" }
+metadata:
+  foundry.vertical: workflow
+  foundry.io: "design.v1 -> plan.v2"
 ---
 
 # Write a plan
 
-Not for a small change at `solo` scale: go to `foundry-workflow:test-first`. Not for sequencing
+Not for a small change at `solo` scale (`scale` in `.foundry/config.json`; unset means `solo`): go to `foundry-workflow:test-first`. Not for sequencing
 milestones or waves (`plan.v1`, the roadmap tools).
 
 1. **Read the inputs**: the `design.v1`, requirement ids, and accepted decisions and glossary
@@ -17,15 +19,19 @@ milestones or waves (`plan.v1`, the roadmap tools).
 3. **Split into tasks** that each end in something testable. Give each one its files (create,
    modify, test) and the interfaces it consumes and produces, with signatures.
 4. **Write the steps**: the failing test, the run that shows it fail, the implementation, the run
-   that shows it pass, the commit. Every run step has a command and the expected output.
+   that shows it pass, the commit. Where a step runs something, give the command as typed and say
+   what on screen tells success from failure, so the reader need not guess.
 5. **Name up to five review focus points**, each tied to a task and a test.
-6. **Record a `plan.v2`** with `blackboard_write`, agent `write-plan`.
+6. **Record a `plan.v2`** with `blackboard_write`, agent `write-plan`: `goal`, `spec`,
+   `reuseSearch`, `tasks` (`id`, `title`, `files`, `interfaces`, `steps` with `kind`),
+   `reviewFocus` and `closingChecks`.
 
 ## Check the plan yourself before showing it
 
-- [ ] Every requirement in `spec` is covered by a task.
+- [ ] Walking through `spec` line by line, you can name the task that delivers each requirement.
 - [ ] Every consumed interface is produced by an earlier task with the same name and signature.
-- [ ] No step says "handle edge cases", "add validation" or "TBD" without saying which.
+- [ ] Someone holding only this plan could carry out each step: the inputs, rules, error cases and
+      values it depends on are written there, with no decision left for later.
 - [ ] Closing checks (the project's test, build and lint commands) are listed with expected output.
 
 At `sme` or `enterprise` scale, ask a human to approve the plan before the first task.

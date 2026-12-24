@@ -219,7 +219,7 @@ describe('session-start override line', () => {
 
 describe('agent-classes.json independentClass', () => {
   const names = Object.keys(classesFile.agents);
-  test('every agent carries a blind independentClass that is a defined class', () => {
+  test('every agent carries an independentClass that is a defined class', () => {
     assert.equal(names.length, 82);
     for (const n of names) {
       const e = classesFile.agents[n];

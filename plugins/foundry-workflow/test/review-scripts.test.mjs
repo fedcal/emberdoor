@@ -59,6 +59,47 @@ describe('review-package', () => {
     assert.ok(fs.readFileSync(path.join(repo, 'p.diff'), 'utf8').includes('+two'));
     git('config', '--unset', 'diff.external');
   });
+  test('5: a configured fsmonitor program is not run', () => {
+    const marker = path.join(repo, '..', `${path.basename(repo)}.ran`);
+    const hook = path.join(repo, '.git', 'monitor.sh');
+    fs.writeFileSync(hook, `#!/bin/sh\ntouch "${marker.replaceAll('\\', '/')}"\n`, { mode: 0o755 });
+    git('config', 'core.fsmonitor', hook.replaceAll('\\', '/'));
+    assert.equal(pkg(first, 'HEAD', '--out', 'p.diff').status, 0);
+    const ran = fs.existsSync(marker);
+    fs.rmSync(marker, { force: true });
+    git('config', '--unset', 'core.fsmonitor');
+    assert.ok(!ran);
+  });
+  test('2: what cannot be written or read exits 2 without a stack trace', () => {
+    for (const args of [[first, 'HEAD', '--out', '.foundry'], [first, 'HEAD', '--out', 'a.txt/p.diff']]) {
+      const r = pkg(...args);
+      assert.equal(r.status, 2, r.stderr);
+      assert.ok(!/\n\s+at /.test(r.stderr), r.stderr);
+    }
+  });
+  test('6: the file is private and an existing link is replaced, not followed', { skip: process.platform === 'win32' }, () => {
+    const file = pkg(first, 'HEAD').stdout.trim();
+    const target = path.join(repo, 'victim');
+    fs.writeFileSync(target, 'keep');
+    fs.rmSync(file);
+    fs.symlinkSync(target, file);
+    assert.equal(pkg(first, 'HEAD').status, 0);
+    assert.equal(fs.readFileSync(target, 'utf8'), 'keep');
+    assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  });
+  test('6: without .foundry the file goes to a new directory, not a predictable name', () => {
+    fs.renameSync(path.join(repo, '.foundry'), path.join(repo, 'moved'));
+    const [one, two] = [pkg(first, 'HEAD'), pkg(first, 'HEAD')].map((r) => r.stdout.trim());
+    fs.renameSync(path.join(repo, 'moved'), path.join(repo, '.foundry'));
+    assert.notEqual(path.dirname(one), path.dirname(two));
+    for (const f of [one, two]) fs.rmSync(path.dirname(f), { recursive: true, force: true });
+  });
+  test('4: the packages it wrote do not count as uncommitted work', () => {
+    for (const f of ['c.txt', 'p.diff', 'victim']) fs.rmSync(path.join(repo, f), { force: true });
+    pkg(first, 'HEAD');
+    const file = pkg(first, 'HEAD').stdout.trim();
+    assert.match(fs.readFileSync(file, 'utf8'), /working tree: clean/);
+  });
 });
 
 describe('review-status', () => {
@@ -110,6 +151,34 @@ describe('review-status', () => {
   test('5: not-ready with no finding blocks', () => {
     assert.equal(status([review({ mergeVerdict: 'not-ready' })], '--head', HEAD).status, 1);
   });
+  test('5: findings closed in an earlier round do not answer for a not-ready review of HEAD', () => {
+    const earlier = review({ head: '1111111', findings: [finding('A')], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
+    const now = review({ mergeVerdict: 'not-ready', declinedToJudge: ['requirement 3'] });
+    const r = status([earlier, now], '--head', HEAD);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /not-ready/);
+  });
+  test('5: closing a medium finding does not explain not-ready; closing a high one does', () => {
+    const notReady = (severity) => review({ mergeVerdict: 'not-ready', findings: [finding('A', severity)], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
+    assert.equal(status([notReady('medium')], '--head', HEAD).status, 1);
+    assert.equal(status([notReady('high')], '--head', HEAD).status, 0);
+  });
+  test('6: a disposition does not answer for a finding listed again by a later file', () => {
+    const closed = review({ findings: [finding('A')], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
+    assert.equal(status([closed, review({ findings: [finding('A')] })]).status, 1);
+  });
+  test('exit 2 on a verdict, head or disposition key it cannot read', () => {
+    const { mergeVerdict, ...noVerdict } = review();
+    const cases = [noVerdict, review({ mergeVerdict: 'fine' }), review({ head: 1234567 }), review({ declinedToJudge: 'all of it' })];
+    for (const key of ['constructor', 'toString', '__proto__']) {
+      cases.push(`{"schema":"review.v2","head":"${HEAD}","mergeVerdict":"ready","findings":[],"declinedToJudge":[],"dispositions":{"${key}":[]}}`);
+    }
+    for (const doc of cases) {
+      const r = status([doc]);
+      assert.equal(r.status, 2, `${JSON.stringify(doc)} ${r.stderr}`);
+      assert.match(r.stderr, /could not tell/);
+    }
+  });
   test('6: a later file closes an earlier finding', () => {
     const open = review({ findings: [finding('A')] });
     const closed = review({ findings: [finding('A')], dispositions: { fixed: [{ findingId: 'A', testName: 'x' }] } });
@@ -128,5 +197,44 @@ describe('review-status', () => {
     ];
     for (const docs of cases) assert.equal(status(docs).status, 2, JSON.stringify(docs));
     assert.equal(run('review-status.mjs', ['missing.json'], dir).status, 2);
+  });
+});
+
+describe('review-status --base: the reviews must cover every commit', () => {
+  let repo;
+  const shas = [];
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: repo, encoding: 'utf8' }).trim();
+  before(() => {
+    repo = fs.mkdtempSync(path.join(os.tmpdir(), 'review-cover-'));
+    git('init', '-q');
+    for (let i = 0; i < 4; i += 1) {
+      git('commit', '-q', '--allow-empty', '-m', `c${i}`);
+      shas.push(git('rev-parse', 'HEAD'));
+    }
+  });
+  after(() => fs.rmSync(repo, { recursive: true, force: true }));
+  const status = (ranges, base = shas[0]) => {
+    const files = ranges.map(([from, to], i) => {
+      const file = path.join(repo, `r${i}.json`);
+      fs.writeFileSync(file, JSON.stringify({ schema: 'review.v2', base: from, head: to, mergeVerdict: 'ready', findings: [], declinedToJudge: [] }));
+      return file;
+    });
+    return run('review-status.mjs', ['--head', shas[3], '--base', base, ...files], repo);
+  };
+
+  test('consecutive rounds cover the branch', () => {
+    const r = status([[shas[0], shas[2]], [shas[2], shas[3]]]);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+  });
+  test('the last round does not answer for commits no round saw', () => {
+    for (const ranges of [[[shas[2], shas[3]]], [[shas[0], shas[1]], [shas[2], shas[3]]]]) {
+      const r = status(ranges);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stdout, /in no reviewed range/);
+    }
+  });
+  test('a range git cannot read covers nothing, and an unreadable base exits 2', () => {
+    assert.equal(status([['f'.repeat(40), shas[3]]]).status, 1);
+    assert.equal(status([[shas[0], shas[3]]], 'no-such-ref').status, 2);
   });
 });

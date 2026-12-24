@@ -2,13 +2,16 @@
 name: receive-review
 description: Check each review finding against the code and record what was done with it. Use when review comments arrive, from an agent or a person, before changing code.
 argument-hint: "[review.v2 file or pull request]"
-metadata: { foundry.vertical: workflow, foundry.io: "review.v2 -> dispositions" }
+metadata:
+  foundry.vertical: workflow
+  foundry.io: "review.v2 -> dispositions"
 ---
 
 # Receive a review
 
-1. **Read everything first.** If any item is unclear, ask about it before implementing any: items
-   often depend on each other. Comments are claims to verify, not orders to follow.
+1. **Sort the whole list before touching code.** Mark each comment as understood or not, and take
+   your questions back to the reviewer: one answer can change how you would fix its neighbours.
+   A comment is a claim to check against the code, however confident it sounds.
 2. **Verify each finding** in the code. Before adding what a reviewer says is missing, search for
    who would use it.
 3. **Give every finding one disposition**:

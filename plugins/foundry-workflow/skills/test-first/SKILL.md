@@ -1,8 +1,10 @@
 ---
 name: test-first
-description: Write a failing test, watch it fail, then write the smallest code that passes. Use before implementing a feature or a bug fix in any language.
+description: Turn each new behaviour into a test that is red before the code exists, then make it green. Use before writing code that changes behaviour, in any language.
 argument-hint: "[behaviour to implement]"
-metadata: { foundry.vertical: workflow, foundry.io: "behaviour -> test + code" }
+metadata:
+  foundry.vertical: workflow
+  foundry.io: "behaviour -> test + code"
 ---
 
 # Test first
@@ -11,10 +13,11 @@ This is advice: no hook checks the order. Not for throwaway spikes, generated fi
 configuration; say so when you skip it.
 
 1. **Find how this project tests**: its test command and the nearest existing test. Follow them.
-2. **Red.** Write one test for one behaviour. Its name states the behaviour.
-3. **Run it and read the failure.** It must fail because the behaviour is missing, not because of
-   a typo, an import or the setup. A test that passes at once tests nothing new: change it.
-4. **Green.** Write the smallest code that makes it pass.
+2. **Red.** Choose the next thing the code should do and test only that, named after it.
+3. **Run it and find out why it is red.** The message should point at what you have not built yet.
+   A syntax, import or fixture error means the test never got that far, so repair the test. One
+   that is already green is checking something that exists: aim it elsewhere.
+4. **Green.** Add only what this test asks for; anything further waits for a test of its own.
 5. **Run the affected suite**, then **refactor** with tests green, apart from behaviour changes.
 6. Repeat for the next behaviour.
 
