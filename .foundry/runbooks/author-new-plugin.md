@@ -182,4 +182,6 @@ Order matters: removing the directory first leaves the marketplace listing a mis
 
 ## Changelog
 
+- 2026-12-24 — Added `foundry-workflow` (M93, fourteenth plugin). Also touched, beyond trap 5: `site/src/data/departments.json` (the plugin index generator fails without it), `scripts/data/plugin-readmes.json`, `site/scripts/data/skill-examples.json`, and the plugin count typed inside `site/scripts/gen-agents.mjs` and `gen-skills.mjs`. A new agent needs a row in `data/agent-classes.json` and moves the totals pinned in `model-routing.test.mjs`; a new plugin moves the total in `plugin-readmes.test.mjs`; an agent name that a test used as "not installed" breaks `doctor-coexistence.test.mjs`. A new contract needs a valid and invalid instance in `contracts.test.mjs`. `npm run gen:check` finds stale hand-typed test counts that `npm run build` does not.
+
 - 2026-10-29 — Written after adding `foundry-business` (the thirteenth plugin), from the record of the order, commands, outputs and eight traps of that run, then marked `lastVerified: 2026-10-29` once every gate had been executed and had passed on that same run. Still unverified and labelled so in place: the rollback sequence (derived, never executed) and trap 7's runtime consequence (the declaration was fixed; what the loader does with an out-of-range dependency was never observed).

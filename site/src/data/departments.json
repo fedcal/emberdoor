@@ -16,7 +16,7 @@
         "en": "Build, test, ship and run the software.",
         "it": "Costruiscono, collaudano, rilasciano e fanno funzionare il software."
       },
-      "plugins": ["dev", "quality", "ops", "ai", "data"]
+      "plugins": ["dev", "quality", "workflow", "ops", "ai", "data"]
     },
     {
       "id": "economic",
@@ -58,6 +58,10 @@
     "quality": {
       "en": "Test strategy, contract and end-to-end testing, performance, observability and reliability.",
       "it": "Strategia di test, test di contratto ed end-to-end, prestazioni, osservabilità e affidabilità."
+    },
+    "workflow": {
+      "en": "Engineering habits for any stack: design, planning, test-first work, debugging, review and finishing a branch.",
+      "it": "Abitudini di ingegneria per qualsiasi stack: design, pianificazione, test prima del codice, debug, revisione e chiusura di un branch."
     },
     "ops": {
       "en": "Delivery and deploy: pipelines, containers, Kubernetes, Terraform, cloud and releases.",

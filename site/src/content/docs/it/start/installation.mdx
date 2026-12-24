@@ -79,7 +79,7 @@ ogni verticale installato:
 ```
 
 Le descrizioni di agenti e skill di ogni plugin installato restano residenti perché Claude possa
-instradare le richieste. Tredici plugin sono un costo fisso modesto ma reale: una volta capito che
+instradare le richieste. Quattordici plugin sono un costo fisso modesto ma reale: una volta capito che
 cosa usi davvero, installa in modo stretto.
 
 ## Oppure applicare un profilo
@@ -206,7 +206,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/foundry.mjs" doctor
 ```text
   ok   node runtime v26.13.1 on PATH (Node 22 is the tested floor)
          /usr/local/bin/node — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-  ok   .foundry state directory exists
+  ok   project state directory exists
          /home/me/acme-api/.foundry
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
@@ -244,7 +244,7 @@ fatti attivi e fatti scaduti o superati.
 | `/plugin install` non risolve `foundry-core@foundry` | Il marketplace non è stato aggiunto, o è stato aggiunto con un altro nome | Riesegui `/plugin marketplace add fedcal/foundry` |
 | Gli hook non scattano mai, `/mcp` non elenca `foundry` | La sessione è iniziata prima dell'installazione del plugin | Riavvia Claude Code oppure esegui `/reload-plugins` |
 | `foundry: command not found` | Non esiste un comando `foundry` nudo: Claude Code aggiunge la directory `bin/`, non un alias | Chiama `node <radice-plugin>/bin/foundry.mjs`, oppure crea un alias |
-| ` FAIL  .foundry state directory exists` | Il progetto non è mai stato inizializzato | Esegui `foundry init` |
+| ` FAIL  project state directory exists` | Il progetto non è mai stato inizializzato | Esegui `foundry init` |
 | ` FAIL  enforcement level is valid` | `.foundry/config.json` contiene un valore diverso da `gate`, `warn` o `off` | Correggi il valore. Un tipo sbagliato o una chiave sconosciuta non ferma le altre impostazioni: ogni chiave errata ripiega da sola sul suo default, e `foundry doctor` la nomina sotto `every setting in config.json has the right type` |
 | ` FAIL  index within budget` | Più fatti di quanti il budget dell'indice ne ammetta | Consolida i fatti troppo stretti, o falli scadere; vedi `foundry memory prune`. Alzare `indexTokenBudget` tassa ogni sessione futura |
 | ` FAIL  every decision and risk records its reasoning` | Un fatto `decision` o `risk` non ha la riga `**Why:**` | Riscrivi il fatto con `memory_write`: il controllo cerca letteralmente quella stringa |
@@ -253,6 +253,8 @@ fatti attivi e fatti scaduti o superati.
 | `No profiles directory found next to this installation.` | Nessuno dei quattro posti in cui `foundry profile` cerca esiste: `$FOUNDRY_PROFILES_DIR`, `profiles/` del plugin, `profiles/` del checkout, `./profiles` | Imposta `FOUNDRY_PROFILES_DIR`, esegui da un checkout, oppure crea `./profiles/` in un progetto che non ha eseguito `foundry init`. Vedi [Profili](/foundry/it/start/profiles/) |
 
 ## Prossimo passo
+
+Vuoi aggiungere Foundry a un progetto che hai già? Segui [Aggiungere Foundry a un progetto esistente](/foundry/it/integrations/add-to-existing-project/), poi collega le piattaforme dalle [Integrazioni](/foundry/it/integrations/).
 
 La [Guida rapida](/foundry/it/start/quickstart/) porta un progetto reale da `foundry init` fino a
 un gate che scatta. I suoi [tempi](/foundry/it/start/quickstart/#quanto-ci-vuole) sono stati misurati su macOS; i passi interattivi di installazione non sono stati cronometrati.

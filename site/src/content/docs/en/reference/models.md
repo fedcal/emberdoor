@@ -60,7 +60,7 @@ Agent frontmatter `effort` accepts `low`, `medium`, `high`, `xhigh`, `max`; the 
 
 ### Agent classes
 
-81 agents are classified in `data/agent-classes.json`: 38 architecture, 40 implementation, 2 extraction, 1 adversarial-verification. The blind second labelling (`independentClass`) agrees with `class` for 63 of 81 agents and differs for 18.
+82 agents are classified in `data/agent-classes.json`: 38 architecture, 41 implementation, 2 extraction, 1 adversarial-verification. The blind second labelling (`independentClass`) agrees with `class` for 63 of the 81 labelled that way and differs for 18.
 
 <!-- gen:models:end -->
 
@@ -144,8 +144,8 @@ runs none, and none is recorded yet. An unknown base ref, or a changed agent wit
 Each agent in `agent-classes.json` also carries `independentClass`, a blind second labelling made
 without the model and effort lines and before the declarations were read (62 of 81 agree with the
 declared model and effort, Cohen's kappa 0.57, one labeller, not ground truth). The audit reports how
-many differ from `class`; it never gates on it. A planning row for the table is proposed in
-`docs/proposals/m68-planning-row.md` and is not adopted.
+many differ from `class`; it never gates on it. A planning row for the table was
+decided on 2026-12-08 and is not applied yet (`docs/proposals/m68-planning-row.md`).
 
 ## Caching and tokens
 

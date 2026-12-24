@@ -25,9 +25,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { safeWrite } from './safe-write.mjs';
+import { PRODUCT_NAMES, idNamed, isOwnPluginKey, ownPlugin, pluginAliases } from './names.mjs';
+import { pluginFolders } from './plugins.mjs';
+import { NEW_STATE_DIR, stateFiles } from './state-folders.mjs';
 
 export const STATE_VERSION = 1;
-export const STATE_REL = path.join('.foundry', 'install-state.json');
+const RECORD = 'install-state.json';
+
+/** Where `root` keeps its install record, or would: relative to `root`, with `/`. */
+export function recordRel(root) {
+  const files = stateFiles(root, RECORD);
+  return toPosix(path.relative(root, files.find((file) => fs.existsSync(file)) ?? files[0]));
+}
 
 /** The only directories `scripts/install.mjs` copies files into. Anything else is unsafe. */
 export const RECORDED_PREFIXES = Object.freeze(['.claude/agents/', '.claude/skills/']);
@@ -123,7 +133,7 @@ export function resolveRecorded(root, recorded) {
 
 /** Read the record. Returns { state } or { error: 'absent' | 'unreadable', detail }. */
 export function readState(root) {
-  const file = path.join(root, STATE_REL);
+  const file = path.join(root, recordRel(root));
   const safe = confined(root, file);
   if (!safe.ok) return { error: 'unreadable', file, detail: `refusing the record: ${safe.reason}` };
   let raw;
@@ -183,21 +193,21 @@ export function inspectAll(root, state, pluginsRoot = PLUGINS_ROOT) {
 export function installTargetOf(entry, pluginsRoot = PLUGINS_ROOT) {
   const rel = entry?.source?.rel;
   if (typeof rel !== 'string' || entry?.path !== `.claude/${rel}`) return { ok: false, reason: 'not where the installer puts its source' };
-  if (!/^foundry(?:-[a-z0-9]+)*$/.test(String(entry.source.plugin))) return { ok: false, reason: 'not a Foundry plugin' };
+  if (ownPlugin(entry.source.plugin) === null) return { ok: false, reason: 'not a Foundry plugin' };
   if (!sourceFor(entry, pluginsRoot)) return { ok: false, reason: 'no such file in the Foundry plugin' };
   return { ok: true };
 }
 
-/** A settings entry the installer could have added: a Foundry plugin, hook or MCP server. */
-const FOUNDRY_PLUGIN_KEY = /^foundry(?:-[a-z0-9]+)*@foundry$/;
-const FOUNDRY_HOOK = /[\\/]+plugins[\\/]+foundry(?:-[a-z0-9]+)*[\\/]+hooks[\\/]+[^\\/"]+\.mjs/;
+/** A hook the installer could have added, read from the JSON text of its key, whatever our name was. */
+const FOUNDRY_HOOK = new RegExp(`[\\\\/]+plugins[\\\\/]+(?:${PRODUCT_NAMES.join('|')})(?:-[a-z0-9]+)*[\\\\/]+hooks[\\\\/]+[^\\\\/"]+\\.mjs`);
+/** Every MCP server name we ship, and the names our own server had. */
 function shippedMcpServers(pluginsRoot = PLUGINS_ROOT) {
   const names = new Set();
   let dirs = [];
-  try { dirs = fs.readdirSync(pluginsRoot); } catch { return names; }
+  try { dirs = pluginFolders(pluginsRoot); } catch { return names; }
   for (const d of dirs) {
     const cfg = readJsonFile(path.join(pluginsRoot, d, '.mcp.json'));
-    for (const n of Object.keys(cfg?.mcpServers || {})) names.add(n);
+    for (const n of Object.keys(cfg?.mcpServers || {})) for (const x of [n, ...pluginAliases(n)]) names.add(x);
   }
   return names;
 }
@@ -206,11 +216,28 @@ function shippedMcpServers(pluginsRoot = PLUGINS_ROOT) {
  * Where `repair` copies a missing file from, or null when there is no trustworthy source.
  * Always the plugin tree the running CLI belongs to; the record's `repo` field is ignored,
  * because whoever edited the record chose it. `pluginsRoot` exists for tests.
+ *
+ * A record written while the product had another name says so in the plugin's name and sometimes in
+ * the file's own (an agent called after the product); the same file is then looked for under our
+ * other names (names.mjs).
  */
 export function sourceFor(entry, pluginsRoot = PLUGINS_ROOT) {
   const { plugin, rel } = entry?.source || {};
-  if (typeof plugin !== 'string' || !PLUGIN_NAME.test(plugin) || plugin.includes('..')) return null;
-  if (typeof rel !== 'string' || !rel) return null;
+  if (typeof plugin !== 'string' || typeof rel !== 'string') return null;
+  // One spelling per product name, never every combination: a forged record chooses the length.
+  const rels = new Set([rel, ...PRODUCT_NAMES.map((n) => rel.split('/').map((part) => idNamed(n, part)).join('/'))]);
+  for (const p of [plugin, ...pluginAliases(plugin)]) {
+    for (const r of rels) {
+      const file = shippedFile(p, r, pluginsRoot);
+      if (file) return file;
+    }
+  }
+  return null;
+}
+
+function shippedFile(plugin, rel, pluginsRoot) {
+  if (!PLUGIN_NAME.test(plugin) || plugin.includes('..')) return null;
+  if (!rel) return null;
   const parts = rel.split('/');
   if (parts.some((p) => !p || p === '.' || p === '..' || /[\\:]/.test(p))) return null;
   if (!['agents', 'skills'].includes(parts[0])) return null;
@@ -250,15 +277,17 @@ export function revertMerges(root, state, apply) {
     // The record is writable from the shell: only entries the installer could have added are
     // removed, never another plugin, a person's own hook or another MCP server (re-review of 03a6e37).
     for (const key of m.settings.enabledPlugins || []) {
-      if (!FOUNDRY_PLUGIN_KEY.test(String(key))) { actions.push(`settings.json: refused enabledPlugins "${key}" (not a Foundry plugin)`); continue; }
+      if (!isOwnPluginKey(key)) { actions.push(`settings.json: refused enabledPlugins "${key}" (not a Foundry plugin)`); continue; }
       if (next.enabledPlugins && key in next.enabledPlugins) {
         delete next.enabledPlugins[key];
         actions.push(`settings.json: remove enabledPlugins "${key}"`);
       }
     }
-    if (m.settings.marketplace && next.extraKnownMarketplaces?.foundry) {
-      delete next.extraKnownMarketplaces.foundry;
-      actions.push('settings.json: remove extraKnownMarketplaces "foundry"');
+    // The record says only that the installer added one; under which name depends on its release.
+    for (const id of m.settings.marketplace ? PRODUCT_NAMES : []) {
+      if (!next.extraKnownMarketplaces?.[id]) continue;
+      delete next.extraKnownMarketplaces[id];
+      actions.push(`settings.json: remove extraKnownMarketplaces "${id}"`);
     }
     for (const { event, key } of m.settings.hooks || []) {
       if (typeof key !== 'string' || !FOUNDRY_HOOK.test(key)) { actions.push(`settings.json: refused ${event} hook (not a Foundry hook)`); continue; }
@@ -314,14 +343,14 @@ export function unsafeSharedFiles(root) {
 }
 
 /** Things the installer merged into shared files that uninstall deliberately leaves alone. */
-export function leftInPlace(state) {
+export function leftInPlace(state, stateDir = NEW_STATE_DIR) {
   const m = state.merged || {};
   const out = [];
   if (m.claudeMd) out.push('CLAUDE.md: the "## Foundry" section (yours to edit)');
   if ((m.settings?.permissions || []).length) {
     out.push(`settings.json: ${m.settings.permissions.length} permission rule(s) added by the profile`);
   }
-  out.push('.foundry/ project state (memory, runbooks, config): your data, never removed');
+  out.push(`${stateDir}/ project state (memory, runbooks, config): your data, never removed`);
   return out;
 }
 
@@ -336,5 +365,5 @@ function readJsonFile(file) {
 function writeOrRemove(root, file, data, created) {
   if (!confined(root, file).ok) return;
   if (created && !Object.keys(data).length) fs.rmSync(file, { force: true });
-  else fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+  else safeWrite(root, file, JSON.stringify(data, null, 2) + '\n');
 }

@@ -238,12 +238,17 @@ No key is specific to this plugin. Behaviour follows the core keys `enforcement`
 
 `references/stack-versions.json` is a **resolver**, not a version list. It deliberately contains no
 version numbers: it tells an agent how to read the versions the project actually uses from files on
-disk, and which upstream endpoint to query for "what is current today". Its `verifiedOn` field is
-`null` in this repository, which obliges an agent to treat every "current release" claim as unknown
-and resolve it live before asserting it.
+disk, and which upstream endpoint to query for "what is current today". Its `verifiedOn` field is a
+date only when a CI run recorded it, and the address of that run is stored beside it. While it is
+`null`, an agent must treat every "current release" claim as unknown and resolve it live.
 
 The reason is stated in the file: a marketplace asset outlives the release it was written against,
 and a stale pinned version number is worse than no number because it is confidently wrong.
+
+Which versions are still supported, and until when, is a different question, answered by `foundry eol` in
+[`foundry-core`](/foundry/en/plugins/core/#support-dates): `supply-chain-guardian` calls it
+([how-to](/foundry/en/how-to/check-runtime-support/)). A monthly CI job reads the vendors' pages again and
+records `verifiedOn` in the same proposal.
 
 ## Limits
 

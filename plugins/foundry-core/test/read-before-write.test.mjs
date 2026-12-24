@@ -90,9 +90,46 @@ describe('read-before-write: exit criteria (ROADMAP M08)', () => {
     assert.match(events, /"gate":"read-before-write"/, 'every escalation is counted');
   });
 
-  test('an Edit to an unread existing file escalates too', () => {
+  test('an Edit to an unread existing file is a warning in context, never an ask (M100, REQ-BENCH-E-005)', () => {
     const root = initRoot();
-    assert.equal(decision(write(root, existing(root, 'src/a.ts'), SESSION, 'Edit')), 'ask');
+    const out = write(root, existing(root, 'src/a.ts'), SESSION, 'Edit');
+    assert.equal(decision(out), undefined);
+    assert.match(out.hookSpecificOutput.additionalContext, /read-before-write/);
+    const log = fs.readFileSync(path.join(root, '.foundry', 'metrics', 'events.jsonl'), 'utf8');
+    assert.match(log, /"kind":"gate_warned","gate":"read-before-write"/);
+    assert.doesNotMatch(log, /"kind":"gate_escalated","gate":"read-before-write"/);
+  });
+
+  test('F8: an Edit that can touch text it does not name still asks: replace_all, or an empty old_string', () => {
+    const edit = (input) => {
+      const root = initRoot();
+      return decision(runHook('guard-write.mjs', { hook_event_name: 'PreToolUse', session_id: SESSION, tool_name: 'Edit', tool_input: { file_path: existing(root, 'src/a.ts'), new_string: 'y', ...input } }, root));
+    };
+    assert.equal(edit({ old_string: 'e', replace_all: true }), 'ask');
+    assert.equal(edit({ old_string: '' }), 'ask');
+    assert.equal(edit({}), 'ask');
+    assert.equal(edit({ old_string: 'const a = 1', replace_all: false }), undefined);
+  });
+
+  test('M100 replay of the two definite misses: Read then Edit across roots, Write then Edit across roots', () => {
+    const main = initRoot();
+    const sibling = initRoot();
+    const readFile = existing(sibling, 'src/r.ts');
+    const wroteFile = existing(sibling, 'src/w.ts');
+    // The session's cwd is the main checkout while it reads and writes in the sibling worktree.
+    read(main, readFile);
+    wrote(main, wroteFile);
+    // The edit arrives with the sibling as cwd (a subagent, or a `cd`): another ledger root.
+    const asked = (file) => decision(runHook('guard-write.mjs', {
+      hook_event_name: 'PreToolUse', session_id: SESSION, tool_name: 'Write', tool_input: { file_path: file, content: 'x\n' },
+    }, sibling));
+    assert.equal(asked(readFile), undefined, 'Read in one root, write checked in the file\'s own root');
+    assert.equal(asked(wroteFile), undefined, 'Write in one root, write checked in the file\'s own root');
+  });
+
+  test('M100: an unread whole-file Write still escalates', () => {
+    const root = initRoot();
+    assert.equal(decision(write(root, existing(root, 'src/u.ts'))), 'ask');
   });
 
   test('silent after a Read of the same file', () => {

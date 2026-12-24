@@ -1,6 +1,6 @@
 ---
 title: Contracts between agents
-description: "The fifteen versioned schemas agents hand each other, how a validation failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The nineteen versioned schemas agents hand each other, how a validation failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -39,11 +39,11 @@ the schema refuses it — with no human in the loop, because the rejection goes 
 agent that wrote it.
 
 Every artifact schema requires `schema` and `producedBy`; `pack.v2` describes a data file a plugin ships, so it
-requires `schema` only. Every one of the fifteen sets
+requires `schema` only. Every one of the nineteen sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The fifteen contracts
+## The nineteen contracts
 
 They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -65,6 +65,10 @@ They live in `plugins/foundry-core/schemas/` as JSON Schema 2020-12, named
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to `pass`, `review`, `fail` or `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | A jurisdiction, tax or standard pack read by the kernel pack loader (a data file, not a blackboard artifact; no `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass (opt-in pilot, M13): skip or scan, the angles, the chosen one, the inversion checks | `mode`, `class`, `why` |
+| `design.v1` | A design record written before code: intent, options weighed, who decided, and as-built behaviour labelled as observed | `intent`, `why`, `size`, `goals`, `approaches` |
+| `plan.v2` | Ordered tasks with files, interfaces and test steps; `plan.v1` (waves and gates) stays valid and unchanged | `goal`, `reuseSearch`, `tasks` |
+| `debug.v1` | A debugging record: reproduction, hypotheses with their results, root cause, regression test | `symptom`, `reproduction`, `hypotheses`, `status` |
+| `review.v2` | The review of one commit range, with what was not judged and a disposition per finding; `review.v1` stays valid | `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`
@@ -148,7 +152,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the fifteen contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the nineteen contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.
