@@ -44,10 +44,16 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   response or a fixed `temperature`, and say when earlier turns must not be rewritten. Shipped without
   an eval comparison: the repository has no eval for these texts.
 
+- **The gate decides from what ran, not from how the message is worded** (M94). It blocks when no command of
+  the claimed kind started after the last edit, or when one failed under a claim made in words. When a check
+  started and its result cannot be read, or a run failed and the message claims nothing, it does not block:
+  the user sees a warning that names the run, and the receipt says `not-verified`.
+
 ### Fixed
 
 - **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
-  background notice in any wording, an interrupted, timed-out or empty result is no evidence.
+  background notice in any wording, an interrupted, timed-out or empty result is no evidence. Once the run
+  has ended, the exit code in the runtime's own notice counts.
 - Runs the gate credited without reading them: lists under `set -e`, escaped quotes, `bash -n`, `cd ~/other`,
   here-documents fed to a shell, nested substitutions, `make -i`, `-Dmaven.test.failure.ignore`,
   `go test -run=^$`, `pytest --collectonly`, a line ending in a backslash or a bare redirection.
@@ -59,7 +65,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - A secret in a command or a "not verified" statement was stored in the receipt; values are now masked.
 - A failing run after a passing one was still called verified. The latest conclusive run decides, and a narrower
   pass never clears a wider failure.
-- Honest reports refused: "2 tests still fail", "Not tested.", "Step 1 of 3", a closing question about the work.
+- Honest reports refused: "Not tested.", and "2 tests still fail" beside a run that did fail.
 - `npm test 2>&1 | tail -20` was refused although it showed the runner's passing summary. A complete summary
   of a known runner now counts, and the receipt says `provedBy: output` with no exit code.
 - "The handler did not run on retry" no longer waives a claim: the statement must be about the checks.
