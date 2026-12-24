@@ -126,7 +126,7 @@
       {
         "instrument": "ACN — determination 379907/2025, baseline measures and incidents",
         "url": "https://www.acn.gov.it/portale/documents/d/guest/detacn_obblighi_2511-v3_signed",
-        "note": "Read by software for it-nis2-transposition: Art. 2 to 6. Its annexes with the measures were not read.",
+        "note": "Read by software for it-nis2-transposition: Art. 1 to 6. Its annexes with the measures were not read.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -154,7 +154,7 @@
         "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Italian law and Garante guidance move quickly, and AgID guidelines are revised on their own cadence. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the articles or paragraphs listed there in the official text on that entry's checkedOn date; the other controls were not read again. None of this is legal advice. A duty that a control dates later is not due before that date, and its absence is not a gap until then; the control's other duties apply now. Confirm every control against the current official text and have a qualified Italian lawyer or DPO confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Italian law and Garante guidance move quickly, and AgID guidelines are revised on their own cadence. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the articles or paragraphs listed there in the official text on that entry's checkedOn date; the other controls were not read again. None of this is legal advice. A duty that a control dates later is not due before that date, and its absence is not a gap until then; this does not change the control's other duties. Confirm every control against the current official text and have a qualified Italian lawyer or DPO confirm anything consequential."
   },
   "controls": [
     {
@@ -473,7 +473,7 @@
       "controlId": "it-nis2-transposition",
       "theme": "security",
       "instrument": "D.Lgs. 138/2024 (transposition of the NIS2 Directive) Art. 7, 23, 24, 25 and 31, with ACN determinations 379907/2025 and 127434/2026",
-      "requirement": "Essential and important entities register with ACN and keep their data up to date (Art. 7), apply the cybersecurity measures, and report significant incidents to CSIRT Italia: within 24 hours and 72 hours of becoming aware, with a final report within one month of the 72-hour notification (Art. 25(5)). Entities in sectors 3 and 4 of Annex I that are subject to Regulation (EU) 2022/2554 (Art. 3(14)), and providers that only register domain names, which still keep a consistent level of security (Art. 32(3)), are exempt from these measures and reports, not from registration; the entities in Art. 3(15) are outside the decree. For entities listed in 2025 the reports start nine months and the baseline measures eighteen months after the listing notice. For entities first listed in 2026 the reports start on 1 January 2027 and the baseline measures are due by 31 July 2027. Before its own date a missing report or baseline measure is not a gap; registration is already due.",
+      "requirement": "Essential and important entities register with ACN and keep their data up to date (Art. 7), apply the cybersecurity measures, and report significant incidents to CSIRT Italia: within 24 hours and 72 hours of becoming aware, with a final report within one month of the 72-hour notification (Art. 25(5)). Entities in sectors 3 and 4 of Annex I that are subject to Regulation (EU) 2022/2554 (Art. 3(14)), and providers that only register domain names, which still keep a consistent level of security (Art. 32(3)), are exempt from these measures and reports, not from registration; the entities in Art. 3(15) are outside the decree. For entities listed in 2025 the reports start nine months and the baseline measures eighteen months after the listing notice. For entities first listed in 2026 the reports start on 1 January 2027 and the baseline measures are due by 31 July 2027. Before its own date a missing report or baseline measure is not a gap; registration does not wait for those dates: it is made or updated between 1 January and 28 February each year (Art. 7(1)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -493,7 +493,7 @@
         "ask: has anyone determined in writing whether the entity is essential, important or out of scope, and in which year ACN first listed it",
         "doc: registration with ACN in January and February; an entity already listed repeats it only if its data changed (determination 314287/2026, Art. 11)",
         "doc: an incident runbook naming CSIRT Italia and the deadlines; trust service providers notify within 24 hours (Art. 25(6))",
-        "ask: was the entity an operator of essential services or a telecom operator before NIS2; its earlier measures stay due (determination 379907/2025, Art. 5 and 6)",
+        "ask: was the entity identified as an operator of essential services under Legislative Decree 65/2018, or is it a telecom operator with at least 1% of national users or one million users; it keeps the security measures already adopted for those systems, as far as they do not conflict with the law and the NIS decree (determination 379907/2025, Art. 1, 5 and 6)",
         "doc: approval of the measures and training of the management body (Art. 23)",
         "ask: is the entity a cloud, DNS, data centre, managed service or similar provider: Implementing Regulation (EU) 2024/2690 then sets technical requirements too"
       ],

@@ -327,7 +327,7 @@
     {
       "controlId": "gbl-iso27701-minimisation",
       "theme": "privacy",
-      "instrument": "ISO/IEC 27701:2025 — collection limitation and data minimisation",
+      "instrument": "ISO/IEC 27701:2025 (Privacy information management systems — requirements and guidance)",
       "requirement": "Not verified: the text is sold. Our own check, not what a clause says: each field of personal data collected serves a purpose that is documented.",
       "appliesWhen": {
         "allOf": [
