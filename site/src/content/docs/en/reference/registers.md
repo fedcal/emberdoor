@@ -130,7 +130,7 @@ declared is a finding.
 | `date` | a real day, `YYYY-MM-DD` | `notFuture` |
 | `time` | a date and time with a zone | `notFuture` |
 | `choice` | one of `values`; words that read as a ruling, such as "compliant" or "approved", are refused | `values` |
-| `person` | the name of a human; the name of an agent or a model is a finding | |
+| `person` | the name of a human; the name of an installed agent or of a well-known model is a finding | |
 | `path` | a file or folder inside the project that exists | `file`: `true` when a folder will not do |
 | `link` | a web address | |
 | `evidence` | a path, a link, `{ "path", "sha256" }` (a finding when the file has changed), or `{ "command", "output", "on" }` | |

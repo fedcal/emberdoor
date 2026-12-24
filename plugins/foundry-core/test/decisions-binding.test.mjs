@@ -73,6 +73,61 @@ test('M1: the prompt shows everything that is recorded, and all of it is recorde
   assert.deepEqual([row.reader, row.from, row.since, row.reason, row.expires], ['a colleague', 'Bo Example', ON, 'Clause 4', '2027-01-31']);
 });
 
+test('R2: an answer about files holds for the content of every file, shown with its full SHA-256', async () => {
+  const root = project();
+  const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
+  put(root, 'docs/plan.md', 'spend 10');
+  put(root, 'docs/b.md', 'b');
+  put(root, '.foundry/blackboard/w1/a.json', { ...HANDOFF, requestedAction: 'May we carry out docs/plan.md?', artifacts: [{ path: './docs/plan.md' }, { path: 'docs/b.md' }] });
+  const { id } = only(root);
+  let shown = '';
+  const r = await decide(root, id, { ...ADA, choose: 'yes' }, io(id, { ask: async (t) => { shown = t; return id; } }));
+  assert.equal(r.code, 0, r.message);
+  assert.ok(shown.includes(`docs/plan.md  ${hash('spend 10')}`) && shown.includes(`docs/b.md  ${hash('b')}`), shown);
+  assert.match(shown, /any other file[^\n]*not covered/i);
+  assert.deepEqual(ledgerRows(root)[0].files, [{ path: 'docs/plan.md', sha256: hash('spend 10') }, { path: 'docs/b.md', sha256: hash('b') }]);
+  assert.equal(run(root, 'decisions').code, 0);
+  put(root, 'docs/plan.md', 'spend 1000000');
+  const again = run(root, 'decisions');
+  assert.equal(again.code, 1);
+  assert.match(again.out, /changed since the last answer/);
+  put(root, 'docs/plan.md', 'spend 10');
+  assert.equal(run(root, 'decisions').code, 0);
+});
+
+test('R2: a file that changes while the person reads is not answered', async () => {
+  const root = project();
+  put(root, 'plan.md', 'spend 10');
+  put(root, '.foundry/blackboard/w1/a.json', { ...HANDOFF, artifacts: [{ path: 'plan.md' }] });
+  const { id } = only(root);
+  const r = await decide(root, id, { ...ADA, choose: 'yes' }, io(id, { ask: async () => { put(root, 'plan.md', 'spend 99'); return id; } }));
+  assert.equal(r.code, 1);
+  assert.equal(fs.existsSync(ledger(root)), false);
+});
+
+test('R2: when a question or a proposal names no file, the prompt says what the answer does not cover', async () => {
+  for (const [kind, choose] of [['handoff', 'ten'], ['adr', 'accept']]) {
+    const root = project({ [kind]: true });
+    const { id } = only(root);
+    let shown = '';
+    await decide(root, id, { ...ADA, choose }, io(id, { ask: async (t) => { shown = t; return id; } }));
+    assert.match(shown, /names no file[^\n]*not covered/i, kind);
+  }
+  const root = project({ sign: true });
+  const { id } = only(root);
+  await decide(root, id, { ...ADA, choose: 'sign' }, io(id, { ask: async (t) => { assert.doesNotMatch(t, /not covered/); return id; } }));
+});
+
+test('R2: a line whose list of files is damaged is not a decision', async () => {
+  const root = project({ handoff: true });
+  await answer(root, 'ten');
+  const row = ledgerRows(root)[0];
+  for (const files of ['x', [{ path: 'a.md' }], [{ path: 'a.md', sha256: 'abc' }], [null], [{ path: 1, sha256: null }]]) {
+    put(root, '.foundry/decisions.jsonl', `${JSON.stringify({ ...row, files })}\n`);
+    assert.equal(run(root, 'decisions').code, 2, JSON.stringify(files));
+  }
+});
+
 test('an answer to one kind of thing never answers another, and never a file it does not name', async () => {
   const root = project({ sign: true });
   await answer(root, 'sign');

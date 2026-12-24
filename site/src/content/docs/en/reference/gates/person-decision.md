@@ -20,7 +20,7 @@ Asks you before a shell command runs `foundry decide`, which records your decisi
 
 ## When it fires
 
-A Bash or PowerShell command holds the word `decide` right after the `foundry` command, or together with the id of an item (`d-…`) or `--choose`; or `--choose` with the command or an id; or a call of `decide` from `lib/decisions.mjs`. The words are looked for anywhere: inside `bash -c`, behind `npx` or `script`, in a heredoc given to Python. The question comes from `foundry decisions --json`, stopped after 3 seconds; if it cannot be read, you are asked without it. If the same command also writes a protected path, one prompt holds both questions. A command a skill injects while loading cannot prompt, so there it is a deny.
+A Bash or PowerShell command holds the word `decide` right after the `foundry` command, or together with the id of an item (`d-…`) or `--choose`; or `--choose` with the command or an id; or a call of `decide` from `lib/decisions.mjs`. The words are looked for anywhere: inside `bash -c`, behind `npx` or `script`, in a heredoc given to Python. You are not asked when every command of the line is one that only reads, prints, searches or stores text (`cd`, `ls`, `grep`, `rg`, `cat`, `sed -n 1,80p`, `sort`, `uniq`, `wc`, `echo`, `find … -exec grep`, `git add`, `git commit` and a few more), or is `foundry decide --help`; in doubt, you are. The question comes from `foundry decisions --json`, stopped after 3 seconds; if it cannot be read, you are asked without it. If the same command also writes a protected path, one prompt holds both questions. A command a skill injects while loading cannot prompt, so there it is a deny.
 
 ## Example
 
@@ -38,4 +38,4 @@ Result (exit 0, stdout):
 
 ## Does not catch
 
-A command whose words are put together while it runs, and a script that makes the call from a file. The command itself is the second barrier: it refuses a shell opened by Claude Code, and any input or output that is not a terminal. Neither is a lock: a program that runs under your account can pass both, and the record does not show it afterwards. A command that only prints or searches the words (`grep`, `echo`, `git commit -m`) is not asked; the same words in a longer command (`git add . && git commit -m "…"`) are. In headless mode (`claude -p`) the ask is a denial. There is no override.
+A command whose words are put together while it runs, and a script that makes the call from a file. The command itself is the second barrier: it refuses a shell opened by Claude Code, and any input or output that is not a terminal. Neither is a lock: a program that runs under your account can pass both, and the record does not show it afterwards. A needless question can still come up: a line that holds the words together with a program that is not on that list, a comment or an unusual expansion is asked. In headless mode (`claude -p`) the ask is a denial. There is no override.

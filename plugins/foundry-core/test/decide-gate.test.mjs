@@ -51,6 +51,33 @@ test('H4: talking about it, and the commands beside it, are not stopped', () => 
   ]) assert.equal(bash(root, c).decision, 'none', c);
 });
 
+test('a line that only reads, searches, stores or asks for help raises no needless question', () => {
+  for (const c of [
+    'cd docs && grep "foundry decide" .', 'cd docs && grep -rn "foundry decide" .', 'rg "foundry decide" docs | sort | uniq -c', 'grep -rn "foundry decide" . 2>/dev/null | wc -l',
+    'find docs -name "*.md" -exec grep -l "foundry decide" {} \\;', 'find docs -type f | xargs grep -l "foundry decide"', '/bin/ls docs && /usr/bin/grep -n "foundry decide" docs/a.md',
+    'git add . && git commit -m "docs: foundry decide"', 'git -C /x/y log --oneline --grep "foundry decide" | head -3', 'git status; git diff | grep "foundry decide"',
+    `git commit -m "$(cat <<'EOF'\ndocs: explain foundry decide ${id} --choose sign\nEOF\n)"`,
+    "sed -n '1,80p' lib/decisions.mjs; grep -n decide lib/decisions-cli.mjs", 'wc -l lib/decisions.mjs && grep -c decide lib/decisions.mjs',
+    'foundry decide --help', 'npx foundry decide --help 2>&1 | head -5', 'npm test -- decide d-list', `foundry decisions && echo "run: foundry decide ${id} --choose sign"`,
+  ]) assert.equal(bash(root, c).decision, 'none', c);
+});
+
+test('beside a command that only reads, the call itself is still asked, and so is every doubt', () => {
+  const call = `foundry decide ${id} --choose sign`;
+  for (const c of [
+    `cd docs && ${call}`, `grep x . ; ${call}`, `grep x . || ${call}`, `grep x . & ${call}`, `grep x .\n${call}`, `(cd docs; ${call})`, `{ ${call}; }`, `if true; then ${call}; fi`,
+    `cd docs && echo "$(${call})"`, `cd docs && echo \`${call}\``, `cd docs && cat <(${call})`, `cat <<EOF\n$(${call})\nEOF`, `cat <<'EOF' | sh\n${call}\nEOF`,
+    // Help is the whole call, not one word in it: here it is the reason that would be recorded.
+    `${call} --by "Ada Example" --reason --help`, `foundry decide --help && ${call}`,
+    // A reader told to run something, a program that only shares the name of a reader, and a hook of git written on the way.
+    `find . -name x -exec foundry decide ${id} --choose sign \\;`, `find . -exec grep -l x {} \\; -exec ${call} \\;`, `cd x && find . -ok ${call} \\;`, `echo ${id} | xargs foundry decide --choose sign`,
+    `echo ${id} | xargs -I{} sh -c "foundry decide {} --choose sign"`, `cd docs && rg --pre "${call}" x`, `cd docs && git grep -O"${call}" x`, `cd docs && git grep --open-files-in-pager="${call}" x`,
+    `cd docs && git -c alias.log="!${call}" log`, `cd docs && ag --pager "${call}" x`, `ls | sort --compress-program="${call}"`, `cd docs && sed -n "1e ${call}" a.md`, `cd docs && sed -n 1p -e "1e ${call}" a.md`,
+    `cd docs && less "+!${call}" a.md`, `cd docs && printf -v 'a[$(${call})]' x`, `cd docs && ./grep "${call}"`, `grep() { ${call}; }; grep x`, `alias ls="${call}"; ls`, `PAGER="${call}" git log`,
+    `echo "${call}" > .git/hooks/pre-commit && git commit -m x`, `echo "${call}" > run.sh && sh run.sh`, `cd docs && $RUN "${call}"`,
+  ]) assert.notEqual(bash(root, c).decision, 'none', c);
+});
+
 test('H4: a denied command stays denied, warn does not soften it, an injected command is denied, off is off', () => {
   const call = `foundry decide ${id} --choose sign`;
   assert.equal(bash(root, `${call} && rm -rf build`).decision, 'deny');

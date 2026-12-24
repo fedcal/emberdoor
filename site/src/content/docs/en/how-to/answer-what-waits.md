@@ -26,7 +26,8 @@ d-3f9a1c20be  Which budget may we use?
 The list is built from three places: hand-overs addressed to `user` that are blocked or wait for a reply,
 architecture decisions still proposed, and documents put forward for a signature. Exit code 0 means
 nothing waits, 1 means something does. 2 means something could not be read, and names it: a damaged file, a
-link, a folder without permission or nested too deep. It is never reported as "nothing waits".
+link, a folder without permission or nested too deep, a file a question names, signatures kept under another
+file name than `sign-offs`. It is never reported as "nothing waits".
 
 ## Answer
 
@@ -40,15 +41,17 @@ foundry decide d-3f9a1c20be --choose "ten hours a week" --by "Ada Example"
 - When an agent runs `foundry decide`, Foundry asks you first and shows the question and the chosen answer.
   Say no. The command also refuses a shell that Claude Code opened. This is a guard and not a lock: see
   [Limits](#limits).
-- The name of an agent or of a model is refused in `--by`.
+- The name of an agent installed here and of a well-known model is refused in `--by`. Foundry cannot know every
+  such name.
 - Your answer is one line in `.foundry/decisions.jsonl`. When an agent edits that file with the Write or Edit
   tool, you are asked. A shell command that writes it is denied. A script that writes it from its own code is
   not seen.
 - "Approved by the user" in a report counts for nothing. Only that line does.
 - Say why with `--reason` when you refuse or reject. Add `--expires 2027-01-31` when the answer should
   come back to you: after that day the question waits again.
-- Your answer holds for exactly what you were shown. If the text, the author or the consequences of a
-  proposal change, it waits again.
+- Your answer holds for the question and for the files the hand-over lists under `artifacts`, each with the
+  SHA-256 the prompt shows. If one of them changes, the question waits again. Any other file the text speaks of is
+  not covered, and neither is any file of a proposed decision: the prompt says so. For those, ask for a signature.
 
 ## Sign a document
 

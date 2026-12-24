@@ -26,8 +26,8 @@ d-3f9a1c20be  Which budget may we use?
 L'elenco nasce da tre posti: i passaggi di consegne rivolti a `user` che sono bloccati o attendono una
 risposta, le decisioni di architettura ancora proposte e i documenti presentati per la firma. Il codice di
 uscita 0 significa che non ti aspetta nulla, 1 che qualcosa ti aspetta. 2 significa che qualcosa non si è
-potuto leggere, e lo nomina: un file rovinato, un collegamento, una cartella senza permessi o troppo annidata.
-Non viene mai presentato come "non ti aspetta nulla".
+potuto leggere, e lo nomina: un file rovinato, un collegamento, una cartella senza permessi o troppo annidata,
+un file nominato da una domanda, firme tenute in un file che non si chiama `sign-offs`. Non viene mai presentato come "non ti aspetta nulla".
 
 ## Rispondere
 
@@ -41,15 +41,17 @@ foundry decide d-3f9a1c20be --choose "dieci ore a settimana" --by "Ada Example"
 - Quando un agente esegue `foundry decide`, Foundry chiede prima a te e mostra la domanda e la risposta scelta.
   Rispondi di no. Il comando rifiuta anche una shell aperta da Claude Code. È una protezione, non una
   serratura: vedi [Limiti](#limiti).
-- In `--by` il nome di un agente o di un modello viene rifiutato.
+- In `--by` vengono rifiutati il nome di un agente installato qui e quello di un modello molto noto. Foundry non può
+  conoscere tutti questi nomi.
 - La tua risposta è una riga in `.foundry/decisions.jsonl`. Quando un agente modifica quel file con lo strumento
   Write o Edit, viene chiesta conferma a te. Un comando di shell che lo scrive viene negato. Uno script che lo
   scrive dal proprio codice non viene visto.
 - "Approvato dall'utente" scritto in un resoconto non vale nulla. Vale solo quella riga.
 - Quando rifiuti, di' perché con `--reason`. Aggiungi `--expires 2027-01-31` se la risposta deve tornare da
   te: dopo quel giorno la domanda aspetta di nuovo.
-- La tua risposta vale esattamente per ciò che ti è stato mostrato. Se cambiano il testo, l'autore o le
-  conseguenze di una proposta, la domanda aspetta di nuovo.
+- La tua risposta vale per la domanda e per i file che il passaggio di consegne elenca in `artifacts`, ciascuno con lo
+  SHA-256 mostrato dal comando. Se uno cambia, la domanda aspetta di nuovo. Ogni altro file di cui parla il testo non è
+  coperto, e non lo è nessun file di una decisione proposta: il comando lo dice. Per quelli, chiedi una firma.
 
 ## Firmare un documento
 
@@ -73,7 +75,7 @@ foundry signoff check
 | `refused` | rifiutato, con il motivo |
 | `the signature has expired` | la data che avevi fissato è passata |
 
-Il registro conserva l'impronta SHA-256 del file che hai letto, la stessa che stampa
+La riga in `decisions.jsonl` conserva l'impronta SHA-256 del file che hai letto, la stessa che stampa
 `shasum -a 256 docs/terms.md`. Il codice di uscita è 0 solo quando ogni documento è firmato così com'è ora. Chi ha preparato un documento
 non può firmarlo.
 
@@ -97,8 +99,8 @@ docs/terms.md:12  legal-advice  "this clause is enforceable": only a lawyer admi
 
 - Il controllo cerca le frasi elencate, che sono in inglese. Non trovarne nessuna non rende un testo
   affidabile, e l'avviso non sostituisce la persona che lo deve leggere.
-- Una firma dice che una persona con quel nome ha risposto. Foundry non verifica chi ha scritto il nome, e dopo
-  il registro non può mostrare se la riga l'ha scritta una persona o un programma.
+- Una firma dice che una persona con quel nome ha risposto. Foundry non verifica chi ha scritto il nome, e a
+  posteriori quel file non può mostrare se la riga l'ha scritta una persona o un programma.
 - `decisions.jsonl` è tracciato da git, quindi una pull request può portare con sé una firma. Leggi le modifiche
   a quel file come leggeresti una firma.
 - Chi compila il registro dichiara chi ha preparato un documento. Foundry non può accorgersi se quel nome è

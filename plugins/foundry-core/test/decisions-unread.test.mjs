@@ -60,6 +60,43 @@ for (const [name, make] of Object.entries(cases)) {
   });
 }
 
+for (const name of ['sign_offs.json', 'signoffs.json', 'sign-off.csv', 'old-sign-offs.json', 'sign-offs.jsonl', 'sign-offs.json.bak', 'old/sign-offs.json', 'sign-offs/rows.json', '.sign-offs.json']) {
+  test(`R1: signatures kept as ${name} are named and give 2, also beside a good register`, () => {
+    const root = project();
+    put(root, 'docs/terms.md', 'v1');
+    put(root, `.foundry/registers/${name}`, { register: 'sign-offs', rows: [ROW] });
+    for (const good of [false, true]) {
+      if (good) signOffs(root, ROW);
+      const r = run(root, 'decisions');
+      assert.equal(r.code, 2, r.all);
+      assert.ok(r.err.includes(name.split('/')[0]), r.err);
+      assert.doesNotMatch(r.all, /nothing waits/);
+    }
+  });
+}
+
+test('R1: another register, a register a plugin describes and the notes of the folder are not signatures', () => {
+  const root = project();
+  for (const name of ['obligations.json', 'design-offsets.json', 'README.md', '.gitkeep']) put(root, `.foundry/registers/${name}`, '');
+  assert.equal(run(root, 'decisions').code, 0);
+});
+
+test('R2: a file a question names that cannot be read is said, and an answer says that it is not covered', async () => {
+  const root = project();
+  put(root, '.foundry/blackboard/w1/a.json', { ...HANDOFF, artifacts: [{ path: 'docs/plan.md' }, { path: '../outside.md' }] });
+  const r = run(root, 'decisions');
+  assert.equal(r.code, 2);
+  assert.match(r.err, /docs\/plan\.md[^\n]*ENOENT[\s\S]*\.\.\/outside\.md[^\n]*not a path inside the project/);
+  const [item] = queue(root, ON).waiting;
+  let shown = '';
+  const answered = await decide(root, item.id, { choose: 'yes', by: 'Ada Example' }, io(item.id, { ask: async (t) => { shown = t; return item.id; } }));
+  assert.equal(answered.code, 0, answered.message);
+  assert.match(shown, /docs\/plan\.md +not read: your answer does not cover it/);
+  assert.equal(run(root, 'decisions').code, 0, 'the person was told, so it is not said again');
+  put(root, 'docs/plan.md', 'spend 1000000');
+  assert.equal(queue(root, ON).waiting.length, 1, 'the file appears later: it waits again');
+});
+
 test('H2: a capital in the extension or in the address does not hide a question', () => {
   const root = project();
   put(root, '.foundry/blackboard/w1/h.JSON', { ...HANDOFF, to: ['User'] });

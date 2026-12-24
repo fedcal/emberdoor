@@ -54,6 +54,7 @@ import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { secretReason, protectedReason } from '../lib/write-rules.mjs';
 import { commandRulesText } from '../lib/heredoc-data.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
+import { onlyReads } from '../lib/only-reads.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -349,10 +350,13 @@ function protectedQuestion() {
   return { gate: 'protected-path', why, wayOut: PROTECTED_OVERRIDE };
 }
 
-/** The decision of a person this command would record, or null. Naming the command is not running it. */
+/**
+ * The decision of a person this command would record, or null. Naming the command is not running it,
+ * and for bash that is judged on every command the call starts (lib/only-reads.mjs): in doubt, ask.
+ */
 function personQuestion() {
-  const call = mentionOnly ? null : decideCall(text);
-  if (!call) return null;
+  const call = decideCall(text);
+  if (!call || (tool === POWERSHELL ? mentionOnly : onlyReads(full))) return null;
   recordMetric(root, { kind: 'gate_escalated', gate: 'person-decision', tool, ...skillFields });
   return { gate: 'person-decision', why: decideReason(call, root), wayOut: 'This rule has no override: only the person can answer.' };
 }

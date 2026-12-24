@@ -6,7 +6,8 @@
  *   proposal   an adr.v1 on the blackboard with status proposed;
  *   sign-off   a row of the register sign-offs (registers/sign-offs.json).
  * An answer holds for its BINDING: kind, place, question, who prepared it, who should read it, the
- * day, and the full SHA-256 of the document (for a proposal or a question: of the whole artifact).
+ * day, and the full SHA-256 of the document (for a proposal or a question: of the whole artifact, and
+ * for a question also of every file its hand-over names). The prompt says which files are covered.
  * Change any of them and the old answer no longer counts. The short id is a label for the terminal,
  * a hash of the binding: it is never what an answer is compared by.
  *
@@ -28,11 +29,14 @@ import path from 'node:path';
 
 import { paths } from './foundry.mjs';
 import { entry, readBytes, readText, why } from './read-whole.mjs';
-import { agentNames, checkRows, readRows, rowsFile, today } from './registers.mjs';
+import { confineTarget } from './check-kinds.mjs';
+import { agentNames, checkRows, loadDescriptions, readRows, rowsFile, today } from './registers.mjs';
+import { keptRegisters } from './register-rows.mjs';
 import { clean, instant, isDate, isFilled, isObject, isPast, normal, valueProblems } from './register-values.mjs';
 
 export const DECISIONS_FILE = 'decisions.jsonl';
 const SIGN_OFFS = JSON.parse(fs.readFileSync(new URL('../registers/sign-offs.json', import.meta.url), 'utf8'));
+const ALMOST = /(?:^|-)sign-?offs?(?:-|$)/;
 const CHOICES = { proposal: ['accept', 'reject'], 'sign-off': ['sign', 'refuse'], question: null };
 const ANSWERABLE = new Set(['awaiting-reply', 'blocked']);
 const MAX_DEPTH = 6;
@@ -45,11 +49,15 @@ const sameName = (a, b) => normal(a, PERSON) === normal(b, PERSON);
 const personProblem = (name, agents) => (isFilled(name) ? valueProblems(PERSON, name, { agents })[0]?.message : 'needs the name of a person') ?? null;
 
 /** What an answer holds for, as one text. Two items or an item and a decision are the same only if all of it is. */
-const BOUND = ['kind', 'subject', 'question', 'from', 'reader', 'since', 'sha256'];
-const binding = (x) => JSON.stringify(BOUND.map((k) => x[k] ?? null));
+const BOUND = ['kind', 'subject', 'question', 'from', 'reader', 'since', 'sha256', 'files'];
+const binding = (x) => JSON.stringify(BOUND.map((k) => (k === 'files' ? x.files?.map((f) => [f.path, f.sha256]) : x[k]) ?? null));
+
+/** The files an answer covers. A null fingerprint is a file that was not read, and the person was told so. */
+const isFiles = (v) => Array.isArray(v) && v.every((f) => isObject(f) && typeof f.path === 'string' && (f.sha256 === null || /^[0-9a-f]{64}$/.test(f.sha256)));
 
 function isDecision(r, agents) {
   return isObject(r) && ['id', 'subject', 'question', 'from', 'choice'].every((k) => isFilled(r[k]) && typeof r[k] === 'string')
+    && (r.files === undefined || isFiles(r.files))
     && Object.hasOwn(CHOICES, r.kind) && (CHOICES[r.kind]?.includes(r.choice) ?? true)
     && /^[0-9a-f]{64}$/.test(r.sha256) && instant(r.at) !== null && !isDate(r.at)
     && !personProblem(r.by, agents) && (r.expires === undefined || isDate(r.expires));
@@ -109,11 +117,23 @@ function blackboard(root, unmeasured) {
 
 const forThePerson = (to) => [].concat(to ?? []).some((x) => typeof x === 'string' && x.trim().toLowerCase() === 'user');
 
+/** The files a hand-over names, each with the fingerprint of its content, or with why it has none. */
+function namedFiles(root, artifacts) {
+  const names = [].concat(artifacts ?? []).map((a) => (isObject(a) ? a.path : a));
+  return [...new Set(names)].map((raw) => {
+    const inside = confineTarget(raw);
+    if (!inside) return { path: clean(raw), sha256: null, problem: 'is not a path inside the project, so it was not read' };
+    const file = { path: clean(inside) };
+    try { return { ...file, sha256: sha256(readBytes(path.join(root, inside))) }; } catch (e) { return { ...file, sha256: null, problem: `cannot be read (${why(e)})` }; }
+  });
+}
+
 function fromBlackboard(root, unmeasured) {
   return blackboard(root, unmeasured).flatMap(([subject, d]) => {
     const base = { subject, from: d.producedBy, sha256: sha256(JSON.stringify(d)) };
     if (d.schema === 'handoff.v2' && forThePerson(d.to) && ANSWERABLE.has(d.status)) {
-      return [{ ...base, kind: 'question', question: d.requestedAction || d.summary, since: null, choices: null }];
+      const files = namedFiles(root, d.artifacts);
+      return [{ ...base, kind: 'question', question: d.requestedAction || d.summary, since: null, choices: null, ...(files.length ? { files } : {}) }];
     }
     if (d.schema === 'adr.v1' && d.status === 'proposed') {
       return [{ ...base, kind: 'proposal', question: `Accept this decision? ${d.title}`, since: isDate(d.date) ? d.date : null, choices: CHOICES.proposal }];
@@ -122,7 +142,20 @@ function fromBlackboard(root, unmeasured) {
   });
 }
 
+/**
+ * What is in .foundry/registers and may hold signatures nobody reads: anything that is not a register, as
+ * `register check` says too, and a register named almost like this one that no plugin describes.
+ */
+function misplaced(root) {
+  const { ids, strange } = keptRegisters(root);
+  const like = ids.filter((id) => id !== SIGN_OFFS.id && ALMOST.test(id));
+  const { registers } = like.length ? loadDescriptions({ root }) : {};
+  return [...strange.filter((s) => s.name !== '.foundry/registers').map((s) => `.foundry/registers/${clean(s.name)} ${s.message}`),
+    ...like.filter((id) => !registers.has(id)).map((id) => `.foundry/registers/${path.basename(rowsFile(root, id).file ?? id)} is not a register that is known here: signatures are read from ${SIGN_OFFS.id}.json or .csv`)];
+}
+
 function fromSignOffs(root, on, unmeasured) {
+  unmeasured.push(...misplaced(root));
   const at = rowsFile(root, SIGN_OFFS.id);
   if (at.missing) return [];
   const read = at.file ? readRows(at.file, SIGN_OFFS) : at;
@@ -154,7 +187,10 @@ export function queue(root, on = today()) {
     const earlier = rows.some((r) => r.kind === item.kind && r.subject === item.subject && binding(r) !== bound);
     return { id: `d-${sha256(bound).slice(0, 10)}`, ...item, decision, expired: Boolean(decision?.expires) && isPast(decision.expires, on), earlier };
   });
-  return { items, waiting: items.filter((i) => !i.decision || i.expired), unmeasured };
+  const waiting = items.filter((i) => !i.decision || i.expired);
+  // Once a person answered knowing that a file was not read, it is not said again: when it can be read, the question waits again.
+  for (const i of waiting) unmeasured.push(...(i.files ?? []).filter((f) => f.problem).map((f) => `${f.path}, named by ${i.subject}, ${f.problem}`));
+  return { items, waiting, unmeasured };
 }
 
 export function signoffState(item) {
@@ -181,7 +217,14 @@ function answerProblems(item, { choose, by, reason, expires }, on, agents) {
 function question(item, answer) {
   const lines = [['about', item.subject], ['prepared', item.from], ['since', item.since], ['for', item.reader], ['sha256', item.sha256],
     ['answer', answer.choose], ['reason', answer.reason], ['expires', answer.expires], ['by', answer.by]];
-  return `${item.question}\n${lines.filter(([, v]) => isFilled(v)).map(([k, v]) => `  ${k.padEnd(9)} ${v}\n`).join('')}Type ${item.id} to record this as your decision: `;
+  return `${item.question}\n${lines.filter(([, v]) => isFilled(v)).map(([k, v]) => `  ${k.padEnd(9)} ${v}\n`).join('')}${covered(item)}Type ${item.id} to record this as your decision: `;
+}
+
+/** Which files the answer holds for. A signature is about one file, and its fingerprint is already on the screen. */
+function covered({ kind, files }) {
+  if (kind === 'sign-off') return '';
+  if (!files) return 'This question names no file. The content of any file it speaks of is not covered by your answer: for that, ask for a sign-off.\n';
+  return `Your answer holds for these files as they are now:\n${files.map((f) => `  ${f.path}  ${f.sha256 ?? 'not read: your answer does not cover it'}\n`).join('')}Any other file it speaks of is not covered.\n`;
 }
 
 function record(root, row) {
@@ -214,7 +257,8 @@ export async function decide(root, id, given, io) {
   if (typed.trim() !== id) return { code: 1, message: 'nothing was recorded' };
   if (!look().items.some((i) => binding(i) === binding(item))) return { code: 1, message: 'it changed while you were reading: nothing was recorded. Read it again.' };
   return record(root, {
-    at: (io.now ?? new Date()).toISOString(), id, ...Object.fromEntries(BOUND.filter((k) => item[k]).map((k) => [k, item[k]])), choice: answer.choose, by: answer.by,
+    at: (io.now ?? new Date()).toISOString(), id, ...Object.fromEntries(BOUND.filter((k) => item[k]).map((k) => [k, item[k]])),
+    ...(item.files ? { files: item.files.map((f) => ({ path: f.path, sha256: f.sha256 })) } : {}), choice: answer.choose, by: answer.by,
     ...(answer.reason ? { reason: answer.reason } : {}), ...(answer.expires ? { expires: answer.expires } : {}),
   });
 }

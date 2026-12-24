@@ -27,7 +27,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - **What waits for you** (`foundry decisions`, `foundry decide`). Questions addressed to the user and
   proposed decisions are read from the blackboard. An answer is recorded only from a terminal, where its
   id is typed back. When an agent runs the command, the new gate `person-decision` asks you and shows the
-  question and the chosen answer; a shell opened by Claude Code is refused, and so is the name of an agent.
+  question and the chosen answer; a shell opened by Claude Code is refused, and so is the name of an installed
+  agent. An answer holds for the question and for every file the hand-over lists, by its SHA-256.
   An edit of `.foundry/decisions.jsonl` is asked, and a shell command that writes it is denied. This is a
   guard, not a lock: a program under your account can pass it, and the record does not show it afterwards.
 - **Signatures bound to the document** (`foundry signoff check`, skill `request-sign-off`). A signature

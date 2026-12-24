@@ -131,7 +131,7 @@ nessuno ha dichiarato è una segnalazione.
 | `date` | un giorno reale, `YYYY-MM-DD` | `notFuture` |
 | `time` | data e ora con il fuso | `notFuture` |
 | `choice` | uno dei `values`; le parole che suonano come un verdetto, come "compliant" o "approved", sono rifiutate | `values` |
-| `person` | il nome di una persona; il nome di un agente o di un modello è una segnalazione | |
+| `person` | il nome di una persona; il nome di un agente installato o di un modello molto noto è una segnalazione | |
 | `path` | un file o una cartella del progetto che esiste | `file`: `true` quando una cartella non va bene |
 | `link` | un indirizzo web | |
 | `evidence` | un percorso, un indirizzo, `{ "path", "sha256" }` (segnalazione se il file è cambiato), oppure `{ "command", "output", "on" }` | |

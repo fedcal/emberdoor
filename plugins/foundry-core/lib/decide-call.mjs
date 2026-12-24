@@ -4,24 +4,25 @@
  * Node standard library only; every step is linear in the length of the command.
  *
  *   decideCall(text)             { id, choice } or null. It looks for words and not for a command line:
- *                                the call may sit in `bash -c`, in Python, behind a variable. A word too
- *                                many costs one question. A name put together at run time is not found:
- *                                the command itself refuses a shell opened by Claude Code.
+ *                                the call may sit in `bash -c`, in Python, behind a variable. Whether the
+ *                                words are only text is asked next (lib/only-reads.mjs); in doubt, the
+ *                                person is asked. A name put together at run time is not found: the
+ *                                command itself refuses a shell opened by Claude Code.
  *   decideReason(call, root)     what the person is asked, with the question that waits and the answer.
  */
 
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { FOUNDRY as COMMAND } from './only-reads.mjs';
 import { clean, cut } from './printable.mjs';
 
 const CLI = fileURLToPath(new URL('../bin/foundry.mjs', import.meta.url));
 const LOOKUP_MS = 3000;
 const SHOWN = 300;
-const COMMAND = /(?:^|\/)@?(?:foundry|emberdoor)(?:-core)?(?:@[\w.^~-]+)?(?:\.(?:mjs|js|cmd|ps1|exe))?$/i;
 const MODULE = /(?:^|\/)decisions(?:-cli)?\.mjs$/;
 const CALLED = /(?:^|\.)decide(?:Command)?$/;
-const ITEM = /^d-[0-9a-z-]+$/i;
+const ITEM = /^d-[0-9a-f]+$/i;
 const CHOICE = /--choose(?:\s+|=)("(?:[^"\\]|\\.){0,2000}"|'[^']{0,2000}'|\S+)/;
 
 /** The words, whatever quotes them. A backslash is an escape in one reading and a Windows path in the other. */
