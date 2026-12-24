@@ -271,7 +271,7 @@ describe('drift guard', () => {
   const state = () => applied(planSync(desired, FRESH));
   test('an issue whose roadmap id no longer exists is an orphan', () => {
     const s = state();
-    s.issues.push({ number: 900, title: 'M77 · Gone', state: 'open', body: '', labels: [], milestone: null });
+    s.issues.push({ number: 900, title: 'M77 · Gone', state: 'open', body: '', labels: ['roadmap'], milestone: null });
     const p = planSync(desired, s);
     assert.deepEqual(p.drift.map((d) => [d.kind, d.id]), [['orphan', 'M77']]);
   });
@@ -290,7 +290,7 @@ describe('drift guard', () => {
     assert.equal(p.issues.find((i) => i.id === 'M02').action, 'skip');
   });
   test('a roadmap-hinted issue that already carries another id is a conflict, not a hijack', () => {
-    const s = normaliseExisting({ milestones: [], labels: [], issues: [{ number: 11, title: 'M09 · Something else', state: 'OPEN' }] });
+    const s = normaliseExisting({ milestones: [], labels: [], issues: [{ number: 11, title: 'M09 · Something else', state: 'OPEN', labels: ['roadmap'] }] });
     assert.deepEqual(planSync(desired, s).drift.map((d) => d.kind), ['id-conflict', 'orphan']);
   });
 });
@@ -323,7 +323,7 @@ describe('arguments and CLI', () => {
     assert.equal(JSON.parse(r.stdout).plan.issues.length, 7);
   });
   test('drift makes the dry run exit 1 and names the issue', () => {
-    const ex = write('e3.json', JSON.stringify({ issues: [{ number: 5, title: 'M77 · Gone', state: 'OPEN' }] }));
+    const ex = write('e3.json', JSON.stringify({ issues: [{ number: 5, title: 'M77 · Gone', state: 'OPEN', labels: ['roadmap'] }] }));
     const r = run(write('r3.md', ROADMAP), '--existing', ex);
     assert.equal(r.status, 1);
     assert.match(r.stdout, /orphan: #5/);
@@ -350,7 +350,7 @@ import { writeCount, trustedAuthors, isTrustedAuthor } from '../../../scripts/li
 describe('R1 trusted authors', () => {
   const trusted = ['fedcal', 'github-actions'];
   const mk = (issues) => ({ ...normaliseExisting({ milestones: [], labels: [], issues }), trusted });
-  const own = (n, title, extra = {}) => ({ number: n, title, state: 'OPEN', body: '', labels: [], author: { login: 'fedcal' }, ...extra });
+  const own = (n, title, extra = {}) => ({ number: n, title, state: 'OPEN', body: '', labels: [{ name: 'roadmap' }], author: { login: 'fedcal' }, ...extra });
   const out = (n, title, extra = {}) => ({ number: n, title, state: 'OPEN', body: '', labels: [], author: { login: 'mallory' }, ...extra });
 
   test('author names are normalised: app/github-actions, github-actions[bot] and case', () => {
@@ -398,7 +398,7 @@ describe('R1 trusted authors', () => {
   test('CLI: foreign issues are listed under their own non-failing heading', () => {
     const f = path.join(tmp, 'rf.md'); fs.writeFileSync(f, ROADMAP);
     const e = path.join(tmp, 'ef.json');
-    fs.writeFileSync(e, JSON.stringify({ issues: [{ number: 5, title: 'M77 · Gone', state: 'OPEN', author: { login: 'mallory' } }] }));
+    fs.writeFileSync(e, JSON.stringify({ issues: [{ number: 5, title: 'M77 · Gone', state: 'OPEN', labels: [{ name: 'roadmap' }], author: { login: 'mallory' } }] }));
     const r = spawnSync(process.execPath, [SCRIPT, f, '--existing', e, '--trusted-author', 'fedcal'], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /FOREIGN ISSUES USING A ROADMAP ID \(ignored\): 1/);
@@ -455,5 +455,52 @@ describe('R3 workflow and R4/R5', () => {
   test('a label name that gh would read as a flag is rejected with its line', () => {
     const bad = ROADMAP.replace('M05 labelled `sev:1`', 'M05 labelled `--force`');
     assert.throws(() => parseRoadmap(bad), (e) => e instanceof RoadmapError && /label "--force"/.test(e.message) && /line \d+/.test(e.message));
+  });
+});
+
+/* ------------------------------------------------------------------ identity (#254) */
+
+describe('a title prefix is not an identity', () => {
+  const synced = () => applied(planSync(desired, FRESH));
+  const bug = (number, title, extra = {}) => ({ number, title, state: 'open', body: 'Steps to reproduce', labels: ['bug'], milestone: null, ...extra });
+
+  test('a bug titled with a roadmap id is not a duplicate of the roadmap issue', () => {
+    const s = synced();
+    s.issues.push(bug(901, 'M02: the drift gate misses a file'));
+    const p = planSync(desired, s);
+    assert.deepEqual(p.drift, []);
+    assert.equal(isNoop(p), true);
+    assert.deepEqual(p.unmarked.map((u) => u.number), [901]);
+  });
+  test('a bug alone is neither adopted nor rewritten; the roadmap issue is created', () => {
+    const p = planSync(desired, normaliseExisting({ milestones: [], labels: [], issues: [bug(901, 'M02 · a bug about M02')] }));
+    assert.equal(p.issues.find((i) => i.id === 'M02').action, 'create');
+  });
+  test('a bug titled with an id the roadmap does not have is not an orphan', () => {
+    const s = synced();
+    s.issues.push(bug(901, 'M9999 follow-up'), bug(902, 'V7 flakes on Windows'));
+    assert.deepEqual(planSync(desired, s).drift, []);
+  });
+  test('the body marker alone identifies the issue, and only for its own id', () => {
+    const own = synced().issues.map((i) => ({ ...i, labels: [] }));
+    const p = planSync(desired, { ...synced(), issues: own });
+    assert.equal(p.issues.filter((i) => i.action === 'create').length, 0);
+    const quoting = bug(901, 'M02 · quotes a marker', { body: 'see <!-- roadmap-sync:M01 -->' });
+    assert.equal(planSync(desired, { ...synced(), issues: [...synced().issues, quoting] }).drift.length, 0);
+  });
+  test('the roadmap label identifies the issue when the body was edited by hand', () => {
+    const s = synced();
+    s.issues.find((i) => i.title.startsWith('M02')).body = 'edited by hand';
+    const m02 = planSync(desired, s).issues.find((i) => i.id === 'M02');
+    assert.equal(m02.action, 'update');
+    assert.deepEqual(m02.changes, ['body']);
+  });
+  test('CLI: ignored look-alikes are listed under a heading that does not fail the run', () => {
+    const f = path.join(tmp, 'ru.md'); fs.writeFileSync(f, ROADMAP);
+    const e = path.join(tmp, 'eu.json');
+    fs.writeFileSync(e, JSON.stringify({ issues: [{ number: 5, title: 'M02: a bug', state: 'OPEN' }] }));
+    const r = spawnSync(process.execPath, [SCRIPT, f, '--existing', e], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /NOT THE SYNC'S \(ignored\): 1\n {2}#5 M02: a bug/);
   });
 });

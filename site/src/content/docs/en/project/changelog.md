@@ -17,6 +17,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Fixed
 
+- The roadmap sync matches only its own issues, those with the `roadmap` label or its body marker. A bug
+  titled with a roadmap id, such as `M94: …`, is no longer reported as a duplicate or an orphan, and no
+  longer adopted or rewritten; it is listed as ignored (#254).
 - `foundry-pmo` (`flow-analyst`, `forecast-delivery`) reports the five software delivery metrics DORA
   publishes, grouped into throughput and instability, instead of the earlier four keys, and cites the
   [guide](https://dora.dev/guides/dora-metrics/) (dated 2026-01-05) with its access date (#291).
