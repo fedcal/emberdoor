@@ -149,6 +149,17 @@ export function holdStricter({ now, started, registry, ctx = {} }) {
 
 /* ------------------------------------------------------------------ what session start says */
 
+/** One line for each gate setting of a personal file that Foundry does not apply, and why. */
+function refusedLines(report, fileOf) {
+  const gates = new Map(report.keys.filter((k) => k.kind === 'gate').map((k) => [k.key.toLowerCase(), k.key]));
+  const personal = (layer) => ['local', 'global'].includes(layer);
+  return [
+    ...report.keys.filter((k) => k.kind === 'gate').flatMap((k) => (k.refused ?? []).filter((r) => personal(r.layer)).map((r) => `- \`${k.key}\`: ${fileOf(r.layer)} asks for ${shown(r.value)} (${r.reason})`)),
+    ...report.keys.filter((k) => k.unknown && personal(k.origin) && gates.has(k.key.toLowerCase())).map((k) => `- \`${k.key}\` in ${fileOf(k.origin)} is not a setting: the name is \`${gates.get(k.key.toLowerCase())}\``),
+    ...(report.issues ?? []).filter((i) => personal(i.layer) && !/unknown setting/.test(i.message)).map((i) => `- ${i.message}`),
+  ];
+}
+
 /**
  * The message for the person, or null when no personal or managed layer changes a gate. `report`
  * is configLayers() of the session's directory; `recorded` is what recordLayers() answered.
@@ -157,8 +168,9 @@ export function layerNotice(report, recorded) {
   const fileOf = (layer) => report.layers.find((l) => l.layer === layer)?.file ?? `the ${layer} layer`;
   const loosened = report.keys.filter((k) => k.loosened);
   const held = report.keys.filter((k) => k.held);
-  const problems = [...report.layers.filter((l) => l.layer !== 'team' && ['unreadable', 'ignored'].includes(l.state)).map((l) => `${l.file} ${l.reason}`), ...(report.uncertain ?? [])];
-  if (!loosened.length && !held.length && !problems.length) return null;
+  const problems = [...report.layers.filter((l) => l.layer !== 'team' && ['unreadable', 'ignored'].includes(l.state)).map((l) => `${l.file} ${l.reason}${l.layer === 'managed' ? '; the strictest gates hold' : '; it has no effect'}`), ...(report.uncertain ?? [])];
+  const refused = refusedLines(report, fileOf);
+  if (!loosened.length && !held.length && !problems.length && !refused.length) return null;
   const out = [];
   if (loosened.length) {
     out.push(`Foundry: ${loosened.length} gate setting${loosened.length === 1 ? ' is' : 's are'} looser here than the team's configuration.`);
@@ -169,6 +181,7 @@ export function layerNotice(report, recorded) {
     out.push(`Foundry: ${held.length} personal setting${held.length === 1 ? ' is' : 's are'} not in force in this session, because the file changed after the session started${recorded === 'failed' ? ' or its starting state could not be recorded' : ' or the session has no record of it'}.`);
     for (const k of held) out.push(`- \`${k.key}\`: ${fileOf(k.held.layer)} asks for ${shown(k.held.value)}; ${shown(k.value)} holds until a new session starts`);
   }
-  if (problems.length) out.push('Foundry: a configuration file could not be trusted, so the stricter value holds where it matters.', ...problems.map((p) => `- ${p}`));
+  if (problems.length) out.push('Foundry: a configuration file could not be used.', ...problems.map((p) => `- ${p}`));
+  if (refused.length) out.push(`Foundry: ${refused.length} personal setting${refused.length === 1 ? ' does' : 's do'} not apply.`, ...refused);
   return out.join('\n');
 }
