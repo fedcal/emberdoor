@@ -1,7 +1,7 @@
 {
   "id": "full",
   "name": "Everything",
-  "description": "All fourteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.",
+  "description": "All fifteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.",
   "plugins": [
     "emberdoor-core",
     "emberdoor-research",
@@ -16,7 +16,8 @@
     "emberdoor-legal",
     "emberdoor-growth",
     "emberdoor-oss",
-    "emberdoor-workflow"
+    "emberdoor-workflow",
+    "emberdoor-delivery"
   ],
   "emberdoorConfig": {
     "enforcement": "gate",
@@ -44,6 +45,6 @@
     "github"
   ],
   "notes": [
-    "Every installed plugin's skill and agent descriptions are loaded for routing. Fourteen plugins is a real, if modest, standing cost — narrower is better once you know what you need."
+    "Every installed plugin's skill and agent descriptions are loaded for routing. Fifteen plugins is a real, if modest, standing cost — narrower is better once you know what you need."
   ]
 }

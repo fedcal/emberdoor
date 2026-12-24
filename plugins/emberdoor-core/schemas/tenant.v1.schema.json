@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/tenant.v1.schema.json",
+  "title": "Delivery of a project",
+  "description": "The one file of a project's delivery, `.emberdoor/delivery.json`, tracked by git: which tracker, chat, code platform and pipeline the user connected, the components, the environments, who is expected to approve and the spending limits. Every account named here is the user's, and a credential is only ever the name of a variable. The rules that need more than one field or a list of known values (a known platform, values of stateMap, a command or a skip in endToEnd, unique ids and orders, one production environment, no value shaped like a secret anywhere) are enforced by emberdoor-delivery (lib/tenant.mjs), because the validator subset has no conditionals. Published: a change to this format is a v2. A field it does not have goes in `extra` until then.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "tenant",
+    "components",
+    "environments"
+  ],
+  "properties": {
+    "schema": {
+      "const": "tenant.v1"
+    },
+    "tenant": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+      "description": "the project's id. Never changed: it is part of every entry of the record"
+    },
+    "tracker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in emberdoor-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
+        },
+        "site": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^(?!.*/\\.{1,2}(/|$))https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~-]+)*/?$",
+          "description": "address of the user's site, with its path when it has one. No user, password or query"
+        },
+        "project": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^(?!(.*/)?\\.{1,2}(/|$))(?! )[^\\u0000-\\u001f\\u007f/\\\\?#%:@\"<>|*]{1,100}(?<! )(/(?! )[^\\u0000-\\u001f\\u007f/\\\\?#%:@\"<>|*]{1,100}(?<! )){0,5}$",
+          "description": "project key or name on the tracker, e.g. ORD"
+        },
+        "credentials": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "read access is enough",
+          "properties": {
+            "user": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "description": "Account the token belongs to. The NAME of an environment variable, never its value"
+            },
+            "token": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "description": "Read-only token. The NAME of an environment variable, never its value"
+            }
+          }
+        },
+        "stateMap": {
+          "type": "object",
+          "description": "the tracker's own state names, each mapped to a neutral one: planned, ready, in-progress, blocked, cancelled, done, accepted or rejected. A state that is not here is read as unmapped and moves nothing"
+        }
+      }
+    },
+    "chat": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "What the user connected with the vendors' own apps, one entry for each channel. Emberdoor holds no chat credential and sends no message.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "a platform listed in emberdoor-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          },
+          "connectedBy": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "the vendor's app that sends the notices, e.g. github-app"
+          }
+        }
+      }
+    },
+    "forge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in emberdoor-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
+        },
+        "site": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^(?!.*/\\.{1,2}(/|$))https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~-]+)*/?$",
+          "description": "address of the user's own server. Left out for the vendor's public one"
+        },
+        "repository": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^(?!(.*/)?\\.{1,2}(/|$))(?! )[^\\u0000-\\u001f\\u007f/\\\\?#%:@\"<>|*]{1,100}(?<! )(/(?! )[^\\u0000-\\u001f\\u007f/\\\\?#%:@\"<>|*]{1,100}(?<! )){1,5}$",
+          "description": "owner and name, e.g. example/orders"
+        },
+        "defaultBranch": {
+          "type": "string",
+          "pattern": "^(?![-/.])(?!.*\\.\\.)[^\\u0000- \\u007f~^:?*\\[\\\\]{1,200}$"
+        },
+        "credentials": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "needed only by `check --online`; read access is enough",
+          "properties": {
+            "token": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "description": "Read-only token. The NAME of an environment variable, never its value"
+            }
+          }
+        }
+      },
+      "description": "the code platform"
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider"
+      ],
+      "description": "The pipeline, when it is not the code platform's own",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "a platform listed in emberdoor-delivery's data/platforms.json; the check names the known ones. A new platform is a new entry there, not a new contract"
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "stack"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*(^|[\\\\/])\\.\\.([\\\\/]|$))[^\\u0000-\\u001f\\u007f]{1,300}$",
+            "description": "Directory of the component. Relative to the repository root; no parent directory, no drive"
+          },
+          "stack": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "e.g. maven or node; custom needs `verify`"
+          },
+          "artifact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name"
+            ],
+            "description": "what a build of this component produces",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                "description": "container, package, file or store. The check names the values it knows. A new one is a change of the program, not of this format"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+                "description": "name in the registry or the store, or the file. No version, no tag and no digest"
+              }
+            }
+          },
+          "verify": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^[^\\u0000-\\u0008\\u000a-\\u001f\\u007f]+$"
+            },
+            "description": "Runs the component's tests, for a custom stack. One entry per argument; no shell reads it. It runs from the root of the repository, and paths in it start there"
+          },
+          "results": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "format",
+                "glob"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                  "description": "unit, integration, or any name the project gives to a step of its verification. Every kind named here must pass before a task goes on"
+                },
+                "format": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                  "description": "format of the files. The check names the ones it knows, e.g. junit-xml and trx"
+                },
+                "glob": {
+                  "type": "string",
+                  "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*(^|[\\\\/])\\.\\.([\\\\/]|$))[^\\u0000-\\u001f\\u007f]{1,300}$",
+                  "description": "Glob of the result files. Relative to the repository root; no parent directory, no drive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "endToEnd": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "command and results, or skip with a reason",
+      "properties": {
+        "command": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u0008\\u000a-\\u001f\\u007f]+$"
+          },
+          "description": "Runs the end-to-end tests on a throwaway stack. One entry per argument; no shell reads it. It runs from the root of the repository, and paths in it start there"
+        },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "format",
+              "glob"
+            ],
+            "properties": {
+              "format": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                "description": "format of the files. The check names the ones it knows, e.g. junit-xml and trx"
+              },
+              "glob": {
+                "type": "string",
+                "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*(^|[\\\\/])\\.\\.([\\\\/]|$))[^\\u0000-\\u001f\\u007f]{1,300}$",
+                "description": "Glob of the result files. Relative to the repository root; no parent directory, no drive"
+              }
+            }
+          }
+        },
+        "skip": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        }
+      }
+    },
+    "environments": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "environment.v1.schema.json"
+      },
+      "description": "may be empty, for a library that nobody deploys"
+    },
+    "notUsed": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "Roles this project does without, and why. The check then does not ask for them",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "reason"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "development",
+              "acceptance",
+              "production"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modelUsdPerRun": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10000,
+          "description": "passed to Claude Code as --max-budget-usd. Without it a headless paid run does not start"
+        },
+        "confirmPaidCi": {
+          "type": "boolean",
+          "description": "ask before a command that uses paid CI time"
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "overlap": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+          "description": "warn or refuse: what to do when two open tasks touch the same files. The check names the values it knows. A new one is a change of the program, not of this format"
+        },
+        "throwaway": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "databaseUrl": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+              "description": "Address of a throwaway database server. The NAME of an environment variable, never its value"
+            },
+            "database": {
+              "type": "string",
+              "pattern": "^[a-z0-9_{}]{1,63}$",
+              "description": "name pattern; {item} is the task's id"
+            },
+            "files": {
+              "type": "string",
+              "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!.*(^|[\\\\/])\\.\\.([\\\\/]|$))[^\\u0000-\\u001f\\u007f]{1,300}$",
+              "description": "Directory pattern; {item} is the task's id. Relative to the repository root; no parent directory, no drive"
+            }
+          }
+        }
+      }
+    },
+    "stateLabels": {
+      "type": "array",
+      "maxItems": 60,
+      "description": "The project's own names for states of the cycle, shown beside them. A label is not a new state",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "state",
+          "label"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,40}$",
+            "description": "task or release. The check names the values it knows. A new one is a change of the program, not of this format"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]{1,30}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+          }
+        }
+      }
+    },
+    "extra": {
+      "type": "object",
+      "description": "Free space for a field that the format does not have yet. Nothing reads it, it is still searched for credentials, and the check names its keys"
+    }
+  }
+}

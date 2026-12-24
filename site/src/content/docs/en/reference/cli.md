@@ -71,6 +71,9 @@ emberdoor — Emberdoor for Claude Code
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
+  emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
+                                (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
+                                [--online] asks your forge with your read-only token [--json]
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -514,6 +517,16 @@ is", and a name in another language.
 | `1` | usage error |
 | `2` | could not measure: unreadable or over-size file, no JSON line, export off, or the finished output still matched a credential check |
 
+## `emberdoor delivery`
+
+```
+emberdoor delivery check [--online] [--plans] [--json]
+```
+
+Provided by the plugin [`emberdoor-delivery`](/en/plugins/delivery/), which is incubating and off by default. The kernel
+starts it only when the plugin is installed and enabled; otherwise it says so and exits `2`. The page
+[Check a delivery](/en/how-to/check-a-delivery/) shows how to use it.
+
 ## `emberdoor packs`
 
 Reads packs through the kernel loader (`lib/packs.mjs`), over the `packs/` directory of every
@@ -681,7 +694,7 @@ With no argument, lists the profiles found in `profiles/` with the id padded to 
 Available profiles:
 
   angular-spring-enterprise  Full-stack enterprise product: Angular frontend, Spring Boot services, relational database, strict gates.
-  full                       All fourteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
+  full                       All fifteen plugins. Use to explore Emberdoor; in a real project pick a narrower profile to keep discovery cheap.
   oss-library                A public library or tool: governance, documentation, semantic versioning, contributor workflow.
   pa-italia                  Software for the Italian public sector: AgID guidelines, accessibility obligations, reuse, procurement evidence.
   startup-mvp                Move fast without setting fire to the future: lighter gates, economics on, heavy process off.
@@ -746,7 +759,7 @@ reached through a symlink, a variable, a glob or an escape, and the CLI does not
 | `oss-library` | core, oss, research, quality, dev | `gate` |
 | `pa-italia` | core, legal, dev, quality, pmo, oss, economics | `gate` |
 | `startup-mvp` | core, dev, economics, research | `warn` |
-| `full` | all fourteen | `gate`, with `indexTokenBudget: 6000` |
+| `full` | all fifteen | `gate`, with `indexTokenBudget: 6000` |
 
 ## Captured output
 
@@ -836,7 +849,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, plan.v1, plan.v2, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, tenant.v1, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

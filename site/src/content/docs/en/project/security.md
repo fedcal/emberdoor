@@ -80,7 +80,7 @@ contributor wait for approval. These settings were read on 2026-12-24.
 
 ## Current release and response targets
 
-The current release is 0.3.5 (`version` in `plugins/emberdoor-core/.claude-plugin/plugin.json`; all fourteen plugins share it). Security fixes land in the latest released version only; there is no long-term-support branch. `SECURITY.md` states these targets, which it calls honest targets and not a contractual SLA:
+The current release is 0.3.5 (`version` in `plugins/emberdoor-core/.claude-plugin/plugin.json`; all fifteen plugins share it). Security fixes land in the latest released version only; there is no long-term-support branch. `SECURITY.md` states these targets, which it calls honest targets and not a contractual SLA:
 
 | Stage | Target |
 |---|---|

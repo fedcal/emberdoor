@@ -68,6 +68,16 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - A how-to page, "Give a site a direction before the code", in English and Italian.
 - A tutorial for people who are not designers, "From 'I want a site' to a checked page", in English and
   Italian. A test runs its example files and compares each output it prints.
+- **`emberdoor-delivery`**, an incubating plugin, off by default. `emberdoor delivery check` reads
+  `.emberdoor/delivery.json` and says which parts of the way to production are configured, what is missing, what the
+  user's platform does not enforce and what costs money. `--online` asks GitHub, with the user's own read-only token,
+  whether an environment has a rule that holds a job until a person approves. It exits 0 when the file is complete,
+  1 when there is something to fix and 2 when something could not be measured; 2 is never a pass. It tries nothing and
+  writes nothing. Every sentence of `--json` has a code, so that a program can show it in another language. The delivery
+  cycle itself is not available.
+- Two contracts, `tenant.v1` and `environment.v1`: the delivery file of a project and its environments.
+- A write to `.emberdoor/delivery.json`, by a file tool or by a shell command that names it, is always asked. A project's
+  own `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
 - `scripts/run-box-tests.mjs` runs the tests that prove an exit box of the roadmap. It says that the box
   holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
   no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner

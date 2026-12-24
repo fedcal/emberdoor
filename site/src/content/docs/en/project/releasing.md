@@ -12,15 +12,15 @@ step exists. For what a user does with a release, see [Update Emberdoor](/en/sta
 
 ## What "published" means here
 
-`fedcal/emberdoor` is itself the marketplace: `.claude-plugin/marketplace.json` lists fourteen plugins
+`fedcal/emberdoor` is itself the marketplace: `.claude-plugin/marketplace.json` lists fifteen plugins
 under `plugins/`, all at one version. Users read `marketplace.json` from the default branch, so
 **pushing it to `main` publishes it**; there is no separate upload. Two further things make a
 release usable and checkable, and both are now automated:
 
 - A user's `claude plugin update` installs a new copy only when `version` in `plugin.json` changed,
-  so every release bumps all fourteen.
+  so every release bumps all fifteen.
 - A dependency range such as `emberdoor-core ^0.3.0` resolves against git tags named
-  `<plugin-name>--v<version>` on this repository, so every release also carries fourteen of those.
+  `<plugin-name>--v<version>` on this repository, so every release also carries fifteen of those.
 
 Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
 [plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies), retrieved 2026-12-07.
@@ -58,7 +58,7 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    | Job | What it does | Fails when |
    |---|---|---|
    | `verify` | Runs `release-tags.mjs --check --tag vX.Y.Z` on the tagged commit. | The tag is lightweight, malformed or off `main`; the manifests, marketplace and changelog disagree; no `Validate` run succeeded on that commit. |
-   | `plugin-tags` | Creates and pushes the fourteen `<plugin>--vX.Y.Z` annotated tags on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
+   | `plugin-tags` | Creates and pushes the fifteen `<plugin>--vX.Y.Z` annotated tags on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
    | `release` | Creates the GitHub release if it does not exist, with notes cut from `[X.Y.Z]` only. | That section is empty. |
    | `smoke-install` | In an empty configuration directory: adds `fedcal/emberdoor#vX.Y.Z`, installs `emberdoor-core` and `emberdoor-dev`, and checks that `claude plugin list --json` reports X.Y.Z for both. | An install fails or reports another version. |
 
@@ -76,7 +76,7 @@ node scripts/release-tags.mjs --create --push      # create and push; skips same
 ```
 
 It uses plain `git`, so it needs no `claude` binary. `claude plugin tag --push` from each plugin
-directory creates the same tags; use the script because it does all fourteen and refuses to move one.
+directory creates the same tags; use the script because it does all fifteen and refuses to move one.
 
 The job table above mirrors the four jobs in `.github/workflows/release.yml` (`verify`, `plugin-tags`, `release`, `smoke-install`). The step-by-step procedure is the `publish-release` runbook: read it with the `runbook_get` tool of the `emberdoor` MCP server, name `publish-release`.
 
