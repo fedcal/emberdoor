@@ -5,9 +5,11 @@
 import { titleOf } from '../core/form-places.mjs';
 import { nextStep } from '../core/next-step.mjs';
 import { canBeDecided, stepsOf } from '../core/release.mjs';
+import { canBeAsked } from '../core/remote-view.mjs';
 import { Button } from './controls.jsx';
 import { CycleLine, FourAnswers } from './path.jsx';
 import { useInterface } from './platform.mjs';
+import { AskRemote, LatestRelease, ReadingNotes, RemoteAnswer, RemoteDecisions, useRemoteStep } from './remote-pieces.jsx';
 import { Badge, Message, Row, Section } from './surfaces.jsx';
 import { Heading, Words } from './text.jsx';
 
@@ -80,18 +82,26 @@ export function MoreEnvironments() {
   return total > environments.length && <Message id="more-environments" tone="info">{t('delivery.environments.many', { total, count: environments.length })}</Message>;
 }
 
-/** Where the releases of the project go, as its file says, and in one sentence what the app does not know of them. */
+/** Where the releases of the project go, as its file says: with what its platform answered, or in one sentence what is not known. */
 export function Environments({ primary, lead }) {
-  const { t, state: { delivery } } = useInterface();
+  const { t, session, state: { delivery, remote } } = useInterface();
+  const stepFor = useRemoteStep();
+  const read = remote?.state === 'read';
+  // Until it was read, reading is the main thing to do here. Where the app cannot ask, the pages of the platform are.
+  const toAsk = !read && Boolean(session.askRemote) && canBeAsked(delivery);
   const { platform, environments, total } = delivery;
-  const steps = environments.map(({ id, name }) => ({ id, name, state: 'blind', say: t('delivery.version-not-read') }));
+  const steps = environments.map(({ id, name }) => ({ id, name, state: 'blind', say: t('delivery.version-not-read'), ...stepFor(id) }));
   const [first, last] = [steps[0], steps.at(-1)];
   return (
     <Section id="way" lead={lead} fill title={steps.length > 1 && total === steps.length ? t('delivery.way', { first: first.name, last: last.name }) : t('delivery.environments')}>
+      <ReadingNotes />
       {steps.length > 0 ? <CycleLine steps={steps} label={t('delivery.environments')} /> : <Words>{t('delivery.environments.none')}</Words>}
       <MoreEnvironments />
-      <Words quiet small>{t(platformWords(platform, 'not-measured'), { platform })}</Words>
-      {platform && <PlatformPages delivery={delivery} primary={primary} />}
+      <LatestRelease />
+      {!read && <Words quiet small>{t(platformWords(platform, 'not-measured'), { platform })}</Words>}
+      <RemoteAnswer />
+      <AskRemote primary={primary && toAsk} />
+      {platform && <PlatformPages delivery={delivery} primary={primary && !toAsk} />}
     </Section>
   );
 }
@@ -107,14 +117,18 @@ export function NoFacts({ title }) {
 
 /** On the page of the decisions: the app does not know whether one waits, and where they are. */
 export function DecisionsElsewhere() {
-  const { t, state: { delivery } } = useInterface();
+  const { t, session, state: { delivery, remote } } = useInterface();
   if (!delivery) return <Reading />;
   if (delivery.state !== 'found') return <NoFacts title={t('approvals.unknown')} />;
   const { platform } = delivery;
+  if (remote?.state === 'read') return <RemoteDecisions><PlatformPages delivery={delivery} /></RemoteDecisions>;
+  const toAsk = Boolean(session.askRemote) && canBeAsked(delivery);
   return (
     <Section id="no-facts" lead fill title={t('approvals.unknown')} badge={<Badge tone="unmeasured">{t('delivery.unmeasured')}</Badge>}>
-      <Words>{t(platformWords(platform, 'decisions'), { platform })}</Words>
-      {platform && <PlatformPages delivery={delivery} primary />}
+      <Words>{t(toAsk ? 'delivery.decisions.ask' : platformWords(platform, 'decisions'), { platform })}</Words>
+      <RemoteAnswer />
+      <AskRemote primary />
+      {platform && <PlatformPages delivery={delivery} primary={!toAsk} />}
     </Section>
   );
 }

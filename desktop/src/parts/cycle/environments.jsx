@@ -1,7 +1,7 @@
 import { hostOf } from '../../core/approvals.mjs';
 import { APPROVALS, ROLES } from '../../core/delivery-file.mjs';
 import { placesOf } from '../../core/release.mjs';
-import { Button, Facts, Frame, Message, MoreEnvironments, OtherFolder, Place, Row, Tiles, Words } from '../../ui/kit.jsx';
+import { Button, Facts, Frame, Message, MoreEnvironments, OtherFolder, Place, RemoteFrom, Row, Tiles, useRemoteFacts, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** The app has a word for some; any other is the project's own, and is shown as it is. */
@@ -25,6 +25,7 @@ function Address({ environment: { id, name, url, covered, opens, unusual } }) {
 /** The environments as the project's file has them. What each is for is said only when its name does not say it already. */
 export function ProjectEnvironments() {
   const { t, state: { delivery } } = useInterface();
+  const factsOf = useRemoteFacts();
   const { environments, total } = delivery;
   if (environments.length === 0) return <Frame><Words>{t('delivery.environments.none')}</Words></Frame>;
   const card = (environment, index) => {
@@ -34,6 +35,7 @@ export function ProjectEnvironments() {
       <Frame key={id} role="listitem" card data={{ environment: id }}>
         <Place name={name} index={index} count={total} />
         <Facts pairs={[
+          ...factsOf(id),
           ...(use.toLowerCase() === name.toLowerCase() ? [] : [[t('delivery.role'), use]]),
           [t('delivery.approval'), approval === null ? t('delivery.approval.none') : wordFor(t, 'approval', APPROVALS, approval)],
           [t('delivery.address'), <Address environment={environment} />],
@@ -41,7 +43,7 @@ export function ProjectEnvironments() {
       </Frame>
     );
   };
-  return <><Words quiet>{t('delivery.environments.explain', { folder: delivery.folder })}</Words><OtherFolder /><MoreEnvironments /><Tiles role="list">{environments.map(card)}</Tiles></>;
+  return <><Words quiet>{t('delivery.environments.explain', { folder: delivery.folder })}</Words><RemoteFrom /><OtherFolder /><MoreEnvironments /><Tiles role="list">{environments.map(card)}</Tiles></>;
 }
 
 export function ExampleEnvironments() {

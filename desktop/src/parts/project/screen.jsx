@@ -2,10 +2,11 @@ import { doctorSummary } from '../../core/doctor-output.mjs';
 import { isNewEnough } from '../../core/foundry-version.mjs';
 import { FORMER, MARKETPLACES } from '../../core/identity.mjs';
 import { canBeDecided } from '../../core/release.mjs';
+import { heldIn } from '../../core/remote-view.mjs';
 import { visible } from '../../core/plain.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Button, Code, Environments, ExampleNote, ExampleOffer, Frame, Heading, isInTrouble, Link, List, Message, NextStep, NoFacts, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Stack, Tiles, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, Environments, ExampleNote, ExampleOffer, Frame, Heading, isInTrouble, Link, List, Message, NextStep, NoFacts, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Stack, Tiles, WaitsForYou, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const STATE_TONE = { found: 'success', old: 'warning', absent: 'warning', unknown: 'neutral' };
@@ -85,10 +86,10 @@ function DoctorResult({ doctor }) {
 }
 
 /** What a person can do in any project, so it comes first. It is the main thing to do until nothing in it fails. */
-function Checks({ primary }) {
+function Checks({ primary, lead }) {
   const { t, session, state: { doctor } } = useInterface();
   return (
-    <Section id="doctor" lead title={t('doctor.title')}>
+    <Section id="doctor" lead={lead} title={t('doctor.title')}>
       <Words quiet>{t('doctor.explain')}</Words>
       <Button id="run-doctor" primary={primary} starts="project.doctor" onPress={session.runDoctor}>{t('doctor.run')}</Button>
       {doctor && <DoctorResult doctor={doctor} />}
@@ -127,16 +128,18 @@ function ExampleHome() {
 }
 
 export default function HomeScreen() {
-  const { t, state: { project, example, delivery, doctor } } = useInterface();
+  const { t, state: { project, example, delivery, doctor, remote } } = useInterface();
   if (example) return <ExampleHome />;
   if (!project) return <Panels><Panel as="main"><OpenProject /></Panel><Panel as="side"><ExampleOffer /></Panel></Panels>;
+  const called = heldIn(remote).mine.length > 0;
   const checked = ['passed', 'not-measured'].includes(doctor?.verdict);
   return (
     <Panels>
       <Panel as="main">
         {delivery && isInTrouble(delivery) && <NoFacts />}
-        <Checks primary={!checked} />
-        <NextStep primary={checked} />
+        <WaitsForYou />
+        <Checks lead={!called} primary={!called && !checked} />
+        <NextStep primary={!called && checked} />
         {delivery?.state === 'found' && <Environments />}
         <Section id="installed" title={t('project.installed')}><Programs /></Section>
       </Panel>
