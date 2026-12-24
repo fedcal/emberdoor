@@ -1301,6 +1301,9 @@ export function addContext(hookEventName, additionalContext) {
   emit({ hookSpecificOutput: { hookEventName, additionalContext } });
 }
 
+/** A `YYYY-MM-DD` date that exists. */
+export const isCalendarDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
 /** Active, non-expired override for a given gate id. */
 export function overrideStatus(root, gateId, today = null) {
   const now = today || new Date().toISOString().slice(0, 10);
@@ -1310,7 +1313,8 @@ export function overrideStatus(root, gateId, today = null) {
     if (!entry) return { state: 'none', entry: null };
     // An override with no expiry never expired, which is exactly the case SECURITY.md
     // puts out of scope on the grounds that overrides are "explicit, recorded and expiring".
-    if (!entry.expires) return { state: 'invalid', entry };
+    // Nor did one whose expiry was no date ("never", true): the comparison below is on text.
+    if (!isCalendarDate(entry.expires)) return { state: 'invalid', entry };
     if (entry.expires < now) return { state: 'expired', entry };
     return { state: 'active', entry };
   } catch {

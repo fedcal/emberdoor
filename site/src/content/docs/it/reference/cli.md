@@ -129,7 +129,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 | nessun titolo di fatto duplicato | due fatti attivi condividono il titolo, ignorando maiuscole e minuscole |
 | ogni decisione e rischio registra la sua motivazione | un fatto `decision` o `risk` non ha una riga `**Why:**` |
 | i runbook documentano il rollback | un runbook che parla di deploy, migrazione, rilascio, cancellazione o drop non ha una sezione `## Rollback` |
-| nessun override di gate scaduto ancora nel file | un override in `.foundry/overrides.json` ha una data `expires` passata |
+| nessun override di gate scaduto ancora nel file | un override in `.foundry/overrides.json` ha una data `expires` passata, o nessuna nella forma `YYYY-MM-DD` |
 | ogni artefatto della blackboard valida sul suo contratto | un artefatto non è analizzabile, ha uno `schema` sconosciuto o mancante, oppure fallisce la validazione |
 | integrità degli hook | uno script di hook, una voce di `hooks.json` o un file di libreria che importa differisce dallo SHA-256 in `hooks/integrity.json` del plugin (`node scripts/hook-integrity.mjs --write` lo rigenera dopo una modifica rivista); `CNM` quando nessun manifest è leggibile |
 | salute dei server MCP | un server MCP dichiarato parte ma non risponde a `tools/list` (`FAIL`); `CNM` quando non si riesce a interrogarlo |

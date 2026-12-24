@@ -137,7 +137,7 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 | no duplicate fact titles | two active facts share a title, case-insensitively |
 | every decision and risk records its reasoning | a `decision` or `risk` fact has no `**Why:**` line |
 | runbooks document rollback | a runbook mentioning deploy, migrate, release, delete or drop has no `## Rollback` section |
-| no expired gate overrides still in the file | an override in `.foundry/overrides.json` has an `expires` date in the past |
+| no expired gate overrides still in the file | an override in `.foundry/overrides.json` has an `expires` date in the past, or none in the form `YYYY-MM-DD` |
 | every blackboard artifact validates against its contract | an artifact is unparseable, has an unknown or missing `schema`, or fails validation |
 | hook integrity | a hook script, `hooks.json` entry or library file it imports differs from the SHA-256 in the plugin's `hooks/integrity.json` (`node scripts/hook-integrity.mjs --write` regenerates it after a reviewed change); `CNM` when no manifest can be read |
 | MCP server health | a declared MCP server starts but does not answer `tools/list` (`FAIL`); `CNM` when it cannot be probed at all |

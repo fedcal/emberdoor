@@ -14,7 +14,7 @@ import {
   resolveProjectRoot, paths, ensureDirs, config, configIssues,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
   estimateTokens, validate, loadSchema, mergePermissions,
-  configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState,
+  configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState, isCalendarDate,
 } from '../lib/foundry.mjs';
 import { safeWrite, checkWritable, REFUSED } from '../lib/safe-write.mjs';
 import { programsOnPath } from '../scripts/win-spawn.mjs';
@@ -267,8 +267,9 @@ async function doctor() {
 
   const overrides = readJson(P.overrides)?.overrides || [];
   const today = new Date().toISOString().slice(0, 10);
-  const expired = overrides.filter((o) => o.expires && o.expires < today);
-  add(expired.length === 0, 'no expired gate overrides still in the file', expired.map((o) => o.gate).join(', '));
+  const expired = overrides.filter((o) => !isCalendarDate(o?.expires) || o.expires < today);
+  add(expired.length === 0, 'no expired gate overrides still in the file',
+    expired.map((o) => (isCalendarDate(o?.expires) ? o.gate : `${o?.gate} (expires is not a YYYY-MM-DD date)`)).join(', '));
 
   // Clean and "could not measure" are different results, so the line states its count.
   // Zero artifacts is still `ok` — a fresh or markdown-only blackboard is a legitimate state

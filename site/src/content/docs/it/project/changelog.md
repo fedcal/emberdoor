@@ -39,6 +39,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   as `DB_PASSWORD=…`, `--token …` or `curl -u`. When in doubt it keeps the program's name and not the
   arguments. Rows already written are not changed: [check yours](https://fedcal.github.io/foundry/en/plugins/business/#credentials-in-the-ledger),
   and revoke any credential you find.
+- **A gate override needs a real date.** An `expires` that was not a `YYYY-MM-DD` date, such as `"never"`, never
+  ran out. Such an entry no longer applies, and `foundry doctor` names it.
 - **The gates recognise Foundry's own files under names that macOS treats as the same.** macOS opens
   some look-alike characters as the plain letter. The checks on `config.json`, `overrides.json` and
   `approvals.json`, and on `protectedPaths` where the system ignores case, now compare names the same way.

@@ -411,7 +411,7 @@ function overridden(root, gateId) {
   try {
     const all = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'overrides.json'), 'utf8'));
     const entry = (all.overrides || []).find((o) => o && o.gate === gateId);
-    if (!entry || !entry.expires) return false;
+    if (!entry || typeof entry.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.expires) || Number.isNaN(Date.parse(entry.expires))) return false;
     return entry.expires >= new Date().toISOString().slice(0, 10);
   } catch {
     return false;

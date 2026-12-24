@@ -1,0 +1,66 @@
+/**
+ * The files under `.foundry/` are input: a project can arrive with any content in them. Here, what a
+ * hostile or broken one must not do to the gates, the hooks and the terminal.
+ */
+import { test, describe, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+import { ensureDirs } from '../lib/foundry.mjs';
+import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
+
+const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PLUGINS = path.join(CORE, '..');
+const made = [];
+after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
+
+function project(files = {}) {
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'foundry-state-')));
+  made.push(root);
+  fs.mkdirSync(path.join(root, '.git'));
+  ensureDirs(root);
+  for (const [name, value] of Object.entries(files)) fs.writeFileSync(path.join(root, '.foundry', name), typeof value === 'string' ? value : JSON.stringify(value));
+  return root;
+}
+function environment() {
+  const env = { ...process.env, AI_AGENT: SUPPORTED_AI_AGENT };
+  for (const k of ['CLAUDE_PROJECT_DIR', 'FOUNDRY_PROJECT_DIR', 'FOUNDRY_PROFILES_DIR']) delete env[k];
+  return env;
+}
+const LIMIT_MS = 8000;
+function hook(root, name, payload, plugin = 'foundry-core') {
+  return spawnSync(process.execPath, [path.join(PLUGINS, plugin, 'hooks', `${name}.mjs`)], {
+    cwd: root, encoding: 'utf8', env: environment(), timeout: LIMIT_MS, input: JSON.stringify({ cwd: root, session_id: 'state-input', ...payload }),
+  });
+}
+const cli = (root, ...args) => spawnSync(process.execPath, [path.join(CORE, 'bin', 'foundry.mjs'), ...args], { cwd: root, encoding: 'utf8', env: environment(), timeout: 20_000 });
+
+const push = (root) => hook(root, 'guard-bash', { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'git push --force origin main' } });
+const harmless = (root) => hook(root, 'guard-bash', { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'ls' } });
+const claim = (root) => hook(root, 'guard-claims', { hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: 'landing-page.md', content: 'Trusted by Google' } }, 'foundry-growth');
+const start = (root) => hook(root, 'session-start', { hook_event_name: 'SessionStart', source: 'startup' });
+const stop = (root) => hook(root, 'stop-verify', { hook_event_name: 'Stop', transcript_path: path.join(root, 'none.jsonl') });
+const denied = (r) => r.status === 2 || /"permissionDecision":"(deny|ask)"/.test(r.stdout);
+
+describe('an override counts only until a date', () => {
+  const override = (gate, expires) => ({ 'overrides.json': { overrides: [{ gate, reason: 'a reason', expires }] } });
+  const future = `${new Date().getUTCFullYear() + 1}-01-31`;
+  for (const expires of ['never', true, {}, '9999', '2020-01-01', '9999-99-99', undefined, `${future} or so`]) {
+    test(`expires: ${JSON.stringify(expires)} releases nothing`, () => {
+      assert.ok(denied(push(project(override('git-push-force', expires)))), 'the push passed');
+      assert.ok(denied(claim(project(override('growth-claim-substantiation', expires)))), 'the claim passed');
+    });
+  }
+  test('a date in the future still does', () => {
+    assert.equal(push(project(override('git-push-force', future))).status, 0);
+    assert.ok(!denied(claim(project(override('growth-claim-substantiation', future)))));
+  });
+  test('doctor names an override without a usable date', () => {
+    const r = cli(project({ 'config.json': {}, ...override('git-push-force', 'never') }), 'doctor');
+    assert.match(r.stdout, /FAIL\s+no expired gate overrides still in the file\s+git-push-force \(expires is not a YYYY-MM-DD date\)/);
+  });
+});
