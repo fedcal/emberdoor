@@ -75,6 +75,22 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
   `foundry-core:foundry-orchestrator` runs waves.
 - It does not measure whether a role's output is good. No skill in this plugin does.
 
+## Metrics
+
+`compute-metrics` keeps one definition per metric in the `metric-registry` register and computes the
+value from a CSV export of the project. One row is one use of a metric; `foundry register check
+metric-registry` exits 1 when two uses disagree, or when a rate counts its numerator and denominator
+over different records.
+
+| Exit of `metric-compute.mjs` | Meaning |
+|---|---|
+| 0 | the value, with its window, row count, export and file hash |
+| 1 | two definitions, or a rate over two sets |
+| 2 | not measured: empty or non-numeric cell, missing column, partial export. Never 0 |
+
+It does not filter the window, join exports or judge whether the export is complete. A partial export
+is recognised only from a `rowLimit` you declare or a row with missing cells.
+
 ## Agents
 
 <!-- gen:agents:start -->
@@ -97,6 +113,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | Skill | Invocation | Example |
 |---|---|---|
 | `audit-agent-fleet` | `/foundry-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | `/foundry-business:audit-agent-fleet .claude/agents --roster fleet-roster.json --root .` |
+| `compute-metrics` | `/foundry-business:compute-metrics [<metric name>] [--root <project>]` | `/foundry-business:compute-metrics trial-conversion --root .` |
 | `design-role-fleet` | `/foundry-business:design-role-fleet [--wave <id>] [--functions <file>]` | `/foundry-business:design-role-fleet --wave w1 --functions functions.json` |
 | `frame-strategy` | `/foundry-business:frame-strategy "<question>" \| <case-id> [--check]` | `/foundry-business:frame-strategy "Which customers do we build the first paid version for?"` |
 | `grade-evidence` | `/foundry-business:grade-evidence <claims.json>` | `/foundry-business:grade-evidence claims.json` |
@@ -106,6 +123,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `audit-agent-fleet` | Use when you inherit or review a multi-agent setup, before adding roles, after a protocol change to check how many files still carry the old rule, or on a schedule. Not for permission rules, hooks or MCP configuration (use foundry-core audit-agent-surface), application code, or designing new roles (use design-role-fleet). | agent definitions + parked items -> measured drift report |
+| `compute-metrics` | Use when a report, review or key result names a number such as churn, conversion, revenue or activation, when two documents disagree on one, or when someone asks what a metric means here. Missing data is reported as not measured, never as zero. Not for statistics on a dataset (foundry-data) or for accounting figures that need a person's sign-off. | metric registry + CSV export -> value with window, row count and file hash |
 | `design-role-fleet` | Use before adding, splitting or merging roles in a multi-agent setup, when a business function has no owner, or when a proposed role cannot name the artifact it will produce this month. Not for writing role files, hiring people, orchestrating waves or auditing an existing fleet (use audit-agent-fleet). | work inventory -> plan.v1 (roles, perimeters, dormancy) |
 | `frame-strategy` | Use when someone asks which market, customer, product or direction to pick, whether to stop something, or wants to see an earlier choice and its reason. Never chooses, and never signs for the person. Not for choosing a technology (foundry-research evaluate-technology), a full financial plan (foundry-economics business-plan), positioning text (foundry-growth), or reviewing decisions already past their date (review-decisions). | a question + the project's evidence -> strategy-cases, strategy-options and strategy-scores, checked |
 | `grade-evidence` | Use before a claim about market size, demand, competitors or a pricing assumption is used to decide anything, when an evidence list is being assembled or reviewed, or when a claim's source is unclear. Not for substantiating outbound marketing copy (the foundry-growth guard-claims hook), statistical analysis (foundry-data) or running interviews. | claims.json -> grade table with UNKNOWN and exclusions |
@@ -115,6 +133,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `audit-agent-fleet` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`; Disallowed tools: `Write`, `Edit` |  | no |
+| `compute-metrics` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 | `design-role-fleet` | `opus` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `mcp:blackboard_write`; Disallowed tools: `Write`, `Edit` |  | no |
 | `frame-strategy` | `opus` | `high` | you or Claude | all tools |  | no |
 | `grade-evidence` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`; Disallowed tools: `Write`, `Edit` |  | no |

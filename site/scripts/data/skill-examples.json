@@ -5,6 +5,7 @@
   "foundry-ai:build-rag-pipeline": "docs/handbook --diagnose",
   "foundry-ai:design-agent-tools": "src/agents/billing",
   "foundry-ai:harden-prompt": "prompts/summarise-ticket.md",
+  "foundry-business:compute-metrics": "trial-conversion --root .",
   "foundry-business:audit-agent-fleet": ".claude/agents --roster fleet-roster.json --root .",
   "foundry-business:design-role-fleet": "--wave w1 --functions functions.json",
   "foundry-business:frame-strategy": "\"Which customers do we build the first paid version for?\"",

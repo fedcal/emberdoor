@@ -42,7 +42,7 @@ Cost, plan and govern the work.
 | [`foundry-tax`](/foundry/en/plugins/tax/) | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. | incubating | no | 0 | 1 |
 | [`foundry-deals`](/foundry/en/plugins/deals/) | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. | incubating | no | 0 | 1 |
 | [`foundry-pmo`](/foundry/en/plugins/pmo/) | Project management: roadmap, backlog, requirements, risk, flow metrics and reporting. | stable | no | 10 | 12 |
-| [`foundry-business`](/foundry/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 3 | 6 |
+| [`foundry-business`](/foundry/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 3 | 7 |
 | [`foundry-people`](/foundry/en/plugins/people/) | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. | incubating | no | 0 | 1 |
 
 ## Social and community departments

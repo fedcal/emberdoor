@@ -3,7 +3,7 @@
   "releaseDate": "2026-12-18",
   "preRelease": true,
   "roadmap": {
-    "ticked": 89,
+    "ticked": 91,
     "total": 1007,
     "revised": "2026-12-24"
   },
@@ -43,7 +43,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 3,
-      "skills": 6
+      "skills": 7
     },
     {
       "id": "foundry-core",

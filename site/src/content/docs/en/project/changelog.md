@@ -17,6 +17,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ### Added
 
+- **Metric registry** in `foundry-business` (first slice of M106): one definition per metric, checked
+  as a register, and a value computed from a CSV export or reported as not measured, never 0.
 - **Registers with a check** (`foundry register`). A plugin describes a list as data in
   `registers/<id>.json`: fields, allowed values, required evidence, review dates and rules between rows.
   One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings

@@ -42,7 +42,7 @@ Calcolano i costi, pianificano e governano il lavoro.
 | [`foundry-tax`](/foundry/it/plugins/tax/) | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. | in incubazione | no | 0 | 1 |
 | [`foundry-deals`](/foundry/it/plugins/deals/) | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. | in incubazione | no | 0 | 1 |
 | [`foundry-pmo`](/foundry/it/plugins/pmo/) | Gestione dei progetti: roadmap, backlog, requisiti, rischio, metriche di flusso e reportistica. | stabile | no | 10 | 12 |
-| [`foundry-business`](/foundry/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 3 | 6 |
+| [`foundry-business`](/foundry/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 3 | 7 |
 | [`foundry-people`](/foundry/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. | in incubazione | no | 0 | 1 |
 
 ## Reparti sociali e di comunità

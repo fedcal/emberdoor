@@ -14,6 +14,7 @@ Version 0.3.4 (from `.claude-plugin/plugin.json`). Status: stable. Licence: Apac
 - The fleet has grown past what anyone launches and nobody can say which role files are still true.
 - Decisions carry an expected result but are never reviewed against it.
 - A choice between directions is about to be made on a feeling, or recurring work stalls and nobody can say where.
+- Two reports give two values for the same metric and nobody can say which export each came from.
 
 ## Not for
 
@@ -71,6 +72,7 @@ Declared input → output: `docs/adr + parked items -> measured outcomes and dis
 | Invocation | What it does | Input → output |
 |---|---|---|
 | `/foundry-business:audit-agent-fleet [<agents-dir>...] [--roster <file>] [--root <project>] [--names <file>]` | Audit an existing fleet of agent role definitions (a project's .claude/agents tree or any agents directory) and return measured drift instead of impressions - roster against disk, dormancy consistency, falsifiable triggers, discarded frontmatter keys, template completeness, rules with no runner, uniform tool grants and the share of role text that will rot, each with its sample size. | agent definitions + parked items -> measured drift report |
+| `/foundry-business:compute-metrics [<metric name>] [--root <project>]` | Keep one definition per business metric and compute its value from the raw CSV export, never from memory or a typed figure. | metric registry + CSV export -> value with window, row count and file hash |
 | `/foundry-business:design-role-fleet [--wave <id>] [--functions <file>]` | Turn a project's real business functions into the smallest set of agent roles, each with a declared write perimeter, a named escalation target and, when dormant, a falsifiable trigger built from a verify clause. | work inventory -> plan.v1 (roles, perimeters, dormancy) |
 | `/foundry-business:frame-strategy "<question>" \| <case-id> [--check]` | Lay out a strategic choice as options a named person can compare - one question, "carry on as today" plus real alternatives, criteria and weights fixed before any score, a source behind each score - then record what the person chose, what result to expect and the day to read it. | a question + the project's evidence -> strategy-cases, strategy-options and strategy-scores, checked |
 | `/foundry-business:grade-evidence <claims.json>` | Grade the evidence behind business claims on the A to E scale (A observed or verifiably measured, B first-hand account, C stated intent, D opinion, E supposition), exclude synthetic or model-generated input from grading altogether, and report UNKNOWN wherever no valid evidence exists, each with the observation that would raise its grade. | claims.json -> grade table with UNKNOWN and exclusions |
@@ -101,6 +103,7 @@ foundry-business has no configuration file of its own. It reads `business.action
 - The hook reads the command text, not its effect. `./deploy.sh` is routine until you add it to `business.actionClasses`.
 - The ledger under `.foundry/audit/` is not gitignored by `foundry init`, so it is committed unless you ignore it. Redaction is best-effort.
 - `evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right.
+- `compute-metrics` adds, averages and divides CSV columns. It does not filter the window, join exports or judge whether an export is complete.
 
 ## Documentation
 
