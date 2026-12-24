@@ -1,0 +1,126 @@
+/**
+ * `records seal | check | anchor` over lib/record-chain.mjs.
+ *
+ * Exit: 0 every link holds and every sealed record is as it was; 1 something does not hold, and the
+ * first place is named; 2 it could not be measured (no chain, unreadable, a bad argument). As for
+ * registers, 2 wins over 1 and the findings are still printed.
+ */
+import path from 'node:path';
+import { verify, seal, anchorOf, checkAnchor, checkCommittedAnchor, chainRel, LIMIT } from './record-chain.mjs';
+import { checkSignature } from './record-signature.mjs';
+
+const USAGE = `usage: foundry records seal [--include <file>]... [--accept-changed]
+       foundry records check [--include <file>]... [--anchor <n:hash>] [--anchor-commit <rev>]
+                             [--signature <file> --public-key <file>]
+       foundry records anchor`;
+
+const VALUED = new Set(['--include', '--anchor', '--anchor-commit', '--signature', '--public-key']);
+const ALLOWED = {
+  seal: ['--include', '--accept-changed'],
+  check: ['--include', '--anchor', '--anchor-commit', '--signature', '--public-key'],
+  anchor: [],
+};
+
+function parse(sub, args, root) {
+  const options = { include: [] };
+  for (let i = 0; i < args.length; i += 1) {
+    const flag = args[i];
+    if (!ALLOWED[sub].includes(flag)) return { wrong: `unknown option ${flag}` };
+    if (!VALUED.has(flag)) { options.acceptChanged = true; continue; }
+    const value = args[++i];
+    if (value === undefined || value.startsWith('--')) return { wrong: `${flag} takes a value` };
+    if (flag === '--include') {
+      const rel = path.relative(root, path.resolve(root, value)).split(path.sep).join('/');
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || rel === chainRel(root)) return { wrong: `--include takes a file inside the project, not ${value}` };
+      options.include.push(rel);
+    } else options[flag.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = value;
+  }
+  return { options };
+}
+
+const printable = (text) => String(text).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, '?');
+const where = (b) => `${printable(b.path)}${b.line ? ` line ${b.line}` : ''}`;
+const times = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function printState(state, out) {
+  for (const [i, b] of state.breaks.entries()) {
+    out(`${i ? 'ALSO   ' : 'BREAKS '} ${b.seq ? `at link ${b.seq}: ` : ''}${where(b)}: ${b.why}`);
+  }
+  for (const u of state.unreadable) out(`UNREAD  ${printable(u.path)}: ${u.why}`);
+  for (const u of state.uncovered ?? []) {
+    const rows = u.from ? ` rows ${u.from}-${u.to}` : '';
+    out(`not covered  ${printable(u.path)}${rows}${u.unterminated ? ' (the last row is not terminated yet)' : ''}`);
+  }
+}
+
+function check(root, options, out) {
+  const state = verify(root, { include: options.include });
+  printState(state, out);
+  let broken = state.breaks.length > 0;
+  let unmeasured = state.unreadable.length > 0;
+  const outside = [];
+  if (options.anchor) outside.push(['anchor', checkAnchor(state.links, options.anchor)]);
+  if (options.anchorCommit) outside.push([`chain committed at ${options.anchorCommit}`, checkCommittedAnchor(root, options.anchorCommit)]);
+  if (options.signature || options.publicKey) {
+    outside.push(['signature', options.signature && options.publicKey
+      ? checkSignature(state.links, { signatureFile: options.signature, publicKeyFile: options.publicKey, root })
+      : { status: 'unreadable', why: '--signature and --public-key go together' }]);
+  }
+  for (const [name, r] of outside) {
+    if (r.warning) out(`WARNING ${r.warning}`);
+    if (r.status === 'ok') out(`${name}: holds up to link ${r.seq}`);
+    else out(`${r.status === 'mismatch' ? 'BREAKS ' : 'UNREAD '} ${name}: ${r.why}`);
+    broken ||= r.status === 'mismatch';
+    unmeasured ||= r.status === 'unreadable';
+  }
+  if (!state.exists || (!state.links.length && !broken)) {
+    const what = state.exists ? 'the chain is empty' : `there is no chain (${chainRel(root)})`;
+    out(`${broken ? '' : 'could not measure: '}${what}, so nothing here is covered. \`foundry records seal\` starts one.`);
+    unmeasured ||= !broken;
+  } else {
+    const head = anchorOf(state.links);
+    out(`${times(state.links.length, 'link')}; as sealed: ${times(state.covered.rows, 'row')}, ${times(state.covered.files, 'file')}. Last good link ${head ?? 'none'}`);
+  }
+  out(LIMIT);
+  if (!outside.length) out('No anchor was given. Keep the line `foundry records anchor` prints somewhere else, or commit the chain, then pass --anchor or --anchor-commit.');
+  return unmeasured ? 2 : broken ? 1 : 0;
+}
+
+function sealCommand(root, options, out, errOut) {
+  const r = seal(root, options);
+  if (r.status === 'busy') { errOut(`could not measure: another seal holds ${r.state.lock}. If none is running, remove that file.`); return 2; }
+  if (r.status !== 'sealed') {
+    printState(r.state, out);
+    out(`Nothing was sealed.${r.status === 'broken' && r.state.breaks.every((b) => b.file)
+      ? ' If you made or expect those file changes, run `foundry records seal --accept-changed`; the earlier digests stay in the chain.' : ''}`);
+    return r.status === 'broken' ? 1 : 2;
+  }
+  const links = [...r.state.links, ...r.added];
+  if (!links.length) { errOut('could not measure: there is no record to seal (no action ledger, decisions, approvals or receipts; --include names others).'); return 2; }
+  for (const b of r.state.breaks) out(`accepted  ${where(b)}: ${b.why}`);
+  out(`Sealed ${times(r.added.length, 'new link')}; ${times(links.length, 'link')} in ${chainRel(root)}.`);
+  out(`Anchor: ${anchorOf(links)}`);
+  return 0;
+}
+
+export function recordsCommand(args, { root, out = console.log, errOut = console.error }) {
+  const [sub, ...rest] = args;
+  if (!Object.hasOwn(ALLOWED, sub ?? '')) { errOut(USAGE); return 2; }
+  const { options, wrong } = parse(sub, rest, root);
+  if (wrong) { errOut(`${wrong}\n${USAGE}`); return 2; }
+  try {
+    if (sub === 'seal') return sealCommand(root, options, out, errOut);
+    if (sub === 'check') return check(root, options, out);
+    const state = verify(root);
+    if (state.breaks.length || state.unreadable.length || !state.links.length) {
+      printState(state, out);
+      errOut('could not measure: there is no chain that holds to take an anchor from.');
+      return state.breaks.length ? 1 : 2;
+    }
+    out(anchorOf(state.links));
+    return 0;
+  } catch (err) {
+    errOut(`could not measure: ${err.code || err.message}`);
+    return 2;
+  }
+}
