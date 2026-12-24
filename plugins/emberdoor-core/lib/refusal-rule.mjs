@@ -14,9 +14,8 @@
  *   partial     a part of the tests failed, and then the whole ran out of sight, or the claim names another part
  *
  * What is left refuses only where the project asks for it. `verify.refuse`:
- *   "phrases"   the default: what the gate before M94 refused (lib/earlier-refusals.mjs); everything else warns
+ *   "phrases"   the default: what the gate of 0.3.5 refused (lib/earlier-refusals.mjs); everything else warns
  *   "claims"    also a claim in words that the record contradicts, or for which it holds nothing
- *   "edits"     also an edit of code with no check after it, whatever the message says
  * The measured reason stands on the Limits page. None of this verifies anything. Pure functions.
  * Node standard library only.
  */
@@ -39,12 +38,6 @@ function opened({ verdicts, blocking, open }, kind, doubt) {
     blocking: blocking.filter((k) => k !== kind),
     open: open.includes(kind) ? open : [...open, kind],
   };
-}
-
-/** With "edits", a kind no check was started for is refused whatever the wording, and so is work said to be done while a check fails. */
-function withEdits({ verdicts, blocking, open }, claim) {
-  const refused = (k) => verdicts[k].verdict === 'absent' || (verdicts[k].verdict === 'failing' && claim.explicit.includes(k));
-  return { verdicts, blocking: [...blocking, ...open.filter(refused)], open: open.filter((k) => !refused(k)) };
 }
 
 const SOURCES = {
@@ -114,10 +107,9 @@ function roomFor(kind, decision, ctx) {
 export function weigh(decision, ctx) {
   const placed = ctx.edits.filter((e) => !isPlaceless(e));
   const again = placed.length < ctx.edits.length ? ctx.decide(placed) : null;
-  const asked = ctx.refuse === 'edits' ? withEdits(decision, ctx.claim) : decision;
-  const left = Object.keys(asked.verdicts).reduce((d, kind) => {
+  const left = Object.keys(decision.verdicts).reduce((d, kind) => {
     const doubt = roomFor(kind, d, { ...ctx, again, placed });
     return doubt ? opened(d, kind, doubt) : d;
-  }, asked);
-  return ctx.refuse === 'claims' || ctx.refuse === 'edits' ? left : { ...left, blocking: [], open: [...left.blocking, ...left.open] };
+  }, decision);
+  return ctx.refuse === 'claims' ? left : { ...left, blocking: [], open: [...left.blocking, ...left.open] };
 }

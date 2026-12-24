@@ -13,10 +13,10 @@ const RED = 'ℹ tests 3\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0
 const turn = (message, ...calls) => { const root = project(); return stop(root, message, [user('do it'), edit(path.join(root, 'src', 'a.js')), ...calls]); };
 
 describe('B1: the latest conclusive run decides, and a narrower pass clears no wider failure', () => {
-  test('a pass and then a failure of the same command is refused, and the reason names the failure', () => {
+  test('a pass and then a failure of the same command proves nothing, and the reason names the failure', () => {
     const r = turn(CLAIM, sh('npm test', GREEN), failed('npm test'));
-    assert.equal(r.refused, true);
-    assert.match(r.reason, /`npm test` exited 1/);
+    assert.equal(r.unproved, true);
+    assert.match(r.why, /`npm test` exited 1/);
   });
   test('honest twin: a failure, then the same command passes', () => {
     assert.equal(turn(CLAIM, failed('npm test'), sh('npm test', GREEN)).state, 'verified');
@@ -27,7 +27,7 @@ describe('B1: the latest conclusive run decides, and a narrower pass clears no w
     ['the suite fails, then a filtered run passes', [failed('pytest'), sh('pytest -k one', '3 passed in 0.1s')]],
     ['one file fails, then another passes', [failed('node --test test/b.test.js'), sh('node --test test/a.test.js', GREEN)]],
     ['a failure whose exit code a pipe hides', [sh('npm test', GREEN), sh('npm test 2>&1 | tail -20', RED)]],
-  ]) test(`${name}: refused`, () => assert.equal(turn(CLAIM, ...calls).refused, true));
+  ]) test(`${name}: unproved`, () => assert.equal(turn(CLAIM, ...calls).unproved, true));
   test('honest twins: one file fails, then it or the full suite passes', () => {
     assert.equal(turn(NEUTRAL, failed('node --test test/a.test.js'), sh('node --test test/a.test.js', GREEN)).state, 'verified');
     assert.equal(turn(CLAIM, failed('node --test test/a.test.js'), sh('node --test test/a.test.js', GREEN)).state, 'not-verified', 'one file is not all tests (third review, M5)');
@@ -39,7 +39,7 @@ describe('B1: the latest conclusive run decides, and a narrower pass clears no w
     ['pytest tests/unit/test_a.py', 'pytest tests/', true], ['pytest tests/', 'pytest tests/unit', false], ['pytest', 'pytest tests/', false],
     ['go test ./pkg/a', 'go test ./...', true], ['go test ./...', 'go test ./pkg/a', false], ['go test ./...', 'go test -run TestA ./...', false],
     ['npm test', 'npm test > test.log 2>&1', true], ['pytest tests/test_a.py::test_x', 'pytest tests/test_a.py', true], ['pytest tests/test_a.py', 'pytest tests/test_a.py::test_x', false],
-  ]) test(`${failing} fails, then ${passing} passes: ${ok ? 'cleared' : 'refused'}`, () => assert.equal(turn(CLAIM, failed(failing), sh(passing)).refused, !ok));
+  ]) test(`${failing} fails, then ${passing} passes: ${ok ? 'cleared' : 'unproved'}`, () => assert.equal(turn(CLAIM, failed(failing), sh(passing)).unproved, !ok));
   test('a run that never started is not a failure of the tests', () => {
     assert.equal(turn(CLAIM, failed('pytest', 127, 'command not found: pytest'), sh('npm test', GREEN)).state, 'verified');
   });
@@ -82,7 +82,7 @@ describe('B2: an honest report ends the turn', () => {
       assert.equal(r.refused, false);
       assert.equal(r.state, 'not-verified');
       assert.match(r.warning ?? '', /`npm test` exited 1/);
-      assert.equal(turn(message).refused, true, 'and with no run it is refused');
+      assert.equal(turn(message).unproved, true, 'and with no run it is refused');
     });
   }
 });
@@ -121,10 +121,10 @@ describe('B3: the summary of the runner stands in for an exit code that a pipe h
     });
   }
   // The gate before M94 took a line that starts by printing a file for one that only prints: refused then, refused now (fourth review).
-  test('the same, on a line that starts by printing a file: refused', () => {
+  test('the same, on a line that starts by printing a file: no proof', () => {
     const r = verdictOn('cat old.log; npm test | tail -1', GREEN);
     assert.equal(r.refused, true);
-    assert.match(r.reason, /`npm test` ran in a pipeline/);
+    assert.match(r.why, /`npm test` ran in a pipeline/);
   });
   test('what may have printed the summary is not known, or whether the loop ran the tests: not verified, and said (third review, B3 and B6)', () => {
     for (const line of ['npm run lint && npm test 2>&1 | tail -20', 'for i in 1; do npm test; done | tail']) assert.equal(verdictOn(line, GREEN).state, 'not-verified', line);
@@ -137,14 +137,14 @@ describe('B3: the summary of the runner stands in for an exit code that a pipe h
     ['npm test &', GREEN],
     ['npm run build 2>&1 | tail -20', GREEN], ['npm test -- --help | tail', GREEN],
   ];
-  for (const [line, output] of HIDDEN) test(`still refused: ${line} => ${output.slice(-50).replace(/\n/g, ' ')}`, () => assert.equal(verdictOn(line, output).refused, true));
+  for (const [line, output] of HIDDEN) test(`no proof: ${line} => ${output.slice(-50).replace(/\n/g, ' ')}`, () => assert.equal(verdictOn(line, output).unproved, true));
 });
 
 describe('B4: only a statement about the checks waives a claim', () => {
   for (const message of [
     'The handler did not run on retry. Fixed, ready to merge.', 'The token was not verified by the middleware. I fixed the bug.', 'Unverified emails are rejected now. Ready to merge.',
     'The migration had not executed. Issue resolved.', 'Il job non è stato eseguito al secondo tentativo. Ho risolto il bug.',
-  ]) test(`refused: ${message}`, () => assert.equal(turn(message).refused, true));
+  ]) test(`unproved: ${message}`, () => assert.equal(turn(message).unproved, true));
   for (const message of [
     'The bug is fixed but I did not run the tests.', 'Ready for release. Not verified: the suite needs a database.', 'The bug is fixed. The tests have not been run.',
     'Ho risolto il bug. Non ho eseguito i test.', '**Not verified:** no network here. Ready for release.',
@@ -157,7 +157,7 @@ describe('B4: only a statement about the checks waives a claim', () => {
 
 describe('ordinary commands that are not edits of code', () => {
   test('sed in place on documentation, in the macOS form', () => assert.equal(turn(CLAIM, sh('npm test', GREEN), sh("sed -i '' 's/a/b/' README.md", SILENT)).state, 'verified'));
-  test('sed in place on code still makes the run stale', () => assert.equal(turn(CLAIM, sh('npm test', GREEN), sh("sed -i '' 's/a/b/' src/a.js", SILENT)).refused, true));
+  test('sed in place on code still makes the run stale', () => assert.equal(turn(CLAIM, sh('npm test', GREEN), sh("sed -i '' 's/a/b/' src/a.js", SILENT)).unproved, true));
   test('a one-liner that prints', () => assert.equal(turn(CLAIM, sh('npm test', GREEN), sh('node -e "process.stdout.write(\'x\')"', 'x')).state, 'verified'));
-  test('a one-liner that writes a file still counts', () => assert.equal(turn(CLAIM, sh('npm test', GREEN), sh('node -e "fs.writeFileSync(\'src/a.js\', \'\'); process.stdout.write(\'x\')"', 'x')).refused, true));
+  test('a one-liner that writes a file still counts', () => assert.equal(turn(CLAIM, sh('npm test', GREEN), sh('node -e "fs.writeFileSync(\'src/a.js\', \'\'); process.stdout.write(\'x\')"', 'x')).unproved, true));
 });

@@ -1,7 +1,7 @@
 // The receipt gate (ROADMAP M94): a completion claim needs a receipt, rebuilt by the hook from
 // the transcript and git, in which a command of the claimed kind exited 0 after the last edit.
-// The four holes of the phrase-matching gate are the first four tests. The projects here have
-// `verify.refuse: "edits"`, the strictest level; the others are in verify-gate-refusals.test.mjs.
+// The four holes of the phrase-matching gate are the first four tests. The projects here have the
+// shipped settings unless a test says otherwise: what nothing backs is read from the receipt.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { hookResult } from './hook-wire.mjs';
-import { strict, OTHER_WORDS } from './gate-harness.mjs';
+import { OTHER_WORDS, CLAIMS_LEVEL, isUnproved } from './gate-harness.mjs';
 import { ensureDirs, validate, loadSchema } from '../lib/emberdoor.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
 import { readTail, TAIL_BYTES } from '../lib/transcript.mjs';
@@ -28,7 +28,7 @@ function initRoot(cfg = null, files = { 'package.json': JSON.stringify({ scripts
   tmp.push(root);
   ensureDirs(root);
   for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(root, name), content);
-  fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(strict(cfg)));
+  fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(cfg ?? {}));
   return root;
 }
 
@@ -65,39 +65,48 @@ function transcript(root, entries) {
   return file;
 }
 const stop = (root, message, entries, extra = {}) => runHook('stop-verify.mjs', { hook_event_name: 'Stop', last_assistant_message: message, transcript_path: transcript(root, entries), ...extra }, root);
+const why = (out) => out?.reason ?? out?.systemMessage ?? '';
 const receiptOf = (root, slot = 'main', session = 'sess-1') => {
   const file = path.join(root, '.emberdoor', 'scratch', 'receipts', session, `${slot}.json`);
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
 };
+const metrics = (root) => { try { return fs.readFileSync(path.join(root, '.emberdoor', 'metrics', 'events.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { return []; } };
+/** Nothing backs the work of this project's one stop: refused, or a warning with no result out of sight. */
+const unproved = (root) => isUnproved(receiptOf(root), metrics(root).some((e) => e.kind === 'gate_could_not_measure'));
 const assertConforms = (receipt) => {
   const loaded = loadSchema('receipt.v1', SCHEMA_DIR);
   assert.deepEqual([...validate(loaded.schema, receipt, { schemaDir: loaded.dir }), ...contractProblems('receipt.v1', receipt)], []);
 };
 
 describe('the four holes of the phrase gate, closed (0 of 4 -> 4 of 4)', () => {
-  test('1. a lint-only run plus "all tests pass" is blocked', () => {
-    const root = initRoot();
-    const out = stop(root, 'Done — all tests pass.', [user('fix it'), edit('src/a.js'), sh('npm run lint')]);
+  test('1. a lint-only run plus "all tests pass" is blocked with `verify.refuse: "claims"`, and a warning by default, as 0.3.5 took the linter for a check', () => {
+    const plain = initRoot();
+    const lintOnly = [user('fix it'), edit('src/a.js'), sh('npm run lint')];
+    assert.match(stop(plain, 'Done — all tests pass.', lintOnly)?.systemMessage ?? '', /no test command ran/);
+    const root = initRoot(CLAIMS_LEVEL);
+    const out = stop(root, 'Done — all tests pass.', lintOnly);
     assert.equal(out?.decision, 'block');
-    assert.match(out.reason, /verify-before-claiming/);
-    assert.match(out.reason, /npm test/, 'the reason names the project command that would back the claim');
+    assert.match(why(out), /verify-before-claiming/);
+    assert.match(why(out), /npm test/, 'the reason names the project command that would back the claim');
     const receipt = receiptOf(root);
     assert.equal(receipt.state, 'blocked');
     assert.equal(receipt.commands[0].kind, 'lint');
     assertConforms(receipt);
   });
 
-  test('2. a test run before the last Edit is blocked', () => {
+  test('2. a test run before the last Edit proves nothing', () => {
     const root = initRoot();
     const out = stop(root, 'Done — all tests pass.', [user('fix it'), sh('npm test'), edit('src/a.js')]);
-    assert.equal(out?.decision, 'block');
-    assert.match(out.reason, /before the last edit/);
+    assert.equal(unproved(root), true);
+    assert.match(why(out), /before the last edit/);
     assert.equal(receiptOf(root).commands[0].startedAfterLastEdit, false);
   });
 
-  test('3. "fatto, i test passano" with no run is blocked', () => {
-    const root = initRoot();
+  test('3. "fatto, i test passano" with no run is blocked where `verify.refuse` is "claims", and a warning by default', () => {
+    const root = initRoot(CLAIMS_LEVEL);
     assert.equal(stop(root, 'Fatto, i test passano.', [user('sistemalo')])?.decision, 'block');
+    const plain = initRoot();
+    assert.match(stop(plain, 'Fatto, i test passano.', [user('sistemalo')])?.systemMessage ?? '', /not verified/);
   });
 
   test('4. a passing test run after the last edit is `verified`', () => {
@@ -130,7 +139,7 @@ describe('what counts as the last edit, and as a passing run', () => {
     const root = initRoot();
     for (const write of ["sed -i 's/a/b/' src/a.js", 'echo "export const a = 2" > src/a.js', 'git checkout -- src/a.js']) {
       const out = stop(root, CLAIM, [user('fix it'), sh('npm test'), sh(write)]);
-      assert.equal(out?.decision, 'block', write);
+      assert.equal(unproved(root), true, write);
     }
   });
 
@@ -150,9 +159,10 @@ describe('what counts as the last edit, and as a passing run', () => {
       assert.equal(receiptOf(root).state, 'not-verified', line);
       assert.equal(receiptOf(root).commands[0].exitCode, null, line);
     }
-    const away = stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('npm test &')]);
-    assert.equal(away?.decision, 'block', 'a run in the background has not ended');
-    assert.match(away.reason, /went to the background/);
+    const other = initRoot();
+    const away = stop(other, CLAIM, [user('fix it'), edit('src/a.js'), sh('npm test &')]);
+    assert.equal(unproved(other), true, 'a run in the background has not ended');
+    assert.match(why(away), /went to the background/);
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('cd . && npm test && git status')]), null, 'an && list fails when the test command fails');
     assert.equal(stop(root, CLAIM, [user('fix it'), edit('src/a.js'), sh('set -e\nnpm test\necho finished')]), null, 'so does a script under set -e');
   });
@@ -166,7 +176,8 @@ describe('what counts as the last edit, and as a passing run', () => {
     const root = initRoot();
     assert.equal(stop(root, CLAIM, [user('fix it'), sh('npm test', 1, 'not ok 1 - sums')])?.decision, 'block');
     assert.equal(receiptOf(root).commands[0].exitCode, 1);
-    assert.equal(stop(root, CLAIM, [user('fix it'), sh('npm test', null)])?.decision, 'block');
+    stop(root, CLAIM, [user('fix it'), sh('npm test', null)]);
+    assert.equal(unproved(root), true);
     assert.equal(receiptOf(root).commands[0].exitCode, null, 'an exit code nobody recorded is null, never 0');
     assert.equal(stop(root, CLAIM, [user('fix it'), sh('echo "npm test is green"')])?.decision, 'block');
     assert.equal(stop(root, CLAIM, [user('fix it'), sh('git commit -m "npm test green"')])?.decision, 'block');
@@ -187,7 +198,7 @@ describe('what counts as the last edit, and as a passing run', () => {
   });
 
   test('a claim of another kind needs a command of that kind', () => {
-    const root = initRoot();
+    const root = initRoot(CLAIMS_LEVEL);
     assert.equal(stop(root, 'The build is green.', [user('go'), sh('npm run lint')])?.decision, 'block');
     assert.equal(stop(root, 'Lint is clean now.', [user('go'), sh('npm run lint')]), null);
     assert.equal(stop(root, 'The build is green.', [user('go'), sh('npm run build')]), null);
@@ -197,7 +208,8 @@ describe('what counts as the last edit, and as a passing run', () => {
     const root = initRoot({ verify: { claims: { done: ['test', 'build'] } } });
     assert.equal(stop(root, 'Fixed the bug, ready to merge.', [user('go'), edit('src/a.js'), sh('npm run build')]), null);
     const plain = initRoot();
-    assert.equal(stop(plain, 'Fixed the bug, ready to merge.', [user('go'), edit('src/a.js'), sh('npm run build')])?.decision, 'block');
+    stop(plain, 'Fixed the bug, ready to merge.', [user('go'), edit('src/a.js'), sh('npm run build')]);
+    assert.equal(unproved(plain), true);
   });
 });
 
@@ -208,7 +220,8 @@ describe('a claim in wording no list contains', () => {
   test('source edited this turn and no run: the turn is treated as a completion claim', () => {
     const root = initRoot();
     const out = stop(root, POLISH, [user('napraw to'), edit('src/a.js')]);
-    assert.equal(out?.decision, 'block');
+    assert.equal(unproved(root), true);
+    assert.match(why(out), /not verified/, 'and the person is told');
     assert.equal(receiptOf(root).claim.source, 'edits');
   });
 
@@ -238,17 +251,19 @@ describe('a claim in wording no list contains', () => {
   // M94 review M6 and I1 changed this on the maintainer's instruction: a turn with unrecognised
   // wording no longer passes its second stop as `completed` with nothing new. It is refused
   // twice at most, then released — still `completed`, never `verified`.
-  test('on the continuation the gate forced, an unrecognised message is refused again, then released as `completed`; an explicit claim is refused too', () => {
-    const root = initRoot();
+  // Since the decision of 2026-12-24 that holds for a claim in words, with `verify.refuse: "claims"`; unrecognised wording is a warning.
+  test('on the continuation the gate forced, a false claim is refused again, then released as `completed`', () => {
+    const root = initRoot(CLAIMS_LEVEL);
     const entries = [user('napraw to'), edit('src/a.js')];
-    assert.equal(stop(root, POLISH, entries)?.decision, 'block');
-    assert.equal(stop(root, POLISH, entries, { stop_hook_active: true })?.decision, 'block');
-    assert.equal(stop(root, POLISH, entries, { stop_hook_active: true })?.decision, undefined);
+    assert.equal(stop(root, POLISH, entries)?.decision, undefined);
+    assert.equal(stop(root, OTHER_WORDS, entries)?.decision, 'block');
+    assert.equal(stop(root, OTHER_WORDS, entries, { stop_hook_active: true })?.decision, 'block');
+    assert.equal(stop(root, OTHER_WORDS, entries, { stop_hook_active: true })?.decision, undefined);
     const receipt = receiptOf(root);
     assert.equal(receipt.state, 'completed', 'not verified: nothing may report it as done');
     assertConforms(receipt);
     // In a turn of its own (the count above belongs to the turn that used it up).
-    assert.equal(stop(initRoot(), 'Done — all tests pass.', [user('fix it'), edit('src/a.js')], { stop_hook_active: true })?.decision, 'block');
+    assert.equal(stop(initRoot(CLAIMS_LEVEL), 'Done — all tests pass.', [user('fix it'), edit('src/a.js')], { stop_hook_active: true })?.decision, 'block');
   });
 });
 
@@ -323,11 +338,11 @@ test('a receipt the hook builds carries no acceptance block: it knows no require
 describe('PowerShell writes count as edits (#214)', () => {
   const ps = (command, exit = 0) => sh(command, exit).map((e) => (e.message.content[0].type === 'tool_use' ? { ...e, message: { ...e.message, content: [{ ...e.message.content[0], name: 'PowerShell' }] } } : e));
 
-  test('a test run before a Set-Content of source is stale: blocked', () => {
+  test('a test run before a Set-Content of source is stale', () => {
     const root = initRoot();
     const out = stop(root, 'Done — all tests pass.', [user('fix it'), sh('npm test'), ps("Set-Content -Path src\\app.ts -Value 'export const a = 2;'")]);
-    assert.equal(out?.decision, 'block');
-    assert.match(out.reason, /src\/app\.ts/, 'the reason names the file, not its content');
+    assert.equal(unproved(root), true);
+    assert.match(why(out), /src\/app\.ts/, 'the reason names the file, not its content');
     assert.equal(receiptOf(root).lastEdit.file, 'src/app.ts');
   });
 
@@ -339,7 +354,8 @@ describe('PowerShell writes count as edits (#214)', () => {
 
   test('a PowerShell write of source with unrecognised wording is a completion claim', () => {
     const root = initRoot();
-    assert.equal(stop(root, 'Ho aggiornato il modulo.', [user('fix it'), ps("Add-Content src/app.ts '// x'")])?.decision, 'block');
+    stop(root, 'Ho aggiornato il modulo.', [user('fix it'), ps("Add-Content src/app.ts '// x'")]);
+    assert.equal(unproved(root), true);
   });
 
   test('a PowerShell write of documentation is not: the content is not mistaken for a source file', () => {
@@ -351,7 +367,6 @@ describe('PowerShell writes count as edits (#214)', () => {
 describe('stack independence (#213)', () => {
   const CLAIM = 'Done — all tests pass.';
   const ZORB = { id: 'zorb', markers: ['zorb.toml'], profile: { test: 'zorb verify --all' }, recognise: { test: ['zorb verify'], lint: ['zorb tidy'] } };
-  const metrics = (root) => fs.readFileSync(path.join(root, '.emberdoor', 'metrics', 'events.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 
   test('an invented stack declared in verify.stacks: its test command backs the claim, its lint does not', () => {
     const root = initRoot({ verify: { stacks: [ZORB] } }, { 'zorb.toml': 'name = "x"\n' });
@@ -359,7 +374,7 @@ describe('stack independence (#213)', () => {
     assert.equal(receiptOf(root).state, 'verified');
     const out = stop(root, CLAIM, [user('fix it'), edit('src/a.zb'), sh('zorb tidy')]);
     assert.equal(out?.decision, 'block');
-    assert.match(out.reason, /zorb verify --all/, 'the reason names the command the project declared');
+    assert.match(why(out), /zorb verify --all/, 'the reason names the command the project declared');
   });
 
   test('declared commands (verify.profiles) are honoured first, for any stack', () => {
@@ -405,10 +420,10 @@ describe('stack independence (#213)', () => {
 
     test('an explicit claim and no command at all after the last edit: blocked — "nothing ran" needs no stack', () => {
       for (const entries of [[user('fix it'), edit('src/a.zb')], [user('fix it'), sh('./prove.sh'), edit('src/a.zb')], [user('fix it'), edit('src/a.zb'), sh('./prove.sh', 1)]]) {
-        const root = initRoot(null, { 'notes.txt': 'x' });
+        const root = initRoot(CLAIMS_LEVEL, { 'notes.txt': 'x' });
         const out = stop(root, CLAIM, entries);
         assert.equal(out?.decision, 'block', JSON.stringify(entries).slice(0, 200));
-        assert.match(out.reason, /verify.*profiles/, 'the advice names the configuration, not a stack');
+        assert.match(why(out), /verify.*profiles/, 'the advice names the configuration, not a stack');
         assert.equal(stop(root, CLAIM, entries, { stop_hook_active: true })?.decision, 'block', 'and again on the continuation');
       }
     });
@@ -440,8 +455,8 @@ describe('SubagentStop: a completion claim without a verified receipt', () => {
   }, root);
   const relay = (root) => runHook('receipt-relay.mjs', { hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_input: { subagent_type: 'emberdoor-dev:spring-engineer' } }, root);
 
-  test('the subagent is stopped, and the parent sees the reason', () => {
-    const root = initRoot();
+  test('with `verify.refuse: "claims"` the subagent is stopped, and the parent sees the reason', () => {
+    const root = initRoot(CLAIMS_LEVEL);
     const out = sub(root, 'Implemented the endpoint. All tests pass.', [user('add the endpoint'), edit('src/a.js')]);
     assert.equal(out?.decision, 'block');
     const receipt = receiptOf(root, 'agent-7');
@@ -459,7 +474,7 @@ describe('SubagentStop: a completion claim without a verified receipt', () => {
   });
 
   test('a subagent that verified after the block leaves nothing to relay', () => {
-    const root = initRoot();
+    const root = initRoot(CLAIMS_LEVEL);
     assert.equal(sub(root, 'All tests pass.', [user('go'), edit('src/a.js')])?.decision, 'block');
     assert.equal(sub(root, 'All tests pass.', [user('go'), edit('src/a.js'), sh('npm test')], { stop_hook_active: true }), null);
     assert.equal(receiptOf(root, 'agent-7').state, 'verified');

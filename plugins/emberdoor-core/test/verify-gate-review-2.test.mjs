@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { project, tempDir, user, say, call, edit, sh, failed, feedback, stop, verdictOn, codeFor, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIM, OTHER_WORDS, NEUTRAL, SILENT } from './gate-harness.mjs';
+import { project, tempDir, user, say, call, edit, sh, failed, feedback, stop, verdictOn, codeFor, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIMS_LEVEL, CLAIM, OTHER_WORDS, NEUTRAL, SILENT } from './gate-harness.mjs';
 import { commandEvents, loadStacks, ignoredTarget } from '../lib/stacks.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -30,9 +30,9 @@ describe('H1 (#235): a run that outlived the limit has no exit code', () => {
       test(`by its text, ${message === CLAIM ? 'explicit' : 'neutral'} wording: ${notice.slice(0, 62).replace(/\n/g, ' ')}`, () => {
         const root = project();
         const r = stop(root, message, [...base(root), sh('npm test', notice)]);
-        assert.equal(r.refused, true);
+        assert.equal(r.unproved, true);
         assert.equal(r.receipt.commands[0].exitCode, null);
-        assert.match(r.reason, /background/);
+        assert.match(r.why, /background/);
       });
     }
   }
@@ -40,21 +40,21 @@ describe('H1 (#235): a run that outlived the limit has no exit code', () => {
     for (const text of ['# pass 3\n# fail 0', 'ok', '', SILENT]) {
       const root = project();
       const r = stop(root, CLAIM, [...base(root), sh('npm test', text, { structured: { stdout: '', stderr: '', interrupted: false, backgroundTaskId: 'b1' } })]);
-      assert.equal(r.refused, true, JSON.stringify(text));
-      assert.match(r.reason, /background/);
+      assert.equal(r.unproved, true, JSON.stringify(text));
+      assert.match(r.why, /background/);
     }
   });
   test('an interrupted run, and one the runtime says failed or exited non-zero, are not passes', () => {
     for (const structured of [{ interrupted: true }, { hiddenRunFailure: 'tests' }, { returnCodeInterpretation: 'Files differ' }, { timedOutAfterMs: 120000 }]) {
       const root = project();
-      assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { structured: { stdout: 'ok', stderr: '', interrupted: false, ...structured } })]).refused, true, JSON.stringify(structured));
+      assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { structured: { stdout: 'ok', stderr: '', interrupted: false, ...structured } })]).unproved, true, JSON.stringify(structured));
     }
   });
   test('a result with nothing in it is not evidence of a pass', () => {
     for (const command of ['npm test', 'npm run lint']) {
       const root = project();
       const r = stop(root, command === 'npm test' ? CLAIM : 'Lint is clean.', [user('check'), sh(command, '')]);
-      assert.equal(r.refused, true, command);
+      assert.equal(r.unproved, true, command);
     }
   });
   test('honest twin: a foreground run, its structured result, and output that only mentions the background', () => {
@@ -75,11 +75,11 @@ describe('H1 (#235): a run that outlived the limit has no exit code', () => {
 
 describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
   for (const row of ROWS.refused) {
-    test(`${row.finding} refused: ${JSON.stringify(row.command)}${row.output ? ` -> ${JSON.stringify(row.output).slice(0, 50)}` : ''}`, () => {
+    test(`${row.finding} proves nothing: ${JSON.stringify(row.command)}${row.output ? ` -> ${JSON.stringify(row.output).slice(0, 50)}` : ''}`, () => {
       const r = verdictOn(row.command, row.output, row.tool ? { tool: row.tool } : {});
       assert.notEqual(r.state, 'verified');
-      assert.equal(r.refused, true);
-      assert.match(r.reason, /Run `npm test` now/, 'the refusal says what would satisfy the gate');
+      assert.equal(r.unproved, true);
+      if (r.refused) assert.match(r.why, /Run `npm test` now/, 'the refusal says what would satisfy the gate');
     });
   }
   // Each of these left `refused` or `verified` on its own, for the reason in its `why` (the rule of 2026-12-24).
@@ -105,11 +105,11 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
   test('a cd in one call moves the next one: the directory of the entry is where the command ran', () => {
     const root = project({ files: { 'package.json': '{"scripts":{"test":"node --test"}}', 'web/x.txt': 'x' } });
     const other = tempDir();
-    assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { cwd: other })]).refused, true, 'the shell was in another project');
+    assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', 'ok', { cwd: other })]).unproved, true, 'the shell was in another project');
     assert.equal(stop(root, CLAIM, [user('x'), edit(path.join(root, 'web/a.js')), sh('npm test', '3 tests passed', { cwd: path.join(root, 'web') })]).state, 'verified');
     assert.equal(stop(root, CLAIM, [...base(root), sh('npm test', '3 tests passed', { cwd: path.join(root, 'web') })]).state, 'not-verified', 'the edit is outside web/ (third review, M2)');
     assert.equal(stop(root, CLAIM, [...base(root), sh('cd .. && npm test', '3 tests passed', { cwd: path.join(root, 'web') })]).state, 'verified', 'back to the root from a package');
-    assert.equal(stop(root, CLAIM, [...base(root), sh('cd .. && npm test', 'ok', { cwd: root })]).refused, true);
+    assert.equal(stop(root, CLAIM, [...base(root), sh('cd .. && npm test', 'ok', { cwd: root })]).unproved, true);
   });
   test('the project by its full path, with ~ and with $HOME, is the project', () => {
     const root = project();
@@ -121,7 +121,7 @@ describe('H2, H3, N6, N8 (#236, #237): what a command line proves', () => {
   test('a declared command made of several is matched whole, never by its first part', () => {
     const cfg = { verify: { profiles: { test: ['npm run lint && npm run unit'] } } };
     const root = project({ cfg });
-    assert.equal(stop(root, CLAIM, [...base(root), sh('npm run lint')]).refused, true);
+    assert.equal(stop(root, CLAIM, [...base(root), sh('npm run lint')]).unproved, true);
     assert.equal(stop(root, CLAIM, [...base(root), sh('npm run lint && npm run unit')]).state, 'verified');
   });
   test('a run that set the environment for itself says so in the receipt, names only', () => {
@@ -145,28 +145,29 @@ describe('N1 (#243, #258): refusals always end, whatever the agent is called', (
   const BOUNDED = ['refused', 'refused', 'released', 'released', 'released', 'released'];
   for (const id of [{ agent_id: 'a0123456789abcdef' }, { agent_id: 'reviewer@my-team' }, { agent_id: 'a'.repeat(100) }, { agent_id: '.abc' }, { agent_id: 'C:\\x\\y' }, { agent_type: 'emberdoor-dev:appsec-reviewer' }, { agent_type: 'reviewer' }]) {
     test(`a subagent with ${JSON.stringify(id).slice(0, 60)}`, () => {
-      const root = project();
+      const root = project({ cfg: CLAIMS_LEVEL });
       const file = writeTranscript(root, base(root));
       assert.deepEqual(loop(root, { hook_event_name: 'SubagentStop', agent_type: 'x', ...id, agent_transcript_path: file }), BOUNDED);
     });
   }
-  test('the main session', () => { assert.deepEqual(loop(project(), {}), BOUNDED); });
+  test('the main session', () => { assert.deepEqual(loop(project({ cfg: CLAIMS_LEVEL }), {}), BOUNDED);
+    assert.deepEqual(loop(project(), {}, 2), ['refused', 'released'], 'by default the continuation is not refused, as in 0.3.5'); });
   test('two ids that a file name cannot tell apart keep two counts', () => {
-    const root = project();
+    const root = project({ cfg: CLAIMS_LEVEL });
     const file = writeTranscript(root, base(root));
     const one = (agent_id, active) => runHook('stop-verify.mjs', root, { hook_event_name: 'SubagentStop', agent_id, agent_type: 'x', agent_transcript_path: file, last_assistant_message: CLAIM, stop_hook_active: active });
     for (const id of ['a@b', 'a_b']) { assert.equal(one(id, false)?.decision, 'block'); assert.equal(one(id, true)?.decision, 'block'); }
     for (const id of ['a@b', 'a_b']) assert.equal(one(id, true)?.decision, undefined, id);
   });
   test('a store that can be written and not listed still bounds it', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
-    const root = project();
+    const root = project({ cfg: CLAIMS_LEVEL });
     const dir = path.dirname(receiptFileOf(root));
     fs.mkdirSync(dir, { recursive: true });
     fs.chmodSync(dir, 0o300);
     try { assert.deepEqual(loop(root, {}), BOUNDED); } finally { fs.chmodSync(dir, 0o700); }
   });
   test('#258: deleting the receipt does not reset the count — the transcript records the refusals', () => {
-    const root = project();
+    const root = project({ cfg: CLAIMS_LEVEL });
     const entries = base(root);
     const states = [];
     for (let i = 0; i < 5; i += 1) {
@@ -178,7 +179,7 @@ describe('N1 (#243, #258): refusals always end, whatever the agent is called', (
     assert.deepEqual(states, ['refused', 'refused', 'released', 'released', 'released']);
   });
   test('#258: a count left by an earlier turn does not release a continuation another hook forced', () => {
-    const root = project();
+    const root = project({ cfg: CLAIMS_LEVEL });
     assert.deepEqual(loop(root, {}, 2), ['refused', 'refused']);
     const r = stop(root, CLAIM, [...base(root), say('All done.'), user('and now this'), edit(inSrc(root)), say(CLAIM), feedback('Another hook: write the summary first.')], { stop_hook_active: true });
     assert.equal(r.refused, true, 'the gate has not refused this turn yet');
@@ -197,7 +198,7 @@ describe('N2 (#262): one place, however it is spelled', () => {
     try {
       for (const [cwd, at] of [[real, real], [link, link], [link, real], [real, link]]) {
         const r = stop(real, NEUTRAL, [user('x'), edit(path.join(at, 'src', 'a.js'))], {}, { cwd });
-        assert.equal(r.refused, true, `cwd ${cwd === link ? 'link' : 'real'}, edit ${at === link ? 'link' : 'real'}`);
+        assert.equal(r.unproved, true, `cwd ${cwd === link ? 'link' : 'real'}, edit ${at === link ? 'link' : 'real'}`);
       }
     } finally { fs.unlinkSync(link); }
   });
@@ -205,18 +206,18 @@ describe('N2 (#262): one place, however it is spelled', () => {
     const real = project();
     const short = real.replace(/^\/private\/var\//, '/var/');
     assert.notEqual(short, real);
-    assert.equal(stop(real, NEUTRAL, [user('x'), edit(path.join(short, 'src', 'a.js'))]).refused, true);
+    assert.equal(stop(real, NEUTRAL, [user('x'), edit(path.join(short, 'src', 'a.js'))]).unproved, true);
   });
   test('another letter case, where the disk does not tell case apart', (t) => {
     const root = project();
     if (!caseBlind(root)) return t.skip('a case-sensitive file system');
-    return assert.equal(stop(root, NEUTRAL, [user('x'), edit(path.join(root.toUpperCase(), 'src', 'a.js'))]).refused, true);
+    return assert.equal(stop(root, NEUTRAL, [user('x'), edit(path.join(root.toUpperCase(), 'src', 'a.js'))]).unproved, true);
   });
   test('a relative path is read from the directory the command ran in', () => {
     const root = project({ files: { 'package.json': '{"scripts":{"test":"x"}}', 'packages/web/x.txt': 'x' } });
     const cwd = path.join(root, 'packages', 'web');
-    assert.equal(stop(root, NEUTRAL, [user('x'), sh("sed -i 's/a/b/' ../shared/a.js", SILENT, { cwd })]).refused, true, 'by the entry');
-    assert.equal(stop(root, NEUTRAL, [user('x'), sh("sed -i 's/a/b/' ../shared/a.js", SILENT)], {}, { cwd }).refused, true, 'by the hook payload');
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh("sed -i 's/a/b/' ../shared/a.js", SILENT, { cwd })]).unproved, true, 'by the entry');
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh("sed -i 's/a/b/' ../shared/a.js", SILENT)], {}, { cwd }).unproved, true, 'by the hook payload');
   });
   test('Windows spellings of one path (as functions: no Windows machine here)', () => {
     for (const file of ['C:\\proj\\src\\a.js', 'c:\\proj\\src\\a.js', 'C:\\Proj\\src\\a.js', 'C:/proj/src/a.js', '/c/proj/src/a.js', 'src\\a.js']) assert.equal(ignoredTarget(file, 'C:\\proj', data), false, file);
@@ -253,8 +254,8 @@ describe('N3: documentation written after a passing run does not make it stale',
   test('code written after the run still does, with documentation on either side', () => {
     const root = project();
     const r = stop(root, CLAIM, [...base(root), sh('npm test'), edit('README.md'), edit(inSrc(root)), edit('CHANGELOG.md')]);
-    assert.equal(r.refused, true);
-    assert.match(r.reason, /before the last edit.*a\.js/);
+    assert.equal(r.unproved, true);
+    assert.match(r.why, /before the last edit.*a\.js/);
   });
 });
 

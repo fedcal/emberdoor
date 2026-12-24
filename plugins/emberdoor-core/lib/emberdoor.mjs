@@ -239,7 +239,7 @@ const stringList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'strin
 function validVerify(v) {
   if (!isPlainObject(v)) return false;
   const known = { stacks: (x) => Array.isArray(x) && x.every(validStack), gate: (x) => ['receipt', 'phrase'].includes(x), unrecognised: (x) => ['claim', 'silent'].includes(x), subagents: (x) => typeof x === 'boolean',
-    refuse: (x) => ['phrases', 'claims', 'edits'].includes(x),
+    refuse: (x) => ['phrases', 'claims'].includes(x),
     profiles: (x) => isPlainObject(x) && Object.entries(x).every(([k, list]) => VERIFY_KINDS.includes(k) && stringList(list)),
     claims: (x) => isPlainObject(x) && Object.entries(x).every(([k, list]) => CLAIM_KINDS.includes(k) && stringList(list) && list.length > 0 && list.every((kind) => VERIFY_KINDS.includes(kind))) };
   return Object.entries(v).every(([k, x]) => known[k]?.(x) === true);
@@ -317,7 +317,7 @@ const CONFIG_RULES = {
   // M94. A sub-key this list does not name is refused, as for `lateral`.
   verify: {
     check: validVerify,
-    expected: 'an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims"|"edits", "subagents": true|false }',
+    expected: 'an object { "gate": "receipt"|"phrase", "stacks": [{ "id": "<id>", "markers": ["<file>"], "profile": { "<kind>": "<command>" }, "recognise": { "<kind>": ["<command>"] } }], "profiles": { "test"|"build"|"lint"|"typecheck": ["<command>", ...] }, "claims": { "test"|"build"|"lint"|"typecheck"|"done": ["test"|"build"|"lint"|"typecheck", ...] }, "unrecognised": "claim"|"silent", "refuse": "phrases"|"claims", "subagents": true|false }',
   },
   tdd: {
     check: validTdd,

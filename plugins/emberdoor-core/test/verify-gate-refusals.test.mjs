@@ -217,17 +217,18 @@ describe('verify.refuse: which of these stops are refused', () => {
       verified(at(cfg)(TUTTI, code(), sh('npm test', GREEN)));
     });
   }
-  test('"claims" refuses the false claims too, and "edits" also an edit nobody checked', () => {
-    for (const refuse of ['claims', 'edits']) for (const args of [...FALSE, ...OLD]) refused(at(level(refuse))(...args));
-    warned(at(CLAIMS)(NEUTRAL, code()));
-    refused(at(level('edits'))(NEUTRAL, code()), /no test command ran/);
-    warned(at(level('edits'))(NEUTRAL, code(), failed('npm test', 1, RED)));
+  test('"claims" refuses the false claims too, and an edit nobody checked is a warning there as well', () => {
+    for (const args of [...FALSE, ...OLD]) refused(at(CLAIMS)(...args));
+    warned(at(CLAIMS)(NEUTRAL, code()), /no test command ran/);
+    warned(at(CLAIMS)(NEUTRAL, code(), failed('npm test', 1, RED)));
   });
   test('the value is checked: another one is reported and the default is used', () => {
-    const { config, issues } = readConfig(project({ cfg: level('always') }));
-    assert.equal(config.verify.refuse, 'phrases');
-    assert.equal(issues.length, 1);
-    assert.match(issues[0], /"refuse": "phrases"\|"claims"\|"edits"/);
-    assert.deepEqual(['phrases', 'claims', 'edits'].map((v) => readConfig(project({ cfg: level(v) })).config.verify.refuse), ['phrases', 'claims', 'edits']);
+    for (const value of ['always', 'edits']) {
+      const { config, issues } = readConfig(project({ cfg: level(value) }));
+      assert.equal(config.verify.refuse, 'phrases');
+      assert.equal(issues.length, 1);
+      assert.match(issues[0], /"refuse": "phrases"\|"claims",/);
+    }
+    assert.deepEqual(['phrases', 'claims'].map((v) => readConfig(project({ cfg: level(v) })).config.verify.refuse), ['phrases', 'claims']);
   });
 });

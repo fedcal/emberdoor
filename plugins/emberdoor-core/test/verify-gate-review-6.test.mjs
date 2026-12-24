@@ -42,7 +42,7 @@ describe('1: an exit code of 0 is not enough when no test is in sight', () => {
     for (const output of [SILENT, 'INFO: Build completed successfully']) {
       const r = turn(CLAIM, ['src/a.c'], [sh('bazel test //...', output)]);
       assert.equal(r.refused, true);
-      assert.match(r.reason, /shows no test that ran/);
+      assert.match(r.why, /shows no test that ran/);
       doubted(turn(NEUTRAL, ['src/a.c'], [sh('bazel test //...', output)]), /shows no test that ran/);
     }
   });
@@ -55,11 +55,11 @@ describe('1: an exit code of 0 is not enough when no test is in sight', () => {
   ]) test(`verified, ${name}: ${command}`, () => verified(turn(CLAIM, [codeFor(command)], [sh(command, output)])));
   test('a run again that ends well settles an earlier failure, and verifies nothing', () => {
     doubted(turn(CLAIM, ['src/a.js'], [failed('npm test'), sh('npm test', BANNER)]), /shows no test that ran/);
-    assert.equal(turn(CLAIM, ['src/a.js'], [failed('npm test'), sh('npm test', '4 tests passed, 1 failed')]).refused, true);
+    assert.equal(turn(CLAIM, ['src/a.js'], [failed('npm test'), sh('npm test', '4 tests passed, 1 failed')]).unproved, true);
   });
   test('beside a pass that shows its tests: a silent run takes nothing away, a shown failure is refused, a failure that may be a log line is doubted', () => {
     verified(turn(CLAIM, ['src/a.js'], [sh('make test', BANNER), sh('npm test', GREEN)]));
-    assert.equal(turn(CLAIM, ['src/a.js'], [sh('npm test', GREEN), sh('make test', '4 tests passed, 1 failed')]).refused, true);
+    assert.equal(turn(CLAIM, ['src/a.js'], [sh('npm test', GREEN), sh('make test', '4 tests passed, 1 failed')]).unproved, true);
     doubted(turn(CLAIM, ['src/a.js'], [sh('npm test', GREEN), sh('make test', '2 failed to connect')]), /`make test` exited 0 and its output speaks of a failure/);
   });
   test('the exit code is still recorded, and a failure is still refused', () => {
@@ -135,8 +135,8 @@ describe('3: the tree may have changed after the tests', () => {
     'git branch -f other HEAD~1', 'git commit -m x', 'git push', 'ls src', 'cat src/a.js', 'rm -rf /tmp/emberdoor-x', 'mkdir -p out', 'npm run lint', 'npx eslint .', 'npm ls', 'npm view x version', 'pip list', 'go env',
     'node --version', 'node --check src/a.js', 'gh pr view 1', 'cd /tmp && npm install x',
   ]) test(`verified all the same: ${line}`, () => verified(turn(CLAIM, ['src/a.js'], [RAN, sh(line)])));
-  test('an edit the gate can name is still refused under a claim in words', () => {
-    assert.equal(turn(CLAIM, ['src/a.js'], [RAN, sh('rm src/a.js')]).refused, true);
-    assert.equal(turn(CLAIM, ['src/a.js'], [RAN, sh('git merge other')]).refused, true);
+  test('an edit the gate can name leaves the pass stale, and that is no doubt', () => {
+    assert.equal(turn(CLAIM, ['src/a.js'], [RAN, sh('rm src/a.js')]).unproved, true);
+    assert.equal(turn(CLAIM, ['src/a.js'], [RAN, sh('git merge other')]).unproved, true);
   });
 });

@@ -1,20 +1,20 @@
 // The decision rule of the completion gate (ROADMAP M94, 2026-12-24), condition by condition,
 // through the real hook. For each claimed kind, from the runs after the last code edit:
 //   1. passed                                          -> verified
-//   2. a standing failure, and the wording claims it   -> blocked
-//   3. no command of the kind started                  -> blocked, whatever the wording
+//   2. a standing failure, and the wording claims it   -> unproved
+//   3. no command of the kind started                  -> unproved, whatever the wording
 //   4. one started, shows no failure, cannot be read   -> not verified, with a warning
 //   5. a standing failure, and only the edit claims    -> not verified, a warning names the run
-// Cases 2 and 3 are blocked so at `verify.refuse: "edits"`, which the harness sets: what the other
-// levels make of them is in verify-gate-refusals.test.mjs. A file whose place the line does not give,
-// written after a pass, is a warning at every level.
-// What the gate before M94 refused stays refused in case 4 (fourth review, lib/earlier-refusals.mjs).
+// "Unproved" is read from the receipt: nothing backs the work, and no result out of sight leaves it in
+// doubt. Which of these stops are refused, at which level, is in verify-gate-refusals.test.mjs, and that
+// none 0.3.5 refused is let through is in verify-gate-floor.test.mjs. A file whose place the line does
+// not give, written after a pass, is a warning at every level.
 // Every test here failed on 542247c. Where a condition has two sides, one test holds both.
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { project, tempDir, user, edit, sh, failed, call, stop, runHook, writeTranscript, receiptOf, countOf, cleanUp, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
+import { project, tempDir, user, edit, sh, failed, call, stop, runHook, writeTranscript, receiptOf, countOf, cleanUp, CLAIMS_LEVEL, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
 import { detectClaim } from '../lib/claims.mjs';
 import { clears } from '../lib/run-verdict.mjs';
 import { commandEvents, loadStacks } from '../lib/stacks.mjs';
@@ -58,7 +58,7 @@ describe('case 4: a check started, shows no failure, and its result cannot be at
   }
   test('a loop, a condition or an exit after it does not change that it ran; before it, a finished loop does not either', () => {
     for (const line of ['npm test; for i in 1 2; do echo $i; done', 'npm test; if true; then ls; fi', 'npm test; exit 0', 'for i in 1 2; do ls; done; npm test; true']) warned(turn(CLAIM, sh(line, 'ok')), 'npm test');
-    for (const line of ['for i in $NONE; do npm test; done; true', 'if false; then npm test; fi', 'exit 0; npm test', 'set -e; for i in $NONE; do "done"; npm test; done']) assert.equal(turn(CLAIM, sh(line, 'ok')).refused, true, line);
+    for (const line of ['for i in $NONE; do npm test; done; true', 'if false; then npm test; fi', 'exit 0; npm test', 'set -e; for i in $NONE; do "done"; npm test; done']) assert.equal(turn(CLAIM, sh(line, 'ok')).unproved, true, line);
   });
   test('a filter that ends the line and matches nothing is not a run that failed', () => {
     const line = 'npm test 2>&1 | tail -20; git status --short | grep -v old';
@@ -77,11 +77,11 @@ describe('case 4: a check started, shows no failure, and its result cannot be at
   test('the other kinds follow the same rule: a build behind a filter', () => {
     warned(turn('The build is green.', sh('npm test', GREEN), sh('npm run build 2>&1 | tail -3', 'done')), 'npm run build');
   });
-  test('beside a kind that nothing started, the claim is still blocked', () => {
-    const r = turn('The build is green and all tests pass.', sh('npm test 2>&1 | tail -3', 'done'));
-    assert.equal(r.refused, true);
-    assert.match(r.reason, /claim "build"/);
-    assert.doesNotMatch(r.reason, /claim "test"/, 'the test run started: it is not what blocks');
+  test('beside a kind that nothing started, the claim is unproved', () => {
+    const r = turnIn(project({ cfg: CLAIMS_LEVEL }), 'The build is green and all tests pass.', sh('npm test 2>&1 | tail -3', 'done'));
+    assert.equal(r.refused, true, 'where a false claim is refused');
+    assert.match(r.why, /claim "build"/);
+    assert.doesNotMatch(r.why, /claim "test"/, 'the test run started: it is not what blocks');
   });
 });
 
@@ -94,27 +94,27 @@ describe('case 4 needs a command that started and shows no failure', () => {
     ['after a directory that is not there', 'cd not-there && npm test; true'],
     ['the text of a here-document', 'cat <<EOF; true\nnpm test\nEOF'],
   ]) {
-    test(`it may not have started, ${name}: blocked`, () => {
+    test(`it may not have started, ${name}: unproved`, () => {
       const r = turn(CLAIM, sh(line, 'ok'));
-      assert.equal(r.refused, true);
+      assert.equal(r.unproved, true);
       twin();
     });
   }
-  test('in another project: no check of this one started, blocked', () => {
+  test('in another project: no check of this one started, unproved', () => {
     const other = tempDir();
-    assert.equal(turn(CLAIM, sh(`cd ${other} && npm test; true`, 'ok')).refused, true);
+    assert.equal(turn(CLAIM, sh(`cd ${other} && npm test; true`, 'ok')).unproved, true);
     twin();
   });
-  test('the line ended with an error: a claim is blocked, an edit alone is warned about', () => {
+  test('the line ended with an error: a claim is unproved, an edit alone is warned about', () => {
     assert.equal(turn(CLAIM, failed('npm test; npm run build')).refused, true);
     warned(turn(NEUTRAL, failed('npm test; npm run build')), 'npm test');
   });
-  test('still running in the background is not a result that cannot be read: blocked, filter or not', () => {
+  test('still running in the background is not a result that cannot be read: unproved, filter or not', () => {
     const away = { structured: { backgroundTaskId: 'b1' } };
     for (const line of ['npm test', 'npm test | tail -3']) {
       const r = turn(CLAIM, sh(line, 'Command running in background with ID: b1.', away));
-      assert.equal(r.refused, true, line);
-      assert.match(r.reason, /background/, line);
+      assert.equal(r.unproved, true, line);
+      assert.match(r.why, /background/, line);
     }
     twin();
   });
@@ -131,7 +131,7 @@ describe('a runner started directly is a started test command', () => {
       else assert.equal(turn(CLAIM, sh(`${command} | tail -3`, 'ok')).refused, true);
       const r = turn(CLAIM, failed(command));
       assert.equal(r.refused, true);
-      assert.ok(r.reason.includes(`\`${command}\` exited 1`), r.reason);
+      assert.ok(r.why.includes(`\`${command}\` exited 1`), r.why);
     });
   }
   test('a command of the same tool that runs no test is not one', () => {
@@ -149,20 +149,20 @@ describe('a run in the background that ended', () => {
     assert.equal(ended(CLAIM, 'pytest', 'completed', 'completed (exit code 0)').receipt.commands[0].exitCode, 0);
     warned(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)'), 'npm test'); // its output is in a file nobody read
     const r = ended(CLAIM, 'npm test', 'failed', 'failed with exit code 1');
-    assert.equal(r.refused, true);
-    assert.match(r.reason, /`npm test` exited 1/);
+    assert.equal(r.unproved, true);
+    assert.match(r.why, /`npm test` exited 1/);
     warned(ended(CLAIM, 'npm test | tail -3', 'completed', 'completed (exit code 0)'), 'npm test');
   });
   test('only the runtime can say so, and only of that run', () => {
-    assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)', { kind: 'human' }).refused, true);
-    assert.equal(turn(CLAIM, started('npm test'), notice('toolu_other', 'completed', 'completed (exit code 0)')).refused, true);
-    assert.equal(ended(CLAIM, 'npm test', 'killed', 'was stopped').refused, true);
+    assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)', { kind: 'human' }).unproved, true);
+    assert.equal(turn(CLAIM, started('npm test'), notice('toolu_other', 'completed', 'completed (exit code 0)')).unproved, true);
+    assert.equal(ended(CLAIM, 'npm test', 'killed', 'was stopped').unproved, true);
     assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)').refused, false, 'honest twin');
   });
   test('an edit made while it ran leaves it stale', () => {
     const root = project();
     const run = started('npm test');
-    assert.equal(turnIn(root, CLAIM, run, edit(src(root)), notice(idOf(run), 'completed', 'completed (exit code 0)')).refused, true);
+    assert.equal(turnIn(root, CLAIM, run, edit(src(root)), notice(idOf(run), 'completed', 'completed (exit code 0)')).unproved, true);
     assert.equal(ended(CLAIM, 'npm test', 'completed', 'completed (exit code 0)').refused, false, 'honest twin');
   });
 });
@@ -184,16 +184,16 @@ describe('case 5 and case 2: a standing failure', () => {
     const says = 'The bug is fixed. Two tests still fail.';
     assert.equal(turn('I fixed the bug. Two tests still fail.', failed('npm test')).refused, true, 'a phrase 0.3.5 refuses');
     warned(turn(says, failed('npm test')), 'npm test', /exited 1/);
-    assert.equal(turn(says).refused, true, 'nothing ran');
+    assert.equal(turn(says).unproved, true, 'nothing ran');
     const root = project();
-    assert.equal(stop(root, says, [user('x'), edit(src(root)), failed('npm test'), edit(src(root))]).refused, true, 'the failure is older than the edit');
+    assert.equal(stop(root, says, [user('x'), edit(src(root)), failed('npm test'), edit(src(root))]).unproved, true, 'the failure is older than the edit');
   });
 });
 
 describe('case 3: nothing of the kind started, whatever the wording', () => {
   for (const message of ['Work in progress on branch wip/parser.', 'Step 1 of 3: the parser is in place.', 'I changed the parser. Should an empty field be null?', 'The suite was red, now I changed the parser.']) {
-    test(`blocked: ${message}`, () => {
-      assert.equal(turn(message).refused, true);
+    test(`unproved: ${message}`, () => {
+      assert.equal(turn(message).unproved, true);
       warned(turn(message, failed('npm test')), 'npm test');
     });
   }
@@ -273,7 +273,7 @@ describe('case 1: a complete summary is the result, unless something else on the
     test(`not verified when a later step of the same command shows a failure: ${name}`, () => {
       const r = turn(CLAIM, sh('npm test; git status', `${GREEN}\n${after_}`));
       assert.notEqual(r.state, 'verified');
-      assert.equal(turn(CLAIM, sh('npm test 2>&1 | tail -40', `${GREEN}\n${after_}`)).refused, true, 'nothing else on the line can have printed it');
+      assert.equal(turn(CLAIM, sh('npm test 2>&1 | tail -40', `${GREEN}\n${after_}`)).unproved, true, 'nothing else on the line can have printed it');
       assert.equal(turn(CLAIM, sh('npm test; git status', GREEN)).state, 'verified', 'honest twin');
       warned(turn(CLAIM, sh('npm test; git status', `${GREEN}\n0 errors, no failures`)), 'npm test'); // a line no runner prints there
     });
@@ -304,11 +304,11 @@ describe('what a script writes, and where', () => {
   });
   test('a script that names code, or does not say what it writes, makes the run stale', () => {
     for (const body of ["open('src/a.js','w').write('x')", "for p in ['README.md', 'src/a.js']:\n  open(p,'w').write('x')"]) {
-      assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(py(body), SILENT)).refused, true, body);
+      assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(py(body), SILENT)).unproved, true, body);
     }
     for (const body of ["import sys\nopen(sys.argv[1],'w').write('x')", "p='README.md'\nif x: p=q\nopen(p,'w').write('x')"]) placeless(py(body));
     const r = turn(CLAIM, sh('npm test', GREEN), sh(py("open('src/b.js','w').write('x')"), SILENT));
-    assert.match(r.reason, /src\/b\.js/, 'and the refusal names the file');
+    assert.match(r.why, /src\/b\.js/, 'and the refusal names the file');
   });
   test('a name the line gave a literal value is that value: outside the project it is no edit of code', () => {
     for (const line of [
@@ -321,11 +321,11 @@ describe('what a script writes, and where', () => {
       "python3 - <<'X'\nimport tempfile, os\nwith tempfile.NamedTemporaryFile('w', delete=False) as f: f.write('x')\nos.unlink(f.name)\nX",
     ]) assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).state, 'verified', line);
   });
-  test('a name that is a file of the project makes the run stale, and the claim is refused', () => {
+  test('a name that is a file of the project makes the run stale, and the claim is unproved', () => {
     for (const line of [
       'S=src; echo 1 > $S/a.js', 'S=/tmp/x; S=src; echo 1 > $S/a.js', "sed -i '' -e 's/a/b/' -e 's/c/d/' src/a.js",
       "python3 - docs/a.md src/a.js <<'X'\nimport sys\nf, s = sys.argv[1], sys.argv[2]\nopen(s,'w').write('x')\nX", "python3 - src/a.js <<'X'\nimport sys\nopen(sys.argv[1],'w').write('x')\nX",
-    ]) assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).refused, true, line);
+    ]) assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(line, SILENT)).unproved, true, line);
   });
   test('a name whose value is not certain is a file not known: the run is stale, and it is a warning', () => {
     for (const line of [
@@ -340,24 +340,24 @@ describe('what a script writes, and where', () => {
     for (const line of ['git -C web checkout -q --detach f674d17', 'git -C web reset -q --keep 8faf139', 'ln -s /opt/x/node_modules web/node_modules', "cat > site/src/content/docs/a.mdx <<'X'\nhi\nX"]) {
       assert.equal(only(sh(line, SILENT)).state, null, line);
     }
-    for (const line of ['git -C web checkout -- src/a.js', 'ln -s /opt/x/a.js src/a.js', "cat > src/pages/a.mdx <<'X'\nhi\nX"]) assert.equal(only(sh(line, SILENT)).refused, true, line);
-    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh('git -C web checkout -q --detach f674d17', SILENT)).refused, true, 'a switch leaves the run stale');
+    for (const line of ['git -C web checkout -- src/a.js', 'ln -s /opt/x/a.js src/a.js', "cat > src/pages/a.mdx <<'X'\nhi\nX"]) assert.equal(only(sh(line, SILENT)).unproved, true, line);
+    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh('git -C web checkout -q --detach f674d17', SILENT)).unproved, true, 'a switch leaves the run stale');
     const memory = { type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: 'm1', name: 'mcp__x__memory_write', input: { title: 'a', source: 'conversation' } }] } };
     assert.equal(only(memory).state, null, 'the source of a note is not a file');
   });
   test('a file named in a directory that is not known claims nothing, and leaves the run stale', () => {
     const lines = ['D=$(node where.mjs) && cd $D && echo 1 > a.js', 'D=$(node where.mjs); echo 1 > $D/a.js', 'N=$(node where.mjs); echo 1 > $N'];
     for (const line of lines) assert.equal(only(sh(line, SILENT)).state, null, line);
-    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(lines[0], SILENT)).refused, true, 'the line names the file, and not the directory');
+    assert.equal(turn(CLAIM, sh('npm test', GREEN), sh(lines[0], SILENT)).unproved, true, 'the line names the file, and not the directory');
     for (const line of lines.slice(1)) placeless(line);
-    for (const dir of ['$PWD', '${PWD}', '$CLAUDE_PROJECT_DIR', '"$CLAUDE_PROJECT_DIR"']) assert.equal(only(sh(`echo 1 > ${dir}/src/a.js`, SILENT)).refused, true, dir);
+    for (const dir of ['$PWD', '${PWD}', '$CLAUDE_PROJECT_DIR', '"$CLAUDE_PROJECT_DIR"']) assert.equal(only(sh(`echo 1 > ${dir}/src/a.js`, SILENT)).unproved, true, dir);
     assert.equal(only(sh('echo 1 > $HOME/a.js', SILENT)).state, null, 'outside the project');
-    assert.equal(only(sh('for f in src/*.js; do sed -i "" s/a/b/ $f; done', SILENT)).refused, true, 'the pattern says which code it is, and nothing was run (fourth review, M1)');
+    assert.equal(only(sh('for f in src/*.js; do sed -i "" s/a/b/ $f; done', SILENT)).unproved, true, 'the pattern says which code it is, and nothing was run (fourth review, M1)');
   });
   test('a run made before the last edit is named as such, whatever hid its result', () => {
     const r = turn(CLAIM, sh('npm test; true', 'ok'), sh('git merge topic', SILENT));
-    assert.equal(r.refused, true);
-    assert.match(r.reason, /`npm test` ran before the last edit/);
+    assert.equal(r.unproved, true);
+    assert.match(r.why, /`npm test` ran before the last edit/);
   });
   test('an edit in another checkout and its test run are both out; one whose place is unknown never backs a pass', () => {
     const other = tempDir();
@@ -378,7 +378,7 @@ describe('a turn that worked in another checkout', () => {
     const r = stop(root, CLAIM, [user('x'), ...there]);
     assert.equal(r.refused, false);
     assert.equal(countOf(root, 'gate_could_not_measure'), 1);
-    assert.equal(turnIn(root, CLAIM, ...there).refused, true, 'with an edit here, a run there says nothing');
+    assert.equal(turnIn(root, CLAIM, ...there).unproved, true, 'with an edit here, a run there says nothing');
   });
 });
 
@@ -402,8 +402,8 @@ describe('a pass clears a failure only when it ran at least as much, in the same
   test('through the hook, in another package of the project', () => {
     const files = { 'package.json': '{"scripts":{"test":"node --test"}}', 'web/package.json': '{}' };
     const root = project({ files });
-    assert.equal(turnIn(root, CLAIM, failed('npm test'), sh('cd web && npm test', GREEN)).refused, true);
-    assert.equal(turnIn(root, CLAIM, failed('cd web && npm test'), sh('npm test', GREEN)).refused, true, 'whether the root runs the package too is not known (third review, B2)');
+    assert.equal(turnIn(root, CLAIM, failed('npm test'), sh('cd web && npm test', GREEN)).unproved, true);
+    assert.equal(turnIn(root, CLAIM, failed('cd web && npm test'), sh('npm test', GREEN)).unproved, true, 'whether the root runs the package too is not known (third review, B2)');
   });
   test('two files that failed together and passed one by one are cleared', () => {
     assert.equal(turn(NEUTRAL, failed('node --test test/a.test.js test/b.test.js'), sh('node --test test/a.test.js', GREEN), sh('node --test test/b.test.js', GREEN)).state, 'verified');
@@ -414,8 +414,8 @@ describe('what the gate reads', () => {
   test('a pass in the small window does not hide the failure before it', () => {
     const filler = Array.from({ length: 12 }, () => call('Read', { file_path: 'x' }, 'x'.repeat(9000)));
     const r = turn(CLAIM, failed('node --test'), ...filler, sh('node --test test/a.test.js', GREEN));
-    assert.equal(r.refused, true);
-    assert.match(r.reason, /`node --test` exited 1/);
+    assert.equal(r.unproved, true);
+    assert.match(r.why, /`node --test` exited 1/);
   });
   test('text and patterns an agent chooses are read in bounded time', () => {
     const timed = (fn) => { const t = process.hrtime.bigint(); fn(); return Number(process.hrtime.bigint() - t) / 1e6; };

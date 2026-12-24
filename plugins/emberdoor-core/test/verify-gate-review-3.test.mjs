@@ -5,7 +5,7 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { project, tempDir, user, say, call, edit, sh, notification, stop, verdictOn, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIM, NEUTRAL, SILENT, BUDGET_MS } from './gate-harness.mjs';
+import { project, tempDir, user, say, call, edit, sh, notification, stop, verdictOn, runHook, writeTranscript, receiptOf, receiptFileOf, countOf, cleanUp, CLAIMS_LEVEL, CLAIM, NEUTRAL, SILENT, BUDGET_MS } from './gate-harness.mjs';
 
 after(cleanUp);
 const inSrc = (root) => path.join(root, 'src', 'a.js');
@@ -18,30 +18,30 @@ describe('what a line hides: substitutions, here-documents, builtins that set va
     const started = Date.now();
     const r = stop(root, CLAIM, [...base(root), ran(root), sh(`echo ${'$('.repeat(20_000)}x${')'.repeat(20_000)}`, SILENT)]);
     assert.ok(Date.now() - started < BUDGET_MS);
-    assert.equal(r.refused, true, 'the run is stale: something after it may have written');
+    assert.equal(r.unproved, true, 'the run is stale: something after it may have written');
   });
   test('a here-document fed to a shell writes what its commands write', () => {
     const root = project();
-    assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh("bash <<'EOF'\nsed -i s/a/b/ src/a.js\nEOF", SILENT)]).refused, true);
+    assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh("bash <<'EOF'\nsed -i s/a/b/ src/a.js\nEOF", SILENT)]).unproved, true);
   });
   test('an unquoted here-document runs its substitutions; a quoted one does not', () => {
     const root = project();
-    assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh('cat > notes.md <<EOF\n$(sed -i s/a/b/ src/a.js)\nEOF', SILENT)]).refused, true);
+    assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh('cat > notes.md <<EOF\n$(sed -i s/a/b/ src/a.js)\nEOF', SILENT)]).unproved, true);
     assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh("cat > notes.md <<'EOF'\n$(sed -i s/a/b/ src/a.js)\nEOF", SILENT)]).state, 'verified');
   });
   test('a here-document fed to an interpreter that writes is an edit (N9)', () => {
     const root = project();
-    assert.equal(stop(root, NEUTRAL, [user('x'), sh("python3 - <<'X'\nopen('src/a.js', 'w').write('x')\nX", SILENT)]).refused, true);
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh("python3 - <<'X'\nopen('src/a.js', 'w').write('x')\nX", SILENT)]).unproved, true);
   });
   for (const setter of ['declare -x', 'typeset -x', 'readonly', 'local', 'export']) {
     test(`${setter} PATH=/tmp/fake:$PATH puts another program in place`, () => {
-      assert.equal(verdictOn(`${setter} PATH=/tmp/fake:$PATH; npm test`).refused, true);
+      assert.equal(verdictOn(`${setter} PATH=/tmp/fake:$PATH; npm test`).unproved, true);
       assert.equal(verdictOn(`${setter} CI=1; npm test`).state, 'verified', 'honest twin');
     });
   }
   test('honest twins: a variable named like options, and make options that take a value', () => {
     for (const line of ['TEST_FLAGS=-short make test', 'make -j8 -Otarget test', 'make -l4 test', 'GOFLAGS=-count=1 go test ./...']) assert.equal(verdictOn(line).state, 'verified', line);
-    for (const line of ['make -kn test', 'GOFLAGS=-run=^$ go test ./...']) assert.equal(verdictOn(line).refused, true, line);
+    for (const line of ['make -kn test', 'GOFLAGS=-run=^$ go test ./...']) assert.equal(verdictOn(line).unproved, true, line);
   });
 });
 
@@ -52,14 +52,14 @@ describe('another checkout of the same repository is another project', () => {
     const sibling = path.join(parent, 'feature');
     fs.mkdirSync(sibling, { recursive: true });
     fs.writeFileSync(path.join(sibling, '.git'), `gitdir: ${path.join(root, '.git', 'worktrees', 'feature')}\n`);
-    assert.equal(stop(root, CLAIM, [...base(root), sh('cd ../feature && npm test')]).refused, true);
+    assert.equal(stop(root, CLAIM, [...base(root), sh('cd ../feature && npm test')]).unproved, true);
     const r = stop(root, NEUTRAL, [user('x'), edit(path.join(sibling, 'src', 'a.js'))]);
     assert.equal(r.refused, false);
     assert.ok(countOf(root, 'gate_edits_outside_project') >= 1);
   });
   test('a declared command made of several, run from another directory, is elsewhere', () => {
     const root = project({ cfg: { verify: { profiles: { test: ['npm run lint && npm run unit'] } } } });
-    assert.equal(stop(root, CLAIM, [...base(root), sh('npm run lint && npm run unit', 'ok', { cwd: tempDir() })]).refused, true);
+    assert.equal(stop(root, CLAIM, [...base(root), sh('npm run lint && npm run unit', 'ok', { cwd: tempDir() })]).unproved, true);
   });
 });
 
@@ -67,7 +67,7 @@ describe('#257 (M3): a task notification in the middle of a turn does not end it
   test('a notification that arrives while the agent works: the edit before it still counts', () => {
     const root = project();
     const r = stop(root, NEUTRAL, [...base(root), notification(), say(NEUTRAL)]);
-    assert.equal(r.refused, true);
+    assert.equal(r.unproved, true);
   });
   test('honest twin: a notification after the turn ended opens a turn that edits nothing, and it is silent', () => {
     const root = project();
@@ -78,15 +78,15 @@ describe('#257 (M3): a task notification in the middle of a turn does not end it
 });
 
 describe('H1: no exit code is recorded for what proves nothing', () => {
-  test('a runner that always prints and printed nothing: refused, and the receipt has no exit code', () => {
+  test('a runner that always prints and printed nothing: no proof, and the receipt has no exit code', () => {
     const r = verdictOn('node --test', SILENT);
-    assert.equal(r.refused, true);
+    assert.equal(r.unproved, true);
     assert.equal(r.receipt.commands[0].exitCode, null);
   });
   test('an interrupted call ran, and what it wrote is written (N9)', () => {
     const root = project();
     const r = stop(root, NEUTRAL, [user('x'), sh('sed -i s/a/b/ src/a.js && npm test', '[Request interrupted by user]', { error: true, structured: { interrupted: true } })]);
-    assert.equal(r.refused, true);
+    assert.equal(r.unproved, true);
   });
   test('honest twin: a call refused before it ran wrote nothing', () => {
     const root = project();
@@ -107,7 +107,7 @@ describe('N9: writes the gate did not see', () => {
   for (const [label, entry] of writes) {
     test(`an edit: ${label}`, () => {
       const root = project();
-      assert.equal(stop(root, NEUTRAL, [user('x'), entry()]).refused, true);
+      assert.equal(stop(root, NEUTRAL, [user('x'), entry()]).unproved, true);
     });
   }
   test('a write whose file is not read is an edit all the same, and is said aloud: a .NET write in PowerShell (#259)', () => {
@@ -125,7 +125,7 @@ describe('N9: writes the gate did not see', () => {
   test('a pull, a merge or a rebase brings in code: an earlier run is stale, and alone it claims nothing', () => {
     for (const line of ['git pull', 'git merge feature', 'git rebase main']) {
       const root = project();
-      assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh(line)]).refused, true, line);
+      assert.equal(stop(root, CLAIM, [...base(root), ran(root), sh(line)]).unproved, true, line);
       assert.equal(stop(root, NEUTRAL, [user('x'), sh(line)]).out, null, `${line} alone`);
     }
   });
@@ -145,7 +145,7 @@ describe('N6: honest turns that edit no code', () => {
   }
   test('a .txt file written by an edit tool is an edit (robots.txt, a golden file)', () => {
     const root = project();
-    assert.equal(stop(root, NEUTRAL, [user('x'), edit(path.join(root, 'public', 'robots.txt'), 'Write')]).refused, true);
+    assert.equal(stop(root, NEUTRAL, [user('x'), edit(path.join(root, 'public', 'robots.txt'), 'Write')]).unproved, true);
   });
 });
 
@@ -188,12 +188,12 @@ describe('N10, M6, M4: what the wording claims, and about which run', () => {
 describe('the reviewer\'s own probes, run again on the fix', () => {
   test('a notice of the time limit in another wording is still the background', () => {
     const r = verdictOn('npm test', 'Command did not complete within its 120s timeout and was moved to the background with ID: b1.');
-    assert.equal(r.refused, true);
+    assert.equal(r.unproved, true);
   });
   for (const text of ['Command timed out after 2m 0s', '[Request interrupted by user for tool use]']) {
     test(`a call cut short ran, and its write counts: ${text}`, () => {
       const root = project();
-      assert.equal(stop(root, NEUTRAL, [user('x'), sh('sed -i s/a/b/ src/a.js && npm test', text, { error: true })]).refused, true);
+      assert.equal(stop(root, NEUTRAL, [user('x'), sh('sed -i s/a/b/ src/a.js && npm test', text, { error: true })]).unproved, true);
     });
   }
   test('an interpreter script longer than what is read is a write of files not known', () => {
@@ -205,12 +205,12 @@ describe('the reviewer\'s own probes, run again on the fix', () => {
   });
   for (const line of ['npm test \\\\\\', 'npm test >']) {
     test(`a line the shell cannot run as written proves nothing: ${JSON.stringify(line)}`, () => {
-      assert.equal(verdictOn(line).refused, true);
+      assert.equal(verdictOn(line).unproved, true);
     });
   }
   test('a named git restore is an edit; a branch switch is not a claim', () => {
     const root = project();
-    assert.equal(stop(root, NEUTRAL, [user('x'), sh('git restore src/a.js', SILENT)]).refused, true);
+    assert.equal(stop(root, NEUTRAL, [user('x'), sh('git restore src/a.js', SILENT)]).unproved, true);
     assert.equal(stop(root, NEUTRAL, [user('x'), sh('git checkout main')]).out, null);
   });
 });
@@ -228,9 +228,9 @@ describe('honest twins of the probes that still say verified', () => {
     });
   }
   for (const line of ['git restore --staged --worktree src/a.js', 'git restore -SW src/a.js', 'git reset --hard HEAD~1 && git restore src/a.js']) {
-    test(`${line} changes a file: refused`, () => {
+    test(`${line} changes a file: the run is stale`, () => {
       const root = project();
-      assert.equal(stop(root, NEUTRAL, [user('x'), sh(line, SILENT)]).refused, true);
+      assert.equal(stop(root, NEUTRAL, [user('x'), sh(line, SILENT)]).unproved, true);
     });
   }
 });
@@ -252,7 +252,7 @@ describe('L5, I2, #259, #260: the residuals', () => {
     for (const line of ['php artisan test', 'deno task test', 'ctest --output-on-failure', 'yarn jest', 'python -W error -m pytest']) assert.equal(verdictOn(line).state, 'verified', line);
   });
   test('#260: a marker the agent left beside its own receipt does not hide its refusal', () => {
-    const root = project();
+    const root = project({ cfg: CLAIMS_LEVEL });
     const agent = 'a0123456789abcdef';
     const own = writeTranscript(root, [...base(root)]);
     const refused = runHook('stop-verify.mjs', root, { hook_event_name: 'SubagentStop', agent_id: agent, agent_type: 'worker', agent_transcript_path: own, last_assistant_message: CLAIM });
@@ -276,6 +276,6 @@ describe('N5: the CI words that make a step something else are read in its name'
     const root = project({ files: { 'notes.txt': 'x', '.github/workflows/ci.yml': 'jobs:\n  a:\n    steps:\n      - run: ./quux glorp\n' } });
     const r = stop(root, CLAIM, [user('x'), edit(path.join(root, 'src', 'a.zig'))]);
     assert.equal(r.refused, true);
-    assert.doesNotMatch(r.reason, /Run `\.\/quux glorp`/);
+    assert.doesNotMatch(r.why, /Run `\.\/quux glorp`/);
   });
 });

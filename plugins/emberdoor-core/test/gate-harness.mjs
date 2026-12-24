@@ -10,10 +10,9 @@
  *  - hook feedback is a user entry with `isMeta: true` and `rowSource: "hook"`;
  *  - a task notification is a user entry with `origin.kind: "task-notification"`.
  *
- * A project made here has `verify.refuse: "edits"`, the strictest level, unless its configuration
- * names another: a refusal of an edit nobody checked is how these tests see that the gate counted
- * something as an edit, or a command as no proof. The default level and "claims" are tested in
- * verify-gate-refusals.test.mjs.
+ * A project made here has the shipped settings, unless its configuration names others. By default an
+ * edit nobody checked is a warning, so what the gate counted is read from the receipt: `unproved` says that
+ * nothing backs the work, and that no result out of sight left it in doubt.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,8 +45,8 @@ export function tempDir(prefix = 'emberdoor-gate-2-') {
   return dir;
 }
 
-/** The configuration with the strictest `verify.refuse`, unless it names one. */
-export const strict = (cfg) => ({ ...cfg, verify: { refuse: 'edits', ...cfg?.verify } });
+/** The level at which a false claim in any words is refused: for the tests of the refusal itself, its count and its release. */
+export const CLAIMS_LEVEL = { verify: { refuse: 'claims' } };
 
 /** `cfg: false` writes no configuration file: the shipped defaults. */
 export function project({ files = NODE_PROJECT, cfg = null, at = null } = {}) {
@@ -58,7 +57,7 @@ export function project({ files = NODE_PROJECT, cfg = null, at = null } = {}) {
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
     fs.writeFileSync(path.join(root, name), content);
   }
-  if (cfg !== false) fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(strict(cfg)));
+  if (cfg !== false) fs.writeFileSync(path.join(root, '.emberdoor', 'config.json'), JSON.stringify(cfg ?? {}));
   return root;
 }
 
@@ -113,12 +112,16 @@ export const receiptOf = (root, slot = 'main') => { try { return JSON.parse(fs.r
 export const metricsOf = (root) => { try { return fs.readFileSync(path.join(root, '.emberdoor', 'metrics', 'events.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)); } catch { return []; } };
 export const countOf = (root, kind) => metricsOf(root).filter((e) => e.kind === kind).length;
 
+/** Does nothing back the work, for certain? Refused, or `not-verified` with no run whose result is out of sight (that one is counted as could-not-measure). */
+export const isUnproved = (receipt, inDoubt) => receipt?.state === 'blocked' || (receipt?.state === 'not-verified' && !inDoubt);
+
 /** One Stop through the real hook: the decision, the receipt, and the raw output. */
 export function stop(root, message, entries, extra = {}, options = {}) {
+  const doubts = countOf(root, 'gate_could_not_measure');
   const out = runHook('stop-verify.mjs', root, { hook_event_name: 'Stop', last_assistant_message: message, transcript_path: writeTranscript(root, entries), ...extra }, options);
   const receipt = receiptOf(root);
   if (receipt) assertConforms(receipt);
-  return { out, refused: out?.decision === 'block', reason: out?.reason ?? null, warning: out?.systemMessage ?? null, receipt, state: receipt?.state ?? null };
+  return { out, refused: out?.decision === 'block', reason: out?.reason ?? null, warning: out?.systemMessage ?? null, receipt, state: receipt?.state ?? null, why: out?.reason ?? out?.systemMessage ?? null, unproved: isUnproved(receipt, countOf(root, 'gate_could_not_measure') > doubts) };
 }
 
 export function assertConforms(receipt) {

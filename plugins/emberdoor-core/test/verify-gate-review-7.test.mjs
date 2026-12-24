@@ -18,6 +18,8 @@ const turn = (message, file, ...calls) => {
 };
 const verified = (r, what = '') => assert.equal(r.state, 'verified', `${what} ${r.reason ?? r.warning ?? ''}`);
 const refused = (r, pattern) => { assert.equal(r.refused, true, `not refused: ${r.state} ${r.warning ?? ''}`); if (pattern) assert.match(r.reason, pattern); };
+/** Nothing backs the work; the reason is that of the refusal or of the warning. */
+const unproved = (r, re) => { assert.equal(r.unproved, true, `${r.state} ${r.warning ?? ''}`); if (re) assert.match(r.reason ?? r.warning ?? '', re); };
 const doubted = (r, pattern) => { assert.equal(r.state, 'not-verified', r.reason ?? 'verified'); assert.match(r.warning ?? '', pattern); };
 
 describe('B1: a failure shown anywhere wins over any count', () => {
@@ -30,19 +32,19 @@ describe('B1: a failure shown anywhere wins over any count', () => {
   ]) {
     const file = command === 'pytest' ? 'src/a.py' : 'src/a.js';
     test(`${command}: ${JSON.stringify(output)}`, () => {
-      refused(turn(CLAIM, file, sh(command, output)));
+      unproved(turn(CLAIM, file, sh(command, output)));
       assert.notEqual(turn(NEUTRAL, file, sh(command, output)).state, 'verified');
     });
   }
   test('a failure beside a count is not cleared by saying nothing, only by a run that passes', () => {
-    refused(turn(CLAIM, 'src/a.js', sh('npm test', 'Passed: 3\nFailed: 2'), sh('npm run lint')));
+    unproved(turn(CLAIM, 'src/a.js', sh('npm test', 'Passed: 3\nFailed: 2'), sh('npm run lint')));
     verified(turn(CLAIM, 'src/a.js', sh('npm test', 'Passed: 3\nFailed: 2'), sh('npm test', GREEN)));
   });
   for (const [file, command, output] of [
     ['A.java', 'mvn test', '[INFO] No tests to run.\n[INFO] BUILD SUCCESS'], ['a.go', 'go test ./...', '?   \texample.com/x\t[no test files]'], ['A.java', './gradlew test', '> Task :compileJava\n> Task :test NO-SOURCE\n\nBUILD SUCCESSFUL in 1s'],
     ['a.c', 'ctest', 'No tests were found!!!'], ['a.ex', 'mix test', 'There are no tests to run'], ['a.js', 'npx turbo test', 'No tasks were executed as part of this run.'], ['a.js', 'npm test', '0 tests found\n12 passed'],
     ['a.php', 'vendor/bin/phpunit', 'No tests executed!'], ['A.cs', 'dotnet test', 'No test is available in a.dll. Make sure that test discoverer & executors are registered.'],
-  ]) test(`a runner that says it ran none: ${command}: ${JSON.stringify(output)}`, () => refused(turn(CLAIM, `src/${file}`, sh(command, output))));
+  ]) test(`a runner that says it ran none: ${command}: ${JSON.stringify(output)}`, () => unproved(turn(CLAIM, `src/${file}`, sh(command, output))));
   for (const [file, command] of [['a.rb', 'rake test'], ['a.py', 'tox'], ['a.py', 'nox'], ['a.js', 'npx turbo test'], ['a.js', 'npx nx test'], ['a.py', 'pytest'], ['a.js', 'npx jest']]) {
     test(`words that show no test are no proof: ${command}`, () => {
       doubted(turn(NEUTRAL, `src/${file}`, sh(command, 'done')), /shows no test that ran/);
@@ -51,7 +53,7 @@ describe('B1: a failure shown anywhere wins over any count', () => {
   }
   test('output that went to a file nobody read: only a runner that fails when it finds no test is proved by its exit code', () => {
     for (const [file, command] of [['a.go', 'go test ./... > t.log 2>&1'], ['a.js', 'node --test > t.log 2>&1'], ['A.java', 'mvn test > t.log 2>&1']]) doubted(turn(NEUTRAL, `src/${file}`, sh(command, SILENT)), /shows no test that ran/);
-    refused(turn(NEUTRAL, 'src/a.js', sh('npx jest --passWithNoTests > t.log 2>&1', SILENT)), /allowed to run no test/);
+    unproved(turn(NEUTRAL, 'src/a.js', sh('npx jest --passWithNoTests > t.log 2>&1', SILENT)), /allowed to run no test/);
     verified(turn(NEUTRAL, 'src/a.py', sh('pytest > t.log 2>&1', SILENT)));
   });
   test('gradle: tests that were up to date did not run on this tree', () => {
@@ -136,7 +138,7 @@ describe('B5: the exit code of the runtime wins over a printed number', () => {
 describe('M1: code edited by a pattern, and no check at all, is refused', () => {
   for (const line of ["sed -i '' s/a/b/ src/*.js", "sed -i '' s/a/b/ src/{a,b}.js", 'for f in src/*.js; do sed -i "" s/a/b/ $f; done', 'echo x > src/$N.js']) {
     test(line, () => {
-      refused(turn(NEUTRAL, null, sh(line, SILENT)), /no test command ran/);
+      unproved(turn(NEUTRAL, null, sh(line, SILENT)), /no test command ran/);
       verified(turn(NEUTRAL, null, sh(line, SILENT), sh('npm test', GREEN)), 'honest twin');
       doubted(turn(NEUTRAL, null, sh(line, SILENT), sh('pytest', '3 passed in 0.1s')), /no test that ran covers/);
     });
@@ -192,7 +194,7 @@ describe('rules no test noticed', () => {
     for (const line of ['npm test 2>&1 | tail -3; echo "rc=$?"', 'npm test 2>&1 | tail -3; true; echo "rc=$?"', 'npm test 2>&1 | tail -3; echo "rc=${PIPESTATUS[1]}"']) assert.notEqual(turn(CLAIM, 'src/a.js', sh(line, '3 tests passed\nrc=0')).state, 'verified', line);
     verified(turn(CLAIM, 'src/a.js', sh('npm test 2>&1 | tail -3; echo "rc=${PIPESTATUS[0]}"', '3 tests passed\nrc=0')), 'honest twin');
   });
-  test('a worktree is known by its name when it is gone', () => refused(turn(CLAIM, '.claude/worktrees/w/src/a.js', sh('npm test', GREEN)), /another checkout/));
+  test('a worktree is known by its name when it is gone', () => doubted(turn(CLAIM, '.claude/worktrees/w/src/a.js', sh('npm test', GREEN)), /another checkout/));
   test('under set -e the tests ran, and an exit code of 1 with nothing shown is refused', () => {
     refused(turn(CLAIM, 'src/a.js', failed('set -e\ngrep -q x f\nnpm test | grep fail', 1, '')));
   });

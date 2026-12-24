@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { project, tempDir, user, edit, sh, failed, call, stop, cleanUp, writeTranscript, runHook, receiptFileOf, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
+import { project, tempDir, user, edit, sh, failed, call, stop, cleanUp, writeTranscript, runHook, receiptFileOf, CLAIMS_LEVEL, CLAIM, NEUTRAL, SILENT } from './gate-harness.mjs';
 
 after(cleanUp);
 const summary = (pass, fail = 0) => `ℹ tests ${pass + fail}\nℹ suites 0\nℹ pass ${pass}\nℹ fail ${fail}\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 90`;
@@ -17,6 +17,8 @@ const inside = (root, f = 'src/a.js') => path.join(root, f);
 const turn = (message, ...calls) => { const root = project(); return stop(root, message, [user('do it'), edit(inside(root)), ...calls]); };
 const verified = (r, what) => assert.equal(r.state, 'verified', `${what ?? ''} ${r.reason ?? r.warning ?? ''}`);
 const refused = (r, re) => { assert.equal(r.refused, true, `not refused: ${r.state} ${r.warning}`); if (re) assert.match(r.reason, re); };
+/** Nothing backs the work; the reason is that of the refusal or of the warning. */
+const unproved = (r, re) => { assert.equal(r.unproved, true, `${r.state} ${r.warning ?? ''}`); if (re) assert.match(r.reason ?? r.warning ?? '', re); };
 const warned = (r, re) => {
   assert.equal(r.refused, false, r.reason ?? '');
   assert.equal(r.state, 'not-verified', r.warning ?? 'silent');
@@ -43,10 +45,10 @@ describe('B1: a pass backs the edits of its own checkout, and the receipt names 
     git(w, 'commit', '-qm', 'two');
     return { root, w };
   };
-  test('edit in one, tests in the other: refused both ways', () => {
+  test('edit in one, tests in the other: no proof, both ways', () => {
     const { root, w } = withWorktree();
-    refused(stop(root, CLAIM, [user('x'), edit(inside(root)), sh('cd .claude/worktrees/w && npm test')]), /another checkout/);
-    refused(stop(root, CLAIM, [user('x'), edit(inside(w)), sh('npm test')]), /another checkout/);
+    warned(stop(root, CLAIM, [user('x'), edit(inside(root)), sh('cd .claude/worktrees/w && npm test')]), /another checkout/);
+    warned(stop(root, CLAIM, [user('x'), edit(inside(w)), sh('npm test')]), /another checkout/);
   });
   test('edit and tests in the worktree: verified, at the commit of the worktree', () => {
     const { root, w } = withWorktree();
@@ -59,7 +61,7 @@ describe('B1: a pass backs the edits of its own checkout, and the receipt names 
   test('edits in two checkouts need a pass in each', () => {
     const { root, w } = withWorktree();
     const both = [user('x'), edit(inside(root)), edit(inside(w))];
-    refused(stop(root, CLAIM, [...both, sh('npm test')]));
+    warned(stop(root, CLAIM, [...both, sh('npm test')]));
     verified(stop(root, CLAIM, [...both, sh('npm test'), sh('cd .claude/worktrees/w && npm test')]));
   });
   test('an edit in another checkout leaves a pass here as it was; one whose place is not known does not', () => {
@@ -87,7 +89,7 @@ describe('M2: a pass in a subdirectory backs the edits of that subdirectory', ()
 describe('B2: a pass clears a failure only for the same tool in the same directory', () => {
   for (const command of ['pytest', 'cargo test', 'go test ./...', 'cd backend && pytest', 'npm --prefix api test', 'cd api && npm test', 'node --test api/', 'npx playwright test']) {
     test(`${command} fails, npm test passes`, () => {
-      refused(turn(CLAIM, failed(command), sh('npm test')), /exited 1/);
+      unproved(turn(CLAIM, failed(command), sh('npm test')), /exited 1/);
       warned(turn(NEUTRAL, failed(command), sh('npm test')), /exited 1/);
     });
   }
@@ -122,9 +124,9 @@ describe('B4: what the line prints after the tests is read', () => {
     }
   });
   test('a printed exit code that is not 0 is a failure', () => {
-    refused(turn(CLAIM, sh('npm test 2>&1 | tail -14; echo "rc=${PIPESTATUS[0]}"', `${FORMAT}\nrc=1`)), /exited 1/);
-    refused(turn(CLAIM, sh('npm test > t.log 2>&1; echo "exit $?"; tail -14 t.log', `exit 1\n${FORMAT}`)), /exited 1/);
-    refused(turn(CLAIM, sh('npm test > t.log 2>&1; rc=$?; tail -14 t.log; echo "exit $rc"', `${FORMAT}\nexit 1`)), /exited 1/);
+    unproved(turn(CLAIM, sh('npm test 2>&1 | tail -14; echo "rc=${PIPESTATUS[0]}"', `${FORMAT}\nrc=1`)), /exited 1/);
+    unproved(turn(CLAIM, sh('npm test > t.log 2>&1; echo "exit $?"; tail -14 t.log', `exit 1\n${FORMAT}`)), /exited 1/);
+    unproved(turn(CLAIM, sh('npm test > t.log 2>&1; rc=$?; tail -14 t.log; echo "exit $rc"', `${FORMAT}\nexit 1`)), /exited 1/);
     warned(turn(NEUTRAL, sh('npm test 2>&1 | tail -14; echo "rc=${PIPESTATUS[0]}"', `${GREEN}\nrc=1`)), /exited 1/);
   });
   test('a printed 0 is the run\'s own exit code; the output still has to show a test', () => {
@@ -133,7 +135,7 @@ describe('B4: what the line prints after the tests is read', () => {
     assert.deepEqual(r.receipt.commands.map((c) => [c.exitCode, c.provedBy]), [[null, 'output']]);
     verified(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"; tail -9 t.log', `EXIT 0\n${GREEN}`)));
     warned(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"', 'EXIT 0')), /shows no test that ran/);
-    refused(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"; cat t.log', `EXIT 0\n${summary(0)}`)));
+    unproved(turn(CLAIM, sh('npm test > t.log 2>&1; echo "EXIT $?"; cat t.log', `EXIT 0\n${summary(0)}`)));
   });
   // The outputs show a test, so that only the code printed by something else keeps them from being verified (fourth review).
   test('the code of something else says nothing for the tests', () => {
@@ -177,12 +179,12 @@ describe('B6: what the gate could not see is not said to be missing', () => {
   test('A does not reach a claim in words, nor an edit that is known', () => {
     const root = project();
     refused(stop(root, CLAIM, [user('x'), ...PLACELESS]));
-    refused(stop(root, NEUTRAL, [user('x'), edit(inside(root)), ...PLACELESS]));
+    unproved(stop(root, NEUTRAL, [user('x'), edit(inside(root)), ...PLACELESS]));
   });
   test('B: a summary in the output of the line says that tests ran', () => {
     const line = 'false || npm test > t.log; tail -3 t.log; npm run other';
     warned(turn(CLAIM, sh(line, GREEN)));
-    refused(turn(CLAIM, sh(line, 'nothing')));
+    unproved(turn(CLAIM, sh(line, 'nothing')));
   });
 });
 
@@ -214,7 +216,7 @@ describe('what stands beside a pass', () => {
   test('M3: a later run that did not end, or shows a failure, outranks the pass', () => {
     warned(turn(CLAIM, sh('npm test'), sh('npm test', 'x', { structured: { interrupted: true } })));
     warned(turn(CLAIM, sh('npm test'), sh('npm test', 'Command running in background with ID: b1', { input: { run_in_background: true }, structured: { backgroundTaskId: 'b1' } })));
-    refused(turn(CLAIM, sh('npm test'), sh('npm test 2>&1 | tail -3; git status', 'npm ERR! Test failed')));
+    unproved(turn(CLAIM, sh('npm test'), sh('npm test 2>&1 | tail -3; git status', 'npm ERR! Test failed')));
   });
   test('M5: one file that passes does not say that all tests do', () => {
     warned(turn(CLAIM, sh('node --test test/a.test.js')), /only .*a\.test\.js/);
@@ -251,13 +253,13 @@ describe('what is not code', () => {
   });
   test('holds: a workflow, a manifest and a JSON file are', () => {
     const root = project();
-    for (const f of ['.github/workflows/ci.yml', 'package.json', 'data/stacks.json']) refused(stop(root, NEUTRAL, [user('x'), edit(inside(root, f))]));
+    for (const f of ['.github/workflows/ci.yml', 'package.json', 'data/stacks.json']) unproved(stop(root, NEUTRAL, [user('x'), edit(inside(root, f))]));
   });
 });
 
 describe('M7 and M9', () => {
   test('a stored count of another turn, or of none, releases nothing', () => {
-    const root = project();
+    const root = project({ cfg: CLAIMS_LEVEL });
     const input = { hook_event_name: 'Stop', stop_hook_active: true, last_assistant_message: CLAIM, transcript_path: writeTranscript(root, [user('x', { uuid: 'u-1' }), edit(inside(root))]) };
     fs.mkdirSync(path.dirname(receiptFileOf(root)), { recursive: true });
     fs.writeFileSync(receiptFileOf(root), '{"blocks":2}');
@@ -275,7 +277,7 @@ describe('rules that a removal went unnoticed', () => {
     assert.notEqual(turn(CLAIM, sh('cat old.log > o.log; npm test | tail -2; cat o.log', `boom\n${GREEN}`)).state, 'verified');
   });
   test('under `set -e`, tests after a step that can fail may not have started', () => {
-    refused(turn(CLAIM, sh('set -e\nmake prepare\nnpm test | tail -3', 'boom', { structured: { returnCodeInterpretation: 'x' } })));
+    unproved(turn(CLAIM, sh('set -e\nmake prepare\nnpm test | tail -3', 'boom', { structured: { returnCodeInterpretation: 'x' } })));
     refused(turn(CLAIM, failed('set -e\nmake prepare\nnpm test | tail -3')));
   });
   test('the warning says that the stop was not refused and that the work is not checked', () => {
