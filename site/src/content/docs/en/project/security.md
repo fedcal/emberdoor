@@ -68,9 +68,19 @@ be about whether the trade-off is right, rather than about whether it exists.
 | Protected paths escalate rather than deny | Editing CI or a lockfile is legitimate; doing it unnoticed is not. |
 | `.foundry/metrics/` is gitignored | Event logs record queries and gate reasons and stay on the machine that produced them. |
 
+## How a change reaches the released code
+
+| Branch or ref | What GitHub requires | What it does not require |
+|---|---|---|
+| `main` | A pull request with green required checks. It cannot be force-pushed or deleted | The approval of a second person. The maintainer can merge a pull request before the checks end |
+| Release tags `v*`, `*--v*`, `desktop-v*` | They cannot be moved or deleted | A signature |
+
+Workflows may use only actions owned by GitHub, pinned by commit SHA, and workflows from any outside
+contributor wait for approval. These settings were read on 2026-12-24.
+
 ## Current release and response targets
 
-The current release is 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; all thirteen plugins share it). Security fixes land in the latest released version only; there is no long-term-support branch. `SECURITY.md` states these targets, which it calls honest targets and not a contractual SLA:
+The current release is 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; all fourteen plugins share it). Security fixes land in the latest released version only; there is no long-term-support branch. `SECURITY.md` states these targets, which it calls honest targets and not a contractual SLA:
 
 | Stage | Target |
 |---|---|

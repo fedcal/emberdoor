@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const roots = [];
+const modes = new Map();
 
 export function tmpDir(prefix = 'foundry-scan-') {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
@@ -16,6 +17,7 @@ export function tmpDir(prefix = 'foundry-scan-') {
 }
 
 export function cleanup() {
+  modes.clear();
   for (const r of roots.splice(0)) fs.rmSync(r, { recursive: true, force: true });
 }
 
@@ -39,7 +41,9 @@ export function materialise(root, files) {
     const wrapped = spec && typeof spec === 'object' && ('mode' in spec || 'text' in spec || 'json' in spec);
     const body = wrapped ? (spec.json ?? spec.text ?? '') : spec;
     fs.writeFileSync(file, fill(typeof body === 'string' ? body : JSON.stringify(body, null, 2)));
-    fs.chmodSync(file, wrapped && spec.mode !== undefined ? spec.mode : 0o644);
+    const mode = wrapped && spec.mode !== undefined ? spec.mode : 0o644;
+    fs.chmodSync(file, mode);
+    modes.set(fs.realpathSync(file), mode);
   }
   const fix = (dir) => {
     fs.chmodSync(dir, 0o755);
@@ -48,3 +52,16 @@ export function materialise(root, files) {
   fix(root);
   return root;
 }
+
+/**
+ * A POSIX machine as the scanner sees it, on any host. Windows does not store the modes a fixture sets,
+ * so they are answered from what `materialise` was asked for; the owner is always root.
+ */
+export const POSIX = Object.freeze({
+  platform: 'linux',
+  permissionsOf(file) {
+    const st = fs.statSync(file);
+    const mode = st.isDirectory() ? 0o755 : modes.get(fs.realpathSync(file)) ?? 0o644;
+    return { mode, uid: 0, isDirectory: () => st.isDirectory() };
+  },
+});

@@ -20,13 +20,16 @@ transplant it to MySQL, Oracle or SQL Server without re-deriving it.
 
 Never assume a server capability. Resolve the real server and probe the feature:
 
+Connect by service name, never with an address that holds a password: see
+`${CLAUDE_PLUGIN_ROOT}/references/postgres-connection.md`.
+
 ```bash
-psql "$DATABASE_URL" -tAc "select version()"
-psql "$DATABASE_URL" -tAc "select current_setting('server_version_num')::int"
+psql service=app_dev -tAc "select version()"
+psql service=app_dev -tAc "select current_setting('server_version_num')::int"
 # does this server have a native uuidv7()?
-psql "$DATABASE_URL" -tAc "select count(*) from pg_proc where proname = 'uuidv7'"
+psql service=app_dev -tAc "select count(*) from pg_proc where proname = 'uuidv7'"
 # which extensions are actually available here?
-psql "$DATABASE_URL" -tAc "select name from pg_available_extensions where name in ('pg_stat_statements','pgcrypto','btree_gin','pg_partman','pg_trgm')"
+psql service=app_dev -tAc "select name from pg_available_extensions where name in ('pg_stat_statements','pgcrypto','btree_gin','pg_partman','pg_trgm')"
 ```
 
 Managed platforms (RDS, Cloud SQL, Aurora, Neon, Supabase) restrict extensions and

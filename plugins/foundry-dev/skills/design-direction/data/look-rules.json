@@ -1,0 +1,130 @@
+{
+  "note": "Signs of a default look, as dated opinions. Advisory only. references/look-rules.md says how a rule is added, renewed and refused.",
+  "rules": [
+    {
+      "id": "violet-gradient",
+      "sign": "a gradient with violet or indigo in it",
+      "reason": "Code generators fall back on this colour when nobody names one, so it tells visitors nothing about this business.",
+      "ask": "Is violet your colour? If it is, keep it. If not, use the colour of your sign, your product or your logo.",
+      "source": [
+        {
+          "title": "Anthropic, Improving frontend design through Skills",
+          "url": "https://claude.com/resources/articles/improving-frontend-design-through-skills",
+          "published": "2025-11-12",
+          "read": "2026-12-24"
+        },
+        {
+          "title": "Adrian Krebs, Scoring Show HN submissions for AI design patterns",
+          "url": "https://adriankrebs.ch/blog/design-slop/",
+          "published": "2026-04-20",
+          "read": "2026-12-24"
+        },
+        {
+          "title": "Jeff Humble, 7 Signs a UI Has Been Vibe Coded",
+          "url": "https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui",
+          "published": "2026-04-24",
+          "read": "2026-12-24"
+        }
+      ],
+      "date": "2026-12-24",
+      "expiry": "2027-06-24",
+      "advisory": true,
+      "detect": {
+        "kind": "gradient-hue",
+        "from": 270,
+        "to": 315,
+        "minChroma": 0.08,
+        "utilities": [
+          "indigo",
+          "violet",
+          "purple"
+        ],
+        "yieldsToBrand": true
+      }
+    },
+    {
+      "id": "side-stripe",
+      "sign": "a coloured band along one edge of a box with round corners",
+      "reason": "It looks like a message or a selected item, and here it marks neither, so the emphasis is spent on nothing.",
+      "ask": "Does the band say something, such as \"urgent\" or \"open today\"? If not, take it away.",
+      "source": [
+        {
+          "title": "Adrian Krebs, Scoring Show HN submissions for AI design patterns",
+          "url": "https://adriankrebs.ch/blog/design-slop/",
+          "published": "2026-04-20",
+          "read": "2026-12-24"
+        },
+        {
+          "title": "Jeff Humble, 7 Signs a UI Has Been Vibe Coded",
+          "url": "https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui",
+          "published": "2026-04-24",
+          "read": "2026-12-24"
+        }
+      ],
+      "date": "2026-12-24",
+      "expiry": "2027-06-24",
+      "advisory": true,
+      "detect": {
+        "kind": "side-stripe",
+        "minPx": 3,
+        "minChroma": 0.05
+      }
+    },
+    {
+      "id": "colour-glow",
+      "sign": "a large coloured glow around a box or a button",
+      "reason": "It is an effect many generated pages share, and it does not say what can be pressed or what matters.",
+      "ask": "What does the glow tell a visitor? If the answer is \"nothing\", a plain edge or a plain shadow is enough.",
+      "source": [
+        {
+          "title": "Adrian Krebs, Scoring Show HN submissions for AI design patterns",
+          "url": "https://adriankrebs.ch/blog/design-slop/",
+          "published": "2026-04-20",
+          "read": "2026-12-24"
+        },
+        {
+          "title": "Jeff Humble, 7 Signs a UI Has Been Vibe Coded",
+          "url": "https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui",
+          "published": "2026-04-24",
+          "read": "2026-12-24"
+        }
+      ],
+      "date": "2026-12-24",
+      "expiry": "2027-06-24",
+      "advisory": true,
+      "detect": {
+        "kind": "glow",
+        "minBlurPx": 30,
+        "minChroma": 0.08,
+        "minAlpha": 0.2
+      }
+    },
+    {
+      "id": "emoji-icon",
+      "sign": "emoji in the place of icons, three times or more",
+      "reason": "Each system draws emoji in its own way, so the set never matches the page, and many generated pages use them like this.",
+      "ask": "Would a photo, a drawing or no picture at all say more about what you do?",
+      "source": [
+        {
+          "title": "Jeff Humble, 7 Signs a UI Has Been Vibe Coded",
+          "url": "https://www.thefountaininstitute.com/blog/signs-vibe-coded-ui",
+          "published": "2026-04-24",
+          "read": "2026-12-24"
+        },
+        {
+          "title": "Adrian Krebs, Scoring Show HN submissions for AI design patterns",
+          "url": "https://adriankrebs.ch/blog/design-slop/",
+          "published": "2026-04-20",
+          "read": "2026-12-24"
+        }
+      ],
+      "date": "2026-12-24",
+      "expiry": "2027-06-24",
+      "advisory": true,
+      "detect": {
+        "kind": "emoji-icon",
+        "minCount": 3
+      }
+    }
+  ]
+}

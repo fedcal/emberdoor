@@ -13,7 +13,7 @@ Nega una chiamata il cui payload dell'hook non si può leggere.
 | | |
 |---|---|
 | Script dell'hook | `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs` |
-| Registrato su | `PreToolUse` (matcher `Bash`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s); `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `mcp__.*`, 15 s) |
+| Registrato su | `PreToolUse` (matcher `Bash\|Monitor`, 15 s); `PreToolUse` (matcher `PowerShell`, 15 s); `PreSkillShellCommand` (matcher `Bash`, 15 s); `PreSkillShellCommand` (matcher `PowerShell`, 15 s); `PreToolUse` (matcher `Write\|Edit\|NotebookEdit`, 15 s); `PreToolUse` (matcher `mcp__.*`, 15 s) |
 | Decisione | deny con `gate` e con `warn` |
 | Id di override | nessuno |
 | Chiave di configurazione | `enforcement: "off"` |

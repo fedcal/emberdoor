@@ -56,7 +56,7 @@ export function readBounded(file, base, max = LIMITS.fileBytes) {
     for (let n = 1; n > 0 && read < buffer.length; read += n) n = fs.readSync(fd, buffer, read, buffer.length - read, read);
     const after = fs.fstatSync(fd);
     if (read !== st.size || after.size !== st.size || after.mtimeMs !== st.mtimeMs) return { status: 'cnm', reason: 'changed while it was being read' };
-    return { status: 'ok', buffer: buffer.subarray(0, read), mode: st.mode };
+    return { status: 'ok', buffer: buffer.subarray(0, read) };
   } catch (e) {
     return { status: 'cnm', reason: `cannot be read (${e.code || 'error'})` };
   } finally {

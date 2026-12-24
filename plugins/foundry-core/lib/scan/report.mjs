@@ -2,7 +2,9 @@
 import fs from 'node:fs';
 import { SEVERITIES } from './limits.mjs';
 
-const VERSION = JSON.parse(fs.readFileSync(new URL('../../.claude-plugin/plugin.json', import.meta.url), 'utf8')).version;
+// Read when a report is written, not on import: the CLI loads this module for every command, and a damaged
+// manifest must not turn the exit code of another command into "findings".
+const version = () => JSON.parse(fs.readFileSync(new URL('../../.claude-plugin/plugin.json', import.meta.url), 'utf8')).version;
 const rank = (s) => SEVERITIES.indexOf(s);
 const RUNNING = new Set(['active', 'project-local', 'plugin-installed', 'plugin-manifest', 'hook-code']);
 /** Said beside a clean verdict: what no rule here looks for. */
@@ -45,7 +47,7 @@ const tally = (items, key) => Object.fromEntries([...new Set(items.map(key))].so
 
 export function buildReport({ o, today, preset = null, effective = null, results = null, triage = null, failOn = 'high', ledger = null, stopped = null }) {
   const base = {
-    tool: { name: 'foundry-scan', version: VERSION },
+    tool: { name: 'foundry-scan', version: version() },
     scannedAt: new Date().toISOString(),
     today,
     mode: o.target ? 'path' : 'machine',

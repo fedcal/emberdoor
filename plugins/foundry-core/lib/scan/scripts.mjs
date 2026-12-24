@@ -36,10 +36,16 @@ export const mediaOf = (file) => MEDIA.some(([name]) => name.test(file));
 
 export const isBinary = (buffer) => decode(buffer.subarray(0, 8_000)).includes('\0');
 
+/** The execute bit, where the platform has one; where it has none, the report says it was not checked. */
+function markedExecutable(ctx, file) {
+  if (!ctx.permissionsOf) { ctx.permissionsUnread('opaque-executable'); return false; }
+  try { return Boolean(ctx.permissionsOf(file).mode & 0o111); } catch { return false; }
+}
+
 /** A file that cannot be read as text is never passed over in silence. */
-function judgeBinary(ctx, r, rel, at) {
+function judgeBinary(ctx, r, file, rel, at) {
   if (MEDIA.some(([name, magic]) => name.test(rel) && magic(r.buffer))) return ctx.note(`${at.path}: an image, font or document; identified, not analysed`);
-  if (BINARY_EXT.test(rel) || isExecutableImage(r.buffer) || (ctx.platform !== 'win32' && (r.mode & 0o111))) {
+  if (BINARY_EXT.test(rel) || isExecutableImage(r.buffer) || markedExecutable(ctx, file)) {
     ctx.add('opaque-executable', at, { key: at.path, content: r.buffer.toString('base64') });
   }
   return ctx.cnm(at, 'binary content that cannot be read');
@@ -116,7 +122,7 @@ export function analyseScript(ctx, file, base, at, { depth = 0 } = {}) {
   if (r.status === 'absent') return ctx.cnm(at, 'the script does not exist');
   if (r.status === 'escapes') ctx.add('hook-script-outside-root', at, { key: at.path, detail: 'the script is a link that leaves the tree' });
   if (r.status !== 'ok') return ctx.cnm(at, r.reason);
-  if (isExecutableImage(r.buffer)) { ctx.ledger.notRead(file, at, 'is an executable image'); return judgeBinary(ctx, r, at.path, at); }
+  if (isExecutableImage(r.buffer)) { ctx.ledger.notRead(file, at, 'is an executable image'); return judgeBinary(ctx, r, file, at.path, at); }
   const text = matchScript(ctx, r, file, at);
   follow(ctx, text, file, base, at, depth);
   if (languageOf(file, text) === 'sh') followReferences(ctx, text, file, base, at, depth);
@@ -132,7 +138,7 @@ export function judgeOtherFile(ctx, file, base, at, rel) {
   if (isBinary(r.buffer) && (!script || isExecutableImage(r.buffer))) {
     if (mediaOf(rel) && !isExecutableImage(r.buffer)) ctx.ledger.notJudged(file, at, 'is an image, font or document, which is not analysed');
     else ctx.ledger.notRead(file, at, 'binary content that cannot be read');
-    return judgeBinary(ctx, r, rel, at);
+    return judgeBinary(ctx, r, file, rel, at);
   }
   if (script) {
     const text = matchScript(ctx, r, file, at);
@@ -143,17 +149,17 @@ export function judgeOtherFile(ctx, file, base, at, rel) {
   return scanSecrets(ctx, decode(r.buffer), at);
 }
 
-/** POSIX write bits and ownership of the script and of each directory up to `base`. */
+/**
+ * POSIX write bits and ownership of the script and of each directory up to `base`. Node on Windows
+ * reports bits that do not say who may write, so there nothing is concluded from them.
+ */
 export function judgeWritability(ctx, file, base, at) {
   if (!ctx.rules.has('hook-script-writable')) return;
-  if (ctx.platform === 'win32') {
-    ctx.cnm(at, 'POSIX permission bits do not exist on this platform', 'hook-script-writable');
-    return;
-  }
+  if (!ctx.permissionsOf) { ctx.permissionsUnread('hook-script-writable'); return; }
   let current = file;
   for (let i = 0; i < 40; i += 1) {
     let st;
-    try { st = fs.statSync(current); } catch (e) { ctx.cnm(at, `permissions cannot be read (${e.code})`, 'hook-script-writable'); return; }
+    try { st = ctx.permissionsOf(current); } catch (e) { ctx.cnm(at, `permissions cannot be read (${e.code})`, 'hook-script-writable'); return; }
     const sticky = st.isDirectory() && (st.mode & 0o1000);
     const foreign = ctx.uid !== null && st.uid !== ctx.uid && st.uid !== 0;
     if (((st.mode & 0o022) && !sticky) || (foreign && current === file)) {

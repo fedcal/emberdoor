@@ -7,8 +7,9 @@
  *
  *   - exactly two fields of an event are ever read: `kind` and `gate`. `ts`, `file`, `tool`,
  *     `reason`, `skill`, `query`, `agent` and anything else an event carries have no path out;
- *   - `kind` must be one of the three gate kinds (EVENT_COLUMNS). Every other event is skipped
- *     and not reported, not even as a count;
+ *   - `kind` must be one of the three gate kinds (EVENT_COLUMNS), or (M100) `gate_warned`, counted
+ *     per gate id, or `gate_decision`, counted per decision (denied, approved, timeout). Every
+ *     other event is skipped and not reported, not even as a count;
  *   - `gate` must match RULE_ID and be a member of BUILT_IN_GATES, the ids the shipped hooks can
  *     record. Any other value, well-formed or not, is counted under OTHER_BUCKET and never echoed;
  *   - a line that is not a JSON object is counted as malformed and never printed.
@@ -26,7 +27,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
+import { PRODUCT_NAMES, idNamed } from './names.mjs';
 import { SECRETS } from './secrets.mjs';
+import { readLabelFile, renderLabelReport } from './gate-labels.mjs';
+import { corpusCommand } from './gate-corpus.mjs';
 
 /** The closed set of event kinds that are reported, and the column each one fills. */
 export const EVENT_COLUMNS = Object.freeze({
@@ -35,6 +39,11 @@ export const EVENT_COLUMNS = Object.freeze({
   gate_override_used: 'overrideUsed',
 });
 const COLUMNS = Object.freeze(Object.values(EVENT_COLUMNS));
+/** M100: a gate that warned and let the call through, and the auto-mode classifier's decision. */
+export const WARNED_KIND = 'gate_warned';
+export const DECISION_KIND = 'gate_decision';
+export const REPORTED_KINDS = Object.freeze([...Object.keys(EVENT_COLUMNS), WARNED_KIND, DECISION_KIND]);
+const DECISIONS = Object.freeze(['denied', 'approved', 'timeout']);
 
 /** A gate id: a lowercase slug, with at most one `prefix:` segment (`secret:<id>`). No flags. */
 export const RULE_ID = /^[a-z0-9][a-z0-9-]{0,63}(?::[a-z0-9][a-z0-9-]{0,63})?$/;
@@ -47,7 +56,7 @@ const SHELL_GATES = ['chmod-777', 'command-too-long', 'curl-pipe-shell', 'db-dro
   'git-clean-force', 'git-push-force', 'git-reset-hard-remote', 'history-rewrite', 'rm-recursive-force'];
 // guard-write, connector-gate, stop-verify, the fail-closed path, foundry-growth's guard-claims,
 // and the M95 preflight block shared by the three PreToolUse gates (lib/preflight.mjs).
-const FIXED_GATES = ['connector', 'connector-approver', 'foundry-config', 'growth-claim-substantiation',
+const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'foundry-config','growth-claim-substantiation',
   'protected-path', 'read-before-write', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
 
 /**
@@ -102,9 +111,13 @@ function columnOf(kind) {
   return typeof kind === 'string' && Object.hasOwn(EVENT_COLUMNS, kind) ? EVENT_COLUMNS[kind] : null;
 }
 
-/** The built-in gate id, or null for anything else. The value is never coerced to a string. */
+/**
+ * The built-in gate id, or null for anything else. The value is never coerced to a string. A log
+ * written under an earlier product name counts under the id the gate has now.
+ */
 function ruleOf(gate) {
-  return typeof gate === 'string' && RULE_ID.test(gate) && BUILT_IN.has(gate) ? gate : null;
+  if (typeof gate !== 'string' || !RULE_ID.test(gate)) return null;
+  return PRODUCT_NAMES.map((name) => idNamed(name, gate)).find((id) => BUILT_IN.has(id)) ?? null;
 }
 
 /**
@@ -114,6 +127,8 @@ function ruleOf(gate) {
 export function classifyLine(line) {
   const event = parseJson(line);
   if (!isRecord(event)) return MALFORMED;
+  if (event.kind === WARNED_KIND) return { type: 'warned', rule: ruleOf(event.gate) };
+  if (event.kind === DECISION_KIND) return DECISIONS.includes(event.decision) ? { type: 'decision', decision: event.decision } : NOT_A_GATE_EVENT;
   const column = columnOf(event.kind);
   if (!column) return NOT_A_GATE_EVENT;
   return { type: 'gate', column, rule: ruleOf(event.gate) };
@@ -131,15 +146,25 @@ export function summarise(classified) {
   let other = zero();
   let totals = zero();
   let malformedLines = 0;
+  const warnedBy = new Map();
+  let warnedOther = 0;
+  const classifierDecisions = { denied: 0, approved: 0, timeout: 0 };
   for (const c of classified) {
     if (c.type === 'malformed') { malformedLines += 1; continue; }
+    if (c.type === 'decision') { classifierDecisions[c.decision] += 1; continue; }
+    if (c.type === 'warned') {
+      if (c.rule === null) warnedOther += 1; else warnedBy.set(c.rule, (warnedBy.get(c.rule) ?? 0) + 1);
+      continue;
+    }
     if (c.type !== 'gate') continue;
     totals = bump(totals, c.column);
     if (c.rule === null) other = bump(other, c.column);
     else byRule.set(c.rule, bump(byRule.get(c.rule) ?? zero(), c.column));
   }
   const rules = [...byRule.keys()].sort().map((id) => ({ id, ...byRule.get(id) }));
-  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines };
+  const warnedRules = [...warnedBy.keys()].sort().map((id) => ({ id, warned: warnedBy.get(id) }));
+  const warned = { total: warnedRules.reduce((n, r) => n + r.warned, warnedOther), rules: warnedRules, other: warnedOther };
+  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines, warned, classifierDecisions };
 }
 
 /* ------------------------------------------------------------------- reading */
@@ -194,6 +219,10 @@ function renderText(summary) {
     ...rows.map(([label, counts]) => `${label.padEnd(width)}${cells(counts)}`),
     '',
     `gate events: ${summary.gateEvents}`,
+    `warned: ${summary.warned.total}`,
+    ...summary.warned.rules.map((r) => `  ${r.id}: ${r.warned}`),
+    ...(summary.warned.other ? [`  ${OTHER_BUCKET}: ${summary.warned.other}`] : []),
+    `auto-mode classifier denied: ${summary.classifierDecisions.denied}, approved: ${summary.classifierDecisions.approved}, timeout: ${summary.classifierDecisions.timeout}`,
     `malformed lines: ${summary.malformedLines}`,
     LEGEND,
   ].join('\n');
@@ -215,14 +244,34 @@ function renderCouldNotMeasure(reason, json) {
 
 /* ------------------------------------------------------------------- command */
 
-/** `{ json }` for `report [--json]`, or null for anything else. No argument is ever echoed. */
+/** `{ json, labels }` for `report [--json]` or `report --labels <file> [--labels <file>]`, else null. */
 function parseArgs(args) {
-  const [sub, ...flags] = Array.isArray(args) ? args : [];
-  if (sub !== 'report' || flags.some((f) => f !== '--json')) return null;
-  return { json: flags.includes('--json') };
+  const [sub, ...rest] = Array.isArray(args) ? args : [];
+  if (sub !== 'report') return null;
+  const labels = [];
+  let json = false;
+  for (let i = 0; i < rest.length; i += 1) {
+    if (rest[i] === '--json') json = true;
+    else if (rest[i] === '--labels' && typeof rest[i + 1] === 'string' && labels.length < 2) { labels.push(rest[i + 1]); i += 1; }
+    else return null;
+  }
+  if (labels.length && json) return null;
+  return { json, labels };
+}
+
+/** Label mode reads only the named files; the metrics log is not needed. 2 when a file cannot be read. */
+function labelReport(files, out) {
+  const sets = [];
+  for (const f of files) {
+    try { sets.push(readLabelFile(f)); } catch { out('could-not-measure: a label file could not be read as a regular file, so nothing was computed.'); return 2; }
+  }
+  if (!sets[0].labels.length) { out('could-not-measure: the label file holds no valid label.'); return 2; }
+  out(renderLabelReport(sets));
+  return 0;
 }
 
 function report(opt, { root, out, maxBytes }) {
+  if (opt.labels.length) return labelReport(opt.labels, out);
   const log = readGateLog(root, { maxBytes });
   if (!log.ok) { out(renderCouldNotMeasure(log.reason, opt.json)); return 2; }
   out(renderMeasured(summarise(log.lines.map(classifyLine)), opt.json));
@@ -235,6 +284,7 @@ function report(opt, { root, out, maxBytes }) {
  * stack names absolute paths, so neither is ever printed.
  */
 export function gatesCommand(args, { root, out = console.log, errOut = console.error, maxBytes = MAX_LOG_BYTES } = {}) {
+  if (Array.isArray(args) && args[0] === 'corpus') return corpusCommand(args.slice(1), { out, errOut });
   const opt = parseArgs(args);
   if (!opt) { errOut(USAGE); return 1; }
   try {

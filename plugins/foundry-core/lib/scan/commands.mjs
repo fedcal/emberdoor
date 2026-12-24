@@ -107,8 +107,8 @@ export function judgeHooks(ctx, hooks, at, dirs) {
           ctx.cnm(at, `a ${name} hook of type ${kind} has no command and was not analysed`);
           continue;
         }
-        // The event and the matcher decide when it runs, so they are part of what is accepted.
-        const binding = [name, entry.matcher ?? null];
+        // The event, the matcher and `if` decide when it runs, so they are part of what is accepted.
+        const binding = [name, entry.matcher ?? null, hook.if ?? null];
         const program = judgeCommand(ctx, hook, at, dirs, `${name} hook`, binding);
         const key = [name, hook.command, ...(Array.isArray(hook.args) ? hook.args.filter((a) => typeof a === 'string') : [])].join(' ');
         ctx.add('hook-command', at, { key, content: { binding, key }, detail: `${name} runs ${program}` });

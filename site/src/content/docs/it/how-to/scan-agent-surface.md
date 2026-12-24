@@ -37,9 +37,12 @@ ciascuno: **valutato** (è girato il giudizio adatto al suo uso), **non valutato
 motivo, ed elencato per estensione) o **non letto**. Ciò che non è letto dà uscita 2, come un file non
 valutato che sia nominato da un'istruzione o da uno script, oppure che stia in una cartella di plugin o
 di agente e non sia un semplice tipo di dato o documento. Un file fuori da quelle cartelle che nessuno
-nomina è contato e non cambia il codice di uscita. I limiti di dimensione, numero, profondità e tempo si dichiarano quando sono
-raggiunti, come un puntatore Git LFS e un sottomodulo non scaricato. Il tempo è limitato a 20 secondi per
-un file e a 120 in tutto.
+nomina è contato e non cambia il codice di uscita. I limiti di dimensione, numero, profondità e tempo si
+dichiarano quando sono raggiunti, come un puntatore Git LFS e un sottomodulo non scaricato; l'unica
+eccezione, per le istruzioni molto lunghe, è in [Che cosa non vede](#che-cosa-non-vede). Il tempo a
+disposizione, 20 secondi per un file e 120 in tutto, è controllato tra un passo della lettura e l'altro.
+Non può interrompere il confronto con un singolo schema, quindi non è un limite rigido: in CI imposta
+anche un tempo massimo sul job.
 
 Un'analisi pulita termina con le parole `no known pattern found` (`no-known-pattern` in JSON), cioè
 nessuno schema noto trovato, e con i casi che nessuna regola copre. Lo stato di `--check-result` è `pass`
@@ -79,13 +82,13 @@ che cosa il rilievo consente. Non c'è un punteggio.
 ## Accetta i rilievi che hai valutato
 
 Un'accettazione è legata a ciò che è stato accettato: un valore; l'intera definizione di un server MCP o
-di linguaggio; nomi e intervalli delle dipendenze; il comando di un hook con il suo evento e il suo
-filtro (`matcher`); oppure l'intero script o file di istruzioni. Dall'impronta restano fuori solo le righe
-vuote, gli spazi finali, i fine riga, i valori che un rilevatore di credenziali riconosce e le password
-scritte per esteso in un URL, e una modifica a qualsiasi altra parte di quel contenuto fa tornare il
-rilievo. Non copre i file che quel contenuto importa, né ciò che lo esegue. Un segreto breve scritto in
-altro modo fa parte dell'impronta: tratta la baseline o il SARIF di un albero che ne contiene uno come
-tratti l'albero.
+di linguaggio; nomi e intervalli delle dipendenze con gli `overrides` del pacchetto; il comando di un
+hook con il suo evento, il suo filtro (`matcher`) e il suo `if`; oppure l'intero script o file di
+istruzioni. Dall'impronta restano fuori solo le righe vuote, gli spazi finali, i fine riga, i valori che
+un rilevatore di credenziali riconosce e le password scritte per esteso in un URL, e una modifica a
+qualsiasi altra parte di quel contenuto fa tornare il rilievo. Non copre i file che quel contenuto
+importa, né ciò che lo esegue. Un segreto breve scritto in altro modo fa parte dell'impronta: tratta la
+baseline o il SARIF di un albero che ne contiene uno come tratti l'albero.
 
 - **Baseline.** `foundry scan --write-baseline` registra i rilievi di oggi in
   `.foundry/scan-baseline.json`. Nelle analisi successive passa
@@ -117,7 +120,8 @@ tratti l'albero.
 Un repository clonato non può quindi accettare rilievi che riguardano sé stesso o le tue impostazioni.
 Quando contiene un file di decisioni non indicato, il rapporto lo dice. Indicane uno solo per una copia
 di cui ti fidi: vale allora per tutti i livelli, comprese le tue impostazioni utente. Un profilo, una
-soglia, una regola disattivata o riclassificata sono stampati accanto al verdetto.
+soglia, una regola disattivata o riclassificata sono stampati accanto al verdetto. Leggili lì:
+`preset: minimal` e `failOn: critical` possono far passare un'analisi che ha trovato una credenziale.
 
 I file scritti da una versione precedente dello scanner (`"version": 1`) fermano l'analisi con uscita 2:
 rivedi i rilievi e riscrivili. Nessuna versione pubblicata di Foundry li ha scritti.
@@ -167,7 +171,11 @@ repository esterno può essere collegato a qualcosa.**
   `from pkg import x` di un file di modulo, una seconda importazione sulla riga, le importazioni `#` di
   `package.json` e un percorso tra apici rovesciati.
 - I caratteri invisibili in un file di testo che non sia Markdown.
-- `rm -rf *` dopo un `cd` in una cartella nominata non è preso per la cartella personale.
+- Un'istruzione JavaScript o Python di oltre 60 righe o 8 000 caratteri è segnalata come non valutata
+  per intero solo quando la parte letta contiene una chiamata che lo scanner conosce. Una chiamata con un
+  altro nome passa in silenzio.
+- `rm -rf *` dopo un `cd` sulla stessa riga è preso per la cartella personale o per la radice solo quando
+  quel `cd` le scrive come tali, per esempio `cd ~`, `cd "$HOME"` o `cd /`, oppure non nomina alcuna cartella.
 - Il codice di un server MCP che è un pacchetto, un'immagine, un indirizzo remoto o un programma
   installato fuori da ciò che si analizza, e le descrizioni dei suoi strumenti.
 - I programmi installati che un hook nomina, come `jq` o `git`. `make`, `npm run` e gli esecutori di

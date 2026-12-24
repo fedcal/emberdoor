@@ -2,7 +2,7 @@
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Bash|Write|Edit|WebFetch",
+        "matcher": "Bash|PowerShell|Monitor|Write|Edit|WebFetch",
         "hooks": [
           {
             "type": "command",
@@ -30,7 +30,7 @@
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "Bash|Write|Edit|WebFetch",
+        "matcher": "Bash|PowerShell|Monitor|Write|Edit|WebFetch",
         "hooks": [
           {
             "type": "command",

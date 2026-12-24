@@ -163,7 +163,8 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
         else state.full = true;
       }
       judgeStage(stage, line, hit, cwd);
-      if (stage.name === 'cd') cwd = stage.args[0] ?? '~';
+      // Options such as `--` and `-P` are not where it goes.
+      if (stage.name === 'cd') cwd = stage.args.find((a) => !/^-./.test(a)) ?? '~';
     });
   }
   for (const s of read.subs) judgeRead(s, line, state, hit, { pwsh, prose, instruction, depth });

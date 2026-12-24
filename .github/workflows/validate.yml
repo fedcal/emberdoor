@@ -72,7 +72,11 @@ jobs:
   test:
     name: Unit tests (${{ matrix.os }}, Node ${{ matrix.node }})
     needs: node-lts
-    runs-on: ${{ matrix.os }}
+    # macOS legs use GitHub's machine unless the repository variable MAC_RUNNER names the label of the
+    # maintainer's runner AND the event is not from a fork (docs/maintainers/mac-runner.md). This line
+    # is convenience, not protection: a pull request can edit this file. The protections are the fork
+    # approval setting, the check before each start and the job-started hook on the Mac itself.
+    runs-on: ${{ matrix.os == 'macos-latest' && vars.MAC_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MAC_RUNNER || matrix.os }}
     timeout-minutes: 20
     defaults:
       run:

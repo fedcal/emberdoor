@@ -28,12 +28,12 @@ incomplete. Everything below serves that test.
   Work inside it; do not build a parallel system. Audit mode still applies.
 - You need to choose the colours. `design-palette` turns a brand colour into options, a person
   picks one, and its files use the role names and the manifest of this skill: come back here to wire
-  them in. A type scale is a design decision this skill structures and does not make.
+  them in. `design-typography` does the same for fonts and text sizes: this skill gives them names and layers.
 - Fewer than about 20 hard-coded values exist. Just fix them.
 
 ## Deliberately not covered
 
-Visual/brand design, typography selection, icon systems, Figma synchronisation, WCAG auditing
+Visual/brand design (`design-direction`), typography selection (`design-typography`), icon systems, Figma synchronisation, WCAG auditing
 beyond the contrast of token pairs (`audit-accessibility` owns the rest), and installing any
 build tooling. This skill emits plain CSS custom properties and, where relevant, Sass; it
 adds no dependency.

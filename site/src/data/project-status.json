@@ -3,20 +3,20 @@
   "releaseDate": "2026-12-18",
   "preRelease": true,
   "roadmap": {
-    "ticked": 95,
-    "total": 1007,
+    "ticked": 100,
+    "total": 1106,
     "revised": "2026-12-24"
   },
   "tests": {
-    "passed": 3134,
+    "passed": 4912,
     "failed": 0,
     "date": "2026-12-24",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 49
+    "seconds": 120
   },
-  "gates": 20,
-  "pluginCount": 13,
+  "gates": 21,
+  "pluginCount": 14,
   "plugins": [
     {
       "id": "foundry-ai",
@@ -43,7 +43,7 @@
       "status": "stable",
       "defaultEnabled": true,
       "agents": 4,
-      "skills": 8
+      "skills": 9
     },
     {
       "id": "foundry-data",
@@ -61,7 +61,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
-      "skills": 19
+      "skills": 22
     },
     {
       "id": "foundry-economics",
@@ -79,7 +79,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 6,
-      "skills": 6
+      "skills": 7
     },
     {
       "id": "foundry-legal",
@@ -134,6 +134,15 @@
       "defaultEnabled": false,
       "agents": 5,
       "skills": 5
+    },
+    {
+      "id": "foundry-workflow",
+      "slug": "workflow",
+      "version": "0.3.4",
+      "status": "incubating",
+      "defaultEnabled": false,
+      "agents": 1,
+      "skills": 7
     }
   ]
 }

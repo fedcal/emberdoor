@@ -31,6 +31,7 @@ export function dependencyFile(ctx, base, rel, at, files) {
   const dir = rel.slice(0, -'package.json'.length);
   const locked = LOCKS.some((l) => files.includes(`${dir}${l}`));
   if (!locked && specs.some((v) => !/^\d+\.\d+\.\d+/.test(String(v)))) {
-    ctx.add('deps-unpinned', at, { key: rel, content: named, detail: 'version ranges and no lockfile' });
+    // An override can replace a package, so it is part of what an acceptance covers.
+    ctx.add('deps-unpinned', at, { key: rel, content: { named, overrides: json.overrides ?? null }, detail: 'version ranges and no lockfile' });
   }
 }

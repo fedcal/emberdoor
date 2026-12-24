@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { runGit } from './safe-git.mjs';
 import { DATA_DIR, parseAgent, loadRegistry, loadClasses, readSettings } from './models.mjs';
 import { SCALES_FILENAME, loadScales, resolveScale, modelOverrides } from './scales.mjs';
 import { runnerVersion } from './checks.mjs';
@@ -25,15 +25,11 @@ export function loadEvals(file = EVALS_FILE) {
   return { evals: d };
 }
 
-function git(cwd, args) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-}
-
 /** The declaration of one agent file at `base`, or null when the file did not exist there. */
 function declaredAt(file, base) {
   const dir = path.dirname(file);
   let text;
-  try { text = git(dir, ['show', `${base}:./${path.basename(file)}`]); } catch { return null; }
+  try { text = runGit(dir, ['cat-file', 'blob', `${base}:./${path.basename(file)}`]); } catch { return null; }
   const a = parseAgent(text, file);
   return { model: a.model, effort: a.effort };
 }
@@ -51,7 +47,7 @@ function recordedRun(evals, agent, from, to) {
  */
 export function diffModels({ agents, classes, evals, base }) {
   const fail = []; const cnm = []; const notes = []; const changes = [];
-  try { git(path.dirname(agents[0]?.file || '.'), ['rev-parse', '--verify', '--quiet', `${base}^{commit}`]); } catch {
+  try { runGit(path.dirname(agents[0]?.file || '.'), ['rev-parse', '--verify', '--quiet', `${base}^{commit}`]); } catch {
     return { exitCode: 2, fail, cnm: [{ agent: '*', rule: 'diff-base-unknown', message: `"${base}" is not a commit in this repository (or git is unavailable)` }], notes, changes };
   }
   for (const a of agents) {

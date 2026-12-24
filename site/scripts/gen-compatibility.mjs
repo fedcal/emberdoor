@@ -18,7 +18,7 @@ const data = JSON.parse(fs.readFileSync(path.join(REPO, 'scripts', 'data', 'node
 const L = {
   en: {
     head: ['Node line', 'Codename', 'Status on the retrieval date', 'End of life'],
-    note: (d) => `Source: \`scripts/data/node-lts.json\`, retrieved ${d.retrieved} from the Node.js release schedule (commit \`${d.sourceCommit.slice(0, 7)}\`). The file expires ${d.expires}: ${d.expiresBecause} CI runs every line in the table. Lines up to and including 26 follow the older schedule. From Node 27, ${d.releasePolicy.summary.split('. ').slice(0, 1).join('')}.`,
+    note: (d) => `Source: \`scripts/data/node-lts.json\`, retrieved ${d.retrieved} from the Node.js release schedule (commit \`${d.sourceCommit.slice(0, 7)}\`). The file expires ${d.expires}: ${d.expiresBecause} CI runs every line in the table. Lines up to and including 26 follow the older schedule. ${d.releasePolicy.summary.split('. ').slice(0, 1).join('')}.`,
     floor: `Foundry's floor is Node ${data.lines[0].node}, the oldest line listed.`,
   },
   it: {

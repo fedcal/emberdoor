@@ -1,12 +1,17 @@
 ---
 title: Documentation overview
-description: "Four ways into the Foundry documentation, by what you want to do: try it, judge it, do a task with it, or understand how it works."
+description: "Five ways into the Foundry documentation, by what you want to do: try it, judge it, do a task with it, or understand how it works."
 sidebar:
   order: 0
 last_reviewed: "2026-12-24"
 ---
 
-The documentation has four doors. Pick the one that matches what you want to do now.
+The documentation has five doors. Pick the one that matches what you want to do now.
+
+## Add it to a project you already have
+
+- [Add Foundry to an existing project](/foundry/en/integrations/add-to-existing-project/) is the page to read first.
+- [Integrations](/foundry/en/integrations/) shows how to connect GitHub, Jira Cloud, Slack, GitLab and Linear.
 
 ## Try it on a project
 
@@ -14,6 +19,7 @@ Install the kernel and watch one gate fire on your own code.
 
 - [Install Foundry](/foundry/en/start/installation/) lists the commands and the requirements.
 - [Quickstart](/foundry/en/start/quickstart/) initialises state, seeds memory and shows a gate firing, with captured output.
+- [From "I want a site" to a checked page](/foundry/en/tutorials/from-idea-to-checked-page/) is for people who are not designers or programmers.
 - [Make your first gated change](/foundry/en/tutorials/first-gated-change/) walks through one change under the gates.
 
 ## Judge whether to rely on it

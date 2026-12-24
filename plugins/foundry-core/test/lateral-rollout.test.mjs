@@ -52,7 +52,7 @@ describe('lateral-inject hook (SubagentStart)', () => {
   after(() => fs.rmSync(root, { recursive: true, force: true }));
   const setConfig = (cfg) => fs.writeFileSync(paths(root).config, JSON.stringify(cfg));
   const fire = (agent, cwd = root, raw = null) => {
-    const r = spawnSync(process.execPath, [HOOK], { input: raw ?? JSON.stringify({ cwd, hook_event_name: 'SubagentStart', agent_type: agent }), encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [HOOK], { input: raw ?? JSON.stringify({ cwd, hook_event_name: 'SubagentStart', agent_type: agent }), encoding: 'utf8', cwd });
     assert.equal(r.status, 0);
     assert.equal(r.stderr, '');
     return r.stdout;

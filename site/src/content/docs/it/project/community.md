@@ -17,7 +17,7 @@ Foundry è un progetto open source personale. Non esistono contratti di supporto
 | Segnalare una pagina sbagliata o mancante | [Documentation is wrong](https://github.com/fedcal/foundry/issues/new?template=docs-wrong.yml) o [Documentation is missing](https://github.com/fedcal/foundry/issues/new?template=docs-missing.yml) |
 | Proporre un nuovo agente o una nuova skill | Il modulo New agent or skill nel [selettore delle issue](https://github.com/fedcal/foundry/issues/new/choose) |
 | Segnalare una vulnerabilità | [Sicurezza](/foundry/it/project/security/). Mai in una issue pubblica. |
-| Segnalare un problema di Codice di condotta | [`CODE_OF_CONDUCT.md`](https://github.com/fedcal/foundry/blob/main/CODE_OF_CONDUCT.md): scrivi tramite il contatto su [federicocalo.dev](https://federicocalo.dev), non in pubblico |
+| Segnalare un problema di Codice di condotta | [`CODE_OF_CONDUCT.md`](https://github.com/fedcal/foundry/blob/main/CODE_OF_CONDUCT.md): scrivi tramite il contatto su [federicocalo.dev](https://federicocalo.dev/it/), non in pubblico |
 
 Cerca prima nella documentazione, in particolare [Risolvere un errore di Foundry](/foundry/it/how-to/troubleshooting/) e [Limiti](/foundry/it/start/limits/).
 
@@ -44,6 +44,10 @@ La fonte è [`SECURITY.md`](https://github.com/fedcal/foundry/blob/main/SECURITY
 Foundry non ha ancora utenti esterni documentati, e i tester sono il modo più rapido per cambiare le cose. Installa Foundry sul tuo repository, poi apri il modulo Tester feedback nel [selettore delle issue](https://github.com/fedcal/foundry/issues/new?template=tester-feedback.yml). Chiede sistema operativo, versioni, minuti al primo gate scattato, che cosa hai provato, l'output di `foundry gates report` e che cosa ti ha bloccato.
 
 Il modulo è pubblico e legato al tuo handle GitHub. Non incollare segreti, codice privato o nomi di repository. Foundry non ha telemetria, quindi nulla viene inviato se non lo incolli tu. Il [kit per tester](https://github.com/fedcal/foundry/blob/main/docs/validation/tester-kit.md) elenca le domande del giorno 0 e del giorno 14.
+
+## Chi contribuisce
+
+Segnalazioni e traduzioni contano quanto il codice. La pagina [Collaboratori](/foundry/it/project/contributors/) elenca chi ha contribuito e mostra come iniziare.
 
 ## Che cosa non verrà accettato
 
