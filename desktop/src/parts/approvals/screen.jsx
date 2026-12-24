@@ -1,6 +1,6 @@
 import { hostOf, isEnforced } from '../../core/approvals.mjs';
 import { canBeDecided } from '../../core/release.mjs';
-import { Badge, Button, ExampleNote, ExampleOffer, Facts, Frame, Heading, List, Message, NotRead, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Words } from '../../ui/kit.jsx';
+import { Badge, Button, DecisionsElsewhere, ExampleNote, ExampleOffer, Facts, Frame, Heading, List, Message, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** The results the app has a word for. The names of environments, stages and tests are the team's, and shown as they are. */
@@ -94,7 +94,7 @@ function Decided({ cycle }) {
 
 /** Of a real project the app does not know what waits, and an empty list would say that nothing does. */
 export default function ApprovalsScreen() {
-  const { t, state: { project, cycle, example } } = useInterface();
+  const { state: { project, cycle, example } } = useInterface();
   if (example) return <><ExampleNote /><Decided cycle={cycle} /></>;
-  return <Panels><Panel as="main">{project ? <NotRead title={t('approvals.unknown')} withLine={false} /> : <OpenProject />}</Panel><Panel as="side"><ExampleOffer /></Panel></Panels>;
+  return <Panels><Panel as="main">{project ? <DecisionsElsewhere /> : <OpenProject />}</Panel><Panel as="side"><ExampleOffer /></Panel></Panels>;
 }

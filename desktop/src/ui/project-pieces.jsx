@@ -1,7 +1,9 @@
 /**
- * What more than one page shows of a project: that its releases are not read, how to see an example, and the way of a
- * release. Under a project only its own facts; the example has invented data and says so.
+ * What more than one page shows of a project: what to do next, where its releases go, how to see an example, and the way
+ * of a release. Under a project only its own facts; the example has invented data and says so.
  */
+import { titleOf } from '../core/form-places.mjs';
+import { nextStep } from '../core/next-step.mjs';
 import { canBeDecided, stepsOf } from '../core/release.mjs';
 import { Button } from './controls.jsx';
 import { CycleLine, FourAnswers } from './path.jsx';
@@ -33,12 +35,12 @@ export function OpenProject() {
   return <Section id="no-project" title={t('project.none')}><Words>{t('project.none.explain')}</Words><Button id="choose" primary starts="project.choose" onPress={session.chooseProject}>{t('project.choose')}</Button></Section>;
 }
 
-/** The pages of the project on its platform. The first is the main thing to do. */
-function PlatformPages({ delivery: { platform, pages } }) {
+/** The pages of the project on its platform. With `primary` the first is the main thing to do. */
+function PlatformPages({ delivery: { platform, pages }, primary }) {
   const { t, session } = useInterface();
   if (pages.length === 0) return <Words quiet>{t('delivery.no-pages')}</Words>;
   const order = ['deployments', 'runs'].filter((id) => pages.some((page) => page.id === id));
-  return <Row>{order.map((id, i) => <Button key={id} id={`open-${id}`} primary={i === 0} onPress={() => session.openDeliveryPage(id)}>{t(`delivery.page.${id}`, { platform })}</Button>)}</Row>;
+  return <Row>{order.map((id, i) => <Button key={id} id={`open-${id}`} primary={primary && i === 0} onPress={() => session.openDeliveryPage(id)}>{t(`delivery.page.${id}`, { platform })}</Button>)}</Row>;
 }
 
 /** A project can have both folders, the one it works with and another one. Who writes in the other sees why nothing changes. */
@@ -47,22 +49,73 @@ export function OtherFolder() {
   return delivery?.other ? <Message tone="warning">{t('delivery.second', { folder: delivery.folder, other: delivery.other })}</Message> : null;
 }
 
-/** What the app does not know of the releases, and where they are. `title` takes the place of the usual one. */
-export function NotRead({ title, withLine = true }) {
-  const { t, state: { delivery } } = useInterface();
-  if (!delivery) return <Section id="not-read" title={t('app.working')} />;
-  if (delivery.state !== 'found') {
-    return <Section id="not-read" fill title={title ?? t('delivery.not-found')}><Message tone={delivery.state === 'absent' ? 'info' : 'warning'}>{t(`delivery.${delivery.state}`, { folder: delivery.folder })}</Message><OtherFolder /><Words>{t('delivery.meanwhile')}</Words></Section>;
-  }
-  const { platform, environments } = delivery;
-  const steps = environments.map(({ id, name }) => ({ id, name, state: 'blind', say: t('delivery.version-not-read') }));
+/** The one thing to connect or to write next, with the way there. What it says is written in the project or was checked. */
+export function NextStep({ primary, lead }) {
+  const { t, session, state } = useInterface();
+  const next = nextStep(state);
+  if (!next) return null;
+  const { kind, guide, field, missing } = next;
+  const [view, place] = { write: ['config'], unsaved: ['config'], name: ['config', 'group-forge'], complete: ['config', field], check: ['connect', `check-${guide?.id}`], again: ['connect', `check-${guide?.id}`], see: ['connect'] }[kind];
+  const values = { name: guide?.name[state.settings.language], folder: state.delivery.folder, fields: missing.map((one) => titleOf(t, one)).join(', ') };
+  const go = async () => {
+    // The difference takes the place of the form, so it is closed first: what was typed stays.
+    if (view === 'config' && place && state.form.review) session.closeReview();
+    await session.show(view);
+    if (place) session.moveTo(place);
+  };
   return (
-    <Section id="not-read" lead fill title={title ?? (platform ? t('delivery.on-platform', { platform }) : t('delivery.not-here'))} badge={<Badge tone="unmeasured">{t('delivery.unmeasured')}</Badge>}>
-      {withLine && steps.length > 0 && <CycleLine steps={steps} label={t('delivery.environments')} />}
-      <Words>{platform ? t('delivery.on-platform.explain', { platform }) : t('delivery.not-here.explain')}</Words>
-      {platform && <PlatformPages delivery={delivery} />}
+    <Section id="next-step" lead={lead} fill={lead} title={t(`next.title.${kind === 'see' ? 'see' : 'do'}`)}>
+      <Words>{t(`next.${kind}`, values)}</Words>
+      {kind === 'write' && <OtherFolder />}
+      <Button id="go-next" primary={primary} onPress={go}>{t(`next.go.${kind}`, values)}</Button>
     </Section>
   );
+}
+
+const platformWords = (platform, name) => (platform ? `delivery.${name}` : `delivery.${name}.nowhere`);
+
+/** Where the releases of the project go, as its file says, and in one sentence what the app does not know of them. */
+export function Environments({ primary, lead }) {
+  const { t, state: { delivery } } = useInterface();
+  const { platform, environments } = delivery;
+  const steps = environments.map(({ id, name }) => ({ id, name, state: 'blind', say: t('delivery.version-not-read') }));
+  const [first, last] = [steps[0], steps.at(-1)];
+  return (
+    <Section id="way" lead={lead} fill title={steps.length > 1 ? t('delivery.way', { first: first.name, last: last.name }) : t('delivery.environments')}>
+      {steps.length > 0 ? <CycleLine steps={steps} label={t('delivery.environments')} /> : <Words>{t('delivery.environments.none')}</Words>}
+      <Words quiet small>{t(platformWords(platform, 'not-measured'), { platform })}</Words>
+      {platform && <PlatformPages delivery={delivery} primary={primary} />}
+    </Section>
+  );
+}
+
+/** Whether something is wrong with the file, which a person has to know before anything else. */
+export const isInTrouble = (delivery) => !['found', 'absent'].includes(delivery.state);
+
+/** Why there are no facts of the project. `title` takes the place of the usual one. */
+export function NoFacts({ title }) {
+  const { t, state: { delivery } } = useInterface();
+  return <Section id="no-facts" fill title={title ?? t('delivery.not-found')}><Message tone={delivery.state === 'absent' ? 'info' : 'warning'}>{t(`delivery.${delivery.state}`, { folder: delivery.folder })}</Message><OtherFolder /><Words>{t('delivery.meanwhile')}</Words></Section>;
+}
+
+/** On the page of the decisions: the app does not know whether one waits, and where they are. */
+export function DecisionsElsewhere() {
+  const { t, state: { delivery } } = useInterface();
+  if (!delivery) return <Reading />;
+  if (delivery.state !== 'found') return <NoFacts title={t('approvals.unknown')} />;
+  const { platform } = delivery;
+  return (
+    <Section id="no-facts" lead fill title={t('approvals.unknown')} badge={<Badge tone="unmeasured">{t('delivery.unmeasured')}</Badge>}>
+      <Words>{t(platformWords(platform, 'decisions'), { platform })}</Words>
+      {platform && <PlatformPages delivery={delivery} primary />}
+    </Section>
+  );
+}
+
+/** While the file of the project is being read. */
+export function Reading() {
+  const { t } = useInterface();
+  return <Section id="reading" title={t('app.working')} />;
 }
 
 /** The line of one release, and the four answers under it. */

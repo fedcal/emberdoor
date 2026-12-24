@@ -1,4 +1,4 @@
-import { ExampleNote, ExampleOffer, Frame, Heading, Link, NotRead, OpenProject, Panel, Panels, ReleaseWay, Section, Table } from '../../ui/kit.jsx';
+import { Environments, ExampleNote, ExampleOffer, Frame, Heading, isInTrouble, Link, NextStep, NoFacts, OpenProject, Panel, Panels, Reading, ReleaseWay, Section, Table } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { ExampleEnvironments, ProjectEnvironments } from './environments.jsx';
 
@@ -29,13 +29,20 @@ function ExampleCycle() {
   );
 }
 
+function ProjectCycle() {
+  const { state: { delivery } } = useInterface();
+  if (!delivery) return <Reading />;
+  if (isInTrouble(delivery)) return <NoFacts />;
+  return delivery.state === 'absent' ? <NextStep primary lead /> : <Environments primary lead />;
+}
+
 /** What the project's own file says, with what is not known said in its place. */
 export default function CycleScreen() {
   const { t, state: { project, example, delivery } } = useInterface();
   if (example) return <ExampleCycle />;
   return (
     <>
-      <Panels><Panel as="main">{project ? <NotRead /> : <OpenProject />}</Panel><Panel as="side"><ExampleOffer /></Panel></Panels>
+      <Panels><Panel as="main">{project ? <ProjectCycle /> : <OpenProject />}</Panel><Panel as="side"><ExampleOffer /></Panel></Panels>
       {project && delivery?.state === 'found' && <Section bare focusable id="environments" title={t('cycle.environments')}><ProjectEnvironments /></Section>}
     </>
   );

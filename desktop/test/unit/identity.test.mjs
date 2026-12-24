@@ -37,6 +37,6 @@ test('nothing is called by the earlier name: no name for the texts, no paper of 
 test('every name reaches the texts, and a value given for the same place wins', () => {
   const all = Object.values(TEXTS.en).join(' ');
   for (const name of Object.keys(NAMES)) assert.ok(all.includes(`{${name}}`), name);
-  assert.equal(translator('it')('doctor.title'), `Controlli di ${PRODUCT.name}`);
+  assert.equal(translator('it')('project.foundry'), `Plugin ${PRODUCT.name}`);
   assert.equal(translator('en')('app.name'), APP.name);
 });

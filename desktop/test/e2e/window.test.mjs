@@ -11,7 +11,7 @@ const WINDOWS = process.platform === 'win32';
 const KEY = process.platform === 'darwin' ? 'meta' : 'control';
 const ANY_ACTION = '#page [role=main] [role=button], #page [role=main] button';
 /** What a person comes to a page to do, where it is not the first button there. A new page needs nothing here. */
-const PRIMARY = { project: '#run-doctor', connect: '[id^=toggle-]', config: '#review-form', approvals: '#open-example', cycle: '#open-example' };
+const PRIMARY = { project: '#run-doctor', connect: '[id^=toggle-]', config: '#review-form', approvals: '#open-example', cycle: '#go-next' };
 
 const inWindow = (s, f, value) => s.app.evaluate(({ BrowserWindow, screen }, [text, v]) => new Function('window', 'screen', 'value', `return (${text})(window, screen, value)`)(BrowserWindow.getAllWindows()[0], screen, v), [String(f), value]);
 const ask = (s, request) => s.script(`window.foundry.ask('display.change', ${JSON.stringify(request)})`);
