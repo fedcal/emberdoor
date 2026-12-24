@@ -125,10 +125,10 @@ ls plugins | wc -l                      # 13 plugins
 ls -d plugins/*/agents/* | wc -l        # 81 agents
 ls -d plugins/*/skills/* | wc -l        # 90 skills
 ls plugins/foundry-core/schemas | wc -l # 15 schemas
-node --test 'plugins/*/test/*.test.mjs' # 3159 tests, 0 failures
+node --test 'plugins/*/test/*.test.mjs' # 3160 tests, 0 failures
 ```
 
-Il conteggio dei test è stato misurato il 2026-12-24 (macOS, Node v26.13.1, 62 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
+Il conteggio dei test è stato misurato il 2026-12-24 (macOS, Node v26.13.1, 123 s). La CI gira su Linux, Windows e macOS. I test che passano mostrano che i gate fanno ciò per cui sono scritti. Non mostrano che i gate migliorino gli esiti: non esiste alcuna esecuzione sugli esiti.
 
 ## Requisiti
 
