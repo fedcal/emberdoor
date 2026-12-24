@@ -41,7 +41,7 @@
     "lib/read-ledger.mjs": "4cfcb216ab650ef2bd63f3a46f8b54e8375d968ab122088db178fcce5f976f7b",
     "lib/run-options.mjs": "30907d690f00a7b8d4cfbad4d475f7fa5f5762141f18afdd34645777669eab7c",
     "lib/runtime-version.mjs": "d9b69fd0f7e359bd8f7255aab6f9e05389febb9a347fbf8d2d6a1adf3b5b8826",
-    "lib/safe-git.mjs": "0d3fab71566b19198dce9988f627bfda55f205d7883857bf75bada318f5cd9ca",
+    "lib/safe-git.mjs": "6a630eb9bbc33a5796d6b7847fd09af422545b7b6e864b722e603748957305e4",
     "lib/safe-write.mjs": "66707bb86d3b184875e40a756a21bbdc9ddd55f8d9767446ef6fde49bff57f91",
     "lib/scales.mjs": "4cfc3b9b2cc30d336b3bbbfd16b86172e9457aa5ed17471f6110573308046307",
     "lib/secrets.mjs": "c9464742fae8437a14c45cbb24a2fa6b97454315fbfb55d5fd126b4eed151b92",

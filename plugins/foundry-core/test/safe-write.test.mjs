@@ -40,6 +40,9 @@ describe('safe-write', () => {
     for (const plugin of ['foundry-business', 'foundry-growth']) {
       assert.equal(fs.readFileSync(path.join(CORE, '..', plugin, 'hooks', 'safe-write.mjs'), 'utf8'), own, plugin);
     }
+    for (const file of ['lib/safe-write.mjs', 'lib/safe-git.mjs', 'scripts/win-spawn.mjs']) {
+      assert.equal(fs.readFileSync(path.join(CORE, '..', 'foundry-workflow', file), 'utf8'), fs.readFileSync(path.join(CORE, file), 'utf8'), file);
+    }
   });
 
   for (const [name, write] of Object.entries(writers)) {

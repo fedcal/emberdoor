@@ -227,6 +227,89 @@ describe('the other git calls', () => {
   });
 });
 
+describe('the review scripts of foundry-workflow', () => {
+  const script = (p, name, args) => spawnSync(process.execPath, [path.join(CORE, '..', 'foundry-workflow', 'scripts', name), ...args], { cwd: p.root, encoding: 'utf8', env: environment() });
+
+  for (const [name, command, prepare] of CASES) {
+    test(`review-package: ${name}`, (t) => {
+      const [control, p] = [project(), project()];
+      const bases = [control, p].map((one) => {
+        git(one.root, ['commit', '-q', '--allow-empty', '-m', 'base']);
+        const base = git(one.root, ['rev-parse', 'HEAD']);
+        prepare(one);
+        one.ran();
+        return base;
+      });
+      plainGit(control.root, command);
+      if (!control.ran()) return t.skip('this git does not start it');
+      const r = script(p, 'review-package.mjs', [bases[1], 'HEAD']);
+      assert.equal(p.ran(), false, `ran the program named by ${name}`);
+      if (/^(filter|a filter with|a filter in a file)/.test(name)) {
+        assert.equal(r.status, 0, r.stderr);
+        assert.match(fs.readFileSync(r.stdout.split('\n')[0], 'utf8'), /NOT REVIEWED: uncommitted changes, if any\. They were not counted/);
+      }
+    });
+  }
+
+  test('review-package still counts when only the account of the person names a filter', () => {
+    const p = project();
+    git(p.root, ['commit', '-q', '--allow-empty', '-m', 'base']);
+    p.commit();
+    git(p.root, ['config', '--global', 'filter.mine.clean', 'cat']);
+    fs.writeFileSync(path.join(p.root, 'a.txt'), 'changed\n');
+    const r = script(p, 'review-package.mjs', ['HEAD^', 'HEAD']);
+    fs.rmSync(path.join(HOME, '.gitconfig'), { force: true });
+    fs.rmSync(path.join(HOME, 'git'), { recursive: true, force: true });
+    assert.match(fs.readFileSync(r.stdout.split('\n')[0], 'utf8'), /NOT REVIEWED: 1 uncommitted path/);
+  });
+
+  test('review-package writes nothing through a linked state folder', (t) => {
+    const p = project();
+    git(p.root, ['commit', '-q', '--allow-empty', '-m', 'base']);
+    p.commit();
+    const other = tempDir('other');
+    const at = path.join(p.root, '.foundry', 'scratch');
+    fs.rmSync(at, { recursive: true, force: true });
+    try { fs.symlinkSync(other, at, process.platform === 'win32' ? 'junction' : 'dir'); } catch { return t.skip('no links here'); }
+    const r = script(p, 'review-package.mjs', ['HEAD^', 'HEAD']);
+    assert.equal(r.status, 2, r.stdout);
+    assert.deepEqual(fs.readdirSync(other), []);
+  });
+
+  for (const [name, attributes, key] of [['of one kind of file', 'a.txt merge=x\n', 'merge.x.driver'], ['for every file', null, 'merge.all.driver']]) {
+    test(`review-status: a merge program ${name}`, (t) => {
+      const p = project();
+      const text = (first, last) => `${[first, '2', '3', '4', '5', '6', '7', '8', last].join('\n')}\n`;
+      const save = (body) => { fs.writeFileSync(path.join(p.root, 'a.txt'), body); p.commit(); return git(p.root, ['rev-parse', 'HEAD']); };
+      if (attributes) fs.writeFileSync(path.join(p.root, '.gitattributes'), attributes);
+      const base = save(text('1', '9'));
+      git(p.root, ['checkout', '-q', '-b', 'feat']);
+      const feat = save(text('feat', '9'));
+      git(p.root, ['checkout', '-q', 'main']);
+      const main = save(text('1', 'main'));
+      git(p.root, ['checkout', '-q', 'feat']);
+      git(p.root, ['merge', '-q', '--no-edit', 'main']);
+      const merged = git(p.root, ['rev-parse', 'HEAD']);
+      const round = path.join(tempDir('round'), `feat-${feat.slice(0, 7)}`);
+      fs.mkdirSync(round);
+      const review = path.join(round, 'code-reviewer.json');
+      fs.writeFileSync(review, JSON.stringify({ schema: 'review.v2', author: { kind: 'reviewer', name: 'r' }, base, head: feat, mergeVerdict: 'ready', findings: [], declinedToJudge: [] }));
+      const args = ['--head', merged, '--base', 'main', review];
+      const before = script(p, 'review-status.mjs', args);
+      assert.equal(before.status, 0, before.stdout + before.stderr);
+
+      p.set(key, p.program);
+      if (!attributes) p.set('merge.default', 'all');
+      plainGit(p.root, ['merge-tree', '--write-tree', feat, main]);
+      if (!p.ran()) return t.skip('this git does not start it');
+      const r = script(p, 'review-status.mjs', args);
+      assert.equal(p.ran(), false);
+      assert.equal(r.status, 2, 'could not tell, not a pass');
+      assert.match(r.stderr, /name a merge program, which is not started/);
+    });
+  }
+});
+
 test('every git call of the plugins goes through lib/safe-git.mjs, and none reads the working tree', () => {
   const plugins = path.join(CORE, '..');
   const sources = fs.readdirSync(plugins, { recursive: true }).map(String)
@@ -235,6 +318,9 @@ test('every git call of the plugins goes through lib/safe-git.mjs, and none read
   for (const f of sources) {
     const text = fs.readFileSync(path.join(plugins, f), 'utf8');
     assert.doesNotMatch(text, /(?:spawn|spawnSync|execFile|execFileSync|exec|execSync|findProgram)\(\s*['"`]git\b/, `${f} starts git itself`);
-    assert.doesNotMatch(text, /\b(?:runGit\(\w+, |git\()\[\s*'(?:status|diff|add|checkout|stash|fetch|pull|ls-remote)'/, `${f} runs a git command that can start a program`);
+    const risky = [...text.matchAll(/\b(?:runGit\(\w+, \[|git\(\[?)\s*'(status|diff|add|checkout|stash|fetch|pull|ls-remote|merge|merge-tree)'/g)].map((m) => m[1]);
+    const allowed = { 'review-package.mjs': ['status'], 'review-status.mjs': ['merge-tree'] }[path.basename(f)] ?? [];
+    assert.deepEqual(risky, allowed, `${f} runs a git command that can start a program`);
+    if (allowed.length) assert.match(text, /if \(namedByProject\(/, `${f} asks first`);
   }
 });

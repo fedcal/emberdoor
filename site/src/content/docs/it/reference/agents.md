@@ -3,7 +3,7 @@ title: Agenti
 description: "Ogni agente Foundry: modello, effort, limite di turni, strumenti, contratto di output e percorso sulla blackboard, generati dai file degli agenti."
 sidebar:
   order: 11
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 82 agenti sono distribuiti nei quattordici plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
