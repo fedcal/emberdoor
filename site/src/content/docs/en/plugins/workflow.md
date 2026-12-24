@@ -46,7 +46,7 @@ A design records at least two approaches, whatever its size. When only one way i
 
 - A finding is open. A disposition closes it only with its evidence, and only when it comes from the finding's own round or a later one on a commit that contains it. A critical or high finding can be parked only by a human and cannot be deferred.
 - The current commit, or a commit of the branch, is in no reviewed range. Merge commits count. A merge of the base branch passes without a review only when its content equals Git's automatic merge; a resolved conflict, a hand edit or a merge of another branch needs one.
-- A review lists something it did not judge. Each item has an id and lasts until a disposition names it (fixed with a test, rejected with evidence, or parked by a human; never deferred) or a later review covering the same commits lists nothing. Dispositions of findings do not touch it.
+- A review lists something it did not judge. Each item has an id. An agent can close it only by judging it: `held` with evidence that it holds, or `fixed` with a test. Rejecting it or parking it takes a person, and it is never deferred. It lasts until such a disposition names it or a later review covering the same commits lists nothing. Dispositions of findings do not touch it.
 - A review says `not-ready` with no finding and nothing listed. Only a later review covering the same commits clears it.
 
 Each review names its author: a `reviewer`, a `person` or `self`, with the name of an agent or a role and never a private address. The script reads that field, not file names. Only a reviewer reviews commits. A self review counts only when a person who did not ask for changes has a record on the same commit. A person's record alone adds findings and reviews nothing.

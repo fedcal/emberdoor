@@ -23,7 +23,8 @@
  *   5. A disposition counts from the round of its finding or a later one. A later round that
  *      reports the finding again reopens it. Several that count must all close it.
  *   6. Each declinedToJudge item blocks, whatever happens to the findings, until a disposition of
- *      its id closes it under rules 2, 3 and 5 as a high finding would be, or a later round that
+ *      its id closes it under rules 2 and 5: held (judged, with evidence) or fixed; rejected or
+ *      parked only with decidedBy human; never deferred. Or a later round that
  *      reviews, whose range holds all of its range, lists nothing. A not-ready with no finding and
  *      nothing listed is cleared only the second way. When the commit is no longer in --head, a
  *      clean round of --head over all of base..head clears.
@@ -39,7 +40,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const NEEDS = { fixed: ['testName'], rejected: ['evidence'], parked: ['ruling', 'decidedBy'], deferred: ['reason'] };
+const NEEDS = { fixed: ['testName'], held: ['evidence'], rejected: ['evidence'], parked: ['ruling', 'decidedBy'], deferred: ['reason'] };
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 const BLOCKING = new Set(['critical', 'high']);
 const KINDS = new Set(['reviewer', 'person', 'self']);
@@ -71,9 +72,11 @@ function load(file) {
 
 function whyOpen(finding, disposition) {
   if (!disposition) return 'no disposition';
+  if (disposition.status === 'held' && !finding.unjudged) return 'held answers an unjudged item, not a finding';
   const missing = NEEDS[disposition.status].filter((k) => !filled(disposition[k]));
   if (missing.length) return `${disposition.status} without ${missing.join(' and ')}`;
   if (!BLOCKING.has(finding.severity)) return null;
+  if (finding.unjudged && disposition.status === 'rejected' && disposition.decidedBy !== 'human') return 'nobody judged it: rejecting it needs a human';
   if (disposition.status === 'deferred') return `a ${finding.severity} finding cannot be deferred`;
   if (disposition.status === 'parked' && disposition.decidedBy !== 'human') return `a ${finding.severity} finding needs a human to park it`;
   return null;
@@ -145,7 +148,7 @@ function unjudgedOf(rounds, findings) {
     for (const { id, what } of round.declined) {
       const seen = items.get(id);
       if (findings.has(id) || (seen && seen.finding.title !== what)) unknown(`two different entries share the id ${id}`);
-      items.set(id, { finding: { id, severity: 'high', title: what }, listedIn: new Set([...(seen?.listedIn ?? []), round]) });
+      items.set(id, { finding: { id, severity: 'high', title: what, unjudged: true }, listedIn: new Set([...(seen?.listedIn ?? []), round]) });
     }
   }
   return items;

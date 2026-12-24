@@ -340,10 +340,19 @@ describe('review-status', () => {
     const one = (copy) => status([round(c.base, c.three, { review: { declinedToJudge: [unjudged('u1', 'requirement 3')] }, copy })], c.three);
     is(one({ parked: [{ findingId: 'u1', ruling: 'cannot run here', decidedBy: 'human' }] }), 0, /parked u1/);
     is(one(fixed('u1')), 0);
-    is(one(rejected('u1')), 0);
+    is(one({ held: [{ findingId: 'u1', evidence: 'npm test -- load: 1 passing' }] }), 0, /held u1/);
+    is(one(rejected('u1')), 1, /not judged u1.*needs a human/);
+    is(one({ rejected: [{ findingId: 'u1', evidence: 'out of scope', decidedBy: 'agent' }] }), 1, /needs a human/);
+    is(one({ rejected: [{ findingId: 'u1', evidence: 'out of scope', decidedBy: 'human' }] }), 0);
+    is(one({ held: [{ findingId: 'u1' }] }), 1, /without evidence/);
     is(one({ parked: [{ findingId: 'u1', ruling: 'x', decidedBy: 'agent' }] }), 1, /not judged u1/);
     is(one({ deferred: [{ findingId: 'u1', reason: 'later' }] }), 1, /not judged u1/);
     is(one({ fixed: [{ findingId: 'u1' }] }), 1, /without testName/);
+  });
+  test("6: an agent's rejection of an unjudged item does not close the round", () => {
+    const gap = round(c.base, c.three, { review: { mergeVerdict: 'not-ready', declinedToJudge: [unjudged('u1', 'requirement 3')] }, copy: rejected('u1') });
+    is(status([gap], c.three), 1, /NOT CLOSED/);
+    is(status([round(c.base, c.three, { review: { findings: [finding('A')] }, copy: { held: [{ findingId: 'A', evidence: 'x' }] } })], c.three), 1, /open A/);
   });
   test('6: closing one unjudged item does not close another', () => {
     const two = [unjudged('u1', 'requirement 3'), unjudged('u2', 'requirement 4')];

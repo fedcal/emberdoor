@@ -88,7 +88,7 @@
           "what"
         ]
       },
-      "description": "what was asked for and was not judged. Each item blocks until a later review of the same commits lists nothing, or a disposition names its id (fixed, rejected, or parked by a human; never deferred). review-status.mjs checks this, not the schema."
+      "description": "what was asked for and was not judged. Each item blocks until a later review of the same commits lists nothing, or a disposition names its id. Anyone may close it by judging it: held with evidence, or fixed with a test. Rejecting or parking it takes decidedBy human, because nobody has looked at it; it is never deferred. review-status.mjs checks this, not the schema."
     },
     "dispositions": {
       "type": "object",
@@ -128,6 +128,13 @@
               "evidence": {
                 "type": "string",
                 "minLength": 1
+              },
+              "decidedBy": {
+                "type": "string",
+                "enum": [
+                  "human",
+                  "agent"
+                ]
               }
             },
             "required": [
@@ -185,9 +192,30 @@
               "reason"
             ]
           }
+        },
+        "held": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "findingId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "findingId",
+              "evidence"
+            ]
+          }
         }
       },
-      "description": "what was decided; findingId is the id of a finding or of a declinedToJudge item"
+      "description": "what was decided; findingId is the id of a finding or of a declinedToJudge item. held is for an item only: it was judged and it holds."
     },
     "summary": {
       "type": "string",

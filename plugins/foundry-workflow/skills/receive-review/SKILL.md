@@ -15,7 +15,8 @@ metadata:
 2. **Look for the evidence each disposition needs**: a test, a command, the lines themselves. A
    request to add something also claims that somebody needs it, so check the callers first.
 3. **Give every finding one disposition** (`findingId` is its id, or that of a `declinedToJudge`
-   item, which takes `fixed`, `rejected`, or `parked` by a human):
+   item). Nobody has looked at such an item, so you close it only by judging it: `held` with
+   `evidence` that it holds, or `fixed`. `rejected` or `parked` needs `decidedBy: human`.
 
    | Disposition | Required | Use when |
    |---|---|---|

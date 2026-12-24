@@ -46,6 +46,7 @@ const REVIEW = {
   mergeVerdict: 'not-ready', findings: [FINDING], declinedToJudge: [{ id: '2222222-u1', what: 'load behaviour: no fixture' }],
   dispositions: {
     fixed: [{ findingId: FINDING.id, testName: 'quotes a field that holds a comma' }],
+    held: [{ findingId: '2222222-u2', evidence: 'load test: 200 ms at p95' }],
     parked: [{ findingId: '2222222-u1', ruling: 'no load test here', decidedBy: 'human' }],
   },
   summary: 'One blocker, fixed.',
@@ -85,6 +86,7 @@ export const DISCIPLINE_INVALID = {
     ['a private address as author', () => ({ ...REVIEW, author: { kind: 'person', name: 'someone@example.invalid' } }), 'name'],
     ['an unjudged item without an id', () => ({ ...REVIEW, declinedToJudge: [{ what: 'load' }] }), 'id'],
     ['no mergeVerdict', () => (without(REVIEW, 'mergeVerdict')), 'mergeVerdict'],
+    ['held without evidence', () => ({ ...REVIEW, dispositions: { held: [{ findingId: 'u1' }] } }), 'evidence'],
     ['fixed without a test name', () => ({ ...REVIEW, dispositions: { fixed: [{ findingId: FINDING.id }] } }), 'testName'],
     ['rejected without evidence', () => ({ ...REVIEW, dispositions: { rejected: [{ findingId: FINDING.id }] } }), 'evidence'],
     ['a parked finding without a decider', () => ({ ...REVIEW, dispositions: { parked: [{ findingId: FINDING.id, ruling: 'x' }] } }), 'decidedBy'],
