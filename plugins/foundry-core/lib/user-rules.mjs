@@ -22,13 +22,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { loadSchema, validate } from './foundry.mjs';
-import { globMatch, FOLD_CASE } from './write-rules.mjs';
+import { FOLD_CASE } from './write-rules.mjs';
 
 export const RULES_FILE = 'rules.json';
 export const RULES_SCHEMA = 'rules.v1';
 /** Where the file is, as a person reads it in a message. */
 export const RULES_PLACE = `.foundry/${RULES_FILE}`;
 export const MAX_RULES_BYTES = 256 * 1024;
+/** Globs in one file, all rules together: what one call can be compared with inside the hook timeout. */
+export const MAX_GLOBS = 1000;
 /** One pattern on one text. Measured on macOS only: 200 patterns on short texts took 37 ms in all. */
 export const PATTERN_LIMIT_MS = 250;
 /** Every pattern of one tool call together. */
@@ -82,7 +84,9 @@ export function rulesProblems(data) {
   const seen = new Set();
   const twice = new Set();
   for (const { id } of data.rules) { if (seen.has(id)) twice.add(id); seen.add(id); }
+  const globs = data.rules.reduce((n, r) => n + (r.paths?.length ?? 0) + (r.except?.length ?? 0), 0);
   return [
+    ...(globs > MAX_GLOBS ? [`the rules hold ${globs} globs, above the ${MAX_GLOBS} one call can be compared with`] : []),
     ...[...twice].map((id) => `rule "${id}" is written twice; an id names one rule`),
     ...data.rules.flatMap(ruleProblems),
   ];
@@ -169,13 +173,65 @@ export function countMatches(rule, text, clock = patternClock()) {
   }
 }
 
+// The steps of a glob, with the meaning globMatch (lib/write-rules.mjs) gives them: `**/` is any
+// folders or none, `**` anything, `*` anything inside one name, `?` one character of a name.
+const ANY = Symbol('**');
+const NAME = Symbol('*');
+const ONE = Symbol('?');
+const FOLDERS = Symbol('**/');
+const IN_FOLDERS = Symbol('inside **/');
+
+function globSteps(glob) {
+  const steps = [];
+  for (let i = 0; i < glob.length; i += 1) {
+    if (glob.startsWith('**/', i)) { steps.push(FOLDERS, IN_FOLDERS); i += 2; }
+    else if (glob.startsWith('**', i)) { steps.push(ANY); i += 1; }
+    else steps.push(glob[i] === '*' ? NAME : glob[i] === '?' ? ONE : glob[i]);
+  }
+  return steps;
+}
+
+/**
+ * Does `glob` match `name`? Every place the glob could be at is followed at once, so the time is
+ * bounded by the two lengths. The built-in globs become a regular expression, which eight `**` in
+ * one glob turn into minutes of work; those globs are Foundry's, these are written by anyone.
+ */
+export function globMatches(glob, name, foldCase = FOLD_CASE) {
+  const steps = globSteps(foldCase ? glob.toLowerCase() : glob);
+  const text = foldCase ? name.toLowerCase() : name;
+  const reach = (from) => {
+    const at = new Set();
+    for (const start of from) {
+      for (let i = start; !at.has(i); i += 1) {
+        at.add(i);
+        if (steps[i] === FOLDERS) at.add(i + 1);
+        if (steps[i] === FOLDERS) i += 1;
+        else if (steps[i] !== ANY && steps[i] !== NAME) break;
+      }
+    }
+    return at;
+  };
+  let at = reach([0]);
+  for (const ch of text) {
+    const next = [];
+    for (const i of at) {
+      const step = steps[i];
+      if (step === ANY || (step === NAME && ch !== '/')) next.push(i);
+      else if (step === IN_FOLDERS) { next.push(i); if (ch === '/') next.push(i + 1); }
+      else if (step === ch || (step === ONE && ch !== '/')) next.push(i + 1);
+    }
+    if (!next.length) return false;
+    at = reach(next);
+  }
+  return at.has(steps.length);
+}
+
 /**
  * Does one of `globs` match one of `names`? `folder/**` also matches `folder` itself, so that
  * removing or moving the whole folder is a write to what it holds.
  */
 export function matchesAny(globs, names) {
-  return globs.some((g) => names.some((n) => globMatch(g, n, FOLD_CASE)
-    || (g.endsWith('/**') && g.length > 3 && globMatch(g.slice(0, -3), n, FOLD_CASE))));
+  return globs.some((g) => names.some((n) => globMatches(g, n) || (g.endsWith('/**') && g.length > 3 && globMatches(g.slice(0, -3), n))));
 }
 
 /** The files a rule speaks about: inside `paths` (every file when absent) and outside `except`. */

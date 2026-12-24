@@ -10,7 +10,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { makeRoot, overrideFor, runHook, runShell, runWrite, outcome, metricEvents, SECRET_FIXTURES, GUARD_WRITE } from './shell-corpus.mjs';
-import { rulesProblems, readRulesFile, countMatches, patternClock, matchWrite, matchCommand, exampleFailures, PATTERN_LIMIT_MS } from '../lib/user-rules.mjs';
+import { rulesProblems, readRulesFile, countMatches, patternClock, matchWrite, matchCommand, exampleFailures, PATTERN_LIMIT_MS, globMatches } from '../lib/user-rules.mjs';
+import { globMatch } from '../lib/write-rules.mjs';
 import { EXAMPLE, checkRules, countRuleEvents } from '../lib/user-rules-cli.mjs';
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'foundry.mjs');
@@ -97,6 +98,12 @@ describe('a path rule', () => {
     assert.equal(report.status, 0, report.stderr);
     assert.match(report.stdout, new RegExp(`rule:no-generated +${answers.length} +0 +0`));
     assert.ok(!cli(root, 'gates', 'report').stdout.includes('no-generated'), 'the plain report is pasted in public and keeps to built-in ids');
+  });
+
+  test('holds in PowerShell, and for a command a skill injects', async () => {
+    const root = project([GENERATED]);
+    for (const c of ['Set-Content generated/a.ts x', "'x' | Out-File generated\\a.ts"]) assert.equal((await shell(root, c, { shell: 'powershell' })).rule, 'rule:no-generated', c);
+    assert.equal((await shell(root, 'echo x > generated/a.ts', { event: 'PreSkillShellCommand' })).rule, 'rule:no-generated');
   });
 
   test('leaves alone a read, another folder and what "except" names', async () => {
@@ -287,6 +294,22 @@ describe('foundry rules', () => {
     const { rules, former } = countRuleEvents([line('rule:a'), line('rule:gone'), line('rule:a', 'gate_warned'), line('rm-recursive-force'), 'broken'], new Set(['a']));
     assert.deepEqual(rules, [{ id: 'rule:a', blocked: 1, warned: 1, overrideUsed: 0 }]);
     assert.equal(former, 1);
+  });
+});
+
+describe('globs', () => {
+  test('mean what they mean in protectedPaths', () => {
+    const globs = ['src/**', '**/*.lock', '**/a/**/b.js', 'a*b?.js', '**', '*', 'src/*/x', 'x/**/y', '**.md', 'a+b/(c).js'];
+    const names = ['src', 'src/a', 'src/a/x', 'yarn.lock', 'p/yarn.lock', 'a/b.js', 'q/a/b.js', 'q/a/r/s/b.js', 'aXYbZ.js', 'ab/c.js', 'x/y', 'x/1/2/y', 'xy', 'docs/a.md', 'a+b/(c).js', 'aab/c.js', ''];
+    for (const g of globs) for (const n of names) assert.equal(globMatches(g, n, false), globMatch(g, n, false), `${g} on ${n}`);
+    assert.equal(globMatches('SRC/**', 'src/a', true), true);
+    assert.equal(globMatches('SRC/**', 'src/a', false), false);
+  });
+
+  test('take a bounded time, whatever is written', () => {
+    const started = performance.now();
+    for (const g of [`${'**/'.repeat(90)}x`, `${'*a'.repeat(140)}b`, `${'**a'.repeat(90)}b`]) assert.equal(globMatches(g, `${'a/'.repeat(100)}${'a'.repeat(200)}c`), false);
+    assert.ok(performance.now() - started < 2000, `${performance.now() - started} ms`);
   });
 });
 

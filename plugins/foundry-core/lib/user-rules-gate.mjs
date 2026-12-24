@@ -64,7 +64,8 @@ export function applyUserRules(policy, { tool, read, configuration = false }) {
   if (!rules.length) return NOTHING;
 
   const { root } = policy;
-  const { command = [], writes, unchecked = false } = read();
+  const { command = [], writes: listed, unchecked = false } = read();
+  const writes = [...new Map(listed.map((w) => [JSON.stringify([w.target, w.unnamed, w.added]), w])).values()];
   const clock = patternClock();
   const notes = [];
   // Every block is looked for before any note is kept, so a match later in the file still denies.
