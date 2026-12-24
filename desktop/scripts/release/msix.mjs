@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Lays out the Windows app as an MSIX package and packs it, for the Microsoft Store, which signs it.
- * The identity is the one Partner Center gives the app; the logos are in store-assets/.
+ * The identity is the one Partner Center gives the app; the logos are the approved ones (../icons.mjs).
  *
  *   MSIX_IDENTITY_NAME=… MSIX_PUBLISHER=… MSIX_PUBLISHER_NAME=… msix.mjs
  *
@@ -14,6 +14,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP as IDENTITY_OF_APP } from '../../src/core/identity.mjs';
 import { isVersion } from '../../src/core/update/version.mjs';
+import { STORE_LOGOS } from '../icons.mjs';
 import { Broken } from './version.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
@@ -77,7 +78,7 @@ export function appxManifest({ version, env }) {
 export async function layOut({ version, env, app, assets, out }) {
   const manifest = appxManifest({ version, env });
   const missing = LOGOS.filter((name) => !existsSync(path.join(assets, name)));
-  if (missing.length > 0) throw new Broken(`store-assets/ lacks ${missing.join(', ')}: the logos are artwork nobody has drawn yet`);
+  if (missing.length > 0) throw new Broken(`the logos are not all there: ${missing.join(', ')}`);
   if (!existsSync(app)) throw new Error(`no packaged app at ${app}`);
   await cp(app, out, { recursive: true });
   await mkdir(path.join(out, 'Assets'), { recursive: true });
@@ -99,7 +100,7 @@ async function main() {
   try {
     const { version } = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
     const out = path.join(APP, 'out', 'msix');
-    await layOut({ version, env: process.env, app: path.join(APP, 'out', `${IDENTITY_OF_APP.name}-win32-x64`), assets: path.join(APP, 'store-assets'), out });
+    await layOut({ version, env: process.env, app: path.join(APP, 'out', `${IDENTITY_OF_APP.name}-win32-x64`), assets: STORE_LOGOS, out });
     execFileSync(makeAppx(), ['pack', '/o', '/d', out, '/p', path.join(APP, 'out', `${IDENTITY_OF_APP.file}-${version}.msix`)], { stdio: 'inherit' });
     return 0;
   } catch (error) {

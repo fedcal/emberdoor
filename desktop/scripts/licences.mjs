@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
  * The licences of everything the lockfile installs, in THIRD-PARTY-NOTICES.md, with the full text for the
- * packages that are inside the window (so `npm run window` comes first). `--check` fails when the file is
- * out of date, a licence is not on the accepted list, a package comes from somewhere else than the npm
+ * packages that are inside the window (so `npm run window` comes first), and in NOTICE who made what the app
+ * ships. `--check` fails when either file is out of date, a licence is not on the accepted list, a package comes from somewhere else than the npm
  * registry, or a runtime dependency appears.
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { APP, AUTHOR, PRODUCT } from '../src/core/identity.mjs';
 import { packagesInside } from './window.mjs';
 
 const at = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
@@ -53,6 +55,30 @@ Of these, only Electron and the packages above are inside the app. The licence i
 ${rows.join('\n')}
 `;
 
+/** Only what is in the package that people get. No package inside the window carries a NOTICE of its own. */
+const notice = `${APP.name}, the app of ${PRODUCT.name}
+Copyright 2026 ${manifest.author.name}
+
+This product includes software developed by ${manifest.author.name} (${AUTHOR.page}).
+
+Licensed under the Apache License, Version 2.0. The licence is in LICENSE.${APP.slug}.txt, and at
+http://www.apache.org/licenses/LICENSE-2.0
+
+${APP.name} is an independent open source project. It is not affiliated with, endorsed by, or sponsored by
+Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, PBC, used here only to identify the
+tool that ${PRODUCT.name} extends.
+
+It contains software by others, each under its own licence:
+
+- Electron ${versionOf('electron').version} (${versionOf('electron').license}). Its licence is in LICENSE.
+- Chromium, Node.js and the other parts of Electron, among them FFmpeg, a library in a file of its own under
+  the GNU Lesser General Public License, version 2.1 or later. Their licences are in LICENSES.chromium.html.
+${inside.map((name) => `- ${name} ${versionOf(name).version} (${versionOf(name).license})`).join('\n')}
+
+The full texts for these last ${inside.length} are in THIRD-PARTY-NOTICES.md.
+`;
+
+const OWN = [[NOTICES, text], [at('NOTICE'), notice]];
 const problems = [
   ...(manifest.dependencies ? ['package.json has runtime dependencies'] : []),
   ...inside.filter((name) => !ACCEPTED_INSIDE.has(versionOf(name)?.license)).map((name) => `${name}: licence ${versionOf(name)?.license} is not accepted inside the app`),
@@ -60,10 +86,12 @@ const problems = [
   ...installed.filter((p) => !p.resolved?.startsWith(REGISTRY) || !p.integrity).map((p) => `${p.name}: not pinned to the npm registry with a checksum`),
 ];
 if (process.argv.includes('--check')) {
-  let recorded = '';
-  try { recorded = readFileSync(NOTICES, 'utf8').replaceAll('\r\n', '\n'); } catch { /* reported below as out of date */ }
-  if (recorded !== text) problems.push('THIRD-PARTY-NOTICES.md is out of date: run `node scripts/licences.mjs`');
-} else writeFileSync(NOTICES, text);
+  for (const [file, expected] of OWN) {
+    let recorded = '';
+    try { recorded = readFileSync(file, 'utf8').replaceAll('\r\n', '\n'); } catch { /* reported below as out of date */ }
+    if (recorded !== expected) problems.push(`${path.basename(file)} is out of date: run \`node scripts/licences.mjs\``);
+  }
+} else for (const [file, expected] of OWN) writeFileSync(file, expected);
 for (const problem of problems) console.error(problem);
 if (problems.length > 0) process.exitCode = 1;
 else console.log(`${installed.length} packages, ${inside.length} of them inside the window`);

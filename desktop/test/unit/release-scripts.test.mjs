@@ -3,10 +3,15 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { generateKeyPairSync } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readdir, readFile, readlink, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { control, debVersion, POSTINST } from '../../scripts/release/deb.mjs';
+import { control, debVersion, INSTALL_DIRECTORY, layOut, POSTINST } from '../../scripts/release/deb.mjs';
+import { isShipped, PAPERS } from '../../scripts/package.mjs';
+import { STORE_LOGOS, systemIcon, WINDOW_ICON } from '../../scripts/icons.mjs';
+import { LOGOS } from '../../scripts/release/msix.mjs';
+import { APP } from '../../src/core/identity.mjs';
 import { changeManifest, newManifest } from '../../scripts/release/manifest.mjs';
 import { signManifest } from '../../scripts/release/sign.mjs';
 import { checkVersion, readNotes } from '../../scripts/release/version.mjs';
@@ -73,4 +78,32 @@ test('the Debian package keeps the sandbox and orders a beta before its release'
   assert.match(control('0.2.0', 100, 'A <a@example.com>'), /^Package: emberdoor\nVersion: 0\.2\.0\n/);
   assert.match(POSTINST, /chmod 4755 .*chrome-sandbox/);
   assert.doesNotMatch(POSTINST, /no-sandbox/);
+});
+
+/** The entry, the icon and the window have to carry the same name, or the system shows a window that belongs to nobody. */
+test('the Debian package puts the app, its entry, its icons and its licences where the system looks', { skip: process.platform === 'win32' && 'a package is made on Linux' }, async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'foundry-deb-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const [built, out] = [path.join(root, 'built'), path.join(root, 'out')];
+  await mkdir(built);
+  await writeFile(path.join(built, APP.name), 'program');
+  await layOut({ built, root: out, version: '0.2.0-beta.1', maintainer: 'A <a@example.com>' });
+  const at = (...names) => path.join(out, ...names);
+  const entry = await readFile(at('usr/share/applications', `${APP.id}.desktop`), 'utf8');
+  assert.match(entry, new RegExp(`^Icon=${APP.id}$[\\s\\S]*^StartupWMClass=${APP.id}$`, 'm'));
+  assert.ok(existsSync(at(/^Exec="(.+)"$/m.exec(entry)[1])));
+  assert.equal(await readlink(at('usr/bin', APP.slug)), `${INSTALL_DIRECTORY}/${APP.name}`);
+  const sizes = await readdir(at('usr/share/icons/hicolor'));
+  assert.ok(['16x16', '48x48', '256x256', '512x512', 'scalable'].every((size) => sizes.includes(size)));
+  for (const size of sizes) assert.deepEqual(await readdir(at('usr/share/icons/hicolor', size, 'apps')), [`${APP.id}.${size === 'scalable' ? 'svg' : 'png'}`]);
+  assert.ok((await readFile(at('usr/share/doc', APP.slug, 'copyright'), 'utf8')).startsWith(APP.name));
+  assert.match(await readFile(at('DEBIAN/control'), 'utf8'), /^Version: 0\.2\.0~beta\.1$/m);
+  assert.match(await readFile(new URL('../../src/main/main.mjs', import.meta.url), 'utf8'), /setDesktopName\(`\$\{APP\.id\}\.desktop`\)/);
+});
+
+test('every icon and every paper that a package takes is there', () => {
+  for (const file of [systemIcon('darwin'), systemIcon('win32'), WINDOW_ICON, ...LOGOS.map((name) => path.join(STORE_LOGOS, name))]) assert.ok(existsSync(file), file);
+  assert.equal(systemIcon('linux'), undefined);
+  for (const [from] of PAPERS) assert.ok(existsSync(new URL(`../../${from}`, import.meta.url)), from);
+  assert.deepEqual(['/build/icon.png', '/build/window/app.js', '/build/packages.json', '/NOTICE', '/build/iconXpng'].map(isShipped), [true, true, false, false, false]);
 });

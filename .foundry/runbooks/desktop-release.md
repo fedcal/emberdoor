@@ -79,7 +79,8 @@ certificate, key or password.
   macOS arm64, with library validation off only for that trial. Never tried with a real certificate.
 - The Store number cannot start with 0 and has no pre-releases: `msix.mjs` turns `X.Y.Z-beta.N` into
   `(X+1).Y.(Z*100+N).0` and `X.Y.Z` into `(X+1).Y.(Z*100+99).0`.
-- The Store package needs three logos in `desktop/store-assets/`, which do not exist yet.
+- The icons and the Store's logos come from `brand/kit/app-icons/`, which `site/scripts/make-brand.mjs` makes. They
+  are never drawn or changed in `desktop/`.
 
 ## Name, platforms, dry run
 

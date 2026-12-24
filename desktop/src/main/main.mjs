@@ -8,6 +8,7 @@ import { claudeLink } from '../computer/claude-link.mjs';
 import { noticesInside } from '../core/about.mjs';
 import { readContributors } from '../core/contributors.mjs';
 import { createDemoCycle } from '../core/demo-cycle.mjs';
+import { APP } from '../core/identity.mjs';
 import { createDelivery } from '../computer/delivery-file.mjs';
 import * as files from '../computer/files.mjs';
 import { guidesFor, readGuides, systemOf } from '../core/guides.mjs';
@@ -50,7 +51,7 @@ function chooseDataDirectory() {
 
 function createWindow(control) {
   const window = new BrowserWindow({
-    ...control.opening(), show: false, title: app.getName(),
+    ...control.opening(), show: false, title: app.getName(), icon: path.join(SOURCE, '..', 'build', 'icon.png'),
     webPreferences: windowPreferences(path.join(SOURCE, 'preload', 'preload.cjs'), { developerTools, commands: commandsOf(PARTS), news: newsOf(PARTS) }),
   });
   control.attach(window);
@@ -177,6 +178,8 @@ if (refused !== null) {
   app.exit(0);
 } else {
   chooseDataDirectory();
+  // How Linux finds the entry and the icon of the app for its window: the package installs them under this name.
+  if (process.platform === 'linux') app.setDesktopName(`${APP.id}.desktop`);
   app.enableSandbox();
   app.commandLine.appendSwitch('host-resolver-rules', resolverRules(readUpdateConfig(SOURCE).hosts));
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);

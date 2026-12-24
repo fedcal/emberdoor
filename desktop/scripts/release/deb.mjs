@@ -13,13 +13,14 @@ import { chmod, cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promi
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { APP as IDENTITY } from '../../src/core/identity.mjs';
+import { APP as IDENTITY, PRODUCT } from '../../src/core/identity.mjs';
+import { LINUX_ICONS } from '../icons.mjs';
 import { outputDirectory } from '../package.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 export const INSTALL_DIRECTORY = `/opt/${IDENTITY.slug}`;
 /** What Electron's Linux binary links to, by Debian's names. Checked by installing it in the workflow. */
-const DEPENDS = 'libgtk-3-0, libnss3, libasound2, libgbm1, libxss1, libxtst6, libatk-bridge2.0-0, xdg-utils';
+const DEPENDS = 'libgtk-3-0t64 | libgtk-3-0, libnss3, libasound2t64 | libasound2, libgbm1, libxss1, libxtst6, libatk-bridge2.0-0t64 | libatk-bridge2.0-0, xdg-utils';
 
 /** Debian puts a beta before its release with `~`, as the app does. */
 export const debVersion = (version) => version.replace('-', '~');
@@ -32,15 +33,18 @@ Installed-Size: ${installedKib}
 Depends: ${DEPENDS}
 Section: devel
 Priority: optional
-Homepage: https://github.com/fedcal/foundry
-Description: Configure a Foundry project and see its delivery cycle
- A desktop window on a project that uses Foundry.
+Homepage: ${PRODUCT.source}
+Description: Configure a ${PRODUCT.name} project and see its delivery cycle
+ A desktop window on a project that uses ${PRODUCT.name}.
 `;
 
+/** Its file has the app's id as its name, and so has the icon: this is how the system knows whose a window is. */
 export const DESKTOP_ENTRY = `[Desktop Entry]
 Type=Application
 Name=${IDENTITY.name}
 Exec="${INSTALL_DIRECTORY}/${IDENTITY.name}"
+Icon=${IDENTITY.id}
+StartupWMClass=${IDENTITY.id}
 Terminal=false
 Categories=Development;
 `;
@@ -51,6 +55,22 @@ chown root:root ${INSTALL_DIRECTORY}/chrome-sandbox
 chmod 4755 ${INSTALL_DIRECTORY}/chrome-sandbox
 `;
 
+/** Everything the package puts on a computer, in `root`, with the files that dpkg-deb reads. */
+export async function layOut({ built, root, version, maintainer }) {
+  const entry = path.join(root, 'usr/share/applications', `${IDENTITY.id}.desktop`);
+  const papers = path.join(root, 'usr/share/doc', IDENTITY.slug);
+  for (const directory of [path.join(root, 'DEBIAN'), path.dirname(entry), papers, path.join(root, 'usr/bin'), path.join(root, 'usr/share/icons')]) await mkdir(directory, { recursive: true });
+  await cp(built, path.join(root, INSTALL_DIRECTORY), { recursive: true, verbatimSymlinks: true });
+  await cp(LINUX_ICONS, path.join(root, 'usr/share/icons/hicolor'), { recursive: true });
+  // Debian looks for who made a package, and under which licence, in this file.
+  await cp(path.join(APP, 'NOTICE'), path.join(papers, 'copyright'));
+  await symlink(`${INSTALL_DIRECTORY}/${IDENTITY.name}`, path.join(root, 'usr/bin', IDENTITY.slug));
+  await writeFile(entry, DESKTOP_ENTRY);
+  const kib = execFileSync('du', ['-sk', path.join(root, 'opt')], { encoding: 'utf8' }).split('\t')[0];
+  await writeFile(path.join(root, 'DEBIAN/control'), control(version, kib, maintainer));
+  await writeFile(path.join(root, 'DEBIAN/postinst'), POSTINST, { mode: 0o755 });
+}
+
 async function build() {
   const built = outputDirectory();
   if (!existsSync(built)) throw new Error('there is no built app: run `npm run package`');
@@ -60,15 +80,7 @@ async function build() {
   const root = await mkdtemp(path.join(os.tmpdir(), 'foundry-deb-'));
   try {
     await chmod(root, 0o755);
-    await cp(built, path.join(root, INSTALL_DIRECTORY), { recursive: true, verbatimSymlinks: true });
-    await mkdir(path.join(root, 'DEBIAN'), { recursive: true });
-    await mkdir(path.join(root, 'usr/share/applications'), { recursive: true });
-    await mkdir(path.join(root, 'usr/bin'), { recursive: true });
-    await symlink(`${INSTALL_DIRECTORY}/${IDENTITY.name}`, path.join(root, 'usr/bin', IDENTITY.slug));
-    await writeFile(path.join(root, `usr/share/applications/${IDENTITY.slug}.desktop`), DESKTOP_ENTRY);
-    const kib = execFileSync('du', ['-sk', path.join(root, 'opt')], { encoding: 'utf8' }).split('\t')[0];
-    await writeFile(path.join(root, 'DEBIAN/control'), control(version, kib, maintainer));
-    await writeFile(path.join(root, 'DEBIAN/postinst'), POSTINST, { mode: 0o755 });
+    await layOut({ built, root, version, maintainer });
     const out = path.join(APP, 'out', `${IDENTITY.slug}_${version}_amd64.deb`);
     execFileSync('dpkg-deb', ['--build', '--root-owner-group', root, out], { stdio: 'inherit' });
     console.log(path.relative(APP, out));

@@ -14,12 +14,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readGuides } from '../src/core/guides.mjs';
 import { APP as APP_IDENTITY } from '../src/core/identity.mjs';
+import { systemIcon } from './icons.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
 /** Only these go into the package; everything else in desktop/ stays out. The screens are in build/window. */
-const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data|parts)($|\/)|^\/build\/window($|\/)/;
+const SHIPPED = /^$|^\/(?:package\.json|THIRD-PARTY-NOTICES\.md|src|build)$|^\/src\/(?:main|preload|core|services|computer|locales|data|parts)($|\/)|^\/build\/(?:icon\.png$|window($|\/))/;
 export const isShipped = (file) => SHIPPED.test(file) && !file.endsWith('.jsx');
+/** Put beside the app: from here, and with which name there. Electron adds its own LICENSE and LICENSES.chromium.html. */
+export const PAPERS = Object.freeze([['../LICENSE', `LICENSE.${APP_IDENTITY.slug}.txt`], ['NOTICE', 'NOTICE.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]);
 /** What Electron's own app asks macOS for, and this one never uses. */
 const NOT_NEEDED = ['NSAppTransportSecurity', 'NSAudioCaptureUsageDescription', 'NSBluetoothAlwaysUsageDescription', 'NSBluetoothPeripheralUsageDescription', 'NSCameraUsageDescription', 'NSMicrophoneUsageDescription'];
 
@@ -85,12 +88,12 @@ async function build() {
     dir: APP, out: path.join(APP, 'out'), overwrite: true, asar: true, prune: true, quiet: true,
     platform: process.platform, arch: process.arch, name: manifest.productName, executableName: manifest.productName,
     appBundleId: APP_IDENTITY.id, electronVersion: manifest.devDependencies.electron,
-    ignore: (file) => !isShipped(file),
+    icon: systemIcon(process.platform), ignore: (file) => !isShipped(file),
   });
   if (process.platform === 'darwin') askForLess(directory);
   // On Apple silicon a changed binary needs a new ad-hoc signature, or the system will not start it.
   await flipFuses(programIn(directory), { ...FUSES, resetAdHocDarwinSignature: process.platform === 'darwin' && process.arch === 'arm64' });
-  for (const [from, to] of [['../LICENSE', 'LICENSE.foundry.txt'], ['THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']]) await cp(path.join(APP, from), path.join(directory, to));
+  for (const [from, to] of PAPERS) await cp(path.join(APP, from), path.join(directory, to));
   console.log(`built ${path.relative(APP, directory)}, unsigned`);
 }
 
