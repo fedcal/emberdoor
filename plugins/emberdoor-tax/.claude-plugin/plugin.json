@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-tax",
+  "displayName": "Emberdoor Tax",
+  "version": "0.3.5",
+  "description": "Go to the tax adviser with facts, dated official texts, dates and questions. Gives no tax advice.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "emberdoor",
+    "tax",
+    "deadlines",
+    "adviser"
+  ],
+  "metadata": {
+    "emberdoor.vertical": "tax",
+    "emberdoor.contracts": "v1",
+    "emberdoor": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "emberdoor-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}

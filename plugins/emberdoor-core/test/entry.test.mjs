@@ -1,0 +1,96 @@
+/**
+ * A script that asks "was I started as a program?" must get the same answer through a link, a linked
+ * folder or other capital letters. A wrong "no" is exit 0 with nothing checked.
+ */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'entry-'));
+after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+/** Script -> arguments that end at once, write nothing and say something. */
+const STARTED = {
+  'plugins/emberdoor-business/scripts/fleet-lint.mjs': ['--no-such-option'],
+  'plugins/emberdoor-business/scripts/metric-compute.mjs': [],
+  'plugins/emberdoor-pmo/scripts/jira-read.mjs': ['--no-such-option'],
+  'scripts/contributors.mjs': ['--no-such-option'],
+  'plugins/emberdoor-business/scripts/review-due.mjs': ['--no-such-option'],
+  'plugins/emberdoor-games/scripts/check-assets.mjs': [],
+  'plugins/emberdoor-games/scripts/run-game.mjs': [],
+  'plugins/emberdoor-marketing/scripts/check-image-set.mjs': [],
+  'plugins/emberdoor-marketing/scripts/check-post.mjs': [],
+  'plugins/emberdoor-marketing/scripts/check-subtitles.mjs': [],
+  'plugins/emberdoor-marketing/scripts/check-video.mjs': [],
+  'plugins/emberdoor-people/scripts/check-names.mjs': [],
+  'plugins/emberdoor-research/scripts/report-survey.mjs': [],
+  'plugins/emberdoor-sales/scripts/check-catalogue.mjs': [],
+  'plugins/emberdoor-sales/scripts/check-price-floor.mjs': [],
+  'plugins/emberdoor-support/scripts/experience-metrics.mjs': [],
+  'scripts/quickstart-timing.mjs': ['--runs', '0'],
+  'scripts/release-tags.mjs': ['--no-such-option'],
+  'scripts/rename/rename.mjs': ['--no-such-option'],
+  'scripts/rename/stubs.mjs': [],
+  'plugins/emberdoor-dev/skills/check-rendered-page/scripts/check-page.mjs': [],
+  'plugins/emberdoor-growth/skills/check-claim-sources/scripts/check-claims.mjs': [],
+  'site/scripts/refresh-test-count.mjs': ['--no-such-option'],
+};
+
+/** These compare paths their own way and are filed apart. The picture kit records a hash of make-brand: change it with the kit. */
+const FILED = ['site/scripts/make-brand.mjs', 'scripts/project-fill.mjs', 'scripts/github-roadmap-sync.mjs'];
+
+/** Released dev skills share their own isMain, which already compares real paths. */
+const RESOLVES_ITSELF = ['plugins/emberdoor-dev/skills/design-tokens/scripts/check-token-contrast.mjs'];
+
+const sources = () => ['plugins', 'scripts', 'site/scripts'].flatMap((top) => fs.readdirSync(path.join(REPO, top), { recursive: true })
+  .map((f) => `${top}/${f.split(path.sep).join('/')}`)
+  .filter((f) => f.endsWith('.mjs') && !f.includes('node_modules') && !f.includes('/test/')));
+
+const run = (script, args) => {
+  const r = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', timeout: 60000 });
+  return { status: r.status, said: `${r.stdout}${r.stderr}`.trim() };
+};
+
+let linked = 0;
+/** A link to `target`, or null where the system refuses links. */
+const link = (target, type) => {
+  const at = path.join(root, `l${(linked += 1)}${type === 'dir' ? '' : '.mjs'}`);
+  try { fs.symlinkSync(target, at, type === 'dir' ? 'junction' : 'file'); return at; } catch { return null; }
+};
+
+describe('a script started through another path answers as it does directly', () => {
+  for (const [name, args] of Object.entries(STARTED)) {
+    test(name, (t) => {
+      const script = path.join(REPO, name);
+      const direct = run(script, args);
+      assert.notEqual(direct.said, '', 'started directly it says something');
+      const file = link(script, 'file');
+      const dir = link(path.dirname(script), 'dir');
+      if (!file && !dir) return t.skip('this system refuses links');
+      for (const [how, at] of [['a linked file', file], ['a linked folder', dir && path.join(dir, path.basename(script))]]) {
+        if (!at) continue;
+        const through = run(at, args);
+        assert.equal(through.status, direct.status, `${how}: exit`);
+        assert.notEqual(through.said, '', `${how}: silence`);
+      }
+      const shouted = path.join(path.dirname(script), `${path.basename(script, '.mjs').toUpperCase()}.mjs`);
+      if (fs.existsSync(shouted)) assert.equal(run(shouted, args).status, direct.status, 'other capital letters: exit');
+      return undefined;
+    });
+  }
+});
+
+test('no script decides this its own way, and every copy of the shared way is the same', () => {
+  const own = /import\.meta\.url\s*(===|\.endsWith)|process\.argv\[1\]\)?\)?\s*===/;
+  const offenders = sources().filter((f) => ![...FILED, ...RESOLVES_ITSELF].includes(f) && !f.endsWith('/entry.mjs')).filter((f) => own.test(fs.readFileSync(path.join(REPO, f), 'utf8')));
+  assert.deepEqual(offenders, []);
+  const users = sources().filter((f) => fs.readFileSync(path.join(REPO, f), 'utf8').includes('startedDirectly(import.meta.url)'));
+  assert.deepEqual(users.sort(), Object.keys(STARTED).sort(), 'a script with a guard is started above');
+  const copies = sources().filter((f) => f.endsWith('/entry.mjs'));
+  assert.equal(new Set(copies.map((f) => fs.readFileSync(path.join(REPO, f), 'utf8'))).size, 1, `copies differ: ${copies.join(', ')}`);
+});

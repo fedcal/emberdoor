@@ -16,6 +16,16 @@
       "type": ["string", "object"],
       "readBy": ["hooks/action-ledger.mjs"],
       "description": "The authorisation reference written on a ledger row: one string for every class, or an object with one string per class."
+    },
+    "strategyMinOptions": {
+      "type": "number",
+      "readBy": ["registers/strategy-options.json"],
+      "description": "How many options, counting \"change nothing\", a strategy case must have. No default: without it `emberdoor register check strategy-options` answers 2."
+    },
+    "processRunbookAbove": {
+      "type": "number",
+      "readBy": ["registers/processes.json"],
+      "description": "A process that runs more often than this many times a month must have a runbook. No default: without it `emberdoor register check processes` answers 2."
     }
   }
 }

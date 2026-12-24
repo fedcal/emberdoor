@@ -126,7 +126,7 @@ treating an uncovered year as all business days would be wrong. Dates are handle
 
 ## Reason codes
 
-The literal reason codes passed to `cnm()`, per module. A few more are built at run time (for example `unterminated-<type>` in `csv.mjs`) or come from `decodeText`; 41 module and code pairs are listed (38 distinct codes). `MAX_INPUT_BYTES` is `16 * 1024 * 1024` (16 MiB), exported from `text.mjs`.
+The literal reason codes passed to `cnm()`, per module. A few more are built at run time (for example `unterminated-<type>` in `csv.mjs`) or come from `decodeText`; 45 module and code pairs are listed (38 distinct codes). `MAX_INPUT_BYTES` is `16 * 1024 * 1024` (16 MiB), exported from `text.mjs`.
 
 | Module | Reason codes |
 |---|---|
@@ -139,6 +139,6 @@ The literal reason codes passed to `cnm()`, per module. A few more are built at 
 | `result.mjs` | `internal-error` |
 | `sshd.mjs` | `bad-include`, `bad-match`, `include-cycle`, `include-too-deep`, `invalid-input`, `missing-argument`, `unreadable-file`, `unterminated-quote` |
 | `text.mjs` | `binary-input`, `binary-plist`, `invalid-encoding`, `invalid-input`, `too-large` |
-| `xml.mjs` | `bad-attribute`, `bad-plist`, `bad-tag`, `not-a-plist`, `unknown-entity`, `unterminated-attribute`, `unterminated-doctype`, `unterminated-tag` |
+| `xml.mjs` | `bad-attribute`, `bad-plist`, `bad-tag`, `duplicate-attribute`, `encoding-mismatch`, `not-a-plist`, `too-many-attributes`, `too-many-tokens`, `unknown-entity`, `unterminated-attribute`, `unterminated-doctype`, `unterminated-tag` |
 
 <!-- gen:parsers:end -->

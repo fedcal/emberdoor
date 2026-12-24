@@ -1,0 +1,13 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads.",
+  "namespace": "security",
+  "keys": {
+    "alertQueue": {
+      "type": "object",
+      "readBy": [
+        "registers/alert-queue.json"
+      ],
+      "description": "maxOpenAgeHours: how many hours an alert may stay without a disposition. maxFalsePositives: how many false positives one rule may give with no change recorded. escalationMaxHours: how long an escalation may wait for an incident record or a closing. None has a default."
+    }
+  }
+}

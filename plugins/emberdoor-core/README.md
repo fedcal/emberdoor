@@ -67,6 +67,7 @@ Declared input → output: `session -> fact.v1`.
 | `/emberdoor-core:handoff` | Hand work from one agent or session to the next without dumping context — write the artifact, summarise inside budget, and state what is unresolved. | work -> handoff.v2 |
 | `/emberdoor-core:memory capture \| recall <query> \| prune \| index` | Capture, recall, curate and prune Emberdoor project memory. | session -> fact.v1 |
 | `/emberdoor-core:orchestrate [playbook] [goal]` | Run multi-agent work in waves against an Emberdoor playbook — delivery, audit, research or migration. | goal -> plan.v1 -> handoff.v2 per wave |
+| `/emberdoor-core:request-sign-off <file>` | Put a finished document before the person who must sign it, with the notice a regulated text carries, and check that the signed text has not changed. | document -> .emberdoor/registers/sign-offs.json row |
 | `/emberdoor-core:runbook list \| get <slug> \| write <slug>` | Find, follow, create or revise an operational runbook. | procedure -> .emberdoor/runbooks/<slug>.md |
 | `/emberdoor-core:token-budget [report \| plan \| audit]` | Measure and reduce what a Claude Code session costs — where tokens go, which levers actually move the number, and how much Emberdoor's memory system is saving. | project -> token report |
 <!-- gen:skills:end -->

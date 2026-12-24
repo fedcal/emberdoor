@@ -26,89 +26,89 @@ Lo script ha 62 controlli di errore e 15 di avviso. I numeri di riga si riferisc
 
 | Riga | Gravità | Messaggio |
 |---|---|---|
-| 80 | errore | missing or unparseable |
-| 83 | errore | missing required field "${field}" |
-| 95 | errore | metadata.pluginRoot "${declaredRoot}" must be a relative path inside the marketplace (e.g. "./plugins") |
-| 98 | errore | plugin entry needs name and source |
-| 106 | errore | plugin "${entry.name}": bare source name "${entry.source}" requires metadata.pluginRoot. Use a "./relative/path" source, or set metadata.pluginRoot... |
-| 108 | errore | plugin "${entry.name}": source "${entry.source}" does not resolve (${rel(dir)}) |
-| 110 | errore | plugin "${entry.name}": ${rel(dir)} has no .claude-plugin/plugin.json |
-| 178 | errore | agent: "${ref}" is a bare name; a plugin agent is registered as "<plugin>:<agent>" and a bare name resolves elsewhere or not at all |
-| 181 | errore | agent: "${ref}" does not match any agent shipped by this marketplace |
-| 186 | errore | names the MCP tool prefix "mcp__emberdoor__", which does not exist; a plugin server is addressed as "mcp__plugin_emberdoor-core_emberdoor__<tool>" |
-| 224 | errore | body calls "${tool}" but "${field}" is an explicit allowlist that does not admit it (omit "${field}" to inherit every tool, or add "${tool}") |
-| 252 | errore | missing or unparseable plugin.json |
-| 255 | errore | name "${manifest.name}" does not match directory "${name}" |
-| 257 | errore | missing "${field}" |
-| 259 | errore | license must be Apache-2.0, found "${manifest.license}" |
-| 263 | errore | every vertical plugin must declare a dependency on emberdoor-core |
-| 266 | errore | plugin exists on disk but is not listed in marketplace.json |
-| 314 | errore | contains a raw NUL byte at offset ${nul} — write it as the escape \\x00 so the file stays text to git, grep and file(1) |
-| 332 | errore | no YAML frontmatter |
-| 333 | errore | missing required frontmatter field "name" |
-| 335 | errore | name "${data.name}" must be lowercase letters, digits and hyphens |
-| 336 | errore | name "${data.name}" does not match filename |
-| 338 | errore | missing required frontmatter field "description" |
-| 339 | avviso | description is very short; it is the routing key Claude uses to pick this agent |
-| 341 | errore | missing "model" — every Emberdoor agent declares its model (AUTHORING.md §2) |
-| 342 | errore | missing "effort" — every Emberdoor agent declares its effort (AUTHORING.md §2) |
-| 346 | errore | no access to ${lostWeb.join(' and ')}: every agent can research and cite (AUTHORING.md §1.3); add to "tools" or drop from "disallowedTools" |
-| 353 | errore | isolation "${data.isolation}" is not one of ${ISOLATIONS.join(', ')} |
-| 359 | errore | color "${data.color}" is not a subagent colour; Claude Code silently drops anything outside ${COLORS.join(', ')} |
-| 366 | errore | "${dead}" is ignored for plugin agents and makes the loader warn on every load; remove it (AUTHORING.md §1.3) |
-| 370 | errore | missing "## Input contract" section (AUTHORING.md §4) |
-| 371 | errore | missing "## Output contract" section (AUTHORING.md §4) |
-| 374 | avviso | does not state what it deliberately does NOT cover (AUTHORING.md §5) |
-| 376 | avviso | body is thin — likely generic filler rather than a specific agent |
-| 393 | errore | skill directory has no SKILL.md |
-| 398 | errore | no YAML frontmatter |
-| 399 | errore | missing "name" |
-| 400 | errore | name "${data.name}" does not match directory "${entry.name}" |
-| 401 | errore | missing "description" — it is how Claude decides to invoke the skill |
-| 403 | avviso | description says what the skill does but not WHEN to use it |
-| 411 | errore | ${lines} lines exceeds the ${SKILL_MAX_LINES}-line limit; move depth into references/ |
-| 412 | avviso | body is thin — likely filler |
-| 417 | errore | line ${line}: ${token} is replaced by a skill argument; write \\${token}, or $(${token.slice(1)}) in awk, or $ARGUMENTS[${token.slice(1)}] if an ar... |
-| 449 | errore | references "${ref}", which exists neither in the skill nor at the plugin root |
-| 467 | errore | unparseable hooks.json |
-| 471 | errore | "${event}" is not a Claude Code hook event |
-| 476 | errore | ${event}: command hooks must use exec form (command + args) for cross-platform safety |
-| 490 | avviso | SessionEnd timeout ${hook.timeout}s exceeds 60s; a plugin-declared timeout never raises the shared SessionEnd budget (1.5s unless CLAUDE_CODE_SESSI... |
-| 517 | avviso | hook integrity: manifest changed in working tree — ${cmp.changed.length} pin(s) differ from HEAD (${cmp.changed.join(', ')}); a match against a reg... |
-| 519 | avviso | hook integrity: manifest not committed at HEAD — nothing anchors it yet, so a match proves only that it was regenerated |
-| 521 | avviso | hook integrity: the manifest at HEAD or in the working tree does not parse; cannot compare them |
-| 523 | avviso | hook integrity: no git repository, so the manifest could not be compared with HEAD; a match is against the working-tree manifest only |
-| 544 | errore | ${event}: hook script "${arg}" must be written as "\${CLAUDE_PLUGIN_ROOT}/..."; a bare or relative path resolves against the user's working directo... |
-| 548 | errore | ${event}: hook script not found at ${rel(script)} |
-| 560 | errore | workflow must begin with `export const meta = {` |
-| 561 | errore | meta.name is required |
-| 562 | errore | meta.description is required |
-| 564 | errore | Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead |
-| 567 | errore | workflow does not parse as the Workflow tool runs it (body of an async function): ${syntax} |
-| 579 | errore | output style needs a "name" |
-| 580 | errore | output style needs a "description" |
-| 591 | errore | unparseable JSON |
-| 596 | errore | missing "pack" header |
-| 598 | errore | pack header missing "${field}" |
-| 600 | errore | pack header must carry "lastReviewed" (null until a human confirms it) |
-| 601 | errore | pack header must carry a "sources" array, even when empty |
-| 603 | errore | pack header must state that law changes and controls must be confirmed against the current official text |
-| 606 | errore | pack has no controls |
-| 610 | errore | ${where}: control missing "${field}" |
-| 612 | avviso | ${where}: no appliesWhen — the control will be assessed for every project |
-| 613 | avviso | ${where}: no evidenceHints — the engine has nothing to look for |
-| 618 | avviso | ${where}: cites a specific article, but the pack lists no official source. Add one to pack.sources, or set unverifiedCitation:true |
-| 629 | errore | unparseable JSON |
-| 637 | avviso | looks like it contains Italian; plugin assets must be English (AUTHORING.md §0) |
-| 661 | errore | plugin config keys: ${p.message} |
-| 673 | errore | emberdoor-core', 'data', 'models.json |
-| 676 | avviso | emberdoor-core', 'data', 'models.json |
+| 81 | errore | missing or unparseable |
+| 84 | errore | missing required field "${field}" |
+| 96 | errore | metadata.pluginRoot "${declaredRoot}" must be a relative path inside the marketplace (e.g. "./plugins") |
+| 99 | errore | plugin entry needs name and source |
+| 107 | errore | plugin "${entry.name}": bare source name "${entry.source}" requires metadata.pluginRoot. Use a "./relative/path" source, or set metadata.pluginRoot... |
+| 109 | errore | plugin "${entry.name}": source "${entry.source}" does not resolve (${rel(dir)}) |
+| 111 | errore | plugin "${entry.name}": ${rel(dir)} has no .claude-plugin/plugin.json |
+| 179 | errore | agent: "${ref}" is a bare name; a plugin agent is registered as "<plugin>:<agent>" and a bare name resolves elsewhere or not at all |
+| 182 | errore | agent: "${ref}" does not match any agent shipped by this marketplace |
+| 187 | errore | names the MCP tool prefix "mcp__emberdoor__", which does not exist; a plugin server is addressed as "mcp__plugin_emberdoor-core_emberdoor__<tool>" |
+| 225 | errore | body calls "${tool}" but "${field}" is an explicit allowlist that does not admit it (omit "${field}" to inherit every tool, or add "${tool}") |
+| 253 | errore | missing or unparseable plugin.json |
+| 256 | errore | name "${manifest.name}" does not match directory "${name}" |
+| 258 | errore | missing "${field}" |
+| 260 | errore | license must be Apache-2.0, found "${manifest.license}" |
+| 264 | errore | every vertical plugin must declare a dependency on emberdoor-core |
+| 267 | errore | plugin exists on disk but is not listed in marketplace.json |
+| 315 | errore | contains a raw NUL byte at offset ${nul} — write it as the escape \\x00 so the file stays text to git, grep and file(1) |
+| 333 | errore | no YAML frontmatter |
+| 334 | errore | missing required frontmatter field "name" |
+| 336 | errore | name "${data.name}" must be lowercase letters, digits and hyphens |
+| 337 | errore | name "${data.name}" does not match filename |
+| 339 | errore | missing required frontmatter field "description" |
+| 340 | avviso | description is very short; it is the routing key Claude uses to pick this agent |
+| 342 | errore | missing "model" — every Emberdoor agent declares its model (AUTHORING.md §2) |
+| 343 | errore | missing "effort" — every Emberdoor agent declares its effort (AUTHORING.md §2) |
+| 347 | errore | no access to ${lostWeb.join(' and ')}: every agent can research and cite (AUTHORING.md §1.3); add to "tools" or drop from "disallowedTools" |
+| 354 | errore | isolation "${data.isolation}" is not one of ${ISOLATIONS.join(', ')} |
+| 360 | errore | color "${data.color}" is not a subagent colour; Claude Code silently drops anything outside ${COLORS.join(', ')} |
+| 367 | errore | "${dead}" is ignored for plugin agents and makes the loader warn on every load; remove it (AUTHORING.md §1.3) |
+| 371 | errore | missing "## Input contract" section (AUTHORING.md §4) |
+| 372 | errore | missing "## Output contract" section (AUTHORING.md §4) |
+| 375 | avviso | does not state what it deliberately does NOT cover (AUTHORING.md §5) |
+| 377 | avviso | body is thin — likely generic filler rather than a specific agent |
+| 394 | errore | skill directory has no SKILL.md |
+| 399 | errore | no YAML frontmatter |
+| 400 | errore | missing "name" |
+| 401 | errore | name "${data.name}" does not match directory "${entry.name}" |
+| 402 | errore | missing "description" — it is how Claude decides to invoke the skill |
+| 404 | avviso | description says what the skill does but not WHEN to use it |
+| 412 | errore | ${lines} lines exceeds the ${SKILL_MAX_LINES}-line limit; move depth into references/ |
+| 413 | avviso | body is thin — likely filler |
+| 418 | errore | line ${line}: ${token} is replaced by a skill argument; write \\${token}, or $(${token.slice(1)}) in awk, or $ARGUMENTS[${token.slice(1)}] if an ar... |
+| 450 | errore | references "${ref}", which exists neither in the skill nor at the plugin root |
+| 468 | errore | unparseable hooks.json |
+| 472 | errore | "${event}" is not a Claude Code hook event |
+| 477 | errore | ${event}: command hooks must use exec form (command + args) for cross-platform safety |
+| 491 | avviso | SessionEnd timeout ${hook.timeout}s exceeds 60s; a plugin-declared timeout never raises the shared SessionEnd budget (1.5s unless CLAUDE_CODE_SESSI... |
+| 518 | avviso | hook integrity: manifest changed in working tree — ${cmp.changed.length} pin(s) differ from HEAD (${cmp.changed.join(', ')}); a match against a reg... |
+| 520 | avviso | hook integrity: manifest not committed at HEAD — nothing anchors it yet, so a match proves only that it was regenerated |
+| 522 | avviso | hook integrity: the manifest at HEAD or in the working tree does not parse; cannot compare them |
+| 524 | avviso | hook integrity: no git repository, so the manifest could not be compared with HEAD; a match is against the working-tree manifest only |
+| 545 | errore | ${event}: hook script "${arg}" must be written as "\${CLAUDE_PLUGIN_ROOT}/..."; a bare or relative path resolves against the user's working directo... |
+| 549 | errore | ${event}: hook script not found at ${rel(script)} |
+| 561 | errore | workflow must begin with `export const meta = {` |
+| 562 | errore | meta.name is required |
+| 563 | errore | meta.description is required |
+| 565 | errore | Date.now(), new Date() and Math.random() throw inside workflows; pass values through args instead |
+| 568 | errore | workflow does not parse as the Workflow tool runs it (body of an async function): ${syntax} |
+| 580 | errore | output style needs a "name" |
+| 581 | errore | output style needs a "description" |
+| 592 | errore | unparseable JSON |
+| 597 | errore | missing "pack" header |
+| 599 | errore | pack header missing "${field}" |
+| 601 | errore | pack header must carry "lastReviewed" (null until a human confirms it) |
+| 602 | errore | pack header must carry a "sources" array, even when empty |
+| 604 | errore | pack header must state that law changes and controls must be confirmed against the current official text |
+| 607 | errore | pack has no controls |
+| 611 | errore | ${where}: control missing "${field}" |
+| 613 | avviso | ${where}: no appliesWhen — the control will be assessed for every project |
+| 614 | avviso | ${where}: no evidenceHints — the engine has nothing to look for |
+| 619 | avviso | ${where}: cites a specific article, but the pack lists no official source. Add one to pack.sources, or set unverifiedCitation:true |
+| 630 | errore | unparseable JSON |
+| 638 | avviso | looks like it contains Italian; plugin assets must be English (AUTHORING.md §0) |
+| 662 | errore | plugin config keys: ${p.message} |
+| 674 | errore | emberdoor-core', 'data', 'models.json |
+| 677 | avviso | emberdoor-core', 'data', 'models.json |
 
 ## Il contratto
 
 
 **This file is normative.** Every agent, skill, hook, workflow and command in this repository
-MUST comply with it. It is the single source of truth that keeps fifteen plugins written by
+MUST comply with it. It is the single source of truth that keeps plugins written by
 different authors behaving like one system.
 
 Read this file if you write or change an asset: an agent, a skill, a hook, a workflow or a

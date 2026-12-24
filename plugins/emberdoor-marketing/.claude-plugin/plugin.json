@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "emberdoor-marketing",
+  "displayName": "Emberdoor Marketing",
+  "version": "0.3.5",
+  "description": "Checks for what leaves a project to be looked at: a post package, an image set, a finished video. Publishes nothing.",
+  "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
+  "homepage": "https://emberdoor.federicocalo.dev",
+  "repository": "https://github.com/fedcal/emberdoor",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "emberdoor", "marketing", "social", "video", "subtitles", "licences", "disclosure"],
+  "metadata": { "emberdoor.vertical": "marketing", "emberdoor.contracts": "v1", "emberdoor": { "status": "incubating" } },
+  "dependencies": [{ "name": "emberdoor-core", "version": "^0.3.0" }],
+  "defaultEnabled": false
+}

@@ -1,0 +1,1217 @@
+{
+ "reviewed": "2026-12-24",
+ "staleAfterDays": 90,
+ "surfaces": [
+  {
+   "id": "cc-terminal",
+   "name": "Claude Code, terminal",
+   "target": "claude-code",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": {
+    "date": "2026-12-05",
+    "version": "2.1.337",
+    "record": "fact-0020",
+    "components": [
+     "hooks"
+    ],
+    "scope": "in-part"
+   }
+  },
+  {
+   "id": "cc-desktop-local",
+   "name": "Claude Code, desktop app, local session",
+   "target": "claude-code",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cc-vscode",
+   "name": "Claude Code, VS Code",
+   "target": "claude-code",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/vs-code"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/vs-code"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/vs-code"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/vs-code"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/vs-code"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/vs-code"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cc-jetbrains",
+   "name": "Claude Code, JetBrains",
+   "target": "claude-code",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/jetbrains"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/jetbrains"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/jetbrains"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/jetbrains"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/jetbrains"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/jetbrains"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cc-remote-control",
+   "name": "Remote Control, from a phone or browser",
+   "target": "remote-control",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/remote-control"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/remote-control"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/remote-control"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    },
+    "mcp": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/remote-control"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    },
+    "bin": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/remote-control"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    },
+    "extras": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://code.claude.com/docs/en/remote-control"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cc-github-actions",
+   "name": "GitHub Actions with Claude Code",
+   "target": "github-actions",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/github-actions"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/github-actions",
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "inferred-runs-claude-code",
+     "inferred": true
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/github-actions",
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "inferred-runs-claude-code",
+     "inferred": true
+    },
+    "mcp": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/github-actions",
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "inferred-runs-claude-code",
+     "inferred": true
+    },
+    "bin": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/github-actions",
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "inferred-runs-claude-code",
+     "inferred": true
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/github-actions"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "agent-sdk",
+   "name": "Agent SDK",
+   "target": "agent-sdk",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/agent-sdk/plugins"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/agent-sdk/plugins"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/agent-sdk/plugins"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/agent-sdk/plugins"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/agent-sdk/plugins"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/agent-sdk/plugins"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "desktop-third-party",
+   "name": "Claude Desktop on a third-party provider",
+   "target": "desktop-third-party",
+   "components": {
+    "skills": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/third-party/claude-desktop/hooks"
+     ],
+     "checkedOn": "2026-12-24",
+     "unread": true
+    },
+    "agents": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/third-party/claude-desktop/hooks"
+     ],
+     "checkedOn": "2026-12-24",
+     "unread": true
+    },
+    "hooks": {
+     "state": "limited",
+     "sources": [
+      "https://claude.com/docs/third-party/claude-desktop/hooks"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "conditions"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/third-party/claude-desktop/hooks"
+     ],
+     "checkedOn": "2026-12-24",
+     "unread": true
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/third-party/claude-desktop/hooks"
+     ],
+     "checkedOn": "2026-12-24",
+     "unread": true
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/third-party/claude-desktop/hooks"
+     ],
+     "checkedOn": "2026-12-24",
+     "unread": true
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cc-desktop-ssh",
+   "name": "Desktop app, SSH session",
+   "target": "ssh",
+   "components": {
+    "skills": {
+     "state": "limited",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop-ssh"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "ssh-copied"
+    },
+    "agents": {
+     "state": "limited",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop-ssh"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "ssh-copied"
+    },
+    "hooks": {
+     "state": "limited",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop-ssh",
+      "https://claude.com/docs/third-party/claude-desktop/hooks"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "ssh-limits"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop-ssh"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop-ssh"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop-ssh"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cowork",
+   "name": "Cowork, and the Chrome side panel",
+   "target": "cowork",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://support.claude.com/en/articles/12012173"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://support.claude.com/en/articles/12012173"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://support.claude.com/en/articles/12012173"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "limited",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "on-computer-only"
+    },
+    "bin": {
+     "state": "refused",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "ignored",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "unified",
+   "name": "Unified Claude experience",
+   "target": "unified",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "limited",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support",
+      "https://claude.com/docs/cowork/surfaces"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "cloud-tasks",
+     "inferred": true
+    },
+    "bin": {
+     "state": "refused",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    },
+    "extras": {
+     "state": "ignored",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cc-cloud",
+   "name": "Claude Code cloud session and scheduled cloud tasks",
+   "target": "cloud",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/plugins/install",
+      "https://code.claude.com/docs/en/plugins/loading"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "account-plugins"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/plugins/install",
+      "https://code.claude.com/docs/en/plugins/loading"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "account-plugins"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/cloud-environments",
+      "https://code.claude.com/docs/en/plugins/loading"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/cloud-environments",
+      "https://code.claude.com/docs/en/plugins/loading"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "refused",
+     "sources": [
+      "https://code.claude.com/docs/en/plugins/install",
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true,
+     "note": "account"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/cloud-environments",
+      "https://code.claude.com/docs/en/plugins/loading"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cc-projects",
+   "name": "Projects, cloud threads",
+   "target": "projects",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/claude-projects",
+      "https://code.claude.com/docs/en/plugins/install"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "account-plugins"
+    },
+    "agents": {
+     "state": "loads",
+     "sources": [
+      "https://code.claude.com/docs/en/claude-projects",
+      "https://code.claude.com/docs/en/plugins/install"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "account-plugins"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/claude-projects"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/claude-projects"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "refused",
+     "sources": [
+      "https://code.claude.com/docs/en/plugins/install",
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24",
+     "inferred": true,
+     "note": "account"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/claude-projects"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "chat",
+   "name": "Claude chat, classic",
+   "target": "chat",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "ignored",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "ignored",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "ignored",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "refused",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "ignored",
+     "sources": [
+      "https://claude.com/docs/plugins/platform-support"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "claude-tag",
+   "name": "Claude Tag in Slack",
+   "target": "claude-tag",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://claude.com/docs/claude-tag/admins/add-connections"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "admin-plugin"
+    },
+    "agents": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/claude-tag/concepts/for-claude-code-users",
+      "https://claude.com/docs/claude-tag/admins/add-connections"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/claude-tag/concepts/for-claude-code-users",
+      "https://claude.com/docs/claude-tag/admins/add-connections"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/claude-tag/concepts/for-claude-code-users",
+      "https://claude.com/docs/claude-tag/admins/add-connections"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/claude-tag/concepts/for-claude-code-users",
+      "https://claude.com/docs/claude-tag/admins/add-connections"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/claude-tag/concepts/for-claude-code-users",
+      "https://claude.com/docs/claude-tag/admins/add-connections"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "office-addins",
+   "name": "Claude for Microsoft 365 add-ins",
+   "target": "office",
+   "components": {
+    "skills": {
+     "state": "limited",
+     "sources": [
+      "https://claude.com/docs/office-agents/connectors-and-skills"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "account-skills"
+    },
+    "agents": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/office-agents/connectors-and-skills"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/office-agents/connectors-and-skills"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/office-agents/connectors-and-skills"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/office-agents/connectors-and-skills"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://claude.com/docs/office-agents/connectors-and-skills"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "workspace-addon",
+   "name": "Claude for Google Workspace add-on",
+   "target": "workspace",
+   "components": {
+    "skills": {
+     "state": "limited",
+     "sources": [
+      "https://support.claude.com/en/articles/16951679"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "admin-skills"
+    },
+    "agents": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16951679"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16951679"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16951679"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16951679"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16951679"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "artifacts",
+   "name": "Claude Docs, Sheets, Slides and Design",
+   "target": "artifacts",
+   "components": {
+    "skills": {
+     "state": "limited",
+     "sources": [
+      "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "docs-only"
+    },
+    "agents": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "api",
+   "name": "Messages API and Managed Agents",
+   "target": "api",
+   "components": {
+    "skills": {
+     "state": "limited",
+     "sources": [
+      "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "https://platform.claude.com/docs/en/managed-agents/skills"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "uploaded-skills"
+    },
+    "agents": {
+     "state": "not-documented",
+     "sources": [
+      "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "https://platform.claude.com/docs/en/managed-agents/skills"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "https://platform.claude.com/docs/en/managed-agents/skills"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://platform.claude.com/docs/en/managed-agents/skills"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "remote-only",
+     "unread": true
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "https://platform.claude.com/docs/en/managed-agents/skills"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "https://platform.claude.com/docs/en/managed-agents/skills"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "duet",
+   "name": "Claude Duet",
+   "target": "duet",
+   "components": {
+    "skills": {
+     "state": "loads",
+     "sources": [
+      "https://support.claude.com/en/articles/17631495"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "plugins-no-detail"
+    },
+    "agents": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/17631495"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/17631495"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/17631495"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/17631495"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://support.claude.com/en/articles/17631495"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "code-review",
+   "name": "Code Review",
+   "target": "code-review",
+   "components": {
+    "skills": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/code-review"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "agents": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/code-review"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "hooks": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/code-review"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "mcp": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/code-review"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "bin": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/code-review"
+     ],
+     "checkedOn": "2026-12-24"
+    },
+    "extras": {
+     "state": "not-documented",
+     "sources": [
+      "https://code.claude.com/docs/en/code-review"
+     ],
+     "checkedOn": "2026-12-24"
+    }
+   },
+   "measured": null
+  },
+  {
+   "id": "cc-desktop-wsl",
+   "name": "Desktop app, WSL session",
+   "target": "wsl",
+   "components": {
+    "skills": {
+     "state": "refused",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "no-plugins"
+    },
+    "agents": {
+     "state": "refused",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "no-plugins"
+    },
+    "hooks": {
+     "state": "refused",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "no-plugins"
+    },
+    "mcp": {
+     "state": "refused",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "no-plugins"
+    },
+    "bin": {
+     "state": "refused",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "no-plugins"
+    },
+    "extras": {
+     "state": "refused",
+     "sources": [
+      "https://code.claude.com/docs/en/desktop"
+     ],
+     "checkedOn": "2026-12-24",
+     "note": "no-plugins"
+    }
+   },
+   "measured": null
+  }
+ ]
+}

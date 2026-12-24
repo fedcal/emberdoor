@@ -1,6 +1,6 @@
 ---
 name: emberdoor-init
-description: Bootstrap Emberdoor in a project — create the .emberdoor state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. Use when a project has no .emberdoor directory yet, when `emberdoor doctor` reports missing state, or when the user asks to set up Emberdoor here.
+description: Bootstrap Emberdoor in a project — create the .emberdoor state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. Use when a project has no .emberdoor directory yet, when `emberdoor.mjs doctor` reports missing state, or when the user asks to set up Emberdoor here.
 disable-model-invocation: true
 argument-hint: "[profile]"
 metadata:

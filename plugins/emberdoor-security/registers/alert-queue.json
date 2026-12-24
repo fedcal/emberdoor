@@ -1,0 +1,209 @@
+{
+  "format": "register.1",
+  "id": "alert-queue",
+  "title": "Alert queue",
+  "purpose": "Did every alert end in one disposition, and does every escalation carry what the next person needs?",
+  "boundary": "A clean check says no recorded alert is waiting beyond your limit and no escalation is incomplete. It does not say a disposition is correct, that every alert reached the queue, or that the system is not compromised.",
+  "requirements": [
+    "REQ-CONS-TECH-052",
+    "REQ-CONS-TECH-053"
+  ],
+  "exampleOn": "2026-12-24",
+  "settings": {
+    "maxOpenHours": {
+      "key": "security.alertQueue.maxOpenAgeHours",
+      "type": "number",
+      "ask": "How many hours may an alert stay open?"
+    },
+    "maxFalsePositives": {
+      "key": "security.alertQueue.maxFalsePositives",
+      "type": "number",
+      "ask": "How many false positives may one rule give with no change recorded?"
+    },
+    "escalationMaxHours": {
+      "key": "security.alertQueue.escalationMaxHours",
+      "type": "number",
+      "ask": "Within how many hours must an escalation have an incident record or be closed?"
+    }
+  },
+  "fields": {
+    "source": {
+      "type": "text",
+      "about": "What raised it: a host, a pipeline, a provider.",
+      "required": true
+    },
+    "rule": {
+      "type": "text",
+      "about": "The name of the rule or check that fired.",
+      "required": true
+    },
+    "receivedAt": {
+      "type": "time",
+      "about": "When it arrived.",
+      "required": true,
+      "notFuture": true
+    },
+    "disposition": {
+      "type": "choice",
+      "about": "How it ended. Leave empty until somebody has judged it.",
+      "values": [
+        "true-positive",
+        "benign-true-positive",
+        "false-positive",
+        "duplicate",
+        "escalated"
+      ]
+    },
+    "evidence": {
+      "type": "text",
+      "about": "One line: what was looked at and what it showed."
+    },
+    "duplicateOf": {
+      "type": "ref",
+      "about": "The alert this one repeats.",
+      "to": "alert-queue"
+    },
+    "ruleChange": {
+      "type": "evidence",
+      "about": "For a false positive: the change made to the rule."
+    },
+    "escalatedAt": {
+      "type": "time",
+      "about": "When it was escalated.",
+      "notFuture": true
+    },
+    "escalatedTo": {
+      "type": "person",
+      "about": "Who has it now."
+    },
+    "affectedAsset": {
+      "type": "text",
+      "about": "The host, service or account concerned."
+    },
+    "collected": {
+      "type": "text",
+      "about": "The evidence gathered so far."
+    },
+    "notDone": {
+      "type": "text",
+      "about": "What was not done, so the next person does not assume it was."
+    },
+    "incident": {
+      "type": "evidence",
+      "about": "The incident record."
+    },
+    "closedAt": {
+      "type": "time",
+      "about": "When the escalation was closed without an incident.",
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "open-too-long",
+      "kind": "age",
+      "field": "receivedAt",
+      "max": {
+        "setting": "maxOpenHours"
+      },
+      "unit": "hours",
+      "when": {
+        "disposition": {
+          "filled": false
+        }
+      },
+      "why": "Nobody has judged this alert within the time you chose."
+    },
+    {
+      "id": "disposed-without-evidence",
+      "kind": "need",
+      "when": {
+        "disposition": {
+          "filled": true
+        }
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "Without a line of evidence an ignored alert looks like a judged one."
+    },
+    {
+      "id": "duplicate-of-nothing",
+      "kind": "need",
+      "when": {
+        "disposition": "duplicate"
+      },
+      "fields": [
+        "duplicateOf"
+      ],
+      "why": "A duplicate names the alert it repeats."
+    },
+    {
+      "id": "rule-needs-tuning",
+      "kind": "count",
+      "by": [
+        "rule"
+      ],
+      "when": {
+        "disposition": "false-positive",
+        "ruleChange": {
+          "filled": false
+        }
+      },
+      "max": {
+        "setting": "maxFalsePositives"
+      },
+      "why": "The same rule was wrong more often than you allow and no change to it is recorded."
+    },
+    {
+      "id": "escalation-incomplete",
+      "kind": "need",
+      "when": {
+        "disposition": "escalated"
+      },
+      "fields": [
+        "escalatedAt",
+        "escalatedTo",
+        "affectedAsset",
+        "collected",
+        "notDone"
+      ],
+      "why": "The next person needs who, what is affected, what is known and what was not done."
+    },
+    {
+      "id": "escalation-unanswered",
+      "kind": "age",
+      "field": "escalatedAt",
+      "max": {
+        "setting": "escalationMaxHours"
+      },
+      "unit": "hours",
+      "when": {
+        "disposition": "escalated",
+        "incident": {
+          "filled": false
+        },
+        "closedAt": {
+          "filled": false
+        }
+      },
+      "why": "Escalated longer ago than your limit, with no incident record and not closed."
+    }
+  ],
+  "example": [
+    {
+      "id": "alert-1",
+      "source": "example.com web host",
+      "rule": "failed-logins",
+      "receivedAt": "2026-12-23T08:00:00Z",
+      "disposition": "escalated",
+      "evidence": "auth log shows 40 failures for one account",
+      "escalatedAt": "2026-12-23T09:00:00Z",
+      "escalatedTo": "Ada Example",
+      "affectedAsset": "web host",
+      "collected": "auth log from 07:00 to 09:00",
+      "notDone": "the account was not locked",
+      "incident": "https://example.com/incidents/1"
+    }
+  ]
+}

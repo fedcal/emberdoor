@@ -1,0 +1,34 @@
+{
+  "format": "register.1",
+  "id": "strategy-scores",
+  "title": "Scores of the options",
+  "purpose": "How does each option do on the criteria that were fixed before anybody scored?",
+  "boundary": "A clean check says the criteria came first, the weights add up and each score points at something. It does not say that the weights are the right ones: they belong to the person who decides.",
+  "requirements": ["REQ-CONS-STRAT-021"],
+  "fields": {
+    "case": { "type": "ref", "to": "strategy-cases", "about": "The id of the case.", "required": true },
+    "option": { "type": "ref", "to": "strategy-options", "about": "The id of the option scored.", "required": true },
+    "criterion": { "type": "text", "about": "What matters, named the same way for every option.", "required": true },
+    "howMeasured": { "type": "text", "about": "How this criterion is judged, the same for every option.", "required": true },
+    "weightPercent": { "type": "number", "about": "How much it counts. The criteria of one option add up to 100.", "required": true, "min": 0, "max": 100 },
+    "criteriaFixedAt": { "type": "time", "about": "When the person agreed the criteria and their weights.", "required": true, "notFuture": true },
+    "score": { "type": "number", "about": "From 0 to 10, where 10 is best for you: a low cost scores high.", "required": true, "min": 0, "max": 10 },
+    "scoredAt": { "type": "time", "about": "When this score was given.", "required": true, "notFuture": true },
+    "claim": { "type": "evidence", "about": "What the score rests on: a file, a page, or a command and its output.", "required": true }
+  },
+  "rules": [
+    { "id": "scored-before-criteria", "kind": "compare", "field": "scoredAt", "is": ">=", "than": { "field": "criteriaFixedAt" }, "why": "Criteria written after the scores can be chosen to fit the answer." },
+    { "id": "weights-do-not-add-up", "kind": "total", "field": "weightPercent", "by": ["case", "option"], "is": "=", "than": 100, "why": "Every option is judged on the whole set of criteria, and their weights add up to 100." },
+    { "id": "criteria-differ", "kind": "agree", "by": ["case", "criterion"], "fields": ["weightPercent", "howMeasured", "criteriaFixedAt"], "why": "A criterion that changes from one option to the next does not compare them." },
+    { "id": "scored-twice", "kind": "unique", "fields": ["option", "criterion"], "why": "Two scores for one criterion can disagree." },
+    { "id": "option-not-scored", "kind": "covered", "register": "strategy-options", "field": "option", "why": "An option left out of the comparison was rejected without anybody saying so." }
+  ],
+  "example": [
+    { "id": "same-hours", "case": "first-market", "option": "first-market-same", "criterion": "Hours we need before the first sale", "howMeasured": "Estimate in the project, in hours", "weightPercent": 60, "criteriaFixedAt": "2026-12-01T09:00:00Z", "score": 10, "scoredAt": "2026-12-02T10:00:00Z", "claim": "https://example.com/estimates/same" },
+    { "id": "same-demand", "case": "first-market", "option": "first-market-same", "criterion": "People who asked to pay", "howMeasured": "Written requests in the last 90 days", "weightPercent": 40, "criteriaFixedAt": "2026-12-01T09:00:00Z", "score": 0, "scoredAt": "2026-12-02T10:05:00Z", "claim": "https://example.com/requests" },
+    { "id": "studios-hours", "case": "first-market", "option": "first-market-studios", "criterion": "Hours we need before the first sale", "howMeasured": "Estimate in the project, in hours", "weightPercent": 60, "criteriaFixedAt": "2026-12-01T09:00:00Z", "score": 6, "scoredAt": "2026-12-02T10:10:00Z", "claim": "https://example.com/estimates/studios" },
+    { "id": "studios-demand", "case": "first-market", "option": "first-market-studios", "criterion": "People who asked to pay", "howMeasured": "Written requests in the last 90 days", "weightPercent": 40, "criteriaFixedAt": "2026-12-01T09:00:00Z", "score": 8, "scoredAt": "2026-12-02T10:15:00Z", "claim": "https://example.com/requests" },
+    { "id": "schools-hours", "case": "first-market", "option": "first-market-schools", "criterion": "Hours we need before the first sale", "howMeasured": "Estimate in the project, in hours", "weightPercent": 60, "criteriaFixedAt": "2026-12-01T09:00:00Z", "score": 3, "scoredAt": "2026-12-02T10:20:00Z", "claim": "https://example.com/estimates/schools" },
+    { "id": "schools-demand", "case": "first-market", "option": "first-market-schools", "criterion": "People who asked to pay", "howMeasured": "Written requests in the last 90 days", "weightPercent": 40, "criteriaFixedAt": "2026-12-01T09:00:00Z", "score": 4, "scoredAt": "2026-12-02T10:25:00Z", "claim": "https://example.com/requests" }
+  ]
+}

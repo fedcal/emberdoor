@@ -367,5 +367,16 @@ export function readHeredocs(command) {
   };
 }
 
+/**
+ * Every command a bash call starts, substitutions included, as { words: [string], toFile }. Null when
+ * the call is outside the grammar above, or a heredoc body is one the shell expands: the caller
+ * must then take it that anything may run. A program's name that is not plain text is ''.
+ */
+export function startedCommands(command) {
+  const { ok, commands, heredocs } = scan(String(command));
+  if (!ok || heredocs.some((h) => !h.quoted && EXPANDS.test(h.body))) return null;
+  return commands.map((c) => ({ words: c.words.map((w, i) => (i || nameOf(c) !== null ? w.text : '')), toFile: c.toFile }));
+}
+
 /** The text the command rules of guard-bash read: the command without its data heredoc bodies. */
 export const commandRulesText = (command) => readHeredocs(command).text;

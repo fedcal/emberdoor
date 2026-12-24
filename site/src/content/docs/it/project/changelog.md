@@ -82,6 +82,51 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   holds only when the runner's own summary shows that every named file ran to its end and passed. It exits 2 when
   no test ran, one was skipped or expected to fail, a suite failed, or a file stopped early, where Node's own runner
   can report success. After 15 minutes, or `--limit <seconds>`, it ends the tests with what they started, and exits 2.
+- **Metric registry** in `emberdoor-business` (first slice of M106): one definition per metric, checked
+  as a register, and a value computed from a CSV export or reported as not measured, never 0.
+- **Registers with a check** (`emberdoor register`). A plugin describes a list as data in
+  `registers/<id>.json`: fields, allowed values, required evidence, review dates and rules between rows.
+  One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings
+  with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
+  empty, and so is anything it did not read: a file with a strange name, a glob that matches nothing, an
+  empty register another one must cover, one id described by two plugins. The first two registers are the
+  obligations calendar and `sign-offs`, both in `emberdoor-core`.
+- **Twelve incubating departments**, each a plugin that is off until you enable it and is not part of the
+  `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
+  no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
+  or a web page is asked for.
+  - `emberdoor-risk`: enterprise risks, obligations and their controls, business continuity.
+  - `emberdoor-assurance`: audit plan, control tests, the file for an examination.
+  - `emberdoor-security`: the alert queue and its escalations.
+  - `emberdoor-service`: service definitions and the readiness review.
+  - `emberdoor-platforms`: vendor platform profile and customisation register.
+  - `emberdoor-people`: what a plan needs, who can show it, what is missing. It never rates a person.
+  - `emberdoor-tax`: facts, dated texts, dates and questions for the adviser. It gives no tax advice.
+  - `emberdoor-deals`: the data room for a sale, a purchase or a funding round.
+  - `emberdoor-sales`: prices and offers checked against the floor you set. It sets no price.
+  - `emberdoor-support`: satisfaction figures from raw answers, with their base.
+  - `emberdoor-marketing`: checks for posts, images and videos before a person publishes them.
+  - `emberdoor-games`: checks for a Godot game. Its trial workflow with the engine runs only by hand and is off.
+- **A limit that is a business decision has no default.** A price floor, the number of answers, weekly hours,
+  audit thresholds and the alert queue limits (`security.alertQueue.escalationMaxHours`,
+  `security.alertQueue.maxFalsePositives`) answer 2, could not measure, until you set them. When a run has
+  both findings and something it could not measure, it exits 2.
+- **Registers that name people** are listed in the reference, with the `.gitignore` lines that keep them out
+  of git. Emberdoor does not edit your ignore file.
+- **What waits for you** (`emberdoor decisions`, `emberdoor decide`). Questions addressed to the user and
+  proposed decisions are read from the blackboard. An answer is recorded only from a terminal, where its
+  id is typed back. When an agent runs the command, the new gate `person-decision` asks you and shows the
+  question and the chosen answer; a shell opened by Claude Code is refused, and so is the name of an installed
+  agent. An answer holds for the question and for every file the hand-over lists, by its SHA-256.
+  An edit of `.emberdoor/decisions.jsonl` is asked, and a shell command that writes it is denied. This is a
+  guard, not a lock: a program under your account can pass it, and the record does not show it afterwards.
+- **Signatures bound to the document** (`emberdoor signoff check`, skill `request-sign-off`). A signature
+  holds for the full SHA-256 of the file, the question, its author and the reader it was meant for: when one
+  of them changes, the document waits again.
+- **Notices for reserved professional acts** (`emberdoor notice`). A register of 19 acts with the notice each
+  one carries and the phrases that would claim it. Finding no phrase does not make a text safe to rely on.
+- **The department directory** (`emberdoor departments`): which departments exist or are planned, who each one
+  is for, and which are on in this project.
 
 ### Changed
 
@@ -139,6 +184,9 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   the same marketplace and version, and say so when one is not installed (#384).
 - `emberdoor packs list` says why there is no pack, and which plugin to enable or install. It printed
   nothing (#385).
+- Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
+  `emberdoor.mjs`.
+
 
 ## [0.3.5] — 2026-12-24
 

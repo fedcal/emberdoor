@@ -1,0 +1,16 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "people",
+  "keys": {
+    "maxPeople": {
+      "type": "number",
+      "readBy": ["registers/skill-holders.json"],
+      "description": "How many people the skills registers may name before someone must review them for privacy and employment law. No default: without it `emberdoor register check skill-holders` answers 2."
+    },
+    "hoursPerWeek": {
+      "type": "number",
+      "readBy": ["registers/skill-needs.json"],
+      "description": "How many hours a week the whole project can count on. No default: without it `emberdoor register check skill-needs` answers 2."
+    }
+  }
+}

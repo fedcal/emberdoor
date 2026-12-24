@@ -118,7 +118,7 @@ Claude Code 2.1.332; nelle versioni precedenti i comandi iniettati girano senza 
 <!-- gen:rules -->
 | Id regola | Motivo mostrato al modello | Pagina del gate |
 |---|---|---|
-| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [pagina del gate](/it/reference/gates/emberdoor-config-write/) |
+| `emberdoor-config-write` | This command writes Emberdoor's own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person's own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own. | [pagina del gate](/it/reference/gates/emberdoor-config-write/) |
 | `rm-recursive-force` | Recursive forced delete. Delete specific paths, or move them to a scratch directory first. | [pagina del gate](/it/reference/gates/rm-recursive-force/) |
 | `git-push-force` | Force push rewrites shared history. Use --force-with-lease, and never on the default branch. | [pagina del gate](/it/reference/gates/git-push-force/) |
 | `git-reset-hard-remote` | Discards every local commit and working change down to that ref. Stash or branch first. | [pagina del gate](/it/reference/gates/git-reset-hard-remote/) |
@@ -195,10 +195,11 @@ in un file `.example`; se è reale, non dovrebbe stare in un file tracciato.
 ### Percorsi protetti — escalation
 
 I percorsi che corrispondono a `config.protectedPaths` vengono escalati all'utente invece di essere
-negati. I predefiniti sono l'elenco completo in [Configurazione](/it/reference/configuration/#percorsi-protetti-predefiniti): workflow di CI, lockfile, migrazioni applicate, configurazioni di lint, formatter e soglie di copertura, e la plancia di Emberdoor stessa. Per questi tre
-file di Emberdoor la conferma è sempre richiesta, anche quando i `protectedPaths` del progetto non li
-elencano o è attivo un override `protected-path`: decidono se ogni guardia è attiva e che cosa lascia
-passare.
+negati. I predefiniti sono l'elenco completo in [Configurazione](/it/reference/configuration/#percorsi-protetti-predefiniti): workflow di CI, lockfile, migrazioni applicate, configurazioni di lint, formatter e soglie di copertura, e la plancia di Emberdoor stessa. Per
+`.emberdoor/config.json`, `overrides.json`, `approvals.json` e `decisions.jsonl` la conferma è sempre
+richiesta, anche quando i `protectedPaths` del progetto non li elencano o è attivo un override
+`protected-path`: i primi tre decidono se ogni guardia è attiva e che cosa lascia passare, l'ultimo contiene
+le tue decisioni.
 
 ```
 `.github/workflows/ci.yml` matches the protected pattern `.github/workflows/**`.
@@ -206,6 +207,13 @@ Changes here affect CI, dependency integrity or applied migrations. Confirm this
 ```
 
 Sovrascrivibile con l'id di gate `protected-path`.
+
+### La decisione di una persona — escalation
+
+Un comando di shell che esegue `emberdoor decide` registra una tua decisione, quindi prima viene chiesta
+conferma a te, con la domanda e la risposta scelta. In modalità headless la richiesta è un diniego. Né un
+override né `enforcement: "warn"` la ammorbidiscono. Vedi la
+[pagina del gate](/it/reference/gates/person-decision/).
 
 ## Gate: azioni tramite connettore (Tier 2)
 

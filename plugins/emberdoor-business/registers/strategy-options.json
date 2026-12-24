@@ -1,0 +1,33 @@
+{
+  "format": "register.1",
+  "id": "strategy-options",
+  "title": "Options of a strategy case",
+  "purpose": "What could we do instead, what would each option make us give up, and why were the others turned down?",
+  "boundary": "A clean check says the options are there and differ in what they give up. It does not say that a better option was not missed.",
+  "requirements": ["REQ-CONS-STRAT-021"],
+  "settings": {
+    "minOptions": { "key": "business.strategyMinOptions", "type": "number", "ask": "How many options, counting \"change nothing\", must a strategy case have before you choose?" }
+  },
+  "fields": {
+    "case": { "type": "ref", "to": "strategy-cases", "about": "The id of the case this option answers.", "required": true },
+    "option": { "type": "text", "about": "What you would do, in one sentence.", "required": true },
+    "kind": { "type": "choice", "about": "Every case has exactly one no-change option: carry on as today.", "required": true, "values": ["change", "no-change"] },
+    "stopsDoing": { "type": "text", "about": "What you stop, or give up, if you take this option. For no-change: what stays undone.", "required": true },
+    "cost": { "type": "evidence", "about": "The estimate, as a file of the project. Leave out when nobody has made one." },
+    "outcome": { "type": "choice", "about": "What the person did with it.", "required": true, "values": ["waiting", "chosen", "rejected"] },
+    "rejectedBecause": { "type": "text", "about": "Why it was turned down, in the words of the person who decided." }
+  },
+  "rules": [
+    { "id": "too-few-options", "kind": "count", "by": ["case"], "min": { "setting": "minOptions" }, "why": "With fewer options than you asked for, this is a plan looking for a signature, not a choice." },
+    { "id": "no-baseline-option", "kind": "count", "by": ["case"], "when": { "kind": "no-change" }, "min": 1, "max": 1, "why": "Carrying on as today is always an option, and the others are judged against it." },
+    { "id": "two-choices", "kind": "count", "by": ["case"], "when": { "outcome": "chosen" }, "max": 1, "why": "One case ends in one choice." },
+    { "id": "rejected-without-reason", "kind": "need", "when": { "outcome": "rejected" }, "fields": ["rejectedBecause"], "why": "The reason is what lets you reopen the choice when the facts change." },
+    { "id": "options-not-distinct", "kind": "unique", "fields": ["case", "stopsDoing"], "why": "Two options that give up the same thing are usually one option with another number." },
+    { "id": "case-without-options", "kind": "covered", "register": "strategy-cases", "when": { "state": { "not": "set-aside" } }, "field": "case", "why": "This case asks a question and offers no answer to choose from." }
+  ],
+  "example": [
+    { "id": "first-market-same", "case": "first-market", "option": "Keep one free version for everybody", "kind": "no-change", "stopsDoing": "Income this year", "outcome": "waiting" },
+    { "id": "first-market-studios", "case": "first-market", "option": "Build the paid version for design studios of up to ten people", "kind": "change", "stopsDoing": "Requests that come from large companies", "outcome": "waiting" },
+    { "id": "first-market-schools", "case": "first-market", "option": "Build the paid version for schools", "kind": "change", "stopsDoing": "Features for paid client work", "outcome": "waiting" }
+  ]
+}

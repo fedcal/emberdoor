@@ -1,0 +1,42 @@
+{
+  "format": "register.1",
+  "id": "data-room",
+  "title": "Data room index",
+  "purpose": "For everything the other side will ask: is the document in the room, unchanged, or who says that it does not exist?",
+  "boundary": "A clean check says every item is answered, no document changed after it was indexed and no extra file is in the room. It does not say the documents are right, or that nothing else will be asked.",
+  "requirements": ["REQ-CONS-FIN-032"],
+  "settings": {
+    "roomFiles": { "key": "deals.dataRoomFiles", "type": "list", "ask": "Which folder will the other side open? Give globs, for example data-room/**" }
+  },
+  "fields": {
+    "item": { "type": "text", "about": "What is asked for, in one sentence.", "required": true },
+    "section": { "type": "choice", "about": "Which part of the examination it belongs to.", "required": true, "values": ["financial", "tax", "company-contracts", "technology-licences", "people", "data-protection"] },
+    "state": { "type": "choice", "about": "open: nobody has answered. in-room: the document is there. none-exists: a person looked and there is none.", "required": true, "values": ["open", "in-room", "none-exists"] },
+    "document": { "type": "evidence", "about": "The file, with its fingerprint: scripts/index-data-room.mjs adds it. Never type one." },
+    "mayOpen": { "type": "list", "about": "Who may open it: people, or a group you name the same way every time.", "min": 1, "of": { "type": "text" } },
+    "personalData": { "type": "choice", "about": "Does it name or describe a person outside this deal: none, removed (you took it out), or present.", "values": ["none", "removed", "present"] },
+    "confirmedBy": { "type": "person", "about": "Who looked and says that no such document exists." },
+    "releasedBy": { "type": "person", "about": "Who decided that these personal data may be shown. Write the reason in notes." }
+  },
+  "rules": [
+    { "id": "item-open", "kind": "forbid", "when": { "state": "open" }, "why": "Better that you find this gap than the other side." },
+    { "id": "in-room-incomplete", "kind": "need", "when": { "state": "in-room" }, "fields": ["document", "mayOpen", "personalData"], "why": "A document in the room needs its file, who may open it, and whether it shows personal data." },
+    { "id": "none-exists-unconfirmed", "kind": "need", "when": { "state": "none-exists" }, "fields": ["confirmedBy"], "why": "\"There is none\" is a statement: somebody must have looked." },
+    { "id": "personal-data-undecided", "kind": "need", "when": { "personalData": "present" }, "fields": ["releasedBy", "notes"], "why": "Showing other people's data is a decision with a reason, taken by a person." },
+    { "id": "file-not-indexed", "kind": "files", "match": { "setting": "roomFiles" }, "field": "document", "why": "This file is where others can open it, and nobody indexed it." },
+    { "id": "no-financial-item", "kind": "count", "when": { "section": "financial" }, "min": 1, "why": "The financial part will be asked for: answer it, even with \"none exists\"." },
+    { "id": "no-tax-item", "kind": "count", "when": { "section": "tax" }, "min": 1, "why": "The tax part will be asked for: answer it, even with \"none exists\"." },
+    { "id": "no-company-item", "kind": "count", "when": { "section": "company-contracts" }, "min": 1, "why": "The company and contracts part will be asked for: answer it, even with \"none exists\"." },
+    { "id": "no-technology-item", "kind": "count", "when": { "section": "technology-licences" }, "min": 1, "why": "The technology and licence part will be asked for: answer it, even with \"none exists\"." },
+    { "id": "no-people-item", "kind": "count", "when": { "section": "people" }, "min": 1, "why": "The people part will be asked for: answer it, even with \"none exists\"." },
+    { "id": "no-data-protection-item", "kind": "count", "when": { "section": "data-protection" }, "min": 1, "why": "The data protection part will be asked for: answer it, even with \"none exists\"." }
+  ],
+  "example": [
+    { "id": "fin-accounts", "item": "Yearly accounts of the last three closed years", "section": "financial", "state": "in-room", "document": "data-room/financial/accounts.pdf", "mayOpen": ["Example Buyer, finance"], "personalData": "none" },
+    { "id": "tax-returns", "item": "Tax returns filed for the last three years", "section": "tax", "state": "in-room", "document": "data-room/tax/returns.pdf", "mayOpen": ["Example Buyer, finance"], "personalData": "removed" },
+    { "id": "company-disputes", "item": "Open or threatened disputes", "section": "company-contracts", "state": "none-exists", "confirmedBy": "Ada Example" },
+    { "id": "tech-licences", "item": "List of third-party software with its licences", "section": "technology-licences", "state": "in-room", "document": "data-room/technology/licences.md", "mayOpen": ["Example Buyer, technology"], "personalData": "none" },
+    { "id": "people-contracts", "item": "Contracts of employees and contractors", "section": "people", "state": "none-exists", "confirmedBy": "Ada Example" },
+    { "id": "data-breaches", "item": "Record of personal data breaches", "section": "data-protection", "state": "none-exists", "confirmedBy": "Ada Example" }
+  ]
+}

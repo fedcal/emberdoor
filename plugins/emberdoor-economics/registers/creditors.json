@@ -1,0 +1,31 @@
+{
+  "format": "register.1",
+  "id": "creditors",
+  "title": "Creditor register",
+  "purpose": "Whom do we owe, how much, since when, and where is that written?",
+  "boundary": "A clean check says every debt has an amount, a due date and a document. It does not say the list is complete, and it does not say who must be paid first.",
+  "requirements": ["REQ-CONS-FIN-020"],
+  "regulated": ["insolvency-appointment"],
+  "fields": {
+    "creditor": { "type": "text", "about": "Who is owed, as written on the document.", "required": true },
+    "amount": { "type": "number", "about": "What is still owed.", "required": true, "min": 0 },
+    "currency": { "type": "text", "about": "The three-letter code, for example EUR.", "required": true, "pattern": "[A-Z]{3}" },
+    "due": { "type": "date", "about": "The day it falls due, as the document says. It may be in the past.", "required": true },
+    "document": { "type": "evidence", "about": "The invoice, contract or notice that shows it.", "required": true },
+    "state": { "type": "choice", "about": "Where it stands.", "required": true, "values": ["open", "agreed-later", "disputed", "paid"] },
+    "agreement": { "type": "evidence", "about": "Where the later date is agreed in writing, when there is one." },
+    "payment": { "type": "evidence", "about": "The bank entry that shows it was paid." },
+    "priorityClass": { "type": "text", "about": "Only when a law or an adviser gives this debt a class. Never your own ranking." },
+    "prioritySource": { "type": "source", "about": "The page or letter that gives the class, and the day it was read." }
+  },
+  "rules": [
+    { "id": "priority-without-source", "kind": "need", "when": { "priorityClass": { "filled": true } }, "fields": ["prioritySource"], "why": "Who comes first is set by law and decided by a professional: a class needs the page or letter that gives it." },
+    { "id": "later-date-not-written", "kind": "need", "when": { "state": "agreed-later" }, "fields": ["agreement"], "why": "A later date counts when the creditor has agreed to it in writing." },
+    { "id": "paid-without-payment", "kind": "need", "when": { "state": "paid" }, "fields": ["payment"], "why": "Paid means there is a bank entry to show." },
+    { "id": "same-document-twice", "kind": "unique", "fields": ["document", "due"], "why": "The same document and day on two rows counts one debt twice." }
+  ],
+  "example": [
+    { "id": "hosting-2026-11", "creditor": "Example Hosting", "amount": 120.5, "currency": "EUR", "due": "2026-12-31", "document": "invoices/hosting-2026-11.pdf", "state": "open" },
+    { "id": "studio-2026-10", "creditor": "Example Studio", "amount": 900, "currency": "EUR", "due": "2026-11-30", "document": "invoices/studio-2026-10.pdf", "state": "agreed-later", "agreement": "letters/studio-2026-12-01.pdf" }
+  ]
+}

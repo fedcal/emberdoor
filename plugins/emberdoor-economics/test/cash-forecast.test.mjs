@@ -1,0 +1,234 @@
+/** REQ-CONS-FIN-020: the weekly cash forecast, its check, and the creditor register. */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { openingBalance } from '../lib/bank-export.mjs';
+import { addMonths, bankAmount, fromMinor, readDay, toMinor } from '../lib/money.mjs';
+import { planProblems } from '../lib/cash-forecast.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
+import { runCheck } from '../../emberdoor-core/lib/checks.mjs';
+import { checkRows } from '../../emberdoor-core/lib/registers.mjs';
+
+const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FIXTURE = path.join(PLUGIN, 'test', 'fixtures', 'thirteen-weeks');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cash-'));
+after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+let n = 0;
+const PLAN = '.emberdoor/economics/cash-plan.json';
+const FORECAST = '.emberdoor/economics/cash-forecast.json';
+/** A fresh copy of the fixture; `edit` changes one JSON file of it. */
+function project() {
+  const root = path.join(tmp, `p${n += 1}`);
+  fs.cpSync(FIXTURE, root, { recursive: true });
+  return root;
+}
+const run = (script, root, ...args) => {
+  const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', script), '--root', root, ...args], { encoding: 'utf8' });
+  return { code: r.status, out: r.stdout, all: r.stdout + r.stderr };
+};
+const read = (root, file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+function edit(root, file, change) {
+  const doc = read(root, file);
+  change(doc);
+  fs.writeFileSync(path.join(root, file), JSON.stringify(doc));
+}
+function built() {
+  const root = project();
+  assert.equal(run('cash-forecast.mjs', root).code, 0);
+  return root;
+}
+
+test('a project keeps its forecast in the state folder it has, whatever its name, and gets no second one', () => {
+  for (const name of STATE_DIRS) {
+    const root = project();
+    fs.renameSync(path.join(root, STATE_DIRS.at(-1)), path.join(root, `${name}-kept`));
+    fs.renameSync(path.join(root, `${name}-kept`), path.join(root, name));
+    assert.equal(run('cash-forecast.mjs', root).code, 0, name);
+    assert.ok(fs.existsSync(path.join(root, name, 'economics', 'cash-forecast.json')), name);
+    assert.equal(run('cash-forecast-check.mjs', root).code, 0, name);
+    assert.deepEqual(STATE_DIRS.filter((d) => fs.existsSync(path.join(root, d))), [name]);
+  }
+});
+
+test('the forecast is computed from the bank balance, and its own check finds nothing', () => {
+  const root = built();
+  const f = read(root, FORECAST);
+  assert.equal(f.weeks.length, 13);
+  assert.equal(f.weeks[0].opening, '6187.50', 'the last entry of the last day before the start, not the first and not the later one');
+  // week 1: rent 800 and hosting 19.99
+  assert.deepEqual([f.weeks[0].payments, f.weeks[0].closing], ['819.99', '5367.51']);
+  // January closes after rent, 4 hostings, one retainer and the salary of the 31st
+  assert.equal(f.weeks[3].end, '2027-01-31');
+  assert.equal(f.weeks[3].closing, '4707.54');
+  const salaries = f.weeks.flatMap((w) => w.items).filter((i) => i.line === 'salary').map((i) => i.date);
+  assert.deepEqual(salaries, ['2027-01-31', '2027-02-28', '2027-03-31']);
+  const table = fs.readFileSync(path.join(root, '.emberdoor/economics/cash-forecast.md'), 'utf8');
+  assert.match(table, /\| 1 \| 2027-01-04 \| 2027-01-10 \| 6187\.50 \| 0\.00 \| 819\.99 \| 5367\.51 \|/);
+  const r = run('cash-forecast-check.mjs', root);
+  assert.equal(r.code, 0, r.all);
+  assert.match(r.out, /13 weeks add up/);
+});
+
+test('a forecast without its two stamps cannot be called current: 2 (review M11)', () => {
+  const root = built();
+  edit(root, FORECAST, (f) => { delete f.plan; delete f.bankSha256; });
+  edit(root, '.emberdoor/economics/cash-plan.json', (plan) => { plan.lines[0].amount = '900.00'; });
+  const r = run('cash-forecast-check.mjs', root);
+  assert.equal(r.code, 2, r.all);
+  assert.match(r.out, /make it again/);
+});
+
+test('AC1: week 5 opens at another balance than week 4 closed: exit 1, week 5 named', () => {
+  const root = built();
+  edit(root, FORECAST, (f) => { f.weeks[4].opening = '9999.00'; });
+  const r = run('cash-forecast-check.mjs', root);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /^week 5 {2}opens at 9999\.00, but week 4 closes at 4707\.54$/m);
+});
+
+test('AC2: a line with no driver: the check exits 1, and the plan is refused before anything is written', () => {
+  const root = built();
+  edit(root, FORECAST, (f) => { delete f.weeks[0].items[0].driver; });
+  const r = run('cash-forecast-check.mjs', root);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /week 1 {2}the line "rent" has no driver/);
+
+  const other = project();
+  edit(other, PLAN, (p) => { p.lines[1].driver = ' '; });
+  const b = run('cash-forecast.mjs', other);
+  assert.equal(b.code, 1);
+  assert.match(b.out, /line "salary": driver is missing/);
+  assert.equal(fs.existsSync(path.join(other, FORECAST)), false);
+});
+
+test('AC3: a week below zero is a signal, not a failure, and it reaches the check result', async () => {
+  const root = project();
+  edit(root, PLAN, (p) => { p.lines[1].amount = 4000; });
+  assert.equal(run('cash-forecast.mjs', root).code, 0);
+  const r = run('cash-forecast-check.mjs', root);
+  assert.equal(r.code, 0, r.all);
+  const weeks = [...r.out.matchAll(/^signal negative-week: week (\d+), ending \S+, closes at (-\S+)$/gm)];
+  assert.ok(weeks.length > 0);
+  const first = read(root, FORECAST).weeks.find((w) => w.closing.startsWith('-'));
+  assert.deepEqual([Number(weeks[0][1]), weeks[0][2]], [first.week, first.closing]);
+  const result = await runCheck({ plugin: 'emberdoor-economics', checkId: 'cash-forecast', target: 'scripts/cash-forecast-check.mjs', args: ['--root', root] }, { pluginDir: PLUGIN });
+  assert.equal(result.status, 'pass');
+  assert.match(result.evidence.find((e) => e.kind === 'stdout').excerpt, new RegExp(`signal negative-week: week ${weeks.at(-1)[1]},`));
+});
+
+test('AC4: a creditor with a priority class and no source: exit 1', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'registers', 'creditors.json'), 'utf8'));
+  const row = { ...d.example[0], document: 'https://example.com/invoice', priorityClass: 'employees' };
+  const r = checkRows(d, [row], { on: '2026-12-24' });
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.findings.map((f) => [f.rule, f.field]), [['priority-without-source', 'prioritySource']]);
+  const sourced = { ...row, prioritySource: { title: 'Letter of the adviser', url: 'https://example.com/letter', checkedOn: '2026-12-20' } };
+  assert.equal(checkRows(d, [sourced], { on: '2026-12-24' }).code, 0);
+  assert.equal(checkRows(d, [], { on: '2026-12-24' }).code, 2, 'an empty register is not a clean one');
+});
+
+test('AC5: no bank export, no plan, no forecast or no number of weeks: exit 2, nothing written', () => {
+  const gone = built();
+  fs.rmSync(path.join(gone, 'bank/statement.csv'));
+  assert.equal(run('cash-forecast-check.mjs', gone).code, 2);
+  const root = project();
+  assert.equal(run('cash-forecast-check.mjs', root).code, 2, 'no forecast yet');
+  fs.rmSync(path.join(root, '.emberdoor/config.json'));
+  const r = run('cash-forecast.mjs', root);
+  assert.equal(r.code, 2);
+  assert.match(r.all, /how many weeks ahead/);
+  assert.equal(run('cash-forecast.mjs', root, '--weeks', '4').code, 0);
+  fs.rmSync(path.join(root, PLAN));
+  assert.equal(run('cash-forecast.mjs', root, '--weeks', '4').code, 2);
+});
+
+test('the difference from the bank: equal to the limit passes, one cent more fails, no limit is not measured', () => {
+  const shifted = (limit) => {
+    const root = built();
+    edit(root, FORECAST, (f) => {
+      const cents = (s, by) => fromMinor(toMinor(s, 2) + by, 2);
+      for (const w of f.weeks) { w.opening = cents(w.opening, 100); w.closing = cents(w.closing, 100); }
+    });
+    edit(root, '.emberdoor/config.json', (c) => { c.finance.tolerances = limit; });
+    return run('cash-forecast-check.mjs', root);
+  };
+  assert.equal(shifted({ bankBalance: 1 }).code, 0);
+  assert.equal(shifted({ bankBalance: 0.99 }).code, 1);
+  const none = shifted(undefined);
+  assert.equal(none.code, 2);
+  assert.match(none.out, /finance\.tolerances\.bankBalance/);
+});
+
+test('totals that do not add up, a gap between weeks and a changed input are found', () => {
+  const root = built();
+  edit(root, FORECAST, (f) => { f.weeks[0].payments = '800.00'; f.weeks[2].start = '2027-01-19'; });
+  const r = run('cash-forecast-check.mjs', root);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /week 1 {2}payments says 800\.00, its lines add up to 819\.99/);
+  assert.match(r.out, /week 3 {2}starts on 2027-01-19, but week 2 ends on 2027-01-17/);
+  const changed = built();
+  edit(changed, PLAN, (p) => { p.lines.pop(); });
+  assert.match(run('cash-forecast-check.mjs', changed).out, /the plan \S+ changed/);
+  const bank = built();
+  fs.appendFileSync(path.join(bank, 'bank/statement.csv'), '06/01/2027;Later;-1,00;5.386,50\n');
+  const b = run('cash-forecast-check.mjs', bank);
+  assert.equal(b.code, 1);
+  assert.match(b.out, /the bank export changed/);
+});
+
+test('how far receipts may fall before cash is used up', () => {
+  const root = project();
+  edit(root, PLAN, (p) => {
+    p.lines = [
+      { id: 'in', name: 'Sale', direction: 'in', amount: 1000, first: '2027-01-04', driver: 'order 1' },
+      { id: 'out', name: 'Supplier', direction: 'out', amount: 6987.5, first: '2027-01-12', driver: 'order 2' },
+    ];
+  });
+  run('cash-forecast.mjs', root, '--weeks', '2');
+  // 6187.50 + 1000 - 6987.50 = 200, one fifth of the 1000 received
+  assert.match(fs.readFileSync(path.join(root, '.emberdoor/economics/cash-forecast.md'), 'utf8'), /came in 20% lower, cash would be used up in week 2/);
+});
+
+test('a plan that would lose money silently is refused', () => {
+  const plan = read(FIXTURE, PLAN);
+  const wrong = (change) => { const p = structuredClone(plan); change(p); return planProblems(p).join('\n'); };
+  assert.equal(wrong(() => {}), '');
+  assert.match(wrong((p) => { p.lines[4].first = '2026-12-20'; }), /before the forecast starts/);
+  assert.match(wrong((p) => { p.lines[0].amount = -800; }), /above zero/);
+  assert.match(wrong((p) => { p.lines[0].amount = 800.001; }), /at most 2 decimals/);
+  assert.match(wrong((p) => { p.lines[0].evry = 'month'; }), /evry is not known/);
+  assert.match(wrong((p) => { p.lines[1].id = 'rent'; }), /used twice/);
+  assert.match(wrong((p) => { p.lines = []; }), /says nothing/);
+  assert.match(wrong((p) => { delete p.bank.decimal; }), /bank\.decimal/);
+  assert.match(planProblems(null).join(), /JSON object/);
+});
+
+test('amounts and days are read as the bank writes them, or refused', () => {
+  const cases = [['1.234,56', ',', 123456], ['-1,234.56', '.', -123456], ['1 234,5 €', ',', 123450], ['€ 12', '.', 1200], ['EUR 7,00', ',', 700], ['500-', '.', -50000],
+    ['1.234', '.', null], ['12,34', '.', null], ['(500,00)', ',', null], ['500 DR', '.', null], ['', '.', null]];
+  for (const [text, decimal, minor] of cases) assert.equal(bankAmount(text, decimal, 2), minor, text);
+  assert.equal(readDay('29/02/2027', 'DD/MM/YYYY'), null);
+  assert.equal(readDay('02/01/2027', 'MM/DD/YYYY'), '2027-02-01');
+  assert.equal(addMonths('2027-12-31', 2), '2028-02-29');
+  assert.equal(fromMinor(toMinor('-0.05', 2), 2), '-0.05');
+  assert.equal(toMinor(0.1, 2) + toMinor(0.2, 2), toMinor(0.3, 2));
+});
+
+test('which balance is the last of a day is never guessed', () => {
+  const spec = { dateColumn: 'Date', balanceColumn: 'Balance', dateFormat: 'YYYY-MM-DD', decimal: '.' };
+  const rows = (...days) => ['Date,Balance', ...days].join('\r\n');
+  assert.equal(openingBalance(rows('2027-01-02,30', '2027-01-02,20', '2027-01-01,10'), spec, '2027-01-04', 2).minor, 3000, 'newest first');
+  const one = rows('2027-01-02,30', '2027-01-02,20');
+  assert.match(openingBalance(one, spec, '2027-01-04', 2).error, /bank\.order/);
+  assert.equal(openingBalance(one, { ...spec, order: 'oldest-first' }, '2027-01-04', 2).minor, 2000);
+  assert.match(openingBalance(rows('2027-01-04,30'), spec, '2027-01-04', 2).error, /no balance dated before/);
+  assert.match(openingBalance(rows('2027-01-01,10', '2027-01-02,'), spec, '2027-01-04', 2).error, /with no balance/);
+  assert.equal(openingBalance(rows('2027-01-01,', '2027-01-02,20', 'Total,'), spec, '2027-01-04', 2).minor, 2000);
+  assert.match(openingBalance('a,b\n1,2', spec, '2027-01-04', 2).error, /headings/);
+});

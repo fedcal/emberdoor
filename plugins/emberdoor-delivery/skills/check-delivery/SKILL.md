@@ -1,7 +1,7 @@
 ---
 name: check-delivery
 description: Write or review the delivery file of a project (.emberdoor/delivery.json) and run `emberdoor delivery check` on it - which parts of the way to production are configured, what is missing, what the user's platform does not enforce and what costs money on their accounts. Use when a project is about to get its first environments, when nobody can say whether the approval of production is enforced, or before a release. Do not use it to deploy, to approve, to write a pipeline or to change a platform's settings.
-allowed-tools: Read Grep Glob Bash Write Edit
+allowed-tools: Read Grep Glob
 user-invocable: true
 argument-hint: "[--online]"
 model: sonnet

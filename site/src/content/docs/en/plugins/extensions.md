@@ -3,7 +3,7 @@ title: Extensions
 description: The plugins beyond emberdoor-core, emberdoor-dev and emberdoor-quality, with the page for each. They are optional and independent of the gates.
 sidebar:
   order: 20
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Extensions are the Emberdoor plugins other than [`emberdoor-core`](/en/plugins/core/),
@@ -43,5 +43,17 @@ Every plugin page lists its agents (model, effort, turn limit, tool restrictions
 | [`emberdoor-growth`](/en/plugins/growth/) | positioning, launch, audience, fundraising narrative |
 | [`emberdoor-oss`](/en/plugins/oss/) | governance, RFC process, triage, semantic versioning, security advisories |
 | [`emberdoor-delivery`](/en/plugins/delivery/) | incubating: a check of the delivery your own platforms run |
+| [`emberdoor-security`](/en/plugins/security/) | Defensive security operations: the alert queue and its escalations. |
+| [`emberdoor-service`](/en/plugins/service/) | Service management: service definitions and the readiness review. |
+| [`emberdoor-platforms`](/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. |
+| [`emberdoor-people`](/en/plugins/people/) | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |
+| [`emberdoor-tax`](/en/plugins/tax/) | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. |
+| [`emberdoor-deals`](/en/plugins/deals/) | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. |
+| [`emberdoor-assurance`](/en/plugins/assurance/) | The file for an examination: requests, control tests, audit plan. |
+| [`emberdoor-risk`](/en/plugins/risk/) | Risks, obligations and continuity of the whole business. |
+| [`emberdoor-sales`](/en/plugins/sales/) | Checks prices and offers against the floor you set. Incubating: it sets no price. |
+| [`emberdoor-support`](/en/plugins/support/) | Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer. |
+| [`emberdoor-marketing`](/en/plugins/marketing/) | Checks for posts, images and videos before a person publishes them. |
+| [`emberdoor-games`](/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. |
 
 `node scripts/validate-assets.mjs` checks the structure of extension agents and skills, not how they behave. See [Limits](/en/start/limits/).
