@@ -80,6 +80,12 @@
         "checkedOn": "2026-12-24"
       },
       {
+        "instrument": "Illinois biometric statute, as described by the US District Court for the Southern District of Illinois, order of 11 July 2024",
+        "url": "https://www.govinfo.gov/content/pkg/USCOURTS-ilsd-3_21-cv-00750/pdf/USCOURTS-ilsd-3_21-cv-00750-1.pdf",
+        "note": "Read by software for na-biometric-statutes: page 2, on informed written consent, the public retention policy and the private right of action. A court order, not the statute.",
+        "checkedOn": "2026-12-24"
+      },
+      {
         "instrument": "Washington RCW chapter 19.373 (My Health My Data Act)",
         "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true",
         "note": "Read by software for na-state-health-data: sections .020 to .080. The Nevada statute was not opened.",
@@ -88,7 +94,7 @@
       {
         "instrument": "FTC Safeguards Rule, 16 CFR Part 314",
         "url": "https://www.ecfr.gov/current/title-16/part-314",
-        "note": "Read by software for na-glba-safeguards: sections 314.1(b), 314.4 and 314.6.",
+        "note": "Read by software for na-glba-safeguards: sections 314.1(b), 314.2(m), 314.4 and 314.6.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -99,8 +105,8 @@
       },
       {
         "instrument": "Connecticut General Statutes § 42-515 to 42-526",
-        "url": "https://www.cga.ct.gov/current/pub/chap_743jj.htm",
-        "note": "Read by software for na-state-privacy-patchwork.",
+        "url": "https://www.cga.ct.gov/2026/sup/chap_743jj.htm",
+        "note": "Read by software for na-state-privacy-patchwork: the 2026 supplement, with the scope of § 42-516 in force since 1 July 2026.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -184,7 +190,7 @@
       {
         "instrument": "Regulations amending the Accessible Canada Regulations, SOR/2025-255",
         "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors255-eng.html",
-        "note": "Read by software for ca-accessibility: digital requirements by reference to CAN/ASC - EN 301 549, and section 18 on coming into force.",
+        "note": "Read by software for ca-accessibility: digital requirements by reference to CAN/ASC - EN 301 549, staff training (s. 19.8), and section 18 on coming into force.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -194,7 +200,7 @@
         "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. US privacy law is a moving patchwork: new state statutes take effect on a rolling basis, applicability thresholds differ by state and are frequently amended, and agency rulemaking changes obligations without changing the statute. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the sections listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites at least one text that was not opened, and a step names it. None of this is legal advice. Confirm every control against the current official text and have qualified US and Canadian counsel confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. US privacy law is a moving patchwork: new state statutes take effect on a rolling basis, applicability thresholds differ by state and are frequently amended, and agency rulemaking changes obligations without changing the statute. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the sections listed there on that entry's checkedOn date; the other controls were not read again. A control flagged unverifiedCitation cites at least one text that was not opened, and a step names it. A duty that a control dates later is not due before that date, and its absence is not a gap until then; the control's other duties apply now. None of this is legal advice. Confirm every control against the current official text and have qualified US and Canadian counsel confirm anything consequential."
   },
   "controls": [
     {
@@ -285,7 +291,7 @@
       "controlId": "na-state-privacy-patchwork",
       "theme": "privacy",
       "instrument": "US state comprehensive privacy laws (Virginia Code § 59.1-576 to 580, Conn. Gen. Stat. § 42-515 to 526, Tex. Bus. & Com. Code ch. 541, Utah Code ch. 13-61; also Colorado, Oregon and others)",
-      "requirement": "Above their own thresholds, these statutes require a privacy notice and consumer rights. Several, such as Virginia, Connecticut and Texas but not Utah, add an appeal of refused requests, consent for sensitive data and assessments for higher-risk processing; some, such as Connecticut and Texas, require recognition of universal opt-out signals.",
+      "requirement": "Each within its own scope and thresholds, these statutes require a privacy notice and consumer rights. Several, such as Virginia, Connecticut and Texas but not Utah, add an appeal of refused requests, consent for sensitive data and assessments for higher-risk processing; some, such as Connecticut and, under listed conditions, Texas (§ 541.055(e)), require recognition of universal opt-out signals.",
       "appliesWhen": {
         "allOf": [
           "data.personal",
@@ -295,6 +301,7 @@
       "evidenceHints": [
         "doc: which state laws the organisation has determined apply, on what threshold analysis and with which exemptions",
         "code: whether the rights implementation includes an appeal path where the state requires one",
+        "doc: for Connecticut, the scope in force since 1 July 2026, which also covers anyone who processes sensitive data or offers personal data for sale, whatever the number of people",
         "code: for Utah, a notice and an opt-out before sensitive data is processed",
         "doc: data protection assessments for targeted advertising, sale, profiling and sensitive data",
         "ask: have the Oregon text, which was not opened, and the Colorado text, of which only the bill summary was read, been checked"
@@ -438,7 +445,7 @@
       "controlId": "na-glba-safeguards",
       "theme": "security",
       "instrument": "Gramm-Leach-Bliley Act — FTC Safeguards Rule (16 CFR 314.1, 314.4 and 314.6)",
-      "requirement": "Financial institutions under FTC jurisdiction keep a written information security programme led by a qualified individual, with access controls, encryption, MFA, secure development and monitoring, and notify the FTC within 30 days of events involving at least 500 consumers. Those holding information on fewer than 5,000 consumers are exempt from the written risk assessment, the prescribed monitoring and testing, the written incident response plan and the board report.",
+      "requirement": "Financial institutions under FTC jurisdiction keep a written information security programme led by a qualified individual, with access controls, encryption, MFA, secure development and monitoring, and notify the FTC as soon as possible, and within 30 days of discovery, of an unauthorised acquisition of unencrypted information of at least 500 consumers. Those holding information on fewer than 5,000 consumers are exempt from the written risk assessment, the prescribed monitoring and testing, the written incident response plan and the board report.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -590,7 +597,7 @@
         ]
       },
       "evidenceHints": [
-        "ask: is the public body a federal agency; if it is a state or local body, this section does not apply to it",
+        "ask: is the public body a federal agency of the United States; if it is not (for example a state, local or foreign body), this section does not bind it",
         "doc: an Accessibility Conformance Report (commonly a VPAT) with honest 'partially supports' entries, where an agency asks for one",
         "code: non-web software surfaces and generated documents, which the report must cover",
         "doc: accessibility of product documentation and of the support channel"
@@ -623,7 +630,7 @@
       "controlId": "na-state-ai-discrimination",
       "theme": "ai",
       "instrument": "Colorado SB26-189 (C.R.S. 6-1-1701 to 6-1-1709) — automated decision-making technology in consequential decisions, as an example of state legislation",
-      "requirement": "In Colorado, for consequential decisions made from 1 January 2027, developers of covered automated decision-making technology give deployers documentation, and deployers give notice, explain adverse outcomes within 30 days, and offer correction and, where commercially reasonable, human review; both keep records for three years. The 2024 text, with its duty of care and impact assessments, is replaced from that date; whether it is enforced now was not established.",
+      "requirement": "In Colorado, for consequential decisions made from 1 January 2027, developers of covered automated decision-making technology give deployers documentation, and deployers give notice, explain adverse outcomes within 30 days, and offer correction and, where commercially reasonable, human review; both keep records for three years. The 2024 text, whose duty of care and impact assessments started on 30 June 2026 (SB25B-004), is replaced from that date; whether it is enforced now was not established. Before 1 January 2027 nothing missing under the new text is a gap.",
       "appliesWhen": {
         "allOf": [
           "markets.us"
@@ -725,7 +732,7 @@
       "controlId": "ca-accessibility",
       "theme": "accessibility",
       "instrument": "Canada — Accessible Canada Act and Regulations (SOR/2021-241, SOR/2025-255), and provincial legislation (for example Ontario Regulation 191/11, section 14)",
-      "requirement": "Federally regulated entities, except the smallest private ones, publish accessibility plans, feedback processes and progress reports; federal digital accessibility requirements phase in from 5 December 2027, and until then their absence is not a gap. Ontario requires public websites of the public sector and of organisations with 50 or more employees to meet WCAG 2.0 Level AA, with exceptions.",
+      "requirement": "Federally regulated entities, except the smallest private ones, publish accessibility plans, feedback processes and progress reports; federal digital accessibility requirements phase in from 5 December 2027, and until the date that applies to the entity their absence is not a gap. Ontario requires public websites of the public sector and of organisations with 50 or more employees to meet WCAG 2.0 Level AA, with exceptions.",
       "appliesWhen": {
         "allOf": [
           "markets.canada"
@@ -737,7 +744,7 @@
       },
       "evidenceHints": [
         "doc: the published accessibility plan and feedback process, where the entity is federally regulated; private entities averaging fewer than 10 employees are exempt",
-        "ask: which federal date applies — 5 December 2027 for the federal public sector, 5 December 2028 for private entities with 100 or more employees (web) or 500 or more (new mobile apps and documents)",
+        "ask: which federal date applies — 5 December 2027 for the web pages and accessibility statement of the federal public sector, and for staff training there and in private entities with 100 or more employees; 5 December 2028 for the web pages of private entities with 100 or more employees, and for new mobile apps and documents of the federal public sector and of private entities with 500 or more",
         "cmd: audit result against the WCAG level referenced by the applicable provincial regime",
         "doc: whether the organisation meets the employee-count or sector trigger in the applicable province",
         "ask: has the consolidated federal text been checked; it was not opened, only the two Gazette publications were"

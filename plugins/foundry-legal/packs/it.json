@@ -126,7 +126,7 @@
       {
         "instrument": "ACN — determination 379907/2025, baseline measures and incidents",
         "url": "https://www.acn.gov.it/portale/documents/d/guest/detacn_obblighi_2511-v3_signed",
-        "note": "Read by software for it-nis2-transposition: Art. 2 to 4. Its annexes with the measures were not read.",
+        "note": "Read by software for it-nis2-transposition: Art. 2 to 6. Its annexes with the measures were not read.",
         "checkedOn": "2026-12-24"
       },
       {
@@ -154,7 +154,7 @@
         "checkedOn": "2026-12-24"
       }
     ],
-    "verificationRequired": "Automated technical assessment. Not legal advice. Italian law and Garante guidance move quickly, and AgID guidelines are revised on their own cadence. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the articles or paragraphs listed there in the official text on that entry's checkedOn date; the other controls were not read again. None of this is legal advice. A control whose text gives a later date of application is not applicable before that date, and nothing missing for it is a gap until then. Confirm every control against the current official text and have a qualified Italian lawyer or DPO confirm anything consequential."
+    "verificationRequired": "Automated technical assessment. Not legal advice. Italian law and Garante guidance move quickly, and AgID guidelines are revised on their own cadence. lastReviewed is null: the pack as a whole carries no review date. Where a source note names a control, software read the articles or paragraphs listed there in the official text on that entry's checkedOn date; the other controls were not read again. None of this is legal advice. A duty that a control dates later is not due before that date, and its absence is not a gap until then; the control's other duties apply now. Confirm every control against the current official text and have a qualified Italian lawyer or DPO confirm anything consequential."
   },
   "controls": [
     {
@@ -263,7 +263,7 @@
       "controlId": "it-stanca-accessibility",
       "theme": "accessibility",
       "instrument": "Legge 9 gennaio 2004, n. 4 (Legge Stanca) Art. 3, 3-ter, 3-quater and 4; D.Lgs. 82/2022 Art. 25(3)",
-      "requirement": "Public bodies, the other bodies listed in Art. 3(1), and any other entity that serves the public through websites or apps with average turnover above EUR 500 million over three years make their websites and mobile apps accessible, unless the burden is disproportionate (Art. 3-ter), and publish an accessibility declaration (Art. 3-quater). Since 28 June 2025 the technical rules, the declaration and the contract clauses of that law do not apply to services covered by Legislative Decree 82/2022, which has its own requirements (its Art. 25(3)).",
+      "requirement": "Public bodies, the other bodies listed in Art. 3(1), and any other entity that serves the public through websites or apps with average turnover above EUR 500 million over three years make their websites and mobile apps accessible, unless the burden is disproportionate (Art. 3-ter), and publish an accessibility declaration (Art. 3-quater). Since 28 June 2025 the technical rules, the declaration and the contract clauses of that law do not apply to providers of services covered by Legislative Decree 82/2022, which has its own requirements (its Art. 25(3)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -276,7 +276,7 @@
         ]
       },
       "evidenceHints": [
-        "ask: does the organisation fall in scope as a public body, as a body listed in Art. 3(1) (for example a public service concessionaire, its IT contractor or a recipient of public funds for the service), or by turnover (Art. 3(1-bis))",
+        "ask: does the organisation fall in scope as a public body, as a body listed in Art. 3(1) (for example a private concessionaire of public services, a contractor for IT services or a recipient of public funds for the service), or by turnover (Art. 3(1-bis))",
         "ask: is the service one of those in Art. 1(3) of Legislative Decree 82/2022, such as e-commerce, consumer banking or electronic communications",
         "doc: the published accessibility declaration and its date, with the reasons for any disproportionate burden",
         "doc: contracts to build or change a website or app that require accessibility (Art. 4(2))",
@@ -288,7 +288,7 @@
       "controlId": "it-agid-accessibility-guidelines",
       "theme": "accessibility",
       "instrument": "AgID — Linee guida sull'accessibilità degli strumenti informatici: public administrations, 21 December 2022; entities of L. 4/2004 Art. 3(1-bis), 26 April 2022",
-      "requirement": "Accessibility is assessed against EN 301 549 as the AgID guidelines reference it. A covered body bases its declaration on its own or a third party's assessment, writes it on AgID's model and reviews it by 23 September each year; public bodies do so only through AgID's platform. Since 28 June 2025 this does not apply to services covered by Legislative Decree 82/2022 (its Art. 25(3)).",
+      "requirement": "Accessibility is assessed against EN 301 549 as the AgID guidelines reference it. A covered body bases its declaration on its own or a third party's assessment, writes it on AgID's model and reviews it by 23 September each year; public bodies do so only through AgID's platform. Since 28 June 2025 this does not apply to providers of services covered by Legislative Decree 82/2022 (its Art. 25(3)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -313,7 +313,7 @@
       "controlId": "it-accessibility-feedback-channel",
       "theme": "accessibility",
       "instrument": "Legge 9 gennaio 2004, n. 4 Art. 3-quater(2) and 3-quinquies; D.Lgs. 82/2022 Art. 25(3) — feedback and enforcement route",
-      "requirement": "In a body bound by Law 4/2004, a working feedback mechanism lets anyone report an accessibility fault and ask for information that is not accessible, and the declaration links to it and to the procedure before the digital ombudsman (difensore civico digitale) for an unsatisfactory answer or none within thirty days. Since 28 June 2025 this does not apply to services covered by Legislative Decree 82/2022 (its Art. 25(3)).",
+      "requirement": "In a body bound by Law 4/2004, a working feedback mechanism lets anyone report an accessibility fault and ask for information that is not accessible, and the declaration links to it and to the procedure before the digital ombudsman (difensore civico digitale) for an unsatisfactory answer or none within thirty days. Since 28 June 2025 this does not apply to providers of services covered by Legislative Decree 82/2022 (its Art. 25(3)).",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -473,7 +473,7 @@
       "controlId": "it-nis2-transposition",
       "theme": "security",
       "instrument": "D.Lgs. 138/2024 (transposition of the NIS2 Directive) Art. 7, 23, 24, 25 and 31, with ACN determinations 379907/2025 and 127434/2026",
-      "requirement": "Essential and important entities, apart from the exclusions in Art. 3(14), 3(15) and 32(3), register with ACN and keep their data up to date, apply the cybersecurity measures, and report significant incidents to CSIRT Italia: within 24 hours and 72 hours of becoming aware, with a final report within one month of the 72-hour notification (Art. 25(5)). For entities listed in 2025 the reports start nine months and the baseline measures eighteen months after the listing notice. For entities first listed in 2026 the reports start on 1 January 2027 and the baseline measures are due by 31 July 2027: until then nothing missing is a gap.",
+      "requirement": "Essential and important entities register with ACN and keep their data up to date (Art. 7), apply the cybersecurity measures, and report significant incidents to CSIRT Italia: within 24 hours and 72 hours of becoming aware, with a final report within one month of the 72-hour notification (Art. 25(5)). Entities in sectors 3 and 4 of Annex I that are subject to Regulation (EU) 2022/2554 (Art. 3(14)), and providers that only register domain names, which still keep a consistent level of security (Art. 32(3)), are exempt from these measures and reports, not from registration; the entities in Art. 3(15) are outside the decree. For entities listed in 2025 the reports start nine months and the baseline measures eighteen months after the listing notice. For entities first listed in 2026 the reports start on 1 January 2027 and the baseline measures are due by 31 July 2027. Before its own date a missing report or baseline measure is not a gap; registration is already due.",
       "appliesWhen": {
         "allOf": [
           "markets.it"
@@ -493,6 +493,7 @@
         "ask: has anyone determined in writing whether the entity is essential, important or out of scope, and in which year ACN first listed it",
         "doc: registration with ACN in January and February; an entity already listed repeats it only if its data changed (determination 314287/2026, Art. 11)",
         "doc: an incident runbook naming CSIRT Italia and the deadlines; trust service providers notify within 24 hours (Art. 25(6))",
+        "ask: was the entity an operator of essential services or a telecom operator before NIS2; its earlier measures stay due (determination 379907/2025, Art. 5 and 6)",
         "doc: approval of the measures and training of the management body (Art. 23)",
         "ask: is the entity a cloud, DNS, data centre, managed service or similar provider: Implementing Regulation (EU) 2024/2690 then sets technical requirements too"
       ],

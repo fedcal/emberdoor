@@ -168,8 +168,8 @@ EN 301 549 lo mantiene, perché le sue clausole non sono state lette. Non è con
 ### Obblighi italiani e standard globali: chi, da quando, tranne
 
 Un software ha letto i testi qui indicati il 2026-12-24, e le note delle fonti in ciascun pack dicono quali parti. I due
-controlli sulla ISO/IEC 27701:2025 mantengono `unverifiedCitation`, perché le clausole sono a pagamento e non sono state
-lette. Non è consulenza legale.
+controlli sulla ISO/IEC 27701:2025 mantengono `unverifiedCitation` e dicono «non verificato: il testo è a pagamento»; ciò
+che controllano è nostro, non il contenuto di una clausola. Non è consulenza legale.
 
 | Obbligo o standard | Chi | Da quando | Principali eccezioni e limiti |
 |---|---|---|---|
@@ -177,12 +177,12 @@ lette. Non è consulenza legale.
 | Garante, amministratori di sistema (27 novembre 2008) | titolari del trattamento | trattato ancora come linea guida, nei limiti di compatibilità con il GDPR | trattamenti per ordinarie finalità amministrative e contabili |
 | Garante, log della posta dei dipendenti (6 giugno 2024) | datori di lavoro | documento di indirizzo, non vincolante | 21 giorni come orientamento; di più con condizioni particolari documentate |
 | Legge 300/1970, art. 4, controllo a distanza | datori di lavoro | in vigore | strumenti di lavoro e registrazione degli accessi senza accordo (comma 2), ma con l'informazione (comma 3) |
-| Legge 4/2004 e linee guida AgID, accessibilità | enti pubblici, gli altri soggetti dell'art. 3, comma 1, e i privati sopra i 500 milioni di euro di fatturato medio | in vigore; dichiarazione rivista entro il 23 settembre di ogni anno | dal 28 giugno 2025 non per i servizi soggetti al D.Lgs. 82/2022 (art. 25, comma 3); onere sproporzionato (art. 3-ter) |
+| Legge 4/2004 e linee guida AgID, accessibilità | enti pubblici, gli altri soggetti dell'art. 3, comma 1, e i privati sopra i 500 milioni di euro di fatturato medio | in vigore; dichiarazione rivista entro il 23 settembre di ogni anno | dal 28 giugno 2025 non per chi eroga i servizi soggetti al D.Lgs. 82/2022 (art. 25, comma 3); onere sproporzionato (art. 3-ter) |
 | AgID, acquisizione e riuso di software (9 maggio 2019) | pubbliche amministrazioni, non i loro fornitori | in vigore | ordine e sicurezza pubblica, difesa nazionale, consultazioni elettorali (CAD art. 69) |
 | CAD art. 50-ter, interoperabilità | soggetti a cui si applica il CAD | in vigore | i sistemi già attivi possono restare (art. 50-ter, comma 7) |
 | Contratti pubblici (D.Lgs. 36/2023; Legge 136/2010) | concorrenti e appaltatori | in vigore | controllare l'esecuzione spetta alla stazione appaltante |
 | ACN, cloud per la pubblica amministrazione (27 giugno 2024) | pubbliche amministrazioni; i fornitori privati si qualificano | in vigore | dati nell'UE, con eccezioni documentate |
-| NIS2 in Italia (D.Lgs. 138/2024) | soggetti essenziali e importanti | soggetti elencati per la prima volta nel 2026: **non ancora**, notifiche dal 1° gennaio 2027 e misure entro il 31 luglio 2027 | art. 3, commi 14 e 15, e art. 32, comma 3 |
+| NIS2 in Italia (D.Lgs. 138/2024) | soggetti essenziali e importanti | soggetti elencati per la prima volta nel 2026: **non ancora**, notifiche dal 1° gennaio 2027 e misure entro il 31 luglio 2027; la registrazione è già dovuta | fuori dal decreto: art. 3, comma 15; senza misure né notifiche, ma con la registrazione: art. 3, comma 14, e art. 32, comma 3 |
 | AgID, conservazione digitale (maggio 2021) | chi deve conservare documenti e li tiene in formato digitale, privati compresi | in vigore | il servizio di conservazione esterno è facoltativo |
 | OWASP ASVS 5.0.0 | chi lo sceglie o lo accetta in un contratto | nessuna data propria | applicazioni e servizi web; ciò che chiede dipende dal livello |
 | WCAG 2.2 livello AA | chi vi è tenuto da una legge o da un contratto | nessuna data propria | la ISO/IEC 40500:2025 è la versione di ottobre 2023; le eccezioni sono in ciascun criterio |
@@ -197,18 +197,18 @@ giapponesi e cinesi sono stati letti nella loro lingua: le parole usate nei pack
 
 | Obbligo | Chi | Da quando | Principali eccezioni e limiti |
 |---|---|---|---|
-| USA, Colorado SB26-189, decisioni automatizzate | sviluppatori e utilizzatori del sistema | **non ancora**: decisioni prese dal 1° gennaio 2027 | sostituisce il testo del 2024, di cui non è stato accertato se oggi venga fatto rispettare; assicuratori e soggetti HIPAA (6-1-1708) |
+| USA, Colorado SB26-189, decisioni automatizzate | sviluppatori e utilizzatori del sistema | **non ancora**: decisioni prese dal 1° gennaio 2027 | sostituisce il testo del 2024, che si applica dal 30 giugno 2026 e di cui non è stato accertato se oggi venga fatto rispettare; assicuratori e soggetti HIPAA (6-1-1708) |
 | USA, regola web dell'ADA Title II | amministrazioni statali e locali | **non ancora**: 26 aprile 2027, o 26 aprile 2028 per gli enti piccoli e i distretti speciali | 28 CFR 35.201 e 35.204; il Title III non parla di web |
 | USA, Section 508 | agenzie federali, non enti statali e locali | in vigore | onere eccessivo, sistemi precedenti non modificati, sistemi di sicurezza nazionale |
 | USA, conservazione dei documenti di revisione | revisori delle società quotate | in vigore, sette anni | non fissa un periodo generale di conservazione per la società |
 | USA, Safeguards Rule della FTC | istituti finanziari sotto la giurisdizione della FTC | in vigore | meno di 5.000 consumatori: niente valutazione scritta del rischio, piano per gli incidenti e relazione al consiglio |
 | USA, chiamate, messaggi ed email commerciali | mittenti | in vigore | consenso preventivo per compositori automatici e voci artificiali o preregistrate, non per ogni chiamata |
-| USA, leggi statali su privacy, salute, biometria e violazioni | sopra le soglie di ciascuno stato | stato per stato | gli obblighi cambiano: lo Utah non prevede ricorso né valutazioni, il Texas non chiede un consenso biometrico scritto |
+| USA, leggi statali su privacy, salute, biometria e violazioni | chi rientra nel campo di applicazione di ciascuno stato, che non è sempre un numero di persone | stato per stato | gli obblighi cambiano: lo Utah non prevede ricorso né valutazioni, il Texas non chiede un consenso biometrico scritto |
 | New York City, Local Law 144 | datori di lavoro e agenzie per l'impiego | in vigore; modifiche successive non accertate | solo gli strumenti che assistono in modo sostanziale o sostituiscono la decisione |
-| Canada, accessibilità digitale federale | soggetti a regolazione federale | **non ancora**: 5 dicembre 2027, e 5 dicembre 2028 per i privati | privati sotto i 100 dipendenti (web) o i 500 (nuove app e documenti) |
-| Regno Unito, Data (Use and Access) Act 2025 | titolari e responsabili | 5 febbraio 2026 | il registro dei trattamenti (art. 30) non è cambiato |
+| Canada, accessibilità digitale federale | soggetti a regolazione federale | **non ancora**: 5 dicembre 2027 per le pagine web del settore pubblico federale e per la formazione del personale; 5 dicembre 2028 per le pagine web dei privati e per nuove app e documenti | privati sotto i 100 dipendenti (web e formazione) o i 500 (nuove app e documenti) |
+| Regno Unito, Data (Use and Access) Act 2025 | titolari e responsabili | 5 febbraio 2026; reclami al titolare dal 19 giugno 2026 | il registro dei trattamenti (art. 30) non è cambiato |
 | Regno Unito, PECR | chi salva o legge informazioni su un dispositivo, o invia marketing diretto | Schedule A1 dal 5 febbraio 2026 | stretta necessità, trasmissione, statistiche, aspetto, assistenza di emergenza |
-| Brasile, LGPD | titolari del trattamento | in vigore | i piccoli operatori possono offrire un canale di contatto invece dell'encarregado |
+| Brasile, LGPD | titolari del trattamento; le misure di sicurezza anche i responsabili (art. 46) | in vigore | i piccoli operatori possono offrire un canale di contatto invece dell'encarregado |
 | India, Digital Personal Data Protection Act | Data Fiduciary | **non ancora**: 13 maggio 2027, la lettura che il governo dà di un termine di diciotto mesi | sezione 17; obblighi ulteriori solo per i soggetti notificati dal governo |
 | Giappone, APPI | chi tratta informazioni personali | in vigore; modifiche della legge 56 del 2026 entro il 16 luglio 2028 | eccezioni elencate al consenso; paesi designati come equivalenti |
 | Australia, decisioni automatizzate nell'informativa | soggetti agli APP | 10 dicembre 2026 | molte imprese con fatturato fino a 3 milioni di dollari australiani |
