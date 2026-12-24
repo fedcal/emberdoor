@@ -119,6 +119,7 @@
   "emberdoor-security:triage-vulnerabilities": "",
   "emberdoor-service:transition-to-run": "",
   "emberdoor-platforms:record-platform": "",
+  "emberdoor-standards:check-editions": "docs",
   "emberdoor-support:report-experience": "study.json",
   "emberdoor-workflow:debug-root-cause": "\"npm test -- auth fails with a 500\"",
   "emberdoor-workflow:finish-branch": "main",

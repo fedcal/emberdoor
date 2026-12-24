@@ -35,6 +35,7 @@ const STARTED = {
   'plugins/emberdoor-security/scripts/check-incident.mjs': ['--no-such-option'],
   'plugins/emberdoor-security/scripts/check-test-authorisation.mjs': ['--no-such-option'],
   'plugins/emberdoor-security/scripts/triage-vulnerabilities.mjs': ['--no-such-option'],
+  'plugins/emberdoor-standards/scripts/find-old-editions.mjs': ['--no-such-option'],
   'plugins/emberdoor-support/scripts/experience-metrics.mjs': [],
   'scripts/quickstart-timing.mjs': ['--runs', '0'],
   'scripts/release-tags.mjs': ['--no-such-option'],

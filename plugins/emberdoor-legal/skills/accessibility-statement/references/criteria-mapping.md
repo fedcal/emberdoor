@@ -3,8 +3,8 @@
 > **Automated technical assessment. Not legal advice.** Which standard, version and level a given
 > instrument requires is a legal question, and several instruments have been amended or are subject to
 > rulemaking. Confirm the referenced version against the current official text before relying on any
-> mapping below. The jurisdiction packs mark the relevant controls `unverifiedCitation` for this
-> reason.
+> mapping below. Where a jurisdiction pack cites a text that was not opened, the control carries
+> `unverifiedCitation`; where software read it, a source note says which parts and on which day.
 
 ## Why the mapping matters
 
@@ -57,14 +57,15 @@ citations.
 
 | Instrument | Typically references | Adds beyond WCAG |
 |---|---|---|
-| EN 301 549 (EU harmonised standard) | WCAG criteria for web content and documents | clauses for non-web software, hardware, real-time communication, biometrics, authoring tools, documentation and support services, and preservation of accessibility information |
+| EN 301 549 (on 24 December 2026 the Official Journal names V3.2.1 for the Web Accessibility Directive; no reference for the European Accessibility Act was found) | WCAG criteria for web content and documents | clauses for non-web software, hardware, real-time communication, biometrics, authoring tools, documentation and support services, and preservation of accessibility information |
 | European Accessibility Act, as transposed | the accessibility requirements of the Directive, in practice via EN 301 549 | scope defined by product and service categories rather than by entity type; conformity documentation and retention duties |
 | Web Accessibility Directive (EU public sector) | the harmonised standard | a prescribed accessibility statement with a model template, a feedback mechanism and an enforcement route |
-| Italian Stanca Law and AgID guidelines | the technical requirements referenced by the guidelines | a declaration produced through the AgID procedure, a self-assessment where required, and an annual review cadence |
-| Section 508 (US federal) | the Revised 508 Standards, which incorporate WCAG criteria | software, hardware, documentation and support requirements; an accessibility conformance report expected from suppliers |
-| ADA (US) | no criteria in the statute itself; a DOJ rule adopts a WCAG level for Title II entities | scope determination (public entity vs public accommodation); compliance dates that must be confirmed |
+| Italian Stanca Law and AgID guidelines | the technical requirements referenced by the guidelines | a declaration on AgID's model, based on the body's own or a third party's assessment and reviewed by 23 September each year; since 28 June 2025 not for providers of services covered by Legislative Decree 82/2022 (its Art. 25(3)) |
+| Section 508 (US federal) | the Revised 508 Standards, which incorporate WCAG 2.0 Level A and AA | software, hardware, documentation and support requirements; exceptions such as undue burden and unaltered legacy ICT; suppliers are commonly asked for an accessibility conformance report. Binds federal agencies, not state and local bodies |
+| ADA (US) | no criteria in the statute itself; a DOJ rule adopts WCAG 2.1 Level AA for Title II entities | scope determination (public entity vs public accommodation); the rule applies from 26 April 2027 or 26 April 2028, depending on population |
 | UK public sector accessibility regulations | the accessibility requirement, in practice a WCAG level | a statement in a prescribed model form, including known non-accessible content |
-| Canada and Australia | provincial or general anti-discrimination duties, often referencing a WCAG level | accessibility plans, feedback processes and progress reports in some regimes |
+| Canada | Ontario: WCAG 2.0 Level AA for public websites of the public sector and of organisations with 50 or more employees; federal rules by reference to CAN/ASC - EN 301 549 from 5 December 2027 | accessibility plans, feedback processes and progress reports for federally regulated entities, except the smallest private ones |
+| Australia | the Disability Discrimination Act 1992 names no technical standard; the regulator's guidance was not opened | a defence of unjustifiable hardship |
 
 **Practical consequence:** if the applicable instrument is EN 301 549 or Section 508, a WCAG-only
 audit is structurally incapable of supporting the claim. The clauses without a WCAG equivalent are

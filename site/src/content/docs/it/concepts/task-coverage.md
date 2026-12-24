@@ -72,6 +72,7 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-sales       no catalogue
   emberdoor-security    no catalogue
   emberdoor-service     no catalogue
+  emberdoor-standards   no catalogue
   emberdoor-support     no catalogue
   emberdoor-tax         no catalogue
   emberdoor-workflow    no catalogue

@@ -1,0 +1,114 @@
+---
+title: emberdoor-standards
+description: "Trova i file che citano ancora un'edizione ritirata di una norma, con un elenco di norme e atti UE che dice quando ogni voce è stata letta."
+sidebar:
+  order: 16
+last_reviewed: "2026-12-24"
+---
+
+`emberdoor-standards` è **in incubazione** e spento in partenza. Risponde a due domande: quali tuoi file citano
+ancora un'edizione che l'editore ha ritirato, e quali voci dell'elenco vanno rilette.
+
+I due controlli finiscono allo stesso modo: **0** niente da segnalare, **1** c'è qualcosa da guardare, **2** non
+si è potuto misurare. Un 2 non vale mai come esito positivo.
+
+## Trovare le vecchie edizioni nei tuoi file
+
+Skill `/emberdoor-standards:check-editions`, oppure solo lo script, dalla radice del progetto:
+
+```bash
+node <cartella del plugin>/scripts/find-old-editions.mjs --root . docs
+```
+
+Legge i file che git conosce e stampa il file, la riga e l'edizione più recente. Due gruppi vengono stampati e
+non sono segnalazioni:
+
+- **Esiste un'edizione più recente.** L'editore non ha ritirato la precedente, e una legge o un contratto può
+  nominarla. Un esempio è EN 301 549 V3.2.1: la V4.1.1 è pubblicata, e la Gazzetta ufficiale nomina ancora la
+  V3.2.1 per la direttiva sull'accessibilità dei siti web.
+- **Nominata come vecchia.** La riga stessa dice che l'edizione è stata ritirata, o nomina quella che l'ha
+  sostituita.
+
+Aggiungi `--all` per vedere chi cita ogni voce dell'elenco, comprese le edizioni in vigore.
+
+Un'edizione nuova è un altro documento. I numeri dei punti cambiano, quindi correggere solo l'anno può rendere
+sbagliato un testo.
+
+## L'elenco
+
+L'elenco è `data/standards.json` nel plugin. Ogni voce ha il numero, l'edizione, il titolo, l'editore, lo
+stato, l'indirizzo dell'editore, il giorno in cui è stata letta e il giorno entro cui va riletta. `withdrawn`
+(ritirata) si scrive solo quando lo dice l'editore.
+
+```bash
+emberdoor.mjs register check standards --file <cartella del plugin>/data/standards.json
+```
+
+Segnala una voce senza fonte, una voce oltre il suo giorno, due edizioni in vigore della stessa norma e una
+legge che non rimanda a nessun controllo. Una legge sta in un pacchetto di giurisdizione di
+[emberdoor-legal](/it/plugins/legal/); l'elenco vi rimanda e basta.
+
+Per tenere un tuo elenco, copia il file in `.emberdoor/registers/standards.json`, modificalo e passalo alla
+ricerca con `--catalogue`.
+
+| Che cosa si legge | Dove |
+|---|---|
+| Edizioni e stato delle norme ISO | [ISO Open Data](https://committee.iso.org/open-data.html), metadati dei documenti, licenza ODC-By 1.0 |
+| Titoli e date degli atti UE | l'Ufficio delle pubblicazioni dell'Unione europea |
+| Tutto il resto | la pagina dell'editore, collegata in ogni voce |
+
+Le norme sono opere protette. L'elenco contiene numeri, titoli e brevi parole nostre, mai il testo di un punto
+né una tabella di controlli.
+
+## Abilitarlo
+
+<!-- gen:enable:start -->
+Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled: false`: finché non esegui `/plugin enable` non carica nulla, e dipende da `emberdoor-core`, che l'installazione porta con sé. Poi riavvia Claude Code o esegui `/reload-plugins`.
+
+```text title="Prompt di Claude Code"
+/plugin marketplace add fedcal/emberdoor
+/plugin install emberdoor-standards@emberdoor
+/plugin enable emberdoor-standards@emberdoor
+```
+<!-- gen:enable:end -->
+
+## Skill
+
+<!-- gen:skills:start -->
+| Skill | Invocazione | Esempio |
+|---|---|---|
+| `check-editions` | `/emberdoor-standards:check-editions [folder or file]` | `/emberdoor-standards:check-editions docs` |
+
+| Skill | Quando usarlo | Input → output |
+|---|---|---|
+| `check-editions` | Use when someone asks "do our documents cite old standards", before a tender, a policy or a contract that names standards goes out, or when an entry of the list is past its day. Not for deciding whether a standard or a law applies, for assessing a project against one (emberdoor-legal compliance-scan), or for the text of a standard, which is a protected work. | project files + the dated standards list -> files that cite a withdrawn edition, entries to read again |
+
+| Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
+|---|---|---|---|---|---|---|
+| `check-editions` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+
+Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
+<!-- gen:skills:end -->
+
+## Agenti
+
+<!-- gen:agents:start -->
+| Agente | Modello | Effort | Turni max | Strumenti | Note |
+|---|---|---|---|---|---|
+
+| Agente | Quando usarlo | Scrive |
+|---|---|---|
+<!-- gen:agents:end -->
+
+## Hook
+
+<!-- gen:hooks:start -->
+Questo plugin non registra hook.
+<!-- gen:hooks:end -->
+
+## Che cosa non fa
+
+- Non dice che una norma si applica a te, che la rispetti o che sei certificato.
+- Non vede un'edizione citata senza l'anno, né una norma che l'elenco non contiene.
+- Non legge da solo le pagine degli editori: le apre una persona, o la skill quando glielo chiedi.
+- L'elenco parte dalle norme che Emberdoor stesso cita. Non è completo per nessun settore.

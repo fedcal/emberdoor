@@ -633,6 +633,31 @@
       "keys": []
       }
     },
+  "emberdoor-standards": {
+    "summary": "emberdoor-standards is a plugin that finds the files still citing a withdrawn edition of a standard, with a list that says when each edition was last read.",
+    "forWho": [
+      "Policies, tenders or contracts name standards, and nobody knows whether the editions are still in force.",
+      "Somebody has to say when an edition or an EU act was last read, and where."
+    ],
+    "notFor": [
+      "Saying that a standard applies, that somebody meets it or that somebody is certified.",
+      "Assessing a project against a standard or a law (`emberdoor-legal`).",
+      "The text of a standard, which is a protected work."
+    ],
+    "example": {
+      "skill": "emberdoor-standards:check-editions",
+      "text": "Search one folder and get each file and line that cites a withdrawn edition, with the edition that replaced it."
+    },
+    "limits": [
+      "It does not see an edition cited without its year, or a standard the list does not hold.",
+      "The list starts from the standards Emberdoor itself cites; it is not complete for any field.",
+      "Nothing reads the publishers' pages on a schedule yet, and there are no role agents."
+    ],
+    "config": {
+      "keys": [],
+      "note": "It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from [ISO Open Data](https://committee.iso.org/open-data.html), licence ODC-By 1.0."
+    }
+  },
   "emberdoor-games": {
     "summary": "emberdoor-games is a plugin that checks a Godot game before anyone says it works: a run judged by what the engine prints, and a source and a licence for every asset.",
     "forWho": [

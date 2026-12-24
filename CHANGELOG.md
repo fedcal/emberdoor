@@ -9,6 +9,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Added
 
+- `emberdoor-standards`: finds files that cite a withdrawn edition of a standard, with a dated list of
+  standards and EU acts.
 - **Metric registry** in `emberdoor-business` (first slice of M106): one definition per metric, checked
   as a register, and a value computed from a CSV export or reported as not measured, never 0.
 - **Registers with a check** (`emberdoor register`). A plugin describes a list as data in
@@ -68,6 +70,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- EU pack: articles, dates of application and reporting clocks of the AI Act, NIS2, DORA, CRA and
+  accessibility controls.
 - Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
   `emberdoor.mjs`.
 
