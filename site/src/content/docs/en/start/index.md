@@ -14,6 +14,7 @@ Install the kernel and watch one gate fire on your own code.
 
 - [Install Foundry](/foundry/en/start/installation/) lists the commands and the requirements.
 - [Quickstart](/foundry/en/start/quickstart/) initialises state, seeds memory and shows a gate firing, with captured output.
+- [From "I want a site" to a checked page](/foundry/en/tutorials/from-idea-to-checked-page/) is for people who are not designers or programmers.
 - [Make your first gated change](/foundry/en/tutorials/first-gated-change/) walks through one change under the gates.
 
 ## Judge whether to rely on it

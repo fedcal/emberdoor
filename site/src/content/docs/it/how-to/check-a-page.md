@@ -7,7 +7,8 @@ last_reviewed: "2026-12-24"
 ---
 
 Usa questa pagina quando una pagina web sta per essere dichiarata finita. Vale per qualunque stack:
-entrambi i controlli leggono una pagina compilata o un indirizzo, non un framework.
+entrambi i controlli leggono una pagina compilata o un indirizzo, non un framework. I passi precedenti sono in
+[Da "voglio un sito" alla pagina controllata](/foundry/it/tutorials/from-idea-to-checked-page/).
 
 Prerequisiti: Node.js 22 o successivo. Il primo controllo richiede `foundry-dev` e un browser della
 famiglia Chromium già presente sulla macchina (Chrome, Chromium, Edge o Brave); Foundry non ne installa.

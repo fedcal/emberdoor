@@ -7,7 +7,9 @@ last_reviewed: "2026-12-24"
 ---
 
 Usa questa pagina quando vuoi far costruire un sito o una pagina e non sei un designer. Rispondi a poche
-domande semplici, scegli tra due direzioni che riesci a immaginare e dici sì prima che si scriva il codice.
+domande semplici, scegli tra due direzioni che riesci a immaginare e dici sì prima che si scriva il codice. Il
+percorso intero, da qui alla pagina controllata, è in
+[Da "voglio un sito" alla pagina controllata](/foundry/it/tutorials/from-idea-to-checked-page/).
 
 Prerequisiti: il plugin `foundry-dev` e Node.js 22 o successivo. Non si installa nulla e nulla viene
 inviato in rete.

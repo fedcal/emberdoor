@@ -7,7 +7,8 @@ last_reviewed: "2026-12-24"
 ---
 
 Use this page when a web page is about to be called done. It works with any stack: both checks read a
-built page or an address, not a framework.
+built page or an address, not a framework. The steps before this one are in
+[From "I want a site" to a checked page](/foundry/en/tutorials/from-idea-to-checked-page/).
 
 Prerequisites: Node.js 22 or later. The first check needs `foundry-dev` and a Chromium-family browser
 already on the machine (Chrome, Chromium, Edge or Brave); Foundry installs none. The second needs

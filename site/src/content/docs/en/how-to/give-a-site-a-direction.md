@@ -7,7 +7,9 @@ last_reviewed: "2026-12-24"
 ---
 
 Use this page when you want a site or a page built and you are not a designer. You answer a few plain
-questions, choose between two directions you can picture, and say yes before any code is written.
+questions, choose between two directions you can picture, and say yes before any code is written. The whole
+path, from here to the checked page, is in
+[From "I want a site" to a checked page](/foundry/en/tutorials/from-idea-to-checked-page/).
 
 Prerequisites: the `foundry-dev` plugin, and Node.js 22 or later. Nothing is installed and nothing is sent
 over the network.
