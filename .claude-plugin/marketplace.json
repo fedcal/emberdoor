@@ -181,6 +181,19 @@
       ]
     },
     {
+      "name": "foundry-marketing",
+      "source": "./plugins/foundry-marketing",
+      "description": "[incubating] Checks for what leaves a project to be looked at: a post package, an image set, a finished video. Publishes nothing.",
+      "category": "marketing",
+      "tags": [
+        "marketing",
+        "social",
+        "video",
+        "licences",
+        "disclosure"
+      ]
+    },
+    {
       "name": "foundry-oss",
       "source": "./plugins/foundry-oss",
       "description": "Open source governance: contribution workflow, RFC process, issue triage, security policy, semantic versioning and release communication.",

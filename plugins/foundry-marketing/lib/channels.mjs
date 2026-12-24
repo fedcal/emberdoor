@@ -1,0 +1,68 @@
+// The dated limits of data/channels.json. No limit is written anywhere else.
+import { fileURLToPath } from 'node:url';
+import { defect, isDay, readJson, unmeasured } from './report.mjs';
+import { extensionFits, isVideo } from './media.mjs';
+
+export const CHANNELS_FILE = fileURLToPath(new URL('../data/channels.json', import.meta.url));
+/** A proposed starting value, not a platform's rule. `marketing.limitMaxAgeDays` changes it. */
+export const DEFAULT_MAX_AGE_DAYS = 90;
+
+export function loadChannels(report, file = CHANNELS_FILE) {
+  const r = readJson(file);
+  if (r.error || !Array.isArray(r.value.rows)) {
+    unmeasured(report, 'channels', r.error ?? 'no rows');
+    return [];
+  }
+  return r.value.rows;
+}
+
+const age = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+
+/**
+ * The row for one limit of one channel, or null with the reason recorded once.
+ * `required: false` returns null in silence when no row exists.
+ */
+export function limit(ctx, channel, key, { required = true } = {}) {
+  const { report, rows, on, maxAgeDays } = ctx;
+  const row = rows.find((r) => r.channel === channel && r.limit === key);
+  const say = (message) => {
+    if (!report.unmeasured.some((u) => u.where === `${channel} ${key}`)) unmeasured(report, `${channel} ${key}`, message);
+    return null;
+  };
+  if (!row) {
+    if (!required) return null;
+    const pages = [...new Set(rows.filter((r) => r.channel === channel).map((r) => r.url))];
+    return say(`no dated row for this limit. Read the channel's own page and add one${pages.length ? `: ${pages.join(' , ')}` : ''}`);
+  }
+  if (!isDay(row.readOn) || row.readOn > on) return say(`the row has no usable date read. Read again: ${row.url}`);
+  if (age(row.readOn, on) > maxAgeDays) {
+    return say(`read on ${row.readOn}, more than ${maxAgeDays} days before ${on}. Read again: ${row.url}`);
+  }
+  return row;
+}
+
+const stated = (row) => `limit ${row.value} ${row.unit}, read ${row.readOn}, ${row.url}`;
+
+/** Type, weight, size, ratio and duration of one file against the rows of one channel. */
+export function checkMedia(ctx, channel, media, name, where) {
+  const { report } = ctx;
+  if (media.type && !extensionFits(media.type, name)) defect(report, where, `${name} is a ${media.type} file under another extension`);
+  if (media.error) return unmeasured(report, where, `${name}: ${media.error}`);
+  const kind = isVideo(media.type) ? 'video' : 'image';
+  const types = limit(ctx, channel, `${kind}.types`);
+  if (types && !types.value.includes(media.type)) defect(report, where, `${name}: ${channel} does not take ${media.type} (${types.value.join(', ')}; read ${types.readOn}, ${types.url})`);
+  const ratio = media.width / media.height;
+  const tests = kind === 'video'
+    ? [['video.minSeconds', media.seconds, 'min', 'seconds', false], ['video.maxSeconds', media.seconds, 'max', 'seconds', false],
+      ['video.minBytes', media.bytes, 'min', 'bytes', false], ['video.maxBytes', media.bytes, 'max', 'bytes', true],
+      ['video.minRatio', ratio, 'min', 'width/height', false], ['video.maxRatio', ratio, 'max', 'width/height', false]]
+    : [['image.maxBytes', media.bytes, 'max', 'bytes', false], ['image.maxPixels', media.width * media.height, 'max', 'pixels', false],
+      ['image.minRatio', ratio, 'min', 'width/height', false], ['image.maxRatio', ratio, 'max', 'width/height', false]];
+  for (const [key, actual, side, unit, required] of tests) {
+    const row = limit(ctx, channel, key, { required });
+    if (!row) continue;
+    const bad = side === 'max' ? actual > row.value : actual < row.value;
+    if (bad) defect(report, where, `${name} (${media.width}x${media.height}) is ${Number(actual.toFixed(3))} ${unit}; ${stated(row)}`);
+  }
+  return undefined;
+}

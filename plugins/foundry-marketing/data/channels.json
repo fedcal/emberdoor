@@ -1,0 +1,33 @@
+{
+  "format": "channels.1",
+  "about": "One row for each limit: channel, route, value, unit, the page and the day it was read. Read the page again and change readOn; never change a value without reading.",
+  "rows": [
+    {"channel": "linkedin", "limit": "text.max", "value": 3000, "unit": "characters", "route": "by hand", "url": "https://www.linkedin.com/help/linkedin/answer/a528176", "readOn": "2026-12-24", "note": "The page does not say how an emoji counts."},
+    {"channel": "linkedin", "limit": "image.maxPixels", "value": 36152319, "unit": "pixels", "route": "Images API", "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api", "readOn": "2026-12-24", "note": "The page says less than 36,152,320 pixels."},
+    {"channel": "linkedin", "limit": "image.types", "value": ["png", "jpeg", "gif"], "unit": "types", "route": "Images API", "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api", "readOn": "2026-12-24"},
+    {"channel": "linkedin", "limit": "alt.max", "value": 4086, "unit": "characters", "route": "Images API", "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api", "readOn": "2026-12-24"},
+    {"channel": "linkedin", "limit": "video.types", "value": ["mp4", "mov"], "unit": "types", "route": "by hand", "url": "https://www.linkedin.com/help/linkedin/answer/a548372", "readOn": "2026-12-24", "note": "The page lists more containers; only these two can be measured here."},
+    {"channel": "linkedin", "limit": "video.minSeconds", "value": 3, "unit": "seconds", "route": "by hand", "url": "https://www.linkedin.com/help/linkedin/answer/a548372", "readOn": "2026-12-24", "note": "From a desktop. The page does not say whether it applies to members, pages or both."},
+    {"channel": "linkedin", "limit": "video.maxSeconds", "value": 900, "unit": "seconds", "route": "by hand", "url": "https://www.linkedin.com/help/linkedin/answer/a548372", "readOn": "2026-12-24"},
+    {"channel": "linkedin", "limit": "video.minBytes", "value": 75000, "unit": "bytes", "route": "by hand", "url": "https://www.linkedin.com/help/linkedin/answer/a548372", "readOn": "2026-12-24", "note": "75 KB read as decimal."},
+    {"channel": "linkedin", "limit": "video.maxBytes", "value": 5000000000, "unit": "bytes", "route": "by hand", "url": "https://www.linkedin.com/help/linkedin/answer/a548372", "readOn": "2026-12-24", "note": "5 GB read as decimal."},
+    {"channel": "linkedin", "limit": "video.minRatio", "value": 0.4167, "unit": "width/height", "route": "by hand", "url": "https://www.linkedin.com/help/linkedin/answer/a548372", "readOn": "2026-12-24", "note": "1:2.4"},
+    {"channel": "linkedin", "limit": "video.maxRatio", "value": 2.4, "unit": "width/height", "route": "by hand", "url": "https://www.linkedin.com/help/linkedin/answer/a548372", "readOn": "2026-12-24"},
+    {"channel": "x", "limit": "text.max", "value": 280, "unit": "x-weighted", "route": "by hand", "url": "https://docs.x.com/fundamentals/counting-characters", "readOn": "2026-12-24", "note": "Character weights: https://raw.githubusercontent.com/twitter/twitter-text/master/config/v3.json, read 2026-12-24."},
+    {"channel": "x", "limit": "image.maxBytes", "value": 5000000, "unit": "bytes", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24"},
+    {"channel": "x", "limit": "image.types", "value": ["png", "jpeg", "gif", "webp"], "unit": "types", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24"},
+    {"channel": "x", "limit": "video.types", "value": ["mp4", "mov"], "unit": "types", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24", "note": "The page read states no container; these are the two that can be measured here."},
+    {"channel": "x", "limit": "video.minSeconds", "value": 0.5, "unit": "seconds", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24"},
+    {"channel": "x", "limit": "video.maxSeconds", "value": 1200, "unit": "seconds", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24", "note": "Default accounts."},
+    {"channel": "x", "limit": "video.maxBytes", "value": 512000000, "unit": "bytes", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24", "note": "Default accounts."},
+    {"channel": "x", "limit": "video.minRatio", "value": 0.3333, "unit": "width/height", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24"},
+    {"channel": "x", "limit": "video.maxRatio", "value": 3, "unit": "width/height", "route": "X API", "url": "https://docs.x.com/x-api/media/quickstart/best-practices", "readOn": "2026-12-24"},
+    {"channel": "mastodon", "limit": "text.max", "value": 500, "unit": "mastodon", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24", "note": "The default. Each server may set its own."},
+    {"channel": "mastodon", "limit": "image.maxBytes", "value": 16000000, "unit": "bytes", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24"},
+    {"channel": "mastodon", "limit": "image.types", "value": ["png", "jpeg", "webp"], "unit": "types", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24", "note": "The page also lists HEIF and AVIF, which cannot be measured here."},
+    {"channel": "mastodon", "limit": "image.maxCount", "value": 4, "unit": "files", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24"},
+    {"channel": "mastodon", "limit": "video.types", "value": ["mp4", "mov"], "unit": "types", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24"},
+    {"channel": "mastodon", "limit": "video.maxBytes", "value": 99000000, "unit": "bytes", "route": "by hand", "url": "https://docs.joinmastodon.org/user/posting/", "readOn": "2026-12-24"},
+    {"channel": "tiktok", "limit": "text.max", "value": 2200, "unit": "utf16", "route": "Content Posting API", "url": "https://developers.tiktok.com/docs/en/content-posting-api-reference-direct-post", "readOn": "2026-12-24", "note": "The video title field."}
+  ]
+}
