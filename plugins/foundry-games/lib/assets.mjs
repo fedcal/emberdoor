@@ -1,23 +1,33 @@
 // Who made each asset, where it came from and under which licence: from the rights register, else
 // from the REUSE files. A clean answer says it was declared, never that the declaration is true.
 import { reuseFor } from './reuse.mjs';
-import { defect, unmeasured } from './report.mjs';
+import { defect, note, unmeasured } from './report.mjs';
 
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
 /** The identifiers in a licence expression such as `GPL-3.0-or-later OR Apache-2.0`. */
 const identifiers = (licence) => [licence, ...licence.split(/\s+(?:OR|AND|WITH)\s+|[()]/)].map((s) => s.trim().toLowerCase()).filter(Boolean);
 
+// The register's `licence.title` is a free title ("Licence page" in its own example). It is read as a
+// licence only when it is shaped like an SPDX identifier or expression.
+const IDENTIFIER = /^[A-Za-z0-9.+-]+(?: (?:OR|AND|WITH) [A-Za-z0-9.+-]+)*$/;
+
 function fromRow(row, reuse) {
   const own = row.origin === 'made-here';
   const generated = row.origin === 'generated';
-  const licence = text(row.licence?.title);
+  const title = text(row.licence?.title);
+  const licence = title && IDENTIFIER.test(title) ? title : null;
   const source = own ? 'made here' : text(row.licence?.url) ?? text(row.licence?.path);
   return {
     by: 'register',
     author: text(row.holder),
     source,
-    licence: licence ?? (own ? 'the project\'s own work' : null),
+    licence: licence ?? (reuse.licences.join(' AND ') || (own ? 'the project\'s own work' : null)),
+    title,
+    // Whether a licence is refused is judged on identifiers only.
+    identified: [...(licence ? [licence] : []), ...reuse.licences],
+    own,
+    notCommercial: row.commercialUse === 'not-allowed',
     attribution: text(row.attribution),
     expires: text(row.expires) ?? text(row.licence?.expires),
     conflict: licence && reuse.licences.length && !reuse.licences.some((l) => identifiers(l).includes(licence.toLowerCase()))
@@ -32,12 +42,28 @@ const fromReuse = (reuse) => ({
   author: reuse.authors.join('; ') || null,
   source: 'not stated',
   licence: reuse.licences.join(' AND ') || null,
+  title: null,
+  identified: reuse.licences,
+  own: false,
+  notCommercial: false,
   attribution: null,
   expires: null,
   conflict: null,
   ai: reuse.ai ?? 'not stated',
   aiConflict: false,
 });
+
+function judgeRefused(report, file, d, refused) {
+  if (!refused?.length || !d.licence) return;
+  if (!d.identified.length && !d.own) {
+    unmeasured(report, file, `cannot tell whether it is refused: no licence identifier (the register title is "${d.title}")`);
+    return;
+  }
+  for (const licence of d.identified) {
+    const bad = identifiers(licence).find((l) => refused.includes(l));
+    if (bad) { defect(report, file, `licence ${licence} is on the refused list (${bad})`); return; }
+  }
+}
 
 /** One asset: its declaration, with a defect for each thing nobody can account for. */
 export function judgeAsset(report, asset, { root, tomls, rows, refused, today }) {
@@ -50,14 +76,14 @@ export function judgeAsset(report, asset, { root, tomls, rows, refused, today })
     return { ...asset, ai: reuse.ai ?? 'not stated' };
   }
   const d = mine.length ? fromRow(mine[0], reuse) : fromReuse(reuse);
-  if (!d.licence) say(`no licence in the ${d.by}`);
+  if (!d.licence) say(d.title ? `"${d.title}" is not a licence identifier: write one in licence.title, or add a .license file` : `no licence in the ${d.by}`);
   if (!d.author) say(`no author or rights holder in the ${d.by}`);
   if (!d.source) say('no source in the register: the page or file that gives the permission');
   if (d.conflict) say(d.conflict);
   if (d.aiConflict) say('the register says it was generated and the side file says AI-Made: no');
   if (d.expires && d.expires < today) say(`the permission ended on ${d.expires}`);
-  const bad = d.licence && refused ? identifiers(d.licence).find((l) => refused.includes(l)) : null;
-  if (bad) say(`licence ${d.licence} is on the refused list (${bad})`);
+  if (d.notCommercial) note(report, `${asset.file}: recorded as not for commercial use`);
+  judgeRefused(report, asset.file, d, refused);
   return { ...asset, ...d };
 }
 

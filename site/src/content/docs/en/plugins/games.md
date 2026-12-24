@@ -66,6 +66,9 @@ Declarations are read from `.foundry/registers/asset-rights.json` or `.csv` (the
 `REUSE.toml`). It also reports a licence you refused, a `res://` path that does not exist or differs
 in capital letters, and answers 2 for a file type it does not know.
 
+In a register row, `licence.title` counts as the licence only when it is an SPDX identifier such as
+`CC-BY-4.0`. With any other title, the identifier has to be in a `.license` file.
+
 The credits page is written only when the answer is 0. Whether AI made an asset is `yes`, `no` or
 `not stated`, for the person who answers a store's questionnaire.
 

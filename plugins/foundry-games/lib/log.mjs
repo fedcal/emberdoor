@@ -38,5 +38,5 @@ export function testCounts(output, runner) {
   if (!ran || !passed) return { state: 'unread' };
   const asserts = last(output, runner.failedAsserts);
   const failed = count(last(output, runner.failed)) || (asserts && asserts[1] !== asserts[2] ? 1 : 0);
-  return count(ran) === 0 ? { state: 'none' } : { state: 'counted', passed: count(passed), failed };
+  return count(ran) === 0 ? { state: 'none' } : { state: 'counted', passed: count(passed), failed, errors: count(last(output, runner.errors)) };
 }

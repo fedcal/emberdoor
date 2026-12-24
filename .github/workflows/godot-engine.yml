@@ -2,7 +2,8 @@ name: Godot engine trial
 
 # OFF. Downloading a real engine in CI waits for the maintainer's yes. It has never run.
 # To turn it on: set the repository variable FOUNDRY_GODOT_ENGINE to `on`, then start it by hand.
-# Version, file names and SHA-256 digests read on 2026-12-24 from
+# The names of the programs inside each archive (`binary`) are NOT verified: no archive was opened.
+# Version, archive names and SHA-256 digests read on 2026-12-24 from
 # https://api.github.com/repos/godotengine/godot/releases/tags/4.8-stable
 # Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
 

@@ -8,13 +8,14 @@
     { "what": "--version output and --quit-after", "url": "https://raw.githubusercontent.com/godotengine/godot/4.8-stable/main/main.cpp", "readOn": "2026-12-24" },
     { "what": "--headless, --path, --import, --fixed-fps", "url": "https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html", "readOn": "2026-12-24" },
     { "what": "gdUnit4 summary line, 'No test cases found', --ignoreHeadlessMode", "url": "https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/src/core/runners/GdUnitTestCIRunner.gd", "readOn": "2026-12-24" },
+    { "what": "gdUnit4 exit codes: 100 failure, 101 warning (orphan nodes)", "url": "https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/src/core/runners/GdUnitTestSessionRunner.gd", "readOn": "2026-12-24" },
     { "what": "gdUnit4 console summary", "url": "https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/src/reporters/console/GdUnitConsoleTestReporter.gd", "readOn": "2026-12-24" },
     { "what": "gdUnit4 invocation", "url": "https://raw.githubusercontent.com/godot-gdunit-labs/gdUnit4/v6.2.3/addons/gdUnit4/runtest.sh", "readOn": "2026-12-24" },
     { "what": "GUT totals block and 'Nothing was run.'", "url": "https://raw.githubusercontent.com/bitwes/Gut/v9.7.1/addons/gut/summary.gd", "readOn": "2026-12-24" },
     { "what": "GUT command line", "url": "https://gut.readthedocs.io/en/latest/Command-Line.html", "readOn": "2026-12-24" }
   ],
-  "errorLine": "^\\s*(?:SCRIPT ERROR|SHADER ERROR|USER SCRIPT ERROR|USER ERROR|ERROR):",
-  "scriptErrorLine": "^\\s*(?:SCRIPT ERROR|SHADER ERROR|USER SCRIPT ERROR):",
+  "errorLine": "^\\s*(?:SCRIPT ERROR|SHADER ERROR|ERROR):",
+  "scriptErrorLine": "^\\s*(?:SCRIPT ERROR|SHADER ERROR):",
   "versionLine": "^(\\d+)\\.(\\d+)(?:\\.\\d+)?\\.[a-z]",
   "runners": {
     "gdunit4": {
@@ -32,6 +33,7 @@
       "passed": "^Passing Tests\\s+(\\d{1,9}|none)\\s*$",
       "failed": "^Failing Tests\\s+(\\d{1,9})\\s*$",
       "failedAsserts": "^Asserts\\s+(\\d{1,9})/(\\d{1,9})\\s*$",
+      "errors": "^Errors\\s+(\\d{1,9})\\s*$",
       "noTests": ["Nothing was run."],
       "broken": []
     }

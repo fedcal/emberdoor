@@ -93,6 +93,21 @@ describe('each fault gives its exit code and names the file', () => {
   });
 });
 
+describe('a register title that is not a licence identifier', () => {
+  const rows = [{ ...ROWS[0], licence: { ...ROWS[0].licence, title: 'Licence page' } }];
+  test('is never read as a licence: with nothing else it is a defect and cannot be checked against the list', () => {
+    const r = run(project({ rows }));
+    is(r, 1, /"Licence page" is not a licence identifier/);
+  });
+  test('with a side file the identifier is taken there, refused or not, with no false conflict', () => {
+    const clean = project({ rows, files: { 'art/hero.png.license': side() } });
+    is(run(clean), 0);
+    assert.equal(json(clean).assets.find((a) => a.file === 'art/hero.png').licence, 'CC0-1.0');
+    const files = { 'art/hero.png.license': 'SPDX-License-Identifier: CC-BY-NC-4.0\n' };
+    is(run(project({ rows, files })), 1, /CC-BY-NC-4\.0 is on the refused list/);
+  });
+});
+
 describe('what is left out', () => {
   test('.godot, a folder with .gdignore, and an exclusion with its reason', () => {
     const files = { '.godot/x.png': 'x', 'raw/.gdignore': '', 'raw/big.psd': 'x', 'addons/gut/icon.png': 'x' };

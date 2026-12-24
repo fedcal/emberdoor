@@ -75,6 +75,7 @@ async function checkTests(report, s, home) {
   else if (c.state === 'unread') unmeasured(report, 'tests', `no summary of ${name} can be read: nothing shows that tests ran`);
   else {
     note(report, `${name}: ${c.passed} passed, ${c.failed} failed`);
+    if (c.errors > 0) defect(report, 'tests', `${name} counted ${c.errors} error(s)`);
     if (c.failed > 0) defect(report, 'tests', `${c.failed} test(s) failed`);
     else if (c.passed === 0) unmeasured(report, 'tests', 'no test passed: every test was skipped or asserts nothing');
     else if (r.code !== 0 && r.code !== runner.warningExit) defect(report, 'tests', `${name} reported no failure but ended with exit ${r.code ?? r.signal}`);

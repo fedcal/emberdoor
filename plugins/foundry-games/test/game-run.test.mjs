@@ -74,8 +74,8 @@ describe('the six faults of GM-1, each with exit code 0 from the engine unless i
     is(check(g), 2, /end marker "GAME REACHED END" was not printed/);
   });
   test('6. a run that hangs', () => {
-    const g = game({ scenario: { run: { hang: true } }, config: { run: { timeoutSeconds: 1 } } });
-    is(check(g), 2, /run: not finished after 1 seconds/);
+    const g = game({ scenario: { run: { hang: true } }, config: { run: { timeoutSeconds: 3 } } });
+    is(check(g), 2, /run: not finished after 3 seconds/);
   });
 });
 
@@ -94,8 +94,8 @@ describe('what could not be measured is never clean and never a defect', () => {
     assert.equal(g.calls().length, 1);
   });
   test('a time limit reached during the import', () => {
-    const g = game({ scenario: { import: { hang: true } }, config: { run: { timeoutSeconds: 1 } } });
-    is(check(g), 2, /import: not finished after 1 seconds/);
+    const g = game({ scenario: { import: { hang: true } }, config: { run: { timeoutSeconds: 3 } } });
+    is(check(g), 2, /import: not finished after 3 seconds/);
   });
   test('no end marker chosen, no duration chosen: it asks, and starts nothing', () => {
     const g = game({ config: { run: { frames: undefined, endMarker: undefined } } });
@@ -128,6 +128,10 @@ describe('defects the exit code hides', () => {
   test('a failing test', () => {
     const g = game({ scenario: { tests: out('Totals\n------\nTests                 3\nPassing Tests         2\nFailing Tests         1\n') } });
     is(check(g), 1, /1 test\(s\) failed/);
+  });
+  test('errors counted by GUT while every test passes', () => {
+    const g = game({ scenario: { tests: out(GUT_OK.replace('Scripts', 'Errors                1\n\nScripts')) } });
+    is(check(g), 1, /gut counted 1 error/);
   });
   test('a test script that does not parse, while the others pass', () => {
     const g = game({ scenario: { tests: out(GUT_OK, { err: 'SCRIPT ERROR: Parse Error: Unexpected token.\n' }) } });
