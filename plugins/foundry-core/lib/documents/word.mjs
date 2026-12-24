@@ -84,14 +84,18 @@ function fieldCodes(root) {
 }
 
 /** Field switches whose next argument is a tip, a bookmark or a format, never a path to a file. */
-const TAKES_TEXT = /^\\[lotxc*@#]$/i;
+const TAKES_TEXT = /^\\[*@#]$/;
+/** The switches that depend on the field: \t is a frame in a hyperlink and a file in an inclusion. */
+const TAKES_TEXT_IN = Object.freeze({ HYPERLINK: /^\\[lot]$/i, INCLUDETEXT: /^\\[cx]$/i });
 
 /** The paths and addresses a field code pulls from the author's disk or network. */
 function fieldTargets(code) {
   const rest = FIELD.exec(code)?.[1];
   if (rest === undefined) return [];
-  return [...rest.matchAll(/"([^"]*)"|([^\s"]+)/g)].map((m) => m[1] ?? m[2])
-    .filter((a, i, list) => !TAKES_TEXT.test(list[i - 1] ?? ''))
+  const own = TAKES_TEXT_IN[code.trim().split(/[\s"\\]/)[0].toUpperCase()];
+  const takesText = (s) => TAKES_TEXT.test(s) || (own?.test(s) ?? false);
+  return[...rest.matchAll(/"([^"]*)"|([^\s"]+)/g)].map((m) => m[1] ?? m[2])
+    .filter((a, i, list) => !takesText(list[i - 1] ?? ''))
     .filter((a) => !/^\\[A-Za-z*@#!]/.test(a) && /[\\/]|^[A-Za-z]:/.test(a) && isLocalTarget(a));
 }
 

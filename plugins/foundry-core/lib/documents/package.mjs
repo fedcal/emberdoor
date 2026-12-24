@@ -5,7 +5,7 @@
 import { ok, cnm } from '../parse/result.mjs';
 import { openZip } from './zip.mjs';
 import { parseTree, walk, attr, newBudget, MAX_PART_BYTES } from './tree.mjs';
-import { linkedKinds, classifyPart } from './parts.mjs';
+import { linkedKinds, classifyPart, beginsAs } from './parts.mjs';
 
 const REL_NS = [
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
@@ -140,9 +140,18 @@ export function openPackage(buf, limits) {
   // Refused after the reading, so that a file also imported by an element is reported as that.
   let unread = false;
   for (const name of names) {
+    // The table of types itself has no type to be judged by, and has been read.
+    if (name.toLowerCase() === '[content_types].xml') continue;
     // A part that something links to is read whatever its place, a relationship part or not.
     if (relationshipParts.has(name) && name !== main && !links.value.has(name.toLowerCase())) continue;
-    const what = classifyPart(name, typeOf(name), links.value.get(name.toLowerCase()), name === main);
+    let damaged = null;
+    const content = () => {
+      const bytes = read(name);
+      if (!bytes.ok) damaged = bytes;
+      return bytes.ok ? beginsAs(bytes.value) : { xml: false };
+    };
+    const what = classifyPart(typeOf(name), content, links.value.get(name.toLowerCase()), name === main);
+    if (damaged) return damaged;
     if (what === 'unknown') unread = true;
     if (what === 'embedded') embedded += 1;
     if (what !== 'read') continue;

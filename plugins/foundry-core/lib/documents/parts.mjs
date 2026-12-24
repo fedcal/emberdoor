@@ -17,7 +17,21 @@ const BINARY_LINKS = new Set([
   'attachedToolbars', 'activeXControlBinary', 'customProperty', 'vbaProjectSignature', 'signature', 'origin',
 ]);
 const BINARY_TYPE = /^(image|audio|video|font)\/|font|vbaproject|printersettings|oleobject|activex$|customproperty$|digital-signature|attachedtoolbars/;
-const MEDIA_NAME = /\.(png|jpe?g|jfif|gif|bmp|tiff?|emf|wmf|wdp|svg|ico|wav|mp3|mp4|m4a|mov|avi)$/i;
+const HEAD_BYTES = 64 * 1024;
+/** What may stand before the first element. */
+const PROLOG = /\s+|<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE[^[>]*(?:\[[\s\S]*?\]\s*)?>/y;
+
+/** Whether the content of a part begins as XML, and the name of its first element. */
+export function beginsAs(bytes) {
+  const head = bytes.subarray(0, HEAD_BYTES);
+  const wide = (head[0] === 0xff && head[1] === 0xfe) || (head[0] === 0xfe && head[1] === 0xff);
+  const text = new TextDecoder(wide ? (head[0] === 0xff ? 'utf-16le' : 'utf-16be') : 'utf-8').decode(head).replace(/^\s+/, '');
+  if (!/^<[?!A-Za-z_]/.test(text)) return { xml: false };
+  let at = 0;
+  for (PROLOG.lastIndex = 0; PROLOG.test(text);) at = PROLOG.lastIndex;
+  const root = /^<([A-Za-z_][\w.-]*)(?::([A-Za-z_][\w.-]*))?[\s/>]/.exec(text.slice(at, at + 200));
+  return { xml: true, prefix: root?.[2] ? root[1] : '', root: root?.[2] ?? root?.[1] };
+}
 
 /**
  * Lower-cased target -> the set of relationship types that point at it. A relied-on target that is
@@ -41,18 +55,29 @@ export function linkedKinds(relationships, names) {
   return ok(links);
 }
 
-/** 'read', 'skip', 'embedded' (skipped and counted) or 'unknown'. */
-export function classifyPart(name, type, links = new Set(), isMain = false) {
+/**
+ * 'read', 'skip', 'embedded' (skipped and counted) or 'unknown'. The proof is the declared content
+ * type, then what the part holds (`content()`, the result of beginsAs). Its name proves nothing, and
+ * a part whose content is not what its type says is 'unknown'.
+ */
+export function classifyPart(type, content, links = new Set(), isMain = false) {
   const kinds = [...links];
   if (isMain || kinds.some((k) => RELIED_ON.has(k))) return 'read';
-  if (/\/embeddings\//i.test(name) || links.has('package') || links.has('oleObject')) return 'embedded';
-  if (/vml/i.test(type) || /\.vml$/i.test(name)) return 'skip';
-  const isXml = /[+/]xml$/.test(type) || /\.xml$/i.test(name);
-  // A type that says text is not believed to be a picture or a font because of what links it.
-  if (!isXml && /^text\/|\/rtf$/.test(type)) return 'unknown';
-  if (/^image\//.test(type) ||MEDIA_NAME.test(name) || (!isXml && (BINARY_TYPE.test(type) || kinds.some((k) => BINARY_LINKS.has(k))))) return 'skip';
-  if (!isXml) return 'unknown';
-  // Data another program keeps inside the file, linked only as such.
-  const data = /^customxml\//i.test(name) && type === 'application/xml' && kinds.length > 0 && kinds.every((k) => /^customXml/.test(k));
-  return data ? 'skip' : 'read';
+  // The two kinds written as XML that are not read: each has to be what its type says.
+  if (type === 'image/svg+xml') return content().root === 'svg' ? 'skip' : 'unknown';
+  if (/vml/.test(type)) {
+    const { xml, root, prefix } = content();
+    return xml && (root === 'xml' || prefix === 'v') ? 'skip' : 'unknown';
+  }
+  if (/[+/]xml$/.test(type)) {
+    // Data another program keeps inside the file, linked only as such.
+    const data = type === 'application/xml' && kinds.length > 0 && kinds.every((k) => /^customXml/.test(k));
+    return data ? 'skip' : 'read';
+  }
+  const binaryLink = kinds.some((k) => BINARY_LINKS.has(k));
+  // XML under a type that is not XML, or under none: nobody says what it is.
+  if (content().xml) return 'unknown';
+  if (links.has('package') || links.has('oleObject') || /oleobject/.test(type)) return 'embedded';
+  if (/^text\/|\/rtf$/.test(type)) return 'unknown';
+  return BINARY_TYPE.test(type) || binaryLink ? 'skip' : 'unknown';
 }
