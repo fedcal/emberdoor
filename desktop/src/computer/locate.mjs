@@ -32,8 +32,22 @@ export async function findProgram(names, { searchPath, platform, files }) {
   return null;
 }
 
+/**
+ * PATH without the folders of the opened project, which can come from anyone: a `gh`, a `node` or a `claude` in it is
+ * not the person's. When the project is the home folder, or above it, the person's own programs are in it: nothing is left out.
+ * A folder is looked at both as the system follows it and as `findProgram` joins it, because `..` after a link differs.
+ */
+export async function withoutProject(searchPath, { project, platform, home, files }) {
+  if (!project || await files.isWithin(project, home)) return searchPath;
+  const { delimiter, normalize } = platform === 'win32' ? path.win32 : path.posix;
+  const folders = searchDirectories(searchPath, platform);
+  const inside = await Promise.all(folders.map(async (folder) => await files.isWithin(project, folder) || files.isWithin(project, normalize(folder))));
+  return folders.filter((_, i) => !inside[i]).join(delimiter);
+}
+
+/** `machine.signal`, when there is one, stops it: nobody waits for the answer any more. */
 async function askVersion(program, machine) {
-  const result = await machine.run(program, ['--version'], { cwd: machine.home, env: machine.env, timeoutMs: VERSION_BUDGET_MS });
+  const result = await machine.run(program, ['--version'], { cwd: machine.home, env: machine.env, timeoutMs: VERSION_BUDGET_MS, signal: machine.signal });
   const version = result.code === 0 ? VERSION.exec(result.stdout)?.[1] : null;
   return version ? { state: 'found', version, program } : unknown(result.reason ?? 'no-version');
 }

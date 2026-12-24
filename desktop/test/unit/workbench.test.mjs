@@ -15,7 +15,7 @@ function setup({ version = '99.0.0', node = 'v24.0.0', doctor = done('  ok   one
     if (args[0] === 'plugin') return done(JSON.stringify([{ id: `${names.plugin}@${names.marketplace}`, version, enabled: true, installPath: '/h/.claude/plugins/core', ...plugin }]));
     return doctor;
   };
-  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => a === b };
+  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => a === b, isWithin: async () => false };
   return { started, workbench: createWorkbench({ env: { SHELL: '/bin/zsh', HOME: '/h', ...env }, platform: 'linux', home: '/h', files, run }) };
 }
 

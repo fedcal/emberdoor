@@ -36,7 +36,7 @@ function setup(check, plugin = {}) {
     if (args.includes('delivery')) { started.push({ args, cwd: options.cwd }); return check; }
     return done('__foundry_path__\n/a\n__foundry_path__\n\n__foundry_path__\n');
   };
-  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async () => true };
+  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async () => true, isWithin: async () => false };
   return { started, workbench: createWorkbench({ env: { SHELL: '/bin/zsh', HOME: '/h' }, platform: 'linux', home: '/h', files, run }) };
 }
 

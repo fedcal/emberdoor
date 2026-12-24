@@ -8,7 +8,7 @@ import { isNewEnough } from '../core/foundry-version.mjs';
 import { visible } from '../core/plain.mjs';
 import { childEnvironment, readShell } from './environment.mjs';
 import { parseDoctor } from '../core/doctor-output.mjs';
-import { locateClaude, locateFoundry, locateNode } from './locate.mjs';
+import { locateClaude, locateFoundry, locateNode, withoutProject } from './locate.mjs';
 
 const DOCTOR_BUDGET_MS = 60_000;
 const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [], examined: null, at: null });
@@ -32,19 +32,31 @@ async function examinedBy(files, stateFolder, project) {
   return { folder: visible(folder), here: await files.samePlace(folder, project) };
 }
 
-export function createWorkbench({ env, platform, home, files, run, now = () => new Date().toISOString() }) {
+/** Answers what is known of this computer: where programs are looked for, and what those that are started are given. */
+function createMachine({ env, platform, home, files, run }) {
   let shell = null;
 
-  /** The login shell can take seconds, so it is asked when the person looks for programs, and remembered. */
-  async function describeMachine({ again }) {
-    if (again || !shell) shell = await readShell({ env, platform, home, run });
-    const { searchPath, claudeDirectory } = shell;
-    const passed = childEnvironment(claudeDirectory ? { ...env, CLAUDE_CONFIG_DIR: claudeDirectory } : env, searchPath, platform);
-    return { env: passed, searchPath, platform, home, files, run, pluginsDirectory: path.join(claudeDirectory ?? path.join(home, '.claude'), 'plugins') };
+  /** The login shell can take seconds, so it is asked when the person looks for programs, and remembered. One that was stopped said nothing. */
+  async function askShell(signal) {
+    const said = await readShell({ env, platform, home, run, signal });
+    if (!signal?.aborted) shell = said;
+    return said;
   }
 
+  /** `project` is the open one, or null: its folders are taken out of PATH, for this app and for what it starts. */
+  return async ({ again = false, project = null, signal } = {}) => {
+    const { searchPath: whole, claudeDirectory } = again || !shell ? await askShell(signal) : shell;
+    const searchPath = await withoutProject(whole, { project, platform, home, files });
+    const passed = childEnvironment(claudeDirectory ? { ...env, CLAUDE_CONFIG_DIR: claudeDirectory } : env, searchPath, platform);
+    return { env: passed, searchPath, platform, home, files, run, pluginsDirectory: path.join(claudeDirectory ?? path.join(home, '.claude'), 'plugins') };
+  };
+}
+
+export function createWorkbench({ env, platform, home, files, run, now = () => new Date().toISOString() }) {
+  const describe = createMachine({ env, platform, home, files, run });
+
   async function look(project, { again }) {
-    const machine = await describeMachine({ again });
+    const machine = await describe({ again, project });
     const [node, claude] = await Promise.all([locateNode(machine), locateClaude(machine)]);
     return { machine, node, claude, foundry: await locateFoundry(machine, claude, project) };
   }
@@ -78,5 +90,5 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
     return result.refused ? notChecked(result.refused) : parseCheck(result);
   }
 
-  return { inspect, doctor, checkDelivery, describe: ({ again = false } = {}) => describeMachine({ again }) };
+  return { inspect, doctor, checkDelivery, describe };
 }

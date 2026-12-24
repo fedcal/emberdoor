@@ -113,13 +113,13 @@ const isSame = (one, other) => one.toLowerCase() === other.toLowerCase();
 export function createRemote({ describe, env, now = () => new Date(), clock = () => performance.now() }) {
   return Object.freeze({
     /**
-     * `{ repository, environments }` are those of the project's delivery file. The answer is in test/remote.fixture.json.
-     * When `signal` is raised the calls that are going are stopped, and no other is made.
+     * `{ repository, environments }` are those of the delivery file of the project in `folder`. The answer is in
+     * test/remote.fixture.json. When `signal` is raised the calls that are going are stopped, and no other is made.
      */
-    async read({ repository = null, environments, signal }) {
+    async read({ folder = null, repository = null, environments, signal }) {
       const top = (state, until = null) => ({ platform: PLATFORM, repository, asked: null, at: now().toISOString(), state, ended: null, until, versions: null, release: null, environments: [], waiting: null });
       if (repository === null) return top('no-repository');
-      const start = await ownProgram('gh', { describe, env });
+      const start = await ownProgram('gh', { describe, env, project: folder });
       if (!start) return top('no-program');
       const { ask, ended, until } = createAsker({ start, now, clock, signal });
       // The first question alone decides whether there is a reading. A project that has moved answers with its new name.

@@ -18,7 +18,7 @@ export function commands({ project, delivery, remote, openListed }) {
       const signal = project.left();
       const { state, repository, environments } = await delivery.read(folder);
       if (state !== 'found') return { ...NO_FILE };
-      const reading = await read({ repository, environments, signal });
+      const reading = await read({ folder, repository, environments, signal });
       if (signal.aborted) throw new CommandError('other-project');
       shown = { folder, reading };
       return plainAll(reading);

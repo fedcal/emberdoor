@@ -10,11 +10,14 @@ const BUDGET_MS = 30_000;
 /** `describe` answers what the workbench knows of this computer; `env` is the app's own. */
 export function createConnections({ describe, env, now = () => new Date().toISOString() }) {
   return Object.freeze({
-    /** `{ state, why, checkedAt }`, or null when this app has no check for the guide: then nothing is started. */
-    async check(guide) {
+    /**
+     * `{ state, why, checkedAt }`, or null when this app has no check for the guide: then nothing is started. `project` is
+     * the folder of the open project, or null.
+     */
+    async check(guide, project = null) {
       if (checkOf(guide) === null) return null;
       const { program: name, args } = CHECKS[guide.id];
-      const start = await ownProgram(name, { describe, env });
+      const start = await ownProgram(name, { describe, env, project });
       return { ...resultOf(start && await start([...args], { timeoutMs: BUDGET_MS })), checkedAt: now() };
     },
   });

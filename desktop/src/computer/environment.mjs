@@ -48,13 +48,13 @@ export function searchDirectories(searchPath, platform) {
  * `{ searchPath, claudeDirectory }` of the person's login shell; what the app itself has on Windows or when
  * the shell gives no answer.
  */
-export async function readShell({ env, platform, home, run }) {
+export async function readShell({ env, platform, home, run, signal }) {
   const own = { searchPath: readVariable(env, 'PATH') ?? '', claudeDirectory: claudeFolder(readVariable(env, 'CLAUDE_CONFIG_DIR'), platform) };
   const shell = env.SHELL;
   if (platform === 'win32' || !shell || !path.posix.isAbsolute(shell)) return own;
   // A constant command line. The shell is the person's own, from their own environment.
   const result = await run(shell, ['-l', '-i', '-c', `echo ${MARK}; /usr/bin/printenv PATH; echo ${MARK}; /usr/bin/printenv CLAUDE_CONFIG_DIR; echo ${MARK}`], {
-    cwd: home, env: childEnvironment(env, own.searchPath, platform), timeoutMs: SHELL_BUDGET_MS,
+    cwd: home, env: childEnvironment(env, own.searchPath, platform), timeoutMs: SHELL_BUDGET_MS, signal,
   });
   const [, searchPath, claudeDirectory] = (result.stdout ?? '').split(MARK).map((part) => part.trim());
   const oneLine = (text) => (text && !text.includes('\n') ? text : null);

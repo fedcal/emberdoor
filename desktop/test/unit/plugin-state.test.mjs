@@ -39,7 +39,7 @@ function computer(list) {
     if (file === '/a/node') { started.push(args[1]); return done('  ok   one\nAll checks passed.\n'); }
     return done('__foundry_path__\n/a\n__foundry_path__\n\n__foundry_path__\n');
   };
-  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => same(a) === same(b) };
+  const files = { isFile: async (f) => ['/a/node', '/a/claude'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => same(a) === same(b), isWithin: async () => false };
   const workbench = createWorkbench({ env: { SHELL: '/bin/zsh', HOME: '/h' }, platform: 'linux', home: '/h', files, run });
   return { started, workbench, plugins: createPlugins({ describe: workbench.describe }) };
 }

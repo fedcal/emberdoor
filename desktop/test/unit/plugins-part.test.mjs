@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlugins } from '../../src/computer/plugins.mjs';
+import { createWorkbench } from '../../src/computer/workbench.mjs';
 import { outcomeOf } from '../../src/core/outcome.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { answer, createCommands } from '../../src/main/commands.mjs';
@@ -38,7 +39,46 @@ test('one question, the official one, in the folder of the project or at home wh
 test('a program that was installed meanwhile is looked for again', async () => {
   const { looked, plugins } = computer();
   await plugins.read({ folder: null });
-  assert.deepEqual(looked, [{ again: true }]);
+  assert.deepEqual(looked.map(({ again }) => again), [true]);
+});
+
+test('all that is started ends when nobody waits for it, from the first program on', async () => {
+  const { started, looked, plugins } = computer();
+  const { signal } = new AbortController();
+  await plugins.read({ folder: '/work/rooms', signal });
+  assert.deepEqual([looked[0].signal === signal, ...started.map((one) => one.signal === signal)], [true, true, true]);
+});
+
+test('a login shell that was stopped is stopped at once, nothing follows it, and it is asked again the next time', async () => {
+  const left = new AbortController();
+  const started = [];
+  const run = (file, args, { signal }) => {
+    if (signal?.aborted) return Promise.resolve(said('', null, 'stopped')); // as run.mjs does
+    started.push(file);
+    if (file !== '/bin/zsh') return Promise.resolve(said(args[0] === '--version' ? '2.1.358' : '[]'));
+    if (!signal || signal !== left.signal) return Promise.resolve(said('__foundry_path__\n/a\n__foundry_path__\n\n__foundry_path__\n'));
+    return new Promise((resolve) => { signal.addEventListener('abort', () => resolve(said('', null, 'stopped'))); left.abort(); });
+  };
+  const files = { isFile: async (file) => ['/a/claude', '/own/claude'].includes(file), readJson: async () => null, isWithin: async () => false, samePlace: async (a, b) => a === b };
+  const { describe } = createWorkbench({ env: { SHELL: '/bin/zsh', HOME: '/h', PATH: '/own' }, platform: 'linux', home: '/h', files, run });
+  const plugins = createPlugins({ describe });
+  assert.equal((await plugins.read({ folder: '/work/rooms', signal: left.signal })).state, 'unknown');
+  assert.deepEqual(started, ['/bin/zsh']);
+  assert.equal((await describe()).searchPath, '/a', 'what a stopped shell did not say is not remembered');
+});
+
+test('a page that asks for the list or for the programs again and again is stopped', async () => {
+  let count = 0;
+  const looked = { state: 'read', plugins: [] };
+  const commands = await createCommands(PARTS, testHost({ cycle: { read() {} }, approvals: {}, chooseFolder: async () => '/work/rooms', plugins: { read: async () => { count += 1; return looked; } }, workbench: { inspect: async () => { count += 1; return {}; } } }));
+  const ask = async (name, request) => { const reply = await answer(commands[name], request, () => {}); return reply.ok ? 'ok' : reply.error; };
+  await ask('project.choose');
+  for (const [name, most] of [['plugins.look', 5], ['project.inspect', 10]]) {
+    count = 0;
+    const replies = [];
+    for (let i = 0; i < 100; i += 1) replies.push(await ask(name, { project: '/work/rooms' }));
+    assert.deepEqual([count, replies.filter((reply) => reply === 'ok').length, replies.at(-1)], [most, most, 'too-often'], name);
+  }
 });
 
 test('when the list did not come the page hears why, with the version that was found, and nothing that was printed', async () => {
