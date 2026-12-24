@@ -98,7 +98,9 @@ Four additions to `PLATFORM_PARTS`. Each has an answer for a platform that canno
   something waits for the person, from the same number that the navigation shows.
 - **When to be solid:** the person asked for it in Settings, the system asks for less transparency or more contrast, or
   Electron says that it draws without the graphics card (`app.getGPUFeatureStatus().gpu_compositing` is not
-  `enabled`). Never guess from the speed.
+  `enabled`). Never guess from the speed. That last reading is **to be verified first**: in the hidden test engine it was
+  `disabled_software` at one start and `enabled` at the next, for a reason not known. Until it is steady, use the
+  other two only, and let the tests set the look themselves, or they may only ever see the solid one.
 - `backdropFilter` on at most `MOST_BLURRED_LAYERS`: the bar and one more.
 - The content policy does not change: `img-src 'self'` stays. A picture written inside the style is refused by
   it, which is right.
@@ -156,14 +158,14 @@ read, and no longer one of `approvals` alone.
 
 ### Words
 
-The Italian texts are in the prototype, screen by screen, with the empty, loading and failed states. Copy them into
+The Italian texts are in the prototype (one HTML file, not in the repository: ask for it), screen by screen, with the empty, loading and failed states. Copy them into
 `words.mjs` and write the English beside them, with one word for one thing (the table in
 [desktop-app.md](desktop-app.md#one-word-for-one-thing)). Three that change today's texts: "Passo", not "Fase";
 "Non misurato" for `cnm`, with the tone `unmeasured` and not `warning`; "Fermo" for what a check has stopped.
 
 ## 7. The name and the mark
 
-`src/core/identity.mjs` holds every name, and the texts use `{app}` and `{product}`: nothing to add there. Three
+`src/core/identity.mjs` holds every name of the app (the brand kit has its own, `brand/source/brand.mjs`), and the texts use `{app}` and `{product}`: nothing to add there. Three
 places still say the old name: `productName` in `desktop/package.json`, which cannot import, so let
 `identity.test.mjs` compare it with `APP.file`; the titles of `desktop/README.md` and `desktop/docs/threat-model.md`. The Italian and
 English texts of the prototype write the names out: put `{app}` and `{product}` when you copy them.
@@ -192,5 +194,6 @@ The mark comes from `brand/source/marks.mjs`: `smallInk` and `smallNode` up to 3
 
 - Nobody who is not a developer has used it. Five people, tasks 2, 4 and 7, before more screens are built.
 - A screen reader has not been used on the design.
+- New project at 3440 takes a third of the width: a form does not fill such a window, and nothing better was found.
 - Whether Costs has a place: no milestone holds its data.
 - The office, the conversation and the command line are drawn in the prototype, and wait for `work/desktop-agents`.

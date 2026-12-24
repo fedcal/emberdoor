@@ -49,15 +49,15 @@ is not ready.
 | Screen | What it answers | Preview | Exists today |
 |---|---|---|---|
 | Welcome | open a project, start from an idea, look at an example | yes | opening a folder |
-| Home | what needs you now, then what moves | yes | M169 |
+| Home | what needs you now, then what moves | yes | what the project's files say; the rest M169 |
 | New project | five steps: idea, people, where the work is kept, environments, before starting | yes | folder today; M168, M159 |
-| Cycle, with the detail of a step | every release from idea to customers, and what proves each step | yes | demo; M169 |
-| Approvals | what changes, what can go wrong, what is not known, what was checked; then the platform's page | yes | demo; M169 |
+| Cycle, with the detail of a step | every release from idea to customers, and what proves each step | yes | the example; M169 |
+| Approvals | what changes, what can go wrong, what is not known, what was checked; then the platform's page | yes | the platform's page, and the example; M169 |
 | Connections | active, missing, cannot be checked | yes | M167 |
 | About, Contributors | repository, federicocalo.dev, people, documentation, licence, privacy, report a problem | yes | in progress |
 | Settings | look, language, updates | yes | partly |
 | Checks | what is wrong, its effect, what to do | later | `foundry doctor` runs; M168 |
-| Environments, inside Cycle | what runs where, who approves, how to go back | yes | addresses only; M168, M169 |
+| Environments, inside Cycle | what runs where, who approves, how to go back | yes | use, who approves, address; M168, M169 |
 | Updates | what changes, restart now or at closing | later | M170 |
 | Costs | what is known and from where; "not known" otherwise | later | no milestone: needs a decision |
 | Office | who works on what, who waits for whom | later | M171, and the study on `work/desktop-agents` |
@@ -68,7 +68,12 @@ Contributors, About. Environments is the second view of Cycle. A later screen is
 results and the sentences that name it are all absent until it exists. Home then shows what runs where in
 place of problems and spending.
 
-A screen on demo data says so in the footer, always. Search (Ctrl/Cmd+K) reaches every page and release; nothing paid starts there.
+**A project shows only its own facts.** Until M169 the app reads the project's files and not its platform, so Home,
+Cycle and Approvals say which versions, tests and decisions are not known, and give the page that has them. An empty list
+of approvals would say that nothing waits, and nobody has looked. The full screens are **the example**: it opens only
+when asked for, says on every page that the data is invented and how to close it, and marks the footer.
+
+Search (Ctrl/Cmd+K) reaches every page and release; nothing paid starts there.
 
 ## States
 
@@ -137,6 +142,9 @@ silicon Mac: Home and Cycle of the prototype, scrolled one step for each picture
 - The one trace is without the graphics card at 2560: the drawing process works 3.7 to 4.2 ms for a picture
   with the full look, 2.4 to 3.3 with the solid one. It agrees with being solid there, and does
   not prove it is needed.
+- **Whether the graphics card is used was read differently in two starts** of the same engine, minutes apart: `disabled_software`
+  in a first short trial, `enabled` in the run of the table, both at the start. The cause is not known. So read it in the
+  real app, more than once and also after `gpu-info-update`, before the look depends on it.
 - **Not measured:** a slow computer, and any with Linux, which is where the first preview goes; the time spent inside the
   graphics card; a real window on a screen; the entrance. The computer was also busy with other work. Repeat it on
   the Linux machine before the preview, with the real app.
@@ -260,13 +268,14 @@ refused. "Stop the session" is always in reach.
 The target is WCAG 2.2 AA; this is not a conformance claim. Checked by script in the prototype:
 
 - **axe-core 4.14.1**, 351 pictures of the preview's screens: every page in dark, light and high contrast, full
-  and solid look, 1280, 960 x 640 and 480 x 320, with menu, search, detail, question and suggestions open; and 30 more
-  for a project of which only the files are known. No finding. Contrast over gradients is left open by axe:
-  the token tests measure it.
-- **Sizes**, 1,188 pictures: each zoom step from 80 to 200% in the smallest window, and widths up to 3440, in both
-  densities, with long names, errors, nothing to show and seven environments. Nothing runs off sideways, nothing is cut, no
-  step is squeezed. At 3440 two things are left: names over 100 characters long, and New project, which takes a third of the width.
-- **Every state of every page, with the later screens**, 848 pictures, texts 40% longer among them: nothing cut.
+  and solid look, 1280, 960 x 640 and 480 x 320, with menu, search, detail, question and suggestions open; and 54 more
+  with only the project's files, and with the example open. No finding. Two things axe leaves to a person: contrast over
+  gradients, which the token tests measure, and names that differ from the visible words, not gone through by hand.
+- **Sizes**, 1,368 pictures: each zoom step from 80 to 200% in the smallest window, and widths up to 3440, in both
+  densities, with only the files, long names, errors, nothing to show and seven environments. Nothing runs off sideways, nothing is cut, no
+  step is squeezed. One thing is left: at 3440 New project takes a third of the width.
+- **Every state of every page of the preview**, 617 pictures, texts 40% longer among them: nothing cut. The later screens
+  were in the same run on an earlier build, 848 pictures.
 - **Keyboard**: every page and menu; focus is always seen, never hidden, and goes back where it was.
 - **Less motion, less transparency, more contrast**: nothing moves, no blur, nothing lost.
 
