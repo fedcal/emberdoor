@@ -250,6 +250,11 @@ Which versions are still supported, and until when, is a different question, ans
 ([how-to](/foundry/en/how-to/check-runtime-support/)). A monthly CI job reads the vendors' pages again and
 records `verifiedOn` in the same proposal.
 
+`packs/node-typescript.json` is the first **stack pack**: checks for Node.js and TypeScript projects, run with
+the project's own compiler and linter by `foundry stacks check`
+([how-to](/foundry/en/how-to/check-a-stack/)). Its scripts are in `scripts/node-typescript/`, and
+`packs/STACK-PACK.md` says how to write another.
+
 ## Limits
 
 - It does not run CI or deploy: that is `foundry-ops`. It does not own test strategy, SLOs or performance budgets in CI: that is `foundry-quality`. The legal side of an accessibility claim is `foundry-legal`.

@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I quindici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I sedici schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/foundry-core/bin/foundry.mjs validate finding.v1 .foundry/blackboard/audit/appsec-reviewer.json
 ```
 
-## I quindici contratti
+## I sedici contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -632,6 +632,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
+| `pack.v3` | `schemas/pack.v3.schema.json` | `schema`, `pack`, `boundary` | 9 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
 | `requirement.v1` | `schemas/requirement.v1.schema.json` | `schema`, `producedBy`, `id`, `kind`, `title`, `acceptanceCriteria`, `priority` | 10 |
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
@@ -820,6 +821,22 @@ proprietà aggiuntive rifiutate.
 | `data` | `object` | no | — |
 | `changes` | `array<object>` | no | — |
 | `rateTableSource` | `object` | no | — |
+
+### `pack.v3` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "pack.v3"` | sì | — |
+| `pack` | `object` | sì | — |
+| `boundary` | `object` | sì | — |
+| `stack` | `object` | no | — |
+| `scale` | `object` | no | — |
+| `questions` | `array<object>` | no | items 1–∞ |
+| `references` | `array<object>` | no | — |
+| `pendingStandards` | `array<object>` | no | — |
+| `records` | `array<object>` | no | items 1–∞ |
 
 ### `plan.v1` campi
 

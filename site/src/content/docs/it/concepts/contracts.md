@@ -1,6 +1,6 @@
 ---
 title: Contratti tra agenti
-description: "I quindici schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
+description: "I sedici schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -38,12 +38,12 @@ Togli `failureScenario` e l'artefatto viene rifiutato. Un finding senza scenario
 lo schema lo rifiuta — senza nessuna persona nel ciclo, perché il rifiuto torna direttamente
 all'agente che lo ha scritto.
 
-Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2` descrive un file di dati che un plugin
-distribuisce, quindi richiede solo `schema`. Tutti e quindici impostano
+Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2` e `pack.v3` descrivono un file di dati che un plugin
+distribuisce, quindi richiedono solo `schema`. Tutti e sedici impostano
 `additionalProperties: false`. Un campo inatteso è un errore invece di essere ignorato in silenzio,
 quindi un refuso nel nome di una proprietà viene intercettato invece che scartato.
 
-## I quindici contratti
+## I sedici contratti
 
 Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
@@ -64,6 +64,7 @@ Vivono in `plugins/foundry-core/schemas/` come JSON Schema 2020-12, con nome
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker | `provider`, `sourceId`, `title` (≤200), `type`, `state`, `nativeState` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in `pass`, `review`, `fail` o `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto del blackboard; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
+| `pack.v3` | Un pacchetto senza testo di legge, anch'esso un file di dati: un pacchetto di stack, eseguito da [`foundry stacks`](/foundry/it/how-to/check-a-stack/). Lo schema descrive anche un pacchetto di settore, che questa versione rifiuta perché nulla ancora lo legge | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow" (pilota opzionale, M13): skip o scan, gli angoli, quello scelto, i controlli di inversione | `mode`, `class`, `why` |
 
 Tre di questi codificano una regola più che una forma. `adr.v1` richiede almeno due opzioni, perché
@@ -149,7 +150,7 @@ posizione in un array.
 | `#/probability: above maximum 1` | Il campo `probability` | Un limite numerico |
 | `#/schema: must equal "finding.v1"` | Il campo `schema` | L'artefatto dichiara un contratto diverso da quello contro cui viene verificato |
 
-Il validatore copre il sottoinsieme di parole chiave usato dai quindici contratti: `const`, `enum`,
+Il validatore copre il sottoinsieme di parole chiave usato dai sedici contratti: `const`, `enum`,
 `type`, `required`, `properties`, `additionalProperties: false`,
 `minLength`/`maxLength`/`pattern`/`format` (`date`, `date-time`, `uri`), `minimum`/`maximum`,
 `minItems`/`maxItems`/`items` e `$ref` risolto per nome di file nella stessa directory di schemi.
