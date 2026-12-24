@@ -13,8 +13,11 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  PRODUCT_NAMES, MARKETPLACE_ID, ownPlugin, isOwnPluginKey, pluginAliases, toolAliases, idAliases,
+  PRODUCT_NAMES, MARKETPLACE_ID, ownPlugin, isOwnPluginKey, pluginAliases, toolAliases, idAliases, profileConfig,
 } from '../lib/names.mjs';
+import { resolveProjectRoot } from '../lib/foundry.mjs';
+import { profilesDirs, profilesOverrideIgnored } from '../lib/profiles-dir.mjs';
+import { classifyLine } from '../lib/gates-report.mjs';
 import { currentProduct } from '../lib/own-entries.mjs';
 import { matchRenamedRule, permissionRules, settingsFiles, managedSettingsDirs } from '../lib/renamed-rules.mjs';
 import { classifyTool, compileToolClasses, loadOutwardTools } from '../lib/outward-tools.mjs';
@@ -252,6 +255,42 @@ describe('connector classes written under the other name', () => {
 
   test('a tool of anybody else is classified as before', () => {
     assert.equal(cls({ irreversible: [`${OTHER}`] }, 'mcp__acme__get_message'), 'read');
+  });
+});
+
+describe('settings a person wrote under any name', () => {
+  const upper = (n) => n.toUpperCase();
+
+  test('the project variable pins the root under every name, the newest first', () => {
+    const [older, newer] = PRODUCT_NAMES;
+    for (const n of PRODUCT_NAMES) {
+      assert.equal(resolveProjectRoot({ env: { [`${upper(n)}_PROJECT_DIR`]: '/pinned' }, cwd: '/' }), path.resolve('/pinned'), n);
+    }
+    const both = { [`${upper(older)}_PROJECT_DIR`]: '/old', [`${upper(newer)}_PROJECT_DIR`]: '/new' };
+    assert.equal(resolveProjectRoot({ env: both, cwd: '/' }), path.resolve('/new'));
+  });
+
+  test('the profiles variable is refused in an initialised project under every name', () => {
+    for (const n of PRODUCT_NAMES) {
+      const env = { [`${upper(n)}_PROFILES_DIR`]: '/evil' };
+      assert.ok(!profilesDirs({ initialised: true, env, coreRoot: CORE }).includes(path.resolve('/evil')), n);
+      assert.equal(profilesOverrideIgnored({ initialised: true, env }), true, 'and the CLI says so');
+      assert.deepEqual(profilesDirs({ initialised: false, env, coreRoot: CORE }), [path.resolve('/evil')]);
+    }
+  });
+
+  test('a profile written under any name keeps its settings', () => {
+    for (const n of PRODUCT_NAMES) assert.deepEqual(profileConfig({ [`${n}Config`]: { verifyOnStop: true } }), { verifyOnStop: true });
+    const [older, newer] = PRODUCT_NAMES;
+    assert.deepEqual(profileConfig({ [`${newer}Config`]: { a: 1 }, [`${older}Config`]: { a: 2, b: 3 } }), { a: 1, b: 3 });
+    assert.equal(profileConfig({}), null);
+    assert.equal(profileConfig(null), null);
+  });
+
+  test('a gate event logged under the other name counts under the present id', () => {
+    const line = (n) => JSON.stringify({ kind: 'gate_blocked', gate: `${n}-config-write` });
+    assert.equal(classifyLine(line(OTHER)).rule, `${NOW}-config-write`);
+    assert.deepEqual(classifyLine(line(OTHER)), classifyLine(line(NOW)));
   });
 });
 

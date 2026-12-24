@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { validateTokenBudgets } from './token-budgets.mjs';
 import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
-import { STATE_DIRS } from './names.mjs';
+import { STATE_DIRS, envValue } from './names.mjs';
 import { hasState, stateBase, stateFiles } from './state-folders.mjs';
 import { strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
@@ -46,7 +46,8 @@ export function projectRoot(cwd) {
  * value could name two different directories.
  */
 export function resolveProjectRoot({ env = process.env, cwd = process.cwd() } = {}) {
-  if (env.FOUNDRY_PROJECT_DIR) return path.resolve(env.FOUNDRY_PROJECT_DIR);
+  const pinned = envValue(env, 'PROJECT_DIR');
+  if (pinned) return path.resolve(pinned);
   return projectRoot(env.CLAUDE_PROJECT_DIR || cwd);
 }
 

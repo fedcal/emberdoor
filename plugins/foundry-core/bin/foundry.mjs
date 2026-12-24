@@ -33,7 +33,7 @@ import { listCandidates } from '../lib/corrections.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage } from '../lib/usage.mjs';
 import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
-import { STATE_DIRS } from '../lib/names.mjs';
+import { STATE_DIRS, profileConfig } from '../lib/names.mjs';
 import { packsCommand } from '../lib/packs-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import {
@@ -832,7 +832,7 @@ function profile(args) {
   // A lower scale drops rules such as the distinct approver: ranked with the scales matrix of
   // the shipped profiles (never a caller's), whether it comes from --scale or the profile.
   const rankScales = loadScales(path.join(profilesDir({ allowOverride: false }), SCALES_FILENAME)).scales;
-  const wanted = { ...(prof.foundryConfig || {}), ...(scale !== undefined ? { scale } : {}) };
+  const wanted = { ...profileConfig(prof),...(scale !== undefined ? { scale } : {}) };
   // What this file says, not config(): with two state folders that is a merge of both files.
   const currentCfg = readConfig(ROOT).config;
   const guardedCfg = guardConfig(currentCfg, wanted, { protectedDefault: DEFAULT_PROTECTED_PATHS, scaleOrder: rankScales ? rankScales.order : null,

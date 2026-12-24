@@ -16,8 +16,8 @@ import path from 'node:path';
 import { STATE_DIRS } from './names.mjs';
 
 /**
- * The folder `init` creates in a project that has none. It becomes the newest name in the release
- * whose shell-write rules protect every folder of STATE_DIRS, and not before.
+ * The folder `init` creates in a project that has none. It may be the newest name only in a release
+ * whose shell-write rules (switchboard-write.mjs) protect every folder of STATE_DIRS.
  */
 export const NEW_STATE_DIR = STATE_DIRS[0];
 

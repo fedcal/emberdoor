@@ -25,7 +25,7 @@ import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/foundry-core/lib
 import {
   STATE_VERSION, recordRel, readState, sha256, toPosix, confined, inspectFile, pruneEmptyDirs,
 } from '../plugins/foundry-core/lib/install-record.mjs';
-import { MARKETPLACE_ID, ownPlugin, pluginNamed } from '../plugins/foundry-core/lib/names.mjs';
+import { MARKETPLACE_ID, ownPlugin, pluginNamed, profileConfig } from '../plugins/foundry-core/lib/names.mjs';
 import { hasState, stateBase, stateName } from '../plugins/foundry-core/lib/state-folders.mjs';
 import {
   currentProduct, hookKey, hookLocator, instructionsBlock, ownHook, presentPluginKeys, recordedPathNamed,
@@ -127,12 +127,13 @@ console.log(`  wrote ${path.relative(target, settingsPath)}`);
 
 // Foundry project state
 runFoundry(['init']);
-if (profile?.foundryConfig) {
+const profileCfg = profileConfig(profile);
+if (profileCfg) {
   const cfgPath = path.join(stateBase(target), 'config.json');
   const currentCfg = readJson(cfgPath) || {};
-  const gc = guardConfig(currentCfg, profile.foundryConfig, { protectedDefault: DEFAULT_PROTECTED_PATHS });
+  const gc = guardConfig(currentCfg, profileCfg, { protectedDefault: DEFAULT_PROTECTED_PATHS });
   withheld.push(...gc.withheld);
-  edits = withheldEdits({ applied: gc.config, wanted: profile.foundryConfig, current: currentCfg, perms: profile.permissions, currentPerms: settings.permissions });
+  edits = withheldEdits({ applied: gc.config, wanted: profileCfg,current: currentCfg, perms: profile.permissions, currentPerms: settings.permissions });
   writeJson(cfgPath, gc.config);
   console.log(`  wrote ${path.relative(target, cfgPath)}`);
 }

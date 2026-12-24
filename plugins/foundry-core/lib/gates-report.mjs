@@ -26,6 +26,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './foundry.mjs';
+import { idNamed } from './names.mjs';
+import { currentProduct } from './plugins.mjs';
 import { SECRETS } from './secrets.mjs';
 
 /** The closed set of event kinds that are reported, and the column each one fills. */
@@ -102,9 +104,16 @@ function columnOf(kind) {
   return typeof kind === 'string' && Object.hasOwn(EVENT_COLUMNS, kind) ? EVENT_COLUMNS[kind] : null;
 }
 
-/** The built-in gate id, or null for anything else. The value is never coerced to a string. */
+const PRODUCT = currentProduct();
+
+/**
+ * The built-in gate id, or null for anything else. The value is never coerced to a string. A log
+ * written under an earlier product name counts under the id the gate has now.
+ */
 function ruleOf(gate) {
-  return typeof gate === 'string' && RULE_ID.test(gate) && BUILT_IN.has(gate) ? gate : null;
+  if (typeof gate !== 'string' || !RULE_ID.test(gate)) return null;
+  const id = idNamed(PRODUCT, gate);
+  return BUILT_IN.has(id) ? id : null;
 }
 
 /**

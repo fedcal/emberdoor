@@ -78,6 +78,22 @@ export function mentionsNameOf(text, alias) {
   return PRODUCT_NAMES.some((n) => alias.includes(n) && lower.includes(n));
 }
 
+/** Every name an environment variable of ours has had, newest first: `envNames('PROJECT_DIR')`. */
+export const envNames = (part) => [...PRODUCT_NAMES].reverse().map((n) => `${n.toUpperCase()}_${part}`);
+
+/** The value of such a variable under the newest name that is set, else undefined. */
+export const envValue = (env, part) => envNames(part).map((n) => env[n]).find(Boolean);
+
+/**
+ * The settings a profile writes into config.json, `<product>Config` under any of the names. With
+ * more than one, the newest name decides each setting it holds. guardConfig() still withholds
+ * whatever would loosen the project, whichever name it came under.
+ */
+export function profileConfig(profile) {
+  const found = PRODUCT_NAMES.map((n) => profile?.[`${n}Config`]).filter(Boolean);
+  return found.length ? Object.assign({}, ...found) : null;
+}
+
 /** An identifier with every product name in it written as `product`. */
 export function idNamed(product, id) {
   return String(id).replace(STANDS_ALONE, product);

@@ -862,7 +862,7 @@ proprietà aggiuntive rifiutate.
 | `target` | `string` | sì | — |
 | `dimension` | `string` | sì | — |
 | `verdict` | `string` | sì | `pass` \| `pass-with-comments` \| `block` |
-| `findings` | `array<$ref https://fedcal.github.io/foundry/schemas/finding.v1.schema.json>` | sì | — |
+| `findings` | `array<$ref finding.v1>` | sì | — |
 | `metrics` | `object` | no | — |
 | `summary` | `string` | sì | length 0–900 |
 
