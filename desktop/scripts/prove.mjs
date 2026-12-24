@@ -16,6 +16,7 @@ import { DELIVERY_FILE } from '../src/core/delivery-file.mjs';
 import { PRODUCT } from '../src/core/identity.mjs';
 import { outputDirectory, programIn, resourcesDirectory, startPackage } from './package.mjs';
 import { proveDelivery } from './prove-delivery.mjs';
+import { proveDialogs } from './prove-dialogs.mjs';
 import { filesHolding } from './search-files.mjs';
 
 const PICTURES = fileURLToPath(new URL('../out/proof/', import.meta.url));
@@ -188,7 +189,9 @@ async function useTheApp(problems) {
       }
       await picture(s, `${String(i + 1).padStart(2, '0')}-${name}`, hidden());
     }
-    await proveDelivery(s).then(() => say('ok', 'delivery-file'), (error) => { problems.push('delivery-file'); say('FAIL', `delivery-file: ${error.message.split('\n')[0]}`); });
+    for (const [name, use] of [['delivery-file', proveDelivery], ['dialogs', proveDialogs]]) {
+      await use(s).then(() => say('ok', name), (error) => { problems.push(name); say('FAIL', `${name}: ${error.message.split('\n')[0]}`); });
+    }
     report(problems, 'errors in the console', watched.errors());
     report(problems, 'requests outside the app', await watched.requests());
   } finally {
