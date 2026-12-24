@@ -161,7 +161,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | [0007](https://github.com/fedcal/foundry/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
 | [0009](https://github.com/fedcal/foundry/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Foundry keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 | [0010](https://github.com/fedcal/foundry/blob/main/docs/adr/0010-build-the-desktop-app-with-electron.md) | Build the desktop app with Electron, in its own directory, and decide only in a system dialog | proposed | 2026-12-24 | — |
-| [0012](https://github.com/fedcal/foundry/blob/main/docs/adr/0012-rename-the-product-and-keep-the-old-ids.md) | Rename the product to Emberdoor and keep the ids that projects depend on | proposed | 2026-12-24 | — |
+| [0012](https://github.com/fedcal/foundry/blob/main/docs/adr/0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
 
 ## Open questions
 

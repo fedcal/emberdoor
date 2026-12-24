@@ -127,6 +127,17 @@ Fixes from the independent review of M100, before release:
   kept. Both fields are `null` until the first CI run is merged.
 - ROADMAP: M100's box "each blocking gate has a benign corpus" is unticked. The corpus covers the
   guard-bash rules only, and `foundry gates corpus` now says so.
+- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "Moving from Foundry" of the documentation says what keeps working.
+- **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
+  exist, both are read, the strictest value of each setting applies, and an override or an approval
+  counts only when both have it. Both folders are protected, and a write that would create the second
+  one is refused with the name of the right one (gate `second-state-folder`).
+- **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
+  command `migrate` previews what a project keeps under the earlier name; with `--apply`, run by a
+  person outside a Claude Code session, it adds one equal rule per `allow`, `ask` and `deny`, in the
+  same file and never wider.
+- The earlier command and variables work until 0.5.0.
+
 - **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
   (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
   and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
