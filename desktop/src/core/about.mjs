@@ -1,10 +1,12 @@
 /** The addresses of the About page and of the contributors, and the part of the notices the window shows. */
 import { AUTHOR, PRODUCT } from './identity.mjs';
 
+/** Both sites have a page for each language of the app. A report is made on GitHub, which asks for an account. */
 const PAGES = Object.freeze({
-  author: () => AUTHOR.page,
+  author: (language) => `${AUTHOR.page}${language}/`,
   source: () => PRODUCT.source,
   documentation: (language) => `${PRODUCT.documentation}${language}/`,
+  problem: () => `${PRODUCT.source}/issues/new/choose`,
 });
 export const PAGE_IDS = Object.freeze(Object.keys(PAGES));
 const END_OF_INSIDE = '\n## What builds and tests it';
