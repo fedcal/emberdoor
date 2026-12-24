@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { resolveMacros } from './lib/macros.mjs';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../plugins/foundry-core/lib/profile-guard.mjs';
-import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/foundry-core/lib/foundry.mjs';
+import { DEFAULT_PROTECTED_PATHS, gatePolicy, initialConfig } from '../plugins/foundry-core/lib/foundry.mjs';
 import {
   STATE_VERSION, STATE_REL, readState, sha256, toPosix, confined,
 } from '../plugins/foundry-core/lib/install-record.mjs';
@@ -128,7 +128,8 @@ if (DRY) {
 if (DRY) describeInit(); else runFoundry(['init']);
 if (profile?.foundryConfig) {
   const cfgPath = path.join(target, '.foundry', 'config.json');
-  const currentCfg = readJson(cfgPath) || {};
+  // A real run has just run `foundry init`, so the dry run judges the profile against the file it writes.
+  const currentCfg = DRY && !fs.existsSync(cfgPath) ? initialConfig() : readJson(cfgPath) || {};
   const gc = guardConfig(currentCfg, profile.foundryConfig, { protectedDefault: DEFAULT_PROTECTED_PATHS });
   withheld.push(...gc.withheld);
   edits = withheldEdits({ applied: gc.config, wanted: profile.foundryConfig, current: currentCfg, perms: profile.permissions, currentPerms: settings.permissions });

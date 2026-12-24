@@ -14,7 +14,7 @@ import {
   resolveProjectRoot, paths, ensureDirs, config, teamConfig, configIssues,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
   estimateTokens, validate, loadSchema, mergePermissions,
-  configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS,
+  configState, initialConfig, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS,
 } from '../lib/foundry.mjs';
 import { loadPluginConfigKeys } from '../lib/plugin-config.mjs';
 import { profilesDirs, profilesOverrideIgnored } from '../lib/profiles-dir.mjs';
@@ -109,14 +109,7 @@ function init() {
   ensureDirs(ROOT);
 
   if (!fs.existsSync(P.config)) {
-    fs.writeFileSync(P.config, JSON.stringify({
-      enforcement: 'gate',
-      indexTokenBudget: 4000,
-      handoffSummaryTokenBudget: 300,
-      secretScan: true,
-      verifyOnStop: true,
-      protectedPaths: [...DEFAULT_PROTECTED_PATHS],
-    }, null, 2) + '\n');
+    fs.writeFileSync(P.config, JSON.stringify(initialConfig(), null, 2) + '\n');
   }
 
   if (!fs.existsSync(P.overrides)) {

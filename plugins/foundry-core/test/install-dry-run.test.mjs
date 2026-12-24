@@ -7,6 +7,7 @@
  * dry run printed, so a file, a hook or a settings key the real run touches and the dry run does
  * not name fails the test. Every run is a real subprocess with a temporary HOME.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, '..', '..', '..');
 const INSTALL = path.join(REPO, 'scripts', 'install.mjs');
 const TMP = fs.realpathSync.native(os.tmpdir());
-const BUDGET_MS = 120_000;
+const BUDGET_MS = 3000;
 
 const temps = [];
 after(() => { for (const d of temps) fs.rmSync(d, { recursive: true, force: true }); });
@@ -126,15 +127,58 @@ for (const [name, flags] of MODES) {
   });
 }
 
-test('install --dry-run with a profile prints the configuration keys it would set and writes nothing', () => {
-  const target = project({ own: false });
-  const profiles = spawnSync(process.execPath, [INSTALL, '--help'], { encoding: 'utf8' }).stdout.match(/Apply a profile: ([^\n]+)/);
-  assert.ok(profiles, 'the installer lists its profiles');
-  const id = profiles[1].split(',')[0].trim();
-  const before = tree(target);
-  const dry = install(target, ['--profile', id, '--dry-run']);
-  assert.equal(dry.code, 0, dry.out + dry.err);
-  assert.deepEqual([...tree(target)], [...before]);
-  assert.match(dry.out, /would write \.claude\/settings\.json/);
-  assert.match(dry.out, /would run `foundry init`/);
+const PROFILES = fs.readdirSync(path.join(REPO, 'profiles'), { withFileTypes: true })
+  .filter((e) => e.isFile() && e.name.endsWith('.json') && e.name !== 'scales.json').map((e) => e.name.replace(/\.json$/, ''));
+
+describe('install --dry-run with a profile prints what the real run does (issue #252)', () => {
+  /** The block from "Not applied" to the end of the values it offers. */
+  const withheld = (out) => {
+    const lines = out.split('\n');
+    const from = lines.findIndex((l) => l.startsWith('  Not applied ('));
+    if (from === -1) return [];
+    const length = lines.slice(from).findIndex((l) => !/^ {2}(?:Not applied|To apply| )/.test(l));
+    return lines.slice(from, from + length);
+  };
+  const configured = (dir) => JSON.parse(fs.readFileSync(path.join(dir, '.foundry', 'config.json'), 'utf8'));
+  const printed = (out) => {
+    const lines = out.split('\n');
+    const from = lines.indexOf('  would write .foundry/config.json');
+    assert.notEqual(from, -1, out);
+    const rest = lines.slice(from + 1);
+    return Object.fromEntries(rest.slice(0, rest.findIndex((l) => !l.startsWith('    + '))).map((l) => { const m = /^ {4}\+ (\w+): (.*)$/.exec(l); return [m[1], JSON.parse(m[2])]; }));
+  };
+
+  const initialised = project({ own: false });
+  assert.equal(install(initialised, []).code, 0);
+  const INITIAL = configured(initialised);
+
+  test('the profiles are found', () => assert.ok(PROFILES.length >= 5, PROFILES.join(', ')));
+
+  for (const id of PROFILES) {
+    test(`${id}: the same configuration keys and the same list of what is not applied`, () => {
+      const [target, twin] = [project({ own: false }), project({ own: false })];
+      const before = tree(target);
+      const dry = install(target, ['--profile', id, '--dry-run']);
+      assert.equal(dry.code, 0, dry.out + dry.err);
+      assert.deepEqual([...tree(target)], [...before]);
+      const real = install(twin, ['--profile', id]);
+      assert.equal(real.code, 0, real.out + real.err);
+      assert.deepEqual(withheld(dry.out), withheld(real.out));
+      if (/would write \.foundry\/config\.json/.test(dry.out)) assert.deepEqual({ ...INITIAL, ...printed(dry.out) }, configured(twin));
+      else assert.deepEqual(configured(twin), INITIAL);
+    });
+  }
+
+  test('a project that already has a configuration is judged against its own file', () => {
+    const [target, twin] = [project({ own: false }), project({ own: false })];
+    for (const dir of [target, twin]) {
+      fs.mkdirSync(path.join(dir, '.foundry'));
+      fs.writeFileSync(path.join(dir, '.foundry', 'config.json'), '{ "enforcement": "warn", "indexTokenBudget": 9000 }');
+    }
+    const dry = install(target, ['--profile', PROFILES[0], '--dry-run']);
+    const real = install(twin, ['--profile', PROFILES[0]]);
+    assert.equal(real.code, 0, real.out + real.err);
+    assert.deepEqual(withheld(dry.out), withheld(real.out));
+    assert.deepEqual({ enforcement: 'warn', indexTokenBudget: 9000, ...printed(dry.out) }, configured(twin));
+  });
 });

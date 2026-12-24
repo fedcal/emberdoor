@@ -233,6 +233,12 @@ function configDefaults() {
   };
 }
 
+/** The configuration `foundry init` writes, and what `install.mjs --dry-run` judges a profile against. */
+export function initialConfig() {
+  const { enforcement, indexTokenBudget, handoffSummaryTokenBudget, secretScan, verifyOnStop, protectedPaths } = configDefaults();
+  return { enforcement, indexTokenBudget, handoffSummaryTokenBudget, secretScan, verifyOnStop, protectedPaths };
+}
+
 const positiveNumber = { check: (v) => typeof v === 'number' && Number.isFinite(v) && v > 0, expected: 'a positive number' };
 const bool = { check: (v) => typeof v === 'boolean', expected: 'true or false' };
 
