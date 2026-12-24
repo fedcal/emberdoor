@@ -171,6 +171,8 @@ db/migrations/**
 **/vitest.config.*
 **/karma.conf.*
 ```
+
+The three files of the state folder are protected even when your list leaves them out, under every name the folder has had.
 <!-- /gen:protected -->
 
 ## What `foundry init` writes

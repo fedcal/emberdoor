@@ -175,6 +175,8 @@ db/migrations/**
 **/vitest.config.*
 **/karma.conf.*
 ```
+
+I tre file della cartella di stato sono protetti anche se il tuo elenco non li contiene, con ogni nome che la cartella ha avuto.
 <!-- /gen:protected -->
 
 ## Cosa scrive `foundry init`

@@ -2,7 +2,7 @@
 title: verify-before-claiming
 description: "Blocca uno Stop il cui messaggio finale dichiara il lavoro finito o riuscito quando nel turno nessun comando di verifica è andato a buon fine."
 sidebar:
-  order: 18
+  order: 19
 last_reviewed: "2026-12-24"
 ---
 

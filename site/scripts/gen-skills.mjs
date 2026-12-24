@@ -15,7 +15,7 @@ import { renderSkills } from './lib/render.mjs';
 const T = {
   en: {
     title: 'Skills',
-    description: 'Every Foundry skill: the exact slash command with its argument hint, one concrete example, runtime settings and input to output, generated from the skill files.',
+    description: 'Every Foundry skill: the exact slash command with its argument hint, one example, runtime settings and input to output, generated from the skill files.',
     intro: (n) => `${n} skills ship in the fourteen plugins. This page is generated from the frontmatter of each \`plugins/<plugin>/skills/<name>/SKILL.md\` and from \`site/scripts/data/skill-examples.json\`; do not edit it by hand. Regenerate with \`node site/scripts/gen-skills.mjs\`; CI runs it with \`--check\`.`,
     how: 'A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.',
     plug: 'Plugin page', skills: 'skills',

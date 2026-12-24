@@ -120,6 +120,16 @@ Fixes from the independent review of M100, before release:
 
 ### Changed
 
+- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "If you used the earlier name" of the documentation says what keeps working.
+- **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
+  exist, both are read, the strictest value of each setting applies, and an override or an approval
+  counts only when both have it. Both folders are protected, and a write that would create the second
+  one is refused with the name of the right one (gate `second-state-folder`).
+- **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
+  command `migrate` previews what a project keeps under the earlier name; with `--apply`, run by a
+  person outside a Claude Code session, it adds one equal rule per `allow`, `ask` and `deny`, in the
+  same file and never wider.
+- The earlier command and variables work until 0.5.0.
 - **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
   files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each
   plugin and the number of commands.

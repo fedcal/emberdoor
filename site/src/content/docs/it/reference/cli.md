@@ -77,6 +77,8 @@ foundry — Foundry for Claude Code
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
+  foundry migrate [--apply]     bring rules, agent memory and local install entries written under a former name
+                                or checkout path to the present one (preview unless --apply)
 
 Project root: /home/me/project
 ```
@@ -114,7 +116,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 
 | Controllo | Fallisce quando |
 |---|---|
-| esiste la directory di stato `.foundry` | la directory manca |
+| esiste la directory di stato del progetto | la directory manca |
 | `config.json` presente e analizzabile come JSON | il file manca, oppure non è JSON valido — e in tal caso ogni impostazione al suo interno viene ignorata |
 | ogni impostazione di `config.json` ha il tipo giusto | un'impostazione è analizzabile ma ha il tipo sbagliato, per esempio `"protectedPaths": "**/*.lock"` dove era atteso un array |
 | livello di enforcement valido | `enforcement` non è `gate`, `warn` o `off` |
@@ -139,7 +141,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 $ foundry doctor
   ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
          <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
-  ok   .foundry state directory exists
+  ok   project state directory exists
          /home/me/project/.foundry
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
@@ -157,7 +159,7 @@ $ foundry doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (foundry-core: 45 files, 18 entries)
+  ok   hook integrity: match (foundry-core: 51 files, 18 entries)
   ok   MCP server "foundry" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -578,6 +580,41 @@ I codici di uscita seguono la convenzione dei controlli:
 
 Un'installazione in modalità marketplace non copia file, quindi il suo registro non ne elenca e
 `uninstall` annulla soltanto le voci in settings.
+
+---
+
+## `foundry migrate`
+
+Porta al nome attuale ciò che un progetto conserva sotto un nome precedente del plugin, o sotto il
+percorso di un checkout che si è spostato. È un'anteprima finché non passi `--apply`.
+
+```
+foundry migrate [--dry-run | --apply]
+```
+
+Con `--apply` scrive, mai attraverso un link:
+
+- ogni regola `deny`, `ask` e `allow` su un nostro strumento, skill, agente o comando riceve una
+  regola uguale con il nome attuale, nello stesso file di impostazioni: `settings.json` e
+  `settings.local.json` del progetto, e il tuo `settings.json` personale. La regola vecchia resta e
+  non viene aggiunto alcun carattere jolly;
+- le cartelle di memoria degli agenti vengono rinominate; se esistono entrambi i nomi, nessuna delle
+  due viene toccata;
+- le voci di hook, MCP e `CLAUDE.md` di un'installazione locale puntano a questo checkout.
+
+Le regole `allow` arrivano per ultime. Una viene trattenuta, con il motivo, finché una regola `deny`
+o `ask` dello stesso tipo non ha un equivalente, perché la copia potrebbe scavalcarla. Dentro una
+sessione di Claude Code non viene scritta alcuna regola `allow`: esegui il comando nel tuo terminale.
+
+Solo elencati: le impostazioni gestite, le regole che contengono un percorso, i nomi in
+`config.json`, `overrides.json` e `approvals.json`, e la cartella di stato, che continua a funzionare
+con il suo nome.
+
+| Uscita | Significato |
+|---|---|
+| `0` | non resta niente da fare |
+| `1` | c'è qualcosa da fare, o qualcosa non è stato fatto |
+| `2` | uso sbagliato |
 
 ---
 

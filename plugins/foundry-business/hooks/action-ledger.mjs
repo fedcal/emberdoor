@@ -126,6 +126,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals, validConnectors } from './outward-tools.mjs';
+import { hasState, stateBase, stateFiles } from './state-folders.mjs';
 
 // The connector table this plugin ships: a byte-identical copy of foundry-core's (M17), so the
 // ledger classifies an mcp__ name exactly as the connector gate does, with no sibling installed.
@@ -160,10 +161,10 @@ async function readStdin() {
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const nonEmptyString = (v) => typeof v === 'string' && v.trim() !== '';
 
-/** Same file as the kernel: `.foundry/config.json`. Anything but an object reads as empty. */
-function readConfig(root) {
+/** Same file as the kernel: `config.json` in a state folder. Anything but an object reads as empty. */
+function readConfig(base) {
   try {
-    const raw = JSON.parse(fs.readFileSync(path.join(root, '.foundry', 'config.json'), 'utf8'));
+    const raw = JSON.parse(fs.readFileSync(path.join(base, 'config.json'), 'utf8'));
     return isObject(raw) ? raw : {};
   } catch {
     return {};
@@ -175,7 +176,7 @@ function projectRoot(cwd) {
   const start = nonEmptyString(cwd) ? cwd : (process.env.CLAUDE_PROJECT_DIR || process.cwd());
   let dir = path.resolve(start);
   for (;;) {
-    if (fs.existsSync(path.join(dir, '.foundry')) || fs.existsSync(path.join(dir, '.git'))) return dir;
+    if (hasState(dir) || fs.existsSync(path.join(dir, '.git'))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) return path.resolve(start);
     dir = parent;
@@ -626,10 +627,29 @@ function authorisation(cfg, cls) {
   return null;
 }
 
-/** The approver an active `.foundry/approvals.json` attestation names for this tool, else null. */
+/**
+ * The approver an active `.foundry/approvals.json` attestation names for this tool, else null.
+ * With several state folders every one must hold an active one, as the gate requires.
+ */
 function approverOf(root, tool) {
-  const ap = findApproval(readApprovals(path.join(root, '.foundry', 'approvals.json')), tool, new Date().toISOString().slice(0, 10));
-  return ap.state === 'active' ? short(String(ap.entry.approver)) : null;
+  const today = new Date().toISOString().slice(0, 10);
+  const found = stateFiles(root, 'approvals.json').map((file) => findApproval(readApprovals(file), tool, today));
+  return found.every((ap) => ap.state === 'active') ? short(String(found[0].entry.approver)) : null;
+}
+
+/** True when a configuration switches the ledger off: by its own flag, or with every gate. */
+const silences = (cfg) => cfg.enforcement === 'off'
+  // Only the ledger's own flag may switch it off beyond this point. `enforcement: "warn"`
+  // softens Bash rules and nothing else (fact-0009), so it is deliberately not read here.
+  || (isObject(cfg.business) && cfg.business.actionLedger === false);
+
+/** The verdict under each configuration that governs the project, the most severe one winning. */
+function strictestVerdict(cfgs, input, root) {
+  const tool = input.tool_name;
+  return cfgs
+    .map((cfg) => (tool.startsWith('mcp__') ? classifyConnector(tool, cfg) : classifyCall(tool, input.tool_input, compileTable(cfg), root)))
+    .filter(Boolean)
+    .reduce((a, b) => (a && SEVERITY[a.cls] >= SEVERITY[b.cls] ? a : b), null);
 }
 
 /* ----------------------------------------------------------------------- main */
@@ -643,17 +663,14 @@ async function main() {
   if (!nonEmptyString(input.tool_name) || !isObject(input.tool_input)) return;
 
   const root = projectRoot(input.cwd);
-  if (!fs.existsSync(path.join(root, '.foundry'))) return;
-  const cfg = readConfig(root);
-  if (cfg.enforcement === 'off') return;
-  // Only the ledger's own flag may switch it off beyond this point. `enforcement: "warn"`
-  // softens Bash rules and nothing else (fact-0009), so it is deliberately not read again here.
-  if (isObject(cfg.business) && cfg.business.actionLedger === false) return;
+  if (!hasState(root)) return;
+  // One configuration per state folder, the one that holds the ledger first (state-folders.mjs).
+  const cfgs = stateFiles(root).map(readConfig);
+  if (cfgs.every(silences)) return;
+  const [cfg] = cfgs;
 
   const tool = input.tool_name;
-  const verdict = tool.startsWith('mcp__')
-    ? classifyConnector(tool, cfg)
-    : classifyCall(tool, input.tool_input, compileTable(cfg), root);
+  const verdict = strictestVerdict(cfgs, input, root);
   if (!verdict || verdict.cls === 'routine') return;
 
   const row = {
@@ -672,7 +689,7 @@ async function main() {
     ...(verdict.connector && { source: 'connector', approvedBy: approverOf(root, tool) }),
   };
 
-  const dir = path.join(root, '.foundry', 'audit');
+  const dir = path.join(stateBase(root), 'audit');
   fs.mkdirSync(dir, { recursive: true });
   // One write call per row on an append-mode descriptor: rows from concurrent subagents
   // interleave by whole line, never by byte.

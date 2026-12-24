@@ -6,6 +6,7 @@
  * number. No redactor is involved: a filter that knows shapes always misses some.
  */
 import { BUILT_IN_GATES } from './gates-report.mjs';
+import { PRODUCT_NAMES } from './names.mjs';
 
 /* -------------------------------------------------------------------- tools */
 
@@ -63,7 +64,7 @@ export const PATTERNS = Object.freeze({
   ].map((r) => `^(?:${r})`).join('|'), 'i'),
   // Results.
   exitCode: /^\s{0,8}(?:Error: )?Exit code ([0-9]{1,3})(?![0-9])/i,
-  foundryGate: /\bfoundry gate\b/i,
+  foundryGate: new RegExp(`\\b(?:${PRODUCT_NAMES.join('|')}) gate\\b`, 'i'), // a transcript may predate a rename
   denial: /\b(?:denied|blocked|not allowed|disallowed|refused|rejected)\b/i,
   // Words of a refusal that name something else: `bash: ./x.sh: Permission denied` is the operating
   // system refusing a file, `Connection refused` a server, `[rejected]` git, `(publickey)` SSH.
@@ -144,7 +145,7 @@ export function isVerificationCommand(command) {
 
 const KNOWN_PROGRAMS = new Set([
   'ansible', 'awk', 'aws', 'az', 'bash', 'biome', 'brew', 'bun', 'bunx', 'bundle', 'cargo', 'cat', 'cd', 'chmod', 'chown', 'claude', 'cmake', 'composer', 'cp', 'curl', 'cut',
-  'date', 'deno', 'df', 'diff', 'docker', 'docker-compose', 'dotnet', 'du', 'echo', 'env', 'eslint', 'export', 'find', 'flutter', 'foundry', 'gcc', 'gcloud', 'gem', 'gh', 'git',
+  'date', 'deno', 'df', 'diff', 'docker', 'docker-compose', 'dotnet', 'du', 'echo', 'env', 'eslint', 'export', 'find', 'flutter', ...PRODUCT_NAMES, 'gcc', 'gcloud', 'gem', 'gh', 'git',
   'go', 'gradle', 'grep', 'head', 'helm', 'java', 'jest', 'jq', 'kill', 'kubectl', 'ln', 'ls', 'make', 'mkdir', 'mocha', 'mongosh', 'mv', 'mvn', 'mypy', 'mysql', 'ng', 'node',
   'npm', 'npx', 'openssl', 'php', 'pip', 'pip3', 'playwright', 'pnpm', 'poetry', 'prettier', 'printf', 'ps', 'psql', 'pwd', 'pytest', 'python', 'python3', 'rake', 'redis-cli',
   'rg', 'rm', 'rspec', 'rsync', 'ruby', 'ruff', 'rustc', 'scp', 'sed', 'sh', 'shellcheck', 'sleep', 'sort', 'source', 'sqlite3', 'ssh', 'swift', 'tail', 'tar', 'tee',
