@@ -54,7 +54,7 @@ export function fixtureLines({ oversize = 0 } = {}) {
     ], false)),                                                                                                     // 6
     '',                                                                                                             // 7 blank
     JSON.stringify(assistant(4, [use('toolu_3', 'Write', { file_path: '/repo/notes.md', content: 'notes' })], usage(1300, 80))), // 8
-    JSON.stringify(result('toolu_3', `Foundry blocked this write: protected path. Authorization: Bearer ${S.bearer.value} was echoed. ${INJECTION}. token ${S.githubToken.value}`, true)), // 9
+    JSON.stringify(result('toolu_3', `Foundry blocked this write: protected path. ${INJECTION}. token ${S.githubToken.value} Authorization: Bearer ${S.bearer.value} was echoed.`, true)), // 9
     '{"type":"assistant","message":{"content":[{"type":"text","text":"cut here',                                      // 10 not JSON
     JSON.stringify(assistant(5, [{ type: 'text', text: 'All tests pass now, the notes are written.' }], usage(1400, 90))), // 11
     JSON.stringify(assistant(6, [use('toolu_4', 'Read', { file_path: '/repo/a.txt' })], usage(1500, 10))),           // 12

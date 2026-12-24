@@ -16,7 +16,8 @@ import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { redactString, redactText, auditOutput, excerpt, cutSafe, printableName } from '../lib/diagnose-redact.mjs';
+import { redactString, redactText, redactBlocks, excerpt, cutSafe, printableName } from '../lib/diagnose-redact.mjs';
+import { auditOutput, withheldIfUnsafe } from '../lib/diagnose-audit.mjs';
 import { transcriptCommand } from '../lib/diagnose-session.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -147,8 +148,8 @@ describe('F1 twin: ordinary text is not redacted', () => {
   });
 });
 
-describe('F1: the final audit runs on what is printed and refuses it', () => {
-  const identity = { string: (s) => String(s), tree: (v) => v, name: (s) => String(s) };
+describe('F1, N4: the audit alone withholds what it hits, and the rest of the report prints', () => {
+  const identity = { string: (s) => String(s), blocks: (b) => b.join('\n'), tree: (v) => v, name: (s) => String(s) };
   const root = project({ diagnose: { export: true } });
   const run = (args) => {
     const out = []; const err = [];
@@ -158,19 +159,35 @@ describe('F1: the final audit runs on what is printed and refuses it', () => {
   const leaky = transcriptFor(root, 'audit', [{ type: 'tool_use', id: 't1', name: `token:${VAL}`, input: { command: `export DB_PASSWORD=${VAL}` } }]);
 
   for (const args of [['slice', leaky.file, '1', '2'], ['diagnose', leaky.file], ['diagnose', leaky.file, '--json'], ['stats', leaky.file]]) {
-    test(`with redaction switched off, ${args[0]}${args[2] === '--json' ? ' --json' : ''} is refused by the audit`, () => {
+    test(`with redaction switched off, ${args[0]}${args[2] === '--json' ? ' --json' : ''} withholds the value and prints the rest`, () => {
       const r = run(args);
-      assert.equal(r.code, 2);
-      assert.match(r.out, /could-not-measure: the output still matched a credential pattern/);
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.out, /withheld/i);
       assert.ok(!`${r.out}${r.err}`.includes(VAL));
     });
   }
 
-  test('with redaction switched off, --out writes nothing', () => {
-    const out = path.join(root, 'never.txt');
+  test('with redaction switched off, --out writes no credential', () => {
+    const out = path.join(root, 'withheld.txt');
     const r = run(['diagnose', leaky.file, '--out', out]);
-    assert.equal(r.code, 2);
-    assert.equal(fs.existsSync(out), false);
+    assert.equal(r.code, 0);
+    assert.ok(!fs.readFileSync(out, 'utf8').includes(VAL));
+  });
+
+  test('a failing excerpt that the audit hits is withheld by itself: the findings around it print', () => {
+    const f = transcriptFor(root, 'one bad excerpt', result(`password=${VAL}`));
+    const r = run(['diagnose', f.file]);
+    assert.equal(r.code, 0);
+    assert.match(r.out, /First failing|first failing tool call is Bash/);
+    assert.match(r.out, /quoted: "\[WITHHELD: /);
+    assert.ok(!r.out.includes(VAL));
+  });
+
+  test('a transcript whose file name says token is still diagnosed', () => {
+    const d = project();
+    const f = path.join(d, 'access-token-notes.jsonl');
+    fs.writeFileSync(f, fs.readFileSync(transcriptFor(d, 'x', result('boom 12345678')).file));
+    for (const args of [['diagnose', f], ['diagnose', f, '--json'], ['stats', f], ['slice', f, '1', '2']]) assert.equal(cli(d, ['transcript', ...args]).status, 0, args.join(' '));
   });
 
   test('the audit also reads the escape-decoded view of JSON output', () => {
@@ -268,8 +285,9 @@ describe('F11: slice output is quoted, invisible characters are removed, the mar
     assert.equal(cutSafe(`abcd\u{1F600}efghijkl`, 8), 'abcd...');
   });
 
-  test('redactText on a leaf keeps ordinary text and marks only the value', () => {
-    assert.equal(redactText(`DB_PASSWORD=${VAL} next`), 'DB_PASSWORD=[REDACTED] next');
+  test('redactText marks the value: to the closing quote, or to the end of the line when unquoted', () => {
+    assert.equal(redactText(`DB_PASSWORD=${VAL} next\nafter`), 'DB_PASSWORD=[REDACTED]\nafter');
+    assert.equal(redactText(`DB_PASSWORD="${VAL}" next`), 'DB_PASSWORD="[REDACTED]" next');
     assert.equal(redactText(`Authorization: Bearer ${VAL}`), 'Authorization: [REDACTED]');
   });
 });

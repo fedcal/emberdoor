@@ -101,13 +101,12 @@ export function contentBlocks(rec) {
   return Array.isArray(c) ? c.filter(isRecord) : [];
 }
 
-/**
- * The text of a tool_result block, whether `content` is a string or an array of text blocks. The
- * blocks are joined with `sep`; redaction joins them with '' so a key split over two blocks is
- * seen whole (M100 review F1).
- */
-export function resultText(block, sep = '\n') {
+/** The texts of a tool_result block, one per text block; a plain string is one text. */
+export function resultTexts(block) {
   const c = block?.content;
-  if (typeof c === 'string') return c;
-  return Array.isArray(c) ? c.filter((b) => isRecord(b) && typeof b.text === 'string').map((b) => b.text).join(sep) : '';
+  if (typeof c === 'string') return [c];
+  return Array.isArray(c) ? c.filter((b) => isRecord(b) && typeof b.text === 'string').map((b) => b.text) : [];
 }
+
+/** The same, joined with a newline. For matching words only: what is printed is redacted by block. */
+export const resultText = (block) => resultTexts(block).join('\n');

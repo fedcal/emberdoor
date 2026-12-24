@@ -17,7 +17,8 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { SECRET_VALUES, writeFixture, writeEvents, fixtureLines } from './diagnose-fixture.mjs';
-import { redactText, excerpt, auditOutput } from '../lib/diagnose-redact.mjs';
+import { redactText, excerpt } from '../lib/diagnose-redact.mjs';
+import { auditOutput } from '../lib/diagnose-audit.mjs';
 import { scanJsonl } from '../lib/transcript-scan.mjs';
 import { validateCitations, splitRef, buildReport, diagnoseSettings } from '../lib/diagnose-session.mjs';
 import { readConfig } from '../lib/foundry.mjs';
@@ -390,7 +391,7 @@ describe('size, bounds and configuration', () => {
 
 describe('nothing leaves the machine', () => {
   test('the transcript libraries import no network, process or DNS module and call no fetch', () => {
-    for (const f of ['diagnose-session.mjs', 'diagnose-redact.mjs', 'transcript-scan.mjs']) {
+    for (const f of ['diagnose-session.mjs', 'diagnose-redact.mjs', 'diagnose-audit.mjs', 'redact-names.mjs', 'redact-spans.mjs', 'redact-value.mjs', 'transcript-scan.mjs']) {
       const src = fs.readFileSync(path.join(LIB, f), 'utf8');
       const imports = [...src.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]);
       for (const mod of imports) assert.ok(mod.startsWith('./') || ['node:fs', 'node:path', 'node:crypto'].includes(mod), `${f} imports ${mod}`);

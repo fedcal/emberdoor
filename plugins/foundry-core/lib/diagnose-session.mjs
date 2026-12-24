@@ -13,9 +13,11 @@
  *    not be computed is never reported as clean.
  *  - The transcript is untrusted DATA. Printed excerpts are redacted on decoded leaves
  *    (lib/diagnose-redact.mjs), flattened, bounded by `diagnose.maxFieldChars` and shown quoted.
+ *    An excerpt or a name that the independent audit (lib/diagnose-audit.mjs) still hits is
+ *    withheld by itself; the rest of the report is printed.
  *    Free text appears nowhere else: names, ids and rule ids are checked against an allowlist,
  *    and passed through the redactor, before they are printed.
- *  - Every string printed or stored passes `finish()`, which runs the independent audit on exactly
+ *  - Every string printed or stored then passes `finish()`, which runs the same audit on exactly
  *    that string and fails closed: exit 2, nothing printed, nothing written.
  *  - A line that is not a JSON object (a truncated final line, a binary blob) is reported by
  *    number and status; its text is never echoed.
@@ -28,8 +30,9 @@ import crypto from 'node:crypto';
 import { paths, config } from './foundry.mjs';
 import { BUILT_IN_GATES, REPORTED_KINDS, RULE_ID } from './gates-report.mjs';
 import { parseTranscript } from './usage.mjs';
-import { scanJsonl, contentBlocks, resultText, MAX_LINE_BYTES, MAX_FILE_BYTES } from './transcript-scan.mjs';
-import { auditOutput, cutSafe, flatten, redactString, redactTree, printableName } from './diagnose-redact.mjs';
+import { scanJsonl, contentBlocks, resultTexts, resultText, MAX_LINE_BYTES, MAX_FILE_BYTES } from './transcript-scan.mjs';
+import { cutSafe, flatten, redactString, redactBlocks, redactTree, printableName } from './diagnose-redact.mjs';
+import { auditOutput, withheldIfUnsafe, WITHHELD } from './diagnose-audit.mjs';
 
 export const DEFAULT_MAX_FIELD_CHARS = 500;
 const STATS_MAX_CHARS = 2000;
@@ -49,21 +52,32 @@ const EDIT_TOOLS = /^(?:Edit|Write|MultiEdit|NotebookEdit)$/;
 // M100 review F14: a verification is a RUNNER at the start of a command segment, not a command that
 // contains the word "test" (`ls test/` ran nothing). Env assignments and wrappers are skipped first.
 const SEGMENT_SPLIT = /&&|\|\||[;|\n]/;
-const SEGMENT_PREFIX = /^(?:(?:[A-Za-z_][A-Za-z0-9_]*=\S*|sudo|time|env|nice|command|exec)\s+)*/;
+// Wrappers that run the command after them (re-review N8): `uv run`, `bundle exec`, `timeout 60`,
+// `docker compose run app`.
+const SEGMENT_PREFIX = new RegExp(`^(?:(?:${[
+  String.raw`[A-Za-z_][A-Za-z0-9_]*=\S*`, 'sudo', 'time', 'env', 'nice', 'command', 'exec', 'xvfb-run',
+  String.raw`(?:uv|poetry|pipenv|pdm|rye|hatch)\s+run`, String.raw`bundle\s+exec`,
+  String.raw`timeout(?:\s+-[ks]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+[0-9.]+[smhd]?`,
+  String.raw`docker[ -]compose\s+(?:run|exec)(?:\s+--?[\w-]+(?:=\S+)?)*\s+[\w.-]+`,
+].join('|')})\\s+)*`);
+// Flags a package manager takes before the script name.
+const PM_FLAGS = String.raw`(?:\s+(?:(?:--prefix|--workspace|--filter|--dir|--cwd|-C|-F|-w)(?:=|\s+)\S+|-r|--recursive|--silent|-s))*`;
+const ASKS_FOR_HELP = /\s--(?:help|version)(?:\s|$)/;
 const RUNNER = new RegExp([
-  String.raw`(?:npm|pnpm|yarn|bun)\s+(?:run\s+|run-script\s+)?(?:test|t|lint|check|build|verify|typecheck|type-check|e2e|ci|validate)(?![\w-])`,
+  String.raw`(?:npm|pnpm|yarn|bun)${PM_FLAGS}\s+(?:run\s+|run-script\s+)?(?:test|t|lint|check|build|verify|typecheck|type-check|e2e|ci|validate)(?![\w-])`,
   String.raw`(?:npx|bunx|pnpm\s+exec|pnpm\s+dlx|yarn\s+dlx)\s+(?:jest|vitest|mocha|playwright|eslint|tsc|prettier\s+--check|biome|stylelint|ava|tap)\b`,
   String.raw`(?:jest|vitest|mocha|playwright\s+test|eslint|tsc|pytest|tox|nox|ruff|mypy|flake8|pylint|rspec|phpunit|golangci-lint|clippy-driver|shellcheck|hadolint|ctest)\b`,
   String.raw`node\s+--test\b`, String.raw`node\s+\S*(?:validate|verify|check|lint|test)[\w-]*\.m?[jt]s\b`,
   String.raw`python[0-9.]*\s+-m\s+(?:pytest|unittest|mypy|ruff|tox)\b`,
   String.raw`(?:go\s+(?:test|vet|build)|cargo\s+(?:test|clippy|check|build|nextest)|dotnet\s+(?:test|build)|swift\s+(?:test|build)|deno\s+(?:test|check|lint)|bun\s+test|ng\s+(?:test|lint|build))\b`,
   String.raw`(?:mvn|\.\/mvnw|gradle|\.\/gradlew)\b[^\n]{0,120}?\b(?:test|verify|check|build|package|install)\b`,
+  String.raw`rake\s+(?:test|spec|lint|check)\b`,
   String.raw`make\s+(?:-\S+\s+)*(?:test|tests|check|lint|build|verify|ci)\b`,
 ].map((r) => `^(?:${r})`).join('|'), 'i');
 
 /** True when some segment of `command` starts with a test, build, lint or check runner. */
 export function isVerificationCommand(command) {
-  return String(command).split(SEGMENT_SPLIT).some((seg) => RUNNER.test(seg.trim().replace(SEGMENT_PREFIX, '')));
+  return String(command).split(SEGMENT_SPLIT).some((seg) => !ASKS_FOR_HELP.test(seg) && RUNNER.test(seg.trim().replace(SEGMENT_PREFIX, '')));
 }
 const CLAIM = /\b(?:(?:all |the |every )?(?:tests?|checks?|builds?|lint)\b[^.\n]{0,30}\b(?:pass(?:es|ed|ing)?|green|succeed(?:s|ed)?)|(?:fixed|verified))\b/i;
 const OUTCOMES = new Set(['approved', 'denied', 'timeout']);
@@ -87,10 +101,23 @@ const safe = (value, re, fallback = 'other') => (typeof value === 'string' && re
 
 // The redactor in force. Only the audit test replaces it (with one that redacts nothing), through
 // the `redactor` option of transcriptCommand, to prove the final audit refuses what it is given.
-const DEFAULT_REDACTOR = Object.freeze({ string: redactString, tree: redactTree, name: printableName });
+const DEFAULT_REDACTOR = Object.freeze({ string: redactString, blocks: redactBlocks, tree: redactTree, name: printableName });
 let R = DEFAULT_REDACTOR;
-const printName = (value, re = SAFE_NAME, fallback = 'other') => R.name(value, re, fallback);
-const quoteExcerpt = (text, max) => cutSafe(flatten(R.string(text)), max);
+const printName = (value, re = SAFE_NAME, fallback = 'other', strict = false) => withheldIfUnsafe(R.name(value, re, fallback, strict), 'withheld');
+/** Redacted text as it is printed: flattened, cut, and withheld whole when the audit still hits it. */
+const cutExcerpt = (redacted, max) => {
+  const cut = cutSafe(flatten(redacted), max);
+  return withheldIfUnsafe(cut) === cut ? cut : cutSafe(WITHHELD, max);
+};
+const quoteExcerpt = (text, max) => cutExcerpt(R.string(text), max);
+
+// Record types are printed, and a transcript is untrusted: a type this file does not know prints as
+// `other`, so a credential used as a type cannot print (M100 review F1d).
+const RECORD_TYPES = new Set([
+  'user', 'assistant', 'system', 'summary', 'progress', 'result', 'attachment', 'message', 'tool_use', 'tool_result',
+  'file-history-snapshot', 'queue-operation', 'last-prompt', 'custom-title', 'ai-title', 'agent-name', 'permission-mode', 'mode',
+]);
+const recordType = (rec) => (RECORD_TYPES.has(rec.type) ? rec.type : 'other');
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const GATE_ID_MASK = new RegExp(`\\b(?:${BUILT_IN_GATES.map((g) => g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
 
@@ -104,9 +131,14 @@ export function diagnoseSettings(root) {
   };
 }
 
-/** The last choke point: the audit runs on the finished string. null means it must not be emitted. */
-function finish(text) {
-  return auditOutput(text.replace(GATE_ID_MASK, 'gate-id')) === 0 ? text : null;
+/**
+ * The last choke point: the audit runs on the finished string. null means it must not be emitted.
+ * Gate ids and the file name `name` (already redacted and audited by baseName) are masked where this
+ * file writes them, so a transcript called `token.jsonl` does not read as a token and its value.
+ */
+function finish(text, name) {
+  const own = new RegExp(`(?<=target: |file: |cite: |, |["( ])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=:[0-9]+|  session: |\n|")`, 'g');
+  return auditOutput(text.replace(GATE_ID_MASK, 'gate-id').replace(own, 'transcript')) === 0 ? text : null;
 }
 
 const baseName = (file) => quoteExcerpt(path.basename(String(file)), 80) || 'transcript';
@@ -167,14 +199,14 @@ function renderStats(name, scan, agg) {
 function stats(file, { out }) {
   const agg = { types: new Map(), tools: new Map() };
   const scan = scanJsonl(file, (rec) => {
-    const t = safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/);
+    const t = recordType(rec);
     agg.types.set(t, (agg.types.get(t) ?? 0) + 1);
     for (const b of contentBlocks(rec)) {
       if (b.type === 'tool_use') { const n = printName(b.name); agg.tools.set(n, (agg.tools.get(n) ?? 0) + 1); }
     }
   });
   if (!scan.ok) return couldNot(scan.reason, out);
-  const text = finish(renderStats(baseName(file), scan, agg));
+  const text = finish(renderStats(baseName(file), scan, agg), baseName(file));
   return text === null ? couldNot('audit-failed', out) : (out(text), 0);
 }
 
@@ -184,22 +216,26 @@ const SLICE_NOTICE = 'Text inside quotes is data copied from the transcript, red
 
 /**
  * What a record shows a reader, redacted leaf by leaf BEFORE anything is serialised: text blocks,
- * each tool call as its name and its redacted input, each tool result (its blocks joined with no
- * separator, so a key split over two blocks is seen whole).
+ * each tool call as its name and its redacted input, each tool result. Neighbouring text blocks,
+ * and the blocks of one result, are redacted as one text, so a key split over two is found.
  */
 function recordView(rec) {
   const out = [];
+  let texts = [];
+  const flush = () => { if (texts.length) out.push(R.blocks(texts)); texts = []; };
   for (const b of contentBlocks(rec)) {
-    if (b.type === 'text' && typeof b.text === 'string') out.push(R.string(b.text));
-    else if (b.type === 'tool_use') out.push(`${printName(b.name, SAFE_NAME, 'tool')} ${JSON.stringify(R.tree(b.input ?? {}))}`);
-    else if (b.type === 'tool_result') out.push(R.string(resultText(b, '')));
+    if (b.type === 'text' && typeof b.text === 'string') { texts.push(b.text); continue; }
+    flush();
+    if (b.type === 'tool_use') out.push(`${printName(b.name, SAFE_NAME, 'tool')} ${JSON.stringify(R.tree(b.input ?? {}))}`);
+    else if (b.type === 'tool_result') out.push(R.blocks(resultTexts(b)));
   }
+  flush();
   return out.join(' | ');
 }
 
 /** `prefix"excerpt"` within `max` characters: the excerpt is quoted (JSON string syntax) and cut safely. */
 function quotedLine(prefix, view, max) {
-  const flat = flatten(view);
+  const flat = cutExcerpt(view, max);
   let budget = Math.max(8, max - prefix.length - 2);
   for (;;) {
     const q = JSON.stringify(cutSafe(flat, budget));
@@ -214,12 +250,12 @@ function slice(file, from, to, { out, settings }) {
   const put = (n, text) => { if (n >= from && n <= to) rows.set(n, text); };
   const scan = scanJsonl(file, (rec, n, size) => {
     if (n < from || n > to) return;
-    put(n, quotedLine(`L${n} ${safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/)} ${size}B: `, recordView(rec), max));
+    put(n, quotedLine(`L${n} ${recordType(rec)} ${size}B: `, recordView(rec), max));
   }, { onSkip: (n, kind, size) => put(n, kind === 'oversize' ? `L${n} oversize ${size}B (not parsed, text withheld)` : `L${n} not a JSON object (text withheld)`) });
   if (!scan.ok) return couldNot(scan.reason, out);
   if (from > scan.lines) return couldNot('line-out-of-range', out);
   const body = [...rows].sort((a, b) => a[0] - b[0]).map(([, t]) => t);
-  const text = finish([SLICE_NOTICE, ...body].join('\n'));
+  const text = finish([SLICE_NOTICE, ...body].join('\n'), baseName(file));
   return text === null ? couldNot('audit-failed', out) : (out(text), 0);
 }
 
@@ -261,8 +297,8 @@ function onToolResult(state, block, line, evidenceMax) {
   const id = typeof block.tool_use_id === 'string' ? block.tool_use_id : null;
   const use = id ? state.byId.get(id) ?? null : null;
   if (block.is_error === true) {
-    const text = resultText(block, '');
-    const failure = { line, use, rule: ruleIdIn(text), denied: DENIAL_TEXT.test(text), excerpt: quoteExcerpt(text, evidenceMax) };
+    const text = resultText(block);
+    const failure = { line, use, rule: ruleIdIn(text), denied: DENIAL_TEXT.test(text), excerpt: cutExcerpt(R.blocks(resultTexts(block)), evidenceMax) };
     if (!state.firstFailure) state.firstFailure = failure;
     if (state.failures.length < LIST_MAX) state.failures.push(failure);
     return;
@@ -290,7 +326,7 @@ function onAssistant(state, rec, line) {
 function collect(file, evidenceMax) {
   const state = emptyState();
   const scan = scanJsonl(file, (rec, line) => {
-    const t = safe(rec.type, /^[a-z][a-z0-9_-]{0,31}$/);
+    const t = recordType(rec);
     state.types.set(t, (state.types.get(t) ?? 0) + 1);
     if (!state.sessionId && typeof rec.sessionId === 'string' && SAFE_ID.test(rec.sessionId)) state.sessionId = rec.sessionId;
     if (rec.type === 'assistant') onAssistant(state, rec, line);
@@ -335,7 +371,8 @@ function collectGateEvents(root, sessionId) {
 const VERB = Object.freeze({ gate_blocked: 'blocked', gate_escalated: 'escalated', gate_override_used: 'was overridden at', gate_warned: 'warned about' });
 const article = (word) => (/^[AEIOU]/.test(word) ? 'an' : 'a');
 // M100 review F10: result text that says the call was refused, not that it ran and failed.
-const DENIAL_TEXT = /\b(?:denied|blocked|not allowed|refused|permission)\b/i;
+// A result may be long output of a command that ran, so the wording is that of a refusal.
+const DENIAL_TEXT = /\b(?:denied|blocked|not allowed|disallowed|refused|rejected|permission)\b|does(?:n['\u2019]t| not) want to proceed/i;
 
 /** One gate event as a sentence. `gate_decision` has no gate id: the classifier decided. */
 function gateStatement(e, use) {
@@ -524,7 +561,7 @@ export function buildReport(file, root, settings = diagnoseSettings(root)) {
     verdict: findings.some((f) => f.severity !== 'info') || notMeasured.length ? 'pass-with-comments' : 'pass',
     findings,
     metrics: {
-      session: R.name(state.sessionId, SAFE_ID, 'unknown', true), lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
+      session: printName(state.sessionId, SAFE_ID, 'unknown', true), lines: scan.lines, bytes: scan.bytes, linesNotParsed: scan.malformed.count + scan.oversize.count,
       toolCalls: state.toolUses.length, toolResults: state.results, failingResults: state.failures.length,
       gateEventsForSession: gate.events?.length ?? 0,
       notMeasured,
@@ -577,7 +614,7 @@ function diagnose(file, flags, { root, out, errOut }) {
   const built = buildReport(file, root, settings);
   if (!built.ok) return couldNot(built.reason, out);
   if (validateCitations(built.report).length) return couldNot('internal-error', out);
-  const text = finish(flags.json ? JSON.stringify(built.report, null, 2) : renderText(built.report));
+  const text = finish(flags.json ? JSON.stringify(built.report, null, 2) : renderText(built.report), baseName(file));
   if (text === null) return couldNot('audit-failed', out);
   if (flags.out) {
     // `wx` refuses an existing path, a symlink included: a diagnosis must never replace a file.

@@ -1,6 +1,6 @@
 ---
 name: diagnose-session
-description: Diagnose one finished Claude Code session from its local transcript and Foundry's metrics log. Reports the first failing tool call, the last step that worked, gate decisions, measured cost, repeated calls and unverified completion claims, each citing a file:line; unmeasurable dimensions are listed as not measured, and credentials are redacted. Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine.
+description: Diagnose one finished Claude Code session from its local transcript and Foundry's metrics log. Reports the first failing tool call, the last step that worked, gate decisions, measured cost, repeated calls and unverified completion claims, each citing a file:line; unmeasurable dimensions are listed as not measured, and known credential shapes are redacted. Use when a session was slow, expensive, stuck or ignored its plan. Not for debugging code or billing; nothing leaves the machine.
 argument-hint: "<transcript.jsonl> [--json] [--out <file>]"
 user-invocable: true
 model: sonnet
@@ -76,24 +76,32 @@ measured". Never write "no gates fired", "cost was low" or "the plan was followe
 
 ## Redaction and export
 
-- `stats`, `slice` and `diagnose` (text, `--json` and `--out`) never print a credential. Redaction
-  runs on decoded values before anything is serialised: each string in a record (keys included),
-  and each string that is itself JSON, parsed and walked in turn. ANSI escapes and invisible
-  characters (zero-width, bidi controls, tag characters) are removed first, so a name or a key split
-  by one is read whole.
-- It covers the credential shapes of `lib/secrets.mjs` (the write gate's detectors) wherever they
-  start, a private key block to its footer, URL userinfo, every value under a key whose name says
-  credential (`password`, `passwd`, `pwd`, `secret`, `token`, `api_key`, `auth`, `credential`,
-  `private_key`, in any case and inside a longer name), `name: value`, `name=value` and
-  `"name": "value"` in JSON, YAML, env and command lines, `--password value` and its kin,
-  `curl -u user:pass`, the `-p`/`-a` password flag of database and SSH clients, the value after an
-  `Authorization` header with any scheme, and `{"name": "API_KEY", "value": …}` pairs. Tool names
-  and session ids that look like a credential print as `withheld`.
-- A separate audit then reads exactly what would be printed or written, and its JSON-decoded view.
-  On a hit nothing is printed and no file is written (exit 2).
-- A value with no credential shape and no credential name beside it (a bare word in prose, a JSON
-  key that is itself a password) is indistinguishable from ordinary text, and no detector can see
-  it. Read a diagnosis before you paste it into a public place.
+- `stats`, `slice` and `diagnose` (text, `--json` and `--out`) redact the credential shapes listed
+  here. **Other credentials can still print**: no detector finds every one. Read a diagnosis before
+  you paste it anywhere.
+- Redaction runs on decoded values before anything is serialised: each string in a record (keys
+  included), and each string that is itself JSON. ANSI escapes and invisible characters are removed
+  first, and the text blocks of one message or result are read as one text.
+- **After a credential name and a separator, the whole value goes**: to the closing quote (escapes
+  and line breaks included), a bracket to its match, a YAML block or list by indentation, anything
+  else to the end of the line. More is redacted rather than less, so a line can lose readable text.
+- The names, in any case and inside a longer name: `password`, `passwd`, `passphrase`, `passcode`,
+  `pwd`, `secret`, `token`, `api_key`, `private_key`, `access_key`, `account_key`, `encryption_key`,
+  `signing_key`, `auth`, `credential`, `cookie`; as the last word, `pass`; and environment variables
+  ending in `_KEY`. `PWD` with a path as its value stays readable.
+- The places: JSON, YAML, env, INI and TOML files, XML elements, assignments, calls and dictionary
+  entries in source code, `--password value`, a list of command arguments, `Authorization` with any
+  scheme, `{"name": "API_KEY", "value": …}` pairs in either order, `curl -u user:pass`, the `-p`/`-a`
+  password flag of database clients, `sshpass` and `docker login`, and URL userinfo.
+- Shapes found without a name: the write gate's detectors (`lib/secrets.mjs`), Google, GitLab and npm
+  keys, a private key block to its footer, and a `Bearer` or `Basic` value.
+- Known to print: a value with no name beside it and no known shape, a plain word in prose ("the
+  password is" and one word), a name in another alphabet, and a JSON key that is itself a password.
+- Tool names and session ids that look like a credential print as `withheld`; a record type this
+  command does not know prints as `other`.
+- A second check with rules of its own then reads each excerpt as it would be printed. On a hit that
+  excerpt is replaced by a `[WITHHELD: …]` notice and the rest of the report prints. If the finished
+  text still hits, nothing is printed and no file is written (exit 2).
 - `--out <file>` writes the audited text to a file only when `.foundry/config.json` sets
   `"diagnose": { "export": true }` (default false). Otherwise it is refused, and so is a path that
   already exists.
@@ -107,7 +115,7 @@ line; `diagnose.export` (default false). Both live in `.foundry/config.json`.
 ## Exit codes
 
 0 produced, 1 usage error, 2 could not measure (unreadable or over-size file, no JSON line,
-output rejected by the audit, export refused).
+the finished output still hit the check, export refused).
 
 ## What this skill does not do
 

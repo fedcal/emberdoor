@@ -330,6 +330,9 @@ other                        1          1              0
 total                        4          2              1
 
 gate events: 7
+warned: 1
+  read-before-write: 1
+auto-mode classifier denied: 1, approved: 0, timeout: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
 ```
@@ -340,12 +343,14 @@ interi. L'output è costruito da una lista di ciò che è ammesso; non è il log
 | Parte dell'output | Da dove viene |
 |---|---|
 | una riga per gate | il campo `gate` dell'evento, solo quando è uno degli id di gate integrati in Foundry: gli id delle regole di `guard-bash` e `command-too-long`, `secret:<id>` per ogni forma di credenziale del gate di scrittura, `foundry-config`, `protected-path`, `read-before-write`, `connector`, `connector-approver`, `verify-before-claiming`, `unreadable-input` e `growth-claim-substantiation`. Un gate che non è mai scattato non ha riga |
-| `blocked`, `escalated`, `override-used` | il campo `kind` dell'evento: `gate_blocked`, `gate_escalated`, `gate_override_used`. Nessun altro tipo viene letto |
+| `blocked`, `escalated`, `override-used` | il campo `kind` dell'evento: `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `other` | gli eventi di gate il cui `gate` è qualsiasi altra cosa: il nome di una regola che Foundry non distribuisce, un valore che non è affatto un id. Vengono contati; il valore non viene mai stampato |
 | `total`, `gate events` | somme delle righe |
+| `warned` | gli eventi `gate_warned`: un gate che ha avvisato e ha lasciato passare la chiamata, una riga per id di gate integrato. Non fanno parte di `gate events` |
+| `auto-mode classifier` | gli eventi `gate_decision`, secondo il loro `decision`: `denied`, `approved` o `timeout`. La decisione è di Claude Code, non di un gate |
 | `malformed lines` | le righe che non sono un oggetto JSON. Vengono contate e mai stampate |
 
-**Che cosa non stampa mai.** Quei due campi sono gli unici che il comando legge da un evento, quindi
+**Che cosa non stampa mai.** Quei campi (`kind`, `gate`, `decision`) sono gli unici che il comando legge da un evento, quindi
 nient'altro di ciò che un evento contiene può arrivare all'output: né il percorso del file (`file`),
 né il nome dello strumento o del server MCP (`tool`), né il motivo dell'override (`reason`), né la
 skill, l'agente o la query di ricerca (`skill`, `agent`, `query`), né il testo del comando, né la
@@ -369,7 +374,13 @@ mai riprodotto.
   "other": { "blocked": 0, "escalated": 0, "overrideUsed": 0 },
   "totals": { "blocked": 2, "escalated": 0, "overrideUsed": 1 },
   "gateEvents": 3,
-  "malformedLines": 0
+  "malformedLines": 0,
+  "warned": {
+    "total": 1,
+    "rules": [{ "id": "read-before-write", "warned": 1 }],
+    "other": 0
+  },
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
 }
 ```
 

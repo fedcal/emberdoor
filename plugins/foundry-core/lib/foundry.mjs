@@ -900,9 +900,12 @@ const APPEND_FLAGS = fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constant
  * Append one line to a metrics file that is, and stays, a regular file (M100 review F7). The file
  * is rolled only when it is a regular file; it is opened without following a link and without
  * blocking (a FIFO with no reader fails at once), and the descriptor is checked before writing. A
- * FIFO, a link, a device or a directory is skipped: telemetry is lost, the hook never waits.
+ * FIFO, a link, a device or a directory is skipped: telemetry is lost, the hook never waits. The
+ * same holds when the metrics directory itself is a link (re-review N6): O_NOFOLLOW covers only the
+ * last part of a path, and a cloned repository can ship such a link.
  */
 function appendMetricLine(dir, name, line) {
+  if (!fs.lstatSync(dir).isDirectory()) return;
   const file = path.join(dir, name);
   try {
     const st = fs.lstatSync(file);

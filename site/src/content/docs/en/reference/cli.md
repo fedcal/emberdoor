@@ -339,6 +339,9 @@ other                        1          1              0
 total                        4          2              1
 
 gate events: 7
+warned: 1
+  read-before-write: 1
+auto-mode classifier denied: 1, approved: 0, timeout: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Foundry gate id. The id is never printed.
 ```
@@ -349,12 +352,14 @@ The output is built from an allow-list; it is not the log with fields removed.
 | Part of the output | Where it comes from |
 |---|---|
 | a row per gate | the event's `gate`, only when it is one of Foundry's built-in gate ids: the `guard-bash` rule ids and `command-too-long`, `secret:<id>` for each credential shape of the write gate, `foundry-config`, `protected-path`, `read-before-write`, `connector`, `connector-approver`, `verify-before-claiming`, `unreadable-input` and `growth-claim-substantiation`. A gate that never fired has no row |
-| `blocked`, `escalated`, `override-used` | the event's `kind`: `gate_blocked`, `gate_escalated`, `gate_override_used`. No other kind is read |
+| `blocked`, `escalated`, `override-used` | the event's `kind`: `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `other` | gate events whose `gate` is anything else: a rule name Foundry does not ship, a value that is not an id at all. They are counted; the value is never printed |
 | `total`, `gate events` | sums of the rows |
+| `warned` | `gate_warned` events: a gate that warned and let the call through, one line per built-in gate id. Not part of `gate events` |
+| `auto-mode classifier` | `gate_decision` events, by their `decision`: `denied`, `approved` or `timeout`. The decision was Claude Code's, not a gate's |
 | `malformed lines` | lines that are not a JSON object. They are counted and never printed |
 
-**What it never prints.** Those two fields are the only ones the command reads from an event, so
+**What it never prints.** Those fields (`kind`, `gate`, `decision`) are the only ones the command reads from an event, so
 nothing else an event carries can reach the output: not the file path (`file`), the tool or MCP
 server name (`tool`), the override reason (`reason`), the skill, agent or search query (`skill`,
 `agent`, `query`), the command text, or the timestamp (`ts`). The report has no date and no time,
@@ -376,7 +381,13 @@ reach your terminal, because no text from the log is ever echoed.
   "other": { "blocked": 0, "escalated": 0, "overrideUsed": 0 },
   "totals": { "blocked": 2, "escalated": 0, "overrideUsed": 1 },
   "gateEvents": 3,
-  "malformedLines": 0
+  "malformedLines": 0,
+  "warned": {
+    "total": 1,
+    "rules": [{ "id": "read-before-write", "warned": 1 }],
+    "other": 0
+  },
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
 }
 ```
 

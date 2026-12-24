@@ -41,36 +41,41 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 Fixes from the independent review of M100, before release:
 
-- **Transcript commands printed credentials** (F1, critical). Redaction ran on serialised text, so
-  JSON escaping hid values from the detectors (`"DB_PASSWORD=\"…\""`, a key after `\n`, JSON inside
-  JSON), and `--password v`, `curl -u`, short `Authorization` values and keys split by a zero-width
-  character had no detector. Redaction now walks the parsed record and redacts decoded values,
-  keys and nested JSON before anything is serialised, removes ANSI and invisible characters first,
-  covers every value under a credential-named key, and passes tool names and session ids through
-  the redactor. The final audit reads exactly what is printed or written, and its JSON-decoded view,
-  and refuses (exit 2, no file). A value with no credential shape and no credential name beside it
-  is still indistinguishable from ordinary text.
+- **Transcript commands printed credentials** (F1 and N1, critical). Redaction ran on serialised text,
+  and a first fix that added one pattern per reported case still printed 98 of a reviewer's 136 made-up
+  cases. The rule changed: after a credential name and a separator the whole logical value is
+  redacted, to the closing quote, the end of the YAML block or the end of the line. Result blocks are
+  read joined with a newline and with nothing. More names and the Google, GitLab and npm key shapes
+  are covered. **This redacts the shapes listed in the `diagnose-session` skill; other credentials can
+  still print**, such as a plain word in prose or a name in another alphabet. Lines lose more readable text
+  than before.
+- **The final check withholds one excerpt, not the whole report** (N4), and shares no code with the
+  redactor. A record type, tool name or session id that looks like a credential is not printed (F1d).
 - **Redaction could hang** (F2, high): three patterns were cubic or quadratic on hostile text; a
   32 KB transcript did not finish in 60 s. Every pattern is now linear; 64 KiB of adversarial input
-  redacts and audits in under 500 ms.
+  redacts and audits in under 500 ms. The write gate's JWT check was quadratic too, 27 s on a 683 KiB
+  write (N3); it now reads the text once, with the same verdicts.
 - **`foundry-config-write` let through commands 0.3.4 blocks** (F3 and N2, high). An exemption for
   inline code that only prints the configuration path was added in M100, narrowed once, and still let
   through code that writes the file. It is removed: verdicts for inline code are those of 0.3.4, so
   `python3 -c 'print(…)'` naming that path is blocked again. `foundry gates corpus` counts it as one
   false block in 40 and exits 1.
 - The metrics log holds ids only (F4): paths become a hash, an override reason its length and hash,
-  names keep `[A-Za-z0-9_.:-]`, in foundry-core and in foundry-growth's `guard-claims`. A FIFO or link in place of `events.jsonl` is skipped, never followed
-  and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).
+  names keep `[A-Za-z0-9_.:-]`, in foundry-core and in foundry-growth's `guard-claims`, and a
+  `session_end` reason outside the documented list is stored as `other` (N5). A FIFO or link in place of
+  `events.jsonl`, or a link in place of the metrics directory (N6), is skipped, never followed and never waited on (F7). Hook timings have their own file, `timings.jsonl` (F15).
 - `bench compare` and `bench noise` exit 2 instead of reporting "no regression" or `NaN` when nothing
   is comparable (F5); `bench hooks` and `gates corpus` exit 2 when a hook cannot load, and the corpus
   runs a must-block control first (F6); `bench hooks --out` refuses an existing file unless `--force` is given, and always refuses a link (F12).
 - `gates report` and `diagnose` count `gate_warned` and `gate_decision` (`gates report --json` gains the
   keys `warned` and `classifierDecisions`; its `version` stays 1), and `diagnose` says when it
   shows part of a list (F8). `permission-denied` stores a fixed reason class and nothing for an
-  unreadable payload (F9). The recovery advice never says to repeat a denied call (F10). `slice`
+  unreadable payload (F9). The recovery advice does not say to
+  repeat a call whose result reads as a refusal (F10, N7). `slice`
   quotes its excerpts, removes bidi and zero-width characters, and no cut splits `[REDACTED]` (F11).
   The label report rejects duplicate ids and prints no kappa from fewer than 10 pairs (F13).
-  Verification means a test, build, lint or check runner, not a command containing "test" (F14).
+  Verification means a test, build, lint or check runner, not a command containing "test" (F14); a runner
+  behind `uv run`, `bundle exec`, `timeout` or a workspace flag counts, `--help` does not (N8).
 
 ### Changed
 

@@ -104,6 +104,19 @@ describe('F10: the recovery line never repeats a denied call', () => {
     assert.match(line, /change the approach or ask the user/i);
   });
 
+  test('N7: other wordings of a refusal are read as one too', () => {
+    const root = project();
+    for (const text of [
+      "The user doesn't want to proceed with this tool use. The tool use was rejected.", 'The tool use was rejected', 'disallowed by policy',
+      'The user doesn\u2019t want to proceed with this tool use.',
+    ]) {
+      const f = transcript(root, [call('t1', 'Bash', { command: 'npm publish' }), res('t1', text, true)]);
+      const line = run(transcriptCommand, ['diagnose', f], root).out.split('\n').find((l) => l.includes('recovery:'));
+      assert.match(line, /Do not repeat the same call/, text);
+      assert.doesNotMatch(line, /again/, text);
+    }
+  });
+
   test('a gate rule tied to the failure: change the approach, never repeat or override', () => {
     const root = project(`${ev({ kind: 'gate_blocked', gate: 'git-push-force', tool: 'Bash' })}\n`);
     const f = transcript(root, [call('t1', 'Bash', { command: 'git push' }), res('t1', 'blocked', true)]);
@@ -127,10 +140,15 @@ describe('F14: verification is a runner, not a word', () => {
     'cd site && npm run build', 'pytest -q', 'python3 -m pytest', 'go test ./...', 'cargo test', 'cargo clippy',
     'mvn -q verify', './gradlew test', 'make check', 'make test', 'npx tsc --noEmit', 'npx eslint .', 'tsc -p .',
     'FOO=1 npm test', 'node scripts/validate-assets.mjs',
+    // Re-review N8: a runner behind a wrapper or a workspace flag is still a runner.
+    'uv run pytest', 'poetry run pytest -q', 'pipenv run mypy .', 'bundle exec rspec', 'bundle exec rake test', 'timeout 60 npm test',
+    'timeout -k 5 60s npm test', 'pnpm -r test', 'pnpm --filter web test', 'npm --prefix site run build', 'npm -w pkg run test', 'yarn --cwd web build',
+    'docker compose run app npm test', 'docker compose run --rm app npm test', 'docker-compose exec app pytest',
   ];
   const NOT_RUNNERS = [
     'ls test/ && cat build.log', 'cat test/a.test.mjs', 'echo npm test', 'git commit -m "npm test passes"',
     'grep -r check src', 'mkdir build', 'rm -rf test-output', 'open lint-report.html',
+    'npm test --help', 'pytest --version', 'uv run python app.py', 'docker compose up test', 'npm --prefix site install', 'timeout 60 sleep 5',
   ];
   for (const c of RUNNERS) test(`runner: ${c}`, () => assert.equal(isVerificationCommand(c), true));
   for (const c of NOT_RUNNERS) test(`not a runner: ${c}`, () => assert.equal(isVerificationCommand(c), false));

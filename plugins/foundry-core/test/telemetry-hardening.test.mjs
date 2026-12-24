@@ -91,6 +91,19 @@ describe('review F7: a FIFO or a link in place of the log', { skip: process.plat
     assert.equal(fs.readFileSync(outside, 'utf8'), 'original\n');
   });
 
+  test('N6: a link in place of the metrics directory is not followed', () => {
+    const root = project();
+    const outside = path.join(root, 'elsewhere');
+    fs.mkdirSync(outside);
+    const dir = path.dirname(metric(root, 'events.jsonl'));
+    fs.rmdirSync(dir);
+    fs.symlinkSync(outside, dir);
+    const blocked = runHook(root, ['git', 'push', '--force', 'origin', 'main'].join(' '));
+    assert.equal(blocked.status, 2, 'the gate still blocks');
+    recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'Bash' });
+    assert.deepEqual(fs.readdirSync(outside), []);
+  });
+
   test('twin: a regular log is still written', () => {
     const root = project();
     recordMetric(root, { kind: 'gate_blocked', gate: 'db-drop', tool: 'Bash' });
