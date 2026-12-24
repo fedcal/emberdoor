@@ -37,7 +37,7 @@ claude plugin update foundry-dev@foundry     # un comando per ogni plugin instal
 ```
 
 Claude Code installa una nuova copia **solo se è cambiata la `version` nel `plugin.json`** di quel
-plugin. Foundry porta tutti e tredici i plugin al numero di release a ogni release, quindi ogni
+plugin. Foundry porta tutti e quattordici i plugin al numero di release a ogni release, quindi ogni
 plugin installato ha una versione nuova dopo ciascuna. Se il comando risponde
 `... is already at the latest version`, la versione più recente ce l'hai già.
 
@@ -89,7 +89,7 @@ con percorso relativo, quindi quei tag stanno in `fedcal/foundry`, accanto al ta
 | Tag | Significato |
 |---|---|
 | `vX.Y.Z` | La release dell'intero repository. È l'identità di una release; non si sposta mai. |
-| `foundry-core--vX.Y.Z` (e uno per plugin, tredici in tutto) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
+| `foundry-core--vX.Y.Z` (e uno per plugin, quattordici in tutto) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
 
 Che cosa dice la documentazione che succede, e perché i tag contano:
 

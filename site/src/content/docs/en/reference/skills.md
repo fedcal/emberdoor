@@ -3,10 +3,10 @@ title: Skills
 description: "Every Foundry skill: the exact slash command with its argument hint, one concrete example, runtime settings and input to output, generated from the skill files."
 sidebar:
   order: 12
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
-86 skills ship in the thirteen plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
+93 skills ship in the fourteen plugins. This page is generated from the frontmatter of each `plugins/<plugin>/skills/<name>/SKILL.md` and from `site/scripts/data/skill-examples.json`; do not edit it by hand. Regenerate with `node site/scripts/gen-skills.mjs`; CI runs it with `--check`.
 
 A skill is invoked as `/<plugin>:<skill> <arguments>`. In the invocation column, `<x>` is required and `[x]` is optional. Skills that do not set `model` or `effort` inherit them from the session.
 
@@ -460,5 +460,41 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `security-advisory` | `sonnet` | `medium` | you only | all tools |  | no |
 | `triage-inbox` | `sonnet` | `medium` | you or Claude | Disallowed tools: `Edit` |  | no |
 | `version-bump` | `sonnet` | `medium` | you or Claude | all tools |  | no |
+
+Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
+
+## foundry-workflow
+
+7 skills. [Plugin page](/foundry/en/plugins/workflow/)
+
+| Skill | Invocation | Example |
+|---|---|---|
+| `debug-root-cause` | `/foundry-workflow:debug-root-cause [failing command or symptom]` | `/foundry-workflow:debug-root-cause "npm test -- auth fails with a 500"` |
+| `finish-branch` | `/foundry-workflow:finish-branch [base-branch]` | `/foundry-workflow:finish-branch main` |
+| `receive-review` | `/foundry-workflow:receive-review [review.v2 file or pull request]` | `/foundry-workflow:receive-review .foundry/blackboard/feat-csv-1a2b3c4/code-reviewer.json` |
+| `request-review` | `/foundry-workflow:request-review [base-ref]` | `/foundry-workflow:request-review main` |
+| `shape-change` | `/foundry-workflow:shape-change [what you want to change]` | `/foundry-workflow:shape-change "export a report as CSV"` |
+| `test-first` | `/foundry-workflow:test-first [behaviour to implement]` | `/foundry-workflow:test-first "quote a field that holds a comma"` |
+| `write-plan` | `/foundry-workflow:write-plan [design record or requirement]` | `/foundry-workflow:write-plan .foundry/blackboard/feat-csv/shape-change.json` |
+
+| Skill | Use it when | Input → output |
+|---|---|---|
+| `debug-root-cause` | Use when a test, build or running program misbehaves, or when a fix has already failed once. | symptom -> debug.v1 + regression test |
+| `finish-branch` | Use when the work on a branch looks complete. | branch + reviews -> verdict |
+| `receive-review` | Use when review comments arrive, from an agent or a person, before changing code. | review.v2 -> dispositions |
+| `request-review` | Use after finishing a task or feature and before merging it. | commit range -> review.v2 |
+| `shape-change` | Use when starting a feature or behaviour change whose design is not yet agreed. | request -> design.v1 |
+| `test-first` | Use before writing code that changes behaviour, in any language. | behaviour -> test + code |
+| `write-plan` | Use when a change takes more than one task or will be handed to another agent. | design.v1 -> plan.v2 |
+
+| Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
+|---|---|---|---|---|---|---|
+| `debug-root-cause` | inherited | inherited | you or Claude | all tools |  | no |
+| `finish-branch` | inherited | inherited | you or Claude | all tools |  | no |
+| `receive-review` | inherited | inherited | you or Claude | all tools |  | no |
+| `request-review` | inherited | inherited | you or Claude | all tools |  | no |
+| `shape-change` | inherited | inherited | you or Claude | all tools |  | no |
+| `test-first` | inherited | inherited | you or Claude | all tools |  | no |
+| `write-plan` | inherited | inherited | you or Claude | all tools |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.

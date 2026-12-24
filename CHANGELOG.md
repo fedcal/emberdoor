@@ -24,6 +24,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   §5.23 of `ROADMAP.md`). Its inputs are ADR-0009, still `proposed`, the research in
   `docs/research/delivery-system.md` and the requirements in `docs/requirements/delivery-cycle*.md`. No
   plugin behaviour changes with it.
+- `foundry-workflow`, a new plugin (`incubating`, off by default): seven skills for shaping, planning,
+  test-first work, debugging, review and finishing a branch, and the `code-reviewer` agent. They are
+  advice: the plugin registers no hook (M93, first slice).
+- Contracts `design.v1`, `plan.v2`, `debug.v1` and `review.v2`. `plan.v1` and `review.v1` are unchanged.
 
 ### Changed
 

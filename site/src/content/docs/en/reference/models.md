@@ -60,7 +60,7 @@ Agent frontmatter `effort` accepts `low`, `medium`, `high`, `xhigh`, `max`; the 
 
 ### Agent classes
 
-81 agents are classified in `data/agent-classes.json`: 38 architecture, 40 implementation, 2 extraction, 1 adversarial-verification. The blind second labelling (`independentClass`) agrees with `class` for 63 of 81 agents and differs for 18.
+82 agents are classified in `data/agent-classes.json`: 38 architecture, 41 implementation, 2 extraction, 1 adversarial-verification. The blind second labelling (`independentClass`) agrees with `class` for 63 of the 81 labelled that way and differs for 18.
 
 <!-- gen:models:end -->
 
