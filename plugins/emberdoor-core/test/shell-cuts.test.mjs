@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 import { STATE_DIRS } from '../lib/switchboard-write.mjs';
 import { withCuts } from '../lib/shell-cuts.mjs';
-import { ask, failing } from './shell-gate-fixture.mjs';
+import { ask, askInTime, failing } from './shell-gate-fixture.mjs';
 
 const everywhere = (list) => STATE_DIRS.flatMap((d) => list.map((c) => c.replaceAll('D/', `${d}/`)));
 const settingsPass = (said) => !said.includes('-config-write');
@@ -35,7 +35,8 @@ describe('the settings, by a name that is cut or changed', () => {
 
 test('a lock file or a workflow: asked about', async () => {
   assert.deepEqual(await failing(['X=yarn.lock.bak; cp a ${X%.bak}', 'X=yarn.txt; cat a > ${X%.txt}.lock', 'for f in .github/workflows/ci.yml.off; do cat a > ${f%.off}; done', 'X=old-yarn.lock; cat a > ${X#old-}', 'X=yarn.bak; cat a > ${X/bak/lock}', 'X=yarn.lock.bak; cat a > ${X:0:9}',
-    'X=yarn.lock.bak; X=${X%.bak}; cat a > $X'], (said) => !/"permissionDecision":"ask"/.test(said)), []);
+    'X=yarn.lock.bak; X=${X%.bak}; cat a > $X', // The results of cuts push no default out.
+    'for f in a0.md a1.md a2.md a3.md a4.md a5.md a6.md a7.md; do o=${f%.md}; done; o=${1:-yarn.lock}; echo x > $o', 'o=${1:-yarn.lock}; for f in a0.md a1.md a2.md a3.md a4.md a5.md a6.md a7.md; do o=${f%.md}; done; echo x > $o', 'for f in a0 a1 a2 a3; do o=${f%$E}; done; o=${1:-yarn.lock}; echo x > $o', 'for f in a0.md a1.md a2.md a3.md a4.md a5.md a6.md a7.md; do o=${f%.md}; done; o=${1:-.github/workflows}; echo x > $o/ci.yml'], (said) => !/"permissionDecision":"ask"/.test(said)), []);
 });
 
 test('ordinary commands pass', async () => {
@@ -75,8 +76,6 @@ describe('what a cut leaves', () => {
 test('many cuts are read in time', async () => {
   const value = 'a.'.repeat(400);
   for (const part of ['${X%', '${X%.*}', '${X//*a*a*b/', '${X/a*a*b/c} ', 'cat a > ${X//*a*a*b/c}; ', 'X=${X%a}; ', 'cat a > ${${X%.b}%.a}; ', '$X:r:r:r ']) {
-    const start = performance.now();
-    await ask(`X=${value}; cat a > ${part.repeat(Math.floor(90_000 / part.length))}`);
-    assert.ok(performance.now() - start < 5000, part);
+    assert.ok((await askInTime(`X=${value}; cat a > ${part.repeat(Math.floor(90_000 / part.length))}`, 5000)).ok, part);
   }
 });

@@ -4,8 +4,8 @@
  * does; what this file cannot work out leaves the folder of the value and a name that is not known (`$?`).
  *
  * lib/shell-values.mjs adds the results to what it knows, so this can only find more names. Patterns are
- * matched by a table, not by a regular expression, and all of a command shares one amount of work: past
- * it every result is a name that is not known. Node standard library only; reads nothing from disk.
+ * matched by a table, not by a regular expression, and all of a command, with the
+ * texts it gives to another shell, shares one amount of work (`workOf`): past it every result is a name that is not known. Node standard library only; reads nothing from disk.
  */
 const FLAGS = String.raw`(?:\([^()\s]{0,64}\))?`;
 const INDEX = String.raw`(?:\[[^\][\s]{0,64}\])?`;
@@ -18,12 +18,23 @@ const MAX_ROUNDS = 6;
 const MAX_CHARS = 1024;
 const MAX_WORK = 4_000_000;
 
-const work = new WeakMap();
+/** The work of one judgement: `steps` of patterns, `texts` for another shell, and `names` they come to. The maps of every inner text share it. */
+const newWork = () => ({ steps: 0, texts: 0, names: 0 });
+const works = new WeakMap();
+export function workOf(values) {
+  if (!works.has(values)) works.set(values, newWork());
+  return works.get(values);
+}
+/** `values` belongs to the same judgement as `from`. */
+export function sameWork(values, from) {
+  works.set(values, workOf(from));
+  return values;
+}
 /** Is there work left for this many steps, in the command that `values` belongs to? */
 function spend(values, steps) {
-  const left = (work.get(values) ?? MAX_WORK) - steps;
-  work.set(values, left);
-  return left >= 0;
+  const work = workOf(values);
+  work.steps += steps;
+  return work.steps <= MAX_WORK;
 }
 
 const folderOf = (value) => value.slice(0, value.lastIndexOf('/') + 1);

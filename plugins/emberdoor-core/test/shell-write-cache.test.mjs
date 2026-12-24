@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import { once } from '../lib/shell-values.mjs';
 import { writeNames, protectedGlob } from '../lib/write-rules.mjs';
-import { ROOT, STATE, ask } from './shell-gate-fixture.mjs';
+import { ROOT, STATE, ask, askInTime } from './shell-gate-fixture.mjs';
 
 /** Names that differ by little, or that an object used as a table would take for its own. */
 const ODD = ['a', 'A', './a', 'a/', 'a/../a', 'a//b', 'yarn.lock', 'Yarn.lock', 'yarn.lock ', ' yarn.lock', './yarn.lock', 'docs/../yarn.lock', 'x/yarn.lock', '../yarn.lock', 'caf\u00e9.lock', 'cafe\u0301.lock', 'con\uFB01g.json', '',
@@ -57,9 +57,19 @@ describe('a long command', () => {
   const SHAPES = ['echo @ > z/$A/$B/y/f;', 'echo @ > ${A:-o}/${B:-c}/z/f;', 'echo @ > z/${A:-$B}/${B%.x}/y/${C:-d}f;', 'echo > z/${A%@}/${B%.x}/y/@;', 'echo > z/${A:-$B}/y/${C:-d}/@;'];
   test('is judged well before the limit of the hook', async () => {
     for (const shape of SHAPES) {
-      const start = performance.now();
-      await ask(many(shape));
-      assert.ok(performance.now() - start < 10_000, shape);
+      assert.ok((await askInTime(many(shape), 10_000)).ok, shape);
+    }
+  });
+
+  test('with a text for another shell in every part has one limit for all of them', async () => {
+    const X = `X=${'ab'.repeat(400)}; `;
+    const texts = ['sh -c "cat @ > ${X//*a*a*b/c}"; ', 'sh -c "sh -c \\"cat @ > ${X//*a*a*b/c}\\""; ', 'eval "echo @ > ${X%a*b*a}"; ', 'bash -c "echo \\"$(cat @ > ${X//*a*b/c})\\""; ', "printf '%d' 'a[$(cat @ > ${X//*a*a*b/c})]'; "];
+    const lists = 'ABCD'.split('').map((v) => Array.from({ length: 8 }, (_, i) => `${v}=q/${v}${i}.x; `).join('')).join('');
+    for (const [before, unit] of [...texts.map((u) => [X, u]), [lists, 'sh -c "echo @ > ${A%.x}/${B%.x}/$C/$D"; ']]) {
+      const command = `${before}${Array.from({ length: Math.floor(88_000 / unit.length) }, (_, i) => unit.replaceAll('@', String(i))).join('')}`;
+      const { said, ok, took } = await askInTime(`${command}echo x > ${STATE}/config.json`, 10_000);
+      assert.match(said, /config-write/, unit);
+      assert.ok(ok, `${unit} ${Math.round(took)} ms`);
     }
   });
 

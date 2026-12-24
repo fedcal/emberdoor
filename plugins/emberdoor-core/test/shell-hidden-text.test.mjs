@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 import { STATE_DIRS } from '../lib/switchboard-write.mjs';
 import { optionCommands } from '../lib/run-options.mjs';
-import { ask, failing } from './shell-gate-fixture.mjs';
+import { askInTime, failing } from './shell-gate-fixture.mjs';
 
 const everywhere = (list) => STATE_DIRS.flatMap((d) => list.map((c) => c.replaceAll('D/', `${d}/`).replace(/\bN\b/g, d.slice(1)).replaceAll('@/', `${d.slice(2)}/`)));
 const gate = (id) => (said) => !said.includes(id);
@@ -57,8 +57,6 @@ describe('a list in braces, in the text of a program', () => {
 
 test('long texts are read in time', async () => {
   for (const part of ["printf '%d' '", "printf '%d' '$(", "printf %d 'a[$(b)]';", '.{a,', '{.a,b}/', "python3 -c '{a,b}/.{c,d}';", '.{a..z}', 'print $a ', "zsh <<'E'\nprintf '%d' 'a[$(b)]'\nE\n", "eval 'printf %d ' ", '$P a[$( ', 'bash -c "echo \\"$(ls)\\"";', 'bash -c "a $(', "bash <<'E'\necho \"$(ls)\"\nE\n"]) {
-    const start = performance.now();
-    await ask(part.repeat(Math.floor(90_000 / part.length)));
-    assert.ok(performance.now() - start < 10_000, part);
+    assert.ok((await askInTime(part.repeat(Math.floor(90_000 / part.length)), 10_000)).ok, part);
   }
 });

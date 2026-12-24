@@ -46,6 +46,7 @@ import path from 'node:path';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
+import { workOf } from './shell-cuts.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
@@ -81,6 +82,8 @@ const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
 /** Names made from values that one command may have judged, all its writes together. */
 const MAX_NAMES = 20_000;
+/** Texts a command may give to another shell with a cut in them. Past either the command is refused. */
+const MAX_TEXTS = 1000;
 // The names made from the values of variables have a budget of their own: several values make several names.
 const MAX_REALPATH_FILLED = 256;
 const MAX_BRACE_GROUPS = 8;
@@ -716,17 +719,18 @@ function clearsClaudeCodeForEmberdoorCli(text) {
  * @param {string} [cwd] the session's working directory (absolute), so a session that already
  *                       ran `cd .emberdoor` in an earlier call is judged from there
  */
-export function writesSwitchboard(cmd, cwd = '', depth = 0) {
+export function writesSwitchboard(cmd, cwd = '', depth = 0, from = new Map()) {
   const text = String(cmd);
   if (clearsClaudeCodeForEmberdoorCli(text)) return true;
   // Either reading of the quotes that finds a write is a write.
-  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, depth));
+  return quoteReadings(text).some((reading) => readingWritesSwitchboard(text, cwd, reading, { depth, from }));
 }
 
-function readingWritesSwitchboard(text, cwd, reading, depth) {
+function readingWritesSwitchboard(text, cwd, reading, { depth, from }) {
   const start = cwd ? toPosix(cwd) : '';
   const { segments, dqSubst, meta } = tokenize(text, reading);
-  const values = valuesOf(segments, meta);
+  const values = valuesOf(segments, meta, from);
+  const work = workOf(from);
   const state = {
     cwd: start.length > MAX_CWD ? null : start,
     start,
@@ -747,13 +751,12 @@ function readingWritesSwitchboard(text, cwd, reading, depth) {
   if (dqSubst && state.startsName && segments.some((ws) => ws.some((w) => w.includes('$')
     && w.split(/[\s;|&<>()\uffff"'`=]+/).map(withSubst).some((t) => restOfName(t) && finishesName(t))))) return true;
   // A target is judged once for each folder it is written from: nothing else in the answer changes from write to write.
-  let names = 0;
   const judged = once((key) => {
     const [t, from] = JSON.parse(key);
     if (isProtected(t, state, from) || (near && cutsUnknownValue(t, values))) return true;
     const filled = filledIn(t, values);
-    names += filled.length;
-    if (names > MAX_NAMES) return true; // refused, not left to run out of time
+    work.names += filled.length;
+    if (work.names > MAX_NAMES) return true; // refused, not left to run out of time
     const byCuts = new Set(onlyByCuts(t, values));
     return filled.some((name) => isProtected(name, byCuts.has(name) ? cutState : filledState, from));
   });
@@ -763,7 +766,7 @@ function readingWritesSwitchboard(text, cwd, reading, depth) {
     if (writeTargets(seg, state).some(([t, c]) => judged(JSON.stringify([t, c === undefined ? state.cwd : c, state.cdMentionedEmberdoor])))) return true;
     // `sh -c "… ${X%.bak}"`: this shell puts the name in, the other one runs the text.
     if (depth < MAX_INNER && (SHELL_PROGRAMS.has(seg.name) || seg.name === 'eval')
-      && seg.args.some((a) => leftByCuts(a, values).some((t) => writesSwitchboard(t.replaceAll(QUOTED_GT, '>'), state.cwd ?? cwd, depth + 1)))) return true;
+      && seg.args.some((a) => leftByCuts(a, values).some((t) => (work.texts += 1) > MAX_TEXTS || writesSwitchboard(t.replaceAll(QUOTED_GT, '>'), state.cwd ?? cwd, depth + 1, values)))) return true;
     if (linksSwitchboard(seg, state)) return true;
     if (opaqueWrite(seg, state)) return true;
   }

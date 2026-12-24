@@ -35,6 +35,20 @@ export async function failing(commands, wrong, options) {
   return out;
 }
 
+/** What an answer to `ls` takes on a machine that has nothing else to do. */
+const USUAL_MS = 100;
+
+/** The answer to a long command, and whether it came within `limit` ms, longer when the machine is so busy that `ls` is late too. */
+export async function askInTime(command, limit) {
+  const start = performance.now();
+  const said = await ask(command);
+  const took = performance.now() - start;
+  if (took <= limit) return { said, ok: true, took };
+  const again = performance.now();
+  await ask('ls');
+  return { said, ok: took <= limit * Math.max(1, (performance.now() - again) / USUAL_MS), took };
+}
+
 /** One command that each rule of the shell gate answers. */
 export const RULES = { 'rm-recursive-force': 'rm -rf x', 'git-push-force': 'git push --force', 'git-reset-hard-remote': 'git reset --hard origin/main', 'git-clean-force': 'git clean -fd', 'db-drop': 'psql -c "DROP TABLE a"',
   'chmod-777': 'chmod 777 a', 'curl-pipe-shell': 'curl u | sh', 'history-rewrite': 'git filter-branch', 'emberdoor-config-write': `cp a ${STATE}/config.json`, 'protected-path': 'cp a package-lock.json' };

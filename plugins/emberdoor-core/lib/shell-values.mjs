@@ -14,7 +14,7 @@
  * MAX_VALUES values per name and MAX_FILLED names per word; linear in the command's length.
  * Node standard library only; reads nothing from disk.
  */
-import { cutsUnknown, withCuts } from './shell-cuts.mjs';
+import { cutsUnknown, sameWork, withCuts } from './shell-cuts.mjs';
 
 const ASSIGNED = /^\$?([A-Za-z_]\w*)(\+?)=(.*)$/s;
 const NAME = /^\$?([A-Za-z_]\w*)$/;
@@ -43,18 +43,23 @@ function withDefaults(word) {
 }
 const put = (text, { at, end }, value) => text.slice(0, at) + value + text.slice(end);
 
-/** For a map of values, the same map with the texts of `${X:-v}` and what cuts leave among them. Apart, so that they push no other value out. */
+/**
+ * For a map of values, the same map with the texts of `${X:-v}` among them, and with what cuts leave as well.
+ * Each apart: a name keeps MAX_VALUES values, so in one map the results of cuts push a default out.
+ */
 const withDefaultsOf = new WeakMap();
+const withCutsOf = new WeakMap();
 
-/** @returns {Map<string, string[]>} from the segments and `meta` of tokenize() */
-export function valuesOf(segments, meta) {
-  const values = collect(segments, meta, false);
-  withDefaultsOf.set(values, collect(segments, meta, true));
+/** @returns {Map<string, string[]>} from the segments and `meta` of tokenize(). `from`: the values of the text that holds this one. */
+export function valuesOf(segments, meta, from = new Map()) {
+  const values = collect(segments, meta, from);
+  withDefaultsOf.set(values, collect(segments, meta, from, { defaults: true }));
+  withCutsOf.set(values, collect(segments, meta, from, { defaults: true, cuts: true }));
   return values;
 }
 
-function collect(segments, meta, defaults) {
-  const values = new Map();
+function collect(segments, meta, from, { defaults = false, cuts = false } = {}) {
+  const values = sameWork(new Map(), from);
   let changes = 0;
   const cut = new Map(); // `name` and `value` of each cut, and the count of changes it was worked out at
   const workOut = (name, value) => {
@@ -66,7 +71,7 @@ function collect(segments, meta, defaults) {
   const add = (name, value) => {
     const inside = defaults ? withDefaults(value) : null;
     if (inside !== null) add(name, inside);
-    if (defaults && value.includes('$') && cutsUnknown(value, NONE)) workOut(name, value);
+    if (cuts && value.includes('$') && cutsUnknown(value, NONE)) workOut(name, value);
     if (value === '' || value.length > MAX_CHARS || NOT_KNOWN.test(value.replace(REFERENCE, ''))) return;
     const before = values.get(name) ?? [];
     const own = references(value).find((r) => r.name === name);
@@ -95,8 +100,8 @@ function collect(segments, meta, defaults) {
 /** Both maps in one. */
 const joined = (a, b) => new Map([...new Set([...a.keys(), ...b.keys()])].map((k) => [k, [...new Set([...(a.get(k) ?? []), ...(b.get(k) ?? [])])].slice(-MAX_VALUES)]));
 export function withValues(a, b) {
-  const values = joined(a, b);
-  withDefaultsOf.set(values, joined(withDefaultsOf.get(a) ?? a, withDefaultsOf.get(b) ?? b));
+  const values = sameWork(joined(a, b), a);
+  for (const more of [withDefaultsOf, withCutsOf]) more.set(values, sameWork(joined(more.get(a) ?? a, more.get(b) ?? b), a));
   return values;
 }
 
@@ -116,7 +121,7 @@ const filled = new WeakMap();
 export function filledIn(word, values) {
   if (!filled.has(values)) filled.set(values, new Map());
   const known = filled.get(values);
-  if (!known.has(word)) known.set(word, [...new Set([...fillIn(word, values), ...fromCuts(word, withDefaultsOf.get(values) ?? values)])]);
+  if (!known.has(word)) known.set(word, [...new Set([...fillIn(word, values), ...fromDefaults(word, withDefaultsOf.get(values) ?? values), ...fromCuts(word, withCutsOf.get(values) ?? values)])]);
   return known.get(word);
 }
 
@@ -124,17 +129,16 @@ const fromCuts = (word, values) => [...fromDefaults(word, values), ...withCuts(w
 
 /** The names that `word` can be only because a cut was worked out. */
 export function onlyByCuts(word, values) {
-  const full = withDefaultsOf.get(values) ?? values;
   if (!cutsUnknown(word, NONE)) return [];
-  const others = new Set([...fillIn(word, values), ...fromDefaults(word, full)]);
+  const others = new Set([...fillIn(word, values), ...[withDefaultsOf, withCutsOf].flatMap((more) => fromDefaults(word, more.get(values) ?? values))]);
   return filledIn(word, values).filter((name) => !others.has(name));
 }
 
 /** The word with its cuts worked out, [] when it has none. */
-export const leftByCuts = (word, values) => withCuts(word, withDefaultsOf.get(values) ?? values, fillIn);
+export const leftByCuts = (word, values) => withCuts(word, withCutsOf.get(values) ?? values, fillIn);
 
 /** Does the word cut a value of which the command does not say what it is? */
-export const cutsUnknownValue = (word, values) => cutsUnknown(word, withDefaultsOf.get(values) ?? values);
+export const cutsUnknownValue = (word, values) => cutsUnknown(word, withCutsOf.get(values) ?? values);
 
 /** `${X:-v}` is `v`, or what `X` holds. */
 function fromDefaults(word, values) {

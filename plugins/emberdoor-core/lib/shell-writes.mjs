@@ -272,7 +272,7 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
 function collect(cmd, cwd, dialect, depth, out, reading, values = new Map()) {
   const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
   const { segments, meta } = tokenize(text, reading);
-  const state = { cwd, cdMentionedEmberdoor: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [], values: withValues(values, valuesOf(segments, meta)) };
+  const state = { cwd, cdMentionedEmberdoor: false, real: new Map(), mentionsSwitchboard: false, places: [], waiting: [], values: withValues(values, valuesOf(segments, meta, values)) };
   const subshells = [];
   const produced = [];
   let group = null;
