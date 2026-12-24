@@ -83,6 +83,12 @@ emberdoor — Emberdoor for Claude Code
   emberdoor eol query <p> <v>     the same for one product and version, for example: node 22
   emberdoor eol list              the products it knows, their source and the day it was read
                                 (exit 0 supported, 1 out of support, 2 could-not-measure)
+  emberdoor inventory build       one entry for every file git knows, with modules, entry points and the NAMES
+                                of environment variables; --budget <tokens> makes a reading list of files git
+                                tracks (exit 0 everything was read, 2 something could not be read whole)
+  emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
+                                changed, 2 no git, none usable or not complete)
+  emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
   emberdoor scan                 what the agent configuration lets code do, read offline; --path <dir> for a
                                 repository or plugin not yet installed (exit 0 no known pattern found,
                                 1 findings, 2 could-not-measure)
@@ -195,6 +201,7 @@ $ emberdoor doctor
   ok   protection active: in headless mode (`claude -p`) a gate that asks for confirmation is answered with a denial — Claude Code 2.1.337 or later
  note  verify profile: not detected — no declared command, no known stack and no CI step to go by; a completion claim is recorded as `completed`, never as `verified`; only a phrase such as "all tests pass" is refused
          declare the commands: "verify": { "profiles": { "test": ["<command>"] } } in .emberdoor/config.json (or a whole stack under "verify": { "stacks": [...] })
+ note  inventory: none; `emberdoor inventory build` records what is in this repository
  note  scale: not set; resolves to "solo" (run `emberdoor profile <id> --scale solo|sme|enterprise`)
   ok   adversarial-verification: opus/xhigh; no scale override can change it
   ok   nothing under .emberdoor is a link Emberdoor would have to write through
@@ -238,6 +245,21 @@ unreadable, nothing to scan was found, or the command could not run, a usage err
 files of the scanned project apply only when named with `--config`, `--baseline` or `--suppressions`.
 The scanner is a first slice (M96): no `doctor --security`, no tested SARIF schema validation, no run on
 Windows, and its exit-code box awaits an independent review. See [Scan your agent configuration](/en/how-to/scan-agent-surface/).
+
+## `emberdoor inventory`
+
+Records what is in a repository, offline: one entry for each file, its modules and entry points, and the
+names of environment variables. It makes no hash of a file: it keeps the id git gave to a committed file that nobody changed and that can be on the reading list.
+
+| Command | Does | Exit |
+|---|---|---|
+| `inventory build [--budget <tokens>]` | writes `.emberdoor/inventory/inventory.json`, which git ignores; with a budget it also makes a reading list | 0 everything was read, 2 something could not be read whole or no inventory was made |
+| `inventory status [--all]` | names each file changed, added or removed since the build; `--all` also names every file it could not compare | 0 no file git can compare changed, 1 out of date, 2 no git, none usable or not complete |
+| `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | prints what was found | 0 printed, 2 none usable, or printed and not complete |
+
+A usage error exits 2. `build` needs a project where `emberdoor init` has run, and does not create one.
+This is a first slice (M137): existing documents are listed and not converted, and public interfaces are
+not measured. See [Inventory an existing repository](/en/how-to/inventory-a-repository/).
 
 ## `emberdoor memory`
 

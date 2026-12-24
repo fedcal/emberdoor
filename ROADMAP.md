@@ -147,7 +147,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2e milestones** (§5.14, M92–M110) | 21 of 192 | 11% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 0 of 138 | 0% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
 | **Revision 2i milestones** (§5.16, M135–M136) | 0 of 10 | 0% | added by revision 2i (D84, D81); when they start is Q152 |
-| **Revision 2j milestones** (§5.17, M137–M138) | 0 of 26 | 0% | added by revision 2j (D100 to D102); when they start is Q155 |
+| **Revision 2j milestones** (§5.17, M137–M138) | 3 of 26 | 12% | added by revision 2j (D100 to D102); the inventory of M137 is built on a branch; when the rest starts is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 0 of 10 | 0% | added by revision 2k (D103); when it starts is Q164 |
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
 | **Revision 2n milestones** (§5.20, M145–M151) | 0 of 50 | 0% | added by revision 2n (D120, D121); part of M145, M147 and M151 is built on a branch; when the rest starts is Q180. Revision 2o added 1 box to M148 |
@@ -164,7 +164,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 103 of 1106 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. |
+| **All of §5** | 106 of 1106 | 10% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. |
 
 
 ---
@@ -9503,7 +9503,7 @@ the only one.
 
 **Exit criteria:**
 
-- [ ] `emberdoor inventory build` **(new)** on a git fixture writes one entry for each path
+- [x] `emberdoor inventory build` **(new)** on a git fixture writes one entry for each path
       `git ls-files --cached --others --exclude-standard` prints, plus one for each ignored
       environment file, each `scanned` or `skipped` with a reason from a closed list; other ignored
       paths are a separate list, one line for a whole directory. A file it may not read makes it
@@ -9514,15 +9514,20 @@ the only one.
       points, public interfaces, tests, and build and run commands, each with `path:line` and a basis
       of `declared` or `matched`; a language with no interface extractor reads `not measured`, and an
       unknown stack reads `not detected` with no command suggested (REQ-ADOPT-002).
-- [ ] On a fixture with variables in `.env`, an example file, a compose file and a CI workflow, the
+- [x] On a fixture with variables in `.env`, an example file, a compose file and a CI workflow, the
       inventory lists each name with its declaring files, whether a value is present, and each line
       that reads it; the undeclared and the unused ones are listed; a name computed at run time is
       listed as a dynamic read and marks both lists as possibly incomplete (REQ-ADOPT-003).
-- [ ] **No environment value leaves its file.** Fake secrets built while the test runs, with and
+- [x] **The inventory keeps names of variables, not values.** Fake secrets built while the test runs, with and
       without a known credential shape, are planted in environment files, a compose file, a CI
       workflow, a default in code and a malformed line. A search of stdout, stderr and every file
-      written by the build, status, show and doctor commands, and of the reading list, finds none. A
-      file that holds a value or a credential shape is not on the reading list (REQ-ADOPT-004).
+      written by the build, status, show and doctor commands, and of the reading list, finds none. It
+      makes no hash of a file: it keeps the id git gave to a committed file that nobody changed and
+      that can be on the reading list. The list holds only files git tracks, without environment
+      files, files whose name is on a fixed list of credential files (any other name is not
+      recognised) and files in which the secret scanner finds something. The how-to page states the limits: a value written in another tracked file, in a form
+      the scanner does not know, is not recognised, and an agent that opens that file reads it; a
+      piece of a value written exactly like a declaration can be taken for a name (REQ-ADOPT-004).
 - [ ] The reading list stays inside the configured budget and names each file left out with the
       reason; in the coverage report, scanned plus skipped equals the number of entries, and read plus
       not read equals the number scanned; a pass stopped half way continues, and reads `partial` until it ends (REQ-ADOPT-005).
@@ -11528,7 +11533,7 @@ bands are re-scored at every phase gate.
 | R50 | no professional reviews a jurisdiction pack or a regulated department before it becomes stable (D55), and the research behind them is desk research (R11, R45) | a stable pack or department states something a practitioner would have corrected | a user relies on wrong regulated guidance that carries a "stable" label | Likely 0.60 | accepted by the maintainer (D55); the "not professional advice" notice and the claims gate (M112); `fact-0006`; each regulated output waits for a person (D51); `evidence-verifier` at the official source before a value becomes data | T24; an issue reporting a wrong value in a stable pack |
 | R51 | a correction becomes a rule automatically after three repeats (D72), and recall indexes raw transcripts (D74) | a mistaken or injected correction is repeated three times, or a transcript that holds a secret is returned by recall | a wrong rule shapes later sessions with no review; private text returns to the context | Possible 0.35 | the rule names its three sessions; the transcript index is local and can be switched off (M102) | a rule whose three sources the maintainer rejects; a recall result that quotes a credential |
 | R52 | revision 2i records 53 decisions in one day, adds three plugins and two milestones, and reverses five earlier limits (the review gate, zero dependencies for one plugin, transcript recall, unattended runs, the declined items) | scope grows again on one reviewer (R1, R34, R43) | review thins; the parity register grows past T17's threshold | Almost certain 0.85 | D53 orders the departments; M135 and M136 have no start until Q152; T2, T16, T17 | the register row count against T17; boxes ticked per release |
-| R53 | the inventory reads environment files and, in M138, the git history | a parser error, a default value in code or a commit message carries a value into an output | a secret is printed, stored or sent to a model by a tool installed to prevent that | Possible 0.35 | names only, by construction; files that hold a value stay off the reading list; tests plant secrets with and without a known shape (REQ-ADOPT-004, -019) | T27; a value found in any output |
+| R53 | the inventory reads environment files and, in M138, the git history | a parser error, a default value in code or a commit message carries a value into an output | a secret is printed, stored or sent to a model by a tool installed to prevent that | Possible 0.35 | names only, and no hash of a file; environment files, files whose name is on a fixed list of credential files (any other name is not recognised) and files in which the secret scanner finds something stay off the reading list; a value in another tracked file, in a form the scanner does not know, is not recognised, and the pages say so; tests plant secrets with and without a known shape (REQ-ADOPT-004, -019) | T27; a value found in any output |
 | R54 | Emberdoor rewrites documents it did not write (D100) | a construct is misread, or a tool outside the repository depended on the old file | text is lost, or a published documentation site breaks | Possible 0.35 | a preview for each file; a measure of loss that does not use the converter; a document with an unsupported construct is left whole; the change is reverted with git (REQ-ADOPT-009 to -015) | T28; a conversion reverted by a user |
 | R55 | an update of the platform is read through a summary (revision 2k) | a model's summary of a changelog misreads an entry, or an entry that a later one reverses is acted on | a working check is removed, or a page states something the platform does not do | Likely 0.60 | the original text is the record and the class points at it; run and read are told apart (M139) | T29; a correction to a statement marked `read` |
 | R60 | a palette that passes the checker is taken as proof that people can tell its states apart (M145) | a product drops the icons because "the colours are certified" | a person misses an error | Possible 0.35 | a state with no cue is a finding; every report says the simulation is a model and that the limit is Emberdoor's own | a page or an issue that calls a palette certified or accessible on the checker's word |

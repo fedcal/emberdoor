@@ -73,12 +73,14 @@ export function walk(root, within = root) {
   const links = [];
   const gaps = [];
   const limit = realOr(within);
+  let folders = 0;
   const full_ = () => {
-    if (files.length + links.length < LIMITS.files) return false;
-    if (!gaps.some((g) => g.cap)) gaps.push({ path: '.', reason: `more than ${LIMITS.files} files; the rest was not read`, cap: true });
-    return true;
+    const over = files.length + links.length >= LIMITS.files ? `${LIMITS.files} files` : folders > LIMITS.folders ? `${LIMITS.folders} folders` : null;
+    if (over && !gaps.some((g) => g.cap)) gaps.push({ path: '.', reason: `more than ${over}; the rest was not read`, cap: true });
+    return over !== null;
   };
   const visit = (dir, depth, stack) => {
+    folders += 1;
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
