@@ -77,7 +77,7 @@
         "blocked",
         "not-verified"
       ],
-      "description": "completed: reported, not verified. verified: a required command exited 0 after the last edit. accepted: a person accepted it. blocked: the stop was refused. not-verified: the agent stated plainly that the work is not verified, and the statement is in limitations."
+      "description": "completed: reported, not verified. verified: a required command exited 0 after the last edit. accepted: a person accepted it. blocked: the stop was refused. not-verified: the stop was let through and the work is not verified, and limitations say why: the agent stated it plainly, a check started and its result could not be read, or a run failed and the message claimed nothing in words."
     },
     "reason": {
       "type": [

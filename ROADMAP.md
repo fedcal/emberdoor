@@ -6746,7 +6746,10 @@ disciplines at `warn`. The replay corpus has at least 100 sessions.
 
 **Outcome.** By M94, an agent on any stack Foundry can detect cannot report work as done unless a
 receipt, rebuilt by a hook from git and the transcript, shows that a command of the claimed kind
-exited 0 **after the last edit**. This is measured by the four known holes of `stop-verify`
+exited 0 **after the last edit**. The gate **blocks** when no command of that kind started, whatever
+the wording, and when one failed under a claim made in words. It **warns**, visibly and with a
+`not-verified` receipt, when a check started and its result cannot be read, and when a run failed and
+the message claims nothing in words. This is measured by the four known holes of `stop-verify`
 (external review item 2; measurement benchmark §6.1) that a hook test shows closed moving from
 **0 of 4 to 4 of 4**: a lint backing a "tests pass" claim; a test run before the last edit; a
 claim in a language or wording outside the English phrase list; and a runner outside the fixed
@@ -6824,6 +6827,16 @@ stack data (#259); a large output is judged on the preview the transcript keeps;
 recorded in the middle of a turn is read as a new turn, so edits before it are not judged (#257, the
 task-notification case is fixed); an edit in a sibling worktree is another project's and is counted in
 the `gate_edits_outside_project` metric, not judged here (#262).
+
+**Rule change (2026-12-24).** Four rounds of longer word lists did not converge, so the gate now
+decides from the runs after the last edit (`lib/gate-decision.mjs`). On a frozen replay of 503 stops of
+this project, refusals went from 164 to 45. Of the stops that show a green summary after the last
+edit, 43 of 100 were refused and 6 verified before; none of 97 is refused and 57 are verified now
+(the two totals differ because what counts as an edit changed). All 45 remaining refusals were read
+by hand: 29 are right (64%), and a seeded sample of 30 of them has 19 right, under the target of 25.
+The author of the change did the reading. The replay is one project, mostly in Italian, and its
+oracle reads only `node:test` summaries. Tests:
+`test/verify-gate-rule.test.mjs`. An independent review of this change is still to be done.
 
 **Owner.** Agents; the maintainer reviews the gate change and releases it.
 **If not met:** limit 4 of M89 stays as written, and no page says "no done without a passing test
