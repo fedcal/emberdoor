@@ -56,6 +56,6 @@ child programs. So were the protections of the delivery file and its form (T22).
 
 ## Not done
 
-No person outside the project has reviewed this. The report of `foundry doctor` is trusted as the plugin prints it. Windows and Linux were not run. The integrity check
+No person outside the project has reviewed this. The report of `foundry doctor` is trusted as the plugin prints it. Windows was not run. The integrity check
 was not tried against a changed archive. Storing secrets in the system's credential store is not
 built, because the app holds none.

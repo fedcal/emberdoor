@@ -1,10 +1,10 @@
 # Emberdoor
 
-A window on a project that uses the Emberdoor plugins. It shows what is installed, runs `emberdoor doctor`, keeps the
-project's configuration, and shows the promotions that wait for a person.
+A window on a project that uses the Emberdoor plugins. It shows what is installed, runs `emberdoor doctor`, has a
+form for the project's delivery file, and shows the promotions that wait for a person.
 
-**State: a walking skeleton. It is not distributed.** Home and Cycle show what the
-project's own delivery file says, and say that its releases are not read. Decisions work only in an example with invented data, marked as such. It was run on macOS arm64; Windows and Linux are built only by a workflow that has not run yet.
+**State: a first preview, for Linux.** Home and Cycle show what the
+project's own delivery file says, and say that its releases are not read. Decisions work only in an example with invented data, marked as such. It is tried on macOS arm64 and on Ubuntu 24.04; on Windows nobody has used it yet.
 
 It needs no account and sends no data about you. A released copy asks this repository's site and releases
 for a newer version, and can be told not to; a development copy, or one from a store, asks nobody. Claude Code
@@ -25,8 +25,7 @@ node node_modules/electron/install.js   # downloads Electron and checks it
 npm start
 ```
 
-These steps were tried from a fresh clone on macOS arm64 only. They have not been tried on Windows or
-on Linux. On a Linux that restricts user namespaces (Ubuntu 24.04), Electron's sandbox helper needs
+These steps were tried from a fresh clone on macOS arm64 only. On a Linux that restricts user namespaces (Ubuntu 24.04), Electron's sandbox helper needs
 `sudo chown root:root node_modules/electron/dist/chrome-sandbox` and `sudo chmod 4755` on the same
 file; never start the app with `--no-sandbox`.
 
@@ -90,6 +89,5 @@ measured. How a release is made, withdrawn and signed: `.foundry/runbooks/deskto
 - **To read more of a project's delivery:** `src/core/delivery-file.mjs`, the only place that knows the format of `.foundry/delivery.json`.
 - **Before a release:** `FIRST_GOOD` in `src/core/foundry-version.mjs` is the version of the plugin that the app asks for. It has to be one that people can install.
 
-Why it is built this way: [ADR-0010](../docs/adr/0010-write-the-desktop-interface-in-react-native.md). What it
-must do: [requirements](../docs/requirements/desktop-app.md). What can go wrong:
+How it looks and why: [design](../docs/design/desktop-app.md). What can go wrong:
 [threat model](docs/threat-model.md). What only a real Windows can prove: [the list](docs/windows.md).

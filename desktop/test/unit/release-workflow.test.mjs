@@ -65,6 +65,15 @@ test('a dry run needs no real data files, and a release refuses the examples', (
   assert.match(build, /if \[ "\$RELEASE" = true \]; then\n +npm run package -- --distribute\n +else\n +npm run package\n/);
 });
 
+test('a system that is not delivered cannot hold a release back, and Linux is tried by the script that was tried before', () => {
+  const { build, linux } = jobs(release);
+  assert.match(build, /\["ubuntu-latest"\{0\}\{1\}\]', vars\.DESKTOP_RELEASE_MACOS == 'true' && ',"macos-latest"' \|\| '', vars\.MSIX_IDENTITY_NAME != ''/);
+  assert.match(build, /if: runner\.os == 'Linux'\n +run: scripts\/linux\/check\.sh\n/);
+  assert.doesNotMatch(build.replaceAll('UNSEEN_DISPLAY=1 xvfb-run', ''), /xvfb-run/, 'a hidden window on Linux is seconds late');
+  assert.match(linux, /install -y \.\/out\/\*_amd64\*\.deb/);
+  assert.match(linux, /path: desktop\/out\/\*_amd64\*\.deb\n/);
+});
+
 test('a dry run goes through the guard and the draft job, and neither signs nor publishes there', () => {
   const { guard, draft } = jobs(release);
   assert.match(guard, /node desktop\/scripts\/release\/guard\.mjs > said\.txt\n/);

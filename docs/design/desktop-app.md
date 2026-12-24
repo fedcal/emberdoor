@@ -1,7 +1,7 @@
 # The desktop app: people, screens, components
 
 Status: the look is chosen (the bold one), and the prototype can be clicked. This page does not say that a
-screen exists: the screen map does. How to build it is in [desktop-handover.md](desktop-handover.md), colours
+screen exists: the screen map does. Colours are
 in [desktop-palette.md](desktop-palette.md), values in `desktop/src/ui/`: `palette.mjs`, `look.mjs`,
 `layout.mjs` and `aspect.mjs`. Nobody outside the project has tried it yet.
 
@@ -286,6 +286,6 @@ colour vision deficiency, a person who uses the app every day.
 
 ## Stores
 
-The app is called Emberdoor, "the app of Foundry". Name, version, mark and addresses stand in one place each, so a
+The app is called Emberdoor. Name, version, mark and addresses stand in one place each, so a
 store build can replace them. The mark is "La soglia", an arch and a person on the threshold, from the brand kit. No logo of
 another company is used: platforms are written as text.
