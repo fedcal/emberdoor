@@ -2,16 +2,16 @@
 title: "Decision log"
 description: "Every maintainer decision recorded in ROADMAP.md, what each supersedes, and the accepted architecture decision records."
 editUrl: "https://github.com/fedcal/foundry/edit/main/ROADMAP.md"
-last_reviewed: "2026-12-17"
+last_reviewed: "2026-12-24"
 ---
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 95 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-17. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/foundry/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 110 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-24. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-95 decisions: 80 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+110 decisions: 95 current, 15 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -110,10 +110,25 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d103"></a>**D103** | 2026-12-17 | Operations become capabilities (maintainer, revision 2k, 2026-12-17) | **Every operation done on Foundry that matters in any project is implemented in the plugin.** In the maintainer's words: "tutte le cose che facciamo che sono operazioni che in qualsiasi progetto sono importanti da fare (visione a lungo termine) devono essere implementate nel plugin". Adapting to a platform update is the first operation entered under it; its shape in M139 is the planner's (Q164 to Q167). | **current** <!-- count-exempt --> |
 | <a id="d120"></a>**D120** | 2026-12-17 | Design and craft (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | "Another very important thing I keep meeting in my work, besides glassmorphism, accessible UI and UX, mobile first and so on, is colour coding, the creation of palettes for logos and for all the alerts, reusable code, very advanced software patterns. Are all these in the plugin we are building? If the answer is no, we must plan to include everything." (translated) | **current** <!-- count-exempt --> |
 | <a id="d121"></a>**D121** | 2026-12-17 | Existing assets (maintainer, revision 2n, 2026-12-17, relayed by the coordinator) | **Strengthen what is already there:** "Let us also strengthen what is already there." (translated) | **current** <!-- count-exempt --> |
+| <a id="d122"></a>**D122** | 2026-12-24 | Integration only (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Foundry provides the integration only.** Accounts, plans, CI minutes and models are chosen and paid for by whoever uses it. | **current** <!-- count-exempt --> |
+| <a id="d123"></a>**D123** | 2026-12-24 | The delivery cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Accepted, with its limits: a task goes from the tracker through analysis, development, tests, deployment to development, merge and acceptance to production.** What exists only in part is strengthened. The core does not depend on a technology and reaches each platform through an adapter. The pilot is Jira, Slack, GitHub, Spring Boot, Angular and three environments; then .NET, Teams, GitLab and Azure DevOps. In his words: "I accept; create the system in the roadmap with an in-depth analysis" (translated) | **current** <!-- count-exempt --> |
+| <a id="d124"></a>**D124** | 2026-12-24 | One project at a time (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Configuration and history are kept for each project.** Test data for a task is thrown away with the task. | **current** <!-- count-exempt --> |
+| <a id="d125"></a>**D125** | 2026-12-24 | Credentials (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Credentials stay with the user.** Foundry's files hold their names, never their values. | **current** <!-- count-exempt --> |
+| <a id="d126"></a>**D126** | 2026-12-24 | Production (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A person always approves production, and a rollback has been rehearsed before.** | **current** <!-- count-exempt --> |
+| <a id="d127"></a>**D127** | 2026-12-24 | Who deploys, and what (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The user's CI deploys, not a session.** The artefact that was tested is the one that is promoted, by its digest, and it is never built again. | **current** <!-- count-exempt --> |
+| <a id="d128"></a>**D128** | 2026-12-24 | Desktop application (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **A desktop application for Windows, macOS and Linux, open to users.** It configures a project, shows the cycle and leads to the approval. Its name is provisional (Q197). | **current** <!-- count-exempt --> |
+| <a id="d129"></a>**D129** | 2026-12-24 | How to integrate (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The site and the application both show how to connect Foundry to each platform.** That one data file feeds both is the planner's way of doing it. | **current** <!-- count-exempt --> |
+| <a id="d130"></a>**D130** | 2026-12-24 | Sites made with Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Five ideas, in this order:** look at the real page on phone, tablet and computer; settle a visual direction before the code; rules for type; no invented reviews or numbers; point out the look that seems "made by AI", as advice only. REQ-ECCS-029 leaves §9. | **current** <!-- count-exempt --> |
+| <a id="d131"></a>**D131** | 2026-12-24 | Proof by script (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Things must also be proven by script.** (translated) Applied as: each exit box of §5.21 to §5.23 names who or what proves it, and a command says clean, not clean or could not measure. | **current** <!-- count-exempt --> |
+| <a id="d132"></a>**D132** | 2026-12-24 | Build first, try at the end (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Develop everything, at the end we do the tests."** (translated) How it is applied is the coordinator's reading (§5.21 and §7.2 of `ROADMAP.md`). | **current** <!-- count-exempt --> |
+| <a id="d133"></a>**D133** | 2026-12-24 | The application's interface (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **The interface is built with React Native.** In his words: "I would use React Native to be more open to any change" (translated). How it reaches the three systems is not part of this decision, and that `npm` is allowed under `desktop/` is the coordinator's reading of the same answer, not a sentence of his (§7.2 of `ROADMAP.md`, and Q194). | **current** <!-- count-exempt --> |
+| <a id="d134"></a>**D134** | 2026-12-24 | Tasks and messages (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **Foundry prepares the platforms' own automations (Jira's rules, the official apps for Slack and Teams) and checks that they are active. It does not move tasks or send messages itself.** This is the first of two options explained to him with their consequences. He was told with it that creating Jira items from requirements stays, after a confirmation; that a person always approves production; and that acting directly may be proposed later, only where the automations fall short. | **current** <!-- count-exempt --> |
+| <a id="d135"></a>**D135** | 2026-12-24 | The application's colours, and who made Foundry (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"Create a colour palette for the desktop application. Also, both the documentation and the desktop application must say: created by federicocalo.dev, and have a page dedicated to all the contributors."** (translated) | **current** <!-- count-exempt --> |
+| <a id="d136"></a>**D136** | 2026-12-24 | The application's look, and the person in the cycle (maintainer, revision 2o, 2026-12-24, relayed by the coordinator) | **"I like the colours of the application, but make it very modern, with glassmorphism and other suitable UI and UX paradigms. The graphics must be very modern and also a little futuristic. Design all the screens to be usable, made on purpose for the user, who must be included in the cycle."** (translated) | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 
-6 of 7 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); an accepted record is never edited except for its status line.
+6 of 8 records are accepted. Each record is a file in [`docs/adr/`](https://github.com/fedcal/foundry/tree/main/docs/adr); an accepted record is never edited except for its status line.
 
 | Record | Title | Status | Date | Supersedes |
 | --- | --- | --- | --- | --- |
@@ -124,7 +139,8 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | [0005](https://github.com/fedcal/foundry/blob/main/docs/adr/0005-security-levels-as-category-decisions.md) | Set security strictness per category at one of four named levels, as decisions over the registered gates | accepted | 2026-12-08 | — |
 | [0006](https://github.com/fedcal/foundry/blob/main/docs/adr/0006-configuration-layers.md) | Resolve configuration from global, team and local layers; local wins unless the team locks the key | accepted | 2026-12-08 | — |
 | [0007](https://github.com/fedcal/foundry/blob/main/docs/adr/0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
+| [0009](https://github.com/fedcal/foundry/blob/main/docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Foundry keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 
 ## Open questions
 
-67 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).
+80 questions are open; see [section 7.2 of ROADMAP.md](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions).

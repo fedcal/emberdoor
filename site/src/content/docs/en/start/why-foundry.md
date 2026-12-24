@@ -3,7 +3,7 @@ title: Why Foundry
 description: Why Foundry enforces rules with hooks and schemas instead of prompts, how that relates to other plugins, and what is and is not measured.
 sidebar:
   order: 4
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 This page answers one question: why enforce rules with hooks instead of asking for them in a
