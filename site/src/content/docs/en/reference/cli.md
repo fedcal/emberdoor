@@ -86,8 +86,8 @@ foundry — Foundry for Claude Code
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
-  foundry migrate [--apply]     bring rules, agent memory and local install entries written under a former name
-                                or checkout path to the present one (preview unless --apply)
+  foundry migrate [--apply]     bring deny and ask rules and local install entries written under a former name
+                                or checkout path to the present one, and list the rest (preview unless --apply)
 
 Project root: /home/me/project
 ```
@@ -624,8 +624,9 @@ Written with `--apply`, never through a link:
 - each `deny` and `ask` rule on one of our tools, skills, agents or commands gets one equal rule under
   the present name, in the same settings file: the project's `settings.json` and
   `settings.local.json`, and your own `settings.json`. The old rule stays;
-- the memory folders of our agents are copied and the originals stay. None is copied while a rule may
-  be about them, or while a settings file cannot be read;
+- a list there that refuses our server by name, such as `disabledMcpjsonServers`, gets the present name.
+  While such a list is in a file the command does not write, or a settings file cannot be read, the
+  server in `.mcp.json` keeps its former name;
 - hook, MCP and `CLAUDE.md` entries of a local install point at this checkout.
 
 The former content of each changed file is kept where git does not show it, and the command prints
@@ -638,7 +639,7 @@ Listed first, with file and line, for you to change: `deny` and `ask` rules that
 rules in the settings of folders inside the project, and hooks and agents of yours that name one of
 our tools under its former name.
 
-Only listed: managed settings, names in `config.json`, `overrides.json` and `approvals.json`, and the
+Only listed: the memory folders of our agents with both names, never copied; managed settings, names in `config.json`, `overrides.json` and `approvals.json`, and the
 state folder, which keeps working under its name.
 
 | Exit | Meaning |

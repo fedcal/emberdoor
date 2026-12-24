@@ -85,10 +85,13 @@ emberdoor migrate --apply
   sono solo elencate: manda l'elenco a chi le gestisce.
 - Una regola `allow` nelle tue impostazioni personali vale in ogni progetto. Prima di incollarne una
   lì, esegui il comando anche negli altri, così vengono portate con te anche le loro regole `deny`.
-- La memoria dei nostri agenti viene copiata con il nuovo nome. L'originale resta, perché un collega
-  fermo a una versione precedente la legge ancora. Niente viene copiato finché una tua regola potrebbe
-  riguardare quelle cartelle, o finché un file di impostazioni non si può leggere: il comando dice
-  quale, e come copiarla tu.
+- Un elenco che rifiuta il nostro server per nome, come `disabledMcpjsonServers`, riceve il nuovo nome
+  nello stesso file. Se quell'elenco è in un file che il comando non scrive, o se un file di
+  impostazioni non si può leggere, il server conserva il nome precedente e il comando dice perché.
+- La memoria dei nostri agenti non viene mai copiata. Il comando elenca ogni cartella con il nuovo
+  nome. Per conservare ciò che un agente ricorda, scrivi prima per il nuovo nome ogni regola, hook o
+  voce della sandbox che hai sulla vecchia cartella, poi copia la cartella e lascia l'originale alle
+  versioni precedenti.
 - Ogni file modificato viene sostituito per intero. Il comando stampa dove conserva il contenuto di
   prima, in un posto che git non mostra. Può contenere gli stessi segreti: cancellalo quando non ti
   serve più.

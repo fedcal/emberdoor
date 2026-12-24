@@ -5,17 +5,16 @@
  * Written with --apply, only in the project and in the person's own settings file, never through a
  * link. Each file is replaced in one step by a new one that was read back first, and its former
  * content is kept where git does not show it (lib/migrate-keep.mjs):
- *   - the memory folder of an agent we ship is copied; the original stays, because a colleague on an
- *     earlier release still reads it. None is copied while a rule may be about these folders;
  *   - a deny or ask rule on something of ours gains a second rule under the present name, in the same
- *     file, and the old one stays;
+ *     file, and the old one stays; so does a list there that refuses our server by name;
  *   - hook and MCP entries of a local install point at this checkout, and the install record
  *     follows; only when run from a source checkout, because a plugin cache path changes with
  *     every version;
  *   - the section the installer wrote in CLAUDE.md, when nobody edited it.
  *
  * Only printed: what a person has to translate, first (lib/migrate-by-hand.mjs); allow rules under the
- * present name, ready to paste, because the product never widens permissions on its own; the state
+ * present name, ready to paste, because the product never widens permissions on its own; the memory
+ * folders of our agents, never copied, because a rule, a hook or a sandbox may protect them; the state
  * folder under a former name (it keeps working there); managed settings (an administrator's); and
  * names in the project's gate configuration, overrides and approvals
  * (they decide what is gated, so a person changes them).
@@ -23,15 +22,14 @@
  * Exit codes: 0 nothing left to do, 1 something to do or left undone, 2 wrong usage.
  */
 import fs from 'node:fs';
-import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PRODUCT_NAMES, STATE_DIRS, idNamed, memoryFolderNamed } from './names.mjs';
 import { confined, readState, recordRel, toPosix } from './install-record.mjs';
-import { agentsByHand, claudeFoldersBelow, hooksByHand, rulesByHand, settingsIn } from './migrate-by-hand.mjs';
+import { agentsByHand, claudeFoldersBelow, hooksByHand, rejectionsByHand, rulesByHand, settingsIn } from './migrate-by-hand.mjs';
 import { keep, keepingPlace } from './migrate-keep.mjs';
 import { isOwnMemory } from './own-agents.mjs';
-import { aboutMemory, allRules, missingTwins, openRules, withTwins } from './rule-twins.mjs';
+import { missingRejections, missingTwins, openRejections, openRules, withRejections, withTwins } from './rule-twins.mjs';
 import { isPlain, safeWrite } from './safe-write.mjs';
 import { stateBases, stateFiles, stateName } from './state-folders.mjs';
 import {
@@ -112,9 +110,11 @@ function settingsPlan(ctx, { file, base, label, project }) {
   if (!data) return { blocked };
   const permissions = withTwins(data.permissions, ['deny', 'ask'], ctx.product, ctx);
   const moved = project && ctx.checkout && isObj(data.hooks) ? repointHooks(data.hooks, ctx.locate) : { hooks: data.hooks, changes: [], dropped: [], stale: [] };
-  const next = { ...data, ...(permissions === undefined ? {} : { permissions }), ...(data.hooks === undefined ? {} : { hooks: moved.hooks }) };
+  const refused = ctx.server ? withRejections(data, ctx.product) : data;
+  const next = { ...refused, ...(permissions === undefined ? {} : { permissions }), ...(data.hooks === undefined ? {} : { hooks: moved.hooks }) };
   const lines = [
     ...['deny', 'ask'].flatMap((k) => missingTwins(data.permissions, k, ctx.product, ctx).map((r) => `${label}: add ${k} rule ${r}`)),
+    ...(refused === data ? [] : missingRejections(data, ctx.product).map((key) => `${label}: add "${ctx.product}" to ${key}`)),
     ...(moved.changes.length ? [`${label}: ${moved.changes.length} hook(s) will start the scripts in ${ctx.checkout}`] : []),
     ...moved.dropped.map((d) => `${label}: remove a second ${d.event} entry for ${path.basename(d.hook.args[0])}${d.hook.if ? `, limited to ${d.hook.if}: the other one covers every call` : ', equal to the other one'}`),
   ];
@@ -143,25 +143,27 @@ function byHandPlan(ctx) {
   return {
     check: [
       ...ctx.settings.filter((s) => s.below).flatMap((s) => (s.error ? [`${s.file} ${s.error}`] : rulesByHand(s, ctx))),
-      ...ctx.settings.flatMap((s) => hooksByHand(s, ctx)),
+      ...ctx.settings.flatMap((s) => [...rejectionsByHand(s, ctx), ...hooksByHand(s, ctx)]),
       ...[...new Set(agents)].flatMap((folder) => agentsByHand(folder, ctx)),
       ...ctx.below.unread.map((f) => `${f} could not be searched for settings`),
     ],
   };
 }
 
-/** Why no memory folder may be copied: a rule that may be about them, or a file nobody can read. */
-function memoryHeldBy(ctx) {
-  for (const s of ctx.settings) {
-    const rules = s.error ? null : allRules(s.data?.permissions);
-    if (!rules) return `${s.file} cannot be read, and may hold a rule on it`;
-    const rule = rules.find((r) => aboutMemory(r, ctx.product));
-    if (rule) return `the rule ${rule} in ${s.file} may be about it`;
+/**
+ * Why our server may not take the present name, or null: a person's rejection names it by the former
+ * one, in a file that will not say the present one too, or a file nobody can read may hold one.
+ */
+function serverHeldBy(ctx, settings, settled) {
+  for (const s of settings) {
+    if (s.error) return `${s.file} ${s.error} and may refuse it by name`;
+    if (openRejections(s.data, ctx.product).some((r) => r.key === 'deniedMcpServers') || (missingRejections(s.data, ctx.product).length && !settled(s))) return `${s.file} refuses it under the former name`;
   }
-  return ctx.below.unread.length ? `${ctx.below.unread[0]} could not be searched for rules` : null;
+  return ctx.below.unread.length ? `${ctx.below.unread[0]} could not be searched for a list that refuses it` : null;
 }
 
-function serversPlan(ctx) {
+/** `stuck`: the settings files that this plan cannot write. */
+function serversPlan(ctx, stuck) {
   const file = path.join(ctx.root, '.mcp.json');
   const { data, raw, blocked = [] } = projectObject(ctx, file);
   const servers = isObj(data?.mcpServers) ? data.mcpServers : {};
@@ -173,75 +175,38 @@ function serversPlan(ctx) {
   const r = repointServers(servers, shipped.mcpServers);
   if (r.conflicts.length) return { blocked: [`.mcp.json: the name "${r.conflicts[0]}" belongs to a server that is not ours; rename it first`], notes: foreign };
   if (same(r.servers, servers)) return { notes: foreign };
-  const step = writeStep(ctx, { file, raw, text: json({ ...data, mcpServers: r.servers }), lines: [`.mcp.json: our server is "${ctx.product}" and starts from ${ctx.checkout}`] });
-  return { ...step, notes: foreign };
+  const held = r.renamed.length ? serverHeldBy(ctx, ctx.settings, (s) => s.written && !stuck.includes(s.file)) : null;
+  if (held) return { held, blocked: [`.mcp.json: our server keeps the name "${r.renamed[0][0]}", because ${held}`], notes: foreign };
+  const plan = writeStep(ctx, { file, raw, text: json({ ...data, mcpServers: r.servers }), lines: [`.mcp.json: our server is "${ctx.product}" and starts from ${ctx.checkout}`] });
+  const steps = (plan.steps || []).map((step) => ({
+    ...step,
+    apply() {
+      // The settings were written a moment ago, or should have been: read them again.
+      const now = r.renamed.length ? serverHeldBy(ctx, readSettings(ctx), () => false) : null;
+      if (now) throw new Error(now);
+      step.apply();
+    },
+  }));
+  return { ...plan, steps, notes: foreign };
 }
 
-const sameFile = (a, b) => { try { return isPlain(b) && fs.readFileSync(a).equals(fs.readFileSync(b)); } catch { return false; } };
-
-/** Every entry below `dir`: { files: [relative path], odd: the first that is no plain file or folder }. */
-function listing(dir) {
-  const files = [];
-  let odd = null;
-  // Not readdir's own recursion: it follows links, and a link may lead back here.
-  const walk = (rel) => {
-    for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
-      const at = path.join(rel, e.name);
-      if (e.isDirectory()) walk(at);
-      else if (e.isFile()) files.push(at);
-      else odd ??= at;
-    }
-  };
-  walk('');
-  return { files, odd };
+/** How many plain files there are below `dir`, links not followed. */
+function countFiles(dir, skip = []) {
+  return fs.readdirSync(dir, { withFileTypes: true }).filter((e) => !skip.includes(e.name))
+    .reduce((n, e) => n + (e.isDirectory() ? countFiles(path.join(dir, e.name)) : Number(e.isFile())), 0);
 }
 
-/** Copy a folder in one step: under a temporary name first, so a copy cut short is never taken for the folder. */
-function copyFolder(ctx, dir, from, to) {
-  const tmp = path.join(dir, `.${to}.${crypto.randomUUID()}.tmp`);
-  for (const x of [from, to]) {
-    const check = confined(ctx.root, path.join(dir, x));
-    if (!check.ok) throw new Error(check.reason);
-  }
-  try {
-    fs.cpSync(path.join(dir, from), tmp, {
-      recursive: true,
-      filter(src) {
-        const st = fs.lstatSync(src);
-        if (!st.isFile() && !st.isDirectory()) throw new Error(`${path.relative(ctx.root, src)} is a link or not a plain file`);
-        return true;
-      },
-    });
-    if (fs.existsSync(path.join(dir, to))) throw new Error(`${to} exists`);
-    fs.renameSync(tmp, path.join(dir, to));
-  } catch (err) {
-    fs.rmSync(tmp, { recursive: true, force: true });
-    throw err;
-  }
-}
-
-/** The memory of the agents we ship, and of no other: copied to the present name, the original kept. */
-function memoryPlan(ctx, name) {
-  const dir = path.join(ctx.root, '.claude', name);
-  const label = `.claude/${name}`;
-  if (!fs.existsSync(dir)) return {};
-  const safe = confined(ctx.root, dir);
-  if (!safe.ok) return { blocked: [`${label} was not read: ${safe.reason}`] };
-  const pairs = fs.readdirSync(dir, { withFileTypes: true }).filter((e) => (e.isDirectory() || e.isSymbolicLink()) && isOwnMemory(e.name))
-    .map((e) => [e.name, memoryFolderNamed(ctx.product, e.name)]).filter(([from, to]) => to && to !== from);
-  const plans = pairs.map(([from, to]) => {
-    if (fs.lstatSync(path.join(dir, from)).isSymbolicLink()) return fs.existsSync(path.join(dir, to)) ? {} : { blocked: [`${label}/${from}: not copied, because it is a link`] };
-    const { files, odd } = listing(path.join(dir, from));
-    if (fs.existsSync(path.join(dir, to))) {
-      const other = files.filter((f) => !sameFile(path.join(dir, from, f), path.join(dir, to, f)));
-      return other.length ? { notes: [`${label}: both exist, ${from} and ${to}, and ${other.length} file(s) of the first are missing or different in the second: ${other.slice(0, 3).join(', ')}. The agent reads the second; copy what you still need`] } : {};
-    }
-    const held = memoryHeldBy(ctx);
-    if (held) return { blocked: [`${label}/${from}: not copied, because ${held}. Write that rule for the present name too, then copy it yourself: cp -R "${path.join(dir, from)}" "${path.join(dir, to)}"`] };
-    if (odd) return { blocked: [`${label}/${from}: not copied, because ${odd} is a link or not a plain file`] };
-    return { steps: [{ lines: [`${label}: copy ${from} to ${to}; the original stays`], apply: () => copyFolder(ctx, dir, from, to) }] };
+/** The memory folders of the agents we ship, and of no other, that the agent no longer reads. */
+function memoryPlan(ctx) {
+  const found = MEMORY_DIRS.flatMap((name) => {
+    const dir = path.join(ctx.root, '.claude', name);
+    if (!fs.existsSync(dir)) return [];
+    if (!confined(ctx.root, dir).ok) return [`.claude/${name} was not read, because it is a link`];
+    return fs.readdirSync(dir).filter(isOwnMemory).map((from) => [from, memoryFolderNamed(ctx.product, from)])
+      .filter(([from, to]) => to !== from && !fs.existsSync(path.join(dir, to))).map(([from, to]) => `.claude/${name}/${from} is now .claude/${name}/${to}`);
   });
-  return { steps: plans.flatMap((p) => p.steps || []), blocked: plans.flatMap((p) => p.blocked || []), notes: plans.flatMap((p) => p.notes || []) };
+  const how = 'to keep what these agents remember, copy each folder to its new name and leave the original, which an earlier release still reads. First write for the new name every rule, hook or sandbox entry you have on the old one';
+  return { notes: found.length ? [...found, how] : [] };
 }
 
 function instructionsPlan(ctx) {
@@ -255,10 +220,12 @@ function instructionsPlan(ctx) {
   return { notes: wired.state === 'edited' && former ? ['CLAUDE.md: our section was edited, so change the names in it yourself'] : [] };
 }
 
-function recordPlan(ctx) {
+/** `held`: our server keeps its former name, so the record does too. */
+function recordPlan(ctx, held) {
   const { state, file } = readState(ctx.root);
   if (!state || !ctx.checkout) return {};
-  const next = repointRecord(state, { product: ctx.product, locate: ctx.locate });
+  const moved = repointRecord(state, { product: ctx.product, locate: ctx.locate });
+  const next = held && state.merged?.mcp ? { ...moved, merged: { ...moved.merged, mcp: state.merged.mcp } } : moved;
   if (same(next, state)) return {};
   return {
     ...writeStep(ctx, { file, raw: fs.readFileSync(file), text: json(next), lines: [`${recordRel(ctx.root)}: follow the changes above`] }),
@@ -287,11 +254,6 @@ function gateFiles(ctx) {
   return { notes };
 }
 
-/** Files a copy of a state folder would hold: what is local to one machine or session stays behind. */
-function filesToCopy(base) {
-  return listing(base).files.filter((f) => !LOCAL_STATE.includes(f.split(path.sep)[0])).length;
-}
-
 /**
  * The state folder: shown, never written by this release, --apply included. A copy, and not a move,
  * because a colleague or a CI job on an earlier release looks for the former folder only, and
@@ -306,7 +268,7 @@ function folderPlan(ctx) {
   if (!names.length || names[0] === present) return {};
   const base = path.join(ctx.root, names[0]);
   if (!confined(ctx.root, base).ok) return { notes: [`${names[0]} is a link: it keeps working, and would not be copied`] };
-  return { notes: [`${names[0]} keeps working under its name, and this release leaves it alone. A later release can copy it to ${present} (${filesToCopy(base)} file(s) today) and keep the original`] };
+  return { notes: [`${names[0]} keeps working under its name, and this release leaves it alone. A later release can copy it to ${present} (${countFiles(base, LOCAL_STATE)} file(s) today) and keep the original`] };
 }
 
 /**
@@ -322,10 +284,11 @@ export function migrationPlan({ root, userSettings = userSettingsFile(), managed
     root, product, checkout, locate: hookLocator(pluginsDir, product), userSettings, managedDirs, server: projectServerIsOurs(root), below: claudeFoldersBelow(root),
   };
   const ctx = { ...base, settings: readSettings(base) };
+  const settings = ownSettings(ctx).map((target) => ({ file: target.file, plan: settingsPlan(ctx, target) }));
+  const servers = serversPlan(ctx, settings.filter((s) => s.plan.blocked?.length).map((s) => s.file));
   const parts = [
-    byHandPlan(ctx), ...ownSettings(ctx).map((target) => settingsPlan(ctx, target)), serversPlan(ctx),
-    ...MEMORY_DIRS.map((d) => memoryPlan(ctx, d)), instructionsPlan(ctx), recordPlan(ctx), foreignSettings(ctx), gateFiles(ctx),
-    folderPlan(ctx),
+    byHandPlan(ctx), ...settings.map((s) => s.plan), servers, instructionsPlan(ctx), recordPlan(ctx, servers.held),
+    memoryPlan(ctx), foreignSettings(ctx), gateFiles(ctx), folderPlan(ctx),
   ];
   const all = (key) => parts.flatMap((p) => p[key] || []);
   return { steps: all('steps'), check: all('check'), blocked: all('blocked'), notes: all('notes'), kept: all('kept'), paste: all('paste') };

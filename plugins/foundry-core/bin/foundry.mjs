@@ -1127,8 +1127,8 @@ function help() {
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
-  foundry migrate [--apply]     bring rules, agent memory and local install entries written under a former name
-                                or checkout path to the present one (preview unless --apply)
+  foundry migrate [--apply]     bring deny and ask rules and local install entries written under a former name
+                                or checkout path to the present one, and list the rest (preview unless --apply)
 
 Project root: ${ROOT}`);
 }

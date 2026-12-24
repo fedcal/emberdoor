@@ -121,8 +121,8 @@ Fixes from the independent review of M100, before release:
   command `migrate` previews what a project keeps under the earlier name; with `--apply` it
   adds one equal rule per `deny` and `ask`, in the same file. `allow` rules are only printed, ready to
   paste: nothing is allowed until a person adds it. Rules it cannot translate, rules in folders inside
-  the project, and hooks and agents that name an earlier tool are listed first, with file and line. It
-  copies the memory of our agents, unless a rule may be about it, and keeps the originals.
+  the project, and hooks and agents that name an earlier tool are listed first, with file and line. The
+  memory folders of our agents are listed with both names and never copied.
 - The earlier command and variables work until 0.5.0.
 - **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
   files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each

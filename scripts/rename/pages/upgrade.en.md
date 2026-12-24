@@ -85,9 +85,12 @@ emberdoor migrate --apply
   listed: send the list to whoever manages them.
 - An `allow` rule in your own settings holds in every project. Before you paste one there, run the
   command in the others too, so that their `deny` rules are carried over.
-- The memory of our agents is copied to the new name. The original stays, because a colleague on an
-  earlier release still reads it. Nothing is copied while one of your rules may be about these
-  folders, or while a settings file cannot be read: the command says which, and how to copy it yourself.
+- A list that refuses our server by name, such as `disabledMcpjsonServers`, gets the new name in the
+  same file. While such a list is in a file the command does not write, or a settings file cannot be
+  read, the server keeps its earlier name and the command says why.
+- The memory of our agents is never copied. The command lists each folder with its new name. To keep
+  what an agent remembers, first write for the new name every rule, hook or sandbox entry you have on
+  the old folder, then copy the folder and leave the original for earlier releases.
 - Each file it changes is replaced whole. The command prints where it keeps the former content, a
   place that git does not show. It may hold the same secrets: delete it when you no longer need it.
 

@@ -278,13 +278,12 @@ describe('migrate', () => {
     assert.equal(snapshot(dir), before);
   });
 
-  test('--apply copies the memory and gives every deny and ask rule its equivalent under the present name', () => {
+  test('--apply lists the memory and gives every deny and ask rule its equivalent under the present name', () => {
     const dir = old();
     const r = migrate(dir, '--apply');
     assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.equal(fs.readFileSync(path.join(memory(dir, `${NOW}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'mine');
-    assert.equal(fs.readFileSync(path.join(memory(dir, `${OTHER}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'mine', 'the original stays');
-    assert.ok(fs.existsSync(memory(dir, 'acme-dev-x')));
+    assert.ok(!fs.existsSync(memory(dir, `${NOW}-dev-spring-engineer`)), 'never copied');
+    assert.match(r.stdout, new RegExp(`${OTHER}-dev-spring-engineer is now .*${NOW}-dev-spring-engineer`));
     const p = read(settingsFile(dir)).permissions;
     assert.deepEqual(p.deny, [tool(OTHER), 'Bash(rm *)', tool(NOW)], 'the old rule stays');
     assert.deepEqual(p.ask, [`Skill(${OTHER}-dev:*)`, `Skill(${NOW}-dev:*)`]);
@@ -296,18 +295,7 @@ describe('migrate', () => {
     put(settingsFile(dir), { ...s, permissions: { ...s.permissions, allow: [...p.allow, `mcp__${NOW}__memory_search`] } });
     const again = migrate(dir);
     assert.equal(again.status, 0, again.stdout);
-    assert.match(again.stdout, /nothing to migrate/i);
-  });
-
-  test('leaves both memory folders alone when both exist', () => {
-    const dir = old();
-    put(path.join(memory(dir, `${NOW}-dev-spring-engineer`), 'MEMORY.md'), 'newer');
-    put(path.join(memory(dir, `${OTHER}-dev-spring-engineer`), 'only-here.md'), 'x');
-    const r = migrate(dir, '--apply');
-    assert.equal(r.status, 0, r.stdout);
-    assert.match(r.stdout, /both exist.*only-here\.md/);
-    assert.equal(fs.readFileSync(path.join(memory(dir, `${NOW}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'newer');
-    assert.equal(fs.readFileSync(path.join(memory(dir, `${OTHER}-dev-spring-engineer`), 'MEMORY.md'), 'utf8'), 'mine');
+    assert.doesNotMatch(again.stdout, /would/);
   });
 
   test('never writes the files that decide whether the gates are on', () => {

@@ -85,15 +85,37 @@ export function openRules(permissions, kind, product, { server = false } = {}) {
     && namesFormer(r, product, list, { server, cut: BY_NAME.test(r) ? !OTHER_SERVER.test(r) : DOT_FOLDER.test(r) }));
 }
 
-/** Could this rule be about the memory folder of an agent of ours? Asked before one is copied. */
-export function aboutMemory(rule, product) {
-  if (/agent-?mem/i.test(rule)) return true;
-  return !BY_NAME.test(rule) && formerNames(product).some((n) => rule.toLowerCase().includes(n) || pieces(rule, n).length > 0);
+/* ------------------------------------------------------- lists that refuse by name */
+
+const objects = (v) => (Array.isArray(v) ? v.filter(isObj) : []);
+/** Each list that refuses a server by its name in .mcp.json: how an entry spells the name, and is made. */
+const REJECTS = {
+  disabledMcpjsonServers: { names: strings, entry: (name) => name },
+  deniedMcpServers: { names: (v) => objects(v).map((e) => e.serverName), entry: (serverName) => ({ serverName }) },
+};
+
+/** The lists of a settings file that refuse our server under a former name only. */
+export function missingRejections(data, product) {
+  return Object.keys(REJECTS).filter((key) => {
+    const names = REJECTS[key].names(data?.[key]);
+    return formerNames(product).some((n) => names.includes(n)) && !names.includes(product);
+  });
 }
 
-/** Every rule of `permissions`, or null when it holds anything but lists of texts: then nobody can say. */
-export function allRules(permissions) {
-  if (permissions === undefined) return [];
-  const lists = isObj(permissions) ? ['deny', 'ask', 'allow'].map((k) => permissions[k] ?? []) : [null];
-  return lists.every((l) => Array.isArray(l) && l.every((r) => typeof r === 'string')) ? lists.flat() : null;
+/** `data` with our present name in each list that refuses a former one. */
+export function withRejections(data, product) {
+  const added = missingRejections(data, product).map((key) => [key, [...data[key], REJECTS[key].entry(product)]]);
+  return added.length ? { ...data, ...Object.fromEntries(added) } : data;
+}
+
+/** What refuses something of ours under a former name in another way, for a person to translate: [{ key, text }]. */
+export function openRejections(data, product) {
+  const servers = objects(data?.deniedMcpServers).filter((e) => !PRODUCT_NAMES.includes(e.serverName)).map((e) => JSON.stringify(e));
+  // The one skill of ours with the product name in its own, as a local install copies it.
+  const skills = isObj(data?.skillOverrides) ? data.skillOverrides : {};
+  const hidden = formerNames(product).map((n) => `${n}-init`).filter((name) => Object.hasOwn(skills, name) && !Object.hasOwn(skills, `${product}-init`));
+  return [
+    ...servers.filter((t) => namesFormer(t, product, servers, { server: true, cut: false })).map((text) => ({ key: 'deniedMcpServers', text })),
+    ...hidden.map((name) => ({ key: 'skillOverrides', text: JSON.stringify(name) })),
+  ];
 }

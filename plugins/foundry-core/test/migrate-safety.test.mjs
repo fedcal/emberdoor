@@ -213,73 +213,92 @@ describe('only what one of our plugins provides', () => {
   });
 });
 
-describe('agent memory is copied, never moved', () => {
-  const memory = (s, name, ...rest) => path.join(s.root, '.claude', 'agent-memory', name, ...rest);
-
-  test('the original stays whole, and a second run does nothing', () => {
-    const s = setup();
-    for (const f of [['MEMORY.md'], ['deep', 'x.md']]) put(memory(s, `${OTHER}-dev-ux-architect`, ...f), f.join('/'));
-    put(memory(s, `${OTHER}-core-${OTHER}-orchestrator`, 'MEMORY.md'), 'o');
-    s.applyAll();
-    for (const n of [OTHER, NOW]) {
-      assert.equal(fs.readFileSync(memory(s, `${n}-dev-ux-architect`, 'deep', 'x.md'), 'utf8'), 'deep/x.md', n);
-      assert.equal(fs.readFileSync(memory(s, `${n}-core-${n}-orchestrator`, 'MEMORY.md'), 'utf8'), 'o', n);
-    }
-    assert.equal(fs.readdirSync(memory(s, '.')).length, 4, 'nothing temporary is left');
-    const again = s.plan();
-    assert.deepEqual([again.steps, again.blocked], [[], []]);
-  });
-
-  test('the memory of a person\'s own agent is not touched', () => {
+describe('agent memory is never copied', () => {
+  test('the folders of our agents are listed with both names, those of a person are not', () => {
     const s = setup();
     const own = [`${OTHER}-ops-helper`, `${OTHER}-dev-ux-architect-2`, `${OTHER}-casting-ux-architect`, OTHER];
-    for (const n of own) put(memory(s, n, 'MEMORY.md'), n);
-    s.applyAll();
-    assert.deepEqual(fs.readdirSync(memory(s, '.')).sort(), [...own].sort());
+    const ours = [`${OTHER}-dev-ux-architect`, `${OTHER}-core-${OTHER}-orchestrator`];
+    const dir = path.join(s.root, '.claude', 'agent-memory');
+    for (const n of [...own, ...ours]) put(path.join(dir, n, 'MEMORY.md'), n);
+    const r = s.run('--apply');
+    assert.equal(r.status, 0, r.stdout);
+    for (const n of ours) assert.ok(r.stdout.includes(`${n} is now .claude/agent-memory/${n.replaceAll(OTHER, NOW)}`), r.stdout);
+    for (const n of own) assert.ok(!r.stdout.includes(`${n} is now`), n);
+    assert.match(r.stdout, /copy each folder/);
+    assert.deepEqual(fs.readdirSync(dir).sort(), [...own, ...ours].sort());
   });
+});
 
-  test('none is copied while a rule may be about it, or a settings file cannot be read', () => {
-    const rules = [`Read(.claude/agent-memory/${OTHER}-dev-ux-architect/**)`, 'Edit(**/agent-memory/**)', `Read(**/${OTHER}-dev-*/**)`];
-    const inputs = [
-      ...rules.flatMap((r) => ['project', 'local', 'user', 'managed'].flatMap((where) => ['deny', 'ask', 'allow'].map((k) => [{ [where]: { [k]: [r] } }, r]))),
-      ...['{', '[]', '{"permissions":{"deny":"Read"}}'].map((text) => [{ user: text }, 'cannot be read']),
-    ];
-    for (const [input, why] of inputs) {
-      const s = setup(input);
-      put(memory(s, `${OTHER}-dev-ux-architect`, 'MEMORY.md'), 'x');
-      const { blocked } = s.plan();
-      assert.ok(blocked.some((b) => b.includes(why) && b.includes('cp -R')), `${JSON.stringify(input)}\n${blocked.join('\n')}`);
-      s.applyAll();
-      assert.deepEqual(fs.readdirSync(memory(s, '.')), [`${OTHER}-dev-ux-architect`], JSON.stringify(input));
+describe('a server the person refused stays refused', () => {
+  const LISTS = {
+    disabledMcpjsonServers: [['acme', OTHER], ['acme', OTHER, NOW]],
+    deniedMcpServers: [[{ serverName: 'acme' }, { serverName: OTHER }], [{ serverName: 'acme' }, { serverName: OTHER }, { serverName: NOW }]],
+  };
+  const names = (s) => Object.keys(read(path.join(s.root, '.mcp.json')).mcpServers);
+  const start = (files) => {
+    const s = setup({ mcp: { [OTHER]: ownServer } });
+    for (const [k, v] of Object.entries(files)) put(k in s.files ? s.files[k] : path.join(s.root, k), v);
+    return s;
+  };
+
+  for (const [key, [before, after]] of Object.entries(LISTS)) {
+    for (const where of ['project', 'local', 'user']) {
+      test(`${key} in the ${where} file gains the present name, and only then is the server renamed`, () => {
+        const s = start({ [where]: { [key]: before, enableAllProjectMcpServers: true } });
+        assert.ok(s.run().stdout.includes(`add "${NOW}" to ${key}`));
+        const r = s.run('--apply');
+        assert.equal(r.status, 0, r.stdout);
+        assert.deepEqual(read(s.files[where])[key], after);
+        assert.deepEqual(names(s), [NOW]);
+        assert.match(s.run().stdout, /Nothing to migrate/);
+      });
+    }
+    test(`${key} in a file that is not written here keeps the former name`, () => {
+      const file = path.join('a', '.claude', 'settings.json');
+      const s = start({ [file]: { [key]: before } });
+      const preview = s.run();
+      const r = s.run('--apply');
+      for (const x of [preview, r]) {
+        assert.equal(x.status, 1);
+        assert.ok(x.stdout.includes(`${path.join(s.root, file)}:2: ${key}`), x.stdout);
+        assert.match(x.stdout, /keeps the name/);
+      }
+      assert.deepEqual(names(s), [OTHER]);
+      assert.deepEqual(read(path.join(s.root, file))[key], before);
+      put(path.join(s.root, file), { [key]: after });
+      s.run('--apply');
+      assert.deepEqual(names(s), [NOW], 'once the person has added it');
+    });
+  }
+
+  test('a settings file that cannot be read keeps the former name, and says which', () => {
+    for (const where of ['project', 'user', path.join('a', '.claude', 'settings.local.json')]) {
+      const s = start({ [where]: '{' });
+      const r = s.run('--apply');
+      assert.equal(r.status, 1);
+      assert.match(r.stdout, /keeps the name .* because .*settings.*\.json is not valid JSON/);
+      assert.deepEqual(names(s), [OTHER], where);
     }
   });
 
-  test('nor while a folder below has such a rule', () => {
-    const s = setup();
-    put(memory(s, `${OTHER}-dev-ux-architect`, 'MEMORY.md'), 'x');
-    put(path.join(s.root, 'a', '.claude', 'settings.json'), { permissions: { deny: ['Read(../.claude/agent-memory/**)'] } });
-    assert.deepEqual(s.plan().steps, []);
-    assert.equal(s.run('--apply').status, 1);
+  test('a list that refuses it by its command, and one that hides our skill, are for the person', () => {
+    const lists = [[{ deniedMcpServers: [{ serverCommand: [ownServer.command, ...ownServer.args] }] }, OTHER], [{ skillOverrides: { [`${OTHER}-init`]: 'off' } }, NOW]];
+    for (const [list, server] of lists) {
+      const s = start({ user: list });
+      const r = s.run('--apply');
+      assert.equal(r.status, 1);
+      assert.ok(r.stdout.includes(`${s.files.user}:2: ${Object.keys(list)[0]} names`), r.stdout);
+      assert.deepEqual(names(s), [server]);
+      assert.deepEqual(read(s.files.user), list);
+    }
   });
 
-  test('two folders that differ are said, two equal ones are not', () => {
-    const s = setup();
-    for (const n of [OTHER, NOW]) put(memory(s, `${n}-dev-ux-architect`, 'MEMORY.md'), 'x');
-    assert.deepEqual(s.plan().notes, []);
-    put(memory(s, `${OTHER}-dev-ux-architect`, 'MEMORY.md'), 'newer');
-    assert.ok(s.plan().notes.some((n) => n.includes('MEMORY.md')));
-  });
-
-  test('a folder with a link in it is not copied, and a copy that fails leaves nothing behind', (t) => {
-    const s = setup();
-    const from = memory(s, `${OTHER}-dev-ux-architect`);
-    put(path.join(from, 'MEMORY.md'), 'x');
-    const step = s.plan().steps[0];
-    try { fs.symlinkSync(s.root, path.join(from, 'way'), 'junction'); } catch { return t.skip('no links here'); }
-    assert.throws(() => step.apply(), /link/);
-    assert.deepEqual(fs.readdirSync(memory(s, '.')), [`${OTHER}-dev-ux-architect`]);
-    assert.deepEqual(s.plan().steps, []);
-    assert.ok(s.plan().blocked.some((b) => b.includes('link')));
+  test('a list that changes between the settings and the server is noticed', () => {
+    const s = start({ local: { disabledMcpjsonServers: [OTHER] } });
+    const { steps } = s.plan();
+    assert.equal(steps.length, 2);
+    assert.throws(() => steps[1].apply(), /refuses it/, 'the settings were not written first');
+    assert.deepEqual(names(s), [OTHER]);
   });
 });
 

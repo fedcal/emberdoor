@@ -4,13 +4,14 @@
  * each is shown with its file and line:
  *   - deny and ask rules in the settings of a folder below the project's root;
  *   - hooks whose `matcher` or `if` names one of our tools, in every settings file that is read;
+ *   - lists that refuse a server or a skill by name, where we may not write or cannot translate;
  *   - agents whose frontmatter names one in what they may use.
  *
  * Folders with a repository of their own, and node_modules, are not searched: they are other projects.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { missingTwins, namesFormer, openRules } from './rule-twins.mjs';
+import { missingRejections, missingTwins, namesFormer, openRejections, openRules } from './rule-twins.mjs';
 
 const MAX_FOLDERS = 20_000;
 const SETTINGS = ['settings.json', 'settings.local.json'];
@@ -38,8 +39,9 @@ export function claudeFoldersBelow(root) {
 
 export const settingsIn = (folder) => SETTINGS.map((n) => path.join(folder, n)).filter((f) => fs.lstatSync(f, { throwIfNoEntry: false }));
 
-const lineOf = (raw, text) => {
-  const at = raw.toString('utf8').indexOf(JSON.stringify(text));
+const lineOf = (raw, text) => lineAt(raw, JSON.stringify(text));
+const lineAt = (raw, json) => {
+  const at = raw.toString('utf8').indexOf(json);
   return at < 0 ? '' : `:${raw.toString('utf8').slice(0, at).split('\n').length}`;
 };
 
@@ -51,6 +53,14 @@ export function rulesByHand({ file, data, raw }, ctx) {
     return list.filter((r) => open.includes(r) || missingTwins({ [k]: [r] }, k, ctx.product, ctx).some((t) => !list.includes(t)))
       .map((r) => `${file}${lineOf(raw, r)}: ${k} rule ${r}`);
   });
+}
+
+/** The lists of a settings file that refuse something of ours under its former name only. */
+export function rejectionsByHand({ file, data, raw, written }, ctx) {
+  return [
+    ...(written ? [] : missingRejections(data, ctx.product)).map((key) => `${file}${lineAt(raw, `"${key}"`)}: ${key} refuses our server`),
+    ...openRejections(data, ctx.product).map(({ key, text }) => `${file}${lineAt(raw, `"${key}"`)}: ${key} names ${text}`),
+  ];
 }
 
 /** The hooks of a settings file that start only for one of our tools under a former name. */

@@ -77,8 +77,8 @@ foundry — Foundry for Claude Code
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
   foundry uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   foundry repair [--apply]      restore deleted recorded files; modified ones are reported as drift
-  foundry migrate [--apply]     bring rules, agent memory and local install entries written under a former name
-                                or checkout path to the present one (preview unless --apply)
+  foundry migrate [--apply]     bring deny and ask rules and local install entries written under a former name
+                                or checkout path to the present one, and list the rest (preview unless --apply)
 
 Project root: /home/me/project
 ```
@@ -628,8 +628,9 @@ Con `--apply` scrive, mai attraverso un link:
 - ogni regola `deny` e `ask` su un nostro strumento, skill, agente o comando riceve una regola uguale
   con il nome attuale, nello stesso file di impostazioni: `settings.json` e `settings.local.json` del
   progetto, e il tuo `settings.json` personale. La regola vecchia resta;
-- le cartelle di memoria dei nostri agenti vengono copiate e gli originali restano. Nessuna viene
-  copiata finché una regola potrebbe riguardarle, o finché un file di impostazioni non si può leggere;
+- un elenco che lì rifiuta il nostro server per nome, come `disabledMcpjsonServers`, riceve il nome
+  attuale. Se quell'elenco è in un file che il comando non scrive, o se un file di impostazioni non si
+  può leggere, il server in `.mcp.json` conserva il nome precedente;
 - le voci di hook, MCP e `CLAUDE.md` di un'installazione locale puntano a questo checkout.
 
 Il contenuto precedente di ogni file modificato viene conservato dove git non lo mostra, e il comando
@@ -642,7 +643,7 @@ Elencate per prime, con file e riga, perché le cambi tu: le regole `deny` e `as
 tradurre, le regole nelle impostazioni delle cartelle interne al progetto, e i tuoi hook e agenti che
 nominano un nostro strumento con il nome precedente.
 
-Solo elencati: le impostazioni gestite, i nomi in `config.json`, `overrides.json` e `approvals.json`,
+Solo elencati: le cartelle di memoria dei nostri agenti con entrambi i nomi, mai copiate; le impostazioni gestite, i nomi in `config.json`, `overrides.json` e `approvals.json`,
 e la cartella di stato, che continua a funzionare con il suo nome.
 
 | Uscita | Significato |
