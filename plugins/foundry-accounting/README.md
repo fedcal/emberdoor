@@ -76,7 +76,8 @@ foundry-accounting has no configuration file of its own. It reads `accounting.cu
 
 - A clean check says the figures agree with each other. It does not say an entry is right, complete or allowed.
 - Amounts are read as `1234.50`. Anything else is reported and never guessed, so an export that writes `1.234,50` has to be prepared first.
-- A change to a final entry is found. Somebody who rewrites the journal and its seals together is found only with a seal you kept elsewhere.
+- A change to a final entry is found. If the last seals are taken out, a closed period looks open again: only a seal you kept elsewhere shows it.
+- The name on a seal is the one typed with the command. It is not a signature.
 
 ## Documentation
 

@@ -3,7 +3,7 @@
   "id": "journal-seals",
   "title": "Seals of the journal",
   "purpose": "Which entries and periods are final, since when, and has any of them changed after that?",
-  "boundary": "seal-journal writes this register: do not write it by hand. Whether a sealed entry changed is the answer of check-journal. Somebody who rewrites both files can hide a change, unless you kept the last seal somewhere else.",
+  "boundary": "seal-journal writes this register: do not write it by hand. Whether a sealed entry changed is the answer of check-journal. Taking out the last seals, or writing them again, is seen only with a seal you kept somewhere else. The name in sealedBy is the one that was typed, not a signature.",
   "requirements": ["REQ-CONS-FIN-019"],
   "regulated": ["review-or-compilation-report"],
   "fields": {
@@ -12,7 +12,7 @@
     "previous": { "type": "text", "about": "The seal before this one, or start for the first.", "required": true, "pattern": "[0-9a-f]{64}|start" },
     "sha256": { "type": "text", "about": "The fingerprint of the entry or period together with the seal before it.", "required": true, "pattern": "[0-9a-f]{64}" },
     "sealedOn": { "type": "date", "about": "The day it was sealed.", "required": true, "notFuture": true },
-    "sealedBy": { "type": "person", "about": "The person who decided that it is final.", "required": true }
+    "sealedBy": { "type": "person", "about": "The name given with the command, of the person who decided that it is final.", "required": true }
   },
   "rules": [
     { "id": "sealed-twice", "kind": "unique", "fields": ["covers", "of"], "why": "One thing has one seal. A correction is a new entry with a seal of its own." }

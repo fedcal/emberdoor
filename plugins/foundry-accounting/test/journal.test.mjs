@@ -1,13 +1,16 @@
 /** check-journal.mjs and seal-journal.mjs on the fixture test/fixtures/january (M18). */
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
 import { formatAmount, parseAmount, sum } from '../lib/amount.mjs';
+import { codeOf } from '../lib/books.mjs';
+import { attempt } from '../lib/command.mjs';
 import { fingerprint } from '../lib/journal.mjs';
 import { kernelRoot } from '../lib/kernel.mjs';
-import { month, sealedMonth, tempDir } from './helpers.mjs';
+import { PLUGIN, month, sealedMonth, tempDir } from './helpers.mjs';
 
 const check = (m, ...args) => m.run('check-journal.mjs', ...args);
 
@@ -157,6 +160,32 @@ test('exit 1: a seal taken out breaks the chain; seals written again are seen wi
   assert.equal(other.run('seal-journal.mjs', 'entries', '--by', 'Ada Example').exit, 0);
   assert.equal(check(other).exit, 0, 'inside the files nothing shows it');
   assert.deepEqual(check(other, '--kept-seal', kept).rules, ['kept-seal-missing']);
+});
+
+test('a known limit: without its last seal a closed period looks open, and only the kept seal shows it', () => {
+  const m = sealedMonth();
+  const all = m.rows('journal-seals');
+  m.put('journal-seals', all.slice(0, -1));
+  assert.equal(check(m).exit, 0);
+  assert.deepEqual(check(m, '--kept-seal', all.at(-1).sha256).rules, ['kept-seal-missing']);
+});
+
+test('a script that breaks answers 2: a kernel of another version, a folder in place of a file, a full disk', () => {
+  const dir = tempDir();
+  const own = path.join(dir, 'foundry-accounting', '0.3.4');
+  fs.cpSync(PLUGIN, own, { recursive: true });
+  const lib = path.join(dir, 'foundry-core', '0.3.4', 'lib');
+  fs.mkdirSync(lib, { recursive: true });
+  fs.writeFileSync(path.join(lib, 'registers.mjs'), 'export const nothing = 1;\n');
+  const r = spawnSync(process.execPath, [path.join(own, 'scripts', 'check-journal.mjs')], { encoding: 'utf8' });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stdout, /does not fit this version/);
+  const m = month();
+  fs.mkdirSync(path.join(m.root, '.foundry', 'registers', 'journal-seals.json')); // a folder where the file goes
+  assert.equal(m.run('seal-journal.mjs', 'entries', '--by', 'Ada Example').exit, 2);
+  const broken = attempt(() => { throw new Error('disk full'); }, {});
+  assert.equal(codeOf(broken), 2);
+  assert.match(broken.unmeasured.join(), /disk full/);
 });
 
 test('nothing is sealed when the journal has a finding, and a person must decide', () => {

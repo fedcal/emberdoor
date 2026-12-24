@@ -68,8 +68,9 @@ From then on the check names any sealed entry that was edited or deleted. A mist
 `correction` that names the wrong one, dated in an open period.
 
 Each seal contains the one before it. Send the last one to your accountant: with `--kept-seal`, the check shows whether
-somebody wrote the journal and its seals again after that day. Without a copy kept elsewhere, nothing inside the files
-can show it.
+somebody took seals out, or wrote them again, after that day. Without a copy kept elsewhere nothing shows it: take out
+the last seal of a closed period, and the period looks open again. The name on a seal is the one typed with the
+command. It is not a signature.
 
 ## Close a period
 

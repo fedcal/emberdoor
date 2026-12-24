@@ -70,8 +70,9 @@ Da quel momento il controllo nomina ogni scrittura sigillata che è stata modifi
 con una scrittura nuova di tipo `correction`, che nomina quella sbagliata e ha la data in un periodo aperto.
 
 Ogni sigillo contiene il precedente. Manda l'ultimo al tuo commercialista: con `--kept-seal` il controllo mostra se
-qualcuno ha riscritto il giornale e i suoi sigilli dopo quel giorno. Senza una copia tenuta altrove, niente dentro i file
-può mostrarlo.
+qualcuno ha tolto o riscritto dei sigilli dopo quel giorno. Senza una copia tenuta altrove niente lo mostra: se togli
+l'ultimo sigillo di un periodo chiuso, il periodo sembra di nuovo aperto. Il nome su un sigillo è quello scritto con il
+comando. Non è una firma.
 
 ## Chiudere un periodo
 

@@ -29,13 +29,18 @@ export function kernelRoot(from = ROOT) {
 const root = kernelRoot();
 const load = (name) => import(pathToFileURL(path.join(root, 'lib', name)));
 
-/** The parts of the kernel used here, or null when it is not installed. */
-export const kernel = root === null ? null : {
-  name: KERNEL,
-  ...(await load('foundry.mjs')),
-  ...(await load('registers.mjs')),
-  ...(await load('register-values.mjs')),
-  ...(await load('reserved-acts.mjs')),
-  ...(await load('plugins.mjs')),
-};
-export const KERNEL_NAME = KERNEL;
+const PARTS = ['foundry.mjs', 'registers.mjs', 'register-values.mjs', 'reserved-acts.mjs', 'plugins.mjs'];
+
+async function loadKernel() {
+  if (root === null) return { problem: `${KERNEL} is not installed beside this plugin, and it reads the registers: install it` };
+  try {
+    return { parts: Object.assign({}, ...(await Promise.all(PARTS.map(load)))) };
+  } catch (e) {
+    return { problem: `${KERNEL} at ${root} does not fit this version of the plugin: update both (${e.message})` };
+  }
+}
+
+const loaded = await loadKernel();
+/** The parts of the kernel used here, or null with the reason in kernelProblem. */
+export const kernel = loaded.parts ?? null;
+export const kernelProblem = loaded.problem ?? null;

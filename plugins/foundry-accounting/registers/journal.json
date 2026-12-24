@@ -7,7 +7,7 @@
   "requirements": ["REQ-CONS-FIN-019"],
   "regulated": ["review-or-compilation-report"],
   "fields": {
-    "entry": { "type": "text", "about": "The number of the entry. Every line of one entry carries the same number; each line is a row.", "required": true },
+    "entry": { "type": "text", "about": "The number of the entry, never used again, not even in another year: 2026-12. Every line of one entry carries the same number; each line is a row.", "required": true },
     "date": { "type": "date", "about": "The day the entry counts from. It decides the period.", "required": true },
     "kind": { "type": "choice", "about": "from-document: it follows an invoice, a receipt or a statement. manual: somebody decided it. correction: it corrects an earlier entry. opening and closing: the balances at the start and the end of a year.", "required": true, "values": ["from-document", "manual", "correction", "opening", "closing"] },
     "account": { "type": "ref", "about": "The code of the account in the chart of accounts.", "required": true, "to": "chart-of-accounts" },

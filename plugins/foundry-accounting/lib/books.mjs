@@ -9,12 +9,10 @@
  */
 
 import { DECIMALS } from './amount.mjs';
-import { KERNEL_NAME, kernel } from './kernel.mjs';
+import { kernel } from './kernel.mjs';
 
 export const newReport = () => ({ findings: [], unmeasured: [], notes: [], boundaries: [], notices: [] });
 export const codeOf = (r) => (r.unmeasured.length ? 2 : r.findings.length ? 1 : 0);
-export const NO_KERNEL = `${KERNEL_NAME} is not installed beside this plugin, and it reads the registers: install it`;
-
 /** The currency of the journal, or null with the question to ask. */
 function readMoney(root, report) {
   const { currency, decimals } = kernel.config(root).accounting ?? {};

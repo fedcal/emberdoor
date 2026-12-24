@@ -6,8 +6,8 @@
 
 import path from 'node:path';
 
-import { NO_KERNEL, codeOf, newReport } from './books.mjs';
-import { kernel } from './kernel.mjs';
+import { codeOf, newReport } from './books.mjs';
+import { kernel, kernelProblem } from './kernel.mjs';
 
 /** --name value and bare words; `error` names what is not understood. */
 export function parseArgs(argv, names) {
@@ -35,6 +35,11 @@ export function print(report, json) {
   return code;
 }
 
+/** A script that breaks has measured nothing: 2, never the 1 that Node gives and that means findings here. */
+export function attempt(work, input) {
+  try { return work(input); } catch (e) { return { ...newReport(), unmeasured: [`the check stopped: ${e.message}`] }; }
+}
+
 /**
  * Run one script. `spec`: usage, names (its options), words [least, most] of bare words, and
  * work({ root, args }) which returns a report.
@@ -43,8 +48,8 @@ export function run({ usage, names = [], words = [0, 0], work }) {
   const args = parseArgs(process.argv.slice(2), ['root', ...names]);
   if (args.help) { console.log(`usage: ${usage}`); return; }
   const wrong = args.error ?? (args.rest.length < words[0] || args.rest.length > words[1] ? `usage: ${usage}` : null)
-    ?? (kernel === null ? NO_KERNEL : null)
+    ?? kernelProblem
     ?? (args.on !== undefined && !kernel.isDate(args.on) ? '--on must be a real day as YYYY-MM-DD' : null);
-  const report = wrong ? { ...newReport(), unmeasured: [wrong] } : work({ root: path.resolve(args.root ?? '.'), args });
+  const report = wrong ? { ...newReport(), unmeasured: [wrong] } : attempt(work, { root: path.resolve(args.root ?? '.'), args });
   process.exitCode = print(report, process.argv.includes('--json')); // also when the arguments are wrong
 }
