@@ -29,6 +29,8 @@ Gli stessi comandi si digitano in sessione come `/plugin marketplace add fedcal/
 
 ## Aggiornare
 
+Se hai aggiunto il marketplace quando il progetto si chiamava Foundry, scrivi `foundry` dove questi comandi dicono `emberdoor` dopo `@` o dopo `marketplace update` ([perché](/it/start/upgrade/)).
+
 L'aggiornamento non è automatico. Dalla shell:
 
 ```bash

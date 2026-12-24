@@ -27,6 +27,8 @@ Leggere un progetto Jira in un formato comune e configurarlo, tramite l'API REST
 
 ## Prima di iniziare
 
+Se hai aggiunto il marketplace quando il progetto si chiamava Foundry, scrivi `@foundry` dove un comando qui sotto dice `@emberdoor`: [perché](/it/start/upgrade/).
+
 - Emberdoor aggiunto al tuo progetto, con questi plugin installati e abilitati. Ognuno si installa spento finché non lo abiliti. [Aggiungere Emberdoor a un progetto esistente](/it/integrations/add-to-existing-project/).
 
   ```text title="Prompt di Claude Code"

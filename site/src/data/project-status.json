@@ -15,7 +15,7 @@
     "node": "v26.13.1",
     "seconds": 170
   },
-  "gates": 0,
+  "gates": 21,
   "pluginCount": 14,
   "plugins": [
     {

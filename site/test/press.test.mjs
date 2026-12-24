@@ -6,10 +6,13 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DESCRIPTIONS, named, sheet, SUPPLIED, waiting } from '../../brand/source/press.mjs';
 import { html, markdown, readFacts } from '../scripts/brand/sheet.mjs';
+import { PRODUCT_NAMES } from '../../plugins/emberdoor-core/lib/names.mjs';
 
 const facts = readFacts(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const made = { version: '0.9.8', released: '2020-02-03', plugins: 777, pluginsOn: '2020-02-05', gates: 888, gatesOn: '2020-02-06', tests: { passed: 999, failed: 5, date: '2020-02-04', platform: 'Plan 9' } };
 const words = (s, lang) => named(s, lang).trim().split(/\s+/).length;
+// Every name before the present one. Read from names.mjs, which a rename leaves alone.
+const formerNames = new RegExp(PRODUCT_NAMES.slice(0, -1).join('|'), 'i');
 
 for (const lang of ['en', 'it']) {
   const page = markdown(sheet(lang, facts), { order: 9, base: '/docs/' });
@@ -21,7 +24,7 @@ for (const lang of ['en', 'it']) {
     for (const text of [page, html(sheet(lang, facts), lang)]) { assert.doesNotMatch(text, /\{\w+\}|undefined|\[object/); assert.doesNotMatch(text, /[\w.]+@[\w-]+\.\w|mailto:/); assert.doesNotMatch(text, /[®™]/); }
   });
   test(`${lang}: the old name is nowhere in the words`, () => {
-    const read = html(sheet(lang, facts), lang).replace(/<a href="[^"]*"/g, '<a').replace(/\/plugins\/[\w-]+/g, ''); assert.doesNotMatch(read, /emberdoor/i); });
+    const read = html(sheet(lang, facts), lang).replace(/<a href="[^"]*"/g, '<a').replace(/\/plugins\/[\w-]+/g, ''); assert.doesNotMatch(read, formerNames); });
   test(`${lang}: every figure follows the repository`, () => {
     const text = markdown(sheet(lang, made), { order: 9, base: '/docs/' }); for (const value of ['0.9.8', '2020', '777', '888', '999', 'Plan 9']) assert.ok(text.includes(value), value);
     const told = /newer than|più recente della/; assert.doesNotMatch(text, told); assert.match(markdown(sheet(lang, { ...made, version: '0.3.4' }), { order: 9, base: '/docs/' }), told);

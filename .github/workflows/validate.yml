@@ -207,6 +207,7 @@ jobs:
         working-directory: site
       - run: npm run build
         working-directory: site
+      - run: node --test 'site/test/*.test.mjs'
 
   secrets:
     name: No credentials committed

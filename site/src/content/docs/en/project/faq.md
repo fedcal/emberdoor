@@ -42,12 +42,13 @@ so the check flags rather than blocks, and a reviewer decides. (`--strict` turns
 a failure; the workflow does not pass it.) The split is the one `CONTRIBUTING.md` states: CI
 enforces most of the contract mechanically, a reviewer enforces the rest.
 
+## What happened to Foundry?
+
+Emberdoor is the new name of Foundry, from release 0.3.5: same project, maintainer, licence and history. [If you used the earlier name](/en/start/upgrade/).
+
 ## How much does it cost?
 
-Emberdoor itself is free and Apache-2.0 licensed. What it changes is your Claude Code token usage,
-and it is designed to reduce it.
-
-Four mechanisms:
+Emberdoor is free, under Apache-2.0. You pay your own Claude usage, and Emberdoor adds to it: every enabled plugin puts the descriptions of its agents and skills into each session. The [quickstart](/en/start/quickstart/) shows the estimate that `emberdoor tokens` prints. No run compares a session with Emberdoor and one without, so no saving is claimed. Enable only the plugins you use. The table lists what keeps loading small, how models are chosen and how use is measured:
 
 | Mechanism | Effect |
 |---|---|
@@ -105,7 +106,7 @@ Add an entry to `.emberdoor/overrides.json`. Every block message tells you the e
 ```json
 {
   "overrides": [
-    { "gate": "git-push-force", "reason": "Rewriting a botched tag on a private fork", "expires": "2026-09-15" }
+    { "gate": "git-push-force", "reason": "Rewriting a botched tag on a private fork", "expires": "<YYYY-MM-DD>" }
   ]
 }
 ```

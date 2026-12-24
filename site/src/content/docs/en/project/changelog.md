@@ -76,6 +76,47 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [0.3.5] — 2026-12-24
 
+### Changed
+
+- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "If you used the earlier name" of the documentation says what keeps working.
+- **`emberdoor doctor` and `emberdoor memory prune` only read.** They no longer create folders or rebuild the
+  memory index; doctor prints a note when the index is old, and `emberdoor memory index` rebuilds it.
+- **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
+  exist, both are read, the strictest value of each setting applies, and an override or an approval
+  counts only when both have it. Both folders are protected, and a write that would create the second
+  one is refused with the name of the right one (gate `second-state-folder`).
+- **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
+  command `migrate` previews what a project keeps under the earlier name; with `--apply` it
+  adds one equal rule per `deny` and `ask`, in the same file. `allow` rules are only printed, ready to
+  paste: nothing is allowed until a person adds it. Rules it cannot translate, rules in folders inside
+  the project, and hooks and agents that name an earlier tool are listed first, with file and line. The
+  memory folders of our agents are listed with both names and never copied.
+- The earlier command and variables work until 0.5.0.
+- **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
+  files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each
+  plugin and the number of commands.
+- **Contributing and releasing under the new GitHub protections**: `CONTRIBUTING.md`, the release runbook
+  and the site say that `main` takes pull requests, that release tags cannot be moved or deleted and that
+  workflows from outside contributors wait for approval.
+- `stack-versions.json` is now `resolverVersion` 2: it says how to find the version of 17 more products,
+  points at the support table, and has `verifiedBy`, the CI run behind `verifiedOn`. Every earlier key is
+  kept. Both fields are `null` until the first CI run is merged.
+- ROADMAP: M100's box "each blocking gate has a benign corpus" is unticked. The corpus covers the
+  guard-bash rules only, and `emberdoor gates corpus` now says so.
+- **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
+  (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
+  and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
+  Sonnet 4.5 are the 5.6 models. The pricing template has entries for both new models, at zero. No
+  agent's `model:` or `effort:` changed, and none was re-measured on 5.6.
+- **Checked against Claude Code 2.1.358**: manifest validation passes on every plugin and on the
+  marketplace. `AUTHORING.md` §1.5 records what changed for hooks after 2.1.352; the
+  subagent size gate was observed to read reports sent through `SubagentHandback`, the other hooks were
+  not tried on the new version.
+- **`emberdoor-ai` prompt and agent guidance follows the Claude 5.6 API.** `prompt-engineer`,
+  `agent-architect` and `harden-prompt` no longer suggest forced tool calls, a reasoning field in the
+  response or a fixed `temperature`, and say when earlier turns must not be rewritten. Shipped without
+  an eval comparison: the repository has no eval for these texts.
+
 ### Added
 
 - A **Contributors** page in English and Italian, generated from `scripts/data/contributors.json`, the
@@ -176,47 +217,6 @@ Fixes from the independent review of M100, before release:
   The label report rejects duplicate ids and prints no kappa from fewer than 10 pairs (F13).
   Verification means a test, build, lint or check runner, not a command containing "test" (F14); a runner
   behind `uv run`, `bundle exec`, `timeout` or a workspace flag counts, `--help` does not (N8).
-
-### Changed
-
-- **`emberdoor doctor` and `emberdoor memory prune` only read.** They no longer create folders or rebuild the
-  memory index; doctor prints a note when the index is old, and `emberdoor memory index` rebuilds it.
-- **Emberdoor is the new name of Foundry: plugins, marketplace, command, MCP server, site and texts.** If you already use it, run `claude plugin marketplace update foundry` once and restart Claude Code; the page "If you used the earlier name" of the documentation says what keeps working.
-- **A project keeps the state folder it has**; a new one gets a folder with the present name. When both
-  exist, both are read, the strictest value of each setting applies, and an override or an approval
-  counts only when both have it. Both folders are protected, and a write that would create the second
-  one is refused with the name of the right one (gate `second-state-folder`).
-- **`deny` and `ask` rules on the earlier tool names still apply** to the plugins' own tools. The new
-  command `migrate` previews what a project keeps under the earlier name; with `--apply` it
-  adds one equal rule per `deny` and `ask`, in the same file. `allow` rules are only printed, ready to
-  paste: nothing is allowed until a person adds it. Rules it cannot translate, rules in folders inside
-  the project, and hooks and agents that name an earlier tool are listed first, with file and line. The
-  memory folders of our agents are listed with both names and never copied.
-- The earlier command and variables work until 0.5.0.
-- **Documentation brought in step with the code**: the site in English and Italian, the READMEs, the root
-  files and the runbooks. The counts gate of `validate-assets` now also checks the table rows of each
-  plugin and the number of commands.
-- **Contributing and releasing under the new GitHub protections**: `CONTRIBUTING.md`, the release runbook
-  and the site say that `main` takes pull requests, that release tags cannot be moved or deleted and that
-  workflows from outside contributors wait for approval.
-- `stack-versions.json` is now `resolverVersion` 2: it says how to find the version of 17 more products,
-  points at the support table, and has `verifiedBy`, the CI run behind `verifiedOn`. Every earlier key is
-  kept. Both fields are `null` until the first CI run is merged.
-- ROADMAP: M100's box "each blocking gate has a benign corpus" is unticked. The corpus covers the
-  guard-bash rules only, and `emberdoor gates corpus` now says so.
-- **The model registry resolves `opus` and `best` to Claude Opus 5.6 and `sonnet` to Claude Sonnet 5.6**
-  (Claude Code 2.1.354 and later), with the providers and plans that still get an older model. Opus 5.5
-  and Sonnet 5.5 are now `legacy`. Mythos 5 and 5.1 are listed, and the replacements for Opus 4.5 and
-  Sonnet 4.5 are the 5.6 models. The pricing template has entries for both new models, at zero. No
-  agent's `model:` or `effort:` changed, and none was re-measured on 5.6.
-- **Checked against Claude Code 2.1.358**: manifest validation passes on every plugin and on the
-  marketplace. `AUTHORING.md` §1.5 records what changed for hooks after 2.1.352; the
-  subagent size gate was observed to read reports sent through `SubagentHandback`, the other hooks were
-  not tried on the new version.
-- **`emberdoor-ai` prompt and agent guidance follows the Claude 5.6 API.** `prompt-engineer`,
-  `agent-architect` and `harden-prompt` no longer suggest forced tool calls, a reasoning field in the
-  response or a fixed `temperature`, and say when earlier turns must not be rewritten. Shipped without
-  an eval comparison: the repository has no eval for these texts.
 
 ### Fixed
 
