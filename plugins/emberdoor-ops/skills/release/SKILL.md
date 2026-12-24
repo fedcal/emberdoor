@@ -186,7 +186,7 @@ rather than from optimism, and `openQuestions` for anything a human must confirm
 Then update `.emberdoor/runbooks/release-train.md` with anything that surprised you. Emberdoor's
 standing rule: after the work, update the runbook.
 
-Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
 declaring the release done: run the verification commands, read the output and paste the
 evidence.
 

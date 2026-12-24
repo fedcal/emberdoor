@@ -62,8 +62,7 @@ unprofiled data is not a shortcut, it is a hidden dependency on someone else's u
 seed, and the package/library versions actually used. Every unresolved risk (a marginal baseline
 gap, an untested fold boundary, a missing seed) becomes a `finding.v1` with a `failureScenario`.
 
-Return to the caller only the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall). Never paste full training logs or notebook cell output into
+Return to the caller only the artifact path plus a summary of **≤ 300 tokens**. Never paste full training logs or notebook cell output into
 the parent context — cite the metric and the location instead.
 
 ## Detect the stack before choosing tools

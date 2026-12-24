@@ -66,7 +66,7 @@ write an array of `requirement.v1` objects to
 `acceptanceCriteria` are the observable interaction spec (states, transitions, copy, error
 handling). State which mode you are in as the first line of your reply.
 
-Return only the artifact paths plus a ≤ 300-token summary (AUTHORING §2).
+Return only the artifact paths plus a ≤ 300-token summary.
 
 ### Severity — tied to user impact, never to taste
 

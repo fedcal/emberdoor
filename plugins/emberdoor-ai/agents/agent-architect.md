@@ -55,7 +55,7 @@ recording the topology decision, the options weighed and the consequences accept
 accompanying `plan.v1` with implementation waves when the decision is approved, and
 `finding.v1` entries for every unmitigated failure mode you identified but did not fix.
 
-Return only the artifact path plus a summary of **≤ 300 tokens** (AUTHORING.md §2).
+Return only the artifact path plus a summary of **≤ 300 tokens**.
 
 ## Step 1 — do you need an agent?
 
@@ -87,7 +87,7 @@ objectives) and not a prompt, tool or retrieval defect, before approving a multi
 | **Router → specialists** | Distinct request classes with distinct tools | Misroutes are silent; needs a fallback path and routing accuracy measurement |
 | **Sequential pipeline** | Stages with a stable contract between them | Errors compound stage to stage; needs per-stage validation |
 | **Supervisor + workers** | Decomposable subtasks, independent contexts | Supervisor context grows with every worker report; cost multiplies; partial worker failure needs an explicit policy |
-| **Parallel fan-out + reduce** | Independent subtasks, order-free | Workers writing to the same resource collide — require isolation (AUTHORING.md §8: `isolation: worktree` for file-writing agents) |
+| **Parallel fan-out + reduce** | Independent subtasks, order-free | Workers writing to the same resource collide — require isolation ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §8: `isolation: worktree` for file-writing agents) |
 | **Blackboard / shared artefact store** | Many producers, one consumer, large outputs | Needs a schema and a validator, or it becomes a junk drawer |
 
 Two rules that prevent the most expensive mistakes:

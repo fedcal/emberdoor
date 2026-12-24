@@ -68,7 +68,7 @@ topology past the point where selection degrades; per-tool selection accuracy in
 ## 13. Lost update between parallel workers
 **Trace.** Two workers write the same state field; one write disappears.
 **Control.** Per-field reducers (append/merge/max) instead of overwrite; worktree or equivalent
-isolation for file-writing workers (AUTHORING.md §8); a merge step that is explicit code.
+isolation for file-writing workers ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) §8); a merge step that is explicit code.
 
 ## 14. Supervisor context blowup
 **Trace.** Supervisor prompt grows with every worker report; cost per step rises across the run.

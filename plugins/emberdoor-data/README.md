@@ -90,8 +90,8 @@ emberdoor-data has no configuration file of its own. It reads `enforcement`, `pr
 
 - [emberdoor-data on the documentation site](https://emberdoor.federicocalo.dev/en/plugins/data/): when to install it, per-agent guidance, worked examples.
 - [Installation](https://emberdoor.federicocalo.dev/en/start/installation/): prerequisites and profiles.
-- [Repository root](../../README.md): the other plugins and the project overview.
+- [Repository root](https://github.com/fedcal/emberdoor#readme): the other plugins and the project overview.
 
 ## Status and support
 
-Maturity: stable. Licence: Apache-2.0 (see [LICENSE](../../LICENSE)). Report a vulnerability as described in [SECURITY.md](../../SECURITY.md). Questions and bugs go to [GitHub issues](https://github.com/fedcal/emberdoor/issues); there is no support contract.
+Maturity: stable. Licence: Apache-2.0 (see [LICENSE](LICENSE)). Report a vulnerability as described in [SECURITY.md](https://github.com/fedcal/emberdoor/blob/main/SECURITY.md). Questions and bugs go to [GitHub issues](https://github.com/fedcal/emberdoor/issues); there is no support contract.

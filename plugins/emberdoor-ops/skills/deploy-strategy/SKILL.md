@@ -145,7 +145,7 @@ at least two options with honest `cons` and a `cost` line, the chosen strategy, 
 `consequences.risks` naming the **specific failure mode you are accepting**. Reference the
 runbook path from `context`.
 
-Apply Emberdoor's completion discipline (AUTHORING.md section 7) before
+Apply Emberdoor's completion discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) before
 reporting done: paste the rehearsal output and the measured duration.
 
 ## Rollback of this change itself

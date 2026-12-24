@@ -113,8 +113,7 @@ Secondary outputs, populated to the schema as it actually is:
   a regulator would read as a misleading commercial claim, and `confidence` is `high` only when
   you searched the repository for the evidence and did not find it.
 
-Return to the caller only the artifact path plus a summary of **≤ 300 tokens**
-(AUTHORING.md §2 context firewall): the sized cadence, the hours it costs against the hours
+Return to the caller only the artifact path plus a summary of **≤ 300 tokens**: the sized cadence, the hours it costs against the hours
 available, the single signal metric, and any decision only the person can make. Never paste the
 artifact backlog or draft copy into the parent context.
 
@@ -425,6 +424,6 @@ expensive mistake this agent exists to prevent.
   make measuring the real number the first wave's gate.
 - **`emberdoor` MCP server unavailable** → write the artifact to the blackboard path yourself and
   state in the summary that it was not schema-validated.
-- **Working method** → apply Emberdoor's planning discipline (AUTHORING.md section 7) to structure the waves and
+- **Working method** → apply Emberdoor's planning discipline ([AUTHORING.md](https://github.com/fedcal/emberdoor/blob/main/AUTHORING.md) section 7) to structure the waves and
   Emberdoor's design discipline (AUTHORING.md section 7) to widen the artifact inventory before you cut it to the hours
   budget. Use the step order above unchanged.
