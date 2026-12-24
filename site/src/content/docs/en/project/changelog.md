@@ -15,6 +15,19 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **`emberdoor-delivery`**, an incubating plugin, off by default. `emberdoor delivery check` reads
+  `.emberdoor/delivery.json` and says which parts of the way to production are configured, what is missing, what the
+  user's platform does not enforce and what costs money. `--online` asks GitHub, with the user's own read-only token,
+  whether an environment has a rule that holds a job until a person approves. It exits 0 when the file is complete,
+  1 when there is something to fix and 2 when something could not be measured; 2 is never a pass. It tries nothing and
+  writes nothing. Every sentence of `--json` has a code, so that a program can show it in another language. The delivery
+  cycle itself is not available.
+- Two contracts, `tenant.v1` and `environment.v1`: the delivery file of a project and its environments.
+- A write to `.emberdoor/delivery.json`, by a file tool or by a shell command that names it, is always asked. A project's
+  own `protectedPaths` cannot leave it out, and an override for `protected-path` does not cover it.
+
 ## [0.3.5] — 2026-12-24
 
 ### Changed

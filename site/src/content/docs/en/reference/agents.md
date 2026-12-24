@@ -313,3 +313,9 @@ Agents write their artifact with the `blackboard_write` tool of the `emberdoor` 
 | Agent | Use it when | Writes |
 |---|---|---|
 | `code-reviewer` | Use when the request-review skill dispatches it with a package. Not for security audits. | `review.v2` → `.emberdoor/blackboard/<wave>/code-reviewer.json` |
+
+## emberdoor-delivery
+
+0 agents. [Plugin page](/en/plugins/delivery/)
+
+This plugin has no agents.

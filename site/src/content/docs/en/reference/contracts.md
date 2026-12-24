@@ -1078,7 +1078,7 @@ additional properties rejected.
 | `ci` | `object` | no | — |
 | `components` | `array<object>` | yes | items 1–50 |
 | `endToEnd` | `object` | no | — |
-| `environments` | `array<$ref environment.v1.schema.json>` | yes | items 0–50 |
+| `environments` | `array<$ref environment.v1>` | yes | items 0–50 |
 | `notUsed` | `array<object>` | no | items 0–3 |
 | `limits` | `object` | no | — |
 | `tasks` | `object` | no | — |

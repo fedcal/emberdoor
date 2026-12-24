@@ -1092,7 +1092,7 @@ proprietà aggiuntive rifiutate.
 | `ci` | `object` | no | — |
 | `components` | `array<object>` | sì | items 1–50 |
 | `endToEnd` | `object` | no | — |
-| `environments` | `array<$ref environment.v1.schema.json>` | sì | items 0–50 |
+| `environments` | `array<$ref environment.v1>` | sì | items 0–50 |
 | `notUsed` | `array<object>` | no | items 0–3 |
 | `limits` | `object` | no | — |
 | `tasks` | `object` | no | — |
