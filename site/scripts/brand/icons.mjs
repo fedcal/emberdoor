@@ -8,12 +8,15 @@ export const image = (group, path, purpose, w, h, svg, more = {}) => ({ group, p
 /** The icon in a transparent square, `body` of the side wide. */
 export const icon = (n, { theme = 'dark', body = 1, id = 'i', w = n, h = n } = {}) => { const side = n * body; return document(w, h, place(appTile(id, theme, { small: side <= SMALL }), (w - side) / 2, (h - side) / 2, side)); };
 
+/** Small icon with a margin: 1 px at 16, 3 px at 32. */
+const snug = (n) => document(n, n, place(appTile('sn', 'dark', { small: true, inset: n === 16 ? 2 : 3 }), 0, 0, n));
+
 function macos() {
   const g = 'Icona macOS'; const at = 'app-icons/macos'; const inset = (1024 * (1 - BODY)) / 2;
   const set = MACOS_POINTS.flatMap((p) => [1, 2].map((x) => ({ name: `icon_${p}x${p}${x === 2 ? '@2x' : ''}.png`, n: p * x })));
   const full = document(1024, 1024, place(appTile('ms', 'dark', { square: true }), 0, 0, 1024)); const front = document(1024, 1024, place(finished('mf', 'dark'), inset, inset, 1024 * BODY));
   return [
-    ...set.map(({ name, n }) => image(g, `${at}/app.iconset/${name}`, `macOS, icona a ${n} px`, n, n, icon(n, { body: BODY }))),
+    ...set.map(({ name, n }) => image(g, `${at}/app.iconset/${name}`, `macOS, icona a ${n} px`, n, n, n <= SMALL ? snug(n) : icon(n, { body: BODY }))),
     { group: g, path: `${at}/app.icns`, purpose: 'macOS, l’icona dell’app: tutte le misure in un file', kind: 'icns', from: set.map((s) => `${at}/app.iconset/${s.name}`), svg: icon(256, { body: BODY }) },
     image(g, `${at}/layers/full.svg`, 'macOS, quadrato intero: gli angoli li taglia il sistema', 1024, 1024, full), image(g, `${at}/layers/full.png`, 'macOS, quadrato intero in PNG', 1024, 1024, full),
     image(g, `${at}/layers/front.svg`, 'macOS, solo il segno: lo strato davanti per Icon Composer', 1024, 1024, front, { back: 'dark' }),

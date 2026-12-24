@@ -25,10 +25,13 @@ export function finished(id, theme) {
   const edge = m.edge ? `<path d="${m.edge}" fill="none" stroke="url(#${id}-r)" stroke-width=".35"/>` : '';
   return `<defs>${defs}</defs>${lit}${paint(m.ink, `url(#${id}-a)`)}${edge}${paint(m.node, `url(#${id}-c)`)}`;
 }
-/** The app icon on its tile, 32 x 32. `square` leaves the corners to a system that cuts them itself. */
-export function appTile(id, theme, { small = false, square = false } = {}) {
+/**
+ * The app icon on its tile, 32 x 32. `square` leaves the corners to a system
+ * that cuts them itself; `inset` shrinks the tile and not the mark, so at 16 px its legs stay on whole pixels. */
+export function appTile(id, theme, { small = false, square = false, inset = 0 } = {}) {
   const t = THEME[theme]; const m = MARK; const r = square ? 0 : TILE_RADIUS;
   if (small) {
+    if (inset > 0) return `<rect x="${inset}" y="${inset}" width="${32 - 2 * inset}" height="${32 - 2 * inset}" rx="${r - inset / 2}" fill="${t.tile}"/>${paint(m.smallInk, t.ink)}${paint(m.smallNode, t.node)}`;
     const edge = theme === 'light' ? `<rect width="32" height="32" rx="${r}" fill="${S[300]}"/><rect x="1" y="1" width="30" height="30" rx="${Math.max(0, r - 1)}" fill="${t.tile}"/>` : `<rect width="32" height="32" rx="${r}" fill="${t.tile}"/>`;
     return edge + paint(m.smallInk, t.ink) + paint(m.smallNode, t.node);
   }
