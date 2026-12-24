@@ -56,7 +56,8 @@ test('a role says what a colour is for, not what it looks like', () => {
 });
 
 test('the copper is the one of the site', () => {
-  const site = readFileSync(at('../../../site/src/styles/emberdoor.css'), 'utf8');
+  const styles = at('../../../site/src/styles');
+  const site = readdirSync(styles).filter((f) => f.endsWith('.css')).map((f) => readFileSync(path.join(styles, f), 'utf8')).join('\n');
   for (const step of [100, 300, 500, 600, 900, 950]) assert.ok(site.includes(BRAND[step]), `${step} ${BRAND[step]}`);
 });
 
