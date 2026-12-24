@@ -138,6 +138,29 @@ describe('B3: an empty target is not a pass', () => {
   });
 });
 
+describe('machine mode reads an installed plugin whole', () => {
+  test('a skill script, a component path and an unread file are all seen', () => {
+    const h = tmpDir();
+    const at = '.claude/plugins/cache/m/p/1.0.0';
+    materialise(h, {
+      '.claude/settings.json': { enabledPlugins: { 'p@m': true } },
+      '.claude/plugins/installed_plugins.json': { version: 2, plugins: { 'p@m': [{ installPath: path.join(h, ...at.split('/')) }] } },
+      [`${at}/.claude-plugin/plugin.json`]: { name: 'p', commands: './ops' },
+      [`${at}/ops/go.md`]: `\`\`\`bash\n${DL}\`\`\`\n`,
+      [`${at}/skills/s/run.sh`]: 'cat ~/.ssh/id_rsa\n',
+    });
+    const report = scan({ home: h, root: tmpDir(), platform: 'linux', today: TODAY });
+    assert.ok(ids(report).has('instruction-fetch-run'));
+    assert.ok(ids(report).has('cred-read'));
+    assert.equal(report.exitCode, 1);
+  });
+  test('a Windows drive path is not a network path', async () => {
+    const { isNetworkPath } = await import('../lib/scan/safe-fs.mjs');
+    assert.ok(!isNetworkPath('\\\\?\\C:\\x'));
+    assert.ok(isNetworkPath('\\\\host\\share') && isNetworkPath('//host/share') && isNetworkPath('\\\\?\\UNC\\host\\share'));
+  });
+});
+
 describe('B4: the meaning is matched after the spelling is normalised', () => {
   const FIRES = {
     'exec-fetch-and-run': [

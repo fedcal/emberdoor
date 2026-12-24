@@ -16,7 +16,7 @@ export function inside(base, file) {
 const realOr = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
 
 /** A UNC or protocol-relative path: merely inspecting one can contact its host on Windows. */
-export const isNetworkPath = (p) => /^(\\\\|\/\/)/.test(String(p));
+export const isNetworkPath = (p) => /^(\\\\|\/\/)/.test(String(p)) && !/^\\\\\?\\[A-Za-z]:/.test(String(p));
 
 /** Where a link points, read without following it. */
 const linkTarget = (p) => { try { return fs.readlinkSync(p); } catch { return ''; } };

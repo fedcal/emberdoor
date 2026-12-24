@@ -131,6 +131,25 @@ Each limit below names where the behaviour is documented.
 Hooks are a seatbelt, not a sandbox. If you need isolation, run Claude Code in a container or a
 virtual machine.
 
+## What `foundry scan` does not see
+
+[`foundry scan`](/foundry/en/how-to/scan-agent-surface/) reads an agent configuration without running
+it. Exit 0 means that what was in scope was read and judged. It does not mean the code is harmless.
+
+- It matches what a command does after taking it apart, not what it computes: a command or address built
+  from parts or held in a variable, a library no rule names, and a download run by another file escape it.
+- It does not read the code of packaged, remote or installed MCP servers, installed programs a hook
+  names, managed settings or other harnesses, and it does not test whether a deny rule is enforced.
+- Steps described in words escape it; the phrase rules are English only.
+- An acceptance is bound to the file or value it names, not to what that file imports.
+- What it cannot read it names, with exit 2.
+- The first slice is not finished (M96): the exit-code box awaits an independent review; SARIF is not
+  validated against a committed schema; the self-scan in CI is non-blocking; nothing has run on Windows;
+  there is no `foundry doctor --security`. No detection or false-positive rate has been measured on code
+  the rule authors had not seen.
+
+The full list is on [the scan page](/foundry/en/how-to/scan-agent-surface/#what-it-does-not-see).
+
 ## What Foundry is not
 
 - **Not a sandbox.** See the bypass classes above.

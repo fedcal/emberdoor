@@ -169,8 +169,12 @@ Riporta che cosa la configurazione dell'agente permette di fare al codice, senza
 `--list-rules`. Ogni voce di `findings` racchiude un `finding.v1` con id della regola, impronta, livello e
 tipo di sorgente.
 
-Uscita 0 significa pulito, 1 un rilievo pari o superiore alla soglia, 2 non misurabile, compreso un errore
-d'uso. Vedi [Analizza la configurazione del tuo agente](/foundry/it/how-to/scan-agent-surface/).
+Uscita 0 significa pulito, 1 un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
+saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
+errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
+`--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
+convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
+codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/foundry/it/how-to/scan-agent-surface/).
 
 ## `foundry memory`
 

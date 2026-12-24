@@ -7023,7 +7023,7 @@ owned, reasoned and expiring; whether third-party plugin content is scanned by d
 - [x] Two runs on the same fixture produce byte-identical JSON apart from timestamp fields.
 - [x] `node --test plugins/foundry-core/test/scan*.test.mjs` passes with the network disabled, and
       a test asserts that no socket is opened.
-- [x] Exit codes: clean fixture 0; violation 1; an unreadable layer 2; violation and unreadable
+- [ ] Exit codes: clean fixture 0; violation 1; an unreadable layer 2; violation and unreadable
       layer together 1, with the unreadable layer still reported.
 - [ ] `--format sarif` output validates against the SARIF 2.1.0 schema file committed with the
       test, and a suppression past its expiry is ignored and reported again.

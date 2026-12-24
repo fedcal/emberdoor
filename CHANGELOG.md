@@ -16,6 +16,12 @@ lockstep: one release number, one tag `vX.Y.Z`.
   Exit 0 is clean, 1 a finding at or above `--fail-on`, 2 could not measure. Rules are data
   (`--list-rules`), accepted findings are owned, reasoned and expiring, and output comes as text, JSON
   or SARIF 2.1.0. It runs nothing it reads and prints no credential or environment value.
+  Exit 0 means everything in scope was read and judged; what was skipped or unreadable is named and
+  exits 2, as does a target with no agent configuration. An acceptance is bound to the content accepted,
+  credentials are never accepted, and the scanned project's decision files apply only when named.
+  Limits: see the how-to and the Limits page. Not done in this slice (M96): the exit-code box awaits an
+  independent review, SARIF is not validated against a committed schema, the self-scan in CI is
+  non-blocking, nothing has run on Windows, and there is no `foundry doctor --security`.
 - The `audit-agent-surface` skill now runs the scanner and interprets its report.
 - A how-to page, "Scan your agent configuration", in English and Italian.
 

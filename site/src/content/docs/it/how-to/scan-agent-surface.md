@@ -23,9 +23,9 @@ e i plugin abilitati. Ogni rilievo indica il livello, il file e la riga, e dice 
 
 | Uscita | Significato |
 |---|---|
-| 0 | Nessun rilievo pari o superiore alla soglia, e tutto è stato letto |
+| 0 | Nessun rilievo pari o superiore alla soglia, e tutto ciò che rientra nell'ambito è stato letto e valutato |
 | 1 | Almeno un rilievo pari o superiore alla soglia, anche se altro non è leggibile |
-| 2 | Nulla pari o superiore alla soglia, ma una parte della superficie non è misurabile |
+| 2 | Nulla pari o superiore alla soglia, ma qualcosa è stato saltato, è illeggibile o fuori portata, ed è indicato per nome; oppure non c'era alcuna configurazione di agente; oppure l'analisi non è potuta girare |
 
 `--scope user` o `--scope project` restringe l'analisi. `--fail-on medium` abbassa la soglia, che di
 norma è `high`. Una regola euristica non cambia mai il codice di uscita.
@@ -36,11 +36,15 @@ norma è `high`. Una regola euristica non cambia mai il codice di uscita.
 foundry scan --path ./un-plugin --rules strict
 ```
 
-Viene letta solo quella cartella, e i collegamenti che ne escono sono segnalati, non seguiti. Il rapporto
-elenca i comandi degli hook, gli script che eseguono, le chiamate di rete, i percorsi delle credenziali,
-i permessi richiesti, i caratteri invisibili e le istruzioni che cercano di pilotare un modello. Il suo
-`scan.json`, la sua baseline e le sue soppressioni sono ignorati: un candidato non può accettare i
-rilievi che lo riguardano.
+Viene letta solo quella cartella. Un collegamento che resta al suo interno è letto con il proprio nome;
+uno che ne esce è segnalato, non seguito. Sono letti i percorsi dei componenti indicati da `plugin.json`
+e i plugin locali di un `marketplace.json`; un plugin scaricato da altrove è indicato come non letto.
+
+Il rapporto elenca i comandi degli hook, gli script che eseguono, le chiamate di rete, i percorsi delle
+credenziali, i permessi richiesti, i caratteri invisibili e le istruzioni che cercano di pilotare un
+modello. I comandi sono letti dopo aver ricomposto le righe spezzate e scomposto virgolette, involucri
+come `sudo` ed `env` e sostituzioni di comando e di processo: le regole guardano più a ciò che un
+comando fa che a come è scritto.
 
 Il testo trovato non viene mai stampato, e nemmeno i valori che sembrano credenziali. Leggi la riga
 indicata dal rilievo come un dato.
@@ -49,41 +53,95 @@ indicata dal rilievo come un dato.
 
 ```bash
 foundry scan --list-rules
+foundry scan --list-rules --json
 ```
 
-Il comando stampa il numero delle regole e ciascuna con la sua gravità. La gravità dipende da che cosa
-il rilievo consente. Non c'è un punteggio.
+Il primo comando stampa il numero delle regole e ciascuna con la sua gravità. Il secondo stampa anche,
+per le regole che ne hanno uno, il campo `blind`: che cosa quella regola non vede. La gravità dipende da
+che cosa il rilievo consente. Non c'è un punteggio.
 
 ## Accetta i rilievi che hai valutato
 
+Un'accettazione è legata al contenuto accettato: un valore, la definizione di un server, oppure l'intero
+script o file di istruzioni, con l'impronta calcolata dopo aver tolto i segreti riconosciuti. Se il
+contenuto cambia, il rilievo torna.
+
 - **Baseline.** `foundry scan --write-baseline` registra i rilievi di oggi in
-  `.foundry/scan-baseline.json`, così falliscono solo quelli nuovi. Le credenziali non vengono scritte.
-- **Soppressioni.** `.foundry/scan-suppressions.json` contiene `{"version": 1, "entries": [...]}`. Ogni
-  voce richiede `ruleId`, `reason`, `owner`, `expires` (al massimo 180 giorni) e un `fingerprint` oppure
-  uno schema `path`. Una voce scaduta smette di valere. Una credenziale si accetta solo per
-  `fingerprint`, e mai in un livello in esecuzione.
-- **Configurazione.** `.foundry/scan.json` accetta `preset`, `disable` (ognuno con `rule`, `reason`,
-  `expires`), `severity`, `failOn` ed `exampleRoots`. Abbassare una gravità richiede un motivo.
+  `.foundry/scan-baseline.json`. Nelle analisi successive passa
+  `--baseline .foundry/scan-baseline.json`.
+- **Soppressioni.** Un file che contiene `{"version": 2, "entries": [...]}`, passato con
+  `--suppressions`. Ogni voce richiede `ruleId`, `fingerprint` (dal rapporto JSON), `reason`, `owner` ed
+  `expires`, al massimo 180 giorni più avanti. Una voce con il solo percorso è rifiutata. Una voce
+  scaduta smette di valere.
+- **Le credenziali non si accettano mai.** Dall'impronta di un segreto breve si potrebbe risalire al
+  segreto, quindi non c'è nulla di sicuro a cui legare l'accettazione. Togli il valore e richiamalo con
+  il nome di una variabile.
+- **Configurazione.** `scan.json`, passato con `--config`, accetta `preset`, `disable` (ognuno con `rule`,
+  `reason`, `expires`), `severity`, `failOn`, `exampleRoots`, `suppressionMaxDays` e
+  `baselineMaxAgeDays`. Una gravità abbassata richiede `level`, `reason` ed `expires`. Nessuna voce può
+  andare oltre 180 giorni.
+
+### Di quali file ci si fida
+
+| File | Applicato |
+|---|---|
+| Indicato sulla riga di comando | Sì, a tutti i livelli |
+| `~/.foundry/scan.json`, `scan-baseline.json`, `scan-suppressions.json` | Sì, quando manca l'opzione di quel tipo |
+| `.foundry/` del progetto o della cartella analizzata | Solo se indicato sulla riga di comando |
+
+Un repository clonato non può quindi accettare rilievi che riguardano sé stesso o le tue impostazioni.
+Quando contiene un file di decisioni non indicato, il rapporto lo dice. Indicane uno solo per una copia
+di cui ti fidi: vale allora per tutti i livelli, comprese le tue impostazioni utente. Un profilo, una
+soglia, una regola disattivata o riclassificata sono stampati accanto al verdetto.
+
+I file scritti da una versione precedente dello scanner (`"version": 1`) fermano l'analisi con uscita 2:
+rivedi i rilievi e riscrivili. Nessuna versione pubblicata di Foundry li ha scritti.
 
 Un file non valido ferma l'analisi con uscita 2 prima che giri qualsiasi regola.
 
 ## Usalo in CI
 
 ```bash
-foundry scan --scope project --format sarif --out agent-surface.sarif
+foundry scan --scope project --baseline .foundry/scan-baseline.json --format sarif --out agent-surface.sarif
 ```
 
-L'uscita è SARIF 2.1.0. Non è stata convalidata con lo schema ufficiale, e non è stato provato alcun
-caricamento nella scansione del codice di GitHub.
+L'uscita è SARIF 2.1.0. Nei test non è convalidata con lo schema ufficiale, e non è stato provato alcun
+caricamento nella scansione del codice di GitHub. Un'esecuzione che non ha potuto misurare riporta
+`executionSuccessful: false`.
 
 ## Che cosa non vede
 
+Un esito pulito non prova che il codice sia innocuo.
+
 - Le impostazioni gestite dall'amministratore e gli altri strumenti agentici.
+- Senza `--path`, i file `CLAUDE.md` nelle sottocartelle o sopra la radice del progetto. Analizza quegli
+  alberi con `--path`.
 - Se una regola di negazione è davvero applicata nella modalità attiva.
-- Il codice che compone un comando a pezzi, o usa una libreria che gli schemi non nominano. Un esito
-  pulito non prova che il codice sia innocuo.
-- Un commento o una stringa che cita un comando è segnalato come il comando.
-- Le dipendenze incluse in `node_modules`: sono segnalate come non ispezionate.
-- La baseline e le soppressioni versionate di un progetto sono considerate affidabili quando analizzi
-  senza `--path`. Per un repository di cui non ti fidi, usa `--path`.
-- `foundry doctor` non esegue ancora l'analisi.
+- Il codice di un server MCP che è un pacchetto, un'immagine, un indirizzo remoto o un programma
+  installato fuori da ciò che si analizza, e le descrizioni dei suoi strumenti.
+- I programmi installati che un hook nomina, come `jq` o `git`. `make`, `npm run` e gli esecutori di
+  pacchetti in un hook danno uscita 2.
+- Un comando o un indirizzo composto a pezzi o tenuto in una variabile; una libreria che le regole non
+  nominano; un file scaricato da uno script ed eseguito da un altro; le importazioni che non siano
+  relative e scritte per esteso.
+- I passaggi descritti a parole senza il comando. Le regole sulle frasi valgono solo per l'inglese.
+- Un commento in coda a una riga è letto come codice. Un commento su una riga a sé è ignorato negli
+  script.
+- In un repository, i file fuori da `.claude`, `hooks` e dalle cartelle di plugin e skill sono letti solo
+  quando li raggiunge un hook, un server, un'importazione o un riferimento `@`.
+- `.git` non è mai letta. `node_modules` dà uscita 2 in un plugin e una nota altrove. Le copie di lavoro
+  degli agenti sono annotate.
+- Le immagini, i caratteri tipografici e i PDF riconosciuti sono identificati e non analizzati. Gli altri
+  contenuti binari, i file oltre 1 MB e le righe oltre 8 000 caratteri danno uscita 2.
+- Un'accettazione è legata al file o al valore che indica, non ai file che questo importa.
+- Un comando senza un vero indirizzo in un'istruzione, come `curl ... | sh`, è elencato da leggere e non
+  fa fallire. Con un vero indirizzo fa fallire anche in una frase che lo vieta.
+
+## Non ancora fatto
+
+Lo scanner è la prima parte della milestone M96. Restano aperti: il criterio di uscita sui codici di
+uscita, finché una revisione indipendente non conferma le correzioni; la convalida del SARIF con uno
+schema versionato; l'analisi di Foundry stesso in CI, configurata come non bloccante; la regola sui bit
+di permesso su Windows, mai eseguita su una macchina Windows (come tutta la gestione dei percorsi Windows
+dello scanner); e `foundry doctor --security`, che non esiste. Delle regole non è stato misurato alcun
+tasso di rilevamento o di falsi positivi su codice che i loro autori non avessero già visto.
