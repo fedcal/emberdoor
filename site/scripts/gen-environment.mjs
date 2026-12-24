@@ -76,6 +76,11 @@ const VARS = [
     it: 'Directory dati per plugin che Claude Code fornisce ai plugin installati. In un\'installazione locale `scripts/install.mjs` la risolve in `.foundry/plugin-data/<plugin>`.',
   },
   {
+    name: 'CLAUDECODE', audience: 'runtime',
+    en: 'Set by Claude Code in the commands it starts. `foundry migrate --apply` reads it so that permissions are added only from your own terminal, never by an agent. The `foundry-config-write` rule denies a command that clears it before `foundry profile`, `foundry uninstall` or `foundry migrate`.',
+    it: 'Impostata da Claude Code nei comandi che avvia. `foundry migrate --apply` la legge perché i permessi vengano aggiunti solo dal tuo terminale, mai da un agente. La regola `foundry-config-write` nega un comando che la azzera prima di `foundry profile`, `foundry uninstall` o `foundry migrate`.',
+  },
+  {
     name: 'CLAUDE_CONFIG_DIR', audience: 'runtime',
     en: 'A Claude Code setting that moves your personal settings folder. The connector gate, the `SessionStart` hook and `foundry migrate` read your `settings.json` from it, or from `~/.claude` when it is unset, to find permission rules written under an earlier name of the plugin. The hooks never write there.',
     it: 'Impostazione di Claude Code che sposta la tua cartella di impostazioni personali. Il gate dei connettori, l\'hook `SessionStart` e `foundry migrate` leggono da lì il tuo `settings.json`, o da `~/.claude` se non è impostata, per trovare le regole di permesso scritte con un nome precedente del plugin. Gli hook non ci scrivono mai.',
