@@ -312,9 +312,10 @@ jobs:
         working-directory: desktop
         env:
           DESKTOP_UPDATE_SIGNING_KEY: ${{ secrets.DESKTOP_UPDATE_SIGNING_KEY }}
+          ROLLOUT: ${{ vars.DESKTOP_ROLLOUT || '100' }}
         run: |
           set -euo pipefail
-          node scripts/release/manifest.mjs new "$VERSION" release "release/$CHANNEL.json"
+          node scripts/release/manifest.mjs new "$VERSION" release "release/$CHANNEL.json" "$ROLLOUT"
           node scripts/release/sign.mjs "release/$CHANNEL.json"
           npm sbom --sbom-format cyclonedx > "release/foundry-desktop-$VERSION.cdx.json"
           (cd release && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS .)
