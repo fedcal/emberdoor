@@ -4,7 +4,7 @@
   "files": {
     "hooks/connector-gate.mjs": "42f514a3a0719b2ed6c0253fda3808616978139299f24daaec53ba631f61010b",
     "hooks/guard-bash.mjs": "2465d91e18de7a21dc020e0731308da359e5cae22ef8d7b2e098ee41080db219",
-    "hooks/guard-write.mjs": "c31fbde28c080de24abb0c42adb35cd3cca1247b78fbb0425bd527f96c54aa15",
+    "hooks/guard-write.mjs": "555952d8c9574dffdaaf09b399db3b1a6129664a3ec5e4f0d12f4aa4169fba93",
     "hooks/hooks.json": "0bbebac2faf01f7acbc7df601f910ed8836df945b063068bdc28b3bfa55950f5",
     "hooks/lateral-inject.mjs": "4fca5d4358a5c242d51144b3639954720d5420b075b5ab97fe31860ef7882770",
     "hooks/model-switch.mjs": "872b4f8304b72921a26a697f458918f520c1c679d605b5910a8758ecc8bbfe5d",
@@ -23,6 +23,7 @@
     "lib/connector-tiers.mjs": "22b8a6239c58190e6ed6be22cf5985c365f33cac475620e4d91491c48bc3628c",
     "lib/corrections.mjs": "6d4e7cb8ceb1b8f47ec070154f28e19ae3f3f977e64963593f1c4b84ce8c8310",
     "lib/doctor-checks.mjs": "6552cc9900df7c4510b848aa74d02054fd957b4ffe2d32b8525e2101e3f68975",
+    "lib/fold-name.mjs": "003b9808e7fbe92e2d531a5bf1e3dcc9727043bbc9ef2f06a467619543da1f07",
     "lib/foundry.mjs": "18ce9f884be75d9458addd2ec07ab8beb2f538a335fd4c6d15ac70481639c955",
     "lib/heredoc-data.mjs": "f3b230a08b3fd2835fb57983d6779ca72a1b01cfb694d69dd394c1345dc1600a",
     "lib/integrity.mjs": "e0bf5d008d31c6a901308c346a42aa2923a871915c06cde0b4e5216afd95e902",
@@ -42,10 +43,10 @@
     "lib/shell-pwsh.mjs": "4f200b74bdd05c21349562f86a9da776dc593686d86f35bc4da9089813ff8011",
     "lib/shell-writes.mjs": "821ccf2cd07dba8446959272dcf6f9fe1a01dacd094a596a0ff358af086be7e3",
     "lib/strike.mjs": "46114c2c380c0c143d5decff349ca81f9ecf086077330c7febca2e67c3756411",
-    "lib/switchboard-write.mjs": "0d05372187de670ee53f84174b4f20210d64fe630f2d03839ff0379a40185930",
+    "lib/switchboard-write.mjs": "6e61c4ee12d33afa284956855c4512f575b0c4dd18bef14e17c83e6682c0bbf7",
     "lib/token-budgets.mjs": "2d3ca8874c9c953056168d1bab5b0192db759f73b5437e621c66aea01b5979fe",
     "lib/usage.mjs": "58bcd8496d00d27b99b4cb206385c994a1e55fe9baa359e4efcb3d45e479224b",
-    "lib/write-rules.mjs": "cba14edd21e58bae09da80992ab5230300b87bf8ecb493e7d10d6643ecaddf2c",
+    "lib/write-rules.mjs": "6fec69c6377d3fd11f29d3cb48ff2ffcd894872d30ae23ae0564580921eea3cf",
     "scripts/win-spawn.mjs": "f13725c778a45199736230ab5721cd489f0140b05981779d7a59d00160cb5f4e"
   },
   "entries": {

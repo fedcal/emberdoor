@@ -127,7 +127,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 `protectedPaths` sostituisce questo elenco quando lo imposti, quindi copia le voci da mantenere. I tre file
 `.foundry/` richiedono conferma a prescindere dall'elenco. I glob supportano `*` (dentro un segmento),
 `**` (attraverso i segmenti) e `?`. Non c'è espansione delle graffe: scrivi un glob per riga. Su macOS e
-Windows il confronto ignora le maiuscole.
+Windows il confronto ignora le maiuscole, e legge come lettere semplici i caratteri simili che macOS tratta così.
 
 <!-- gen:protected -->
 ```

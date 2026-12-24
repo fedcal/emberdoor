@@ -20,6 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SECRETS, DOCUMENTED_EXAMPLES } from './secrets.mjs';
+import { foldName } from './fold-name.mjs';
 
 // Case-insensitive volumes are the default on macOS and Windows: `.GitHub/Workflows/ci.yml`
 // is the same file as `.github/workflows/ci.yml` there, so the protected-path match folds case.
@@ -29,6 +30,8 @@ export const FOLD_CASE = process.platform === 'darwin' || process.platform === '
 // Foundry's switchboard: config.json decides whether every gate is on, overrides.json switches a
 // rule off, approvals.json satisfies the two-person rule.
 export const SWITCHBOARD = /(^|[\\/])\.foundry[\\/]+(?:config|overrides|approvals)\.json$/i;
+/** Is `name` one of those files, under any spelling a volume opens it by? */
+export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 const MAX_SYMLINK_HOPS = 40;
@@ -40,6 +43,7 @@ const posix = (p) => p.replace(/\\/g, '/');
 // producing `([^/]:.[^/]*/)` — a pattern that needs a literal colon — so every glob starting
 // with a double-star-slash, the default `**/*.lock` included, never matched anything.
 export function globMatch(glob, target, foldCase = false) {
+  if (foldCase) return globMatch(foldName(glob), foldName(target));
   let re = '';
   for (let i = 0; i < glob.length; i += 1) {
     const c = glob[i];
@@ -49,7 +53,7 @@ export function globMatch(glob, target, foldCase = false) {
     else if (c === '?') re += '[^/]';
     else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
-  return new RegExp(`^${re}$`, foldCase ? 'i' : '').test(target);
+  return new RegExp(`^${re}$`).test(target);
 }
 
 /** Where a dangling symlink at `p` points, or null when `p` is not a symlink. */

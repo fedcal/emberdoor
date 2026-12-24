@@ -41,6 +41,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { foldName } from './fold-name.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
 const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
@@ -231,7 +232,8 @@ export function expandBraces(component) {
  * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
  * Windows file systems do). A DP over pattern x name: linear in the pattern, `name` is short.
  */
-export function globCouldBe(pattern, name) {
+export function globCouldBe(word, name) {
+  const pattern = foldName(word);
   const tokens = [];
   let fixed = 0;
   for (let i = 0; i < pattern.length; i += 1) {
@@ -248,10 +250,10 @@ export function globCouldBe(pattern, name) {
       if (last && last.star) { last.dot = last.dot || t.dot; continue; }
       tokens.push(t);
     } else if (ch === '?') { tokens.push({ any: 1 }); fixed += 1; }
-    else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1].toLowerCase() }); fixed += 1; i += 1; }
-    else { tokens.push({ lit: ch.toLowerCase() }); fixed += 1; }
+    else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1] }); fixed += 1; i += 1; }
+    else { tokens.push({ lit: ch }); fixed += 1; }
   }
-  const n = name.toLowerCase();
+  const n = foldName(name);
   if (fixed > n.length) return false;
   if (n.startsWith('.') && tokens.length && !tokens[0].lit && !tokens[0].dot) return false;
   let row = new Array(n.length + 1).fill(false);
@@ -269,7 +271,7 @@ export function globCouldBe(pattern, name) {
 }
 
 function componentCouldBe(component, name) {
-  if (component.toLowerCase() === name) return true;
+  if (foldName(component) === name) return true;
   if (!/[*?[{\\]/.test(component) && !component.includes(SUBST)) return false;
   const expansions = expandBraces(component);
   if (expansions === null) return true;
@@ -388,7 +390,7 @@ function isProtected(target, state, cwd = state.cwd) {
     if (cwd === null) {
       // After a `cd` that cannot be followed ($VAR, -, ~, or a path past MAX_CWD).
       return state.cdMentionedFoundry || isSwitchboardPath(path.posix.normalize(t))
-        || (!t.includes('/') && (SWITCHBOARD_WORD.test(t) || /[*?[{]/.test(t)));
+        || (!t.includes('/') && (SWITCHBOARD_WORD.test(foldName(t)) || /[*?[{]/.test(t)));
     }
     const resolved = resolveAgainst(cwd, t);
     if (isSwitchboardPath(resolved)) return true;
@@ -560,7 +562,7 @@ function opaqueWrite(seg, state) {
     if (fromStdin && state.mentionsSwitchboard) return true;
     if (args.some((a) => namesSwitchboard(SHELL_PROGRAMS.has(name) ? a : withoutPropertyAccess(a)))) return true;
     const place = cwdPlace(state);
-    return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(a) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
+    return (place === 'at' || place === 'below') && args.some((a) => SWITCHBOARD_WORD.test(foldName(a)) || (place === 'at' && /[*?]/.test(a) && !isOption(a)));
   }
   if (!state.mentionsSwitchboard) return false;
   if (name === 'find') return args.some((a) => /^-(exec|execdir|ok|okdir|delete|fprint|fprint0|fprintf|fls)$/.test(a));

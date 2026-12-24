@@ -123,7 +123,7 @@ unknown setting, and so is a declared key whose plugin is disabled.
 `protectedPaths` replaces this list when you set it, so copy the entries you want to keep. The three
 `.foundry/` files are asked about regardless of the list. Globs support `*` (within one path segment), `**`
 (across segments), and `?`. There is no brace expansion, so write one glob per line. On macOS and Windows the
-match ignores case.
+match ignores case, and reads look-alike characters that macOS treats as plain letters as those letters.
 
 <!-- gen:protected -->
 ```

@@ -21,7 +21,7 @@ import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { isKnown, ledgerFile, sessionDirName } from '../lib/read-ledger.mjs';
 import { refusedWrites } from '../lib/safe-write.mjs';
 import {
-  SWITCHBOARD, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
+  isSwitchboardFile, writeNames, secretExempt, findSecret, secretReason, protectedGlob, protectedReason, switchboardReason,
 } from '../lib/write-rules.mjs';
 
 failClosedOnCrash('guard-write');
@@ -99,7 +99,7 @@ if (cfg.secretScan && content && !secretExempt(where)) {
 // rule off, approvals.json satisfies the two-person rule. Each is in DEFAULT_PROTECTED_PATHS, but a
 // project's own protectedPaths replaces that list and an override for `protected-path` would
 // silence it, so they are checked here on their own: always asked, never overridable.
-if (names.some((n) => SWITCHBOARD.test(n)) || SWITCHBOARD.test(file)) {
+if (names.some(isSwitchboardFile) || isSwitchboardFile(file)) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'foundry-config', file: rel });
   decide('PreToolUse', 'ask', switchboardReason(rel));
 }
