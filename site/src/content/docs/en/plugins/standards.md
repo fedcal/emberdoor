@@ -20,13 +20,19 @@ Skill `/emberdoor-standards:check-editions`, or the script alone, from the root 
 node <plugin folder>/scripts/find-old-editions.mjs --root . docs
 ```
 
-It reads the files git knows and prints the file, the line and the newer edition. Two groups are printed and
-are not findings:
+It prints the file, the line and the newer edition. A folder you name is read whole. With no folder it reads
+the files git knows in the project, and names what it left out because git ignores it.
+
+Only plain text is read, in UTF-8 or UTF-16. Every other file is named and the answer is 2: Word, PDF and image
+files, files above 16 MB, a repository inside the project, a link that leads out of it, a file that is gone.
+
+Two groups are printed and are not findings:
 
 - **A newer edition exists.** The publisher has not withdrawn the older one, and a law or a contract may name
   it. EN 301 549 V3.2.1 is an example: V4.1.1 is published, and the Official Journal still names V3.2.1 for
   the Web Accessibility Directive.
-- **Named as old.** The line itself says that the edition was withdrawn, or names the one that replaced it.
+- **Named as old.** The sentence says so right beside the citation: "withdrawn", "replaced by" the newer edition,
+  or "from" the old one "to" the newer one. With a "not", a "but" or a "still" in the sentence it is a finding.
 
 Add `--all` to see who cites each entry of the list, the current editions too.
 
@@ -107,6 +113,7 @@ This plugin registers no hooks.
 ## What it does not do
 
 - It does not say that a standard applies to you, that you meet one, or that you are certified.
-- It does not see an edition cited without its year, or a standard the list does not hold.
+- It does not see an edition cited without its year, a standard the list does not hold, or text packed inside
+  another format.
 - It does not read the publishers' pages by itself: a person, or the skill when you ask, opens them.
 - The list starts from the standards Emberdoor itself cites. It is not a complete list for any field.

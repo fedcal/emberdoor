@@ -3,18 +3,23 @@
 //
 //   node find-old-editions.mjs [--root <project>] [--catalogue <file>] [--on YYYY-MM-DD] [--all] [--json] [path ...]
 //
-// The files are the ones git knows, limited to the paths you give. --all also lists who cites every other edition.
-// Exit 0 no file cites a withdrawn edition, 1 at least one does, 2 something could not be measured.
+// With no path: every file git knows in the project; what git ignores is left out and named. A path is
+// taken from the project's folder and read whole. --all also lists who cites every other edition.
+// Without --on the day is today in UTC.
+// Exit 0 every file asked for was read and none cites a withdrawn edition, 1 at least one does, 2 something
+// could not be measured. 2 wins over 1, and an error nobody expected is 2.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDay, readCatalogue } from '../lib/catalogue.mjs';
 import { citationsIn, searchable } from '../lib/citations.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
-import { runGit } from '../lib/safe-git.mjs';
+import { listFiles, realPathOf, textOf } from '../lib/files.mjs';
+import { clean } from '../lib/printable.mjs';
 
 const SHIPPED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'standards.json');
-const BOUNDARY = 'Boundary: this finds the spellings the catalogue lists, on one line or across a line break. It does not see an edition cited without its year, a standard the catalogue does not hold, or whether a text agrees with what it cites.';
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const BOUNDARY = 'Boundary: this finds the spellings the catalogue lists, on one line or across a line break. It does not see an edition cited without its year, a standard the catalogue does not hold, text packed inside another format, or whether a text agrees with what it cites.';
+const SHOWN = 40;
 const real = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
 
 export function parseArgs(argv) {
@@ -26,82 +31,86 @@ export function parseArgs(argv) {
     else if (a.startsWith('-')) out.problems.push(`unknown argument ${a}, or it needs a value`);
     else out.paths.push(a);
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(out.on)) out.problems.push('--on must be a day as YYYY-MM-DD');
+  if (!isDay(out.on)) out.problems.push(`--on must be a real day as YYYY-MM-DD, not ${out.on}`);
   return out;
 }
 
-function readCatalogue(file, on) {
-  let value;
-  try { value = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) {
-    return { rows: [], problems: [`the catalogue ${file} cannot be read (${e.code ?? e.message})`] };
-  }
-  const rows = Array.isArray(value?.rows) ? value.rows.filter(isObject) : [];
-  const problems = [];
-  const withdrawn = rows.filter((r) => r.status === 'withdrawn');
-  if (!withdrawn.length) problems.push('the catalogue holds no withdrawn edition, so there is nothing to look for');
-  for (const r of withdrawn) if (!Array.isArray(r.citedAs) || !r.citedAs.length) problems.push(`${r.id}: withdrawn, but the catalogue does not say how it is cited`);
-  const late = rows.filter((r) => typeof r.expires !== 'string' || r.expires < on);
-  if (late.length) problems.push(`${late.length} of ${rows.length} entries had to be read again before ${on}, so an edition may have been withdrawn since: ${late.slice(0, 5).map((r) => r.id).join(', ')}${late.length > 5 ? ', ...' : ''}`);
-  return { rows: rows.map((r) => ({ ...r, citedAs: Array.isArray(r.citedAs) ? r.citedAs.filter((x) => typeof x === 'string' && x.trim()) : [] })), problems };
-}
-
-function projectFiles(root, paths) {
-  let out;
-  try {
-    out = runGit(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...(paths.length ? paths : ['.'])], { maxBuffer: 1 << 28 });
-  } catch {
-    return { files: [], problems: [`git could not list the files of ${root}`] };
-  }
-  const files = [...new Set(out.split('\0').filter(Boolean))];
-  return { files, problems: files.length ? [] : ['git lists no file there'] };
-}
-
-function scan(root, files, entries, skip) {
+/** Every listed file ends in `read`, in `problems`, or is the catalogue itself. */
+function scan(root, files, entries, catalogue) {
   const cited = [];
   const problems = [];
   let read = 0;
-  for (const rel of files) {
-    const file = path.join(root, rel);
-    let stat;
-    try { stat = fs.lstatSync(file); } catch (e) {
-      if (e.code !== 'ENOENT') problems.push(`${rel} cannot be read (${e.code})`);
-      continue; // deleted in the working tree, still in the index
-    }
-    if (!stat.isFile() || real(file) === skip) continue;
-    let bytes;
-    try { bytes = fs.readFileSync(file); } catch (e) { problems.push(`${rel} cannot be read (${e.code})`); continue; }
-    if (bytes.subarray(0, 8000).includes(0)) continue; // not text
-    read += 1;
-    for (const c of citationsIn(bytes.toString('utf8'), entries)) cited.push({ file: rel, ...c });
+  let ownList = null;
+  for (const name of files) {
+    const place = realPathOf(root, name);
+    if (place.file === catalogue) { ownList = name; continue; }
+    const { text, why } = place.why ? { text: '', why: place.why } : textOf(place.file);
+    if (why) problems.push(`${name} ${why}`); else read += 1;
+    for (const c of citationsIn(text, entries)) cited.push({ file: name, ...c });
   }
-  return { cited, problems, read };
+  return { cited, problems, read, ownList };
 }
+
+function measure(args) {
+  const root = real(args.root);
+  const { rows, problems } = readCatalogue(path.resolve(args.catalogue), args.on);
+  const listed = listFiles(root, args.paths);
+  const seen = scan(root, listed.files, searchable(rows), real(args.catalogue));
+  const newest = new Map(rows.map((r) => [r.id, r.citedAs[0] ?? null]));
+  const cited = seen.cited.map(({ row, ...c }) => ({ ...c, id: row.id, status: row.status, now: newest.get(row.replacedBy) ?? null }));
+  const unmeasured = [...args.problems, ...problems, ...listed.problems, ...seen.problems];
+  if (seen.read === 0 && !unmeasured.length) unmeasured.push('no file was read');
+  const findings = cited.filter((c) => c.status === 'withdrawn' && !c.saysOld);
+  return {
+    code: unmeasured.length ? 2 : findings.length ? 1 : 0,
+    on: args.on,
+    read: seen.read,
+    findings,
+    namedAsOld: cited.filter((c) => c.status === 'withdrawn' && c.saysOld),
+    newerExists: cited.filter((c) => c.status === 'newer-exists'),
+    cited,
+    unmeasured,
+    leftOut: listed.ignored,
+    ownList: seen.ownList,
+    boundary: BOUNDARY,
+  };
+}
+
+const some = (all) => `${all.length} (${all.slice(0, 5).join(', ')}${all.length > 5 ? ', ...' : ''})`;
+
+function asText(r, all) {
+  const say = (label, c) => `${label}: ${c.file}:${c.line} cites ${c.text}${c.now ? `; the newer edition is ${c.now}` : ''}`;
+  return [
+    ...r.findings.map((c) => say('withdrawn', c)),
+    ...r.newerExists.map((c) => say('newer edition exists, not a finding', c)),
+    ...r.namedAsOld.map((c) => `named as old, not a finding: ${c.file}:${c.line} ${c.text}`),
+    ...(all ? r.cited.filter((c) => c.status === 'current').map((c) => `current: ${c.file}:${c.line} ${c.text}`) : []),
+    ...r.unmeasured.slice(0, SHOWN).map((u) => `could not measure: ${u}`),
+    ...(r.unmeasured.length > SHOWN ? [`could not measure: ${r.unmeasured.length - SHOWN} more, --json names them all`] : []),
+    ...(r.leftOut.length ? [`not searched, because git ignores it: ${some(r.leftOut)}. Name a path to search it`] : []),
+    ...(r.ownList ? [`not searched, because it is the list itself: ${r.ownList}`] : []),
+    `${r.read} files read on ${r.on}, ${r.findings.length} finding(s), ${r.unmeasured.length} not measured`,
+    r.boundary,
+  ];
+}
+
+/** Control and direction characters, written as JSON escapes: a name stays true and cannot redraw the terminal. */
+const UNSAFE = /(?!\n)[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/gu;
+const inJson = (v) => JSON.stringify(v, null, 2).replace(UNSAFE, (c) => c.split('').map((u) => `\\u${u.charCodeAt(0).toString(16).padStart(4, '0')}`).join(''));
 
 export function run(argv) {
   const args = parseArgs(argv);
-  const { rows, problems: catalogueProblems } = readCatalogue(path.resolve(args.catalogue), args.on);
-  const { files, problems: fileProblems } = projectFiles(path.resolve(args.root), args.paths);
-  const seen = scan(path.resolve(args.root), files, searchable(rows), real(args.catalogue));
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  const withStatus = seen.cited.map((c) => ({ ...c, status: byId.get(c.id).status, now: byId.get(byId.get(c.id).replacedBy)?.citedAs?.[0] ?? null }));
-  const findings = withStatus.filter((c) => c.status === 'withdrawn' && !c.saysOld);
-  const namedAsOld = withStatus.filter((c) => c.status === 'withdrawn' && c.saysOld);
-  const newerExists = withStatus.filter((c) => c.status === 'newer-exists' && !c.saysOld);
-  const unmeasured = [...args.problems, ...catalogueProblems, ...fileProblems, ...seen.problems];
-  const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
-  if (args.json) {
-    console.log(JSON.stringify({ code, read: seen.read, findings, namedAsOld, newerExists, ...(args.all ? { cited: withStatus } : {}), unmeasured, boundary: BOUNDARY }, null, 2));
-    return code;
-  }
-  const say = (label, c) => console.log(`${label}: ${c.file}:${c.line} cites ${c.text}${c.now ? `; the newer edition is ${c.now}` : ''}`);
-  for (const c of findings) say('withdrawn', c);
-  for (const c of newerExists) say('newer edition exists, not a finding', c);
-  for (const c of namedAsOld) console.log(`named as old, not a finding: ${c.file}:${c.line} ${c.text}`);
-  if (args.all) for (const c of withStatus.filter((x) => x.status === 'current')) console.log(`current: ${c.file}:${c.line} ${c.text}`);
-  for (const u of unmeasured) console.log(`could not measure: ${u}`);
-  console.log(`${seen.read} files read, ${findings.length} finding(s), ${unmeasured.length} not measured`);
-  console.log(BOUNDARY);
-  return code;
+  const { cited, ...result } = measure(args);
+  if (args.json) console.log(inJson(args.all ? { ...result, cited } : result));
+  else console.log(asText({ ...result, cited }, args.all).map(clean).join('\n'));
+  return result.code;
 }
 
-if (startedDirectly(import.meta.url)) process.exitCode = run(process.argv.slice(2));
+if (startedDirectly(import.meta.url)) {
+  const failed = (e) => { // a crash would end with 1, which means findings
+    try { fs.writeSync(2, `could not measure: ${clean(e?.message ?? e)}\n`); } catch { /* nobody listens */ }
+    process.exit(2);
+  };
+  process.on('uncaughtException', failed);
+  try { process.exitCode = run(process.argv.slice(2)); } catch (e) { failed(e); }
+}
