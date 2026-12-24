@@ -1,7 +1,7 @@
 import { hostOf } from '../../core/approvals.mjs';
 import { APPROVALS, ROLES } from '../../core/delivery-file.mjs';
 import { placesOf } from '../../core/release.mjs';
-import { Button, Facts, Frame, Message, Place, Row, Tiles, Words } from '../../ui/kit.jsx';
+import { Button, Facts, Frame, Message, OtherFolder, Place, Row, Tiles, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** The app has a word for some; any other is the project's own, and is shown as it is. */
@@ -40,7 +40,7 @@ export function ProjectEnvironments() {
       </Frame>
     );
   };
-  return <><Words quiet>{t('delivery.environments.explain')}</Words><Tiles role="list">{environments.map(card)}</Tiles></>;
+  return <><Words quiet>{t('delivery.environments.explain', { folder: delivery.folder })}</Words><OtherFolder /><Tiles role="list">{environments.map(card)}</Tiles></>;
 }
 
 export function ExampleEnvironments() {

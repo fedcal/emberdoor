@@ -6,14 +6,15 @@ import { TEXTS } from '../../src/locales/index.mjs';
 
 const { en } = TEXTS;
 import { connectionOf } from '../../src/core/connection.mjs';
+import { inKernel } from '../repository.mjs';
 
-const SHARED = new URL('../../../plugins/foundry-core/data/integrations.json', import.meta.url);
+const SHARED = inKernel('data/integrations.json');
 const load = (url) => JSON.parse(readFileSync(url, 'utf8'));
 const fixture = () => load(new URL('../guides.fixture.json', import.meta.url));
 const broken = (change) => { const raw = fixture(); change(raw.platforms[0], raw); return () => readGuides(raw); };
 
 function checkGuides(guides) {
-  assert.equal(guides.guides[0].id, FIRST, 'the first guide is how to add Foundry to an existing project');
+  assert.equal(guides.guides[0].id, FIRST, 'the first guide is how to add the product to an existing project');
   for (const { id, sections } of [...guides.guides, { id: 'common', sections: guides.common.sections }]) {
     for (const { part, items } of sections) {
       assert.ok(`connect.part.${part}` in en, part);
@@ -32,7 +33,7 @@ test('the fixture has every part, and says that it is a fixture', () => {
   assert.equal(guides.fixture, true);
 });
 
-test('the shared file can be shown whole', { skip: existsSync(SHARED) ? false : 'plugins/foundry-core/data/integrations.json does not exist here' }, () => {
+test('the shared file can be shown whole', { skip: existsSync(SHARED) ? false : 'data/integrations.json does not exist here' }, () => {
   const guides = readGuides(load(SHARED));
   for (const system of ['unix', 'windows']) checkGuides(guidesFor(guides, system));
   assert.equal(guides.fixture, false);

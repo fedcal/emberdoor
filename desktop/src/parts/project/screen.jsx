@@ -1,5 +1,6 @@
 import { doctorSummary } from '../../core/doctor-output.mjs';
-import { PRODUCT } from '../../core/identity.mjs';
+import { isNewEnough } from '../../core/foundry-version.mjs';
+import { FORMER, MARKETPLACES } from '../../core/identity.mjs';
 import { canBeDecided } from '../../core/release.mjs';
 import { visible } from '../../core/plain.mjs';
 import { isWorking } from '../../core/session.mjs';
@@ -13,6 +14,24 @@ const FIRST = ['fail', 'cnm', 'note', 'ok'];
 const VERDICT_TONE = { passed: 'success', failed: 'danger', 'not-measured': 'unmeasured', unreadable: 'warning', 'not-run': 'neutral' };
 const CHECK_TONE = { ok: 'success', fail: 'danger', cnm: 'unmeasured', note: 'info' };
 
+/**
+ * Where a plugin comes from, when that says something: another marketplace than ours, or the earlier name of ours.
+ * Claude Code keeps the name a marketplace was added with, so an updated plugin can still be in the earlier one.
+ */
+function Origin({ found: { marketplace, plugin, former, version } }) {
+  const { t } = useInterface();
+  if (!marketplace) return null;
+  const ours = MARKETPLACES.includes(marketplace);
+  return (
+    <>
+      {(former || !ours) && <Words quiet>{t('project.foundry.marketplace', { marketplace: visible(marketplace) })}</Words>}
+      {/* Anybody can give a marketplace the usual name, so this is a hint and no proof. */}
+      {!ours && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
+      {former && marketplace === FORMER.marketplace && !isNewEnough(version) && <><Words quiet>{t('project.foundry.former', { found: visible(plugin) })}</Words><Code framed>{`claude plugin marketplace update ${FORMER.marketplace}`}</Code></>}
+    </>
+  );
+}
+
 function Program({ name, found, children }) {
   const { t } = useInterface();
   const off = name === 'foundry' && found.state === 'found' && !found.enabled;
@@ -23,9 +42,7 @@ function Program({ name, found, children }) {
       <Heading level={3}>{t(`project.${name}`)}</Heading>
       <Row><Badge tone={STATE_TONE[found.state]}>{t(`project.state.${found.state}`)}</Badge>{found.version && <Words>{t('project.version', { version: found.version })}</Words>}</Row>
       {help && <Words quiet>{help}</Words>}
-      {found.marketplace && <Words quiet>{t('project.foundry.marketplace', { marketplace: visible(found.marketplace) })}</Words>}
-      {/* Anybody can give a marketplace the usual name, so this is a hint and no proof. */}
-      {found.marketplace && found.marketplace !== PRODUCT.marketplace && <Message tone="warning">{t('project.foundry.other-marketplace')}</Message>}
+      <Origin found={found} />
       {children}
     </Frame>
   );

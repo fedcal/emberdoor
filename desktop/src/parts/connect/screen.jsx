@@ -73,7 +73,9 @@ function GuideBody({ guide }) {
 
 /** What the project's configuration has for this platform. It is what somebody wrote, and proves no connection. */
 function Written({ guide, name }) {
-  const { t, session, state: { form } } = useInterface();
+  const { t, session, state: { form, delivery } } = useInterface();
+  // What was read before the folder went away is no fact any more.
+  if (delivery?.state === 'gone') return null;
   const setup = writtenFor(guide, form?.draft);
   if (!setup) return form?.draft && guide !== FIRST ? <Words quiet>{t('connect.not-named')}</Words> : null;
   const { written, missing } = setup;
@@ -134,13 +136,14 @@ function PlatformCard({ guide }) {
 }
 
 export default function ConnectScreen() {
-  const { t, state: { guides } } = useInterface();
+  const { t, state: { guides, delivery } } = useInterface();
   const say = useSay();
   if (!guides) return <Message tone="warning">{t('connect.unreadable')}</Message>;
   if (guides.newer) return <Message tone="info">{t('connect.newer')}</Message>;
   const missing = ({ id, name, reason }) => ({ key: id, data: { unavailable: id }, content: <><Words strong>{say(name)}</Words><Words>{say(reason)}</Words></> });
   return (
     <>
+      {delivery?.state === 'gone' && <Message tone="warning">{t('delivery.gone')}</Message>}
       {guides.fixture && <Message tone="info">{t('connect.fixture')}</Message>}
       <Panels>
         <Panel as="main"><Section bare id="platforms" title={t('connect.platforms')}>{guides.guides.map((guide) => <PlatformCard key={guide.id} guide={guide} />)}</Section></Panel>

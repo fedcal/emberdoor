@@ -58,15 +58,16 @@ function targetIn(draft) {
 /** `gone`: the folder went away while something was typed, which stays in sight to be copied. */
 function Form({ form, gone }) {
   const { t, session } = useInterface();
-  const { state, draft, kept, changed, unsaved } = form;
+  const { state, draft, kept, changed, unsaved, folder, other } = form;
   const errors = standing(form.errors, draft);
   return (
     <Panels>
       <Panel as="main">
         <Stack>
-          <Words>{t('form.explain')}</Words>
+          <Words>{t('form.explain', { folder })}</Words>
           {gone && <Message tone="warning">{t('delivery.gone')}</Message>}
-          {state === 'absent' && !gone && <Message tone="info">{t('form.absent')}</Message>}
+          {state === 'absent' && !gone && !other && <Message tone="info">{t('form.absent')}</Message>}
+          {other && !gone && <Message tone="warning">{t(state === 'absent' ? 'form.absent.second' : 'delivery.second', { folder, other })}</Message>}
           {changed ? <Changed /> : errors.length > 0 && <ErrorSummary errors={errors} shows={targetIn(draft)} />}
           <Comments {...form} />
         </Stack>

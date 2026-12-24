@@ -1,8 +1,6 @@
 # Emberdoor
 
-The app of Foundry.
-
-A window on a project that uses Foundry. It shows what is installed, runs `foundry doctor`, keeps the
+A window on a project that uses the Emberdoor plugins. It shows what is installed, runs `emberdoor doctor`, keeps the
 project's configuration, and shows the promotions that wait for a person.
 
 **State: a walking skeleton. It is not distributed.** Home and Cycle show what the

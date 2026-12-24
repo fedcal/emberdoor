@@ -15,13 +15,13 @@ import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
 import { FORM, KINDS, NEEDS } from '../../src/core/delivery-fields.mjs';
 import { addItem, moveItem, openForm, removeItem } from '../../src/core/delivery-form.mjs';
 import { reviewOf } from '../../src/core/delivery-review.mjs';
-import { PRODUCT } from '../../src/core/identity.mjs';
 import { withoutComments } from '../../src/core/json-text.mjs';
+import { HERE } from '../repository.mjs';
 
 const PLUGINS = process.env.DESKTOP_PLUGINS ? pathToFileURL(`${process.env.DESKTOP_PLUGINS}/`) : new URL('../../../plugins/', import.meta.url);
 const inPlugins = (name) => new URL(name, PLUGINS);
-const schemas = `${PRODUCT.plugin}/schemas`;
-const cycle = PRODUCT.plugin.replace(/core$/, 'delivery');
+const schemas = `${HERE.plugin}/schemas`;
+const cycle = HERE.plugin.replace(/core$/, 'delivery');
 const json = (name) => JSON.parse(readFileSync(inPlugins(name), 'utf8'));
 const without = (name) => (existsSync(inPlugins(name)) ? false : `${name} is not here`);
 const fixture = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
@@ -54,7 +54,7 @@ test('a real report of the command line is read, for a good file and for one wit
     mkdirSync(path.dirname(file), { recursive: true });
     const check = (text) => {
       writeFileSync(file, text);
-      const { stdout, status: code } = spawnSync(process.execPath, [fileURLToPath(inPlugins(`${PRODUCT.plugin}/bin/${PRODUCT.command}.mjs`)), 'delivery', 'check', '--json'], { cwd: path.join(home, 'pay'), env: { HOME: home, USERPROFILE: home, PATH: '' }, encoding: 'utf8' });
+      const { stdout, status: code } = spawnSync(process.execPath, [fileURLToPath(inPlugins(`${HERE.plugin}/bin/${HERE.command}.mjs`)), 'delivery', 'check', '--json'], { cwd: path.join(home, 'pay'), env: { HOME: home, USERPROFILE: home, PATH: '' }, encoding: 'utf8' });
       return { read: parseCheck({ stdout, code }), problems: JSON.parse(stdout).problems.length };
     };
     const good = fixture('../delivery.fixture.json');
@@ -102,8 +102,8 @@ const asShown = (draft) => JSON.stringify(draft, (key, value) => (key === 'from'
 
 test('whatever a person does to the form, the file says it and the command line reads it', { skip: without(`${cycle}/lib/tenant.mjs`) }, async () => {
   const { parseTenant } = await import(inPlugins(`${cycle}/lib/tenant.mjs`));
-  const { validate, loadSchema } = await import(inPlugins(`${PRODUCT.plugin}/lib/foundry.mjs`));
-  const { findSecret } = await import(inPlugins(`${PRODUCT.plugin}/lib/write-rules.mjs`));
+  const { validate, loadSchema } = await import(inPlugins(`${HERE.plugin}/lib/foundry.mjs`));
+  const { findSecret } = await import(inPlugins(`${HERE.plugin}/lib/write-rules.mjs`));
   const problemsOf = (text) => parseTenant(withoutComments(text).text, { validate, loadSchema, findSecret }).problems;
   const starts = [null, HAND, fixture('../delivery.fixture.json')];
   assert.deepEqual(starts.slice(1).map(problemsOf), [[], []], 'the files of the tests are good ones');

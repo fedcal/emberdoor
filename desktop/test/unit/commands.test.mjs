@@ -97,7 +97,7 @@ test('a page is opened by its id; an address from the window is refused', async 
 test('the author, the source and a contributor are opened by id, from the list only', async () => {
   const { commands, opened } = await setup();
   for (const id of ['author', 'source', 'documentation', 'ada/profile']) await commands['about.open']({ id });
-  assert.deepEqual(opened, ['https://federicocalo.dev/', 'https://github.com/fedcal/foundry', 'https://fedcal.github.io/foundry/it/', 'https://github.com/ada']);
+  assert.deepEqual(opened, ['https://federicocalo.dev/', 'https://github.com/fedcal/emberdoor', 'https://emberdoor.federicocalo.dev/it/', 'https://github.com/ada']);
   for (const id of ['ada', 'nobody', 'constructor', '__proto__', 'https://evil.example', undefined]) assert.equal((await answer(commands['about.open'], { id }, quiet)).ok, false, String(id));
 });
 

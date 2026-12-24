@@ -12,11 +12,13 @@ import { closedForm, openForm } from '../../src/core/delivery-form.mjs';
 import { reviewOf } from '../../src/core/delivery-review.mjs';
 import { readContributors } from '../../src/core/contributors.mjs';
 import { guidesFor, readGuides } from '../../src/core/guides.mjs';
+import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { CHOICES, defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { MORE_VIEWS, PARTS, VIEWS } from '../../src/parts/index.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
 import { PLATFORM_PARTS } from '../../src/ui/platform.mjs';
+import { inKernel } from '../repository.mjs';
 
 const at = (name) => fileURLToPath(new URL(name, import.meta.url));
 const guides = guidesFor(readGuides(JSON.parse(await readFile(at('../guides.fixture.json'), 'utf8'))), 'windows');
@@ -61,6 +63,10 @@ function textsOutsideText(markup) {
   return found;
 }
 
+/** What a person reads or hears: the texts, and the names of the controls. */
+const readOut = (markup) => [...markup.matchAll(/>([^<]+)</g), ...markup.matchAll(/ aria-label="([^"]*)"/g)].map((m) => m[1]).join('\n');
+const EARLIER_NAME = new RegExp(FORMER.name, 'i');
+
 test('there is no DOM here', () => assert.deepEqual([typeof document, typeof window], ['undefined', 'undefined']));
 
 test('every screen can be drawn with React Native alone, empty and full, in both languages', async () => {
@@ -83,7 +89,7 @@ test('every screen can be drawn with React Native alone, empty and full, in both
   session.closeExample();
   session.toggleNotices();
   for (const view of MORE_VIEWS) { await session.show(view); italian[view] = drawing.draw(session, ask); }
-  assert.match(italian.contributors, /persone sono inventate[\s\S]*Ha creato Foundry[\s\S]*codice, documentazione[\s\S]*Example Person/);
+  assert.match(italian.contributors, /persone sono inventate[\s\S]*Ha creato Emberdoor[\s\S]*codice, documentazione[\s\S]*Example Person/);
   for (const said of [/Non è affiliato ad Anthropic/, /Creata da federicocalo\.dev/, /MIT/, /feed\.example e, per scaricare, a files\.example[\s\S]*versione 0\.2\.0[\s\S]*ritirata[\s\S]*Più veloce/]) assert.match(italian.about, said);
   for (const page of [empty, full, italian].flatMap(Object.values)) {
     assert.deepEqual(textsOutsideText(page), []);
@@ -115,7 +121,7 @@ test('the page says what the app does not check, and where a link leads', async 
   const wrong = await drawn({ source: 'forge', marketplace: 'somebody-else' });
   assert.match(wrong.approvals, /Named approvers\. This app does not check them/);
   assert.match(wrong.approvals, /This page is on login\.invalid, and the repository in your configuration is on github\.com/);
-  assert.match(wrong.project, /somebody-else[\s\S]*This is not the usual marketplace of Foundry/);
+  assert.match(wrong.project, /somebody-else[\s\S]*This is not the usual marketplace of Emberdoor/);
   const right = await drawn({ source: 'forge', marketplace: 'foundry', delivery: readDelivery(null) });
   assert.doesNotMatch(right.approvals, /and the repository in your configuration is on/);
   assert.match(right.approvals, /Opens login\.invalid in your browser/);
@@ -141,7 +147,7 @@ test('a connection says what is written and what is not, and never that it works
 });
 
 test('the check of a platform is offered only where the app can make it, and shows its command first', async () => {
-  const shared = guidesFor(readGuides(JSON.parse(await readFile(at('../../../plugins/foundry-core/data/integrations.json'), 'utf8'))), 'windows');
+  const shared = guidesFor(readGuides(JSON.parse(await readFile(inKernel('data/integrations.json'), 'utf8'))), 'windows');
   const checked = { id: 'github', state: 'not-connected', why: 'check-failed', checkedAt: '2026-12-24T15:00:00.000Z' };
   const answer = async (command) => ({ ok: true, data: { ...ANSWERS, 'guides.read': shared, 'connections.check': checked }[command] });
   const session = createSession({ ask: answer, parts: PARTS });
@@ -260,11 +266,48 @@ test('every state that a page can be in has its words, in both languages', async
     await session.runDoctor();
     await session.restartToUpdate();
     for (const view of [...VIEWS, ...MORE_VIEWS]) { await session.show(view); drawn.push(drawing.draw(session, answer)); }
+    assert.doesNotMatch(readOut(drawn.slice(-VIEWS.length - MORE_VIEWS.length).join('')), EARLIER_NAME);
   }
   assert.equal(drawn.length, 2 * states.length * (VIEWS.length + MORE_VIEWS.length));
   assert.match(drawn.join(), /their-own/);
   assert.match(drawn.join(), /has letters that can look like others/);
   assert.match(drawn.join(), /All checks passed, but on another folder: \/work\/above\./);
+});
+
+test('the earlier name is read only for what was found under it, with how to update', async () => {
+  const earlier = { state: 'found', version: '0.3.4', enabled: true, plugin: FORMER.plugin, former: true, marketplace: FORMER.marketplace };
+  const updated = { state: 'found', version: '0.3.5', enabled: true, plugin: PRODUCT.plugin, former: false, marketplace: FORMER.marketplace };
+  const update = `claude plugin marketplace update ${FORMER.marketplace}`;
+  const pages = async (language, plugin, folder, other) => {
+    const answers = { ...ANSWERS, 'project.inspect': { claude: found, foundry: plugin, node: found }, 'delivery.read': { ...ANSWERS['delivery.read'], folder, other }, 'config.open': { ...opened, folder, other }, 'app.state': { ...ANSWERS['app.state'], settings: defaultPreferences(language) } };
+    const answer = async (command) => ({ ok: true, data: answers[command] });
+    const session = createSession({ ask: answer, parts: PARTS });
+    await session.start();
+    await session.chooseProject();
+    const drawn = {};
+    for (const view of [...VIEWS, ...MORE_VIEWS]) { await session.show(view); drawn[view] = readOut(drawing.draw(session, answer)); }
+    return drawn;
+  };
+  const all = (drawn) => Object.values(drawn).join('\n');
+  for (const language of ['en', 'it']) {
+    const old = await pages(language, earlier, FORMER.folder, null);
+    assert.ok(old.project.includes(update) && old.project.includes(FORMER.plugin), 'what is there, and how to update it');
+    assert.ok(old.config.includes(`${FORMER.folder}/delivery.json`) && old.cycle.includes(`${FORMER.folder}/delivery.json`), 'the folder that the project has');
+    const rest = [update, FORMER.plugin, FORMER.folder, `“${FORMER.marketplace}”`, `«${FORMER.marketplace}»`].reduce((text, one) => text.replaceAll(one, ''), all(old));
+    assert.doesNotMatch(rest, EARLIER_NAME, `${language}: only as something found`);
+    assert.doesNotMatch(all(await pages(language, updated, PRODUCT.folder, null)), EARLIER_NAME, `${language}: an updated plugin, still in the marketplace it was added with`);
+    const both = await pages(language, updated, PRODUCT.folder, FORMER.folder);
+    for (const view of ['config', 'cycle']) assert.match(both[view], /delivery\.json (?:in|anche in) \.foundry\b[^\n]*(?:not read|Non viene letto)/, view);
+  }
+  const none = { ...openForm(null), folder: PRODUCT.folder, other: FORMER.folder };
+  const answer = async (command) => ({ ok: true, data: { ...ANSWERS, 'config.open': none, 'delivery.read': { ...readDelivery(null), folder: PRODUCT.folder, other: FORMER.folder } }[command] });
+  const session = createSession({ ask: answer, parts: PARTS });
+  await session.start();
+  await session.chooseProject();
+  await session.show('config');
+  const page = readOut(drawing.draw(session, answer));
+  assert.match(page, /There is one in \.foundry, and nobody reads it/);
+  assert.doesNotMatch(page, /does not have the file yet/, 'this is no first start');
 });
 
 test('what could not be read is said, and nothing goes on working for ever', async () => {
@@ -289,6 +332,10 @@ test('a folder that is gone has no form to fill, and what was typed before stays
   await session.start();
   await session.chooseProject();
   const page = async () => { await session.show('config'); return drawing.draw(session, answer); };
+  await session.show('connect');
+  const connections = readOut(drawing.draw(session, answer));
+  assert.match(connections, /folder of this project cannot be reached/);
+  assert.doesNotMatch(connections, /does not name this platform/, 'nobody read that');
   const gone = await page();
   assert.match(gone, /folder of this project cannot be reached[\s\S]*id="load-form"/);
   assert.doesNotMatch(gone, /id="review-form"|does not have the file yet/);

@@ -191,7 +191,7 @@ export const frameStyles = ({ roles, aspect, mark, tint, widthClass, density }) 
     notice: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
     noticeShown: { gap: SPACE.close, paddingVertical: SPACE.tight, paddingHorizontal: space.page, backgroundColor: roles['surface-overlay'], borderTopWidth: LINE, borderTopColor: roles['border-strong'] },
     noticeWords: { flex: 1, minWidth: 0 },
-    foot: { ...row, flexShrink: 0, justifyContent: 'space-between', columnGap: SPACE.normal, rowGap: 0, minHeight: FOOTER.height, paddingHorizontal: space.page, backgroundColor: aspect.side, borderTopWidth: LINE, borderTopColor: isSolid(aspect) ? roles['border-default'] : aspect.shine },
+    foot: { ...row, flexShrink: 0, justifyContent: 'space-between', columnGap: SPACE.normal, rowGap: SPACE.hair, minHeight: FOOTER.height, paddingVertical: SPACE.hair, paddingHorizontal: space.page, backgroundColor: aspect.side, borderTopWidth: LINE, borderTopColor: isSolid(aspect) ? roles['border-default'] : aspect.shine },
     footSide: { ...row, columnGap: SPACE.normal, rowGap: 0, flexShrink: 1 },
     footButton: { minHeight: TARGET.least + 2, minWidth: TARGET.least, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.hair + 2, paddingHorizontal: SPACE.tight, borderRadius: RADIUS.tag },
     footOver: { backgroundColor: tint },

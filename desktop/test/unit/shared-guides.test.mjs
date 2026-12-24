@@ -1,14 +1,18 @@
-/** The real file of the guides, plugins/foundry-core/data/integrations.json, against what this app shows of it. */
+/** The real file of the guides, data/integrations.json of the kernel plugin, against what this app shows of it. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { CHECKS, checkOf } from '../../src/core/connection.mjs';
+import { withPresentName } from '../../scripts/present-name.mjs';
+import { FORMER } from '../../src/core/identity.mjs';
 import { guidesFor, linkOf, plansOf, readGuides } from '../../src/core/guides.mjs';
 import { TEXTS } from '../../src/locales/index.mjs';
+import { inKernel } from '../repository.mjs';
 
 const at = (name) => new URL(name, import.meta.url);
-const SHARED = at('../../../plugins/foundry-core/data/integrations.json');
-const raw = () => JSON.parse(readFileSync(SHARED, 'utf8'));
+const SHARED = inKernel('data/integrations.json');
+/** As the build of the app copies it. */
+const raw = () => withPresentName(JSON.parse(readFileSync(SHARED, 'utf8')));
 const guides = readGuides(raw());
 
 /** Every text in a value, with the place where it is. */
@@ -24,6 +28,12 @@ const NOT_SHOWN = [
   /^platforms\.\d+\.assets\.\d+$/, // files of the product, for its own tests
   /^platforms\.\d+\.plugins\.\d+\.name$/, // the commands that install it have the name in them
 ];
+
+test('the guides call the product by its present name, whatever the shared file says', () => {
+  assert.doesNotMatch(JSON.stringify(raw()), new RegExp(FORMER.name, 'i'));
+  assert.deepEqual(withPresentName(raw()), raw(), 'a file that is right stays as it is');
+  assert.deepEqual(withPresentName({ en: `A ${FORMER.name} plugin, or a ${FORMER.name}.`, it: `a ${FORMER.name}`, run: `${FORMER.command} doctor`, list: [null, 2] }), { en: 'An Emberdoor plugin, or an Emberdoor.', it: 'a Emberdoor', run: 'emberdoor doctor', list: [null, 2] });
+});
 
 test('nothing of the shared file is left out in silence', () => {
   const shown = new Set(textsIn(guides).map(([, text]) => text));

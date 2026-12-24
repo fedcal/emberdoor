@@ -1,6 +1,7 @@
 export default {
   en: {
     'delivery.absent': 'This project has no {folder}/delivery.json. That file names its environments and its platform; without it there is nothing of the project to show here.',
+    'delivery.second': 'There is a delivery.json in {other} too. It is not read: this project works with {folder}.',
     'delivery.gone': 'The folder of this project cannot be reached. It may have been moved or deleted, or be on a disk that is not connected.',
     'delivery.unreadable': 'This project has a {folder}/delivery.json that could not be read. Nothing of it is shown.',
     'delivery.newer': 'The {folder}/delivery.json of this project has a format that this version of the app does not know. Nothing of it is shown.',
@@ -42,6 +43,7 @@ export default {
   },
   it: {
     'delivery.absent': 'Questo progetto non ha {folder}/delivery.json. Quel file indica i suoi ambienti e la sua piattaforma; senza, qui non c’è nulla del progetto da mostrare.',
+    'delivery.second': 'C’è un delivery.json anche in {other}. Non viene letto: questo progetto lavora con {folder}.',
     'delivery.gone': 'La cartella di questo progetto non si raggiunge. Può essere stata spostata o cancellata, o essere su un disco che non è collegato.',
     'delivery.unreadable': 'Questo progetto ha un {folder}/delivery.json che non si è potuto leggere. Non ne viene mostrato nulla.',
     'delivery.newer': 'Il {folder}/delivery.json di questo progetto ha un formato che questa versione dell’app non conosce. Non ne viene mostrato nulla.',

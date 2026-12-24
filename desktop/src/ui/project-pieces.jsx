@@ -41,12 +41,18 @@ function PlatformPages({ delivery: { platform, pages } }) {
   return <Row>{order.map((id, i) => <Button key={id} id={`open-${id}`} primary={i === 0} onPress={() => session.openDeliveryPage(id)}>{t(`delivery.page.${id}`, { platform })}</Button>)}</Row>;
 }
 
+/** A project can have both folders, the one it works with and another one. Who writes in the other sees why nothing changes. */
+export function OtherFolder() {
+  const { t, state: { delivery } } = useInterface();
+  return delivery?.other ? <Message tone="warning">{t('delivery.second', { folder: delivery.folder, other: delivery.other })}</Message> : null;
+}
+
 /** What the app does not know of the releases, and where they are. `title` takes the place of the usual one. */
 export function NotRead({ title, withLine = true }) {
   const { t, state: { delivery } } = useInterface();
   if (!delivery) return <Section id="not-read" title={t('app.working')} />;
   if (delivery.state !== 'found') {
-    return <Section id="not-read" fill title={title ?? t('delivery.not-found')}><Message tone={delivery.state === 'absent' ? 'info' : 'warning'}>{t(`delivery.${delivery.state}`)}</Message><Words>{t('delivery.meanwhile')}</Words></Section>;
+    return <Section id="not-read" fill title={title ?? t('delivery.not-found')}><Message tone={delivery.state === 'absent' ? 'info' : 'warning'}>{t(`delivery.${delivery.state}`, { folder: delivery.folder })}</Message><OtherFolder /><Words>{t('delivery.meanwhile')}</Words></Section>;
   }
   const { platform, environments } = delivery;
   const steps = environments.map(({ id, name }) => ({ id, name, state: 'blind', say: t('delivery.version-not-read') }));
