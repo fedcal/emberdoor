@@ -69,6 +69,32 @@ Bring the folder back, add your compose files to `host-export/compose/`, and the
 Each finding gives its reason, the page it rests on and the day that page was read. The check exits 0, 1 or 2 like the other
 one. An output that is missing, failed or was cut is 2.
 
+### Accept a port that is meant to be public
+
+Port 443 of a web shop is open on purpose. Record that decision in `.foundry/registers/public-ports.json` and run the check in
+the same project:
+
+```json
+{
+  "register": "public-ports",
+  "rows": [
+    {
+      "id": "shop-https",
+      "host": "shop-1",
+      "containers": ["shop-web-1", "web"],
+      "port": "443",
+      "decidedBy": "Ada Example",
+      "reason": "The shop is a public web site",
+      "expiresOn": "2027-06-30"
+    }
+  ]
+}
+```
+
+`host` is the name the check prints. `containers` holds the container and its compose service. The port is then listed as
+accepted, with the person, the reason and the day. When the day has passed, or the person, the reason or the day is missing, the
+port is a finding again. `foundry.mjs register check public-ports` says which rows no longer count.
+
 ## Fix it without losing access
 
 The fixes are commands for you to run. Each has a **way back**, and the ones for SSH and the firewall start with a timed undo:
@@ -118,7 +144,8 @@ This plugin registers no hooks.
   machine you can lose.
 - It reads ufw. It does not read nftables rules, a provider's firewall, rules in Docker's own chains, or an SSH port set in a
   systemd socket.
-- A container port meant to be public stays a finding.
+- An accepted port is a decision somebody wrote down. It does not say that the port is safe. Two hosts with the same name
+  share their accepted ports.
 - A clean answer is about these nine rules on the day of the export. It does not say that the host is secure.
 - A clean backup check says the records are there, not that they are true.
 

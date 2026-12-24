@@ -124,8 +124,8 @@ ports:
 ```
 
 Then `docker compose up -d`, which recreates the container: expect a short stop. A database that only other containers
-use needs no `ports` at all. If the port is meant to be public, such as 443 of a web server, the finding stays: say
-who decided it and why.
+use needs no `ports` at all. If the port is meant to be public, such as 443 of a web server, a person can accept
+it in the register `public-ports`, with their name, the reason and the last day it counts.
 
 **Way back:** put the old line back and run `docker compose up -d` again. SSH is not touched.
 

@@ -23,9 +23,10 @@
       "covered": true,
       "assets": [
         { "type": "check", "path": "scripts/check-host.mjs" },
+        { "type": "check", "path": "registers/public-ports.json" },
         { "type": "skill", "path": "skills/audit-linux-host/SKILL.md" }
       ],
-      "tests": ["test/host.test.mjs"]
+      "tests": ["test/host.test.mjs", "test/public-ports.test.mjs"]
     },
     {
       "id": "first-boot-of-a-single-server",

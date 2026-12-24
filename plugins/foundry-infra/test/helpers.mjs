@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const NOW = Date.parse('2026-12-24T12:00:00Z');
+export const HOST = 'shop-1';
 const made = [];
 export const cleanUp = () => made.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true }));
 export function folder(prefix = 'host-') {
@@ -31,6 +32,7 @@ export const ufwAdded = (...rules) => ["Added user rules (see 'ufw status' for r
 const MAIN = 'Include /etc/ssh/sshd_config.d/*.conf\nKbdInteractiveAuthentication no\nUsePAM yes\n';
 const SOUND = {
   'date.txt': saved('2026-12-24T08:00:00Z'),
+  'host.txt': saved(HOST),
   'os-release.txt': saved('PRETTY_NAME="Ubuntu 24.04 LTS"\nID=ubuntu'),
   'sshd-effective.txt': saved(sshdOutput()),
   'etc-ssh.txt': saved(''),

@@ -4,14 +4,16 @@
 //   node check-host.mjs <export folder> [--json]
 //
 // The folder is the one collect-host.sh makes. This program opens no connection and runs nothing on
-// any host. Exit 0 every rule is kept, 1 something is missing, 2 something could not be read (the
+// any host. Run it in the project: a container port is accepted as public only by a whole, unexpired row
+// of the project's register public-ports. Exit 0 every rule is kept, 1 something is missing, 2 something could not be read (the
 // findings are still printed). 2 wins over 1.
 import fs from 'node:fs';
 import path from 'node:path';
 import { startedDirectly } from '../lib/entry.mjs';
 import { NotMeasured, openExport } from '../lib/export.mjs';
 import { judge } from '../lib/host-rules.mjs';
-import { loadParsers } from '../lib/kernel.mjs';
+import { loadKernel } from '../lib/kernel.mjs';
+import { exceptionFor, readPublicPorts } from '../lib/public-ports.mjs';
 
 const BOUNDARY = 'Boundary: this describes the saved output at the moment it was collected. It does not say the host is secure, and it reads only the rules listed above.';
 const FIXES = 'skills/audit-linux-host/references/fixes.md';
@@ -46,22 +48,32 @@ function system(exported) {
   return value('PRETTY_NAME') ?? id;
 }
 
+function hostName(exported) {
+  const lines = exported.lines('host.txt') ?? [];
+  if (lines.length !== 1) throw new NotMeasured('host.txt does not hold the name of the host');
+  return lines[0];
+}
+
 /** The whole answer as data. Never throws for anything the export holds. */
-export async function check(argv, { now = Date.now() } = {}) {
-  const out = { code: 2, system: null, collected: null, results: [], unmeasured: [], boundary: BOUNDARY };
-  const read = (name, fn) => {
-    try { out[name] = fn(); } catch (e) {
+export async function check(argv, { now = Date.now(), root = process.cwd() } = {}) {
+  const out = { code: 2, host: null, system: null, collected: null, results: [], unmeasured: [], boundary: BOUNDARY };
+  const read = (fn, otherwise = null) => {
+    try { return fn(); } catch (e) {
       if (!(e instanceof NotMeasured)) throw e;
       out.unmeasured.push(e.message);
+      return otherwise;
     }
   };
   try {
     const dir = folderFrom(argv);
-    const kernel = await loadParsers();
-    const exported = openExport(dir, kernel);
-    read('collected', () => collectedOn(exported, now));
-    read('system', () => system(exported));
-    out.results = judge(RULES, exported, kernel);
+    const { parsers, engine } = await loadKernel();
+    const exported = openExport(dir, parsers);
+    out.host = read(() => hostName(exported));
+    out.collected = read(() => collectedOn(exported, now));
+    out.system = read(() => system(exported));
+    // Exceptions that cannot be read accept nothing: the ports stay findings, and the answer is 2.
+    const recorded = read(() => readPublicPorts({ root, on: engine.today(new Date(now)), engine }), []);
+    out.results = judge(RULES, exported, parsers, (port) => exceptionFor(recorded, out.host, port));
   } catch (e) {
     out.unmeasured.push(e instanceof NotMeasured ? e.message : `the check stopped: ${e.message}`);
   }
@@ -72,6 +84,7 @@ export async function check(argv, { now = Date.now() } = {}) {
 
 function print(out) {
   const line = (s) => console.log(plain(s));
+  if (out.host) line(`Host: ${out.host}`);
   if (out.system) line(`System: ${out.system}`);
   if (out.collected) line(`Collected: ${out.collected.on}, ${out.collected.days} day(s) ago`);
   for (const [status, label] of [['finding', 'MISSING'], ['not-measured', 'NOT MEASURED'], ['kept', 'kept']]) {

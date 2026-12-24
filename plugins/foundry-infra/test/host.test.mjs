@@ -93,6 +93,14 @@ describe('SSH', () => {
     await finds({ 'sshd-effective.txt': saved(sshdOutput({ permitemptypasswords: 'yes' })) }, 'ssh-empty-passwords');
   });
 
+  test('root with a key only is accepted, under each name OpenSSH gives it', async () => {
+    for (const value of ['prohibit-password', 'without-password', 'forced-commands-only', 'no']) {
+      const out = await run({ 'sshd-effective.txt': saved(sshdOutput({ permitrootlogin: value })) });
+      assert.equal(out.code, 0, value);
+      assert.match(messages(out, 'ssh-root-login'), new RegExp(`permitrootlogin is ${value}`));
+    }
+  });
+
   test('an Include that was not collected is not read as empty', async () => {
     const SSH = ['ssh-password-login', 'ssh-root-login', 'ssh-empty-passwords'];
     const out = await unmeasured({ 'etc-ssh/sshd_config': 'Include /opt/ssh/*.conf\n' }, ...SSH);
@@ -202,7 +210,7 @@ describe('updates', () => {
 });
 
 describe('what could not be read is never clean', () => {
-  const NAMES = ['date.txt', 'os-release.txt', 'etc-ssh.txt', 'etc-ssh/sshd_config', 'ufw-status.txt', 'docker-ports.txt', 'apt-config.txt', 'unattended-upgrades.txt', 'reboot.txt'];
+  const NAMES = ['date.txt', 'host.txt','os-release.txt', 'etc-ssh.txt', 'etc-ssh/sshd_config', 'ufw-status.txt', 'docker-ports.txt', 'apt-config.txt', 'unattended-upgrades.txt', 'reboot.txt'];
 
   test('M40 box 3: each missing export is 2', async () => {
     for (const name of NAMES) assert.equal((await run({ [name]: null })).code, 2, name);
@@ -259,7 +267,7 @@ describe('as a person runs it', () => {
     assert.equal(without.status, 2);
     assert.match(without.stdout, /foundry-core was not found/);
     fs.mkdirSync(path.join(cache, 'foundry-core', '0.3.10-old'), { recursive: true });
-    fs.cpSync(path.join(PLUGIN, '..', 'foundry-core', 'lib', 'parse'), path.join(cache, 'foundry-core', '0.3.9-abc', 'lib', 'parse'), { recursive: true });
+    for (const part of ['.claude-plugin', 'data', 'lib']) fs.cpSync(path.join(PLUGIN, '..', 'foundry-core', part), path.join(cache, 'foundry-core', '0.3.9-abc', part), { recursive: true });
     const found = cli(script, dir);
     assert.equal(found.status, 0, found.stdout + found.stderr);
   });

@@ -30,8 +30,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   - `foundry-assurance`: audit plan, control tests, the file for an examination.
   - `foundry-security`: the alert queue and its escalations.
   - `foundry-infra`: a backup register in which only a restore somebody tried counts, and a check that says what
-    is missing on an Ubuntu or Debian host from output a person saved. It connects to no host, and was tried on
-    invented output only.
+    is missing on an Ubuntu or Debian host from output a person saved. A container port meant to be public is
+    accepted only by a row with a person, a reason and an end date that has not passed. It connects to no host,
+    and was tried on invented output only.
   - `foundry-service`: service definitions and the readiness review.
   - `foundry-platforms`: vendor platform profile and customisation register.
   - `foundry-people`: what a plan needs, who can show it, what is missing. It never rates a person.

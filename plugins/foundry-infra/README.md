@@ -77,6 +77,7 @@ foundry-infra has no configuration file of its own. It reads `infra.backups` fro
 
 - The host check was tried on invented output only, never on output of a real host.
 - It reads ufw, not nftables rules or a provider's firewall, on Ubuntu and Debian.
+- A container port accepted in the register `public-ports` is a decision somebody wrote down, not proof that it is safe.
 - A clean backup check says the records are there. It does not say they are true or that the next restore will work.
 
 ## Documentation

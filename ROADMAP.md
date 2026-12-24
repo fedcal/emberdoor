@@ -145,13 +145,13 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 0 of 50 | 0% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the application when M170 is met, neither waits for the cycle; part of M165, M166 and M167 is built on branches that are not merged |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 0 of 5 | 0% | added by revision 2o (D130); built on a branch that is not merged |
 | Phase 2 · Business departments | 0 of 79 | 0% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25 |
-| Phase 3 · Security and infrastructure | 6 of 38 | 16% | current work since D39 (revision 2f). The six are the boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; M40's infra agent is not built |
+| Phase 3 · Security and infrastructure | 6 of 40 | 15% | current work since D39 (revision 2f). The six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
 | Phase 4 · Stacks and mobile | 0 of 29 | 0% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 0 of 61 | 0% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 0 of 5 | 0% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 95 of 1007 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 88 of 1007 after the first M111 box of the firm layer was ticked, 89 after the first box of M124. |
+| **All of §5** | 95 of 1009 | 9% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19, and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 88 of 1007 after the first M111 box of the firm layer was ticked, 89 after the first box of M124. 95 of 1009 after six boxes of M40 and M43 were ticked and one was added to each. |
 
 
 ---
@@ -4014,6 +4014,7 @@ checks never require it.
 - [x] The `50-cloud-init.conf` fixture reports `PasswordAuthentication yes` as effective.
 - [x] A compose file publishing `0.0.0.0:5432` on a ufw host exits 1.
 - [x] Missing exports exit 2.
+- [ ] The check is tried on the output of one real host.
 
 **Agents:** `container-engineer`, `security-architect`, and a new incubating infra agent.
 
@@ -4095,6 +4096,7 @@ It links to NIS2 Art. 21(2)(c) and DORA Art. 12 controls.
 - [x] A fixture with only "succeeded" logs exits 1.
 - [x] One with a restore test, an offline copy and a delivered-alert proof exits 0.
 - [x] A missing record exits 2.
+- [ ] One real restore is recorded in the register, with its record.
 
 **Agents:** `sre-planner`, `database-architect`, `security-architect`.
 

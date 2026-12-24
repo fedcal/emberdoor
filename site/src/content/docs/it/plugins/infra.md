@@ -69,6 +69,32 @@ Riporta la cartella, aggiungi i tuoi file compose in `host-export/compose/` e la
 Ogni rilievo dà il motivo, la pagina su cui si basa e il giorno in cui è stata letta. Il controllo esce con 0, 1 o 2 come
 l'altro. Un output che manca, è fallito o è stato tagliato dà 2.
 
+### Accettare una porta che deve essere pubblica
+
+La porta 443 di un negozio online è aperta apposta. Registra la decisione in `.foundry/registers/public-ports.json` ed esegui il
+controllo nello stesso progetto:
+
+```json
+{
+  "register": "public-ports",
+  "rows": [
+    {
+      "id": "shop-https",
+      "host": "shop-1",
+      "containers": ["shop-web-1", "web"],
+      "port": "443",
+      "decidedBy": "Ada Example",
+      "reason": "Il negozio è un sito pubblico",
+      "expiresOn": "2027-06-30"
+    }
+  ]
+}
+```
+
+`host` è il nome che il controllo stampa. `containers` contiene il container e il suo servizio compose. La porta compare allora
+come accettata, con la persona, il motivo e il giorno. Quando il giorno è passato, o mancano la persona, il motivo o il giorno, la
+porta torna a essere un rilievo. `foundry.mjs register check public-ports` dice quali righe non valgono più.
+
 ## Correggere senza perdere l'accesso
 
 Le correzioni sono comandi da eseguire tu. Ognuna ha una **via di ritorno**, e quelle per SSH e il firewall cominciano con un
@@ -118,7 +144,8 @@ Questo plugin non registra hook.
   correzioni su una macchina che puoi perdere.
 - Legge ufw. Non legge le regole nftables, il firewall del fornitore, le regole nelle catene di Docker né una porta SSH
   impostata in un socket di systemd.
-- Una porta di un container che deve essere pubblica resta un rilievo.
+- Una porta accettata è una decisione che qualcuno ha scritto. Non dice che la porta è sicura. Due server con lo stesso nome
+  condividono le porte accettate.
 - Una risposta pulita riguarda queste nove regole nel giorno della raccolta. Non dice che il server è sicuro.
 - Un controllo pulito dei backup dice che le registrazioni ci sono, non che sono vere.
 

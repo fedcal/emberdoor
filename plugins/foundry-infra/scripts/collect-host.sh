@@ -50,6 +50,7 @@ reboot_state() {
 }
 
 save date.txt date -u +%Y-%m-%dT%H:%M:%SZ
+save host.txt uname -n
 save os-release.txt cat "$etc/os-release"
 
 if have sshd; then

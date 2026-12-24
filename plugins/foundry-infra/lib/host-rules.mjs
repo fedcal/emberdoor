@@ -38,6 +38,13 @@ function yesNo(ssh, keywords, label) {
   return some.length ? finding(`${label} for some connections: a Match block says yes in ${some.join(', ')}`) : null;
 }
 
+/** An accepted port is still shown, with who accepted it. A refused exception says why it does not count. */
+function openPort({ where, port }, { accepted, refused }) {
+  if (accepted) return kept(`${where} publishes ${port}, accepted by ${accepted.decidedBy} until ${accepted.expiresOn}: ${accepted.reason}`);
+  const why = refused.map(({ row, problems }) => `. The exception ${row.id ?? 'without an id'} does not count: ${problems.join('; ')}`);
+  return finding(`${where} publishes ${port} to every network the host is on${why.join('')}`);
+}
+
 const EVALUATORS = {
   'ssh-password-login': ({ ssh }) => {
     const s = ssh();
@@ -73,11 +80,11 @@ const EVALUATORS = {
       : `SSH listens on port ${ports} and no waiting rule lets it in: turning ufw on now would lock you out`);
   },
 
-  'docker-behind-the-firewall': ({ exported }) => {
+  'docker-behind-the-firewall': ({ exported, exception }) => {
     const running = exported.lines('docker-ports.txt');
     const files = exported.composeFiles();
     const open = [...(running === null ? [] : runningPorts(running)), ...files.flatMap(composePorts)];
-    if (open.length) return open.flatMap((p) => finding(`${p.where} publishes ${p.port} to every network the host is on`));
+    if (open.length) return open.flatMap((p) => openPort(p, exception(p)));
     if (running === null && !files.length) return kept('Docker is not installed');
     return kept('no container port is published beyond the host itself');
   },
@@ -112,8 +119,8 @@ function attempt(fn) {
   }
 }
 
-/** Every rule judged: [{ rule, status, message }]. */
-export function judge(rules, exported, kernel) {
-  const facts = { exported, ssh: once(() => readSsh(exported, kernel)), ufw: once(() => firewall(exported)) };
+/** Every rule judged: [{ rule, status, message }]. `exception` says what is recorded about one open port. */
+export function judge(rules, exported, kernel, exception) {
+  const facts = { exported, exception, ssh: once(() => readSsh(exported, kernel)), ufw: once(() => firewall(exported)) };
   return rules.flatMap((rule) => attempt(() => EVALUATORS[rule.id](facts)).map((r) => ({ rule: rule.id, ...r })));
 }

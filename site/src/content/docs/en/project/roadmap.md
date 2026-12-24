@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/foundry/blo
 
 ## Progress
 
-95 of 1007 exit-criteria boxes are ticked (9%).
+95 of 1009 exit-criteria boxes are ticked (9%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -36,7 +36,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.0 Released | 5 | 5 | 100% | — |
 | 5.3 Phase 1: Foundation | 66 | 111 | 59% | 66 / 104 |
 | 5.4 Phase 2: Business departments | 0 | 79 | 0% | 0 / 73 |
-| 5.5 Phase 3: Security and infrastructure | 6 | 38 | 16% | 6 / 33 |
+| 5.5 Phase 3: Security and infrastructure | 6 | 40 | 15% | 6 / 35 |
 | 5.6 Phase 4: Stacks and mobile | 0 | 29 | 0% | 0 / 23 |
 | 5.7 Phase 5: Standards | 0 | 61 | 0% | 0 / 53 |
 | 5.8 Phase 6: Stabilisation | 0 | 5 | 0% | 0 / 5 |
@@ -53,7 +53,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 0 | 85 | 0% | 0 / 85 |
 | 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 0 | 50 | 0% | 0 / 50 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 0 | 5 | 0% | 0 / 5 |
-| **All of section 5** | **95** | **1007** | **9%** | **89 / 950** |
+| **All of section 5** | **95** | **1009** | **9%** | **89 / 952** |
 
 ## Being worked on now
 
@@ -155,7 +155,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.5 Phase 3: Security and infrastructure
 
-10 milestones; 6 of 33 milestone boxes ticked.
+10 milestones; 6 of 35 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -165,10 +165,10 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m37"></a>**M37** | Vulnerability triage | not started, 0 of 3 | current work | `0.6.0` | [M10](#m10) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M37+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m37--vulnerability-triage--target-060) |
 | <a id="m38"></a>**M38** | Detection engineering | not started, 0 of 4 | current work | `0.6.1` | [M10](#m10) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M38+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m38--detection-engineering--target-061) |
 | <a id="m39"></a>**M39** | Incident response and DFIR | not started, 0 of 4 | current work | `0.6.2` | [M10](#m10), [M01](#m01) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M39+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m39--incident-response-and-dfir--target-062) |
-| <a id="m40"></a>**M40** | Linux host hardening | done | current work | `0.6.3` | [M10](#m10) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M40+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m40--linux-host-hardening--target-063) |
+| <a id="m40"></a>**M40** | Linux host hardening | in progress, 3 of 4 | current work | `0.6.3` | [M10](#m10) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M40+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m40--linux-host-hardening--target-063) |
 | <a id="m41"></a>**M41** | Windows Server and AD | not started, 0 of 3 | current work | `0.6.4` | [M40](#m40) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M41+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m41--windows-server-and-ad--target-064) |
 | <a id="m42"></a>**M42** | VPS first boot | not started, 0 of 2 | current work | `0.6.5` | [M40](#m40) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M42+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m42--vps-first-boot--target-065) |
-| <a id="m43"></a>**M43** | Backup and recovery evidence | done | current work | `0.6.6` | [M41](#m41) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M43+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m43--backup-and-recovery-evidence--target-066) |
+| <a id="m43"></a>**M43** | Backup and recovery evidence | in progress, 3 of 4 | current work | `0.6.6` | [M41](#m41) | [Issue search](https://github.com/fedcal/foundry/issues?q=in%3Atitle+%22M43+%C2%B7%22) · [Section](https://github.com/fedcal/foundry/blob/main/ROADMAP.md#m43--backup-and-recovery-evidence--target-066) |
 
 ### 5.6 Phase 4: Stacks and mobile
 

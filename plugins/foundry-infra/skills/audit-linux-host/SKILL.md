@@ -58,11 +58,19 @@ Read [references/fixes.md](references/fixes.md): "Before the first command" and 
 3. Give the commands with the way back, for the person to run. Do not run them.
 4. Ask for a new export after the change, and check again. A command that ran is not a rule that is kept.
 
-A port meant to be public stays a finding: write down who decided it and why. Do not remove it from the
-export.
+## A port meant to be public
+
+Only a person can accept it. Ask who decided, why, and until which day; never suggest the port is fine, and never choose the
+name or the day. Then propose one row for `.foundry/registers/public-ports.json` (shape: `foundry.mjs register example
+public-ports`), with `host` as the check prints it and `containers` holding the container and its compose service.
+Write it only when they say so, and run the check in the project's folder.
+
+A row that has ended or lacks something accepts nothing: the port is a finding again. An accepted port is still
+listed, with the person and the day. The row names a person, so ask before it goes into git. Never remove a port from
+the export.
 
 ## What this does not do
 
 It reads ufw only, not nftables rules, a provider's firewall or rules added to Docker's own chains. It does not see an SSH port
-set in a systemd socket, whether the update timer is on, users, services, or known vulnerabilities. A clean answer is
-about nine rules, not about the security of the host.
+set in a systemd socket, whether the update timer is on, users, services, or known vulnerabilities. Two hosts with the same
+name share their accepted ports. A clean answer is about nine rules, not about the security of the host.
