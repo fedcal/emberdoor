@@ -24,7 +24,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - **Your own rules, applied by the gates** (M98, first slice). `.foundry/rules.json`, contract `rules.v1`,
   holds rules of four kinds: `path`, `command`, `content` and `mode`. The write and shell gates apply them
   at every call; a rule blocks or warns, and never releases a built-in gate. A file that cannot be read
-  denies writes and shell commands with the exact problem. `foundry rules check`, `rules list` and
+  denies writes and shell commands with the exact problem, and so does one above its limits of size. The
+  built-in gates judge a call first, and the rules have 3 seconds of it in all. `foundry rules check`, `rules list` and
   `rules example`; `foundry gates report --rules` counts them. Agents are asked before they change the file.
 - **`foundry security`** (M97, slice 0 of [ADR-0005](https://github.com/fedcal/foundry/blob/main/docs/adr/0005-security-levels-as-category-decisions.md)):
   one screen that says, for six categories, what the gates deny, ask and miss, and which setting decided
