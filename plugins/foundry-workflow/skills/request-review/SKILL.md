@@ -32,8 +32,9 @@ Not for a security audit or for code you have not committed.
    Give it the material, not your opinion of the code.
 5. Hand its `review.v2` to `foundry-workflow:receive-review`.
 
-Without subagents, review the package yourself after re-reading the request, write it as agent
-`code-reviewer` in that wave, and say in `summary` that it was not independent.
+Without subagents, review the package yourself after re-reading the request and write it in that
+wave with `author.kind` self. That reviews nothing on its own: ask a person to read the change, and
+record their answer as `receive-review` describes for a person's comments, on the same commit.
 
 ## Done when
 

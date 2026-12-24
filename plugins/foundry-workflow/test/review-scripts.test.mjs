@@ -140,7 +140,7 @@ describe('a second round where the state folder is not at the top of the work tr
       const folder = path.join(projectRoot, '.foundry', 'blackboard', wave);
       fs.mkdirSync(folder, { recursive: true });
       const file = path.join(folder, 'code-reviewer.json');
-      fs.writeFileSync(file, JSON.stringify({ schema: 'review.v2', base, head, mergeVerdict: 'ready', findings, declinedToJudge: [] }));
+      fs.writeFileSync(file, JSON.stringify({ schema: 'review.v2', author: { kind: 'reviewer', name: 'code-reviewer' }, base, head, mergeVerdict: 'ready', findings, declinedToJudge: [] }));
       return file;
     });
     assert.notEqual(files[0], files[1], 'the second round took the directory of the first');
@@ -183,15 +183,16 @@ describe('review-status', () => {
   };
   const board = () => path.join(repo, '.foundry', 'blackboard');
   const finding = (id, severity = 'high') => ({ id, severity, title: `t ${id}` });
+  const unjudged = (id, what) => ({ id, what });
   const fixed = (...ids) => ({ fixed: ids.map((findingId) => ({ findingId, testName: 'x' })) });
   const rejected = (...ids) => ({ rejected: ids.map((findingId) => ({ findingId, evidence: 'x' })) });
 
   /** Writes one round; `copy` is the receive-review file, holding its own dispositions. */
-  function round(from, to, { review = {}, copy, r = 1, by = 'code-reviewer', as = 'feat' } = {}) {
+  function round(from, to, { review = {}, copy, r = 1, by = 'code-reviewer', as = 'feat', kind = by === 'person-review' ? 'person' : 'reviewer' } = {}) {
     const dir = path.join(board(), `${as}-${to.slice(0, 7)}${r > 1 ? `-r${r}` : ''}`);
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
-    const doc = { schema: 'review.v2', base: from, head: to, mergeVerdict: 'ready', findings: [], declinedToJudge: [], ...review };
+    const doc = { schema: 'review.v2', author: { kind, name: by }, base: from, head: to, mergeVerdict: 'ready', findings: [], declinedToJudge: [], ...review };
     const files = [path.join(dir, `${by}.json`)];
     fs.writeFileSync(files[0], JSON.stringify(doc));
     if (copy) {
@@ -283,16 +284,16 @@ describe('review-status', () => {
   test('6: what was not judged blocks whatever happens to the findings', () => {
     for (const mergeVerdict of ['not-ready', 'ready']) {
       fs.rmSync(board(), { recursive: true, force: true });
-      const gap = round(c.base, c.three, { review: { mergeVerdict, findings: [finding('A')], declinedToJudge: ['requirement 3'] }, copy: rejected('A') });
-      is(status([gap], c.three), 1, /not judged: requirement 3/);
+      const gap = round(c.base, c.three, { review: { mergeVerdict, findings: [finding('A')], declinedToJudge: [unjudged('u1', 'requirement 3')] }, copy: rejected('A') });
+      is(status([gap], c.three), 1, /not judged u1: requirement 3/);
     }
   });
   test('6: only a later round over the same commits clears it', () => {
-    const gap = round(c.base, c.two, { review: { mergeVerdict: 'not-ready', declinedToJudge: ['requirement 3'] } });
+    const gap = round(c.base, c.two, { review: { mergeVerdict: 'not-ready', declinedToJudge: [unjudged('u1', 'requirement 3')] } });
     is(status([gap, round(c.two, c.three)], c.three), 1, /not judged/);
     is(status([gap, round(c.base, c.three)], c.three), 0);
     fs.rmSync(board(), { recursive: true, force: true });
-    const second = round(c.base, c.three, { r: 2, review: { declinedToJudge: ['requirement 3'] } });
+    const second = round(c.base, c.three, { r: 2, review: { declinedToJudge: [unjudged('u1', 'requirement 3')] } });
     is(status([round(c.base, c.three), second], c.three), 1, /not judged/);
     is(status([second, round(c.base, c.three, { r: 3 })], c.three), 0);
   });
@@ -300,12 +301,12 @@ describe('review-status', () => {
     git('checkout', '-q', '-b', 'rewritten', c.one);
     const gone = commit('gone.txt');
     git('checkout', '-q', 'feat');
-    const gap = round(c.base, gone, { review: { declinedToJudge: ['requirement 3'] } });
+    const gap = round(c.base, gone, { review: { declinedToJudge: [unjudged('u1', 'requirement 3')] } });
     is(status([gap, round(c.two, c.three), round(c.base, c.two)], c.three), 1, /not judged/);
     is(status([gap, round(c.base, c.three)], c.three), 0);
   });
   test('6: a gap in a round with an empty range is not cleared by any later round', () => {
-    const empty = round(c.two, c.two, { review: { declinedToJudge: ['requirement 3'] } });
+    const empty = round(c.two, c.two, { review: { declinedToJudge: [unjudged('u1', 'requirement 3')] } });
     is(status([empty, round(c.base, c.three)], c.three), 1, /not judged/);
   });
   test('6: not-ready with no finding and no reason blocks until a later round covers it', () => {
@@ -335,11 +336,48 @@ describe('review-status', () => {
     is(status([last], c.three, c.base, { leftOut: true }), 2, /old-name-.*was not given/);
     is(status([open, last], c.three), 1, /open A/);
   });
+  test('6: an unjudged item is disposed of like a serious finding', () => {
+    const one = (copy) => status([round(c.base, c.three, { review: { declinedToJudge: [unjudged('u1', 'requirement 3')] }, copy })], c.three);
+    is(one({ parked: [{ findingId: 'u1', ruling: 'cannot run here', decidedBy: 'human' }] }), 0, /parked u1/);
+    is(one(fixed('u1')), 0);
+    is(one(rejected('u1')), 0);
+    is(one({ parked: [{ findingId: 'u1', ruling: 'x', decidedBy: 'agent' }] }), 1, /not judged u1/);
+    is(one({ deferred: [{ findingId: 'u1', reason: 'later' }] }), 1, /not judged u1/);
+    is(one({ fixed: [{ findingId: 'u1' }] }), 1, /without testName/);
+  });
+  test('6: closing one unjudged item does not close another', () => {
+    const two = [unjudged('u1', 'requirement 3'), unjudged('u2', 'requirement 4')];
+    is(status([round(c.base, c.three, { review: { declinedToJudge: two }, copy: fixed('u1') })], c.three), 1, /not judged u2/);
+  });
+  test('8: the author decides what a round is, not the file name', () => {
+    is(status([round(c.base, c.three, { by: 'person-review', kind: 'reviewer' })], c.three), 0);
+    is(status([round(c.base, c.three, { by: 'code-reviewer', kind: 'person' })], c.three), 1, /has not been reviewed/);
+  });
+  test('8: a self review reviews nothing until a person agrees with it', () => {
+    const own = () => round(c.base, c.three, { kind: 'self' });
+    const person = (mergeVerdict) => round(c.base, c.three, { r: 2, by: 'person-review', review: { mergeVerdict } });
+    is(status([own()], c.three), 1, /self review/);
+    is(status([own(), person('not-ready')], c.three), 1);
+    is(status([own(), person('ready')], c.three), 0);
+    is(status([person('ready')], c.three), 1, /has not been reviewed/);
+  });
+  test('8: a round directory holding two kinds of author exits 2', () => {
+    const files = round(c.base, c.three, { copy: {} });
+    const doc = JSON.parse(fs.readFileSync(files[1], 'utf8'));
+    fs.writeFileSync(files[1], JSON.stringify({ ...doc, author: { kind: 'self', name: 'x' } }));
+    is(status([files], c.three), 2, /kinds of author/);
+  });
+  test('7: a left-out review is found whatever its file is called', () => {
+    const open = round(c.base, c.two, { by: 'other-name', kind: 'reviewer', review: { findings: [finding('A')] } });
+    const last = round(c.base, c.three);
+    is(status([last], c.three, c.base, { leftOut: true }), 2, /other-name\.json was not given/);
+    is(status([open, last], c.three), 1, /open A/);
+  });
   test("8: a person's comments neither cover commits nor clear what the reviewer did not judge", () => {
     const person = (over) => round(c.base, c.three, { r: 2, by: 'person-review', ...over });
     is(status([person()], c.three), 1, /has not been reviewed/);
     is(status([round(c.base, c.two), person()], c.three), 1, /no reviewed range|has not been reviewed/);
-    const gap = round(c.base, c.three, { review: { declinedToJudge: ['requirement 3'] } });
+    const gap = round(c.base, c.three, { review: { declinedToJudge: [unjudged('u1', 'requirement 3')] } });
     is(status([gap, person()], c.three), 1, /not judged/);
     const asked = person({ review: { mergeVerdict: 'not-ready', findings: [finding('P', 'medium')] } });
     is(status([round(c.base, c.three), asked], c.three), 1, /open P/);
@@ -347,11 +385,11 @@ describe('review-status', () => {
   });
 
   test('exit 2, never a pass, when it cannot tell', () => {
-    const base = { schema: 'review.v2', base: c.base, head: c.three, mergeVerdict: 'ready', findings: [], declinedToJudge: [] };
+    const base = { schema: 'review.v2', author: { kind: 'reviewer', name: 'code-reviewer' }, base: c.base, head: c.three, mergeVerdict: 'ready', findings: [], declinedToJudge: [] };
     const { mergeVerdict, ...noVerdict } = base;
     const cases = [
       'not json', { schema: 'review.v1', findings: [] }, noVerdict, { ...base, mergeVerdict: 'fine' }, { ...base, head: 1234567 },
-      { ...base, declinedToJudge: 'all of it' }, { ...base, findings: [finding('A', 'urgent')] },
+      { ...base, declinedToJudge: 'all of it' }, { ...base, declinedToJudge: ['load'] }, { ...base, author: undefined }, { ...base, author: { kind: 'bot', name: 'x' } }, { ...base, findings: [finding('A', 'urgent')] },
       { ...base, findings: [finding('A'), finding('A', 'low')] }, { ...base, dispositions: fixed('Z') }, { ...base, dispositions: { ignored: [] } },
       ...['constructor', 'toString', '__proto__'].map((key) => `${JSON.stringify(base).slice(0, -1)},"dispositions":{"${key}":[]}}`),
     ];

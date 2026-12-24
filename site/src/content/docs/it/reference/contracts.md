@@ -627,7 +627,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
-| `design.v1` | `schemas/design.v1.schema.json` | `schema`, `producedBy`, `intent`, `why`, `size`, `goals`, `approaches` | 14 |
+| `design.v1` | `schemas/design.v1.schema.json` | `schema`, `producedBy`, `intent`, `why`, `size`, `goals`, `approaches` | 15 |
 | `estimate.v1` | `schemas/estimate.v1.schema.json` | `schema`, `producedBy`, `scope`, `items`, `assumptions` | 9 |
 | `fact.v1` | `schemas/fact.v1.schema.json` | `schema`, `producedBy`, `id`, `type`, `scope`, `title`, `body`, `confidence`, `source`, `created` | 14 |
 | `finding.v1` | `schemas/finding.v1.schema.json` | `schema`, `producedBy`, `id`, `severity`, `title`, `summary`, `failureScenario`, `confidence` | 15 |
@@ -638,7 +638,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `plan.v2` | `schemas/plan.v2.schema.json` | `schema`, `producedBy`, `goal`, `reuseSearch`, `tasks` | 11 |
 | `requirement.v1` | `schemas/requirement.v1.schema.json` | `schema`, `producedBy`, `id`, `kind`, `title`, `acceptanceCriteria`, `priority` | 10 |
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
-| `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 11 |
+| `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
@@ -724,8 +724,8 @@ proprietà aggiuntive rifiutate.
 | `reproduction` | `object` | sì | — |
 | `hypotheses` | `array<object>` | sì | items 1–∞ |
 | `fixAttempts` | `array<object>` | no | — |
-| `status` | `string` | sì | `investigating` \| `root-caused` \| `fixed` \| `unresolved` |
-| `rootCause` | `string` | no | — |
+| `status` | `string` | sì | `investigating` \| `root-caused` \| `fixed` \| `mitigated` \| `not-reproduced` \| `unresolved` |
+| `rootCause` | `string` | no | length 1–∞ |
 | `regressionTest` | `object` | no | — |
 | `layersValidated` | `array<string>` | no | — |
 
@@ -749,6 +749,7 @@ proprietà aggiuntive rifiutate.
 | `observedBehaviour` | `array<object>` | no | — |
 | `openQuestions` | `array<string>` | no | — |
 | `approval` | `object` | no | — |
+| `draft` | `boolean` | no | — |
 
 ### `estimate.v1` campi
 
@@ -934,13 +935,14 @@ proprietà aggiuntive rifiutate.
 |---|---|---|---|
 | `schema` | `const "review.v2"` | sì | — |
 | `producedBy` | `string` | sì | — |
+| `author` | `object` | sì | — |
 | `target` | `string` | sì | length 1–∞ |
 | `base` | `string` | sì | pattern `^[0-9a-f]{7,64}$` |
 | `head` | `string` | sì | pattern `^[0-9a-f]{7,64}$` |
 | `dimension` | `string` | sì | length 1–∞ |
 | `mergeVerdict` | `string` | sì | `ready` \| `ready-with-fixes` \| `not-ready` |
 | `findings` | `array<$ref https://fedcal.github.io/foundry/schemas/finding.v1.schema.json>` | sì | — |
-| `declinedToJudge` | `array<string>` | sì | — |
+| `declinedToJudge` | `array<object>` | sì | — |
 | `dispositions` | `object` | no | — |
 | `summary` | `string` | sì | length 0–900 |
 

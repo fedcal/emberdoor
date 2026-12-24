@@ -217,14 +217,36 @@
                   "minLength": 1
                 },
                 "command": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "required on a run or verify step; record-check.mjs checks that, not the schema"
                 },
                 "expected": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "required on a run or verify step; record-check.mjs checks that, not the schema"
                 }
               }
             },
             "minItems": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "doing",
+              "done",
+              "blocked"
+            ]
+          },
+          "modelTier": {
+            "type": "string",
+            "enum": [
+              "light",
+              "standard",
+              "deep"
+            ],
+            "description": "a role, never a model name"
           }
         },
         "required": [

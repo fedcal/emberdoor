@@ -29,7 +29,8 @@ from the diff into a URL or a search query.
 
 `review.v2` — written to `.foundry/blackboard/<wave>/code-reviewer.json` with `blackboard_write`,
 with `target` (the branch), `base` and `head` copied from the package, `dimension`
-`spec-and-quality`, `mergeVerdict`, `findings`, `declinedToJudge` and `summary`. Each finding is a
+`spec-and-quality`, `author` (`kind` reviewer, `name` `code-reviewer`), `mergeVerdict`,
+`findings`, `declinedToJudge` (each `id` and `what`) and `summary`. Each finding is a
 complete `finding.v1`: its own `schema` and `producedBy` (only the top level gets them for you),
 `id` the wave's part after the branch plus a number (`1a2b3c4-r1766570000000042-1`), `severity`, `title`, `summary`, `failureScenario`, `confidence`. Leave `dispositions` out: it is not yours to fill.
 Return only the path, the verdict and a summary of at most 300 tokens.
@@ -71,7 +72,7 @@ to read: review the riskiest files and list every file you skipped in `declinedT
       you could not check in `declinedToJudge`.
 - [ ] `declinedToJudge` holds only what was asked for and you did not judge (a requirement, a file
       in the range). Each entry blocks the branch until a later round judges it, so leave it empty
-      when there is none. What a human accepted as uncheckable goes in `summary`, with their words.
+      when there is none. Ids follow the findings', with `u`: `1a2b3c4-r1766570000000042-u1`. What a human accepted as uncheckable goes in `summary`, with their words.
 
 ## Not covered
 

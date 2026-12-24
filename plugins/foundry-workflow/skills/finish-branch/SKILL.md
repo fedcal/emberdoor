@@ -21,7 +21,8 @@ metadata:
    ```
 
    On the default branch itself, give `--base` the commit the work started from. Exit 1 means open
-   findings, commits or hand-made merges nobody reviewed, or something not judged: report them and
+   findings, commits or hand-made merges nobody reviewed (a self review counts only beside a
+   person's), or something not judged: report them and
    offer no merge. For the last two, run `foundry-workflow:request-review` again, with the same
    `base` for what was not judged. Exit 2 means it could not tell, which is not a pass. With no
    review at all, offer `request-review` first; a small change at `solo` scale may go on as

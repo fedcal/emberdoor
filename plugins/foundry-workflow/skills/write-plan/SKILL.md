@@ -13,7 +13,8 @@ Not for a small change at `solo` scale (`scale` in `.foundry/config.json`; unset
 milestones or waves (`plan.v1`, the roadmap tools).
 
 1. **Read the inputs**: the `design.v1`, requirement ids, and accepted decisions and glossary
-   terms (`memory_search`). Name any decision the design contradicts and stop on it.
+   terms (`memory_search`). If the design carries an approval, `record-check.mjs --approved` must
+   pass on it (see `shape-change`). Name any decision the design contradicts and stop on it.
 2. **Search before building.** For each new helper or module, search the code and the dependencies
    already installed. Record query, what was found, and `reuse`, `extend` or `build`.
 3. **Split into tasks** that each end in something testable. Give each one its files (create,
@@ -24,7 +25,12 @@ milestones or waves (`plan.v1`, the roadmap tools).
 5. **Name up to five review focus points**, each tied to a task and a test.
 6. **Record a `plan.v2`** with `blackboard_write`, agent `write-plan`: `goal`, `spec`,
    `reuseSearch`, `tasks` (`id`, `title`, `files`, `interfaces`, `steps` with `kind`),
-   `reviewFocus` and `closingChecks`.
+   `reviewFocus` and `closingChecks`. A task may carry `status` and `modelTier` (light, standard or
+   deep, never a model name). Then run:
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/record-check.mjs" <plan.json>
+   ```
 
 ## Check the plan yourself before showing it
 

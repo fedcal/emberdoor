@@ -17,7 +17,8 @@ All of this is advice the skills give. None of these skills blocks a tool call.
 Artifacts go to `.foundry/blackboard/<wave>/<skill-or-agent>.json` through `blackboard_write`,
 which validates them. The wave is the branch name with `/` replaced by `-`. Each review round has a wave of
 its own, `<branch>-<head, 7 characters>-r<digits>`, printed by `review-package.mjs`, so that no
-round overwrites another. The blackboard is not
+round overwrites another. A review says who judged (`author.kind`): only a reviewer reviews
+commits, a self review needs a person beside it, and a person alone adds findings. The blackboard is not
 committed: if the project keeps design notes or plans in the repository, write them there too, in
 the format it already uses. With no `blackboard_write` tool, show the JSON in the reply and say it
 was not validated.

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fedcal.github.io/foundry/schemas/review.v2.schema.json",
   "title": "Review with dispositions",
-  "description": "A review of one commit range: findings, what the reviewer would not judge, and what happened to each finding. review.v1 stays valid.",
+  "description": "A review of one commit range: its author, the findings, what was asked for and not judged, and what was decided about each. Dispositions live here: a finding is an observation and does not change, and the decision about it belongs to the round that took it, so no later finding contract holds one. review.v1 stays valid.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -12,6 +12,31 @@
     "producedBy": {
       "type": "string",
       "description": "agent or skill that produced this artifact"
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "reviewer",
+            "person",
+            "self"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^@]+$",
+          "description": "an agent or a role, never a private address"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "description": "who judged. Only a reviewer reviews commits; self counts only beside a person who did not ask for changes on the same commit; a person's round alone adds findings and reviews nothing. review-status.mjs applies this, not the schema."
     },
     "target": {
       "type": "string",
@@ -46,10 +71,24 @@
     "declinedToJudge": {
       "type": "array",
       "items": {
-        "type": "string",
-        "minLength": 1
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "what"
+        ]
       },
-      "description": "what was asked for and was not judged; a later review of the same commits has to judge it"
+      "description": "what was asked for and was not judged. Each item blocks until a later review of the same commits lists nothing, or a disposition names its id (fixed, rejected, or parked by a human; never deferred). review-status.mjs checks this, not the schema."
     },
     "dispositions": {
       "type": "object",
@@ -147,7 +186,8 @@
             ]
           }
         }
-      }
+      },
+      "description": "what was decided; findingId is the id of a finding or of a declinedToJudge item"
     },
     "summary": {
       "type": "string",
@@ -157,6 +197,7 @@
   "required": [
     "schema",
     "producedBy",
+    "author",
     "target",
     "base",
     "head",

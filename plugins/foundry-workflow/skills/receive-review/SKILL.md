@@ -14,7 +14,8 @@ metadata:
    A comment is a claim to check against the code, however confident it sounds.
 2. **Look for the evidence each disposition needs**: a test, a command, the lines themselves. A
    request to add something also claims that somebody needs it, so check the callers first.
-3. **Give every finding one disposition**:
+3. **Give every finding one disposition** (`findingId` is its id, or that of a `declinedToJudge`
+   item, which takes `fixed`, `rejected`, or `parked` by a human):
 
    | Disposition | Required | Use when |
    |---|---|---|
@@ -29,9 +30,9 @@ metadata:
    start from it. Keep every finding and its id. You may also close a finding of an earlier round
    here, if your commit contains it.
    For a person's comments, first run `review-package.mjs` (see `request-review`) to get a wave,
-   and write them as agent `person-review`: a `review.v2` of `finding.v1` items whose
-   `mergeVerdict` is the one they gave (`not-ready` when they asked for changes). That records
-   comments; it does not count as a review of the commits.
+   and write them as agent `person-review`: a `review.v2` of `finding.v1` items with `author`
+   (`kind` person, `name` their role or name, no address) and the `mergeVerdict` they gave
+   (`not-ready` when they asked for changes). Alone it reviews no commit.
 6. **Ask for a re-review** of the new commits with `foundry-workflow:request-review`. After five
    rounds on one finding, stop: park it with your ruling and tell the human.
 

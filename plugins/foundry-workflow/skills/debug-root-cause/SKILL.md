@@ -30,8 +30,12 @@ suppression comment, loosened compiler or linter setting, or edited assertion wi
 **Order-dependent test**: run the failing test alone, then with half of the tests before it, and
 halve again until one test is left.
 
-Record a `debug.v1` with `blackboard_write`, agent `debug-root-cause`. Skip the record only for
-a cause found on the first look, and say what it was.
+Record a `debug.v1` with `blackboard_write`, agent `debug-root-cause`: `symptom`, `reproduction`
+(`command`, `observed`), `hypotheses` (`statement`, `experiment`, `result`) and `status`, which is `fixed`
+only with a `rootCause` and a `regressionTest` that failed before the fix; a symptom stopped
+without them is `mitigated`, and a failure you never saw is `not-reproduced`. Check it with
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/record-check.mjs" <debug.json>`. Skip the record only for a
+cause found on the first look, and say what it was.
 
 ## Done when
 

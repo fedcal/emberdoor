@@ -105,11 +105,15 @@
         "investigating",
         "root-caused",
         "fixed",
+        "mitigated",
+        "not-reproduced",
         "unresolved"
-      ]
+      ],
+      "description": "fixed needs rootCause and a regressionTest that failed before the fix; without them say mitigated or not-reproduced. record-check.mjs checks that, not the schema."
     },
     "rootCause": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "regressionTest": {
       "type": "object",
@@ -126,7 +130,8 @@
       "required": [
         "name",
         "failedBeforeFix"
-      ]
+      ],
+      "description": "the check that shows the fix: a test name or the command"
     },
     "layersValidated": {
       "type": "array",

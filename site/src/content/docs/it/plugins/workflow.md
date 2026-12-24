@@ -38,7 +38,7 @@ Con la scala `solo`, quella predefinita, una modifica piccola può saltare il pi
 
 Un design registra almeno due approcci, qualunque sia la sua dimensione. Quando esiste una sola strada, il secondo è non fare nulla oppure la soluzione più semplice, con il motivo per cui è stata scartata; lo schema `design.v1` rifiuta un record con un approccio solo.
 
-## Due script
+## Tre script
 
 `request-review` esegue `review-package.mjs`. Lo script scrive in un unico file un intervallo di commit, rifiuta un intervallo la cui base non è antenata della testa e indica la directory di questo giro di revisione, così nessun giro ne sovrascrive uno precedente.
 
@@ -46,11 +46,24 @@ Un design registra almeno due approcci, qualunque sia la sua dimensione. Quando 
 
 - Un finding è aperto. Una disposizione lo chiude solo con la sua prova, e solo se viene dal giro del finding o da un giro successivo su un commit che lo contiene. Un finding critico o alto può essere accantonato solo da una persona e non può essere rinviato.
 - Il commit corrente, o un commit del branch, non rientra in nessun intervallo revisionato. I commit di merge contano. Un merge del branch di base passa senza revisione solo quando il suo contenuto coincide con il merge automatico di Git; un conflitto risolto, una modifica a mano o il merge di un altro branch ne richiedono una.
-- Una revisione elenca qualcosa che non ha giudicato, oppure dice `not-ready` senza alcun finding. Il blocco dura finché una revisione successiva sugli stessi commit non elenca nulla, qualunque sia l'esito dei finding.
+- Una revisione elenca qualcosa che non ha giudicato. Ogni voce ha un id e resta finché una disposizione non la nomina (corretta con un test, respinta con una prova o accantonata da una persona; mai rinviata) oppure una revisione successiva sugli stessi commit non elenca nulla. Le disposizioni dei finding non la toccano.
+- Una revisione dice `not-ready` senza alcun finding e senza elencare nulla. La supera solo una revisione successiva sugli stessi commit.
 
-I commenti di una persona aggiungono finding, ma non valgono come revisione di alcun commit.
+Ogni revisione indica il suo autore: `reviewer`, `person` o `self`, con il nome di un agente o di un ruolo e mai un indirizzo privato. Lo script legge questo campo, non i nomi dei file. Solo un `reviewer` revisiona i commit. Un'autorevisione conta solo se sullo stesso commit esiste il record di una persona che non ha chiesto modifiche. Il record di una persona, da solo, aggiunge finding e non revisiona nulla.
 
-Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a leggere, un giro che non gli è stato passato ma porta lo stesso nome di branch o ha revisionato un commit di questo branch, due commit nella directory di uno stesso giro, nessun commit tra base e testa, oppure un Git precedente alla 2.38 quando occorre ricalcolare un merge. Legge ciò che c'è nel repository e nei file di revisione. Non esegue nessuno dei tuoi test. Per ricalcolare un merge, Git scrive oggetti tree ed esegue gli eventuali merge driver configurati nel repository.
+Esce con 2 quando non è in grado di stabilirlo: un file che non riesce a leggere, un giro che non gli è stato passato ma porta lo stesso nome di branch o ha revisionato un commit di questo branch, due commit o due tipi di autore nella directory di uno stesso giro, nessun commit tra base e testa, oppure un Git precedente alla 2.38 quando occorre ricalcolare un merge. Legge ciò che c'è nel repository e nei file di revisione. Non esegue nessuno dei tuoi test. Per ricalcolare un merge, Git scrive oggetti tree ed esegue gli eventuali merge driver configurati nel repository.
+
+### Controlli che lo schema non può esprimere
+
+`record-check.mjs` legge un `design.v1`, un `plan.v2` o un `debug.v1` ed esce con 0 se il record regge, con 1 se non regge e con 2 se non è in grado di stabilirlo. Gli schemi accettano più di quanto accetti lo script, e le loro descrizioni lo dicono.
+
+- Un design non segnato `draft` ha esattamente un approccio scelto e marca ogni comportamento osservato come `keep`, `change` o `drop`.
+- Un passo `run` o `verify` di un piano ha un comando e l'output atteso. Un'attività può avere uno `status` (`todo`, `doing`, `done`, `blocked`) e un `modelTier` (`light`, `standard`, `deep`), che è un ruolo e mai il nome di un modello.
+- Un record di debug è `fixed` solo con una causa radice e un controllo che falliva prima della correzione. Altrimenti è `mitigated` o `not-reproduced`.
+
+### Che cosa copre un'approvazione
+
+Un'approvazione registra chi, quando, il branch o il commit se noti, e `contentHash`. L'hash è lo SHA-256, scritto `sha256:<hex>`, del design senza i campi di primo livello `approval` e `producedBy`, serializzato come JSON UTF-8 senza spazi, con le chiavi degli oggetti ordinate per unità di codice UTF-16 a ogni livello e gli array nel loro ordine. `record-check.mjs --hash` lo stampa. `record-check.mjs --approved` passa solo finché il contenuto ha ancora quell'hash, il design non è una bozza e, con `--branch`, il branch coincide. Un design modificato dopo l'approvazione non è approvato. Nessuno esegue il controllo al posto tuo: nessun hook legge il record.
 
 ## Agenti
 

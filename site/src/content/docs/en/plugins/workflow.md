@@ -38,7 +38,7 @@ At `solo` scale, the default, a small change may skip the written plan and the h
 
 A design records at least two approaches, whatever its size. When only one way is possible, the second is doing nothing or the simplest thing, with the reason it lost; the `design.v1` schema rejects a record with one.
 
-## Two scripts
+## Three scripts
 
 `request-review` runs `review-package.mjs`. It writes one file holding a commit range, refuses a range whose base is not an ancestor of its head, and names the directory for this review round, so that no round overwrites an earlier one.
 
@@ -46,11 +46,24 @@ A design records at least two approaches, whatever its size. When only one way i
 
 - A finding is open. A disposition closes it only with its evidence, and only when it comes from the finding's own round or a later one on a commit that contains it. A critical or high finding can be parked only by a human and cannot be deferred.
 - The current commit, or a commit of the branch, is in no reviewed range. Merge commits count. A merge of the base branch passes without a review only when its content equals Git's automatic merge; a resolved conflict, a hand edit or a merge of another branch needs one.
-- A review lists something it did not judge, or says `not-ready` without any finding. This lasts until a later review covering the same commits lists nothing, whatever happens to the findings.
+- A review lists something it did not judge. Each item has an id and lasts until a disposition names it (fixed with a test, rejected with evidence, or parked by a human; never deferred) or a later review covering the same commits lists nothing. Dispositions of findings do not touch it.
+- A review says `not-ready` with no finding and nothing listed. Only a later review covering the same commits clears it.
 
-A person's comments add findings, but they do not count as a review of any commit.
+Each review names its author: a `reviewer`, a `person` or `self`, with the name of an agent or a role and never a private address. The script reads that field, not file names. Only a reviewer reviews commits. A self review counts only when a person who did not ask for changes has a record on the same commit. A person's record alone adds findings and reviews nothing.
 
-It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it but carries the same branch name or reviewed a commit of this branch, two commits in one round directory, no commit between base and head, or a Git older than 2.38 where a merge has to be recomputed. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects and runs any merge driver the repository configures.
+It exits 2 when it cannot tell: a file it cannot read, a round that was not passed to it but carries the same branch name or reviewed a commit of this branch, two commits or two kinds of author in one round directory, no commit between base and head, or a Git older than 2.38 where a merge has to be recomputed. It reads what is in the repository and the review files. It runs none of your tests. To recompute a merge, Git writes tree objects and runs any merge driver the repository configures.
+
+### Checks the schema cannot express
+
+`record-check.mjs` reads one `design.v1`, `plan.v2` or `debug.v1` and exits 0 when it holds, 1 when it does not and 2 when it cannot tell. The schemas accept more than it does, and say so in their descriptions.
+
+- A design that is not marked `draft` has exactly one chosen approach and marks each observed behaviour `keep`, `change` or `drop`.
+- A `run` or `verify` step of a plan has a command and the expected output. A task may carry a `status` (`todo`, `doing`, `done`, `blocked`) and a `modelTier` (`light`, `standard`, `deep`), which is a role and never a model name.
+- A debugging record is `fixed` only with a root cause and a check that failed before the fix. Otherwise it is `mitigated` or `not-reproduced`.
+
+### What an approval covers
+
+An approval records who, when, the branch or commit when known, and `contentHash`. The hash is the SHA-256, written `sha256:<hex>`, of the design without its top-level `approval` and `producedBy`, serialised as UTF-8 JSON with no white space, object keys sorted by UTF-16 code unit at every level and arrays in their order. `record-check.mjs --hash` prints it. `record-check.mjs --approved` passes only while the content still has that hash, the design is not a draft and, with `--branch`, the branch matches. A design edited after approval is not approved. Nothing runs this check for you: no hook reads the record.
 
 ## Agents
 

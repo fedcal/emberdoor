@@ -61,6 +61,7 @@ describe('foundry-workflow assets', () => {
     };
     check('design.v1', passage(read('skills', 'shape-change', 'SKILL.md'), '6. **Record', '\n7.'), [], ['blackboard_write', 'small', 'full']);
     check('plan.v2', passage(read('skills', 'write-plan', 'SKILL.md'), '6. **Record', '\n## '), [], ['blackboard_write']);
+    check('debug.v1', passage(read('skills', 'debug-root-cause', 'SKILL.md'), 'Record a `debug.v1`', '\n## '), [], ['blackboard_write', 'fixed', 'mitigated']);
     check('review.v2', passage(read('agents', 'code-reviewer.md'), 'with `target`', '\n## '), ['finding.v1'], ['blackboard_write']);
   });
 

@@ -83,7 +83,7 @@
         ]
       },
       "minItems": 2,
-      "description": "at least two at every size; where only one way is possible, the second is doing nothing or the simplest thing, with why it lost"
+      "description": "at least two at every size; where only one way is possible, the second is doing nothing or the simplest thing, with why it lost. Exactly one is chosen unless draft is true; record-check.mjs checks that, not the schema."
     },
     "decisions": {
       "type": "array",
@@ -126,6 +126,15 @@
           },
           "status": {
             "const": "observed"
+          },
+          "mark": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "change",
+              "drop"
+            ],
+            "description": "what is to happen to it; record-check.mjs requires it unless draft is true"
           }
         },
         "required": [
@@ -149,18 +158,38 @@
       "properties": {
         "by": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[^@]+$",
+          "description": "who approved: a name or a role, never a private address"
         },
         "at": {
           "type": "string",
           "format": "date"
+        },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "sha256 of the design without approval and producedBy, as compact JSON with object keys sorted"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,64}$"
         }
       },
       "required": [
         "by",
-        "at"
+        "at",
+        "contentHash"
       ],
-      "description": "absent until a human approves; optional for a small change at solo scale"
+      "description": "absent until a human approves. It covers one content: record-check.mjs --approved reads a design changed afterwards as not approved; the schema cannot."
+    },
+    "draft": {
+      "type": "boolean",
+      "description": "true while no approach has to be chosen or behaviour marked; a draft cannot be approved"
     }
   },
   "required": [
