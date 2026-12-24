@@ -90,8 +90,8 @@ describe('the window', () => {
   });
 
   test('the keys, the wheel and a pinch change the zoom by the same steps', async (t) => {
-    // A key left down by a test that failed would change what Tab does in the next ones.
-    t.after(() => s.page.keyboard.up('Control'));
+    // A key left down by a test that failed would change what Tab does in the next ones, and so would its zoom.
+    t.after(async () => { await s.page.keyboard.up('Control'); await ask(s, { zoom: 100 }); });
     const width = () => s.script('innerWidth');
     const usual = await width();
     await type(s, 'Plus');
@@ -106,8 +106,10 @@ describe('the window', () => {
     await s.page.keyboard.down('Control');
     await s.page.mouse.wheel(0, -100);
     await zoomIs(s, 110);
-    for (let i = 0; i < 4; i += 1) await s.page.mouse.wheel(0, 10);
-    await zoomIs(s, 100);
+    // Four small movements are one pinch only when they follow each other closely: sent together, so that a slow computer does not part them.
+    await s.script("window.wheelsHeard = []; window.addEventListener('wheel', (e) => { window.wheelsHeard.push([e.deltaY, Math.round(e.timeStamp), e.ctrlKey]); }, { capture: true, passive: true })");
+    await Promise.all([1, 2, 3, 4].map(() => s.page.mouse.wheel(0, 10)));
+    try { await zoomIs(s, 100); } catch (error) { throw new Error(`${error.message}\nthe page heard (movement, time, Control): ${JSON.stringify(await s.script('window.wheelsHeard'))}`); }
     await s.page.keyboard.up('Control');
     assert.equal(await inWindow(s, (w) => w.webContents.getZoomFactor()), 1);
   });
