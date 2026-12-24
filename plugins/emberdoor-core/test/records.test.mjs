@@ -14,6 +14,7 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { verifyBytes, checkSignature, signedBytes } from '../lib/record-signature.mjs';
 import { parseChain } from '../lib/record-chain.mjs';
+import { STATE_DIRS } from '../lib/names.mjs';
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'emberdoor.mjs');
 const LEDGER = '.emberdoor/audit/actions.jsonl';
@@ -261,4 +262,19 @@ test('a key inside the project is warned about, and a private key is refused', (
   const r = checkSignature([], { ...files, publicKeyFile: path.join(dir, 'private.pem') });
   assert.equal(r.status, 'unreadable');
   assert.match(r.why, /never give one/);
+});
+
+test('the state folder is found under every name, and with several of them every ledger is covered', (t) => {
+  const dirs = STATE_DIRS;
+  for (const name of dirs) {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'records-')));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    write(dir, `${name}/audit/actions.jsonl`, ledger(1, 2));
+    assert.equal(run(dir, 'seal').code, 0, name);
+    assert.equal(fs.existsSync(path.join(dir, name, 'audit', 'chain.jsonl')), true, name);
+    assert.match(run(dir, 'check').out, /2 links; as sealed: 2 rows/, name);
+  }
+  const both = project(t, Object.fromEntries(dirs.map((name, i) => [`${name}/audit/actions.jsonl`, ledger(i + 1)])));
+  assert.equal(run(both, 'seal').code, 0);
+  assert.match(run(both, 'check').out, new RegExp(`${dirs.length} links; as sealed: ${dirs.length} rows`));
 });

@@ -1,7 +1,7 @@
 /**
  * A hash chain over a project's records (ROADMAP M99, first slice). Node standard library only.
  *
- * The chain is a file of its own beside the records, `.emberdoor/audit/chain.jsonl`. Nothing that
+ * The chain is a file of its own beside the records, `audit/chain.jsonl` in the state folder. Nothing that
  * writes a record changes: a record is covered from the moment somebody seals it, and a record with
  * no link is "not covered", which is not a fault. Two kinds of link:
  *
@@ -22,6 +22,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { paths } from './emberdoor.mjs';
+import { stateFiles } from './state-folders.mjs';
 import { confined, mkdirConfined } from './install-record.mjs';
 
 const DOMAIN = 'record-chain.1';
@@ -69,20 +70,21 @@ export function readRecord(root, rel) {
   }
 }
 
-/** The records looked at without being named: the ones Emberdoor itself writes. */
+/** The records looked at without being named: the ones Emberdoor itself writes, in every state folder. */
 export function defaultSources(root) {
-  const under = (...parts) => posix(path.relative(root, path.join(paths(root).base, ...parts)));
-  const found = [under('audit', 'actions.jsonl'), under('decisions.jsonl'), under('approvals.json')];
-  const receipts = path.join(paths(root).scratch, 'receipts');
+  const rel = (file) => posix(path.relative(root, file));
+  const found = [['audit', 'actions.jsonl'], ['decisions.jsonl'], ['approvals.json']].flatMap((parts) => stateFiles(root, ...parts).map(rel));
   const list = (dir) => {
     try { return fs.readdirSync(dir, { withFileTypes: true }); } catch (err) { if (err.code === 'ENOENT') return []; throw err; }
   };
-  for (const session of list(receipts).filter((e) => e.isDirectory())) {
-    for (const e of list(path.join(receipts, session.name))) {
-      if (e.isFile() && e.name.endsWith('.json')) found.push(posix(path.relative(root, path.join(receipts, session.name, e.name))));
+  for (const receipts of stateFiles(root, 'scratch', 'receipts')) {
+    for (const session of list(receipts).filter((e) => e.isDirectory())) {
+      for (const e of list(path.join(receipts, session.name))) {
+        if (e.isFile() && e.name.endsWith('.json')) found.push(rel(path.join(receipts, session.name, e.name)));
+      }
     }
   }
-  return found.filter((rel) => fs.existsSync(path.join(root, rel))).sort();
+  return found.filter((file) => fs.existsSync(path.join(root, file))).sort();
 }
 
 const shapeProblem = (l, seq, prev) => {
