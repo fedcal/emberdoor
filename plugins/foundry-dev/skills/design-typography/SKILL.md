@@ -17,6 +17,9 @@ Most of a business site is text. A few measurable things decide whether it is co
 line is, whether a heading stands out, whether it sits with the text it belongs to. This skill sets those by
 rule and checks them. Whether a typeface suits the business is a judgement, and a person makes it.
 
+**In the making of a site.** Before this: `design-direction`. Next: build the page, then
+`check-rendered-page`, which opens it in a browser. This skill reads the stylesheet and sees no page.
+
 ## When NOT to use this
 
 - Nobody has said yet who the site is for or what should be remembered: `design-direction` first.

@@ -17,6 +17,10 @@ A page asks a stranger to believe it. An invented "10,000 customers", a quotatio
 of a company that never bought anything harms the owner, and a template filled by an agent produces
 them easily.
 
+**In the making of a site.** Before this: the page was opened in a browser and what was broken is fixed
+(`check-rendered-page`, in the `foundry-dev` plugin). Next: the last step of `design-direction`, also in
+`foundry-dev`, lists the signs of a default look as advice. Without that plugin, stop here: nothing required is missing.
+
 ## The rule when you write a page
 
 Never write a number used as proof, a customer quotation, a customer logo or a rating that the person

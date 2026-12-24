@@ -17,12 +17,18 @@ Source code that reads well can still show a blank section, a button cut in half
 sideways on a phone. Only the rendered page shows it. This skill has two halves that are never mixed:
 what a script **measured**, and what was **seen** in the pictures.
 
+**In the making of a site.** Before this: the page is built. Next: `check-claim-sources`, in the
+`foundry-growth` plugin, for the numbers, quotations, logos and ratings on it. Without that plugin, list
+them by hand and ask the person where each comes from.
+
 ## When NOT to use this
 
 - The question is whether people can do their task: `ux-review`.
 - The question is WCAG conformance (contrast, keyboard, screen reader): `audit-accessibility`. This
   check measures none of it.
 - The question is speed or weight: `perf-budget`.
+- The question is the size of the text, the length of the lines or the fonts: `design-typography` measures
+  them in the stylesheet. Whether the page looks like every other one is `design-direction`.
 - There is no built page or address yet. Build first. A source file of a framework is not a page.
 
 ## Step 1 — Measure
@@ -67,7 +73,7 @@ For each width write what is there, not what was intended:
 
 - the first screen: can a visitor tell what this is and what to do?
 - order, alignment and spacing: what collides, floats alone or leaves a hole?
-- text: too small to read, lines too long, headings that do not stand out?
+- text: hard to read, or headings that do not stand out? Say so here; `design-typography` has the limits.
 - anything a measurement missed.
 
 ## Step 3 — Report in two parts

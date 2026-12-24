@@ -17,6 +17,9 @@ Without a direction every site gets the same default look, because nobody said w
 Five short answers are enough. Many people who need them have never worked with a designer: ask in plain
 words, show concrete things, and never ask them to judge an adjective.
 
+**In the making of a site.** This is the first step. Next: `design-palette` if the colours are not settled,
+then `design-typography`. The signs of Step 6 are the last step, after the page and its claims were checked.
+
 ## When NOT to use this
 
 - The colours are the question: `design-palette`. The fonts or the size of the text: `design-typography`.
@@ -29,8 +32,8 @@ words, show concrete things, and never ask them to judge an adjective.
 ## Deliberately not covered
 
 Writing the texts of the site, drawing a logo, and judging taste. Looking at the finished page on a phone,
-a tablet and a computer, and asking for the source of each review and number on it, are separate steps
-that come after the build.
+a tablet and a computer is `check-rendered-page`. Asking for the source of each number, quotation and
+logo on it is `check-claim-sources`, in the `foundry-growth` plugin.
 
 ## Step 1 — On an existing page, say how much must change
 
@@ -83,7 +86,7 @@ Skip this when they already described what they want. Otherwise write two, and m
 screen of the site in words:
 
 1. the real headline, and the words on the one button;
-2. what is in the picture, or that there is none;
+2. what is in the picture, or that there is none. No number, quotation or rating they did not give you;
 3. where the main colour goes, and what the text looks like;
 4. the memorable element, and what it does.
 
@@ -108,11 +111,14 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-direction.mjs" docs/direction.md
 | `SAME ANSWER` | two answers say the same thing |
 | `NOT APPROVED` | no person, past date and words after "Approved by:" |
 
-Exit 0 clean, 1 findings, 2 could not measure. Then build: `design-palette` for the colours,
-`design-typography` for the text, `apply-visual-style` only if the direction names an effect. When the
-answers change later, ask for the approval again.
+Exit 0 clean, 1 findings, 2 could not measure. Go on with the next step named at the top, and with
+`apply-visual-style` only if the direction names an effect. When the answers change later, ask for the
+approval again.
 
-## Step 6 — After the build, read the signs as advice
+## Step 6 — Last of all, read the signs as advice
+
+The page has been looked at in a browser and its claims have a source. Fix what those steps found first: a
+broken page is a fault, a sign is not.
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/check-look.mjs" . --direction docs/direction.md

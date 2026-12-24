@@ -32,8 +32,12 @@ describe('one request, one skill', () => {
     ['headings do not stand out', 'design-typography'],
     ['frosted glass', 'apply-visual-style'],
     ['alert or status colours', 'design-palette'],
+    ['wrong on their phone', 'check-rendered-page'],
+    ['a page is called done', 'check-rendered-page'],
+    ['landing page is published', 'foundry-growth:check-claim-sources'],
+    ['invents numbers or reviews', 'foundry-growth:check-claim-sources'],
   ]) test(`"${phrase}" is claimed by ${owner} alone`, () => {
-    assert.deepEqual(descriptions.filter((d) => d.text.includes(phrase)).map((d) => d.skill), [`foundry-dev:${owner}`]);
+    assert.deepEqual(descriptions.filter((d) => d.text.includes(phrase)).map((d) => d.skill), [owner.includes(':') ? owner : `foundry-dev:${owner}`]);
   });
   test('no design skill but the direction one answers a wish for a modern look', () => {
     for (const s of ['apply-visual-style', 'design-palette', 'design-tokens', 'design-typography']) assert.doesNotMatch(descriptions.find((d) => d.skill === `foundry-dev:${s}`).text, /modern/);
@@ -45,6 +49,24 @@ describe('one request, one skill', () => {
 
 /** The day the shipped look rules were written: a run on the real date would turn red when they expire. */
 const RULES_DAY = JSON.parse(page('design-direction/data/look-rules.json')).rules[0].date;
+
+describe('one path from the request to the checked page', () => {
+  const body = (id) => { const [plugin, skill] = id.split(':'); return read(path.join(PLUGINS, plugin, 'skills', skill, 'SKILL.md')); };
+  const PATH = ['foundry-dev:design-direction', 'foundry-dev:design-typography', 'foundry-dev:check-rendered-page', 'foundry-growth:check-claim-sources', 'foundry-dev:design-direction'];
+  for (const [i, id] of PATH.slice(0, -1).entries()) test(`${id} names what comes next, and says when not to use it`, () => {
+    const line = /^\*\*In the making of a site\.\*\* .*(?:\n.+)*/m.exec(body(id))?.[0] ?? '';
+    const named = [.../Next: ([^]*)/.exec(line)?.[1].matchAll(/`([a-z-]+)`/g) ?? []].map((m) => m[1]);
+    const [plugin, skill] = PATH[i + 1].split(':');
+    assert.equal(named.find((n) => !n.startsWith('foundry-') && n !== 'design-palette'), skill, line);
+    if (!id.startsWith(plugin)) assert.ok(named.includes(plugin), `${id} must say that ${skill} is in ${plugin}`);
+    assert.match(body(id), /^## When NOT to use this$/m);
+  });
+  test('a number that is a limit is written in one skill only', () => {
+    const files = ['foundry-dev', 'foundry-growth'].flatMap((p) => fs.readdirSync(path.join(PLUGINS, p, 'skills'), { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => path.join(PLUGINS, p, 'skills', f)));
+    const lineLength = files.filter((f) => /\d{2,3}(?:\s?[-–]\s?\d{2,3})?\s+characters/.test(read(f)) && /line lengths?|reading text/i.test(read(f))).map((f) => path.relative(PLUGINS, f).split(path.sep)[2]);
+    assert.deepEqual([...new Set(lineLength)], ['design-typography']);
+  });
+});
 
 /** Runs a printed command the way it is written, without a shell: `node "<script>" args`. */
 function runPrinted(skill, line, cwd) {
