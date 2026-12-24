@@ -1,0 +1,8 @@
+id,entry,date,kind,account,debit,credit,description,document,preparedBy,approvedBy,corrects
+1-a,1,2026-01-02,opening,1000,5000.00,,Capital paid in,documents/deed.txt,Ada Example,Bruno Example,
+1-b,1,2026-01-02,opening,3000,,5000.00,Capital paid in,documents/deed.txt,Ada Example,Bruno Example,
+2-a,2,2026-01-15,from-document,1100,0.30,,Invoice 1,documents/invoice-1.txt,Ada Example,,
+2-b,2,2026-01-15,from-document,4000,,0.10,Stickers,documents/invoice-1.txt,Ada Example,,
+2-c,2,2026-01-15,from-document,4000,,0.20,Pins,documents/invoice-1.txt,Ada Example,,
+3-a,3,2026-01-20,from-document,5000,120.5,,Office rent,documents/rent.txt,Ada Example,,
+3-b,3,2026-01-20,from-document,1000,,120.50,Office rent,documents/rent.txt,Ada Example,,

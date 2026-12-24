@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "foundry-accounting",
+  "displayName": "Foundry Accounting",
+  "version": "0.3.4",
+  "description": "Check bookkeeping before the accountant sees it: balanced entries, closed periods, accounts that tie out.",
+  "author": {
+    "name": "Federico Calò",
+    "url": "https://federicocalo.dev"
+  },
+  "homepage": "https://fedcal.github.io/foundry",
+  "repository": "https://github.com/fedcal/foundry",
+  "license": "Apache-2.0",
+  "keywords": [
+    "claude-code",
+    "foundry",
+    "accounting",
+    "bookkeeping",
+    "double-entry"
+  ],
+  "metadata": {
+    "foundry.vertical": "accounting",
+    "foundry.contracts": "v1",
+    "foundry": {
+      "status": "incubating"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "foundry-core",
+      "version": "^0.3.0"
+    }
+  ],
+  "defaultEnabled": false
+}
