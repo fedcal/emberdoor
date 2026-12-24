@@ -42,6 +42,7 @@ Ogni pagina di plugin elenca i suoi agenti (modello, effort, limite di turni, re
 | [`foundry-growth`](/foundry/it/plugins/growth/) | posizionamento, lancio, pubblico, narrativa per i finanziatori |
 | [`foundry-oss`](/foundry/it/plugins/oss/) | governance, processo RFC, triage, versionamento semantico, advisory di sicurezza |
 | [`foundry-security`](/foundry/it/plugins/security/) | Sicurezza operativa difensiva: la coda degli allarmi e le escalation. |
+| [`foundry-infra`](/foundry/it/plugins/infra/) | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. |
 | [`foundry-service`](/foundry/it/plugins/service/) | Gestione dei servizi: definizioni di servizio e revisione di prontezza. |
 | [`foundry-platforms`](/foundry/it/plugins/platforms/) | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. |
 | [`foundry-people`](/foundry/it/plugins/people/) | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |

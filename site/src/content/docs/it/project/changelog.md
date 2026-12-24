@@ -26,13 +26,16 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings
   with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
   empty. The first two are the obligations calendar and `sign-offs`, both in `foundry-core`.
-- **Twelve incubating departments**, each a plugin that is off until you enable it and is not part of the
+- **Thirteen incubating departments**, each a plugin that is off until you enable it and is not part of the
   `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
   no role agents yet. Their skills approve only reading and the register commands in advance: a script, a write
   or a web page is asked for.
   - `foundry-risk`: enterprise risks, obligations and their controls, business continuity.
   - `foundry-assurance`: audit plan, control tests, the file for an examination.
   - `foundry-security`: the alert queue and its escalations.
+  - `foundry-infra`: a backup register in which only a restore somebody tried counts, and a check that says what
+    is missing on an Ubuntu or Debian host from output a person saved. It connects to no host, and was tried on
+    invented output only.
   - `foundry-service`: service definitions and the readiness review.
   - `foundry-platforms`: vendor platform profile and customisation register.
   - `foundry-people`: what a plan needs, who can show it, what is missing. It never rates a person.

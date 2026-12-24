@@ -130,6 +130,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `games.tests` | `object` | `foundry-games` | `scripts/run-game.mjs` | `config.json: "games.tests" must be an object, got null — declared by foundry-games` |
 | `games.assets` | `object` | `foundry-games` | `scripts/check-assets.mjs` | `config.json: "games.assets" must be an object, got null — declared by foundry-games` |
 | `growth.claimGuard` | `boolean` | `foundry-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by foundry-growth` |
+| `infra.backups` | `object` | `foundry-infra` | `registers/backups.json` | `config.json: "infra.backups" must be an object, got null — declared by foundry-infra` |
 | `marketing.limitMaxAgeDays` | `number` | `foundry-marketing` | `lib/publication.mjs` | `config.json: "marketing.limitMaxAgeDays" must be a number, got null — declared by foundry-marketing` |
 | `marketing.disclosureWording` | `array` | `foundry-marketing` | `lib/publication.mjs` | `config.json: "marketing.disclosureWording" must be an array, got null — declared by foundry-marketing` |
 | `marketing.approvers` | `array` | `foundry-marketing` | `scripts/check-post.mjs`, `scripts/check-video.mjs` | `config.json: "marketing.approvers" must be an array, got null — declared by foundry-marketing` |

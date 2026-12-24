@@ -27,12 +27,12 @@ L'elenco viene dal [README](https://github.com/fedcal/foundry/blob/main/README.m
 
 ## Che cosa esiste oggi
 
-Sono distribuiti 25 plugin, ciascuno un dipartimento: 13 stabili e 12 in incubazione. Solo quelli stabili hanno agenti di ruolo. Ogni plugin dipende dal kernel, `foundry-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
+Sono distribuiti 26 plugin, ciascuno un dipartimento: 13 stabili e 13 in incubazione. Solo quelli stabili hanno agenti di ruolo. Ogni plugin dipende dal kernel, `foundry-core`, che contiene i gate, i contratti tra agenti e la memoria governata. Conteggio del 2026-12-24, dalla radice del repository:
 
 ```bash
-ls plugins | wc -l                # 25
+ls plugins | wc -l                # 26
 ls -d plugins/*/agents/* | wc -l  # 81
-ls -d plugins/*/skills/* | wc -l  # 112
+ls -d plugins/*/skills/* | wc -l  # 114
 ```
 
 | Plugin | Dipartimento | Agenti | Skill |
@@ -51,6 +51,7 @@ ls -d plugins/*/skills/* | wc -l  # 112
 | `foundry-growth` | Crescita: posizionamento, lancio, pubblico, raccolta fondi, reputazione | 6 | 6 |
 | `foundry-business` | Governance per un'azienda gestita come flotta di agenti | 3 | 6 |
 | `foundry-security` | Sicurezza operativa difensiva: la coda degli allarmi e le escalation. (in incubazione) | 0 | 1 |
+| `foundry-infra` | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. (in incubazione) | 0 | 2 |
 | `foundry-service` | Gestione dei servizi: definizioni di servizio e revisione di prontezza. (in incubazione) | 0 | 1 |
 | `foundry-platforms` | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. (in incubazione) | 0 | 1 |
 | `foundry-people` | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. (in incubazione) | 0 | 1 |

@@ -57,6 +57,7 @@ Real-task coverage (ROADMAP §2.2)
   foundry-economics  no catalogue
   foundry-games      no catalogue
   foundry-growth     no catalogue
+  foundry-infra      2/4 covered (50%)  R 0/0 · H 2/4
   foundry-legal      no catalogue
   foundry-marketing  no catalogue
   foundry-ops        no catalogue
