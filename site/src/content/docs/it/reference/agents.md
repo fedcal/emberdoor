@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-81 agenti sono distribuiti nei tredici plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
+81 agenti sono distribuiti con i plugin. Questa pagina è generata dal frontmatter e dalla sezione "Output contract" di ogni `plugins/<plugin>/agents/*.md`; non modificarla a mano. Rigenerala con `node site/scripts/gen-agents.mjs`; la CI la esegue con `--check`.
 
 Gli agenti scrivono l'artefatto con lo strumento `blackboard_write` del server MCP `foundry`, che lo valida contro il contratto prima che il file arrivi in `.foundry/blackboard/<wave>/<agent>.json`. I contratti sono elencati in [Contratti](/foundry/it/reference/contracts/). "Turni max" è il valore `maxTurns` del file al momento della generazione.
 

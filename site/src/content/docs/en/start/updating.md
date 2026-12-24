@@ -37,7 +37,7 @@ claude plugin update foundry-dev@foundry     # one command per installed plugin
 ```
 
 Claude Code installs a new copy **only when the `version` in that plugin's `plugin.json` changed**.
-Foundry bumps all thirteen plugins to the release number on every release, so every installed
+Foundry bumps every plugin to the release number on every release, so every installed
 plugin has a new version after each release. If you run the command and get
 `... is already at the latest version`, you already have it.
 

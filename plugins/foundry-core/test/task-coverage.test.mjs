@@ -176,7 +176,7 @@ describe('the CLI', () => {
   test('EXIT CRITERION: `node scripts/task-coverage.mjs foundry-business` prints covered/total and exits 0', () => {
     const r = cli(null, 'foundry-business');
     assert.equal(r.code, 0, r.out + r.err);
-    assert.match(r.out, /foundry-business\s+2\/7 covered/);
+    assert.match(r.out, /foundry-business\s+4\/9 covered/);
     assert.equal(r.err, '');
   });
 

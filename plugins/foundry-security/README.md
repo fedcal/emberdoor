@@ -69,14 +69,14 @@ This plugin registers no hooks.
 ## Configuration
 
 <!-- gen:config:start -->
-foundry-security has no configuration file of its own. It reads `security.alertQueue` from the project config under `.foundry/`. `maxOpenAgeHours` inside it is the number of hours an alert may stay open. Key reference: [Configuration](https://fedcal.github.io/foundry/en/reference/configuration/).
+foundry-security has no configuration file of its own. It reads `security.alertQueue` from the project config under `.foundry/`. Inside it: `maxOpenAgeHours`, `maxFalsePositives` and `escalationMaxHours`. None has a default. Key reference: [Configuration](https://fedcal.github.io/foundry/en/reference/configuration/).
 <!-- gen:config:end -->
 
 ## Limits
 
 - A clean check does not say that a disposition is correct or that every alert reached the queue.
 - It reads saved alerts and logs only, and never claims a system is secure.
-- The age limit has no default: until you choose one the check answers 2.
+- The three limits have no default: until you choose them the check answers 2.
 
 ## Documentation
 

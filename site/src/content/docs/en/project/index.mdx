@@ -27,31 +27,43 @@ The list comes from the [README](https://github.com/fedcal/foundry/blob/main/REA
 
 ## What exists today
 
-Thirteen plugins ship, each one a department with its own agents and skills. Every plugin depends on the kernel, `foundry-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
+25 plugins ship, each one a department: 13 are stable and 12 are incubating. Only the stable ones have role agents. Every plugin depends on the kernel, `foundry-core`, which holds the gates, the contracts between agents and the governed memory. Counted on 2026-12-24 from the repository root:
 
 ```bash
-ls plugins | wc -l                # 13
+ls plugins | wc -l                # 25
 ls -d plugins/*/agents/* | wc -l  # 81
-ls -d plugins/*/skills/* | wc -l  # 86
+ls -d plugins/*/skills/* | wc -l  # 112
 ```
 
 | Plugin | Department | Agents | Skills |
 |---|---|---|---|
-| `foundry-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 8 |
-| `foundry-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 19 |
+| `foundry-core` | Kernel: governed memory, contracts, gates, orchestration | 4 | 9 |
+| `foundry-dev` | Engineering: architecture, security review, Angular, Spring Boot, databases, APIs | 19 | 20 |
 | `foundry-quality` | Quality: test strategy, contract and end-to-end testing, performance, observability, SRE | 6 | 5 |
-| `foundry-research` | Research and documentation: domain research, technical discovery, docs engineering | 5 | 5 |
+| `foundry-research` | Research and documentation: domain research, technical discovery, docs engineering | 5 | 7 |
 | `foundry-ai` | AI engineering: retrieval, evaluation, prompts, agent design | 4 | 4 |
 | `foundry-data` | Data science: analysis, model training, evaluation, ML operations | 4 | 4 |
 | `foundry-ops` | Delivery: pipelines, containers, Kubernetes, infrastructure as code, releases | 6 | 5 |
 | `foundry-pmo` | PMO and agile delivery: roadmaps, backlog, requirements, risk, forecasting | 10 | 12 |
-| `foundry-economics` | Economics: cost engineering, business cases, AI cost, public funding | 5 | 5 |
-| `foundry-legal` | Legal: compliance engine with jurisdiction packs, licences, IP | 5 | 4 |
+| `foundry-economics` | Economics: cost engineering, business cases, AI cost, public funding | 5 | 6 |
+| `foundry-legal` | Legal: compliance engine with jurisdiction packs, licences, IP | 5 | 5 |
 | `foundry-oss` | Open source: contribution workflow, RFCs, triage, releases | 4 | 5 |
 | `foundry-growth` | Growth: positioning, launch, audience, fundraising, reputation | 6 | 6 |
-| `foundry-business` | Business governance for a company run as an agent fleet | 3 | 4 |
+| `foundry-business` | Business governance for a company run as an agent fleet | 3 | 6 |
+| `foundry-security` | Defensive security operations: the alert queue and its escalations. (incubating) | 0 | 1 |
+| `foundry-service` | Service management: service definitions and the readiness review. (incubating) | 0 | 1 |
+| `foundry-platforms` | Vendor platforms: platform profile and customisation register. (incubating) | 0 | 1 |
+| `foundry-people` | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. (incubating) | 0 | 1 |
+| `foundry-tax` | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. (incubating) | 0 | 1 |
+| `foundry-deals` | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. (incubating) | 0 | 1 |
+| `foundry-assurance` | The file for an examination: requests, control tests, audit plan. (incubating) | 0 | 3 |
+| `foundry-risk` | Risks, obligations and continuity of the whole business. (incubating) | 0 | 3 |
+| `foundry-sales` | Checks prices and offers against the floor you set. it sets no price. (incubating) | 0 | 1 |
+| `foundry-support` | Satisfaction figures from raw answers, with their base. it speaks to no customer. (incubating) | 0 | 1 |
+| `foundry-marketing` | Checks for posts, images and videos before a person publishes them. (incubating) | 0 | 3 |
+| `foundry-games` | Checks for a Godot game: a run that can be believed and a licence for every asset. (incubating) | 0 | 1 |
 
-The table counts files by directory; each plugin page under [Plugins](/foundry/en/plugins/extensions/) lists them. Ten more departments are planned and not built: accounting, marketing, sales, support, people, procurement, security, infrastructure, mobile and standards. They wait on the Track V gate and are described in section 3.3 of the [roadmap](https://github.com/fedcal/foundry/blob/main/ROADMAP.md).
+The table counts files by directory; each plugin page under [Plugins](/foundry/en/plugins/extensions/) lists them. Eleven more departments are planned and not built: accounting, procurement, infrastructure, mobile, standards, office, graph, workflow, sustainability, industry and robotics, plus a data-engineering one that has no name yet. They are described in section 3.3 of the [roadmap](https://github.com/fedcal/foundry/blob/main/ROADMAP.md).
 
 ## Status
 

@@ -25,7 +25,28 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   `registers/<id>.json`: fields, allowed values, required evidence, review dates and rules between rows.
   One engine checks the rows a project keeps, in JSON or in a spreadsheet, and answers 0 clean, 1 findings
   with file, line and row, or 2 could not measure. An empty register is 2 unless someone writes why it is
-  empty. The first two are the obligations calendar (`foundry-business`) and `sign-offs` (`foundry-core`).
+  empty. The first two are the obligations calendar and `sign-offs`, both in `foundry-core`.
+- **Twelve incubating departments**, each a plugin that is off until you enable it and is not part of the
+  `full` profile. They have skills and, where the work is a list or a check, registers and scripts; they have
+  no role agents yet, and no independent review of their content has been done.
+  - `foundry-risk`: enterprise risks, obligations and their controls, business continuity.
+  - `foundry-assurance`: audit plan, control tests, the file for an examination.
+  - `foundry-security`: the alert queue and its escalations.
+  - `foundry-service`: service definitions and the readiness review.
+  - `foundry-platforms`: vendor platform profile and customisation register.
+  - `foundry-people`: what a plan needs, who can show it, what is missing. It never rates a person.
+  - `foundry-tax`: facts, dated texts, dates and questions for the adviser. It gives no tax advice.
+  - `foundry-deals`: the data room for a sale, a purchase or a funding round.
+  - `foundry-sales`: prices and offers checked against the floor you set. It sets no price.
+  - `foundry-support`: satisfaction figures from raw answers, with their base.
+  - `foundry-marketing`: checks for posts, images and videos before a person publishes them.
+  - `foundry-games`: checks for a Godot game. Its trial workflow with the engine runs only by hand and is off.
+- **A limit that is a business decision has no default.** A price floor, the number of answers, weekly hours,
+  audit thresholds and the alert queue limits (`security.alertQueue.escalationMaxHours`,
+  `security.alertQueue.maxFalsePositives`) answer 2, could not measure, until you set them. When a run has
+  both findings and something it could not measure, it exits 2.
+- **Registers that name people** are listed in the reference, with the `.gitignore` lines that keep them out
+  of git. Foundry does not edit your ignore file.
 - **What waits for you** (`foundry decisions`, `foundry decide`). Questions addressed to the user and
   proposed decisions are read from the blackboard. An answer is recorded only from a terminal, where its
   id is typed back. The shell of an agent has none and is refused, and a direct write to
@@ -56,6 +77,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- Skills and plugin pages called the command line as `foundry`, which is not on `PATH`; they now call
+  `foundry.mjs`.
 - The script that puts roadmap issues on the Projects board is now `scripts/project-fill.mjs`, tracked
   and tested instead of living in ignored scratch. It is a dry run unless `--apply` is given, keeps the
   values already on the board and names the labels that have no Phase option (#226).

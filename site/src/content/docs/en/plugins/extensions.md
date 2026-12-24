@@ -3,7 +3,7 @@ title: Extensions
 description: The plugins beyond foundry-core, foundry-dev and foundry-quality, with the page for each. They are optional and independent of the gates.
 sidebar:
   order: 20
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-24"
 ---
 
 Extensions are the Foundry plugins outside the showcase of [`foundry-core`](/foundry/en/plugins/core/),
@@ -41,5 +41,17 @@ Every plugin page lists its agents (model, effort, turn limit, tool restrictions
 | [`foundry-legal`](/foundry/en/plugins/legal/) | compliance engine and jurisdiction packs |
 | [`foundry-growth`](/foundry/en/plugins/growth/) | positioning, launch, audience, fundraising narrative |
 | [`foundry-oss`](/foundry/en/plugins/oss/) | governance, RFC process, triage, semantic versioning, security advisories |
+| [`foundry-security`](/foundry/en/plugins/security/) | Defensive security operations: the alert queue and its escalations. |
+| [`foundry-service`](/foundry/en/plugins/service/) | Service management: service definitions and the readiness review. |
+| [`foundry-platforms`](/foundry/en/plugins/platforms/) | Vendor platforms: platform profile and customisation register. |
+| [`foundry-people`](/foundry/en/plugins/people/) | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |
+| [`foundry-tax`](/foundry/en/plugins/tax/) | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. |
+| [`foundry-deals`](/foundry/en/plugins/deals/) | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. |
+| [`foundry-assurance`](/foundry/en/plugins/assurance/) | The file for an examination: requests, control tests, audit plan. |
+| [`foundry-risk`](/foundry/en/plugins/risk/) | Risks, obligations and continuity of the whole business. |
+| [`foundry-sales`](/foundry/en/plugins/sales/) | Checks prices and offers against the floor you set. Incubating: it sets no price. |
+| [`foundry-support`](/foundry/en/plugins/support/) | Satisfaction figures from raw answers, with their base. Incubating: it speaks to no customer. |
+| [`foundry-marketing`](/foundry/en/plugins/marketing/) | Checks for posts, images and videos before a person publishes them. |
+| [`foundry-games`](/foundry/en/plugins/games/) | Checks for a Godot game: a run that can be believed and a licence for every asset. |
 
 `node scripts/validate-assets.mjs` checks the structure of extension agents and skills, not how they behave. See [Limits](/foundry/en/start/limits/).

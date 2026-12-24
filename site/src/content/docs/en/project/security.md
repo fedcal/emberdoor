@@ -70,7 +70,7 @@ be about whether the trade-off is right, rather than about whether it exists.
 
 ## Current release and response targets
 
-The current release is 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; all thirteen plugins share it). Security fixes land in the latest released version only; there is no long-term-support branch. `SECURITY.md` states these targets, which it calls honest targets and not a contractual SLA:
+The current release is 0.3.4 (`version` in `plugins/foundry-core/.claude-plugin/plugin.json`; every plugin shares it). Security fixes land in the latest released version only; there is no long-term-support branch. `SECURITY.md` states these targets, which it calls honest targets and not a contractual SLA:
 
 | Stage | Target |
 |---|---|
