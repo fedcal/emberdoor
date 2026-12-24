@@ -1,6 +1,6 @@
 ---
 title: Registri
-description: Tieni un elenco che conta, come debiti, diritti o scadenze, e controllalo con un comando. Il formato del file, ogni tipo di campo, ogni regola e i tre risultati.
+description: Tieni un elenco che conta, come debiti, diritti o scadenze, e controllalo con un comando. Il formato, i tipi di campo, le regole e i risultati.
 sidebar:
   order: 9
 last_reviewed: "2026-12-24"
