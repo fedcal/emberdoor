@@ -95,10 +95,13 @@ const isNumber = (id) => /^[1-9][0-9]*$/.test(id);
 const ACCOUNT_IDS = { github: isNumber, gitlab: isNumber, jira: (id) => id !== 'unknown' };
 const accountProblems = ({ provider, accountId }, at) => (Object.hasOwn(ACCOUNT_IDS, provider) && !ACCOUNT_IDS[provider](accountId) ? [problem(`${at}/accountId`, 'account')] : []);
 
+/** How far the clocks of two computers may be apart. */
+const CLOCKS_MS = 5 * 60_000;
 /** `Date` moves the 30th of February to March, so the time has to come back as it was written. */
-function timeProblems(at) {
+function timeProblems(at, now) {
   const read = new Date(at);
-  return !Number.isNaN(read.getTime()) && read.toISOString() === at.replace('Z', '.000Z') ? [] : [problem('#/at', 'time')];
+  if (Number.isNaN(read.getTime()) || read.toISOString() !== at.replace('Z', '.000Z')) return [problem('#/at', 'time')];
+  return read.getTime() > now + CLOCKS_MS ? [problem('#/at', 'future')] : [];
 }
 
 /** What names the exact version that was approved, by kind of subject. The fields of the other kind do not belong. */
@@ -115,7 +118,7 @@ function subjectProblems({ subject, points }) {
 /** What no schema holds, for a value that has the form of its contract. */
 const BEYOND = {
   'task-rules.v1': ({ members, approvers }) => [...members.flatMap((one, i) => accountProblems(one, `#/members/${i}`)), ...approvers.analysis.flatMap((one, i) => accountProblems(one, `#/approvers/analysis/${i}`))],
-  'approval.v1': (approval) => [...subjectProblems(approval), ...accountProblems(approval.by, '#/by'), ...timeProblems(approval.at)],
+  'approval.v1': (approval, now) => [...subjectProblems(approval), ...accountProblems(approval.by, '#/by'), ...timeProblems(approval.at, now)],
 };
 
 /** The value of a text and what is wrong with it. As the framework reads it: no comments, and no name twice. */
@@ -145,15 +148,16 @@ function documentIn(text, contract) {
  * The answer in a file, as it was read, and what breaks the rules of its contract. Without a problem it keeps them, which is
  * one of the things that `valid` stands for, and not all: who may answer is judged by the service of the approvals. With one
  * the answer is still there, or null when the text cannot be read: core/tasks/step-of.mjs decides what it moves, and lets who
- * said yes take it back whatever the file looks like.
+ * said yes take it back whatever the file looks like. `now` is the time of the computer, in milliseconds: an answer from
+ * more than five minutes ahead of it has a problem, `future`, which the framework does not look for.
  */
-export function approvalIn(text) {
+export function approvalIn(text, { now = Date.now() } = {}) {
   const { value, problems } = read(text, SHAPES['approval.v1']);
-  return Object.freeze({ approval: value, problems: problems.length > 0 ? problems : BEYOND['approval.v1'](value) });
+  return Object.freeze({ approval: value, problems: problems.length > 0 ? problems : BEYOND['approval.v1'](value, now) });
 }
 
 /** Why the main branch gave no text, as main-branch-file.mjs says it. */
-const NOT_READ = ['absent', 'no-git', 'no-repository', 'no-main-branch', 'not-fetched', 'main-branch-differs', 'link', 'size', 'text', 'unreadable'];
+const NOT_READ = ['absent', 'no-git', 'no-repository', 'no-main-branch', 'not-fetched', 'main-branch-differs', 'sign-in-in-address', 'link', 'size', 'text', 'unreadable'];
 /** Somebody looked, and this is what is there. After any other state nothing is judged and nothing is written. */
 const LOOKED = ['found', 'empty', 'absent', 'damaged', 'newer'];
 const ASK = Object.freeze({ taking: 'ask', analysisReady: 'ask', merged: 'ask', done: 'ask' });

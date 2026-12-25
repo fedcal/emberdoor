@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { run } from '../../src/computer/run.mjs';
+import { runProgram as run } from '../../src/computer/tasks/program.mjs';
 import { createProjectFileWriter } from '../../src/computer/tasks/project-file-writer.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { approvalIn, changeOf, SHAPES, taskRulesOf } from '../../src/core/tasks/rules.mjs';
@@ -17,9 +17,12 @@ const [TASKS, TRACKER] = ['tasks.json', 'tracker.json'];
 const COMMIT = 'c'.repeat(40);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
+/** After every time in the cases of the plugin, which do not know the clock. */
+const LATER = { now: Date.parse('2030-01-01T00:00:00Z') };
+
 /** What the reader of the main branch answers for a file with this text. */
 const onMain = (text) => ({ state: 'read', text, branch: 'main', commit: COMMIT });
-const STAND = { 'task-rules.v1': (doc) => ['found', 'empty'].includes(taskRulesOf(onMain(json(doc))).state), 'approval.v1': (doc) => approvalIn(json(doc)).problems.length === 0 };
+const STAND = { 'task-rules.v1': (doc) => ['found', 'empty'].includes(taskRulesOf(onMain(json(doc))).state), 'approval.v1': (doc) => approvalIn(json(doc), LATER).problems.length === 0 };
 const MINE = ({ 0: id }) => Object.hasOwn(STAND, id);
 
 /** A schema without what is only text, as task-contracts.test.mjs of the plugin compares it. `named`: the keys are names of fields. */
@@ -43,7 +46,7 @@ test('what the contracts accept is accepted, and what they refuse gives no right
 
 test('the rules that no schema can hold are applied too, each at the place that the contract names', () => {
   for (const [what, doc, where] of [...APPROVAL_RULES, ...LIST_RULES]) {
-    const { problems } = doc.schema === 'approval.v1' ? approvalIn(json(doc)) : taskRulesOf(onMain(json(doc)));
+    const { problems } = doc.schema === 'approval.v1' ? approvalIn(json(doc), LATER) : taskRulesOf(onMain(json(doc)));
     assert.deepEqual(problems.map(({ at }) => `${at}: `), [where], what);
     assert.equal(STAND[doc.schema](doc), false, what);
   }
@@ -54,7 +57,7 @@ test('an answer that breaks the rules moves nothing, and whoever said yes can st
   const { id: key, version, document, task: taskNow } = yes.subject;
   const task = { key, source: { provider: 'github' }, fields: { title: { read: 'x' }, text: { read: 'x' }, state: { read: null }, assignees: { read: [] } } };
   const after = (...texts) => {
-    const approvals = texts.map(approvalIn).map(({ approval, problems }) => ({ approval, valid: problems.length === 0 }));
+    const approvals = texts.map((text) => approvalIn(text, LATER)).map(({ approval, problems }) => ({ approval, valid: problems.length === 0 }));
     const { step, notValid } = stepOf({ task, taskNow, analysis: { version, document, blocking: 0, missing: [] }, approvals, me: yes.by, unread: [], mapped: null, delivery: null, run: null });
     return [step, notValid];
   };
@@ -64,8 +67,17 @@ test('an answer that breaks the rules moves nothing, and whoever said yes can st
   for (const [text, code] of [
     [json({ ...yes, answer: 'no', extra: 1 }), 'unknown'], [json({ ...yes, answer: 'no', at: '2026-02-30T10:00:00Z' }), 'time'], ['', 'syntax'], ['[]', 'type'],
     [good.replace('"answer"', '"answer": "no",\n  "answer"'), 'twice'], [`// x\n${good}`, 'comment'], [json({ ...yes, schema: 'approval.v2' }), 'value'],
-  ]) assert.deepEqual([approvalIn(text).problems[0].code, after(good, text)], [code, ['in-development', 1]], code);
+  ]) assert.deepEqual([approvalIn(text, LATER).problems[0].code, after(good, text)], [code, ['in-development', 1]], code);
   assert.deepEqual(after(good, json({ ...yes, answer: 'withdrawn', extra: 1 })), ['analysis-ready', 0], 'taken back');
+});
+
+test('an answer from more than five minutes ahead is a problem, and clocks that differ by less are not', () => {
+  const yes = TASK_VALID['approval.v1'];
+  const now = Date.parse(yes.at);
+  for (const [ahead, problems] of [[0, []], [300, []], [301, [['#/at', 'future']]]]) {
+    assert.deepEqual(approvalIn(json(yes), { now: now - ahead * 1000 }).problems.map(({ at, code }) => [at, code]), problems, `${ahead} seconds`);
+  }
+  assert.equal(approvalIn(json({ ...yes, at: '2999-01-01T00:00:00Z' })).problems[0].code, 'future', 'without a time it is the clock of the computer');
 });
 
 const ASK = { taking: 'ask', analysisReady: 'ask', merged: 'ask', done: 'ask' };
@@ -89,7 +101,7 @@ const NOBODY = [
   ['a field that would change what every object has', onMain(json(RULES).replace('"members"', '"__proto__": {},\n  "members"')), 'damaged', 'unknown'],
   ['a list, not an object', onMain('[]'), 'damaged', 'type'],
   ['a later contract', onMain(json({ ...RULES, schema: 'task-rules.v2' })), 'newer', 'newer'],
-  ...['no-git', 'no-repository', 'no-main-branch', 'not-fetched', 'main-branch-differs', 'link', 'size', 'text', 'unreadable'].map((state) => [state, { state, text: null }, state]),
+  ...['no-git', 'no-repository', 'no-main-branch', 'not-fetched', 'main-branch-differs', 'sign-in-in-address', 'link', 'size', 'text', 'unreadable'].map((state) => [state, { state, text: null }, state]),
   ['a text that does not say which commit it is from', { state: 'read', text: json(RULES) }, 'unreadable'],
   ['the answer of the writer, which reads the working folder', { text: json(RULES), problem: null }, 'unreadable'],
   ['a state that nobody knows', { ...onMain(json(RULES)), state: 'fine' }, 'unreadable'],
@@ -179,8 +191,6 @@ test('no branch, commit or name of the author of a task changes who may approve'
 
 const without = (act) => async () => { const { project } = await group({ [inState(TASKS)]: GOOD }); return await act(project) ?? project; };
 const withFiles = (files) => async () => (await group(files)).project;
-/** What a program of a project would leave behind. */
-const programs = [];
 /** Each way of having no text has its own name, and none of them names an approver. */
 const NOT_THERE = [
   ['no such file', 'absent', withFiles({ [inState('config.json')]: '{}' })],
@@ -196,17 +206,6 @@ const NOT_THERE = [
   ['a main branch that is one of this computer', 'no-main-branch', without((project) => { git(project, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/heads/main'); })],
   ['a project without a remote', 'no-main-branch', async () => { const project = place('alone'); await mkdir(project); git(project, 'init', '-q'); await commit(project, { [inState(TASKS)]: MINE_ONLY }); return project; }],
   ['a folder without git', 'no-repository', async () => { const project = place('plain'); await put(project, { [inState(TASKS)]: MINE_ONLY }); return project; }],
-  ['an object that is not in this copy: nothing is asked for it', 'unreadable', without(async (project) => {
-    const id = git(project, 'rev-parse', `origin/main:${inState(TASKS)}`);
-    await rm(path.join(project, '.git', 'objects', id.slice(0, 2), id.slice(2)), { force: true });
-    const [program, ran] = [path.join(project, 'program.sh'), path.join(project, 'ran')];
-    await writeFile(program, `#!/bin/sh\necho ran >> '${ran}'\nexit 1\n`, { mode: 0o755 });
-    for (const [key, value] of [['core.repositoryformatversion', '1'], ['extensions.partialClone', 'origin'], ['remote.origin.promisor', 'true'], ['remote.origin.uploadpack', program], ['core.fsmonitor', program]]) git(project, 'config', key, value);
-    assert.throws(() => git(project, 'cat-file', 'blob', id));
-    assert.ok(existsSync(ran), 'git alone starts the program that the project names');
-    await rm(ran);
-    programs.push(ran);
-  })],
   ['a part of the project that looks like a repository of its own', 'unreadable', without(async (project) => {
     const planted = place('planted');
     git(root, 'clone', '-q', '--bare', project, planted);
@@ -223,7 +222,19 @@ test('missing, a link, too long, damaged and no main branch are different answer
     const { state: said, approvers, members } = taskRulesOf(found);
     assert.deepEqual([said, approvers, members], [state, [], null], what);
   }
-  assert.deepEqual(programs.map((ran) => existsSync(ran)), [false], 'no program of the project was started');
+});
+
+test('an object that is not in this clone is asked of nobody for the map, and the rules do not need it', { skip: process.platform === 'win32' && 'the program is a script of a shell' }, async () => {
+  const { project } = await group({ [inState(TASKS)]: GOOD, [inState(TRACKER)]: MAP });
+  const ids = [TASKS, TRACKER].map((name) => git(project, 'rev-parse', `origin/main:${inState(name)}`));
+  for (const id of ids) await rm(path.join(project, '.git', 'objects', id.slice(0, 2), id.slice(2)), { force: true });
+  const [program, ran] = [path.join(project, 'program.sh'), path.join(project, 'ran')];
+  await writeFile(program, `#!/bin/sh\necho ran >> '${ran}'\nexit 1\n`, { mode: 0o755 });
+  for (const [key, value] of [['core.repositoryformatversion', '1'], ['extensions.partialClone', 'origin'], ['remote.origin.promisor', 'true'], ['remote.origin.uploadpack', program], ['core.fsmonitor', program]]) git(project, 'config', key, value);
+  assert.throws(() => git(project, 'cat-file', 'blob', ids[1]));
+  assert.ok(existsSync(ran), 'git alone starts the program that the project names');
+  await rm(ran);
+  assert.deepEqual([(await main.read(project, TRACKER)).state, (await main.read(project, TASKS)).text, existsSync(ran)], ['unreadable', GOOD, false]);
 });
 
 test('a project that has the earlier folder is read there, and a second folder with the file is told', async () => {

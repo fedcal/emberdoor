@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { chmod, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { run } from '../../src/computer/run.mjs';
+import { runProgram as run } from '../../src/computer/tasks/program.mjs';
 import { taskRulesOf } from '../../src/core/tasks/rules.mjs';
 import { inKernel } from '../repository.mjs';
 import { commit, COPIES, git, group, HOME, inState, put, readerWith } from '../task-projects.mjs';
@@ -113,7 +113,7 @@ test('git is started as the framework starts it: the project is only read, and o
   assert.ok(settings.length >= 5 && variables.length >= 4 && asked >= 10);
   const remote = [];
   for (const [index, { program, args, options: { env, cwd, timeoutMs } }] of calls.entries()) {
-    for (const [setting] of settings) assert.equal(args[args.indexOf(setting) - 1], '-c', setting);
+    for (const [setting] of [...settings, ['core.commitGraph=false']]) assert.equal(args[args.indexOf(setting) - 1], '-c', setting);
     const reaches = args.includes('ls-remote') || args.includes('fetch');
     if (reaches) remote.push([index < asked, env.GIT_ALLOW_PROTOCOL]);
     for (const [name, value] of [...variables, ['GIT_NO_REPLACE_OBJECTS', '1']]) if (!reaches || name !== 'GIT_ALLOW_PROTOCOL') assert.equal(env[name], value, name);
@@ -123,14 +123,3 @@ test('git is started as the framework starts it: the project is only read, and o
   assert.deepEqual(remote, [[true, 'file'], [true, 'file']], 'and none of them for the map');
 });
 
-test('the address, which may have a password in it, is in no argument that others can see', async () => {
-  const { project } = await group(FILES);
-  const address = `https://maria:${'s3'.repeat(8)}@127.0.0.1:1/x.git`;
-  git(project, 'config', 'remote.origin.url', address);
-  const calls = [];
-  const watching = readerWith({ run: async (program, args, options) => { calls.push(args); return args.includes('ls-remote') ? { code: 128, stdout: '', stderr: address } : run(program, args, options); } });
-  const found = await watching.read(project, TASKS);
-  assert.equal(found.state, 'not-fetched');
-  assert.doesNotMatch(JSON.stringify([calls, found]), /s3s3|maria/);
-  assert.ok(calls.some((args) => args.includes('ls-remote')));
-});

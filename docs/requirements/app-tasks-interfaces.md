@@ -167,9 +167,12 @@ The kernel's validator has no conditions, so these rules are code, in `plugins/e
 
 `task-rules.v1`: `.emberdoor/tasks.json`, read from the main branch only. A list of approvers that is empty or missing means nobody, never anybody.
 
-**The main branch is fetched again each time.** Before an approval is judged, and again before one is written, the app asks the remote `origin` for the name of its main branch and fetches that branch. When the remote does not answer, or names another branch than the one that
-this clone knows, the rules are **not read**: no approval is judged and nothing is written, and an older copy never takes their place. `taskRulesOf` says it with `wasRead: false`, and `state` says why (`not-fetched`, `main-branch-differs`). T8 then throws, so the approvals are
+**The main branch is fetched again each time.** Before an approval is judged, and again before one is written, the app asks the remote `origin` for the name of its main branch and fetches that branch into an empty repository. When the remote does not answer, names another branch than the one that
+this clone knows, or sends another commit than the one it named, the rules are **not read**: no approval is judged and nothing is written, and an older copy never takes their place. `taskRulesOf` says it with `wasRead: false`, and `state` says why (`not-fetched`,
+`main-branch-differs`, or `sign-in-in-address` for an address with a password, which is not used). T8 then throws, so the approvals are
 not read either (1.3). A withdrawal is written after the same fetch: to take a yes back, too, the remote has to answer.
+
+**A time in the future** is a problem for the app: an answer whose `at` is more than five minutes ahead of the clock of the computer is not valid. The framework does not check it, because its validation does not know the time.
 
 ```json schema=task-rules.v1
 {
