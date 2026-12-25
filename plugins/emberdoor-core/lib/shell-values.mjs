@@ -33,6 +33,8 @@ const MAX_ROUNDS = 6;
 const MAX_CHARS = 1024;
 /** What a builtin takes for each word after it: some patterns, and a place in a table. */
 const WORD_STEPS = 16;
+/** What a value takes beside its letters: some patterns, and a look at the values the name has. */
+const VALUE_STEPS = 16;
 
 const references = (text) => [...text.matchAll(REFERENCE)].map((m) => ({ at: m.index, end: m.index + m[0].length, name: m[1] ?? m[2] }));
 /** The word with the text inside its expansions in their place, null when there is none. */
@@ -207,6 +209,7 @@ function collect(segments, meta, from, { defaults = false, cuts = false } = {}) 
     for (const left of withCuts(value, values, fillIn)) add(name, left);
   };
   const add = (name, value) => {
+    step(VALUE_STEPS);
     const inside = defaults ? withDefaults(value) : null;
     if (inside !== null) add(name, inside);
     if (cuts && value.includes('$') && cutsUnknown(value, NONE)) workOut(name, value);
