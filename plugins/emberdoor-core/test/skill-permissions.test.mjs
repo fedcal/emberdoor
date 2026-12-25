@@ -2,6 +2,7 @@
  * `allowed-tools` approves without asking. A skill that reads files or pages other people wrote may
  * not pre-approve a whole shell, any write or any address. Review of 2026-12-24, M10.
  */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

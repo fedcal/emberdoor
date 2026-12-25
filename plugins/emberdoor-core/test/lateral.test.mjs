@@ -1,6 +1,7 @@
 // "Scan wide, strike narrow" (ROADMAP §4.1, M13/M14): the strike.v1 cross-field rules, the STRIKE:
 // trailer, the Card guard script (--check, --rollback), and the strike-check hook at every setting.
 // The switch itself (lateral.enabled, the injection hook, the exempt list) is lateral-rollout.test.mjs.
+import './fixtures/own-home.mjs';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -2,6 +2,7 @@
  * Where a path lands (lib/real-place.mjs): through links, for names that are not there yet, and the same whether it
  * is asked alone or after others of the same folders.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

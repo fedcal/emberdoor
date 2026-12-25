@@ -9,6 +9,7 @@
  * `--test-dir` is of CMake 3.20 (cmake.org, ctest(1)); its summary leaves the failures out when there
  * are none in the current source, and named them as 0 before (Kitware/CMake, cmCTestTestHandler.cxx).
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

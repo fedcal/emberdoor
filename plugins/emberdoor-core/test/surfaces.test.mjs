@@ -1,4 +1,5 @@
 /** SUITE-1: the surface table, its check and its two generated pages. */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import { stateBase } from '../lib/state-folders.mjs';
 import assert from 'node:assert/strict';

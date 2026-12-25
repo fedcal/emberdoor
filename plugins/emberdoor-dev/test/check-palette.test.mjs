@@ -1,4 +1,5 @@
 /** check-palette.mjs, run as a process (REQ-CRAFT-004 to -006, -008, -009). */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

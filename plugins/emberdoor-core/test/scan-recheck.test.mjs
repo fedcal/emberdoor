@@ -1,5 +1,6 @@
 // M96, re-check of round two: a command run for headers, limits that passed in silence, an
 // acceptance that survived a changed server, a plain Python import, and one false alarm.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 

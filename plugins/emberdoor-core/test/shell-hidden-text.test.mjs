@@ -3,6 +3,7 @@
  * shell started by a program opens a list in braces. The gate is asked; no command here is run.
  * D/ stands for the folder of the settings, N for its name without the dot.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

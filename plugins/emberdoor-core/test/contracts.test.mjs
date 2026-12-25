@@ -1,6 +1,7 @@
 // One conforming and several non-conforming instances for each published contract, plus the
 // validator's own keyword audit. Fixtures are built from each schema's real fields and are
 // synthetic on purpose. A fixture that needs a NUL writes the escape, never the raw byte.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

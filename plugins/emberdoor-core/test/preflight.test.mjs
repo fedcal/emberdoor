@@ -3,6 +3,7 @@
  * Claude Code version, and the state of each protection on it (REQ-ECCX-032, REQ-EXT-006).
  * The CLI, SessionStart and gate behaviour are in preflight-cli.test.mjs.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

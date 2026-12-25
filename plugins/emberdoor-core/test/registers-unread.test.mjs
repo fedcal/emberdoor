@@ -1,4 +1,5 @@
 /** A register check passes only when every row, file and register it names was read and compared. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

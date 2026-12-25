@@ -5,6 +5,7 @@
  * What the fourth review changed is said at the test: a shown failure is refused, and so is a
  * stop that the gate before M94 refused.
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

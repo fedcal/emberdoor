@@ -1,4 +1,5 @@
 /** The register engine: every field type, every rule kind, and the difference between 0, 1 and 2. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';

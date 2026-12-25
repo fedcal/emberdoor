@@ -1,6 +1,7 @@
 // "Scan wide, strike narrow" rollout (ROADMAP M14, decision D3): the protocol is opt-in and OFF.
 // With lateral.enabled absent or false no agent receives protocol text; with true a pilot agent
 // receives the Card; the exempt list binds only when the pilot manifest turns enforcement on.
+import './fixtures/own-home.mjs';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

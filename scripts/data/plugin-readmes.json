@@ -586,7 +586,7 @@
       "Search results are personalised and time-varying. A recorded crowding count is a dated observation, not a repeatable measurement.",
       "`emberdoor doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
-    "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.emberdoor/overrides.json` overrides it once." }
+    "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate (`enforcement` follows every configuration layer, as in `emberdoor-core`); a time-boxed entry in `.emberdoor/overrides.json` overrides it once." }
   },
   "emberdoor-security": {
     "summary": "emberdoor-security is a plugin for defensive security operations. It holds an alert queue, a triage of reported vulnerabilities, the record of an incident and a check of the written permission for an active test.",

@@ -1,4 +1,5 @@
 // M96: what is not a credential, what is one, and how one test value is accepted.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 

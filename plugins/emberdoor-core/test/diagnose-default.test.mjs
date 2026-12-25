@@ -4,6 +4,7 @@
  * from closed lists, everything else is a number, a line reference or a fixed sentence. Text prints
  * only from `slice` and `diagnose --excerpts`, under a warning.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

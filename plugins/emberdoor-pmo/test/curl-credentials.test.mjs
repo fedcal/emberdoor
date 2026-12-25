@@ -2,6 +2,7 @@
 // list shows it. curl gets it on standard input, through `curl --config -`; psql and pg_dump connect
 // by service name. The check reads text: it knows the forms below, not every way a shell can write one.
 // A password written inside a database address has no case here: the secret gate refuses to write one.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';

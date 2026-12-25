@@ -97,7 +97,7 @@ Declared input → output: `repository + requirement.v1 -> adr.v1 + docs/growth/
 ## Configuration
 
 <!-- gen:config:start -->
-emberdoor-growth has no configuration file of its own. It reads `growth.claimGuard` from the project config under `.emberdoor/`. `growth.claimGuard: false` or `enforcement: "off"` disables the claim gate; a time-boxed entry in `.emberdoor/overrides.json` overrides it once. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
+emberdoor-growth has no configuration file of its own. It reads `growth.claimGuard` from the project config under `.emberdoor/`. `growth.claimGuard: false` or `enforcement: "off"` disables the claim gate (`enforcement` follows every configuration layer, as in `emberdoor-core`); a time-boxed entry in `.emberdoor/overrides.json` overrides it once. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
 <!-- gen:config:end -->
 
 ## Limits

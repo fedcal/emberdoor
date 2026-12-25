@@ -1,4 +1,5 @@
 /** 0 means clean and all read. Whatever was not read is named, and the answer is 2. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

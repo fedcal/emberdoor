@@ -1,5 +1,6 @@
 // Issue #301: the Jira instructions must not send anyone to the search endpoint being removed, to
 // startAt paging on a search, or to the claim that API tokens cannot be scoped.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,4 +1,5 @@
 /** lib/safe-git.mjs reads the objects as they were recorded, also in a clone that has replacements and grafts of its own. */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

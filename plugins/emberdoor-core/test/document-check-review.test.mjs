@@ -1,4 +1,5 @@
 /** DOC-1: the cases of the independent review of a1081b70, each seen failing before its fix. */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

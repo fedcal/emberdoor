@@ -11,10 +11,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  resolveProjectRoot, paths, ensureDirs, config, configIssues, readConfig,
+  resolveProjectRoot, paths, ensureDirs, config, teamConfig, configIssues, readConfig,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
   estimateTokens, validate, loadSchema, mergePermissions,
-  configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState, isCalendarDate, printable,
+  configState, initialConfig, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState, isCalendarDate, printable,
 } from '../lib/emberdoor.mjs';
 import { safeWrite, checkWritable, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
 import { programsOnPath } from '../scripts/win-spawn.mjs';
@@ -44,6 +44,9 @@ import { packsCommand } from '../lib/packs-cli.mjs';
 import { eolCommand } from '../lib/eol-cli.mjs';
 import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
+import { hooksCommand } from '../lib/hook-registry.mjs';
+import { configCommand, layerReport, doctorLayerChecks } from '../lib/config-show.mjs';
+import { LOCAL_FILE } from '../lib/config-layers.mjs';
 import { registerCommand } from '../lib/registers-cli.mjs';
 import { noticeCommand } from '../lib/notice-cli.mjs';
 import { decideCommand, decisionsCommand, signoffCommand } from '../lib/decisions-cli.mjs';
@@ -113,6 +116,8 @@ const commands = {
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
+  hooks: (args) => { process.exitCode = hooksCommand(args, hooksContext()); },
+  config: (args) => { process.exitCode = configCommand(args, { root: ROOT, enabled: enabledPluginNames() }); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -150,14 +155,7 @@ function init() {
   ensureDirs(ROOT);
 
   if (!fs.existsSync(P.config)) {
-    safeWrite(ROOT, P.config, JSON.stringify({
-      enforcement: 'gate',
-      indexTokenBudget: 4000,
-      handoffSummaryTokenBudget: 300,
-      secretScan: true,
-      verifyOnStop: true,
-      protectedPaths: [...DEFAULT_PROTECTED_PATHS],
-    }, null, 2) + '\n');
+    safeWrite(ROOT, P.config, JSON.stringify(initialConfig(), null, 2) + '\n');
   }
 
   if (!fs.existsSync(P.overrides)) {
@@ -171,7 +169,9 @@ function init() {
   // and were committed by default. The install record is machine-local, and a committed one is
   // an input someone else wrote that `emberdoor uninstall` and `repair` would act on.
   // One block per state folder the project has: the one just made, and a second one if it is there.
-  const entries = stateBases(ROOT).flatMap((base) => ['scratch/', 'metrics/', 'blackboard/', 'install-state.json'].map((f) => `${path.basename(base)}/${f}`));
+  // The local configuration layer is one person's: it is ignored here, in the tracked file, so every
+  // clone is covered. init never creates it.
+  const entries = stateBases(ROOT).flatMap((base) => ['scratch/', 'metrics/', 'blackboard/', 'install-state.json', LOCAL_FILE].map((f) => `${path.basename(base)}/${f}`));
   const current = fs.existsSync(gitignore) ? fs.readFileSync(gitignore, 'utf8') : '';
   const missing = entries.filter((e) => !current.includes(e));
   if (missing.length) {
@@ -182,6 +182,17 @@ function init() {
   console.log(`${created ? 'Initialised' : 'Repaired'} Emberdoor state in ${path.relative(process.cwd(), P.base) || path.basename(P.base)}`);
   for (const line of proposeStacks(ROOT)) console.log(line);
   console.log('Next: seed memory with the `emberdoor-init` skill, then run `emberdoor doctor`.');
+}
+
+/**
+ * What `emberdoor hooks list` needs to say whether a hook is on here: the configuration the gates
+ * read (every governing `.emberdoor/`, lib/emberdoor.mjs gatePolicy), whether the project has run
+ * `emberdoor init`, and which plugins are enabled.
+ */
+function hooksContext() {
+  let policy = null;
+  try { policy = gatePolicy(ROOT, { asNewSession: true }); } catch { /* the nearest configuration then */ }
+  return { cfg: policy?.cfg ?? config(ROOT, { asNewSession: true }), initialised: Boolean(policy) || fs.existsSync(P.base), enabled: enabledPluginNames() };
 }
 
 /**
@@ -251,14 +262,24 @@ async function doctor() {
     add(issues.length === 0, 'every setting in config.json has the right type', issues.join('\n         '));
   }
 
-  const cfg = config(ROOT);
+  // As a session starting now would have it: a diagnostic belongs to no session.
+  const cfg = config(ROOT, { asNewSession: true });
   add(['gate', 'warn', 'off'].includes(cfg.enforcement), `enforcement level is valid ("${cfg.enforcement}")`);
+
+  // M95: the configuration layers. One line per layer file read, per key a personal layer
+  // loosened (a note, on every run), per personal value that is not applied (a failure), a
+  // failure naming a local file git tracks, and could-not-measure for a layer that cannot be read.
+  try {
+    checks.push(...doctorLayerChecks(layerReport(ROOT, { enabled: enabledPluginNames() })));
+  } catch (err) {
+    checks.push({ status: 'cnm', label: `configuration layers: could-not-measure — ${err.code || err.message}`, detail: '' });
+  }
 
   // M95: the compatibility preflight. One line per protection: active, INACTIVE on this Claude
   // Code version (exit 1), or could-not-measure (exit 2). The flags are the merged ones the gates
   // read, so a protection another governing `.emberdoor/` keeps on is reported as on.
   let gateCfg = cfg;
-  try { gateCfg = gatePolicy(ROOT)?.cfg ?? cfg; } catch { /* the nearest configuration then */ }
+  try { gateCfg = gatePolicy(ROOT, { asNewSession: true })?.cfg ?? cfg; } catch { /* the nearest configuration then */ }
   checks.push(...doctorPreflightChecks(runPreflight({ cfg: gateCfg, root: ROOT })));
 
   // M94: what "verified" means here. No recognised stack and no verify.profiles is
@@ -908,7 +929,8 @@ function profile(args) {
   // the shipped profiles (never a caller's), whether it comes from --scale or the profile.
   const rankScales = loadScales(path.join(profilesDir({ allowOverride: false }), SCALES_FILENAME)).scales;
   const wanted = { ...profileConfig(prof),...(scale !== undefined ? { scale } : {}) };
-  // What this file says, not config(): with two state folders that is a merge of both files.
+  // What this file says, not config(): with two state folders that is a merge of both files, and a
+  // personal value must never be written back into the team file (ADR-0006 R7).
   const currentCfg = readConfig(ROOT).config;
   const guardedCfg = guardConfig(currentCfg, wanted, { protectedDefault: DEFAULT_PROTECTED_PATHS, scaleOrder: rankScales ? rankScales.order : null,
   });
@@ -954,7 +976,7 @@ function gatesStillArmed(root) {
   if (!policy) return [];
   const lines = [];
   for (const dir of policy.chain) {
-    const c = config(dir);
+    const c = teamConfig(dir); // the files themselves must say off: a personal layer does not stand in for them
     const file = toPosix(path.relative(root, paths(dir).config) || paths(dir).config);
     if (c.enforcement !== 'off') lines.push(`${file}: enforcement is "${c.enforcement}"${fs.existsSync(paths(dir).config) ? '' : ' (the default: the file does not exist)'}`);
     if (c.lateralStrike !== undefined && c.lateralStrike !== 'off') lines.push(`${file}: lateralStrike is "${c.lateralStrike}"`);
@@ -1158,6 +1180,15 @@ function help() {
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
+  emberdoor config show           the configuration in effect, one line per key (exit 0 every layer file that
+                                exists was read and no personal value was refused, 1 a value was refused or
+                                a tracked local file is ignored, 2 a layer file could not be read)
+                                [--origin] adds where each value comes from, its lock and what a personal
+                                layer did to it  [--strict] exits 1 when a key is loosened  [--json]
+  emberdoor hooks list            every hook the enabled plugins register, from one registry: class, state in
+                                this project, the key that switches it off and what a crash does (exit 0
+                                every hook is declared, 1 one is not, 2 could-not-measure) [--json]
+                                [--plugins-dir <dir>]
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,

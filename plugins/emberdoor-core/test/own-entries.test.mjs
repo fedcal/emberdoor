@@ -3,6 +3,7 @@
  * other name: the installer replaces those entries, `migrate` proposes the same, and neither
  * touches an entry that is not ours. NOW and OTHER are explained in names.test.mjs.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

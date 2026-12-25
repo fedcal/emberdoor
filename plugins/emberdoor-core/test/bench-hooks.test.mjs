@@ -1,4 +1,5 @@
 /** M100 · REQ-BENCH-P-002 to -004: `emberdoor bench hooks | compare | noise`. No latency budget, no latency gate. */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

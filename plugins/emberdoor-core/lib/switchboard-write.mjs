@@ -48,11 +48,14 @@ import { foldName } from './fold-name.mjs';
 import { newPlaces, realPlace } from './real-place.mjs';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
 import { workOf } from './shell-cuts.mjs';
+import {
+  QUOTED_GT, SUBST, commandName, expandBraces, globCouldBe, isAbsolute, isOption, optionValues, parse, quoteReadings, toPosix, tokenize, withSubst,
+} from './shell-tokens.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
+export { QUOTED_GT, SUBST, commandName, expandBraces, globCouldBe, isAbsolute, isOption, optionValues, parse, quoteReadings, toPosix, tokenize, withSubst };
+
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
-const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
-  'coproc', '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
 export const DEST_LAST = new Set(['cp', 'install', 'ln', 'rsync', 'scp', 'ditto', 'copy-item', 'cpi', 'copy', 'cpp']);
 const ALL_OPERANDS = new Set(['mv', 'tee', 'touch', 'truncate', 'rm', 'unlink', 'shred', 'rmdir', 'mkdir', 'ed', 'red', 'ex',
   'move-item', 'mi', 'move', 'set-content', 'sc', 'add-content', 'ac', 'out-file', 'new-item', 'ni',
@@ -63,9 +66,9 @@ const OUTPUT_OPTION = {
   sort: ['-o', '--output'], gsort: ['-o', '--output'], base64: ['-o', '--output'], gbase64: ['-o', '--output'],
   openssl: ['-out'], wget: ['-O', '--output-document'], curl: ['-o', '--output'], patch: ['-o', '--output'],
 };
-const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'php', 'perl',
+export const INTERPRETERS = new Set(['python', 'python3', 'python2', 'node', 'nodejs', 'deno', 'bun', 'ruby', 'php', 'perl',
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
-const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
+export const WRITERS = new Set([...DEST_LAST, ...ALL_OPERANDS, ...IN_PLACE, ...INTERPRETERS, ...Object.keys(OUTPUT_OPTION),
   'dd', 'uniq', 'split', 'cpio', 'tar', 'unzip', 'git']);
 // STATE_DIRS (lib/names.mjs): the folders that hold the switchboard, one per name the product has had.
 // Every rule here and in lib/switchboard-reads.mjs is built from that list.
@@ -76,10 +79,10 @@ const DIR_NAMES = STATE_DIRS.map((d) => d.slice(1)).join('|');
 const DIR_START = STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`).join('|');
 /** Where a `cd` that cannot be followed may lead. `~/site.example` is no start of a newer folder name. */
 const CD_HINT = new RegExp(STATE_DIRS.map((d, i) => `${i ? '(?<![\\w-])' : ''}\\.${d[1]}`).join('|'), 'i');
-const DIR_HINT = new RegExp(`${DIR_START}|${DIR_NAMES}`, 'i');
+export const DIR_HINT = new RegExp(`${DIR_START}|${DIR_NAMES}`, 'i');
 const PROPERTY_ACCESS = new RegExp(`([)\\]]\\??)\\.(?=${DIR_NAMES})`, 'gi');
-const SWITCHBOARD_WORD = /config|overrides|approvals|decisions\.jsonl/i;
-const MAX_CWD = 1024;
+export const SWITCHBOARD_WORD = /config|overrides|approvals|decisions\.jsonl/i;
+export const MAX_CWD = 1024;
 const MAX_REALPATH = 64;
 /** Names made from values that one command may have judged, all its writes together. */
 const MAX_NAMES = 20_000;
@@ -87,249 +90,10 @@ const MAX_NAMES = 20_000;
 const MAX_TEXTS = 1000;
 // The names made from the values of variables have a budget of their own: several values make several names.
 const MAX_REALPATH_FILLED = 256;
-const MAX_BRACE_GROUPS = 8;
-const MAX_BRACE_EXPANSIONS = 256;
-// Expanding 256 copies of a 99,000-character word is 25 MB of work for nothing: past this, judge
-// the word as a match.
-const MAX_EXPANDED_CHARS = 1_000_000;
-export const QUOTED_GT = '￿';
-// Stands for a substitution the parser cannot evaluate; matches any run of characters,
-// a leading dot included.
-export const SUBST = '￾';
-
-/* ------------------------------------------------------------------ tokenizer */
-
-// What a backslash escapes inside a double-quoted bash string.
-const DQ_ESCAPABLE = new Set('"\\$`\n');
-
-/**
- * The tokenizer options to judge a command under: one reading when no backslash escape can
- * change where a double-quoted string ends, otherwise both (see `tokenize`).
- */
-export const quoteReadings = (cmd) => (/\\["\\$`\n]/.test(String(cmd)) ? [{ dqEscapes: false }, { dqEscapes: true }] : [{ dqEscapes: false }]);
-
-/** The letters that follow a `$( … )` at once, with SUBST for what is not a plain letter among them. */
-const GLUED = (cmd, at) => /^[^\s;|&()<>$`'"\\]*[$`'"\\]?/.exec(cmd.slice(at, at + 256))[0].replace(/[$`'"\\]$/, SUBST);
-
-/** Decode the body of an ANSI-C `$'…'` string. */
-function decodeAnsiC(body) {
-  let out = '';
-  for (let i = 0; i < body.length; i += 1) {
-    const ch = body[i];
-    if (ch !== '\\' || i === body.length - 1) { out += ch; continue; }
-    const n = body[i + 1];
-    const simple = { a: '\x07', b: '\b', e: '\x1b', E: '\x1b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', '\\': '\\', "'": "'", '"': '"', '?': '?' };
-    if (n in simple) { out += simple[n]; i += 1; continue; }
-    let m;
-    if ((m = /^x([0-9a-fA-F]{1,2})/.exec(body.slice(i + 1, i + 4)))) { out += String.fromCharCode(parseInt(m[1], 16)); i += m[0].length; continue; }
-    if ((m = /^u([0-9a-fA-F]{1,4})/.exec(body.slice(i + 1, i + 6)))) { out += String.fromCodePoint(parseInt(m[1], 16)); i += m[0].length; continue; }
-    if ((m = /^U([0-9a-fA-F]{1,8})/.exec(body.slice(i + 1, i + 10)))) {
-      const cp = parseInt(m[1], 16);
-      out += cp <= 0x10ffff ? String.fromCodePoint(cp) : SUBST; i += m[0].length; continue;
-    }
-    if ((m = /^[0-7]{1,3}/.exec(body.slice(i + 1, i + 4)))) { out += String.fromCharCode(parseInt(m[0], 8) & 0xff); i += m[0].length; continue; }
-    if (n === 'c' && i + 2 < body.length) { out += String.fromCharCode(body.charCodeAt(i + 2) & 0x1f); i += 2; continue; }
-    out += SUBST; i += 1; // an escape we do not know: it could be anything
-  }
-  return out;
-}
-
-/**
- * Split a command into segments of words in ONE linear pass, quotes removed. A separator (`&&`,
- * `||`, `;`, `|`, a newline, a lone `&`, `(`, `)`, a backtick) splits only outside quotes, so
- * `python3 -c "import os; open(…)"` stays one segment, and `$(…)` / backtick contents are
- * judged as commands of their own. `>|` is a redirection, not a pipe. A `>` inside quotes is
- * text (a sentinel keeps it out of the redirection parser). `$'…'` is decoded, `$''` and `$""`
- * are nothing. A `$(` or backtick inside double quotes is recorded: its command is not parsed.
- * `meta` runs parallel to `segments` (ROADMAP M82): the separator that ended each one (`|` for
- * a pipe), the `(` and `)` met since the segment before it, whether it opens with a quoted
- * string, and `rest`, what stands glued behind a `$( … )` that ends it: `.log` in `> $(date).log`.
- * writesSwitchboard() does not read it.
- *
- * `dqEscapes` reads a backslash inside double quotes as bash does: `\"`, `\\`, `\$`, `` \` `` and
- * a backslash-newline are escapes, so `"\""` is one string holding a quote. Without it the
- * string closed at the escaped quote and the next real quote opened another, which swallowed
- * every redirection after it: `echo "\"" > .emberdoor/config.json` was read as an echo with no
- * target. PowerShell has no such escape (`"\"` is a complete string there), and this function
- * is not told the dialect, so callers judge BOTH readings and act on either (`quoteReadings`).
- */
-export function tokenize(cmd, { dqEscapes = false } = {}) {
-  step(cmd.length);
-  const out = [];
-  let ws = [];
-  let cur = '';
-  let [quote, started, dqSubst, literal, pre] = [null, false, false, false, ''];
-  const [meta, opened] = [[], []]; // `opened`: for each `(`, the segment before it when that is a `$(`
-  const endWord = () => { if (started || cur) ws.push(cur); cur = ''; started = false; };
-  const endSegment = (sep = '') => {
-    endWord();
-    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal, rest: '' }); pre = ''; }
-    if (sep === '(' || sep === ')') pre += sep;
-    ws = [];
-    literal = false;
-  };
-  const openLiteral = () => { if (!ws.length && (cur === '' || cur === '@')) literal = true; };
-  for (let i = 0; i < cmd.length; i += 1) {
-    const ch = cmd[i];
-    if (quote) {
-      if (dqEscapes && quote === '"' && ch === '\\' && DQ_ESCAPABLE.has(cmd[i + 1])) {
-        if (cmd[i + 1] !== '\n') cur += cmd[i + 1];
-        i += 1;
-      } else if (ch === quote) quote = null;
-      else {
-        if (quote === '"' && (ch === '`' || (ch === '$' && cmd[i + 1] === '('))) dqSubst = true;
-        cur += ch === '>' ? QUOTED_GT : ch;
-      }
-    } else if (ch === '$' && cmd[i + 1] === "'") {
-      // ANSI-C quoting: `\'` does not close it; an unterminated one runs to the end.
-      let j = i + 2;
-      while (j < cmd.length && cmd[j] !== "'") j += cmd[j] === '\\' ? 2 : 1;
-      openLiteral();
-      cur += decodeAnsiC(cmd.slice(i + 2, Math.min(j, cmd.length))).replace(/>/g, QUOTED_GT);
-      started = true;
-      i = j;
-    } else if (ch === '$' && cmd[i + 1] === '"') {
-      openLiteral(); quote = '"'; started = true; i += 1;
-    } else if (ch === '"' || ch === "'") {
-      openLiteral(); quote = ch; started = true;
-    } else if (ch === '\\' && i + 1 < cmd.length) {
-      cur += ch + cmd[i + 1]; started = true; i += 1; // kept: spellings() reads it both ways
-    } else if (ch === ';' || ch === '\n' || ch === '(' || ch === ')' || ch === '`') {
-      const output = ch === '(' && cur.endsWith('$');
-      if (output) cur += SUBST; // `> $(…)/x` keeps a target word
-      endSegment(ch);
-      if (ch === '(') opened.push(output ? meta.length - 1 : -1);
-      if (ch === ')') { const at = opened.pop() ?? -1; if (at !== -1) meta[at].rest = GLUED(cmd, i + 1); }
-    } else if (ch === '|') {
-      if (cmd[i - 1] === '>' || (cmd[i - 1] === '&' && cmd[i - 2] === '>')) cur += ch; // `>|`, `>&|`
-      else if (cmd[i + 1] === '|') { endSegment('||'); i += 1; } else endSegment('|');
-    } else if (ch === '&') {
-      if (cmd[i + 1] === '&') { endSegment('&&'); i += 1; }
-      else if (cmd[i - 1] === '>' || cmd[i - 1] === '<' || cmd[i + 1] === '>') cur += ch;
-      else endSegment('&');
-    } else if (/\s/.test(ch)) {
-      endWord();
-    } else {
-      cur += ch; started = true;
-    }
-  }
-  endSegment();
-  return { segments: out, dqSubst, meta };
-}
 
 /* ------------------------------------------------------------------ matching */
 
-function firstBraceGroup(s) {
-  let open = -1;
-  for (let i = 0; i < s.length; i += 1) {
-    if (s[i] === '{') open = i;
-    else if (s[i] === '}' && open !== -1) {
-      if (s.slice(open + 1, i).includes(',')) return [open, i];
-      open = -1;
-    }
-  }
-  return null;
-}
-
-/** Expand brace groups, or null when there are too many to judge (counts as a match). */
-export function expandBraces(component) {
-  if ((component.match(/\{/g) || []).length > MAX_BRACE_GROUPS) return null;
-  // `{a..f}` is one letter, any of them; `{1..9}` is a number, and no name of ours holds one.
-  let list = [component.replace(/\{-?\d+\.\.-?\d+(?:\.\.-?\d+)?\}/g, '0').replace(/\{[A-Za-z]\.\.[A-Za-z](?:\.\.-?\d+)?\}/g, '?')];
-  for (let round = 0; round <= MAX_BRACE_GROUPS; round += 1) {
-    const next = [];
-    let changed = false;
-    for (const s of list) {
-      step(s.length);
-      // The first `{…}` with a comma and no nested brace, found by index (linear: a regex with
-      // two `[^{}]*` around the comma backtracks quadratically on an unclosed `{a,a,a,…`).
-      const group = firstBraceGroup(s);
-      if (!group) { next.push(s); continue; }
-      changed = true;
-      const [open, close] = group;
-      const parts = s.slice(open + 1, close).split(',');
-      step(parts.length * s.length);
-      for (const alt of parts) next.push(`${s.slice(0, open)}${alt}${s.slice(close + 1)}`);
-      if (next.length > MAX_BRACE_EXPANSIONS || next.length * s.length > MAX_EXPANDED_CHARS) return null;
-    }
-    list = next;
-    if (!changed) return list;
-  }
-  return null;
-}
-
-/** Names on a disk are not longer than this: a pattern is read as far as such a name needs. */
-const LONGEST_NAME = 255;
-const PATTERN_STEPS = 8;
-let lastPattern = { word: null };
-
-/**
- * The parts of a pattern: `star`, `any` one character, `lit` for that character. `fixed`: how many characters they
- * take at least, `before`: the same without the last part. Read no further than a name of `longest` needs. The last
- * pattern is kept, since one is asked about every name of a folder.
- */
-function patternParts(word, longest) {
-  if (lastPattern.word === word && lastPattern.longest >= longest) return lastPattern;
-  step(word.length);
-  const pattern = foldName(word);
-  const tokens = [];
-  let [fixed, before] = [0, 0];
-  for (let i = 0; i < pattern.length; i += 1) {
-    before = fixed;
-    // Each token but a star consumes one character of the name: once there are more, it cannot match.
-    if (fixed > longest) break;
-    const ch = pattern[i];
-    if (ch === '[') {
-      const close = pattern.indexOf(']', i + 2);
-      if (close !== -1) { tokens.push({ any: 1 }); fixed += 1; i = close; continue; }
-    }
-    if (ch === '*' || ch === SUBST) {
-      const t = { star: true, dot: ch === SUBST };
-      const last = tokens[tokens.length - 1];
-      if (last && last.star) { last.dot = last.dot || t.dot; continue; }
-      tokens.push(t);
-    } else if (ch === '?') { tokens.push({ any: 1 }); fixed += 1; }
-    else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1] }); fixed += 1; i += 1; }
-    else { tokens.push({ lit: ch }); fixed += 1; }
-  }
-  lastPattern = { word, longest, tokens, fixed, before };
-  return lastPattern;
-}
-
-/** Do the parts match the whole name? After a mismatch the last star takes one character more. */
-function partsMatch(tokens, name) {
-  let [t, at, star, from] = [0, 0, -1, 0];
-  let looks = 0;
-  while (at < name.length) {
-    looks += 1;
-    if (looks === LONGEST_NAME) { step(looks); looks = 0; }
-    const token = tokens[t];
-    if (token?.star) { star = t; from = at; t += 1; }
-    else if (token && (token.any || token.lit === name[at])) { t += 1; at += 1; }
-    else if (star !== -1) { t = star + 1; from += 1; at = from; }
-    else break;
-  }
-  step(looks);
-  while (at === name.length && tokens[t]?.star) t += 1;
-  return at === name.length && t === tokens.length;
-}
-
-/**
- * Could the shell word `pattern` (one path component) be `name`? `*`, `?`, `[…]` are globs (a
- * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
- * Windows file systems do). Linear in the pattern, `name` is short.
- */
-export function globCouldBe(word, name) {
-  step(PATTERN_STEPS);
-  const { tokens, fixed, before } = patternParts(word, Math.max(name.length, LONGEST_NAME));
-  if (before > name.length) return false;
-  const n = foldName(name);
-  if (fixed > n.length) return false;
-  if (n.startsWith('.') && tokens.length && !tokens[0].lit && !tokens[0].dot) return false;
-  return partsMatch(tokens, n);
-}
-
-function componentCouldBe(component, name) {
+export function componentCouldBe(component, name) {
   step(component.length);
   if (foldName(component) === name) return true;
   if (!/[*?[{\\]/.test(component) && !component.includes(SUBST)) return false;
@@ -338,9 +102,9 @@ function componentCouldBe(component, name) {
   return expansions.some((c) => globCouldBe(c, name));
 }
 
-const pureSubst = (c) => c.length > 0 && [...c].every((ch) => ch === SUBST);
+export const pureSubst = (c) => c.length > 0 && [...c].every((ch) => ch === SUBST);
 
-const couldBeStateDir = (component) => STATE_DIRS.some((d) => componentCouldBe(component, d));
+export const couldBeStateDir = (component) => STATE_DIRS.some((d) => componentCouldBe(component, d));
 
 /** Is a normalised posix path `.emberdoor` itself, or a switchboard file directly in it? */
 export function isSwitchboardPath(p) {
@@ -354,16 +118,8 @@ export function isSwitchboardPath(p) {
     && SWITCHBOARD_FILES.some((f) => componentCouldBe(last, f));
 }
 
-/** Substitutions (`$X`, `${X}`, `$(`, backticks) become SUBST, so a path made of them is judged. */
-export function withSubst(t) {
-  return t.replace(/\$\{[^{}$]*\}?|\$[A-Za-z_]\w*|\$[0-9@*#?$!-]|\$(?=￾)|`[^`]*`?/g, SUBST);
-}
-
-export const toPosix = (p) => String(p).replace(/\\/g, '/');
-export const isAbsolute = (t) => path.posix.isAbsolute(t) || /^[A-Za-z]:\//.test(t);
-
 /** The spellings a word can have: escapes removed (bash), or backslashes as separators (Windows). */
-function spellings(word) {
+export function spellings(word) {
   step(word.length);
   return [...new Set([toPosix(word), word.replace(/\\(.)/g, '$1')])].map(withSubst);
 }
@@ -410,10 +166,10 @@ function hasSwitchboardPath(text) {
  * never a `)` or a `]`. Only for programs that are not shells: in `sh -c "…"` the text is shell,
  * where `$(pwd).emberdoor` could be a path (issue #166).
  */
-const withoutPropertyAccess = (code) => String(code).replace(PROPERTY_ACCESS, '$1 ');
+export const withoutPropertyAccess = (code) => String(code).replace(PROPERTY_ACCESS, '$1 ');
 /** How deep a text for another shell is read with the names of this one put in. */
 const MAX_INNER = 2;
-const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
+export const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pwsh', 'powershell', 'cmd', 'invoke-expression', 'iex', 'start-process']);
 
 /* ------------------------------------------------------------------ resolution */
 
@@ -504,7 +260,7 @@ export function changeDirectory(arg, state) {
 }
 
 /** Where the tracked cwd sits relative to `.emberdoor`: 'at' it, 'below' it, or null. */
-function cwdPlace(state) {
+export function cwdPlace(state) {
   if (state.cwd === null) return state.cdMentionedEmberdoor ? 'below' : null;
   const parts = state.cwd.split('/').filter((x) => x && x !== '.');
   const i = parts.findIndex(couldBeStateDir);
@@ -513,61 +269,6 @@ function cwdPlace(state) {
 }
 
 /* ------------------------------------------------------------------ commands */
-
-export const commandName = (w) => path.posix.basename(toPosix(w)).toLowerCase().replace(/\.exe$/, '');
-export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(w);
-
-/** A segment's words split into redirection targets and the command proper. */
-export function parse(ws) {
-  step(ws.length);
-  const found = [];
-  const rest = [];
-  for (let i = 0; i < ws.length; i += 1) {
-    const w = ws[i];
-    const both = /^(?:\d*|\{\w+\})<>(.*)$/s.exec(w);
-    if (both) { const t = both[1] || ws[(i += 1)]; if (t) found.push(t); continue; }
-    if (w.startsWith('<')) { if (/^<+-?$/.test(w)) i += 1; continue; }
-    const m = /^(?:\d*|&)>{1,2}[|!]?(.*)$/.exec(w);
-    if (m && w.includes('>')) {
-      let t = m[1];
-      if (t === '' || t === '&') { t = (t === '&' ? '&' : '') + (ws[i + 1] ?? ''); i += 1; }
-      if (/^&[|!]/.test(t)) t = t.slice(2) || ws[(i += 1)] || '';
-      if (t.startsWith('&')) { t = t.slice(1); if (t === '' || /^\d+-?$|^-$/.test(t)) continue; }
-      found.push(t);
-      continue;
-    }
-    // A redirection glued to the end of a word: `echo x>file`, `x>|file`.
-    const glued = /^([^>]*[^>\d&])(>{1,2})[|!]?(.+)$/.exec(w);
-    if (glued && !/^&(\d+-?|-)?$/.test(glued[3])) {
-      rest.push(glued[1]); found.push(glued[3].replace(/^&/, '')); continue;
-    }
-    rest.push(w);
-  }
-  let k = 0;
-  while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) {
-    // `coproc NAME { … }`: the word after it is a name when a block follows.
-    k += rest[k] === 'coproc' && rest[k + 2] === '{' ? 2 : 1;
-  }
-  const name = commandName(rest[k] || '');
-  const args = rest.slice(k + 1);
-  const operands = args.filter((a) => !isOption(a) && a !== '--');
-  return { name, args, operands, found };
-}
-
-/** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */
-export function optionValues(args, opts) {
-  const out = [];
-  step(args.length * opts.length);
-  for (let i = 0; i < args.length; i += 1) {
-    const a = args[i];
-    for (const o of opts) {
-      if (a === o && args[i + 1] !== undefined) out.push(args[i + 1]);
-      else if (o.startsWith('--') && a.startsWith(`${o}=`)) out.push(a.slice(o.length + 1));
-      else if (/^-[A-Za-z]$/.test(o) && a.startsWith(o) && a.length > 2 && !a.startsWith('--')) out.push(a.slice(2));
-    }
-  }
-  return out;
-}
 
 /** git: global -C, then the subcommand and its arguments. */
 export function gitParts(args, state) {

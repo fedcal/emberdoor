@@ -1,5 +1,6 @@
 // Tests for scripts/github-roadmap-sync.mjs and its parser and planner (scripts/lib/roadmap-*.mjs).
 // No test calls `gh`: GitHub state is a plain list, or a --existing file for the CLI.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,5 @@
 /** The process map of M121 (REQ-CONS-STRAT-033): two descriptions, each rule broken once. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';

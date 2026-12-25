@@ -3,6 +3,7 @@
  * name written out (lib/walked-files.mjs). The file here is the tenant file, which is always asked, override or not.
  * The gate is asked; no command here is run.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

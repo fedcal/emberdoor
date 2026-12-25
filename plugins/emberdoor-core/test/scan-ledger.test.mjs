@@ -1,5 +1,6 @@
 // M96, second review: every file and reference met ends with a state, an acceptance covers what
 // decides the harm, the scan ends in time, and the protections that no test noticed have one.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

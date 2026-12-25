@@ -3,6 +3,7 @@
  * how long it ran (REQ-BENCH-P-001). Each hook is spawned as a real process; the metrics log is
  * the only thing read back.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

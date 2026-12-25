@@ -6,6 +6,7 @@
  * failing result and an assistant text, then `diagnose --excerpts`, as text and as JSON. The default
  * output holds no text at all and has its own suite (test/diagnose-default.test.mjs).
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

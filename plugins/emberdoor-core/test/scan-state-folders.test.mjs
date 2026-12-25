@@ -1,5 +1,6 @@
 // The scanner and the project state folder under every name the product has had (lib/names.mjs):
 // a project set up under the old name, one under the present name, and one that holds both.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

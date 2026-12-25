@@ -6,6 +6,7 @@
  * `claude` on PATH. A test without AI_AGENT always puts its own `claude` stub first on PATH, so
  * the developer's installed Claude Code never decides a result.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -62,7 +63,7 @@ function project(config = null, { overrides = null } = {}) {
   return dir;
 }
 
-const doctor = (dir, opts) => spawnSync(process.execPath, [CLI, 'doctor'], { cwd: dir, env: envFor(opts), encoding: 'utf8', timeout: 60000 });
+const doctor = (dir, opts) => spawnSync(process.execPath, [CLI, 'doctor'], { cwd: dir, env: envFor(opts), encoding: 'utf8', timeout: 3000 });
 function runHook(name, dir, input, opts) {
   return spawnSync(process.execPath, [hook(name)], {
     cwd: dir, env: envFor(opts), encoding: 'utf8', timeout: BUDGET * 3,

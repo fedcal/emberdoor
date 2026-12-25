@@ -1,6 +1,7 @@
 // Beside the contracts of the owned disciplines (ROADMAP M93).
 // Their instances live in discipline-fixtures.mjs and run in contracts.test.mjs.
 // This file pins the bytes of the published plan.v1 and review.v1.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';

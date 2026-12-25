@@ -1,6 +1,7 @@
 // The in-process pack.v2 check kinds (ROADMAP M12, §4.7): glob, regex and json-path run through the
 // M11 runner and produce check-result.v1. They yield evidence, never a verdict on a control, and a
 // check that infers "absent, therefore clean" is review, never pass (§2.3).
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

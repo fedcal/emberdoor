@@ -6,6 +6,7 @@
  *
  * No name of the product is spelled here: the folders come from STATE_DIRS.
  */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

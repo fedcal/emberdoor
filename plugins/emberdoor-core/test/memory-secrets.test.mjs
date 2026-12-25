@@ -3,6 +3,7 @@
  * committed file, and a blackboard artifact is read by other agents. The refusal names the kind
  * of credential, never the value. Every value here is made up and assembled at run time.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

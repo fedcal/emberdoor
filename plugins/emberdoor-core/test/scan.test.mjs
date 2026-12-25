@@ -1,4 +1,5 @@
 // M96 slice 1: the engine behind `emberdoor scan`, and the command's exit codes.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

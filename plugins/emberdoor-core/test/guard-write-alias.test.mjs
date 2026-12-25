@@ -6,6 +6,7 @@
  * judged on its raw stdout (AUTHORING.md §1.7). No session id is sent, so the read-before-write
  * gate stays silent and only the protected-path gate can ask.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { hookResult } from './hook-wire.mjs';

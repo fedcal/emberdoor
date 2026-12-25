@@ -1,4 +1,5 @@
 // Tests for scripts/contributors.mjs and its data. `gh` is a fake, so no test reads GitHub.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

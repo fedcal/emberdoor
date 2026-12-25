@@ -1,6 +1,7 @@
 // What Emberdoor's own validator knows about the Claude Code surface: the hook events it accepts and
 // the argument placeholders a skill body can hit by accident. Both moved between 2.1.332 and 2.1.352
 // (changelog 2.1.335: the Interrupt event; 2.1.347: `$N` is one digit).
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

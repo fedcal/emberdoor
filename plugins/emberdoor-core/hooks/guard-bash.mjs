@@ -55,6 +55,7 @@ import { shellReadings } from '../lib/shell-comments.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.mjs';
 import { writesSwitchboard } from '../lib/switchboard-write.mjs';
+import { UNCHECKED, writesLayer } from '../lib/layer-command.mjs';
 import { namesWithoutProof } from '../lib/switchboard-reads.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, protectedReason } from '../lib/write-rules.mjs';
@@ -186,8 +187,21 @@ const downloadPipedToShell = (cmd) => cmd.split('\n').some((line) => {
 
 // A write to Emberdoor's switchboard (.emberdoor/ itself, config.json, overrides.json, approvals.json)
 // is found by resolving each command's write targets, `cd` included: lib/switchboard-write.mjs.
+// The configuration layers (M95) add to it and take nothing away: a command that touches one of them, inside or
+// outside the project, without being known to only read is refused as well (lib/layer-command.mjs).
 
+// The governing project directories, for the rule on removing a directory above a layer file (#183).
+let governing = [];
 let sessionCwd = '';
+/** Does it write one of the project's own files, or name one without a proof that it only reads it? */
+const writesTeamFiles = (text, typed) => shellReadings(text, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd))
+  || namesWithoutProof(typed, { pwsh: tool === POWERSHELL, text, cwd: sessionCwd });
+/** What the layer rule answers for a text: true, false or UNCHECKED. Asked once for each text. */
+const layerVerdicts = new Map();
+function layerVerdict(text, scope) {
+  if (!layerVerdicts.has(text)) layerVerdicts.set(text, writesLayer(text, sessionCwd, { scope, governing, pwsh: tool === POWERSHELL }));
+  return layerVerdicts.get(text);
+}
 
 const RULES = [
   {
@@ -195,10 +209,10 @@ const RULES = [
     // The session's cwd seeds the walk: Claude Code keeps a `cd .emberdoor` across Bash calls.
     // What names these files and is not proven to only read them is refused too.
     whole: true,
-    test: (c) => shellReadings(c, { pwsh: tool === POWERSHELL }).some((r) => writesSwitchboard(r, sessionCwd)) || namesWithoutProof(command, { pwsh: tool === POWERSHELL, text: c, cwd: sessionCwd })
+    test: (c) => writesTeamFiles(c, command)
       || writeVerdicts.some((v) => v.held && isSwitchboardFile(v.held.name)),
     // Harmless commands are refused too, and stay so: test/fixtures/known-false-alarms.json (issue #272).
-    why: 'This command writes Emberdoor\'s own configuration (.emberdoor/config.json, overrides.json or approvals.json, or the .emberdoor directory itself), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person\'s own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
+    why: 'This command writes Emberdoor\'s own configuration (.emberdoor/config.json, the local layer beside it, overrides.json or approvals.json, the .emberdoor directory itself, or the global or managed configuration file outside the project), or the gate cannot prove that it does not, so a harmless command can be refused too. Create or edit an ordinary file whose text names these files with the Write or Edit tool; for an issue, a pull request or a commit, put the text in such a file and pass --body-file, or -F to git commit. The configuration decides whether every gate is on, so a person changes it, in an editor or in a reviewed commit. .emberdoor/decisions.jsonl is refused in the same way: only a person\'s own command writes it. To read one of these files, use the Read tool, or a plain `cat` in a command of its own.',
   },
   {
     id: 'rm-recursive-force',
@@ -246,7 +260,8 @@ const RULES = [
  * rewrite overrides.json and switch the rest off. guard-write never consults an override for the
  * same files (its switchboard rule: always asked); this is the same decision for the shell.
  */
-const NEVER_OVERRIDABLE = new Set(['emberdoor-config-write']);
+const CONFIG_RULE = RULES.find((r) => r.id === 'emberdoor-config-write');
+const NEVER_OVERRIDABLE = new Set([CONFIG_RULE.id]);
 const NO_OVERRIDE = 'This rule has no override: the files it guards decide which rules can be overridden.';
 
 /** The longest command the rules are run on; see the cap in the main flow below. */
@@ -288,7 +303,7 @@ const blockReason = (rule, fromSkill, skill, warn) => {
 // not soften this deny: warn turns the RULES below into ask (fact-0009), and an unreadable call
 // matched no rule; an `ask` also needs the JSON channel a foreign harness may not read.
 failClosedOnCrash('guard-bash');
-const { input, problem } = await readGateInput();
+const { input, problem, tooLarge } = await readGateInput();
 setGateCwd(payloadCwd(input));
 const commandField = toolInputOf(input)?.command;
 const unreadable = problem || (typeof commandField === 'string' ? null : 'tool_input.command is missing or not a string');
@@ -303,9 +318,47 @@ if (!problem && tool === MONITOR && commandField === undefined && toolInputOf(in
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
 const policy = gatePolicy(payloadCwd(input));
 sessionCwd = payloadCwd(input) || '';
-if (!policy) noOpinion();
+governing = policy?.chain ?? [];
+
+// M95 (D34): the configuration layers. A personal layer may switch gates off, so a shell write
+// to a layer file is the one thing judged AHEAD of the two off-switches below:
+//  - the global, the managed and the local file are denied in every session, also in a project
+//    that never ran `emberdoor init` (nothing is recorded there: recording would create .emberdoor/);
+//  - every switchboard file stays denied under `enforcement: "off"`, whichever layer set it.
+// No override is consulted (NEVER_OVERRIDABLE). Everything else keeps the off-switches.
+// A command over the length cap is not read, so it cannot be shown not to write a layer file:
+// it is denied here too (issue #229), in a project that never ran `emberdoor init` and under
+// `enforcement: "off"` alike. An unreadable payload keeps the off-switches (failClosed below).
+const denyUnreadLayerWrite = (why) => decide('PreToolUse', 'deny',
+  `Emberdoor gate \`guard-bash\` denied this command without checking it: ${why}, ` +
+  'so nothing shows that it leaves the Emberdoor configuration files alone.\n' +
+  'Write the commands to a script file, read it, and run the script instead.\n' +
+  'This limit has no override and does not depend on `enforcement` or on `emberdoor init`.');
+const TOO_MANY_PATHS = 'it names more paths than a gate can compare inside its timeout';
+
+/** The one rule that holds with the gates switched off. Ends the run when the command is refused. */
+function judgeLayersOnly(scope) {
+  const unread = (why) => {
+    if (policy) recordMetric(policy.root, { kind: 'gate_blocked', gate: 'command-too-long', tool });
+    denyUnreadLayerWrite(why);
+  };
+  if (tooLarge) unread('its hook payload is larger than a gate may read');
+  if (unreadable) return;
+  if (commandField.length > MAX_COMMAND_CHARS) unread(`it is ${commandField.length} characters long, above the ${MAX_COMMAND_CHARS}-character limit a gate can check inside its timeout`);
+  startBudget((past) => unread(past === 'time' ? 'it is too large to judge in the time a gate has' : 'it is too large to judge as one command'));
+  const read = tool === POWERSHELL ? normalisePwsh(commandField) : commandRulesText(commandField);
+  const verdict = layerVerdict(read, scope);
+  if (verdict === UNCHECKED) unread(TOO_MANY_PATHS);
+  if (verdict || (scope === 'all' && writesTeamFiles(read, commandField))) {
+    if (policy) recordMetric(policy.root, { kind: 'gate_blocked', gate: 'emberdoor-config-write', tool });
+    decide('PreToolUse', 'deny', blockReason(CONFIG_RULE, fromSkill, fromSkill ? skillName(input.command_name) : null, false));
+  }
+}
+if (!policy || policy.cfg.enforcement === 'off') {
+  judgeLayersOnly(policy ? 'all' : 'personal');
+  noOpinion();
+}
 const { root, cfg } = policy;
-if (cfg.enforcement === 'off') noOpinion();
 // M95: at `runtime.unsupported: "block"` a Claude Code version that does not run a protection
 // this project switched on denies every gated call (lib/preflight.mjs). `enforcement: "warn"`
 // does not soften it (fact-0009); at the default "warn" this line does nothing and starts nothing.
@@ -434,12 +487,32 @@ const reads = (rule) => (t) => { step(t.length); return rule.test ? rule.test(t)
 const hits = (rule) => (rule.whole ? rule.test(text) : texts.some(reads(rule))) || (tool === POWERSHELL && pwshTwin(rule));
 // Writing Emberdoor's own config is judged before the mention-only exemption: `echo … > file`
 // is an echo stage, and the exemption would otherwise let it through unread.
-const CONFIG_RULE = RULES.find((r) => r.id === 'emberdoor-config-write');
 // And only with options known to start nothing: `git grep -O…`, `less +!…` run a command.
 const mentionOnly = tool === POWERSHELL ? isPwshMentionOnly(command) && onlyPrints(command, { others: true }) : isMentionOnly(text) && onlyPrints(text);
-if (mentionOnly && !hits(CONFIG_RULE)) finish();
+const configHit = hits(CONFIG_RULE);
+// Not a rule of the project: what the layer rule could not read to the end is denied at every level, `warn` too.
+if (!configHit && layerVerdict(text, 'all') === UNCHECKED) {
+  recordMetric(root, { kind: 'gate_blocked', gate: 'command-too-long', tool, ...skillFields });
+  denyUnreadLayerWrite(TOO_MANY_PATHS);
+}
+// What the layer rule adds to the one above, in front of the other rules as that one is. Only a git rule that denies
+// the same command speaks before it: git beside another command is refused here because it cannot be asked.
+const layerHit = !configHit && layerVerdict(text, 'all') === true;
+const amongOthers = /[\n;&|`]|\$\(/.test(text);
+const refuse = (rule, asks) => {
+  recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
+  const reason = blockReason(rule, fromSkill, skill, asks);
+  // Softened to a question: whatever else the command does is asked in the same one.
+  if (asks && !fromSkill) escalate(reason);
+  decide('PreToolUse', 'deny', reason);
+};
+const warn = cfg.enforcement === 'warn';
+if (mentionOnly && !configHit) {
+  if (layerHit) refuse(CONFIG_RULE, warn);
+  finish();
+}
 for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
-  const hit = hits(rule);
+  const hit = rule === CONFIG_RULE ? configHit : hits(rule);
   if (!hit) continue;
   const override = NEVER_OVERRIDABLE.has(rule.id) ? null : policyOverride(policy, rule.id);
   if (override) {
@@ -448,11 +521,7 @@ for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
     // command, still answer.
     continue;
   }
-  recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
-  const warn = cfg.enforcement === 'warn';
-  const reason = blockReason(rule, fromSkill, skill, warn);
-  // Softened to a question: whatever else the command does is asked in the same one.
-  if (warn && !fromSkill) escalate(reason);
-  decide('PreToolUse', 'deny', reason);
+  refuse(layerHit && !(amongOthers && !warn && rule.id.startsWith('git-')) ? CONFIG_RULE : rule, warn);
 }
+if (layerHit) refuse(CONFIG_RULE, warn);
 finish();

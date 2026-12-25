@@ -1,4 +1,5 @@
 // The `full` profile holds what its own description says, read from the manifests.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

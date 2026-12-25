@@ -9,6 +9,7 @@
  * Every hook runs as a real process and is judged on its exit code and both channels
  * (`shell-corpus.mjs`). The destructive text is `rm -rf build` in a project that has no `build`.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

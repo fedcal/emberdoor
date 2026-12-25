@@ -1,4 +1,5 @@
 /** A command that only reads or prints is exempt from the shell rules, but not what it runs inside itself. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 

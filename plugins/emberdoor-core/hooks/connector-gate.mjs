@@ -61,6 +61,8 @@ import {
 } from '../lib/emberdoor.mjs';
 import { isHookEnd } from '../lib/hook-end.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
+import { connectorLayerHit } from '../lib/connector-layer.mjs';
+import { layerReason } from '../lib/write-rules.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
 import { toolAliases } from '../lib/names.mjs';
 import { stateFiles, stateName } from '../lib/state-folders.mjs';
@@ -118,6 +120,27 @@ function renamedRule(input) {
 const renamedReason = (v, name) => `Emberdoor: your permission rule ${String(v.rule).slice(0, 200)} was written for this tool under another name of Emberdoor, `
   + `and Claude Code no longer matches it. It is applied here to ${name}. Run \`emberdoor migrate\` to see the rule to add under the present name.`;
 
+/** Read verbs of the shipped table that cannot also save a file: `download_file` and `fetch` can. */
+const ONLY_READS = new Set(['get', 'list', 'search', 'read', 'query', 'describe', 'show', 'find', 'lookup', 'view', 'count', 'inspect', 'preview']);
+const onlyReads = (v) => v.class === 'read' && v.basis === 'read-word' && ONLY_READS.has(String(v.operation).split(/[_\-.]|(?=[A-Z])/)[0].toLowerCase());
+
+/**
+ * M95 (F10): the question about a connector call that writes an Emberdoor configuration file, or null. It is asked as a
+ * Write to that file is, also where the switches below are off: in a project that never ran `emberdoor init` (the
+ * personal files only) and under `enforcement: "off"`. Emberdoor's own server, and a tool whose name starts with a verb
+ * that only reads (ONLY_READS), are not asked; the team's own classes are not consulted, since they live in the file at
+ * stake. It adds to the answer of this gate and replaces none: a call the two-person rule refuses is still refused.
+ */
+function configurationQuestion(input, policy) {
+  const shipped = classifyTool(input.tool_name, loadOutwardTools(TABLE_FILE).table || null, []);
+  const reads = shipped && (shipped.basis === 'server' ? shipped.class === 'local' : onlyReads(shipped));
+  const hit = reads ? null : connectorLayerHit(input.tool_input, { cwd: payloadCwd(input) || process.cwd(), governing: policy?.chain ?? [], scope: policy ? 'all' : 'personal' });
+  if (!hit) return null;
+  return hit.layer === 'command' || hit.layer === 'team'
+    ? `Emberdoor connector gate: ${input.tool_name.slice(0, 200)} would write Emberdoor's own configuration (${hit.file}), which decides whether every Emberdoor gate is on, so a change to it is always confirmed by a person.\nConfirm only if you asked for this change.`
+    : layerReason(hit);
+}
+
 function gate(input, root, cfg, chain) {
   const name = input.tool_name;
   const table = loadOutwardTools(TABLE_FILE);
@@ -156,11 +179,11 @@ function gate(input, root, cfg, chain) {
         + 'Add { "tool", "preparer", "approver", "expires", "ref" } with an approver who is not the preparer and an expiry date, then retry; the call will still ask for confirmation.');
     }
     recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
-    decide('PreToolUse', 'ask',
+    ask(
       `${head}\nApprover attested in ${shown}: ${oneLine(ap.entry.approver).slice(0, 80)} (preparer ${oneLine(ap.entry.preparer).slice(0, 80)}, expires ${ap.entry.expires}). ${headless(root)}`);
   }
   recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool: name.slice(0, 200), class: v.class });
-  decide('PreToolUse', 'ask', `${head}\n${headless(root)}`);
+  ask(`${head}\n${headless(root)}`);
 }
 
 failClosedOnCrash('connector-gate');
@@ -171,14 +194,21 @@ if (!unreadable && !input.tool_name.startsWith('mcp__')) noOpinion();
 // Before every switch below: the rule is the person's own, and they did not switch it off.
 const renamed = unreadable ? null : renamedRule(input);
 if (renamed?.decision === 'deny') decide('PreToolUse', 'deny', renamedReason(renamed, input.tool_name));
-/** End without an answer of this gate: the person's own `ask`, when there is one, still stands. */
-function pass() {
-  if (renamed) decide('PreToolUse', 'ask', renamedReason(renamed, input.tool_name));
-  noOpinion();
-}
 // The policy root, not projectRoot(): a nested `.git` must not switch the gate off (gatePolicy).
 let policy;
 try { policy = gatePolicy(payloadCwd(input)); } catch { policy = { root: projectRoot(payloadCwd(input)), cfg: {} }; }
+const configuration = unreadable ? null : configurationQuestion(input, policy);
+/** Ask, with the question about the configuration first when there is one. */
+function ask(reason = null) {
+  const governed = policy?.root;
+  if (configuration && governed) recordMetric(governed, { kind: 'gate_escalated', gate: 'emberdoor-config', tool: input.tool_name.slice(0, 200) });
+  decide('PreToolUse', 'ask', [configuration, reason].filter(Boolean).join('\n\n'));
+}
+/** End without an answer of this gate: the person's own `ask`, when there is one, and the configuration still stand. */
+function pass() {
+  if (renamed || configuration) ask(renamed && renamedReason(renamed, input.tool_name));
+  noOpinion();
+}
 if (!policy) pass();
 const { root } = policy;
 const cfg = policy.cfg || {};
@@ -201,6 +231,6 @@ try {
   gate(input, root, cfg, policy.chain);
 } catch (e) {
   if (isHookEnd(e)) throw e;
-  decide('PreToolUse', 'ask',
+  ask(
     `Emberdoor connector gate (Tier 2): ${input.tool_name} could not be classified (${e && e.message}), so it is treated as outward. Confirm it only if you meant it. ${headless(root)}`);
 }

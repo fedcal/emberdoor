@@ -2,6 +2,7 @@
  * A file name written inside a `${…}`: as the default of a variable, or as its replacement.
  * The gate is asked; no command here is run. D stands for the folder of the settings, S for a settings file in it.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 

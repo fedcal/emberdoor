@@ -1,4 +1,5 @@
 // Shape of data/integrations.json, the one source of the integration guides (site and desktop app).
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

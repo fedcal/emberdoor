@@ -9,6 +9,7 @@
  * the same shape that is still refused. By default those refusals are warnings too, and only what the
  * gate before M94 refused is refused: the last group. Nothing in doubt is `verified` at any level.
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

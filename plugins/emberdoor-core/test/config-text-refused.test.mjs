@@ -8,6 +8,7 @@
  * look harmless. If a change to the rule makes a row pass, that is not an improvement by itself: show
  * first that nothing else passes with it. The last tests check that what the message advises works.
  */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

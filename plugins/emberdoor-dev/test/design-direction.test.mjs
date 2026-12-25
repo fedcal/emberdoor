@@ -1,4 +1,5 @@
 /** The written direction, the word comparison and the dated look rules (design-direction). */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -8,6 +8,7 @@
  * libraries and CLI and in every plugin's tests. The vendor documentation values allowlisted by
  * value in `lib/secrets.mjs` are the one exception, as they are for the gate.
  */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,4 +1,5 @@
 /** M100 · benign corpus per blocking gate: each gate has entries, none is blocked, the rate prints with its denominator. */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

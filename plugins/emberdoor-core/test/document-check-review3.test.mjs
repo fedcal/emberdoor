@@ -1,4 +1,5 @@
 /** A part is judged by its declared type, then by what it holds, never by its name. */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inspectDocument } from '../lib/documents/inspect.mjs';

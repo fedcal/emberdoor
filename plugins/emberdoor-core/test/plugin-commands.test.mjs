@@ -1,4 +1,5 @@
 /** A subcommand that a plugin provides runs only when that plugin is installed beside the kernel and enabled. */
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

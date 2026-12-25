@@ -7,6 +7,7 @@
  * scalars, so `lower()` rewrites those two into the subset it accepts first; anything it still
  * cannot read fails the test.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';

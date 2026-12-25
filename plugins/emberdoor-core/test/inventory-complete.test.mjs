@@ -3,6 +3,7 @@
  * not be opened, was too large, had a name that cannot be used or was cut by a limit makes the
  * result "not complete" and the exit code 2, and the lists it touches say so.
  */
+import './fixtures/own-home.mjs';
 import { test, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

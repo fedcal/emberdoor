@@ -1,3 +1,4 @@
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHolidays, createCalendar, toDay, fromDay } from '../lib/parse/index.mjs';

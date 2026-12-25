@@ -1,4 +1,5 @@
 // This plugin's copy of safe-write.mjs: what it reads, what it writes and what it refuses in a project that is input.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

@@ -1,4 +1,5 @@
 /** Vulnerability triage (ROADMAP M37). Every CVE number, score and list below is invented for the test. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

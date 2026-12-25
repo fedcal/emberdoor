@@ -1,4 +1,5 @@
 /** The design skills: who answers which request, and whether the commands and examples on the pages work. */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

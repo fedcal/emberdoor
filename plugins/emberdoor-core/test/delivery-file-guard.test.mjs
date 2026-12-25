@@ -6,6 +6,7 @@
  * It is asked and not denied: a person edits it often, and Claude helping with it is the normal case.
  * The switchboard files (config, overrides, approvals) keep their own, stricter rule.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

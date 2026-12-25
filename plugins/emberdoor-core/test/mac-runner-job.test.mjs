@@ -1,6 +1,7 @@
 /**
  * The guard that lives on the Mac (job-started hook) and the workflow line that chooses the machine.
  */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from './bounded-spawn.mjs';

@@ -1,4 +1,5 @@
 /** check-close.mjs, the closing of a period and check-invoice-intents.mjs on test/fixtures/january (M18). */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

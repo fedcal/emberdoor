@@ -1,6 +1,7 @@
 // M96: regressions from the independent review of slice 1. A `pass` means everything in scope was
 // read and judged; what was not is named and exits 2. The reviewer's forms are kept as
 // regressions: having been seen, they measure nothing about forms not listed here.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

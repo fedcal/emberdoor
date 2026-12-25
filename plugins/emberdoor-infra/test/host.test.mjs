@@ -1,4 +1,5 @@
 /** The read-only half of ROADMAP M40: what is missing on a host, from output a person saved. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -2,6 +2,7 @@
  * An option that starts a program: the command in it is read by every shell rule, and a program that
  * otherwise only searches or prints is not exempt with it. `@` stands for the command.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

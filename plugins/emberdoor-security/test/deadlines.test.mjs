@@ -1,4 +1,5 @@
 /** When a notification falls due (ROADMAP M39): one table, from moments and the zone of the rule. Every case is invented. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';

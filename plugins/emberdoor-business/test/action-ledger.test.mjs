@@ -14,6 +14,7 @@
  * Node standard library only, matching the hook: emberdoor-business may be installed without
  * emberdoor-core. A fixture that needs a control byte writes the escape, never the byte.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

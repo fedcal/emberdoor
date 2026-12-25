@@ -17,6 +17,7 @@
  * Every spawn uses `process.execPath` and `path.join`, with no shell: these tests run the same on
  * Windows, Linux and macOS.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { hookResult } from './hook-wire.mjs';

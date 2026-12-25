@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { resolveMacros } from './lib/macros.mjs';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../plugins/emberdoor-core/lib/profile-guard.mjs';
-import { DEFAULT_PROTECTED_PATHS, gatePolicy } from '../plugins/emberdoor-core/lib/emberdoor.mjs';
+import { DEFAULT_PROTECTED_PATHS, gatePolicy, initialConfig, paths, refusedState } from '../plugins/emberdoor-core/lib/emberdoor.mjs';
 import {
   STATE_VERSION, recordRel, readState, sha256, toPosix, confined, inspectFile, pruneEmptyDirs,
   mkdirConfined,
@@ -100,10 +100,14 @@ console.log(`  plugins: ${plugins.join(', ')}`);
 for (const line of marketplace ? marketplaceLines(marketplace) : []) console.log(`  ${line}`);
 console.log('');
 
-if (args['dry-run']) {
-  console.log('Dry run: nothing was written.');
-  process.exit(0);
-}
+// --dry-run runs the whole install with every write replaced by a line that names it (ROADMAP
+// M95): each file it would create, copy, rewrite or remove, each hook and each settings edit. The
+// same code decides what to print and what to write, so the two cannot drift; everything that
+// writes goes through writeJson(), writeText(), makeDir(), copyRecorded(), retireFormerCopies() or
+// `emberdoor init`, and each checks DRY.
+const DRY = Boolean(args['dry-run']);
+const did = (verb) => (DRY ? `would ${verb}` : verb === 'write' ? 'wrote' : verb === 'copy' ? 'copied' : `${verb}d`);
+if (DRY) console.log('Dry run: every line below is something a real run would do. Nothing is written.\n');
 
 const claudeDir = path.join(target, '.claude');
 const settingsPath = path.join(claudeDir, 'settings.json');
@@ -154,19 +158,30 @@ if (profile) {
 }
 
 writeJson(settingsPath, settings);
-console.log(`  wrote ${path.relative(target, settingsPath)}`);
+console.log(`  ${did('write')} ${toPosix(path.relative(target, settingsPath))}`);
+if (DRY) {
+  // Every edit to a file the project owns, one per line.
+  for (const name of merged.settings.marketplace || []) console.log(`    + extraKnownMarketplaces.${name} (github: fedcal/emberdoor)`);
+  for (const k of merged.settings.enabledPlugins) console.log(`    + enabledPlugins: ${k}`);
+  for (const h of merged.settings.hooks) {
+    const [, command, hookArgs] = JSON.parse(h.key);
+    console.log(`    + hook on ${h.event}: ${[command, ...hookArgs].join(' ')}`);
+  }
+}
 
 // Emberdoor project state
-runEmberdoor(['init']);
+if (DRY) describeInit(); else runEmberdoor(['init']);
 const profileCfg = profileConfig(profile);
 if (profileCfg) {
   const cfgPath = path.join(stateBase(target), 'config.json'); // `init` may just have created it
-  const currentCfg = readObject(cfgPath) ?? {};
+  // A real run has just run `emberdoor init`, so the dry run judges the profile against the file it writes.
+  const currentCfg = readObject(cfgPath) ?? (DRY ? initialConfig() : {});
   const gc = guardConfig(currentCfg, profileCfg, { protectedDefault: DEFAULT_PROTECTED_PATHS });
   withheld.push(...gc.withheld);
   edits = withheldEdits({ applied: gc.config, wanted: profileCfg,current: currentCfg, perms: profile.permissions, currentPerms: settings.permissions });
   writeJson(cfgPath, gc.config);
-  console.log(`  wrote ${path.relative(target, cfgPath)}`);
+  console.log(`  ${did('write')} ${toPosix(path.relative(target, cfgPath))}`);
+  if (DRY) for (const [key, value] of Object.entries(gc.config)) if (JSON.stringify(currentCfg[key]) !== JSON.stringify(value)) console.log(`    + ${key}: ${JSON.stringify(value)}`);
 }
 
 if (withheld.length) {
@@ -187,7 +202,7 @@ if (failed) {
   console.error('\nInstall finished with errors — see above. State may be incomplete.');
   process.exitCode = 1;
 } else {
-  console.log('\nDone.');
+  console.log(DRY ? '\nDry run: nothing was written.' : '\nDone.');
 }
 if (mode === 'marketplace') {
   console.log('\nIn Claude Code, run:');
@@ -270,7 +285,7 @@ function installLocally() {
       // is redirected to a project-local directory rather than left as an unresolved literal.
       const raw = fs.readFileSync(mcpFile, 'utf8');
       const dataDir = path.join(stateBase(target), 'plugin-data', plugin);
-      if (raw.includes('${CLAUDE_PLUGIN_DATA}')) safeMkdir(target, dataDir);
+      if (raw.includes('${CLAUDE_PLUGIN_DATA}')) makeDir(dataDir);
       const parsed = resolveMacros(JSON.parse(raw), { CLAUDE_PLUGIN_ROOT: root, CLAUDE_PLUGIN_DATA: dataDir });
       Object.assign(mcpServers, parsed.mcpServers || {});
     }
@@ -295,7 +310,8 @@ function installLocally() {
       merged.mcp.servers = [...added, ...renamed.map(([, to]) => to)];
       writeJson(mcpPath, { ...existing, mcpServers: servers });
       serversNow = servers;
-      console.log(`  wrote ${path.relative(target, mcpPath)}`);
+      console.log(`  ${did('write')} ${toPosix(path.relative(target, mcpPath))}`);
+      if (DRY) for (const name of added) console.log(`    + mcpServers.${name}`);
       for (const [from, to] of renamed) console.log(`  MCP server "${from}" of an earlier install is now "${to}"`);
       if (appears) Object.assign(settings, withRejections(settings, PRODUCT));
     }
@@ -307,7 +323,7 @@ function installLocally() {
   }
   retireFormerCopies();
 
-  console.log(`  copied ${agents} agents and ${skills} skills into ${path.relative(target, claudeDir)}`);
+  console.log(`  ${did('copy')} ${agents} agents and ${skills} skills into ${path.relative(target, claudeDir)}`);
   for (const { file, former, entry } of skillSettingsLost(target)) {
     console.log(`  ${file} has a setting for the skill "${former}", which no longer applies: the skill has a new name.`);
     console.log(`    To keep it as you had it, add to "skillOverrides" in that file yourself:  ${entry}`);
@@ -354,8 +370,8 @@ function mergeHooks(settings, incoming) {
   }
   settings.hooks = out;
   merged.settings.hooks = addedRecords;
-  if (changes.length) console.log(`  ${changes.length} hook(s) of an earlier install now start the scripts in ${REPO}`);
-  for (const d of dropped) console.log(`  removed a second ${d.event} entry for ${path.basename(d.hook.args[0])}: the one that stays covers every call it did`);
+  if (changes.length) console.log(`  ${changes.length} hook(s) of an earlier install ${DRY ? 'would then' : 'now'} start the scripts in ${REPO}`);
+  for (const d of dropped) console.log(`  ${did('remove')} a second ${d.event} entry for ${path.basename(d.hook.args[0])}: the one that stays covers every call it did`);
   if (stale.length) {
     console.log(`  ${stale.length} hook(s) of an earlier install start a script this checkout does not have, left as they are:`);
     for (const s of stale) console.log(`    - ${s.event}: ${s.hook.args[0]}`);
@@ -377,11 +393,13 @@ function retireFormerCopies() {
     if (now === entry.path || !recordedFiles.has(now)) continue;
     const { status, full } = entry.preexisting ? { status: 'preexisting' } : inspectFile(target, entry);
     if (status === 'ok') {
-      fs.rmSync(full, { force: true });
-      pruneEmptyDirs(path.dirname(full), claudeDir);
-      console.log(`  removed ${entry.path}: it is ${now} now`);
+      if (!DRY) {
+        fs.rmSync(full, { force: true });
+        pruneEmptyDirs(path.dirname(full), claudeDir);
+      }
+      console.log(`  ${did('remove')} ${entry.path}: it is ${now} now`);
     } else if (status !== 'missing') {
-      console.log(`  kept ${entry.path} beside ${now}: it was changed or was there before the install. Delete it when you no longer need it`);
+      console.log(`  ${DRY ? 'would keep' : 'kept'} ${entry.path} beside ${now}: it was changed or was there before the install. Delete it when you no longer need it`);
       continue;
     }
     retired.add(entry.path);
@@ -394,22 +412,42 @@ function wireClaudeMd() {
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   const wired = rewireInstructions(current, PRODUCT, stateName(target));
   if (wired.state === 'replaced') {
-    fs.writeFileSync(file, wired.text);
-    console.log(`  updated the section of an earlier install in ${path.relative(target, file)}`);
+    if (!DRY) fs.writeFileSync(file, wired.text);
+    console.log(`  ${did('update')} the section of an earlier install in ${path.relative(target, file)}`);
     return;
   }
   if (wired.state !== 'absent') {
     console.log(`  CLAUDE.md already references Emberdoor, left unchanged${wired.state === 'edited' ? ' (the section was edited: check that the names in it are the present ones)' : ''}`);
     return;
   }
-  try { safeWrite(target, file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`); } catch (err) {
+  try { writeText(file, current ? `${current.trimEnd()}\n\n${block}\n` : `${block}\n`); } catch (err) {
     if (err.code !== REFUSED) throw err;
     // A CLAUDE.md linked to another file is common and theirs: the rest of the install stands.
     console.log(`  CLAUDE.md not changed: ${err.message}\n  To add the section yourself, append:\n\n${block}\n`);
     return;
   }
   merged.claudeMd = true;
-  console.log(`  ${current ? 'updated' : 'created'} ${path.relative(target, file)}`);
+  console.log(`  ${did(current ? 'update' : 'create')} ${path.relative(target, file)}${DRY ? ` (a "## Emberdoor" section of ${block.split('\n').length} lines)` : ''}`);
+}
+
+/**
+ * What `emberdoor init` would do, read from the target without running it: the dry run of the one
+ * step this script delegates. The list is init's own (bin/emberdoor.mjs, init): the state
+ * directories, the two files it creates when missing, the index it rebuilds and its .gitignore
+ * entries; test/install-dry-run.test.mjs compares it with what a real run leaves behind.
+ */
+function describeInit() {
+  const p = paths(target);
+  const rel = (file) => toPosix(path.relative(target, file));
+  console.log(`  would run \`emberdoor init\` in ${target}:`);
+  for (const line of refusedState(target)) console.log(`    would be refused: ${line}`);
+  for (const dir of [p.base, p.scratch, p.memory, p.facts, p.runbooks, p.blackboard, p.metrics]) {
+    if (!fs.existsSync(dir)) console.log(`    would create the directory ${rel(dir)}/`);
+  }
+  for (const file of [p.config, p.overrides]) console.log(`    would ${fs.existsSync(file) ? 'keep' : 'create'} ${rel(file)}`);
+  console.log(`    would write ${rel(p.index)} (rebuilt from the facts)`);
+  const gitignore = path.join(target, '.gitignore');
+  console.log(`    would ${fs.existsSync(gitignore) ? 'append to' : 'create'} .gitignore (Emberdoor's session-local entries, when missing)`);
 }
 
 function runEmberdoor(cliArgs) {
@@ -454,11 +492,15 @@ function copyRecorded(src, dst, plugin, rel) {
   }
   const before = previous?.files?.find((f) => f.path === recordedPath);
   const preexisting = before ? Boolean(before.preexisting) : fs.existsSync(dst);
-  mkdirConfined(target, path.dirname(dst));
-  fs.copyFileSync(src, dst);
+  if (DRY) {
+    console.log(`  would copy ${recordedPath}${fs.existsSync(dst) ? ' (overwrites the file there)' : ''}`);
+  } else {
+    mkdirConfined(target, path.dirname(dst));
+    fs.copyFileSync(src, dst);
+  }
   recordedFiles.set(recordedPath, {
     path: recordedPath,
-    sha256: sha256(fs.readFileSync(dst)),
+    sha256: sha256(fs.readFileSync(DRY ? src : dst)),
     source: { plugin, rel },
     ...(preexisting ? { preexisting: true } : {}),
   });
@@ -512,7 +554,7 @@ function writeInstallState() {
     return;
   }
   writeJson(stateFile, state);
-  console.log(`  wrote ${rel} (${state.files.length} files recorded)`);
+  console.log(`  ${did('write')} ${toPosix(rel)} (${state.files.length} files recorded)`);
 }
 
 /** Context profile ids. profiles/scales.json is the scale axis (M16), not a profile. */
@@ -565,8 +607,17 @@ function mergePermissions(current, add) {
 }
 
 function unique(list) { return [...new Set(list)]; }
+// The writers. In a dry run each one only checks that it could write, so that a refusal shows; its caller prints the line.
+function makeDir(dir) {
+  if (!DRY) safeMkdir(target, dir);
+  else if (!fs.existsSync(dir)) console.log(`  would create the directory ${toPosix(path.relative(target, dir))}/`);
+}
+function writeText(file, text) {
+  if (DRY) checkWritable(target, file);
+  else safeWrite(target, file, text);
+}
 function writeJson(file, data) {
-  safeWrite(target, file, JSON.stringify(data, null, 2) + '\n');
+  writeText(file, JSON.stringify(data, null, 2) + '\n');
 }
 function parseArgs(argv) {
   const out = {};
@@ -589,7 +640,7 @@ function usage(code, message) {
   --mode <mode>       marketplace (default) or local
   --profile <id>      Apply a profile: ${contextProfileIds().join(', ')}
   --plugins <list>    Comma-separated plugin names (overrides the profile's list)
-  --dry-run           Show what would happen, write nothing
+  --dry-run           Print every file, hook and settings edit a real run would make; write nothing
   --help`);
   process.exit(code);
 }

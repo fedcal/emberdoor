@@ -2,6 +2,7 @@
  * A script that asks "was I started as a program?" must get the same answer through a link, a linked
  * folder or other capital letters. A wrong "no" is exit 0 with nothing checked.
  */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

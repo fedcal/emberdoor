@@ -2,6 +2,7 @@
  * Page 1 of the path of a person who wants a site (site/src/content/docs/<lang>/tutorials/from-idea-to-checked-page.md):
  * its example files pass every check, and each output it prints is what the checks print.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

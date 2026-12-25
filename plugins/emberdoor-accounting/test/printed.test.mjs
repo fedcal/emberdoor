@@ -1,4 +1,5 @@
 /** What the scripts print: no character that redraws a screen, and no claim about what was not measured. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';

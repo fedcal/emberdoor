@@ -1,4 +1,5 @@
 // What the page check concludes from a layout, on declared pages and without a browser. Apache-2.0.
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';

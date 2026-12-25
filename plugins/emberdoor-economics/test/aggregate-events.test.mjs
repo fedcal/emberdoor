@@ -1,4 +1,5 @@
 /** aggregate-events: what each kind of event adds to the report, and when there is nothing to report. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

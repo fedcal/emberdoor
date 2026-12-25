@@ -3,6 +3,7 @@
  * The engine and the check of the examples belong to emberdoor-core (registers.mjs,
  * registers-shipped.test.mjs); here only what these descriptions promise is tested.
  */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

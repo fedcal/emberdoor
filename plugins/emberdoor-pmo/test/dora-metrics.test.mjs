@@ -1,5 +1,6 @@
 // emberdoor-pmo teaches the metric set DORA publishes (#291): five metrics in two groups, as read on
 // https://dora.dev/guides/dora-metrics/ (last updated 2026-01-05, accessed 2026-12-24).
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

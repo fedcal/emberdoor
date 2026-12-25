@@ -11,6 +11,7 @@
  * The old gate is a frozen copy, byte for byte, of `plugins/emberdoor-core/hooks/stop-verify.mjs` at the tag
  * v0.3.5; a digest guards it, and where the tag is there (a full clone) it is compared with it. Do not edit the copy.
  */
+import './fixtures/own-home.mjs';
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

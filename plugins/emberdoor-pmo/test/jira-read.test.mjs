@@ -1,5 +1,6 @@
 // An empty search proves nothing on Jira: a wrong token can answer 200 with no issues. The bodies
 // below follow Atlassian's documentation and issue JRACLOUD-97088; none was recorded on a real site.
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

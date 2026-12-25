@@ -2,6 +2,7 @@
  * The pre-start check of the maintainer-Mac runner (docs/maintainers/mac-runner.md), run as a real
  * process against a fake `gh` and a real temporary clone. Exit 0 allow, 1 refuse, 2 could not check.
  */
+import './fixtures/own-home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

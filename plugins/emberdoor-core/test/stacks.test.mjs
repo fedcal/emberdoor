@@ -1,6 +1,7 @@
 // Deterministic stack detection as data (ROADMAP M94, REQ-ECCA-005, REQ-ECCS-011):
 // data/stacks.json supplies the verify commands, classifies what a shell line ran, and
 // `emberdoor doctor` says so when no stack is recognised.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

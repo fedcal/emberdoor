@@ -1,4 +1,5 @@
 /** The static accessibility scan reads every template syntax (REQ-CRAFT-112). */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

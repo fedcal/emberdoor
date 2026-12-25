@@ -1,4 +1,5 @@
 /** The incident record (ROADMAP M39). Every incident, name and log below is invented. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';

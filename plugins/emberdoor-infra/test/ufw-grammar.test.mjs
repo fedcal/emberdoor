@@ -1,4 +1,5 @@
 /** The ufw reader against a small model of its own, row by row, over every combination of fields. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 

@@ -4,6 +4,7 @@
  * A command printed in a skill is code that nobody compiles. These tests take it out of the page and
  * run it on a fixture, so that the page and the behaviour cannot drift apart.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -17,8 +17,11 @@ export const DECISION = {
 export const SWITCH = {
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`', 'person-decision': '`enforcement: "off"`',
-  'emberdoor-config': '`enforcement: "off"`', 'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
+  'unreadable-input': '`enforcement: "off"`', 'command-too-long': '`enforcement: "off"`',
 };
+
+/** The gates on Emberdoor's own configuration files: no setting switches them off. */
+const ALWAYS_ON = new Set(['emberdoor-config', 'emberdoor-config-write']);
 
 export const START = '<!-- gen:gates:start -->';
 export const END = '<!-- gen:gates:end -->';
@@ -46,9 +49,10 @@ export function limitsRegion(loc, gates) {
     const g = gates[id];
     const scripts = g.script.split(',').map((s) => code(s.trim().replace(/ \(.*/, '')));
     // A Bash or skill rule has no switch of its own: only `enforcement: "off"` turns it off.
+    const off = ALWAYS_ON.has(id) ? t.none : SWITCH[id] ?? code('enforcement: "off"');
     return row([
       `[${code(id)}](/${loc}/reference/gates/${id}/)`, scripts.join(', '), DECISION[g.kind][loc],
-      g.override ? code('overrides.json') : t.none, SWITCH[id] ?? code('enforcement: "off"'),
+      g.override ? code('overrides.json') : t.none, off,
     ]);
   });
   return [`${t.intro} ${t.bash(bash.length)} ${list}.`, '', row(t.head), '|---|---|---|---|---|', ...rows].join('\n');

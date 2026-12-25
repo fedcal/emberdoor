@@ -5,6 +5,7 @@
  * the checks, or ran fewer tests than the message counts, the receipt says `partly`. As shipped the
  * result stays in the receipt: neither the person nor the parent agent is shown anything.
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

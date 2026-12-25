@@ -4,6 +4,7 @@
  * outranks any count, a count counts only from the command that ran the tests, and the exit code of
  * the runtime outranks a printed one. What the gate before M94 refused stays refused.
  */
+import './fixtures/own-home.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

@@ -1,4 +1,5 @@
 /** `emberdoor eol` (ROADMAP M44): is a declared version still supported, and until when? No network. */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

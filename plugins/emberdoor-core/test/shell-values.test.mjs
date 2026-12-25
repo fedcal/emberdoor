@@ -2,6 +2,7 @@
  * A file name of which a variable holds a part, and a comment above a plain read (lib/shell-values.mjs).
  * The gate is asked; no command here is run. D stands for the folder of the settings.
  */
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

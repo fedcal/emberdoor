@@ -1,4 +1,5 @@
 // Issues #383 and #386: an installed plugin is only its own folder, so what its files point to is in it.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

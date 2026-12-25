@@ -1,5 +1,6 @@
 // Structural checks of the SARIF 2.1.0 output against what REQ-ECCX-009 lists. The official OASIS
 // schema is not vendored, so this is not a schema validation (the M96 box stays open).
+import './fixtures/own-home.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { scan } from '../lib/scan/engine.mjs';

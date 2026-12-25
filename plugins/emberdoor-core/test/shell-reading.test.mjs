@@ -2,6 +2,7 @@
  * Where the shell and the gate could read a command differently: lines joined by a backslash,
  * less common redirections, and other names for a file. The gate is asked; no command here is run.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -1,6 +1,7 @@
 // The must-fix findings of the second security review of M94 (2026-12-17), through the real hook:
 // H1 to H3 and N1 to N5. Every refusal has its honest twin: a gate that refuses honest work gets
 // switched off. N6 to N10 and the residuals are in verify-gate-review-3.test.mjs.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

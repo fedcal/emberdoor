@@ -3,6 +3,7 @@
  * well before the time limit of the hook, and past the limit the answer is a refusal. The gate is asked; no
  * command here is run.
  */
+import './fixtures/own-home.mjs';
 import { after, test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

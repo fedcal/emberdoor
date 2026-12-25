@@ -23,24 +23,27 @@ import { SECRETS, DOCUMENTED_EXAMPLES, secretMatches } from './secrets.mjs';
 import { foldName } from './fold-name.mjs';
 import { newPlaces, realPlace, realRoot } from './real-place.mjs';
 import { STATE_DIRS } from './names.mjs';
+import { SWITCHBOARD_FILE_NAMES } from './config-layers.mjs';
 
 // Case-insensitive volumes are the default on macOS and Windows: `.GitHub/Workflows/ci.yml`
 // is the same file as `.github/workflows/ci.yml` there, so the protected-path match folds case.
 // On a case-sensitive volume of either platform this only adds prompts, never removes one.
 export const FOLD_CASE = process.platform === 'darwin' || process.platform === 'win32';
 
-// Emberdoor's switchboard: config.json decides whether every gate is on, overrides.json switches a
-// rule off, approvals.json satisfies the two-person rule, decisions.jsonl holds what a person decided.
+// Emberdoor's switchboard: the team and the local configuration decide whether every gate is on, overrides.json
+// switches a rule off, approvals.json satisfies the two-person rule, decisions.jsonl holds what a person decided. The
+// names come from lib/config-layers.mjs, so a layer file cannot exist that this pattern does not match.
 // In the state folder under every name, there or not: one that is created later governs the project
 // from that moment.
-const STATE_DIR = STATE_DIRS.map((dir) => dir.replace('.', '\\.')).join('|');
-export const SWITCHBOARD = new RegExp(`(^|[\\\\/])(?:${STATE_DIR})[\\\\/]+(?:(?:config|overrides|approvals)\\.json|decisions\\.jsonl)$`, 'i');
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const STATE_DIR = STATE_DIRS.map(escapeRe).join('|');
+export const SWITCHBOARD = new RegExp(`(^|[\\\\/])(?:${STATE_DIR})[\\\\/]+(?:${SWITCHBOARD_FILE_NAMES.map(escapeRe).join('|')})$`, 'i');
 /** Is `name` one of those files, under any spelling a volume opens it by? */
 export const isSwitchboardFile = (name) => SWITCHBOARD.test(foldName(name));
 
 /** The same files as globs, one per name and file: protected by the code, whatever a config lists. */
 export const ALWAYS_PROTECTED = Object.freeze(
-  STATE_DIRS.flatMap((dir) => ['config.json', 'overrides.json', 'approvals.json', 'decisions.jsonl'].map((file) => `**/${dir}/${file}`)));
+  STATE_DIRS.flatMap((dir) => SWITCHBOARD_FILE_NAMES.map((file) => `**/${dir}/${file}`)));
 
 const EXAMPLE_FILE = /\.(example|sample|template)$/;
 
@@ -198,4 +201,14 @@ export function protectedReason({ rel, realRel, hit }) {
 /** The reason for the always-asked, never-overridable switchboard escalation of guard-write. */
 export const switchboardReason = (rel) =>
   `\`${rel}\` is part of Emberdoor's own configuration, which decides whether every Emberdoor gate is on and what it lets through, so a change to it is always confirmed by a person.\n` +
+  'Confirm only if you asked for this change.';
+
+/**
+ * The reason for a write to a personal or managed configuration layer (ROADMAP M95, D34): always
+ * asked, never overridable, in every session, initialised project or not. `hit` comes from
+ * personalLayerHit(): it names the gated file, never text from the call.
+ */
+export const layerReason = (hit) => (hit.layer === 'record'
+  ? `\`${hit.file}\` holds Emberdoor's session records, which say whether a personal configuration layer changed while a session ran. Emberdoor writes them itself, so a change to one is always confirmed by a person.\n`
+  : `\`${hit.file}\` is an Emberdoor configuration layer (${hit.layer}). It can change whether Emberdoor's gates are on, in this project or in every project on this machine, so a change to it is always confirmed by a person.\n`) +
   'Confirm only if you asked for this change.';

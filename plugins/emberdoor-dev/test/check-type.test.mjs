@@ -1,4 +1,5 @@
 /** Rules for type, measured from stylesheets or from values given by hand (design-typography). */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

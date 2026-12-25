@@ -3,9 +3,10 @@
   "normalisation": "CRLF to LF before hashing; bytes otherwise exact",
   "files": {
     "data/outward-tools.json": "27bb75e26515e6757dab517a094beab4734c0be4e35457c97d3785b78da88082",
-    "hooks/action-ledger.mjs": "b07b24d91f0b347a2848a2f7c0a4708a1adad378cfe5ac2217b0addfba369343",
+    "hooks/action-ledger.mjs": "32a1bbf00a581f6ff491912f6ba10b61acebe41060ed56a2b9ebcdb3cff2d75a",
     "hooks/command-redaction.mjs": "616e68095d4d777afeb9620f95ea8c2f0d485da7ba68d6be65879ca1a4f16e06",
     "hooks/hooks.json": "e060a5d63ea7a92a50fbc00914c9677a716aacf169960f25da3e84095173fefe",
+    "hooks/kernel-policy.mjs": "a5effc6a6d2930fad5dce6845ab8e0023d51486c98079c52d1c5aedc4f4ef912",
     "hooks/names.mjs": "5cc6e6e11e906541e70baf90912337c65b46798c4685e3d0078d53832b99ba21",
     "hooks/outward-tools.mjs": "3591acfa20f2af8b449b811ca0a4dd8197eb5e79d223cad024bb6a707e67445c",
     "hooks/safe-write.mjs": "8c4f9f668395786ea4fe1a3af60cd7bc1ef7c626ef54301e9bcbae1c6a89745e",

@@ -1,4 +1,5 @@
 /** What waits for a person: only that person's own line in decisions.jsonl answers it. */
+import './fixtures/own-home.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

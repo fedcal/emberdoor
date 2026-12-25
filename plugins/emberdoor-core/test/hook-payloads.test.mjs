@@ -1,6 +1,7 @@
 // Hook payloads and transcripts as Claude Code really sends them (M94, issues #215 and #216).
 // The fixtures were captured from one headless run and scrubbed; fixtures/hook-payloads/SOURCE.json
 // says how. Anything added to them here is marked "derived".
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -2,6 +2,7 @@
 // a later failure outranks an earlier pass, an honest report is not refused, a runner's own summary
 // is read when a pipe hides the exit code, and a "did not run" about the product waives nothing.
 // Through the real hook, every refusal beside its honest twin.
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

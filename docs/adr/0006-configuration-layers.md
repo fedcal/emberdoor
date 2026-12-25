@@ -2,12 +2,12 @@
 
 <!-- adr.v1: number + title -->
 
-- **Status:** accepted
+- **Status:** accepted; four statements are superseded by ADR-0008 (no managed layer, no environment variable finds the global file, a tracked local file is read, the switchboard files are ungated under `enforcement: off`)
 - **Date:** 2026-12-08
 - **Deciders:** maintainer (decision D29 in `ROADMAP.md` §7.2, and the four decisions of 2026-12-08 listed under "Decisions taken", relayed by the coordinator)
 - **Decision class:** one-way door (file names, the `locks` syntax and the open default become things users write into tracked and personal files; closing a default later breaks working setups)
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** ADR-0008, in part (2026-12-08): a managed layer exists above the team's locks, `XDG_CONFIG_HOME` and `%APPDATA%` find the global file, a tracked local file is ignored, and every layer file is gated ahead of both off-switches; the rest of this record stands
 - **Review by:** M97 (security levels), which reads this model and settles open point 4
 
 ## Context

@@ -52,9 +52,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  CD, DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts, changeDirectory,
-  expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
-} from './switchboard-write.mjs';
+  QUOTED_GT, SUBST, tokenize, parse, optionValues, expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings,
+} from './shell-tokens.mjs';
+import { CD, DEST_LAST, IN_PLACE, writeTargets, gitParts, changeDirectory } from './switchboard-write.mjs';
 import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedFinder, isAlwaysAsked } from './write-rules.mjs';
 import { newPlaces } from './real-place.mjs';
 import { everyCommand } from './run-options.mjs';

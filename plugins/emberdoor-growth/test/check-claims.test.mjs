@@ -2,6 +2,7 @@
  * check-claim-sources: a page carries no number used as proof, customer quotation, logo or rating with
  * no source. English and Italian. The benign corpus measures the noise.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

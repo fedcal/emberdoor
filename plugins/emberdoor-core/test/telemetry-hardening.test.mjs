@@ -7,6 +7,7 @@
  *    hook; telemetry is skipped (POSIX only).
  *  - F15: `hook_timing` goes to its own file, so timing lines never evict gate events.
  */
+import './fixtures/own-home.mjs';
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

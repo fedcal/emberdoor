@@ -6,7 +6,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { readHookInput, projectRoot, paths, config, gatePolicy, indexText, refusedState, listRunbooks, estimateTokens, emit, noOpinion } from '../lib/emberdoor.mjs';
+import { readHookInput, projectRoot, paths, config, configLayers, gatePolicy, indexText, refusedState, listRunbooks, estimateTokens, emit, noOpinion } from '../lib/emberdoor.mjs';
+import { layerNotice, recordLayers } from '../lib/layer-session.mjs';
 import { runPreflight, sessionPreflightMessage, tellOncePerSession } from '../lib/preflight.mjs';
 import { pendingCount } from '../lib/corrections.mjs';
 import { sessionOverrideLine } from '../lib/model-routing.mjs';
@@ -21,7 +22,25 @@ import { permissionRules, renamedRulesMessage, settingsFiles } from '../lib/rena
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
 const p = paths(root);
-if (!fs.existsSync(p.base)) noOpinion();
+
+// M95: the personal configuration layers. Record what this session starts with, before anything
+// else and in every project, then tell the person each gate setting that is looser than the
+// team's, with its file and value (issue #249), and each one held back because its file changed.
+// The person is told at every start, through `systemMessage`; after a compaction only the model is.
+let layerText = null;
+try {
+  const at = input.cwd || root;
+  const recorded = recordLayers(input.session_id, input.source, configLayers(at, { asNewSession: true }).layers);
+  if (gatePolicy(at)) layerText = layerNotice(configLayers(at), recorded);
+} catch (err) {
+  layerText = `Emberdoor: the personal configuration layers could not be checked (${err.code || err.message}). Run \`emberdoor config show --origin\`.`;
+}
+const layerMessage = input.source === 'compact' ? null : layerText;
+if (!fs.existsSync(p.base)) {
+  // An outer `.emberdoor/` can govern a directory that has none of its own.
+  if (layerText) emit({ ...(layerMessage ? { systemMessage: layerMessage } : {}), hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: layerText } });
+  noOpinion();
+}
 const cfg = config(root);
 
 const parts = ['# Emberdoor project state'];
@@ -93,8 +112,9 @@ const body = parts.join('\n');
 // 1500 threw away more than half of what it had carefully kept, on every session.
 const budget = Number(cfg.indexTokenBudget) > 0 ? Number(cfg.indexTokenBudget) : 4000;
 const note = folderNote(root);
-const context = preflightBlock + (note ? `${note}\n\n` : '') + (estimateTokens(body) > budget
+const context = preflightBlock + (layerText ? `${layerText}\n\n` : '') + (note ? `${note}\n\n` : '') + (estimateTokens(body) > budget
   ? body.slice(0, budget * 4) + '\n\n(truncated to protect the session token budget)'
   : body);
 const payload = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: context } };
-emit(preflightText && tellOncePerSession(root, input.session_id, preflightText) ? { systemMessage: preflightText, ...payload } : payload);
+const told = [preflightText && tellOncePerSession(root, input.session_id, preflightText) ? preflightText : null, layerMessage].filter(Boolean).join('\n\n');
+emit(told ? { systemMessage: told, ...payload } : payload);

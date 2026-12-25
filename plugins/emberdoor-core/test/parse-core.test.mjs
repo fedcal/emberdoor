@@ -1,3 +1,4 @@
+import './fixtures/own-home.mjs';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { ok, cnm, guard, dict, decodeText, normalizeNewlines, readLines, COULD_NOT_MEASURE } from '../lib/parse/index.mjs';
