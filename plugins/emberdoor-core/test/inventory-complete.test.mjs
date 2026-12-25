@@ -107,6 +107,18 @@ describe('REQ-ADOPT-001: complete is said only when everything was read', () => 
     assert.equal(run(root, 'status').code, 1);
   });
 
+  // git records other times and no file number on Windows, so a file is never as its record there.
+  test('a size that changes is noticed for a file whose record does not match and whose bytes are not compared', () => {
+    const root = withFiles({ 'a.png': large('89504e470d0a1a0a') });
+    fs.utimesSync(path.join(root, 'a.png'), new Date(2000, 0, 1), new Date(2000, 0, 1));
+    assert.equal(run(root, 'build', '--budget', '1000').code, 0);
+    assert.equal(run(root, 'status').code, 0);
+    fs.appendFileSync(path.join(root, 'a.png'), 'x');
+    const after = run(root, 'status');
+    assert.equal(after.code, 1, after.all);
+    assert.match(after.out, /a\.png/);
+  });
+
   test('the name alone or the first bytes alone are not enough', () => {
     const words = Buffer.from(`process.env.HIDDEN;\n${'x'.repeat(4_100_000)}`);
     notComplete(withFiles({ 'words.png': words }), /could-not-measure: words\.png is larger/);
