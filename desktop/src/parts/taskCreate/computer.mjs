@@ -1,7 +1,7 @@
 /**
  * New tasks on GitHub and on Jira (slices W3 and J2): one that is typed, one that was only on this computer, and the parts of one that is divided.
  * All of them go the same way. **Each is a task of this computer first**, under a key of its own, so that an answer that never
- * comes leaves something in the list, and nobody can take it for another one. It goes through `tasks.writes`, which shows, asks,
+ * comes leaves something in the list, and nobody can take it for another one. It goes through the `writes` of the tasks, which shows, asks,
  * sends once and reads back, and as soon as it has a number it takes the key of the platform (place.mjs).
  *
  * When nothing has left the computer, nothing that the person did not ask for stays: a task that was made for the sending goes away.
