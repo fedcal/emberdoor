@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I ventitré schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I venticinque schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## I ventitré contratti
+## I venticinque contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -52,6 +52,8 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
+| `signal.v1` | Una conseguenza per un altro ambito, come domanda a chi ne risponde | qualsiasi agente di un'ondata, con `blackboard_write` sotto `<agente>.signals`; l'orchestratore aggiunge `disposition` |
+| `change-impact.v1` | I file che ogni reparto deve cambiare per una modifica voluta | una persona o un agente; letto da `emberdoor impact check` |
 
 ---
 
@@ -670,6 +672,59 @@ viene segnalato da `emberdoor delivery check`, e non rifiutato qui.
 }
 ```
 
+## `signal.v1`
+
+Ciò che un agente ha notato per un ambito che non è il suo. È una domanda per chi risponde di quell'ambito, mai un verdetto: per
+questo `asksFor` finisce con un punto interrogativo e non c'è una severità. `trigger` dice che cosa, nel lavoro di chi scrive, l'ha fatta emergere.
+
+Un agente scrive i suoi segnali in un solo elenco, sotto il nome `<agente>.signals`, e `blackboard_write` rifiuta:
+
+- un quarto segnale dello stesso agente nella stessa ondata;
+- un elenco che tralascia un segnale già inviato, perché lo cancellerebbe;
+- un segnale con `basis: "observed"` e nessuna prova.
+
+Finché un segnale è in attesa, `disposition` manca. La aggiunge l'agente che conduce l'ondata: `dispatched` (inoltrato, richiede `to`),
+`finding` (diventato un finding, richiede `ref`) o `discarded` (scartato, richiede `reason`). Chi ha inviato il segnale non può farlo da sé,
+e un segnale con `basis: "analogy"` non può essere `dispatched`. `emberdoor doctor` elenca quelli in attesa. Queste regole sono in `lib/signals.mjs`.
+
+```json
+{
+  "schema": "signal.v1",
+  "producedBy": "spring-engineer.signals",
+  "id": "SIG-1",
+  "domain": "legal",
+  "suggestedOwner": "emberdoor-legal",
+  "claim": "The customer export now contains the date of birth.",
+  "basis": "observed",
+  "evidence": [{ "kind": "file", "ref": "src/export/CustomerExport.java:42" }],
+  "asksFor": "Does the record of processing cover the date of birth?",
+  "urgency": "before-release",
+  "trigger": "Adding the column to the export query.",
+  "disposition": { "outcome": "dispatched", "by": "emberdoor-orchestrator", "to": "privacy-engineer" }
+}
+```
+
+## `change-impact.v1`
+
+I file che ogni reparto deve cambiare per una modifica voluta: un prezzo, un nuovo mercato, una politica di rimborso. Un percorso parte
+dalla cartella del progetto e indica un solo file. Una deroga (`waiver`) lascia un file com'è fino a una data, e ha un responsabile e un motivo.
+`change.event` è una riga di `emberdoor impact links`. `change.files` sono i file in cui si fa la modifica stessa: quando uno è cambiato,
+viene richiesto anche ogni file che lo cita come `policy: <file>@<versione>`.
+Vedi [Segui una modifica nei reparti](/it/how-to/trace-a-change/).
+
+```json
+{
+  "schema": "change-impact.v1",
+  "producedBy": "requirements-analyst",
+  "id": "CHG-7",
+  "change": { "event": "refund-policy-change", "summary": "Refunds within 30 days, not 14.", "files": ["policies/refunds.md"] },
+  "departments": [
+    { "department": "support", "artefacts": [{ "path": "support/macros/refunds.md" }] },
+    { "department": "legal", "artefacts": [{ "path": "legal/terms.md", "waiver": { "owner": "Jane Doe", "reason": "The new terms are with the lawyer.", "until": "2027-01-31" } }] }
+  ]
+}
+```
+
 ## Aggiungere un contratto
 
 1. Aggiungi `<sostantivo>.v<major>.schema.json` a `plugins/emberdoor-core/schemas/`, JSON Schema
@@ -690,6 +745,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | Contratto | File | Campi obbligatori | Campi |
 |---|---|---|---|
 | `adr.v1` | `schemas/adr.v1.schema.json` | `schema`, `producedBy`, `number`, `title`, `status`, `date`, `context`, `options`, `decision` | 13 |
+| `change-impact.v1` | `schemas/change-impact.v1.schema.json` | `schema`, `producedBy`, `id`, `change`, `departments` | 5 |
 | `check-result.v1` | `schemas/check-result.v1.schema.json` | `schema`, `producedBy`, `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` | 20 |
 | `compliance-check.v1` | `schemas/compliance-check.v1.schema.json` | `schema`, `producedBy`, `controlId`, `jurisdiction`, `instrument`, `requirement`, `status`, `rationale`, `assessedOn`, `disclaimer` | 13 |
 | `debug.v1` | `schemas/debug.v1.schema.json` | `schema`, `producedBy`, `symptom`, `reproduction`, `hypotheses`, `status` | 10 |
@@ -709,6 +765,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `review.v1` | `schemas/review.v1.schema.json` | `schema`, `producedBy`, `target`, `dimension`, `verdict`, `findings`, `summary` | 8 |
 | `review.v2` | `schemas/review.v2.schema.json` | `schema`, `producedBy`, `author`, `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` | 12 |
 | `risk.v1` | `schemas/risk.v1.schema.json` | `schema`, `producedBy`, `id`, `title`, `category`, `probability`, `impactEur`, `mitigation`, `owner`, `status` | 14 |
+| `signal.v1` | `schemas/signal.v1.schema.json` | `schema`, `producedBy`, `id`, `domain`, `suggestedOwner`, `claim`, `basis`, `evidence`, `asksFor`, `urgency`, `trigger` | 12 |
 | `strike.v1` | `schemas/strike.v1.schema.json` | `schema`, `producedBy`, `mode`, `class`, `why` | 13 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
@@ -734,6 +791,18 @@ proprietà aggiuntive rifiutate.
 | `decision` | `string` | sì | — |
 | `consequences` | `object` | no | — |
 | `supersedes` | `integer\|null` | no | — |
+
+### `change-impact.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "change-impact.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–120 |
+| `id` | `string` | sì | pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$` |
+| `change` | `object` | sì | — |
+| `departments` | `array<object>` | sì | items 1–50 |
 
 ### `check-result.v1` campi
 
@@ -1106,6 +1175,25 @@ proprietà aggiuntive rifiutate.
 | `reviewBy` | `string` | no | format date |
 | `status` | `string` | sì | `open` \| `mitigating` \| `accepted` \| `closed` |
 
+### `signal.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "signal.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–120 |
+| `id` | `string` | sì | pattern `^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$` |
+| `domain` | `string` | sì | pattern `^[a-z0-9][a-z0-9-]{0,79}$` |
+| `suggestedOwner` | `string` | sì | pattern `^[a-z0-9][a-z0-9-]{0,79}(:[a-z0-9][a-z0-9-]{0,79})?$` |
+| `claim` | `string` | sì | length 1–300 |
+| `basis` | `string` | sì | `observed` \| `inferred` \| `analogy` |
+| `evidence` | `array<object>` | sì | items 0–10 |
+| `asksFor` | `string` | sì | pattern `\?$`; length 2–300 |
+| `urgency` | `string` | sì | `blocking` \| `before-release` \| `informational` |
+| `trigger` | `string` | sì | length 1–300 |
+| `disposition` | `object` | no | — |
+
 ### `strike.v1` campi
 
 proprietà aggiuntive rifiutate.
@@ -1198,6 +1286,6 @@ Una `date`, `date-time` o `uri` malformata viene quindi rifiutata con `is not a 
 
 - `plan.v1.gate` e `review.v1.metrics` sono oggetti liberi. Il loro contenuto è una convenzione fra agenti, non
   una struttura validata.
-- Le regole fra più campi non sono esprimibili. `strike.v1` tiene le sue in `lib/strike.mjs` `strikeProblems()`.
+- Le regole fra più campi non sono esprimibili. `strike.v1` tiene le sue in `lib/strike.mjs` `strikeProblems()`, `signal.v1` in `lib/signals.mjs`.
 - `emberdoor validate` esce con `1` sia per un artefatto non valido sia per un file che non riesce a leggere; il
   messaggio (`INVALID against <id>:` oppure `Cannot read <path>: ...`) li distingue.

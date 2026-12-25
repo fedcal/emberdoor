@@ -84,12 +84,14 @@ describe('exit 1 and exit 0: a listed file changed on the branch, or carries a w
     assert.match(late.out, /waiver .*ended on 2026-06-14/);
   });
 
-  test('a pricing change passes only when all five departments changed: each one missing fails', (t) => {
+  test('a pricing change passes only when all five departments changed: each one missing fails, and passes with a waiver', (t) => {
     const all = Object.keys(DEPARTMENTS);
     assert.equal(check(project(t, changed(...all)), manifest(DEPARTMENTS)).code, 0);
     for (const one of all) {
-      const r = check(project(t, changed(...all.filter((d) => d !== one))), manifest(DEPARTMENTS));
+      const p = project(t, changed(...all.filter((d) => d !== one)));
+      const r = check(p, manifest(DEPARTMENTS));
       assert.equal(r.code, 1, one);
+      assert.equal(check(p, manifest({ ...DEPARTMENTS, [one]: { path: DEPARTMENTS[one], waiver: waiver() } })).code, 0, one);
       assert.ok(r.out.includes(`${one}: ${DEPARTMENTS[one]}`), r.out);
     }
   });

@@ -273,6 +273,14 @@ comprende.
 - Le interfacce pubbliche non sono misurate, e i comandi sono letti solo da `package.json`.
 - Non è mai stato eseguito su Windows.
 
+## Che cosa `emberdoor impact check` e i segnali non fanno
+
+- [`emberdoor impact check`](/it/how-to/trace-a-change/) dice che un file è cambiato, non che è cambiato nel modo giusto.
+- Confronta i commit. Una modifica non ancora in un commit non conta.
+- Indica un reparto che il manifesto tralascia, ed esce comunque con 0.
+- Trova un file che cita una politica solo dal testo `policy: <file>@<versione>`. Un prezzo copiato in una pagina non viene trovato.
+- A un agente si chiedono i segnali, ma nulla lo obbliga a inviarne uno. Lo smistamento è stato provato su ondate inventate, non in un'esecuzione con un modello.
+
 ## Che cosa Emberdoor non è
 
 - **Non è una sandbox.** Vedi le classi di aggiramento qui sopra.

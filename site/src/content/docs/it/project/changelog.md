@@ -19,6 +19,21 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **One change, followed through the departments** (M15): `emberdoor impact check` reads a `change-impact.v1` manifest
+  and says whether every file it lists changed on this branch or carries a waiver with an owner and a last day. When a
+  policy changed, it also asks for each file that cites it as `policy: <file>@<version>`. Exit 0 yes, 1 one did not, 2 could
+  not be measured. It compares commits and does not judge the text. `emberdoor impact links` shows which departments a change
+  touches ([how-to](https://emberdoor.federicocalo.dev/en/how-to/trace-a-change/)).
+- **Signals between domains** (M15): an agent that notices a consequence for another domain asks its owner, with at most
+  3 `signal.v1` in one wave; a fourth is refused. The orchestrator and both playbooks now answer each one before the next wave,
+  and `emberdoor doctor` names those still pending. Tested on invented waves, not in a run with a model.
+
+### Fixed
+
+- `emberdoor doctor` and `emberdoor validate` accept an artifact that is a list, as `blackboard_write` writes it. Before, a valid list was reported as an error.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added

@@ -83,6 +83,19 @@ describe('what one agent may send', () => {
     assert.match(dry(signals(1, 2, 3, 4)), /at most 3 signals/);
   });
 
+  test('`emberdoor validate` reads the list as it was written, and refuses four', (t) => {
+    const root = project(t);
+    const validate = (list) => {
+      const file = path.join(root, 'list.json');
+      fs.writeFileSync(file, JSON.stringify(list.map((s) => ({ schema: 'signal.v1', producedBy: 'x.signals', ...s }))));
+      return spawnSync(process.execPath, [path.join(CORE, 'bin', 'emberdoor.mjs'), 'validate', 'signal.v1', file], { env: env(root), cwd: root, encoding: 'utf8' });
+    };
+    assert.equal(validate(signals(1, 2, 3)).status, 0);
+    const four = validate(signals(1, 2, 3, 4));
+    assert.equal(four.status, 1);
+    assert.match(four.stderr, /at most 3 signals/);
+  });
+
   test('two signals with one id are refused', () => {
     assert.match(signalListProblems([signal(1), signal(1)]).join(), /SIG-1/);
     assert.deepEqual(signalListProblems(signals(1, 2, 3)), []);
