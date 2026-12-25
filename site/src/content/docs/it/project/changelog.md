@@ -19,6 +19,35 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
+  `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
+  compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
+  rejection always counts, and `status` says whether a platform enforced a yes. Every test result is recorded once,
+  whatever it says. A release does not become `live`, and a task not `mergeable`, while a recorded result is red (exit 1),
+  proves nothing, or is no longer on the platform (exit 2), unless a later complete run made up for the first two. Exit 1
+  then says that a test is red, not that the command failed. A task is not `delivered` while such a result stands against
+  its release, unless a newer release is live with nothing against it and git proves that it holds every merged change.
+  Where another task wrote on the same lines, `reconcile` names the file, the lines and the later commits, and an approver
+  of production can say in the delivery file that the behaviour is still there or that the task was replaced; that
+  answers for one release and is always shown with the account. It counts only while the platform is seen to ask such a person for a yes to every
+  change of that file; otherwise the answer is "not measured", exit 2. The check on a commit is `success` only when
+  that commit was tested, and `neutral`, never `success`, for a replaced task. For a fact that arrived late, a named person can ask to compute the state again; the old steps stay. No
+  platform can be read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
+- **Who may approve is read for each environment, and nobody means nobody.** When `approvers` of an environment is missing,
+  empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
+  why, also for the task of a release that was deployed anyway. `emberdoor delivery check` says it too, as a note that changes no exit code.
+- **The record is read only from the repository that the delivery file names,** over https or ssh, whatever `--remote` says.
+  The address has to be a plain one: an encoded character in the user or the password, or an accent in the name, is refused.
+  Git settings in the repository's own files pass only when they are in a short closed list; any other one is exit 2 with its
+  name. A plain clone and `actions/checkout` with its default token work. A checkout with an SSH key, a partial clone, a
+  sparse one and one made with `--recurse-submodules`, `--reference` or `--shared` end with exit 2.
+- `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
+  own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
+- Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
+  `confirmations`. A `tenant.v1` file stays valid.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added
@@ -115,32 +144,6 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   when it cannot measure. Records with no link stay valid and are listed as not covered. An anchor kept outside, a commit or a printed
   line, is compared only when given, and says nothing about links after the one it names. The verifying half of an Ed25519 signature over the chain is included; Emberdoor does not sign,
   creates no key, and no release is signed or attested by this.
-- `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
-  `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
-  compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
-  rejection always counts, and `status` says whether a platform enforced a yes. Every test result is recorded once,
-  whatever it says. A release does not become `live`, and a task not `mergeable`, while a recorded result is red (exit 1),
-  proves nothing, or is no longer on the platform (exit 2), unless a later complete run made up for the first two. Exit 1
-  then says that a test is red, not that the command failed. A task is not `delivered` while such a result stands against
-  its release, unless a newer release is live with nothing against it and git proves that it holds every merged change.
-  Where another task wrote on the same lines, `reconcile` names the file, the lines and the later commits, and an approver
-  of production can say in the delivery file that the behaviour is still there or that the task was replaced; that
-  answers for one release and is always shown with the account. It counts only while the platform is seen to ask such a person for a yes to every
-  change of that file; otherwise the answer is "not measured", exit 2. The check on a commit is `success` only when
-  that commit was tested, and `neutral`, never `success`, for a replaced task. For a fact that arrived late, a named person can ask to compute the state again; the old steps stay. No
-  platform can be read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
-- **Who may approve is read for each environment, and nobody means nobody.** When `approvers` of an environment is missing,
-  empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
-  why, also for the task of a release that was deployed anyway. `emberdoor delivery check` says it too, as a note that changes no exit code.
-- **The record is read only from the repository that the delivery file names,** over https or ssh, whatever `--remote` says.
-  The address has to be a plain one: an encoded character in the user or the password, or an accent in the name, is refused.
-  Git settings in the repository's own files pass only when they are in a short closed list; any other one is exit 2 with its
-  name. A plain clone and `actions/checkout` with its default token work. A checkout with an SSH key, a partial clone, a
-  sparse one and one made with `--recurse-submodules`, `--reference` or `--shared` end with exit 2.
-- `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
-  own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
-- Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
-  `confirmations`. A `tenant.v1` file stays valid.
 
 ### Changed
 
