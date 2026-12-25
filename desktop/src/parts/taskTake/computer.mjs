@@ -11,6 +11,7 @@ import { plain } from '../../core/plain.mjs';
 import { RULES_NAME, taskRulesOf, TRACKER_NAME } from '../../core/tasks/rules.mjs';
 import { mapsOf } from '../../core/tasks/state-map.mjs';
 import { stepOf } from '../../core/tasks/step-of.mjs';
+import { accountsOf } from '../../core/tasks/task.mjs';
 import { isOpenWork, overLimit, TAKEN, takeOf } from '../../core/tasks/take.mjs';
 
 /** A reading asks the platform, and it counts for the person. */
@@ -55,7 +56,8 @@ async function freshOf(githubRead, task) {
   const answer = await githubRead.read(task.id);
   if (answer.state === 'not-read') return { reason: answer.reason };
   const { assignees, state } = answer.value.fields;
-  return { task: { ...task, fields: { ...task.fields, assignees, state: task.source.projectItem ? task.fields.state : state } } };
+  const names = { ...task.names, ...answer.value.names };
+  return { task: { ...task, names, fields: { ...task.fields, assignees, state: task.source.projectItem ? task.fields.state : state } } };
 }
 
 /** What each change would send, in order; or why one of them cannot be prepared. */
@@ -97,7 +99,7 @@ async function lookAt(given, used, folder, { id, takeOver }) {
   if (fresh.reason) return none({ state: 'unread', reason: fresh.reason });
   const me = await accountOf(used.me, kept);
   const planned = takeOf({ task: fresh.task, me, maps: isLocal ? null : await mapsNow(used, folder), takeOver });
-  const holders = planned.holders.map((one) => plain(one));
+  const holders = planned.holders.map((one) => plain(fresh.task.names?.[one] ?? one));
   const view = { state: planned.state, holders };
   if (!['ready', 'local'].includes(planned.state)) return none(view);
   const writes = await preparedOf(tasks.writes, planned.changes);
@@ -115,8 +117,11 @@ async function lookAt(given, used, folder, { id, takeOver }) {
 const AFTER = Object.freeze({ assignee: (change) => ({ assignees: { read: change.with.to } }), state: (change) => ({ state: { read: change.with.to } }) });
 
 async function keep({ tasks, tell }, id, fields) {
-  const task = await tasks.store.read(id);
-  await tasks.store.save([{ ...task, fields: { ...task.fields, ...Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, { ...task.fields[name], ...value }])) } }]);
+  const { names, ...task } = await tasks.store.read(id);
+  const next = { ...task, fields: { ...task.fields, ...Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, { ...task.fields[name], ...value }])) } };
+  // A name for an account that the record no longer has would make it a damaged one.
+  const known = names ? Object.entries(names).filter(([account]) => accountsOf(next).includes(account)) : [];
+  await tasks.store.save([known.length > 0 ? { ...next, names: Object.fromEntries(known) } : next]);
   tell('task');
   tell('tasks');
 }

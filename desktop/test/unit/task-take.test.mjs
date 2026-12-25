@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { sortItem } from '../../src/core/tasks/github-task.mjs';
 import { mapsOf } from '../../src/core/tasks/state-map.mjs';
+import { problemsOf } from '../../src/core/tasks/task.mjs';
 import { isOpenWork, overLimit, takeOf } from '../../src/core/tasks/take.mjs';
 import { commands } from '../../src/parts/taskTake/computer.mjs';
 
@@ -151,6 +152,16 @@ describe('taking a task in the app', () => {
     assert.deepEqual(host.log.sent, []);
     assert.equal((await host.run('take', { why: 'it is urgent' })).outcome, 'done');
     assert.deepEqual(host.log.history.map(([, entry]) => [entry.what, entry.why]), [['over-limit', 'it is urgent']]);
+  });
+  test('who has it is said by name, and after taking it over the record is still whole', async () => {
+    const theirs = { ...task({ assignees: ['9'] }), comments: [], unread: [], readAt: '2026-01-01T00:00:00Z', names: { 9: 'bob' } };
+    theirs.fields.text = { read: '' };
+    assert.deepEqual(problemsOf(theirs), []);
+    const host = app({ tasks: [theirs] });
+    assert.deepEqual((await host.run('read')).holders, ['bob']);
+    await host.run('read', { takeOver: true });
+    await host.run('take');
+    assert.deepEqual(problemsOf(host.records.get(theirs.id)), []);
   });
   test('a task of this computer changes only here, counts, and sends nothing', async () => {
     const host = app({ tasks: [local()], me: null });
