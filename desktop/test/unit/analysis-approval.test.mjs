@@ -43,6 +43,18 @@ describe('a yes', () => {
     assert.equal(await holds(file), false);
   });
 
+  test('that a colleague took back on the platform stops the next phase, although this computer had not heard of it', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    const [digest, yes] = [createDigest(), world.there.at(-1)];
+    const start = () => createApproved(world.facts, async () => ({ documents: [digest.sha256(world.versions[0].text)], approval: yes }), (id) => world.services().approvals.latest(id))({ taskId: world.task.id, folder: '/w', approval: `${FOLDER}/1.json` });
+    assert.equal(await start(), true);
+    let asked = 0;
+    world.onLatest = () => { asked += 1; if (asked === 1) world.add({ ...JSON.parse(yes), answer: 'withdrawn', reason: 'Not yet' }); };
+    assert.equal((await world.step()).step, 'in-development', 'nobody has asked yet');
+    assert.deepEqual([await start(), asked, (await world.step()).step], [false, 1, 'analysis-ready']);
+  });
+
   test('nothing is written without the dialog, nor when something changed under it', async () => {
     const changes = [['no', (w) => { w.agreed = false; }, 'cancelled'], ['another version', (w) => { w.onAsk = () => w.save(whole({ risks: 'Newer.' })); }, 'changed'],
       ['a list without them', (w) => { w.onAsk = () => { w.rules = { ...w.rules, text: w.rules.text.replace(/"analysis":\[.*?\]/, '"analysis":[]') }; }; }, 'nobody'],

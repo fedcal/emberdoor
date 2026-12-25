@@ -59,7 +59,7 @@ Two messages go in. The first has the facts of the order and asks for nothing (`
 first message of the program was read. It has `client_composed: true`, from 2.1.248: a `/` or an `@` in it stays text. Both are on the page
 of the [Agent SDK](https://code.claude.com/docs/en/agent-sdk/typescript#sdkusermessage).
 
-The second starts the work: `/emberdoor-core:analyse-task <phase>` for `draft`, `analysis` and `analysis-changes`, and
+The second starts the work: `/emberdoor-core:analyse-task [short|full|deep] <phase>` for `draft`, `analysis` and `analysis-changes`, and
 `/emberdoor-core:develop-task <phase>` for the others. Both skills have `disable-model-invocation: true`, so
 [only a person's command starts them](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill), and
 [`claude -p` takes such a command](https://code.claude.com/docs/en/headless) at the beginning of a prompt. This line has fixed words only and
