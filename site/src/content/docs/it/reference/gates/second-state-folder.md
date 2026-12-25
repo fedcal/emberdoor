@@ -3,7 +3,7 @@ title: second-state-folder
 description: "Rifiuta una scrittura che creerebbe una seconda cartella di stato in un progetto che ne ha già una, e indica la cartella da usare."
 sidebar:
   order: 17
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-25"
 ---
 
 Rifiuta una scrittura che creerebbe una seconda cartella di stato in un progetto che ne ha già una, e indica la cartella da usare.
