@@ -29,6 +29,7 @@ The window gets rows, not records: a text can be 256 KiB, and there can be thous
 
 - **`place` is the column, and not always the step.** `stepOf` answers `to-do` also for a state that nobody explained, or nobody read. Here those are `not-recognised` and `not-known`. Use `place` wherever you say where a task is.
 - The order: what waits for me, my work that others have in hand, what nobody knows, the rest, what is over. In each, the tasks I have come first, then what stopped, then what is nearest to its end.
+- **Those that are only here have the newest first.** The record has no date of its own, so the order is that of the list of names, where a new one is added at the end. After that list was damaged and made again from the files, the order in which they were created is not known any more.
 - A task waits for me only when `waitsFor` is `me`. Until a part gives the fact `me`, no task of a platform does, and the page says how many are not known.
 - Each row asks every reader of facts for its task, 16 tasks at a time. A reader that starts a program or calls a platform makes the list slow: read once, and answer from memory.
 

@@ -17,8 +17,11 @@ const isLocal = ({ source }) => source.provider === 'local';
 export const UNPLACED = Object.freeze(['not-recognised', 'not-known']);
 const PLACES = Object.freeze({ 'task.why.unmapped': 'not-recognised', 'task.why.unknown': 'not-recognised', 'task.why.unread': 'not-known' });
 
-/** `place` is the column of the task. `mine` is whether this person has it, `others` who else does, or null when nobody read it. */
-export function rowOf({ task, me }, { step, waitsFor, why }) {
+/**
+ * `place` is the column of the task. `mine` is whether this person has it, `others` who else does, or null when nobody read it.
+ * `made` is where it stands in the list of the names, which has the newest last. Only a task of this computer has it.
+ */
+export function rowOf({ task, me }, { step, waitsFor, why }, made = 0) {
   const { id, key, source, fields, readAt } = task;
   const people = shownOf(fields.assignees);
   const isMe = (one) => me?.provider === source.provider && one === me.accountId;
@@ -28,7 +31,7 @@ export function rowOf({ task, me }, { step, waitsFor, why }) {
     id, key, provider: source.provider, title: title === null ? null : [...visible(title)].slice(0, LONGEST).join(''),
     place, native: place === 'not-recognised' ? why[1].state : null, waitsFor, why,
     mine: isLocal(task) || Boolean(people?.some(isMe)), others: people && people.filter((one) => !isMe(one)),
-    toSend: Object.values(fields).some((field) => isToSend(field) || isInConflict(field)), readAt,
+    toSend: Object.values(fields).some((field) => isToSend(field) || isInConflict(field)), readAt, ...(isLocal(task) && { made }),
   };
 }
 
@@ -43,10 +46,15 @@ function turnOf({ waitsFor, mine }) {
 const nearness = ({ place }) => (place === 'stopped' ? -1 : STEPS.length - STEPS.indexOf(place));
 const numbers = new Intl.Collator('en', { numeric: true });
 
+/** The key of a task of this computer is drawn at random and says nothing: all of them stand at one place among the keys, the newest first. */
+const LOCAL = 'LOCAL-t';
+const keyOf = ({ provider, key }) => (provider === 'local' ? LOCAL : key);
+const byKey = (one, other) => numbers.compare(keyOf(one), keyOf(other)) || (other.made ?? 0) - (one.made ?? 0) || (one.id < other.id ? -1 : 1);
+
 /** A new list. Two tasks never come out as equal, so the order does not depend on how they came in. */
 export const inOrder = (rows) => rows
   .map((row) => ({ row, by: [turnOf(row), row.mine ? 0 : 1, nearness(row)] }))
-  .sort((one, other) => one.by[0] - other.by[0] || one.by[1] - other.by[1] || one.by[2] - other.by[2] || numbers.compare(one.row.key, other.row.key) || (one.row.id < other.row.id ? -1 : 1))
+  .sort((one, other) => one.by[0] - other.by[0] || one.by[1] - other.by[1] || one.by[2] - other.by[2] || byKey(one.row, other.row))
   .map(({ row }) => row);
 
 export const waitsForMe = ({ waitsFor }) => waitsFor === 'me';

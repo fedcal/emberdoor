@@ -25,21 +25,21 @@ async function namesIn(folder) {
   try { return await readdir(path.join(folder, 'docs', 'tasks')); } catch (error) { if (['ENOENT', 'ENOTDIR'].includes(error.code)) return []; throw error; }
 }
 
-/** `act` on each, a few at a time, with the answers in the order of `all`. */
+/** `act(one, i)` on each, a few at a time, with the answers in the order of `all`. */
 async function each(all, act) {
   const answers = [];
   let next = 0;
-  const work = async () => { while (next < all.length) { const i = next; next += 1; answers[i] = await act(all[i]); } };
+  const work = async () => { while (next < all.length) { const i = next; next += 1; answers[i] = await act(all[i], i); } };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
   return answers;
 }
 
 export function commands({ project, tasks, draw = drawn }) {
   /** One that cannot be read hides only itself, and is named. */
-  async function readRow({ id, key }) {
+  async function readRow({ id, key }, made) {
     try {
       const found = await tasks.facts.read(id);
-      return found ? { row: rowOf(found, stepOf(found)) } : { broken: { key, newer: false } };
+      return found ? { row: rowOf(found, stepOf(found), made) } : { broken: { key, newer: false } };
     } catch (error) {
       if (error instanceof CommandError || error instanceof NewerFormat) return { broken: { key, newer: error instanceof NewerFormat } };
       throw error;
@@ -61,7 +61,7 @@ export function commands({ project, tasks, draw = drawn }) {
       project.seen(request);
       const left = project.left();
       const { tasks: entries, whole } = await tasks.store.entries();
-      const read = await each(entries, (entry) => { if (left.aborted) throw new CommandError('other-project'); return readRow(entry); });
+      const read = await each(entries, (entry, i) => { if (left.aborted) throw new CommandError('other-project'); return readRow(entry, i); });
       return { rows: inOrder(read.flatMap(({ row }) => row ?? [])), broken: read.flatMap(({ broken }) => broken ?? []), whole };
     },
     /** Nothing leaves this computer: the record goes to the app's own data. */

@@ -104,6 +104,19 @@ test('the window gets them in that order too: 5,000 that are saved in another on
   assert.deepEqual(rows.slice(1, 4).map(({ key }) => key), inOrder(['1', '2', '3'].map((sourceId) => rowFor(taskFrom({ sourceId, state: 'Boh' })))).map(({ key }) => key));
 });
 
+test('those that are only here come with the newest first, whatever their keys say, and stay in their place among the others', async () => {
+  const { given, store } = opened();
+  for (const key of ['LOCAL-t44444', 'LOCAL-t22222', 'LOCAL-t33333']) await store.save([local(key)]);
+  await store.save([taskFrom({ sourceId: '70', state: 'Boh' })]);
+  const read = async () => (await commands(given)['tasks.read']({ project: PROJECT })).rows;
+  const newest = ['LOCAL-t33333', 'LOCAL-t22222', 'LOCAL-t44444', '70'];
+  assert.deepEqual((await read()).map(({ key }) => key), newest);
+  await store.save([local('LOCAL-t44444', { title: 'Another title' })]);
+  assert.deepEqual((await read()).map(({ key }) => key), newest, 'one that is written again is not a new one');
+  const rows = await read();
+  assert.deepEqual(inOrder(rows.toReversed()), rows, 'the order does not depend on how they came in');
+});
+
 test('a filter finds words of the title and numbers, without accents and capitals, and never changes the list', () => {
   const rows = [
     rowFor(taskFrom({ sourceId: '70', title: 'Perché il càlendario è lento', assignees: ['9'] })), rowFor(taskFrom({ sourceId: '71', title: 'Print the list', assignees: [] })),
