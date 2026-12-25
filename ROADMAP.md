@@ -4550,8 +4550,12 @@ other than the preparer. A release plan never relies on a connector being presen
 
 **Exit criteria:**
 
-- [ ] A CJK keyword fixture over 100 bytes but under 100 characters exits 1.
-- [ ] A release plan with a "rollback" step for a store build exits 1.
+- [x] A CJK keyword fixture over 100 bytes but under 100 characters exits 1. **Met:**
+      `node scripts/run-box-tests.mjs plugins/emberdoor-mobile/test/store.test.mjs` printed "13 tests ran,
+      0 skipped, 0 failed: the box holds (exit 0)"; the test of that name uses 48 characters, 112 bytes
+      (2026-12-25).
+- [x] A release plan with a "rollback" step for a store build exits 1. **Met:** the same command; "a rollback
+      step for a store build exits 1" (2026-12-25). The plan is read by its words; fixtures only.
 
 **Agents:** `release-engineer`, `launch-strategist`, `compliance-engine` (read-only).
 

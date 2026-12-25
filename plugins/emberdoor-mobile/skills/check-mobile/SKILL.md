@@ -51,6 +51,19 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-cross-platform.mjs <project>
 The native folders are Android and iOS projects: run those two checks on the project as well. If
 `node_modules` is absent the React Native dependencies are not measured; ask before installing anything.
 
+## Store listing, account deletion, release plan
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-store-listing.mjs <project>
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-account-deletion.mjs <project>
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-release-plan.mjs <plan.json>
+```
+
+A store build has no rollback. When you write or correct a mobile release plan, give it a kill switch
+for what the release turns on, a staged or phased rollout that can be halted, and a hotfix lane (a new
+build with a higher version through review). Never write a rollback step for the store build. Do not
+publish, halt or change a rollout: those are the user's acts in the store console.
+
 ## Reporting
 
 Give the row, the file and the message of each line, then the result. For a value that comes from the

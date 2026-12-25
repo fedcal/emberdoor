@@ -58,3 +58,26 @@ pass. A privacy manifest that is present is not proof of compliance. App Store C
 
 K-R3 is a heuristic, so a React Native report is never a pass. `node_modules` is looked for from the
 app folder up to the project folder, not above it.
+
+## Store listing: `scripts/check-store-listing.mjs <project>` (K-X1)
+
+Reads `fastlane/metadata/android/<locale>/` (title, short and full description) and
+`fastlane/metadata/<locale>/` (name, subtitle, keywords, promotional text, description, release
+notes). Each limit is in the store's own unit: the Apple keyword field in **bytes**, the others in
+characters (one code point each). Final line ends are not counted. Over the limit: 1. No metadata in
+the repository, or text that is not UTF-8: 2. Change logs, images, listing JSON and the live listing
+are not read.
+
+## Account deletion: `scripts/check-account-deletion.mjs <project>` (K-X2)
+
+Matches names of account creation and deletion in application source (tests left out) and looks for
+a web address about deletion in the listing metadata. Every answer is a review flag: it never passes,
+and finding nothing does not show that there are no accounts. No source: 2.
+
+## Release plan: `scripts/check-release-plan.mjs <plan.json> [--store]`
+
+Reads a `plan.v1` or `plan.v2` artifact that releases a store build (named in its text, or `--store`).
+Defect: a sentence that counts on a rollback or a downgrade, unless it denies one or what is rolled
+back is named as server side; no kill switch; no hotfix lane. No store document describes a rollback:
+a halted Play rollout keeps what is installed, and the remedy is a new release. A plan that names no
+store build, or is not a plan: 2. The plan is read by its words, so a clean answer is for review.
