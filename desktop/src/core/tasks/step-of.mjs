@@ -20,16 +20,28 @@ const isCount = (value) => Number.isInteger(value) && value >= 0;
 /** Read from its beginning to its end. Of one that was read in part nobody can say what is still open in it. */
 const isWhole = (analysis) => Boolean(analysis) && isCount(analysis.version) && isCount(analysis.blocking) && Array.isArray(analysis.missing) && /^sha256:[a-f0-9]{64}$/.test(analysis.document);
 
+const areTexts = (...values) => values.every((value) => typeof value === 'string');
+/** Anybody who can push can write such a file, so nothing is taken for granted of what is in it. */
+const hasSubject = (approval) => areTexts(approval?.subject?.kind, approval?.subject?.id);
+const isAnswer = (approval) => hasSubject(approval) && areTexts(approval.by?.provider, approval.by?.accountId) && ['yes', 'no', 'withdrawn'].includes(approval.answer);
+/** Who said yes may always take it back, also when they could not say yes now: that only takes something away. */
+const takesBack = (approval, standing) => approval.answer === 'withdrawn' && standing?.answer === 'yes' && approval.subject.version === standing.subject.version
+  && approval.by.provider === standing.by.provider && approval.by.accountId === standing.by.accountId;
+
 /**
  * What the approvals say of the analysis that is there now: `{ lapsed, last, answers, notValid }`. Each comes judged by the
- * service `approvals`: only one whose `valid` is true is an answer, and the last of them counts. `lapsed` is why a yes, or
- * the one that was taken back, is no longer about what is there now. `notValid` is how many a yes moved nothing.
+ * service `approvals`: one whose `valid` is true is an answer, and the last of them counts. `lapsed` is why a yes, or the
+ * one that was taken back, is no longer about what is there now. `notValid` is how many files moved nothing, whatever
+ * they answered, with those that are not an approval at all.
  */
 function answerOn({ task, analysis, approvals, taskNow }) {
-  const given = (approvals ?? []).filter(({ approval }) => approval?.subject.kind === 'analysis' && approval.subject.id === task.key);
-  const valid = given.filter((one) => one.valid === true).map(({ approval }) => approval);
-  const about = { answers: valid.length, notValid: given.filter((one) => one.valid !== true && one.approval.answer === 'yes').length };
-  return { ...about, ...lastOf(valid.at(-1) ?? null, analysis, taskNow) };
+  const isOfAnother = (approval) => hasSubject(approval) && (approval.subject.kind !== 'analysis' || approval.subject.id !== task.key);
+  const given = (approvals ?? []).filter((one) => !isOfAnother(one?.approval));
+  const { answers, last } = given.reduce((so, one) => {
+    const counts = isAnswer(one?.approval) && (one.valid === true || takesBack(one.approval, so.last));
+    return counts ? { answers: so.answers + 1, last: one.approval } : so;
+  }, { answers: 0, last: null });
+  return { answers, notValid: given.length - answers, ...lastOf(last, analysis, taskNow) };
 }
 
 function lastOf(last, analysis, taskNow) {

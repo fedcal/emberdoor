@@ -83,7 +83,8 @@ export const SYNC = 'taskSync';
 export const NEEDS = Object.freeze(Object.fromEntries(Object.entries({
   [TAKE]: { read: ['delivery'] },
   analysis: { read: ['analysis', 'delivery'] },
-  analysisApproval: { there: ['analysis', 'approvals', 'text'] },
+  analysisApproval: { there: ['analysis', 'approvals', 'text'], read: ['delivery', 'run'] },
+  [SYNC]: { read: ['analysis', 'approvals', 'delivery', 'mapped', 'run'] },
   taskMerge: { there: ['delivery'], read: ['analysis', 'approvals', 'mapped', 'run'] },
   taskPublish: { there: ['delivery'], read: ['run'] },
   trial: { there: ['delivery'] },

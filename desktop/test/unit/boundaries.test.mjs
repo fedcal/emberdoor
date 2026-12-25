@@ -57,9 +57,15 @@ const FOREIGN = /\b(?:window\.|globalThis\b|localStorage\b|navigator\.|process\.
  * The page's own document, by itself or under another name. As the name of a field it is an analysis (interface 1.3,
  * approval.v1), and only where it can be nothing else: `x.document` and `{ document: x }`. So `{ document }` is refused as well.
  */
-const PAGE_DOCUMENT = /(?<!['"/-]|(?<!\.\.)\.)\bdocument\b(?!['"])(?!(?<=[{,]\s*document):(?!:))/;
-/** A text of the app may have the word in it. What has an equals sign or a brace of its own is code between two texts. */
-const withoutTexts = (text) => text.replace(/'(?:\\.|\{\w+\}|[^'\\\n=;{}])*'|"(?:\\.|\{\w+\}|[^"\\\n=;{}])*"/g, "''");
+const BARE = /(?<!['"/-]|(?<!\.\.)\.)\bdocument\b(?!['"])(?!(?<=[{,]\s*document):(?!:))/;
+/** The same, reached through a name of the window. `parent` is not one of them here: a worker has one. */
+const THROUGH_WINDOW = /(?<![\w.'"/-])(?:self|window|top|frames)\s*(?:(?:\?\.|\.)\s*document\b|(?:\?\.)?\s*\[)|\}\s*=\s*(?:self|window|top|frames)\b/;
+const PAGE_DOCUMENT = new RegExp(`${BARE.source}|${THROUGH_WINDOW.source}`);
+/** An expression between slashes, where one can begin. It is looked at first: a quote in it opens no text. */
+const EXPRESSION = /(?<=(?:^|[(,=:[!&|?{};]|\breturn)\s*)\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/;
+/** A text of the app may have the word in it. What has an equals sign, a backtick or a brace of its own is code between two texts. */
+const TEXT = /'(?:\\.|\{\w+\}|[^'\\\n=;{}`])*'|"(?:\\.|\{\w+\}|[^"\\\n=;{}`])*"/;
+const withoutTexts = (text) => text.replace(new RegExp(`${EXPRESSION.source}|${TEXT.source}`, 'g'), (found) => (/^.document.$/.test(found) ? found : "''"));
 const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 test('each layer uses only what it may: the screens know no DOM, no Electron and no Node.js', () => {
@@ -104,8 +110,10 @@ test('the logic and the screens name nothing that only a browser, Electron or No
   for (const wrong of ['window.emberdoor', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"']) assert.match(wrong, FOREIGN);
   const ALIASES = ['document.title', 'document?.body', "document['title']", '(document.title)', 'const d = document', 'const d = document;', 'const { body } = document', '[...document.forms]', "f(...document.querySelectorAll('a'))", 'typeof document', 'paint(document)', 'paint(a, document)',
     'document\n.body', 'document ?. body', '{ page: document }', 'const page = { document };', 'a ? b : document', 'a ? document : b', '(d = document) => d', 'return document', '[document]', "say('a') || document || say('b')"];
-  for (const wrong of ALIASES) assert.match(withoutTexts(wrong), PAGE_DOCUMENT, wrong);
-  for (const fine of ['analysis.document !== last?.document', 'const { version, document: approved } = subject', '{ document: sha }', '{\n  document: sha,\n}', "'document'", "from './document/read.mjs'", "{ 'a.b': 'The document {name} (old) changed' }", 'documents.length', 'readDocument(x)']) assert.doesNotMatch(withoutTexts(fine), PAGE_DOCUMENT, fine);
+  const THROUGH_THE_WINDOW = ['self.document', 'self?.document.title', 'window?.document', 'top.document', 'frames . document', "self['document']", 'self?.["document"]', 'const { document: d } = self', 'const { document: d } = window;', 'const { document: d } = top'];
+  const AFTER_A_QUOTE = ["a.replace(/'/g, '') + document.title + 'x'", "a.split(/[/']/) || document.title || 'x'", "[/\"/, document.title, '\"']", "`it's ${a}` + document.title + 'x'"];
+  for (const wrong of [...ALIASES, ...THROUGH_THE_WINDOW, ...AFTER_A_QUOTE]) assert.match(withoutTexts(wrong), PAGE_DOCUMENT, wrong);
+  for (const fine of ['analysis.document !== last?.document', 'const { version, document: approved } = subject', '{ document: sha }', '{\n  document: sha,\n}', "'document'", "from './document/read.mjs'", "{ 'a.b': 'The document {name} (old) changed' }", 'documents.length', 'readDocument(x)', 'myself.document', 'last.top.document', 'a / b.document / c', "text.replace(/'/g, '') + analysis.document"]) assert.doesNotMatch(withoutTexts(fine), PAGE_DOCUMENT, fine);
   const looked = (file, text) => { assert.doesNotMatch(text, FOREIGN, file); assert.doesNotMatch(withoutTexts(text), PAGE_DOCUMENT, file); };
   for (const layer of ['core', 'services', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) looked(file, withoutPaths(withoutComments(readFileSync(file, 'utf8'))));
   for (const file of PARTS_OF_APP().filter((f) => !f.endsWith('computer.mjs'))) looked(file, withoutComments(readFileSync(file, 'utf8')));

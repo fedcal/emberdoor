@@ -88,6 +88,9 @@ const WITHHELD = [
   ['the first analysis, and nobody could read whether there is one', { mapped: 'planned', unread: ['analysis', 'delivery'] }, 'to-do', ['analysis', 'delivery']],
   ['taking a task whose record was not read', { mapped: 'planned', task: taskOf({ assignees: [] }), unread: ['delivery'] }, 'to-do', ['delivery']],
   ['a blocked task whose record was not read', { mapped: 'blocked', unread: ['delivery'] }, 'stopped', ['delivery']],
+  ['an approval, the record and the run were not read', { analysis, unread: ['delivery', 'run'] }, 'analysis-ready', ['delivery', 'run']],
+  ['bringing two sides together, and one was not read whole', { mapped: 'in_development', delivery: 'merged', unread: ['analysis', 'run'] }, 'in-development', ['analysis', 'run']],
+  ['bringing two sides together without the record', { mapped: 'planned', run: 'code', unread: ['delivery', 'approvals'] }, 'to-do', ['approvals', 'delivery']],
   ['a draft that was not read', { mapped: 'in_analysis', unread: ['analysis'] }, 'in-analysis', ['analysis']],
   ['nobody is signed in', { delivery: 'planned', me: null }, 'to-do', ['me']],
   ['nobody could read who has it', { delivery: 'planned', task: taskOf({ assignees: null }) }, 'to-do', ['assignees']],
@@ -106,17 +109,19 @@ test('a step that only the platform says is said to be its word, and what was re
   assert.deepEqual(stepOf(facts({ mapped: 'deploying' })).missing, [], 'nothing is held back where there was no action');
 });
 
+const byAnother = ({ valid, approval }) => ({ valid, approval: { ...approval, by: { provider: 'github', accountId: '9919' } } });
 const NOT_VALID = answered('yes', {}, false);
 /** [what, the facts, step, main button, reason, how many are said to be not valid] */
 const JUDGED = [
   ['a yes that is not valid does not approve', { analysis, approvals: [NOT_VALID] }, 'analysis-ready', 'analysisApproval', 'to-approve', 1],
   ['nor does it let a development go on', { analysis, approvals: [NOT_VALID], delivery: 'in_development' }, 'analysis-ready', 'analysisApproval', 'not-approved', 1],
-  ['a yes that nobody judged', { analysis, approvals: [answered('yes', {}, null), answered('yes', {}, 'yes'), answered('yes').approval] }, 'analysis-ready', 'analysisApproval', 'to-approve', 2],
+  ['a yes that nobody judged', { analysis, approvals: [answered('yes', {}, null), answered('yes', {}, 'yes'), answered('yes').approval] }, 'analysis-ready', 'analysisApproval', 'to-approve', 3],
   ['a file that says of itself that it is valid', { analysis, approvals: [{ approval: { ...answered('yes').approval, valid: true } }] }, 'analysis-ready', 'analysisApproval', 'to-approve', 1],
   ['a valid yes, then one that is not', { analysis, approvals: [answered('yes'), NOT_VALID] }, 'in-development', 'result', 'to-develop', 1],
   ['a valid no, then a yes that is not valid', { analysis, approvals: [answered('no'), NOT_VALID] }, 'in-analysis', 'analysis', 'refused', 1],
-  ['a valid yes, then a no of somebody who may not answer', { analysis, approvals: [answered('yes'), answered('no', {}, false)] }, 'in-development', 'result', 'to-develop', 0],
-  ['a valid yes, taken back by somebody who may not', { analysis, approvals: [answered('yes'), answered('withdrawn', {}, false)] }, 'in-development', 'result', 'to-develop', 0],
+  ['a valid yes, then a no of somebody who may not answer', { analysis, approvals: [answered('yes'), answered('no', {}, false)] }, 'in-development', 'result', 'to-develop', 1],
+  ['a valid yes, taken back by somebody who may not', { analysis, approvals: [answered('yes'), byAnother(answered('withdrawn', {}, false))] }, 'in-development', 'result', 'to-develop', 1],
+  ['a valid yes, and an own withdrawal of another version', { analysis, approvals: [answered('yes'), answered('withdrawn', { version: 1 }, false)] }, 'in-development', 'result', 'to-develop', 1],
   ['a yes that is not valid, about another version', { analysis, approvals: [answered('yes', { version: 1 }, false)] }, 'analysis-ready', 'analysisApproval', 'to-approve', 1],
   ['a yes that is not valid, about another task', { analysis, approvals: [answered('yes', { id: '71' }, false)] }, 'analysis-ready', 'analysisApproval', 'to-approve', 0],
 ];
@@ -126,6 +131,24 @@ for (const [what, given, step, action, why, notValid] of JUDGED) {
     assert.deepEqual([found.step, found.action, found.why[0], found.notValid, found.lapsed], [step, action, `task.why.${why}`, notValid, null]);
   });
 }
+
+test('a file that is not an approval counts as not valid, is shown, and breaks nothing', () => {
+  const { approval } = answered('yes');
+  const broken = [null, undefined, 'yes', 7, [], {}, { answer: 'yes' }, { ...approval, subject: null }, { ...approval, subject: 'analysis' }, { ...approval, subject: {} }, { ...approval, subject: { kind: 'analysis' } }, { ...approval, answer: 'perhaps' }, { ...approval, by: null }];
+  for (const one of broken) for (const valid of [false, true]) {
+    const found = stepOf(facts({ analysis, approvals: [{ valid, approval: one }] }));
+    assert.deepEqual([...short(found), found.notValid], ['analysis-ready', 'me', 'analysisApproval', 1], `${valid} ${JSON.stringify(one)}`);
+    assert.deepEqual(short(stepOf(facts({ analysis, approvals: [answered('yes'), { valid, approval: one }] }))), ['in-development', 'me', 'result'], 'the good one beside it still counts');
+  }
+  for (const one of [null, 'yes', {}]) assert.equal(stepOf(facts({ analysis, approvals: [one] })).notValid, 1);
+});
+
+test('who said yes can always take it back, also when they could not say yes now', () => {
+  const own = stepOf(facts({ analysis, approvals: [answered('yes'), answered('withdrawn', {}, false)], delivery: 'in_development' }));
+  assert.deepEqual([own.step, own.lapsed, own.notValid], ['analysis-ready', 'withdrawn', 0]);
+  assert.equal(stepOf(facts({ analysis, approvals: [answered('withdrawn', {}, false)] })).notValid, 1, 'there is nothing to take back');
+  assert.equal(stepOf(facts({ analysis, approvals: [answered('yes', {}, false), answered('withdrawn', {}, false)] })).lapsed, null, 'nor of a yes that did not count');
+});
 
 test('a valid yes for another version, document or text does not approve either', () => {
   for (const other of [{ version: 1 }, { document: sha('e') }, { task: sha('e') }]) assert.equal(stepOf(facts({ analysis, approvals: [answered('yes', other)] })).step, 'analysis-ready', JSON.stringify(other));

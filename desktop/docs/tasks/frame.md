@@ -50,7 +50,8 @@ to know, and **throws** when it could not read: the page then says what was not 
 
 **The approvals have no reader to give.** The service `approvals` has `of(task)`: every file, the oldest first, as `{ approval, valid }`.
 `valid` is true only when who answered may, by the rules on the main branch; it throws when it could not read those rules. Any other
-yes moves nothing, and the page says that it is not valid.
+answer moves nothing, and the page says how many are not valid, broken files too: give those as they were read. Who said yes can
+always take it back. Every service is frozen once it is made, so keep what changes inside its functions.
 
 **No action on a fact that is absent or was not read.** `NEEDS` in `src/core/tasks/steps.mjs` says what each main button needs. A new
 action that changes something gets a line there. The page names what is missing where the button would be. Merge, publication, trial
@@ -70,5 +71,6 @@ and production need the delivery record: the first of those slices to be built g
 - `test/tasks/platform.mjs` is a platform in memory. It can refuse, be late, announce a page twice, and change a value between two readings. `taskFrom({ … })` makes a whole record.
 - `test/e2e/stand-in-gh.mjs` is a `gh`. Its answers are in `test/e2e/gh/<part>.mjs`, one file for each slice. Give the path last and the method with `--method`. `gh.txt` has the arguments of each call, `gh-sent.txt` what was sent.
 
-Run `npm test` with the switches off, and again with `out/switches.json`. Remove that file before `npm run package`: it refuses
-to run while it is there, and says by name which files a switch left out.
+`npm run test:switches` runs the unit tests with both switches off, with `tasks` alone and with both. It makes `out/switches.json` and
+removes it, and does not start while you have one of your own. `npm run package` refuses to run while that file is there, and says
+by name which files a switch left out.

@@ -81,6 +81,15 @@ test('the approvals in the facts are those that the service of the approvals jud
   assert.deepEqual([failed.approvals, failed.unread], [null, ['approvals']]);
 });
 
+test('no part can put something else in the place of a service, or of what a service does', async () => {
+  const of = async () => [];
+  const tasks = await createTaskServices({}, [['approvals', () => ({ of })], ['trial', () => null]]);
+  assert.throws(() => { tasks.approvals = { of: async () => [{ valid: true }] }; }, TypeError);
+  assert.throws(() => { tasks.approvals.of = async () => [{ valid: true }]; }, TypeError);
+  assert.equal(tasks.approvals.of, of);
+  assert.equal(tasks.trial, null);
+});
+
 test('through the real wiring no part gets it, and one file alone names where it is made', async () => {
   const write = async () => 'written';
   let given;

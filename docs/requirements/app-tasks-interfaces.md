@@ -268,7 +268,7 @@ function stepOf(facts: TaskFacts): {
   missing: string[];                            // the facts without which no action is offered; then `action` is null, and the page names them in its place
   why: [key: string, values: object];           // a text of the app
   lapsed: 'analysis-changed' | 'task-changed' | 'withdrawn' | null;
-  notValid: number;                             // how many a yes to this analysis does not count
+  notValid: number;                             // how many answers to this analysis do not count, broken files too
 };
 ```
 
@@ -310,7 +310,8 @@ No action is offered on a fact that is absent or was not read (review of F2). Th
 |---|---|---|
 | take, start again after a stop | | the delivery record |
 | write or read the analysis | | the analysis, the delivery record |
-| approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | |
+| approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | the delivery record, the run |
+| bring the two sides together | | the analysis, the approvals, the delivery record, the platform's step, the run |
 | merge | the delivery record | the analysis, the approvals, the platform's step, the run. An answer to an analysis that is not there counts as an analysis not read |
 | publish for the trial | the delivery record | the run |
 | try, production | the delivery record | |
@@ -318,8 +319,9 @@ No action is offered on a fact that is absent or was not read (review of F2). Th
 So the word of a platform alone never offers a merge, a publication, a trial or production: a card that somebody moved is not a check that passed. The step is still the platform's, and the reason says that only the platform says it.
 
 **Only a valid yes moves the step.** The service `approvals` (T8) gives this fact and nobody else can: `of(task)` answers each file with `valid`. It is `true` when the file keeps the rules of 1.2, whoever answered could answer by `.emberdoor/tasks.json` **on the main branch**, and it was not
-their own work in a group. When the rules could not be read it throws: then the approvals are *not read*, and nobody guesses. `stepOf` compares version and digests with those of now by itself, whatever `valid` says. An answer that is not valid, a yes, a no or a withdrawal, moves nothing;
-each such yes is counted in `notValid`, and the page says "Not valid".
+their own work in a group. When the rules could not be read it throws: then the approvals are *not read*, and nobody guesses. `stepOf` compares version and digests with those of now by itself, whatever `valid` says. An answer that is not valid, a yes, a no or a withdrawal, moves nothing.
+It is counted in `notValid`, and so is a file that is not an approval at all, which `of` gives as it was read; the page says "Not valid" and how many. One exception: **who said yes can always take it back**, for the version they said yes to, also when they could not say yes now.
+`stepOf` sees to it whatever `valid` says, and T8 offers it.
 
 - `waitsFor` is `me` when this account may be the one: who may approve is said by the panel, not here. For what the assignee does, it is `me` for an assignee and for a task that nobody has.
 
