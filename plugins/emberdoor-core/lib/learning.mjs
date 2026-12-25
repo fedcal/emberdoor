@@ -19,7 +19,6 @@
  *
  * lib/corrections.mjs captures and counts, and still never writes a fact. This module writes.
  */
-import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +26,7 @@ import { paths, listFacts, writeFact, buildIndex, recordMetric } from './emberdo
 import { listCandidates, removeCandidates, correctionKey } from './corrections.mjs';
 import { mayBecomeRule } from './harmless.mjs';
 import { checkoutInfo, highestFactNumber } from './worktrees.mjs';
+import { runGit } from './safe-git.mjs';
 
 const TITLE_MAX = 80; // fact.v1
 const GIT_TIMEOUT_MS = 3000;
@@ -66,9 +66,11 @@ function inMetrics(root, words) {
 }
 function inHistory(root, { fact, words }) {
   if (!/^fact-\d+$/.test(fact)) return false;
-  const r = spawnSync('git', ['-C', root, 'log', '--all', '--no-color', '--no-ext-diff', '-p', '--format=', '--', `:(glob)**/.emberdoor/memory/facts/${fact}.md`],
-    { encoding: 'utf8', timeout: GIT_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore'] });
-  return r.status === 0 && holds(r.stdout, words);
+  try {
+    // --no-textconv: `log -p` would start a converter the project names (lib/safe-git.mjs).
+    const out = runGit(root, ['log', '--all', '--no-color', '--no-ext-diff', '--no-textconv', '-p', '--format=', '--', `:(glob)**/.emberdoor/memory/facts/${fact}.md`], { timeoutMs: GIT_TIMEOUT_MS });
+    return holds(out, words);
+  } catch { return false; } // no git, no history: the other two traces decide
 }
 
 /**
