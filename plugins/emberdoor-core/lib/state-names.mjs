@@ -27,7 +27,7 @@ import { ALWAYS_ASKED, ALWAYS_PROTECTED } from './write-rules.mjs';
 const DATE = /\$\(date (?:-u )?(["']?)\+(["']?)(?:%[FYmdHMSjs]|[-_.:T])+\2\1\)/g;
 /** Any date: what stands for one the format above prints. */
 const SOME_DATE = '2000-01-01';
-/** Commands that change nothing `date` is found by: no variable, function, alias, file or link is made by their words. */
+/** Commands that change nothing `date` is found by: they set no variable, function or alias, and make no link or program. */
 const LEAVES_DATE = new Set(HEREDOC_SAFE_COMMANDS.filter((n) => !['tee', 'cp', 'mv', 'rm', 'chmod', 'touch', 'test', '['].includes(n)).concat('grep'));
 
 /**
