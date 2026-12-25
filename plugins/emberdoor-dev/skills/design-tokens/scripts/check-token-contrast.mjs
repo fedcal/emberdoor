@@ -221,7 +221,7 @@ export const extractTokens = (css, opts) => extractDeclarations(css, opts).filte
 
 /**
  * Every declaration with the selector and the at-rule conditions around it.
- * @returns {{selector:string, conditions:string[], name:string, value:string}[]}
+ * @returns {{selector:string, conditions:string[], name:string, value:string, important?:true}[]}
  */
 export function extractDeclarations(css, { lineComments = false } = {}) {
   const out = [];
@@ -240,7 +240,7 @@ export function extractDeclarations(css, { lineComments = false } = {}) {
         else if (at[1] === 'theme') selector = ':root'; // Tailwind CSS 4 writes its tokens in @theme
         else if (at[1] !== 'layer') conditions.push(at[1] === 'media' ? at[2].trim() : `@${at[1]} ${at[2].trim()}`);
       }
-      out.push({ selector, conditions, name: m[1], value: m[2].replace(/\s*!important$/i, '') });
+      out.push({ selector, conditions, name: m[1], value: m[2].replace(/\s*!important$/i, ''), ...(/!important$/i.test(m[2]) ? { important: true } : {}) });
     }
     buf = '';
   };

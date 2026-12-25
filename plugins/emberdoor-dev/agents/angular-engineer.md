@@ -153,6 +153,9 @@ This is the table you apply. Do not improvise a fourth option.
 
 ## Implementation standards
 
+Before writing or changing a form, a dropdown, a menu, a button or a message, use the `design-controls` skill:
+its rules say which control, which words, which keys and which states; its check runs on the built page.
+
 **Components.** One responsibility. Presentational components take signal inputs and emit
 outputs; they do not inject data services. `ChangeDetectionStrategy.OnPush` on every
 component unless the app is zoneless (then it is implied and setting it is still harmless
