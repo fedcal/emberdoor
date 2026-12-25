@@ -81,3 +81,21 @@ test('the program is run with the folder of the project, and an answer that is n
   const ask = createTeamProgram({ describe: async () => machine, run: async () => { throw new Error('not reached'); } });
   await assert.rejects(ask('/project', { ask: 'proposal', facts: {}, choice: null }));
 });
+
+test('every id of the rules has both texts, and an unknown one shows the plugin\'s own sentence', async () => {
+  const { default: words } = await import('../../src/parts/team/words.mjs');
+  const { default: departments, shortOf } = await import('../../src/parts/departments/words.mjs');
+  const { sayId } = await import('../../src/parts/team/said.mjs');
+  const keys = [
+    ...[...rules.rules, rules.standIn].flatMap((rule) => [['why', rule.text], ['loses', rule.loses], ['lock', rule.lock], ['unknown', rule.whenUnknown]].filter(([, text]) => text).map(([field]) => `team.rule.${rule.id}.${field}`)),
+    ...Object.keys(rules.areas).map((id) => `team.area.${id}`), ...Object.keys(rules.gaps).map((id) => `team.gap.${id}`), ...Object.keys(rules.doubts).map((id) => `team.doubt.${id}`),
+  ];
+  for (const language of ['en', 'it']) {
+    assert.deepEqual(keys.filter((key) => !words[language][key]), [], language);
+    const named = [...Object.keys(rules.departments), ...Object.keys(rules.rooms)].map((id) => `departments.does.${shortOf(id)}`);
+    assert.deepEqual(named.filter((key) => !departments[language][key]), [], language);
+    assert.deepEqual(rules.directory.filter(({ id }) => !departments[language][`departments.name.${shortOf(id)}`]).map(({ id }) => id), [], language);
+  }
+  const say = sayId((key, values) => (key === 'team.english' ? `${values.text} (in English)` : key), words.en);
+  assert.equal(say('team.rule.a-newer-rule.why', 'Something new.'), 'Something new. (in English)');
+});

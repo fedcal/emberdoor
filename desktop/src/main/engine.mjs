@@ -52,7 +52,7 @@ function createPort({ describe, directory, engineCheck, sources, read, approved,
 }
 
 /** Until slice C11 reads `team.json` nobody can say who was brought into a team, so no seat is taken or freed for it. */
-const teamOf = async () => { throw new Error('nobody reads the team yet'); };
+const teamOf = async (task) => (await import('../computer/engine/team-of.mjs')).teamOf(task);
 
 export async function createEngineSide({ electron, dataStore, workbench, tasks, about, askToConfirm, settings, onQuit }, { asks = ASKS, start } = {}) {
   const describe = (about) => workbench.describe(about);
