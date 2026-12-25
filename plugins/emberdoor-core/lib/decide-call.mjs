@@ -14,21 +14,46 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { decideArgs } from './decide-args.mjs';
+import { HEREDOC_SAFE_COMMANDS, startedCommands } from './heredoc-data.mjs';
 import { EMBERDOOR as COMMAND } from './only-reads.mjs';
 import { clean, cut } from './printable.mjs';
 
 const CLI = fileURLToPath(new URL('../bin/emberdoor.mjs', import.meta.url));
 const LOOKUP_MS = 3000;
 const SHOWN = 300;
+const NOT_SHOWN = 'question and answer: not shown: this command does not say with certainty which one thing and which one answer it would record.\nanswer: not shown. Write the one call out in full, on its own, to see them here.';
 const MODULE = /(?:^|\/)decisions(?:-cli)?\.mjs$/;
 const CALLED = /(?:^|\.)decide(?:Command)?$/;
 const ITEM = /^d-[0-9a-f]+$/i;
-const CHOICE = /--choose(?:\s+|=)("(?:[^"\\]|\\.){0,2000}"|'[^']{0,2000}'|\S+)/;
+/** What the shell may still change in a word it is given: a variable, an output, a pattern, a list, a home folder. */
+const OPEN = /[$`{*?[~\ufffe]|^=/;
+/** Commands that cannot run their arguments, their input or a file: beside one call, only that call records. */
+const INERT = new Set(HEREDOC_SAFE_COMMANDS);
 
 /** The words, whatever quotes them. A backslash is an escape in one reading and a Windows path in the other. */
 const wordsOf = (text) => text.replace(/['"`]/g, '').split(/[\s,;|&()<>=[\]{}$]+/);
 
-export function decideCall(text) {
+/**
+ * The id and the answer the command line would record, or nothing. Shown only when the call is written out: one
+ * call of the command itself, every word as the command gets it, and beside it nothing that could run another.
+ * What is shown to a person must be what would be recorded, so every doubt shows no answer.
+ */
+function recorded(command) {
+  const calls = [];
+  for (const { words } of (command === null ? null : startedCommands(command)) ?? [{ words: [''] }]) {
+    const at = ['npx', 'node'].includes(words[0]) ? 1 : 0;
+    if (COMMAND.test(words[at] ?? '') && words[at + 1] === 'decide') calls.push(words.slice(at + 2));
+    else if (words.length && !INERT.has(words[0])) return NOTHING;
+  }
+  if (calls.length !== 1 || calls[0].some((w) => OPEN.test(w))) return NOTHING;
+  const { id, answer, problem } = decideArgs(calls[0]);
+  return problem ? NOTHING : { id, choice: answer.choose ?? null };
+}
+const NOTHING = Object.freeze({ id: null, choice: null, unsure: true });
+
+/** `command`: the call as bash gets it, or null where its words cannot be read as the shell reads them. */
+export function decideCall(text, command = text) {
   for (const reading of [text.replace(/\\/g, ''), text.replace(/\\/g, '/')]) {
     const words = wordsOf(reading);
     const id = words.find((w) => ITEM.test(w)) ?? null;
@@ -37,7 +62,7 @@ export function decideCall(text) {
     const spelled = words.some((w, i) => w === 'decide' && COMMAND.test(words[i - 1] ?? ''));
     const hit = spelled || (words.includes('decide') && (id || chooses)) || (chooses && (id || words.some((w) => COMMAND.test(w))))
       || (words.some((w) => MODULE.test(w)) && words.some((w) => CALLED.test(w)));
-    if (hit) return { id, choice: CHOICE.exec(text)?.[1].replace(/^(["'])([\s\S]*)\1$/, '$2') ?? null };
+    if (hit) return recorded(command);
   }
   return null;
 }
@@ -51,13 +76,13 @@ function waiting(id, root) {
   try { return JSON.parse(r.stdout).waiting.find((i) => i.id === id) ?? null; } catch { return null; }
 }
 
-export function decideReason({ id, choice }, root) {
+export function decideReason({ id, choice, unsure }, root) {
   const item = waiting(id, root);
   const line = (name, v) => (v ? `${name}: ${cut(clean(v), SHOWN)}` : null);
   return [
     '`emberdoor decide` records the decision of a person, and here a program would answer in their place.',
-    item ? line('question', item.question) : `question: not known${id ? `: nothing that waits has the id ${cut(clean(id), 40)}, or the list could not be read` : ''}`,
-    line('about', item?.subject), line('prepared by', item?.from), line('answer', choice) ?? 'answer: not readable in the command',
+    unsure ? NOT_SHOWN : item ? line('question', item.question) : `question: not known${id ? `: nothing that waits has the id ${cut(clean(id), 40)}, or the list could not be read` : ''}`,
+    line('about', item?.subject), line('prepared by', item?.from), unsure ? null : line('answer', choice) ?? 'answer: not readable in the command',
     'Say no, and run the command yourself in a terminal of your own if this is your decision.',
   ].filter(Boolean).join('\n');
 }
