@@ -166,7 +166,7 @@ describe('reading the issues of a repository', () => {
     const { platform, paths } = standIn({ [open()]: printed(200, [issue(1)], link('page=2')) }, { signal: () => stop.abort() });
     const cut = await read(platform, {}, stop.signal);
     assert.deepEqual([cut.state, cut.reason, cut.value.length], ['partial', 'stopped', 1]);
-    assert.deepEqual(cut.rest.next, { offset: 0, size: 50, since: '2026-09-26T12:00:00Z' });
+    assert.deepEqual(cut.rest.next, { offset: 0, size: 50, since: '2026-09-26T12:00:00Z', read: 1 });
     assert.equal(paths().length, 1);
   });
 

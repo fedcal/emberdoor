@@ -103,7 +103,7 @@ const added = (one, other) => Object.fromEntries(Object.keys(NOTHING).map((name)
 
 /**
  * Whether something left the list, or entered it, before the place where the page before ended: what stands there now
- * is not the last one that was read. A list followed by a cursor keeps its place, and is not asked.
+ * is not the last one that was read. A list followed by a cursor cannot be asked for one place, and is not checked.
  */
 async function movedAt(ask, path, cursor, lastRead) {
   if (lastRead === null || cursor.after || cursor.offset === 0) return { moved: false };
@@ -112,16 +112,25 @@ async function movedAt(ask, path, cursor, lastRead) {
 }
 
 /**
+ * Whether a page of numbered pages holds nothing that was read, so that something may lie between: `high` is the last
+ * number read. Issues are in the order of their making, so one that was read, or an older one, shows that nothing does.
+ */
+const isApart = (cursor, body, high) => high !== null && !cursor.after && cursor.offset > 0 && !body.some((one) => one?.number <= high);
+const pageBefore = ({ after, ...cursor }) => ({ ...cursor, offset: Math.max(0, cursor.offset - cursor.size) });
+
+/**
  * Reads page after page from `first`, until there is no other one or the platform, the person or a limit stops it.
  * `next` of a reading that was cut is the last page that was read, not the one after: what moved between them is read
- * again and not lost. A list that moved while it was read is read again from the page before. When it keeps moving the
- * reading goes on to the end, is never `ok`, and `next` is the page from which nothing is missing.
+ * again and not lost. `next.read` is the last number read. A list that moved while it was read is read again from the
+ * page before, and so is the first page after a pause: each is taken only when it holds something already read, or one
+ * page further back. When that is not enough the reading goes on to the end, is never `ok`, and `next` is a page from
+ * which nothing is missing.
  */
 async function readPages({ ask, path, first, resumed, toTask, comments, known, onPage, at }) {
   const [tasks, seen] = [[], new Set()];
   let counts = NOTHING;
   let cursor = first;
-  let [last, lastRead, again, rereading, gap] = [null, null, 0, false, null];
+  let [last, lastRead, again, rereading, gap, high] = [null, null, 0, false, null, first.read ?? null];
   const restOf = (next, until) => ({ ...counts, next, until, ...(gap && { moved: true }) });
   // A reading that goes on and is refused at once still says from when it can.
   const cut = (reason, until) => (!last && !resumed ? notRead(reason) : { ...partial(tasks, at, reason), rest: restOf(gap ?? last ?? cursor, until) });
@@ -139,11 +148,22 @@ async function readPages({ ask, path, first, resumed, toTask, comments, known, o
       continue;
     }
     if (now.moved) gap ??= last;
+    if ((rereading || (resumed && !last)) && isApart(cursor, answer.body, high)) {
+      if (again < MOST_AGAIN) {
+        [cursor, again, rereading] = [{ ...pageBefore(cursor), read: high }, again + 1, true];
+        continue;
+      }
+      gap ??= { ...cursor, offset: 0 };
+    }
     const page = await sortPage(answer.body, { toTask, comments, seen, known, again: rereading });
-    [last, lastRead, rereading] = [cursor, answer.body.at(-1)?.number ?? null, false];
+    // Kept with the page: where to begin if it could not be kept, or if the reading is cut after it.
+    const from = high === null ? cursor : { ...cursor, read: high };
+    const end = answer.body.at(-1)?.number ?? null;
+    high = end === null ? high : Math.max(end, high ?? 0);
+    [last, lastRead, rereading] = [high === null ? cursor : { ...cursor, read: high }, end, false];
     tasks.push(...page.tasks);
     counts = added(counts, page.counts);
-    await onPage({ tasks: page.choice, read: tasks.length, entries: page.entries, from: cursor });
+    await onPage({ tasks: page.choice, read: tasks.length, entries: page.entries, from });
     const ended = comments.ended();
     if (ended) return cut(ended.reason, ended.until);
     cursor = cursorOf(answer.headers.link, cursor);

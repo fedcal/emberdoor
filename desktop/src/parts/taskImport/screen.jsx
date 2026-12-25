@@ -145,6 +145,7 @@ function Counts({ outcome: { counts, damaged = [], noComments = 0, source } }) {
           </Frame>
         ))}
       </Tiles>
+      {source === 'project' && <Message tone="unmeasured">{t('taskImport.board.moved')}</Message>}
       {source === 'project' && counts.unseen > 0 && <Message tone="unmeasured">{t('taskImport.unseen.ask')}</Message>}
       {noComments > 0 && <Message tone="warning">{t('taskImport.no-comments', { count: noComments })}</Message>}
       {counts.new === 0 && counts.present > 0 && <Message tone="success">{t('taskImport.nothing-new')}</Message>}

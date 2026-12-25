@@ -121,6 +121,12 @@ describe('the screens E-02 and E-04', { skip: !ON.tasks && 'the screens are buil
     assert.match(page, /The list changed while it was read[\s\S]*may be incomplete[\s\S]*id="resume-import"/);
     assert.doesNotMatch(page, /format of the answer|The import is finished/);
   });
+  test('a board is never said to be surely read whole, and issues are not told of cards', async () => {
+    for (const [language, words] of [['en', /Cards moved on the board while it was read may be missing: import again\./], ['it', /Le schede spostate nella bacheca durante la lettura possono mancare: importa di nuovo\./]]) {
+      assert.match(await arrived({ ...OUTCOME, source: 'project' }, language), words);
+      assert.doesNotMatch(await arrived({ ...OUTCOME, source: 'issues' }, language), words);
+    }
+  });
   test('how many there are is said for issues, with no number where GitHub gave none', async () => {
     const page = await drawn({ 'taskImport.ways': { ...WAYS, many: { recent: 8, all: null } } }, 'en');
     assert.match(page, /last 90 days: about 8[\s\S]*All, the closed ones too</);

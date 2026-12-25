@@ -20,8 +20,12 @@ REST endpoints of Projects, so GraphQL, which is a POST, is not used. The reposi
 Only when nothing can have been missed. Issues are asked with `state=all` also for the usual choice, so that closing one does not move the others up. A reading that was cut goes on from the last page it read, not from the one after; what
 comes twice is kept again and counted once. A next page that cannot be followed, and a stop or a limit among the comments of the last page, make it a part.
 
-After each page from the second on, the one issue at the place where the page before ended is asked for. When it is not the last one that was read, the list moved, and the page before is read again, at most 3 times in one reading. After these the
-reading goes on to the end, is `partial` with `unexpected-answer` and `rest.moved`, and going on starts from the page from which nothing is missing. A list followed by a cursor is not asked: it keeps its place.
+After each page from the second on, the one issue at the place where the page before ended is asked for. When it is not the last one that was read, the list moved, and the page before is read again, at most 3 times in one reading. A page read again, and the first page
+after a pause, is taken only when it holds a number that was already read (`next.read` keeps the last one), or the page before it is asked, within the same 3 times. After these the reading goes on to the end, is `partial` with `unexpected-answer`
+and `rest.moved`, and going on starts from a page from which nothing is missing.
+
+A list followed by an `after` cursor, such as a board, is not checked. GitHub documents neither its order nor what a cursor keeps, so it is **not proven** that a card moved during the reading is read; the page of a board says that such cards may
+be missing.
 
 ## What is kept
 

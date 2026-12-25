@@ -241,6 +241,54 @@ describe('N1: an issue that leaves the list between two pages', () => {
   });
 });
 
+describe('N1b: more leave the list than one page holds', () => {
+  /** A `gh` over a list that a test can shorten: `before(page, list)` answers what is left when that page is asked. */
+  function living(count, before) {
+    let list = range(1, count);
+    let refused = false;
+    const start = async (args) => {
+      const query = new URLSearchParams(args.at(-1).split('?')[1]);
+      const [size, page] = [Number(query.get('per_page')), Number(query.get('page'))];
+      const act = before({ size, page, numbers: list });
+      list = act?.left ?? list;
+      if (act?.refuse && !refused) { refused = true; return printed(429, {}); }
+      return printed(200, list.slice((page - 1) * size, page * size).map((n) => issue(n)), page * size < list.length ? next(`page=${page + 1}`) : {});
+    };
+    const platform = createGithubRead({ project: { folder: () => '/a' }, delivery: { read: async () => ({ state: 'found', repository: REPO }) }, env: {}, workbench: { describe: async () => ({}) } },
+      { find: async () => start, now: () => NOW });
+    const got = new Set();
+    const read = (size, from) => platform.list(REPO, { much: 'recent', from: from ?? { offset: 0, size, since: SINCE } },
+      async ({ tasks }) => { for (const { key } of tasks) got.add(Number(key)); });
+    return { read, missing: () => list.filter((n) => !got.has(n)) };
+  }
+  const deleteAt = (at, many) => { let done = false; return ({ size, page, numbers: list }) => { if (done || size === 1 && at.size !== 1 || page !== at.page) return null; done = true; return { left: list.slice(many) }; }; };
+
+  for (const [size, many] of [[10, 12], [1, 2]]) {
+    test(`pages of ${size}, ${many} deleted: the reading goes back until it finds what it had read`, async () => {
+      const host = living(60, deleteAt({ page: 3, size }, many));
+      const answer = await host.read(size);
+      assert.deepEqual([answer.state, host.missing()], ['ok', []]);
+    });
+  }
+
+  test('the same in a pause: the last number read is in `next`', async () => {
+    let asked = 0;
+    const host = living(60, ({ page, numbers: list }) => (page === 3 && (asked += 1) === 1 ? { refuse: true, left: list.slice(12) } : null));
+    const cut = await host.read(10);
+    assert.deepEqual([cut.state, cut.rest.next.read], ['partial', 20]);
+    const rest = await host.read(10, cut.rest.next);
+    assert.deepEqual([rest.state, host.missing()], ['ok', []]);
+  });
+
+  test('further back than it goes, it is a part that starts again from the beginning', async () => {
+    const host = living(60, deleteAt({ page: 10, size: 1 }, 6));
+    const answer = await host.read(1);
+    assert.deepEqual([answer.state, answer.reason, answer.rest.moved, answer.rest.next.offset], ['partial', 'unexpected-answer', true, 0]);
+    const whole = await host.read(1, answer.rest.next);
+    assert.deepEqual([whole.state, host.missing()], ['ok', []]);
+  });
+});
+
 describe('N2: a platform as interface 2.1 says, with onPage({ tasks, read })', () => {
   const task = (number) => taskOfIssue(issue(number), { repository: REPO, at: '2026-12-25T08:00:00Z' });
   const rest = { received: 5, duplicates: 0, drafts: 1, leftOut: 1, outside: 0, unseen: 1, next: null, until: null };
