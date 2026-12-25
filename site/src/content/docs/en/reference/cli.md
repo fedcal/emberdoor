@@ -75,6 +75,7 @@ emberdoor — Emberdoor for Claude Code
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
+  emberdoor delivery read         what your platform shows now, writing nothing; also status, why, verify-ledger, reconcile and help
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -564,11 +565,18 @@ is", and a name in another language.
 
 ```
 emberdoor delivery check [--online] [--plans] [--json]
+emberdoor delivery read [<item or release>] [--repository <owner/name>] [--json]
+emberdoor delivery reconcile [--task <key>] [--release <id>] [--remote <name>] [--json]
+emberdoor delivery status [<item or release>] [--fetch] [--remote <name>] [--json]
+emberdoor delivery why <digest, commit, item or release> [--fetch] [--remote <name>] [--json]
+emberdoor delivery verify-ledger [--fetch] [--remote <name>] [--json]
 ```
 
 Provided by the plugin [`emberdoor-delivery`](/en/plugins/delivery/), which is incubating and off by default. The kernel
 starts it only when the plugin is installed and enabled; otherwise it says so and exits `2`. The page
-[Check a delivery](/en/how-to/check-a-delivery/) shows how to use it.
+[Check a delivery](/en/how-to/check-a-delivery/) shows how to use `check`, and
+[what GitHub shows now](/en/plugins/delivery/#what-github-shows-now) explains `read`. The other four work on the record; in this version
+`reconcile` answers `unsupported` with exit `2` on a real project, because no platform can be read into the record yet.
 
 ## `emberdoor packs`
 
@@ -959,7 +967,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON (Expected property 
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, approval.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, handoff.v3, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, task-rules.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, approval.v1, check-result.v1, compliance-check.v1, debug.v1, delivery-step.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, handoff.v3, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, strike.v1, task-rules.v1, tenant.v1, tenant.v2, tracker-item.v1
 [exit 1]
 
 $ emberdoor validate strike.v1

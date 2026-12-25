@@ -7,7 +7,7 @@ import { shipped } from './fixtures/source.mjs';
 
 // The vendors whose platforms the tenant file can name, and the documentation of the runtime.
 const VENDORS = [
-  'github.com', 'gitlab.com', 'atlassian.com', 'atlassian.net', 'slack.com', 'microsoft.com', 'claude.com',
+  'github.com', 'gitlab.com', 'atlassian.com', 'atlassian.net', 'slack.com', 'microsoft.com', 'claude.com', 'azure.com',
 ];
 // Placeholders, a schema identifier, and the home page and source of this project in the manifest and
 // the README. None of them is called: only lib/adapters/ holds an address that is.
