@@ -110,6 +110,7 @@ const WRITERS = {
   // git also adds objects to the project and moves a branch there. That goes through the rule: writes-wired.test.mjs.
   'computer/tasks/git-own.mjs': 'a temporary folder of its own',
   'computer/tasks/project-file-writer.mjs': 'the project', 'computer/tasks/main-branch-file.mjs': 'a temporary folder of its own',
+  'computer/tasks/document-files.mjs': 'nowhere: it opens a document only to read it',
 };
 test('nothing else in the app can change a file', async () => {
   const source = fileURLToPath(new URL('../../src/', import.meta.url));
