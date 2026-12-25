@@ -21,8 +21,9 @@ const PLAIN_PATH = /^[\p{L}\p{N}_./\\: +@,=()'[\]-]+$/u;
 /**
  * A backslash is only a folder separator on Windows. Elsewhere it is part of a name and a shell reads it,
  * and at the end of a path it takes away the closing quote, on every system.
+ * Windows writes short folder names with a tilde (RUNNER~1), so there it is a plain character too.
  */
-const isPlain = (p, platform) => PLAIN_PATH.test(p) && !p.endsWith('\\') && (platform === 'win32' || !p.includes('\\'));
+const isPlain = (p, platform) => PLAIN_PATH.test(platform === 'win32' ? p.replaceAll('~', '-') : p) && !p.endsWith('\\') && (platform === 'win32' || !p.includes('\\'));
 
 export function consentAsk(program, root, engine, platform = process.platform) {
   const paths = [program, root, engine];

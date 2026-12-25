@@ -134,6 +134,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - Skills and plugin pages called the command line as `emberdoor`, which is not on `PATH`; they now call
   `emberdoor.mjs`.
 - The shell gate's time limit now covers its questions to the disk.
+- What Emberdoor reads through git, such as the diff of a review package, is read as it was recorded. The replacements
+  (`git replace`) and grafts that a clone holds are not used.
 
 ## [0.3.6] — 2026-12-25
 

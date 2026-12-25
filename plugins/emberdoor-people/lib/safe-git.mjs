@@ -9,6 +9,8 @@
  *  - Settings given on the command line win over the project's (`OVERRIDES`).
  *  - `GIT_*` variables are dropped, then these are set: no transport is allowed, so nothing is
  *    fetched, on versions of git that know `GIT_NO_LAZY_FETCH` and on older ones.
+ *  - Objects and the parents of a commit are read as they were recorded: the replacements (`git replace`) and the
+ *    graft file of a clone are not used.
  *  - Aliases cannot replace a built-in command, and a pager needs a terminal, which output never is.
  *
  * Callers must not add a command that reads the working tree (`status`, `diff`, `add`) or merges: a
@@ -27,7 +29,9 @@ const OVERRIDES = [
   'merge.renormalize=false', // it would run the filters
   'safe.bareRepository=explicit', // a folder that only looks like a repository is not one
 ];
-const ENVIRONMENT = { GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
+/** A path that no system can open. For a file that is there, also an empty one, git prints an advice on every call. */
+const NO_FILE = '/dev/null/?';
+const ENVIRONMENT = { GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: NO_FILE };
 
 /** What to start, and how, so that nothing the project configured is started with it. */
 function prepared(cwd, args, extra = {}) {

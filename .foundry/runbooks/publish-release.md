@@ -2,7 +2,7 @@
 title: Publish an Emberdoor release to GitHub and Pages
 trigger: publish, release, pubblicare, deploy docs, ship emberdoor, tag a version, next release, cut a release, deploy runbook, bump version
 owner: maintainer
-lastVerified: 2026-12-24
+lastVerified: 2026-12-25
 risk: high
 ---
 
@@ -11,7 +11,7 @@ risk: high
 The routine release of `fedcal/emberdoor`, top to bottom: version number, release branch, lockstep
 bump, local gates, pull request, merge, tag, `Release` workflow, roadmap sync, board, local update.
 The path below was first executed on 2026-12-08 for 0.3.0 and followed again on 2026-12-24 for 0.3.5
-(tag, `Release` workflow, roadmap sync, board). Anything never seen running is marked **unverified**
+and on 2026-12-25 for 0.3.6 (tag, `Release` workflow, roadmap sync, board). Anything never seen running is marked **unverified**
 or **not run** where it appears.
 
 The first publication (git init, repository creation, enabling Pages) happens once and lives in the
@@ -234,8 +234,8 @@ on a runner. `TMPDIR` is passed on because `env -i` would move the temporary fol
 where a macOS account or runner keeps it.
 
 Expected: exit 0, `fail 0`. Exit 2 means `claude` is still reachable and nothing was measured. A test
-that fails only here depends on your machine: fix the test or the code. (This wrapper was tried on
-2026-12-24 with one test file, `release-tags.test.mjs`, 19 of 19; not yet with the whole suite.)
+that fails only here depends on your machine: fix the test or the code. (The whole suite
+passed in this wrapper on 2026-12-25, 9115 of 9115, while 0.3.7 was being prepared.)
 
 Coverage, exactly as the Linux job of `.github/workflows/validate.yml` runs it (copy the floors from
 that file if they differ):
@@ -700,6 +700,23 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     the `not ok` lines in the log first. If there are none, compare the time with earlier runs and
     raise `timeout-minutes` when the suite has grown to it; a rerun only passes by luck.
 
+### Met preparing 0.3.7, on 2026-12-25
+
+40. **A first push publishes the whole history of a branch, not only its last state.** A sentence that was
+    replaced later, the name of a branch that is not public or an internal review id is still in the
+    earlier commits. Before the first push, search every file version and every commit message from the
+    merge base, not only the working tree. If something has to go, rebuild the commits while they are
+    still local, compare the two final trees, and move the branches that stood on the old commits. After
+    a push, that history is public.
+41. **The syntax step can be red locally and green in CI.** The job of `validate.yml` runs it on Node 22,
+    where it passed for 0.3.6. Node 26 rejects the three workflow scripts, which use `return` at the top
+    level. Read this step with the Node version of the job. A lasting fix, that the step reads those scripts
+    as the workflow tool does, is proposed and not made.
+42. **On macOS the coverage report counts some files twice.** While 0.3.7 was being prepared, 28 scripts
+    appeared a second time under a path that differs only in letter case, and the total read lower than it was. Write
+    down both figures, the raw one and the one with each real file counted once, and say which is which.
+    The floor is measured by the Linux job.
+
 ## Definition of done
 
 A release is done when every box holds:
@@ -725,6 +742,11 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2026-12-25 - Released 0.3.6 (pull request #394, tag on its merge commit `311f4522`): `Validate`,
+  `Documentation` and `Roadmap sync` green on that commit, the `Release` workflow green, 15 plugin tags,
+  roadmap sync with no writes and no drift; by the record of the release, the board had nothing to change.
+  `lastVerified` set to that day: it covers steps 6, 7 and 9 to 12. Step 14 was not run with the release. Added while 0.3.7 was being prepared:
+  traps 40 to 42, and the first run of the whole suite in the bare environment.
 - 2026-12-25 - Preparing 0.3.6: the bare-environment wrapper gets `/sbin` and `TMPDIR` (9 tests failed only
   because the wrapper lacked them or put `HOME` in a temporary folder); fifteen plugins and tags.
   Traps 35 to 39.

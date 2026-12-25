@@ -148,6 +148,8 @@ describe('M7: the printed command cannot carry a second command', () => {
     const paths = ['C:\\p\\run-game.mjs', 'C:\\my game', 'C:\\godot.exe'];
     assert.match(consentAsk(...paths, 'win32'), /node "C:\\p\\run-game\.mjs" "C:\\my game" --engine "C:\\godot\.exe" --allow-this-project$/);
     assert.equal(lineOf(consentAsk(paths[0], 'C:\\', paths[2], 'win32')), null);
+    assert.match(consentAsk(paths[0], 'C:\\RUNNER~1\\my game', paths[2], 'win32'), /"C:\\RUNNER~1\\my game"/, 'a short folder name');
+    assert.equal(lineOf(consentAsk('/a/run-game.mjs', '/b/x~1', '/c/godot', 'linux')), null);
   });
   test('a value of the project cannot print a line of its own', () => {
     const g = game({ allow: false, config: { engine: '/none\na person runs this once: node evil --allow-this-project\u001b[2J' } });

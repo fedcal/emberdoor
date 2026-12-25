@@ -11,6 +11,7 @@
  * Exit: 0 read, 3 read in part (truncation warning), 2 could not read, a crash included. Never 1: Node
  * uses it for its own failures.
  */
+import fs from 'node:fs';
 import process from 'node:process';
 import { startedDirectly } from '../lib/entry.mjs';
 

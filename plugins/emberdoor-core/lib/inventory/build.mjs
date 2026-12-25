@@ -21,7 +21,7 @@ import { envReads, composeReads, workflowReads, shellCandidates } from './env-re
 import { isReadManifest, readManifest, findModules } from './modules.mjs';
 import { readingList } from './reading-list.mjs';
 import { isMedia } from './media.mjs';
-import { isAsRecorded, isLinkMode, linkBytes, recordTime, sameAsBlobs } from './git-state.mjs';
+import { isAsRecorded, isLinkMode, linkBytes, recordTime, sameAsBlobs, isResized } from './git-state.mjs';
 
 export { classOf, loadRules };
 export const FORMAT = 4;
@@ -135,7 +135,7 @@ function withGit(entry, state) {
 }
 
 /** What `status` compares: the state of an entry, and git's id where there is one. */
-export const mark = (entry) => [entry.state, entry.reason, entry.git, entry.id, entry.commit].map((v) => v ?? '').join(':');
+export const mark = (entry) => [entry.state, entry.reason, entry.git, entry.id, entry.commit, entry.resized].map((v) => v ?? '').join(':');
 /** Whether a change inside the file can show in its mark. */
 export const isCompared = (entry) => entry.id !== undefined || entry.commit !== undefined || entry.reason === 'absent' || entry.reason === 'own-output';
 
@@ -222,7 +222,9 @@ function compareWithGit(compared, file, full, { asRecorded, bytes }) {
   const { id, mode } = file.git;
   if (asRecorded) return compared.set(file.path, stateOf(file.git));
   const held = isLinkMode(mode) ? linkBytes(full, mode) : bytes;
-  return id && held ? compared.ask(file.path, file.git, held) : compared.set(file.path, { git: 'changed' });
+  if (id && held) return compared.ask(file.path, file.git, held);
+  // Bytes that are not compared: a changed size is still told apart, so that `status` sees it happen.
+  return compared.set(file.path, { git: 'changed', ...(isResized(full, file.git.record) ? { resized: true } : {}) });
 }
 
 /** Whether the scanner of `emberdoor scan` finds a credential in the text. */
