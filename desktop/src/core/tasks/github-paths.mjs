@@ -12,6 +12,7 @@
  *   rest/projects/items     GET .../projectsV2/{project_number}/items: fields, per_page, after
  *   rest/repos/repos        GET /repos/{owner}/{repo}: owner.login, owner.type
  *   rest/search/search      GET /search/issues: q, per_page; total_count, incomplete_results; 30 questions a minute
+ *   search-github/searching-on-github/searching-issues-and-pull-requests   repo:, is:issue, is:open, updated:>=YYYY-MM-DD
  *   issues/planning-and-tracking-with-projects/.../filtering-projects   `repo:owner/name`, for `q` of the items of a board
  *   rest/users/users        GET /user: id, login
  *   rest/using-the-rest-api/using-pagination-in-the-rest-api   the Link header, rel="next"

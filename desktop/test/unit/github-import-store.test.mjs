@@ -185,6 +185,21 @@ describe('R5: importing again updates what changed there, whatever the choice sa
   });
 });
 
+// These were written after the code they hold.
+describe('what a reading must not lose', () => {
+  test('a board that is refused when going on keeps where it was and from when it can', async () => {
+    const from = { offset: 0, size: 50, since: null, after: 'abc' };
+    const platform = createGithubRead({ project: { folder: () => '/a' }, delivery: { read: async () => ({ state: 'found', repository: REPO }) }, env: {}, workbench: { describe: async () => ({}) } },
+      { find: async () => async () => printed(429, {}, { 'Retry-After': '60' }), now: () => NOW });
+    const answer = await platform.list(BOARD, { much: 'all', from });
+    assert.deepEqual([answer.state, answer.rest.next, answer.rest.until], ['partial', from, '2026-12-25T12:01:00.000Z']);
+  });
+  test('an issue with no number of comments has them unread, and a label may be only a text', () => {
+    const task = taskOfIssue(issue(1, { comments: undefined, labels: ['front desk'] }), { repository: REPO, at: '2026-12-25T08:00:00Z' });
+    assert.deepEqual([task.unread, task.fields.labels.read], [['comments'], ['front desk']]);
+  });
+});
+
 describe('what E-02 asks before importing', () => {
   const ORG = printed(200, { owner: { login: 'acme', type: 'Organization' } });
   const BOARDS = PATHS.boards('Organization', 'acme');
