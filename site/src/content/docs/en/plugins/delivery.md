@@ -119,12 +119,15 @@ link to the platform that holds each fact, and marks the ones that only the reco
 until production is being changed. `status` shows beside each release whether the word was `enforced` by a platform, only `stated`, or `manual`, and who gave it.
 
 **Who may approve is read for each environment,** in its own `approvers`. A list that is missing or empty means that **nobody** may approve there, and for production that
-nobody may confirm: no approval counts, not even one that the platform enforced. `reconcile` then ends with exit code 2 and names the environment. A list that cannot be read stops the whole run
+nobody may confirm: no approval counts, not even one that the platform enforced. A task of a release that was deployed anyway is not proven either. `reconcile` then ends with exit code 2 and names the environment. A list that cannot be read stops the whole run
 in the same way, and nothing is recorded. `emberdoor delivery check` names an environment that lists nobody before you need it.
 
 **What it needs.** The job that writes the record needs permission to write to the repository. On GitHub that is `contents: write`, and `checks: write` for the
 check on the commit, and nothing more. The permission covers every branch without protection, so protect the main one and keep this job apart from build and test.
 GitHub lets only an app write a check, and the token of GitHub Actions counts as one; a personal token cannot. The commands of the record need git 2.31 or later.
+
+**Programs in the settings of the repository.** When the repository's own git settings name a program for reaching the remote, such as `core.sshCommand` or `credential.helper`,
+the commands that ask the remote do not start it: they end with exit code 2. Put that setting in your own account's git settings, with `git config --global`. No hook of the repository is started.
 
 **When you rewrote the branch yourself.** This clone keeps reporting it, and nothing is added. Check the branch, then run
 `git update-ref -d refs/emberdoor/delivery`: the clone starts again from what the branch holds now.

@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { createLook } from '../lib/contains.mjs';
 import { createTouched } from '../lib/touched.mjs';
 import { createGit } from '../lib/git.mjs';
+import { kernel } from './fixtures/kernel.mjs';
 import { cleanTemps, tempDir } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
 import { sha } from './fixtures/history.mjs';
@@ -15,7 +16,7 @@ import { sourceClone, withLines } from './fixtures/newer-release.mjs';
 let p;
 let s;
 let why;
-const asking = (root) => { const g = createGit({ root }); return createTouched(g, createLook(g)); };
+const asking = (root) => { const g = createGit({ kernel, root }); return createTouched(g, createLook(g)); };
 before(async () => { p = await platform(); s = sourceClone(p.remote); why = asking(s.dir); });
 after(async () => { await p.close(); cleanTemps(); });
 

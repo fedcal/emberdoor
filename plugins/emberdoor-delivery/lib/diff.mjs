@@ -18,6 +18,8 @@ export const nameOf = (bytes) => Buffer.from(bytes, 'latin1').toString('utf8');
 
 const RAW = ['-r', '-z', '--raw', '--no-abbrev', '--no-ext-diff'];
 
+const OBJECT = /^[0-9a-f]{40,64}$/;
+
 /** The entry that begins at `i`, and how many parts it takes. */
 function entryAt(parts, i) {
   const [was, mode, id, now, status] = parts[i].slice(1).split(' ');
@@ -57,6 +59,8 @@ export function changedInEach(git, pairs) {
 
 export function hunksOf(git, from, to) {
   if (from === to) return [];
+  // Two objects by id, never a path: so git reads no file of the working tree and runs no filter.
+  if (![from, to].every((id) => OBJECT.test(id))) return null;
   const r = git(['diff', '-U0', '--inter-hunk-context=0', '--no-color', '--no-ext-diff', '--no-textconv', '--no-indent-heuristic', '--diff-algorithm=myers', from, to], HERE);
   if (!r.ok) return null;
   const hunks = [];

@@ -120,12 +120,15 @@ in qualsiasi momento finché la produzione non sta cambiando. `status` mostra ac
 (`stated`) o data a mano (`manual`), e chi l'ha data.
 
 **Chi può approvare si legge per ogni ambiente,** nel suo `approvers`. Un elenco che manca o è vuoto vuol dire che lì **nessuno** può approvare, e per la produzione che
-nessuno può confermare: non conta alcuna approvazione, nemmeno una imposta dalla piattaforma. `reconcile` termina con codice di uscita 2 e nomina l'ambiente. Un elenco che non si può leggere ferma
+nessuno può confermare: non conta alcuna approvazione, nemmeno una imposta dalla piattaforma. Non è dimostrata nemmeno un'attività di un rilascio distribuito lo stesso. `reconcile` termina con codice di uscita 2 e nomina l'ambiente. Un elenco che non si può leggere ferma
 l'intera esecuzione allo stesso modo, e non viene registrato nulla. `emberdoor delivery check` nomina un ambiente senza nessuno in elenco prima che ti serva.
 
 **Che cosa gli serve.** Il job che scrive il registro ha bisogno del permesso di scrivere nel repository. Su GitHub è `contents: write`, più `checks: write` per il
 controllo sul commit, e nient'altro. Il permesso vale per ogni branch non protetto: proteggi quello principale e tieni questo job separato da build e test.
 Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions vale come tale; un token personale non può. I comandi del registro richiedono git 2.31 o successivo.
+
+**Programmi nelle impostazioni del repository.** Quando le impostazioni git del repository stesso indicano un programma per raggiungere il remote, per esempio `core.sshCommand` o
+`credential.helper`, i comandi che interrogano il remote non lo avviano: terminano con codice di uscita 2. Metti quell'impostazione in quelle git del tuo account, con `git config --global`. Nessun hook del repository viene avviato.
 
 **Se sei stato tu a riscrivere il branch.** Questo clone continua a segnalarlo e non viene aggiunto nulla. Controlla il branch, poi esegui
 `git update-ref -d refs/emberdoor/delivery`: il clone riparte da ciò che il branch contiene ora.

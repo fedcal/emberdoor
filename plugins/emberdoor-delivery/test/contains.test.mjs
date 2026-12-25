@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 import { createContains } from '../lib/contains.mjs';
 import { createGit } from '../lib/git.mjs';
+import { kernel } from './fixtures/kernel.mjs';
 import { cleanTemps, tempDir } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
 import { sha } from './fixtures/history.mjs';
@@ -19,7 +20,7 @@ before(async () => {
   p = await platform();
   [commits] = sourceIn(p.remote);
   source = sourceClone(p.remote);
-  contains = createContains(createGit({ root: source.dir }));
+  contains = createContains(createGit({ kernel, root: source.dir }));
 });
 after(async () => { await p.close(); cleanTemps(); });
 
@@ -125,7 +126,7 @@ test('a partial clone is not asked, because an old git would bring what is missi
   git(path.dirname(partial), ['clone', '-q', p.remote, partial]);
   git(partial, ['config', 'remote.origin.promisor', 'true']);
   const asked = [];
-  const real = createGit({ root: partial });
+  const real = createGit({ kernel, root: partial });
   assert.equal(createContains((args, more) => { asked.push(args[0]); return real(args, more); })(commits.later, commits.merge), 'unknown');
   assert.deepEqual(asked, ['config']);
 });
@@ -133,6 +134,6 @@ test('a partial clone is not asked, because an old git would bring what is missi
 test('a clone that holds a part of the history says that it cannot tell', () => {
   const shallow = path.join(tempDir(), 'clone');
   git(path.dirname(shallow), ['clone', '-q', '--depth', '1', '--no-single-branch', pathToFileURL(p.remote).href, shallow]);
-  const here = createContains(createGit({ root: shallow }));
+  const here = createContains(createGit({ kernel, root: shallow }));
   assert.deepEqual([here(commits.other, commits.merge), here(commits.merge, commits.merge)], ['unknown', 'unknown']);
 });

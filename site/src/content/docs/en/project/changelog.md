@@ -124,7 +124,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   platform can be read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
 - **Who may approve is read for each environment, and nobody means nobody.** When `approvers` of an environment is missing,
   empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
-  why. `emberdoor delivery check` says it too, as a note that changes no exit code.
+  why, also for the task of a release that was deployed anyway. `emberdoor delivery check` says it too, as a note that changes no exit code.
 - `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
