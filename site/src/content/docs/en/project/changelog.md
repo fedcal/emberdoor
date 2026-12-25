@@ -22,6 +22,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - The checks for credentials recognise more written forms and more field names. They are stricter, so a write can be
   refused more often.
 
+### Fixed
+
+- **Desktop application:** the Plugins page no longer ends a Claude Code command that is slow to answer. It stops
+  waiting, and says to quit the application and open it again.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added
