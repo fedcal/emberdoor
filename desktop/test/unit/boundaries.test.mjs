@@ -52,7 +52,7 @@ const PART_FILES = [
   [/\.mjs$/, { folders: ['parts', 'core'], packages: [] }],
 ];
 /** Names and spellings that exist in a browser, in Electron or in Node.js, and not in React Native. */
-const FOREIGN = /\b(?:window\.|document\b|globalThis\b|localStorage\b|navigator\.|process\.|require\(|Buffer\b|className\b|dataSet\b|innerHTML|onClick\b)|var\(--|\d(?:rem|px|vh|vw)\b|<(?:[a-z][a-z0-9]*)[\s>]/;
+const FOREIGN = /\b(?:window\.|(?<![.'"/-])document(?:\?\.|[.[])|globalThis\b|localStorage\b|navigator\.|process\.|require\(|Buffer\b|className\b|dataSet\b|innerHTML|onClick\b)|var\(--|\d(?:rem|px|vh|vw)\b|<(?:[a-z][a-z0-9]*)[\s>]/;
 const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 test('each layer uses only what it may: the screens know no DOM, no Electron and no Node.js', () => {
@@ -94,7 +94,9 @@ test('one place answers the window, one tells it, and one writes the data of the
 /** The path of a screen in quotes, as `'ui/document.jsx'`, is the name of a file and not the object of a browser. */
 const withoutPaths = (text) => text.replace(/'ui\/[\w/-]+\.m?jsx?'/g, "''");
 test('the logic and the screens name nothing that only a browser, Electron or Node.js has', () => {
-  for (const wrong of ['window.emberdoor', 'document.title', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"']) assert.match(wrong, FOREIGN);
+  for (const wrong of ['window.emberdoor', 'document.title', 'process.env', '<div>', "color: 'var(--x)'", "'2rem'", 'className="x"', 'document?.body', "document['title']", '(document.title)']) assert.match(wrong, FOREIGN);
+  // An analysis is a document of the project: a field with that name (interface 1.3, approval.v1) is not the object of a browser.
+  for (const fine of ['analysis.document !== subject.document', '{ version, document }', "'document'", "from './document/read.mjs'"]) assert.doesNotMatch(fine, FOREIGN);
   for (const layer of ['core', 'services', 'locales', 'ui']) for (const file of sources(path.join(APP, 'src', layer))) assert.doesNotMatch(withoutPaths(withoutComments(readFileSync(file, 'utf8'))), FOREIGN, file);
   for (const file of PARTS_OF_APP().filter((f) => !f.endsWith('computer.mjs'))) assert.doesNotMatch(withoutComments(readFileSync(file, 'utf8')), FOREIGN, file);
 });
