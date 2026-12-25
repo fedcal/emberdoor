@@ -11,8 +11,11 @@
  * A problem is { path, code, values, text }, and none of them ever holds a value of the file that could
  * be a credential. Keys are cleaned, and hidden when they do not look like a name.
  *
- * The contracts are tenant.v1, tenant.v2 (the first with the lists `reconciliations` and `confirmations`) and
- * environment.v1, in the kernel's schemas directory. A file of the first version stays valid. The rules that need
+ * `readTenant` also reads the two files of the group beside it (lib/group-files.mjs): the rules of tasks.json are given as
+ * `taskRules`, and the map of tracker.json is joined with the one of the file (lib/state-map.mjs).
+ *
+ * The contracts are tenant.v1, tenant.v2 (the first with the lists `reconciliations` and `confirmations`, and with
+ * `branches` and `oneEnvironment`) and environment.v1, in the kernel's schemas directory. A file of the first version stays valid. The rules that need
  * two fields are here, because the kernel's validator has no conditionals. So are the values a field may
  * have (data/known-values.json): a new one must not need a new format.
  */
@@ -21,6 +24,8 @@ import path from 'node:path';
 import { loadKnownValues, loadPlatforms } from './data.mjs';
 import { say } from './messages.mjs';
 import { NEW_STATE_DIR, stateFiles } from './state-folders.mjs';
+import { RULES_NAME, TRACKER_NAME, oneOf, rulesFrom, withRules } from './group-files.mjs';
+import { joinMaps } from './state-map.mjs';
 import { STATES } from './states.mjs';
 import { clean } from './text.mjs';
 
@@ -42,9 +47,9 @@ export const ITEM_STATES = Object.freeze(['planned', 'ready', 'in-progress', 'bl
  */
 export const kindsIn = (environment) => [...(environment?.functional ? ['functional'] : []), ...(environment?.commands?.verify ? ['verify'] : [])];
 
-/** The version of the file that also holds the words of people, and the lists only it has. */
+/** The version of the file that also holds the words of people and the order of the project, and what only it has. */
 export const WITH_WORDS = 'tenant.v2';
-const ONLY_WITH_WORDS = ['reconciliations', 'confirmations'];
+const ONLY_WITH_WORDS = ['reconciliations', 'confirmations', 'branches', 'oneEnvironment'];
 
 const MAX_BYTES = 256 * 1024;
 const MAX_LEVELS = 20;
@@ -132,6 +137,16 @@ function confirmationRules(list, add) {
   });
 }
 
+/** The order that the project chose (lib/order.mjs). The main branch only moves to what was tried, so nothing is merged into it. */
+function orderRules(t, add) {
+  const { development, mergeInto } = t.branches ?? {};
+  const main = t.forge?.defaultBranch;
+  if (development && development === main) add('branches.development', 'development-is-default');
+  else if (development && main && mergeInto?.includes(main)) add('branches.mergeInto', 'merge-into-default', { branch: clean(main) });
+  else if (development && mergeInto && !mergeInto.includes(development)) add('branches.mergeInto', 'development-not-listed', { branch: clean(development) });
+  if (t.oneEnvironment && !(t.environments.length === 1 && t.environments[0].role === 'production')) add('oneEnvironment', 'one-environment');
+}
+
 /** Only for the second version: a file of the first one that was valid stays valid. */
 function labelRules(t, add) {
   if (t.schema !== WITH_WORDS) return;
@@ -149,6 +164,7 @@ function crossRules(t) {
     if (ids.length) add(name, 'repeated-id', { ids });
   }
   environmentRules(t, add);
+  orderRules(t, add);
   for (const [p, value, known] of openValues(t)) if (!known.includes(value)) add(p, 'unknown-value', { known });
   for (const [p, name] of variableNames(t)) if (looksLikeAValue(name)) add(p, 'not-a-variable-name');
   if (Object.values(t.tracker?.stateMap ?? {}).some((v) => !ITEM_STATES.includes(v))) add('tracker.stateMap', 'unknown-value', { known: ITEM_STATES });
@@ -245,9 +261,33 @@ export function forgeHere(root, kernel) {
   return JSON.parse(text.replace(/^\ufeff/, ''))?.forge ?? null;
 }
 
+/** The delivery file with the two maps joined: { tenant }, or { differ: [state] }, or { unreadable: true }. */
+export function withMap(tenant, trackerFile) {
+  if (!tenant.tracker) return { tenant };
+  const { stateMap, differ, unreadable } = joinMaps(trackerFile, tenant.tracker.stateMap);
+  if (unreadable) return { unreadable };
+  if (differ.length) return { differ: differ.map((state) => clean(state, 100)) };
+  return { tenant: trackerFile.state === 'absent' ? tenant : { ...tenant, tracker: { ...tenant.tracker, stateMap } } };
+}
+
+/** A file of the group in the working tree, in whichever state folder. */
+function besideHere(root, name, kernel) {
+  const there = stateFiles(root, name).filter((p) => fs.lstatSync(p, { throwIfNoEntry: false }));
+  return oneOf(there.map((p) => textOf(root, path.relative(root, p).split(path.sep).join('/'), kernel).text ?? null));
+}
+
+/** What the group says beside the delivery file, added to one that was read. */
+function withGroup(read, root, kernel) {
+  if (!read.tenant) return read;
+  const { tenant, differ, unreadable } = withMap(read.tenant, besideHere(root, TRACKER_NAME, kernel));
+  if (tenant) return { ...read, tenant: withRules(tenant, rulesFrom(besideHere(root, RULES_NAME, kernel), kernel)) };
+  const problem = unreadable ? { path: '', ...say('tracker-file-unreadable', { file: TRACKER_NAME }) } : { path: 'tracker.stateMap', ...say('state-maps-differ', { file: TRACKER_NAME, states: differ }) };
+  return { tenant: null, problems: [problem], unreadable: Boolean(unreadable) };
+}
+
 export function readTenant(root, kernel) {
   const file = tenantFile(root);
   const { text, why } = textOf(root, file, kernel);
-  if (text !== undefined) return parseTenant(text, kernel, file);
+  if (text !== undefined) return withGroup(parseTenant(text, kernel, file), root, kernel);
   return { tenant: null, unreadable: true, problems: [{ path: '', ...say(...why) }] };
 }

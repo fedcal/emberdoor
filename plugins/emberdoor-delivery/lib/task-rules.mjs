@@ -16,11 +16,14 @@
  *                 where git cannot tell (lib/confirmations.mjs), or null
  *   enteredAt, enteredBy   when the present state began, and the reference of what caused it
  *   receipt       (candidate) => { status, ref?, at? }: lib/seams.mjs
+ *   straight      nothing is deployed before the merge, so the checks of the change are enough (lib/order.mjs)
+ *   rules, forge, group   who may approve an analysis (lib/analysis.mjs). `rules` null: the project asks for none
  */
 import { BEFORE_MERGE } from './states.mjs';
 import { evidenceFor, stateFor } from './confirmations.mjs';
 import { firstOf, lastOf, outcomeOf, passed, sameDigests } from './facts.mjs';
 import { inProduction } from './production.mjs';
+import { analysisOf } from './analysis.mjs';
 
 const READY = ['ready', 'in-progress', 'done', 'accepted'];
 const step = (to, cause, ...uses) => ({ to, cause, uses: [cause, ...uses].filter(([, f]) => f) });
@@ -58,7 +61,7 @@ function verified(v, c, now) {
   if (!results.length || !results.every(passed)) return null;
   const receipt = c.receipt(candidate);
   if (receipt.status !== 'pass') return null;
-  return step('dev_queued', ['candidate', candidate], ...results.map((t) => ['test', t]), ['receipt', receipt.ref ? { ...receipt, at: receipt.at ?? candidate.at } : null]);
+  return step(c.straight ? 'mergeable' : 'dev_queued', ['candidate', candidate], ...results.map((t) => ['test', t]), ['receipt', receipt.ref ? { ...receipt, at: receipt.at ?? candidate.at } : null]);
 }
 
 /** What each development environment gives through `read`, or null unless every one gives something. */
@@ -81,13 +84,41 @@ function whileCurrent(v, c, now, forward) {
   return now.head ? step('in_development', commitFact(now.head, now.base)) : null;
 }
 
+const asEvidence = (analysis) => ['analysis', { ref: analysis.ref, at: analysis.at, status: analysis.ready ? 'ready' : 'draft' }];
+const planned = (v) => step('planned', ['item', lastOf(v.items)]);
+/** Where a task is whose analysis is not approved: written, being written, or not begun. */
+function inItsAnalysis(v, { latest, begun }) {
+  if (latest) return step(latest.ready ? 'analysis_ready' : 'in_analysis', asEvidence(latest));
+  return begun ? step('in_analysis', ['branch', begun]) : planned(v);
+}
+
 const RULES = {
-  planned: (v) => {
+  planned: (v, c) => {
+    if (c.rules) {
+      const { latest, begun } = analysisOf(v, c);
+      return begun ? step('in_analysis', latest ? asEvidence(latest) : ['branch', begun]) : null;
+    }
     const item = lastOf(v.items);
     return item?.assignee && READY.includes(item.state) ? step('assigned', ['item', item]) : null;
   },
-  assigned: (v) => {
-    const branch = lastOf(v.branches);
+  in_analysis: (v, c) => {
+    if (!c.rules) return planned(v);
+    const { latest } = analysisOf(v, c);
+    return latest?.ready ? step('analysis_ready', asEvidence(latest)) : null;
+  },
+  analysis_ready: (v, c) => {
+    if (!c.rules) return planned(v);
+    const { latest, approved } = analysisOf(v, c);
+    if (!latest?.ready) return latest ? step('in_analysis', asEvidence(latest)) : planned(v);
+    const item = lastOf(v.items);
+    if (!approved || !item?.assignee) return null;
+    return step('assigned', ['approval', { ...approved, status: approved.answer, enforcement: 'stated' }], asEvidence(latest), ['item', item]);
+  },
+  assigned: (v, c) => {
+    // Only until development began: from there on, what happens to the analysis is for people to look at.
+    const analysis = c.rules ? analysisOf(v, c) : null;
+    if (analysis && !analysis.approved) return inItsAnalysis(v, analysis);
+    const branch = lastOf(v.branches, (b) => !b.analysis);
     return branch ? step('in_development', ['branch', branch]) : null;
   },
   in_development: (v, c, now) => (now.head && !failureOf(v, c, now) ? step('in_verification', ['change', now.change], commitFact(now.head)) : null),

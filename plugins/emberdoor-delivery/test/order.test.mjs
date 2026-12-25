@@ -56,7 +56,7 @@ describe('one environment', () => {
     assert.deepEqual(path('release', facts(said('accepted', 190)), ONE), [...UP, 'live']);
     assert.deepEqual(path('release', facts(), ONE), UP);
   });
-  test('without the promotion rule it stays where it was cut', () => assert.deepEqual(path('release', facts(), ONE, undefined), ['cut']));
+  test('without the promotion rule it stays where it was cut', () => assert.deepEqual(path('release', facts(), ONE, null), ['cut']));
   test('the yes of a trial does not publish', () => {
     const early = facts(said('accepted', 95), said('accepted', 141));
     early.decisions.shift();
@@ -64,7 +64,7 @@ describe('one environment', () => {
   });
   test('a yes ends it only from somebody who is listed, and while it was not taken back', () => {
     assert.equal(path('release', facts(said('accepted', 190, '1009')), ONE).at(-1), 'verifying');
-    assert.equal(path('release', facts(said('accepted', 180), said('withdrawn', 182)), ONE).at(-1), 'verifying');
+    assert.equal(path('release', facts(said('accepted', 180), said('withdrawn', 180)), ONE).at(-1), 'verifying');
   });
   test('a no takes the version back; from somebody who is not listed it only stops the end', () => {
     assert.deepEqual(path('release', facts(said('rejected', 160)), ONE), [...UP, 'rolling_back']);

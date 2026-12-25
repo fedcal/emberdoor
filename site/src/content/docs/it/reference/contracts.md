@@ -680,7 +680,7 @@ piattaforme. Da solo non è una prova, perché chi può scrivere sul branch può
 ## `tenant.v2`
 
 **In incubazione.** `tenant.v1` con due elenchi in più, `reconciliations` e `confirmations`: ciò che una persona dice del registro della
-consegna. Un file `tenant.v1` resta valido, e cambia solo il valore di `schema` quando gli serve uno dei due elenchi. La
+consegna. Contiene anche l'ordine del progetto: `branches` e `oneEnvironment`. Un file `tenant.v1` resta valido, e cambia solo il valore di `schema` quando gli serve una di queste quattro chiavi. La
 [pagina del plugin](/it/plugins/delivery/) dice quando ciascuno conta.
 
 ```json

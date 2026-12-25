@@ -1,12 +1,15 @@
 /**
  * The files of the record as steps, and what is wrong with them. Pure functions of the files.
  *
- *   readLedger(files, { tenant, kernel }) -> { subjects, results, problems }
+ *   readLedger(files, { tenant, kernel }) -> { subjects, results, answers, problems }
  *       subjects = { task: Map, release: Map } of steps, results = the same of entries (lib/results.mjs)
+ *       answers = Map(release -> [{ ref, approval }]): what people said of its trial (lib/answers.mjs)
  *   fileOf(step), resultFileOf(entry) -> { path, bytes }
  *
  * Layout: tasks/<item>/<seq>.json and releases/<id>/<seq>.json, one step a file. Beside them, in
- * results/<hash>.json, every result that was seen, one a file, named after what it says.
+ * results/<hash>.json, every result that was seen, one a file, named after what it says. The app adds the answers
+ * of a trial as decisions/<release>/<id>.json. One of them that cannot be read has `approval: null` and is no
+ * problem of the record: files are never taken out, so it would stop the record for good.
  *
  * What this proves is little, and `verify-ledger` says so: the steps are well formed, in order, and
  * chained. Whoever may write to the branch can add a step that passes every rule here. So a step is
@@ -15,6 +18,7 @@
 import { allowed } from './states.mjs';
 import { bytesOf, hashOf } from './advance.mjs';
 import { counting, isHeld, isReconciled, keptBy } from './history.mjs';
+import { readAnswer } from './answers.mjs';
 import { entryBytes, entryId, problemInEntry } from './results.mjs';
 import { caseTwin, isItemKey } from './ids.mjs';
 import { clean } from './text.mjs';
@@ -32,6 +36,13 @@ function placeOf(file) {
   if (!m || !isItemKey(m[2])) return null;
   return { kind: FOLDERS[m[1]], id: m[2], ...(m[3] ? { seq: Number(m[3]) } : { result: m[4] }) };
 }
+
+/** An answer of a trial: its release and its reference. */
+function answerAt(file) {
+  const m = /^decisions\/([^/]+)\/([^/]+)\.json$/.exec(file);
+  return m && isItemKey(m[1]) && isItemKey(m[2]) ? { release: m[1], ref: `decision/${m[1]}/${m[2]}` } : null;
+}
+const answerIn = ({ release }, { mode, bytes }, kernel) => (mode === '100644' && bytes.length <= MAX_BYTES ? readAnswer(bytes.toString('utf8'), { kind: 'trial', id: release }, kernel) : null);
 
 /** One file as what it holds, or the reason why it is none. */
 function readJson({ mode, bytes }) {
@@ -92,7 +103,13 @@ export function readLedger(files, { tenant, kernel }) {
   const problems = [];
   const found = { task: new Map(), release: new Map() };
   const results = { task: new Map(), release: new Map() };
+  const answers = new Map();
   for (const [file, content] of files) {
+    const answered = answerAt(file);
+    if (answered) {
+      answers.set(answered.release, [...(answers.get(answered.release) ?? []), { ref: answered.ref, approval: answerIn(answered, content, kernel) }]);
+      continue;
+    }
     const place = placeOf(file);
     const read = !place ? { problem: 'not a place of the record' }
       : place.result ? readResult(place, content, { tenant }) : readStep(place, content, { tenant, kernel, contract: { schema, dir } });
@@ -113,5 +130,5 @@ export function readLedger(files, { tenant, kernel }) {
       subjects[kind].set(id, c.steps);
     }
   }
-  return { subjects, results, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
+  return { subjects, results, answers, problems: [...problems].sort((a, b) => (a.path < b.path ? -1 : 1)) };
 }

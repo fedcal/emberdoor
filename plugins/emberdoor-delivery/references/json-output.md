@@ -126,11 +126,14 @@ with exit 2 and a `reason` that names the environment.
 **A recorded step states a fact and does not prove it.** Whoever can write to the branch can add a well-formed
 step. A program that shows the record must not draw a step as verified.
 
-States of a task: `planned`, `assigned`, `in_development`, `in_verification`, `dev_queued`, `in_functional_test`,
+States of a task: `planned`, `in_analysis`, `analysis_ready`, `assigned`, `in_development`, `in_verification`, `dev_queued`, `in_functional_test`,
 `mergeable`, `merged`, `in_release`, `delivered`, `replaced`, `blocked`, `cancelled`. States of a release: `cut`,
 `in_acceptance`, `accepted`, `awaiting_approval`, `approval_expired`, `deploying`, `verifying`, `live`,
 `rolling_back`, `rolled_back`, `rollback_failed`, `rejected`, `superseded`. Environments and kinds of test have the
 names the project gave them: do not expect a fixed list.
+
+`in_analysis` and `analysis_ready` exist only in a project that has `tasks.json` beside its delivery file: there, `assigned` needs an approved analysis.
+With `oneEnvironment` in the delivery file a release goes from `cut` to `awaiting_approval`, and `verifying` also waits for the person who tries it.
 
 `waitsFor` is `{ actor, needs }`: who acts next and what the state waits for. It is null in a final state.
 
@@ -200,6 +203,7 @@ that has not ended and at the release that went live last. While the review rule
 | `added[]` | `{ seq, from, to, at, cause }` | the steps this run wrote |
 | `newResults` | number | the test results that this run saw for the first time and recorded. They are recorded also when `outcome` is not `ok` |
 | `enforcement`, `cannotPromote` | as in `status` | releases only |
+| `answersNotCounted[]` | `{ ref, code }` | releases only: the answers of a trial, `decisions/<release>/<id>.json` in the record, that count for nothing now. `code` is `not-an-answer` (not an `approval.v1` about a trial of this release), `another-version` (another commit), `not-yet` (a yes dated ahead of the clock), `not-listed` (the environment does not list the account), `held-by-platform` (the platform holds the acceptance, so only its answer counts) or `place-not-known` (not exactly one environment where a release is tried). They change no exit code |
 | `unconfirmed[]` | number | recorded steps that the platforms do not give again. Empty with `ok` |
 | `problems[]` | `{ code, release, test, environment, ref, at }` | the recorded test results that stand against success, for tasks and releases. `release` is null for a result of the subject itself. For a task it can name a release: the last live one that holds every merged change or may hold them, or else the first one that was live with it. That result keeps the task from `delivered`, and from no other state. `code` is `failed`, `unproven` (skipped a test, ran none or could not be measured), `gone` (the platform does not give it any more as it was recorded) or, for a task only, `unread` (the newer release `release` is live, and it cannot be told whether it holds every merged change; `ref` is that release). The first two go away with a later complete run of the same test, `gone` never does. While there is one, a release does not become `live` and a task does not become `mergeable` or go further; a state recorded before stays, and the check on the commit is not `success`. `environment` and `test` can be null. A subject that ended without success lists only `gone` |
 | `canReconcile` | `{ late[], upTo, keeps }` or null | when facts arrived after later steps were recorded: what a request in the delivery file would have to name. `late[]` is `{ ref, at }`, `keeps` is `{ seq, state }`: the state is computed again from there. Null when that is not what is wrong, or when no such set of facts was found |
@@ -324,10 +328,16 @@ that has not ended and at the release that went live last. While the review rule
 | `run-time-limit` |  | the time limit of the run was reached |
 | `run-call-limit` | `calls` | the limit of &lt;calls> calls in a run was reached |
 | `unexpected-error` | `detail` | an unexpected error: &lt;detail> |
-| `needs-second-version` | `key`, `schema` | "&lt;key>" is a list of the second version of this file: write "schema": "&lt;schema>" |
+| `needs-second-version` | `key`, `schema` | "&lt;key>" belongs to the second version of this file: write "schema": "&lt;schema>" |
 | `confirmation-twice` |  | more than one for the same task and release: keep the one that is meant |
 | `replaced-by-with-replaced` |  | the meaning replaced needs replacedBy, the task that replaced it, and no other meaning has it |
 | `replaced-by-itself` |  | a task is not replaced by itself |
+| `development-is-default` |  | the development branch is the default branch: name another one, or leave it out to merge into the default branch |
+| `merge-into-default` | `branch` | "&lt;branch>" is the default branch: with a development branch it only moves to a version that was tried, and nobody merges into it |
+| `development-not-listed` | `branch` | the development branch "&lt;branch>" is not in the list, so nobody could merge into it |
+| `one-environment` |  | needs exactly one environment, with the role production |
+| `state-maps-differ` | `file`, `states` | &lt;file> says something else of &lt;states>. &lt;file> counts: take these states out of the delivery file, or correct one of the two |
+| `tracker-file-unreadable` | `file` | &lt;file> is there and cannot be read, or two state folders have one and they differ, so nobody can say which step each state is |
 | `label-of-no-state` | `kind`, `known` | the cycle has no such state for a &lt;kind>. Known: &lt;known> |
 | `nobody-may-approve` |  | The delivery file lists nobody in `approvers` of this environment. So nobody may approve here, and `reconcile` exits 2 where a release needs that approval. A person adds the accounts to the file. |
 | `record-is-public` |  | This repository is public, so the record is public. |

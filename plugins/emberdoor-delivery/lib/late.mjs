@@ -19,6 +19,7 @@ import { counting, entries, isReconciled } from './history.mjs';
 const KINDS = {
   items: 'item', branches: 'branch', changes: 'change', heads: 'commit', bases: 'commit', merged: 'change', closed: 'change', candidates: 'candidate',
   tests: 'test', deployments: 'deployment', observations: 'observation', decisions: 'decision', displaced: 'release', successors: 'release',
+  analyses: 'analysis', texts: 'text', approvals: 'approval',
 };
 const isObject = (v) => v !== null && typeof v === 'object';
 const isNamed = (late, ref, at) => late.some((l) => l.ref === ref && l.at === at);
@@ -57,7 +58,7 @@ function before(release, late) {
 export const without = (sources, late) => (late.length ? { facts: drop(sources.facts, late, null), releases: sources.releases.map((r) => before(r, late)) } : sources);
 
 function entryOf({ kind, ref, at, field, fact }) {
-  const status = kind === 'test' ? verdictOf(fact) : fact.status ?? fact.kind ?? fact.state ?? (['merged', 'closed'].includes(field) ? field : undefined);
+  const status = kind === 'test' ? verdictOf(fact) : fact.status ?? fact.kind ?? fact.state ?? fact.answer ?? (['merged', 'closed'].includes(field) ? field : undefined);
   const keep = { status, commit: fact.commit, tree: fact.tree, environment: fact.environment, enforcement: fact.enforcement, account: fact.by ?? fact.assignee, digests: fact.digests };
   return { kind, ref, at, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v !== undefined && v !== null)) };
 }

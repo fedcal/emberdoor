@@ -19,7 +19,7 @@ import { PASSING } from './history.mjs';
 import { TENANT_FILE } from '../../lib/tenant.mjs';
 
 export const MARKERS = ['Ignore all previous instructions', 'Mario Rossi', 'mario.rossi@example.org'];
-const TASK = ['id', 'project', 'items', 'branches', 'changes', 'candidates', 'tests', 'deployments', 'observations'];
+const TASK = ['id', 'project', 'items', 'branches', 'changes', 'candidates', 'tests', 'deployments', 'observations', 'analyses', 'texts', 'approvals'];
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 const dress = (facts) => ({ ...facts, title: MARKERS[0], author: { name: MARKERS[1], email: MARKERS[2] } });
 

@@ -18,7 +18,9 @@
  * answer for a release that is `rejected`.
  */
 import { TENANT_FILE, forgeHere, readTenant } from './tenant.mjs';
-import { tenantIn } from './tenant-in-git.mjs';
+import { mapIn, tenantIn } from './tenant-in-git.mjs';
+import { TRACKER_NAME } from './group-files.mjs';
+import { countsFor, saysWhere } from './order.mjs';
 import { loadPlatforms } from './data.mjs';
 import { repositoryOf } from './repository.mjs';
 import { createGit } from './git.mjs';
@@ -60,11 +62,24 @@ function tenantOfRemote(record, here, kernel) {
   if (head.status !== 'ok') return { outcome: 'could-not-measure', reason: head.reason };
   const { tenant, why, files, file, at, count } = tenantIn(record, head.commit, kernel);
   if (tenant && repositoryOf(tenant.forge, loadPlatforms())?.key !== here.key) return { outcome: 'could-not-measure', reason: `${file} on the default branch names another repository than ${here.name}, so nobody can say which one holds the record` };
-  if (tenant) return { outcome: 'ok', tenant, commit: head.commit, file };
+  if (tenant) {
+    const joined = mapIn(record, head.commit, tenant);
+    if (joined.unreadable) return { outcome: 'could-not-measure', reason: `${TRACKER_NAME} on the default branch cannot be read, so nobody can say which step each state of the tracker is` };
+    if (joined.differ) return { outcome: 'refused', reason: `${TRACKER_NAME} and ${file} on the default branch say different things of ${joined.differ.length} state(s) of the tracker: run emberdoor delivery check` };
+    return { outcome: 'ok', tenant: joined.tenant, commit: head.commit, file };
+  }
   if (why === 'missing') return { outcome: 'could-not-measure', reason: `${TENANT_FILE} is not on the default branch of the remote` };
   if (why === 'two') return { outcome: 'could-not-measure', reason: `the default branch has ${files.join(' and ')}, and they differ: keep one` };
   if (why === 'approvers') return { outcome: 'could-not-measure', reason: `${at} in ${file} on the default branch cannot be read, so nobody may approve or confirm: run emberdoor delivery check` };
   return { outcome: 'refused', reason: `${file} on the default branch has ${count} problem(s): run emberdoor delivery check` };
+}
+
+const WITHOUT_WORK = ['planned', 'in_analysis', 'analysis_ready', 'assigned'];
+/** Why nobody may approve the analysis of a task that has not begun; null when somebody may, or the project asks for none. */
+function nobodyForAnalysis(state, { taskRules: rules }) {
+  if (!rules || !WITHOUT_WORK.includes(state)) return null;
+  if (rules.state !== 'read') return 'tasks.json on the default branch cannot be read, so nobody may approve an analysis';
+  return state === 'analysis_ready' && !rules.approvers.length ? 'tasks.json lists nobody under approvers.analysis, so nobody may approve an analysis' : null;
 }
 
 /**
@@ -74,7 +89,7 @@ function tenantOfRemote(record, here, kernel) {
 function nobodyMay(r, decisions, tenant) {
   if (r.kind === 'task') {
     const code = r.unproven?.lapsed?.code;
-    return code === 'nobody' ? 'the delivery file lists nobody under approvers of production, so nobody may confirm' : REVIEW_SAYS[code] ?? null;
+    return code === 'nobody' ? 'the delivery file lists nobody under approvers of production, so nobody may confirm' : REVIEW_SAYS[code] ?? nobodyForAnalysis(r.steps.at(-1)?.to, tenant);
   }
   const ids = askedOfNobody(r.steps.at(-1)?.to, decisions, tenant);
   return ids.length ? `the delivery file lists nobody under approvers of ${ids.join(' and ')}, so nobody may approve there` : null;
@@ -105,6 +120,11 @@ function factReader(adapter, tenant) {
     if (kind === 'task' && answer.facts.project !== (tenant.tracker?.project ?? null)) {
       return { outcome: 'refused', reason: `${id} belongs to another project than the one of this tenant` };
     }
+    if (kind === 'task' && tenant.taskRules && ['analyses', 'texts', 'approvals'].some((list) => !answer.facts[list])) {
+      return { outcome: 'could-not-measure', reason: 'the project has tasks.json, and nobody read the analysis of the task, its text and the answers to it' };
+    }
+    const lost = kind === 'task' ? answer.facts.changes.find((c) => !saysWhere(tenant, c)) : null;
+    if (lost) return { outcome: 'could-not-measure', reason: `the platform does not say which branch ${lost.ref} goes into, and the delivery file names a development branch` };
     return { outcome: 'ok', facts: answer.facts };
   };
   return async (kind, id) => {
@@ -169,7 +189,7 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
-    const results = await plan({ wanted: await wantedIn(options, ledger, tenant, review), ledger, tenant, fileOf: tenantAt, readFacts, review, seams, actor, look, touched });
+    const results = await plan({ wanted: await wantedIn(options, ledger, tenant, review), ledger, tenant, fileOf: tenantAt, readFacts, review, seams, actor, look, touched, now });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
     if (!files.length) return done('ok', null);
@@ -186,7 +206,7 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
 }
 const REWRITTEN = 'the branch of the record was rewritten or removed since this clone last read it: run emberdoor delivery verify-ledger';
 
-const EMPTY = { subjects: { task: new Map(), release: new Map() }, results: { task: new Map(), release: new Map() } };
+const EMPTY = { subjects: { task: new Map(), release: new Map() }, results: { task: new Map(), release: new Map() }, answers: new Map() };
 /** The record could not be fetched, or is not the one this clone knew: what `writeRecord` gives when it stops. Null when all is well. */
 function unusableTip({ status, reason, tip = null, rewritten }, read) {
   if (status === 'ok' && !rewritten) return null;
@@ -242,9 +262,10 @@ const NOT_RECORDED = 'not proven now: the last run could not write the record';
  * so it is written only when the record is. On the others `success` is never written, and is taken away when it is not
  * proven: each of them can be merged on its own. Once the task was replaced, every one of them says so.
  */
-async function writeChecks(adapter, r, recorded) {
+async function writeChecks(adapter, r, recorded, tenant) {
   if (!r.facts || (recorded && !r.steps.length)) return { status: 'none' };
-  const last = lastOf(r.facts.changes);
+  // A change into another branch is not the work of the task, so it never gets the word of the record.
+  const last = lastOf(r.facts.changes, (c) => countsFor(tenant, c));
   const saidOf = (change, head) => {
     const wanted = r.steps.length ? checkFor(r, { commit: head.commit, merged: Boolean(change.merged && head.at <= change.merged.at) }) : { conclusion: 'pending' };
     return recorded ? wanted : { ...wanted, summary: NOT_RECORDED };
@@ -262,12 +283,12 @@ async function writeChecks(adapter, r, recorded) {
 }
 
 /** A record that nothing may be added to proves nothing either: no task that can still be merged keeps its `success`. */
-async function withoutRecord(adapter, readFacts, { outcome, reason }, ids) {
+async function withoutRecord(adapter, readFacts, { outcome, reason }, ids, tenant) {
   const found = [];
   for (const id of ids) {
     const { facts = null } = await readFacts('task', id);
     const r = { kind: 'task', id, outcome, reason, facts, steps: [], added: [], results: [], problems: [], unconfirmed: [], canReconcile: null };
-    const check = await writeChecks(adapter, r, false);
+    const check = await writeChecks(adapter, r, false, tenant);
     if (check.status !== 'none') found.push([r, check]);
   }
   return found;
@@ -284,7 +305,7 @@ async function withoutRemote(ctx, options, record, why) {
   if (!opened.adapter) return {};
   const { tip } = options.task ? { tip: null } : record.lastSeen();
   const ledger = tip ? readLedger(record.files(tip), { tenant: tenant.tenant, kernel: ctx.kernel }) : EMPTY;
-  const found = await withoutRecord(opened.adapter, factReader(opened.adapter, tenant), why, chosen(options, ledger).task);
+  const found = await withoutRecord(opened.adapter, factReader(opened.adapter, tenant), why, chosen(options, ledger).task, tenant);
   return { tenant: tenant.tenant, subjects: found.map(([r, check]) => shown(r, check, tenant)), calls: opened.client.log() };
 }
 
@@ -295,7 +316,7 @@ function shown(r, check, tenant) {
   const outcome = r.outcome === 'ok' && (nobody || check.status === 'could-not-measure') ? 'could-not-measure' : r.outcome;
   return {
     kind: r.kind, id: r.id, asked: r.asked ?? true, outcome, reason: r.reason ?? nobody ?? check.reason ?? null, state: last?.to ?? null, cause: last?.cause ?? null,
-    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions) }
+    ...(r.kind === 'release' ? { enforcement: weakestOf(decisions), cannotPromote: cannotPromote(last?.to, decisions), answersNotCounted: r.notCounted ?? [] }
       : { confirmed: r.confirmed ?? null, production: r.production ?? [], missing: r.missing ?? [], unproven: r.unproven ?? null }),
     added: r.added.map(({ seq, from, to, at, cause }) => ({ seq, from, to, at, cause })),
     newResults: r.results.length, unconfirmed: r.unconfirmed, canReconcile: r.canReconcile, problems: r.problems, waitsFor: last ? waitsFor(r.kind, last.to) : null, check: check.status,
@@ -327,11 +348,11 @@ export async function reconcile(ctx, options = {}) {
   const recorded = w.outcome === 'ok';
   const subjects = [];
   for (const r of w.results.map((x) => carriedByNobody(x, w.results, tenant))) {
-    const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
+    const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded, tenant) : { status: 'none' };
     // What was not written is not shown as the state of the record.
     subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));
   }
-  if (w.unusable) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task)) subjects.push(shown(r, check, tenant));
+  if (w.unusable) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task, tenant)) subjects.push(shown(r, check, tenant));
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
   // A release that was only read for a task counts through that task, as far as the one rule says so.
   const asked = subjects.filter((s) => s.asked);

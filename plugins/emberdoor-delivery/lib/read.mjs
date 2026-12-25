@@ -50,6 +50,7 @@ function stateOfTask(t, tenant) {
   if (!t.facts) return no(t.why);
   const last = reach('task', t.facts, tenant);
   if (!last) return no('the answer of the platform has not the expected shape');
+  if (tenant?.taskRules && last.to === 'planned') return no('the project has tasks.json, so the task goes through an analysis first, and this version does not read it', last.to);
   const seen = visible(t);
   const behind = seen && (last.to === 'cancelled' || STATES.task.indexOf(last.to) < STATES.task.indexOf(seen.state));
   if (behind) return no(`${seen.why}, and the platform does not show what comes before: ${waitsFor('task', last.to)?.needs ?? 'the item is cancelled'}`, last.to);

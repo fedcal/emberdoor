@@ -666,8 +666,8 @@ is not evidence by itself, because anyone who can write to the branch can add on
 
 ## `tenant.v2`
 
-**Incubating.** `tenant.v1` with two more lists, `reconciliations` and `confirmations`: what a person says of the delivery record. A
-`tenant.v1` file stays valid, and it changes only the value of `schema` when it needs one of the lists. The
+**Incubating.** `tenant.v1` with two more lists, `reconciliations` and `confirmations`: what a person says of the delivery record. It also holds
+the order of the project: `branches` and `oneEnvironment`. A `tenant.v1` file stays valid, and it changes only the value of `schema` when it needs one of the four. The
 [page of the plugin](/en/plugins/delivery/) says when each of them counts.
 
 ```json

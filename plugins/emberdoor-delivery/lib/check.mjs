@@ -31,6 +31,7 @@ function ignoredKeys(t) {
   const inside = (p, o) => Object.keys(o ?? {}).map((k) => `${p}.${k}`);
   return [
     ...['limits', 'tasks', 'stateLabels'].filter((k) => t[k] !== undefined),
+    ...(t.branches?.mergeInto ? ['branches.mergeInto'] : []),
     ...inside('extra', t.extra), ...t.environments.flatMap((e, i) => inside(`environments.${i}.extra`, e.extra)),
   ];
 }

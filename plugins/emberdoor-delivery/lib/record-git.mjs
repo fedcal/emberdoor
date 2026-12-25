@@ -8,6 +8,7 @@
  *     unfit()                   null | why nothing is read from this clone
  *     files(tip)                Map(path -> { mode, bytes })
  *     fileAt(commit, path)      Buffer | null
+ *     hasPath(commit, path)     is anything there, whether it can be read as a file or not?
  *     fetchHead()               { status, reason, commit }   the tip of the default branch
  *     mainLine(commit)          { commits, complete }        it and its first parents, the newest first
  *     commit(tip, files)        the id of a commit that adds `files` on top of `tip`
@@ -200,6 +201,7 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
       const r = git(['cat-file', 'blob', `${commit}:${file}`]);
       return r.ok ? r.out : null;
     },
+    hasPath: (commit, file) => git(['rev-parse', '--verify', '--quiet', `${commit}:${file}`]).ok,
     commit: (tip, files) => makeCommit(git, tip, files),
     push: (commit) => pushCommit(online, commit),
     history: (tip) => readHistory(git, tip),

@@ -98,6 +98,39 @@ Un progetto può dare un proprio nome a ogni stato e a ogni ambiente. Il nome ap
 
 Un ambiente ha una propria `label`, accanto al suo `id`.
 
+## L'ordine del tuo progetto
+
+Senza queste chiavi il lavoro si unisce nel branch predefinito dopo la prova in sviluppo, e un rilascio viene accettato prima della produzione. Due chiavi di
+`tenant.v2` cambiano questo ordine:
+
+```json
+{
+  "schema": "tenant.v2",
+  "branches": { "development": "develop", "mergeInto": ["develop"] }
+}
+```
+
+- **`branches.development`** è il branch in cui il lavoro si unisce prima di essere provato. Solo una modifica verso quel branch conta come merge di un'attività. Se il progetto non
+  ha un ambiente di sviluppo, per unirla bastano i controlli della modifica. Il branch predefinito è per ciò che è stato provato e approvato, quindi non può essere questo.
+- **`branches.mergeInto`** elenca i branch in cui una persona può fare merge dall'app desktop. Vuoto o mancante vuol dire nessuno. Per ora nulla lo legge.
+- **`oneEnvironment: true`** dice che la produzione è l'unico ambiente. Per pubblicare serve allora l'approvazione della produzione, una persona prova lì il rilascio, e il suo sì
+  lo conclude. Il no di chi è nell'elenco della produzione porta il rilascio a `rolling_back`; il no di chiunque altro gli impedisce di diventare `live`.
+
+**Gli stati del tuo tracker** si possono abbinare anche in `.emberdoor/tracker.json`, dall'app desktop (`stepStates` e `otherStates`). Quel file conta. Se quel file e
+`tracker.stateMap` dicono cose diverse di uno stesso stato, `check` esce con 1 e nomina lo stato. Se non si può leggere, il codice di uscita è 2.
+
+## Analisi e risposte date nell'app
+
+**Prima viene l'analisi, dove il gruppo lo chiede.** In un progetto che ha `.emberdoor/tasks.json` sul branch predefinito, un'attività passa da `planned` a `in_analysis` e
+`analysis_ready`, e diventa `assigned` solo con un assegnatario e un'analisi approvata. Il branch di un'analisi non avvia lo sviluppo, in nessun progetto.
+Il sì deve venire da un account elencato in `approvers.analysis`, e nomina una versione dell'analisi e un testo dell'attività: se uno dei due cambia prima che lo sviluppo sia iniziato,
+serve un altro sì. In un gruppo di due o più persone nessuno approva la propria analisi. Un elenco vuoto vuol dire nessuno. Lo stesso vale per un file che c'è e non si può leggere:
+`reconcile` esce allora con codice 2.
+
+**La risposta di una prova** è un file del registro, `decisions/<rilascio>/<id>.json`, nella forma `approval.v1`. Un sì accetta il rilascio quando l'ambiente elenca l'account e la
+sua approvazione non è `platform`. Un no chiude quella versione, chiunque lo dia. Chi ha dato un sì può ritirarlo. Una risposta è sempre `stated`, cioè solo dichiarata, e non vale mai
+come approvazione della produzione. `reconcile` elenca quelle che non contano, con il motivo.
+
 ## Il registro
 
 Il registro è un'unica storia di ogni attività e rilascio, sul branch `emberdoor/delivery` del tuo repository. Ogni passo è un piccolo file, legato a quello
@@ -327,7 +360,7 @@ da un altro comando, o quando lo cambia git (`git apply`, `git checkout`). Rived
 
 ## Contratti
 
-Il file segue `tenant.v1`, o `tenant.v2` quando ha `reconciliations` o `confirmations`: cambia il valore di `schema`, e nient'altro. Ogni
+Il file segue `tenant.v1`, o `tenant.v2` quando ha `reconciliations`, `confirmations`, `branches` o `oneEnvironment`: cambia il valore di `schema`, e nient'altro. Ogni
 suo ambiente segue `environment.v1`. Un passo del registro segue `delivery-step.v1`. I campi sono in
 [Contratti](/it/reference/contracts/). `tenant.v1` ed `environment.v1` sono pubblicati: una modifica è una nuova versione. Per un campo che non hanno,
 usa `extra`: nulla lo legge, e il controllo lo nomina. Un esempio per Spring Boot, Angular e tre ambienti è in

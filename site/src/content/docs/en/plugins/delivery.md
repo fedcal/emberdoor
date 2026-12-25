@@ -98,6 +98,39 @@ A project can give its own name to each state and to each environment. The name 
 
 An environment takes a `label` of its own, next to its `id`.
 
+## The order of your project
+
+Without these keys, work is merged into the default branch after it was tried in development, and a release is accepted before production. Two keys of
+`tenant.v2` change that:
+
+```json
+{
+  "schema": "tenant.v2",
+  "branches": { "development": "develop", "mergeInto": ["develop"] }
+}
+```
+
+- **`branches.development`** is the branch that work is merged into before it is tried. Only a change into that branch counts as the merge of a task. When the project
+  has no environment of development, the checks of the change are enough to merge it. The default branch is for what was tried and approved, so it cannot be this one.
+- **`branches.mergeInto`** lists the branches that a person may merge into from the desktop app. Empty or missing means none. Nothing reads it yet.
+- **`oneEnvironment: true`** says that production is the only environment. Publishing then needs the approval of production, a person tries the release there, and their yes
+  ends it. A no of somebody whom production lists sends the release to `rolling_back`; the no of anybody else keeps it from `live`.
+
+**The states of your tracker** can also be matched in `.emberdoor/tracker.json`, by the desktop app (`stepStates` and `otherStates`). That file counts. When it and
+`tracker.stateMap` say different things of one state, `check` exits 1 and names the state. When it cannot be read, the exit code is 2.
+
+## Analyses and answers given in the app
+
+**An analysis comes first where the group says so.** In a project that has `.emberdoor/tasks.json` on its default branch, a task goes from `planned` through `in_analysis` and
+`analysis_ready`, and it becomes `assigned` only with an assignee and an approved analysis. The branch of an analysis does not start development, in any project.
+The yes has to come from an account that `approvers.analysis` lists, and it names one version of the analysis and one text of the task: when either changes before development began,
+another yes is needed. In a group of two or more nobody approves their own analysis. An empty list means nobody. So does a file that is there and cannot be read: `reconcile` then
+ends with exit code 2.
+
+**The answer of a trial** is a file of the record, `decisions/<release>/<id>.json`, in the form `approval.v1`. A yes accepts the release when the environment lists the account and
+its approval is not `platform`. A no closes that version, whoever gave it. A yes can be taken back by who gave it. An answer is always `stated`, and it never stands for the approval of
+production. `reconcile` lists the ones that do not count, with the reason.
+
 ## The record
 
 The record is one history of every task and release, on the branch `emberdoor/delivery` of your own repository. Each step is one small file, chained to the
@@ -325,7 +358,7 @@ command, or when git changes it (`git apply`, `git checkout`). Review the file l
 
 ## Contracts
 
-The file follows `tenant.v1`, or `tenant.v2` when it has `reconciliations` or `confirmations`: change the value of `schema`, and nothing else. Each
+The file follows `tenant.v1`, or `tenant.v2` when it has `reconciliations`, `confirmations`, `branches` or `oneEnvironment`: change the value of `schema`, and nothing else. Each
 environment in it follows `environment.v1`. A step of the record follows `delivery-step.v1`. The fields are in
 [Contracts](/en/reference/contracts/). `tenant.v1` and `environment.v1` are published: a change to them is a new version. For a field they do not
 have, use `extra`: nothing reads it, and the check names it. An example for Spring Boot, Angular and three environments is in

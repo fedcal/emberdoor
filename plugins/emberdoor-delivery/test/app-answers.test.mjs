@@ -81,7 +81,7 @@ describe('the answer of a trial', () => {
 
   test('with several environments of acceptance nobody can say which one was tried, so only a no counts', () => {
     const two = tenant((t) => { t.environments[1].approval = 'manual'; t.environments.push({ ...t.environments[1], id: 'acceptance-two', order: 4 }); });
-    assert.deepEqual(run([trial()], { t: two }).notCounted.map((n) => n.code), ['several-trials']);
+    assert.deepEqual(run([trial()], { t: two }).notCounted.map((n) => n.code), ['place-not-known']);
     assert.equal(last(run([trial({ answer: 'no' })], { t: two })), 'rejected');
   });
 });

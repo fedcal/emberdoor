@@ -14,13 +14,28 @@
  * not ended. Each is recorded once (lib/results.mjs), and one that later says something else, or is not
  * handed over any more, is a result that can no longer be read.
  *
- * task = { id, project, items[], branches[], changes[], candidates[], tests[], deployments[], observations[] }
+ * task = { id, project, items[], branches[], changes[], candidates[], tests[], deployments[], observations[],
+ *          analyses[]?, texts[]?, approvals[]? }
  *   items        { state, assignee: account|null }         state is one of ITEM_STATES, or `unmapped`
+ *   branches     { analysis? }                             true while everything the branch adds is in the folder of the
+ *                analysis, docs/tasks/<key>/. When work comes on the same branch, it is handed over once more without
+ *                the mark, with the time of the first commit of that work
  *   changes      { heads: [{ commit, at }], bases: [{ tree, at }], merged: { commit, at }|null, closed: { at }|null }
  *                `merged.commit`: the commit whose difference from its first parent is the whole change. After a
  *                merge that puts several commits on the branch without one of its own, git compares only that one
  *                `bases`: the source tree the merge would give, each time it changed, so also when another
  *                change was merged first: only this shows that a test of one change ran on the other as well
+ *                `targets`: [{ branch, at }], the branch it goes into, each time it was set. Needed where the delivery
+ *                file names a development branch, and not asked for elsewhere
+ *                The next three are needed where the project has tasks.json: an empty list says that there is none, and
+ *                a list that is left out says that nobody looked
+ *   analyses     { version, document, ready, authors?: [account] }   one for each version. `document`: SHA-256 of the
+ *                bytes that git stores. `ready`: nothing open and no part missing. `authors`: who asked for it or edited it
+ *   texts        { digest }                                SHA-256 of the title, text and conditions of the task, each time
+ *                they changed. Never the text itself
+ *   approvals    { number, answer, version, document, task, ownWork, by }   made by `approvalFrom` (lib/answers.mjs).
+ *                The references of these three name the task and the number, never a branch, which is deleted one day:
+ *                analysis/<key>/<version>, approval/<key>/<number>
  *   candidates   { commit, tree, digests }
  *   tests        { kind, status, ran, skipped, commit, tree?, environment?, digests? }
  *                `kind` is the project's own name; with an `environment` it ran against what is deployed
@@ -46,6 +61,10 @@ const TIME = (v) => re(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)(v) && !Number.i
 const REF = re(/^[a-z][a-z-]{1,30}\/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/);
 const NAME = re(/^[a-z0-9][a-z0-9-]{0,62}$/);
 const COUNT = (v) => Number.isSafeInteger(v) && v >= 0;
+const NUMBER = (v) => COUNT(v) && v >= 1;
+const YES_NO = (v) => typeof v === 'boolean';
+const DIGEST = re(/^sha256:[a-f0-9]{64}$/);
+const BRANCH = re(/^(?![-/.])(?!.*\.\.)[^\u0000- \u007f~^:?*[\\]{1,200}$/);
 const MAX_LIST = 900;
 
 /** Run one check: a predicate gives a boolean, a shape gives null or the path of the problem. */
@@ -72,24 +91,28 @@ const listOf = (check) => (v, at) => {
 };
 
 const account = shape({ provider: NAME, accountId: re(/^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$/) });
-const digests = listOf(shape({ component: NAME, digest: re(/^sha256:[a-f0-9]{64}$/) }));
+const digests = listOf(shape({ component: NAME, digest: DIGEST }));
 const fact = (fields) => shape({ at: TIME, ref: REF, ...fields });
 const test = fact({
   kind: NAME, status: oneOf('pass', 'fail', 'could-not-measure'),
   ran: COUNT, skipped: COUNT, commit: maybe(COMMIT), tree: maybe(COMMIT), environment: maybe(NAME), digests: maybe(digests),
 });
-const deployment = fact({ environment: NAME, status: oneOf('started', 'succeeded', 'failed'), digests, rollback: maybe((v) => typeof v === 'boolean') });
+const deployment = fact({ environment: NAME, status: oneOf('started', 'succeeded', 'failed'), digests, rollback: maybe(YES_NO) });
 const observation = fact({ environment: NAME, digests });
 
 const SHAPES = {
   task: shape({
     id: isItemKey, project: maybe(re(/^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/)),
     items: listOf(fact({ state: oneOf(...ITEM_STATES, 'unmapped'), assignee: maybe(account) })),
-    branches: listOf(fact({})),
+    branches: listOf(fact({ analysis: maybe(YES_NO) })),
     changes: listOf(fact({
       heads: listOf(shape({ commit: COMMIT, at: TIME })), bases: listOf(shape({ tree: COMMIT, at: TIME })),
       merged: maybe(shape({ commit: COMMIT, at: TIME })), closed: maybe(shape({ at: TIME })),
+      targets: maybe(listOf(shape({ branch: BRANCH, at: TIME }))),
     })),
+    analyses: maybe(listOf(fact({ version: NUMBER, document: DIGEST, ready: YES_NO, authors: maybe(listOf(account)) }))),
+    texts: maybe(listOf(fact({ digest: DIGEST }))),
+    approvals: maybe(listOf(fact({ number: NUMBER, answer: oneOf('yes', 'no', 'withdrawn'), version: NUMBER, document: DIGEST, task: DIGEST, ownWork: YES_NO, by: account }))),
     candidates: listOf(fact({ commit: COMMIT, tree: COMMIT, digests })),
     tests: listOf(test), deployments: listOf(deployment), observations: listOf(observation),
   }),

@@ -11,13 +11,14 @@
  *               strictly later, or two facts of the same second would send it back and forth for ever
  *   cutAt       when the release was last cut. The environments of acceptance may be used one after the
  *               other, so what happened in each of them counts from here
+ *   oneEnvironment   publishing is production: it needs the approval of production, and the trial follows it
  *   promotion   (release, role) => { status, ref?, at? }: lib/seams.mjs
  *
  * A yes opens one step: the one of the environment it names, after everything it is about was there
  * (lib/decisions.mjs says whose word counts). A no closes from the cut to the deployment in production,
  * whenever it was given and whoever gave it, so every rule asks for it first: in the same second, it wins.
  */
-import { opens } from './decisions.mjs';
+import { mayTry, opens, sameAccount } from './decisions.mjs';
 import { failed, firstOf, goodSince, lastOf, outcomeOf, passed, sameDigests } from './facts.mjs';
 import { kindsIn } from './tenant.mjs';
 import { utcSeconds } from './text.mjs';
@@ -48,6 +49,9 @@ function refused(r, c) {
   return no ? step('rejected', ['decision', no]) : null;
 }
 
+/** Whoever said yes in the app can take it back, also after the step that it opened: then nothing goes on from it. In the same second, it wins. */
+const takenBack = (r, yes) => r.decisions.some((d) => d.kind === 'withdrawn' && d.environment === yes.environment && sameAccount(d.by, yes.by) && d.at >= yes.at);
+
 /** The results of one kind in one environment, on the digests of this release. */
 const resultsOf = (r, e, kind, since) => r.tests.filter((t) => t.kind === kind && t.environment === e.id && t.at >= since && sameDigests(t.digests, r.digests));
 
@@ -65,7 +69,7 @@ function testedSince(r, c, e) {
  */
 function acceptedIn(r, c, e) {
   const from = testedSince(r, c, e);
-  const yes = from ? r.decisions.filter((d) => d.environment === e.id && d.kind === 'accepted' && d.at >= from && opens(d, e)) : [];
+  const yes = from ? r.decisions.filter((d) => d.environment === e.id && d.kind === 'accepted' && d.at >= from && opens(d, e) && !takenBack(r, d)) : [];
   return yes.length ? { first: firstOf(yes), last: lastOf(yes) } : null;
 }
 
@@ -75,6 +79,7 @@ function acceptedIn(r, c, e) {
  * approved after that acceptance: both have to be said again after a new pass. A red run ends the release.
  */
 function acceptedSince(r, c) {
+  if (c.oneEnvironment) return c.cutAt;
   const words = c.acceptance.map((e) => acceptedIn(r, c, e));
   return words.length && words.every(Boolean) ? words.map((w) => w.first.at).sort().at(-1) : null;
 }
@@ -96,9 +101,21 @@ function promoted(r, c, asked = null) {
 
 const testsOf = (list) => list.map((t) => ['test', t]);
 
+/**
+ * How the trial went in the only environment, since the release is there. A no of anybody keeps it from the end; the
+ * no of somebody who is listed takes the version back.
+ */
+function triedLive(r, c) {
+  const said = (kind, since) => r.decisions.filter((d) => d.kind === kind && d.environment === c.production?.id && d.at >= since);
+  const listed = (d) => mayTry(d.by, c.production);
+  const no = said('rejected', c.cutAt);
+  return { stopped: no.length > 0, no: lastOf(no, listed), yes: lastOf(said('accepted', c.enteredAt), (d) => listed(d) && !takenBack(r, d)) };
+}
+
 const RULES = {
   cut: (r, c) => {
     if (newer(r)) return step('superseded', ['release', newer(r)]);
+    if (c.oneEnvironment) return promoted(r, c);
     const each = c.acceptance.map((e) => inside(r, c, e));
     const broken = each.find((x) => x.deployed?.status === 'failed');
     if (broken) return step('rejected', ['deployment', broken.deployed]);
@@ -138,12 +155,16 @@ const RULES = {
   verifying: (r, c) => {
     const { failure, passes } = inside(r, c, c.production).tests;
     if (failure) return step('rolling_back', ['test', failure]);
+    const trial = c.oneEnvironment ? triedLive(r, c) : null;
+    if (trial?.no) return step('rolling_back', ['decision', trial.no]);
     const until = minutesAfter(c.enteredAt, c.production?.observationMinutes ?? 0);
     // Each kind the environment names has to be good at the end of the time, not only the last to answer.
     const named = passes?.filter((t) => kindsIn(c.production).includes(t.kind));
     // It is deployed, so nobody has to accept it again: but the tests it was accepted on have to be good still.
     const good = c.acceptance.every((e) => testedSince(r, c, e));
-    return good && named?.every((t) => t.at >= until) ? step('live', ...testsOf(named)) : null;
+    if (!good || !named?.every((t) => t.at >= until)) return null;
+    if (!trial) return step('live', ...testsOf(named));
+    return trial.yes && !trial.stopped ? step('live', ['decision', trial.yes], ...testsOf(named)) : null;
   },
   rolling_back: (r, c) => {
     const { seen, undone } = inside(r, c, c.production);

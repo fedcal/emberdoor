@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { contractProblems } from './contract-rules.mjs';
 import { loadSchema, validate } from './emberdoor.mjs';
 import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
 import { askRemote } from './reach-remote.mjs';
@@ -39,5 +40,5 @@ export async function runPluginCommand({ plugin, module, args, root, pluginsDir 
     return 2;
   }
   const { run } = await import(pathToFileURL(file).href);
-  return run(args, { root, kernel: { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED, askGit, askRemote } });
+  return run(args, { root, kernel: { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED, askGit, askRemote, contractProblems } });
 }

@@ -4,7 +4,8 @@
  *
  * This is the one place that holds the state names. They come from docs/adr/0009, sections 4 and 5,
  * and may change until the first release of the cycle; test/states.test.mjs compares this table with
- * the diagrams of that record.
+ * the diagrams of that record. docs/adr/0013 adds the two states of an analysis, the merge that no
+ * environment comes before, and the release that goes to production from the cut.
  *
  *   allowed(kind, from, to, { before }) -> boolean    `from` is null for the first step; `before` is
  *                                                     the state a blocked task was in
@@ -14,10 +15,12 @@ const next = (moves, actor, needs) => Object.freeze({ moves: Object.freeze(moves
 const end = (moves = []) => Object.freeze({ moves: Object.freeze(moves), actor: null, needs: null });
 
 const TASK = Object.freeze({
-  planned: next(['assigned'], 'tracker', 'an assignee, and the item marked ready'),
-  assigned: next(['in_development'], 'developer', 'a branch that carries the key of the item'),
+  planned: next(['in_analysis', 'assigned'], 'tracker', 'an assignee, and the item marked ready. In a project that has tasks.json: an analysis of the task'),
+  in_analysis: next(['analysis_ready', 'planned'], 'who writes the analysis', 'a version of the analysis with nothing open'),
+  analysis_ready: next(['assigned', 'in_analysis', 'planned'], 'person who approves the analysis', 'the yes of somebody whom tasks.json lists, for this version and this text of the task, and an assignee'),
+  assigned: next(['in_development', 'analysis_ready', 'in_analysis', 'planned'], 'developer', 'a branch of work that carries the key of the item. The branch of an analysis is not one'),
   in_development: next(['in_verification'], 'developer', 'an open change whose last commit has no failed test'),
-  in_verification: next(['in_development', 'dev_queued'], 'pipeline', 'a candidate for the last commit, its tests passed, and a receipt that matches'),
+  in_verification: next(['in_development', 'dev_queued', 'mergeable'], 'pipeline', 'a candidate for the last commit, its tests passed, and a receipt that matches'),
   dev_queued: next(['in_functional_test', 'in_development'], 'pipeline', 'the digests of the candidate seen in the development environment'),
   in_functional_test: next(['in_development', 'mergeable'], 'pipeline', 'the functional tests passed on those digests'),
   mergeable: next(['in_verification', 'merged'], 'reviewer', 'the merge on the forge'),
@@ -30,13 +33,13 @@ const TASK = Object.freeze({
 });
 
 const RELEASE = Object.freeze({
-  cut: next(['in_acceptance', 'rejected', 'superseded'], 'pipeline', 'its digests seen in the acceptance environment, and every test that it names passed there'),
+  cut: next(['in_acceptance', 'awaiting_approval', 'rejected', 'superseded'], 'pipeline', 'its digests seen in the acceptance environment, and every test that it names passed there. With one environment only: the promotion rule'),
   in_acceptance: next(['cut', 'accepted', 'rejected', 'superseded'], 'person who accepts', 'the acceptance of a named person'),
   accepted: next(['awaiting_approval', 'rejected', 'superseded'], 'pipeline', 'the promotion rule, which this version does not have'),
   awaiting_approval: next(['approval_expired', 'rejected', 'deploying', 'superseded'], 'person who approves', 'an approval on the platform'),
   approval_expired: next(['awaiting_approval', 'rejected', 'superseded'], 'release owner', 'the approval asked again, with every check repeated'),
   deploying: next(['verifying', 'rolling_back'], 'pipeline', 'the new digests seen in production'),
-  verifying: next(['live', 'rolling_back'], 'pipeline', 'the checks passed for the whole observation time'),
+  verifying: next(['live', 'rolling_back'], 'pipeline', 'the checks passed for the whole observation time. With one environment only, also the yes of a person who tried it'),
   live: end(),
   rolling_back: next(['rolled_back', 'rollback_failed'], 'pipeline', 'the previous digests seen in production'),
   rolled_back: end(),

@@ -1,7 +1,7 @@
 /**
  * What to write for everything that one run of `reconcile` looks at. Node standard library only.
  *
- *   plan({ wanted, ledger, tenant, fileOf, readFacts, review, seams, actor, look, touched }) -> [{ kind, id, asked, ...standing }]
+ *   plan({ wanted, ledger, tenant, fileOf, readFacts, review, seams, actor, look, touched, now }) -> [{ kind, id, asked, ...standing }]
  *   recordedIds(ledger, kind)   every id the record holds something about
  *
  * `wanted` = { task: [id], release: [id] }. The releases that a task needs are judged as well, with
@@ -18,6 +18,8 @@ import { holdsFor, mergesIn } from './holds.mjs';
 import { releaseRef } from './late.mjs';
 import { asksForNewer, cannotTell, confirmedBy, deliveredBy, lists, missingFrom, storyOf } from './production.mjs';
 import { standing } from './results.mjs';
+import { trialsOf } from './answers.mjs';
+import { countsFor } from './order.mjs';
 
 /** Everything the record holds something about: a result can be there before the first step. */
 export const recordedIds = (ledger, kind) => [...new Set([...ledger.subjects[kind].keys(), ...ledger.results[kind].keys()])];
@@ -62,6 +64,18 @@ function judge({ ledger, tenant, fileOf, seams, actor }, kind, id, facts, { rele
   return { facts, trusted: settled.outcome === 'ok', ...standing({ kind, id, tenant, facts, kept: ledger.results[kind].get(id) ?? [], steps, releases, holds }, settled) };
 }
 
+/** The release with what people said of its trial. The answers come from the record, everything else from the platform. */
+function withTrials(id, facts, { ledger, tenant, now }) {
+  const { decisions, notCounted } = trialsOf(ledger.answers.get(id), { facts, tenant, now });
+  return { facts: { ...facts, decisions: [...facts.decisions, ...decisions] }, notCounted };
+}
+
+/** The changes that a release has to hold: the ones that count now, and the ones that a recorded step says were merged. */
+function counted(facts, steps, tenant) {
+  const merged = new Set(steps.filter((s) => s.to === 'merged' && s.cause.kind === 'change').map((s) => s.cause.ref));
+  return { ...facts, changes: facts.changes.filter((c) => countsFor(tenant, c) || merged.has(c.ref)) };
+}
+
 /** The releases, each read and judged once in a run, when it is first needed. */
 function releasesOf(ctx) {
   const { ledger, readFacts } = ctx;
@@ -76,8 +90,9 @@ function releasesOf(ctx) {
     get: async (id) => {
       if (!known.has(id)) {
         const read = twinOf(ledger, 'release', id) ?? await readFacts('release', id);
-        const r = read.outcome === 'ok' ? judge(ctx, 'release', id, read.facts) : nothing(read, ledger.subjects.release.get(id) ?? []);
-        known.set(id, { kind: 'release', id, ...r });
+        const trials = read.outcome === 'ok' ? withTrials(id, read.facts, ctx) : { notCounted: [] };
+        const r = trials.facts ? judge(ctx, 'release', id, trials.facts) : nothing(read, ledger.subjects.release.get(id) ?? []);
+        known.set(id, { kind: 'release', id, ...r, notCounted: trials.notCounted });
       }
       return known.get(id);
     },
@@ -139,7 +154,7 @@ async function task(id, ctx, releases) {
   const files = filesFor(steps, ctx);
   const said = steps.some(recordedIn) || files.some((t) => t.confirmations?.some((c) => c.task === id));
   const review = said ? await ctx.review() : null;
-  const holds = holdsFor({ id, facts: read.facts, files, look, touched, releases, merges: mergesIn(ledger.subjects.task), review });
+  const holds = holdsFor({ id, facts: counted(read.facts, steps, ctx.tenant), files, look, touched, releases, merges: mergesIn(ledger.subjects.task), review });
   const judged = (found, without) => {
     const given = found.map((r) => ({ id: r.id, steps: r.steps, problems: r.problems, listed: lists(r.steps, id) }));
     const r = judge(ctx, 'task', id, read.facts, { doubt: doubtIn(found, steps, given, holds, review), releases: given, holds });

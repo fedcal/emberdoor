@@ -4,6 +4,7 @@
  *
  *   approversOf(environment)            -> [account]   whom the delivery file lists there
  *   opens(word, environment)            -> boolean     may this yes move a release on?
+ *   mayTry(account, environment)        -> boolean     may this account say how a trial there went?
  *   mayConfirm(account, tenant)         -> boolean     may this account say that a task is still in production?
  *   decisionsIn(steps, tenant)          -> [{ environment, decision, enforcement, account, listed }]
  *   askedOfNobody(state, decisions, tenant) -> [id]    the environments that need a yes and list nobody
@@ -41,6 +42,9 @@ export function opens(word, environment) {
   return environment.approval !== 'platform' && isListed(environment, word.by);
 }
 
+/** The answer of a trial is a word in the app, also where the platform holds the deployment. */
+export const mayTry = (account, environment) => Boolean(account) && isListed(environment, account);
+
 const withRole = (tenant, role) => (Array.isArray(tenant?.environments) ? tenant.environments.filter((e) => e.role === role) : []);
 /** The one environment of production; none, or more than one, is null. */
 const productionOf = (tenant) => { const live = withRole(tenant, 'production'); return live.length === 1 ? live[0] : null; };
@@ -55,7 +59,9 @@ const NEEDS = {
 };
 export function askedOfNobody(state, decisions, tenant) {
   const nobody = (e) => !approversOf(e).length;
-  const waiting = (NEEDS[state] ?? []).flatMap((role) => withRole(tenant, role)).filter(nobody).map((e) => e.id);
+  // With one environment the trial comes after the deployment, and its yes ends the release.
+  const roles = tenant.oneEnvironment && state === 'verifying' ? ['production'] : NEEDS[state] ?? [];
+  const waiting = roles.flatMap((role) => withRole(tenant, role)).filter(nobody).map((e) => e.id);
   const byHand = tenant.environments.filter((e) => nobody(e) && decisions.some((d) => d.enforcement === 'manual' && d.environment === e.id)).map((e) => e.id);
   return [...new Set([...waiting, ...byHand])];
 }

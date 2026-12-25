@@ -211,6 +211,7 @@ const VALID = {
     schema: 'tenant.v2', tenant: 'orders',
     components: [{ id: 'api', path: 'backend', stack: 'maven' }],
     environments: [{ schema: 'environment.v1', id: 'development', role: 'development', order: 1 }],
+    branches: { development: 'develop', mergeInto: ['develop'] }, oneEnvironment: true,
     reconciliations:[{ subject: { kind: 'task', id: 'ORD-142' }, late: [{ ref: 'run/77', at: '2026-12-24T09:00:00Z' }], upTo: `sha256:${'a'.repeat(64)}`, by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the result was written an hour late' }],
     confirmations: [{ task: 'ORD-142', release: { id: 'r-8', commit: 'b'.repeat(40) }, laterCommits: ['c'.repeat(40)], meaning: 'replaced', replacedBy: 'ORD-150', by: { provider: 'github', accountId: '1002' }, at: '2026-12-24T10:00:00Z', reason: 'the new form does the same work' }],
   },
@@ -441,6 +442,10 @@ const INVALID = {
     ['a confirmation without a reason', (d) => ({ ...d, confirmations: [without(d.confirmations[0], 'reason')] }), 'missing required property "reason"'],
     ['a confirmation that means something else', (d) => ({ ...d, confirmations: [{ ...d.confirmations[0], meaning: 'delivered' }] }), '#/confirmations/0/meaning: must be one of'],
     ['a word for a run that the platform deleted', (d) => ({ ...d, statements: [] }), 'unexpected property "statements"'],
+    ['a development branch that git refuses', (d) => ({ ...d, branches: { development: 'a..b' } }), '#/branches/development'],
+    ['a list of branches that is not one', (d) => ({ ...d, branches: { mergeInto: 'develop' } }), '#/branches/mergeInto'],
+    ['a branch with a use nobody defined', (d) => ({ ...d, branches: { release: 'next' } }), 'unexpected property "release"'],
+    ['one environment said with a no', (d) => ({ ...d, oneEnvironment: false }), '#/oneEnvironment'],
     ['schema id of v1', (d) => ({ ...d, schema: 'tenant.v1' }), '#/schema: must equal "tenant.v2"'],
   ],
   'tenant.v1': [
@@ -452,6 +457,8 @@ const INVALID = {
     ['one list of approvers for the whole file', (d) => ({ ...d, approvers: { production: [{ provider: 'github', accountId: '1002' }] } }), 'unexpected property "approvers"'],
     ['a request, which only v2 has', (d) => ({ ...d, reconciliations: [] }), 'unexpected property "reconciliations"'],
     ['a confirmation, which only v2 has', (d) => ({ ...d, confirmations: [] }), 'unexpected property "confirmations"'],
+    ['a development branch, which only v2 has', (d) => ({ ...d, branches: { development: 'develop' } }), 'unexpected property "branches"'],
+    ['one environment, which only v2 has', (d) => ({ ...d, oneEnvironment: true }), 'unexpected property "oneEnvironment"'],
     ['missing environments', (d) => without(d, 'environments'), 'missing required property "environments"'],
     ['a value in place of a credential name', (d) => ({ ...d, tracker: { ...d.tracker, credentials: { token: 'a value, not a name' } } }), '#/tracker/credentials/token'],
     ['an address with user info', (d) => ({ ...d, tracker: { ...d.tracker, site: 'https://user:pass@example.com' } }), '#/tracker/site'],
@@ -595,11 +602,11 @@ test('tenant.v1 and environment.v1 are, byte for byte, what 0.3.6 released', () 
   }
 });
 
-test('tenant.v2 is tenant.v1 with two more lists, so a v1 file needs only the other id', () => {
+test('tenant.v2 is tenant.v1 with two lists and the order of the project, so a v1 file needs only the other id', () => {
   const [v1, v2] = ['tenant.v1', 'tenant.v2'].map((id) => loadSchema(id, SCHEMA_DIR).schema);
-  const { schema: ignored, reconciliations, confirmations, ...rest } = v2.properties;
+  const { schema: ignored, reconciliations, confirmations, branches, oneEnvironment, ...rest } = v2.properties;
   const { schema: alsoIgnored, ...before } = v1.properties;
-  assert.ok(reconciliations && confirmations);
+  assert.ok(reconciliations && confirmations && branches && oneEnvironment);
   assert.deepEqual([rest, v2.required], [before, v1.required]);
   assert.deepEqual(check('tenant.v2', { ...VALID['tenant.v1'], schema: 'tenant.v2' }), []);
 });

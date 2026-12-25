@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://emberdoor.federicocalo.dev/schemas/tenant.v2.schema.json",
-  "title": "Delivery of a project, with the words of people",
-  "description": "tenant.v1 with two more lists, `reconciliations` and `confirmations`, and nothing else changed. tenant.v1 stays valid, and a file that needs neither list has no reason to change. The rules that need more than one field or a list of known values are the ones of tenant.v1, with two more: the state of a label is one of the cycle, and a confirmation names the other task only when that one replaced it. They are enforced by emberdoor-delivery (lib/tenant.mjs). INCUBATING: this contract may change until the first release that ships it; after that a change is a v3",
+  "title": "Delivery of a project, with the words of people and its own order",
+  "description": "tenant.v1 with two more lists, `reconciliations` and `confirmations`, and with the order of a project that has a development branch or only one environment, `branches` and `oneEnvironment`. Nothing else changed. tenant.v1 stays valid, and a file that needs none of the four has no reason to change: without them the order is the one it had. The rules that need more than one field or a list of known values are the ones of tenant.v1, with these: the state of a label is one of the cycle; a confirmation names the other task only when that one replaced it; the development branch is not the default branch and is in `mergeInto` when that list is there, and the default branch is not; `oneEnvironment` needs exactly one environment, of production. They are enforced by emberdoor-delivery (lib/tenant.mjs). INCUBATING: this contract may change until the first release that ships it; after that a change is a v3",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -421,6 +421,31 @@
     "extra": {
       "type": "object",
       "description": "Free space for a field that the format does not have yet. Nothing reads it, it is still searched for credentials, and the check names its keys"
+    },
+    "branches": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The branches that work goes through",
+      "properties": {
+        "development": {
+          "type": "string",
+          "pattern": "^(?![-/.])(?!.*\\.\\.)[^\\u0000- \\u007f~^:?*\\[\\\\]{1,200}$",
+          "description": "The branch that work is merged into before it is tried. A change into another branch then does not count as the merge of a task, and the default branch only moves to a version that was tried and approved. Left out: work is merged into the default branch"
+        },
+        "mergeInto": {
+          "type": "array",
+          "maxItems": 20,
+          "description": "The branches that a person may merge into from the app. Empty or missing means none, never any",
+          "items": {
+            "type": "string",
+            "pattern": "^(?![-/.])(?!.*\\.\\.)[^\\u0000- \\u007f~^:?*\\[\\\\]{1,200}$"
+          }
+        }
+      }
+    },
+    "oneEnvironment": {
+      "const": true,
+      "description": "The project has one environment, production. Publishing a release needs the approval of production, a person tries it there, and their yes ends it. Left out: a release is accepted in another environment first"
     },
     "reconciliations": {
       "type": "array",

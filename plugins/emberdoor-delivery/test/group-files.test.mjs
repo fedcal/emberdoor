@@ -42,7 +42,7 @@ describe('the rules of the tasks', () => {
   });
 
   test('reconcile judges with the ones of the default branch, and a damaged file is exit 2', async () => {
-    const p = await platform({ tasks: { 'ORD-142': analysed((f) => { f.branches.pop(); f.changes = []; }) } });
+    const p = await platform({ tasks: { 'ORD-142': analysed((f) => { f.branches.pop(); f.changes = []; f.tests = []; }) } });
     try {
       const root = p.clone();
       const look = async () => { const r = await reconcile(p.ctx(root), { task: 'ORD-142' }); return [r.exitCode, r.subjects[0]?.state, r.subjects[0]?.reason ?? r.reason]; };
@@ -60,10 +60,7 @@ describe('the rules of the tasks', () => {
   });
 
   test('a folder with the name of the file is not an absent file', async () => {
-    const p = await platform({ tasks: { 'ORD-142': taskFacts() } });
-    try {
-      commit(p, 'tasks.json/keep', '');
-    } catch { /* put() makes only one level */ }
+    const p = await platform({ tasks: { 'ORD-142': analysed((f) => { for (const list of ['branches', 'changes', 'tests', 'analyses', 'approvals']) f[list] = []; }) } });
     const work = path.join(path.dirname(p.remote), 'seed');
     fs.mkdirSync(path.join(work, '.emberdoor', 'tasks.json'), { recursive: true });
     commit(p, 'tasks.json/keep', 'x');
@@ -71,6 +68,16 @@ describe('the rules of the tasks', () => {
       assert.deepEqual((await reconcile(p.ctx(p.clone()), { task: 'ORD-142' })).subjects.map((s) => [s.state, s.outcome]), [['planned', 'could-not-measure']]);
     } finally { await p.close(); }
   });
+});
+
+test('facts that do not speak of the analysis are not "there is none"', async () => {
+  const p = await platform({ tasks: { 'ORD-142': taskFacts() } });
+  try {
+    commit(p, 'tasks.json', RULES);
+    const r = await reconcile(p.ctx(p.clone()), { task: 'ORD-142' });
+    assert.deepEqual([r.exitCode, r.subjects[0].state], [2, null]);
+    assert.match(r.subjects[0].reason, /nobody read the analysis/);
+  } finally { await p.close(); }
 });
 
 describe('a development branch in a run', () => {

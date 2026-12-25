@@ -11,12 +11,17 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 - Three contracts for the tasks of the desktop app, incubating: `approval.v1`, a person's answer about one exact version of an analysis or
   a trial; `task-rules.v1`, the rules of a group in `.emberdoor/tasks.json`, where an empty or missing list of approvers means nobody and
-  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. Nothing writes or reads
-  the first two yet. `handoff.v1` and `handoff.v2` are unchanged.
+  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. The delivery engine reads
+  the first two; nothing writes them yet. `handoff.v1` and `handoff.v2` are unchanged.
 - In a run that the desktop app starts for a task, `blackboard_write` keeps each `handoff.v3` with its task, and the handoffs that are
   refused and the calls that a gate denies are on record there. The order comes in one variable, `EMBERDOOR_TASK_ORDER`, which only the
   app sets; without it nothing changes. `scripts/task-trace.mjs` of `emberdoor-core` reads what is kept of a task. Not tried yet: that Claude Code hands the
   variable on to the server of a plugin.
+- The delivery engine knows the order with an analysis and a development branch (ADR-0013, proposed). In a project that has `.emberdoor/tasks.json` a task goes
+  through `in_analysis` and `analysis_ready`, and starts only from an analysis that somebody on the list approved. `tenant.v2` can name the development branch and
+  the branches a person may merge into, or say that there is one environment only. The answer of a trial given in the app is read from the record: it is always
+  `stated` and never opens production. `.emberdoor/tracker.json` counts for the states of the tracker, and a different one in the delivery file is an error. A project
+  with none of these keeps its order. No version reads these facts from a real platform yet.
 - `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
   `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
   compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
@@ -42,7 +47,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
   own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
 - Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
-  `confirmations`. A `tenant.v1` file stays valid.
+  `confirmations` and with the order of the project, `branches` and `oneEnvironment`. A `tenant.v1` file stays valid.
 
 ## [0.3.7] — 2026-12-25
 

@@ -35,6 +35,7 @@ export function changeOf(x, repository) {
   const own = typeof x.head.repo?.full_name === 'string' && x.head.repo.full_name.toLowerCase() === repository.toLowerCase();
   return {
     number: x.number, createdAt: x.created_at, head: x.head.sha, branch: typeof x.head.ref === 'string' ? x.head.ref : '',
+    target: typeof x.base?.ref === 'string' ? x.base.ref : null,
     merged: x.merged_at ? { commit: x.merge_commit_sha, at: x.merged_at } : null, closed: x.state === 'closed' && !x.merged_at && x.closed_at ? { at: x.closed_at } : null,
     lastAt: x.merged_at ?? x.closed_at ?? (isTime(x.updated_at) ? x.updated_at : x.created_at),
     // A stranger can write "closes #1" in a change from a fork: until somebody merges it, it moves nothing.

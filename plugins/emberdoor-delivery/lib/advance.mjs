@@ -19,7 +19,8 @@ import { nextTask } from './task-rules.mjs';
 import { nextRelease } from './release-rules.mjs';
 import { SEAMS } from './seams.mjs';
 import { counting, entries, reworkSince } from './history.mjs';
-import { sameAccount } from './decisions.mjs';
+import { approversOf, sameAccount } from './decisions.mjs';
+import { asSeenBy, mergesStraight } from './order.mjs';
 import { kindsIn } from './tenant.mjs';
 
 const MAX_STEPS = 500;
@@ -52,6 +53,7 @@ function context({ kind, tenant, releases, seams, delivers }, steps, time) {
       acceptance: withRole(tenant, 'acceptance'),
       production: withRole(tenant, 'production')[0] ?? null,
       promotion: seams.promotion,
+      oneEnvironment: tenant.oneEnvironment === true,
     };
   }
   const development = withRole(tenant, 'development');
@@ -65,6 +67,10 @@ function context({ kind, tenant, releases, seams, delivers }, steps, time) {
     releases: viewAt(releases, time),
     delivers,
     receipt: seams.receipt,
+    straight: mergesStraight(tenant),
+    rules: tenant.taskRules ?? null,
+    forge: tenant.forge?.provider ?? null,
+    group: tenant.environments.flatMap(approversOf),
   };
 }
 
@@ -104,7 +110,7 @@ export function advance(given) {
   const times = [...(from ? [from] : []), ...all.filter((t) => t > from)];
   let added = [];
   for (const time of times) {
-    const view = viewAt(input.facts, time);
+    const view = asSeenBy(input.tenant, viewAt(input.facts, time));
     while (added.length < input.limit) {
       const ctx = context(input, steps, time);
       const state = steps.at(-1)?.to ?? null;
