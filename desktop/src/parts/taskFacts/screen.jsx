@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { plain } from '../../core/plain.mjs';
-import { placesIn, readOutside } from '../../core/tasks/suspect-text.mjs';
+import { placesIn, visibleText } from '../../core/tasks/suspect-text.mjs';
 import { when } from '../../core/when.mjs';
 import { Badge, Button, Code, Disclosure, Facts, Frame, Heading, List, Message, Panel, Panels, Row, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -15,9 +15,9 @@ const FIRST = 5;
 
 /** The task that is open, and what every piece here says it with. */
 function useTask() {
-  const { t, state: { task: { task, step }, settings: { language } } } = useInterface();
+  const { t, state: { task: { task, step, unread }, settings: { language } } } = useInterface();
   const platform = PLATFORMS[task.source.provider];
-  return { task, step, isLocal: task.source.provider === 'local', time: (at) => when(at, language), say: (key, values) => t(`taskFacts.${key}`, { platform, ...values }) };
+  return { task, step, unread, isLocal: task.source.provider === 'local', time: (at) => when(at, language), say: (key, values) => t(`taskFacts.${key}`, { platform, ...values }) };
 }
 
 /** A piece with a name of its own. */
@@ -27,7 +27,7 @@ function Piece({ id, title, children }) {
 
 function Outside({ id, text }) {
   const { say } = useTask();
-  return <LongText id={id} text={text === null ? null : readOutside(text).shown} more={say('more')} less={say('less')} unknown={say('unknown')} />;
+  return <LongText id={id} text={text === null ? null : visibleText(text)} more={say('more')} less={say('less')} unknown={say('unknown')} />;
 }
 
 /** The value of the platform, under one that the person wrote here. Which of the two stays is chosen elsewhere. */
@@ -71,8 +71,8 @@ function Conditions({ places }) {
 }
 
 function Later() {
-  const { step, say } = useTask();
-  const later = laterOf(step);
+  const { step, unread, say } = useTask();
+  const later = laterOf(step, unread);
   if (later?.length === 0) return null;
   return (
     <Piece id="later" title={say('later')}>

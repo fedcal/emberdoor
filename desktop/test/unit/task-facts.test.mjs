@@ -78,14 +78,24 @@ test('what the person changed here is told apart from what is on the platform, a
 });
 
 test('what has still to come is said by the step, and never where nobody knows the step', () => {
+  const drafting = { why: ['task.why.drafting', {}] };
+  const ready = { why: ['task.why.to-approve', {}] };
   assert.deepEqual(laterOf(TODO), ['analysis', 'code', 'files']);
-  assert.deepEqual(laterOf({ ...TODO, step: 'in-analysis', at: 'in-analysis' }), ['code', 'files']);
-  assert.deepEqual(laterOf({ ...TODO, step: 'analysis-ready', at: 'analysis-ready' }), ['code']);
+  assert.deepEqual(laterOf({ ...TODO, step: 'in-analysis', at: 'in-analysis', ...drafting }), ['code', 'files']);
+  assert.deepEqual(laterOf({ ...TODO, step: 'analysis-ready', at: 'analysis-ready', ...ready }), ['code']);
   for (const step of ['in-development', 'merged', 'done']) assert.deepEqual(laterOf({ ...TODO, step, at: step }), []);
-  assert.deepEqual(laterOf({ ...TODO, step: 'stopped', at: 'in-analysis' }), ['code', 'files']);
-  assert.deepEqual(laterOf({ ...TODO, step: 'cancelled', at: null }), [], 'nothing comes any more');
-  assert.equal(laterOf({ ...TODO, step: 'stopped', at: null }), null);
+  assert.deepEqual(laterOf({ ...TODO, step: 'cancelled', at: null, why: ['task.why.cancelled', {}] }), [], 'nothing comes any more');
   for (const why of ['unread', 'unmapped', 'unknown']) assert.equal(laterOf({ ...TODO, why: [`task.why.${why}`, {}] }), null, why);
+});
+
+test('where the facts disagree, or one was not read, nothing is said to be missing: the earlier step is only the one that is shown', () => {
+  assert.deepEqual(laterOf({ ...TODO, why: ['task.why.differs', { state: 'To Do' }], action: 'taskSync' }), [], 'the platform is behind the work');
+  assert.deepEqual(laterOf({ ...TODO, step: 'analysis-ready', at: 'analysis-ready', why: ['task.why.lapsed', { version: 2 }], lapsed: 'task-changed' }), [], 'the code may be there already');
+  assert.deepEqual(laterOf({ ...TODO, step: 'in-analysis', at: 'in-analysis', why: ['task.why.refused', { version: 1 }] }), []);
+  assert.deepEqual(laterOf({ ...TODO, lapsed: 'withdrawn' }), []);
+  assert.deepEqual(laterOf({ ...TODO, step: 'stopped', at: 'in-analysis', why: ['task.why.blocked', {}] }), []);
+  for (const fact of ['analysis', 'delivery']) assert.deepEqual(laterOf(TODO, [fact]), [], fact);
+  assert.deepEqual(laterOf(TODO, ['me']), ['analysis', 'code', 'files']);
 });
 
 test('the panel is on the page at every step, above the others, with no main button', () => {

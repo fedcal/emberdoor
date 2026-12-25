@@ -171,6 +171,12 @@ export function readOutside(text) {
   return { shown: shownWith(runs, lines), hidden: countedIn(runs), turns: every.some((one) => TURNS.test(one)), written, orders: orders.slice(0, MOST), more: Math.max(0, orders.length - MOST) };
 }
 
+/** Only `shown`, for whoever draws a text that was looked at before. */
+export function visibleText(text) {
+  const lines = linesOf(text);
+  return shownWith(runsIn(lines), lines);
+}
+
 export const isSuspect = ({ hidden, orders }) => hidden.length > 0 || orders.length > 0;
 
 /** What the platform says, and what the person wrote over it: that can have been copied from somewhere too. Each has its place in its own list. */

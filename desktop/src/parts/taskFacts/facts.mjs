@@ -19,10 +19,13 @@ const COMES = Object.freeze([['analysis', 'in-analysis'], ['code', 'in-developme
 /** The reasons of a step that is only the first one because nothing says which it is. */
 const NOWHERE = Object.freeze(['task.why.unread', 'task.why.unmapped', 'task.why.unknown']);
 
-/** What is not there yet because its time has not come; null when nobody knows how far the task is. */
-export function laterOf({ step, at, why: [reason] }) {
-  if (step === 'cancelled') return [];
-  if (at === null || NOWHERE.includes(reason)) return null;
+/** The reasons that say plainly how far the work is. For all others the earlier of two steps is shown, and what comes after it may be there. */
+const PLAIN = Object.freeze(['task.why.planned', 'task.why.drafting', 'task.why.to-approve']);
+
+/** What is not there yet because its time has not come, as far as `unread` facts let anybody say it; null when nobody knows the step. */
+export function laterOf({ at, why: [reason], lapsed }, unread = []) {
+  if (NOWHERE.includes(reason)) return null;
+  if (!PLAIN.includes(reason) || lapsed || ['analysis', 'delivery'].some((fact) => unread.includes(fact))) return [];
   return COMES.filter(([, from]) => LINE.indexOf(at) < LINE.indexOf(from)).map(([name]) => name);
 }
 
