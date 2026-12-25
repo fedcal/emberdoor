@@ -34,12 +34,15 @@ export const REQUIRED_ROLES = Object.freeze(['development', 'acceptance', 'produ
 
 /** Everything Emberdoor itself does. */
 export const EMBERDOOR_PARTS = Object.freeze([
-  { id: 'record', state: 'not-built' },
+  { id: 'record', state: 'available' },
   { id: 'promotion-rule', state: 'not-built' },
   { id: 'plan-and-cost-check', state: 'available' },
   { id: 'machine-gates', state: 'available' },
   { id: 'throwaway-data', state: 'not-built' },
 ]);
+
+/** What a step of the record holds, beside the name of its format. */
+const RECORD_FIELDS = Object.freeze('tenant subject seq previous from to assignment at cause actor evidence'.split(' '));
 
 const accountsOf = (group) => Object.entries(group).map(([provider, p]) => ({ provider, what: p.account, page: p.accountPage }));
 
@@ -104,6 +107,15 @@ function automation(t, kind, id, value, platforms) {
     reason: known ? say('automation-not-read', { what: known.reason }) : say('automation-no-guide'),
     needs: known ? say('automation-needs', { what: known.needs }) : null,
   });
+}
+
+/** What the user has to know before a record is written in the repository (REQ-DELIV-025). */
+function recordNotes(t, platforms, online) {
+  const permission = t.forge ? platforms.forge[t.forge.provider].recordPermission ?? null : null;
+  return [
+    ...(online?.private === true ? [] : [say(online?.private === false ? 'record-is-public' : 'record-if-public')]),
+    say('record-fields', { fields: RECORD_FIELDS }), say('record-permission', { permission }),
+  ];
 }
 
 export const pipelineOf = (t, platforms) => t.ci?.provider ?? (t.forge ? platforms.forge[t.forge.provider].ci : null);
@@ -185,6 +197,6 @@ export function buildCapabilities(t, { platforms, facts, known, files, remotes =
     ...t.environments.flatMap((e, i) => environmentParts(e, i, { name, files })),
     ...empty.map((role) => roleWithout(t, role)),
     ...t.environments.filter(needsApproval).map((e) => approval(t, e, { facts, online, name })),
-    ...EMBERDOOR_PARTS.map((p) => cap(p.id, p.state, EMBERDOOR, { notes: [say(`part-${p.id}`)] })),
+    ...EMBERDOOR_PARTS.map((p) => cap(p.id, p.state, EMBERDOOR, { notes: [say(`part-${p.id}`), ...(p.id === 'record' ? recordNotes(t, platforms, online) : [])] })),
   ];
 }

@@ -4,13 +4,14 @@
  *
  *   tenantFile(root)               where that file is, from the root of the project
  *   readTenant(root, kernel)       { tenant, problems, unreadable }  the file of the working tree
- *   parseTenant(text, kernel)      the same for a text read elsewhere
+ *   parseTenant(text, kernel)      the same for a text read elsewhere (lib/tenant-in-git.mjs: in a commit)
  *
  * `tenant` is null whenever there is a problem: nothing works with a file that is wrong in part.
  * A problem is { path, code, values, text }, and none of them ever holds a value of the file that could
  * be a credential. Keys are cleaned, and hidden when they do not look like a name.
  *
- * The contract is tenant.v1 and environment.v1 in the kernel's schemas directory. The rules that need
+ * The contracts are tenant.v1, tenant.v2 (the first with the lists `reconciliations` and `confirmations`) and
+ * environment.v1, in the kernel's schemas directory. A file of the first version stays valid. The rules that need
  * two fields are here, because the kernel's validator has no conditionals. So are the values a field may
  * have (data/known-values.json): a new one must not need a new format.
  */
@@ -19,9 +20,10 @@ import path from 'node:path';
 import { loadKnownValues, loadPlatforms } from './data.mjs';
 import { say } from './messages.mjs';
 import { NEW_STATE_DIR, stateFiles } from './state-folders.mjs';
+import { STATES } from './states.mjs';
 import { clean } from './text.mjs';
 
-const TENANT_NAME = 'delivery.json';
+export const TENANT_NAME = 'delivery.json';
 /** Where the file of a new project goes. */
 export const TENANT_FILE = `${NEW_STATE_DIR}/${TENANT_NAME}`;
 
@@ -32,6 +34,16 @@ export function tenantFile(root) {
 }
 /** What a tracker's own state may be mapped to. */
 export const ITEM_STATES = Object.freeze(['planned', 'ready', 'in-progress', 'blocked', 'cancelled', 'done', 'accepted', 'rejected']);
+
+/**
+ * The kinds of test that an environment names, as an adapter has to report them: `functional` for the
+ * result of `functional.command` there, `verify` for the one of `commands.verify`, which counts as one test.
+ */
+export const kindsIn = (environment) => [...(environment?.functional ? ['functional'] : []), ...(environment?.commands?.verify ? ['verify'] : [])];
+
+/** The version of the file that also holds the words of people, and the lists only it has. */
+export const WITH_WORDS = 'tenant.v2';
+const ONLY_WITH_WORDS = ['reconciliations', 'confirmations'];
 
 const MAX_BYTES = 256 * 1024;
 const MAX_LEVELS = 20;
@@ -110,6 +122,23 @@ function environmentRules(t, add) {
   });
 }
 
+/** What is wrong with what people said about releases that git cannot judge (lib/confirmations.mjs). */
+function confirmationRules(list, add) {
+  if (repeated(list.map((c) => `${c.task} ${c.release.id}`)).length) add('confirmations', 'confirmation-twice');
+  list.forEach(({ task, meaning, replacedBy }, i) => {
+    if ((meaning === 'replaced') !== Boolean(replacedBy)) add(`confirmations.${i}`, 'replaced-by-with-replaced');
+    else if (replacedBy === task) add(`confirmations.${i}`, 'replaced-by-itself');
+  });
+}
+
+/** Only for the second version: a file of the first one that was valid stays valid. */
+function labelRules(t, add) {
+  if (t.schema !== WITH_WORDS) return;
+  (t.stateLabels ?? []).forEach((l, i) => {
+    if (Object.hasOwn(STATES, l.kind) && !STATES[l.kind].includes(l.state)) add(`stateLabels.${i}.state`, 'label-of-no-state', { kind: l.kind, known: STATES[l.kind] });
+  });
+}
+
 /** The rules between fields. Runs only on a document the schema accepted. */
 function crossRules(t) {
   const out = [];
@@ -131,6 +160,8 @@ function crossRules(t) {
     if (c.stack === 'custom' && !c.verify) add(`components.${i}`, 'custom-needs-verify');
     if (c.artifact?.kind === 'container' && !CONTAINER.test(c.artifact.name)) add(`components.${i}.artifact.name`, 'container-name');
   });
+  confirmationRules(t.confirmations ?? [], add);
+  labelRules(t, add);
   return out;
 }
 
@@ -157,11 +188,12 @@ function wrongValue(message) {
 
 /** What the kernel's validator found, as problems. Its messages quote the names of keys and no value. */
 function schemaProblems(data, kernel, { at, nameOf }) {
-  const loaded = kernel.loadSchema('tenant.v1');
+  const loaded = kernel.loadSchema(data?.schema === WITH_WORDS ? WITH_WORDS : 'tenant.v1');
   return kernel.validate(loaded.schema, data, { schemaDir: loaded.dir }).map((e) => {
     const [, pointer, message] = /^#((?:\/[\s\S]*?)?): ([\s\S]*)$/.exec(e) ?? [null, '', e];
     const where = at(pointer.split('/').filter(Boolean));
     const unknown = /^unexpected property "([\s\S]*)"$/.exec(message);
+    if (unknown && !pointer && ONLY_WITH_WORDS.includes(unknown[1])) return { path: where, ...say('needs-second-version', { key: unknown[1], schema: WITH_WORDS }) };
     if (unknown) return { path: where, ...say('unknown-key', { key: nameOf(unknown[1]) }) };
     const missing = /^missing required property "([\s\S]*)"$/.exec(message);
     if (missing) return { path: where, ...say('missing-key', { key: missing[1] }) };
