@@ -111,7 +111,7 @@ function createWriting({ analysisBranch, tasks, waiting, looking }, { put, takeA
     for (const { writeId } of open) {
       const { outcome, calls } = await tasks.writes.look(writeId);
       if (outcome === 'unknown' || outcome === 'partly') return 'unknown';
-      if (outcome === 'done') await analysisBranch.sent(folder, { key: task.key, commit: calls.at(-1).after, author: await analysisBranch.author(folder) });
+      if (outcome === 'done') await analysisBranch.sent(folder, { key: task.key, commit: calls.at(-1).after, author: await analysisBranch.author(folder).catch(() => null) }).catch(() => false);
       else { found = 'refused'; await takeAway(folder, task, calls.at(-1).after); }
     }
     return found;

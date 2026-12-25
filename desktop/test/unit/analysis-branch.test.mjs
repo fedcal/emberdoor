@@ -114,6 +114,21 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
     assert.equal(s.git('rev-parse', 'analysis/70'), commit);
   });
 
+  test('a branch that somebody has open is not moved either to where the platform is', async () => {
+    const s = await open();
+    const { commit } = await s.save();
+    const newer = await s.commit('analysis/70', { [PATH]: whole({ risks: 'From a colleague.' }) });
+    s.git('push', '-q', 'origin', 'analysis/70');
+    s.git('fetch', '-q');
+    s.git('update-ref', 'refs/heads/analysis/70', commit);
+    s.git('worktree', 'add', '-q', `${s.home}/open`, 'analysis/70');
+    const branch = createAnalysisBranch(s.given);
+    assert.equal((await branch.read(s.folder, '70')).relation, 'behind');
+    const more = { key: '70', language: 'en', text: whole({ risks: 'More.' }), seen: newer, message: 'x', author: AUTHOR, at: '2026-12-25T11:00:00Z' };
+    assert.equal((await branch.save(s.folder, more)).detail, 'branch-in-use');
+    assert.equal(s.git('rev-parse', 'analysis/70'), commit, 'the files that are open there would look changed');
+  });
+
   test('a project with no platform, one inside a bigger repository, and one whose main branch is not known', async () => {
     const alone = await open({ platform: false });
     const { commit } = await alone.save({ key: 'LOCAL-t7kq2m' });
@@ -204,6 +219,15 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
     assert.deepEqual(s.told, ['task']);
   });
 
+  test('a version is the text that the person had before them, to the last character', async () => {
+    const s = await wired();
+    const text = `Before the first part, è così.  \r\n\r\n${whole({ goal: 'A line  \nwith two spaces\t' })}\n\n\n`;
+    await s.draft(text);
+    await s.say('analysis.save');
+    const { commit } = await createAnalysisBranch(s.given).read(s.folder, '70');
+    assert.equal(execFileSync('git', ['cat-file', 'blob', `${commit}:${PATH}`], { cwd: s.top, encoding: 'utf8' }), text);
+  });
+
   test('a draft that cannot be saved stays, and says why', async () => {
     const s = await wired();
     await s.draft(whole());
@@ -285,7 +309,9 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
 
   test('what is read says its version, what it lacks and who wrote it, and an older version is there as it was', async () => {
     const s = await wired();
-    assert.deepEqual(await s.say('analysis.read'), { state: 'absent', where: { branch: 'analysis/70', files: [PATH, 'docs/tasks/70/analisi.md'] }, isLocal: false, draft: { state: 'absent', at: null } });
+    const { platform, ...absent } = await s.say('analysis.read');
+    assert.ok(!Number.isNaN(Date.parse(platform.fetched)));
+    assert.deepEqual(absent, { state: 'absent', where: { branch: 'analysis/70', files: [PATH, 'docs/tasks/70/analisi.md'] }, isLocal: false, draft: { state: 'absent', at: null } });
     await s.commit('analysis/70', { [PATH]: whole({ risks: 'One.' }) });
     await s.draft(whole({ risks: '[See](https://example.com/a) and [the goal](#goal).', estimate: '' }), { commit: (await createAnalysisBranch(s.given).read(s.folder, '70')).commit, text: whole({ risks: 'One.' }) });
     await new Promise((go) => { setTimeout(go, 2100); });
@@ -337,8 +363,11 @@ describe('the versions on their branch', { skip: process.platform === 'win32' &&
     assert.equal((await s.say('analysis.save')).reason, 'other-version');
     const { moved } = await s.press('edit');
     assert.deepEqual([moved.kind, moved.number, moved.by, moved.changed, moved.conflicts.map(({ id }) => id)], ['newer', 2, 'Luca', ['estimate'], ['risks']]);
-    await assert.rejects(s.press('join', { choices: {} }), { message: 'analysis-choose' });
-    await s.press('join', { choices: { risks: 'mine' } });
+    await assert.rejects(s.press('join', { choices: {}, seen: moved.commit }), { message: 'analysis-choose' });
+    assert.match(moved.commit, /^[0-9a-f]{40}$/);
+    const other = await s.press('join', { choices: { risks: 'mine' }, seen: moved.commit.replace(/^./, (one) => (one === '0' ? '1' : '0')) });
+    assert.deepEqual([other.moved.commit, other.moved.conflicts.map(({ id }) => id), s.part('risks').pieces[1].text], [moved.commit, ['risks'], 'Mine.'], 'a choice about another version joins nothing');
+    await s.press('join', { choices: { risks: 'mine' }, seen: moved.commit });
     assert.deepEqual([s.part('risks').pieces[1].text, s.part('estimate').pieces[0].text, s.part('estimate').isChanged], ['Mine.', 'Longer.', false]);
     assert.deepEqual(await s.say('analysis.save'), { outcome: 'saved', number: 3 });
   });
