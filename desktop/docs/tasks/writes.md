@@ -39,6 +39,11 @@ There are two ways out, and no time ends it:
    that other open writes, or earlier ones of the same task, have made are left out. One made for another task, and finished, may be among them.
 2. `letGo(writeId)`: the person looked on the platform and says so in a dialog. After that the app can write the same thing a second time.
 
+A clock that was ahead does not lock a person out. When the attempt lies more than five minutes in the future, nobody knows when it began: a look answers `time-not-known`, and a person can let go
+at once, with a line in the dialog that says why. Nothing is sent by that.
+
+A line of the history that cannot be read stays in the file. `history.read` says `damaged` and gives the others, and a look says `historyNotRead`: draw it with `task.write.history-not-read`.
+
 While a program from before a restart is there, a look answers `still-running`. After an hour its number may be of another program: a look still says the same, and a person can let go.
 
 ## What the next slices must do

@@ -69,12 +69,12 @@ export function dialogOf({ account, change: { kind, place, target }, calls, done
   return { title: say(`title.${kind}`), lines: [...top, ...said.flatMap(({ line, text }) => [line, ...(text === undefined ? [] : linesWithin(text, room))])], button: say('button') };
 }
 
-/** `record` is the write that nobody knows the end of, or null for a list that cannot be read. */
-export function letGoDialog(record) {
+/** `record` is the write that nobody knows the end of, or null for a list that cannot be read. `timeKnown`: whether it can be true when it began. */
+export function letGoDialog(record, { timeKnown = true } = {}) {
   if (record === null) return { title: say('let-go.list'), lines: [say('let-go.list.explain')], button: say('let-go.button') };
   const { kind, place, target } = record.change;
   const platform = PLATFORM_NAMES[providerOf(place)];
   const { candidates, detail } = record.calls.find((call) => call.candidates) ?? {};
   const mayBeIt = candidates ? [say(detail === 'too-many' ? 'let-go.some-candidates' : 'let-go.candidates', { numbers: candidates.join(', ') })] : [];
-  return { title: say('let-go', { platform }), lines: [say(`title.${kind}`), say('place', { place }), ...(target === null ? [] : [say('let-go.target', { target })]), ...mayBeIt, say('let-go.explain', { platform })], button: say('let-go.button') };
+  return { title: say('let-go', { platform }), lines: [say(`title.${kind}`), say('place', { place }), ...(target === null ? [] : [say('let-go.target', { target })]), ...mayBeIt, ...(timeKnown ? [] : [say('let-go.time')]), say('let-go.explain', { platform })], button: say('let-go.button') };
 }

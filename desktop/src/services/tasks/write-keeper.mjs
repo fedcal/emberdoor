@@ -39,14 +39,15 @@ export function createKeeper({ dataStore, history, now, adapters }) {
     },
     /**
      * The numbers of the things of this kind that other writes made, as far as the open list and the history of the same task tell:
-     * those are not what this write is looking for.
+     * those are not what this write is looking for. `isWhole` is false when the history, or a line of it, could not be read.
      */
     async known({ writeId, change: { place }, task }, what) {
-      const told = task === null ? [] : (await history.read(task).catch(() => ({ entries: [] }))).entries.filter((entry) => entry.what === 'write' && entry.id !== writeId).map(({ write }) => write);
+      const { state, entries } = await history.read(task ?? writeId).catch(() => ({ state: 'damaged', entries: [] }));
+      const told = entries.filter((entry) => entry.what === 'write' && entry.id !== writeId).map(({ write }) => write);
       const others = ((await list()) ?? []).filter((one) => one.writeId !== writeId).map(({ change, calls }) => ({ place: change.place, calls }));
-      // The history is a file that may have been touched: a line that is not one of a write says nothing.
-      const here = [...told, ...others].filter((one) => String(one?.place).toLowerCase() === place.toLowerCase() && Array.isArray(one.calls));
-      return [...new Set(here.flatMap(({ calls }) => calls.filter((call) => call?.what === what && typeof call.made === 'string').map(({ made }) => made)))];
+      const here = [...told, ...others].filter((one) => one.place.toLowerCase() === place.toLowerCase());
+      const numbers = [...new Set(here.flatMap(({ calls }) => calls.filter((call) => call.what === what && call.made).map(({ made }) => made)))];
+      return { numbers, isWhole: state === 'found' || state === 'absent' };
     },
     /** The history first: if the app ends between the two, the write is told again and never lost. */
     async settle(record, more = {}) {

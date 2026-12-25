@@ -1,13 +1,13 @@
 /** The two ways out of a write that nobody knows the end of: the app looks, or a person did. Neither of them sends anything. */
 import { CommandError } from '../../core/command-error.mjs';
 import { letGoDialog } from '../../core/tasks/write-dialog.mjs';
-import { callFromLook, FORGOTTEN_MS, isSettled, resultOf, sentAtOf, unknownCall } from '../../core/tasks/write-rules.mjs';
+import { callFromLook, FORGOTTEN_MS, isSettled, isTimeKnown, resultOf, sentAtOf, unknownCall } from '../../core/tasks/write-rules.mjs';
 
 /** A program from before the restart may still send: nobody can say what happened while it is there. */
 const isStillRunning = (keeper, { writeId, program }, writer) => keeper.running.has(writeId) || (program !== null && Boolean(writer?.isRunning(program)));
-/** After an hour its number may be that of another program. The app goes on concluding nothing, and a person may decide. */
+/** After an hour, or when nobody knows since when, its number may be that of another program. The app goes on concluding nothing, and a person may decide. */
 const mayStillSend = (keeper, record, writer) => isStillRunning(keeper, record, writer)
-  && (keeper.running.has(record.writeId) || keeper.now().getTime() - Date.parse(record.attempts.at(-1)) < FORGOTTEN_MS);
+  && (keeper.running.has(record.writeId) || (isTimeKnown(record.attempts, keeper.now()) && keeper.now().getTime() - Date.parse(record.attempts.at(-1)) < FORGOTTEN_MS));
 
 async function lookOnce(keeper, writeId) {
   const record = await keeper.find(writeId);
@@ -21,13 +21,14 @@ async function lookOnce(keeper, writeId) {
   if (isStillRunning(keeper, record, writer)) return resultOf(as({ ...call, detail: 'still-running' }));
   const { change, account, attempts } = record;
   let answer = null;
-  const known = await keeper.known(record, call.what);
+  const { numbers: known, isWhole } = await keeper.known(record, call.what);
+  const say = (one) => ({ ...resultOf(one), ...(isWhole ? {} : { historyNotRead: true }) });
   try { answer = await writer.look({ change, writeId, account, done: record.calls.slice(0, at), call, sentAt: sentAtOf(attempts), known }); } catch { /* It says nothing: still unknown. */ }
-  const entry = callFromLook(call, answer);
+  const entry = callFromLook(call, answer, isTimeKnown(attempts, keeper.now()));
   const next = as(entry, entry.outcome === 'unknown' ? {} : { attempts: [], program: null });
-  try { await keeper.put(next); } catch { return resultOf(as(unknownCall(call, 'not-allowed', 'not-kept'))); }
+  try { await keeper.put(next); } catch { return say(as(unknownCall(call, 'not-allowed', 'not-kept'))); }
   await keeper.settle(next).catch(() => {});
-  return resultOf(next);
+  return say(next);
 }
 
 /** Two looks at the same write at the same time are one. */
@@ -49,8 +50,9 @@ export const createLetGo = ({ keeper, askToConfirm }) => async function letGo(wr
   const record = await keeper.find(writeId);
   if (!record) return 'not-there';
   if (mayStillSend(keeper, record, keeper.writerOf(record.change))) return 'still-running';
-  if (!isSettled(record.attempts, keeper.now())) return 'too-early';
-  if (!await askToConfirm(letGoDialog(record))) return 'cancelled';
+  const timeKnown = isTimeKnown(record.attempts, keeper.now());
+  if (timeKnown && !isSettled(record.attempts, keeper.now())) return 'too-early';
+  if (!await askToConfirm(letGoDialog(record, { timeKnown }))) return 'cancelled';
   // A look may have found out while the dialog was open.
   const still = await keeper.find(writeId);
   if (!still) return 'not-there';
