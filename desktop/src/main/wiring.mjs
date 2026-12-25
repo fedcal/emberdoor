@@ -24,9 +24,9 @@ const joinTasksAndEngine = (on, load) => async (given) => {
   const tasks = await createTaskServices({ ...given, ...createAdapters(given), runOf: (id) => side.runs.of(id) });
   if (!on.engine) return { ...noEngine, tasks };
   side = await (await load('main/engine.mjs')).createEngineSide({ ...given, tasks });
-  const { engine, runs } = side;
+  const { engine, runs, engineCheck } = side;
   runs.watch(() => given.tell('task'));
-  return { tasks, runs, engine: Object.freeze({ ...engine, start: given.project.changing(engine.start) }) };
+  return { tasks, runs, engineCheck, engine:Object.freeze({ ...engine, start: given.project.changing(engine.start) }) };
 };
 
 /**
