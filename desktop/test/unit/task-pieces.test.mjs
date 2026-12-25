@@ -117,6 +117,10 @@ test('a text of a task is shown as plain text only, and a long one is cut where 
   assert.match(long, /aria-expanded="false"/);
   assert.match(wordsOf(long), new RegExp(`${'a'.repeat(40)}…\\nShow all`));
   assert.doesNotMatch(long, /END/);
+  const near = draw('LongText', { id: 'x', text: `${'a'.repeat(90)}END`, from: 90, limit: 40, more: 'Show all', less: 'Show less' });
+  assert.match(near, /id="x"[^>]*>…a{10}END</);
+  assert.match(near, /Show all/);
+  assert.deepEqual([ui.cutAt('abcdefghij', 4, 5), ui.cutAt('abcdefghij', 4, 9), ui.cutAt('abcdefghij', 4, 99), ui.cutAt('abcdefghij', 4, 3), ui.cutAt('abcdefghij', 4, 4), ui.cutAt('abcd', 4, 3)], ['…efgh…', '…ij', '…j', 'abcd…', '…defg…', null], 'from a little before the place, when the beginning does not reach it');
   assert.deepEqual([ui.cutAt('abc', 3), ui.cutAt('abcd', 3), ui.cutAt('ab😀d', 3)], [null, 'abc…', 'ab😀…']);
 });
 

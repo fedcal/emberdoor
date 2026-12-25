@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isGithubChange } from '../../src/core/tasks/github-write-paths.mjs';
 import { written } from '../../src/core/tasks/merge-fields.mjs';
-import { changesOf } from '../../src/parts/taskSync/changes.mjs';
+import { canBeSent, changesOf } from '../../src/parts/taskSync/changes.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
 import { opened, START } from '../tasks/sync-app.mjs';
 import { TASK } from '../tasks/writes-app.mjs';
@@ -183,6 +183,26 @@ describe('choosing', () => {
     assert.equal((await it.history.read(TASK)).entries[0].mine, 'B');
     assert.deepEqual(it.said.dialogs[0].lines[0], ['confirm.taskSync.field.title', { mine: 'B' }]);
   });
+
+  test('a change that became another one while the question was there is not thrown away', async () => {
+    const it = await opened();
+    await it.here('title', 'B');
+    const { toSend: [{ seen }] } = await it.call('state');
+    it.said.whileAsking = () => it.here('title', 'Better');
+    assert.deepEqual(await it.call('drop', { name: 'title', seen }), { state: 'changed' });
+    assert.deepEqual([(await it.field('title')).mine, (await it.history.read(TASK)).entries], ['Better', []]);
+  });
+
+  test('a record that the store refuses is never said to be saved', async () => {
+    const it = await opened();
+    await it.here('title', 'B');
+    it.there('title', 'C');
+    const { conflicts: [{ name, seen }] } = await it.call('read');
+    it.said.refuses = true;
+    await assert.rejects(it.call('choose', { choices: [{ name, seen, keep: 'mine' }] }), /sync-not-kept/);
+    await assert.rejects(it.call('read'), /sync-not-kept/);
+    assert.deepEqual(await it.field('title'), { read: 'C', base: 'A', mine: 'B' });
+  });
 });
 
 describe('sending', () => {
@@ -264,4 +284,22 @@ test('each field goes with the change of its kind, from the value that was read 
   assert.deepEqual(of(written(taskFrom({ state: 'closed:completed' }), 'state', 'open')), [['state', { item: null, from: 'closed', to: 'open' }, { state: 'open' }]]);
   assert.deepEqual(of(written(taskFrom({ state: 'closed:completed' }), 'state', 'closed:not_planned')), [], 'only the reason is another one: no change carries it');
   assert.deepEqual(changesOf(start), []);
+});
+
+test('a value that the service would refuse waits here and says so, and the others go without it', async () => {
+  const start = taskFrom({ title: 'A', text: 'x', state: 'open', assignees: ['1'], labels: ['a'] });
+  for (const [name, value] of [['title', null], ['title', ''], ['text', null], ['labels', null], ['assignees', null], ['state', null]]) {
+    const other = name === 'text' ? 'title' : 'text';
+    const task = written(written(start, name, value), other, 'mine');
+    assert.deepEqual([canBeSent(task, name), canBeSent(task, other)], [false, true], `${name}: ${JSON.stringify(value)}`);
+    assert.deepEqual(changesOf(task).map(({ change, values }) => [isGithubChange(change), values]), [[true, { [other]: 'mine' }]], name);
+  }
+  assert.deepEqual(changesOf(written(start, 'text', '')).map(({ values }) => values), [{ text: '' }], 'a text can be emptied');
+  const it = await opened();
+  await it.here('state', null);
+  await it.here('title', 'B');
+  it.there('title', 'C');
+  const { toSend, conflicts: [{ seen }] } = await it.call('read');
+  assert.deepEqual(toSend.map(({ name, canBeSent: can }) => [name, can]), [['state', false]]);
+  assert.deepEqual((({ state, toSend: goes }) => [state, goes])(await it.call('choose', { choices: [{ name: 'title', keep: 'theirs', seen }] })), ['chosen', false], 'what was kept is never answered with an error');
 });

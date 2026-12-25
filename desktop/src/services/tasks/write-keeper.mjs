@@ -12,6 +12,20 @@ function writersIn({ githubWrite, githubMerge, githubDeploy, githubProduction, j
 }
 
 /**
+ * Why a task of this computer may not be made on a platform, or null. It is made once: as soon as one write of it was given a number,
+ * by its history or by the open list, no other one makes it again, in whichever place. The app may not have been able to put the
+ * task under that number, so its record says nothing about it. A history that cannot be read may have one.
+ */
+async function madeBefore(history, { writeId, change: { kind }, task, calls }, all) {
+  if (kind !== 'create' || calls.length > 0 || !task?.startsWith('local:')) return null;
+  const { state, entries } = await history.read(task).catch(() => ({ state: 'damaged', entries: [] }));
+  const told = entries.filter(({ what, id }) => what === 'write' && id !== writeId).map(({ write }) => write);
+  const others = all.filter((one) => one.task === task && one.writeId !== writeId).map((one) => ({ kind: one.change.kind, calls: one.calls }));
+  if ([...told, ...others].some((one) => one.kind === 'create' && one.calls[0]?.made)) return { detail: 'made-already' };
+  return state === 'found' || state === 'absent' ? null : { detail: 'made-not-known' };
+}
+
+/**
  * `running` has the writes that this app is sending at this moment: they are on the disk as unknown, and are not unknown yet.
  * `begun` has all that this run of the app has sent, also when they are over: of the others nobody here has seen the end.
  * `uptime()` is how many milliseconds this run of the app has lasted, whatever the clock of the computer says.
@@ -35,13 +49,14 @@ export function createKeeper({ dataStore, history, now, uptime, adapters }) {
     find: async (writeId) => (await list())?.find((one) => one.writeId === writeId) ?? null,
     /**
      * Why this write may not be sent now, or null: `{ detail, writeId }`, with the one that has to be looked at first. A list that
-     * cannot be read stops every write, because nobody knows what is held.
+     * cannot be read stops every write, because nobody knows what is held. It is asked at the preview, before the question, and right
+     * before each call.
      */
     async stop(write) {
       const all = await list();
       if (all === null) return { detail: 'list-not-read' };
       const first = all.find((one) => isUnknown(one) && !running.has(one.writeId) && areInTheWay(write, one));
-      return first ? { detail: 'one-is-unknown', writeId: first.writeId } : null;
+      return first ? { detail: 'one-is-unknown', writeId: first.writeId } : madeBefore(history, write, all);
     },
     /**
      * The numbers of the things of this kind that other writes made, as far as the open list and the history of the same task tell:

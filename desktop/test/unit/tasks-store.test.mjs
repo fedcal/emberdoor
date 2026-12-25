@@ -61,6 +61,17 @@ test('a second reading replaces the first, makes no copy and leaves nothing besi
   assert.deepEqual(await memory.aside(), []);
 });
 
+test('while the new record cannot be written the old one stays, in the list too', async () => {
+  const { store, memory } = opened();
+  const old = local();
+  await store.save([old]);
+  const { write } = memory.store;
+  memory.store.write = async (collection, ...rest) => { if (collection.startsWith('tasks-')) throw new Error('ENOSPC'); return write(collection, ...rest); };
+  await assert.rejects(store.save([taskFrom({ sourceId: '74' })], { without: [old.id] }), /ENOSPC/);
+  memory.store.write = write;
+  assert.deepEqual([(await store.entries()).tasks.map(({ id }) => id), (await store.read(old.id))?.id], [[old.id], old.id]);
+});
+
 test('a platform that names a task twice in one reading gives one task, as it was the last time', async () => {
   const { store } = opened();
   await store.save([taskFrom({ sourceId: '70', title: 'Before' }), taskFrom({ sourceId: '71' }), taskFrom({ sourceId: '70', title: 'After' })]);

@@ -2,23 +2,33 @@
  * What the page of a new task does, one step after the other: the words, the preview, the sending, and what became of it. The
  * computer's side sends nothing without a preview of its own, and the dialog of the system asks once for each.
  *
- * `items` are the tasks on their way, one or the parts of one: `{ id, key, title, provider, preview, result, placed, notKept }`. An item with a
- * `preview` waits for the person; one with a `result` was sent. With no items the page is the form.
+ * `items` are the tasks on their way, one or the parts of one: `{ id, key, title, provider, preview, result, placed, notKept, already }`. An
+ * item with a `preview` waits for the person; one with a `result` was sent. `already` is the number of one that an earlier write
+ * had made: nothing was sent again. With no items the page is the form.
  * `ways` is `{ all, error? }`: the platforms of the project, each with what a new task can have there. `choice.where` is one of them, or `here`.
+ *
+ * `kept` has what was typed to divide each other task, `{ [id]: { split, typed } }`, until it is divided.
  */
-import { EMPTY_DRAFT, problemsIn } from '../../core/tasks/create.mjs';
+import { EMPTY_DRAFT, numberOf, problemsIn } from '../../core/tasks/create.mjs';
 import { conditionsFor, fitted, newSplit, partsGoTo, problemsOfSplit } from '../../core/tasks/split.mjs';
 import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
+import { isUnknown } from '../../core/tasks/write-rules.mjs';
 
 const CHOICE = Object.freeze({ where: null, board: null, status: null, kind: null, assignee: null });
-export const NEW = Object.freeze({ mode: 'new', id: null, task: null, papers: null, ways: null, open: null, choice: CHOICE, draft: EMPTY_DRAFT, problems: {}, typed: '', split: null, items: null, here: null, note: null });
+export const NEW = Object.freeze({ mode: 'new', id: null, task: null, papers: null, ways: null, open: null, choice: CHOICE, draft: EMPTY_DRAFT, problems: {}, typed: '', split: null, kept: Object.freeze({}), items: null, here: null, note: null });
 
 /** Whether something of it is on the platform, or may be. */
-export const isOut = ({ result }) => ['done', 'partly', 'unknown'].includes(result?.outcome);
-export const isDone = ({ result }) => result?.outcome === 'done';
+export const isOut = ({ result, already }) => Boolean(already) || ['done', 'partly', 'unknown'].includes(result?.outcome);
+export const isDone = ({ result, already }) => Boolean(already) || result?.outcome === 'done';
 /** Not over: it has something to take up again or to look for. */
-export const isOpen = ({ result }) => ['partly', 'unknown'].includes(result?.outcome) && !result.letGo;
+export const isOpen = (item) => isOut(item) && !isDone(item) && !item.result.letGo;
 export const pendingIn = (items) => (items ?? []).filter(({ preview }) => preview);
+/** The number of the platform, as soon as anybody has said it, or null. */
+export const numberIn = ({ already, placed, notKept, result }) => already ?? placed?.key ?? notKept?.key ?? numberOf(result ?? {});
+/** The platform made it, and what it has is not known to be what was sent. */
+export const isToCheck = (item) => item.result?.outcome === 'unknown' && numberIn(item) !== null;
+/** For a step no sure answer came: until somebody looks, nothing more of it can be sent. */
+export const needsLook = ({ result }) => isUnknown(result);
 
 export const viewOf = (kit) => kit.get().taskCreate ?? NEW;
 export const merge = (kit, next) => kit.change({ taskCreate: { ...viewOf(kit), ...next } });
@@ -80,13 +90,14 @@ export async function loadWays(kit) {
 }
 
 async function loadTask(kit) {
-  const { id, split } = viewOf(kit);
+  const { id } = viewOf(kit);
   if (id === null) return;
   const reply = await read(kit, 'taskCreate.task', { id });
   if (!reply || viewOf(kit).id !== id) return;
   const { task, papers } = reply.ok ? reply.data : { task: null, papers: null };
-  const own = task ? conditionsFor(task) : [];
-  merge(kit, { task: task ?? 'gone', papers, split: split ?? newSplit(own.length) });
+  const { split, typed } = viewOf(kit);
+  const { length } = task ? conditionsFor(task, typed) : [];
+  merge(kit, { task: task ?? 'gone', papers, split: split && task ? fitted(split, length) : split ?? newSplit(length) });
 }
 /** What was read of the platforms stays while the page is open: a reading of them counts for the person. */
 const isRead = ({ ways }) => ways?.all.length > 0 && ways.all.every(({ state }) => state === 'ok');
@@ -137,6 +148,8 @@ function hasWords(kit) {
 /** Why there is no preview: it stands on the page, with the way to what is not over. */
 const refused = (kit, note) => { merge(kit, { note: { of: 'preview', provider: providerOf(viewOf(kit)), ...note } }); kit.moveTo('create-note'); };
 const showItems = (kit, items) => { merge(kit, { items, note: null }); kit.moveTo('title'); };
+/** Nothing is left to show before it goes: a platform has it already, which may be another one than the person chose now. */
+const thereAlready = ({ already, provider, placed, notKept }) => ({ already, provider, placed: placed ?? null, notKept: notKept ?? null, preview: null, result: null });
 
 /** A platform that could not be read is asked again: what it can take has to be on the page before anything of it is shown. */
 async function hasWay(kit) {
@@ -155,6 +168,11 @@ export async function preview(kit) {
   const input = isParts ? { id, split, typed } : { id, draft };
   const answer = await ask(kit, isParts ? 'taskCreate.prepareParts' : 'taskCreate.prepare', { ...input, ...chosen(view) }, 'taskCreate.preparing');
   if (!answer) return;
+  if (answer.already) {
+    showItems(kit, [{ id, key: task.key, title: task.fields.title.read, ...thereAlready(answer) }]);
+    kit.say('taskCreate.said.already');
+    return;
+  }
   if (answer.state !== 'ready') { refused(kit, answer); return; }
   const titleAt = (i) => (isParts ? split.parts[i].title.trim() : task?.fields?.title.read ?? draft.title.trim());
   showItems(kit, (answer.parts ?? [answer]).map((one, i) => ({ id: one.id, key: one.key, title: titleAt(i), provider: one.provider, preview: one.preview, result: null, placed: null })));
@@ -168,10 +186,12 @@ export async function previewMissing(kit) {
     if (isOut(item)) { items.push(item); continue; }
     const answer = await ask(kit, 'taskCreate.prepare', { id: item.id, ...chosen(view) }, 'taskCreate.preparing');
     if (!answer) return;
+    if (answer.already) { items.push({ ...item, ...thereAlready(answer) }); continue; }
     if (answer.state !== 'ready') { refused(kit, answer); return; }
     items.push({ ...item, preview: answer.preview, result: null });
   }
   showItems(kit, items);
+  if (items.every(isDone)) kit.say('taskCreate.said.already');
 }
 
 export function back(kit) {
@@ -182,7 +202,9 @@ export function back(kit) {
 
 const put = (kit, id, next) => merge(kit, { items: viewOf(kit).items.map((item) => (item.id === id ? { ...item, ...next } : item)) });
 /** A no to the rest of a write leaves it as it was. */
-const heard = (item, { result, placed, notKept }) => ({ preview: null, result: result.outcome === 'cancelled' && isOut(item) ? item.result : result, placed: placed ?? item.placed, notKept: notKept ?? null });
+const heard = (item, { result, placed, notKept, already = null, provider = item.provider }) => ({ preview: null, provider, result: result.outcome === 'cancelled' && isOut(item) ? item.result : result, placed: placed ?? item.placed, notKept: notKept ?? null, already });
+/** The one sentence for how one of them is now. */
+const wordOf = (item) => (item.already ? 'already' : isToCheck(item) ? 'made' : item.result.outcome);
 
 /** What the page is after a sending. What was typed stays in the form when nothing has left. */
 async function settle(kit, last) {
@@ -195,7 +217,10 @@ async function settle(kit, last) {
     return;
   }
   merge(kit, { items: left, ...(mode === 'new' ? { draft: EMPTY_DRAFT } : {}) });
-  if (left.every(isDone)) kit.confirm('taskCreate.said.done', { platform: PLATFORM_NAMES[items[0].provider] }); else kit.say(left.length > 1 ? 'taskCreate.said.half' : `taskCreate.said.${left[0].result.outcome}`);
+  const ofAll = left.every(({ already }) => already) ? 'already' : left.every(isDone) ? 'done' : 'half';
+  const word = left.length === 1 ? wordOf(left[0]) : ofAll;
+  const platform = PLATFORM_NAMES[left[0].provider];
+  if (word === 'done') kit.confirm('taskCreate.said.done', { platform }); else kit.say(`taskCreate.said.${word}`, { platform });
   kit.moveTo('title');
   await loadOpen(kit);
 }
@@ -208,7 +233,7 @@ export async function send(kit) {
     if (!answer) break;
     last = answer.result;
     put(kit, item.id, heard(item, answer));
-    if (last.outcome !== 'done') break;
+    if (last.outcome !== 'done' && !answer.already) break;
   }
   if (last && kit.get().taskCreate?.items) await settle(kit, last);
 }
@@ -235,8 +260,8 @@ function itemOf({ items, open }, writeId) {
   const { id, key, title, provider, ...result } = found;
   return { id, key, title, provider, result, preview: null, placed: null };
 }
-/** The page of one write that is not over, whether it was begun now or before. */
-const withItem = (view, item) => (view.items?.some(({ id }) => id === item.id) ? view.items.map((one) => (one.id === item.id ? item : one)) : [item]);
+/** The page of one write that is not over, whether it was begun now or before. One that holds those of the page is shown with them. */
+const withItem = ({ items }, item) => (items?.some(({ id }) => id === item.id) ? items.map((one) => (one.id === item.id ? item : one)) : [...(items ?? []), item]);
 
 export async function resume(kit, writeId) {
   const answer = await ask(kit, 'taskCreate.resume', { writeId }, 'taskCreate.preparing');
@@ -260,7 +285,10 @@ async function heardOf(kit, writeId, answer, said) {
 }
 export async function look(kit, writeId) {
   const answer = await ask(kit, 'taskCreate.look', { writeId }, 'taskCreate.looking');
-  if (answer) await heardOf(kit, writeId, answer, `taskCreate.looked.${answer.result.outcome}`);
+  if (!answer) return;
+  const { result } = answer;
+  const word = isToCheck(answer) ? 'made' : needsLook(answer) ? 'unknown' : result.outcome;
+  await heardOf(kit, writeId, answer, `taskCreate.looked.${word}`);
 }
 
 /** The person says which of those that look the same is the task. Whatever the answer, what the app has just read is on the page. */

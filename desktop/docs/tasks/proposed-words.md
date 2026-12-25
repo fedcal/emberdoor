@@ -2,7 +2,7 @@
 
 **Every sentence here is proposed.** The parts of the tasks say it, and no approved drawing has it. A sentence leaves this list when the maintainer approves it, and the words of the part follow what they decide.
 
-**890 sentences**, under 899 keys: a text that two keys share is one row. State of the parts: the commit that last changed this file, 25 December 2026.
+**911 sentences**, under 920 keys: a text that two keys share is one row. State of the parts: the commit that last changed this file, 25 December 2026.
 
 | Screen | Sentences | Of these, the idea has a yes |
 |---|---|---|
@@ -10,11 +10,12 @@
 | E-02, importing | 27 | 2 |
 | E-03, the states | 29 |  |
 | E-04, what arrived | 17 | 1 |
-| E-05, creating a task (also from E-01) | 78 |  |
+| E-05, creating a task (also from E-01) | 86 |  |
 | E-07, dividing a task | 13 |  |
 | E-08, the page of a task | 82 | 17 |
-| E-09, taking a task | 26 |  |
-| E-10, the two sides of a task | 54 |  |
+| E-09, taking a task | 29 |  |
+| E-10, the two sides of a task | 58 |  |
+| No drawing: why a write did not happen, or did not come out as sent, added after the approval (E-05, E-09, E-10, E-13, E-16) | 6 |  |
 | The line that says a change, with other names than in the approved dialogs (E-05, E-09, E-10, E-13, E-16) | 45 |  |
 | E-13 and E-14, the analysis: reading and correcting | 107 |  |
 | E-16, approving the analysis | 67 |  |
@@ -26,7 +27,7 @@
 | E-33, the handoffs | 44 |  |
 | E-37, the engine | 55 | 55 |
 | Lines of the history of the app (no screen of the parts; near E-38) | 49 |  |
-| **All** | **890** | **82** |
+| **All** | **911** | **82** |
 
 **Approved on 25 December 2026, and no longer here:** the dialogs of the system and the sentences of the states that have no drawing at all. They are in [approved-words.json](approved-words.json), by key, and a test (`words.test.mjs`) fails when one of them changes in the app and not there: ask the maintainer first, then change both. The line that says a change is one form with many names (state, title, labels): the names that the approved dialogs show are approved, the others are below, and the form for something left empty was never shown. The dialog for the key of Jira is in neither: it follows its own drawing (E-48), approved on the same day.
 
@@ -42,7 +43,7 @@ How it was made, and what it cannot say:
 
 - The Italian texts of the parts behind the two switches were compared, by the words they share, with the approved drawings: E-01 to E-39, the pages for writing an analysis by hand (E-40 to E-45) and for what happens by itself (E-30, E-46, E-47). The drawings of the other pages of the app were compared too. A text that shares about half its words with a drawing, or less, counts as missing. Those between that and nearly equal were read by eye.
 - **The drawings are only in Italian**, so no English text has an approved drawing. The English is here only for the sentences whose Italian is missing too.
-- A text counts as a sentence when it ends like one or has more than five words, with 24 shorter ones that state something. **412 short labels and buttons** that have no near equal in a drawing are not listed.
+- A text counts as a sentence when it ends like one or has more than five words, with 24 shorter ones that state something. **415 short labels and buttons** that have no near equal in a drawing are not listed.
 - A sentence can be missing here when a drawing uses nearly the same words for something else.
 - The screen comes from the part and the key. Nobody opened the app to see where each one appears.
 
@@ -209,9 +210,15 @@ How it was made, and what it cannot say:
 | `taskCreate.done.history.say` | Kept, with both keys | Conservata, con tutte e due le chiavi |  |
 | `taskCreate.done.not-kept` | It is on {platform}, but the app could not write that here. It tries again when you open this page or the project, and sends nothing for it. | È su {platform}, ma l’app non ha potuto scriverlo qui. Ci riprova quando apri questa pagina o il progetto, e per farlo non manda nulla. |  |
 | `taskCreate.half.explain` | Steps on {platform}: {count}. Not all of them succeeded. | Scritture su {platform}: {count}. Non tutte sono riuscite. |  |
+| `taskCreate.half.look` | Look first: for one step no sure answer came. Then the app can go on with the rest. | Prima guarda: per una scrittura non è arrivata una risposta sicura. Poi l’app può andare avanti con il resto. |  |
+| `taskCreate.already` | Task {key} is on {platform} already. Nothing was sent a second time. | L’attività {key} è già su {platform}. Non è partito nulla una seconda volta. |  |
+| `taskCreate.made.explain` | It is on {platform}. The app could not confirm that it is there as it was sent. | È su {platform}. L’app non ha potuto confermare che sia lì come è stata mandata. |  |
+| `taskCreate.made.rest` | The other steps were not sent. You can do them on {platform}. | Le altre scritture non sono partite. Puoi farle tu su {platform}. |  |
+| `taskCreate.made.again` | If you look again and all is right, the app goes on from there. It does not create a second task. | Se guardi di nuovo ed è tutto giusto, l’app riprende da lì. Non crea una seconda attività. |  |
 | `taskCreate.unknown.explain` | It was sent to {platform} and no sure answer came. The app does not send it again: there could be two. | È partita verso {platform} e non è arrivata una risposta sicura. L’app non la manda di nuovo: potrebbero diventare due. |  |
 | `taskCreate.unknown.again` | If the app finds it, it shows it. If it cannot tell, you decide. | Se l’app la trova, la mostra. Se non può dirlo, decidi tu. |  |
 | `taskCreate.looked.done` | Found: it is there. | Trovata: c’è. |  |
+| `taskCreate.looked.made` | The app has looked. It is there, and there is still something to check. | L’app ha guardato. C’è, e resta qualcosa da controllare. |  |
 | `taskCreate.looked.refused` | It is not there. | Non c’è. |  |
 | `taskCreate.looked.unknown` | The app has looked and still cannot tell. | L’app ha cercato e ancora non può dirlo. |  |
 | `taskCreate.candidates` | These look the same. They may be this task or others: open them and look. | Queste sembrano uguali. Possono essere questa attività o altre: aprile e guarda. |  |
@@ -232,6 +239,8 @@ How it was made, and what it cannot say:
 | `taskCreate.not-over.explain` | You can finish these now, or later. A new task can be created meanwhile. | Puoi finirle adesso, o più tardi. Intanto puoi creare un’altra attività. |  |
 | `taskCreate.open.not-read` | The list of what was being written cannot be read. Until then nothing can be sent. | L’elenco di ciò che si stava scrivendo non si legge. Fino ad allora non si può mandare nulla. |  |
 | `taskCreate.placed` | These were on their platform already and now have their number here: {keys}. | Queste erano già sulla loro piattaforma e adesso hanno qui il loro numero: {keys}. |  |
+| `taskCreate.said.already` | It is there already. Nothing was sent. | C’è già. Non è partito nulla. |  |
+| `taskCreate.said.made` | Created on {platform}. The page says what to check. | Creata su {platform}. La pagina dice che cosa controllare. |  |
 | `taskCreate.said.done` | Created on {platform}. | Creata su {platform}. |  |
 | `taskCreate.said.refused` | Not created. | Non creata. |  |
 | `taskCreate.said.half` | Not all the parts were created. The page says which. | Non tutte le parti sono state create. La pagina dice quali. |  |
@@ -371,6 +380,9 @@ How it was made, and what it cannot say:
 | `taskTake.half.unknown` | Half done. Written: {done}. Not known whether written: {left}. | Riuscita a metà. Scritto: {done}. Non si sa se è stato scritto: {left}. |  |
 | `taskTake.moved` | The card was moved since the tasks were read: it was in {from}, and now it is in {to}. | La scheda è stata spostata da quando le attività sono state lette: era in {from}, ora è in {to}. |  |
 | `taskTake.moved.state` | The state changed since the tasks were read: it was {from}, and now it is {to}. | Lo stato è cambiato da quando le attività sono state lette: era {from}, e adesso è {to}. |  |
+| `taskTake.said.holder` | The state was written, but who has the task changed at that moment. Now it is with: {who}. Talk to them before you begin. | Lo stato è stato scritto, ma in quel momento è cambiato chi segue l’attività. Adesso è di: {who}. Parlane prima di cominciare. |  |
+| `taskTake.said.nobody` | The state was written, but at that moment somebody took you off the task. Now nobody has it. | Lo stato è stato scritto, ma in quel momento qualcuno ti ha tolto l’attività. Adesso non la segue nessuno. |  |
+| `taskTake.said.holder-unread` | The state was written. Whether the task is still yours could not be read again. | Lo stato è stato scritto. Non è stato possibile rileggere se l’attività è ancora tua. |  |
 | `taskTake.said.refused` | It was not done. | Non è riuscito. |  |
 | `taskTake.said.unknown` | It is not known whether it was written. | Non si sa se è stato scritto. |  |
 | `taskTake.said.stale` | What you saw is old. Read again. | Quello che hai visto è vecchio. Rileggi. |  |
@@ -385,6 +397,7 @@ How it was made, and what it cannot say:
 | `taskSync.failed` | What is kept here was not read | Quello che c’è qui non si è letto |  |
 | `taskSync.local` | This task is only on this computer. There is no platform to read it from again. | Questa attività è solo su questo computer. Non c’è una piattaforma da cui rileggerla. |  |
 | `taskSync.no-way` | The app does not read {platform} yet. What you see is the copy of {time}. | L’app non legge ancora {platform}. Quello che vedi è la copia del {time}. |  |
+| `taskSync.same-beginning` | The beginning is the same. The long texts are shown from a little before the place where they differ. | L’inizio è uguale. I testi lunghi si vedono da poco prima del punto in cui sono diversi. |  |
 | `taskSync.copy` | What you see is the copy of {time}. | Quello che vedi è la copia del {time}. |  |
 | `taskSync.back` | There is an answer from {platform} again. Nothing was sent: what waits here waits for you. | {platform} risponde di nuovo. Non è stato inviato nulla: quello che aspetta qui aspetta te. |  |
 | `taskSync.not-read` | Not read again on {time}. | Non riletta il {time}. |  |
@@ -409,6 +422,9 @@ How it was made, and what it cannot say:
 | `taskSync.kept.wrong` | A text cannot be kept as it is. Nothing was saved. | Un testo non si può tenere così com’è. Non è stato salvato nulla. |  |
 | `taskSync.kept.not-read` | The platform was not read, so nothing was saved. Your choices are still here. | La piattaforma non si è letta, quindi non è stato salvato nulla. Le tue scelte sono ancora qui. |  |
 | `taskSync.moved.explain` | If your choice were kept now, a text that you have not seen would be lost. Your choices are still here, and nothing was written on {platform}. | Se tenessi adesso la tua scelta, andrebbe perso un testo che non hai visto. Le tue scelte sono ancora qui, e su {platform} non è stato scritto nulla. |  |
+| `taskSync.left` | What you typed for “{field}” was not used | Quello che hai scritto per «{field}» non è stato usato |  |
+| `taskSync.left.explain` | One of the two sides changed, and there is nothing left to choose there. Your text is only on this page: copy it if you need it. | Una delle due parti è cambiata, e lì non c’è più niente da scegliere. Il tuo testo è solo in questa pagina: copialo, se ti serve. |  |
+| `taskSync.left.away.name` | Put away what I typed for “{field}” | Metti via quello che ho scritto per «{field}» |  |
 | `taskSync.waiting` | Changed here, not sent | Cambiato qui, non inviato |  |
 | `taskSync.waiting.cannot` | The app cannot write this on {platform} yet. It stays here. | L’app non sa ancora scriverlo su {platform}. Resta qui. |  |
 | `taskSync.waiting.not-known` | What {platform} has there is not known, so this is not sent. | Che cosa c’è su {platform} non è noto, quindi non si invia. |  |
@@ -433,6 +449,17 @@ How it was made, and what it cannot say:
 | `taskSync.let-go.too-early` | It may still arrive. Try again in a few minutes. | Può ancora arrivare. Riprova tra qualche minuto. |  |
 | `taskSync.let-go.still-running` | The program that sends it is still running. | Il programma che lo invia è ancora in funzione. |  |
 | `taskSync.let-go.not-there` | It is no longer on the list. | Non è più nell’elenco. |  |
+
+## No drawing: why a write did not happen, or did not come out as sent, added after the approval (E-05, E-09, E-10, E-13, E-16)
+
+| Key | English | Italian | Answer |
+|---|---|---|---|
+| `task.write.detail.made-already` | It is on the platform already. It is not made a second time. | Sulla piattaforma c’è già. Non viene creata una seconda volta. |  |
+| `task.write.detail.made-not-known` | The history of this task cannot be read on this computer, so it may be on the platform already. Nothing is sent. Look there, and create a new task if it is missing. | La storia di questa attività non si può leggere su questo computer, quindi può essere già sulla piattaforma. Non viene inviato niente. Guarda là e, se manca, crea un’attività nuova. |  |
+| `task.write.detail.kind-differs` | The type is not the one that was sent. | Il tipo non è quello che è stato inviato. |  |
+| `task.write.detail.person-differs` | It does not have the person that was sent. | Non ha la persona che è stata inviata. |  |
+| `task.write.detail.several-differ` | More than one thing is not as it was sent: look at the text, the type and the person. | Più di una cosa non è come è stata inviata: guarda il testo, il tipo e la persona. |  |
+| `task.write.detail.text-differs` | The text is not the one that was sent. | Il testo non è quello che è stato inviato. |  |
 
 ## The line that says a change, with other names than in the approved dialogs (E-05, E-09, E-10, E-13, E-16)
 

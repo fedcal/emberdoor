@@ -32,7 +32,19 @@ test('one that GitHub dropped without a word is never done, and its number is ke
   const { calls: [call] } = await s.plan(make('Bug'));
   s.github.drops = true;
   const answer = await s.writer.write({ change: make('Bug'), writeId: 'w', account: ME, done: [], call, sentAt: null }, () => {});
-  assert.deepEqual([answer.outcome, answer.detail, answer.made], ['unknown', 'read-back-differs', '74']);
+  assert.deepEqual([answer.outcome, answer.detail, answer.made], ['unknown', 'kind-differs', '74']);
+});
+
+test('what GitHub changed is said: the text, the title, or that it is more than one thing', async () => {
+  for (const [change, detail] of [[{ body: 'By hand\n' }, 'text-differs'], [{ title: 'Other' }, 'read-back-differs'], [{ title: 'Other', type: null }, 'read-back-differs'], [{ body: '', type: null }, 'several-differ']]) {
+    const s = setup();
+    const { calls: [call] } = await s.plan(make('Bug'));
+    s.github.before = () => { const made = s.github.issues.get(74); if (made) Object.assign(made, change); };
+    const answer = await s.writer.write({ change: make('Bug'), writeId: 'w', account: ME, done: [], call, sentAt: null }, () => {});
+    assert.deepEqual([answer.outcome, answer.detail, answer.made], ['unknown', detail, '74']);
+    const looked = await s.writer.look({ change: make('Bug'), writeId: 'w', account: ME, done: [], call: { ...call, made: '74' }, sentAt: { first: s.github.at(), last: s.github.at() }, known: [] });
+    assert.equal(looked.detail, detail, 'a look says the same');
+  }
 });
 
 test('without a type nothing is said of it, and none is sent', async () => {

@@ -15,6 +15,13 @@ async function load(kit, id, { takeOver = false, answer = null } = {}) {
   merged(kit, { view: reply.ok ? reply.data : { state: 'failed', error: reply.error } });
 }
 
+/** The state was written, and who has the task is not who had it, or is not known: then the notice does not say that it is theirs. */
+function sayHolders(kit, holders) {
+  if (holders === null) kit.say('taskTake.said.holder-unread');
+  else if (holders.length === 0) kit.say('taskTake.said.nobody');
+  else kit.say('taskTake.said.holder', { who: holders.join(', ') });
+}
+
 async function take(kit) {
   const { project, taskTake: { id, why } } = kit.get();
   await kit.act('taskTake.take', { project: project.path, id, why }, async (answer) => {
@@ -22,7 +29,8 @@ async function take(kit) {
     if (answer.outcome === 'why') { merged(kit, { answer }); return; }
     const half = answer.outcome !== 'done' && answer.done?.length > 0;
     const said = ['done', 'cancelled', 'unknown', 'stale'].includes(answer.outcome) ? answer.outcome : 'refused';
-    kit.say(`taskTake.said.${half ? 'half' : said}`);
+    if (answer.holders === undefined) kit.say(`taskTake.said.${half ? 'half' : said}`);
+    else sayHolders(kit, answer.holders);
     // What was shown is gone on the computer's side, so it is read again; a task that moved on has no panel to read for.
     await load(kit, id, { answer });
   });
