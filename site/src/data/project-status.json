@@ -97,7 +97,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 19,
-      "skills": 25
+      "skills": 26
     },
     {
       "id": "emberdoor-economics",
