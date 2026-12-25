@@ -6894,10 +6894,11 @@ together; each key name is fixed when the milestone ships it):
 - [ ] `node plugins/emberdoor-core/bin/emberdoor.mjs doctor` prints the discipline matrix (discipline,
       level, the key that sets it, the layer it came from), and a config with an unknown
       `disciplines` sub-key is reported as an issue.
-- [ ] `plugins/emberdoor-core/schemas/` holds `design.v1`, `plan.v2`, `debug.v1` and `review.v2`
+- [x] `plugins/emberdoor-core/schemas/` holds `design.v1`, `plan.v2`, `debug.v1` and `review.v2`
       **(new)**, each with a valid and an invalid fixture, and `plan.v1.schema.json` and
       `review.v1.schema.json` are byte-identical to their state on 2026-12-08 (a test pins both
-      hashes).
+      hashes). **Met:** `node --test plugins/emberdoor-core/test/contracts.test.mjs` and
+      `node --test plugins/emberdoor-core/test/discipline-contracts.test.mjs`.
 - [ ] On the committed routing corpus **(new)**, the routing check prints precision and recall
       with their denominators, and the injected text is byte-identical across two runs.
 - [ ] With `design` at `warn`, a fixture session that edits source before an approved `design.v1`
@@ -7225,8 +7226,9 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
       blocking gates deny on a crash and on unreadable input; record-only hooks give no opinion.
 - [ ] A hook whose stdin is never closed returns within the idle deadline, and a payload over the
       cap is handled by the declared policy.
-- [ ] Issue #169 is closed with a regression test: no override lets `guard-bash` pass a write to
-      a configuration file (D34).
+- [x] Issue #169 is closed with a regression test: no override lets `guard-bash` pass a write to
+      a configuration file (D34). **Met:** #169 closed on 2026-12-08;
+      `node --test plugins/emberdoor-core/test/shell-writes-gate.test.mjs`.
 - [ ] **Before any layer is read**, an agent write to the global, team or local file is asked,
       with no override path, through Write, Edit and the shell-write forms of M82's corpus; a test
       asserts the gate is released in a commit that precedes the layer reader's (D34).
@@ -7318,16 +7320,19 @@ owned, reasoned and expiring; whether third-party plugin content is scanned by d
 - [x] Two runs on the same fixture produce byte-identical JSON apart from timestamp fields.
 - [x] `node --test plugins/emberdoor-core/test/scan*.test.mjs` passes with the network disabled, and
       a test asserts that no socket is opened.
-- [ ] Exit codes: clean fixture 0; violation 1; an unreadable layer 2; violation and unreadable
-      layer together 1, with the unreadable layer still reported.
+- [x] Exit codes: clean fixture 0; violation 1; an unreadable layer 2; violation and unreadable
+      layer together 1, with the unreadable layer still reported. **Met:**
+      `node --test plugins/emberdoor-core/test/scan.test.mjs`.
 - [ ] `--format sarif` output validates against the SARIF 2.1.0 schema file committed with the
       test, and a suppression past its expiry is ignored and reported again.
 - [x] `emberdoor scan --list-rules` prints the rule count, and the documentation quotes that
       command, never a hand-written number.
-- [ ] The detection corpus prints, per rule, true and false positives with their denominators, and
-      the scanner run on Emberdoor's own repository is part of CI.
-- [ ] On Windows, permission-bit rules report could-not-measure (exit 2 for that rule), never
-      clean.
+- [x] The detection corpus prints, per rule, true and false positives with their denominators, and
+      the scanner run on Emberdoor's own repository is part of CI. **Met:**
+      `node --test plugins/emberdoor-core/test/scan-corpus.test.mjs`; the step in
+      `.github/workflows/validate.yml` reports the result and does not fail the run.
+- [x] On Windows, permission-bit rules report could-not-measure (exit 2 for that rule), never
+      clean. **Met:** `node --test plugins/emberdoor-core/test/scan.test.mjs`.
 - [x] `grep -c '"dependencies"' plugins/emberdoor-core/package.json` prints 0, or the file has none.
 - [ ] Added by revision 2i (D80): `emberdoor scan` and `emberdoor doctor --security` run the same
       scanner and print the same findings for one fixture.
@@ -7372,9 +7377,10 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
 
 **Exit criteria:**
 
-- [ ] `docs/adr/0005-*.md` is on `main` with status Accepted. The maintainer accepted it with its
+- [x] `docs/adr/0005-*.md` is on `main` with status Accepted. The maintainer accepted it with its
       author's twelve answers on 2026-12-08 (D45); this milestone no longer waits for a decision,
-      only for the file to be merged.
+      only for the file to be merged. **Met:**
+      `docs/adr/0005-security-levels-as-category-decisions.md`, status accepted, in release 0.3.7.
 - [ ] A project that sets nothing has the same effective decisions before and after the change on
       the full existing gate test suite.
 - [ ] `emberdoor security` **(new)** prints the category × level table with one of `enforced`,
@@ -7512,8 +7518,9 @@ REQ-K410B-026.
       and 2 when the anchor cannot be reached or read.
 - [ ] The `publish-release` runbook holds the provenance step, and the release workflow produces
       the artefact the check reads; the action that produces it is pinned by commit SHA.
-- [ ] A ledger fixture with one row altered is reported by `emberdoor gates report` (or the ledger's
-      own check) with the first broken link, exit 1.
+- [x] A ledger fixture with one row altered is reported by `emberdoor gates report` (or the ledger's
+      own check) with the first broken link, exit 1. **Met:** `emberdoor records check`;
+      `node --test plugins/emberdoor-core/test/records.test.mjs`.
 - [ ] The limits page says what provenance does **not** show: that the published code is correct.
 - [ ] Added by revision 2i (D79, D50): the action ledger is signed with a key held outside the
       repository, in addition to the hash chain, and verification fails on a fixture ledger with a
