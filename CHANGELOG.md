@@ -7,6 +7,14 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **`typescript-engineer`** in `emberdoor-dev` (M194): an agent for TypeScript in services, libraries, command-line
+  tools and web interfaces without Angular. A package that depends on `@angular/core` stays with `angular-engineer`. It
+  takes its commands from `scripts/node-typescript/commands.mjs`, which reads the package manager, the scripts, the
+  test runner and how to run one test file from the project, starts nothing, and exits 2 when something cannot be
+  told. A set of 29 requests to measure which agent a request reaches is in `evals/routing/`; it has not been run.
+
 ## [0.3.7] — 2026-12-25
 
 ### Added

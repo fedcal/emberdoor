@@ -1,12 +1,12 @@
 ---
 title: emberdoor-dev
-description: Architecture, domain modelling, protocols, data, security, identity, UX and accessibility, Angular, Spring Boot and Python.
+description: Architecture, domain modelling, protocols, data, security, identity, UX and accessibility, Angular, TypeScript, Spring Boot and Python.
 sidebar:
   order: 3
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-25"
 ---
 
-`emberdoor-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, and Angular, Spring Boot and Python code. It ships 19 agents and 23 skills. Its implementation agents cover Angular, Spring Boot 3, FastAPI and general Python, and its database work assumes PostgreSQL. The architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
+`emberdoor-dev` is for engineers who make or review design decisions and then implement them: component boundaries, API contracts, schema changes, authentication, threat models, and Angular, TypeScript, Spring Boot and Python code. It ships 20 agents and 23 skills. Its implementation agents cover Angular, TypeScript without Angular, Spring Boot 3, FastAPI and general Python, and its database work assumes PostgreSQL. The architecture, security, identity and API agents, the palette and the visual styles carry no stack assumption.
 
 ## Enable it
 
@@ -42,6 +42,7 @@ Each rule below separates an agent from its closest neighbour.
 | a change another team's code can observe | `service-versioning-engineer` | `spring-engineer` |
 | Spring controllers, services, transactions | `spring-engineer` | `persistence-engineer` for entity mapping |
 | FastAPI routers, Pydantic schemas, async sessions | `fastapi-engineer` | `python-engineer` (any Python that is not a FastAPI service) |
+| TypeScript in a service, library, command-line tool or web interface without Angular | `typescript-engineer` | `angular-engineer` (any package whose `package.json` lists `@angular/core`, plain `.ts` files included) |
 | trust boundaries and STRIDE on a design | `security-architect` (`risk.v1`) | `appsec-reviewer` (a diff or module, `review.v1`; no `Edit` tool, it reports and does not patch) |
 | login flows, token lifetimes, RBAC vs ABAC | `identity-engineer` | `security-architect` |
 | dependencies, SBOM, CVEs, CI secrets | `supply-chain-guardian` (no `Edit` tool) | `appsec-reviewer` |
@@ -71,6 +72,7 @@ Each rule below separates an agent from its closest neighbour.
 | `solution-architect` | `opus` | `high` | 80 | all tools | memory: project |
 | `spring-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `supply-chain-guardian` | `sonnet` | `medium` | 60 | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `TodoWrite`, `Skill`; disallowed tools: `Edit`, `NotebookEdit` | memory: project |
+| `typescript-engineer` | `sonnet` | `medium` | 80 | all tools | memory: project |
 | `ux-architect` | `opus` | `high` | 80 | all tools | memory: project |
 
 | Agent | Use it when | Writes |
@@ -93,6 +95,7 @@ Each rule below separates an agent from its closest neighbour.
 | `solution-architect` | Use for decisions that are expensive to reverse — component boundaries, consistency and state models, runtime and deployment topology, build-vs-buy, technology selection. Drives backwards from ISO/IEC 25010 quality attributes to structure, forces at least two genuinely different options, scores them against weighted attributes and emits an adr.v1 artifact plus a fitness function per decision. Do not use for writing code, tuning a query, or designing a payload. | `adr.v1` → `.emberdoor/blackboard/<wave>/solution-architect.json` |
 | `spring-engineer` | Use for Spring Boot 3 application code — package structure, dependency injection, configuration binding, transaction boundaries, Bean Validation, RFC 9457 error handling, Testcontainers integration tests, virtual-threads vs reactive choices, Actuator and graceful shutdown. Delegate here before writing or reviewing any controller, service, or Spring configuration class. | `review.v1` → `.emberdoor/blackboard/<wave>/spring-engineer.json` |
 | `supply-chain-guardian` | Use before a release, when adding a dependency, when a CVE lands, or when hardening CI. | `review.v1` → `.emberdoor/blackboard/<wave>/supply-chain-guardian.json` |
+| `typescript-engineer` | Use for TypeScript code in a package that does not use Angular — services, libraries, command-line tools and web interfaces (React, Vue, Svelte or no framework). Covers types and checks where data comes in, compiler options, module format, promises and errors, tests with the project's own runner, and a package's public surface. Reads the package manager, scripts and test runner from the project and assumes none. Delegate here before writing or reviewing such .ts or .tsx files, or when moving JavaScript to TypeScript. For a package that depends on @angular/core, use angular-engineer instead. | `review.v1` → `.emberdoor/blackboard/<wave>/typescript-engineer.json` |
 | `ux-architect` | Use before building a flow, when a flow has high abandonment, when a form is painful, or when a design system is drifting. Not for WCAG conformance testing, visual branding or performance budgets. | `review.v1` → `.emberdoor/blackboard/<wave>/ux-architect.json` |
 <!-- gen:agents:end -->
 
@@ -269,10 +272,12 @@ records `verifiedOn` in the same proposal.
 `packs/node-typescript.json` is the first **stack pack**: checks for Node.js and TypeScript projects, run with
 the project's own compiler and linter by `emberdoor stacks check`
 ([how-to](/en/how-to/check-a-stack/)). Its scripts are in `scripts/node-typescript/`, and
-`packs/STACK-PACK.md` says how to write another.
+`packs/STACK-PACK.md` says how to write another. `scripts/node-typescript/commands.mjs` is not a check: it prints the
+package manager, the test runner and the commands of a package, and `typescript-engineer` uses only those.
 
 ## Limits
 
+- `typescript-engineer` reads the commands of a project from its files, and knows six test runners: `node --test`, Vitest, Jest, Mocha, AVA and `bun test`. For another one it says that it cannot tell. That requests reach it rather than another agent has not been measured.
 - It does not run CI or deploy: that is `emberdoor-ops`. It does not own test strategy, SLOs or performance budgets in CI: that is `emberdoor-quality`. The legal side of an accessibility claim is `emberdoor-legal`.
 - `accessibility-engineer` fixes accessibility; it does not decide whether a conformance claim is honest.
 - `database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.
@@ -280,5 +285,5 @@ the project's own compiler and linter by `emberdoor stacks check`
 - `design-palette` and `apply-visual-style` read tokens and stylesheets, not the rendered page. The colour-vision check is a model, and its result for tritan vision is an approximation. The only visual style with a recipe is glassmorphism.
 - `design-direction` finds an empty or generic answer, not a poor one, and its signs of a generated look are dated opinions that never fail a build. `design-typography` measures stylesheets; its limits are house rules, and taste stays with a person.
 - `supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.
-- There is no implementation agent for other stacks: outside Angular, Spring and Python, only the stack-neutral agents and skills apply.
+- There is no implementation agent for other stacks: outside Angular, TypeScript, Spring and Python, only the stack-neutral agents and skills apply.
 - `security-review` and `threat-model` are defensive: they produce weakness classes, detections and mitigations, never exploit code.
