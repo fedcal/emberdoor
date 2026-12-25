@@ -78,6 +78,43 @@ async function bringTo(write, { top, from, to }) {
   if ((await write('read-tree', '-m', '-u', from, to)).code !== 0) stop('folder-changed', top);
 }
 
+async function make(tools, { top, branch, commit, isListed }) {
+  const { theirs } = tools;
+  await mkdir(path.dirname(top), { recursive: true });
+  if (!await isEmpty(top)) stop('folder-taken', top);
+  // `--force` only for a folder that git knows and that is gone: its branch is the one that was made here.
+  const how = isListed ? ['--force', top, branch] : ['--no-track', '-b', branch, top, commit];
+  if ((await theirs(['worktree', 'add', '--no-checkout', ...how])).code !== 0) stop('git-refused', top);
+}
+
+/** Only forward, or away from a commit that another branch has too. */
+async function isSafeToLeave({ own, askTheirs }, { from, to, ref }) {
+  if ((await own(['merge-base', '--is-ancestor', from, to])).code === 0) return true;
+  return (await askTheirs(['for-each-ref', '--contains', from, '--format=%(refname)'])).split('\n').some((name) => name && name !== ref);
+}
+
+async function opened(tools, asked, { top, branch, commit }) {
+  const { theirs, askTheirs } = tools;
+  const ref = `refs/heads/${branch}`;
+  const all = listed(await askTheirs(['worktree', 'list', '--porcelain']));
+  const places = await Promise.all(all.map(({ worktree }) => realOf(worktree)));
+  const mine = all[places.indexOf(top)];
+  if (mine && mine.branch !== ref) stop('folder-taken', top);
+  const at = (await theirs(['rev-parse', '--verify', '-q', `${ref}^{commit}`])).stdout.trim() || null;
+  if (!mine && at !== null) stop((await isEmpty(top)) ? 'branch-taken' : 'folder-taken', top);
+  const isNew = !mine || await isGone(top);
+  if (isNew) await make(tools, { top, branch, commit, isListed: Boolean(mine) });
+  const write = await writerFor({ own: tools.own, asked }, top);
+  const from = at ?? commit;
+  if (isNew) await fill(write, from, top);
+  if (from !== commit) {
+    if (!await isSafeToLeave(tools, { from, to: commit, ref })) stop('apart', top);
+    await bringTo(write, { top, from, to: commit });
+    if ((await theirs(['update-ref', '--no-deref', ref, commit, from])).code !== 0) stop('git-refused', top);
+  }
+  return { isNew };
+}
+
 export function createWorktrees(given, { startProgram } = {}) {
   const { git, asked, known, read, forget } = createBranchWork(given, { startProgram });
 
@@ -94,49 +131,12 @@ export function createWorktrees(given, { startProgram } = {}) {
     return { prefix, top: await realOf(path.join(home, `${PRODUCT.command}-work`, `${name}-${mark}`, kind, keyIn(key))) };
   }
 
-  async function make(tools, { top, branch, commit, isListed }) {
-    const { theirs } = tools;
-    await mkdir(path.dirname(top), { recursive: true });
-    if (!await isEmpty(top)) stop('folder-taken', top);
-    // `--force` only for a folder that git knows and that is gone: its branch is the one that was made here.
-    const how = isListed ? ['--force', top, branch] : ['--no-track', '-b', branch, top, commit];
-    if ((await theirs(['worktree', 'add', '--no-checkout', ...how])).code !== 0) stop('git-refused', top);
-  }
-
-  /** Only forward, or away from a commit that another branch has too. */
-  async function isSafeToLeave({ own, askTheirs }, { from, to, ref }) {
-    if ((await own(['merge-base', '--is-ancestor', from, to])).code === 0) return true;
-    return (await askTheirs(['for-each-ref', '--contains', from, '--format=%(refname)'])).split('\n').some((name) => name && name !== ref);
-  }
-
-  async function opened(tools, { top, branch, commit }) {
-    const { theirs, askTheirs } = tools;
-    const ref = `refs/heads/${branch}`;
-    const all = listed(await askTheirs(['worktree', 'list', '--porcelain']));
-    const places = await Promise.all(all.map(({ worktree }) => realOf(worktree)));
-    const mine = all[places.indexOf(top)];
-    if (mine && mine.branch !== ref) stop('folder-taken', top);
-    const at = (await theirs(['rev-parse', '--verify', '-q', `${ref}^{commit}`])).stdout.trim() || null;
-    if (!mine && at !== null) stop((await isEmpty(top)) ? 'branch-taken' : 'folder-taken', top);
-    const isNew = !mine || await isGone(top);
-    if (isNew) await make(tools, { top, branch, commit, isListed: Boolean(mine) });
-    const write = await writerFor({ own: tools.own, asked }, top);
-    const from = at ?? commit;
-    if (isNew) await fill(write, from, top);
-    if (from !== commit) {
-      if (!await isSafeToLeave(tools, { from, to: commit, ref })) stop('apart', top);
-      await bringTo(write, { top, from, to: commit });
-      if ((await theirs(['update-ref', '--no-deref', ref, commit, from])).code !== 0) stop('git-refused', top);
-    }
-    return { isNew };
-  }
-
   async function open(project, kind, key, commitOf) {
     try {
       const { top, prefix } = await placeOf(project, kind, key);
       const branch = workBranchOf[kind](key);
       const commit = await commitOf();
-      const done = await git.inOwn(project, (tools) => opened(tools, { top, branch, commit }));
+      const done = await git.inOwn(project, (tools) => opened(tools, asked, { top, branch, commit }));
       if (done.ok === false) stop(done.detail, top);
       const folder = path.join(top, prefix);
       if (prefix) await mkdir(folder, { recursive: true });
