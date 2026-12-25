@@ -99,13 +99,15 @@ so that a missing or a dead variable is visible.
 - **Given** a variable read in code and declared nowhere, and one declared and read nowhere, **when** the inventory is built, **then** the first is listed as used but undeclared and the second as declared but unused.
 - **Given** code that reads a variable whose name is computed at run time, **when** the inventory is built, **then** that line is listed as a dynamic read and both mismatch lists say they may be incomplete.
 
-### REQ-ADOPT-004 · Environment values never leave the file that holds them
+### REQ-ADOPT-004 · The inventory keeps names of variables, not values
 
 Kind: constraint (source: the coordinator's constraint of 2026-12-17, Q159) · Priority: must · Milestone: M137
 
 - **Given** fake secrets built while the test runs and planted in `.env`, `.env.example`, a compose file, a CI workflow and a default value in code, some with a known credential shape and some a plain word, **when** the build, status, show and doctor commands and the reading list run, **then** a search of stdout, stderr and every file they wrote, metrics included, finds none of them.
 - **Given** an environment file with a malformed line that holds a planted value, **when** the build runs, **then** the error names the file and the line number and prints nothing of the line.
-- **Given** a file in which the scan found a variable with a value present, or a credential shape, **when** the reading list is made, **then** the file is not on it and the reason is printed.
+- **Given** environment files, files whose name is on a fixed list of credential files (any other name is not recognised), files in which the secret scanner finds something, and files git does not track, **when** the reading list is made, **then** none of them is on it, and each has its reason in the output.
+- **Given** any file, **when** the inventory is built, **then** it makes no hash of the file; it keeps the id git gave only to a committed file that nobody changed and that can be on the reading list, and a file that cannot be on it has no id, no size and no token estimate.
+- **Given** a value written in another tracked file, in a form the scanner does not know, **when** the reading list is made, **then** it is not recognised, the file can be on the list, and an agent that opens that file reads the value. A piece of a value written exactly like a declaration can be taken for a name. The how-to page states both limits.
 - **Given** a variable declared with an empty value, **when** the inventory is built, **then** it records that no value is present.
 
 ### REQ-ADOPT-005 · Model reading is bounded and its coverage is reported

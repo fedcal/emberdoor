@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The twenty-two versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The twenty-three versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -30,7 +30,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-two contracts
+## The twenty-three contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|
@@ -48,6 +48,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `tracker-item.v1` | One unit of work normalised out of a specific issue tracker into a provider-independent shape | `tracker-operator`, `github-operator` |
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to a status | the kernel check runner, `lib/checks.mjs` |
 | `pack.v2` | A jurisdiction, tax or standard pack: controls, normative force, crosswalks, runnable checks, validator data | any plugin's `packs/`, read by the kernel loader `lib/packs.mjs` |
+| `pack.v3` | A stack pack: how the stack is recognised, the checks and the project's own tools it runs, and what it leaves to a reader | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
 | `tenant.v1` | The delivery file of a project | a person; read by `emberdoor-delivery` |
 | `environment.v1` | One environment inside `tenant.v1` | a person; read by `emberdoor-delivery` |
@@ -686,6 +687,7 @@ schema in this directory is listed; `handoff.v1` stays valid next to `handoff.v2
 | `handoff.v1` | `schemas/handoff.v1.schema.json` | `schema`, `producedBy`, `wave`, `status`, `artifacts`, `summary` | 9 |
 | `handoff.v2` | `schemas/handoff.v2.schema.json` | `schema`, `producedBy`, `to`, `wave`, `status`, `artifacts`, `summary` | 17 |
 | `pack.v2` | `schemas/pack.v2.schema.json` | `schema`, `pack`, `controls` | 7 |
+| `pack.v3` | `schemas/pack.v3.schema.json` | `schema`, `pack`, `boundary` | 9 |
 | `plan.v1` | `schemas/plan.v1.schema.json` | `schema`, `producedBy`, `goal`, `waves` | 6 |
 | `plan.v2` | `schemas/plan.v2.schema.json` | `schema`, `producedBy`, `goal`, `reuseSearch`, `tasks` | 11 |
 | `receipt.v1` | `schemas/receipt.v1.schema.json` | `schema`, `producedBy`, `createdAt`, `event`, `taskId`, `agent`, `session`, `state`, `reason`, `claim`, `git`, `lastEdit`, `commands`, `testOrder`, `failFirst`, `defects`, `limitations`, `acceptedBy` | 22 |
@@ -941,6 +943,22 @@ additional properties rejected.
 | `data` | `object` | no | — |
 | `changes` | `array<object>` | no | — |
 | `rateTableSource` | `object` | no | — |
+
+### `pack.v3` fields
+
+additional properties rejected.
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `schema` | `const "pack.v3"` | yes | — |
+| `pack` | `object` | yes | — |
+| `boundary` | `object` | yes | — |
+| `stack` | `object` | no | — |
+| `scale` | `object` | no | — |
+| `questions` | `array<object>` | no | items 1–∞ |
+| `references` | `array<object>` | no | — |
+| `pendingStandards` | `array<object>` | no | — |
+| `records` | `array<object>` | no | items 1–∞ |
 
 ### `plan.v1` fields
 

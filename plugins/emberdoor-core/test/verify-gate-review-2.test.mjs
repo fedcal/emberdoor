@@ -216,11 +216,11 @@ describe('N2 (#262): one place, however it is spelled', () => {
       }
     } finally { fs.unlinkSync(link); }
   });
-  // Without TMPDIR the temporary folder is under /private/tmp, which has no second name under /var.
-  const noVarName = process.platform !== 'darwin' || !fs.realpathSync(os.tmpdir()).startsWith('/private/var/');
-  test('/var and /private/var are one place', { skip: noVarName && 'the temporary folder is not under /private/var' }, () => {
+  // With and without /private, under /var or under /tmp: one place. Elsewhere there is no second name.
+  const noShortName = process.platform !== 'darwin' || !fs.realpathSync(os.tmpdir()).startsWith('/private/');
+  test('a temporary folder with and without /private is one place', { skip: noShortName && 'the temporary folder is not under /private' }, () => {
     const real = project();
-    const short = real.replace(/^\/private\/var\//, '/var/');
+    const short = real.replace(/^\/private\/(var|tmp)\//, '/$1/');
     assert.notEqual(short, real);
     assert.equal(stop(real, NEUTRAL, [user('x'), edit(path.join(short, 'src', 'a.js'))]).unproved, true);
   });

@@ -1,0 +1,49 @@
+{
+  "kind": "known-stacks",
+  "format": 1,
+  "note": "What a person calls a stack, the pack that answers for it and the milestone that plans one. It holds no marker file: detect.stacks names stacks of data/stacks.json, whose markers say where one is, and detect.evidence tells a framework from its language in that folder. detect is null when data/stacks.json has no such stack yet: it is listed and not recognised. A stack of data/stacks.json that nothing here names is added by itself; buildTools are the ones that say nothing about a language. A stack with a pack names the plugin that ships it, so that a person without the plugin is told; its detect is the pack's own, and a test keeps the two equal. planned is a milestone of ROADMAP.md, or null.",
+  "buildTools": ["bazel", "make", "tox"],
+  "stacks": [
+    { "id": "node-typescript", "name": "Node.js and TypeScript", "planned": "M46", "pack": { "plugin": "emberdoor-dev", "id": "node-typescript" }, "detect": { "stacks": ["node"] } },
+    { "id": "java", "name": "Java and the JVM", "planned": "M49", "detect": { "stacks": ["maven", "gradle"] } },
+    { "id": "go", "name": "Go", "planned": "M47", "detect": { "stacks": ["go"] } },
+    { "id": "dotnet", "name": ".NET and C#", "planned": "M48", "detect": { "stacks": ["dotnet"] } },
+    { "id": "python", "name": "Python", "planned": "M50", "detect": { "stacks": ["python"] } },
+    {
+      "id": "django", "name": "Django", "planned": "M104",
+      "detect": { "stacks": ["python"], "evidence": [{ "kind": "regex", "target": "manage.py", "pattern": "DJANGO_SETTINGS_MODULE" }] }
+    },
+    {
+      "id": "react", "name": "React and Next.js", "planned": "M45",
+      "detect": { "stacks": ["node"], "evidence": [
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.react" },
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.next" }
+      ] }
+    },
+    {
+      "id": "angular", "name": "Angular", "planned": null,
+      "detect": { "stacks": ["node"], "evidence": [{ "kind": "json-path", "target": "package.json", "path": "$.dependencies['@angular/core']" }] }
+    },
+    {
+      "id": "react-native", "name": "React Native", "planned": "M53",
+      "detect": { "stacks": ["node"], "evidence": [{ "kind": "json-path", "target": "package.json", "path": "$.dependencies['react-native']" }] }
+    },
+    {
+      "id": "android", "name": "Android", "planned": "M51",
+      "detect": { "stacks": ["gradle"], "evidence": [{ "kind": "glob", "target": "app/src/main/AndroidManifest.xml" }] }
+    },
+    {
+      "id": "vue", "name": "Vue and Nuxt", "planned": "M104",
+      "detect": { "stacks": ["node"], "evidence": [
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.vue" },
+        { "kind": "json-path", "target": "package.json", "path": "$.dependencies.nuxt" }
+      ] }
+    },
+    { "id": "rust", "name": "Rust", "planned": "M104", "detect": { "stacks": ["rust"] } },
+    { "id": "php", "name": "PHP", "planned": "M104", "detect": { "stacks": ["php"] } },
+    { "id": "ruby", "name": "Ruby and Rails", "planned": "M104", "detect": { "stacks": ["ruby"] } },
+    { "id": "swift", "name": "Swift and iOS", "planned": "M52", "detect": { "stacks": ["swift"] } },
+    { "id": "cpp", "name": "C and C++", "planned": "M104", "detect": { "stacks": ["cpp"] } },
+    { "id": "flutter", "name": "Dart and Flutter", "planned": "M53", "detect": { "stacks": ["dart"] } }
+  ]
+}

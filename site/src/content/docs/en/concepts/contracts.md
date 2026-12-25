@@ -1,6 +1,6 @@
 ---
 title: Contracts between agents
-description: "The twenty-two versioned schemas agents hand each other, how a validation failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The twenty-three versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -38,12 +38,12 @@ Remove `failureScenario` and the artifact is rejected. A finding without one is 
 the schema refuses it — with no human in the loop, because the rejection goes straight back to the
 agent that wrote it.
 
-Every artifact schema requires `schema` and `producedBy`; `pack.v2` describes a data file a plugin ships, so it
-requires `schema` only. Every one of the twenty-one sets
+Every artifact schema requires `schema` and `producedBy`; `pack.v2` and `pack.v3` describe a data file a plugin
+ships, so they require `schema` only. Every one of the twenty-three sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The twenty-two contracts
+## The twenty-three contracts
 
 They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -64,6 +64,7 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `tracker-item.v1` | One unit of work normalised out of a specific issue tracker | `provider`, `sourceId`, `title` (≤200), `type`, `state`, `nativeState` |
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to `pass`, `review`, `fail` or `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | A jurisdiction, tax or standard pack read by the kernel pack loader (a data file, not a blackboard artifact; no `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
+| `pack.v3` | A pack with no legal text, also a data file: a stack pack, run by [`emberdoor stacks`](/en/how-to/check-a-stack/). The schema also describes an industry pack, which this version refuses because nothing reads it yet | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass (opt-in pilot, M13): skip or scan, the angles, the chosen one, the inversion checks | `mode`, `class`, `why` |
 | `design.v1` | A design record written before code: intent, options weighed, who decided, and as-built behaviour labelled as observed | `intent`, `why`, `size`, `goals`, `approaches` |
 | `plan.v2` | Ordered tasks with files, interfaces and test steps; `plan.v1` (waves and gates) stays valid and unchanged | `goal`, `reuseSearch`, `tasks` |
@@ -154,7 +155,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the twenty-two contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the twenty-three contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.

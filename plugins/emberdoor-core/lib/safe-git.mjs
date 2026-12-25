@@ -16,7 +16,7 @@
  * few that need one ask `namedByProject` first and do without when it says yes. Nor one that fetches.
  * Node standard library only.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { findProgram } from '../scripts/win-spawn.mjs';
 
 const TIMEOUT_MS = 5000;
@@ -29,13 +29,28 @@ const OVERRIDES = [
 ];
 const ENVIRONMENT = { GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
 
+/** What to start, and how, so that nothing the project configured is started with it. */
+function prepared(cwd, args, extra = {}) {
+  const inherited = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
+  return [findProgram('git', { avoid: cwd }), ['--no-pager', ...OVERRIDES.flatMap((s) => ['-c', s]), ...args], { cwd, env: { ...inherited, ...ENVIRONMENT, ...extra }, windowsHide: true }];
+}
+
 /** The output of one git command run in `cwd`. Throws when git is missing, fails or is too slow. */
 export function runGit(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer } = {}) {
-  const inherited = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
-  return execFileSync(findProgram('git', { avoid: cwd }), ['--no-pager', ...OVERRIDES.flatMap((s) => ['-c', s]), ...args], {
-    cwd, env: { ...inherited, ...ENVIRONMENT }, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true,
-    ...(maxBuffer ? { maxBuffer } : {}),
-  });
+  const [program, all, options] = prepared(cwd, args);
+  return execFileSync(program, all, { ...options, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'ignore'], ...(maxBuffer ? { maxBuffer } : {}) });
+}
+
+/**
+ * As runGit, for a caller that has to know whether the answer is whole: `{ output, warnings }`, the
+ * output as bytes. git exits 0 when it could not open a folder, and says so only on its error stream.
+ * `input` is what the command reads.
+ */
+export function runGitWhole(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer, input } = {}) {
+  const [program, all, options] = prepared(cwd, args, { LC_ALL: 'C' });
+  const r = spawnSync(program, all, { ...options, timeout: timeoutMs, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], ...(input === undefined ? {} : { input }), ...(maxBuffer ? { maxBuffer } : {}) });
+  if (r.error || r.status !== 0) throw r.error ?? Object.assign(new Error('git failed'), { status: r.status });
+  return { output: r.stdout, warnings: r.stderr.toString('utf8').split('\n').filter((line) => line.trim() !== '') };
 }
 
 const THE_PERSONS = new Set(['system', 'global', 'command']);
