@@ -1,0 +1,292 @@
+/**
+ * lib/reach-remote.mjs: what a repository's own files may say before git is started for a remote. Each program
+ * here only leaves a mark, and each case runs plain git first as a control, so a pass means "git would have".
+ *
+ * The remote is a folder of this disk behind an ssh address: `core.sshCommand` in the settings of the ACCOUNT, which
+ * stay the person's choice, names a script that opens it. So the tests need no way in that a project could use.
+ */
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+
+import { spawnSync } from './bounded-spawn.mjs';
+import { OF_A_CLONE, askRemote } from '../lib/reach-remote.mjs';
+
+const ADDRESS = 'git@github.com:example/orders.git';
+const made = [];
+after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5 }); });
+function temp(label) {
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), `emberdoor-reach-${label}-`)));
+  made.push(dir);
+  return dir;
+}
+const posix = (p) => p.replaceAll('\\', '/');
+const plain = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|HOME$|USERPROFILE$|XDG_)/i.test(k)));
+const as = (home, more = {}) => ({ ...plain, HOME: home, USERPROFILE: home, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.org', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.org', ...more });
+/** Plain git, as a person would run it; the control of each case. */
+const run = (cwd, home, args, more) => spawnSync('git', args, { cwd, env: as(home, more), encoding: 'utf8' });
+function git(cwd, home, args) {
+  const r = run(cwd, home, args);
+  assert.equal(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);
+  return r.stdout.trim();
+}
+
+/** A remote with two branches, a clone that has not seen the second one, and a program that leaves a mark. */
+function world() {
+  const dir = temp('world');
+  const home = path.join(dir, 'home');
+  const [bare, seed, clone] = ['remote.git', 'seed', 'clone'].map((n) => path.join(dir, n));
+  fs.mkdirSync(home);
+  git(dir, home, ['init', '-q', '--bare', '-b', 'main', bare]);
+  git(dir, home, ['init', '-q', '-b', 'main', seed]);
+  git(seed, home, ['commit', '-q', '--allow-empty', '-m', 'one']);
+  git(seed, home, ['push', '-q', bare, 'main']);
+  git(dir, home, ['clone', '-q', bare, clone]);
+  git(seed, home, ['commit', '-q', '--allow-empty', '-m', 'two']);
+  git(seed, home, ['push', '-q', bare, 'HEAD:refs/heads/next']);
+  const ssh = path.join(home, 'ssh.sh');
+  // The other end is another computer: it has none of the settings of this account.
+  fs.writeFileSync(ssh, `HOME='${posix(dir)}'\nexport HOME\ncase "$2" in git-upload-pack*) exec git upload-pack '${posix(bare)}';; git-receive-pack*) exec git receive-pack '${posix(bare)}';; esac\nexit 1\n`);
+  git(dir, home, ['config', '--global', 'core.sshCommand', `sh '${posix(ssh)}'`]);
+  git(dir, home, ['config', '--global', 'ssh.variant', 'simple']);
+  git(clone, home, ['config', 'remote.origin.url', ADDRESS]);
+  const mark = path.join(dir, 'mark');
+  const program = path.join(dir, 'program.sh');
+  fs.writeFileSync(program, `#!/bin/sh\necho x >> '${posix(mark)}'\nexit 1\n`, { mode: 0o755 });
+  const next = git(seed, home, ['rev-parse', 'HEAD']);
+  const has = () => run(clone, home, ['cat-file', '-e', next], { GIT_NO_LAZY_FETCH: '1' }).status === 0;
+  const ran = () => { const yes = fs.existsSync(mark); fs.rmSync(mark, { force: true }); return yes; };
+  return { dir, home, bare, seed, clone, program: posix(program), has, ran, next, set: (k, v, ...more) => git(clone, home, ['config', ...more, k, v]) };
+}
+const FETCH = { command: 'fetch', options: ['--no-tags', '--refmap='], remote: 'origin', refs: ['refs/heads/next'] };
+const accepts = (address) => address === ADDRESS;
+const ask = (w, what = FETCH, more = {}) => askRemote(w.clone, what, { accepts, env: as(w.home), timeoutMs: 60_000, ...more });
+
+test('a plain clone is fetched from, listed and pushed to, with a clean environment', () => {
+  const w = world();
+  const seen = [];
+  const spy = (program, args, options) => { seen.push({ args, env: options.env }); return spawnSync(program, args, options); };
+  assert.equal(ask(w, FETCH, { spawn: spy, env: as(w.home, { MY_TOKEN: 'secret', GIT_SSH_COMMAND: w.program, GIT_TRACE: '1', SSH_ASKPASS: w.program }) }).ok, true);
+  assert.equal(w.has(), true);
+  assert.equal(w.ran(), false);
+  for (const { env } of seen) {
+    assert.deepEqual(Object.keys(env).filter((k) => /^(MY_TOKEN|SSH_ASKPASS)$/.test(k)), []);
+    assert.deepEqual(Object.keys(env).filter((k) => /^GIT_/.test(k)).sort(), ['GIT_ALLOW_PROTOCOL', 'GIT_NO_LAZY_FETCH', 'GIT_OPTIONAL_LOCKS', 'GIT_TERMINAL_PROMPT']);
+  }
+  assert.deepEqual(seen.map((s) => s.env.GIT_ALLOW_PROTOCOL), [...seen.slice(1).map(() => 'none'), 'https:ssh'], 'only the last one may reach anything');
+  assert.match(ask(w, { command: 'ls-remote', remote: 'origin', refs: ['HEAD'] }).out.toString(), /\tHEAD\n$/);
+  assert.equal(ask(w, { command: 'push', options: ['--porcelain'], remote: 'origin', refs: ['HEAD:refs/heads/mine'] }).ok, true);
+});
+
+describe('a name that no clone has: nothing is started', () => {
+  const refused = (w, names, what) => {
+    const r = ask(w, what);
+    assert.deepEqual([r.ok, r.refused], [false, { code: 'settings', names }], JSON.stringify(r.refused));
+    assert.deepEqual([w.has(), w.ran()], [false, false]);
+  };
+  const NAMES = {
+    // The reviewer's inputs, the names of the list that this one replaced, and what they stand for.
+    'core.alternateRefsCommand': 'core.alternaterefscommand', 'push.gpgSign': 'push.gpgsign', 'gpg.program': 'gpg.program', 'fetch.bundleURI': 'fetch.bundleuri', 'gc.recentObjectsHook': 'gc.recentobjectshook',
+    'core.sshCommand': null, 'core.gitProxy': null, 'core.askPass': null, 'credential.helper': null, 'credential.https://example.org.helper': 'credential.*.helper',
+    'remote.origin.uploadpack': 'remote.*.uploadpack', 'remote.origin.receivepack': 'remote.*.receivepack', 'remote.origin.vcs': 'remote.*.vcs',
+    // Another address, or a way there that somebody else can read.
+    'remote.origin.pushurl': 'remote.*.pushurl', 'remote.origin.proxy': 'remote.*.proxy', 'url.https://example.org/.insteadOf': 'url.*.insteadof', 'url.https://example.org/.pushInsteadOf': 'url.*.pushinsteadof', 'http.proxy': null, 'http.sslVerify': 'http.sslverify', 'http.https://github.com/.extraheader': 'http.*.extraheader',
+    'remote.origin.promisor': 'remote.*.promisor', 'extensions.partialClone': 'extensions.partialclone', 'protocol.ext.allow': 'protocol.*.allow', 'ssh.variant': null,
+    // Harmless as far as anybody knows, and not in the list: the list is closed.
+    'gc.auto': null, 'user.name': null, 'some.new.setting': 'some.*.setting', 'branch.main.pushRemote': 'branch.*.pushremote', 'remote.pushDefault': 'remote.pushdefault',
+  };
+  let w;
+  before(() => { w = world(); });
+  for (const [key, shown] of Object.entries(NAMES)) {
+    test(key, () => {
+      // git itself refuses some of these with a wrong value, and then the answer is another one.
+      const value = /gpgsign|sslverify|promisor/i.test(key) ? 'true' : key === 'protocol.ext.allow' ? 'always' : key === 'gc.auto' ? '0' : key === 'ssh.variant' ? 'simple' : w.program;
+      w.set(key, value);
+      refused(w, [shown ?? key.toLowerCase()]);
+      git(w.clone, w.home, ['config', '--unset-all', key]);
+    });
+  }
+
+  test('several of them, in the settings of a worktree, and in a file that is included', () => {
+    const own = world();
+    const more = path.join(own.clone, 'more.cfg');
+    fs.writeFileSync(more, `[core]\n\tsshCommand = ${own.program}\n`);
+    own.set('include.path', '../more.cfg');
+    refused(own, ['core.sshcommand', 'include.path']);
+    const tree = world();
+    tree.set('extensions.worktreeConfig', 'true');
+    tree.set('core.sshCommand', tree.program, '--worktree');
+    refused(tree, ['core.sshcommand', 'extensions.worktreeconfig']);
+    const some = world();
+    some.set(`includeIf.gitdir:${posix(some.clone)}/.git.path`, posix(path.join(some.dir, 'token.cfg')));
+    fs.writeFileSync(path.join(some.dir, 'token.cfg'), '[http "https://github.com/"]\n\textraheader = AUTHORIZATION: basic c2VjcmV0\n');
+    refused(some, ['http.*.extraheader', 'includeif.*.path']);
+  });
+
+  test('a credential in a name is not shown', () => {
+    const own = world();
+    own.set('url.https://user:SECRET@github.com/.insteadOf', 'x:');
+    const r = ask(own);
+    assert.deepEqual(r.refused.names, ['url.*.insteadof']);
+    assert.doesNotMatch(JSON.stringify(r), /SECRET/);
+  });
+
+  test('every way to the remote asks first', () => {
+    const own = world();
+    own.set('core.sshCommand', own.program);
+    for (const what of [FETCH, { command: 'ls-remote', remote: 'origin' }, { command: 'push', remote: 'origin', refs: ['HEAD:refs/heads/mine'] }]) refused(own, ['core.sshcommand'], what);
+    run(own.clone, own.home, ['ls-remote', 'origin']);
+    assert.equal(own.ran(), true, 'plain git starts it');
+  });
+});
+
+describe('the names of the list', () => {
+  test('each has a reason, and what each kind of plain clone writes is in it', () => {
+    for (const [name, why] of Object.entries(OF_A_CLONE)) assert.ok(name === name.toLowerCase() && why.length > 10, name);
+    const w = world();
+    git(w.dir, w.home, ['config', '--global', 'branch.autoSetupRebase', 'always']);
+    for (const how of [[], ['--no-tags'], ['--depth', '1'], ['--single-branch'], ['--origin', 'up'], ['--ref-format=reftable']]) {
+      const to = path.join(temp('clone'), 'c');
+      const r = run(w.dir, w.home, ['clone', '-q', ...how, `file://${posix(w.bare)}`, to]);
+      if (r.status !== 0) continue; // an older git does not know every form
+      const remote = how[0] === '--origin' ? 'up' : 'origin';
+      git(to, w.home, ['config', `remote.${remote}.url`, ADDRESS]);
+      const answer = askRemote(to, { command: 'ls-remote', remote }, { accepts, env: as(w.home), timeoutMs: 60_000 });
+      assert.equal(answer.ok, true, `${how.join(' ')}: ${JSON.stringify(answer.refused)}`);
+    }
+  });
+
+  test('a clone of a part of the objects and one with submodules are not plain: their names are said', () => {
+    const w = world();
+    git(w.bare, w.home, ['config', 'uploadpack.allowFilter', 'true']);
+    const to = path.join(w.dir, 'part');
+    git(w.dir, w.home, ['clone', '-q', '--filter=blob:none', '--recurse-submodules', `file://${posix(w.bare)}`, to]);
+    git(to, w.home, ['config', 'remote.origin.url', ADDRESS]);
+    assert.deepEqual(askRemote(to, FETCH, { accepts, env: as(w.home) }).refused.names, ['remote.*.partialclonefilter', 'remote.*.promisor', 'submodule.active']);
+  });
+});
+
+describe('the address', () => {
+  /** Hooks in the repository that stands behind an address on this disk. */
+  const withHooks = (w, dir) => { fs.mkdirSync(dir, { recursive: true }); for (const h of ['pre-receive', 'update', 'post-receive']) fs.copyFileSync(w.program, path.join(dir, h)); };
+  const PUSH = { command: 'push', remote: 'origin', refs: ['HEAD:refs/heads/mine'] };
+
+  test('the project itself, and a folder in it: their hooks are not started', () => {
+    for (const [url, hooks] of [['.', '.git/hooks'], ['./assets.git', 'assets.git/hooks']]) {
+      const w = world();
+      git(w.clone, w.home, ['clone', '-q', '--bare', w.bare, 'assets.git']);
+      withHooks(w, path.join(w.clone, hooks));
+      w.set('remote.origin.url', url);
+      assert.deepEqual([ask(w, PUSH).refused, w.ran()], [{ code: 'address', names: [] }, false], url);
+      run(w.clone, w.home, ['push', '-q', 'origin', 'HEAD:refs/heads/mine']);
+      assert.equal(w.ran(), true, `plain git starts them for ${url}`);
+    }
+  });
+
+  test('an address that "accepts" takes by mistake still reaches nothing but https and ssh', () => {
+    for (const url of ['.', 'ext::sh -c true', 'foo::bar', 'git://127.0.0.1:1/x', 'http://127.0.0.1:1/x']) {
+      const w = world();
+      withHooks(w, path.join(w.clone, '.git', 'hooks'));
+      w.set('remote.origin.url', url);
+      const r = ask(w, PUSH, { accepts: () => true });
+      assert.deepEqual([r.ok, r.refused, w.ran()], [false, undefined, false], url);
+    }
+  });
+
+  test('every address counts, after what git makes of it: a second one, and the ones that the account rewrites', () => {
+    const w = world();
+    w.set('remote.origin.url', 'https://example.org/copy.git', '--add');
+    assert.equal(ask(w).refused.code, 'address');
+    for (const how of ['insteadOf', 'pushInsteadOf']) {
+      const own = world();
+      git(own.clone, own.home, ['config', '--global', `url.https://example.org/.${how}`, 'git@github.com:']);
+      assert.equal(ask(own).refused.code, 'address', how);
+    }
+    const good = world();
+    git(good.clone, good.home, ['config', '--global', 'url.git@github.com:.insteadOf', 'gh:']);
+    good.set('remote.origin.url', 'gh:example/orders.git');
+    assert.equal(ask(good).ok, true, 'a short form of the account that means the same');
+  });
+
+  test('the environment cannot send git elsewhere', () => {
+    const redirect = (w) => ({ GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${posix(w.bare)}.insteadOf`, GIT_CONFIG_VALUE_0: ADDRESS });
+    const parameters = (w) => ({ GIT_CONFIG_PARAMETERS: `'url.${posix(w.bare)}.insteadof'='${ADDRESS}'` });
+    const file = (w) => { const at = path.join(w.dir, 'other.cfg'); fs.writeFileSync(at, `[url "${posix(w.bare)}"]\n\tinsteadOf = ${ADDRESS}\n`); return posix(at); };
+    for (const [name, make] of Object.entries({ redirect, parameters, global: (w) => ({ GIT_CONFIG_GLOBAL: file(w) }), system: (w) => ({ GIT_CONFIG_SYSTEM: file(w), GIT_CONFIG_NOSYSTEM: '0' }) })) {
+      const w = world();
+      assert.equal(run(w.clone, w.home, ['ls-remote', '--get-url', 'origin'], make(w)).stdout.trim(), posix(w.bare), `plain git is sent elsewhere: ${name}`);
+      const seen = [];
+      const r = ask(w, FETCH, { accepts: (a) => { seen.push(a); return accepts(a); }, env: as(w.home, make(w)) });
+      assert.deepEqual([r.ok, seen], [true, [ADDRESS, ADDRESS]], name);
+    }
+    const w = world();
+    const other = world();
+    assert.equal(ask(w, FETCH, { env: as(w.home, { GIT_DIR: path.join(other.clone, '.git'), GIT_EXEC_PATH: w.dir, GIT_PROXY_COMMAND: w.program, GIT_ASKPASS: w.program }) }).ok, true);
+    assert.deepEqual([w.has(), other.has(), w.ran()], [true, false, false]);
+  });
+
+  test('no repository, and no remote of that name: it could not be read', () => {
+    const w = world();
+    assert.equal(ask(w, { ...FETCH, remote: 'nobody' }).refused.code, 'unread');
+    assert.equal(askRemote(temp('empty'), FETCH, { accepts, env: as(w.home) }).refused.code, 'unread');
+  });
+
+  test('git that cannot list its settings, or lists half of them, is not believed', () => {
+    const w = world();
+    for (const out of ['', 'local', 'local\0core.bare', 'local\0core.bare\0local\0']) {
+      const spawn = (program, args, options) => (args.includes('--show-scope') ? { status: out === '' ? 129 : 0, out: null, stdout: Buffer.from(out) } : spawnSync(program, args, options));
+      assert.equal(ask(w, FETCH, { spawn }).refused?.code, 'unread', JSON.stringify(out));
+    }
+  });
+});
+
+describe('what is switched off always, also when the account of the person sets it', () => {
+  const account = (w, k, v) => git(w.dir, w.home, ['config', '--global', k, v]);
+
+  test('hooks, a file monitor and the signing of a push', () => {
+    const w = world();
+    git(w.bare, w.home, ['config', 'receive.certNonceSeed', 'x']);
+    const hooks = path.join(w.dir, 'hooks');
+    fs.mkdirSync(hooks);
+    for (const h of ['pre-push', 'reference-transaction']) fs.copyFileSync(w.program, path.join(hooks, h));
+    for (const [k, v] of [['push.gpgSign', 'true'], ['gpg.program', w.program], ['user.signingKey', 'x'], ['core.hooksPath', posix(hooks)], ['core.fsmonitor', w.program]]) account(w, k, v);
+    const r = ask(w, { command: 'push', remote: 'origin', refs: ['HEAD:refs/heads/mine'] });
+    assert.deepEqual([r.ok, w.ran()], [true, false]);
+    run(w.clone, w.home, ['push', '-q', 'origin', 'HEAD:refs/heads/other']);
+    assert.equal(w.ran(), true, 'plain git starts them');
+  });
+
+  test('the program that names the branches of another repository', () => {
+    const w = world();
+    const other = path.join(w.dir, 'other');
+    git(w.dir, w.home, ['clone', '-q', '--single-branch', '-b', 'main', w.bare, other]);
+    fs.writeFileSync(path.join(w.clone, '.git', 'objects', 'info', 'alternates'), `${posix(path.join(other, '.git', 'objects'))}\n`);
+    account(w, 'core.alternateRefsCommand', w.program);
+    assert.deepEqual([ask(w).ok, w.has(), w.ran()], [true, true, false]);
+    git(w.seed, w.home, ['push', '-q', w.bare, 'HEAD:refs/heads/third']);
+    git(w.seed, w.home, ['commit', '-q', '--allow-empty', '-m', 'three']);
+    git(w.seed, w.home, ['push', '-q', w.bare, 'HEAD:refs/heads/third']);
+    run(w.clone, w.home, ['fetch', '-q', 'origin', 'refs/heads/third']);
+    assert.equal(w.ran(), true, 'plain git starts it');
+  });
+
+  test('the address of a bundle', async () => {
+    const asked = [];
+    const server = http.createServer((req, res) => { asked.push(req.url); res.statusCode = 404; res.end(); });
+    await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
+    try {
+      const w = world();
+      account(w, 'fetch.bundleURI', `http://127.0.0.1:${server.address().port}/bundle`);
+      const seen = [];
+      const spy = (program, args, options) => { seen.push(args); return spawnSync(program, args, options); };
+      assert.deepEqual([ask(w, FETCH, { spawn: spy }).ok, w.has()], [true, true]);
+      // The server cannot answer while git runs in this process, so what git was given is looked at too.
+      await new Promise((ok) => { setTimeout(ok, 50); });
+      assert.deepEqual(asked, []);
+      assert.ok(seen.every((args) => args.includes('fetch.bundleURI=')));
+    } finally { server.close(); }
+  });
+});

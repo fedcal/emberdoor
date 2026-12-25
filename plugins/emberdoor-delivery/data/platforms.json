@@ -1,5 +1,5 @@
 {
-  "_comment": "Everything the check says about a vendor, so that no provider's name is written in the code outside lib/adapters/. `needs` are the keys of .emberdoor/delivery.json without which the part is partial. Links are pages of the vendor. `automation` and `subscribe` are what moves a task and what sends a notice: always the vendor's, never Emberdoor. `links` and `trackerLinks` lead from a reference in the record to a page; `recordPermission` is the least a job needs to write the record.",
+  "_comment": "Everything the check says about a vendor, so that no provider's name is written in the code outside lib/adapters/. `needs` are the keys of .emberdoor/delivery.json without which the part is partial. Links are pages of the vendor. `automation` and `subscribe` are what moves a task and what sends a notice: always the vendor's, never Emberdoor. `addresses` are the forms of the address of a repository, with which git reaches it: `folder` and `name` are the parts of `repository` before and after its last slash. `links` and `trackerLinks` lead from a reference in the record to a page; `recordPermission` is the least a job needs to write the record.",
   "tracker": {
     "jira": {
       "name": "Jira",
@@ -114,6 +114,10 @@
       ],
       "account": "a GitHub account",
       "accountPage": "https://github.com/signup",
+      "addresses": {
+        "public": ["https://github.com/{repository}", "ssh://github.com/{repository}", "ssh://ssh.github.com/{repository}"],
+        "ownServer": ["{site}/{repository}", "ssh://{host}/{repository}"]
+      },
       "ci": "github-actions",
       "budgetPage": "https://docs.github.com/en/billing/concepts/budgets-and-alerts",
       "agentCost": "credits used by Copilot",
@@ -134,6 +138,10 @@
       ],
       "account": "a GitLab account",
       "accountPage": "https://gitlab.com/users/sign_up",
+      "addresses": {
+        "public": ["https://gitlab.com/{repository}", "ssh://gitlab.com/{repository}"],
+        "ownServer": ["{site}/{repository}", "ssh://{host}/{repository}"]
+      },
       "ci": "gitlab-ci",
       "budgetPage": "https://docs.gitlab.com/ci/pipelines/compute_minutes/",
       "agentCost": "credits used by GitLab Duo",
@@ -147,6 +155,10 @@
       ],
       "account": "an Azure DevOps organisation",
       "accountPage": "https://azure.microsoft.com/en-us/products/devops",
+      "addresses": {
+        "public": ["https://dev.azure.com/{folder}/_git/{name}", "ssh://ssh.dev.azure.com/v3/{repository}"],
+        "ownServer": ["{site}/{folder}/_git/{name}"]
+      },
       "ci": "azure-pipelines",
       "budgetPage": "https://learn.microsoft.com/en-us/azure/devops/organizations/billing/set-up-billing-for-your-organization-vs",
       "agentCost": "credits used by a vendor's agent",
