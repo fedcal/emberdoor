@@ -286,7 +286,7 @@ test('what it delivered with its proof, what it wrote and read only as far as it
   await open.session.show('worker');
   assert.deepEqual(open.last('worker.read'), { project: PROJECT.path, id: TASK, file: FILE(1) });
   assert.match(open.words(), /Has delivered[\s\S]*analysis\.md[\s\S]*To: Spring engineer[\s\S]*Proof\nOnly that its form is valid/);
-  assert.match(open.words(), /Has written[\s\S]*docs\/tasks\/70\/analysis\.md[\s\S]*Says its document/);
+  assert.match(open.words(), /Has written[\s\S]*docs\/tasks\/70\/analysis\.md[\s\S]*Its document says so/);
   assert.match(open.words(), /Has read[\s\S]*0000\.json[\s\S]*Not known/);
   await open.press('open-handoff');
   assert.equal(open.session.getState().view, 'handoffs');

@@ -1,8 +1,8 @@
 /**
- * New tasks on GitHub (slice W3): one that is typed, one that was only on this computer, and the parts of one that is divided.
+ * New tasks on GitHub and on Jira (slices W3 and J2): one that is typed, one that was only on this computer, and the parts of one that is divided.
  * All of them go the same way. **Each is a task of this computer first**, under a key of its own, so that an answer that never
- * comes leaves something in the list, and nobody can take it for another one. It goes through `tasks.writes`, which shows, asks,
- * sends once and reads back, and as soon as it has a number it takes the key of GitHub (place.mjs).
+ * comes leaves something in the list, and nobody can take it for another one. It goes through the `writes` of the tasks, which shows, asks,
+ * sends once and reads back, and as soon as it has a number it takes the key of the platform (place.mjs).
  *
  * When nothing has left the computer, nothing that the person did not ask for stays: a task that was made for the sending goes away.
  */
@@ -10,31 +10,33 @@ import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { createGithubPlaces } from '../../computer/tasks/github-places.mjs';
 import { createGithubRead } from '../../computer/tasks/github-read.mjs';
+import { createJiraProgram } from '../../computer/tasks/jira-program.mjs';
 import { freeKeys } from '../../computer/tasks/local-key.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
-import { isDraft, isOnlyHere, localRecord, localTask } from '../../core/tasks/create.mjs';
+import { isDraft, isOnlyHere, localRecord, localTask, sourceAt } from '../../core/tasks/create.mjs';
 import { conditionsFor, isSplit, partsOf } from '../../core/tasks/split.mjs';
 import { idNow, placeAll } from './place.mjs';
+import { pageOf, placesIn, waysOf } from './platforms.mjs';
 import { after, createRoad } from './road.mjs';
 
 /** Each reads the platform, and counts for the person: a page that asks again and again is stopped. */
 const SELDOM = { most: 30, within: 60_000 };
 const isWord = (value) => typeof value === 'string' && value.length <= 300;
 
-/** The repository of the open project, or null. */
-async function repositoryOf({ delivery }, folder) {
-  const { state, repository } = await delivery.read(folder);
-  return state === 'found' && repository ? repository : null;
+/** The place of the open project on the platform that the window names, or null. The window never says the place. */
+async function placeOn(given, folder, provider) {
+  if (!['github', 'jira'].includes(provider)) throw new CommandError('unexpected');
+  return (await placesIn(given, folder))[provider];
 }
 
-/** What is not over: `{ writeId, id, key, title, account, at, outcome, calls }`, only of the tasks of the project that is open. */
+/** What is not over: `{ writeId, id, key, title, provider, account, at, outcome, calls }`, only of the tasks of the project that is open. */
 async function unfinished({ store, history }, writes) {
   const found = [];
   for (const { task, ...write } of writes) {
     if (!task?.startsWith('local:')) continue;
     const record = await store.read(await idNow(history, task)).catch(() => null);
-    if (record) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read });
+    if (record) found.push({ ...write, id: record.id, key: record.key, title: record.fields.title.read, provider: sourceAt(write.place).provider });
   }
   return found;
 }
@@ -42,12 +44,16 @@ async function unfinished({ store, history }, writes) {
 /** The task that a request names, and what is asked of it. */
 async function wanted(given, request) {
   const folder = given.project.seen(request);
-  const { board = null, kind = null, assignee = null } = request;
+  const { provider, board = null, kind = null, assignee = null } = request;
   const isBoard = board === null || (isWord(board?.id) && (board.status === null || isWord(board.status)));
   if (!isBoard || [kind, assignee].some((one) => one !== null && !isWord(one))) throw new CommandError('unexpected');
-  const place = await repositoryOf(given, folder);
-  return { folder, choice: { place, board: board && { id: board.id, status: board.status }, kind, assignee } };
+  const place = await placeOn(given, folder, provider);
+  // What was chosen is sent or refused: it is never left out in silence.
+  if (provider === 'jira' && (board !== null || assignee !== null)) throw new CommandError('unexpected');
+  return { folder, choice: { provider, place, board: board && { id: board.id, status: board.status }, kind, assignee } };
 }
+/** Why nothing can be shown for this choice, or null. Jira always wants a type. */
+const refusedBy = ({ provider, place, kind }) => (place === null ? { state: 'no-platform' } : provider === 'jira' && kind === null ? { state: 'no', reason: 'not-allowed', detail: 'no-kind' } : null);
 
 /** What is divided and its parts. `isThere` says whether the parts can be made in the place where the task is. */
 async function wholeOf({ tasks }, { id, split, typed = '' }, isThere) {
@@ -70,7 +76,7 @@ function preparing(given, road, draw) {
     /** Of a task that is here already the words come from its record, and never from the window. */
     async one(request) {
       const { folder, choice } = await wanted(given, request);
-      if (!choice.place) return { state: 'no-platform' };
+      if (refusedBy(choice)) return refusedBy(choice);
       if (request.id === null || request.id === undefined) {
         if (!isDraft(request.draft)) throw new CommandError('unexpected');
         const [key] = await freeKeys(folder, tasks.store, { draw });
@@ -84,8 +90,8 @@ function preparing(given, road, draw) {
     /** All the parts are read and shown together; each is sent with a yes of its own. */
     async parts(request) {
       const { folder, choice } = await wanted(given, request);
-      if (!choice.place) return { state: 'no-platform' };
-      const { task, parts } = await wholeOf(given, request, ({ source }) => source.provider === 'github' && source.place === choice.place);
+      if (refusedBy(choice)) return refusedBy(choice);
+      const { task, parts } = await wholeOf(given, request, ({ source }) => source.provider === choice.provider && source.place === choice.place);
       const group = fresh(await recordsFor(folder, parts), { id: task.id, key: task.key });
       const ready = [];
       for (const record of group.records) {
@@ -108,7 +114,7 @@ function preparing(given, road, draw) {
   };
 }
 
-/** A task of the list, and whether the project has papers of it under its key of this computer: they do not follow it to GitHub by themselves. */
+/** A task of the list, and whether the project has papers of it under its key of this computer: they do not follow it by themselves. */
 async function lookedAt({ tasks }, folder, id) {
   const task = await tasks.store.read(String(id));
   const papers = task && isOnlyHere(task) ? path.join('docs', 'tasks', task.key) : null;
@@ -117,7 +123,7 @@ async function lookedAt({ tasks }, folder, id) {
 }
 
 /** The writes that are not over, and the three things that a person can do with one. Each names it by its `writeId`. */
-function finishing({ tasks: { store, history, writes } }, road) {
+function finishing({ tasks: { store, history, writes } = {} }, road) {
   async function find(writeId) {
     const open = await writes.open();
     const one = open.state === 'ok' ? open.writes.find((write) => write.writeId === writeId && write.kind === 'create') : null;
@@ -140,7 +146,7 @@ function finishing({ tasks: { store, history, writes } }, road) {
       const answer = await writes.resume(writeId);
       if (answer.state !== 'ready') return answer;
       road.previews.set(answer.preview.id, { folder, group: { records: [], of: null, isSaved: true, isOut: true }, id: task, place });
-      return { state: 'ready', id: task, preview: answer.preview };
+      return { state: 'ready', id: task, provider: sourceAt(place).provider, preview: answer.preview };
     },
     async look(writeId) {
       const { task, place } = await find(writeId);
@@ -164,18 +170,15 @@ function finishing({ tasks: { store, history, writes } }, road) {
   };
 }
 
-/** `places`, `platform` and `draw` are for the tests. */
-export function commands(given, { places = createGithubPlaces(given), platform = createGithubRead(given), draw } = {}) {
+/** `places`, `platforms` and `draw` are for the tests. */
+export function commands(given, { places = createGithubPlaces(given), platforms = { github: createGithubRead(given), jira: createJiraProgram(given) }, draw } = {}) {
   const { project, openListed } = given;
-  const road = createRoad(given, platform);
+  const road = createRoad(given, platforms);
   const prepare = preparing(given, road, draw);
   const finish = finishing(given, road);
   const here = (act) => async (request) => act(project.seen(request), request);
   return {
-    'taskCreate.ways': limited(here(async (folder) => {
-      const place = await repositoryOf(given, folder);
-      return place ? places.read(place) : { state: 'no-platform' };
-    }), SELDOM),
+    'taskCreate.ways': limited(here((folder) => waysOf(given, folder, { places, jira: platforms.jira })), SELDOM),
     'taskCreate.task': here((folder, { id }) => lookedAt(given, folder, id)),
     'taskCreate.open': here(() => finish.all()),
     'taskCreate.prepare': limited(prepare.one, SELDOM),
@@ -186,10 +189,7 @@ export function commands(given, { places = createGithubPlaces(given), platform =
     'taskCreate.look': here((_, { writeId }) => finish.look(writeId)),
     'taskCreate.itIsThis': limited(here((_, { writeId, number }) => finish.itIsThis(writeId, number)), SELDOM),
     'taskCreate.letGo': here((_, { writeId }) => finish.letGo(writeId)),
-    /** The address is made here: the window says only a number. */
-    'taskCreate.page': here(async (folder, { number }) => {
-      const place = await repositoryOf(given, folder);
-      return openListed(place && /^[1-9]\d{0,14}$/.test(String(number)) ? `https://github.com/${place}/issues/${number}` : null);
-    }),
+    /** The address is made here: the window says only a number, and on which platform. */
+    'taskCreate.page': here(async (folder, { provider, number }) => openListed(pageOf(await placeOn(given, folder, provider), number))),
   };
 }

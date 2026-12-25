@@ -4,7 +4,7 @@ export default {
   answers: {
     'taskSync.state': {
       state: 'read', provider: 'github', readAt: '2026-12-25T08:00:00Z', notFoundSince: null, names: {}, onBoard: false, silentSince: null, isTrying: false, writes: [], unknown: [],
-      last: { state: 'ok', reason: null, at: '2026-12-25T08:00:00Z', changed: [], isBack: false },
+      last: { state: 'ok', reason: null, detail: null, at: '2026-12-25T08:00:00Z', changed: [], isBack: false },
       conflicts: [{ name: 'text', base: 'Before', mine: 'Mine', read: 'Theirs', seen }],
       toSend: [{ name: 'title', base: 'A', mine: 'B', read: 'A', seen, canBeSent: true }],
     },

@@ -7,12 +7,11 @@
  */
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
+import { readApproved } from '../computer/engine/approved-files.mjs';
 import { createEngineCheck } from '../computer/engine/check.mjs';
 import { createBranch } from '../computer/engine/claude/branch.mjs';
 import { createHandoffs } from '../computer/engine/claude/handoffs.mjs';
 import { createClaudeProgram } from '../computer/engine/claude/index.mjs';
-import { ORDER_VARIABLE } from '../computer/engine/claude/options.mjs';
-import { readProject } from '../computer/engine/claude/project.mjs';
 import { createQuestions } from '../computer/engine/claude/questions.mjs';
 import { createResults } from '../computer/engine/claude/results.mjs';
 import { createTrace } from '../computer/engine/claude/trace.mjs';
@@ -37,13 +36,13 @@ const clock = Object.freeze({ now: Date.now, after(ms, act) { const timer = setT
 /** Names only: nothing that a task, a project or a program said. */
 const note = (name) => console.error(`engine: ${name}`);
 
-/** The port in front of the person's own Claude Code. `start` replaces what starts a program, in a test. */
-function createPort({ describe, directory, engineCheck, sources, read, approved, asks, start }) {
+/** The port in front of the person's own Claude Code. `start` replaces what starts a program: a test, and scripts/engine-trial.mjs, which writes down what the program says. */
+export function createPort({ describe, directory, engineCheck, approved, asks, start }) {
   const branch = createBranch({ describe });
   const readerFor = createTrace({ describe, mainOf: branch.mainOf });
   const node = async () => (await locateNode(await describe({ project: null }))).program ?? null;
   const program = createClaudeProgram({
-    check: engineCheck.check, describe, directory, sources, note, start, project: read,
+    check: engineCheck.check, describe, directory, note, start,
     questions: asks ? createQuestions({ node, note }) : null, handoffs: createHandoffs({ readerFor, note }),
   });
   const results = createResults({ branch, readerFor });
@@ -51,17 +50,19 @@ function createPort({ describe, directory, engineCheck, sources, read, approved,
   return { program, port: createEngine({ program, clock, newId: randomUUID, print, approved, ...results, note }) };
 }
 
-/** Until slice C11 reads `team.json` nobody can say who was brought into a team, so no seat is taken or freed for it. */
+/**
+ * Who was brought into a team or taken out of it, as the team file of the task says. The reader is given by the part of the
+ * team when its commands are made; with that part switched off nobody can say, and no seat is taken or freed.
+ */
 const teamOf = async (task) => (await import('../computer/engine/team-of.mjs')).teamOf(task);
 
 export async function createEngineSide({ electron, dataStore, workbench, tasks, about, askToConfirm, settings, onQuit }, { asks = ASKS, start } = {}) {
   const describe = (about) => workbench.describe(about);
   const engineCheck = createEngineCheck({ describe });
   const branch = createBranch({ describe });
-  const read = async (folder) => { const main = await branch.mainOf(folder); return { main, variable: ORDER_VARIABLE, ...await readProject({ folder, main }) }; };
-  const firstRun = createFirstRun({ read, dataStore, askToConfirm });
+  const firstRun = createFirstRun({ mainOf: branch.mainOf, dataStore, askToConfirm });
   const directory = () => path.join(electron.app.getPath('userData'), 'engine-processes');
-  const { program, port } = createPort({ describe, directory, engineCheck, sources: firstRun.sources, read, approved: createApproved((id) => tasks.facts.read(id)), asks, start });
+  const { program, port } = createPort({ describe, directory, engineCheck, approved: createApproved((id) => tasks.facts.read(id), readApproved), asks, start });
   onQuit(program.close);
 
   const now = () => timeOf(Date.now());

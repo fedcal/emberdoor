@@ -163,8 +163,8 @@ limit is not reached; then it resumes the same conversation by its id (S1). This
 - A question becomes a dialog of the operating system when it allows something. The page shows it, and cannot answer it. There is no "always".
 - **Not every call asks.** Reading does not, nor what a rule of the person already allows; a hook may answer first (S4). The page says so before the first start.
 - **What a project brings with it.** Without a screen Claude Code shows no question about trusting the folder. In a folder never trusted it uses the project's hooks, its environment block and the servers of `.mcp.json`; it does not use the project's
-  allow rules (S8). (The earlier draft said that it did.) So before the first run in a project, and again whenever those files change, the app lists them and asks: with the project's settings, or without them (`--setting-sources user`). Without them the project's `CLAUDE.md` is not read either (S5),
-  and the page says it.
+  allow rules (S8). (The earlier draft said that it did.) A project skill can also allow tools for itself, and a project agent can have a mode that asks less. So nothing that a project brings is used: every run has `--setting-sources user` (S2), the person is asked once before the first run in a project,
+  and the dialog says it. The project's `CLAUDE.md` is not read either (S5). (Until 25 December 2026 the person could choose to use them; the list that they saw left skills and agents out.)
 - With a question tool, Claude Code sends no message for the calls that it refuses on its own (S5). The list of refusals comes with the result of the phase, and the page takes it from there.
 
 ### 5. What the workspace may show
@@ -238,7 +238,7 @@ An answer that forbids it leaves the interface, the stand-in for tests, and the 
 | Risk | Detection signal | Mitigation | Owner |
 |---|---|---|---|
 | Another program of this person connects to the socket and answers a question | an answer with a wrong or used mark is counted and shown | mark for one run, folder for this person only; the *answer* is made in the main process, and the channel carries only questions in and that answer out | engine slice |
-| A project's hooks run when a phase starts | the list shown before the first run changes | asked again at each change; the choice without the project's settings | engine slice |
+| A project's hooks, skills or agents work when a phase starts | the first message lists a skill of the project | every run leaves the project's settings out | engine slice |
 | A text of a task gives orders to the agents | a sentence marked by the check of the text | development follows the approved analysis and never the raw text | analysis slices |
 | An update changes the stream | lines not understood are counted, and shown above zero | the oldest version accepted is a value; the stand-in's lines are renewed at each trial | engine slice |
 

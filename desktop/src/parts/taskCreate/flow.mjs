@@ -2,16 +2,18 @@
  * What the page of a new task does, one step after the other: the words, the preview, the sending, and what became of it. The
  * computer's side sends nothing without a preview of its own, and the dialog of the system asks once for each.
  *
- * `items` are the tasks on their way, one or the parts of one: `{ id, key, title, preview, result, placed, notKept }`. An item with a
+ * `items` are the tasks on their way, one or the parts of one: `{ id, key, title, provider, preview, result, placed, notKept }`. An item with a
  * `preview` waits for the person; one with a `result` was sent. With no items the page is the form.
+ * `ways` is `{ all, error? }`: the platforms of the project, each with what a new task can have there. `choice.where` is one of them, or `here`.
  */
 import { EMPTY_DRAFT, problemsIn } from '../../core/tasks/create.mjs';
-import { conditionsFor, fitted, newSplit, problemsOfSplit } from '../../core/tasks/split.mjs';
+import { conditionsFor, fitted, newSplit, partsGoTo, problemsOfSplit } from '../../core/tasks/split.mjs';
+import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
 
-const CHOICE = Object.freeze({ where: 'there', board: null, status: null, kind: null, assignee: null });
+const CHOICE = Object.freeze({ where: null, board: null, status: null, kind: null, assignee: null });
 export const NEW = Object.freeze({ mode: 'new', id: null, task: null, papers: null, ways: null, open: null, choice: CHOICE, draft: EMPTY_DRAFT, problems: {}, typed: '', split: null, items: null, here: null, note: null });
 
-/** Whether something of it is on GitHub, or may be. */
+/** Whether something of it is on the platform, or may be. */
 export const isOut = ({ result }) => ['done', 'partly', 'unknown'].includes(result?.outcome);
 export const isDone = ({ result }) => result?.outcome === 'done';
 /** Not over: it has something to take up again or to look for. */
@@ -20,6 +22,13 @@ export const pendingIn = (items) => (items ?? []).filter(({ preview }) => previe
 
 export const viewOf = (kit) => kit.get().taskCreate ?? NEW;
 export const merge = (kit, next) => kit.change({ taskCreate: { ...viewOf(kit), ...next } });
+
+/** Where the parts of the task go, or null before it is known. */
+const goalOf = ({ task }) => (task?.source ? partsGoTo(task) : null);
+/** The platform that the page is about, with what it can take, or null: nothing leaves, or it is not known yet. */
+export const wayOf = (view) => (view.mode === 'split' && goalOf(view) === 'here' ? null : view.ways?.all.find(({ provider }) => provider === view.choice.where) ?? null);
+/** Of which platform the page speaks: that of what was sent, then the one that is chosen. */
+export const providerOf = (view) => view.items?.[0]?.provider ?? wayOf(view)?.provider ?? null;
 
 /** The answer of a command, or null when there is none: then the reason has been said. Also null once another project is open. */
 async function ask(kit, command, input, working) {
@@ -34,26 +43,40 @@ async function read(kit, command, input) {
   return kit.get().project === project ? reply : null;
 }
 
-/** What is not over. Asking also puts in its place what GitHub had made and the app could not keep. */
+/** What is not over. Asking also puts in its place what the platform had made and the app could not keep. */
 export async function loadOpen(kit) {
   if (!kit.get().project || kit.get().example) return;
   const reply = await read(kit, 'taskCreate.open');
   if (reply) merge(kit, { open: reply.ok ? reply.data : { state: 'not-read', writes: [], placed: [] } });
 }
 
-/** With one board that can be written on, or one of this repository, it is that one, with its first status: the page shows both and they can be changed. */
-function firstChoice(ways, choice) {
-  const boards = ways.boards?.state === 'read' ? ways.boards.all.filter(({ can }) => can) : [];
+/**
+ * What is chosen at first. With one board that can be written on, or one of this repository, it is that one, with its first status: the
+ * page shows both and they can be changed. A type that is needed is chosen by the person, unless there is one only.
+ */
+function firstChoice({ provider, boards: read, kinds }) {
+  const boards = read?.state === 'read' ? read.all.filter(({ can }) => can) : [];
   const own = boards.filter(({ isOwn }) => isOwn);
   const [only] = [own, boards].find(({ length }) => length === 1) ?? [];
-  return { ...choice, where: ways.state === 'no-platform' ? 'here' : choice.where, board: only?.id ?? null, status: only?.statuses[0] ?? null };
+  return { ...CHOICE, where: provider, board: only?.id ?? null, status: only?.statuses[0] ?? null, kind: kinds?.isNeeded && kinds.all.length === 1 ? kinds.all[0].id : null };
+}
+/** Puts the choice where this page can have it: parts go where their task is, and a task that is sent goes to a platform. `again`: what was read is new. */
+function fit(kit, { again = false } = {}) {
+  const view = viewOf(kit);
+  const { mode, choice, ways } = view;
+  const isSplit = mode === 'split';
+  if (!ways || (choice.where === 'here' && mode === 'new') || (isSplit && [null, 'here'].includes(goalOf(view)))) return;
+  const wanted = isSplit ? goalOf(view) : choice.where;
+  const way = ways.all.find(({ provider }) => provider === wanted) ?? (isSplit ? null : ways.all[0]) ?? null;
+  if (way && (again || way.provider !== choice.where)) merge(kit, { choice: firstChoice(way) });
+  else if (!way) merge(kit, { choice: { ...CHOICE, where: isSplit ? wanted : ways.error ? null : 'here' } });
 }
 export async function loadWays(kit) {
   if (!kit.get().project) return;
   const reply = await read(kit, 'taskCreate.ways');
   if (!reply) return;
-  const ways = reply.ok ? reply.data : { state: 'failed', error: reply.error };
-  merge(kit, { ways, choice: firstChoice(ways, viewOf(kit).choice) });
+  merge(kit, { ways: reply.ok ? { all: reply.data.ways } : { all: [], error: reply.error } });
+  fit(kit, { again: true });
 }
 
 async function loadTask(kit) {
@@ -65,23 +88,38 @@ async function loadTask(kit) {
   const own = task ? conditionsFor(task) : [];
   merge(kit, { task: task ?? 'gone', papers, split: split ?? newSplit(own.length) });
 }
-/** What was read of GitHub stays while the page is open: a reading of it counts for the person. */
+/** What was read of the platforms stays while the page is open: a reading of them counts for the person. */
+const isRead = ({ ways }) => ways?.all.length > 0 && ways.all.every(({ state }) => state === 'ok');
 export async function show(kit) {
   if (!kit.get().project || kit.get().example) return;
-  await Promise.all([loadTask(kit), loadOpen(kit), viewOf(kit).ways?.state === 'ok' ? undefined : loadWays(kit)]);
+  await Promise.all([loadTask(kit), loadOpen(kit), isRead(viewOf(kit)) ? undefined : loadWays(kit)]);
+  fit(kit);
 }
 
-const statusOf = (ways, board) => ways.boards.all.find(({ id }) => id === board)?.statuses[0] ?? null;
-/** Another board has other states: its first one is chosen with it. */
+const statusOf = ({ boards }, board) => boards.all.find(({ id }) => id === board)?.statuses[0] ?? null;
+/** Another board has other states: its first one is chosen with it. Another platform has other boards and types. */
 export function choose(kit, change) {
-  const { choice, ways } = viewOf(kit);
-  merge(kit, { choice: { ...choice, ...change, ...(change.board === undefined ? {} : { status: change.board === null ? null : statusOf(ways, change.board) }) }, note: null });
+  const view = viewOf(kit);
+  const { choice, ways, problems } = view;
+  const other = ways?.all.find(({ provider }) => provider === change.where);
+  const status = change.board === undefined ? {} : { status: change.board === null ? null : statusOf(wayOf(view), change.board) };
+  merge(kit, { choice: other ? firstChoice(other) : { ...choice, ...change, ...status }, problems: { ...problems, kind: null }, note: null });
 }
-const chosen = ({ choice: { board, status, kind, assignee } }) => ({ board: board && { id: board, status }, kind, assignee });
+const chosen = ({ choice: { where, board, status, kind, assignee } }) => ({ provider: where, board: board && { id: board, status }, kind, assignee });
 
 export const conditionsNow = ({ task, typed }) => (task && task !== 'gone' ? conditionsFor(task, typed) : []);
-/** What is missing before anything is asked, and the keyboard goes to it. */
+const lacksKind = (view) => Boolean(wayOf(view)?.kinds?.isNeeded) && view.choice.kind === null;
+/** What is missing before anything is asked, and the keyboard goes to it: the words first, then the type where the platform wants one. */
 function isReady(kit) {
+  if (!hasWords(kit)) return false;
+  const view = viewOf(kit);
+  if (!lacksKind(view)) return true;
+  merge(kit, { problems: { ...view.problems, kind: 'missing' } });
+  kit.say('taskCreate.kind.missing');
+  kit.moveTo('create-kind');
+  return false;
+}
+function hasWords(kit) {
   const view = viewOf(kit);
   if (view.mode === 'send') return true;
   if (view.mode === 'split') {
@@ -97,11 +135,20 @@ function isReady(kit) {
 }
 
 /** Why there is no preview: it stands on the page, with the way to what is not over. */
-const refused = (kit, note) => { merge(kit, { note: { of: 'preview', ...note } }); kit.moveTo('create-note'); };
+const refused = (kit, note) => { merge(kit, { note: { of: 'preview', provider: providerOf(viewOf(kit)), ...note } }); kit.moveTo('create-note'); };
 const showItems = (kit, items) => { merge(kit, { items, note: null }); kit.moveTo('title'); };
 
+/** A platform that could not be read is asked again: what it can take has to be on the page before anything of it is shown. */
+async function hasWay(kit) {
+  if (wayOf(viewOf(kit))?.state !== 'ok') await loadWays(kit);
+  if (wayOf(viewOf(kit))?.state === 'ok') return true;
+  kit.say('taskCreate.ways.still');
+  kit.moveTo('ways-failed');
+  return false;
+}
+
 export async function preview(kit) {
-  if (!isReady(kit)) return;
+  if (!hasWords(kit) || !await hasWay(kit) || !isReady(kit)) return;
   const view = viewOf(kit);
   const { mode, id, draft, split, typed, task } = view;
   const isParts = mode === 'split';
@@ -110,7 +157,7 @@ export async function preview(kit) {
   if (!answer) return;
   if (answer.state !== 'ready') { refused(kit, answer); return; }
   const titleAt = (i) => (isParts ? split.parts[i].title.trim() : task?.fields?.title.read ?? draft.title.trim());
-  showItems(kit, (answer.parts ?? [answer]).map((one, i) => ({ id: one.id, key: one.key, title: titleAt(i), preview: one.preview, result: null, placed: null })));
+  showItems(kit, (answer.parts ?? [answer]).map((one, i) => ({ id: one.id, key: one.key, title: titleAt(i), provider: one.provider, preview: one.preview, result: null, placed: null })));
 }
 
 /** The parts that were not sent are tasks of this computer now: each is shown again before it goes. */
@@ -142,13 +189,13 @@ async function settle(kit, last) {
   const { items, mode } = viewOf(kit);
   const left = items.map((item) => ({ ...item, preview: null }));
   if (!left.some(isOut)) {
-    merge(kit, { items: null, note: { of: 'send', result: last } });
+    merge(kit, { items: null, note: { of: 'send', provider: items[0].provider, result: last } });
     kit.say(`taskCreate.said.${last.outcome}`);
     kit.moveTo('create-note');
     return;
   }
   merge(kit, { items: left, ...(mode === 'new' ? { draft: EMPTY_DRAFT } : {}) });
-  if (left.every(isDone)) kit.confirm('taskCreate.said.done'); else kit.say(left.length > 1 ? 'taskCreate.said.half' : `taskCreate.said.${left[0].result.outcome}`);
+  if (left.every(isDone)) kit.confirm('taskCreate.said.done', { platform: PLATFORM_NAMES[items[0].provider] }); else kit.say(left.length > 1 ? 'taskCreate.said.half' : `taskCreate.said.${left[0].result.outcome}`);
   kit.moveTo('title');
   await loadOpen(kit);
 }
@@ -185,8 +232,8 @@ function itemOf({ items, open }, writeId) {
   const mine = items?.find(({ result }) => result?.writeId === writeId);
   const found = mine ?? open?.writes.find((one) => one.writeId === writeId);
   if (mine || !found) return mine ?? null;
-  const { id, key, title, ...result } = found;
-  return { id, key, title, result, preview: null, placed: null };
+  const { id, key, title, provider, ...result } = found;
+  return { id, key, title, provider, result, preview: null, placed: null };
 }
 /** The page of one write that is not over, whether it was begun now or before. */
 const withItem = (view, item) => (view.items?.some(({ id }) => id === item.id) ? view.items.map((one) => (one.id === item.id ? item : one)) : [item]);

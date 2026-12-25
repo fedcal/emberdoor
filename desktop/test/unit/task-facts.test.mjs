@@ -19,7 +19,7 @@ import taskFacts from '../../src/parts/taskFacts/part.mjs';
 import words from '../../src/parts/taskFacts/words.mjs';
 import taskPart from '../../src/parts/task/part.mjs';
 import { textsOutsideText } from '../native/bundle.mjs';
-import { testHost } from '../host.mjs';
+import { hostToAssemble } from '../host.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
 
 const at = (name) => fileURLToPath(new URL(name, import.meta.url));
@@ -284,7 +284,7 @@ test('the page of the platform is opened from the record, and the window sends o
   const { session, asked: sent } = await page(task);
   await session.openTaskPage();
   assert.deepEqual(sent.at(-1), ['taskFacts.open', { project: PROJECT.path, id: task.id }]);
-  const wired = await createCommands([taskFacts], testHost({ cycle: {} }), { load: async () => ({ commands }), join: async () => ({ tasks }) });
+  const wired = await createCommands([taskFacts], hostToAssemble({ cycle: {} }), { load: async () => ({ commands }), join: async () => ({ tasks }) });
   assert.deepEqual(Object.keys(wired), ['taskFacts.open']);
 });
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { checkOf, connectionOf } from '../../core/connection.mjs';
+import { checkOf, connectionOf, whyShown } from '../../core/connection.mjs';
 import { FIRST } from '../../core/guides.mjs';
 import { writtenFor } from '../../core/delivery-form.mjs';
 import { mayBeRepeated, titleOf } from '../../core/form-places.mjs';
@@ -114,7 +114,7 @@ function Check({ guide, name, checkedAt }) {
 }
 
 function PlatformCard({ guide }) {
-  const { t, session, state } = useInterface();
+  const { t, session, state, parts } = useInterface();
   const say = useSay();
   const open = state.openGuide === guide.id;
   const { state: connection, why, checkedAt } = connectionOf(guide.id, state);
@@ -124,7 +124,7 @@ function PlatformCard({ guide }) {
     <Frame role="article" labelledBy={`platform-${guide.id}`} data={{ platform: guide.id, connection }}>
       <Heading level={3} id={`platform-${guide.id}`}>{name}</Heading>
       <Badge tone={TONE[connection]}>{t(`connect.state.${connection}`)}</Badge>
-      <Words quiet>{t(`connect.why.${why}`)}</Words>
+      <Words quiet>{t(`connect.why.${whyShown(guide.id, why, parts)}`)}</Words>
       <Words>{say(guide.summary)}</Words>
       <Check guide={guide} name={name} checkedAt={checkedAt} />
       <Written guide={guide.id} name={name} />

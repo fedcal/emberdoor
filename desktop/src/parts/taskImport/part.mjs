@@ -1,4 +1,5 @@
 import { definePart } from '../../core/part.mjs';
+import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
 import words from './words.mjs';
 
 const RECENT = Object.freeze({ place: null, much: 'recent' });
@@ -41,13 +42,13 @@ async function read(kit, command, input) {
 }
 
 /**
- * Importing tasks from GitHub (screens E-02 and E-04): where from, how many, and what arrived. Nothing is written there.
+ * Importing tasks from GitHub and from Jira (screens E-02 and E-04): where from, how many, and what arrived. Nothing is written there.
  * The window sends a choice from the list that the computer's side gave, never an address.
  */
 export default definePart({
   id: 'taskImport', place: 'page', from: 'tasks', words, screen: () => import('./screen.jsx'),
   heading: ({ taskImport }) => (taskImport?.outcome?.counts
-    ? { title: ['taskImport.arrived'], lead: ['taskImport.arrived.lead'] }
+    ? { title: ['taskImport.arrived'], lead: ['taskImport.arrived.lead', { platform: PLATFORM_NAMES[taskImport.outcome.provider] }] }
     : { title: ['taskImport.title'], lead: ['taskImport.lead'] }),
   commands: ['taskImport.ways', 'taskImport.start', 'taskImport.resume', 'taskImport.stop', 'taskImport.state'],
   perProject: { taskImport: null },

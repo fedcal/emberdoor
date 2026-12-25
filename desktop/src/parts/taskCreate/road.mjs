@@ -1,7 +1,7 @@
-/** The way of a new task to GitHub: its preview, the task of this computer that it is until it has a number, the sending, and what became of it. */
+/** The way of a new task to a platform: its preview, the task of this computer that it is until it has a number, the sending, and what became of it. */
 import { CommandError } from '../../core/command-error.mjs';
-import { createChange, numberOf, placedBy } from '../../core/tasks/create.mjs';
-import { allKept } from '../../core/tasks/task.mjs';
+import { createChange, numberOf, placedBy, shownKey, sourceAt } from '../../core/tasks/create.mjs';
+import { allKept, idOf } from '../../core/tasks/task.mjs';
 import { idNow, placeAgain, placeOne } from './place.mjs';
 
 const MOST_PREVIEWS = 50;
@@ -32,7 +32,7 @@ function createKeeping({ store, history }) {
 }
 
 /**
- * What became of the task after something was heard of its write: `{ id, key }` of the one on GitHub, or null while it has no
+ * What became of the task after something was heard of its write: `{ id, key }` of the one on the platform, or null while it has no
  * number. When the number is there and a file could not be written, `notKept`: the next `open` does it again, and sends nothing.
  * It never throws: what was sent is told whatever happens to the files here.
  */
@@ -53,17 +53,18 @@ export async function after(id, place, result, guarded) {
 }
 
 /** Everything that prepares and sends. `sending` has the ids that are on their way now. */
-export function createRoad(given, platform) {
-  const { project, tasks: { store, history, writes }, tell, issueWords } = given;
+export function createRoad(given, platforms) {
+  // Without the services, as in a test of the app without its tasks, the commands are there and none can be used.
+  const { project, tasks: { store, history, writes } = {}, tell, issueWords } = given;
   const [previews, sending, keeping] = [new Map(), new Set(), createKeeping({ store, history })];
   const news = () => { tell('tasks'); tell('task'); };
-  const withGuard = () => { const left = project.left(); return { store, history, platform, guard: () => { if (left.aborted) throw new CommandError('other-project'); } }; };
+  const withGuard = () => { const left = project.left(); return { store, history, platforms, guard: () => { if (left.aborted) throw new CommandError('other-project'); } }; };
 
   /** Which task it is a part of, when that one is on the same platform. Anything else says nothing to who reads it there. */
   async function wordsFor(place, of) {
     const whole = of ? await idNow(history, of.id) : '';
-    const number = whole.startsWith(`github:${place}#`) ? whole.slice(whole.indexOf('#') + 1) : null;
-    return issueWords(number);
+    const number = whole.slice(whole.indexOf('#') + 1);
+    return issueWords(whole === idOf(sourceAt(place, number)) ? shownKey(number) : null);
   }
   const partOf = async (id) => (await history.read(id)).entries.find(({ what }) => what === 'part-of')?.of ?? null;
 
@@ -74,7 +75,7 @@ export function createRoad(given, platform) {
     if (answer.state !== 'ready') return answer;
     previews.set(answer.preview.id, { folder, group, id: record.id, place });
     cut(previews, MOST_PREVIEWS);
-    return { state: 'ready', id: record.id, key: record.key, preview: answer.preview };
+    return { state: 'ready', id: record.id, key: record.key, provider: sourceAt(place).provider, preview: answer.preview };
   }
 
   return {
