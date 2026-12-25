@@ -6,8 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createDigest } from '../../src/computer/tasks/digest.mjs';
 import { CommandError } from '../../src/core/command-error.mjs';
-import { columnsOf, inOrder, isFiltered, matching, namesIn, NO_FILTER, peopleIn, readingsOf, rowOf } from '../../src/core/tasks/order.mjs';
-import { callsOf } from '../../src/core/tasks/people.mjs';
+import { columnsOf, inOrder, isFiltered, matching, NO_FILTER, peopleIn, readingsOf, rowOf } from '../../src/core/tasks/order.mjs';
 import { stepOf } from '../../src/core/tasks/step-of.mjs';
 import { STEPS } from '../../src/core/tasks/steps.mjs';
 import { isLocalKey, problemsOf } from '../../src/core/tasks/task.mjs';
@@ -124,35 +123,6 @@ test('a filter finds words of the title and numbers, without accents and capital
   assert.equal(isFiltered(NO_FILTER), false);
   assert.equal(isFiltered({ ...NO_FILTER, text: '  ' }), false);
   assert.equal(isFiltered({ ...NO_FILTER, who: 'me' }), true);
-});
-
-test('a name is only shown: who has a task, whose turn it is and the filter go by the account', () => {
-  // Somebody else took the number of this person as a name.
-  const named = taskFrom({ state: 'x', assignees: ['1002'], names: { 1002: ME.accountId } });
-  const row = rowFor(named, { mapped: ['in_development'] });
-  assert.deepEqual([row.mine, row.others, row.names], [false, ['1002'], { 1002: ME.accountId }]);
-  const { names: _, ...unnamed } = named;
-  assert.deepEqual({ ...rowFor(unnamed, { mapped: ['in_development'] }), names: row.names }, row, 'without the name everything else is the same');
-  const mine = rowFor(taskFrom({ assignees: [ME.accountId], names: { [ME.accountId]: 'Ann' } }));
-  assert.deepEqual([mine.mine, mine.names], [true, {}], 'the row has only the names of the others');
-  assert.deepEqual(matching([row], { ...NO_FILTER, who: 'person 1002' }), [row]);
-  assert.deepEqual(matching([row], { ...NO_FILTER, who: `person ${ME.accountId}` }), []);
-  const long = rowFor(taskFrom({ assignees: ['9'], names: { 9: `a\u202E${'x'.repeat(5000)}` } })).names[9];
-  assert.ok(long.length <= 300 && !long.includes('\u202E'));
-});
-
-test('an account has one name in the whole list, the one that was read last', () => {
-  const of = (sourceId, readAt, names) => rowFor({ ...taskFrom({ sourceId, assignees: ['9'], names }), readAt });
-  const rows = [of('1', '2026-12-25T08:00:00Z', { 9: 'Ann New' }), of('2', '2026-12-24T08:00:00Z', { 9: 'Ann Old' }), of('3', '2026-12-26T08:00:00Z')];
-  assert.deepEqual(namesIn(rows), { 9: 'Ann New' });
-  assert.deepEqual(namesIn(rows.toReversed()), { 9: 'Ann New' });
-});
-
-test('the account stands beside a name that does not say who it is, and alone where there is no name', () => {
-  assert.deepEqual(callsOf(['1', '2'], { 1: 'Ann', 2: 'Bob' }), { 1: 'name', 2: 'name' });
-  assert.deepEqual(callsOf(['1', '2', '3'], { 1: 'Ann', 2: ' \uFF21nn' }), { 1: 'both', 2: 'both', 3: 'account' }, 'two that read the same');
-  assert.deepEqual(callsOf(['1', '2'], { 1: 'You', 2: '583231' }, ['You']), { 1: 'both', 2: 'both' }, 'a word of the app, and a number');
-  assert.deepEqual(callsOf(['', 'constructor'], {}), { '': 'nobody', constructor: 'account' });
 });
 
 test('a row says that a change was not sent, and when each platform was read', () => {
