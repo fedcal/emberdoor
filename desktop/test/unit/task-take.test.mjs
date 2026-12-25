@@ -61,7 +61,7 @@ describe('what taking a task changes', () => {
   });
 });
 
-function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {}, me = ME } = {}) {
+function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {}, me = ME, refuses = false, disk = false } = {}) {
   const records = new Map(tasks.map((one) => [one.id, structuredClone(one)]));
   const log = { prepared: [], sent: [], history: [], told: [] };
   const givers = new Map();
@@ -87,7 +87,12 @@ function app({ tasks = [task()], fresh, limit = null, results = {}, prepared = {
       store: {
         entries: async () => ({ tasks: [...records.values()].map(({ id, key }) => ({ id, key })), whole: true }),
         read: async (id) => records.get(id) ?? null,
-        save: async (some) => some.forEach((one) => records.set(one.id, one)),
+        save: async (some) => {
+          if (disk) throw new Error('ENOSPC');
+          if (refuses) return { repaired: [], refused: some.map(({ id, key }) => ({ id, key, problems: ['title'] })) };
+          some.forEach((one) => records.set(one.id, one));
+          return { repaired: [], refused: [] };
+        },
       },
     },
   };
@@ -172,6 +177,20 @@ describe('taking a task in the app', () => {
     assert.equal((await host.run('read')).state, 'local');
     assert.equal((await host.run('take')).outcome, 'done');
     assert.deepEqual([host.records.get(local().id).fields.state.read, host.log.prepared, host.log.sent], ['in_analysis', [], []]);
+  });
+  test('a record that is refused, or a full disk, is said after the first change, and the second is not sent', async () => {
+    for (const failing of [{ refuses: true }, { disk: true }]) {
+      const host = app(failing);
+      await host.run('read');
+      await assert.rejects(host.run('take'), /take-not-kept/);
+      assert.deepEqual([host.log.sent, host.log.told], [['assignee'], []]);
+    }
+  });
+  test('a task that was said to be gone, and was found to take it, is not gone any more', async () => {
+    const host = app({ tasks: [{ ...task(), notFoundSince: '2026-12-25T10:00:00Z' }] });
+    await host.run('read');
+    await host.run('take');
+    assert.equal(Object.hasOwn(host.records.get(task().id), 'notFoundSince'), false);
   });
   test('a write that cannot be prepared is said, and nothing is sent', async () => {
     const host = app({ prepared: { state: { state: 'no', reason: 'no-right', detail: 'project-scope' } } });

@@ -3,6 +3,7 @@ export default {
   en: {
     'taskTake.title': 'I work on this',
     'taskTake.next': 'I work on this',
+    'error.take-not-kept': 'It could not be written on this computer. What was written on the platform before that is still there. Read the task again.',
     'log.taskTake.read': 'Read who has a task, and showed what taking it changes',
     'log.taskTake.take': 'Took a task',
     'log.taskTake.look': 'Looked whether a change of a task arrived',
@@ -60,6 +61,7 @@ export default {
   it: {
     'taskTake.title': 'Lavoro su questa',
     'taskTake.next': 'Lavoro su questa',
+    'error.take-not-kept': 'Non si è potuto scrivere su questo computer. Quello che era già stato scritto sulla piattaforma è ancora là. Rileggi l’attività.',
     'log.taskTake.read': 'Ha letto chi segue un\'attività e mostrato che cosa cambia a prenderla',
     'log.taskTake.take': 'Ha preso un\'attività',
     'log.taskTake.look': 'Ha controllato se una modifica di un\'attività è arrivata',

@@ -74,7 +74,7 @@ describe('GitHub says that it does not show a task only when that very task was 
     const found = await read({ [PATHS.issue(7)]: issue() });
     assert.deepEqual([found.state, found.asked], ['ok', [PATHS.issue(7)]]);
     const renamed = await read({ [PATHS.issue(7)]: issue({ repository_url: 'https://api.github.com/repos/acme/rooms' }), [PATHS.repository]: printed(200, { full_name: 'acme/rooms', has_issues: true }) });
-    assert.equal(renamed.state, 'ok');
+    assert.deepEqual([renamed.state, renamed.value.id], ['ok', `github:${REPO}#7`]);
   });
 });
 
@@ -127,8 +127,11 @@ describe('the record keeps it', () => {
 
 test('whoever saves tasks looks at those that were refused', () => {
   const src = new URL('../../src/', import.meta.url);
-  const savers = readdirSync(src, { recursive: true }).filter((name) => name.endsWith('.mjs')).map((name) => [name.replaceAll('\\', '/'), readFileSync(new URL(name.replaceAll('\\', '/'), src), 'utf8')]).filter(([, text]) => /store\.save\(/.test(text));
-  assert.ok(savers.length >= 3);
+  const files = readdirSync(src, { recursive: true }).map((name) => name.replaceAll('\\', '/')).filter((name) => name.endsWith('.mjs'));
+  const calls = files.flatMap((name) => readFileSync(new URL(name, src), 'utf8').split('\n').filter((line) => /store\.save\(/.test(line)).map((line) => [name, line]));
+  assert.ok(calls.length >= 6);
+  // Saving no record only drops others, so none can be refused.
+  const looks = (line) => /\{ refused \} = .*store\.save\(|allKept\(await [\w.]*store\.save\(|store\.save\(\[\],/.test(line);
   // The import hands its `save` on to keep.mjs, which is the one that looks.
-  assert.deepEqual(savers.filter(([, text]) => !/\{ refused \} = [^\n]*store\.save\(|allKept\(await [^\n]*store\.save\(/.test(text)).map(([name]) => name), ['parts/taskImport/computer.mjs']);
+  assert.deepEqual(calls.filter(([, line]) => !looks(line)).map(([name]) => name), ['parts/taskImport/computer.mjs']);
 });
