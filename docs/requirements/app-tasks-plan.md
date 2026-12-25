@@ -149,7 +149,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### T1. The list, and tasks on this computer
 - **Outcome:** I make a task that is only here, and see all tasks with mine first.
-- **Covers:** 180, part of 187, part of 199 · screens E-01, E-05
+- **Covers:** 180, part of 187, part of 199, 270 · screens E-01, E-05
 - **Owns:** `src/parts/tasks/`, `src/services/tasks/store.mjs`, `src/core/tasks/order.mjs`, `test/unit/tasks-list.test.mjs`, `test/e2e/tasks-list.test.mjs`
 - **Contracts:** the record of 1.1
 - **Proof:** a local task carries its mark and the sentence that the group does not see it; the order holds with 5,000 tasks; a damaged record hides only itself and is named
@@ -197,18 +197,18 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### T7. The analysis as a document, written by hand
 - **Outcome:** I write or correct the analysis of a task, and each save is a version on its own branch.
-- **Covers:** 207, 209, 210, 212, 213, part of 203 · screens E-13, E-14
+- **Covers:** 207, 209, 210, 212, 213, part of 203 and 272 · screens E-13, E-14
 - **Owns:** `src/parts/analysis/`, `src/core/tasks/analysis.mjs`, `src/services/tasks/drafts.mjs`, `src/computer/tasks/analysis-branch.mjs`, `test/unit/analysis.test.mjs`, `test/e2e/analysis.test.mjs`, `/plugins/emberdoor-core/test/fixtures/task-touches.json`
 - **Contracts:** adds the sections of the document, the table of what the task touches (interface 1.4) and the numbers of the conditions (`C1`, `C2`…), which never change; writes through `commit` of interface 2
-- **Proof:** every row of the table begins as not known, and each way of being not known in 1.4 is read as that; a missing part and a condition without two proofs are named; the working folder and its branch are untouched; a draft survives a crash; two languages of the same document are an error
+- **Proof:** every row of the table begins as not known, and each way of being not known in 1.4 is read as that; a missing part and a condition without two proofs are named; the working folder and its branch are untouched; the branch of a local task is never pushed; a draft survives a crash; two languages of the same document are an error
 - **After:** T6, W1 · **Needs:** nothing · **Size:** L
 
 #### T8. Approve a version, and see it lapse
 - **Outcome:** I approve exactly the version I read, if I may.
-- **Covers:** 216, 217, 218 · screens E-16, E-17
+- **Covers:** 216, 217, 218, part of 272 · screens E-16, E-17
 - **Owns:** `src/parts/analysisApproval/`, `src/core/tasks/may-approve.mjs`, `src/services/tasks/approvals.mjs`, `src/computer/tasks/approval-files.mjs`, `test/unit/may-approve.test.mjs`, `test/unit/analysis-approval.test.mjs`, `test/e2e/analysis-approval.test.mjs`
 - **Contracts:** writes `approval.v1`
-- **Proof:** every combination of one or more people, own work or not, on the list or not, list missing; a list with one name and a second person who worked is a group of two; one changed letter of the analysis or of the task lapses it; a blocking question stops it; before the yes the page names each `no` of the analysis that lets the tests or the security check go; no command approves without the dialog
+- **Proof:** every combination of one or more people, own work or not, on the list or not, list missing; a list with one name and a second person who worked is a group of two; in a group, or when that is not known, a local task answers `send-first` and nothing is written; one changed letter of the analysis or of the task lapses it; a blocking question stops it; before the yes the page names each `no` of the analysis that lets the tests or the security check go; no command approves without the dialog
 - **After:** T7, F4 · **Needs:** nothing · **Size:** L
 
 #### W1. The one path for writing on a platform
@@ -221,18 +221,18 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### W2. Take a task
 - **Outcome:** I choose a task, and its state and person change on GitHub too.
-- **Covers:** 195, 196 · screen E-09
+- **Covers:** 195, 196, part of 272 · screen E-09
 - **Owns:** `src/parts/taskTake/`, `src/core/tasks/take.mjs`, `test/unit/task-take.test.mjs`, `test/e2e/task-take.test.mjs`
 - **Contracts:** kinds `state` and `assignee`; `limits.openTasksEach`
-- **Proof:** taken by another between the preview and the yes: nothing is sent; one call of two fails: only that one is repeated; the limit warns and does not forbid
+- **Proof:** taken by another between the preview and the yes: nothing is sent; one call of two fails: only that one is repeated; the limit warns and does not forbid; taking a local task counts in the limit, sends nothing and says so
 - **After:** W1, T3 · **Needs:** nothing · **Size:** M
 
 #### W3. Create on GitHub, split by hand, bring a local task there
 - **Outcome:** a task born here gets its place on the platform.
-- **Covers:** 187, parts of 189 and 190 · screens E-05, E-07
+- **Covers:** 187, parts of 189 and 190, 271 · screens E-05, E-07
 - **Owns:** `src/parts/taskCreate/`, `src/core/tasks/create.mjs`, `src/core/tasks/split.mjs`, `test/unit/task-create.test.mjs`, `test/e2e/task-create.test.mjs`
 - **Contracts:** kind `create`, then the Project, then the state
-- **Proof:** each of the three calls failing alone; after "not known" the button searches and does not create; the original of a split stays open
+- **Proof:** a local task that is sent takes the platform's key, its analysis moves to that folder and only then is pushed, and an approval under the old key does not count; each of the three calls failing alone; after "not known" the button searches and does not create; the original of a split stays open
 - **After:** W1, T1, T2 · **Needs:** nothing · **Size:** M
 
 #### W4. Read again, conflicts, no network
@@ -263,7 +263,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### J2. Jira in the app
 - **Outcome:** the pages of T2, T3, W2 and W3 work with Jira.
-- **Covers:** parts of 181, 183, 187, 195 and 197
+- **Covers:** parts of 181, 183, 187, 195, 197 and 271
 - **Owns:** `src/parts/jira/`, `src/core/tasks/jira-task.mjs`, `src/computer/tasks/jira-program.mjs`, `src/parts/connect/`, `test/unit/jira.test.mjs`, `test/e2e/jira.test.mjs`
 - **Contracts:** `TaskPlatform` and the writing kinds, for Jira; corrects the page of the connections (B-08), which says that the app cannot read Jira
 - **Proof:** the same tests as GitHub, run on this adapter; the program missing, the name of the key missing, and a key that is refused are three sentences
@@ -340,10 +340,12 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 #### C1. The engine's interface and its stand-in
 - **Outcome:** interface 3 as code, and a stand-in that replays whole runs, so that no slice below needs a model.
 - **Covers:** none by itself
-- **Owns:** `src/core/engine/port.mjs`, `src/core/engine/events.mjs`, `src/core/engine/room.mjs`, `src/core/no-engine.mjs`, `test/engine/`, `test/unit/engine-events.test.mjs`
+- **Owns:** `src/core/engine/port.mjs`, `src/core/engine/events.mjs`, `src/core/engine/room.mjs`, `src/core/engine/starts.mjs`, `src/core/engine/run.mjs`, `src/core/no-engine.mjs`, `test/engine/`, `test/unit/engine-events.test.mjs`
 - **Contracts:** interface 3. Takes the ideas of the branch `work/desktop-agents`, and its code only where it fits; names there are from before the rename
 - **Proof:** no event has a text, a path outside or an input; 60 seconds of silence is "not known"; 40 workers and 5,000 events; one case for each row of the end of a phase, among them work that goes on after a first result and a branch changed after it; a late end of an earlier run changes nothing; an answer that fails after a long silence reads "not known";
-  each call that never returns is answered within its limit, and no timer stays; an agent outside the team has no name; a question that was cut takes only a no; `no-engine.mjs` has every part of the port and imports nothing
+  each call that never returns is answered within its limit, and no timer stays; an agent outside the team has no name; a question that was cut takes only a no; `no-engine.mjs` has every part of the port and imports nothing.
+  **One program in a folder (3.9):** two tasks with one folder, and one task with two folders: the second is refused; a start that comes after its stop is stopped again and holds the folder until then; each row of the table, one day later too: nothing is freed by time; a held `run-ended` frees; each answer of `release`, and the wrong run frees nothing.
+  **Results (3.5):** what was there before the start is `missing`; a refused `phase-ended` or a lost worker never gives `completed`. **A yes (3.7):** refused for a question never read, for lines that are empty, of spaces or of blank braille, for another tool than in the event, and for another `shown`; after each of them a no is still taken
 - **After:** nothing · **Needs:** nothing · **Size:** M
 
 #### C0. Is the engine ready
@@ -357,12 +359,13 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 #### C3. The adapter for Claude Code
 - **Outcome:** the real program behind interface 3, first without questions, then with the question tool.
 - **Covers:** 223, 252, part of 226 and 227
-- **Owns:** `src/computer/engine/claude/`, `src/main/engine.mjs`, `src/services/engine/runs.mjs`, `src/core/engine/starts.mjs`, `src/core/engine/run.mjs`, `test/unit/claude-adapter.test.mjs`, `test/unit/engine-release.test.mjs`, `docs/engine.md`
-- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Adds `release`, `held`, `not-gone` and `given-up` to the port, with their lines in the files of C1 once that is merged
+- **Owns:** `src/computer/engine/claude/`, `src/main/engine.mjs`, `src/services/engine/runs.mjs`, `test/unit/claude-adapter.test.mjs`, `test/unit/engine-release.test.mjs`, `docs/engine.md`
+- **Contracts:** interface 3 as `EngineProgram`, `EngineLooks` and `EngineSide`; the options and pages named in ADR-0014. Of 3.9 it builds the adapter's side: an id that is spent, `left` and `forget`; and in `main/engine.mjs` the dialog before a release and its line in the history. Of 3.5 it builds `resultsNow` and `delivered`
 - **Proof:** against a stand-in program: wrong mode, plugin not loaded, stop in time, an answer with a used mark; the real program only in X2.
   **Ends:** a process that is killed, that crashes, that closes its output and stays, or that never says a first word: each time `run-ended` is said once, after the process is gone, and the task can be started again; a stop settles within 9 seconds also when the program ignores both signals. **Runs:** two runs of one worker with a late end; commands and `ambient` tasks are not workers. **Names:** tools and ids come only from the program's own fields for them, never from a description; a tool's name that is too long is left out.
   **Links:** a handoff is `valid: true` only when its real path, with every link followed, is in the folder of the handoffs of that task; a link that leads out of the project, for the file or for a folder above it, is refused.
-  **Questions:** a permission for a tool without an input has one line; a command of several lines arrives with all of them, in order. **A program that does not leave:** the task stays held when the stop fails or does not settle; it is freed when the program goes, or after a yes in the dialog, and by nothing else; a no, a closed dialog or time free nothing; after a crash of the app a process that is still there holds its task, and none is ended by its number
+  **Questions:** a permission for a tool without an input has one line; a command of several lines arrives with all of them, in order. the text in the dialog and the `shown` of the yes come from one reading of the question. **A program that does not leave:** a stop asked before, during and just after the launch: no process gets work; a no, a closed dialog and a history that cannot be written release nothing; after a crash of the app a process that is still there holds its folder, and none is ended by its number; once released it is not named again.
+  **Results:** the same handoff before and after is `missing`; a second check with the same outcome is new
 - **After:** C0, C1, T8 · **Needs:** Claude, for X2 only · **Size:** L
 
 #### K2. The framework analyses one task, and develops from an approved analysis
@@ -375,7 +378,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### K3. Who is needed for a task, and which department they are from
 - **Outcome:** a rule that proposes the team with a reason for each, also for who was not called.
-- **Covers:** part of 254, 259, 260 and 262
+- **Covers:** part of 254, 259, 260, 262 and 274
 - **Owns:** `/plugins/emberdoor-core/lib/task-team.mjs`, `/plugins/emberdoor-core/data/task-team.json`, `/plugins/emberdoor-core/scripts/task-team.mjs`, `/plugins/emberdoor-core/test/task-team.test.mjs`
 - **Contracts:** takes the facts and gives the answers of interface 1.4; its stages are phases of interface 3; reads `/plugins/emberdoor-core/data/departments.json`
 - **Proof:** every agent has one department; who writes the code cannot be removed, nor security where customers' data is touched; a missing agent is named and never replaced by a generic one; code without a shipped writer starts only with a shipped agent that a person chose, on record as not the specialist; each sentence has the id of its rule beside it
@@ -393,8 +396,8 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I start the analysis with a depth, see what it will read, answer its questions, and can stop it.
 - **Covers:** 200, 201, 202, 203, 204, 205, 206 · screens E-11, E-12
 - **Owns:** `src/parts/analysisRun/`, `src/parts/runHeld/`, `src/core/engine/analysis-run.mjs`, `src/computer/engine/worktree.mjs`, `test/unit/analysis-run.test.mjs`, `test/unit/worktree.test.mjs`
-- **Contracts:** interface 3, phase `analysis`; asks the program of K3 for the team of the chosen depth (1.4); makes the worktree of a task, which C5 and C8 use too. `runHeld` is the panel of a task whose program may still be there, in every step, with `held` and `release`; its screen is new and is approved before the code
-- **Proof:** a held task says what may be running and where, offers one way out, and starts nothing before it is free; a question that is not whole offers only a no; an existing branch or folder is never overwritten, and the person's working folder is untouched; the security check is in every depth; a repository that cannot be read: no start; a marked sentence left out is written in the document; questions that block are told from those that do not; stopped: what exists is kept as a draft
+- **Contracts:** interface 3, phase `analysis`; asks the program of K3 for the team of the chosen depth (1.4); makes the worktree of a task and gives its real path, which C5 and C8 use too. `runHeld` is the panel of a folder that `may-still-run`, in every step, with `holds`, `stop` and `release` (3.9); its screen is new and is approved before the code
+- **Proof:** a held folder says which run may still be there and since when, offers the stop again and the release, and starts nothing before it is free; one folder reached by a link or with other capitals gives one path; a question that is not whole offers only a no; an existing branch or folder is never overwritten, and the person's working folder is untouched; the security check is in every depth; a repository that cannot be read: no start; a marked sentence left out is written in the document; questions that block are told from those that do not; stopped: what exists is kept as a draft
 - **After:** C1, C3, K2, T7 · **Needs:** Claude · **Size:** L
 
 #### C4. Remarks, and the new version
@@ -439,10 +442,10 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### C9. The workspace
 - **Outcome:** I see who works on my task, as figures or as a list, and every movement comes from an event.
-- **Covers:** 250, 251, 252, 253 · screen E-31
+- **Covers:** 250, 251, 252, 253, 273 · screen E-31
 - **Owns:** `src/parts/workspace/`, `src/ui/room.jsx`, `src/ui/figures.jsx`, `src/ui/theme/room.mjs`, `src/core/engine/places.mjs`, `test/unit/workspace.test.mjs`, `test/e2e/workspace.test.mjs`
 - **Contracts:** events of interface 3; the figures of G1
-- **Proof:** no event, no movement; the list says the same as the picture; 6 and 40 workers, by keyboard, with reduced motion; security in a room of its own; each figure has the word "agent"
+- **Proof:** no event, no movement, and "works" ends after 60 seconds without news; a button stops all movements, and it and the computer's setting for less motion both give the still version; the list says the same as the picture; 6 and 40 workers, by keyboard; security in a room of its own; each figure has the word "agent"
 - **After:** C1, F2, F5, G1, K3, K4 · **Needs:** new graphics (G1); Claude for X2 · **Size:** L
 
 #### C10. One worker, and the path of a document
@@ -455,7 +458,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 
 #### C11. The team and the departments
 - **Outcome:** I see the proposed team with its reasons, change it, and know what I lose.
-- **Covers:** 254, 259, 260, 261, 262, 263 · screens E-34, E-35
+- **Covers:** 254, 259, 260, 261, 262, 263, 274 · screens E-34, E-35
 - **Owns:** `src/parts/team/`, `src/parts/departments/`, `src/core/engine/team.mjs`, `src/computer/engine/team-program.mjs`, `test/unit/team.test.mjs`
 - **Contracts:** asks the program of K3; writes `task-team.v1` with W1; has the Italian and English texts for the ids of the rules, areas, gaps and departments (1.4)
 - **Proof:** the two that cannot be removed; every id of `task-team.json` has both texts, and an unknown one shows the plugin's own; nobody is suggested to stand in, and the record says who chose and that it is not the specialist; more workers use more, without an invented number; a department is switched on only with the official command, as on the page of the plugins
@@ -470,12 +473,13 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **After:** C6, C9, K4 · **Needs:** Claude · **Size:** L
 
 #### G1. The figures
-- **Outcome:** drawn human figures for the trades and their states, in the colours of the app.
-- **Covers:** part of 250
+- **Outcome:** drawn human figures for the trades and their states, which move, in the colours of the app. The figures were approved on 2026-12-25, on condition that they move.
+- **Covers:** part of 250 and 273
 - **Owns:** `/brand/source/figures/`
-- **Contracts:** adds a name for each figure and state, which C9 draws: working, waiting, raised hand, ended, not known
-- **Proof:** readable in light and dark and without colour; no likeness of a real person; no photograph; the size of all of them has a limit
-- **After:** nothing · **Needs:** new graphics, **approved by the maintainer before any release** · **Size:** M
+- **Contracts:** adds a name for each figure and state, which C9 draws: working, waiting, raised hand, ended, not known. Each movement has the name of the event of interface 3 that it stands for, and there is no other movement:
+  `worker-started` sits down, `worker-busy` works, `question` raises the hand, `question-closed` lowers it, `handoff` carries the document to another desk, `waiting-for-service` waits, `worker-ended` gets up, `quiet` stops and fades. Each figure has a still pose for each state
+- **Proof:** a movement without an event in the list, or a state without a still pose, fails the test; every state is told apart in the still version too; readable in light and dark and without colour; no likeness of a real person; no photograph; the size of all of them has a limit
+- **After:** nothing · **Needs:** new graphics · **Size:** M
 
 ### Two trials that a person starts
 
@@ -582,6 +586,11 @@ The ids are those of the approved screens. This table is their only public copy,
 | 267 | I check the engine: program, sign-in, plugins | C0 |
 | 268 | If a piece is missing, I know what still works and the one thing to do | C0 |
 | 269 | I see what the framework did for this task | K4, C12 |
+| 270 | I keep a task only on this computer, and know that the group does not see it | T1 |
+| 271 | I send to Jira or GitHub a task that was only mine | W3, J2 |
+| 272 | I work on a task that is only mine without telling anybody; before another person can approve it, it is sent to the group | T7, T8, W2 |
+| 273 | I recognise an agent by its figure, and always know that it is not a person | G1, C9 |
+| 274 | If the specialist for a language is missing I read it, and decide myself whether to use another | K3, C11 |
 
 **Two of them cannot be met as written today.** 267 asks for the sign-in to be "not known until it starts", while the documentation has a command that answers it without starting a model: C0 follows the command and says so.
 266 asks to stop one worker: no documented way exists for another program, so C12 offers the team only until X2 has found one.
@@ -592,6 +601,5 @@ The ids are those of the approved screens. This table is their only public copy,
 |---|---|---|
 | ADR-0013 and ADR-0014 go from proposed to accepted | maintainer | the merge of `work/app-tasks` into `main`, not the building |
 | The answer of Anthropic | Anthropic, asked by the maintainer | publishing the engine, not building it |
-| The look of the figures | maintainer | a release with the workspace |
 | The size limit of the app's own files (940 KiB today, with little left) | the reviewer of F1, not who needs the space | a package with `tasks` on |
 | How the Jira program reads the store of Windows | J1 | a stored key on Windows; a variable works |
