@@ -68,6 +68,7 @@ function Changed({ data: { lapsed, change, isLocal, readAt } }) {
   return (
     <>
       <Difference label={t(`analysisApproval.lapsed.${lapsed}`)} lines={change.lines.map((line) => (line.text === undefined ? line : { ...line, text: visible(line.text) }))} />
+      {change.mark && <Words>{t(`task.write.mark.${change.mark}`)}</Words>}
       {by && <Words quiet>{by}</Words>}
     </>
   );

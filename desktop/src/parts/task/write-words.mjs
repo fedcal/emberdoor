@@ -10,7 +10,15 @@ const formsOf = (group, forms, names) => Object.entries(names).flatMap(([id, nam
 const forLists = (forms) => Object.fromEntries(Object.entries(forms).map(([form, text]) => [form, text.replace(/[“«](\{\w+\})[”»]/g, '$1')]));
 const said = (forms, what, lists, more) => Object.fromEntries([...formsOf('what', forms, what), ...formsOf('what', forLists(forms), lists), ...formsOf('more', forms, more)]);
 
+/** The same words in the dialog and on the pages. */
+const forBoth = (marks) => Object.fromEntries(Object.entries(marks).flatMap(([mark, text]) => [[`confirm.task.write.mark.${mark}`, text], [`task.write.mark.${mark}`, text]]));
+
 const en = {
+  ...forBoth({
+    added: 'The file now begins with a byte order mark, which some editors write. It is not part of the text, and is not drawn here.',
+    removed: 'The file began with a byte order mark, which some editors write, and now it does not. It was not part of the text, and is not drawn here.',
+    there: 'The file begins with a byte order mark, which some editors write. It is not part of the text, stays as it is, and is not drawn here.',
+  }),
   ...said({
     set: 'NAME: from “{before}” to “{after}”',
     new: 'NAME: “{after}”',
@@ -133,6 +141,11 @@ const en = {
 };
 
 const it = {
+  ...forBoth({
+    added: 'Il file adesso comincia con un segno che alcuni programmi scrivono, il byte order mark. Non fa parte del testo, e qui non è disegnato.',
+    removed: 'Il file cominciava con un segno che alcuni programmi scrivono, il byte order mark, e adesso non più. Non faceva parte del testo, e qui non è disegnato.',
+    there: 'Il file comincia con un segno che alcuni programmi scrivono, il byte order mark. Non fa parte del testo, resta com’è, e qui non è disegnato.',
+  }),
   ...said({
     set: 'NAME: da «{before}» a «{after}»',
     new: 'NAME: «{after}»',

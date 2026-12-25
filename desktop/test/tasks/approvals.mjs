@@ -46,8 +46,8 @@ function portsOf(world, { store, isLocal }) {
     mainBranchFile: { read: async () => { world.fetched += 1; return world.rules; } },
     analysisBranch: {
       read: async () => ({ state: 'found', language: 'en', path: 'docs/tasks/70/analysis.md', commit: latest(world).commit, text: latest(world).text, document: digest.sha256(latest(world).text), versions: world.versions, relation: world.relation, isMerged: world.isMerged, unsent: world.unsent, there: isLocal ? null : id(9), start: id(8) }),
-      author: async () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }),
-      sent: async (_, { commit }) => { world.sent.push(commit); world.there = [...world.here]; },
+      author: async () => world.author(),
+      sent: async (_, { commit }) => { if (world.isNoted === false) throw new Error('not noted'); world.sent.push(commit); world.there = [...world.here]; },
     },
     approvalFiles: {
       read: async () => ({ state: 'ok', there: listed(world.there), here: listed(world.here) }),
@@ -68,7 +68,7 @@ export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members
   const world = {
     task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
     versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], unsent: [], relation: 'same', isMerged: false,
-    outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, delivery: null, ...unread,
+    outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, delivery: null, author: () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }), isNoted: true, ...unread,
   };
   const ports = portsOf(world, { store, isLocal });
   const writes = writesOf(world);
