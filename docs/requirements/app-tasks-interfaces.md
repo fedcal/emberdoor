@@ -852,7 +852,7 @@ of the program; that `stop` settles only when every process of the run is gone, 
 - What has only a name of the port is not given to `forget`, because the program does not know that name. So it can come back at the next start of the app, and C3 writes its files so that this does not happen: whole, or not at all.
 
 **Who draws the holds hears that they changed.** `holds-changed` is told whenever `holds()` answers another thing: a hold that appears, one that becomes `may-still-run` or `running` again, and one that is freed. When a run ends, or is given up, its `run-ended` says it, and nothing is told twice. By then `holds()` has the new answer.
-Several can follow each other, so a page asks `holds()` again each time and counts nothing. What `left` said may be there before anybody listens, so a page asks `holds()` once when it opens.
+Several can follow each other, so a page asks `holds()` again each time and counts nothing. All the rows of one answer of `left` are one change, told once, so who starts as soon as it is told meets every row. What `left` said may be there before anybody listens, so a page asks `holds()` once when it opens.
 
 **The way out**
 

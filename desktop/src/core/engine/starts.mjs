@@ -32,17 +32,26 @@ const outside = ({ folder, taskId, phase, runId, since, state }) => Object.freez
 /** The folders that are held, and by which run. Two runs can hold one. `onChange` hears that `told` is another thing now. */
 function createHolds(onChange) {
   let all = [];
+  let isTogether = false;
   const of = (runId) => all.find((one) => one.runId === runId);
   const drawn = () => JSON.stringify(all.map(outside));
   function set(next, isTold = false) {
     const before = drawn();
     all = next;
-    if (!isTold && drawn() !== before) onChange();
+    if (!isTold && !isTogether && drawn() !== before) onChange();
+  }
+  /** All that `work` changes is one change, told once and only when it is whole. */
+  function together(work) {
+    const before = drawn();
+    isTogether = true;
+    try { work(); } finally { isTogether = false; }
+    if (drawn() !== before) onChange();
   }
   const change = (runId, more) => set(all.map((one) => (one.runId === runId ? { ...one, ...more } : one)));
   return {
     of,
     change,
+    together,
     in: (folder) => all.filter((one) => one.folder === folder),
     /** What is in the way of an order: `running`, `may-still-run`, or null. A hold whose folder is not known could be in any. */
     against({ folder, taskId }) {
@@ -124,8 +133,8 @@ function createLeft({ given: { program, clock, note }, holds, ids }) {
   let asking = null;
   let unknown = null;
   const keep = (one, runId, isNamed) => holds.put({ ...one, runId }, { state: DOUBT, isNamed });
-  function keepRow(raw) {
-    const one = readLeft(raw);
+  const readRow = (raw) => { try { return readLeft(raw); } catch { return readLeft(null); } };
+  function keepRow(one) {
     if (Object.values(one).includes(null)) note('left-unreadable');
     if (one.runId === null) { keep(one, ids.make(), false); return; }
     const known = holds.of(one.runId);
@@ -136,12 +145,12 @@ function createLeft({ given: { program, clock, note }, holds, ids }) {
   async function ask() {
     const late = () => { note('program-late'); return NO_ANSWER; };
     const answer = await inTime(clock, LONGEST_STOP_MS, () => program.left(), late).catch(() => { note('program-failed'); return NO_ANSWER; });
-    asking = null;
     // What the program names is there, also when a person has freed the hold in the meantime.
     if (Array.isArray(answer)) {
+      const rows = answer.map(readRow);
+      holds.together(() => { rows.forEach(keepRow); holds.free(unknown); });
+      // Only now: who hears of the change and starts at once waits for this same answer, and meets every row.
       isKnown = true;
-      answer.forEach(keepRow);
-      holds.free(unknown);
       return;
     }
     if (answer !== NO_ANSWER) note('left-unreadable');
@@ -149,7 +158,7 @@ function createLeft({ given: { program, clock, note }, holds, ids }) {
   }
   return {
     isKnown: () => isKnown,
-    ask() { asking ??= ask(); return asking; },
+    ask() { asking ??= ask().finally(() => { asking = null; }); return asking; },
     /** A person has freed `runId`. When that stood for all that could be there, it is known now, and not asked again. */
     freed(runId) { if (runId === unknown) isKnown = true; },
   };

@@ -108,6 +108,29 @@ test('a person who frees it while it is asked again is not answered by the hold 
   assert.deepEqual([await byNow(second), other.held()], [no(DOUBT), ['old-1 may-still-run']], 'what the program then names is there');
 });
 
+test('all that is left is held in one change: who starts as soon as it is told meets every row', async () => {
+  const thrower = { get folder() { throw new Error('x'); } };
+  for (const [second, order, expected] of [[OLD_2, OTHER, no(DOUBT)], [{ ...OLD_2, runId: null }, OTHER, no(DOUBT)], [{ ...OLD_2, folder: null }, THIRD, no(DOUBT)], [null, THIRD, no(DOUBT)], [thrower, THIRD, no(DOUBT)], [OLD_2, THIRD, 'pending']]) {
+    let asked = 0;
+    const it = slow({ left: async () => { asked += 1; return [LEFT, second]; } });
+    const [heard, answers] = [[], []];
+    it.engine.subscribe(({ kind }) => {
+      heard.push([kind, it.held().length]);
+      if (heard.length === 1) answers.push(it.engine.start(order));
+    });
+    await byNow(never());
+    await byNow(never());
+    assert.deepEqual([await byNow(answers[0]), it.starts.length, asked], [expected, expected === 'pending' ? 1 : 0, 1]);
+    assert.deepEqual(heard, [['holds-changed', 2], ...(expected === 'pending' ? [['holds-changed', 3]] : [])], 'told once for all the rows');
+  }
+  const answers = [broken, async () => [LEFT, OLD_2]];
+  const later = slow({ left: () => answers.shift()() });
+  await byNow(never());
+  const heard = [];
+  later.engine.subscribe(() => heard.push(later.held().join()));
+  assert.deepEqual([await later.begins(OTHER), heard], [no(DOUBT), ['old-1 may-still-run,old-2 may-still-run']], 'and the hold for all that could be there goes in the same change');
+});
+
 test('a run id that comes twice never replaces a hold', async () => {
   const it = await after([LEFT, { ...OLD_2, runId: 'old-1' }, { ...LEFT }]);
   assert.deepEqual(it.engine.holds(), [{ ...LEFT, state: DOUBT }, { ...OLD_2, runId: 'left-1', state: DOUBT }], 'the other folder is held too, and the same row twice is one');
