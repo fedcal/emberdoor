@@ -121,6 +121,11 @@ test('two long texts that differ only far down are both shown from there, and th
   assert.match(waiting, /id="sync-waiting-text"[^>]*>…[^<]*In red\.</);
   assert.match(waiting, /id="sync-waiting-text-there"[^>]*>…[^<]*In blue\.</);
   assert.match(waiting, /id="sync-waiting-text-from"/);
+  const changed = await opened({ tasks: [taskFrom({ ...START, text: `${same}Before.` })] });
+  changed.there('text', `${same}In blue.`);
+  const third = await page(changed);
+  await third.session.readSync();
+  assert.match(third.look(), /id="sync-changed-text-from"[\s\S]*id="sync-changed-text-before"[^>]*>…[^<]*Before\.<[\s\S]*id="sync-changed-text-after"[^>]*>…[^<]*In blue\.</);
   const short = await both();
   const other = await page(short);
   await other.session.readSync();
