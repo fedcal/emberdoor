@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emberdoor.federicocalo.dev/schemas/change-impact.v1.schema.json",
+  "title": "Change impact manifest",
+  "description": "The files each department must change because of one deliberate change: a price, a new market, a new personal-data field. `emberdoor impact check` passes only when every file listed changed on the same branch or carries a waiver with an owner and a date that has not passed. data/change-links.json proposes the departments. The rules the schema cannot express are in lib/contract-rules.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "producedBy",
+    "id",
+    "change",
+    "departments"
+  ],
+  "properties": {
+    "schema": {
+      "const": "change-impact.v1"
+    },
+    "producedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "the agent or person that wrote it"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+      "description": "what a requirement cites in tracesTo"
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "summary"
+      ],
+      "properties": {
+        "event": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,79}$",
+          "description": "a row of data/change-links.json, for example pricing-change; for another event no department is proposed"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "description": "the files where the change itself is made, for example the policy. When one changed on the branch, every file that cites it as `policy: <file>@<version>` must change or be waived too",
+          "items": {
+            "type": "string",
+            "pattern": "^(?!/)(?![A-Za-z]:)(?!\\.{1,2}(/|$))(?!.*/\\.{1,2}(/|$))(?!.*//)[^\\\\\\u0000-\\u001f\\u007f]{0,299}[^\\\\/\\u0000-\\u001f\\u007f]$"
+          }
+        }
+      }
+    },
+    "departments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "department",
+          "artefacts"
+        ],
+        "properties": {
+          "department": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,79}$",
+            "description": "a department of data/change-links.json, or one of the project's own"
+          },
+          "artefacts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^(?!/)(?![A-Za-z]:)(?!\\.{1,2}(/|$))(?!.*/\\.{1,2}(/|$))(?!.*//)[^\\\\\\u0000-\\u001f\\u007f]{0,299}[^\\\\/\\u0000-\\u001f\\u007f]$",
+                  "description": "one file, from the project root, with forward slashes"
+                },
+                "waiver": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "owner",
+                    "reason",
+                    "until"
+                  ],
+                  "description": "why this file may stay as it is for now",
+                  "properties": {
+                    "owner": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "description": "who answers for it"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "until": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "the last day it holds; after it the check fails again"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

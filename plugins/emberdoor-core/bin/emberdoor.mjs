@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import {
   resolveProjectRoot, paths, ensureDirs, config, configIssues, readConfig,
   activeFacts, listFacts, searchFacts, buildIndex, listRunbooks,
-  estimateTokens, validate, loadSchema, mergePermissions,
+  estimateTokens, loadSchema, mergePermissions,
   configState, DEFAULT_PROTECTED_PATHS, gatePolicy, KERNEL_CONFIG_KEYS, refusedState, isCalendarDate, printable,
 } from '../lib/emberdoor.mjs';
 import { safeWrite, checkWritable, readInside, realInside, REFUSED } from '../lib/safe-write.mjs';
@@ -27,7 +27,8 @@ import {
 import { spawnSync } from 'node:child_process';
 import { guardConfig, guardPermissions, withheldEdits, unsafeProjectRoot } from '../lib/profile-guard.mjs';
 import { coexistenceChecks } from '../lib/doctor-checks.mjs';
-import { contractProblems } from '../lib/contract-rules.mjs';
+import { artifactProblems } from '../lib/contract-rules.mjs';
+import { signalCheck } from '../lib/signals.mjs';
 import { verifyProfileCheck } from '../lib/stacks.mjs';
 import { runPreflight, doctorPreflightChecks } from '../lib/preflight.mjs';
 
@@ -53,6 +54,7 @@ import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
+import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -112,6 +114,7 @@ const commands = {
   bench: (args) => { process.exitCode = benchCommand(args); },
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
+  impact: (args) => { process.exitCode = impactCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   validateCmd,
   profile,
@@ -335,6 +338,9 @@ async function doctor() {
       `every blackboard artifact validates against its contract (${scan.checked} checked)`,
       detail.filter(Boolean).join('\n         '));
   }
+
+  // M15: a signal nobody answered (lib/signals.mjs).
+  checks.push(signalCheck(ROOT));
 
   // M07: hook integrity, MCP health, hook coexistence, rule files (lib/doctor-checks.mjs).
   checks.push(...await coexistenceChecks({
@@ -691,7 +697,7 @@ function validateCmd([schemaId, target]) {
     return;
   }
   // The rules a contract carries beyond its schema (lib/contract-rules.mjs) are violations too.
-  const errors = [...validate(loaded.schema, data, { schemaDir: loaded.dir }), ...contractProblems(schemaId, data)];
+  const errors = artifactProblems(schemaId, loaded, data);
   if (!errors.length) return console.log(`VALID against ${schemaId}`);
   console.error(`INVALID against ${schemaId}:`);
   for (const e of errors) console.error(`  - ${e}`);
@@ -1186,6 +1192,10 @@ function help() {
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
                                 changed, 2 no git, none usable or not complete)
   emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+  emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
+                                carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
+                                [--base <branch or commit>] [--on YYYY-MM-DD]
+  emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
   emberdoor stacks check [<pack>] run it with the project's own tools; nothing is downloaded (exit 0 clean,
@@ -1335,9 +1345,12 @@ function scanBlackboard() {
       out.checked += 1;
       const data = readJson(path.join(dir, file));
       if (!data) { out.bad.push(`${wave}/${file}: not valid JSON`); continue; }
-      const loaded = data.schema ? loadSchema(data.schema, SCHEMA_DIR) : null;
+      if (Array.isArray(data) && !data.length) { out.checked -= 1; out.unchecked.push(`${wave}/${file}: an empty list`); continue; }
+      // A list artifact is one contract: blackboard_write gives every item the same one.
+      const id = Array.isArray(data) ? data[0]?.schema : data.schema;
+      const loaded = id ? loadSchema(id, SCHEMA_DIR) : null;
       if (!loaded) { out.bad.push(`${wave}/${file}: unknown or missing schema`); continue; }
-      const errors = [...validate(loaded.schema, data, { schemaDir: loaded.dir }), ...contractProblems(data.schema, data)];
+      const errors = artifactProblems(id, loaded, data);
       if (errors.length) out.bad.push(`${wave}/${file}: ${errors.length} violation(s)`);
     }
   }

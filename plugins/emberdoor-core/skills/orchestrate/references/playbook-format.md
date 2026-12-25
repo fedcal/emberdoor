@@ -57,6 +57,10 @@ before it may move to the next wave. `all_artifacts_valid: true` qualifies, beca
 judged by a human, put it in `escalate_to_user` instead, where it belongs. Writing a gate no one
 can check is worse than writing none: it reads as a guarantee and behaves as a comment.
 
+**Every wave has the gate `every_signal_has_a_disposition: true`.** `emberdoor doctor` answers it: it
+prints how many `signal.v1` on the blackboard are pending. A consequence for another domain that nobody
+answered would otherwise be lost when the wave ends.
+
 **`isolation: worktree` is for concurrent writers only.** A read-only agent in a worktree pays the
 setup cost and gains nothing. Getting this wrong is the commonest way a playbook becomes slow.
 

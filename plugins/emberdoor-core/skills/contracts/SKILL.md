@@ -36,6 +36,8 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `strike.v1` | the trace of one opt-in "Scan wide, strike narrow" pass (M13 pilot, off by default); written with `blackboard_write` under `<agent>.strike` because one agent keeps one file per wave; cross-field rules in `lib/strike.mjs` `strikeProblems()` |
 | `tenant.v1` | the delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor.mjs delivery check`; never emitted by an agent |
 | `environment.v1` | one environment inside `tenant.v1`; never a file of its own |
+| `signal.v1` | a consequence for another domain, as a question for its owner; at most 3 for one agent in one wave, written as one list under `<agent>.signals`; the agent that runs the wave adds the `disposition`; rules in `lib/signals.mjs` |
+| `change-impact.v1` | the files each department must change because of one deliberate change (a price, a market, a policy); checked by `emberdoor impact check` |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
 

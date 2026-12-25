@@ -9,6 +9,7 @@ waves:
       - agent: context-broker
         contract: handoff.v2
     gate:
+      every_signal_has_a_disposition: true
       scope_is_bounded: true
 
   - id: audit
@@ -25,6 +26,7 @@ waves:
       - agent: test-strategist
         contract: review.v1
     gate:
+      every_signal_has_a_disposition: true
       every_finding_has_a_failure_scenario: true
 
   - id: verify
@@ -36,6 +38,7 @@ waves:
       model: opus
       effort: xhigh
     gate:
+      every_signal_has_a_disposition: true
       only_unrefuted_findings_advance: true
 
   - id: report
@@ -43,7 +46,12 @@ waves:
     sequential:
       - agent: emberdoor-orchestrator
         contract: handoff.v2
+    gate:
+      every_signal_has_a_disposition: true
 
 notes:
+  - An agent that notices a consequence for another domain writes at most 3 signal.v1 under
+    "<agent>.signals". At the end of the wave each one is dispatched to its owner, turned into a
+    finding, or discarded with a reason; `emberdoor doctor` names those that were not.
   - A finding without a concrete failure scenario is speculation and must not reach the user.
   - Finding nothing is a valid result. Do not manufacture findings to justify the run.
