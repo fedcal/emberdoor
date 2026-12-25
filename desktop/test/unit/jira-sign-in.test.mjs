@@ -14,10 +14,10 @@ import { fileOf, SIGN_IN, SITE } from '../tasks/jira.mjs';
 const PART = EVERY_PART.filter(({ id }) => ['project', 'jira'].includes(id));
 const ASK = { project: '/work/orders', site: SITE, ...SIGN_IN };
 
-async function open({ file = fileOf(), yes = true, during = () => {} } = {}) {
+async function open({ file = fileOf(), yes = () => true, during = () => {}, platform = 'linux' } = {}) {
   const [memory, dialogs, now] = [createMemoryStore(), [], { file }];
-  const askToConfirm = async (dialog) => { dialogs.push(dialog); await during(now); return yes; };
-  const commands = await createCommands(PART, testHost({ cycle: { read: async () => null }, dataStore: memory.store, delivery: { read: async () => ({}), text: async () => now.file }, askToConfirm, chooseFolder: async () => '/work/orders' }));
+  const askToConfirm = async (dialog) => { dialogs.push(dialog); await during(now); return yes(); };
+  const commands = await createCommands(PART, testHost({ workbench: { describe: async () => ({ platform }) }, cycle: { read: async () => null }, dataStore: memory.store, delivery: { read: async () => ({}), text: async () => now.file }, askToConfirm, chooseFolder: async () => '/work/orders' }));
   await commands['project.choose']();
   return { commands, dialogs, now, stored: async () => (await memory.store.read('jira', SITE)).content };
 }
@@ -41,9 +41,39 @@ test('a key in the place of its name, another site and a no keep nothing', async
   assert.deepEqual(await commands['jira.save'](ASK), { outcome: 'other-site' }, 'the file was changed after the page was read');
   assert.equal((await commands['jira.read']({ project: '/work/orders' })).key, null);
   assert.deepEqual([dialogs.length, await stored()], [0, null]);
-  const no = await open({ yes: false });
+  const no = await open({ yes: () => false });
   assert.deepEqual([await no.commands['jira.save'](ASK), await no.stored()], [{ outcome: 'cancelled' }, null]);
   for (const [file, state] of [[null, 'none'], [fileOf({ site: 'https://jira.example.com' }), 'no-site']]) assert.deepEqual(await (await open({ file })).commands['jira.read']({ project: '/work/orders' }), { state });
+});
+
+test('an email with a sign that a shell reads is refused, and the usual ones are taken', async () => {
+  const { commands, dialogs } = await open();
+  const inside = ['$', '`', '"', "'", ';', ' ', '\\', '|', '&', '(', '!', '>', '%', '*', '\n', '#', '~', '{', '='];
+  for (const email of [...inside.map((sign) => `a${sign}b@example.com`), 'a@example.com$(id)', 'a@exa`id`.com', '-a@example.com', 'a@-example.com']) assert.deepEqual(await commands['jira.save']({ ...ASK, email }), { outcome: 'refused', problems: ['email'] }, email);
+  assert.equal(dialogs.length, 0);
+  for (const email of ['mia.rossi+jira@example.co.uk', 'mia_rossi-2@example.com', 'josé@example.com']) assert.deepEqual(await commands['jira.save']({ ...ASK, email }), { outcome: 'written' }, email);
+});
+
+test('to disconnect takes the email and the name away for this site, after a question, and nothing else', async () => {
+  const { commands, dialogs, stored } = await open();
+  const forget = (more = {}) => commands['jira.forget']({ project: '/work/orders', site: SITE, ...more });
+  assert.deepEqual([await forget(), dialogs.length], [{ outcome: 'nothing' }, 0]);
+  await commands['jira.save'](ASK);
+  assert.deepEqual([await forget({ site: 'other.atlassian.net' }), dialogs.length], [{ outcome: 'other-site' }, 1]);
+  assert.deepEqual(await forget(), { outcome: 'forgotten' });
+  assert.deepEqual([dialogs[1].lines[0], await stored()], [['confirm.jira.forget.what', { site: SITE }], null]);
+  assert.equal((await commands['jira.read']({ project: '/work/orders' })).key, null);
+  await assert.rejects(forget({ site: 7 }), /unexpected/);
+  let agreed = true;
+  const no = await open({ yes: () => agreed });
+  await no.commands['jira.save'](ASK);
+  agreed = false;
+  assert.deepEqual([await no.commands['jira.forget']({ project: '/work/orders', site: SITE }), signInFrom(await no.stored(), SITE)], [{ outcome: 'cancelled' }, SIGN_IN]);
+});
+
+test('on Windows nothing is asked for and nothing is kept', async () => {
+  const { commands, dialogs, stored } = await open({ platform: 'win32' });
+  assert.deepEqual([await commands['jira.read']({ project: '/work/orders' }), await commands['jira.save'](ASK), dialogs.length, await stored()], [{ state: 'not-on-windows' }, { outcome: 'not-on-windows' }, 0, null]);
 });
 
 test('the connections say that the app reads Jira only in a build that does', () => {

@@ -50,6 +50,8 @@ export function createJiraTool(given, { startProgram, clock = () => performance.
   const node = ownWriter('node', given, startProgram);
   let found = null;
   let turn = Promise.resolve();
+  /** The program has no way to read the store there, and takes a key only from a variable: this app hands none on (docs/tasks/jira.md). */
+  const isOnWindows = async () => (await given.workbench.describe({ project: given.project.folder() })).platform === 'win32';
 
   async function program() {
     const folder = given.project.folder();
@@ -62,6 +64,7 @@ export function createJiraTool(given, { startProgram, clock = () => performance.
 
   async function run(site, question, { signal, started }) {
     if (signal?.aborted) return { failure: jiraNotRead('stopped') };
+    if (await isOnWindows()) return missing('not-on-windows');
     const signIn = signInFrom((await given.dataStore.read(SIGN_INS, site)).content, site);
     if (!signIn) return { failure: jiraNotRead('not-signed-in', 'no-key-name') };
     const { script, failure } = await program();

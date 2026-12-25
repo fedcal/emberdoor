@@ -20,7 +20,8 @@ if it does not, that is a defect here rather than a quirk of Jira.
 Every call below feeds the credential to `curl` on standard input. Keep that form in the calls you
 add: `-u` or an `Authorization` argument would show the token in the process list.
 
-Scopes of a scoped API token for the write calls, as Atlassian's OpenAPI files state them for
+Which kind of API token to create, and its expiry, is in `references/jira-api.md`. Scopes of a
+scoped API token for the write calls, as Atlassian's OpenAPI files state them for
 OAuth 2.0 (read on 2026-12-24):
 
 | Write | Scope |
