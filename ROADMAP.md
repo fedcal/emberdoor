@@ -4491,7 +4491,10 @@ build processing and export-compliance state. Without it the K-I checks run at T
 
 **Exit criteria:**
 
-- [ ] Fixtures for every K-I row, including a binary plist that exits 2.
+- [x] Fixtures for every K-I row, including a binary plist that exits 2. **Met:**
+      `node scripts/run-box-tests.mjs plugins/emberdoor-mobile/test/ios.test.mjs` printed "11 tests ran,
+      0 skipped, 0 failed: the box holds (exit 0)"; "a binary property list is not measured" asserts exit 2
+      (2026-12-25; fixtures only, no real project).
 
 **Agents:** `appsec-reviewer`, `privacy-engineer` (read-only), `pipeline-engineer`.
 

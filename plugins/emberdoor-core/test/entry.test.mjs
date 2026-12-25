@@ -29,6 +29,7 @@ const STARTED = {
   'plugins/emberdoor-marketing/scripts/check-subtitles.mjs': [],
   'plugins/emberdoor-marketing/scripts/check-video.mjs': [],
   'plugins/emberdoor-mobile/scripts/check-android.mjs': ['--no-such-option'],
+  'plugins/emberdoor-mobile/scripts/check-ios.mjs': ['--no-such-option'],
   'plugins/emberdoor-office/scripts/office-record.mjs': ['--no-such-option'],
   'plugins/emberdoor-people/scripts/check-names.mjs': [],
   'plugins/emberdoor-research/scripts/report-survey.mjs': [],

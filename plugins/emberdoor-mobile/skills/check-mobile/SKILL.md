@@ -33,6 +33,15 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-android.mjs <project>
 
 Say in the report that the merged manifest was not seen, and that the Play Console was not read.
 
+## iOS
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/check-ios.mjs <project>
+```
+
+A clean answer is for review: some rows only match names in source text. Say that App Store Connect was
+not read, and name every binary framework the check could not look into.
+
 ## Reporting
 
 Give the row, the file and the message of each line, then the result. For a value that comes from the

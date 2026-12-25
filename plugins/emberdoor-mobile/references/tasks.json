@@ -11,6 +11,15 @@
       "covered": true,
       "assets": [{ "type": "check", "path": "scripts/check-android.mjs" }],
       "tests": ["test/android.test.mjs"]
+    },
+    {
+      "id": "check-ios-before-upload",
+      "title": "Find the iOS settings that would block an App Store upload",
+      "driver": "H",
+      "source": "ROADMAP.md, M52",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-ios.mjs" }],
+      "tests": ["test/ios.test.mjs"]
     }
   ]
 }

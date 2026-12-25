@@ -26,3 +26,19 @@ its source and the day it was read. `--on YYYY-MM-DD` chooses the day the questi
 Only the source manifests are read, and the report says `source manifest; merged manifest not seen`.
 The source sets `debug`, `profile`, `test*` and `androidTest*` are not release source sets; product
 flavours are read as release. The Play Console is not read (Tier 0).
+
+## iOS: `scripts/check-ios.mjs <project>`
+
+| Row | Reads | Defect (1) | Review | Not measured (2) |
+|---|---|---|---|---|
+| K-I1 | `Info.plist`, `INFOPLIST_KEY_*` in `project.pbxproj` | `NSAllowsArbitraryLoads` true | true beside a narrower key, so ignored | a binary list; no list and none generated |
+| K-I2 | the same | export key true without a compliance code | export key absent | a value that is not true or false |
+| K-I3 | `*.xcprivacy`, Swift and Objective-C sources | a required-reason name in source with no manifest, or its category not declared; no reason; empty file | | a binary framework (each is named); a binary manifest |
+| K-I4 | sources and the lists | a framework named in source without its purpose string, or with an empty or placeholder one | | |
+| K-I5 | `IPHONEOS_DEPLOYMENT_TARGET` | below the dated minimum | | not a number; not written; no project file |
+| K-I6 | `.xcode-version`, `.github/workflows/*.yml` | below the dated floor in a lane that uploads | below it in another lane | `latest`, an expression, nothing declared |
+
+Lists under a test folder or a framework are not the app's. Extension lists are not asked for the export
+key. K-I3 and K-I4 match names in text, so the report is always `heuristic`: a clean answer is not a
+pass. A privacy manifest that is present is not proof of compliance. App Store Connect is not read
+(Tier 0).
