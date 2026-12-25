@@ -677,9 +677,11 @@ type CallAnswer = { outcome: 'done' | 'refused' | 'unknown' | 'not-sent', before
 | `comment` | a task | `{ text }` |
 | `fields` | a task | `{ title?, text?, labels? }`, each `{ from, to }`. One call for each |
 | `close` | a task | `{ reason }`: `completed` or `not_planned` |
-| `create` | null | `{ title, text, project }`, with `project: null` or `{ id, status }` |
+| `create` | null | `{ title, text, project, kind? }`, with `project: null` or `{ id, status }`. `kind` is the name of one of the types that the repository has now; null or absent sends none |
 | `branch` | a branch | `{ commit }`, which the platform has already |
 | `commit` | a branch | `{ commit, expected, base }`: a commit made on this computer by `gitObjects`. `expected` is where the branch is on the platform, or null for a new one, which starts at `base`. **It is exactly one commit after that**: several, or one that joins two branches, are refused, because only the last state of the files would be shown. Several saved versions are sent one by one, each with its own yes |
+
+**The kind of a new task (W3, 2026-12-25).** GitHub takes it as `type`, by its name, in the same call that makes the issue, and *drops it without a word* for an account that may not push (docs.github.com, rest/issues/issues, version 2026-03-10). So a `kind` is planned only for an account that may push and when the repository has that type switched on, it is shown with the title and the text, and the task is `done` only when the type is read back. A type is never guessed from `story`, `task` or `bug`: the person chooses from the list of the repository. Where that list cannot be read, none is sent, and the page says so.
 
 A branch is written only when its name carries the key of the task, and never when it is the default one.
 
