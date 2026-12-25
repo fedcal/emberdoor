@@ -36,12 +36,14 @@ A call is saved as `unknown` before its program starts. So a crash, a full disk 
 
 A commit is made in an empty repository of the app's own, over the objects of the project. Hooks, filters, attributes and settings of the project are not read there.
 Two steps touch the project's repository, with hooks off: they see whether the branch is open in a folder, and move that one reference from its expected value.
+Under the example both a commit and a write are refused, with the error `example-open`.
 The push goes over https to an address written in the code, with the sign-in of the same `gh`, and never moves a branch back.
 
 ## What is not proven
 
 - **Nothing was called on the real GitHub.** Paths and fields are from its documentation, and the tests use an invented one. That a new comment or a changed
   label moves `updated_at` of an issue is an assumption, and so is that `gh` refuses to sign in git for an account that is not the active one.
+- If GitHub keeps a text in another form, with other line ends or without the last spaces, what is read back differs and the call stays `unknown`.
 - A request that a network holds for more than five minutes, and that was asked for again, is written twice.
 - A comment that somebody deleted after it arrived is not found, and counts as not arrived.
 - If another account signs in to `gh` between the last check and the call, that account writes. The app sees it afterwards and says `unknown`.

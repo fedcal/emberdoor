@@ -184,6 +184,23 @@ test('an unknown in the middle: a look settles that call, and the rest needs ano
   }
 });
 
+test('a double answer changes nothing: what is over stays over', async () => {
+  const s = app();
+  const { write } = s.writer;
+  let again;
+  s.writer.write = (job, started) => { again = () => started(4712); return write(job, (program) => { started(program); started(program); }); };
+  assert.equal((await s.press()).outcome, 'done');
+  again();
+  assert.deepEqual([await s.writes.open(), s.writer.sent.length, (await s.history.read(TASK)).entries.length], [{ state: 'ok', writes: [] }, 1, 1]);
+  assert.equal((await s.press({ ...MOVE, target: OTHER, with: { ...MOVE.with } })).detail, undefined, 'and stops nothing else');
+});
+
+test('a task that is not the id of one is refused before anything is sent, and never spoils the list', async () => {
+  const s = app();
+  for (const task of [42, '', {}, 'x'.repeat(301)]) assert.equal((await s.writes.prepare(MOVE, { task })).detail, 'bad-change', String(task));
+  assert.deepEqual([s.writer.asked, await s.writes.open()], [[], { state: 'ok', writes: [] }]);
+});
+
 test('two previews of what is left send it once', async () => {
   const s = app({ steps: THREE, values: {}, goes: { project: ['refused', 'done'] } });
   const { writeId } = await s.press(MAKE);

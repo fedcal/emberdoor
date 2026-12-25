@@ -28,11 +28,14 @@ function isTarget(target, provider, place) {
   return !/^(?:github|jira|local):/.test(target) || target.startsWith(`${provider}:${place}#`);
 }
 
+/** Nobody said a task, or it has the form of an id. Anything else would be on the disk with the write, and the list could not be read. */
+const isAbout = (about) => about === undefined || (isObject(about) && (about.task === undefined || (typeof about.task === 'string' && /^(?:github|jira|local):./.test(about.task) && about.task.length <= 300)));
+
 /** Why nothing can be prepared from this change, or null. */
-export function whyNotChange(change) {
+export function whyNotChange(change, about) {
   const { kind, place, target, with: withWhat, because = '' } = isObject(change) ? change : {};
   const provider = typeof place === 'string' && !place.includes('\n') ? providerOf(place) : null;
-  const good = hasOnly(change, NAMES) && CHANGE_KINDS.includes(kind) && provider !== null && isTarget(target, provider, place) && isObject(withWhat) && typeof because === 'string';
+  const good = isAbout(about) && hasOnly(change, NAMES) && CHANGE_KINDS.includes(kind) && provider !== null && isTarget(target, provider, place) && isObject(withWhat) && typeof because === 'string';
   if (!good) return 'bad-change';
   if (because === '') return null;
   // Slice D7 brings the rules. Until then a reason that nobody can check opens nothing.

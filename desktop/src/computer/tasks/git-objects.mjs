@@ -112,7 +112,8 @@ async function push({ git, gh, addressOf, protocol }, { project, place, login, b
   const answer = await git.inOwn(project, async ({ own }) => {
     if ((await own(['config', '--get-regexp', REWRITES], { env: system })).code !== 1) return never({ reason: 'not-allowed', detail: 'address-rewritten' });
     // A lease alone would also let a branch go back: only what comes after the expected value is sent.
-    if (expected !== null && (await own(['merge-base', '--is-ancestor', expected, tip])).code !== 0) return never({ reason: 'changed', detail: 'not-after' });
+    // Of a new branch this says only that the commit is here: another project may have been opened since.
+    if ((await own(['merge-base', '--is-ancestor', expected ?? tip, tip])).code !== 0) return never({ reason: 'changed', detail: 'not-after' });
     const settings = [...HOOKS_OFF, ...helper, '-c', 'protocol.allow=never', '-c', `protocol.${protocol}.allow=always`];
     const options = ['--porcelain', '--no-verify', '--no-signed', '--no-follow-tags', '--recurse-submodules=no', `--force-with-lease=refs/heads/${branch}:${expected ?? ''}`];
     return pushed(await own([...settings, 'push', ...options, addressOf(place, login), `${tip}:refs/heads/${branch}`], { timeoutMs: PUSH_MS, started, env: system }));
@@ -120,9 +121,12 @@ async function push({ git, gh, addressOf, protocol }, { project, place, login, b
   return answer.arrived ? answer : never(answer);
 }
 
-/** `addressOf` and `protocol` are for the tests, whose platform is a folder. */
+/**
+ * `commit` changes the project of a person, so it is made with `project.changing`: under the example it is refused, whoever asks.
+ * `addressOf` and `protocol` are for the tests, whose platform is a folder.
+ */
 export function createGitObjects(given, { startProgram, addressOf = (place, login) => `https://${login}@github.com/${place}.git`, protocol = 'https' } = {}) {
   const git = createOwnGit(given, startProgram);
   const sending = { git, gh: ownWriter('gh', given, startProgram), addressOf, protocol };
-  return Object.freeze({ commit: (one) => commit(git, one), between: (one) => between(git, one), push: (one, started) => push(sending, one, started) });
+  return Object.freeze({ commit: (one) => given.project.changing(() => commit(git, one))(), between: (one) => between(git, one), push: (one, started) => push(sending, one, started) });
 }

@@ -99,6 +99,7 @@ test('what has no right, no place or no sense is refused before anybody is asked
     [change('assignee', { from: ['12'], to: [] }), () => {}, ['no', 'changed', 'changed-by-another']],
     [change('assignee', { from: [], to: ['11'] }), () => {}, ['no', 'already-so', undefined]],
     [change('fields', { labels: { from: ['bug'], to: ['new'] } }), () => {}, ['no', 'not-allowed', 'no-label']],
+    [change('fields', { labels: { from: ['bug'], to: ['UI'] } }), (g) => { g.labelIs = 'ui'; }, ['no', 'not-allowed', 'no-label']],
     [change('fields', { title: { from: 'x', to: 'y' } }), () => {}, ['no', 'changed', 'changed-by-another']],
     [change('fields', { title: { from: 'x', to: 'Task 70' } }), () => {}, ['no', 'already-so', undefined]],
     [change('close', { reason: 'completed' }), (g) => { g.issue70().state = 'closed'; }, ['no', 'already-so', undefined]],

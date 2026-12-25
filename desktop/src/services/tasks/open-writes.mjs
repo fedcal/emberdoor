@@ -29,7 +29,10 @@ export function createOpenWrites(store) {
   return Object.freeze({
     list: () => inTurn(read),
     /** The new record takes the place of the one with its writeId. It rejects when it is not on the disk. */
-    put: (record) => change((list) => [...list.filter(({ writeId }) => writeId !== record.writeId), record]),
+    async put(record) {
+      if (!isWrite(record)) throw new Error('this record would make the list one that cannot be read');
+      await change((list) => [...list.filter(({ writeId }) => writeId !== record.writeId), record]);
+    },
     drop: (gone) => change((list) => list.filter(({ writeId }) => writeId !== gone)),
     /** Begins anew. The one that could not be read stays beside it, and one of a newer app is never replaced. */
     begin: () => inTurn(async () => { await records.load(); await records.save(undefined, []); }),

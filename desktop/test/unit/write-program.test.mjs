@@ -35,6 +35,13 @@ test('what the program started ends with it, so nothing is still sending when th
   assert.equal(isRunning(Number(both.stdout)), false);
 });
 
+test('two answers printed one after the other are not a yes', () => {
+  const one = 'HTTP/2.0 201 Created\r\nDate: Fri, 25 Dec 2026 10:00:00 GMT\r\n\r\n{"id":1}';
+  const ended = (stdout) => ({ code: 0, stdout, stderr: '', reason: null, program: 1 });
+  assert.equal(writingOf(ended(one)).arrived, 'yes');
+  assert.deepEqual(writingOf(ended(one + one)), { arrived: 'unknown', reason: 'unexpected-answer' });
+});
+
 test('only what never started is certain not to have sent', async () => {
   const gone = await runProgram('/gone/program', [], { env: {}, timeoutMs: 1000 });
   assert.deepEqual([gone.reason, gone.program, writingOf(gone)], ['ENOENT', null, { arrived: 'never', reason: 'program-missing' }]);

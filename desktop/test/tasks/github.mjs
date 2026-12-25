@@ -72,7 +72,7 @@ function routesOf(s, me, at) {
     ['GET', /^user\/(\d+)$/, ([id]) => { const user = Object.values(USERS).find((one) => String(one.id) === id); return user ? ok(user) : no(404); }],
     ['GET', /^$/, () => ok(s.repository)],
     ['GET', /^assignees\/(.+)$/, ([login]) => (login === 'guest' ? no(404) : { code: 204, body: '' })],
-    ['GET', /^labels\/(.+)$/, ([name]) => (s.labels.includes(decodeURIComponent(name)) ? ok({ name }) : no(404))],
+    ['GET', /^labels\/(.+)$/, ([given]) => { const name = decodeURIComponent(given); return s.labelIs ? ok({ name: s.labelIs }) : s.labels.includes(name) ? ok({ name }) : no(404); }],
     ['GET', /^issues\/comments\/(\d+)$/, ([id]) => { const one = s.comments.find((comment) => String(comment.id) === id); return one ? ok(one) : no(404); }],
     ['GET', /^issues\/(\d+)\/comments\?(.*)$/, ([, query]) => ok(s.comments.filter((one) => Date.parse(one.created_at) >= since(query)))],
     ['GET', /^issues\?(.*)$/, ([query]) => ok(s.lags ? [] : [...s.issues.values()].filter((one) => one.user.login === new URLSearchParams(query).get('creator') && Date.parse(one.updated_at) >= since(query)))],

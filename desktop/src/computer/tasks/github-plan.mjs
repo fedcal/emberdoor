@@ -75,6 +75,8 @@ async function fields(at) {
   for (const name of wanted.some(([what]) => what === 'labels') ? labels.to.filter((label) => !labels.from.includes(label)) : []) {
     const there = await at.calls.get(at.paths.label(name));
     if (!there.ok) return there.missing ? no('not-allowed', 'no-label') : there;
+    // Asked for "UI" it may answer with "ui": that one would be read back, and would not be what was shown.
+    if (there.body?.name !== name) return no('not-allowed', 'no-label');
   }
   return { ok: true, calls: wanted.map(([what, , to]) => ({ what, before: now[what], after: to })) };
 }

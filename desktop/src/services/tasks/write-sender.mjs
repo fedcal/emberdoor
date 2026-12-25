@@ -15,9 +15,12 @@ async function sendCall({ keeper, isLeaving, record, call, writer }) {
   const attempt = withCall(unknownCall(call, 'unexpected-answer', 'no-answer-yet'), { attempts: [keeper.time()], program: null });
   try { await keeper.put(attempt); } catch { return withCall(notSent(call, 'not-allowed', 'not-kept')); }
   let noted = Promise.resolve();
-  const started = (program) => { noted = keeper.put({ ...attempt, program }).catch(() => {}); };
+  let isOver = false;
+  // An adapter that says it again after its answer would bring back, as unknown, a call that is over.
+  const started = (program) => { if (!isOver) noted = keeper.put({ ...attempt, program }).catch(() => {}); };
   let answer = null;
   try { answer = await writer.write({ change, writeId, account, done: record.calls, call, sentAt: null }, started); } catch { /* It may have been sent: callFrom says unknown. */ }
+  isOver = true;
   await noted;
   const entry = callFrom(call, answer);
   const ended = withCall(entry, { attempts: entry.outcome === 'unknown' ? attempt.attempts : [], program: null });

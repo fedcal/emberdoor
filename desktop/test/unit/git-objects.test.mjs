@@ -53,7 +53,7 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
     await writeFile(path.join(folder, 'new.txt'), 'not added yet\n');
     const env = { HOME: home, PATH: process.env.PATH };
     const workbench = { describe: async () => ({ env, searchPath: [bin, ...process.env.PATH.split(path.delimiter)].join(path.delimiter), platform: process.platform, home, files }) };
-    const objects = createGitObjects({ workbench, env, project: { folder: () => folder } }, { startProgram, addressOf: () => platform, protocol: 'file' });
+    const objects = createGitObjects({ workbench, env, project: { folder: () => folder, changing: (act) => act } }, { startProgram, addressOf: () => platform, protocol: 'file' });
     const head = git(folder, 'rev-parse', 'main');
     const save = (more = {}) => objects.commit({ project: folder, branch: BRANCH, expected: null, base: head, files: [{ path: NAME, text: 'First\n' }], message: 'Analysis of 70, version 1', author: AUTHOR, at: AT, ...more });
     const push = (more = {}, started = () => {}) => objects.push({ project: folder, place: 'example/orders', login: 'octocat', branch: BRANCH, expected: null, ...more }, started);
@@ -169,7 +169,7 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
     const s = await project({ startProgram: async (file, args, options) => { seen.push({ file, args, env: options.env }); return runProgram(file, args, options); } });
     const { commit } = await s.save();
     seen.length = 0;
-    const objects = createGitObjects({ workbench: { describe: async () => ({ env: {}, searchPath: s.bin, platform: 'linux', home: s.home, files: { isFile: async (file) => /\/(?:gh|git)$/.test(file), isWithin: async () => false } }) }, env: {}, project: { folder: () => s.folder } }, {
+    const objects = createGitObjects({ workbench: { describe: async () => ({ env: {}, searchPath: s.bin, platform: 'linux', home: s.home, files: { isFile: async (file) => /\/(?:gh|git)$/.test(file), isWithin: async () => false } }) }, env: {}, project: { folder: () => s.folder, changing: (act) => act } }, {
       startProgram: async (file, args, options) => { seen.push({ file, args, env: options.env }); return { code: args.includes('config') ? 1 : 0, stdout: args.includes('rev-parse') ? `${s.folder}/.git\nsha1\n` : '', stderr: '', reason: null, program: 1 }; },
     });
     await objects.push({ project: s.folder, place: 'example/orders', login: 'octocat', branch: BRANCH, commit, expected: null }, () => {});

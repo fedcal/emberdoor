@@ -40,7 +40,7 @@ function createPreparer({ keeper, previews }) {
   }
   return {
     async prepare(given, about) {
-      const wrong = whyNotChange(given);
+      const wrong = whyNotChange(given, about);
       if (wrong) return no('not-allowed', wrong);
       const change = frozen(structuredClone(given));
       const writer = keeper.writerOf(change);
@@ -73,14 +73,16 @@ async function whyNot({ keeper, askToConfirm }, { shown, plan, writer, done }) {
   return differs && { reason: 'changed', detail: differs };
 }
 
-export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, tasks: { history }, now = () => new Date(), ...adapters }) {
+/** `project.changing` refuses what is made with it while the page shows the example (createProject in src/main/commands.mjs). */
+export function createWrites({ dataStore, askToConfirm, onQuit = () => {}, project: { changing = (act) => act } = {}, tasks: { history }, now = () => new Date(), ...adapters }) {
   const keeper = createKeeper({ dataStore, history, now, adapters });
   const previews = new Map();
   const busy = new Set();
   const going = new Set();
   let leaving = false;
   onQuit(() => { leaving = true; return Promise.allSettled([...going]); });
-  const sendAll = createSender({ keeper, isLeaving: () => leaving });
+  // Asked again here: the example can be opened while the question is there.
+  const sendAll = changing(createSender({ keeper, isLeaving: () => leaving }));
 
   async function sendOne(one) {
     const { shown, plan, done } = one;
