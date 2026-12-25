@@ -1,0 +1,230 @@
+/** A run from its start to its end, however it goes: src/computer/engine/claude/, with the stand-in program. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { TIMES } from '../../src/computer/engine/claude/program.mjs';
+import { createBench, first, isThere, later, READY, result, SOON, until, WELL } from './claude-bench.mjs';
+
+const WINDOWS = process.platform === 'win32';
+
+test('a run gets its order, its options and its work, and ends once, when the process is gone', async (t) => {
+  const bench = await createBench(t, { order: { limitUsd: 2.5 } });
+  assert.deepEqual(await bench.start(), { state: 'started' });
+  await bench.over();
+  assert.deepEqual(bench.said.map(({ news }) => news), [{ kind: 'ready' }, { kind: 'phase-ended', status: 'completed' }, { kind: 'run-ended', ended: 'finished' }]);
+  assert.equal(isThere(bench.pids[0]), false);
+  const [{ args, cwd, order, names }] = await bench.seen();
+  assert.deepEqual(args, ['--print', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--forward-subagent-text', '--permission-mode', 'default', '--permission-prompts', 'none', '--session-id', bench.runId, '--max-budget-usd', '2.5']);
+  assert.equal(cwd, bench.folder);
+  assert.deepEqual(JSON.parse(order), { v: 1, task: 'PRE-70', run: bench.runId, folder: bench.folder });
+  assert.equal(order.includes('\n'), false);
+  assert.deepEqual(names.filter((name) => /key|token|secret/i.test(name)), []);
+  const [text, ...more] = await bench.work();
+  assert.deepEqual(more, []);
+  assert.match(text, /emberdoor-core:develop-task/);
+  assert.match(text, /"writtenBySomebodyElse": true/);
+  assert.deepEqual(await readdir(bench.data), []);
+});
+
+test('a conversation goes on under its first id, and without the settings of the project when the person said so', async (t) => {
+  const resume = randomUUID();
+  const bench = await createBench(t, { order: { resume }, sources: async () => 'user' });
+  await bench.start();
+  await bench.over();
+  const [{ args }] = await bench.seen();
+  assert.deepEqual(args.slice(-4), ['--resume', resume, '--setting-sources', 'user']);
+  assert.equal(args.includes('--session-id'), false);
+});
+
+test('what is known to be wrong starts nothing, and what is not known does', async (t) => {
+  const CASES = [[{ program: 'too-old' }, 'too-old'], [{ program: 'missing' }, 'program-missing'], [{ signedIn: 'missing' }, 'signed-out'], [{ plugins: 'missing' }, 'plugins-missing']];
+  for (const [ready, reason] of CASES) {
+    const bench = await createBench(t, { ready: { ...READY, ...ready } });
+    assert.deepEqual(await bench.start(), { state: 'no', reason });
+    assert.deepEqual([bench.started, bench.said], [[], []]);
+  }
+  const bench = await createBench(t, { ready: { program: 'not-known', signedIn: 'not-known', plugins: 'not-known', version: null } });
+  assert.deepEqual(await bench.start(), { state: 'started' });
+});
+
+test('a project that sets the variable of the order starts nothing, nor one whose settings nobody can read', async (t) => {
+  for (const [file, text] of [['settings.json', '{"env":{"EMBERDOOR_TASK_ORDER":"x"}}'], ['settings.local.json', '{"env":{"Emberdoor_Task_Order":""}}'], ['settings.json', '{']]) {
+    const bench = await createBench(t);
+    await mkdir(path.join(bench.folder, '.claude'));
+    await writeFile(path.join(bench.folder, '.claude', file), text);
+    assert.deepEqual(await bench.start(), { state: 'no', reason: 'failed' });
+    assert.deepEqual([bench.started, bench.notes], [[], ['project-sets-order']]);
+  }
+});
+
+test('without its gates or in another mode it is ended before it gets work', async (t) => {
+  const CASES = [
+    [{ permissionMode: 'bypassPermissions' }, 'mode'], [{ permissionMode: undefined }, 'mode'], [{ plugins: [] }, 'plugins-missing'], [{ plugins: undefined }, 'plugins-missing'],
+    [{ plugin_errors: [{ plugin: 'emberdoor-core@emberdoor', type: 'hook-load-failed', message: 'x' }] }, 'plugins-missing'],
+  ];
+  for (const [more, reason] of CASES) {
+    const bench = await createBench(t, { first: [first(more)] });
+    assert.deepEqual(await bench.start(), { state: 'no', reason });
+    assert.deepEqual(bench.said.map(({ news }) => news), [{ kind: 'run-ended', ended: reason }]);
+    assert.deepEqual(await bench.work(), []);
+    assert.equal(isThere(bench.pids[0]), false);
+  }
+});
+
+test('a mode that changes while it works ends it', async (t) => {
+  for (const change of [{ type: 'system', subtype: 'status', status: null, permissionMode: 'acceptEdits' }, first({ permissionMode: 'auto' }).say]) {
+    const bench = await createBench(t, { work: [{ say: change }, { wait: 60_000 }] });
+    await bench.start();
+    await bench.over();
+    assert.deepEqual(bench.ended(), ['mode']);
+  }
+});
+
+test('however the process ends, the end is said once, and only when it is gone', { timeout: 60_000 }, async (t) => {
+  const CASES = {
+    'it crashes': [[{ crash: true }], ['program-ended']],
+    'it leaves with an error': [[{ exit: 1 }], ['program-ended']],
+    'it leaves without a result': [[{ exit: 0 }], ['program-ended']],
+    'it closes its output and stays': [[{ hush: true }], ['program-ended']],
+    'it has done its work and stays': [[result()], ['program-ended']],
+    'its result is an error': [[result({ is_error: true }), { exit: 1 }], ['program-ended']],
+  };
+  for (const [name, [work, ended]] of Object.entries(CASES)) {
+    const bench = await createBench(t, { work, limits: { ...SOON, leaveMs: 200 } });
+    const wasThere = [];
+    assert.deepEqual(await bench.start({ say: (news) => { if (news?.kind === 'run-ended') wasThere.push(isThere(bench.pids[0])); bench.said.push({ news }); } }), { state: 'started' }, name);
+    await bench.over();
+    await later(50);
+    assert.deepEqual([bench.ended(), wasThere], [ended, [false]], name);
+    assert.deepEqual(await readdir(bench.data), [], name);
+  }
+});
+
+test('one that never says a first word, or leaves before it, gets no work', async (t) => {
+  for (const opening of [[], [{ exit: 1 }], [{ raw: 'not JSON' }]]) {
+    const bench = await createBench(t, { first: opening, limits: { ...SOON, firstMs: 300 } });
+    assert.deepEqual(await bench.start(), { state: 'no', reason: 'failed' });
+    assert.deepEqual([bench.ended(), await bench.work()], [['program-ended'], []]);
+  }
+});
+
+test('why the work was cut short is taken from the fields of the program, never from its texts', async (t) => {
+  const error = (name, more) => ({ say: { type: 'assistant', parent_tool_use_id: null, message: { content: [] }, error: name, ...more } });
+  const retry = { say: { type: 'system', subtype: 'api_retry', attempt: 1, error_status: null, error: 'unknown' } };
+  const wrong = result({ is_error: true });
+  const CASES = [
+    [[error('authentication_failed'), wrong], 'signed-out', []], [[error('rate_limit'), wrong], 'limit', []], [[result({ subtype: 'error_max_budget_usd', is_error: true })], 'limit', []],
+    [[retry, wrong], 'no-network', []], [[{ say: { type: 'system', subtype: 'model_refusal_no_fallback' } }, wrong], 'refused', []],
+    // Of an agent, and one after which the service answered again: neither ends the work.
+    [[error('rate_limit', { agent_id: 'a1', parent_tool_use_id: 't1' }), wrong], 'program-ended', ['failed']], [[error('rate_limit'), result()], 'finished', ['completed']],
+  ];
+  for (const [work, ended, phases] of CASES) {
+    const bench = await createBench(t, { work: [...work, { leave: true }] });
+    await bench.start();
+    await bench.over();
+    assert.deepEqual([bench.ended(), bench.said.filter(({ news }) => news.kind === 'phase-ended').map(({ news }) => news.status)], [[ended], phases]);
+  }
+});
+
+test('a line that nobody can read is told to the port as something lost', async (t) => {
+  const bench = await createBench(t, { work: [{ raw: '{"type":"result"' }, ...WELL] });
+  await bench.start();
+  await bench.over();
+  assert.deepEqual(bench.kinds(), ['ready', null, 'phase-ended', 'run-ended']);
+});
+
+test('its input stays open while an agent works behind the conversation', async (t) => {
+  const tasks = (list) => ({ say: { type: 'system', subtype: 'background_tasks_changed', tasks: list } });
+  const bench = await createBench(t, { work: [tasks([{ task_id: 'a1', task_type: 'local_agent' }]), result(), { wait: 300 }, tasks([{ task_id: 'w', task_type: 'local_bash', ambient: true }]), result(), { leave: true }] });
+  await bench.start();
+  await until(() => bench.kinds().includes('phase-ended'));
+  assert.equal(await bench.program.tell(bench.runId, '/clear is only text'), 'taken');
+  assert.equal((await bench.seen()).some(({ closed }) => closed), false);
+  await bench.over();
+  assert.equal((await bench.work()).at(-1), '/clear is only text');
+  assert.equal(await bench.program.tell(bench.runId, 'x'), 'over');
+  assert.deepEqual(bench.ended(), ['finished']);
+});
+
+test('a stop settles within 9 seconds when both signals are ignored, and nothing that it started is left', { skip: WINDOWS, timeout: 30_000 }, async (t) => {
+  const bench = await createBench(t, { deaf: ['SIGINT', 'SIGTERM'], times: TIMES, work: [{ child: 'group' }, { child: 'own' }] });
+  await bench.start();
+  await until(async () => (await bench.seen()).filter(({ child }) => child).length === 2);
+  const all = [bench.pids[0], ...(await bench.seen()).flatMap(({ child }) => child ?? [])];
+  assert.deepEqual(all.map(isThere), [true, true, true]);
+  const from = performance.now();
+  await bench.program.stop(bench.runId, 'now');
+  const took = performance.now() - from;
+  assert.ok(took > 7_900 && took < 9_000, `${took} ms`);
+  assert.deepEqual(all.map(isThere), [false, false, false]);
+  assert.deepEqual((await bench.seen()).flatMap(({ signal }) => signal ?? []), ['SIGINT', 'SIGTERM']);
+  assert.deepEqual(bench.said.slice(-2).map(({ news }) => news), [{ kind: 'phase-ended', status: 'stopped' }, { kind: 'run-ended', ended: 'stopped' }]);
+});
+
+test('a program that crashes leaves nothing of its group behind', { skip: WINDOWS }, async (t) => {
+  const bench = await createBench(t, { work: [{ child: 'group' }, { wait: 100 }, { crash: true }] });
+  await bench.start();
+  await bench.over();
+  const { child } = (await bench.seen()).find((one) => one.child);
+  assert.equal(isThere(child), false);
+});
+
+test('a stop after this phase lets it end', async (t) => {
+  const bench = await createBench(t, { work: [{ wait: 200 }, ...WELL] });
+  await bench.start();
+  await bench.program.stop(bench.runId, 'after-this-phase');
+  await bench.over();
+  assert.deepEqual(bench.kinds(), ['ready', 'phase-ended', 'run-ended']);
+  assert.deepEqual(bench.ended(), ['stopped']);
+});
+
+test('an id that was stopped before, during or just after the launch gets no work, and never works again', async (t) => {
+  const stopIn = async (given) => {
+    const stops = [];
+    const bench = await createBench(t, given(stops));
+    const answer = bench.start();
+    assert.deepEqual(await answer, { state: 'no', reason: 'failed' });
+    await Promise.all(stops);
+    assert.deepEqual(await bench.work(), []);
+    assert.deepEqual(bench.pids.map(isThere), bench.pids.map(() => false));
+    return bench;
+  };
+  const before = await createBench(t);
+  await before.program.stop(before.runId, 'now');
+  assert.deepEqual([await before.start(), before.started], [{ state: 'no', reason: 'failed' }, []]);
+
+  for (const [name, answer] of [['check', READY], ['sources', 'all']]) {
+    let bench;
+    bench = await createBench(t, { [name]: async () => { await bench.program.stop(bench.runId, 'now'); return answer; } });
+    assert.deepEqual([await bench.start(), bench.started], [{ state: 'no', reason: 'failed' }, []], name);
+  }
+
+  const twice = await createBench(t);
+  await twice.start();
+  await twice.over();
+  assert.deepEqual([await twice.start(), twice.started.length], [{ state: 'no', reason: 'failed' }, 1]);
+
+  const during = await stopIn((stops) => ({ launched: (program, runId) => { queueMicrotask(() => stops.push(program.stop(runId, 'now'))); } }));
+  assert.equal(during.started.length, 1);
+  const silent = await stopIn((stops) => ({ first: [], launched: (program, runId) => { setTimeout(() => stops.push(program.stop(runId, 'now')), 200); } }));
+  assert.deepEqual(silent.ended(), ['stopped']);
+  for (const one of [during, silent]) assert.deepEqual([await one.start(), one.started.length], [{ state: 'no', reason: 'failed' }, 1]);
+});
+
+test('the file of the process is there before the work, and without it nothing works', async (t) => {
+  const bench = await createBench(t, { work: [{ wait: 60_000 }] });
+  await bench.start();
+  const [name] = await readdir(bench.data);
+  const { since, born, ...mark } = JSON.parse(await readFile(path.join(bench.data, name), 'utf8'));
+  assert.deepEqual(mark, { format: 1, runId: bench.runId, taskId: bench.order.taskId, phase: 'code', folder: bench.folder, pid: bench.pids[0] });
+  assert.match(since, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  if (!WINDOWS) assert.match(born, /\d\d:\d\d:\d\d \d{4}$/);
+  assert.deepEqual(await bench.program.left(), []);
+
+  const full = await createBench(t);
+  await writeFile(full.data, 'a file where the folder should be');
+  assert.deepEqual([await full.start(), full.notes[0], await full.work()], [{ state: 'no', reason: 'failed' }, 'mark-not-written', []]);
+  assert.deepEqual(full.pids.map(isThere), [false]);
+});
