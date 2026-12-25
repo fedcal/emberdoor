@@ -3321,7 +3321,7 @@ or M20 has read the official source.
 **Exit criteria:**
 
 - [x] Each check has fixtures for exit 0, 1 and 2, and is green on the full matrix.
-      (`check-journal.mjs` in `plugins/emberdoor-accounting/test/journal.test.mjs`; `check-close.mjs`
+      (`check-journal.mjs` in `plugins/emberdoor-accounting/test/journal.test.mjs`; `check-close.mjs`,
       `check-invoice-intents.mjs` and `seal-journal.mjs` in `test/close.test.mjs`; run `51811327265`
       on `v0.3.7`, 2026-12-25, nine of nine test jobs `success`.)
 - [x] `node scripts/task-coverage.mjs emberdoor-accounting` > 0, and every uncovered task has a
