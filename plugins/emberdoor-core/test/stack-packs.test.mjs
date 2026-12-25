@@ -254,7 +254,8 @@ describe('the project\'s own tools', () => {
       ['console.error("SyntaxError: bad config\\n    at x"); process.exitCode = 2;', /SyntaxError: bad config/],
       [prints('fatal: no config\n', 0), /it stopped: fatal: no config/],
       [prints('src/a.x:1: strange E1 x\n', 1), /severity the pack does not know, "strange"/],
-      ['process.kill(process.pid, "SIGKILL");', /ended by SIGKILL|could not do its work/],
+      // Windows gives a killed process exit 1 and no signal.
+      ['process.kill(process.pid, "SIGKILL");', process.platform === 'win32' ? /could not do its work|\(exit 1\) and none could be read/ : /ended by SIGKILL|could not do its work/],
     ];
     for (const [body, why] of cases) {
       const r = await run(body);
