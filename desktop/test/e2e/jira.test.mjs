@@ -1,5 +1,5 @@
 /**
- * Jira in the real app, hidden: the tasks are read and one is taken. The program of the product that speaks with Jira is the
+ * Jira in the real app, hidden: it is connected on its page, the tasks are read, one is taken, and it is disconnected. The program of the product that speaks with Jira is the
  * real one; only Jira and the key are invented. In the installed plugin stands a small program that hands the question over
  * to this test, on this computer, and prints the answer.
  */
@@ -7,21 +7,23 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import http from 'node:http';
-import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { createJsonStore } from '../../src/computer/json-store.mjs';
 import { DELIVERY_NAME } from '../../src/core/delivery-file.mjs';
 import { PRODUCT } from '../../src/core/identity.mjs';
 import { ON } from '../../src/parts/index.mjs';
 import { deliveryText } from '../named-there.mjs';
 import { fileOf, KEY, ME, SIGN_IN, SITE } from '../tasks/jira.mjs';
-import { ALLOWED, issue, listOf } from '../tasks/jira-pages.mjs';
+import { ALLOWED, answers, issue, listOf } from '../tasks/jira-pages.mjs';
 import { stand } from '../../../plugins/emberdoor-pmo/test/jira-stand-in.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
+import { CUT, setSize, setTheme, stopsOf } from './drawn.mjs';
 import { goTo, launch } from './launch.mjs';
 import { NO_STAND_IN } from './start.mjs';
 
 const skip = ON.tasks ? NO_STAND_IN : 'the switch of the tasks is off';
+const EMAIL = 'luca@example.com';
+const PASTED = 'ATATT3xFfGF0pastedpastedpastedpasted';
 const MAP = { provider: 'jira', stepStates: { 'to-do': 'To Do', 'in-analysis': 'In Progress' } };
 
 /** The program in the plugin, written out whole: it runs apart from the test. */
@@ -88,6 +90,30 @@ describe('the tasks of Jira', { skip }, () => {
   });
   after(async () => { jira?.close(); await s?.close(); });
 
+  const at = (id) => s.page.locator(`#${id}`);
+  const text = () => s.page.locator('#page').innerText();
+  const openPage = async (button = 'next-jira') => { await goTo(s.page, 'connect'); await at(button).press('Enter'); await shows(at('title')); };
+  /** In both themes, wide and narrow: nothing is cut and no program finds a barrier. `show` brings the page back after the theme was changed. */
+  async function drawn(state, show) {
+    for (const theme of ['light', 'dark']) {
+      await setTheme(s, theme);
+      await show();
+      for (const [width, height] of [[1280, 800], [320, 640]]) {
+        await setSize(s, width, height);
+        const what = `${state}, ${theme}, ${width}`;
+        assert.deepEqual(await s.script(CUT), [], what);
+        assert.deepEqual((await runAxe(s)).wrong, [], what);
+        if (process.env.PICTURES) await s.page.screenshot({ path: path.join(process.env.PICTURES, `${state}-${width}-${theme}.png`), fullPage: true });
+      }
+      await setSize(s, 1280, 800);
+    }
+  }
+  /** Every file of the app and of the project. */
+  async function filesIn(folder) {
+    const names = (await readdir(folder, { recursive: true, withFileTypes: true })).filter((one) => one.isFile()).map((one) => path.join(one.parentPath, one.name));
+    return Promise.all(names.map(async (name) => [name, await readFile(name, 'latin1').catch(() => '')]));
+  }
+
   test('without the name of a key the page says so, and nothing is asked', async () => {
     await goTo(s.page, 'taskImport');
     await shows(s.page.getByText('The app does not know under which name you keep your key for this site.'));
@@ -95,9 +121,76 @@ describe('the tasks of Jira', { skip }, () => {
     assert.deepEqual((await runAxe(s)).wrong, []);
   });
 
-  test('with it the tasks are read and nothing is written; the program is given the name of the key and never the key', async () => {
-    await createJsonStore(s.data).write('jira', SITE, { format: 1, id: SITE, value: SIGN_IN });
-    await s.page.locator('#ways-again').press('Enter');
+  test('the card of the connections leads to the page, and Jira is not asked by looking', async () => {
+    await goTo(s.page, 'connect');
+    await shows(s.page.locator('[data-platform=jira][data-connection=normal]'));
+    await drawn('card', () => goTo(s.page, 'connect'));
+    await openPage();
+    await drawn('connect', openPage);
+    assert.deepEqual(jira.asked, []);
+  });
+
+  test('a key that is pasted by mistake leaves the field at once, and is in no file', async () => {
+    await openPage();
+    for (const field of ['email', 'name-store']) {
+      await at(field).fill(PASTED);
+      await shows(at('key-pasted'));
+      assert.equal(await at(field).inputValue(), '', field);
+      await at(field).press('ControlOrMeta+z');
+      assert.equal(await at(field).inputValue(), '', `${field}, after an undo`);
+    }
+    await drawn('pasted', async () => { await openPage(); await at('email').fill(PASTED); await shows(at('key-pasted')); });
+    assert.equal(await at('connect-link').getAttribute('aria-disabled'), 'true');
+    for (const [name, inside] of [...await filesIn(s.data), ...await filesIn(s.project)]) assert.ok(!inside.includes(PASTED), name);
+  });
+
+  test('the keyboard goes through the form, and nothing covers where it is', async () => {
+    await openPage();
+    await at('email').fill(EMAIL);
+    await at('name-store').fill('jira-example');
+    await shows(at('copy-command'));
+    await at('title').focus();
+    const stops = await stopsOf(s);
+    assert.deepEqual(stops.filter(({ free }) => !free), []);
+    const ids = stops.map(({ id }) => id);
+    for (const [first, second] of [['change-site', 'email'], ['email', 'name-store'], ['name-store', 'copy-command'], ['copy-command', 'connect-link'], ['connect-link', 'open-atlassian']]) assert.ok(ids.indexOf(first) >= 0 && ids.indexOf(first) < ids.indexOf(second), `${first}, ${second}: ${ids}`);
+    await drawn('filled', async () => { await openPage(); await shows(at('copy-command')); });
+  });
+
+  test('a key that Jira refuses is said, with what to do, and what was typed stays', async () => {
+    await openPage();
+    await at('email').fill(EMAIL);
+    await at('key-place-env').click();
+    await at('name-env').fill(SIGN_IN.key.split(':')[1]);
+    await s.answerDialogs(1);
+    jira.site.jira.faults['GET /myself'] = answers({}, 401);
+    await at('connect-link').press('Enter');
+    await shows(at('link-not-made'));
+    delete jira.site.jira.faults['GET /myself'];
+    assert.match(await text(), /Jira does not accept the key/);
+    assert.equal(await at('email').inputValue(), EMAIL);
+    const { message, detail, buttons } = await s.asked();
+    assert.deepEqual([message, buttons], ['Use this key for Jira?', ['Not now', 'Use it']]);
+    for (const said of [SITE, EMAIL, SIGN_IN.key.split(':')[1]]) assert.ok(detail.includes(said), said);
+    await drawn('refused', openPage);
+  });
+
+  test('a yes asks Jira once, and the page says who answered and what this account may do', async () => {
+    await openPage();
+    const before = jira.asked.length;
+    await at('connect-link').press('Enter');
+    await shows(at('who-answered'));
+    assert.equal(jira.asked.length, before + 1);
+    assert.match(await text(), /Mia[\s\S]*Change the state[\s\S]*Can/);
+    await drawn('linked', openPage);
+    await goTo(s.page, 'connect');
+    await shows(s.page.locator('[data-platform=jira][data-connection=connected]'));
+    assert.equal(jira.asked.length, before + 1, 'it is shown again without asking');
+  });
+
+  test('the tasks are read and nothing is written; the program is given the name of the key and never the key', async () => {
+    await openPage();
+    await at('bring-tasks').press('Enter');
     await s.page.locator('#import').press('Enter');
     await shows(s.page.locator('#open-imported'));
     assert.equal(jira.site.writes(), 0);
@@ -116,5 +209,23 @@ describe('the tasks of Jira', { skip }, () => {
     await shows(s.page.getByText('Mia has it.'));
     await shows(s.page.getByText('In analysis').first());
     assert.deepEqual([jira.site.writes(), jira.site.jira.assignee, jira.site.jira.status], [2, ME, 'In Progress']);
+  });
+
+  test('disconnecting forgets the email and the name, keeps the tasks, and says where the key still is', async () => {
+    await openPage();
+    await s.answerDialogs(0);
+    await at('forget-link').press('Enter');
+    assert.deepEqual((await s.asked()).buttons, ['Leave it connected', 'Disconnect']);
+    await shows(at('who-answered'));
+    await s.answerDialogs(1);
+    await at('forget-link').press('Enter');
+    await shows(at('link-gone'));
+    assert.match(await text(), /still in the variable TEST_JIRA_KEY/);
+    assert.deepEqual([await s.script(CUT), (await runAxe(s)).wrong], [[], []]);
+    for (const [name, inside] of await filesIn(path.join(s.data, 'data')).catch(() => [])) assert.ok(!inside.includes(EMAIL), name);
+    await goTo(s.page, 'connect');
+    await shows(s.page.locator('[data-platform=jira][data-connection=normal]'));
+    await goTo(s.page, 'tasks');
+    await shows(s.page.getByText('Task 70').first());
   });
 });
