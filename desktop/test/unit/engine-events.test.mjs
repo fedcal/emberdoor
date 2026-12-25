@@ -2,15 +2,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ABOUT, ENDINGS, KINDS, QUIET_AFTER_MS, readEvent, readNews, STATUSES } from '../../src/core/engine/events.mjs';
-import { createEngine, ENGINE_PARTS, PHASES, readOrder, REASONS, switchedOff } from '../../src/core/engine/port.mjs';
+import { ABOUT, CAUSES, ENDINGS, KINDS, PHASES, QUIET_AFTER_MS, readEvent, readNews, readOrder, STATUSES } from '../../src/core/engine/events.mjs';
+import { REASONS } from '../../src/core/engine/port.mjs';
 import { emptyRoom, enter, seen } from '../../src/core/engine/room.mjs';
 import { inKernel } from '../repository.mjs';
-import { handClock, OPENING } from '../engine/clock.mjs';
-import { ANALYSIS, ANALYST, ARCHITECT, CRASH, crowd, HANDOFF, NO_GATES, QUESTIONS, SILENCE, UNTIDY } from '../engine/runs.mjs';
+import { byNow, withProgram } from '../engine/by-hand.mjs';
+import { OPENING } from '../engine/clock.mjs';
+import { ANALYSIS, ANALYST, ARCHITECT, CRASH, crowd, HANDOFF, NO_GATES, PERMISSION, QUESTIONS, SILENCE, UNTIDY, YES } from '../engine/runs.mjs';
 import { createStandIn, ORDER } from '../engine/stand-in.mjs';
 import { LONG, started } from '../engine/started.mjs';
 import '../engine/ends.checks.mjs';
+import '../engine/no-engine.checks.mjs';
+import '../engine/questions.checks.mjs';
+import '../engine/rows.checks.mjs';
+import '../engine/workers.checks.mjs';
 
 const DOC = readFileSync(new URL('../../../docs/requirements/app-tasks-interfaces.md', import.meta.url), 'utf8');
 const block = (label) => new RegExp(`\`\`\`json ${label}\\n([\\s\\S]*?)\\n\`\`\``).exec(DOC)[1];
@@ -30,11 +35,11 @@ const FULL = {
   handoff: { worker: ANALYST, handoff: { file: HANDOFF, valid: true } }, 'waiting-for-service': { worker: ANALYST }, quiet: { worker: ANALYST },
   'phase-ended': { status: 'completed' }, 'run-ended': { ended: 'finished' },
 };
-const EVERY = Object.entries(FULL).map(([kind, more], i) => event(i + 1, kind, more));
+const EVERY = [...Object.entries(FULL).map(([kind, more], i) => event(i + 1, kind, more)), event(12, 'phase-ended', { status: 'failed', cause: 'blocked' })];
 
 test('the closed lists are those of the interface, and its example is an event', () => {
-  const { kind, status, ended, question } = EVENT_SCHEMA.properties;
-  assert.deepEqual([KINDS, STATUSES, ENDINGS, ABOUT], [kind.enum, status.enum, ended.enum, question.properties.about.enum]);
+  const { kind, status, ended, question, cause } = EVENT_SCHEMA.properties;
+  assert.deepEqual([KINDS, STATUSES, ENDINGS, ABOUT, CAUSES], [kind.enum, status.enum, ended.enum, question.properties.about.enum, cause.enum]);
   assert.deepEqual(PHASES, ORDER_SCHEMA.properties.phase.enum);
   const reasons = /type EngineReason = ([^;]+);/.exec(DOC)[1].split('|').map((one) => one.trim().slice(1, -1));
   assert.deepEqual(REASONS, reasons);
@@ -49,7 +54,7 @@ test('every event of every run is one that the interface accepts', async () => {
   for (const run of [ANALYSIS, QUESTIONS, UNTIDY, CRASH, SILENCE, NO_GATES]) {
     const it = await started({ run });
     await it.clock.advance(LONG);
-    for (const id of ['q-1', 'q-2']) { await it.engine.answer(id, id === 'q-1' ? { allow: true } : { choices: { 'Which one': 'the first' } }).catch(() => {}); await it.clock.advance(LONG); }
+    for (const { id, about } of [...it.now().questions, { id: 'q-2', about: run === QUESTIONS ? 'choice' : 'permission' }]) { await it.engine.answer(id, YES[about]); await it.clock.advance(LONG); }
     assert.ok(it.events.length > 0);
     for (const one of it.events) { assert.equal(breaks(EVENT_SCHEMA, one), NOTHING_WRONG, JSON.stringify(one)); assert.deepEqual(readEvent(one), one); assert.ok(Object.isFrozen(one)); }
     assert.deepEqual(it.events.map(({ seq }) => seq), it.events.map((_, i) => i + 1));
@@ -101,13 +106,15 @@ test('an event that is cut short, unknown or malformed is refused', () => {
   }));
   assert.ok(['question.about', 'handoff.valid', 'worker.id', 'status', 'ended', 'kind', 'seq'].every((key) => tried.includes(key)));
   for (const wrong of [JSON.stringify(EXAMPLE), JSON.stringify(EXAMPLE).slice(0, 90), { ...EXAMPLE, at: '2026-12-25T10:12' }, { ...EXAMPLE, at: '2026-12-25T10:12:03' }, { ...EXAMPLE, kind: 'quest' }, { ...EXAMPLE, taskId: 'jira:example.atlassian.net/PRE#' },
-    event(1, 'phase-ended', { status: 'comp' }), event(1, 'run-ended', { ended: 'finish' }), event(1, 'handoff', { handoff: { file: HANDOFF, valid: 'tru' } }),null, undefined, 7, 'x', [], {}, { ...EXAMPLE, v: 2 }, { ...EXAMPLE, v: '1' }, { ...EXAMPLE, kind: 'dance' }, { ...EXAMPLE, kind: 'constructor' }, { ...EXAMPLE, seq: 0 }, { ...EXAMPLE, seq: 1.5 },
+    event(1, 'phase-ended', { status: 'comp' }), event(1, 'run-ended', { ended: 'finish' }), event(1, 'handoff', { handoff: { file: HANDOFF, valid: 'tru' } }), null, undefined,
+    event(1, 'phase-ended', { status: 'failed' }), event(1, 'phase-ended', { status: 'not-known' }), event(1, 'phase-ended', { status: 'failed', cause: 'tired' }), event(1, 'phase-ended', { status: 'completed', cause: 'blocked' }), event(1, 'phase-ended', { status: 'stopped', cause: 'blocked' }), event(1, 'run-ended', { ended: 'finished', cause: 'blocked' }), 7, 'x', [], {}, { ...EXAMPLE, v: 2 }, { ...EXAMPLE, v: '1' }, { ...EXAMPLE, kind: 'dance' }, { ...EXAMPLE, kind: 'constructor' }, { ...EXAMPLE, seq: 0 }, { ...EXAMPLE, seq: 1.5 },
     { ...EXAMPLE, at: 'yesterday' }, { ...EXAMPLE, at: '2026-02-31T10:00:00Z' }, { ...EXAMPLE, at: '2026-12-25T10:00:00.000Z' }, { ...EXAMPLE, taskId: 'PRE-70' }, { ...EXAMPLE, tool: 'x'.repeat(101) },
     event(1, 'phase-ended', { status: 'success' }), event(1, 'run-ended', { ended: 'ok' }), event(1, 'ready', { status: 'completed' }), event(1, 'worker-busy', { worker: ANALYST, status: 'completed' })]) assert.equal(readEvent(wrong), null, JSON.stringify(wrong));
 });
 
 test('what is refused is never read as success: it leaves a gap, and who was at work is not known', async () => {
-  const cut = [{ kind: 'phase-ended' }, { kind: 'phase-ended', status: 'success' }, { kind: 'phase-done', status: 'completed' }, { kind: 'run-ended' }, { kind: 'worker-ended', worker: { id: 't-1' } }, null, 'completed', { kind: 'quiet' }];
+  const cut = [{ kind: 'phase-ended' }, { kind: 'phase-ended', status: 'success' }, { kind: 'phase-done', status: 'completed' }, { kind: 'run-ended' }, { kind: 'worker-ended', worker: ANALYST }, { kind: 'worker-ended', worker: { id: 't-1' }, status: 'completed' }, null, 'completed', { kind: 'quiet' },
+    { kind: 'phase-ended', status: 'failed', cause: 'blocked' }, { kind: 'phase-ended', status: 'completed', cause: 'blocked' }];
   for (const news of cut) {
     const it = await started({ run: [...SILENCE, { after: 10, news }, { after: 10, news: { kind: 'waiting-for-service' } }] });
     await it.clock.advance(5_000);
@@ -119,36 +126,8 @@ test('what is refused is never read as success: it leaves a gap, and who was at 
   assert.deepEqual([unread.phase, seen(unread, OPENING).workers[0].state], [null, 'not-known']);
 });
 
-test('a phase is completed only when its result was found: what the program says is not enough', async () => {
-  for (const [delivered, status] of [[async () => true, 'completed'], [async () => false, 'failed'], [async () => 'yes', 'not-known'], [async () => { throw new Error('x'); }, 'not-known'], [() => new Promise(() => {}), 'not-known']]) {
-    const it = await started({ run: ANALYSIS, delivered });
-    await it.clock.advance(LONG);
-    assert.deepEqual([it.now().phase, it.kinds().slice(-2), it.now().ended], [status, ['phase-ended', 'run-ended'], 'finished'], 'and what came meanwhile is told after it');
-  }
-  const bare = roomOf(event(1, 'ready'), event(2, 'run-ended', { ended: 'finished' }));
-  assert.equal(bare.phase, 'not-known', 'a run that ends well and says nothing of its phase');
-});
-
-test('a phase that may not change the branch fails when the branch is another at its end', async () => {
-  const rows = [...DOC.matchAll(/^\| (`[a-z-]+`(?:, `[a-z-]+`)*) \| .+ \| (.+) \|$/gm)].filter(([, names]) => names.split(', ').every((name) => PHASES.includes(name.slice(1, -1))));
-  const fixed = rows.filter(([, , may]) => /^\**no\**$/.test(may)).flatMap(([, names]) => names.split(', ').map((name) => name.slice(1, -1)));
-  assert.deepEqual(fixed, ['draft', 'checks', 'prepare-release'], 'as the table of the interface says');
-  /** How a phase ends when the branch is `before` at its start and `after` at its end. */
-  const ends = async (phase, before, after, run = ANALYSIS) => {
-    const states = [before, after];
-    const it = await started({ run, branchNow: async () => { const now = states.length > 1 ? states.shift() : states[0]; if (now === 'broken') throw new Error('x'); return now; } }, { ...ORDER, phase });
-    await it.clock.advance(LONG);
-    return it.answer.state === 'started' ? it.now().phase : it.answer.reason;
-  };
-  const stopped = [{ after: 1, news: { kind: 'phase-ended', status: 'stopped' } }, { after: 1, news: { kind: 'run-ended', ended: 'stopped' } }];
-  for (const phase of PHASES) {
-    const isFixed = fixed.includes(phase);
-    assert.equal(await ends(phase, 'a', 'a'), 'completed', phase);
-    assert.equal(await ends(phase, 'a', 'b'), isFixed ? 'failed' : 'completed', phase);
-    assert.equal(await ends(phase, 'a', 'b', stopped), isFixed ? 'failed' : 'stopped', `${phase}, stopped`);
-    assert.equal(await ends(phase, 'a', 'broken'), isFixed ? 'not-known' : 'completed', `${phase}, and nobody can say how the branch is`);
-    for (const unread of ['broken', '', undefined]) assert.equal(await ends(phase, unread, 'a'), isFixed ? 'failed' : 'completed', `${phase}, not started without knowing how the branch was`);
-  }
+test('a run that ends well and says nothing of its phase has not completed it', () => {
+  assert.equal(roomOf(event(1, 'ready'), event(2, 'run-ended', { ended: 'finished' })).phase, 'not-known');
 });
 
 test('sixty seconds without news are "not known", by the clock that is given', async () => {
@@ -166,11 +145,11 @@ test('sixty seconds without news are "not known", by the clock that is given', a
 });
 
 test('one who is silent is not known while another goes on, and is known again when heard', async () => {
-  const busy = Array.from({ length: 5 }, () => ({ after: 20_000, news: { kind: 'worker-busy', worker: { id: 't-2' }, tool: 'Edit' } }));
-  const run = [...SILENCE, { after: 0, news: { kind: 'worker-started', worker: ARCHITECT } }, ...busy, { after: 0, news: { kind: 'worker-busy', worker: { id: 't-1' }, tool: 'Read' } }];
+  const busy = Array.from({ length: 5 }, () => ({ after: 20_000, news: { kind: 'worker-busy', worker: { id: 't-2', run: 1 }, tool: 'Edit' } }));
+  const run = [...SILENCE, { after: 0, news: { kind: 'worker-started', worker: ARCHITECT } }, ...busy, { after: 0, news: { kind: 'worker-busy', worker: { id: 't-1', run: 1 }, tool: 'Read' } }];
   const it = await started({ run });
   await it.clock.advance(3_500 + 60_000);
-  assert.deepEqual(it.events.filter(({ kind }) => kind === 'quiet').map(({ worker }) => worker), [{ id: 't-1' }]);
+  assert.deepEqual(it.events.filter(({ kind }) => kind === 'quiet').map(({ worker }) => worker), [{ id: 't-1', run: 1 }]);
   assert.deepEqual([it.now().state, it.person('t-1').state, it.person('t-2').state], ['going', 'not-known', 'working']);
   await it.clock.advance(40_000);
   assert.deepEqual([it.person('t-1').state, it.person('t-1').tool], ['working', 'Read']);
@@ -187,12 +166,14 @@ test('a raised hand stays up as long as nobody answers, and one answer is taken'
   const it = await started({ run: QUESTIONS });
   await it.clock.advance(LONG);
   assert.deepEqual([it.person('t-1').state, it.now().state, it.now().questions.map(({ id, about, worker }) => [id, about, worker])], ['asking', 'asking', [['q-1', 'permission', 't-1']]]);
-  for (const wrong of [{}, null, { allow: 'yes' }, { allow: true, always: true }, { choices: { a: 'b' } }]) await assert.rejects(it.engine.answer('q-1', wrong), TypeError);
+  for (const wrong of [{}, null, { allow: 'yes' }, { allow: true, always: true }, YES.choice]) await assert.rejects(it.engine.answer('q-1', wrong), TypeError);
   assert.deepEqual(await Promise.all([it.engine.answer('q-1', { allow: true }), it.engine.answer('q-1', { allow: false })]), ['taken', 'too-late']);
-  assert.deepEqual([it.person('t-1').state, it.now().questions], ['working', []]);
-  await it.clock.advance(4_000);
+  assert.deepEqual([it.person('t-1').state, it.now().questions], ['not-known', []], 'nobody has heard of it since');
+  await it.clock.advance(2_500);
+  assert.equal(it.person('t-1').state, 'working');
+  await it.clock.advance(1_500);
   await assert.rejects(it.engine.answer('q-2', { allow: true }), TypeError, 'a yes is not a choice');
-  assert.equal(await it.engine.answer('q-2', { choices: { 'Which one': 'the first' } }), 'taken');
+  assert.equal(await it.engine.answer('q-2', YES.choice), 'taken');
   await it.clock.advance(LONG);
   assert.deepEqual([it.now().phase, it.now().ended, await it.engine.answer('q-9', { allow: true })], ['completed', 'finished', 'too-late']);
   assert.deepEqual(it.calls.filter(([name]) => name === 'answer').map(([, id]) => id), ['q-1', 'q-2'], 'what is refused here never reaches the program');
@@ -236,7 +217,7 @@ test('events told twice, late, of another run or after the end change nothing', 
   const over = enter(room, event(3, 'run-ended', { ended: 'stopped' }));
   assert.equal(enter(over, event(4, 'ready')), over);
   assert.equal(enter(over, 'x'), over);
-  const late = roomOf(event(9, 'worker-busy', { worker: { id: 'constructor' }, tool: 'Read' }));
+  const late = roomOf(event(9, 'worker-busy', { worker: { id: 'constructor', run: 1 }, tool: 'Read' }));
   assert.deepEqual([late.lost, late.workers[0].id, late.workers[0].since, late.workers[0].agent], [8, 'constructor', null, null], 'one heard of late is given no beginning');
 });
 
@@ -272,13 +253,10 @@ test('a phase starts only with an approval that holds, once for a task, and each
   for (const wrong of [null, {}, { ...ORDER, phase: 'deploy' }, { ...ORDER, folder: 'orders' }, { ...ORDER, team: ['--model x'] }, { ...ORDER, limitUsd: 0 }, { ...ORDER, extra: 1 }, { ...ORDER, resume: '--print' }, { ...ORDER, materials: [{ what: 'x' }] }, { ...ORDER, approval: '/etc/passwd' }]) assert.deepEqual(await createStandIn().engine.start(wrong), no('failed'), JSON.stringify(wrong));
 });
 
-test('a check says only what is on its list, and with the engine off nothing starts', async () => {
+test('a check says only what is on its list', async () => {
   assert.deepEqual(await createStandIn().engine.check('/p'), { program: 'ok', signedIn: 'ok', plugins: 'ok', version: '2.1.358' });
   assert.deepEqual(await createStandIn({ ready: { program: 'fine', signedIn: 'missing', version: 'me@example.com' } }).engine.check('/p'), { program: 'not-known', signedIn: 'missing', plugins: 'not-known', version: null });
   assert.deepEqual(await createStandIn({ ready: null }).engine.check('/p'), { program: 'not-known', signedIn: 'not-known', plugins: 'not-known', version: null });
-  const off = switchedOff();
-  assert.deepEqual([Object.keys(off), Object.keys(createStandIn().engine)], [ENGINE_PARTS, ENGINE_PARTS]);
-  assert.deepEqual([await off.start(ORDER), await off.answer('q', { allow: true }), await off.tell('r', 'x'), await off.stop('r', 'now'), off.subscribe(() => {})()], [{ state: 'no', reason: 'switched-off' }, 'too-late', 'over', 'over', undefined]);
 });
 
 test('a listener that fails, or has gone, does not stop the others', async () => {
@@ -304,24 +282,14 @@ test('an event that a listener causes is told after the one that caused it, to e
   assert.deepEqual(heard, [1, 2, 3]);
 });
 
-test('a hand goes down once it was answered, also when the program fails or does not say so', async () => {
-  for (const [answer, said] of [[async () => 'taken', 'taken'], [async () => { throw new Error('x'); }, 'too-late'], [async () => 'maybe', 'too-late'], [() => 'taken', 'taken'], [() => { throw new Error('x'); }, 'too-late']]) {
-    const events = [];
-    const notes = [];
-    let say;
-    const program = { start: async (given) => { say = given.say; return { state: 'started' }; }, answer, tell: answer, stop: () => { throw new Error('still running'); } };
-    const engine = createEngine({ program, clock: handClock(), newId: () => 'r-1', approved: async () => true, delivered: async () => true, note: (name) => notes.push(name) });
-    engine.subscribe((one) => events.push(one));
-    await engine.start(ORDER);
-    say({ kind: 'worker-started', worker: ANALYST });
-    for (let i = 0; i < 2; i += 1) say({ kind: 'question', worker: { id: 't-1' }, question: { id: 'q-1', about: 'permission' } });
-    assert.deepEqual(notes, ['news-refused'], 'the id of a question is used once');
-    assert.equal(await engine.answer('q-1', { allow: true }), said);
-    const room = seen(events.reduce(enter, emptyRoom()), OPENING);
-    assert.deepEqual([room.questions, room.workers[0].state], [[], 'working']);
-    assert.equal(await engine.tell('r-1', 'Go on'), said === 'taken' ? 'taken' : 'over');
-    await assert.rejects(engine.stop('r-1', 'now'), /still running/, 'who pressed Stop has to know that it did not work');
-  }
+test('the id of a question is used once', async () => {
+  const it = withProgram({ answer: async () => 'taken' });
+  await it.engine.start(ORDER);
+  for (let i = 0; i < 2; i += 1) it.say({ kind: 'question', worker: ANALYST, question: { id: 'q-1', about: 'permission' } }, PERMISSION);
+  assert.deepEqual([it.notes, it.events.length], [['news-refused'], 1]);
+  await it.engine.answer('q-1', { allow: true });
+  it.say({ kind: 'question', worker: ANALYST, question: { id: 'q-1', about: 'permission' } }, PERMISSION);
+  assert.deepEqual([it.events.length, await byNow(it.engine.answer('q-1', { allow: true }))], [2, 'too-late'], 'the answer to the first can never fit another');
 });
 
 /** A copy of `value` that counts every look into it, at any depth. */
@@ -364,7 +332,7 @@ test('forty workers and 5,000 events: the work for an event does not grow with t
 });
 
 test('a crowd larger than any run has makes room, and how many left is said', () => {
-  const many = Array.from({ length: 300 }, (_, i) => event(i + 1, 'worker-started', { worker: { id: `w-${i}` } }));
+  const many = Array.from({ length: 300 }, (_, i) => event(i + 1, 'worker-started', { worker: { id: `w-${i}`, run: 1 } }));
   const room = roomOf(event(1, 'worker-started', { worker: ANALYST }), event(2, 'worker-ended', { worker: ANALYST, status: 'completed' }), ...many.map((one) => ({ ...one, seq: one.seq + 2 })));
   assert.deepEqual([room.workers.length, room.leftOut, room.workers.at(-1).id], [200, 101, 'w-299']);
   assert.ok(!room.workers.some(({ id }) => id === ANALYST.id), 'the one that had ended went first');

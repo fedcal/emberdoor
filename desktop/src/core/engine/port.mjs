@@ -4,37 +4,37 @@
  *
  *   check(project)          what is there, without starting a model
  *   start(order)            one phase of one task: { state: 'started', runId } or { state: 'no', reason }
- *   answer(id, reply)       to one question, once: 'taken' or 'too-late'
- *   tell(runId, text)       to the whole team: 'taken' or 'over'
+ *   question(id)            what an open question is about, or null
+ *   answer(id, reply)       to one question, once: 'taken', 'too-late' or 'not-known'
+ *   tell(runId, text)       to the whole team: 'taken', 'over' or 'not-known'
  *   stop(runId, when)       'now' or 'after-this-phase'; answers 'stopped' when the run is over, 'asked' when it will stop
  *                           after the phase, 'over' when there was nothing to stop, and 'not-known' after ten seconds
  *   subscribe(listener)     the events of every run; gives back what ends it
  *
- * `createEngine` puts what must hold for any program in front of one. A `program` has the same parts but `subscribe`:
- * its `start` gets { runId, order, say } and answers { state: 'started' } or { state: 'no', reason }, and it says what
- * happens with `say(news)`: an event without its run, number and time. The rest is done here:
+ * `createEngine` puts what must hold for any program in front of one. A `program` has the same parts but `question` and
+ * `subscribe`: its `start` gets { runId, order, say } and answers { state: 'started' } or { state: 'no', reason }, and it
+ * says what happens with `say(news, about)`: an event without its run, number, time and cause, and for a question what it
+ * is about. The rest is done here:
  *   the approval is checked just before the program is asked to start;
  *   the events are numbered, and one that is refused leaves its number out, so who listens knows that something was lost;
+ *   news of an earlier run of a worker counts as nothing, and an agent outside the team of the order loses its name;
  *   sixty seconds without news are told as `quiet`, of one worker or, without a worker, of everybody;
  *   `phase-ended` is told once, just before `run-ended`: until then the program can go on, so what it says of the end of
- *     its phase is kept, and the worst counts when it says it more than once;
- *   it is `completed` only when that was the last thing said, everybody known had ended, and the result was found;
- *   a phase that may not change the branch is `failed` when the branch is another at the end of the run;
+ *     its phase is kept, and the worst counts when it says it more than once. `causeOf` decides how the phase ended;
  *   a question takes one answer, and only one that fits it;
  *   no call to the program waits for ever.
  * A program must always say `run-ended` when it is gone: until then its task is `running`, and no other phase starts.
  */
-import { isInside, isName, isObject, isSilent, isTaskId, QUIET_AFTER_MS, readNews, timeOf, VERSION, worse } from './events.mjs';
+import { isSilent, QUIET_AFTER_MS, readNews, readOrder, readQuestion, readReply, timeOf, VERSION, worse } from './events.mjs';
 
-export const ENGINE_PARTS = Object.freeze(['check', 'start', 'answer', 'tell', 'stop', 'subscribe']);
+export const ENGINE_PARTS = Object.freeze(['check', 'start', 'question', 'answer', 'tell', 'stop', 'subscribe']);
 export const PIECES = Object.freeze(['ok', 'missing', 'too-old', 'not-known']);
 export const REASONS = Object.freeze(['switched-off', 'program-missing', 'too-old', 'signed-out', 'plugins-missing', 'mode', 'not-approved', 'running', 'declined', 'failed']);
-export const PHASES = Object.freeze(['draft', 'analysis', 'analysis-changes', 'tests', 'code', 'documents', 'checks', 'changes', 'prepare-release']);
-/** These may not change the branch: what was checked is what gets merged. */
-const BRANCH_STAYS = Object.freeze(['draft', 'checks', 'prepare-release']);
+/** These may not change the branch, and an analysis nothing but its own folder, which `branchNow` leaves out for it. */
+const BRANCH_STAYS = Object.freeze(['draft', 'analysis', 'analysis-changes', 'checks', 'prepare-release']);
 export const STOPS = Object.freeze(['now', 'after-this-phase']);
 /** What the port tells `note`: names only, for the log and to be counted. */
-export const NOTES = Object.freeze(['news-refused', 'news-too-late', 'question-unknown', 'branch-changed', 'work-not-over', 'check-failed', 'listener-failed', 'program-failed', 'program-late']);
+export const NOTES = Object.freeze(['news-refused', 'news-too-late', 'earlier-run', 'agent-not-in-team', 'question-unknown', 'check-failed', 'listener-failed', 'program-failed', 'program-late']);
 
 /** These make or change the analysis, so no approval of it can be asked for. */
 const BEFORE_APPROVAL = Object.freeze(['draft', 'analysis', 'analysis-changes']);
@@ -42,33 +42,10 @@ const BEFORE_APPROVAL = Object.freeze(['draft', 'analysis', 'analysis-changes'])
 export const LONGEST_CHECK_MS = 60_000;
 /** For what a person has asked and waits for: a stop, an answer, a message. */
 export const LONGEST_STOP_MS = 10_000;
-/** The program can ask the person before it starts, in a dialog: this is time for them, not for the program. */
+/** The program can need this long to start; nobody is asked anything in this time. */
 export const LONGEST_START_MS = 10 * 60_000;
-const LEAST_USD = 0.01;
-const ORDER_NEEDS = ['taskId', 'phase', 'folder', 'team', 'materials'];
-const ORDER_FIELDS = [...ORDER_NEEDS, 'approval', 'resume', 'limitUsd'];
-
-const sameKeys = (value, keys) => isObject(value) && Object.keys(value).toSorted().join() === keys.toSorted().join();
-const isMaterial = (value) => sameKeys(value, ['what', 'outside']) && typeof value.what === 'string' && typeof value.outside === 'boolean';
-const isFullPath = (value) => typeof value === 'string' && /^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(value);
-
-/** An order as it is given to a program, or null when any part of it is not right. Nothing in it can be read as an option. */
-export function readOrder(raw) {
-  if (!isObject(raw) || ORDER_NEEDS.some((name) => !Object.hasOwn(raw, name)) || Object.keys(raw).some((name) => !ORDER_FIELDS.includes(name))) return null;
-  const { taskId, phase, folder, team, materials, approval = null, resume = null, limitUsd = null } = raw;
-  const right = isTaskId(taskId) && PHASES.includes(phase) && isFullPath(folder)
-    && Array.isArray(team) && team.every(isName) && Array.isArray(materials) && materials.every(isMaterial)
-    && (approval === null || isInside(approval)) && (resume === null || isName(resume)) && (limitUsd === null || (Number.isFinite(limitUsd) && limitUsd >= LEAST_USD));
-  if (!right) return null;
-  return Object.freeze({ taskId, phase, folder, team: Object.freeze([...team]), materials: Object.freeze(materials.map((one) => Object.freeze({ ...one }))), approval, resume, limitUsd });
-}
-
-/** The reply as it goes to the program, or null when it does not fit. A choice can be declined, never allowed. */
-function readReply(about, raw) {
-  if (sameKeys(raw, ['allow']) && typeof raw.allow === 'boolean' && (about === 'permission' || !raw.allow)) return Object.freeze({ allow: raw.allow });
-  const chosen = about === 'choice' && sameKeys(raw, ['choices']) && isObject(raw.choices) && Object.keys(raw.choices).length > 0 && Object.values(raw.choices).every((one) => typeof one === 'string');
-  return chosen ? Object.freeze({ choices: Object.freeze({ ...raw.choices }) }) : null;
-}
+/** How many news are held for a program that speaks before its start has answered. */
+export const MOST_HELD = 200;
 
 /** What `work` answers, or what `late` does after `ms`. It fails when `work` fails in time. */
 const inTime = (clock, ms, work, late) => new Promise((resolve, reject) => {
@@ -80,9 +57,11 @@ function answerOf({ clock, note }, work) {
   const lost = () => { note('check-failed'); return undefined; };
   return inTime(clock, LONGEST_CHECK_MS, work, lost).catch(lost);
 }
-/** What the program answers, or `other`: one that fails, or does not answer in time, has not said yes. */
-const askProgram = ({ clock, note }, ms, work, other) => inTime(clock, ms, work, () => { note('program-late'); return other; })
-  .catch(() => { note('program-failed'); return other; });
+/** What the program answers when that is one of `known`. One that fails, or does not answer in time, has said nothing that can be told. */
+async function askProgram({ clock, note }, ms, work, known) {
+  const answer = await inTime(clock, ms, work, () => { note('program-late'); return null; }).catch(() => { note('program-failed'); return null; });
+  return known === undefined || known.includes(answer) ? answer : 'not-known';
+}
 
 /** Everybody, among those who are listened for: it has no name that a worker could have. */
 const ALL = null;
@@ -109,22 +88,26 @@ function listenFor(clock, onSilence) {
   };
 }
 
-/** The questions of one run. An id is used once: the answer to an earlier question can never fit a later one. */
+/**
+ * The questions of one run. An id is used once: the answer to an earlier question can never fit a later one. `text` is
+ * what it is about, kept here only and only until there is an answer: null when the question is not open.
+ */
 function createQuestions() {
   const asked = new Map();
-  const isOpen = (id) => asked.get(id)?.open === true;
-  const change = (id, more) => asked.set(id, { ...asked.get(id), ...more });
+  const change = (id, more) => asked.set(id, { ...asked.get(id), text: null, ...more });
+  const textOf = (id) => asked.get(id)?.text ?? null;
   return {
-    isOpen,
-    areUp: () => [...asked.values()].some(({ closed }) => !closed),
-    has:(id) => asked.has(id),
+    textOf,
+    isOpen: (id) => textOf(id) !== null,
+    areUp: () => [...asked.values()].some(({ text }) => text !== null),
+    has: (id) => asked.has(id),
     isClosed: (id) => asked.get(id)?.closed !== false,
     aboutOf: (id) => asked.get(id)?.about,
-    workerOf: (id) => asked.get(id)?.worker,
-    ask: ({ id, about }, worker) => asked.set(id, { about, worker, open: true, closed: false }),
-    answered: (id) => change(id, { open: false }),
-    close: (id) => change(id, { open: false, closed: true }),
-    closeOf(worker) { for (const [id, one] of asked) if (one.worker?.id === worker) change(id, { open: false, closed: true }); },
+    ask: ({ id, about }, worker, text) => asked.set(id, { about, worker: worker?.id, text, closed: false }),
+    answered: (id) => change(id),
+    close: (id) => change(id, { closed: true }),
+    closeOf(worker) { for (const [id, one] of asked) if (one.worker === worker) change(id, { closed: true }); },
+    end() { for (const id of asked.keys()) change(id, { closed: true }); },
   };
 }
 
@@ -134,38 +117,48 @@ async function branchOf(given, order) {
   return typeof state === 'string' && state !== '' ? state : null;
 }
 
-/** How a phase really ended. `before` is how the branch was, or null when the phase may change it. */
-async function endingOf({ given, order, before }, said) {
-  if (said === 'completed') {
-    const found = await answerOf(given, () => given.delivered(order));
-    if (found !== true) return found === false ? 'failed' : 'not-known';
-  }
-  if (before === null || said === 'failed') return said;
-  const after = await branchOf(given, order);
-  if (after === null) return 'not-known';
-  if (after !== before) given.note('branch-changed');
-  return after === before ? said : 'failed';
+const NO_RESULT = Object.freeze({ missing: 'no-result', invalid: 'result-invalid', blocked: 'blocked' });
+const FAILED_BY = Object.freeze(['branch-changed', 'program-failed', ...Object.values(NO_RESULT)]);
+
+/**
+ * Why a phase did not end well, or null: the rows of the table of the interface, in its order, and the first that is true
+ * decides. `before` is how the branch was, or null when the phase may change it. `claim` is what the program said.
+ */
+async function causeOf({ given, order, before }, claim, ended) {
+  const after = before === null ? null : await branchOf(given, order);
+  if (after !== before && after !== null) return 'branch-changed';
+  const { said, isWorkOver } = claim.now();
+  if (said === 'failed') return 'program-failed';
+  if (said === 'stopped') return 'stopped';
+  if (ended !== 'finished' && ended !== 'stopped') return 'cut-short';
+  if (said !== 'completed') return 'not-told';
+  if (!isWorkOver) return 'work-not-over';
+  const result = await answerOf(given, () => given.delivered(order));
+  if (Object.hasOwn(NO_RESULT, String(result))) return NO_RESULT[result];
+  return result === 'passed' && after === before ? null : 'could-not-check';
+}
+/** The one `phase-ended` of a run. A phase that was stopped needs no cause: somebody wanted it. */
+function endingOf(cause) {
+  if (cause === null || cause === 'stopped') return { kind: 'phase-ended', status: cause ?? 'completed' };
+  return { kind: 'phase-ended', status: FAILED_BY.includes(cause) ? 'failed' : 'not-known', cause };
 }
 
 /** What the program said of the end of its phase, and whether a `completed` can be believed when the run is over. */
-function createClaim(note) {
+function createClaim() {
   const atWork = new Set();
   let said = null;
   let isLast = false;
   return {
-    says(status) { said = said === null ? status : worse(said, status); isLast = true; },
-    /** Something else was said, or was refused: whatever it was, the phase had not ended yet. */
+    /** With a hand up the phase has not ended, whatever was said of it. */
+    says(status, handsAreUp) { said = said === null ? status : worse(said, status); isLast = !handsAreUp; },
+    /** Something was refused. Whatever it was, the phase had not ended yet, and so with everything else that is said. */
     goesOn() { isLast = false; },
     follow({ kind, worker }) {
+      isLast = false;
       if (kind === 'worker-ended') atWork.delete(worker.id);
       else if (worker && kind !== 'handoff' && kind !== 'question-closed') atWork.add(worker.id);
     },
-    when(ended, handsAreUp) {
-      if (said !== 'completed') return said ?? 'not-known';
-      if (isLast && atWork.size === 0 && !handsAreUp && (ended === 'finished' || ended === 'stopped')) return said;
-      note('work-not-over');
-      return 'not-known';
-    },
+    now: () => ({ said, isWorkOver: isLast && atWork.size === 0 }),
   };
 }
 
@@ -173,112 +166,155 @@ function createClaim(note) {
 function createVoice({ runId, order, given: { clock }, tell, questions }) {
   let seq = 0;
   let isOver = false;
+  /** Which run of each worker is the last. */
+  const runOf = new Map();
   const stamped = (news) => Object.freeze({ v: VERSION, runId, taskId: order.taskId, seq, at: timeOf(clock.now()), ...news });
   const send = (news) => { seq += 1; tell(stamped(news)); };
-  const silence = listenFor(clock, (who) => isOver || send(who === ALL ? { kind: 'quiet' } : { kind: 'quiet', worker: Object.freeze({ id: who }) }));
+  const silence = listenFor(clock, (who) => isOver || send(who === ALL ? { kind: 'quiet' } : { kind: 'quiet', worker: Object.freeze({ id: who, run: runOf.get(who) }) }));
 
-  function follow({ kind, worker: named, question }) {
-    const worker = named ?? (kind === 'question-closed' ? questions.workerOf(question.id) : undefined);
-    if (kind === 'question') questions.ask(question, worker);
-    if (kind === 'question-closed') questions.close(question.id);
+  function follow({ kind, worker, question }, text) {
+    if (worker) {
+      if (runOf.get(worker.id) < worker.run) questions.closeOf(worker.id);
+      runOf.set(worker.id, worker.run);
+    }
+    if (kind === 'question') questions.ask(question, worker, text);
+    // The person answered: that says nothing of who is at work.
+    if (kind === 'question-closed') { questions.close(question.id); return; }
     if (kind === 'worker-ended') { questions.closeOf(worker.id); silence.forget(worker.id); }
     silence.hear(ALL);
     if (worker && kind !== 'worker-ended' && kind !== 'handoff') silence.hear(worker.id);
   }
   return {
     send,
-    publish(news) { follow(news); send(news); },
+    isEarlier: (worker) => worker !== undefined && runOf.get(worker.id) > worker.run,
+    publish(news, text) { follow(news, text); send(news); },
     leaveOut() { seq += 1; },
     hear: () => silence.hear(ALL),
     end() { isOver = true; silence.end(); },
   };
 }
 
-/** One run, from the order to the last event. `take` is what the program says things with. */
+/** What a program says before its start has answered, in order. The end of the run is kept beyond the most. */
+function createHeld() {
+  const first = [];
+  let [beyond, end] = [0, null];
+  return {
+    keep(raw, about) {
+      if (first.length < MOST_HELD) first.push([raw, about]);
+      else if (end === null && readNews(raw)?.kind === 'run-ended') end = raw;
+      else if (end === null) beyond += 1;
+    },
+    say(take, leaveOut) {
+      first.forEach(([raw, about]) => take(raw, about));
+      for (let i = 0; i < beyond; i += 1) leaveOut();
+      if (end !== null) take(end);
+    },
+  };
+}
+
+/** The news with an agent only when it is one of the team: any other name is something that a model wrote. */
+function named(news, { team }, note) {
+  const agent = news.worker?.agent ?? null;
+  if (agent === null || team.includes(agent)) return news;
+  note('agent-not-in-team');
+  return Object.freeze({ ...news, worker: Object.freeze({ ...news.worker, agent: null }) });
+}
+
+/** One run, from the order to the last event. `take` is what the program says things with, `onOver` frees its task. */
 function createRun({ runId, order, before, given, tell, isAsked, onOver }) {
   const { note } = given;
-  const [questions, claim] = [createQuestions(), createClaim(note)];
+  const [questions, claim] = [createQuestions(), createClaim()];
   const voice = createVoice({ runId, order, given, tell, questions });
   /** `gone` when the program said its last word, `over` when that was told. */
   let [isGone, isOver] = [false, false];
-  let leave;
-  const gone = new Promise((resolve) => { leave = resolve; });
-  /** What came before the program had started; null afterwards. */
-  let held = [];
+  const { promise: gone, resolve: leave } = Promise.withResolvers();
+  let held = createHeld();
 
-  const publish = (news) => { claim.follow(news); voice.publish(news); };
-  const drop = () => { isOver = true; held = null; voice.end(); };
+  const leaveOut = () => { claim.goesOn(); voice.leaveOut(); note('news-refused'); };
+  const drop = () => { isOver = true; held = null; questions.end(); voice.end(); };
   /** The program is gone: only now can nothing change any more, so only now is it looked at how the phase ended. */
-  function endRun(news) {
+  async function endRun(news) {
     isGone = true;
     leave();
-    const tellEnds = (status) => { voice.send({ kind: 'phase-ended', status }); drop(); onOver(); voice.send(news); };
-    const said = claim.when(news.ended, questions.areUp());
-    if (said === 'completed' || before !== null) endingOf({ given, order, before }, said).then(tellEnds); else tellEnds(said);
+    questions.end();
+    const ending = endingOf(await causeOf({ given, order, before }, claim, news.ended));
+    voice.send(ending);
+    drop();
+    onOver();
+    voice.send(news);
   }
-  function take(raw) {
+  function take(raw, about) {
+    // Of a run that was given up only one thing counts: that its program is gone.
+    if (isOver && readNews(raw)?.kind === 'run-ended') onOver();
     if (isGone || isOver) { note('news-too-late'); return; }
-    if (held) { held.push(raw); return; }
+    if (held) { held.keep(raw, about); return; }
     const news = readNews(raw);
-    if (news?.kind === 'question-closed' && questions.isClosed(news.question.id)) note('question-unknown');
-    else if (news?.kind === 'phase-ended') { claim.says(news.status); voice.hear(); } else if (news?.kind === 'run-ended') endRun(news);
+    // Only the port says that nobody was heard, and an id that was used is not a new question.
+    if (news === null || news.kind === 'quiet' || (news.kind === 'question' && isAsked(news.question.id))) leaveOut();
+    else if (voice.isEarlier(news.worker)) note('earlier-run');
+    else if (news.kind === 'question-closed' && questions.isClosed(news.question.id)) note('question-unknown');
+    else if (news.kind === 'phase-ended') { claim.says(news.status, questions.areUp()); voice.hear(); } else if (news.kind === 'run-ended') endRun(news);
     else {
-      claim.goesOn();
-      // Only the port says that nobody was heard, and an id that was used is not a new question.
-      if (news === null || news.kind === 'quiet' || (news.kind === 'question' && isAsked(news.question.id))) { voice.leaveOut(); note('news-refused'); } else publish(news);
+      claim.follow(news);
+      voice.publish(named(news, order, note), news.kind === 'question' ? readQuestion(news, about) : null);
     }
   }
   /** An answer was given, or came too late: the hand goes down, also when the program does not say so. */
   function lower(id) {
-    if (!isOver && !questions.isClosed(id)) publish({ kind: 'question-closed', question: Object.freeze({ id, about: questions.aboutOf(id) }) });
+    if (!isOver && !questions.isClosed(id)) voice.publish({ kind: 'question-closed', question: Object.freeze({ id, about: questions.aboutOf(id) }) });
   }
   function open() {
-    const waiting = held;
+    const early = held;
     held = null;
     voice.hear();
-    waiting.forEach(take);
+    early.say(take, leaveOut);
   }
-  return { questions, take, lower, drop, open, gone };
+  return { questions, take, lower, drop, open, gone, isGone: () => isGone };
 }
 
 const no = (reason) => Object.freeze({ state: 'no', reason: REASONS.includes(reason) ? reason : 'failed' });
 
 /** Starts phases, one at a time for a task. `runs` are those that go on, by their id. */
 function starter({ given, runs, tell }) {
-  const { program, newId, approved } = given;
+  const { program, newId, approved, note, clock } = given;
   const taken = new Set();
   const isAsked = (id) => [...runs.values()].some(({ questions }) => questions.has(id));
 
-  async function begin(order) {
-    const stays = BRANCH_STAYS.includes(order.phase);
-    const before = stays ? await branchOf(given, order) : null;
-    // Without it nobody could say at the end that the branch is the same.
-    if (stays && before === null) return no('failed');
-    const isApproved = BEFORE_APPROVAL.includes(order.phase) || (order.approval !== null && (await answerOf(given, () => approved(order))) === true);
-    if (!isApproved) return no('not-approved');
-    const runId = newId();
-    const run = createRun({ runId, order, before, given, tell, isAsked, onOver: () => { runs.delete(runId); taken.delete(order.taskId); } });
-    /** Nobody waits for this run any more. What had started, or starts later, has to go. */
-    const giveUp = () => { askProgram(given, LONGEST_STOP_MS, () => program.stop(runId, 'now'), null); };
+  /** Asks the program, and says what came of it: `free` is called when nothing of the run is left. */
+  async function launch(run, runId, order, free) {
+    /** Nobody waits for this run any more, but two programs must never work in one folder: the task waits for the stop. */
+    const giveUp = () => { Promise.resolve().then(() => program.stop(runId, 'now')).then(free, () => note('program-failed')); };
     let isLate = false;
-    const answer = await inTime(given.clock, LONGEST_START_MS, async () => {
+    const answer = await inTime(clock, LONGEST_START_MS, async () => {
       const said = await program.start({ runId, order, say: run.take });
       if (isLate && said?.state === 'started') giveUp();
       return said;
-    }, () => { isLate = true; given.note('program-late'); giveUp(); return null; }).catch((error) => { run.drop(); throw error; });
-    if (answer?.state !== 'started') { run.drop(); return no(answer?.reason); }
-    runs.set(runId, run);
-    run.open();
-    return Object.freeze({ state: 'started', runId });
+    }, () => { isLate = true; note('program-late'); return null; }).catch(() => { note('program-failed'); return null; });
+    if (answer?.state === 'started') { runs.set(runId, run); run.open(); return Object.freeze({ state: 'started', runId }); }
+    run.drop();
+    if (answer?.state === 'no') free(); else giveUp();
+    return no(answer?.reason);
+  }
+  async function begin(order, free) {
+    const stays = BRANCH_STAYS.includes(order.phase);
+    const before = stays ? await branchOf(given, order) : null;
+    const refuse = (reason) => { free(); return no(reason); };
+    // Without it nobody could say at the end that the branch is the same.
+    if (stays && before === null) return refuse('failed');
+    const isApproved = BEFORE_APPROVAL.includes(order.phase) || (order.approval !== null && (await answerOf(given, () => approved(order))) === true);
+    if (!isApproved) return refuse('not-approved');
+    const runId = newId();
+    const run = createRun({ runId, order, before, given, tell, isAsked, onOver: () => { runs.delete(runId); free(); } });
+    return launch(run, runId, order, free);
   }
   return async (raw) => {
     const order = readOrder(raw);
     if (order === null) return no('failed');
     if (taken.has(order.taskId)) return no('running');
     taken.add(order.taskId);
-    const answer = await begin(order).catch(() => { given.note('program-failed'); return no('failed'); });
-    if (answer.state === 'no') taken.delete(order.taskId);
-    return answer;
+    let isMine = true;
+    /** Only once: what comes late of this start must not free the task of the next one. */
+    return begin(order, () => { if (isMine) taken.delete(order.taskId); isMine = false; });
   };
 }
 
@@ -311,30 +347,36 @@ function createNews(note) {
  * The engine in front of `program`. What it needs from the computer is given:
  *   clock       { now(), after(ms, act) }: the time in milliseconds, and a timer; `after` gives back what cancels it
  *   newId()     the id of a run, never the same twice
- *   approved(order), delivered(order)   whether the approval holds now, and whether the phase left a result that passes
- *               its check. Only `true` is a yes
- *   branchNow(order)   a text that is another one whenever the commit or a file of the branch is another, new files too
+ *   approved(order)    whether the approval holds now: only `true` is a yes
+ *   delivered(order)   how the result of the phase is: 'passed', 'missing', 'invalid' or 'blocked'
+ *   branchNow(order)   a text that is another one whenever the commit or a file of the branch is another, new files too;
+ *               for the two phases of an analysis without the folder of that analysis
  *   note(name)  one of NOTES
  */
 export function createEngine(given) {
   const { program, note, clock } = given;
   const { tell, subscribe } = createNews(note);
   const runs = new Map();
+  const askedIn = (questionId) => [...runs.values()].find(({ questions }) => questions.isOpen(questionId));
 
   return Object.freeze({
-    check: async (project) => readCheck(await askProgram(given, LONGEST_CHECK_MS, () => program.check(project), null)),
+    check: async (project) => readCheck(await askProgram(given, LONGEST_CHECK_MS, () => program.check(project))),
     start: starter({ given, runs, tell }),
+    question: async (questionId) => askedIn(questionId)?.questions.textOf(questionId) ?? null,
     async answer(questionId, raw) {
-      const run = [...runs.values()].find(({ questions }) => questions.isOpen(questionId));
+      const run = askedIn(questionId);
       if (!run) return 'too-late';
-      const reply = readReply(run.questions.aboutOf(questionId), raw);
+      const reply = readReply(run.questions.textOf(questionId), raw);
       if (reply === null) throw new TypeError('this reply does not fit the question');
       run.questions.answered(questionId);
-      const said = await askProgram(given, LONGEST_STOP_MS, () => program.answer(questionId, reply), 'too-late');
+      const said = await askProgram(given, LONGEST_STOP_MS, () => program.answer(questionId, reply), ['taken', 'too-late']);
       run.lower(questionId);
-      return said === 'taken' ? 'taken' : 'too-late';
+      return said;
     },
-    tell: async (runId, text) => (runs.has(runId) && (await askProgram(given, LONGEST_STOP_MS, () => program.tell(runId, text), 'over')) === 'taken' ? 'taken' : 'over'),
+    async tell(runId, text) {
+      if (runs.get(runId)?.isGone() !== false) return 'over';
+      return askProgram(given, LONGEST_STOP_MS, () => program.tell(runId, text), ['taken', 'over']);
+    },
     /**
      * `stopped` is said by the end of the run, never by the program's answer to the request. It fails when the program
      * says that it could not: the person must not believe that it did.
@@ -344,19 +386,10 @@ export function createEngine(given) {
       const run = runs.get(runId);
       if (!run) return 'over';
       const gone = run.gone.then(() => 'stopped');
+      if (run.isGone()) return gone;
       const request = async () => { await program.stop(runId, when); return when === 'now' ? gone : 'asked'; };
       return inTime(clock, LONGEST_STOP_MS, () => Promise.race([gone, request()]), () => { note('program-late'); return 'not-known'; });
     },
     subscribe,
   });
 }
-
-/** With the switch off: every part is there, and nothing starts. */
-export const switchedOff = () => Object.freeze({
-  check: async () => readCheck(null),
-  start: async () => no('switched-off'),
-  answer: async () => 'too-late',
-  tell: async () => 'over',
-  stop: async () => 'over',
-  subscribe: () => () => {},
-});

@@ -9,12 +9,11 @@
  */
 import { createEngine } from '../../src/core/engine/port.mjs';
 import { handClock } from './clock.mjs';
-import { ANALYSIS } from './runs.mjs';
+import { ANALYSIS, TEAM } from './runs.mjs';
 
-/** An order that is right: the example of the interface, with an approval that holds. */
+/** An order that is right: the example of the interface, with an approval that holds and the team of the runs. */
 export const ORDER = Object.freeze({
-  taskId: 'jira:example.atlassian.net/PRE#PRE-70', phase: 'code', folder: '/Users/example/work/orders-pre-70',
-  team: ['emberdoor-dev:spring-engineer', 'emberdoor-research:technical-writer'],
+  taskId: 'jira:example.atlassian.net/PRE#PRE-70', phase: 'code', folder: '/Users/example/work/orders-pre-70', team: TEAM,
   materials: [{ what: 'docs/tasks/PRE-70/analisi.md', outside: false }, { what: 'text of the task', outside: true }],
   approval: 'docs/tasks/PRE-70/approvals/1.json', resume: null, limitUsd: null,
 });
@@ -33,10 +32,10 @@ function player({ run, say, clock, onOver }) {
   const pause = () => { cancel?.(); cancel = null; };
   const last = (news) => { pause(); left = []; up.clear(); onOver(); say(news); };
 
-  function play({ news, no }) {
+  function play({ news, about, no }) {
     if (news?.kind === 'run-ended' && news.ended) return last(news);
     if (news?.kind === 'question' && news.question?.id) up.set(news.question.id, { question: news.question, no });
-    say(news);
+    say(news, about);
     return news?.kind === 'phase-ended' && stopping ? last(STOPPED) : next();
   }
   function next() {
@@ -91,7 +90,7 @@ function replaying({ run, refuses, ready, clock, calls }) {
  * `approved`, `delivered` and `branchNow` stand for what the app gives to the port to look with.
  * Gives back the engine, its clock, `calls`, and `notes`, the names of what the port could not use.
  */
-export function createStandIn({ run = ANALYSIS, ready = READY, refuses = null, approved = async () => true, delivered = async () => true, branchNow = async () => 'commit-1', clock = handClock() } = {}) {
+export function createStandIn({ run = ANALYSIS, ready = READY, refuses = null, approved = async () => true, delivered = async () => 'passed', branchNow = async () => 'commit-1', clock = handClock() } = {}) {
   const calls = [];
   const notes = [];
   let made = 0;
