@@ -42,6 +42,24 @@ describe('the window of "I work on this"', { skip: !ON.tasks }, () => {
     assert.equal(session.getState().status.key, 'taskTake.said.done');
     assert.equal(view().why, 'urgent');
   });
+  test('what was written without asking is told, each time', async () => {
+    const { session } = await open({ 'taskTake.take': { outcome: 'done', done: ['assignee', 'state'], alone: ['assignee', 'state'] } });
+    await session.readTake(ID);
+    await session.take();
+    assert.equal(session.getState().status.key, 'taskTake.said.alone');
+    const half = await open({ 'taskTake.take': { outcome: 'refused', done: ['assignee'], alone: ['assignee'], failed: 'state', reason: 'no-right', detail: null } });
+    await half.session.readTake(ID);
+    await half.session.take();
+    assert.equal(half.session.getState().status.key, 'taskTake.said.half-alone', 'it never says that the task is theirs');
+  });
+  test('a rule let the state go and somebody else has the task: both are said, and not that it is theirs', async () => {
+    const { session } = await open({ 'taskTake.take': { outcome: 'done', done: ['state'], alone: ['state'], holders: ['bob'] } });
+    await session.readTake(ID);
+    await session.take();
+    const { status } = session.getState();
+    assert.deepEqual([status.key, status.values, status.beside?.key], ['taskTake.said.holder', { who: 'bob' }, 'taskTake.said.by-rule']);
+    for (const language of ['en', 'it']) assert.ok(TEXTS[language]['taskTake.said.by-rule'], language);
+  });
   test('who has it changed while the state was written: that is told, and not that the task is theirs', async () => {
     for (const [holders, key, values] of [[['bob', 'eve'], 'taskTake.said.holder', { who: 'bob, eve' }], [[], 'taskTake.said.nobody', undefined], [null, 'taskTake.said.holder-unread', undefined]]) {
       const { session } = await open({ 'taskTake.take': { outcome: 'done', done: ['assignee', 'state'], holders } });

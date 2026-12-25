@@ -27,10 +27,17 @@ async function take(kit) {
   await kit.act('taskTake.take', { project: project.path, id, why }, async (answer) => {
     if (!isFor(kit, project, id)) return;
     if (answer.outcome === 'why') { merged(kit, { answer }); return; }
+    // What went without asking is told each time, also when what came after it did not go.
     const half = answer.outcome !== 'done' && answer.done?.length > 0;
+    const byRule = answer.outcome === 'done' ? 'alone' : 'half-alone';
     const said = ['done', 'cancelled', 'unknown', 'stale'].includes(answer.outcome) ? answer.outcome : 'refused';
-    if (answer.holders === undefined) kit.say(`taskTake.said.${half ? 'half' : said}`);
-    else sayHolders(kit, answer.holders);
+    const isAlone = answer.alone?.length > 0;
+    if (answer.holders === undefined) kit.say(`taskTake.said.${isAlone ? byRule : half ? 'half' : said}`);
+    else {
+      // Who has it is what the notice says; that something went by rule stays said beside it.
+      if (isAlone) kit.confirm('taskTake.said.by-rule');
+      sayHolders(kit, answer.holders);
+    }
     // What was shown is gone on the computer's side, so it is read again; a task that moved on has no panel to read for.
     await load(kit, id, { answer });
   });
