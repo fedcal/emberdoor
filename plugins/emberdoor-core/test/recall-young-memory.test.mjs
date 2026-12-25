@@ -5,9 +5,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { config, writeFact } from '../lib/emberdoor.mjs';
 import { recallText } from '../lib/prompt-recall.mjs';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 /** The hook shows at most this many facts. */
 const SHOWN = 5;
@@ -67,6 +70,20 @@ describe('recall in a memory with few facts', () => {
     for (const prompt of ['What is the capital of Australia, and why is it not Sydney?', 'Come si scrive una mail per il condominio?', 'Give me three titles for a talk about remote work.']) {
       assert.equal(recall(prompt), '', prompt);
     }
+  });
+
+  test('four invented projects, a set the scoring was not adjusted to: at least 11 of 12 questions, and silence', (t) => {
+    // Run once on 2026-12-25: 11 of 12 ("overbooking" does not find "overbooked"); 9 before the fix.
+    const { projects } = JSON.parse(fs.readFileSync(path.join(REPO, 'evals', 'recall', 'young-memory.v1.json'), 'utf8'));
+    const missed = projects.flatMap(({ facts, questions }) => {
+      const recall = recallFrom(t, facts);
+      return questions.filter(({ prompt, expect }) => {
+        const text = recall(prompt);
+        return expect.length ? found(text, expect.map((i) => facts[i])) < expect.length : text !== '';
+      }).map(({ prompt }) => prompt);
+    });
+    assert.ok(missed.length <= 1, missed.join(' | '));
+    assert.ok(missed.every((prompt) => projects.some((p) => p.questions.some((q) => q.prompt === prompt && q.expect.length))), 'an irrelevant prompt was answered');
   });
 
   test('the three facts on one subject stay found while the memory grows around them', (t) => {

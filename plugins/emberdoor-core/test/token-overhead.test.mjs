@@ -154,7 +154,8 @@ describe('recall on every prompt', () => {
   });
 
   test('questions a recorded fact answers still find it: at least 34 of 40 on this repository', () => {
-    // Measured on 2026-12-24: 38 of 40 (36 before the change). Three of the facts expire on 2027-06-05.
+    // Measured on 2026-12-25: 20 of 20 on the set the scoring was adjusted to (20 before the change), 18 of
+    // 20 on the held-out set (16 before). Three of the facts expire on 2027-06-05.
     const cases = [...readJson(path.join(REPO, 'evals/recall/relevant.v1.json')).cases, ...readJson(path.join(REPO, 'evals/recall/holdout.v1.json')).relevant];
     assert.equal(cases.length, 40);
     const missed = cases.filter((c) => !recalled(c.prompt).includes(`**${c.fact}**`)).map((c) => c.fact);

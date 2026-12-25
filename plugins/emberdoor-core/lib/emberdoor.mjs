@@ -13,8 +13,7 @@ import path from 'node:path';
 import { validConnectors } from './outward-tools.mjs';
 import { envValue } from './names.mjs';
 import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
-import { strictest } from './strictest.mjs';
-import { OVERHEAD_BUDGET } from './strictest.mjs';
+import { OVERHEAD_BUDGET, strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
@@ -185,8 +184,6 @@ function isPlainObject(v) {
  * listed — package.json and pyproject.toml also carry those settings, but gating every manifest
  * edit would teach people to click through. `globMatch` has no brace expansion: one form per line.
  */
-export { OVERHEAD_BUDGET };
-
 export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '.github/workflows/**', '**/*.lock', 'package-lock.json', 'db/migrations/**',
   // Emberdoor's own switchboard: an edit here can turn every gate off. Listed for the reader of a new
@@ -203,6 +200,8 @@ export const DEFAULT_PROTECTED_PATHS = Object.freeze([
   '**/.nycrc', '**/.nycrc.*', '**/.c8rc', '**/.c8rc.*', '**/.coveragerc', '**/codecov.yml',
   '**/.codecov.yml', '**/jest.config.*', '**/vitest.config.*', '**/karma.conf.*',
 ]);
+
+export { OVERHEAD_BUDGET };
 
 function configDefaults() {
   return {
@@ -802,12 +801,30 @@ function startsAWord(text, term) {
   return false;
 }
 
+/** Up to this many facts no term is common: in a young memory most facts are on one subject. */
+const YOUNG_MEMORY_FACTS = 10;
+/** From this many facts on, a common term is discounted in full. */
+const GROWN_MEMORY_FACTS = 40;
+
+/**
+ * What a term found in `holders` of `facts` facts is worth, from 1 down to almost 0 (found in all of
+ * them). A term keeps its full weight when all its holders fit in the answer (`limit`), because then there
+ * is nothing to choose between. Above that the discount grows with the memory, so no single new fact
+ * silences a subject. It does not reach every case: once about 18 facts are all on one subject, the
+ * word of that subject alone, found in title and body, no longer passes the default threshold.
+ */
+function termWeight(holders, facts, limit) {
+  if (holders <= limit) return 1;
+  const rarity = Math.log((facts + 1) / holders) / Math.log(facts + 1);
+  const grown = (facts - YOUNG_MEMORY_FACTS) / (GROWN_MEMORY_FACTS - YOUNG_MEMORY_FACTS);
+  return 1 - Math.min(1, Math.max(0, grown)) * (1 - rarity);
+}
+
 /**
  * Keyword retrieval. No embeddings: deterministic, offline, and good enough on <2k facts.
  *
  * `strict` is for text nobody asked a question with (every prompt a user types): a term counts only
- * at the start of a word, and counts less the more facts contain it. A term found in one fact keeps
- * its full weight; a term found in all of them weighs almost nothing.
+ * at the start of a word, and `termWeight` makes a term count less when many facts contain it.
  */
 export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false } = {}) {
   const terms = String(query || '')
@@ -822,17 +839,15 @@ export function searchFacts(root, query, { limit = 8, type = null, minScore = 1,
     tags: (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase(),
     body: String(f.body || '').toLowerCase(),
   }));
-  const rarity = new Map(terms.map((t) => {
-    const n = strict ? facts.filter((f) => found(f.title, t) || found(f.tags, t) || found(f.body, t)).length : 0;
-    return [t, n ? Math.log((facts.length + 1) / n) / Math.log(facts.length + 1) : 1];
-  }));
+  const holders = (t) => facts.filter((f) => found(f.title, t) || found(f.tags, t) || found(f.body, t)).length;
+  const worth = new Map(terms.map((t) => [t, strict ? termWeight(holders(t), facts.length, limit) : 1]));
   const weight = { high: 1.15, medium: 1, low: 0.8 };
   return facts
     .map(({ fact, title, tags, body }) => {
       let score = 0;
       for (const t of terms) {
         const hits = (found(title, t) ? 3 : 0) + (found(tags, t) ? 2 : 0) + (found(body, t) ? 1 : 0);
-        score += hits * rarity.get(t);
+        score += hits * worth.get(t);
       }
       if (fact.type === 'decision' || fact.type === 'constraint') score *= 1.2;
       return { fact, score: score * (weight[fact.confidence] ?? 1) };
