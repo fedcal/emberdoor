@@ -65,14 +65,15 @@ ${BUSY}[data-move=sit] :is(.f-w,.f-head,.f-look){animation-delay:1.700s;animatio
 
 /**
  * The whole sheet. `themes` says how a page shows each theme (light is the one without a mark), and `still` what an
- * ancestor carries when a person has stopped the movements. The computer's own setting for less motion does the same.
+ * ancestor carries when a person has stopped the movements. The computer's own setting for less motion does the same,
+ * unless an ancestor carries `moving`: a person turned them on for this page. With no choice and no setting, they move.
  */
-export function figureStyle({ themes = { dark: '[data-look=dark]' }, still = '[data-motion=none]' } = {}) {
+export function figureStyle({ themes = { dark: '[data-look=dark]' }, still = '[data-motion=none]', moving = '[data-motion=on]' } = {}) {
   const themed = Object.entries(themes).map(([theme, mark]) => `:is(${mark} .fg,${mark}.fg){${colours(theme)}}`).join('\n');
   const moves = Object.keys(RULES).filter((name) => Object.hasOwn(MOVEMENTS, name)).map((name) => `/* ${name} */${RULES[name]}`).join('\n');
   const none = 'animation:none!important;transition:none!important';
   return `.fg{${colours('light')}}\n${themed}${POSES}${TURNS}\n${KEYS}\n${moves}
 ${still} .fg *,.fg${still} *,${still} .fg-sheet{${none}}
-@media (prefers-reduced-motion:reduce){.fg *,.fg-sheet{${none}}}
+@media (prefers-reduced-motion:reduce){.fg:not(${moving},${moving} *) *,.fg-sheet:not(${moving} *){${none}}}
 `;
 }

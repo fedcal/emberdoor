@@ -21,7 +21,10 @@ export const isTime = (at) => isWhole(TIME, at) && !Number.isNaN(Date.parse(at))
 /** Two readings of one item give the same id. */
 export const idOf = ({ provider, place, sourceId }) => `${provider}:${place}#${sourceId}`;
 
-const same = (one, other) => JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
+export const same = (one, other) => JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
+/** People and labels have no order of their own, and a platform may give them in another one. Conditions have one. */
+const UNORDERED = ['assignees', 'labels'];
+export const isSameValue = (name, one, other) => (UNORDERED.includes(name) && Array.isArray(one) && Array.isArray(other) ? same(one.toSorted(), other.toSorted()) : same(one, other));
 const isChanged = (field) => Object.hasOwn(field, 'mine') && !same(field.mine, field.read);
 /** The platform changed under the person's value: they choose, field by field. */
 export const isInConflict = (field) => isChanged(field) && !same(field.base, field.read);
@@ -82,6 +85,12 @@ export const accountsOf = ({ fields: { assignees }, comments }) => [...new Set([
 function areNames(names, task) {
   const accounts = new Set(accountsOf(task));
   return isObject(names) && Object.entries(names).every(([account, name]) => accounts.has(account) && isText(name) && name !== '');
+}
+
+/** The record with the names of its own people only. One for anybody else would make it a damaged one, and says nothing that is needed. */
+export function withOwnNames({ names, ...task }) {
+  const own = isObject(names) ? accountsOf(task).filter((id) => Object.hasOwn(names, id) && isText(names[id]) && names[id] !== '') : [];
+  return own.length > 0 ? { ...task, names: Object.fromEntries(own.map((id) => [id, names[id]])) } : task;
 }
 
 /** The names of what is wrong in a record, or an empty list. A damaged one hides only itself, and is named. */

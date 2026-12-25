@@ -1,7 +1,7 @@
 /** The way of a new task to GitHub: its preview, the task of this computer that it is until it has a number, the sending, and what became of it. */
 import { CommandError } from '../../core/command-error.mjs';
 import { createChange, numberOf, placedBy } from '../../core/tasks/create.mjs';
-import { idNow, placeAgain, placeOne } from './place.mjs';
+import { idNow, placeAgain, placeOne, saveWhole } from './place.mjs';
 
 const MOST_PREVIEWS = 50;
 const cut = (map, most) => { for (const key of [...map.keys()].slice(0, -most)) map.delete(key); };
@@ -17,7 +17,7 @@ function createKeeping({ store, history }) {
     async save(group) {
       if (group.isSaved) return;
       if (group.of) for (const { id } of group.records) await history.add(id, { what: 'part-of', id: 'part-of', of: group.of });
-      await kept(() => store.save(group.records));
+      await kept(() => saveWhole(store, group.records));
       group.isSaved = true;
     },
     async drop(group) {

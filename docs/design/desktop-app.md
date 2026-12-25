@@ -107,7 +107,7 @@ command for an agent is not approving a release: the two have different words an
 | Cards, navigation, footer | `SHEET` | translucent, with a lit upper edge (`shine`) and a soft shadow. Not blurred: only the field passes behind, and it is already soft |
 | Top bar, menus, panels | `GLASS` | blurred, `GLASS[theme].blur` |
 | Cycle line | `PATH`, `PATH_SIZE` | what is done is lit, the last stretch turns copper towards the person, what has not begun is an unlit track |
-| Motion | `ENTRANCE`, `MOTION` | sheets rise once, the light comes up, the path fills. Then nothing moves by itself |
+| Motion | `ENTRANCE`, `MOTION` | sheets rise once, the light comes up, the path fills. Then nothing moves by itself, except the figures of the agents |
 
 - **Text on a sheet is measured where the light is strongest**, for each light alone and for all together.
   `text-muted`, `text-link` and the edges are stronger there: take them from `ON_FIELD`.
@@ -150,6 +150,21 @@ silicon Mac: Home and Cycle of the prototype, scrolled one step for each picture
 - **Not measured:** a slow computer, and any with Linux, which is where the first preview goes; the time spent inside the
   graphics card; a real window on a screen; the entrance. The computer was also busy with other work. Repeat it on
   the Linux machine before the preview, with the real app.
+
+### The figures of the agents
+
+Drawn in `brand/source/figures/`. **Their movement is on by default**: with no choice of the person and no wish of the system,
+they move. Each movement still stands for news of a worker, so who is not heard stays still.
+
+| Movement in the settings | The system asks for less motion | The figures |
+|---|---|---|
+| As the system (the first choice) | no | move |
+| As the system | yes | still |
+| Always on | yes or no | move: a person chose it, for this app only |
+| Nothing moves | yes or no | still |
+
+The window writes the answer on its root, `data-motion="on"` or `"none"`. A stop on a page counts more than all of these, and every
+still pose says the same as the movement.
 
 ## Window, width and zoom
 

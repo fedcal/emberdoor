@@ -26,6 +26,8 @@ export function useState(first) {
 
 /** For the adapter of the window, which a test may bundle with the pieces: nothing subscribes here. */
 export const useSyncExternalStore = (subscribe, read) => read();
+export const useRef = (current) => ({ current });
+export const useLayoutEffect = () => {};
 export const StyleSheet = { create: (styles) => styles };
 
 export const View = 'View';

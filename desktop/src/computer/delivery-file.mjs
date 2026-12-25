@@ -27,4 +27,10 @@ async function read(project) {
   return { ...readDelivery(await textOf(project, place.folder)), ...place };
 }
 
-export const createDelivery = () => Object.freeze({ read });
+/** The file as it is, for what its reading above does not give; null when there is none that may be read. */
+async function text(project) {
+  const { folder } = await placeOf(project);
+  return (await textOf(project, folder)) || null;
+}
+
+export const createDelivery = () => Object.freeze({ read, text });

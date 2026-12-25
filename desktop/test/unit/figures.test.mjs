@@ -5,11 +5,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../../../brand/source/palette.mjs';
 import { desk, face, figureStyle, marksOf, MOVEMENTS, portrait, poseAfter, sheet, STATES, TRADES, tradeOf, walkAfter } from '../../../brand/source/figures/index.mjs';
+import { cleanPreferences, defaultPreferences, isMoving } from '../../src/core/preferences.mjs';
 import { LOOKS } from '../../../brand/source/figures/people.mjs';
 
 const at = (name) => fileURLToPath(new URL(`../../../${name}`, import.meta.url));
 const SOURCE = at('brand/source/figures');
-const AGENTS = readdirSync(at('plugins')).flatMap((plugin) => {
+/** Drawn before their agent is joined. Once it is, the line can go; a figure of nobody else is accepted. */
+const AWAITED = ['emberdoor-dev:typescript-engineer'];
+const SHIPPED = readdirSync(at('plugins')).flatMap((plugin) => {
   const folder = at(`plugins/${plugin}/agents`);
   return existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith('.md')).map((file) => `${plugin}:${file.slice(0, -3)}`) : [];
 });
@@ -17,6 +20,7 @@ const INTERFACE = readFileSync(at('docs/requirements/app-tasks-interfaces.md'), 
 const EVENTS = JSON.parse(/"kind": \{ "enum": (\["ready"[^\]]+\])/.exec(INTERFACE)[1]);
 const SEATS = [...INTERFACE.matchAll(/"kind": \{ "const": "(seat-\w+)" \}/g)].map(([, kind]) => kind);
 const KINDS = [...EVENTS, ...SEATS];
+const AGENTS = [...new Set([...SHIPPED, ...AWAITED])];
 /** These concern a phase or a run, and no worker. */
 const OF_NO_WORKER = ['ready', 'phase-ended', 'run-ended'];
 const THEMES = { dark: '[data-look=dark]', hc: '[data-look=hc]', 'hc-dark': '[data-look=hc-dark]' };
@@ -29,8 +33,8 @@ const withoutKeyframes = (css) => css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{
 const KIB = 1024;
 const SINCE = '2026-12-25T10:12:03Z';
 
-test('every agent of the plugins has a figure, and no figure is of an agent that is not there', () => {
-  assert.ok(AGENTS.length > 0);
+test('every agent of the plugins has a figure, and no figure is of an agent that is neither there nor awaited', () => {
+  assert.ok(SHIPPED.length > 0);
   assert.deepEqual(AGENTS.filter((agent) => !tradeOf(agent)), []);
   assert.deepEqual(Object.keys(TRADES).sort(), AGENTS.map((agent) => agent.split(':')[1]).sort());
 });
@@ -131,8 +135,15 @@ test('every figure has a still pose for every state, and each differs from the o
 test('the button and the setting of the computer both leave no movement', () => {
   const none = '{animation:none!important;transition:none!important}';
   assert.ok(CSS.includes(`[data-motion=none] .fg *,.fg[data-motion=none] *,[data-motion=none] .fg-sheet${none}`));
-  assert.ok(CSS.includes(`@media (prefers-reduced-motion:reduce){.fg *,.fg-sheet${none}}`));
+  assert.ok(CSS.includes(`@media (prefers-reduced-motion:reduce){.fg:not([data-motion=on],[data-motion=on] *) *,.fg-sheet:not([data-motion=on] *)${none}}`));
   assert.match(figureStyle({ still: '.calm' }), /\n\.calm \.fg \*/);
+});
+
+test('without a choice the figures move, and what a person chose for the app counts more than the computer', () => {
+  const look = (motion, less) => isMoving(cleanPreferences({ motion }, defaultPreferences('en')), { motion: less });
+  assert.deepEqual([look(null, false), look(null, true)], [true, false]);
+  assert.deepEqual([look('on', true), look('on', false)], [true, true]);
+  assert.deepEqual([look('none', true), look('none', false)], [false, false]);
 });
 
 test('light, dark and more contrast take the colours of the app', () => {

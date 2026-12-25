@@ -538,6 +538,7 @@ type Reason = 'no-network' | 'not-signed-in' | 'no-right' | 'not-found-or-no-rig
 
 - A task that is there already is read first, and what the person changed in it stays (`mine`, `base`).
 - One that is there and cannot be read (`task-damaged`) is left as it is, counted by itself and named. It does not stop the others.
+- `save` answers `{ repaired: [id], refused: [{ id, key, problems }] }`. A record that is not whole is refused alone and the others are written, so **whoever saves looks at `refused`**. Names of nobody in the record are taken out, and its id is in `repaired`.
 - With `entries` the import counts each `key` once, also over several readings. Without them it keeps `tasks`, and takes the other counts from `rest`.
 - An entry `outside` updates a task that is kept here, and never adds one.
 - `next` of a reading that was cut is the last page that was read, not the one after it: what moved in between is read again, and not lost.

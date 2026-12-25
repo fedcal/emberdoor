@@ -47,7 +47,10 @@ export function commands({ project, tasks, draw }) {
       const [key] = await freeKeys(folder, tasks.store, { draw });
       // Another one may have been opened meanwhile, and the store writes in the one that is open.
       project.seen(request);
-      try { await tasks.store.save([localTask(key, request.draft)]); } catch (error) {
+      try {
+        const { refused } = await tasks.store.save([localTask(key, request.draft)]);
+        if (refused.length > 0) throw new Error(`not the record of a task: ${refused[0].problems.join(', ')}`);
+      } catch (error) {
         if (error instanceof CommandError || error instanceof NewerFormat) throw error;
         throw new CommandError('task-not-written', { cause: error });
       }
