@@ -131,14 +131,14 @@ Su GitHub solo un'app può scrivere un controllo, e il token di GitHub Actions v
 host il codice di uscita è 2, e un controllo che diceva `success` diventa `pending`. Il file della consegna sul branch predefinito deve indicare lo stesso repository. Un alias di host in `~/.ssh/config` è un altro nome, quindi viene rifiutato anche quello.
 
 **Impostazioni git nel repository.** Un'impostazione può avviare un programma o mandare git altrove. Per questo, prima di ogni chiamata al remote, si leggono i nomi delle impostazioni nei file del repository, mai i valori, e passano solo quelle che si sa essere innocue.
-Con qualunque altra il comando termina con codice di uscita 2 e ne dice il nome. Toglila dal repository, oppure mettila nelle impostazioni del tuo account con `git config --global`: quelle sono una tua scelta. Nessun hook viene avviato, non si entra in nessun sottomodulo e variabili come `GIT_CONFIG_COUNT` non vengono passate a git.
+Con qualunque altra il comando termina con codice di uscita 2 e ne dice il nome. Toglila dal repository, oppure mettila nelle impostazioni del tuo account con `git config --global`: quelle sono una tua scelta. Nessun hook viene avviato, non si entra in nessun sottomodulo e nessuna variabile il cui nome comincia con `GIT_` viene passata a git. Quindi una chiave indicata in `GIT_SSH_COMMAND` o `GIT_SSH` non viene usata: indicala nel tuo account, con `git config --global core.sshCommand` o in `~/.ssh/config`.
 
 | Come è stato fatto il clone | I comandi che interrogano il remote |
 |---|---|
 | `git clone`, anche con `--depth`, `--single-branch` o `--origin` | funzionano |
 | `actions/checkout` con il suo token predefinito, anche con `submodules` | funzionano |
 | `actions/checkout` con `ssh-key` | codice di uscita 2: scrive `core.sshCommand` nel repository. Usa il token predefinito |
-| `git clone` con `--filter`, `--sparse` o `--recurse-submodules`, e `actions/checkout` con `filter` o `sparse-checkout` | codice di uscita 2 |
+| `git clone` con `--filter`, `--sparse` o `--recurse-submodules`, e `actions/checkout` con `filter`, `sparse-checkout` o `lfs` | codice di uscita 2 |
 
 L'impostazione per un solo indirizzo, `http.<indirizzo>.extraheader`, passa soltanto per l'host del tuo repository via https: è così che `actions/checkout` passa il suo token.
 

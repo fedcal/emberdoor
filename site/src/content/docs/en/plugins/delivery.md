@@ -130,14 +130,14 @@ GitHub lets only an app write a check, and the token of GitHub Actions counts as
 host, the answer is exit code 2, and a check that said `success` becomes `pending`. The delivery file on the default branch has to name the same repository. A host alias from `~/.ssh/config` is another name, so it is refused too.
 
 **Git settings in the repository.** A setting can start a program or send git somewhere else. So before each call to the remote, the names of the settings in the repository's own files are read, never their values, and only the ones known to do no harm are let through.
-Any other one ends the command with exit code 2 and its name. Take it out of the repository, or set it for your own account with `git config --global`: the settings of your account are your choice. No hook is started, no submodule is entered, and variables such as `GIT_CONFIG_COUNT` are not passed on.
+Any other one ends the command with exit code 2 and its name. Take it out of the repository, or set it for your own account with `git config --global`: the settings of your account are your choice. No hook is started, no submodule is entered, and no variable whose name begins with `GIT_` is passed on. So a key named in `GIT_SSH_COMMAND` or `GIT_SSH` is not used: name it in your account, with `git config --global core.sshCommand` or in `~/.ssh/config`.
 
 | How the clone was made | The commands that ask the remote |
 |---|---|
 | `git clone`, also with `--depth`, `--single-branch` or `--origin` | work |
 | `actions/checkout` with its default token, also with `submodules` | work |
 | `actions/checkout` with `ssh-key` | exit code 2: it writes `core.sshCommand` into the repository. Use the default token |
-| `git clone` with `--filter`, `--sparse` or `--recurse-submodules`, and `actions/checkout` with `filter` or `sparse-checkout` | exit code 2 |
+| `git clone` with `--filter`, `--sparse` or `--recurse-submodules`, and `actions/checkout` with `filter`, `sparse-checkout` or `lfs` | exit code 2 |
 
 A setting for one address, `http.<address>.extraheader`, is let through only for the host of your repository over https: it is how `actions/checkout` passes its token.
 
