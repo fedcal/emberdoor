@@ -37,10 +37,12 @@ async function app({ main = null, file = null, states = ['Todo', 'In Progress', 
     places: async () => ({ state: 'ok', value: places, at: AT }),
     states: async () => ({ state: 'ok', value: states, at: AT }),
   });
-  const mainBranchFile = { read: async () => (mainState ? { state: mainState, text: null } : branch.text === null ? { state: 'absent', text: null } : { state: 'read', text: branch.text, branch: 'main' }) };
-  const all = commands(given, { platform, mainBranchFile, projectFileWriter: createProjectFileWriter(given) });
+  let reads = 0;
+  const clock = { now: 0 };
+  const mainBranchFile = { read: async () => { reads += 1; return mainState ? { state: mainState, text: null } : branch.text === null ? { state: 'absent', text: null } : { state: 'read', text: branch.text, branch: 'main' }; } };
+  const all = commands(given, { platform, mainBranchFile, projectFileWriter: createProjectFileWriter(given), clock: () => clock.now });
   const run = (name, input) => all[`taskStates.${name}`](input);
-  return { run, branch, asked, givers, folder, written: () => readFile(path.join(folder, '.emberdoor', 'tracker.json'), 'utf8').catch(() => null) };
+  return { run, branch, asked, givers, folder, clock, reads: () => reads, written: () => readFile(path.join(folder, '.emberdoor', 'tracker.json'), 'utf8').catch(() => null) };
 }
 
 describe('the page of the states reads', () => {
@@ -54,6 +56,15 @@ describe('the page of the states reads', () => {
     const host = await app({ main: json({ stepStates: { done: 'Done' } }), file: json({ stepStates: { done: 'On Hold', merged: 'Gone' } }) });
     const page = await host.run('read', {});
     assert.deepEqual([page.source, page.choice.map, page.differs, page.gone], ['file', { done: 'On Hold' }, true, ['Gone']]);
+  });
+  test('a disagreement with the delivery file is said while the main branch has no tracker.json', async () => {
+    const delivery = json({ tracker: { stateMap: { Done: 'cancelled' } } });
+    const told = [{ state: 'Done', delivery: 'cancelled', steps: ['done'] }];
+    const filed = await app({ delivery, file: json({ stepStates: { done: 'Done' } }) });
+    assert.deepEqual((await filed.run('read', {})).disagreements, told);
+    const chosen = await app({ delivery });
+    await chosen.run('read', {});
+    assert.deepEqual((await chosen.run('preview', { map: { done: 'Done' }, others: {} })).disagreements, told);
   });
   test('a board without the field, and a repository without a board, have no options', async () => {
     assert.equal((await (await app({ states: null })).run('read', {})).options, null);
@@ -114,6 +125,27 @@ describe('saving', () => {
   });
 });
 
+describe('states that are not options of a board', () => {
+  const issues = { places: [{ id: 'example/orders', name: 'example/orders', kind: 'issues' }] };
+  test('"open" and "closed" of issues outside a board are matched like the others, and start not matched', async () => {
+    const host = await app({ ...issues, tasks: [task('a', 'open'), task('b', 'closed:completed')] });
+    const page = await host.run('read', {});
+    assert.deepEqual([page.options, page.extra, page.choice], [null, ['open', 'closed', 'closed:completed'], { map: {}, others: {} }]);
+    const shown = await host.run('preview', { map: {}, others: { open: 'to-do' } });
+    await host.run('save', { id: shown.id });
+    assert.deepEqual(JSON.parse(await host.written()).otherStates, { open: 'to-do' });
+    host.branch.text = await host.written();
+    assert.deepEqual(await host.givers.get('mapped')(task('a', 'open')), ['planned']);
+  });
+  test('states that tasks have and the board lacks are listed, and only read', async () => {
+    const host = await app({ tasks: [task('a', 'open'), task('b', 'Old column'), task('c', 'Todo')] });
+    const page = await host.run('read', {});
+    assert.deepEqual([page.extra, page.choice.others], [['Old column', 'open'], {}]);
+    await assert.rejects(host.run('preview', { map: { done: 'Old column' }, others: {} }), /unexpected/);
+    assert.equal((await host.run('preview', { map: {}, others: { 'Old column': 'done' } })).outcome, 'shown');
+  });
+});
+
 describe('the states of a board, from GitHub', () => {
   const printed = (body) => ({ code: 0, stdout: `HTTP/2.0 200 OK\n\n${JSON.stringify(body)}`, stderr: '' });
   async function ask(fields, place = 'example/orders/projects/3') {
@@ -152,6 +184,16 @@ describe('the fact `mapped` of a task', () => {
     assert.deepEqual(await host.givers.get('mapped')(one('Done')), ['delivered']);
     assert.equal(await host.givers.get('mapped')(one('Boh')), null);
     assert.equal(await host.givers.get('mapped')({ source: { provider: 'local' }, fields: { state: { read: 'Done' } } }), null);
+  });
+  test('a list of tasks reads the file once, and a later one reads it again', async () => {
+    const host = await app({ main: json({ stepStates: { done: 'Done' } }) });
+    const mapped = host.givers.get('mapped');
+    await Promise.all([mapped(one('Done')), mapped(one('Todo'))]);
+    await mapped(one('Done'));
+    assert.equal(host.reads(), 1);
+    host.clock.now += 5_000;
+    await mapped(one('Done'));
+    assert.equal(host.reads(), 2);
   });
   test('what could not be read is not "nothing matches"', async () => {
     const host = await app({ mainState: 'not-fetched' });

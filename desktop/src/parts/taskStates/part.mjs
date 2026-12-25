@@ -26,10 +26,12 @@ async function preview(kit) {
 
 async function save(kit) {
   const { project, taskStates: { review } } = kit.get();
-  await kit.act('taskStates.save', { project: project.path, id: review.id }, (answer) => {
+  await kit.act('taskStates.save', { project: project.path, id: review.id }, async (answer) => {
     if (answer.outcome === 'changed') { merged(kit, { review: answer }); return; }
     merged(kit, { review: null });
     sayOutcome(kit, answer.outcome);
+    // The next change is checked against the file that was just written.
+    if (answer.outcome === 'written') await load(kit, kit.get().taskStates.page.board?.id ?? null);
   });
 }
 
@@ -44,8 +46,7 @@ const chosen = (kit, side, key, value) => {
  * project is written only after its difference was shown, and after the question of the system.
  */
 export default definePart({
-  id: 'taskStates', place: 'main', words, screen: () => import('./screen.jsx'),
-  icon: 'M4 7h9M4 17h9M17 4l3 3-3 3M17 14l3 3-3 3',
+  id: 'taskStates', place: 'page', from: 'tasks', words, screen: () => import('./screen.jsx'),
   commands: ['taskStates.read', 'taskStates.preview', 'taskStates.save'],
   perProject: { taskStates: null },
   onShow: (kit) => (kit.get().taskStates ? undefined : load(kit)),
