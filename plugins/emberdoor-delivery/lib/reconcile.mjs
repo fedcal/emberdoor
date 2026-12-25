@@ -165,31 +165,43 @@ function unusableTip({ status, reason, tip = null, rewritten }, read) {
   return { ...stop, problems: [], results: [], tip: null, pushes: 0, unusable: tip ? read(tip) : EMPTY };
 }
 
+/** The commits that the recorded steps say were tested: the ones with which the task could be merged. */
+const testedIn = (steps) => new Set(counting(steps).filter((s) => s.to === 'mergeable').flatMap((s) => s.evidence).filter((e) => e.kind === 'candidate').map((e) => e.commit));
+
 /**
- * What the check on the last commit of a task says: its state, and what it waits for. It is never
- * `success` when this run could not say so again: another run may have written that before.
+ * What the check on the last commit of one change of a task says: the state of the task, and what it waits for. It is
+ * never `success` when this run could not say so again: another run may have written that before.
+ * The state belongs to the change that was tested. Another commit, of a new change or on top of a merged one, is
+ * `pending` whatever the state is, or a platform that asks for this check would let it be merged.
  * A task whose lines another one replaced is `neutral`, also when a person confirmed it, and also when an
- * earlier release had delivered it: what it did is not in production in its own form.
+ * earlier release had delivered it: what it did is not in production in its own form. `neutral` satisfies a rule of
+ * the platform just as `success` does, so it is given to what was tested or is merged already, and to nothing else.
  */
-export function checkFor({ steps, outcome = 'ok', problems = [], confirmed = null }) {
+export function checkFor({ steps, outcome = 'ok', problems = [], confirmed = null }, { commit, merged = false }) {
   const { to, cause } = counting(steps).at(-1);
   if (isSuccess('task', to) && (outcome !== 'ok' || problems.length)) {
     const red = problems.some((p) => p.code === 'failed');
     return { conclusion: red ? 'failure' : 'pending', summary: `${to} in the record, and not proven now${problems.length ? `: see ${problems[0].ref}` : ''}` };
   }
   const failed = to === 'in_development' && ['test', 'deployment', 'release'].includes(cause.kind);
-  const good = to === 'replaced' || confirmed?.meaning === 'replaced' ? 'neutral' : 'success';
-  const conclusion = failed ? 'failure' : isSuccess('task', to) ? good : 'pending';
+  const replaced = to === 'replaced' || confirmed?.meaning === 'replaced';
+  if (isSuccess('task', to) && !testedIn(steps).has(commit) && !(replaced && merged)) {
+    return { conclusion: 'pending', summary: `this commit was not tested for the task: ${stateWords(to, confirmed)} belongs to another one` };
+  }
+  const conclusion = failed ? 'failure' : isSuccess('task', to) ? (replaced ? 'neutral' : 'success') : 'pending';
   const waits = waitsFor('task', to);
   return { conclusion, summary: waits ? `${to}: waits for ${waits.needs}` : stateWords(to, confirmed) };
 }
 
-/** Make the check on one commit say `wanted`. With `onlyLower` it does nothing but take a `success` away. */
+/** The conclusions with which a platform lets a commit be merged. */
+const LETS_MERGE = ['success', 'neutral'];
+/** Make the check on one commit say `wanted`. With `onlyLower` it does nothing but take away one that lets it be merged. */
 async function setCheck(adapter, commit, wanted, onlyLower) {
   const present = await adapter.readCheck(commit);
   if (present.status !== 'ok') return { status: 'could-not-measure', reason: sentenceOf(present.reason) ?? 'the check on the commit was not found' };
-  if (onlyLower && (present.check?.conclusion !== 'success' || wanted.conclusion === 'success')) return { status: 'none' };
-  if (present.check?.conclusion === wanted.conclusion && present.check?.summary === wanted.summary) return { status: 'unchanged' };
+  const said = present.check?.conclusion;
+  if (onlyLower && (!LETS_MERGE.includes(said) || [said, 'success'].includes(wanted.conclusion))) return { status: 'none' };
+  if (said === wanted.conclusion && present.check?.summary === wanted.summary) return { status: 'unchanged' };
   const written = await adapter.writeCheck(commit, wanted);
   return written.status === 'ok' ? { status: 'written' } : { status: 'could-not-measure', reason: sentenceOf(written.reason) ?? 'the check could not be written' };
 }
@@ -197,20 +209,26 @@ async function setCheck(adapter, commit, wanted, onlyLower) {
 const NOT_RECORDED = 'not proven now: the last run could not write the record';
 
 /**
- * The checks on the commits of a task. The one on its last commit says what the record says, so it is
- * written only when the record is. A `success` is taken away also without the record, and from the last
- * commit of the other changes of the task too: each of them can be merged on its own.
+ * The checks on the last commit of every change of a task. The one on the newest change says what the record says,
+ * so it is written only when the record is. On the others `success` is never written, and is taken away when it is not
+ * proven: each of them can be merged on its own. Once the task was replaced, every one of them says so.
  */
 async function writeChecks(adapter, r, recorded) {
   if (!r.facts || (recorded && !r.steps.length)) return { status: 'none' };
   const last = lastOf(r.facts.changes);
-  const wanted = r.steps.length ? checkFor(r) : { conclusion: 'pending', summary: NOT_RECORDED };
-  const said = recorded ? wanted : { ...wanted, summary: NOT_RECORDED };
-  const good = r.outcome === 'ok' && !r.problems.length;
-  const head = last && lastOf(last.heads);
-  const others = good ? [] : r.facts.changes.filter((c) => c !== last).map((c) => lastOf(c.heads)).filter((h) => h && h.commit !== head?.commit);
-  const done = head ? [await setCheck(adapter, head.commit, said, !recorded)] : [];
-  for (const commit of new Set(others.map((h) => h.commit))) done.push(await setCheck(adapter, commit, said, true));
+  const saidOf = (change, head) => {
+    const wanted = r.steps.length ? checkFor(r, { commit: head.commit, merged: Boolean(change.merged && head.at <= change.merged.at) }) : { conclusion: 'pending' };
+    return recorded ? wanted : { ...wanted, summary: NOT_RECORDED };
+  };
+  const done = [];
+  const seen = new Set();
+  for (const change of [last, ...r.facts.changes.filter((c) => c !== last)].filter(Boolean)) {
+    const head = lastOf(change.heads);
+    if (!head || seen.has(head.commit)) continue;
+    seen.add(head.commit);
+    const wanted = saidOf(change, head);
+    done.push(await setCheck(adapter, head.commit, wanted, !recorded || (change !== last && wanted.conclusion !== 'neutral')));
+  }
   return ['could-not-measure', 'written', 'unchanged'].map((s) => done.find((d) => d.status === s)).find(Boolean) ?? { status: 'none' };
 }
 

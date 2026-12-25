@@ -68,9 +68,10 @@ describe('a change of the task that is merged after the newer release', () => {
         const exit = how.exit ?? was.exit;
         assert.equal(report.exitCode, exit, said);
         assert.equal(task.state, delivered || exit === 0 ? 'delivered' : 'in_release', said);
-        assert.equal(p.state.checks[sha(`second-${id}`)].conclusion, ['success', 'failure', 'pending'][exit], said);
-        // The commit of the other change does not keep a `success` that is not proven now.
-        assert.equal(checksNow().filter((c) => c === 'success').length > 0, exit === 0, said);
+        // Nobody tested the late change, so its commit is never green, also when the task is delivered.
+        assert.equal(p.state.checks[sha(`second-${id}`)].conclusion, ['pending', 'failure', 'pending'][exit], said);
+        // The commit of the tested change keeps its `success` only while that is proven.
+        assert.equal(p.state.checks[source.head]?.conclusion === 'success', delivered && exit === 0, said);
         assert.deepEqual(task.missing, how.missing ? [{ change: 'change/400', release: name(how.missing) }] : [], said);
         // One line names both: what is missing there, or why it cannot be told.
         const both = `missing: change/400 .*release ${name(how.missing)}|problem: release ${name(how.missing)} .*cannot be told whether it still holds change/400 `;
