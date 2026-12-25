@@ -115,19 +115,17 @@ function proofsAt(root, files, { key, folder, document, numbers }) {
 }
 
 function compared(ids, value, fileAt) {
-  const problems = [];
-  const conditions = ids.map((id) => {
+  const looked = ids.map((id) => {
     const said = value.conditions.find((one) => one.id === id);
-    if (!said) problems.push(problem('condition-missing', { condition: id }));
-    const proofs = (said?.proofs ?? []).map((proof) => {
-      const [state, lacks] = stateOf(proof, fileAt);
-      if (lacks) problems.push(problem(lacks, { condition: id, of: proof.of }));
-      return { ...proof, state };
-    });
-    return { id, proofs };
+    const proofs = (said?.proofs ?? []).map((proof) => ({ proof, answer: stateOf(proof, fileAt) }));
+    const lacks = proofs.filter(({ answer: [, lack] }) => lack).map(({ proof, answer: [, lack] }) => problem(lack, { condition: id, of: proof.of }));
+    return {
+      condition: { id, proofs: proofs.map(({ proof, answer: [state] }) => ({ ...proof, state })) },
+      problems: said ? lacks : [problem('condition-missing', { condition: id })],
+    };
   });
   const foreign = value.conditions.filter(({ id }) => !ids.includes(id)).map(({ id }) => problem('not-in-the-analysis', { condition: id }));
-  return { conditions, problems: [...problems, ...foreign] };
+  return { conditions: looked.map(({ condition }) => condition), problems: [...looked.flatMap(({ problems }) => problems), ...foreign] };
 }
 
 /** What surely lacks is said first: a file that could not be read makes the rest unknown, and not better. */
