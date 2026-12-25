@@ -33,11 +33,13 @@ const yes = JSON.parse(fs.readFileSync(path.join(SOURCE, 'approved.json'), 'utf8
 const approved = (f) => (f.group === 'Stampa' ? APPROVED : yes.files[f.path] === f.sha256 ? yes.date : null);
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])).sort();
+/** The figures of the agents are drawn by the app, and nothing of the kit is made from them. */
+const FIGURES = path.join(SOURCE, 'figures') + path.sep;
 const all = () => pieces(loadFont(path.join(SOURCE, FONT.file)), readFacts(ROOT));
 
 /** One number for everything that decides how the kit looks. Line endings are ignored: a Windows checkout is not a change. */
 function fingerprint() {
-  const inputs = [...walk(SOURCE), ...walk(path.join(HERE, 'brand')), path.join(HERE, 'make-brand.mjs')];
+  const inputs = [...walk(SOURCE).filter((f) => !f.startsWith(FIGURES)), ...walk(path.join(HERE, 'brand')), path.join(HERE, 'make-brand.mjs')];
   const one = (f) => { const b = fs.readFileSync(f); return `${path.relative(ROOT, f).split(path.sep).join('/')} ${sha(f.endsWith('.ttf') ? b : b.toString('utf8').replaceAll('\r\n', '\n'))}`; };
   return sha(inputs.map(one).join('\n'));
 }
