@@ -34,6 +34,8 @@ import { createLook } from './contains.mjs';
 import { createTouched } from './touched.mjs';
 import { stateWords } from './confirmations.mjs';
 import { plan, recordedIds } from './plan.mjs';
+import { deliveredBy } from './production.mjs';
+import { releaseRef } from './late.mjs';
 import { isSuccess } from './results.mjs';
 import { sentenceOf } from './messages.mjs';
 
@@ -65,6 +67,18 @@ function nobodyMay(r, decisions, tenant) {
   if (r.kind === 'task') return r.unproven?.lapsed?.code === 'nobody' ? 'the delivery file lists nobody under approvers of production, so nobody may confirm' : null;
   const ids = askedOfNobody(r.steps.at(-1)?.to, decisions, tenant);
   return ids.length ? `the delivery file lists nobody under approvers of ${ids.join(' and ')}, so nobody may approve there` : null;
+}
+
+/**
+ * A task that a release delivered rests on the yes of that release. Where nobody may give it, the recorded step
+ * stays and is not proven: the task says so itself, also when it is the only one asked for.
+ */
+function carriedByNobody(r, results, tenant) {
+  if (r.kind !== 'task' || r.outcome !== 'ok') return r;
+  const refs = deliveredBy(counting(r.steps));
+  const reason = results.filter((x) => x.kind === 'release' && refs.has(releaseRef(x.id)))
+    .map((x) => nobodyMay(x, decisionsIn(counting(x.steps), tenant), tenant)).find(Boolean);
+  return reason ? { ...r, outcome: 'could-not-measure', reason: `its release was not approved: ${reason}` } : r;
 }
 
 /** The facts of one subject, read once in a run, and refused unless they have the agreed shape. */
@@ -232,7 +246,7 @@ export async function reconcile(ctx, options = {}) {
   for (const key of ['task', 'release']) if (options[key] && !isItemKey(options[key])) return end('refused', `that is not a key a ${key} can have`);
 
   const now = utcSeconds(ctx.now?.());
-  const git = createGit({ root: ctx.root, env: ctx.env, spawn: ctx.spawn });
+  const git = createGit({ root: ctx.root, kernel: ctx.kernel, env: ctx.env, spawn: ctx.spawn });
   const record = openRecord({ git, remote: options.remote });
   const from = tenantOfRemote(record, ctx.kernel);
   if (from.outcome !== 'ok') return end(from.outcome, from.reason);
@@ -249,7 +263,7 @@ export async function reconcile(ctx, options = {}) {
     ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, seams: ctx.seams, actor, look, touched: createTouched(git, look), now }, first.tip);
   const recorded = w.outcome === 'ok';
   const subjects = [];
-  for (const r of w.results) {
+  for (const r of w.results.map((x) => carriedByNobody(x, w.results, tenant))) {
     const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
     // What was not written is not shown as the state of the record.
     subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));

@@ -10,7 +10,7 @@ import { renderReconcile } from '../lib/render.mjs';
 import { cleanTemps, tenant } from './fixtures/project.mjs';
 import { kernel } from './fixtures/kernel.mjs';
 import { platform } from './fixtures/platform.mjs';
-import { person, releaseFacts } from './fixtures/history.mjs';
+import { person, releaseFacts, taskFacts } from './fixtures/history.mjs';
 import { look } from './fixtures/newer-release.mjs';
 import { APPROVER, RED, say, storyOn } from './fixtures/confirmed.mjs';
 
@@ -103,6 +103,21 @@ describe('through reconcile: exit 2, the reason, and the release goes no further
     const r = await ask(t, releaseFacts((f) => { f.decisions.pop(); }));
     assert.deepEqual([r.exitCode, r.subjects[0].state, r.subjects[0].enforcement], [2, 'live', 'manual'], JSON.stringify(r));
     assert.match(r.subjects[0].reason, /lists nobody/);
+  });
+
+  test('the task of such a release is not proven either, also when it alone is asked for: exit 2, and no success', async () => {
+    for (const list of ['with', 'without']) {
+      const t = tenant((x) => { env(x, 'production').approval = 'manual'; if (list === 'without') delete env(x, 'production').approvers; });
+      p = await platform({ tenant: t, tasks: { 'ORD-142': taskFacts() }, releases: { 'r-7': releaseFacts((f) => { f.decisions.pop(); }) } });
+      const root = p.clone();
+      await reconcile(p.ctx(root), { release: 'r-7', task: 'ORD-142' });
+      const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+      const s = r.subjects.find((x) => x.kind === 'task');
+      const checks = Object.values(p.state.checks).map((c) => c.conclusion);
+      assert.deepEqual([r.exitCode, s.state, checks], list === 'with' ? [0, 'delivered', ['success']] : [2, 'delivered', ['pending']], JSON.stringify(r));
+      if (list === 'without') assert.match(s.reason, /release was not approved.*lists nobody/);
+      if (list === 'with') await p.close();
+    }
   });
 
   test('with its list again, the same release goes on, and the run is good', async () => {

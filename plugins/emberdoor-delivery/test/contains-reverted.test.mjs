@@ -7,6 +7,7 @@ import path from 'node:path';
 
 import { createContains } from '../lib/contains.mjs';
 import { createGit } from '../lib/git.mjs';
+import { kernel } from './fixtures/kernel.mjs';
 import { cleanTemps } from './fixtures/project.mjs';
 import { platform } from './fixtures/platform.mjs';
 import { sourceClone, sourceIn, withLines } from './fixtures/newer-release.mjs';
@@ -22,7 +23,7 @@ before(async () => {
   source = sourceClone(p.remote);
   // The bit is set in the index, so that the rows are the same on Windows.
   source.run('config', 'core.fileMode', 'false');
-  contains = createContains(createGit({ root: source.dir }));
+  contains = createContains(createGit({ kernel, root: source.dir }));
 });
 after(async () => { await p.close(); cleanTemps(); });
 

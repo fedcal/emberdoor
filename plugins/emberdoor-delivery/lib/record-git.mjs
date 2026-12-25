@@ -114,7 +114,7 @@ function readHistory(git, tip) {
 /** Another run was faster. Any other refusal is a rule or a missing permission, and trying again is no use. */
 const MOVED = /\[rejected\]|lock ref|already exists|failed to update ref/;
 function pushCommit(git, remote, commit) {
-  const r = git(['push', '--porcelain', '--no-follow-tags', '--recurse-submodules=no', remote, `${commit}:${BRANCH_REF}`], { timeoutMs: NETWORK_MS });
+  const r = git(['push', '--porcelain', '--no-follow-tags', '--recurse-submodules=no', remote, `${commit}:${BRANCH_REF}`], { timeoutMs: NETWORK_MS, network: true });
   if (r.ok) return 'pushed';
   const line = r.out.toString('utf8').split('\n').find((l) => l.startsWith('!'));
   // No line about the branch: the remote was not reached, or the answer was lost after it was applied.
@@ -128,10 +128,13 @@ export function openRecord({ git, remote = 'origin' }) {
   const stamp = () => path.join(commonDir(git), STAMP);
   const has = (commit) => git(['cat-file', '-e', `${commit}^{commit}`]).ok;
   const unreachable = { status: 'could-not-measure', reason: `the remote "${remote}" could not be read` };
-  const bring = (ref) => git(['fetch', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--refmap=', remote, ref], { timeoutMs: NETWORK_MS }).ok;
+  const bring = (ref) => git(['fetch', '--no-tags', '--no-write-fetch-head', '--no-recurse-submodules', '--refmap=', remote, ref], { timeoutMs: NETWORK_MS, network: true }).ok;
+  const namedByProject = () => git.namesTransport();
 
+  /** Every way to the remote begins here, so what the project names is asked for before the first call. */
   function remoteState() {
-    const r = git(['ls-remote', remote, 'HEAD', BRANCH_REF], { timeoutMs: NETWORK_MS });
+    if (namedByProject()) return { status: 'could-not-measure', reason: 'the git settings of this repository name a program that git would start to reach the remote (core.sshCommand, a credential helper or the like). It is not started: move that setting to your own account' };
+    const r = git(['ls-remote', remote, 'HEAD', BRANCH_REF], { timeoutMs: NETWORK_MS, network: true });
     if (!r.ok) return unreachable;
     const refs = Object.fromEntries(text(r).split('\n').filter(Boolean).map((l) => l.split('\t').reverse()));
     return { status: 'ok', tip: refs[BRANCH_REF] ?? null, head: refs.HEAD ?? null };

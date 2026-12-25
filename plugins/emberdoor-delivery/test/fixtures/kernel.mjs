@@ -5,7 +5,8 @@
  */
 import { validate, loadSchema } from '../../../emberdoor-core/lib/emberdoor.mjs';
 import { findSecret } from '../../../emberdoor-core/lib/write-rules.mjs';
+import { TRANSPORT_PROGRAMS, askGit, namedByProject } from '../../../emberdoor-core/lib/safe-git.mjs';
 import { REFUSED, checkWritable, readInside, readPlain } from '../../../emberdoor-core/lib/safe-write.mjs';
 import { planSpawn } from '../../../emberdoor-core/scripts/win-spawn.mjs';
 
-export const kernel = { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED };
+export const kernel = { validate, loadSchema, findSecret, planSpawn, checkWritable, readInside, readPlain, REFUSED, askGit, namedByProject, TRANSPORT_PROGRAMS };
