@@ -12,6 +12,7 @@ import { ORDER_VARIABLE, orderText } from '../../src/computer/engine/claude/opti
 import { createHandoffFiles } from '../../src/computer/engine/handoff-files.mjs';
 import { pageOf } from '../../src/core/engine/handoffs.mjs';
 import { createTrace } from '../../src/computer/engine/claude/trace.mjs';
+import { createWorkers } from '../../src/computer/engine/claude/workers.mjs';
 import { skeletonOf } from '../../src/core/tasks/analysis.mjs';
 import { HERE, inKernel } from '../repository.mjs';
 import { createBench, later, result, until } from './claude-bench.mjs';
@@ -254,20 +255,26 @@ async function callServer(env, folder, name, args) {
 test('the order of the app reaches the server of the plugin as its file hands it on, and the handoff has one name for the event and for the trace', async (t) => {
   const project = await createProject(t);
   const seen = [];
-  const watching = createHandoffs({ readerFor: project.readerFor, note: () => {} }).watch({ runId: RUN, order: project.order('code'), say: (news) => seen.push(news) });
+  const workers = createWorkers({ say: () => {} });
+  const hear = (message) => { workers.hear(message); watching.hear(message); };
+  const watching = createHandoffs({ readerFor: project.readerFor, note: () => {} }).watch({ runId: RUN, order: project.order('code'), say: (news) => seen.push(news), workerOf: workers.ofCall });
   await watching.ready;
   const env = { HOME: project.home, [ORDER_VARIABLE]: orderText({ runId: RUN, order: project.order('code') }) };
   const handoff = { schema: 'handoff.v3', producedBy: 'emberdoor-dev:spring-engineer', to: ['next'], wave: 'one', status: 'complete', artifacts: [{ path: 'src/a.txt' }], summary: 'Done.', task: 'PRE-1', run: 'made-up' };
   const call = ['blackboard_write', { wave: 'one', agent: 'emberdoor-dev:spring-engineer', schema: 'handoff.v3', data: handoff }];
+  hear({ type: 'system', subtype: 'task_started', task_id: 'a1', task_type: 'local_agent', subagent_type: 'emberdoor-dev:spring-engineer' });
+  hear({ type: 'assistant', agent_id: 'a1', message: { content: [{ type: 'tool_use', id: 'c1', name: 'mcp__plugin_emberdoor-core_emberdoor__blackboard_write', input: {} }] } });
   const answer = await callServer(env, project.folder, ...call);
   assert.notEqual(answer.isError, true, JSON.stringify(answer));
+  hear({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'c1', content: answer.content }] } });
   await watching.close(false);
   // The reader of the engine and the one of the page "Passages" (C10) are two: both ask the real program of the plugin.
   const page = await createHandoffFiles({ workbench: { describe: project.describe } }).read(project.folder, 'PRE-70');
   assert.equal(page.state, 'read', page.reason);
   const [{ file, handoff: kept }] = page.handoffs;
   assert.deepEqual([kept.task, kept.run], ['PRE-70', RUN], 'what the agent typed is replaced by the order');
-  assert.deepEqual(seen, [{ kind: 'handoff', handoff: { file, valid: true } }]);
+  const worker = { id: 'a1', run: 1, agent: 'emberdoor-dev:spring-engineer', parent: null };
+  assert.deepEqual(seen, [{ kind: 'handoff', worker, handoff: { file, valid: true } }], 'the real answer of the server says which file is of which call');
   assert.equal(file, `${STATE}/blackboard/tasks/PRE-70/0001.json`);
   assert.equal(pageOf(page, { file: seen[0].handoff.file }).paper.state, 'read', 'the document that a figure carries opens');
   // Without the variable nothing is kept with the task: this is how it would look if it did not arrive.

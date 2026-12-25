@@ -215,7 +215,7 @@ test('when the program is gone nobody is at work and nobody has finished', async
 
 test('a document has passed only when its file is valid, and the end of a worker passes nothing', async () => {
   const it = await started({ run: ANALYSIS });
-  await it.clock.advance(29_600);
+  await it.clock.advance(31_600);
   assert.deepEqual([it.person('t-1').status, it.now().handoffs], ['completed', []]);
   await it.clock.advance(LONG);
   assert.deepEqual(it.now().handoffs.map(({ file, valid, worker }) => [file, valid, worker]), [[HANDOFF, true, 't-1']]);

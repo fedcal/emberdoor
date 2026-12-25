@@ -34,8 +34,9 @@ async function lookBefore({ check, describe }, { runId, order }) {
 
 /** One run with what it has besides its process: its workers, its questions and the handoffs that it writes. */
 function assemble({ marks, note, limits, questions, handoffs }, { runId, order, say: tell }) {
-  const watching = handoffs?.watch({ runId, order, say: tell }) ?? null;
-  const { say, over } = watching === null ? { say: tell, over: async () => {} } : inOrder({ say: tell, look: watching.look });
+  // The workers are made after it, and nothing is heard before both are there.
+  const watching = handoffs?.watch({ runId, order, say: tell, workerOf: (call) => workers.ofCall(call) }) ?? null;
+  const { say, over } = watching === null ? { say: tell, over: async () => {} } : inOrder({ say: tell, look: () => watching.look(true) });
   const workers = createWorkers({ say });
   const asked = questions?.open({ runId, workerOf: workers.ofCall, say }) ?? null;
   const close = async (isCut) => { await asked?.close(); await over(isCut); await watching?.close(isCut); };
