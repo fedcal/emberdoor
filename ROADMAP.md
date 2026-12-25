@@ -10264,17 +10264,17 @@ plan facts as data with source and date; the guard on the file; an example for S
 
 **Exit criteria:**
 
-- [ ] *Script, `tenant.test.mjs`.* A complete tenant exits 0; an unknown key, a secret in place of a name and two production environments each exit 1 (-001, -003, -005).
-- [ ] *Script, `check.test.mjs`.* `emberdoor delivery check` on the fixture with no acceptance environment exits 1, lists the missing keys, and still shows tracker and development as `configured` (-002).
-- [ ] *Script, `plans.test.mjs`.* On recorded answers, a private repository without reviewers gives `approval:production: manual`, the plan that offers it and what is not enforced; no answer gives `could-not-measure`, exit 2; every plan fact has a source and a date (-006).
+- [x] *Script, `tenant.test.mjs`.* A complete tenant exits 0; an unknown key, a secret in place of a name and two production environments each exit 1 (-001, -003, -005). **Met:** `plugins/emberdoor-delivery/test/tenant.test.mjs`.
+- [x] *Script, `check.test.mjs`.* `emberdoor delivery check` on the fixture with no acceptance environment exits 1, lists the missing keys, and still shows tracker and development as `configured` (-002). **Met:** `plugins/emberdoor-delivery/test/check.test.mjs`.
+- [ ] *Script, `plans.test.mjs`.* On recorded answers, a private repository without reviewers gives `approval:production: manual`, the plan that offers it and what is not enforced; no answer gives `could-not-measure`, exit 2; every plan fact has a source and a date (-006). **Met:** `plugins/emberdoor-delivery/test/plans.test.mjs` and `nothing-read.test.mjs` in the same folder.
 - [ ] *Account.* `check --online`, with the user's own read-only GitHub token, agrees with the settings page of one existing public repository.
-- [ ] *Script, `check.test.mjs`.* Each capability names who does it: a platform, Emberdoor, or nobody; and which account is missing (-065, -067).
+- [x] *Script, `check.test.mjs`.* Each capability names who does it: a platform, Emberdoor, or nobody; and which account is missing (-065, -067). **Met:** `plugins/emberdoor-delivery/test/check.test.mjs`.
 - [ ] *Script, `spend.test.mjs`.* A paid command prints what it will use and stops with no limit in a headless run; the limit reaches Claude Code's command line in a test with a fake `claude` (-066).
-- [ ] *Script, `no-service.test.mjs`.* No address of Emberdoor is called, and no shared key is in the released files (-065).
+- [x] *Script, `no-service.test.mjs`.* No address of Emberdoor is called, and no shared key is in the released files (-065). **Met:** `plugins/emberdoor-delivery/test/no-service.test.mjs`.
 - [ ] *Script, `guard-write.test.mjs` and `guard-bash.test.mjs`.* An agent's write to `.emberdoor/delivery.json`, by file tool and by shell, is asked: a case in the tests of `guard-write` and `guard-bash` (existing files) (-008, first criterion; the second closes in M155, the third in M156).
-- [ ] *Script, `architecture.test.mjs`.* A test finds only `node:` imports and Emberdoor's own (-059).
-- [ ] *Script, `node --test plugins/emberdoor-core/test/run-box-tests.test.mjs` **(new)**.* `scripts/run-box-tests.mjs` exits 2 on an empty file and on one with any test skipped, 1 on a failed test, 0 otherwise, and prints both numbers.
-- [ ] *Script, `tenant.test.mjs`.* The schemas are in `plugins/emberdoor-core/schemas/`, `contract_validate` accepts the example, and the page exists in both languages.
+- [x] *Script, `architecture.test.mjs`.* A test finds only `node:` imports and Emberdoor's own (-059). **Met:** `plugins/emberdoor-delivery/test/architecture.test.mjs`.
+- [x] *Script, `node --test plugins/emberdoor-core/test/run-box-tests.test.mjs` **(new)**.* `scripts/run-box-tests.mjs` exits 2 on an empty file and on one with any test skipped, 1 on a failed test, 0 otherwise, and prints both numbers. **Met:** `plugins/emberdoor-core/test/run-box-tests.test.mjs`.
+- [x] *Script, `tenant.test.mjs`.* The schemas are in `plugins/emberdoor-core/schemas/`, `contract_validate` accepts the example, and the page exists in both languages. **Met:** `plugins/emberdoor-delivery/test/tenant.test.mjs` and the delivery plugin page in both languages.
 
 **Owner.** Agents build; the maintainer writes the pilot's file.
 **If not met:** `.emberdoor/tracker.json` stays as it is, and M153 to M162 have no file to read.
@@ -10306,7 +10306,7 @@ the operation table with tiers; a fixture platform; the HTTP client with the ret
 - [ ] *Script, `events.test.mjs`.* An event twice, two reversed, one removed, and a run killed at each write: the final record equals the plain run's (-018, -019, -020).
 - [ ] *Script, `operations.test.mjs`.* The calls of a complete fixture cycle are listed: the only writes are the record and the check (-013).
 - [ ] *Script, `ledger.test.mjs`.* A question about another tenant's task exits 1 (-007). An unreadable answer exits 2 and records nothing (-012).
-- [ ] *Script, `http.test.mjs`.* 429 with `Retry-After` is obeyed, 422 is not retried, a dead platform gets at most 3 attempts a call (-057).
+- [x] *Script, `http.test.mjs`.* 429 with `Retry-After` is obeyed, 422 is not retried, a dead platform gets at most 3 attempts a call (-057). **Met:** `plugins/emberdoor-delivery/test/http.test.mjs`.
 - [ ] *Script, `ledger.test.mjs`.* The record of the fixture holds no address, name or text marker (-025).
 - [ ] *Script, `status.test.mjs`.* `status --json` gives the same data as the text; `why` prints `missing` for a fact that is not there (-054).
 - [ ] *Script, `architecture.test.mjs`.* The fitness function of ADR-0009 passes for the core, the operations and the states (-010). Its rules on the generated pipeline close in M155, because no pipeline exists before. The record itself is accepted or refused by the maintainer (Q192), not by this box.
@@ -11763,7 +11763,7 @@ No milestone held this page before revision 2q.
 **Exit criteria:**
 
 - [ ] *Person.* The screens that were built are those of the map approved on 2026-12-25 (D162). A screen that differs has the maintainer's approval, with the date, before it is released.
-- [ ] *Script, `npm --prefix desktop test`.* Each plugin has its name, version, source and state. When Claude Code is missing, does not answer or answers in another form, the page says "not known" and why, and never shows an empty list. Whether a newer version exists is "not known" unless something proves it.
+- [x] *Script, `npm --prefix desktop test`.* Each plugin has its name, version, source and state. When Claude Code is missing, does not answer or answers in another form, the page says "not known" and why, and never shows an empty list. Whether a newer version exists is "not known" unless something proves it. **Met:** `desktop/test/unit/plugins-page.test.mjs` and `plugin-list.test.mjs`, run on `main` at 0.3.7 by CI run 51811327326.
 - [ ] *Script, `npm --prefix desktop test`.* Nothing starts before the person has read the exact command, for whom it holds and what stops working. Only the official `claude plugin` command is used, and the list is then read again: the page shows what Claude Code says, not what was asked.
 - [ ] *Script, `npm --prefix desktop test`.* When another plugin needs the one being switched off, the refusal of Claude Code is shown with the names. An outcome that cannot be read is "not known".
 - [ ] *Script, `npm --prefix desktop test`.* A marketplace that installs with a command of its own has that command shown whole, with a second yes for it only. If the command changes in between, it does not run, and the option that accepts everything is never used.
