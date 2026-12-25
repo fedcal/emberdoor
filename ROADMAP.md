@@ -7746,7 +7746,7 @@ that does not scan twice: REQ-BENCH-P-005.
       injected before review.
 - [ ] `node evals/perf/bench-cli.mjs --sizes 2000` shows `prompt-context` p95 ≤ floor + 15 ms and
       `writeFact` p95 ≤ 5 ms, and a no-match `memory_search` p50 within 10% of a matching one.
-- [ ] `INDEX.md` stays within its token budget after 2,000 fixture facts are written.
+- [x] `INDEX.md` stays within its token budget after 2,000 fixture facts are written. **Met:** `node --test plugins/emberdoor-core/test/memory.test.mjs`.
 - [ ] Added by revision 2i (D74): recall searches raw session transcripts as well as Emberdoor's own
       records; the index is built and kept on the machine, a test with the network disabled passes,
       and the documentation says that transcripts hold everything the user typed.
