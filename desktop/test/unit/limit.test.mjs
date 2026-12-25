@@ -5,7 +5,7 @@ import { limited } from '../../src/core/limit.mjs';
 import { answer, createCommands } from '../../src/main/commands.mjs';
 import { assemble } from '../../src/main/wiring.mjs';
 import { PARTS } from '../../src/parts/index.mjs';
-import { testHost } from '../host.mjs';
+import { hostToAssemble } from '../host.mjs';
 import { processorMs } from '../processor.mjs';
 
 test('five in ten seconds, and one more when the first is ten seconds old', async () => {
@@ -23,7 +23,7 @@ test('five in ten seconds, and one more when the first is ten seconds old', asyn
 
 test('a page that asks a hundred times opens five pages, five folders and five questions', async () => {
   const count = { page: 0, claude: 0, folder: 0, question: 0 };
-  const services = testHost({
+  const services = hostToAssemble({
     openPage: async () => { count.page += 1; }, openClaude: async () => { count.claude += 1; return { outcome: 'opened' }; },
     chooseFolder: async () => { count.folder += 1; return '/work'; }, notices: 'licences',
     contributors: { people: [{ id: 'ada', pages: [{ id: 'ada/profile', url: 'https://github.com/ada' }] }], automations: [] },

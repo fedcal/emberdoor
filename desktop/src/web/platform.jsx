@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { ENTRANCE } from '../ui/aspect.mjs';
 import { MOTION } from '../ui/look.mjs';
+import { Drawing, useDrawings } from './drawings.jsx';
 import { changeWindow, getWindow, watchWindow } from './window.mjs';
 
 const semantics = ({ level, describedBy, invalid, required, current, controls, language, focusable, working, unavailable, data }) => ({
@@ -79,6 +80,8 @@ export const platform = Object.freeze({
   Select,
   Radio,
   Icon,
+  Drawing,
+  useDrawings,
   Light,
   glass: (blur) => (blur > 0 ? { backdropFilter: `blur(${blur}px)` } : null),
   enter,

@@ -34,7 +34,7 @@ function make({ theme, solid, density, widthClass }) {
     menu: roles['surface-overlay'], field: roles['surface-raised'], wrong: roles['border-danger'], edge: roles['border-strong'], option: MENU.option, inset: MENU.inset, gap: MENU.gap, control: DENSITY[density].control,
   };
   const lights = LIGHTS.map((light) => ({ light, kind: light.colour, colour: aspect[light.colour] })).filter(({ colour }) => colour !== 'transparent');
-  return Object.freeze({ styles, surround, lights, widthClass, solid, glass: solid ? 0 : aspect.blur, colour: (role) => roles[role], edgeOfWait: aspect.call });
+  return Object.freeze({ theme, styles, surround, lights, widthClass, solid, glass: solid ? 0 : aspect.blur, colour: (role) => roles[role], edgeOfWait: aspect.call });
 }
 
 const made = new Map();
