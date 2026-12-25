@@ -70,6 +70,13 @@ export function howOf({ rules, kept, change, task, account, stateOf }) {
 /** Whether what a window sends is a choice for the group: some of the names, each with one of the two words. */
 export const isChoice = (choice) => eachOf(choice, (name, how) => NAMES.includes(name) && [ASK, ALONE].includes(how));
 
+/** What the text of a tasks.json says of each name, or null when it is not one. Only to draw it: what counts is read by `taskRulesOf`. */
+export function choiceIn(text) {
+  let file;
+  try { file = valueOf(readText(text).root); } catch { return null; }
+  return isObject(file) ? Object.fromEntries(NAMES.map((name) => [name, own(file.automatic, name) === ALONE ? ALONE : ASK])) : null;
+}
+
 /**
  * The text of tasks.json with this choice, or null when there is no file: a new one would have to say who is in the group and
  * who approves, and nobody chose that here. `before` is one that `taskRulesOf` can read.
