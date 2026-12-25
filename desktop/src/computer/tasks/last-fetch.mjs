@@ -7,8 +7,8 @@ import { readFile, stat } from 'node:fs/promises';
 
 /** Those that nobody named in the command are marked so. */
 const UNNAMED = /^[0-9a-f]+\tnot-for-merge\tbranch '.*' of (.+)$/;
-/** git writes the address without who signs in, and without `.git` at the end. */
-const plainAddress = (address) => address.replace(/^([a-z+]+:\/\/)[^/@]*@/i, '$1').replace(/\/+$/, '').replace(/\.git$/, '').replace(/\/+$/, '');
+/** git writes the address without `.git` at the end and without who signs in, also in the short form `git@host:path`. Both sides are made equal. */
+const plainAddress = (address) => address.replace(/^([a-z+]+:\/\/)[^/@]*@/i, '$1').replace(/^[^/:@]+@(?=[^/:@]+:)/, '').replace(/\/+$/, '').replace(/\.git$/, '').replace(/\/+$/, '');
 
 async function timeOf(file, address) {
   try {

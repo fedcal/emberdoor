@@ -1,8 +1,11 @@
 /** When git gives no answer nobody says that there is no analysis, and the page says how old is what git knows of the platform (slice T7). */
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { utimes } from 'node:fs/promises';
+import { mkdtemp, rm, utimes, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
+import { lastFetch } from '../../src/computer/tasks/last-fetch.mjs';
 import { runProgram } from '../../src/computer/tasks/program.mjs';
 import { commands, factOf } from '../../src/parts/analysis/computer.mjs';
 import { page } from '../tasks/analysis-page.mjs';
@@ -104,6 +107,18 @@ describe('git itself', { skip: process.platform === 'win32' && 'not tried on Win
     s.git('fetch', '-q');
     assert.ok((await readWith(s, runProgram)).fetched);
   });
+});
+
+test('the platform is the same one with or without who signs in, over https and ssh', async (t) => {
+  const folder = await mkdtemp(path.join(os.tmpdir(), 'last-fetch-'));
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  const file = path.join(folder, 'FETCH_HEAD');
+  const fetched = async (written, address) => { await writeFile(file, `${'a'.repeat(40)}\tnot-for-merge\tbranch 'main' of ${written}\n`); return await lastFetch([file], address) !== null; };
+  for (const [written, address] of [
+    ['github.com:example/orders', 'git@github.com:example/orders.git'], ['git@github.com:example/orders', 'git@github.com:example/orders.git'],
+    ['ssh://github.com/example/orders', 'ssh://git@github.com/example/orders.git'], ['https://github.com/example/orders', 'https://maria:secret@github.com/example/orders.git/'],
+  ]) assert.equal(await fetched(written, address), true, `${written} ${address}`);
+  for (const [written, address] of [['github.com:example/fork', 'git@github.com:example/orders.git'], ['/work/a@b:c/orders', '/work/b:c/orders'], ['https://example.com/example/orders', 'https://github.com/example/orders']]) assert.equal(await fetched(written, address), false, written);
 });
 
 test('a version that arrived is sent, also when git does not say who the person is afterwards', async () => {
