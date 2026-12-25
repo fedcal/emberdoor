@@ -8,7 +8,7 @@
 import { createRecords } from '../records.mjs';
 
 const PROJECTS = 'engine-projects';
-const FIRST = Object.freeze({ title: ['confirm.engine.first.title'], lines: [['confirm.engine.first.account'], ['confirm.engine.first.left-out']], button: ['confirm.engine.first.button'] });
+const FIRST = Object.freeze({ title: ['confirm.engine.first.title'], lines: [['confirm.engine.first.account'], ['confirm.engine.first.left-out'], ['confirm.engine.first.conventions']], button: ['confirm.engine.first.button'] });
 
 /** `mainOf(folder)` is the main checkout of the project that the worktree of a task belongs to. */
 export function createFirstRun({ mainOf, dataStore, askToConfirm }) {

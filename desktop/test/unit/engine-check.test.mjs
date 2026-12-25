@@ -15,7 +15,7 @@ import { readCheck } from '../../src/core/engine/events.mjs';
 import { ANSWERS_SIGN_IN, CHECKS, FIRST_WITH_RUNS, piecesOf, PROTECTIONS, readinessOf } from '../../src/core/engine/readiness.mjs';
 import { FIRST_GOOD } from '../../src/core/emberdoor-version.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
-import { readPlugins } from '../../src/core/plugin-list.mjs';
+import { personCommands, readPlugins } from '../../src/core/plugin-list.mjs';
 import { createDemoCycle } from '../../src/core/demo-cycle.mjs';
 import { definePart } from '../../src/core/part.mjs';
 import { createSession } from '../../src/core/session.mjs';
@@ -70,6 +70,9 @@ const ALONE = [
   ['our plugin from somebody else', facts({ list: listOf([entry(`${PRODUCT.plugin}@somebody-else`)]) }), 'core', 'missing', 'add'],
   ['switched off', facts({ list: listOf([entry(CORE, { enabled: false })]) }), 'core', 'missing', 'turn-on'],
   ['only for another folder', facts({ list: listOf([entry(CORE, { enabled: false, scope: 'project', projectPath: '/other' })]) }), 'core', 'missing', 'add'],
+  ['on for one project only', facts({ list: listOf([entry(CORE, { scope: 'project' })]) }), 'core', 'missing', 'for-person'],
+  ['on for one project on this computer only', facts({ list: listOf([entry(CORE, { scope: 'local' })]) }), 'core', 'missing', 'for-person'],
+  ['a department that is on for one project only', facts({ list: listOf([entry(CORE), entry(OPS, { scope: 'project' })]) }), 'departments', 'missing', 'for-person'],
   ['on or off is not said', facts({ list: listOf([entry(CORE, { enabled: undefined })]) }), 'core', 'not-known', 'look-at-plugins'],
   ['a plugin that did not load well', facts({ list: listOf([entry(CORE, { errors: ['x'] })]) }), 'core', 'not-known', 'look-at-plugins'],
   ['an old plugin', facts({ list: listOf([entry(CORE, { version: '0.3.4' })]) }), 'departments', 'too-old', 'renew'],
@@ -89,6 +92,17 @@ test('each piece alone: which row says it, and the one thing to do', () => {
     assert.deepEqual([states(given)[row], found.todo], [state, todo], name);
     assert.equal(found.proven, false, name);
   }
+});
+
+test('a plugin that is on for one project only does not come with the agents, so the port hears that it is missing', () => {
+  const [list] = [['project', 'local'].map((scope) => listOf([entry(CORE, { scope }), entry(OPS, { scope })]))];
+  for (const one of list) {
+    assert.equal(piecesOf(facts({ list: one })).plugins, 'missing');
+    assert.deepEqual(personCommands(one.plugins), [CORE, OPS].map((id) => `claude plugin install ${id} --scope user`));
+  }
+  const both = listOf([entry(CORE, { scope: 'project', projectPath: '/here' }), entry(CORE)]);
+  assert.deepEqual([states(facts({ list: both })).core, personCommands(both.plugins)], ['ok', []], 'also on for the person');
+  assert.equal(states(facts({ list: listOf([entry(CORE, { scope: 'managed' })]) })).core, 'ok', 'what an administrator has set counts');
 });
 
 test('what is not known about a plugin is never "ok" for the port, and never counted as off or as none', () => {

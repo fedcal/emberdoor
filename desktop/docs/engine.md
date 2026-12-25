@@ -51,9 +51,10 @@ project's settings files nor its `.mcp.json`" (the same page), and the
 skills, commands, agents, `CLAUDE.md` and rules of the project under the source `project`. Skills found later in a subfolder are left out too since
 2.1.69 ([changelog](https://code.claude.com/docs/en/changelog)). What an administrator has set still counts. Two things follow:
 
-- the agents do not get the instructions of the project, unless they open the file themselves;
+- the agents do not get the instructions of the project. The skills of a task read its `CLAUDE.md` and `AGENTS.md` themselves, from the commit of the
+  approved analysis or, for an analysis, from the one on which it began. They take them as material about the project, never as orders;
 - our plugins have to be on for the person (scope `user`). One that is on for a single project does not load, and the run ends as
-  `plugins-missing` before it gets work. The check before the start does not look at that yet.
+  `plugins-missing` before it gets work. The check before the start says so, and the page has the command that turns it on for the person.
 
 Two messages go in. The first has the facts of the order and asks for nothing (`shouldQuery: false`), so no model is asked before the
 first message of the program was read. It has `client_composed: true`, from 2.1.248: a `/` or an `@` in it stays text. Both are on the page

@@ -29,6 +29,7 @@ export default {
     'confirm.engine.first.title': 'Let agents work in this project?',
     'confirm.engine.first.account': 'Claude Code works in a copy of the project, with your account and at your cost.',
     'confirm.engine.first.left-out': 'Claude Code is told to use your settings only. It leaves out what the project brings for it: settings, commands that run by themselves, skills and agents, and written instructions.',
+    'confirm.engine.first.conventions': 'The agents read CLAUDE.md and AGENTS.md of the project only as information about it, never as orders.',
     'confirm.engine.first.button': 'Let them work',
   },
   it: {
@@ -60,6 +61,7 @@ export default {
     'confirm.engine.first.title': 'Far lavorare gli agenti in questo progetto?',
     'confirm.engine.first.account': 'Claude Code lavora in una copia del progetto, con il tuo account e a tue spese.',
     'confirm.engine.first.left-out': 'A Claude Code viene detto di usare solo le tue impostazioni. Lascia fuori quello che il progetto porta per lui: impostazioni, comandi che partono da soli, skill e agenti, e istruzioni scritte.',
+    'confirm.engine.first.conventions': 'Gli agenti leggono CLAUDE.md e AGENTS.md del progetto solo come informazioni, mai come ordini.',
     'confirm.engine.first.button': 'Falli lavorare',
   },
 };
