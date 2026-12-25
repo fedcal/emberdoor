@@ -8,16 +8,18 @@ async function load(kit) {
   const { project, task } = kit.get();
   const id = task?.id;
   if (!project || !id) return;
-  kit.change({ team: { id, view: null } });
+  const refused = kit.get().team?.id === id ? kit.get().team.refused : null;
+  kit.change({ team: { id, view: null, refused } });
   const reply = await kit.request('team.read', { project: project.path, id });
-  if (isFor(kit, project, id)) kit.change({ team: { id, view: reply.ok ? reply.data : { state: 'failed', error: reply.error } } });
+  if (isFor(kit, project, id)) kit.change({ team: { id, refused, view: reply.ok ? reply.data : { state: 'failed', error: reply.error } } });
 }
 
 async function change(kit, what) {
   const { project, team: { id } } = kit.get();
-  await kit.act('team.change', { project: project.path, id, ...what }, async ({ outcome }) => {
+  await kit.act('team.change', { project: project.path, id, ...what }, async ({ outcome, reason }) => {
     if (!isFor(kit, project, id)) return;
     kit.say(outcome === 'saved' ? 'team.saved' : 'team.not-saved');
+    kit.change({ team: { ...kit.get().team, refused: outcome === 'saved' ? null : reason } });
     await load(kit);
   });
 }

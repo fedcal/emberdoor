@@ -7,6 +7,7 @@ import { createTeamFile } from '../../computer/engine/team-file.mjs';
 import { giveTeamReader } from '../../computer/engine/team-of.mjs';
 import { createTeamProgram } from '../../computer/engine/team-program.mjs';
 import { createAnalysisBranch } from '../../computer/tasks/analysis-branch.mjs';
+import { createGithubRead } from '../../computer/tasks/github-read.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { atOf, changesOf, choiceFile, choiceFor, nextChanges, viewOf } from '../../core/engine/team.mjs';
 import { limited } from '../../core/limit.mjs';
@@ -30,13 +31,23 @@ function createLook({ branch, file, ask }) {
   };
 }
 
-/** One press, written as one commit. Who chose is the account on the platform, as for an approval. */
-function createChange({ look, file, tasks, tell, now }) {
+/** The account on the forge, for a task of any platform, as for an approval; null when nobody can be asked. */
+function createAccount({ delivery, githubRead }) {
+  return async (folder) => {
+    const { state, repository } = await delivery.read(folder);
+    if (state !== 'found' || !repository) return null;
+    const read = await githubRead.abilities(repository);
+    return read.state === 'ok' ? read.value.account : null;
+  };
+}
+
+/** One press, written as one commit. */
+function createChange({ look, file, meOf, tell, now }) {
   return async function change({ folder, task }, { act, agent = null, kind = null }) {
     if (!ACTS.includes(act)) throw new CommandError('team-not-read');
     const seen = await look({ folder, task });
     if (!seen.saved) return { outcome: 'refused', reason: 'no-analysis' };
-    const me = (await tasks.facts.read(task.id))?.me;
+    const me = await meOf(folder).catch(() => null);
     if (!me?.accountId) return { outcome: 'refused', reason: 'no-account' };
     const author = await file.author(folder);
     if (!author) return { outcome: 'refused', reason: 'no-author' };
@@ -70,7 +81,7 @@ export function commands(given, adapters = {}) {
   const file = adapters.file ?? createTeamFile(given);
   const ask = adapters.ask ?? createTeamProgram({ describe: (about) => given.workbench.describe(about) });
   const look = createLook({ branch, file, ask });
-  const change = createChange({ look, file, tasks, tell, now: adapters.now ?? (() => new Date()) });
+  const change = createChange({ look, file, meOf: createAccount({ delivery: adapters.delivery ?? given.delivery, githubRead: adapters.githubRead ?? createGithubRead(given) }), tell, now: adapters.now ?? (() => new Date()) });
   giveTeamReader(createReader({ project, file }));
 
   const about = (act) => async (request) => {

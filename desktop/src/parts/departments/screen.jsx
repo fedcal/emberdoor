@@ -1,27 +1,17 @@
-import { Badge, Button, Code, Disclosure, Link, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Disclosure, Link, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { PageState } from '../../ui/task-pieces.jsx';
 import { PRODUCT } from '../../core/identity.mjs';
 import { shortOf } from './words.mjs';
 
 const TONE = { on: 'success', off: 'neutral', 'not-installed': 'neutral', 'not-known': 'unmeasured' };
-const VERB = { on: 'disable', off: 'enable', 'not-installed': 'install' };
-/** The kernel is not switched off from here, and a room goes with its department. */
-const KEPT_ON = `${PRODUCT.plugin}`;
 
-function Command({ row }) {
-  const { t } = useInterface();
-  const verb = VERB[row.state];
-  if (!verb || row.room || (row.department === KEPT_ON && verb === 'disable')) return null;
-  return (
-    <Disclosure id={`departments-command-${row.department}`} title={`${t(`departments.command.${row.state}`)}: ${t(`departments.name.${shortOf(row.department)}`)}`}>
-      <Stack space="tight">
-        {verb === 'disable' && row.department === `${PRODUCT.command}-dev` && <Words>{t('departments.security-too')}</Words>}
-        <Code framed>{`claude plugin ${verb} ${row.department}@${PRODUCT.marketplace}`}</Code>
-        <Words quiet>{t('departments.command.then')}</Words>
-      </Stack>
-    </Disclosure>
-  );
+/** Switching one on or off is done where the plugins are, with the command of Claude Code. Nothing runs from here. */
+function Switch({ row }) {
+  const { t, session } = useInterface();
+  if (row.room || row.state === 'not-known' || (row.department === PRODUCT.plugin && row.state === 'on')) return null;
+  const name = `${t(`departments.switch.${row.state}`)} ${t(`departments.name.${shortOf(row.department)}`)}`;
+  return <Row><Link id={`departments-switch-${row.department}`} name={name} onPress={() => session.show('plugins')}>{t(`departments.switch.${row.state}`)}</Link></Row>;
 }
 
 function Department({ row }) {
@@ -33,7 +23,7 @@ function Department({ row }) {
       <Words>{t(`departments.does.${id}`)}</Words>
       {row.room && <Words small>{t('departments.same-plugin')}</Words>}
       <Disclosure id={`${key}-agents`} title={t('departments.agents')}><Words quiet>{row.agents.join(', ')}</Words></Disclosure>
-      <Command row={row} />
+      <Switch row={row} />
     </Section>
   );
 }

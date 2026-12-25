@@ -5,6 +5,9 @@ import { Line, PageState } from '../../ui/task-pieces.jsx';
 import { areasSaid, reasonSaid, sayId } from './said.mjs';
 import { KNOWN } from './words.mjs';
 
+const REASONS = ['no-account', 'no-author', 'no-analysis'];
+const FAILURES = ['team-no-program', 'team-no-answer', 'team-not-read'];
+
 function useSay() {
   const { t, session, state } = useInterface();
   return { t, session, state, say: sayId(t, KNOWN) };
@@ -14,9 +17,14 @@ const nameOf = (id) => id.split(':').slice(1).join(':');
 const depOf = (say, id) => say(`departments.name.${id.replace(/^[a-z]+-/, '')}`, null) ?? id;
 
 function Unavailable({ available }) {
-  const { t } = useSay();
+  const { t, session } = useSay();
   if (available === 'yes') return null;
-  return <Message tone="warning">{`${t(`team.unavailable.${available}`)} ${t('team.unavailable.hint')}`}</Message>;
+  return (
+    <Stack space="tight">
+      <Message tone="warning">{`${t(`team.unavailable.${available}`)} ${t('team.unavailable.hint')}`}</Message>
+      <Row><Button onPress={() => session.show('plugins')}>{t('team.plugins')}</Button></Row>
+    </Stack>
+  );
 }
 
 function Member({ row, onDrop }) {
@@ -137,10 +145,15 @@ function Body({ task, project, team }) {
   const view = team?.id === task.id ? team.view : null;
   if (!view) return <PageState id="team-loading" kind="loading" title={t('team.loading')} />;
   if (view.state === 'failed') {
-    return <PageState id="team-failed" kind="error" title={t('team.failed')} actions={<><Button onPress={session.readTeam}>{t('team.again')}</Button><Button onPress={() => session.show('engineCheck')}>{t('team.engine')}</Button></>}>{t(`team.failed.${view.error}`)}</PageState>;
+    return <PageState id="team-failed" kind="error" title={t('team.failed')} actions={<><Button onPress={session.readTeam}>{t('team.again')}</Button><Button onPress={() => session.show('engineCheck')}>{t('team.engine')}</Button></>}>{t(FAILURES.includes(view.error) ? `team.failed.${view.error}` : 'team.failed.unlisted', { reason: view.error })}</PageState>;
   }
   if (view.state === 'no-analysis') return <PageState id="team-empty" kind="empty" title={t('team.no-analysis')} actions={<Button primary onPress={() => session.show('task')}>{t('team.open-task')}</Button>} />;
-  return <Team view={view} />;
+  return (
+    <>
+      {team.refused && <Message id="team-not-saved" tone="warning">{t(REASONS.includes(team.refused) ? `team.reason.${team.refused}` : 'team.reason.unlisted', { reason: team.refused })}</Message>}
+      <Team view={view} />
+    </>
+  );
 }
 
 export default function TeamScreen() {

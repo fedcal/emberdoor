@@ -12,6 +12,8 @@ export const areasSaid = (say, areas) => areas.map((area) => say(`team.area.${ar
 
 /** Why an agent is called: the rule's words, or, when the analysis does not say, which areas it does not answer. */
 export function reasonSaid(say, { rule, answer, areas, text }, t) {
+  // The words of a rule say that its area is touched: for a no they would say the opposite.
+  if (answer === 'no') return t('team.no', { areas: areasSaid(say, areas) });
   if (answer !== 'not-known') return say(`team.rule.${rule}.why`, text);
   const stays = say(`team.rule.${rule}.unknown`, null);
   return t(stays ? 'team.unknown.stays' : 'team.unknown', { areas: areasSaid(say, areas), stays });
