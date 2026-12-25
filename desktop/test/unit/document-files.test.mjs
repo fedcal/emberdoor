@@ -10,7 +10,12 @@ import * as disk from '../../src/computer/files.mjs';
 import { run } from '../../src/computer/run.mjs';
 import { createDocumentFiles, LARGEST_FILE, MOST_FILES } from '../../src/computer/tasks/document-files.mjs';
 import { createWorkbench } from '../../src/computer/workbench.mjs';
+import { plainAll } from '../../src/core/plain.mjs';
+import { createCommands } from '../../src/main/commands.mjs';
+import { partsOfAddress } from '../../src/parts/documents/computer.mjs';
 import { DOCUMENTS as LIST } from '../../src/parts/documents/groups.mjs';
+import part from '../../src/parts/documents/part.mjs';
+import { testHost } from '../host.mjs';
 
 const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'documents-')));
 after(() => rm(root, { recursive: true, force: true }));
@@ -172,6 +177,110 @@ test('nothing that the project names in its own configuration is started, and no
   // The stand-in is one that git starts when nobody stops it.
   git(project, ['status']);
   assert.ok(await realpath(marker));
+});
+
+/** The commands of the part over a real project: `asked` has each question to the person, `opened` each address and `shown` each file that left the app. */
+async function commandsOver(project, { yes = true } = {}) {
+  const seen = { asked: [], opened: [], shown: [] };
+  const host = testHost({
+    workbench: { describe }, chooseFolder: async () => project, openPage: async (address) => { seen.opened.push(address); }, showFile: (file) => { seen.shown.push(file); },
+    askToConfirm: async (question) => { seen.asked.push(question); return yes; },
+  });
+  const all = await createCommands([PROJECT_PART, part], { ...host, cycle: {} }, { load: (file) => (file.startsWith('parts/documents/') ? import(`../../src/${file}`) : { commands: ({ project: open }) => ({ 'test.choose': () => open.choose() }) }) });
+  await all['test.choose']();
+  return { ...seen, ask: (name, input) => all[`documents.${name}`]({ project, ...input }) };
+}
+const PROJECT_PART = { id: 'test', commands: ['test.choose'] };
+const LINKS = '[web](https://example.com/a?b=1#c) [mail](mailto:a@example.com) [two](sub/two.md#why) [code](../src/a.mjs) [gone](gone.md) [out](../../secret.md) [coded](%2e%2e/%2e%2e/secret.md) [link](link.md) [script](javascript:alert(1)) [folder](../src)';
+
+test('a page is asked for by its number in the last list, and a link by its number in the last page', async () => {
+  const project = await repository({ 'docs/one.md': `# One\n\n${LINKS}\n`, 'docs/sub/two.md': '# Two\n', 'src/a.mjs': 'x' });
+  const { ask, asked, opened, shown } = await commandsOver(project);
+  const list = await ask('load');
+  assert.deepEqual([list.state, list.count, list.folders, list.more], ['read', 2, [{ folder: 'docs', count: 1 }, { folder: 'docs/sub', count: 1 }], 0]);
+  assert.deepEqual([list.fine.map(({ title }) => title), list.unknown.map(({ file, why }) => [file, why])], [['One'], [['docs/sub/two.md', 'names-nothing']]]);
+  assert.deepEqual(list.missing.map(({ file, from }) => [file, from.file]), [['docs/gone.md', 'docs/one.md'], ['docs/link.md', 'docs/one.md']]);
+  const id = list.fine[0].id;
+  const read = await ask('read', { listing: list.listing, id });
+  assert.deepEqual([read.state, read.id, read.file, read.approvable], ['read', id, 'docs/one.md', true]);
+  const press = (link) => ask('open', { reading: read.reading, link });
+  assert.deepEqual(await press(0), { outcome: 'opened' });
+  assert.deepEqual(await press(1), { outcome: 'opened' });
+  assert.deepEqual(opened, ['https://example.com/a?b=1#c', 'mailto:a@example.com']);
+  assert.ok(asked[0].lines.some(([, values]) => values?.part === 'https://example.com/a?b=1#c'), 'and the address was in the question');
+  assert.deepEqual(await press(2), { outcome: 'document', id: list.unknown[0].id, heading: 'why' });
+  assert.deepEqual(await press(3), { outcome: 'other', file: 'src/a.mjs' });
+  assert.deepEqual(await press(4), { outcome: 'missing', file: 'docs/gone.md' });
+  for (const link of [5, 6]) assert.deepEqual(await press(link), { outcome: 'outside' });
+  assert.deepEqual(await press(8), { outcome: 'refused' });
+  assert.deepEqual(await press(9), { outcome: 'missing', file: 'src' });
+  for (const link of [99, -1, '0', null, 'length']) assert.deepEqual(await press(link), { outcome: 'stale' }, String(link));
+  assert.deepEqual([asked.length, opened.length], [2, 2], 'nothing else was asked or opened');
+  assert.deepEqual(await ask('show', { listing: list.listing, id }), { outcome: 'shown' });
+  assert.deepEqual(shown, [path.join(project, 'docs', 'one.md')]);
+});
+
+test('a number of an older list or page opens nothing, and neither does a no', async () => {
+  const project = await repository({ 'docs/a.md': '[a](https://a.example/)', 'docs/b.md': '[b](https://b.example/)' });
+  const { ask, opened } = await commandsOver(project, { yes: false });
+  const { listing } = await ask('load');
+  const first = await ask('read', { listing, id: 0 });
+  const second = await ask('read', { listing, id: 1 });
+  assert.deepEqual(await ask('open', { reading: first.reading, link: 0 }), { outcome: 'stale' });
+  assert.deepEqual(await ask('open', { reading: second.reading, link: 0 }), { outcome: 'kept' });
+  await ask('load');
+  for (const id of [0, 7, '0']) assert.deepEqual(await ask('read', { listing, id }), { state: 'stale' });
+  assert.deepEqual(await ask('show', { listing, id: 0 }), { outcome: 'stale' });
+  assert.deepEqual(opened, []);
+  await assert.rejects(ask('load', { project: '/another' }), { message: 'other-project' });
+});
+
+test('an address of any length is whole in the question, and one that would not be is not opened', async () => {
+  const long = `https://example.com/${'a%20b/'.repeat(330)}end`;
+  const project = await repository({ 'docs/a.md': `[a](${long}) [b](mailto:${'x'.repeat(30)}@example.com)` });
+  const { ask, asked, opened } = await commandsOver(project);
+  const { listing } = await ask('load');
+  const { reading } = await ask('read', { listing, id: 0 });
+  assert.deepEqual(await ask('open', { reading, link: 0 }), { outcome: 'opened' });
+  assert.equal(asked[0].lines.map(([, values]) => values?.part ?? '').join(''), long);
+  assert.ok(asked[0].lines.length <= 20 && asked[0].lines.every((line) => JSON.stringify(plainAll(line)) === JSON.stringify(line)), 'the dialog cuts nothing');
+  assert.deepEqual(opened, [long]);
+  assert.equal(partsOfAddress(`mailto:a${'\u3000'}b@example.com`), null, 'a dialog would write it in another way');
+});
+
+test('a link, and a page changed into a link after the list was made, open nothing', { skip: WINDOWS && 'making a link needs a right that a person may not have' }, async () => {
+  const secret = path.join(root, 'outside.md');
+  await writeFile(secret, 'a secret');
+  const project = await repository();
+  await mkdir(path.join(project, 'docs'));
+  await symlink(secret, path.join(project, 'docs', 'link.md'));
+  await commit(project, { 'docs/a.md': '[the link](link.md)', 'docs/b.md': 'mine' });
+  const { ask, shown } = await commandsOver(project);
+  const list = await ask('load');
+  assert.deepEqual([list.links, list.missing], [['docs/link.md'], []]);
+  const { reading } = await ask('read', { listing: list.listing, id: 0 });
+  assert.deepEqual(await ask('open', { reading, link: 0 }), { outcome: 'link', file: 'docs/link.md' });
+  await unlink(path.join(project, 'docs', 'b.md'));
+  await symlink(secret, path.join(project, 'docs', 'b.md'));
+  const refused = await ask('read', { listing: list.listing, id: 1 });
+  assert.deepEqual([refused.state, refused.reason], ['refused', 'link']);
+  assert.deepEqual(await ask('show', { listing: list.listing, id: 1 }), { outcome: 'link' });
+  assert.deepEqual(shown, []);
+  assert.doesNotMatch(JSON.stringify([list, refused]), /a secret/);
+});
+
+test('a list that could not be made says why, and a file that is gone or too large is refused with its size', async () => {
+  const plain = path.join(root, 'plain-folder');
+  await mkdir(plain);
+  assert.equal((await (await commandsOver(plain)).ask('load')).state, 'no-repository');
+  const project = await repository({ 'docs/a.md': 'x', 'docs/b.md': 'x' });
+  const { ask } = await commandsOver(project);
+  await truncate(path.join(project, 'docs/a.md'), LARGEST_FILE + 1);
+  await unlink(path.join(project, 'docs/b.md'));
+  const { listing, unknown } = await ask('load');
+  assert.deepEqual(unknown.map(({ why }) => why), ['unread', 'unread']);
+  const [large, gone] = [await ask('read', { listing, id: 0 }), await ask('read', { listing, id: 1 })];
+  assert.deepEqual([large.reason, large.size, gone.reason], ['too-large', LARGEST_FILE + 1, 'absent']);
 });
 
 test('what is asked of git stops when the project is left', async () => {

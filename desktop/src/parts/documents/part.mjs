@@ -1,4 +1,65 @@
 import { definePart } from '../../core/part.mjs';
+import { visible } from '../../core/plain.mjs';
+import words from './words.mjs';
 
-/** Empty until slice T6 fills it (docs/requirements/app-tasks-plan.md): the documents of the project. */
-export default definePart({ id: 'documents' });
+/** The place of a heading in the window: the words of a document make its id, so it never is one of the app's own. */
+export const placeOf = (id) => `doc-${id}`;
+/** The name of the document that is open, where the keyboard goes. */
+export const TOP = 'document-top';
+
+/** What the page still says after a press that led nowhere. A new outcome without words is said as `stale`. */
+const SAID = ['opened', 'kept', 'missing', 'other', 'outside', 'link', 'refused', 'not-known', 'not-shown', 'stale'];
+const sayOf = (kit, { outcome, file = '' }) => kit.say(`documents.link.${SAID.includes(outcome) ? outcome : 'stale'}`, { file: visible(file) });
+
+const load = (kit) => kit.act('documents.load', { project: kit.get().project?.path }, (documents) => kit.change({ documents, documentPage: null }), 'documents.loading');
+
+/** The first time that the page is shown, and after another project was opened: the one before may still be read. */
+async function loadOnce(kit) {
+  await kit.settled('documents.load');
+  const { project, documents, example } = kit.get();
+  if (project && !documents && !example) await load(kit);
+}
+
+/** Moves to a heading of the open page, or says that it is not in what is open now. */
+function moveToHeading(kit, id) {
+  const { contents = [] } = kit.get().documentPage ?? {};
+  if (contents.some((one) => one.id === id)) kit.moveTo(placeOf(id));
+  else kit.say('documents.link.no-heading');
+}
+
+const read = (kit, id, { part = null, heading = null } = {}) => kit.act('documents.read', { project: kit.get().project?.path, listing: kit.get().documents?.listing, id, part }, async (documentPage) => {
+  if (documentPage.state === 'stale') { await load(kit); kit.say('documents.changed'); return; }
+  kit.change({ documentPage });
+  kit.moveTo(TOP);
+  if (heading) moveToHeading(kit, heading);
+}, 'documents.opening');
+
+const headingIn = (address) => { try { return decodeURIComponent(address.slice(1)); } catch { return address.slice(1); } };
+
+/** The documents of the project, read in the app. It only reads: what changes them is a task. */
+export default definePart({
+  id: 'documents', place: 'main', words, screen: () => import('./screen.jsx'),
+  icon: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+  heading: () => ({ title: ['documents.title'], lead: ['documents.lead'] }),
+  commands: ['documents.load', 'documents.read', 'documents.open', 'documents.show'],
+  /** `documents` is the last list of the project, and `documentPage` the document that is open. */
+  perProject: { documents: null, documentPage: null },
+  onShow: loadOnce,
+  onProject: (kit) => (kit.get().view === 'documents' ? loadOnce(kit) : undefined),
+  actions: (kit) => ({
+    loadDocuments: () => load(kit),
+    openDocument: (id) => read(kit, id),
+    openDocumentPart: (part) => read(kit, kit.get().documentPage.id, { part }),
+    /** Back to the list, where the keyboard finds the group again. */
+    closeDocument(place) { kit.goOn(); kit.change({ documentPage: null, status: null }); kit.moveTo(place ?? 'title'); },
+    moveToHeading: (id) => moveToHeading(kit, id),
+    /** `link` is a node of the page. What leaves it goes by its number: the address stays on the computer's side. */
+    async followDocumentLink({ n, kind, address }) {
+      if (kind === 'heading') { moveToHeading(kit, headingIn(address)); return; }
+      let next = null;
+      await kit.act('documents.open', { project: kit.get().project?.path, reading: kit.get().documentPage?.reading, link: n }, (said) => { if (said.outcome === 'document') next = said; else sayOf(kit, said); }, 'documents.following');
+      if (next) await read(kit, next.id, { heading: next.heading });
+    },
+    showDocument: (id) => kit.act('documents.show', { project: kit.get().project?.path, listing: kit.get().documents?.listing, id }, ({ outcome }) => kit.say(outcome === 'shown' ? 'documents.shown' : 'documents.not-there'), 'documents.following'),
+  }),
+});
