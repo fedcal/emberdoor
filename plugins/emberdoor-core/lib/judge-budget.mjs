@@ -13,8 +13,8 @@
  * (measured 2026-12-25). test/judge-budget.test.mjs holds that ordinary long commands take less than half.
  *
  * This is the limit that ends a judgement, on a slow machine too: of the long commands tried, the slowest took 0.4 s
- * on the machine they were measured on, and 2.6 s with that machine made six times slower. The clock below is for a
- * machine that stands still.
+ * on the machine they were measured on, and 2.1 s with that machine so busy that a plain loop took four times as long.
+ * The clock below is for a machine that stands still.
  */
 export const MAX_STEPS = 12_000_000;
 /** From the start of the process, which is what the hook's own limit counts from: 15 s in hooks/hooks.json. */

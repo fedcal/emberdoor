@@ -39,7 +39,7 @@
     "lib/hidden-exit.mjs": "dbeed4747da7faf2bafeef17403df9d85691dd25a305b04aafa0e9f548580b95",
     "lib/hook-end.mjs": "7435541460b26cbcabcb367827b563bb3eb86168abea0b0c823dfd5c5ff772d7",
     "lib/integrity.mjs": "446f2d0b07f757be671b4f1a555167483302ed7303587f0c1a6c75c0bcb69cb2",
-    "lib/judge-budget.mjs": "f7aa2cd420193314be7feb07a76287a93b138f2b79cdcfb657f0f25fcc346780",
+    "lib/judge-budget.mjs": "e55f419dcdc667aa022db1e4cfa643839c17c909a16094d76f314ea6214438f4",
     "lib/lateral.mjs": "153063337d4d8bd4d31c494f3f8b4dff1b8115e0760d40204e61846861ac9788",
     "lib/mcp-probe.mjs": "f0b2f1a57407aca0e8e01255da5ee42b9f363d8b7319d6d020b992033e1ec716",
     "lib/model-routing.mjs": "d9eb1949bbfb7d6d71a42ebbe502ade76786b891a080a226fb3416cf2e036de0",
