@@ -24,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { parseAgent } from './models.mjs';
-import { defaultPluginsDir, enabledPluginNames, pluginRoots } from './plugins.mjs';
+import { defaultPluginsDir, enabledPluginNames, pluginFolders, pluginRoots } from './plugins.mjs';
 import { clean, cut } from './printable.mjs';
 import { entry, readText, why } from './read-whole.mjs';
 
@@ -110,7 +110,7 @@ function pluginsOn({ root, home, env }) {
   const files = [path.join(home, '.claude', 'settings.json'), path.join(root, '.claude', 'settings.json'), path.join(root, '.claude', 'settings.local.json')];
   try {
     for (const settings of files.filter((f) => entry(f)).map(readJson)) {
-      if (!isObject(settings) || (Object.hasOwn(settings, 'enabledPlugins') && (settings.enabledPlugins === null || typeof settings.enabledPlugins !== 'object'))) return null;
+      if (!isObject(settings) || (Object.hasOwn(settings, 'enabledPlugins') && !isObject(settings.enabledPlugins))) return null;
     }
   } catch { return null; }
   return enabledPluginNames({ root, home }); // the project's word wins over the user's
@@ -118,7 +118,7 @@ function pluginsOn({ root, home, env }) {
 
 /** `enabled`: a set of names, or 'all' for a source tree. Without it the settings are read. */
 export function pluginsHere({ pluginsDir = defaultPluginsDir(), root = process.cwd(), home = os.homedir(), env = process.env, enabled = pluginsOn({ root, home, env }) } = {}) {
-  try { fs.readdirSync(pluginsDir); } catch { return null; }
+  try { pluginFolders(pluginsDir); } catch { return null; } // pluginRoots gives [] for a folder that cannot be read
   const isOn = (name) => enabled === 'all' || (enabled && enabled.has(name));
   return pluginRoots(pluginsDir).map((p) => ({ plugin: p.name, enabled: isOn(p.name), agents: agentsIn(p.root) }));
 }
@@ -174,7 +174,7 @@ function readArea(touches, area, twice) {
 function readFacts(facts, areas) {
   const touches = own(facts, 'touches');
   const others = isObject(touches) ? Object.keys(touches).filter((a) => !Object.hasOwn(areas, a)) : [];
-  const first = Object.fromEntries(Object.keys(areas).map((area) => [area, readArea(touches, area, others.some((o) => folded(o) === area))]));
+  const first = Object.fromEntries(Object.keys(areas).map((area) => [area, readArea(touches, area, own(touches, area) !== undefined && others.some((o) => folded(o) === area))]));
   const disagree = first['customer-data'].answer === 'no' && first['new-personal-data'].answer === 'yes';
   const read = disagree ? { ...first, 'customer-data': { ...first['customer-data'], answer: 'not-known', doubt: 'people-data-disagree' } } : first;
   return { read, notUnderstood: [...Object.values(read).flatMap((r) => r.strange), ...others].sort() };
@@ -282,10 +282,8 @@ export function proposeTeam(facts, { installed = null, rules = loadTeamRules() }
   const order = inOrder(agents.filter((a) => a.verdict === 'called'), rules.stages);
   return {
     state: read.code.answer === 'no' || (read.code.answer === 'yes' && read.code.kinds.length) ? 'proposed' : 'cannot-propose',
-    customersData: read['customer-data'].answer,
-    notAnswered: Object.keys(rules.areas).filter((a) => read[a].answer === 'not-known'),
-    notUnderstood,
-    doubts: doubtsOf(read, rules),
+    customersData: read['customer-data'].answer, notAnswered: Object.keys(rules.areas).filter((a) => read[a].answer === 'not-known'),
+    notUnderstood, doubts: doubtsOf(read, rules),
     team: unique(order.flat()), order, stages: rules.stages,
     testsHaveWriter: agents.some((a) => a.verdict === 'called' && a.stages.includes('tests')),
     gaps: gapsOf(read, rules), agents, departments: departmentRows(agents, context),
@@ -303,6 +301,8 @@ const REFUSALS = {
   'not-understood': 'The saved choice cannot be read.',
 };
 const refuse = (id, reason) => ({ id, why: reason, rule: null, text: REFUSALS[reason] });
+const listed = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]); // what is not a list is refused as one name
+const pairs = (v) => listed(v).map((s) => ({ agent: own(s, 'agent'), kind: own(s, 'kind') }));
 const rowOf = (proposal, id) => proposal.agents.find((a) => a.id === id);
 const covers = (standIn, gap) => (gap.rule === 'no-writer' && standIn.kind === gap.kind) || (gap.rule === 'code-not-known' && standIn.kind === null);
 
@@ -337,20 +337,21 @@ function member(proposal, id, { add, standIn }) {
 }
 
 /** All is counted from the proposal each time, so an empty choice gives it back. */
-export function changeTeam(proposal, { add = [], remove = [], standIn = [] } = {}) {
-  const choice = { add, remove, standIn };
+export function changeTeam(proposal, asked = {}) {
+  const [add, remove] = [listed(asked.add), listed(asked.remove)];
+  const choice = { add, remove, standIn: pairs(asked.standIn) };
   const refused = refusals(proposal, choice);
-  const none = { add: [], remove: [], standIn: [] };
   const team = refused.length
-    ? proposal.team.map((id) => member(proposal, id, none))
-    : unique([...proposal.team.filter((id) => !remove.includes(id)), ...add, ...standIn.map((s) => s.agent)]).map((id) => member(proposal, id, choice));
+    ? proposal.team.map((id) => member(proposal, id, { add: [], standIn: [] }))
+    : unique([...proposal.team.filter((id) => !remove.includes(id)), ...add, ...choice.standIn.map((s) => s.agent)]).map((id) => member(proposal, id, choice));
   const loses = refused.length ? [] : unique(remove).map((id) => ({ id, ...(rowOf(proposal, id).loses ?? { rule: null, text: null }) }));
   return { state: refused.length ? 'refused' : 'changed', team, order: inOrder(team, proposal.stages), refused, loses };
 }
 
 /** The list can come from a file that anybody can write, so everything is looked at again here. */
-export function checkTeam(proposal, ids, standIns = []) {
-  const names = unique([...ids, ...standIns.map((s) => s.agent)]);
+export function checkTeam(proposal, ids, given) {
+  const standIns = pairs(given);
+  const names = unique([...listed(ids),...standIns.map((s) => s.agent)]);
   const lacking = proposal.agents.filter((a) => a.lock && !names.includes(a.id)).map((a) => ({ id: a.id, ...a.lock }));
   const notAgents = names.filter((id) => !rowOf(proposal, id));
   const missing = proposal.agents.filter((a) => names.includes(a.id) && a.available !== 'yes').map(({ id, department, available }) => ({ id, department, available }));

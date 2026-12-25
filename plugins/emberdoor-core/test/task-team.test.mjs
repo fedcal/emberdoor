@@ -145,8 +145,7 @@ test('whoever writes the code cannot be removed, for each kind of code', () => {
     assert.ok(rules.rules.find((r) => r.id === change.refused[0].rule).writes);
     assert.deepEqual(checkTeam(p, p.team.filter((x) => x !== id)).lacking.map((l) => l.id), [id]);
   }
-  const two = propose(made('spring-boot', 'angular'));
-  for (const id of [SPRING, ANGULAR]) assert.equal(changeTeam(two, { remove: [id] }).state, 'refused');
+  for (const id of [SPRING, ANGULAR]) assert.equal(changeTeam(propose(made('spring-boot', 'angular')), { remove: [id] }).state, 'refused');
 });
 
 test('security cannot be removed where customers\' data is touched, also when no code changes', () => {
@@ -200,7 +199,7 @@ test('facts that contradict each other are named, and count as not known', () =>
     assert.deepEqual([twice.doubts.map((d) => d.rule), twice.customersData, twice.notUnderstood], [['area-said-twice'], 'not-known', [key]]);
     assert.equal(changeTeam(twice, { remove: [APPSEC] }).state, 'refused', key);
   }
-  assert.equal(ready(propose({ Code: no() })), false);
+  assert.deepEqual([ready(propose({ Code: no() })), proposal({ Code: no() }).doubts], [false, []], 'said once, in the wrong way, is not said twice');
   assert.deepEqual(propose({ code: { answer: 'no' } }).doubts.map((d) => d.rule), ['no-without-a-place']);
   for (const p of [code, people]) for (const d of p.doubts) assert.ok(d.text && d.areas.length);
 });
@@ -253,7 +252,7 @@ test('settings: a project that turns a plugin off wins, and what cannot be read 
   assert.equal(dev({ CLAUDE_CONFIG_DIR: path.join(temp, 'elsewhere') }), null, 'the user settings are somewhere else');
   put(root, plugins(false));
   assert.equal(dev(), false);
-  for (const broken of ['{', '[]', 'null', '{"enabledPlugins":"all"}']) {
+  for (const broken of ['{', '[]', 'null', '{"enabledPlugins":"all"}', '{"enabledPlugins":[]}']) {
     put(root, broken, 'settings.local.json');
     assert.equal(dev(), null, broken);
   }
@@ -287,6 +286,7 @@ test('who stands in is never a checker, a generic agent, or for code that has a 
   assert.deepEqual(why({ standIn: [go(PYTHON), go(ANGULAR)] }), ['refused', 'said-twice']);
   assert.deepEqual(why({ standIn: [go(WRITER)], remove: [WRITER] }), ['refused', 'said-twice']);
   assert.deepEqual(why({ standIn: [go(SPRING)] }), ['changed', undefined], 'another writer of the team may');
+  for (const bad of [{ add: null }, { remove: 'x' }, { standIn: [null] }, { standIn: null }]) assert.deepEqual([...why(bad), checkTeam(propose(), null).state, checkTeam(propose(), propose().team, [null]).state], ['refused', 'not-an-agent', 'not-ready', 'not-ready']);
   assert.deepEqual(checkTeam(p, [...p.team, APPSEC], [go(APPSEC)]).conflicts.map((c) => c.id), [APPSEC], 'a list is looked at again');
   for (const id of ['general-purpose', 'claude', 'spring-engineer', 'emberdoor-dev:threat-model', 'emberdoor-x:nobody', 'constructor', '__proto__', '', `${SPRING} `, SPRING.toUpperCase(), [SPRING], null, 7]) {
     for (const choice of [{ add: [id] }, { remove: [id] }, { standIn: [go(id)] }]) assert.deepEqual(why(choice), ['refused', 'not-an-agent'], JSON.stringify(id));
