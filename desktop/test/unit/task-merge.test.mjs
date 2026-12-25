@@ -1,11 +1,13 @@
 /** A merge from the app: only the commit that was looked at, only into a branch that is allowed, sent once (T35). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createMergeFiles } from '../../src/computer/tasks/merge-files.mjs';
 import { createGithubMerge } from '../../src/computer/tasks/github-merge.mjs';
 import { isMergeChange, targetsOf, whyNotChecks } from '../../src/core/tasks/merge.mjs';
 import { createHistory } from '../../src/services/tasks/history.mjs';
 import { createWrites } from '../../src/services/tasks/writes.mjs';
 import { createMemoryStore } from '../memory-store.mjs';
+import { repository } from '../tasks/analysis-repo.mjs';
 import { givenOf } from '../tasks/github.mjs';
 import { createMergeGithub, HEAD, MERGE, NEW_HEAD, TASK } from '../tasks/merge-github.mjs';
 
@@ -104,6 +106,18 @@ test('a request with no answer is unknown, holds both branches, is not sent agai
   const found = await s.writes.look(writeId);
   assert.equal(found.outcome, 'done');
   assert.equal(s.github.sent.length, 1);
+});
+
+test('the files that both branches changed are named from a real clone, and an unknown commit gives no list', async () => {
+  const repo = await repository();
+  try {
+    await repo.commit('main', { 'a.txt': 'one', 'b.txt': 'one', 'c.txt': 'one' });
+    const base = await repo.commit('develop', { 'a.txt': 'two', 'b.txt': 'two' });
+    const head = await repo.commit('70', { 'a.txt': 'three', 'c.txt': 'three' });
+    const files = createMergeFiles(repo.given);
+    assert.deepEqual(await files(repo.folder, base, head), ['a.txt']);
+    assert.equal(await files(repo.folder, base, 'e'.repeat(40)), null);
+  } finally { await repo.done(); }
 });
 
 test('the change has a closed form, and the list of branches can only narrow', () => {
