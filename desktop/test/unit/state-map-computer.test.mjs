@@ -137,6 +137,17 @@ describe('states that are not options of a board', () => {
     host.branch.text = await host.written();
     assert.deepEqual(await host.givers.get('mapped')(task('a', 'open')), ['planned']);
   });
+  test('without options of a board, saving keeps the map that is in the file', async () => {
+    const filed = { stepStates: { done: 'Done' }, otherStates: { 'On Hold': 'stopped' } };
+    for (const more of [{ states: null }, issues]) {
+      const host = await app({ ...more, file: json(filed) });
+      assert.deepEqual((await host.run('read', {})).gone, [], 'nothing is known to be gone');
+      const shown = await host.run('preview', { map: {}, others: { open: 'to-do' } });
+      await host.run('save', { id: shown.id });
+      const written = JSON.parse(await host.written());
+      assert.deepEqual([written.stepStates, written.otherStates], [filed.stepStates, { 'On Hold': 'stopped', open: 'to-do' }]);
+    }
+  });
   test('states that tasks have and the board lacks are listed, and only read', async () => {
     const host = await app({ tasks: [task('a', 'open'), task('b', 'Old column'), task('c', 'Todo')] });
     const page = await host.run('read', {});

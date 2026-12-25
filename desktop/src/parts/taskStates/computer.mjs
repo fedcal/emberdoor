@@ -49,15 +49,27 @@ async function boardsOf({ places, states }, wanted) {
 }
 
 /** What the fields start from: the file of the folder, else what counts, else a proposal by the names. */
-function startOf(working, maps, states, extra) {
+function startOf(working, maps, options, extra) {
+  const states = options ?? [];
   const readable = [...states, ...extra];
   const from = (source, { map, others }) => ({
     source, choice: { map: kept(map, states), others: Object.fromEntries(Object.entries(others).filter(([state]) => readable.includes(state))) },
-    gone: [...new Set([...Object.values(map), ...Object.keys(others)])].filter((state) => !readable.includes(state)),
+    // Without the options of a board nobody knows what it has, so nothing is said to be gone.
+    gone: options ? [...new Set([...Object.values(map), ...Object.keys(others)])].filter((state) => !readable.includes(state)) : [],
   });
   if (working.state === 'read') return from('file', working);
   if (maps.state === 'known' && maps.source !== 'none') return from(maps.source, maps);
   return from('proposal', { map: proposalFor(states), others: {} });
+}
+
+/**
+ * What is written for a choice. Without the options of a board no step can be chosen, so what the file says of the steps
+ * stays, and so does the meaning of a state that the page did not offer.
+ */
+function toWrite(chosen, { filed, extra }) {
+  if (!filed) return chosen;
+  const unoffered = Object.entries(filed.others).filter(([state]) => !extra.includes(state));
+  return { map: filed.map, others: { ...Object.fromEntries(unoffered), ...chosen.others } };
 }
 
 /** `{ page, seen }`: what the window draws, and what a choice made on it is checked against. */
@@ -74,9 +86,9 @@ async function pageOf({ delivery, tasks }, { platform, mainBranchFile, projectFi
   const { states, board, boards } = found;
   const counts = await countsIn(tasks?.store);
   const extra = extraStates(states, Object.keys(counts ?? {}));
-  const start = startOf(workingMap, maps, states ?? [], extra);
+  const start = startOf(workingMap, maps, states, extra);
   return {
-    seen: { folder, main, working: working.text, old, states: states ?? [], extra, counts },
+    seen: { folder, main, working: working.text, old, states: states ?? [], extra, counts, filed: states ? null : workingMap },
     page: {
       state: 'read', boards, board, options: states, extra, counts,
       ...start,
@@ -108,8 +120,9 @@ function createPage(given, adapters) {
 
   async function preview(folder, sent) {
     if (seen?.folder !== folder) return { outcome: 'stale' };
-    const chosen = chosenOf(sent, seen.states, seen.extra);
-    if (!chosen) throw new CommandError('unexpected');
+    const given = chosenOf(sent, seen.states, seen.extra);
+    if (!given) throw new CommandError('unexpected');
+    const chosen = toWrite(given, seen);
     const other = await moved(folder);
     if (other) return other;
     const answer = await projectFileWriter.propose(folder, TRACKER_NAME, { before: seen.working, next: nextText(seen.working, chosen) });
