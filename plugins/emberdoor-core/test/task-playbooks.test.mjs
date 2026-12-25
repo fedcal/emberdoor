@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { DEPTHS, SECTIONS, analysisTeam, checkAnalysis, formOf, readAnalysis, touchesIn } from '../lib/task-analysis.mjs';
 import { loadTeamRules, pluginsHere, proposeTeam } from '../lib/task-team.mjs';
-import { ANALYSIS_EN, BROKEN, GROUP, PEOPLE, answerOf, choiceOf, projectIn, withTouches } from './task-playbook-fixtures.mjs';
+import { ANALYSIS_EN, BROKEN, GROUP, PEOPLE, answerOf, choiceOf, digestOf, projectIn, withTouches } from './task-playbook-fixtures.mjs';
 
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(CORE, '..', '..');
@@ -175,6 +175,15 @@ describe('the first step of the development', () => {
     assert.deepEqual(answer.notChecked.map(({ id }) => id), ['task-text', 'main-branch', 'who-worked'], 'what it cannot see is said, not left out');
     assert.ok(answer.phases.checks.includes('emberdoor-dev:appsec-reviewer'));
     assert.deepEqual([start(root, ['PRE-70', '--phase', 'documents']).status, start(root, ['PRE-70', '--phase', 'documents']).why], [1, ['nobody-in-this-phase']]);
+  });
+  test('a phase that writes gets the form of the proofs, with nothing left to type but the proofs', () => {
+    const { root } = project();
+    const { proofs } = start(root, ['PRE-70', '--phase', 'tests']).answer;
+    assert.deepEqual(proofs, { file: `${AT}proofs.json`, form: {
+      schema: 'task-proofs.v1', producedBy: 'develop-task', task: 'PRE-70', analysis: { version: 1, document: digestOf(ANALYSIS_EN) },
+      conditions: [{ id: 'C1', proofs: [] }, { id: 'C2', proofs: [] }],
+    } });
+    assert.equal(start(root, ['PRE-70', '--phase', 'checks']).answer.proofs, undefined);
   });
 
   const later = (n, answer) => ({ [`${AT}approvals/${n}.json`]: answer });

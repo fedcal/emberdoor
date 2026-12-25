@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { chmod, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,7 @@ import * as files from '../../src/computer/files.mjs';
 import { spawnAlone } from '../../src/computer/run.mjs';
 import { createEngineSide } from '../../src/main/engine.mjs';
 import { createApproved } from '../../src/services/engine/approved.mjs';
+import { readApproved } from '../../src/computer/engine/approved-files.mjs';
 import { createClaudeProgram } from '../../src/computer/engine/claude/index.mjs';
 import { createMarks } from '../../src/computer/engine/claude/marks.mjs';
 import { bornOf } from '../../src/computer/engine/claude/family.mjs';
@@ -131,7 +133,7 @@ test('after a crash of the app a program that is still there holds its folder, i
   await createMarks(home).keep({ runId: 'gone', order, pid: 2 ** 22 + 7, born: null, since: AT });
   const started = [];
   const open = () => {
-    const program = createClaudeProgram({ directory: home, check: async () => ({ program: 'missing' }), describe: async () => ({}), project: async () => ({ setsOrder: [] }), sources: async () => 'all', note: () => {}, start: (...given) => { started.push(given); return null; } });
+    const program = createClaudeProgram({ directory: home, check: async () => ({ program: 'missing' }), describe: async () => ({}), note: () => {}, start: (...given) => { started.push(given); return null; } });
     return createEngine({ program, clock: { now: Date.now, after: (ms, act) => { const timer = setTimeout(act, ms); return () => clearTimeout(timer); } }, newId: () => '0c4d2f6f-9f0f-4a44-8a7b-5f7f3a521b11', print, approved: async () => true, resultsNow: async () => '', delivered: async () => 'passed', branchNow: async () => '', note: () => {} });
   };
   const engine = open();
@@ -188,45 +190,30 @@ test('a long permission is shown whole, in several dialogs, or cannot be allowed
   assert.deepEqual([long.shown, long.calls], [[], []]);
 });
 
-test('before the first run in a project the person sees what it brings, and again when that is another', async () => {
-  const FILE = { file: '.claude/settings.json', hooks: ['PreToolUse'], variables: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], servers: [] };
-  let found = { main: '/p', variable: 'X_ORDER', setsOrder: [], files: [FILE, { file: '.mcp.json', hooks: [], variables: [], servers: ['github'] }], mark: 'm-1' };
+test('before the first run in a project the person is asked once, and told that nothing of the project counts', async () => {
   const { store } = createMemoryStore();
-  const run = (answers) => { const { shown, askToConfirm } = person(answers); return { shown, ...createFirstRun({ read: async () => found, dataStore: store, askToConfirm }) }; };
-  const no = run([false, false]);
-  assert.deepEqual([await no.before('/w'), no.shown.length], ['declined', 2]);
-  await assert.rejects(no.sources('/w'), /another/);
-  for (const part of ['PreToolUse', 'A, B, C, D, E, F and 1 more', 'github', '.mcp.json']) assert.ok(no.shown[0].detail.includes(part), part);
-  const without = run([false, true]);
-  assert.deepEqual([await without.before('/w'), await without.sources('/w')], [null, 'user']);
+  const run = (answers, language) => { const { shown, askToConfirm } = person(answers, language); return { shown, before: createFirstRun({ mainOf: async (folder) => folder.replace(/-work$/, ''), dataStore: store, askToConfirm }).before }; };
+  for (const [language, words] of [['en', /skills and agents/], ['it', /skill e agenti/]]) {
+    const no = run([false], language);
+    assert.deepEqual([await no.before('/p-work'), no.shown.length], ['declined', 1]);
+    assert.match(no.shown[0].detail, words);
+    assert.doesNotMatch(no.shown[0].detail, /brings no|non porta/);
+  }
+  assert.equal(await run([true]).before('/p-work'), null);
   const same = run([]);
-  assert.deepEqual([await same.before('/w'), same.shown.length], [null, 0]);
-  found = { ...found, mark: 'm-2' };
-  await assert.rejects(same.sources('/w'), /another/, 'it changed after the person had agreed');
-  const again = run([true]);
-  assert.deepEqual([await again.before('/w'), await again.sources('/w')], [null, 'all']);
-  found = { ...found, files: [], mark: null };
-  const nothing = run([true]);
-  assert.deepEqual([await nothing.before('/w'), nothing.shown.length], [null, 1]);
-});
-
-test('a project that sets the variable of the order is named, and starts only when that was put right', async () => {
-  let setsOrder = ['.claude/settings.local.json'];
-  const { store } = createMemoryStore();
-  const read = async () => ({ main: '/p', variable: 'X_ORDER', setsOrder, files: [], mark: null });
-  const left = person([false], 'it');
-  assert.equal(await createFirstRun({ read, dataStore: store, askToConfirm: left.askToConfirm }).before('/w'), 'failed');
-  for (const part of ['X_ORDER', '.claude/settings.local.json']) assert.ok(left.shown[0].detail.includes(part), part);
-  const right = person([() => { setsOrder = []; return true; }, true]);
-  assert.equal(await createFirstRun({ read, dataStore: store, askToConfirm: right.askToConfirm }).before('/w'), null);
+  assert.deepEqual([await same.before('/p'), await same.before('/p-work'), same.shown.length], [null, null, 0]);
+  assert.equal(await run([false]).before('/other'), 'declined');
 });
 
 test('an approval holds only as a yes to what is there now, all of it read', async () => {
   const sha = (letter) => `sha256:${letter.repeat(64)}`;
   const analysis = { version: 2, document: sha('a'), blocking: 0, missing: [] };
-  const given = (answer, more, valid = true) => ({ valid, approval: { schema: 'approval.v1', subject: { kind: 'analysis', id: '70', version: 2, document: sha('a'), task: sha('b'), ...more }, answer, by: { provider: 'github', accountId: '1' }, ownWork: false, at: AT, enforcement: 'stated' } });
+  const FILE = 'docs/tasks/70/approvals/1.json';
+  const given = (answer, more, valid = true, file = FILE) => ({ file, valid, approval: { schema: 'approval.v1', subject: { kind: 'analysis', id: '70', version: 2, document: sha('a'), task: sha('b'), ...more }, answer, by: { provider: 'github', accountId: '1' }, ownWork: false, at: AT, enforcement: 'stated' } });
   const task = { id: 'github:example/orders#70', key: '70', source: { provider: 'github' }, fields: { state: { read: 'Done' }, assignees: { read: [] } } };
-  const holds = (more) => createApproved(async () => (more === null ? null : { task, taskNow: sha('b'), analysis, approvals: [given('yes')], delivery: null, mapped: null, run: null, me: null, unread: [], ...more }))({ taskId: task.id });
+  const there = { documents: [sha('a')], approval: JSON.stringify(given('yes').approval) };
+  const asks = [];
+  const holds = (more, approval = FILE, found = there) => createApproved(async () => (more === null ? null : { task, taskNow: sha('b'), analysis, approvals: [given('yes')], delivery: null, mapped: null, run: null, me: null, unread: [], ...more }), async (...asked) => { asks.push(asked); return found; })({ taskId: task.id, approval, folder: '/w' });
   assert.equal(await holds({}), true);
   // The platform, the delivery record and a run say something else, and that is not what is asked.
   assert.equal(await holds({ mapped: ['planned'], delivery: { state: 'cancelled' }, unread: ['delivery'] }), true);
@@ -235,6 +222,33 @@ test('an approval holds only as a yes to what is there now, all of it read', asy
     'another analysis': { approvals: [given('yes', { document: sha('c') })] }, 'another text': { approvals: [given('yes', { task: sha('c') })] }, 'a point is open': { analysis: { ...analysis, blocking: 1 } }, 'a part is missing': { analysis: { ...analysis, missing: ['goal'] } }, 'no analysis': { analysis: null }, 'not read': { unread: ['approvals'] },
   };
   for (const [why, more] of Object.entries(not)) assert.equal(await holds(more), false, why);
+  // The order names the yes that it goes by, and that has to be the one that counts now.
+  const later = { approvals: [given('yes'), given('yes', {}, true, 'docs/tasks/70/approvals/2.json')] };
+  assert.deepEqual([await holds(later), await holds(later, 'docs/tasks/70/approvals/2.json')], [false, true]);
+  for (const other of ['docs/tasks/70/approvals/7.json', 'docs/tasks/71/approvals/1.json', '../70/approvals/1.json', null]) assert.equal(await holds({}, other), false, String(other));
+  assert.equal(await holds({ approvals: [given('yes', {}, true, undefined)] }, 'undefined'), false, 'an answer that names no file proves nothing');
+  // The folder of the order has to have the very document and the very answer: another worktree has another.
+  assert.deepEqual(asks[0], ['/w', '70', FILE]);
+  const no = JSON.stringify(given('no').approval);
+  for (const other of [{ documents: [sha('c')] }, { documents: [] }, { approval: null }, { approval: no }, { approval: '{' }]) assert.equal(await holds({}, FILE, { ...there, ...other }), false, JSON.stringify(other));
+});
+
+test('the folder of an order is read as it is on the disk, and a line that ends as on Windows changes nothing', async (t) => {
+  const { folder, put } = await createProject(t);
+  const [NAME, ANSWER] = ['docs/tasks/PRE-70/analysis.md', 'docs/tasks/PRE-70/approvals/1.json'];
+  const sha = (text) => `sha256:${createHash('sha256').update(text).digest('hex')}`;
+  assert.deepEqual(await readApproved(folder, 'PRE-70', ANSWER), { documents: [sha('# Analysis\n')], approval: null });
+  await put(NAME, 'one\r\ntwo\r\n');
+  await put(ANSWER, '{}');
+  const found = await readApproved(folder, 'PRE-70', ANSWER);
+  assert.deepEqual([found.documents.includes(sha('one\ntwo\n')), found.documents.includes(sha('one\r\ntwo\r\n')), found.approval], [true, true, '{}']);
+  await put('docs/tasks/PRE-70/analisi.md', 'due');
+  assert.deepEqual((await readApproved(folder, 'PRE-70', ANSWER)).documents, [], 'two documents are none');
+  assert.deepEqual(await readApproved(folder, 'PRE-71', ANSWER.replace('70', '71')), { documents: [], approval: null });
+  if (process.platform === 'win32') return;
+  await rm(path.join(folder, ANSWER));
+  await symlink(path.join(folder, 'src', 'a.txt'), path.join(folder, ANSWER));
+  assert.equal((await readApproved(folder, 'PRE-70', ANSWER)).approval, null, 'a link is not followed');
 });
 
 const STAND_IN = fileURLToPath(new URL('../engine/claude.mjs', import.meta.url));

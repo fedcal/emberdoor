@@ -74,7 +74,64 @@ const choiceProblems = (choice) => (isObject(choice) ? [
   ...(Array.isArray(choice.changes) ? choice.changes.flatMap((change, i) => changeProblems(change, `#/changes/${i}`)) : []),
 ] : []);
 
-const RULES = { 'receipt.v1': receiptProblems, 'approval.v1': approvalProblems, 'task-rules.v1': taskRulesProblems, 'task-team.v1': choiceProblems };
+/** What each kind of proof has to say, and what it may say. `file` is optional for a proof by hand. */
+const PROOF_KINDS = Object.freeze({
+  test: Object.freeze({ needs: ['file', 'name', 'command'], may: [] }),
+  'by-hand': Object.freeze({ needs: ['name'], may: ['file'] }),
+  none: Object.freeze({ needs: ['reason'], may: [] }),
+});
+const PROOF_WORDS = Object.freeze(['file', 'name', 'command', 'reason']);
+const NOT_SEEN = /[\p{Cc}\p{Cf}]/u;
+const NO_REASON = /^(?:none|no|nothing|n\/a|nessuna|nessuno|niente|todo|tbd|to do|da fare)?[^\p{L}\p{N}]*$/iu;
+const isInside = (file) => !/[\\:]/.test(file) && file.split('/').every((part) => !['', '.', '..', '.git'].includes(part.toLowerCase()));
+
+function wordProblems(proof, field, pointer) {
+  const text = proof[field];
+  if (typeof text !== 'string') return [];
+  if (NOT_SEEN.test(text)) return [`${pointer}/${field}: has a character that nobody sees`];
+  if (field === 'file' && !isInside(text)) return [`${pointer}/file: is not a path inside the project, written with /`];
+  return field === 'reason' && NO_REASON.test(text) ? [`${pointer}/reason: says why there is no proof, and not only that there is none`] : [];
+}
+
+function proofProblems(proof, pointer) {
+  if (!isObject(proof) || !Object.hasOwn(PROOF_KINDS, proof.kind)) return [];
+  const { needs, may } = PROOF_KINDS[proof.kind];
+  const has = (field) => Object.hasOwn(proof, field);
+  return [
+    ...needs.filter((f) => !has(f)).map((f) => `${pointer}/${f}: a proof of kind "${proof.kind}" has it`),
+    ...PROOF_WORDS.filter((f) => has(f) && !needs.includes(f) && !may.includes(f)).map((f) => `${pointer}/${f}: does not belong to a proof of kind "${proof.kind}"`),
+    ...[...needs, ...may].flatMap((f) => wordProblems(proof, f, pointer)),
+  ];
+}
+
+/** Both proofs of the analysis are spoken of, and "none" does not stand beside a proof of the same. */
+function conditionProblems(condition, pointer) {
+  const proofs = isObject(condition) && Array.isArray(condition.proofs) ? condition.proofs : [];
+  const of = (which) => proofs.filter((proof) => isObject(proof) && proof.of === which);
+  return [
+    ...proofs.flatMap((proof, i) => proofProblems(proof, `${pointer}/proofs/${i}`)),
+    ...['code', 'product'].filter((which) => of(which).length === 0).map((which) => `${pointer}/proofs: says nothing about the proof of "${which}"`),
+    ...proofs.flatMap((proof, i) => (isObject(proof) && proof.kind === 'none' && of(proof.of).length > 1 ? [`${pointer}/proofs/${i}: "none" stands beside another proof of "${proof.of}"`] : [])),
+  ];
+}
+
+/** Whether the conditions are those of the analysis is not known here: skills/develop-task/scripts/proofs.mjs compares them. */
+function proofsProblems(file) {
+  if (!isObject(file)) return [];
+  const conditions = Array.isArray(file.conditions) ? file.conditions : [];
+  const isAgain = ({ id }, i) => conditions.findIndex((one) => isObject(one) && one.id === id) < i;
+  return [
+    ...(typeof file.task === 'string' && !TASK_KEY.test(file.task) ? ['#/task: is not the key of a task'] : []),
+    ...conditions.flatMap((condition, i) => [
+      ...(isObject(condition) && isAgain(condition, i) ? [`#/conditions/${i}/id: is there twice`] : []),
+      ...conditionProblems(condition, `#/conditions/${i}`),
+    ]),
+  ];
+}
+
+const RULES = {
+  'receipt.v1': receiptProblems, 'approval.v1': approvalProblems, 'task-rules.v1': taskRulesProblems, 'task-team.v1': choiceProblems, 'task-proofs.v1': proofsProblems,
+};
 
 /** Problems the schema cannot express for `schemaId`; [] for a contract with no such rules. */
 export function contractProblems(schemaId, data) {

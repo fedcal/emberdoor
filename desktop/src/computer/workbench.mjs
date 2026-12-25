@@ -91,5 +91,8 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
     return result.refused ? notChecked(result.refused) : parseCheck(result);
   }
 
-  return { inspect, doctor, checkDelivery, describe };
+  /** The commands of the delivery engine, for the result of a task. */
+  const delivery = (project, args) => ask(project, ['delivery', ...args]);
+
+  return { inspect, doctor, checkDelivery, delivery, describe };
 }
