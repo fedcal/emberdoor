@@ -169,8 +169,8 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** I choose a Project or the issues of a repository, see what will come, and import without writing anything there.
 - **Covers:** 181, 182, 183, 185 · screens E-02, E-04
 - **Owns:** `src/parts/taskImport/`, `src/core/tasks/github-paths.mjs`, `src/core/tasks/github-task.mjs`, `src/computer/tasks/github-read.mjs`, `test/unit/github-import.test.mjs`, `test/e2e/github-import.test.mjs`
-- **Contracts:** `TaskPlatform` of interface 2.1, for GitHub, with `rest`, `from` and the kind of a place; fills `kind` and `names`; keeps what it reads in the store of T1, page by page. Reached from E-01 only
-- **Proof:** every call is a `GET` from a closed list; a read cut in the middle says how far it got and goes on from there; all the counts add up to what was received; a stop after the second page leaves the first two in the list; what the person changed in a task stays; a damaged record does not stop the import; the usual filter is open items touched in the last 90 days
+- **Contracts:** `TaskPlatform` of interface 2.1, for GitHub, with `count`, `rest`, `from`, `known`, `since`, the `entries` of a page and the kind of a place; fills `kind` and `names`; keeps what it reads in the store of T1, page by page. Reached from E-01 only
+- **Proof:** every call is a `GET` from a closed list; a read cut in the middle says how far it got and goes on from there; all the counts add up to what was received; a stop after the second page leaves the first two in the list; an issue deleted between two pages: the reading is never finished, and going on brings the one that moved; what the person changed in a task stays; a damaged record does not stop the import; the usual filter is open items touched in the last 90 days
 - **After:** F2, F5, F6, T1 · **Needs:** nothing · **Size:** L
 
 #### T3. Match the steps to the platform's states
@@ -275,7 +275,7 @@ F3 adds all the contracts of the first waves at once. J1 and K3 add no contract,
 - **Outcome:** the pages of T2, T3, W2 and W3 work with Jira.
 - **Covers:** parts of 181, 183, 187, 195, 197 and 271
 - **Owns:** `src/parts/jira/`, `src/core/tasks/jira-task.mjs`, `src/computer/tasks/jira-program.mjs`, `src/parts/connect/`, `test/unit/jira.test.mjs`, `test/e2e/jira.test.mjs`
-- **Contracts:** `TaskPlatform` and the writing kinds, for Jira; corrects the page of the connections (B-08), which says that the app cannot read Jira
+- **Contracts:** `TaskPlatform` and the writing kinds, for Jira, with what 2.3 says it must offer when it reads a list; corrects the page of the connections (B-08), which says that the app cannot read Jira
 - **Proof:** the same tests as GitHub, run on this adapter; the program missing, the name of the key missing, and a key that is refused are three sentences
 - **After:** J1, W1, W2, W3 · **Needs:** Jira for X1 · **Size:** L
 
