@@ -81,11 +81,24 @@ the answer about one task is kept as long as its branches do not move.
 
 - The page says what is missing first, by name, then who else can see the analysis, the summary, the version, and the text. What the document does not say is "not said", never a guess.
 - **A link leads only to a title of the same document.** Any other address is written out and cannot be pressed.
-- The text is corrected one paragraph or list at a time, as it is written in the file. Tables, code and titles are corrected in the file: no page is drawn for them yet, nor for an analysis that begins from nothing.
+- The text is corrected one paragraph or list at a time, as it is written in the file. Code, titles and other tables are corrected in the file. The conditions and what the task touches have a page of their own, below.
 - The window sends the words of one piece, with a `stamp` of the text that it saw. When the text is another one by then, the answer is `analysis-changed`, and nothing is written.
 - A piece cannot change another part: a title of a part, a block that is not closed or a character that nobody sees is refused, and the words stay in the field.
 - What is typed is saved half a second after the first letter that is not saved yet. While that fails, the page says so, the words stay in the field, and `unsaved` is true. Another task can be opened meanwhile: the words are there again when the first one is.
-- A version that arrived meanwhile is joined part by part. Only when both changed the same part the person chooses, with both texts whole in sight.
+- A version that arrived meanwhile is joined part by part, and the conditions one by one. Only when both changed the same part the person chooses, with both texts whole in sight.
+
+## Written in fields
+
+`src/parts/analysisWrite` is a page of its own (E-41, E-42, E-43, E-45), with three tabs: the text, the conditions, what the task touches. The way to it and what happens after a save are in the panel (E-40, E-44).
+
+- **The document stays the only thing that is kept.** `forms.mjs` reads the fields from it and writes one field in its place, and reads back what it wrote. There is no second reader and no second draft: `analysis.form` and `analysis.fill` work on the draft of the paragraphs, in the same queue.
+- An analysis that begins from nothing has the language of the app. Until something is written nothing is kept, and its `stamp` is `new:<language>`.
+- **Words that the document cannot take are kept beside it**, in `held` of the draft, by field: the title of another part, a block or a comment that is not closed, a character that nobody sees. The field shows them with the reason. While there are any, `analysis.save` answers `analysis-held`.
+- A part whose last version has titles, code or other tables is shown as it is written, and is corrected in the file or by the paragraph.
+- A new condition has the next number after every version. When the versions cannot be read, no number is given.
+- **The conditions of the platform are text from outside.** They are shown as they would come in, on one line, with the characters that nobody sees written out and what is suspect marked. They come in only at a press, with no proof, and only when they are still those that were shown.
+- When a version arrived meanwhile, conditions are joined one by one. If both sides gave the same number to a new one, the one of the draft takes the next number, and the page says so.
+- Taking away a condition that no version has as it is now asks first. A number that was taken away is not used again.
 
 ## What is missing
 
@@ -101,3 +114,5 @@ the answer about one task is kept as long as its branches do not move.
 | `code-proof:<C1>`, `product-proof:<C1>` | the proof that lacks |
 
 **What is not understood counts as missing.** A text that is not an analysis lacks all twelve parts.
+
+The pages add two of their own (`gapsOf` in `page.mjs`): `no-words:<C1>`, a numbered condition that says nothing, and `shown-otherwise:`, when `approvable` is false because another program could show the text in another way.
