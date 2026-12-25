@@ -20,7 +20,7 @@ export const isCredential = (value) => /^(gh[pous]_|github_pat_)[A-Za-z0-9_.-]+$
 export const headers = (token) => ({
   accept: 'application/vnd.github+json',
   'x-github-api-version': '2022-11-28',
-  authorization: `Bearer ${token}`,
+  ...(token ? { authorization: `Bearer ${token}` } : {}),
 });
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);

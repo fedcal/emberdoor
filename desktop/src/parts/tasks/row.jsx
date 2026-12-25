@@ -1,16 +1,23 @@
 /** What is said of one task wherever it is shown: its name, its marks, where it is and why. All of it comes from outside, so it is cleaned here. */
 import { plain, plainAll } from '../../core/plain.mjs';
-import { UNPLACED } from '../../core/tasks/order.mjs';
+import { namesIn, peopleIn, UNPLACED } from '../../core/tasks/order.mjs';
+import { sayPeople } from '../../core/tasks/people.mjs';
 import { Badge, Link, Row, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const TONES = { stopped: 'danger', done: 'success', cancelled: 'neutral', 'to-do': 'neutral', 'not-recognised': 'unmeasured', 'not-known': 'unmeasured' };
 export const isHere = ({ provider }) => provider === 'local';
 
-/** Opens the page of a task, which is another part. */
-export function useOpenTask() {
+/** Opens the page of a task, which is another part. `where` is the part of this page that it is opened from. */
+export function useOpenTask(where) {
   const { session } = useInterface();
-  return async ({ id }) => { await session.openTask(id); await session.show('task'); };
+  return async ({ id }) => { session.leaveTasksAt(id, where); await session.openTask(id); await session.show('task'); };
+}
+
+/** What each account in these rows is called. A name that reads like a word of the filter has its account beside it. */
+export function useCalls(rows) {
+  const { t } = useInterface();
+  return sayPeople(t, plain, peopleIn(rows), namesIn(rows), ['me', 'nobody', 'all'].map((one) => t(`tasks.who.${one}`)));
 }
 
 export function useTaskWords() {
@@ -20,8 +27,9 @@ export function useTaskWords() {
   const placeOf = (place) => t(UNPLACED.includes(place) ? `tasks.${place}` : `task.step.${place}`);
   const stepOf = ({ place, native }) => (native === null ? placeOf(place) : t('tasks.not-recognised.state', { state: plain(native) }));
   const whyOf = ({ why: [reason, values] }) => t(reason, plainAll(values));
-  const peopleOf = ({ mine, others }) => {
-    const people = [...(mine ? [t('tasks.who.me')] : []), ...(others ?? []).map(plain)];
+  /** `call` is what an account is called in this list, by `useCalls`. */
+  const peopleOf = ({ mine, others }, call) => {
+    const people = [...(mine ? [t('tasks.who.me')] : []), ...(others ?? []).map(call)];
     if (people.length > 0) return people.join(', ');
     return t(others === null ? 'tasks.not-known' : 'tasks.who.nobody');
   };
@@ -42,7 +50,7 @@ export function HereMark() {
 /** The name, that opens the task, and under it where it is from. One that is only here says so in words. `id` is for the keyboard to be taken there. */
 export function TaskName({ row, id }) {
   const { t } = useInterface();
-  const open = useOpenTask();
+  const open = useOpenTask('all');
   const { nameOf } = useTaskWords();
   const marks = [isHere(row) && <HereMark key="here" />, row.toSend && <Badge key="send" tone="warning" data={{ mark: 'to-send' }}>{t('tasks.to-send')}</Badge>].filter(Boolean);
   return (

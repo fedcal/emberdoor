@@ -14,6 +14,8 @@
  * - The wait is random(0, min(20 s, 1 s x 2^attempt)), or what Retry-After asks when that is longer.
  * - A run has limits of its own (LIMITS). Past them the answer is could-not-measure, never a guess.
  * - `readOnly` makes a client that can only read: anything but GET and HEAD throws, whatever the table says.
+ * - `send` replaces the network call, for a program that holds the credential itself; it gets what `fetch`
+ *   gets and gives a Response. An error with `reason`, a message like the others, is final.
  * - A platform that says its rate limit is used up is not asked again in this run.
  * - Redirects are not followed, and an answer is never quoted: it is hostile text.
  *
@@ -93,10 +95,10 @@ function limitReached(response, provider) {
 }
 
 /** One attempt: { result } when it is final, { reason, retryAfter } when it may be tried again. */
-async function attemptOnce({ url, method, headers, body, timeoutMs, provider, now }) {
+async function attemptOnce({ url, method, headers, body, timeoutMs, provider, now, send }) {
   const none = (reason) => ({ result: { status: 'could-not-measure', reason } });
   try {
-    const response = await fetch(url, { method, headers, body, redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
+    const response = await send(url, { method, headers, body, redirect: 'manual', timeoutMs, signal: AbortSignal.timeout(timeoutMs) });
     const limited = limitReached(response, provider);
     if (limited) {
       await response.body?.cancel();
@@ -115,6 +117,7 @@ async function attemptOnce({ url, method, headers, body, timeoutMs, provider, no
     if (text === '') return { result: { status: 'ok', data: null } };
     try { return { result: { status: 'ok', data: JSON.parse(text) } }; } catch { return none(say('answer-not-json', { platform: provider })); }
   } catch (err) {
+    if (typeof err?.reason?.code === 'string') return none(err.reason);
     const late = err?.name === 'TimeoutError';
     return { reason: late ? say('no-answer-in-time', { platform: provider, ms: timeoutMs }) : say('platform-unreachable', { platform: provider }), retryAfter: 0 };
   }
@@ -122,7 +125,7 @@ async function attemptOnce({ url, method, headers, body, timeoutMs, provider, no
 
 export function createClient({
   provider, baseUrl, headers, operations, run, now = Date.now, sleep = sleepFor, random = Math.random,
-  readOnly = false,
+  readOnly = false, send = (url, init) => fetch(url, init),
 }) {
   const base = checkBase(baseUrl);
   const shared = run ?? createRun({ now });
@@ -148,7 +151,7 @@ export function createClient({
       if (stopped) return { made, result: { status: 'could-not-measure', reason: reason ?? stopped } };
       shared.calls += 1;
       made += 1;
-      const answer = await attemptOnce({ ...request, timeoutMs: operation.timeoutMs, provider, now });
+      const answer = await attemptOnce({ ...request, timeoutMs: operation.timeoutMs, provider, now, send });
       limited = answer.limited ?? null;
       if (answer.result) { failures = 0; return { made, result: answer.result }; }
       reason = answer.reason;

@@ -1,0 +1,93 @@
+# Emberdoor playbook — develop one task from its approved analysis.
+# Followed by the `develop-task` skill, one phase in each run. The desktop app starts a run for one phase and waits for its end.
+# Every phase begins with skills/develop-task/scripts/start.mjs, which works the team out again and gives {{agents}} for the phase.
+id: task-development
+description: Tests, code, documents and checks of one task, from the analysis that a person approved and from no other text.
+goal: "{{the approved analysis, by its path}}"
+
+waves:
+  - id: start
+    description: The first step of every phase. Without an approval of these very bytes, or with a team that is not ready, the run ends here.
+    sequential: []
+    gate:
+      start_exits_0: true
+    on_gate_failure: escalate
+
+  - id: tests
+    description: The tests of the conditions, before the code. They have to fail, each for the reason it was written for.
+    inputs_from: start
+    sequential:
+      - agent: "{{agents}}"
+    gate:
+      every_condition_has_a_test_or_a_written_reason: true
+      new_tests_were_seen_failing: true
+      phase_handoff_written_last: true
+    on_gate_failure: redispatch_once_then_escalate
+
+  - id: code
+    description: The code, and the documents beside it. Two write at the same time only when their files are apart in the analysis.
+    inputs_from: start
+    parallel:
+      - agent: "{{agents}}"
+    gate:
+      tests_of_the_phase_before_pass_unchanged: true
+      project_test_command_passes: true
+      changed_files_are_those_of_the_analysis_or_named: true
+      phase_handoff_written_last: true
+    on_gate_failure: redispatch_once_then_escalate
+
+  - id: documents
+    description: Only for a task without code. start.mjs says that nobody works here when there is some.
+    inputs_from: start
+    sequential:
+      - agent: "{{agents}}"
+    gate:
+      documents_of_the_analysis_are_updated: true
+      phase_handoff_written_last: true
+    on_gate_failure: redispatch_once_then_escalate
+
+  - id: checks
+    description: Those who did not write look at what was written. They change nothing.
+    inputs_from: start
+    parallel:
+      - agent: "{{agents}}"
+        contract: review.v1
+    gate:
+      all_artifacts_valid: true
+      commit_and_files_unchanged: true
+      phase_handoff_written_last: true
+    on_gate_failure: redispatch_once_then_escalate
+
+  - id: changes
+    description: What the checks or a person asked for. The phase `checks` runs again afterwards.
+    inputs_from: start
+    sequential:
+      - agent: "{{those of agents whom the notes concern}}"
+    gate:
+      every_note_has_an_answer: true
+      project_test_command_passes: true
+      phase_handoff_written_last: true
+    on_gate_failure: redispatch_once_then_escalate
+
+  - id: prepare-release
+    description: The notes of the version and the way back, as text in the handoff. Nothing goes out, and the checked commit stays as it is.
+    inputs_from: start
+    sequential:
+      - agent: "{{agents}}"
+    gate:
+      commit_and_files_unchanged: true
+      way_back_is_written: true
+      phase_handoff_written_last: true
+    on_gate_failure: redispatch_once_then_escalate
+
+escalate_to_user:
+  - start.mjs stops, with its reasons
+  - the code shows that the approved analysis is wrong, which needs a new version and a new yes
+  - a kind of code turns up that the analysis does not name
+  - a gate fails twice
+
+notes:
+  - Nobody works who is not in {{agents}}. A generic agent is never a stand-in.
+  - A stand-in is there because a person chose it. Every handoff names it, and says that it is not the specialist.
+  - Nothing is pushed, merged, published or approved in any phase. A person does that.
+  - No model has been measured on this playbook. skills/analyse-task/scripts/measure.mjs is the check that will do it.

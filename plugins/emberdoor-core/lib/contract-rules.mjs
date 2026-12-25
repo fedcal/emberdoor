@@ -27,11 +27,11 @@ function accountProblems(account, pointer) {
 const listProblems = (accounts, pointer) => (Array.isArray(accounts) ? accounts.flatMap((a, i) => accountProblems(a, `${pointer}/${i}`)) : []);
 
 /** Date.parse moves 30 February to March, so the time has to come back as it was written. Another form is the schema's to refuse. */
-function timeProblems(at) {
+function timeProblems(at, pointer = '#/at') {
   if (typeof at !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(at)) return [];
   const read = new Date(at);
   const exists = !Number.isNaN(read.getTime()) && read.toISOString() === at.replace('Z', '.000Z');
-  return exists ? [] : ['#/at: is not a time that exists'];
+  return exists ? [] : [`${pointer}: is not a time that exists`];
 }
 
 const taskRulesProblems = (rules) => (isObject(rules)
@@ -53,7 +53,28 @@ function subjectProblems(approval) {
 const approvalProblems = (approval) => (isObject(approval)
   ? [...subjectProblems(approval), ...accountProblems(approval.by, '#/by'), ...timeProblems(approval.at)] : []);
 
-const RULES = { 'receipt.v1': receiptProblems, 'approval.v1': approvalProblems, 'task-rules.v1': taskRulesProblems };
+/** The form of the key of a task, as in approval.v1: it is a folder and a branch. A test holds the two together. */
+const TASK_KEY = new RegExp('^(?!.*\\.\\.)(?!.*\\.(?:[Ll][Oo][Cc][Kk])?$)(?![Hh][Ee][Aa][Dd]$)(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|(?:[Cc][Oo][Mm]|[Ll][Pp][Tt])[0-9])(?:\\.|$))[A-Za-z0-9][A-Za-z0-9._-]{0,62}$');
+
+/** Who stands in says for which code, and that they are not its specialist. Any other change says neither. */
+function changeProblems(change, pointer) {
+  if (!isObject(change)) return [];
+  const who = [...accountProblems(change.by, `${pointer}/by`), ...timeProblems(change.at, `${pointer}/at`)];
+  if (change.change !== 'stands-in') {
+    return [...['kind', 'specialist'].filter((f) => Object.hasOwn(change, f)).map((f) => `${pointer}/${f}: only an agent that stands in has it`), ...who];
+  }
+  const { kind } = change;
+  if (kind === undefined || kind === '') return [`${pointer}/kind: names the code that has no writer, or is null when the analysis does not say what it is`, ...who];
+  const expected = kind === null ? 'not-known' : 'no';
+  return [...(change.specialist === expected ? [] : [`${pointer}/specialist: must be "${expected}" when the kind is ${kind === null ? 'null' : 'named'}`]), ...who];
+}
+
+const choiceProblems = (choice) => (isObject(choice) ? [
+  ...(typeof choice.task === 'string' && !TASK_KEY.test(choice.task) ? ['#/task: is not the key of a task'] : []),
+  ...(Array.isArray(choice.changes) ? choice.changes.flatMap((change, i) => changeProblems(change, `#/changes/${i}`)) : []),
+] : []);
+
+const RULES = { 'receipt.v1': receiptProblems, 'approval.v1': approvalProblems, 'task-rules.v1': taskRulesProblems, 'task-team.v1': choiceProblems };
 
 /** Problems the schema cannot express for `schemaId`; [] for a contract with no such rules. */
 export function contractProblems(schemaId, data) {

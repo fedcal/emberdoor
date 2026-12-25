@@ -86,3 +86,11 @@ export function createAskPerson({ dialog, window, translate }) {
     return response === 1;
   };
 }
+
+/** The few words that the app itself puts in the text of a task it sends, `number` being the task that this one is a part of, or null. */
+export function createIssueWords({ translate }) {
+  return (number) => {
+    const t = translate();
+    return { conditions: t('issue.conditions'), partOf: number && t('issue.part-of', { key: `#${number}` }) };
+  };
+}

@@ -1,5 +1,5 @@
 // Instances for the contracts of the desktop app's tasks, in the format of contracts.test.mjs. The first example of
-// approval.v1 and task-rules.v1 is the one of docs/requirements/app-tasks-interfaces.md (1.2); task-contracts.test.mjs compares them.
+// approval.v1, task-rules.v1 and task-team.v1 is the one of docs/requirements/app-tasks-interfaces.md (1.2, 1.4); task-contracts.test.mjs compares them.
 
 const without = (obj, key) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== key));
 const sha = (letter) => `sha256:${letter.repeat(64)}`;
@@ -36,7 +36,18 @@ export const HANDOFF = {
   artifacts: [{ path: 'docs/tasks/PRE-70/analysis.md' }], summary: 'The export is written and its tests pass.', task: 'PRE-70', round: 2,
 };
 
-export const TASK_VALID = { 'approval.v1': ANALYSIS, 'task-rules.v1': RULES, 'handoff.v3': HANDOFF };
+const PERSON = { provider: 'github', accountId: '583231' };
+export const CHOICE = {
+  schema: 'task-team.v1', task: 'PRE-70', analysis: ANALYSIS.subject.document,
+  changes: [
+    { agent: 'emberdoor-dev:python-engineer', change: 'stands-in', kind: 'go', specialist: 'no', by: PERSON, at: '2026-12-25T09:40:00Z' },
+    { agent: 'emberdoor-legal:privacy-engineer', change: 'added', by: PERSON, at: '2026-12-25T09:41:00Z' },
+  ],
+};
+/** The choice with something else in its first change, the one that stands in. */
+const standing = (more) => ({ ...CHOICE, changes: [{ ...CHOICE.changes[0], ...more }] });
+
+export const TASK_VALID = { 'approval.v1': ANALYSIS, 'task-rules.v1': RULES, 'handoff.v3': HANDOFF, 'task-team.v1': CHOICE };
 
 /** Every other instance that has to pass, by what it shows. */
 export const TASK_EXAMPLES = [
@@ -51,6 +62,8 @@ export const TASK_EXAMPLES = [
   ['task-rules.v1', 'an account of Jira', { ...RULES, members: [{ provider: 'jira', accountId: '712020:0a1b-2c3d' }] }],
   ['handoff.v3', 'no task and no round, as in v2', without(without(HANDOFF, 'task'), 'round')],
   ['handoff.v3', 'a local task', { ...HANDOFF, task: LOCAL_KEY }],
+  ['task-team.v1', 'nothing changed', { ...CHOICE, changes: [] }],
+  ['task-team.v1', 'somebody who writes code that the analysis does not name', standing({ kind: null, specialist: 'not-known' })],
   ['handoff.v3', 'the run it was written in', { ...HANDOFF, run: 'run-1' }],
 ];
 
@@ -64,6 +77,14 @@ export const UNSAFE_KEYS = ['a..b', 'PRE-70.', 'PRE-70.lock', 'PRE-70.LOCK', 'HE
 export const SAFE_KEYS = ['PRE-70', '70', LOCAL_KEY, '2026.12.1', 'v1.2.0-rc.1', 'CONSOLE-1', 'CON-12', 'COM-1', 'HEAD-3', 'NULL-2', 'a.lock.b', 'a_b'];
 
 export const TASK_INVALID = {
+  'task-team.v1': [
+    ['a generic agent', () => standing({ agent: 'general-purpose' }), '#/changes/0/agent: does not match'],
+    ['an agent without its plugin', () => standing({ agent: 'python-engineer' }), '#/changes/0/agent: does not match'],
+    ['a stand-in that calls itself the specialist', () => standing({ specialist: 'yes' }), '#/changes/0/specialist: must be one of'],
+    ['nobody who chose', (d) => ({ ...d, changes: [without(d.changes[0], 'by')] }), 'missing required property "by"'],
+    ['a choice for no version', (d) => without(d, 'analysis'), 'missing required property "analysis"'],
+    ['an unknown field', (d) => ({ ...d, note: 'x' }), 'unexpected property "note"'],
+  ],
   'approval.v1': [
     ['an unknown field', (d) => ({ ...d, note: 'x' }), 'unexpected property "note"'],
     ['an unknown field of the subject', subject({ title: 'x' }), 'unexpected property "title"'],
@@ -128,6 +149,18 @@ export const APPROVAL_RULES = [
     .map((at) => [`the impossible time ${at}`, { ...ANALYSIS, at }, '#/at: ']),
   ...[['github', 'ada'], ['github', 'Ada.Example'], ['github', '0583231'], ['gitlab', 'ada'], ['jira', 'unknown']]
     .map(([provider, accountId]) => [`the ${provider} account "${accountId}"`, { ...ANALYSIS, by: { provider, accountId } }, '#/by/accountId: ']),
+];
+
+/** The same for task-team.v1. */
+export const CHOICE_RULES = [
+  ['a key that leaves its folder', { ...CHOICE, task: '../PRE-70' }, '#/task: '],
+  ['a stand-in that does not say for which code', { ...CHOICE, changes: [without(CHOICE.changes[0], 'kind')] }, '#/changes/0/kind: '],
+  ['a stand-in for named code that is "not known" as a specialist', standing({ specialist: 'not-known' }), '#/changes/0/specialist: '],
+  ['a stand-in that does not say it is no specialist', { ...CHOICE, changes: [without(CHOICE.changes[0], 'specialist')] }, '#/changes/0/specialist: '],
+  ['a stand-in for code without a name', standing({ kind: '' }), '#/changes/0/kind: '],
+  ['an agent that is only added, with a kind of code', { ...CHOICE, changes: [{ ...CHOICE.changes[1], kind: 'go' }] }, '#/changes/0/kind: '],
+  ['a login as who chose', standing({ by: { provider: 'github', accountId: 'ada' } }), '#/changes/0/by/accountId: '],
+  ['an impossible time', standing({ at: '2026-02-30T10:00:00Z' }), '#/changes/0/at: '],
 ];
 
 /** The same for task-rules.v1. */

@@ -1,6 +1,6 @@
 ---
 title: Contratti tra agenti
-description: "I ventisei schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
+description: "I ventinove schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -39,11 +39,11 @@ lo schema lo rifiuta — senza nessuna persona nel ciclo, perché il rifiuto tor
 all'agente che lo ha scritto.
 
 Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2` e `pack.v3` descrivono un file di dati
-che un plugin distribuisce, quindi richiedono solo `schema`. Tutti e ventisei impostano
+che un plugin distribuisce, quindi richiedono solo `schema`. Tutti e ventinove impostano
 `additionalProperties: false`. Un campo inatteso è un errore invece di essere ignorato in silenzio,
 quindi un refuso nel nome di una proprietà viene intercettato invece che scartato.
 
-## I ventisei contratti
+## I ventinove contratti
 
 Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
@@ -71,10 +71,13 @@ Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 | `debug.v1` | Un record di debug: riproduzione, ipotesi con il loro esito, causa radice, test di regressione | `symptom`, `reproduction`, `hypotheses`, `status` |
 | `review.v2` | La revisione di un intervallo di commit, con ciò che non è stato giudicato e una disposizione per ogni finding; `review.v1` resta valido | `target`, `base`, `head`, `dimension`, `mergeVerdict`, `findings`, `declinedToJudge`, `summary` |
 | `tenant.v1` | Il file di consegna di un progetto, `.emberdoor/delivery.json`, scritto da una persona e letto da `emberdoor-delivery` (niente `producedBy`) | `tenant`, `components`, `environments` |
+| `tenant.v2` | In incubazione. `tenant.v1` con ciò che le persone dicono del registro della consegna, `reconciliations` e `confirmations`; `tenant.v1` resta valido (niente `producedBy`) | `tenant`, `components`, `environments` |
 | `environment.v1` | Un ambiente dentro `tenant.v1`: il ruolo, l'ordine, i comandi e l'approvazione che usa (niente `producedBy`) | `id`, `role`, `order` |
 | `handoff.v3` | In incubazione. `handoff.v2` con `task` (la chiave), `run` (l'id dell'esecuzione dell'app) e `round` (da 1) facoltativi; v1 e v2 restano validi | `to`, `wave`, `status`, `artifacts`, `summary` |
 | `approval.v1` | In incubazione. La risposta di una persona su una versione precisa di un'analisi o di una prova, un file per ogni risposta (niente `producedBy`) | `subject`, `answer`, `by`, `ownWork`, `at`, `enforcement` |
 | `task-rules.v1` | In incubazione. Le regole di un gruppo per le sue attività, `.emberdoor/tasks.json`; un elenco di approvatori vuoto o mancante vuol dire nessuno (niente `producedBy`) | `members`, `approvers` |
+| `delivery-step.v1` | In incubazione. Un passo di un'attività o di un rilascio nel registro di `emberdoor-delivery`. Dichiara ciò che è stato letto e non lo dimostra (niente `producedBy`) | `subject`, `seq`, `previous`, `from`, `to`, `at`, `cause`, `actor`, `evidence` |
+| `task-team.v1` | In incubazione. Che cosa una persona ha cambiato nella squadra proposta per un'attività, `docs/tasks/<key>/team.json`; chi scrive codice che non è il suo mestiere è registrato come non specialista (niente `producedBy`) | `task`, `analysis`, `changes` |
 
 Tre di questi codificano una regola più che una forma. `adr.v1` richiede almeno due opzioni, perché
 un record di decisione con una sola opzione è una giustificazione scritta a posteriori.
@@ -159,7 +162,7 @@ posizione in un array.
 | `#/probability: above maximum 1` | Il campo `probability` | Un limite numerico |
 | `#/schema: must equal "finding.v1"` | Il campo `schema` | L'artefatto dichiara un contratto diverso da quello contro cui viene verificato |
 
-Il validatore copre il sottoinsieme di parole chiave usato dai ventisei contratti: `const`, `enum`,
+Il validatore copre il sottoinsieme di parole chiave usato dai ventinove contratti: `const`, `enum`,
 `type`, `required`, `properties`, `additionalProperties: false`,
 `minLength`/`maxLength`/`pattern`/`format` (`date`, `date-time`, `uri`), `minimum`/`maximum`,
 `minItems`/`maxItems`/`items` e `$ref` risolto per nome di file nella stessa directory di schemi.

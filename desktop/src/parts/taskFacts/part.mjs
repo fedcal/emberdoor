@@ -8,7 +8,7 @@ import words from './words.mjs';
  * text, and what is suspect in it is quoted (core/tasks/suspect-text.mjs).
  */
 export default definePart({
-  id: 'taskFacts', place: 'task', panel: { steps: STEPS, order: 0 }, words, screen: () => import('./screen.jsx'),
+  id: 'taskFacts', place: 'task', panel: { steps: STEPS, order: 0, cards: true }, words, screen: () => import('./screen.jsx'),
   commands: ['taskFacts.open'],
   actions: (kit) => ({
     /** Opens the page of the open task on its platform, in the browser. */

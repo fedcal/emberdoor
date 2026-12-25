@@ -476,7 +476,7 @@ Kind: functional · Priority: must · Milestone: M156 · Source: request 1, A10
 Emberdoor has no command to accept or reject: it reads what a person did on a platform.
 - **Given** an acceptance environment with a platform approval, **when** a person approves there, **then** the release is `accepted`, with who, when and the digests, and marked `enforced`.
 - **Given** no such approval, **when** the release is examined for production, **then** acceptance is `manual`: the answer is "evidence complete, acceptance not enforced", and nothing says `accepted by`.
-- **Given** acceptance is `manual` and the tracker shows that a person in `approvers.acceptance` moved the items to a state the tenant maps to accepted or rejected, **when** it is read, **then** the record adds `stated by` with that link. An acceptance stated there opens nothing; a rejection stated there refuses the digests.
+- **Given** acceptance is `manual` and the tracker shows that a person whom the acceptance environment lists in `approvers` moved the items to a state the tenant maps to accepted or rejected, **when** it is read, **then** the record adds `stated by` with that link. An acceptance stated there opens nothing; a rejection stated there refuses the digests.
 - **Given** a rejection on the platform, **when** it is read, **then** the release is `rejected`, and those digests are refused for production.
 
 ### REQ-DELIV-042 · A person always approves production, or production is manual

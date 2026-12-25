@@ -113,3 +113,10 @@ function problemsBeforeNames(task) {
   const inFields = names.filter((name) => !isField(name, fields[name], local)).map((name) => `fields.${name}`);
   return [...(inSource.length === 0 && id !== idOf(source) ? ['id'] : []), ...inSource, ...inFields, ...wrongIn(rest, RECORD, local)];
 }
+
+/** For who saves records that must all be kept: `answer` is what the store's `save` said, and one refused stops the work there. */
+export function allKept(answer) {
+  const [first] = answer?.refused ?? [];
+  if (first) throw new Error(`not the record of a task: ${first.problems.join(', ')}`);
+  return answer;
+}

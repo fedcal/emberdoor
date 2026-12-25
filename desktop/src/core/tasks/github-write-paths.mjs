@@ -4,7 +4,7 @@
  *
  * Paths, fields and types were read on docs.github.com on 25 December 2026, version 2026-03-10, and **none was called by hand**:
  * rest/issues/issues, rest/issues/comments, rest/issues/assignees, rest/users/users, rest/repos/repos, rest/git/refs, and
- * graphql/reference/projects. That a label can be asked for by its name, and a commit by its number, is as it was known before.
+ * graphql/reference/projects, repos and issues. That a label can be asked for by its name, and a commit by its number, is as it was known before.
  */
 import { argumentsFor } from '../remote-paths.mjs';
 import { hasOnly, isObject } from './write-rules.mjs';
@@ -25,6 +25,7 @@ export function pathsIn(place) {
     me: 'user',
     person: (id) => `user/${id}`,
     repository: at,
+    people: `${at}/assignees?per_page=${PER_PAGE}`,
     canBeAssigned: (login) => `${at}/assignees/${encodeURIComponent(login)}`,
     label: (name) => `${at}/labels/${encodeURIComponent(name)}`,
     issues: `${at}/issues`,
@@ -40,10 +41,13 @@ export function pathsIn(place) {
 }
 
 const FIELD = `field(name: "${STATUS}") { ... on ProjectV2SingleSelectField { id options { id name } } }`;
+const BOARDS = `projectsV2(first: 100) { totalCount nodes { id title closed viewerCanUpdate ${FIELD} } }`;
 /** The questions of GraphQL that only read. */
 export const QUERIES = Object.freeze({
   item: `query Item($id: ID!) { node(id: $id) { ... on ProjectV2Item { id updatedAt project { id title closed viewerCanUpdate ${FIELD} } content { ... on Issue { number repository { nameWithOwner } } } fieldValueByName(name: "${STATUS}") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }`,
   project: `query Project($id: ID!) { node(id: $id) { ... on ProjectV2 { id title closed viewerCanUpdate ${FIELD} } } }`,
+  types: 'query Types($id: ID!) { node(id: $id) { ... on Repository { issueTypes(first: 100) { totalCount nodes { name isEnabled } } } } }',
+  boards: `query Boards($id: ID!) { node(id: $id) { ... on Repository { ${BOARDS} owner { ... on ProjectV2Owner { ${BOARDS} } } } } }`,
   onProjects: 'query OnProjects($id: ID!) { node(id: $id) { ... on Issue { projectItems(first: 100, includeArchived: true) { totalCount nodes { id project { id title } } } } } }',
 });
 export const MUTATIONS = Object.freeze({
@@ -79,6 +83,8 @@ const WITH = {
   branch: { commit: isSha },
   commit: { commit: isSha, expected: orNull(isSha), base: orNull(isSha) },
 };
+/** What a change may leave out: absent is the same as null. */
+const MAY = { create: { kind: orNull(isName), assignee: orNull(isNumber) } };
 export const GITHUB_KINDS = Object.freeze([...Object.keys(WITH), 'fields']);
 
 /** The number of the issue that a target names, or null. */
@@ -99,8 +105,9 @@ function isTargetOf(kind, target, place) {
 export function isGithubChange({ kind, place, target, with: given }) {
   if (!GITHUB_KINDS.includes(kind) || !isObject(given) || !isTargetOf(kind, target, place)) return false;
   if (kind === 'fields') return Object.keys(given).length > 0 && hasOnly(given, Object.keys(FIELDS)) && Object.entries(given).every(([name, value]) => FIELDS[name](value));
-  const rules = WITH[kind];
-  const isWhole = hasOnly(given, Object.keys(rules)) && Object.entries(rules).every(([name, fits]) => Object.hasOwn(given, name) && fits(given[name]));
+  const [rules, may] = [WITH[kind], MAY[kind] ?? {}];
+  const isWhole = hasOnly(given, [...Object.keys(rules), ...Object.keys(may)]) && Object.entries(rules).every(([name, fits]) => Object.hasOwn(given, name) && fits(given[name]))
+    && Object.entries(may).every(([name, fits]) => !Object.hasOwn(given, name) || fits(given[name]));
   // A new branch says where it starts, and one that is there already says where it is.
   return isWhole && (kind !== 'commit' || (given.expected === null) !== (given.base === null));
 }

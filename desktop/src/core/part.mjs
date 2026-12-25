@@ -5,11 +5,12 @@
  *   id           the name of the folder
  *   place        where its screen is drawn: a page of its own in the navigation (`main`) or at the foot
  *                (`more`), a page that is reached from another one and has no entry (`page`), a piece of the About page
- *                (`about`), a piece of the foot (`foot`), a panel of the page of a task (`task`), or null
+ *                (`about`), a piece of the settings (`settings`), a piece of the foot (`foot`), a panel of the page of a task (`task`), or null
  *   from         only for the place `page`: the part whose entry stays marked while it is shown
  *   screen       () => import('./screen.jsx'), whose default is a component
  *   icon         the path of a line drawing on a grid of 24, for the navigation: every entry has one
- *   panel        { steps, order }, only for the place `task`: the steps of a task that it is drawn at, and how far down
+ *   panel        { steps, order, cards }, only for the place `task`: the steps of a task that it is drawn at, and how far
+ *                down. With `cards` it is made of cards with their own headings: no sheet and no title around them
  *   heading      (state) =>{ title, lead }, each `[key, values]`: the words at the top of its page. Without it the
  *                title is the text `<id>.title`, and there is no lead
  *   count        (state) => how many things wait for this person. The navigation shows it, and more than none lights
@@ -24,13 +25,13 @@
  *   actions      (kit) => what its screen can do
  *   onStart      (kit) => before the first page is drawn     onReady   (kit) => after it
  *   onProject    (kit, project, here) => a project was opened; `here()` is false once it is no longer the one
- *   onShow       (kit) => its page is shown
+ *   onShow       (kit, from) => its page is shown, and `from` is the one that was shown before
  *   onNews       { name: (kit) => ask again }: what the computer's side can say has changed
  */
-export const PLACES = Object.freeze(['main', 'more', 'page', 'about', 'foot', 'task']);
+export const PLACES = Object.freeze(['main', 'more', 'page', 'about', 'settings', 'foot', 'task']);
 const NAME = /^[a-z][a-zA-Z]*$/;
 const isName = (value) => typeof value === 'string' && NAME.test(value);
-const isPanel = (panel) => Array.isArray(panel?.steps) && panel.steps.length > 0 && Number.isInteger(panel.order);
+const isPanel = (panel) => Array.isArray(panel?.steps) && panel.steps.length > 0 && Number.isInteger(panel.order) && ['undefined', 'boolean'].includes(typeof panel.cards);
 const EMPTY = Object.freeze({ place: null, from: null, screen: null, icon: null, panel: null, heading: null, count: () => 0, unsaved: () => false, words: { en: {}, it: {} }, commands: [], quiet: [], state: {}, perProject: {}, actions: () => ({}), onNews: {} });
 
 export function definePart(given) {
