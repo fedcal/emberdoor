@@ -6109,7 +6109,9 @@ positioning.md §5.
 - [ ] The README states the figures with their method and date.
 - [ ] Added by revision 2e: `emberdoor usage ingest` detects a file's format by its top-level JSON
       shape, not by a substring, and a file detected as OTLP that yields 0 metric points exits
-      non-zero naming the file (REQ-BENCH-E-006).
+      non-zero naming the file (REQ-BENCH-E-006). **Met:** `plugins/emberdoor-core/test/usage.test.mjs`,
+      "a transcript whose content mentions resourceMetrics is read as a transcript" and "OTLP metrics
+      with no claude_code.token.usage point: exit 2 naming the file, not \"Recorded 0\"".
 - [ ] Added by revision 2e: usage is attributed per subagent: `emberdoor tokens` prints a `byAgent`
       block whose sum equals the session total on this project's transcripts (REQ-BENCH-E-007).
 - [ ] Added by revision 2e: ingesting a committed golden transcript twice gives the hand-computed
