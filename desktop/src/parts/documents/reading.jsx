@@ -5,7 +5,7 @@ import { DocumentPage, InTurns } from '../../ui/document.jsx';
 import { Button, Code, Frame, Heading, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { PageState } from '../../ui/task-pieces.jsx';
-import { placeOf, TOP } from './part.mjs';
+import { OLD, placeOf, TOP } from './part.mjs';
 
 const MEGA = 1_000_000;
 const KILO = 1000;
@@ -15,7 +15,7 @@ function sizeOf(bytes, t, language) {
   return t(`documents.size.${unit}`, { value: new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(value) });
 }
 
-const GROUPS = ['old', 'fine', 'unknown'];
+const GROUPS = ['old', 'fine', 'unknown', 'waiting'];
 /** The entry of the list for a document, and the group where the way back leads. */
 function entryOf(documents, id) {
   for (const group of GROUPS) { const entry = documents?.[group]?.find((one) => one.id === id); if (entry) return { ...entry, group: `documents-${group}` }; }
@@ -39,7 +39,15 @@ function Top({ entry, file }) {
   );
 }
 
-const ShowFile = ({ id }) => { const { t, session } = useInterface(); return <Button id="show-document" starts="documents.show" onPress={() => session.showDocument(id)}>{t('documents.show')}</Button>; };
+/** An old document says so before its text, with the same fact as in the list. */
+function OldPage({ entry: { because, date } }) {
+  const { t, state: { settings: { language } } } = useInterface();
+  if (!because) return null;
+  const why = t('documents.old.why', { file: visible(because.file), changed: when(because.date, language), own: when(date, language) });
+  return <Message id={OLD} role="group" labelledBy="document-old-words" focusable tone="warning" body={<Words id="document-old-words">{t('documents.old.open', { why })}</Words>} />;
+}
+
+const ShowFile =({ id }) => { const { t, session } = useInterface(); return <Button id="show-document" starts="documents.show" onPress={() => session.showDocument(id)}>{t('documents.show')}</Button>; };
 
 function Parts({ page: { parts, size } }) {
   const { t, session, state: { settings: { language } } } = useInterface();
@@ -89,5 +97,6 @@ function Content({ page }) {
 }
 
 export function OpenDocument({ page, documents }) {
-  return <Stack><Top entry={entryOf(documents, page.id)} file={page.file} /><Content page={page} /><Row><ShowFile id={page.id} /></Row></Stack>;
+  const entry = entryOf(documents, page.id);
+  return <Stack><Top entry={entry} file={page.file} /><OldPage entry={entry} /><Content page={page} /><Row><ShowFile id={page.id} /></Row></Stack>;
 }

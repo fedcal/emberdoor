@@ -197,13 +197,38 @@ async function commandsOver(project, { yes = true } = {}) {
   await all['test.choose']();
   return { ...seen, ask: (name, input) => all[`documents.${name}`]({ project, ...input }) };
 }
+/** The list with every document looked at, and in `steps` what it was on the way. */
+async function listed(ask) {
+  const steps = [await ask('load')];
+  while (steps.at(-1).waiting?.length > 0) steps.push({ ...steps.at(-1), ...await ask('look', { listing: steps[0].listing }) });
+  return { ...steps.at(-1), steps };
+}
 const PROJECT_PART = { id: 'test', commands: ['test.choose'] };
+
+test('the list is there before any document is read, and each look moves some of them to their group', async () => {
+  const much = `${'Some words of a page. '.repeat(100)}\n\n`.repeat(300);
+  const project = await repository({ 'docs/a.md': `# First\n\n\`src/a.mjs\`\n\n${much}`, 'docs/b.md': `# Second\n\n${much}`, 'docs/c.md': `# Third\n\n[How to go back](back.md)\n\n${much}`, 'src/a.mjs': 'x' });
+  const { ask } = await commandsOver(project);
+  const { steps } = await listed(ask);
+  const [first, second] = steps;
+  assert.deepEqual([first.state, first.count, first.old, first.fine, first.unknown, first.missing], ['read', 3, [], [], [], []]);
+  assert.deepEqual(first.waiting.map(({ id, file, title, date }) => [id, file, title, date]), [[0, 'docs/a.md', null, null], [1, 'docs/b.md', null, null], [2, 'docs/c.md', null, null]], 'the history is not waited for');
+  assert.ok(second.waiting.length > 0 && second.waiting.length < 3, 'not all at once');
+  assert.equal(second.waiting[0].author, 'Example Person');
+  assert.deepEqual(second.fine.map(({ title }) => title), ['First']);
+  for (const { waiting, old, fine, unknown } of steps) assert.equal(waiting.length + old.length + fine.length + unknown.length, 3, 'each document is there once, at every moment');
+  assert.deepEqual([steps.at(-1).unknown.map(({ title }) => title), steps.at(-1).missing.map(({ file, words }) => [file, words])], [['Second', 'Third'], [['docs/back.md', 'How to go back']]]);
+  const { listing } = await ask('load');
+  assert.deepEqual(await ask('look', { listing: listing - 1 }), { state: 'stale' });
+  await listed(ask);
+  assert.deepEqual((await ask('look', { listing: listing + 1 })).waiting, [], 'one more look finds nothing left');
+});
 const LINKS = '[web](https://example.com/a?b=1#c) [mail](mailto:a@example.com) [two](sub/two.md#why) [code](../src/a.mjs) [gone](gone.md) [out](../../secret.md) [coded](%2e%2e/%2e%2e/secret.md) [link](link.md) [script](javascript:alert(1)) [folder](../src)';
 
 test('a page is asked for by its number in the last list, and a link by its number in the last page', async () => {
   const project = await repository({ 'docs/one.md': `# One\n\n${LINKS}\n`, 'docs/sub/two.md': '# Two\n', 'src/a.mjs': 'x' });
   const { ask, asked, opened, shown } = await commandsOver(project);
-  const list = await ask('load');
+  const list = await listed(ask);
   assert.deepEqual([list.state, list.count, list.folders, list.more], ['read', 2, [{ folder: 'docs', count: 1 }, { folder: 'docs/sub', count: 1 }], 0]);
   assert.deepEqual([list.fine.map(({ title }) => title), list.unknown.map(({ file, why }) => [file, why])], [['One'], [['docs/sub/two.md', 'names-nothing']]]);
   assert.deepEqual(list.missing.map(({ file, from }) => [file, from.file]), [['docs/gone.md', 'docs/one.md'], ['docs/link.md', 'docs/one.md']]);
@@ -263,7 +288,7 @@ test('a link, and a page changed into a link after the list was made, open nothi
   await symlink(secret, path.join(project, 'docs', 'link.md'));
   await commit(project, { 'docs/a.md': '[the link](link.md)', 'docs/b.md': 'mine' });
   const { ask, shown } = await commandsOver(project);
-  const list = await ask('load');
+  const list = await listed(ask);
   assert.deepEqual([list.links, list.missing], [['docs/link.md'], []]);
   const { reading } = await ask('read', { listing: list.listing, id: 0 });
   assert.deepEqual(await ask('open', { reading, link: 0 }), { outcome: 'link', file: 'docs/link.md' });
@@ -284,7 +309,7 @@ test('a list that could not be made says why, and a file that is gone or too lar
   const { ask } = await commandsOver(project);
   await truncate(path.join(project, 'docs/a.md'), LARGEST_FILE + 1);
   await unlink(path.join(project, 'docs/b.md'));
-  const { listing, unknown } = await ask('load');
+  const { listing, unknown } = await listed(ask);
   assert.deepEqual(unknown.map(({ why }) => why), ['unread', 'unread']);
   const [large, gone] = [await ask('read', { listing, id: 0 }), await ask('read', { listing, id: 1 })];
   assert.deepEqual([large.reason, large.size, gone.reason], ['too-large', LARGEST_FILE + 1, 'absent']);

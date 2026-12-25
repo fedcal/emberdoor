@@ -60,8 +60,15 @@ describe('the documents of a project', { skip: OFF }, () => {
   /** Every address but those of the app itself: also one that was refused before it left. */
   const fromOutside = () => asked.filter((url) => !url.startsWith('app://'));
   const violations = () => s.script('window.refusedByRule');
+  /** Opens the groups that are folded, once every document was looked at. */
+  const unfold = async () => {
+    await page().locator('#documents-where').waitFor();
+    await page().waitForFunction(() => !document.getElementById('documents-waiting'));
+    for (const id of ['#documents-unknown-show', '#documents-fine-rest']) for (const one of await page().locator(`${id}[aria-expanded=false]`).all()) await one.click();
+  };
   const open = async (file) => {
     if (await page().locator('#documents-all').count()) await page().locator('#documents-all').click();
+    await unfold();
     await page().getByRole('button', { name: `Read ${file}`, exact: true }).click();
     await page().locator('#document-top').waitFor();
   };
@@ -83,6 +90,9 @@ describe('the documents of a project', { skip: OFF }, () => {
     await put('docs/hostile.html', `<!doctype html><title>Orders</title>${hostile(own())}<p onclick="alert(1)">The end.</p>`);
     await put('docs/clean.md', CLEAN);
     await put('docs/table.md', `# Table\n\n| The number of the booking | The name of the guest | What was asked |\n| --- | --- | --- |\n| 70 | Example Person | ${'a long wish '.repeat(8)} |\n| 71 | Another Example | \`${'x'.repeat(90)}\` |\n\n\`\`\`js\nconst line = '${'y'.repeat(200)}';\n\`\`\`\n`);
+    // As many columns as a window of 480 has no room for.
+    const more = (cells) => `| ${[...cells, 'c', 'd', 'e', 'f'].join(' | ')} |`;
+    await put('docs/heads.md', `# Heads\n\n${more(['Never approve', 'without rows'])}\n${more(['---', '---']).replace(/[a-z]/g, '---')}\n\nThen.\n\n${more(['One', 'Two', 'NEVER'])}\n|${' --- |'.repeat(7)}\n| 1 |\n\nThen.\n\n${more(['~~Withdrawn~~', 'second'])}\n|${' --- |'.repeat(6)}\n${more(['1', '2'])}\n`);
     await put('src/orders.mjs', 'export {};\n');
     if (!WINDOWS) await symlink(path.join(s.home, 'outside.md'), path.join(s.project, 'docs', 'away.md'));
     run(['add', '-A']);
@@ -95,7 +105,7 @@ describe('the documents of a project', { skip: OFF }, () => {
     await s.chooseFolder(s.project);
     await s.page.locator('#choose').click();
     await goTo(s.page, 'documents');
-    await s.page.locator('#documents-old').waitFor();
+    await unfold();
   });
   after(async () => { await s?.close(); server.close(); });
 
@@ -103,6 +113,18 @@ describe('the documents of a project', { skip: OFF }, () => {
     const text = await page().locator('#page').innerText();
     for (const said of ['It names src/orders.mjs, which changed on Dec 1, 2026', 'on Nov 1, 2026', 'docs/gone.md']) assert.ok(text.includes(said), said);
     assert.equal(await page().getByRole('button', { name: 'Read docs/away.md' }).count(), 0);
+  });
+
+  test('an old page that is open says that it is old before its text, and one that is not does not', LIMIT, async () => {
+    await open('docs/clean.md');
+    assert.match(await page().locator('#document-old').innerText(), /This page is old\. It names src\/orders\.mjs, which changed on Dec 1, 2026/);
+    const [warning, sheet] = await Promise.all(['#document-old', '#document-top'].map((id) => page().locator(id).boundingBox()));
+    assert.ok(warning.y + warning.height <= sheet.y);
+    await page().waitForFunction(() => document.activeElement.id === 'document-old');
+    const seen = await page().locator('#document-old').boundingBox();
+    assert.ok(seen.y >= 0 && seen.y + seen.height <= await s.script('innerHeight'), 'and it is in sight');
+    await open('docs/table.md');
+    assert.equal(await page().locator('#document-old').count(), 0);
   });
 
   // In Markdown a tag is drawn as the words that it is; in HTML what acts is taken out, and said.
@@ -200,7 +222,7 @@ describe('the documents of a project', { skip: OFF }, () => {
     await page().keyboard.press('Enter');
     await page().getByRole('button', { name: 'Read docs/hostile.md' }).focus();
     await page().keyboard.press('Enter');
-    await isAt('document-top');
+    await isAt('document-old');
     await page().getByRole('link', { name: 'clean', exact: true }).focus();
     await page().keyboard.press('Enter');
     await isAt('doc-second-part');
@@ -249,6 +271,24 @@ describe('the documents of a project', { skip: OFF }, () => {
       assert.equal(found.hidden > 0, width / zoom < 5, 'cards only where there is no room');
     });
   }
+
+  test('a narrow window keeps every word of a table in sight: no rows, a short row, and a name that is struck', LIMIT, async (t) => {
+    const [was, minimum] = await s.app.evaluate(({ BrowserWindow }) => { const [w] = BrowserWindow.getAllWindows(); return [w.getSize(), w.getMinimumSize()]; });
+    const resize = (size, least) => s.app.evaluate(({ BrowserWindow }, [a, b]) => { const [w] = BrowserWindow.getAllWindows(); w.setMinimumSize(...b); w.setSize(...a); }, [size, least]);
+    t.after(() => resize(was, minimum));
+    await open('docs/heads.md');
+    await resize([480, 700], [300, 300]);
+    await page().waitForFunction(() => Math.abs(innerWidth - 480) < 3);
+    await page().waitForTimeout(300);
+    const seen = await page().evaluate(() => {
+      const clipped = [...document.querySelectorAll('#page [role=rowgroup]')].filter((one) => one.getBoundingClientRect().width <= 1);
+      const words = [...document.querySelectorAll('#page [role=table] *')].filter((one) => one.children.length === 0 && one.textContent !== '' && one.getBoundingClientRect().width > 1 && !clipped.some((group) => group.contains(one)));
+      const isStruck = (one) => one.closest('[role=table]') && [one, one.parentElement].some((each) => getComputedStyle(each).textDecorationLine.includes('line-through'));
+      return { clipped: clipped.length, all: words.map((one) => one.textContent), struck: words.filter(isStruck).map((one) => one.textContent) };
+    });
+    for (const word of ['Never approve', 'without rows', 'One', 'Two', 'NEVER', 'Withdrawn', 'second']) assert.ok(seen.all.includes(word), `${word} in ${JSON.stringify(seen)}`);
+    assert.deepEqual(seen.struck, ['Withdrawn']);
+  });
 
   test('a program finds nothing against WCAG 2.2 AA on the list or on a document', LIMIT, async () => {
     await loadAxe(s);

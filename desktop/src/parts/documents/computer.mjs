@@ -25,25 +25,52 @@ export function partsOfAddress(address) {
 const once = (names) => [...new Set(names)];
 const at = (all, number) => (Number.isInteger(number) && number >= 0 ? all[number] : undefined);
 
-async function outlinesOf(files, folder, names, signal) {
+/**
+ * One look reads documents until it has had this long, or this many bytes: the page shows them, and asks for more. Each
+ * is twice as long as the one before, up to `LONGEST` times the first: git walks the whole history at every look.
+ */
+const LOOK_MS = 250;
+const LOOK_BYTES = 1024 ** 2;
+const LONGEST = 8;
+
+const isHere = (signal) => { if (signal.aborted) throw new CommandError('other-project'); };
+
+/** What the next documents of the list say, one at least. */
+async function outlinesOf(files, { folder, files: names, outlines: { length: from }, looks }, signal) {
   const outlines = [];
-  for (const [id, file] of names.entries()) {
-    if (signal.aborted) throw new CommandError('other-project');
-    const { bytes } = await files.read(folder, file, LARGEST);
-    outlines.push({ id, file, ...(bytes ? outlineOf(bytes, file) : { title: null, wasRead: false, documents: [], code: [] }) });
+  const share = Math.min(2 ** looks, LONGEST);
+  const end = performance.now() + LOOK_MS * share;
+  let weight = 0;
+  for (let id = from; id < names.length && (id === from || (performance.now() < end && weight < LOOK_BYTES * share)); id += 1) {
+    isHere(signal);
+    const { bytes } = await files.read(folder, names[id], LARGEST);
+    weight += bytes?.length ?? 0;
+    outlines.push({ id, file: names[id], ...(bytes ? outlineOf(bytes, names[id]) : { title: null, wasRead: false, documents: [], code: [] }) });
   }
   return outlines;
 }
 
-/** The groups of the documents that are listed. git is asked only about the files that they name. */
-async function sorted(files, folder, listed, signal) {
-  const outlines = await outlinesOf(files, folder, listed.files, signal);
-  const named = await files.known(folder, once(outlines.flatMap(({ documents, code }) => [...documents, ...code])), { signal });
-  const tracked = named && new Set([...named, ...listed.files, ...listed.links]);
-  const dates = await files.history(folder, once([...listed.files, ...outlines.flatMap(({ code }) => code.filter((one) => named?.has(one)))]), { signal });
-  if (signal.aborted) throw new CommandError('other-project');
-  return { ...groupsOf({ outlines, tracked, dates }), history: tracked !== null && dates !== null };
+/**
+ * The list with its next documents looked at. git is asked only about the files that they name and that no other one
+ * named before, and the first time about the documents: `tracked` and `dates` grow, and are null from the moment that git
+ * does not say.
+ */
+async function lookedOn(files, list, signal) {
+  const more = await outlinesOf(files, list, signal);
+  const named = once(more.flatMap(({ documents, code }) => [...documents.map(({ file }) => file), ...code])).filter((one) => !list.asked.has(one));
+  const known = list.tracked && (named.length > 0 ? await files.known(list.folder, named, { signal }) : new Set());
+  const code = known ? once(more.flatMap((one) => one.code)).filter((one) => known.has(one)) : [];
+  const undated = [...(list.looks === 0 ? list.files : []), ...code].filter((one) => !list.dates?.has(one));
+  const dates = list.dates && (undated.length > 0 ? await files.history(list.folder, undated, { signal }) : new Map());
+  isHere(signal);
+  return { ...list, looks: list.looks + 1, outlines: [...list.outlines, ...more], asked: new Set([...list.asked, ...named]), tracked: known && new Set([...list.tracked, ...known]), dates: dates && new Map([...list.dates, ...dates]) };
 }
+
+/** What the window knows of a list: the groups of what was looked at, and in `waiting` the documents that were not. */
+const shownOf = ({ files: names, outlines, tracked, dates }) => ({
+  ...groupsOf({ outlines, tracked, dates }), history: tracked !== null && dates !== null,
+  waiting: names.slice(outlines.length).map((file, i) => ({ id: outlines.length + i, file, title: null, date: null, author: null, ...dates?.get(file) })),
+});
 
 /** Where a link between files of the project leads, as git knows it. Nothing on the disk is asked. */
 async function inProject(files, { folder, from, address, list, signal }) {
@@ -70,6 +97,20 @@ async function outside({ askToConfirm, openPage }, { kind, address }) {
   return { outcome: 'opened' };
 }
 
+/** A list of which no document was looked at yet. The history is slow, and is asked for at the first look. */
+function begun({ folder, listing, names, links }) {
+  const listed = new Set([...names, ...links]);
+  return { folder, listing, files: names, links, looks: 0, outlines: [], asked: listed, tracked: listed, dates: new Map() };
+}
+
+/** Shows the file in its folder. It opens nothing: a page of HTML opened in a browser could ask for anything. */
+async function shownInFolder(files, showFile, { folder, file }) {
+  const { state } = await files.read(folder, file, 0);
+  if (!['read', 'too-large'].includes(state)) return { outcome: state };
+  await showFile(path.join(folder, ...file.split('/')));
+  return { outcome: 'shown' };
+}
+
 const REFUSED = (reason) => ({ shown: { state: 'refused', reason }, links: [] });
 
 export function commands({ project, workbench, askToConfirm, openPage, showFile }) {
@@ -86,10 +127,19 @@ export function commands({ project, workbench, askToConfirm, openPage, showFile 
       const signal = project.left();
       const { state, files: names, links, more } = await files.list(folder, { ...DOCUMENTS, signal });
       if (state !== 'read') return { state };
-      const groups = await sorted(files, folder, { files: names, links }, signal);
+      isHere(signal);
       count += 1;
-      [list, page] = [{ folder, listing: count, files: names, links }, null];
-      return { state, listing: count, ...groups, count: names.length, more, links, folders: foldersOf(names), at: new Date().toISOString() };
+      [list, page] = [begun({ folder, listing: count, names, links }), null];
+      return { state, listing: count, ...shownOf(list), count: names.length, more, links, folders: foldersOf(names), at: new Date().toISOString() };
+    },
+    /** Reads some more of the documents of the last list. The window asks until none is waiting. */
+    async 'documents.look'(request) {
+      const from = list;
+      if (from?.folder !== project.seen(request) || from.listing !== request.listing) return { state: 'stale' };
+      const next = await lookedOn(files, from, project.left());
+      if (list !== from) return { state: 'stale' };
+      list = next;
+      return { state: 'read', ...shownOf(list) };
     },
     async 'documents.read'(request) {
       const { folder, file } = meant(request);
@@ -107,14 +157,9 @@ export function commands({ project, workbench, askToConfirm, openPage, showFile 
       if (link.kind === 'project') return inProject(files, { folder, from: page.file, address: link.address, list, signal: project.left() });
       return ['web', 'mail'].includes(link.kind) ? outside({ askToConfirm, openPage }, link) : { outcome: 'refused' };
     },
-    /** Shows the file in its folder. It opens nothing: a page of HTML opened in a browser could ask for anything. */
     async 'documents.show'(request) {
-      const { folder, file } = meant(request);
-      if (!file) return { outcome: 'stale' };
-      const { state } = await files.read(folder, file, 0);
-      if (!['read', 'too-large'].includes(state)) return { outcome: state };
-      await showFile(path.join(folder, ...file.split('/')));
-      return { outcome: 'shown' };
+      const one = meant(request);
+      return one.file ? shownInFolder(files, showFile, one) : { outcome: 'stale' };
     },
   };
 }

@@ -92,7 +92,10 @@ function numbered(blocks) {
 }
 
 const holding = (blocks) => blocks.reduce((sum, { blocks: inside = [], items = [] }) => sum + 1 + holding(inside) + items.reduce((all, item) => all + 1 + holding(item.blocks), 0), 0);
-const weightOf = (blocks) => holding(blocks) + [...inlinesOf(blocks)].length;
+/** The cells of the tables that hold nothing, also those that a short row is filled with: each one is drawn. */
+const blankIn = ({ head = [], rows = [], blocks = [], items = [] }) => [head, ...rows].reduce((sum, cells) => sum + Math.max(head.length, cells.length) - cells.filter((cell) => cell.length > 0).length, 0)
+  + [...blocks, ...items.flatMap((item) => item.blocks)].reduce((sum, block) => sum + blankIn(block), 0);
+const weightOf = (blocks) => holding(blocks) + [...inlinesOf(blocks)].length + blankIn({ blocks });
 
 /** The line of a place in the source, counted from 1. The places are asked for in any order. */
 function lineCounter(source, before) {

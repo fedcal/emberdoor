@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { KINDS_LEFT } from '../../src/core/tasks/document/ledger.mjs';
 import words from '../../src/parts/documents/words.mjs';
+import taskWords from '../../src/parts/task/words.mjs';
 import { pageOf } from '../../src/parts/documents/pages.mjs';
 import { groupsOf } from '../../src/parts/documents/groups.mjs';
 import { translator } from '../../src/locales/index.mjs';
@@ -26,7 +27,7 @@ import { InterfaceContext } from ${from('../../src/ui/platform.mjs')};
 import { lookFor } from ${from('../../src/ui/theme.mjs')};
 import Screen from ${from('../../src/parts/documents/screen.jsx')};
 export const draw = ({ state, t, semantics, width = 1280 }) => {
-  const platform = { semantics, Radio: () => null, Select: () => null, Icon: () => null, monospace: 'monospace', focus() {} };
+  const platform = { semantics, Radio: () => null, Select: () => null, Icon: ({ path }) => createElement('i', { 'data-icon': path }), monospace: 'monospace', focus() {} };
   const look = lookFor({ dark: false, width, settings: { density: 'comfortable' }, less: { motion: true } });
   return renderToStaticMarkup(createElement(InterfaceContext.Provider, { value: { ...look, platform, t, session: {}, state } }, createElement(Screen)));
 };
@@ -50,12 +51,12 @@ after(() => rm(directory, { recursive: true, force: true }));
 function strict(language) {
   const shared = translator(language);
   return (key, values = {}) => {
-    const said = words[language][key]?.replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all)) ?? shared(key, values);
+    const said = (words[language][key] ?? taskWords[language][key])?.replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all)) ?? shared(key, values);
     if (said === key || /\{\w+\}/.test(said)) throw new Error(`${key}: ${said}`);
     return said;
   };
 }
-const semantics = ({ level, language, controls }) => ({ 'aria-level': level, lang: language, 'aria-controls': controls });
+const semantics = ({ level, language, controls, current }) => ({ 'aria-level': level, lang: language, 'aria-controls': controls, 'aria-current': current });
 const PROJECT = { name: 'rooms', path: '/work/rooms' };
 function screen(more, { on = 'web', language = 'en', ...given } = {}) {
   const state = { project: PROJECT, example: false, working: [], settings: { language }, documents: null, documentPage: null, task: null, ...more };
@@ -107,6 +108,17 @@ test('a hostile document is words: no element of its own, no address that a brow
   assert.match(screen(read('# title')), /id="doc-title"/, 'the id of a title has a beginning of its own');
 });
 
+test('in a narrow window each card of a table names every column, with its marks, also where the row stops short', () => {
+  const at480 = (text) => { const markup = screen(read(text), { width: 480 }); return [seen(markup), markup]; };
+  const [short] = at480('| One | Two | NEVER |\n| --- | --- | --- |\n| 1 |\n');
+  assert.match(short, /OneTwoNEVEROne1TwoNEVER/);
+  const [, struck] = at480('| ~~Withdrawn~~ | b |\n| --- | --- |\n| 1 | 2 |\n');
+  assert.equal([...struck.matchAll(/<[^>]*>Withdrawn</g)].filter(([tag]) => tag === [...struck.matchAll(/<[^>]*>Withdrawn</g)][0][0]).length, 2, 'the same marks in the header and on the card');
+  const [linked, markup] = at480('| [a](https://example.com/) | b |\n| --- | --- |\n| 1 | 2 |\n');
+  assert.match(linked, /outside the app: https:\/\/example\.com\/\)ba1b2/);
+  assert.equal([...markup.matchAll(/role="link"/g)].length, 1);
+});
+
 test('what a list, a table and marked words say is all drawn', () => {
   const page = read('7. seven\n8. eight\n\n- [x] ready\n- [ ] open\n\n| one | two |\n| --- | ---: |\n| **a** | ~~b~~ |\n\n> *said*\n');
   both(page, (text, name) => { for (const said of ['7. seven', '8. eight', '☑', '☐', 'one', 'said']) assert.ok(text.includes(said), `${name}: ${said}`); });
@@ -122,17 +134,66 @@ const outline = (id, file, more = {}) => ({ id, file, title: file, wasRead: true
 const DATES = new Map([['a.md', { date: '2026-11-01T10:00:00Z', author: 'Example Person' }], ['b.md', { date: '2026-11-20T10:00:00Z', author: 'Example Person' }], ['c.mjs', { date: '2026-11-10T10:00:00Z', author: 'x' }]]);
 const list = (dates = DATES, more = {}) => ({
   state: 'read', listing: 1, count: 3, more: 0, links: [], folders: [{ folder: '', count: 3 }], at: '2026-12-25T10:24:00Z', history: dates !== null,
-  ...groupsOf({ outlines: [outline(0, 'a.md', { code: ['c.mjs'], documents: ['gone.md'] }), outline(1, 'b.md', { code: ['c.mjs'] }), outline(2, 'd.md')], tracked: new Set(['a.md', 'b.md', 'c.mjs', 'd.md']), dates }), ...more,
+  ...groupsOf({ outlines: [outline(0, 'a.md', { code: ['c.mjs'], documents: [{ file: 'gone.md', words: 'How to go back' }] }), outline(1, 'b.md', { code: ['c.mjs'] }), outline(2, 'd.md')], tracked: new Set(['a.md', 'b.md', 'c.mjs', 'd.md']), dates }), waiting: [], ...more,
 });
+const inOrder = (text, all, name) => { let from = 0; for (const one of all) { const at = text.indexOf(one, from); assert.ok(at >= 0, `${name}: ${one}, in its place`); from = at + one.length; } };
 
 test('each group says why, with the dates, and the way to read a page names it', () => {
   both({ documents: list() }, (text, name) => {
-    for (const said of ['“a.md” leads to it, and Git does not know this file.', 'It names c.mjs, which changed on Nov 10, 2026', 'The page last changed before that, on Nov 1, 2026', 'It names no file of the code', 'Pages of which it is not known whether they are old: 1', 'At the top of the project']) assert.ok(text.includes(said), `${name}: ${said}`);
-    assert.doesNotMatch(text, /To bring up to date/);
+    inOrder(text, [
+      'Pages of which it is not known whether they are old: 1', 'They are not called old', 'Show them',
+      'Missing', 'How to go back', '“a.md” leads to it, and Git does not know this file.', 'gone.md',
+      'Old', 'It names c.mjs, which changed on Nov 10, 2026', 'The page last changed before that, on Nov 1, 2026',
+      'In order', 'Last change: Example Person, Nov 20, 2026', 'b.md', 'Where they live', 'At the top of the project', 'rooms',
+    ], name);
+    assert.doesNotMatch(text, /To bring up to date|to be looked at/);
   });
-  assert.match(screen({ documents: list() }), /aria-label="Read b\.md"/);
-  const task = { state: 'read', task: { key: 'PRE-70' } };
-  assert.match(seen(screen({ documents: list(), task }, { language: 'it' })), /Da aggiornare con PRE-70[\s\S]*Non si sa ancora: lo dirà l’analisi\.[\s\S]*Torna a PRE-70/);
+  const markup = screen({ documents: list() });
+  assert.match(markup, /aria-label="Read b\.md"/);
+  assert.equal([...markup.matchAll(/data-icon=/g)].length, 3, 'the sign of a file beside the missing page, the old one and the one in order');
+  assert.match(seen(screen({ documents: list(DATES, { missing: [{ file: 'gone.md', words: null, from: { file: 'a.md', title: null }, others: 2 }] }) })), /gone\.md“a\.md” and 2 more lead to it/);
+});
+
+test('of many pages in order the first is seen, and the others are one press away', () => {
+  const fine = [1, 2, 3].map((id) => ({ id, file: `docs/${id}.md`, title: `Page ${id}`, date: '2026-11-20T10:00:00Z', author: 'Example Person' }));
+  const text = seen(screen({ documents: list(DATES, { fine }) }));
+  assert.match(text, /Page 1/);
+  assert.doesNotMatch(text, /Page 2/);
+  assert.match(text, /The other pages: 2/);
+});
+
+const TASK = { state: 'read', task: { key: 'PRE-70', fields: { title: { read: 'Export the bookings' } } }, step: { step: 'in-analysis', at: 'in-analysis', waitsFor: 'engine' } };
+test('the open task is there with its steps and its title, whatever the page shows', () => {
+  for (const state of [{ documents: list() }, { documents: { state: 'no-git' } }, { working: ['documents.load'] }, read('# x')]) {
+    const markup = screen({ ...state, task: TASK });
+    assert.match(markup, /aria-label="The steps of this task" role="list"/);
+    assert.equal([...markup.matchAll(/aria-current="step"/g)].length, 1);
+  }
+  inOrder(seen(screen({ documents: list(), task: TASK }, { language: 'it' })), ['Analisi', 'Da aggiornare con PRE-70', 'Non si sa ancora: lo dirà l’analisi.', 'L’attività di adesso', 'PRE-70: Export the bookings', 'Torna a PRE-70'], 'it');
+  assert.match(seen(screen({ documents: list(), task: { ...TASK, task: { key: 'PRE-70', fields: { title: { read: null } } } } })), /The task of nowPRE-70Back to PRE-70/);
+  assert.doesNotMatch(screen({ documents: list(), task: { state: 'gone' } }), /The steps of this task/);
+});
+
+test('an old page that is open says that it is old, with the reason and the two dates, before its text', () => {
+  both({ documents: list(), ...read('# The words of the page') }, (text, name) => inOrder(text, ['This page is old. It names c.mjs, which changed on Nov 10, 2026', 'on Nov 1, 2026', 'The words of the page'], name));
+  const other = { documentPage: { ...read('# x').documentPage, id: 1 } };
+  assert.doesNotMatch(seen(screen({ documents: list(), ...other })), /This page is old/);
+  assert.match(seen(screen({ documents: list(), documentPage: { ...other.documentPage, id: 0, state: 'plain', reason: 'heavy', text: 'x' } }, { language: 'it' })), /Questa pagina è vecchia/);
+});
+
+test('pages that were not looked at are in the list, can be read, and nothing is said of them', () => {
+  const waiting = [3, 4].map((id) => ({ id, file: `docs/${id}.md`, title: null, date: null, author: null }));
+  const some = list(DATES, { count: 5, waiting, old: [], fine: [], unknown: [], missing: [] });
+  both({ documents: some }, (text, name) => {
+    inOrder(text, ['3 of 5', 'None so far', 'None so far', 'None so far', 'Still to be looked at: 2', '3.md', '4.md'], name);
+    assert.doesNotMatch(text, /No page|For no page/);
+  });
+  const markup = screen({ documents: some });
+  assert.match(markup, /aria-valuemax="5" aria-valuenow="3"[^>]*role="progressbar"/);
+  assert.match(markup, /aria-label="Read docs\/4\.md"/);
+  const stopped = seen(screen({ documents: { ...some, stopped: true } }));
+  assert.match(stopped, /The app stopped looking at them/);
+  assert.doesNotMatch(stopped, /3 of 5/);
 });
 
 test('without the history the pages stay, and none is called old or in order', () => {

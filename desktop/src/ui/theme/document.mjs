@@ -28,6 +28,9 @@ export const paneHeight = (height) => ({ height: Math.max(LEAST_PANE, height - A
 export const indentOf = (level) => ({ paddingLeft: SPACE.close * (level - SHARE) });
 
 export const documentStyles = ({ colour }) => ({
+  /** The sign of a file and its title: the words turn beside the sign, never under it. */
+  titled: { flexDirection: ROW, alignItems: 'flex-start', gap: SPACE.tight, width: WHOLE },
+  titledWords: { flexGrow: SHARE, flexShrink: SHARE, flexBasis: NEVER, minWidth: NEVER },
   reader: { flexDirection: ROW, alignItems: 'flex-start', gap: SPACE.wide, width: WHOLE },
   contents: { width: CONTENTS, flexGrow: NEVER, flexShrink: NEVER },
   /** The gap keeps the ring of the focus inside what is scrolled. */

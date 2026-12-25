@@ -13,7 +13,7 @@ import { Disclosure, Link } from './controls.jsx';
 import { useInterface } from './platform.mjs';
 import { Frame, List, Message } from './surfaces.jsx';
 import { tooNarrow } from './task-pieces.jsx';
-import { Code, Heading, Words } from './text.jsx';
+import { Code, Heading, Icon, Words } from './text.jsx';
 import { documentStyles, indentOf, paneHeight } from './theme/document.mjs';
 import { taskStyles } from './theme/index.mjs';
 
@@ -24,6 +24,14 @@ const MOST_CONTENTS = 12;
 const DEEP = 3;
 const LOWEST_HEADING = 6;
 const DRAWN_HEADING = 4;
+
+const FILE = 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6';
+/** The title of a file in a list, beside the sign of a file. A text is wrapped; anything else is shown as it is. */
+export function FileTitle({ children }) {
+  const { colour } = useInterface();
+  const own = documentStyles({ colour });
+  return <View style={own.titled}><Icon path={FILE} role="text-muted" /><View style={own.titledWords}>{typeof children === 'string' ? <Words strong>{children}</Words> : children}</View></View>;
+}
 
 /** Things that can be very many, some at a time. `items` as in `List`. */
 export function InTurns({ items, kind, id }) {
@@ -102,22 +110,26 @@ function Items({ block: { ordered, start, items }, look, depth }) {
   );
 }
 
+/** A row with a cell for each column, empty where it stops short. */
+const filled = (cells, columns) => [...cells, ...Array(Math.max(0, columns - cells.length)).fill([])];
 /**
  * Columns with room for them, or else a small card for each row with the name of each column: a table never goes past the
- * edge of the text. The words of the header that hold a link stay in sight, because they can be reached.
+ * edge of the text. The header leaves the sight only when a card says all of it: there is a row, and each card names every
+ * column, with its marks, also where the row stops short. One that holds a link stays, because it can be reached.
  */
 function Cells({ block: { align, head, rows }, look }) {
   const { styles, own, ink, cards: narrow } = look;
   const [width, setWidth] = useState(null);
   const cards = width === null ? narrow : tooNarrow(width, head.length);
   const { card, unseen } = taskStyles({ colour: look.colour });
-  const names = head.map(wordsOf);
-  const hides = cards && !head.flat().some(({ type }) => type === 'link');
+  const hides = cards && rows.length > 0 && !head.flat().some(({ type }) => type === 'link');
+  /** Beside a header that is in sight its words are enough: a link must not be there twice. */
+  const nameOf = (nodes) => (hides ? inlinesOf(nodes, look) : wordsOf(nodes));
   const row = (key, role, cells, isHead) => (
     <View key={key} role="row" style={cards ? card : styles.tableRow}>
-      {cells.map((cell, i) => (
+      {filled(cells, head.length).map((cell, i) => (
         <View key={i} role={role} style={cards ? [styles.stack, styles.hair] : styles.cell}>
-          {cards && !isHead && names[i] !== '' && <Text aria-hidden style={[styles.text, styles.small, own.address]}>{names[i]}</Text>}
+          {cards && !isHead && head[i]?.length > 0 && <Text aria-hidden style={[styles.text, styles.small, own.address]}>{nameOf(head[i])}</Text>}
           <Paragraph nodes={cell} look={look} style={[own.whole, isHead && styles.strong, !cards && own[align[i]]]} />
         </View>
       ))}

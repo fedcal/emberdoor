@@ -4,7 +4,7 @@ export default {
   answers: {
     'documents.load': {
       state: 'read', listing: 1, history: true, count: 3, more: 0, links: ['docs/away.md'], folders: [{ folder: '', count: 1 }, { folder: 'docs', count: 2 }], at: '2026-12-25T08:00:00Z',
-      missing: [{ file: 'docs/rollback.md', from: { file: 'README.md', title: 'Orders' }, others: 0 }],
+      waiting: [], missing: [{ file: 'docs/rollback.md', words: 'How to go back', from: { file: 'README.md', title: 'Orders' }, others: 0 }],
       old: [row(0, 'README.md', 'Orders', '2026-11-01T08:00:00Z', { because: { file: 'src/orders.mjs', date: '2026-12-01T08:00:00Z' } })],
       fine: [row(1, 'docs/export.md', 'Export', '2026-12-10T08:00:00Z')],
       unknown: [row(2, 'docs/notes.md', null, '2026-12-11T08:00:00Z', { why: 'names-nothing' })],

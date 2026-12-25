@@ -1,7 +1,7 @@
 /** What the page of the documents asks for, and where the keyboard goes after it (slice T6), with a kit that answers from a list. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import part, { placeOf, TOP } from '../../src/parts/documents/part.mjs';
+import part, { OLD, placeOf, TOP } from '../../src/parts/documents/part.mjs';
 import words from '../../src/parts/documents/words.mjs';
 
 const PROJECT = { path: '/work/orders' };
@@ -38,6 +38,57 @@ test('the list is read once for a project, when its page is shown, and never for
     await part.onProject(idle);
     assert.deepEqual(nothing, []);
   }
+});
+
+const settle = () => new Promise((resolve) => { setImmediate(resolve); });
+/** A kit whose looks are answered by hand, one at a time. */
+function looking(documents) {
+  const base = kitWith({ documents });
+  const asked = [];
+  const kit = { ...base.kit, request: (command, input) => new Promise((resolve) => { asked.push({ command, input, answer: async (reply) => { resolve(reply); await settle(); } }); }) };
+  return { ...base, kit, asked };
+}
+const WAITING = { state: 'read', listing: 1, waiting: [{ id: 0 }, { id: 1 }] };
+
+test('the documents are looked at a few at a time, without a word, while the page is shown', async () => {
+  const { kit, asked, log, state } = looking(WAITING);
+  await part.onShow(kit);
+  assert.deepEqual(asked.map(({ command, input }) => [command, input]), [['documents.look', { project: PROJECT.path, listing: 1 }]]);
+  await asked[0].answer({ ok: true, data: { state: 'read', waiting: [{ id: 1 }], fine: [{ id: 0 }] } });
+  assert.deepEqual([state().documents.fine, state().documents.listing, asked.length], [[{ id: 0 }], 1, 2], 'and then the next ones');
+  await part.onShow(kit);
+  assert.equal(asked.length, 2, 'the page shown again starts no second row of looks');
+  kit.change({ view: 'settings' });
+  await asked[1].answer({ ok: true, data: { state: 'read', waiting: [{ id: 1 }], fine: [{ id: 0 }] } });
+  assert.equal(asked.length, 2, 'nobody looks on while another page is shown');
+  kit.change({ view: 'documents' });
+  await part.onShow(kit);
+  await asked[2].answer({ ok: true, data: { state: 'read', waiting: [], fine: [{ id: 0 }, { id: 1 }] } });
+  assert.deepEqual([asked.length, state().documents.waiting, log], [3, [], []]);
+});
+
+test('an answer about an older list or another project is dropped, and one that failed stops the looks', async () => {
+  const { kit, asked, state } = looking(WAITING);
+  await part.onShow(kit);
+  const newer = { ...WAITING, listing: 2 };
+  kit.change({ documents: newer });
+  await asked[0].answer({ ok: true, data: { state: 'read', waiting: [] } });
+  assert.deepEqual([state().documents, asked[1].input.listing], [newer, 2]);
+  await asked[1].answer({ ok: false, error: 'unexpected' });
+  assert.deepEqual([state().documents.stopped, state().documents.waiting.length, asked.length], [true, 2, 2]);
+  const other = looking(WAITING);
+  await part.onShow(other.kit);
+  other.kit.change({ project: { path: '/work/other' }, documents: null });
+  await other.asked[0].answer({ ok: true, data: { state: 'read', waiting: [] } });
+  assert.deepEqual([other.state().documents, other.asked.length], [null, 1]);
+});
+
+test('an old page opens at the words that say so, which would else be out of sight', async () => {
+  const { actions, log } = kitWith({ documents: { state: 'read', listing: 1, old: [{ id: 3 }], waiting: [] } }, { 'documents.read': [PAGE, PAGE] });
+  await actions.openDocument(3);
+  assert.deepEqual(log.at(-1), ['to', OLD]);
+  await actions.openDocumentPart(1);
+  assert.deepEqual(log.at(-1), ['to', TOP], 'a part of it at its name: the words were read already');
 });
 
 test('a page opens at its name, and one of an older list reads the list again and says so', async () => {

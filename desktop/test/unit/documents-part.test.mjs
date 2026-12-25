@@ -28,7 +28,9 @@ test('of a page are kept its title, the documents it leads to and the files it n
   const text = '# The **first** page\n\nSee [the way back](../run/back.md), [here](#x), [out](https://example.com/a.md) and [code](../src/a.mjs).\n\n- `src/b.mjs:12` and `npm test`\n\n| a |\n| --- |\n| `src/c/d.ts` |\n\n> `../up.mjs` `/etc/passwd`\n';
   const outline = outlineOf(bytes(text), 'docs/one.md');
   assert.equal(outline.title, 'The first page');
-  assert.deepEqual(outline.documents, ['run/back.md']);
+  assert.deepEqual(outline.documents, [{ file: 'run/back.md', words: 'the way back' }]);
+  const twice = outlineOf(bytes('[](b.md) [**one** `b`](b.md) [two](b.md)'), 'docs/one.md');
+  assert.deepEqual(twice.documents, [{ file: 'docs/b.md', words: 'one b' }],'the first words that there are, once for each file');
   assert.deepEqual(outline.code, ['src/a.mjs', 'src/b.mjs', 'src/c/d.ts']);
   assert.deepEqual(outlineOf(bytes('no title'), 'docs/one.md').title, null);
   assert.equal(outlineOf(new Uint8Array([0xff, 0xfe]), 'docs/one.md').wasRead, false);
@@ -58,14 +60,22 @@ test('without the history nothing is called old or in order, and every page is s
 });
 
 test('when git does not say which files it knows, no page is called missing', () => {
-  const { missing, old, fine, unknown } = groupsOf({ outlines: [outline('docs/a.md', { documents: ['docs/b.md'], code: ['src/a.mjs'] })], tracked: null, dates: new Map([['docs/a.md', DAY(1)]]) });
+  const { missing, old, fine, unknown } = groupsOf({ outlines: [outline('docs/a.md', { documents: [{ file: 'docs/b.md', words: 'b' }], code: ['src/a.mjs'] })], tracked: null, dates: new Map([['docs/a.md', DAY(1)]]) });
   assert.deepEqual([missing, old, fine, unknown[0].why], [null, [], [], 'no-history']);
 });
 
 test('a page is missing when another one leads to it and git does not know it, said once with who leads there', () => {
-  const outlines = [outline('docs/a.md', { documents: ['docs/back.md', 'docs/b.md'] }), outline('docs/b.md', { documents: ['docs/back.md'] })];
+  const back = (words) => ({ file: 'docs/back.md', words });
+  const outlines = [outline('docs/a.md', { documents: [back(null), { file: 'docs/b.md', words: 'b' }] }), outline('docs/b.md', { documents: [back('How to go back')] })];
   const { missing } = groupsOf({ outlines, tracked: new Set(['docs/a.md', 'docs/b.md']), dates: new Map() });
-  assert.deepEqual(missing, [{ file: 'docs/back.md', from: { file: 'docs/a.md', title: 'DOCS/A.MD' }, others: 1 }]);
+  assert.deepEqual(missing, [{ file: 'docs/back.md', words: 'How to go back', from: { file: 'docs/a.md', title: 'DOCS/A.MD' }, others: 1 }], 'with the first words of a link that there are');
+});
+
+test('the cells that a table is filled with weigh too: many columns with short rows are not laid out at once', () => {
+  const table = (columns, rows) => `|${' a |'.repeat(columns)}\n|${' --- |'.repeat(columns)}\n${'| 1 |\n'.repeat(rows)}`;
+  assert.equal(page(table(20, 100)).shown.state, 'read');
+  assert.equal(page(table(20, 100)).shown.blocks[0].rows[0].length, 1, 'the reader does not fill them');
+  assert.deepEqual([page(table(60, 400)).shown.state, page(table(60, 400)).shown.reason], ['plain', 'heavy']);
 });
 
 test('the page for the window has the whole tree, a number on each link, and the line of what was left out', () => {

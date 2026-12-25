@@ -61,18 +61,25 @@ const NAMED = /^(?![./~])([^\s:*?"<>|\\]+\/[^\s:*?"<>|\\]*[^\s:*?"<>|\\/])(?::\d
 const pathIn = (words) => { const found = NAMED.exec(words)?.[1]; return found && !found.split('/').includes('..') ? found : null; };
 const once = (names) => [...new Set(names)];
 
-/** What the list needs of a document: `{ title, wasRead, documents, code }`, with the paths that it leads to or names. */
+/** Each file that is led to once, as `{ file, words }`, with the first words of a link to it that there are, or null. */
+function ledTo(links) {
+  const words = new Map();
+  for (const { file, said } of links) words.set(file, words.get(file) ?? (said || null));
+  return [...words].map(([file, said]) => ({ file, words: said }));
+}
+
+/** What the list needs of a document: `{ title, wasRead, documents, code }`, with what it leads to or names. */
 export function outlineOf(bytes, file) {
   const read = readDocument(bytes, { format: formatOf(file) });
   if (!read.ok) return { title: null, wasRead: false, documents: [], code: [] };
   const nodes = [...inlinesOf(read.blocks)];
-  const led = nodes.filter(({ type, kind }) => type === 'link' && kind === 'project').map(({ address }) => targetOf(file, address)?.file).filter(Boolean);
+  const led = nodes.filter(({ type, kind }) => type === 'link' && kind === 'project').map(({ address, children }) => ({ file: targetOf(file, address)?.file, said: plain(wordsOf(children)).trim() })).filter((one) => one.file);
   const named = nodes.filter(({ type }) => type === 'code').map(({ text }) => pathIn(text)).filter(Boolean);
   const title = (read.contents.find(({ level }) => level === 1) ?? read.contents[0])?.text;
   return {
     title: title ? plain(title) : null, wasRead: true,
-    documents: once(led.filter((one) => formatOf(one) && one !== file)),
-    code: once([...led, ...named].filter((one) => !formatOf(one))),
+    documents: ledTo(led.filter((one) => formatOf(one.file) && one.file !== file)),
+    code: once([...led.map((one) => one.file), ...named].filter((one) => !formatOf(one))),
   };
 }
 
@@ -96,8 +103,13 @@ function stateOf({ file, code, wasRead }, tracked, dates) {
 
 function missingIn(outlines, tracked) {
   const led = new Map();
-  for (const { file, title, documents } of outlines) for (const one of documents.filter((name) => !tracked.has(name))) led.set(one, [...(led.get(one) ?? []), { file, title }]);
-  return [...led].map(([file, [from, ...others]]) => ({ file, from, others: others.length }));
+  for (const { file, title, documents } of outlines) {
+    for (const one of documents.filter((named) => !tracked.has(named.file))) {
+      const { words, from, others } = led.get(one.file) ?? { words: null, from: { file, title }, others: -1 };
+      led.set(one.file, { words: words ?? one.words, from, others: others + 1 });
+    }
+  }
+  return [...led].map(([file, said]) => ({ file, ...said }));
 }
 
 /**
