@@ -15,6 +15,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+## [0.3.9] — 2026-12-25
+
 ### Added
 
 - **A preference you repeat can become a rule by itself (M102), and this is off until you turn it on.** Set
