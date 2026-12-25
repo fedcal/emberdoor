@@ -214,3 +214,27 @@ test('F1: a call that cannot be read with certainty shows no answer, says so, an
   }
   assert.match(bash(root, call, { tool_name: 'PowerShell' }).reason, NO_ANSWER, 'PowerShell has its own grammar');
 });
+
+test('F3: a mention that is proven to be text only raises no question', () => {
+  for (const c of [
+    'git commit -m "docs: explain emberdoor decide" && git push', 'git commit -m "feat: emberdoor decide" && git push -u origin HEAD 2>&1 | tail -3',
+    'git checkout -b docs/x && git commit -m "feat: emberdoor decide"', 'git switch -c docs/x && git commit -m "feat: emberdoor decide"',
+    'grep -rn "emberdoor decide" docs | cut -d: -f1', 'grep -rn "emberdoor decide" docs | tr a-z A-Z', 'jq -r .text a.json | grep "emberdoor decide"',
+    'for f in docs/*.md; do grep -n "emberdoor decide" $f; done', 'for file in a.md b.md\ndo\n  grep -c "emberdoor decide" "$file"\ndone | head',
+    'test -f a && grep "emberdoor decide" a', '[ -d docs ] && grep -rn "emberdoor decide" docs',
+  ]) assert.equal(bash(root, c).decision, 'none', c);
+});
+
+test('F3: and each way the same commands could run it is still asked', () => {
+  const call = `emberdoor decide ${id} --choose sign`;
+  for (const c of [
+    `git commit -m "${call}" && git log -1 --format=%B | sh`, `git push --receive-pack="${call}" x y`, `git push --exec "${call}" x`, `git push --rec="${call}" x`, `git push "ext::sh -c '${call}'"`,
+    `git checkout -b x && ${call}`, `git checkout "${call}"`, `git checkout -- . && grep "${call}" a`, `git switch -c x "${call}"`,
+    `grep "${call}" a | awk '{ system($0) }'`, `grep "${call}" a | tr -d x | sh`, `jq -r .x a | xargs -I{} sh -c "{}" "${call}"`,
+    `test -v 'a[$(${call})]'`, `[ -v 'a[$(${call})]' ]`, `[ 'a[$(${call})]' -eq 0 ]`, `test "a[\\$(${call})]" -gt 1`,
+    `for f in a; do ${call}; done`, `for f in "${call}"; do $f; done`, `for f in "${call}"; do eval "$f"; done`, `for PATH in .; do grep "${call}" a; done`,
+    `for path in .; do grep "${call}" a; done`, `for LESSOPEN in "|${call} %s"; do less a; done`, `for f in --pre=sh; do rg $f "${call}"; done`,
+    `for f in $(cat list); do grep $f "${call}"; done`, `for f in "$X"; do grep $f "${call}"; done`, `for f in a; do git grep "${call}" $f; done`, `do ${call}`,
+    `npm test && git commit -m "docs: ${call}"`,
+  ]) assert.notEqual(bash(root, c).decision, 'none', c);
+});
