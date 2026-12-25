@@ -40,15 +40,15 @@ export async function listJira(read, filter, onPage, { now, stop }) {
   let last = null;
   let moved = false;
   const restOf = (next, more = {}) => ({ ...counts, drafts: 0, leftOut: 0, unseen: 0, next, until: null, ...more });
-  const part = (reason, next, more) => ({ ...partial(chosen, last ?? now().toISOString().replace(/\.\d{3}Z$/, 'Z'), reason), rest: restOf(next, more) });
-  const untilOf = ({ retryAfter }) => (retryAfter === undefined ? {} : { until: new Date(now().getTime() + retryAfter * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z') });
+  const part = (reason, next, { detail, ...more } = {}) => ({ ...partial(chosen, last ?? now().toISOString().replace(/\.\d{3}Z$/, 'Z'), reason), ...(detail ? { detail } : {}), rest: restOf(next, more) });
+  const whyOf = ({ retryAfter, detail }) => ({ detail, ...(retryAfter === undefined ? {} : { until: new Date(now().getTime() + retryAfter * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z') }) });
 
   for (;;) {
     if (stop?.aborted) return part('stopped', at);
     const page = await read({ filter: filterOf(at, filter, now()), next: at.next });
     // Where the list was is not known any more: from its beginning nothing is missing, and what came already is not counted twice.
     if (page.isStale && at.next !== null) return part('unexpected-answer', START, { moved: true });
-    if (page.state === 'not-read') return last === null && at.next === null && at.list === 'choice' ? page : part(page.reason, at, untilOf(page));
+    if (page.state === 'not-read') return last === null && at.next === null && at.list === 'choice' ? page : part(page.reason, at, whyOf(page));
     const entries = entriesOf(page.value, at, { known, seen });
     for (const { kind, task } of entries) {
       counts.received += 1;
@@ -59,7 +59,7 @@ export async function listJira(read, filter, onPage, { now, stop }) {
     }
     last = page.at;
     await onPage({ tasks: entries.filter(({ kind }) => kind === 'task').map(({ task }) => task), read: chosen.length, entries, from: at });
-    if (page.state === 'partial') return part(page.reason, page.next === null ? null : { ...at, next: page.next }, untilOf(page));
+    if (page.state === 'partial') return part(page.reason, page.next === null ? null : { ...at, next: page.next }, whyOf(page));
     if (moved) return part('unexpected-answer', START, { moved: true });
     if (page.next !== null) at = { ...at, next: page.next };
     else if (at.list === 'choice' && filter.much === 'recent' && known.size > 0 && filter.since) at = { list: 'known', next: null };

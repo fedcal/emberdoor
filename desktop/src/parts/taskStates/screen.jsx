@@ -1,4 +1,5 @@
 import { STEPS } from '../../core/tasks/steps.mjs';
+import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
 import { Button, Choice, Difference, ExampleNote, Fields, Frame, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { ByWhom, Line, PageState } from '../../ui/task-pieces.jsx';
@@ -163,7 +164,7 @@ function Body({ view }) {
   const { page, choice, review } = view;
   if (page.state === 'no-platform') return <Nothing id="no-platform" kind="empty" title={t('taskStates.none')} say={t('taskStates.none.say')}><Button id="connect" primary onPress={() => session.show('connect')}>{t('taskImport.none.connect')}</Button></Nothing>;
   const again = <Button id="read-states" primary starts="taskStates.read" onPress={() => session.readStates()}>{t('taskStates.again')}</Button>;
-  if (page.state === 'failed') return <Nothing id="failed" kind="error" title={t('taskStates.failed')} say={t(page.reason ? `taskImport.reason.${page.reason}` : `error.${page.error}`)}>{again}</Nothing>;
+  if (page.state === 'failed') return <Nothing id="failed" kind="error" title={t('taskStates.failed')} say={t(page.reason ? `taskImport.reason.${page.reason}` : `error.${page.error}`, { platform: PLATFORM_NAMES[page.provider] })}>{again}</Nothing>;
   if (page.state === 'unreadable') return <Nothing id="unreadable" kind="error" title={t('taskStates.unreadable')} say={t('taskStates.unreadable.say')}>{again}</Nothing>;
   if (review?.outcome === 'changed') return <Changed review={review} />;
   if (review) return <Review review={review} />;

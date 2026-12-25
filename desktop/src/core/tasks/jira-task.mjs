@@ -18,6 +18,11 @@ const PROJECT = /^[A-Z][A-Z0-9_]{1,49}$/;
 const KEY = /^([A-Z][A-Z0-9_]{1,49})-[1-9][0-9]{0,11}$/;
 const ACCOUNT = /^[A-Za-z0-9][A-Za-z0-9:._-]{3,127}$/;
 const isProjectKey = (key) => isWhole(PROJECT, key);
+/** Whether a place is a project of a site of Jira: a repository of GitHub never has this form, because its owner has no dot. */
+export function isJiraPlace(place) {
+  const [site, project, ...more] = String(place).split('/');
+  return more.length === 0 && isWhole(SITE, site) && isProjectKey(project);
+}
 /** Whether this is the key of a task of the project of `place`. */
 export const isKeyIn = (place, key) => isWhole(KEY, key) && KEY.exec(key)[1] === place.split('/')[1];
 

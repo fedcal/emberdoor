@@ -40,12 +40,12 @@ async function countsIn(store) {
 /** The boards of the repository and the states of one, or why they could not be read. */
 async function boardsOf({ places, states }, wanted) {
   const list = await places();
-  if (list.state === 'not-read') return { reason: list.reason };
+  if (list.state === 'not-read') return { provider: 'github', reason: list.reason };
   const boards = list.value.filter(({ kind }) => kind === 'project').map(({ id, name }) => ({ id, name: plain(name) }));
   const board = boards.find(({ id }) => id === wanted) ?? boards[0] ?? null;
   if (!board) return { boards, board, states: null };
   const read = await states(board.id);
-  return read.state === 'not-read' ? { reason: read.reason } : { boards, board, states: read.value };
+  return read.state === 'not-read' ? { provider: 'github', reason: read.reason } : { boards, board, states: read.value };
 }
 
 /** What the fields start from: the file of the folder, else what counts, else a proposal by the names. */
@@ -78,7 +78,7 @@ async function pageOf({ delivery, tasks }, { platform, mainBranchFile, projectFi
   const { state, repository } = await delivery.read(folder);
   if (state !== 'found' || !repository) return none({ state: 'no-platform' });
   const found = await boardsOf(platform, wanted);
-  if (found.reason) return none({ state: 'failed', reason: found.reason });
+  if (found.reason) return none({ state: 'failed', provider: found.provider, reason: found.reason });
   const [working, main, old] = await Promise.all([projectFileWriter.read(folder, TRACKER_NAME), mainBranchFile.read(folder, TRACKER_NAME), delivery.text(folder)]);
   const workingMap = working.problem ? null : readMap(working.text);
   if (!workingMap || workingMap.state === 'damaged') return none({ state: 'unreadable', problem: working.problem ?? 'damaged' });
