@@ -1,0 +1,189 @@
+/**
+ * Taking a task (screen E-09). Who has it is read from the platform before anything is planned; each change is prepared
+ * by the one path for writing (slice W1) and shown, and sent only after a press, each with the question of the system.
+ * A task of this computer changes only in its record. It also gives the fact `me`.
+ */
+import { createGithubRead } from '../../computer/tasks/github-read.mjs';
+import { createMainBranchFile } from '../../computer/tasks/main-branch-file.mjs';
+import { CommandError } from '../../core/command-error.mjs';
+import { limited } from '../../core/limit.mjs';
+import { plain } from '../../core/plain.mjs';
+import { RULES_NAME, taskRulesOf, TRACKER_NAME } from '../../core/tasks/rules.mjs';
+import { mapsOf } from '../../core/tasks/state-map.mjs';
+import { stepOf } from '../../core/tasks/step-of.mjs';
+import { isOpenWork, overLimit, TAKEN, takeOf } from '../../core/tasks/take.mjs';
+
+/** A reading asks the platform, and it counts for the person. */
+const SELDOM = { most: 10, within: 60_000 };
+/** A list asks for the account for one task after the other. */
+const STILL_MS = 2_000;
+/** As long as the reason of a change may be (interface 2.2). */
+const LONGEST_WHY = 100;
+
+/** The account of this computer on the platform of a task; null where there is none to ask. It throws when it could not be read. */
+function accountReader({ githubRead, clock }) {
+  let last = null;
+  return async (task) => {
+    if (task.source.provider !== 'github') return null;
+    const { place } = task.source;
+    const serves = last?.place === place && clock() - last.at < STILL_MS;
+    last = { place, at: clock(), answer: serves ? last.answer : githubRead.abilities(place) };
+    const answer = await last.answer;
+    if (answer.state === 'not-read') throw new Error('the account could not be read');
+    return answer.value.account;
+  };
+}
+
+/** The tasks of this person that are open, without the one that is being taken; null when they are not all known. */
+async function openWork(tasks, me, except) {
+  const { tasks: entries, whole } = await tasks.store.entries();
+  if (!whole) return null;
+  const open = [];
+  for (const { id } of entries) {
+    if (id === except) continue;
+    const facts = await tasks.facts.read(id).catch(() => null);
+    if (!facts) return null;
+    const { task } = facts;
+    const mine = task.source.provider === 'local' || Boolean(me && task.fields.assignees.read?.includes(me.accountId));
+    if (mine && isOpenWork(stepOf(facts).step)) open.push({ key: task.key, title: plain(task.fields.title.read ?? task.key) });
+  }
+  return open;
+}
+
+/** The task as it is now: who has it, and the state of an issue outside a board, are read from the platform. */
+async function freshOf(githubRead, task) {
+  const answer = await githubRead.read(task.id);
+  if (answer.state === 'not-read') return { reason: answer.reason };
+  const { assignees, state } = answer.value.fields;
+  return { task: { ...task, fields: { ...task.fields, assignees, state: task.source.projectItem ? task.fields.state : state } } };
+}
+
+/** What each change would send, in order; or why one of them cannot be prepared. */
+async function preparedOf(writes, changes) {
+  const made = [];
+  for (const change of changes) {
+    const answer = await writes.prepare(change);
+    if (answer.state !== 'ready') {
+      if (answer.reason === 'already-so') continue;
+      return { reason: answer.reason, detail: answer.detail ?? null, writeId: answer.writeId ?? null };
+    }
+    made.push({ change, preview: answer.preview });
+  }
+  return { made };
+}
+
+async function mapsNow({ mainBranchFile, delivery }, folder) {
+  return mapsOf({ found: await mainBranchFile.read(folder, TRACKER_NAME), delivery: await delivery.text(folder) });
+}
+
+/** `limit` is null both when the group wrote none and when it could not be read; `limitRead` tells them apart. */
+async function limitOf({ mainBranchFile, rulesOf }, folder) {
+  const rules = rulesOf(await mainBranchFile.read(folder, RULES_NAME));
+  return { limit: rules.limits.openTasksEach, limitRead: rules.wasRead };
+}
+
+async function accountOf(me, task) {
+  try { return await me(task); } catch { return null; }
+}
+
+/** `{ view, plan }` for one task: the page's view, and what a press would send. */
+async function lookAt(given, used, folder, { id, takeOver }) {
+  const { tasks } = given;
+  const none = (view) => ({ view, plan: null });
+  const kept = await tasks.store.read(id);
+  if (!kept) return none({ state: 'gone' });
+  const isLocal = kept.source.provider === 'local';
+  const fresh = isLocal ? { task: kept } : await freshOf(used.githubRead, kept);
+  if (fresh.reason) return none({ state: 'unread', reason: fresh.reason });
+  const me = await accountOf(used.me, kept);
+  const planned = takeOf({ task: fresh.task, me, maps: isLocal ? null : await mapsNow(used, folder), takeOver });
+  const holders = planned.holders.map((one) => plain(one));
+  const view = { state: planned.state, holders };
+  if (!['ready', 'local'].includes(planned.state)) return none(view);
+  const writes = await preparedOf(tasks.writes, planned.changes);
+  if (!writes.made) return none({ ...view, state: 'refused', ...writes });
+  const [open, limit] = [await openWork(tasks, me, id), await limitOf(used, folder)];
+  const rows = writes.made.flatMap(({ preview }) => preview.calls.map(({ what, before, after }) => ({ what, before: plain(before ?? ''), after: plain(after ?? '') })));
+  const account = writes.made[0] ? plain(writes.made[0].preview.account) : null;
+  return {
+    view: { ...view, rows, open, ...limit, over: open !== null && overLimit(open.length, limit.limit), account },
+    plan: { id, task: fresh.task, made: writes.made },
+  };
+}
+
+/** What the record says after a change that was done. */
+const AFTER = Object.freeze({ assignee: (change) => ({ assignees: { read: change.with.to } }), state: (change) => ({ state: { read: change.with.to } }) });
+
+async function keep({ tasks, tell }, id, fields) {
+  const task = await tasks.store.read(id);
+  await tasks.store.save([{ ...task, fields: { ...task.fields, ...Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, { ...task.fields[name], ...value }])) } }]);
+  tell('task');
+  tell('tasks');
+}
+
+/** One change after the other; after one that is not done, nothing else is sent. */
+async function send(given, { id, made }) {
+  const done = [];
+  for (const { change, preview } of made) {
+    const result = await given.tasks.writes.send(preview.id);
+    if (result.outcome !== 'done') {
+      const failed = result.calls?.find(({ outcome }) => outcome !== 'done');
+      return { outcome: result.outcome, done, failed: change.kind, reason: failed?.reason ?? null, detail: failed?.detail ?? null, writeId: result.writeId };
+    }
+    done.push(change.kind);
+    await keep(given, id, AFTER[change.kind](change));
+  }
+  return { outcome: 'done', done };
+}
+
+function createTaking(given, used) {
+  /** What was last shown: `{ folder, id, task, made, over }`. */
+  let shown = null;
+
+  async function read(folder, request) {
+    shown = null;
+    const { view, plan } = await lookAt(given, used, folder, { id: String(request.id), takeOver: request.takeOver === true });
+    shown = plan && { ...plan, folder, over: view.over };
+    return view;
+  }
+
+  async function take(folder, { id, why = '' }) {
+    if (shown?.folder !== folder || shown.id !== id) return { outcome: 'stale' };
+    if (typeof why !== 'string' || why.length > LONGEST_WHY) throw new CommandError('unexpected');
+    if (shown.over && !why.trim()) return { outcome: 'why' };
+    const plan = shown;
+    shown = null;
+    if (plan.over) await given.tasks.history.add(plan.id, { what: 'over-limit', why: why.trim() });
+    if (plan.task.source.provider !== 'local') return send(given, plan);
+    await keep(given, plan.id, { state: { read: TAKEN } });
+    return { outcome: 'done', done: ['local'] };
+  }
+
+  return { read: limited(read, SELDOM), take };
+}
+
+export function commands(given, adapters = {}) {
+  const { project, tasks } = given;
+  const githubRead = adapters.githubRead ?? createGithubRead(given);
+  const clock = adapters.clock ?? (() => performance.now());
+  const used = {
+    githubRead,
+    mainBranchFile: adapters.mainBranchFile ?? createMainBranchFile(given),
+    delivery: adapters.delivery ?? given.delivery,
+    rulesOf: adapters.rulesOf ?? taskRulesOf,
+    me: accountReader({ githubRead, clock }),
+  };
+  tasks?.facts?.give('me', used.me);
+  const taking = createTaking(given, used);
+  return {
+    'taskTake.read': async (request) => taking.read(project.seen(request), request),
+    'taskTake.take': project.changing
+      ? project.changing(async (request) => taking.take(project.seen(request), request))
+      : async (request) => taking.take(project.seen(request), request),
+    'taskTake.look': async (request) => {
+      project.seen(request);
+      const result = await tasks.writes.look(String(request.writeId));
+      return { outcome: result.outcome };
+    },
+  };
+}
