@@ -31,6 +31,8 @@ const MAX_VALUES = 8;
 const MAX_FILLED = 16;
 const MAX_ROUNDS = 6;
 const MAX_CHARS = 1024;
+/** What a builtin takes for each word after it: some patterns, and a place in a table. */
+const WORD_STEPS = 16;
 
 const references = (text) => [...text.matchAll(REFERENCE)].map((m) => ({ at: m.index, end: m.index + m[0].length, name: m[1] ?? m[2] }));
 /** The word with the text inside its expansions in their place, null when there is none. */
@@ -113,6 +115,8 @@ function openNames(segments, meta) {
   segments.forEach((ws, i) => {
     step(ws.length);
     const cut = meta[i].end === '`';
+    /** The words from `at` to the end: asked for only where a word needs them, and each time counted. */
+    const wordsFrom = (at) => step(WORD_STEPS * Math.max(0, ws.length - at)) ?? ws.slice(at);
     ws.forEach((word, k) => {
       const last = k === ws.length - 1;
       const m = ASSIGNED.exec(word);
@@ -121,10 +125,10 @@ function openNames(segments, meta) {
       for (const g of word.includes('=') ? word.matchAll(GIVEN) : []) any(g[1]);
       if (word === 'for' && ws[k + 1] !== undefined) {
         if (ws[k + 2] !== 'in' || cut) any(ws[k + 1]);
-        else for (const v of ws.slice(k + 3)) { give(ws[k + 1], v); if (NOT_KNOWN.test(v.replace(REFERENCE, ''))) any(ws[k + 1]); }
+        else for (const v of wordsFrom(k + 3)) { give(ws[k + 1], v); if (NOT_KNOWN.test(v.replace(REFERENCE, ''))) any(ws[k + 1]); }
       }
-      if (GIVES_NAMES.has(word) || (word === 'printf' && ws[k + 1] === '-v')) for (const name of ws.slice(k + 1)) if (NAME.test(name)) any(name.replace('$', ''));
-      for (const name of namesGivenBy(word, ws.slice(k + 1)) ?? []) {
+      if (GIVES_NAMES.has(word) || (word === 'printf' && ws[k + 1] === '-v')) for (const name of wordsFrom(k + 1)) if (NAME.test(name)) any(name.replace('$', ''));
+      if (GIVES_NAMES.has(word) || DECLARES.has(word) || word === 'printf') for (const name of namesGivenBy(word, wordsFrom(k + 1)) ?? []) {
         if (UNKNOWN_NAME.test(name.replace(/\[.*$/s, ''))) any(ALL);
         else if (!DECLARES.has(word) && NAME.test(name.replace(/\[.*$/s, ''))) any(name.replace(/\[.*$/s, ''));
       }

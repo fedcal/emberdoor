@@ -42,10 +42,10 @@
  */
 import { deletedByFind } from './find-delete.mjs';
 import { step } from './judge-budget.mjs';
-import fs from 'node:fs';
 import path from 'node:path';
 import { SETTINGS_FILES, hardLinkedSettings } from './settings-link.mjs';
 import { foldName } from './fold-name.mjs';
+import { newPlaces, realPlace } from './real-place.mjs';
 import { PRODUCT_NAMES, STATE_DIRS, envNames } from './names.mjs';
 import { workOf } from './shell-cuts.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
@@ -258,19 +258,26 @@ export function expandBraces(component) {
   return null;
 }
 
+/** Names on a disk are not longer than this: a pattern is read as far as such a name needs. */
+const LONGEST_NAME = 255;
+const PATTERN_STEPS = 8;
+let lastPattern = { word: null };
+
 /**
- * Could the shell word `pattern` (one path component) be `name`? `*`, `?`, `[…]` are globs (a
- * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
- * Windows file systems do). A DP over pattern x name: linear in the pattern, `name` is short.
+ * The parts of a pattern: `star`, `any` one character, `lit` for that character. `fixed`: how many characters they
+ * take at least, `before`: the same without the last part. Read no further than a name of `longest` needs. The last
+ * pattern is kept, since one is asked about every name of a folder.
  */
-export function globCouldBe(word, name) {
+function patternParts(word, longest) {
+  if (lastPattern.word === word && lastPattern.longest >= longest) return lastPattern;
   step(word.length);
   const pattern = foldName(word);
   const tokens = [];
-  let fixed = 0;
+  let [fixed, before] = [0, 0];
   for (let i = 0; i < pattern.length; i += 1) {
-    // Each token but a star consumes one character of `name`: once there are more, it cannot match.
-    if (fixed > name.length) return false;
+    before = fixed;
+    // Each token but a star consumes one character of the name: once there are more, it cannot match.
+    if (fixed > longest) break;
     const ch = pattern[i];
     if (ch === '[') {
       const close = pattern.indexOf(']', i + 2);
@@ -285,22 +292,41 @@ export function globCouldBe(word, name) {
     else if (ch === '\\' && i + 1 < pattern.length) { tokens.push({ lit: pattern[i + 1] }); fixed += 1; i += 1; }
     else { tokens.push({ lit: ch }); fixed += 1; }
   }
+  lastPattern = { word, longest, tokens, fixed, before };
+  return lastPattern;
+}
+
+/** Do the parts match the whole name? After a mismatch the last star takes one character more. */
+function partsMatch(tokens, name) {
+  let [t, at, star, from] = [0, 0, -1, 0];
+  let looks = 0;
+  while (at < name.length) {
+    looks += 1;
+    if (looks === LONGEST_NAME) { step(looks); looks = 0; }
+    const token = tokens[t];
+    if (token?.star) { star = t; from = at; t += 1; }
+    else if (token && (token.any || token.lit === name[at])) { t += 1; at += 1; }
+    else if (star !== -1) { t = star + 1; from += 1; at = from; }
+    else break;
+  }
+  step(looks);
+  while (at === name.length && tokens[t]?.star) t += 1;
+  return at === name.length && t === tokens.length;
+}
+
+/**
+ * Could the shell word `pattern` (one path component) be `name`? `*`, `?`, `[…]` are globs (a
+ * leading dot must be literal, as in bash); SUBST matches anything; letters fold case (macOS and
+ * Windows file systems do). Linear in the pattern, `name` is short.
+ */
+export function globCouldBe(word, name) {
+  step(PATTERN_STEPS);
+  const { tokens, fixed, before } = patternParts(word, Math.max(name.length, LONGEST_NAME));
+  if (before > name.length) return false;
   const n = foldName(name);
   if (fixed > n.length) return false;
   if (n.startsWith('.') && tokens.length && !tokens[0].lit && !tokens[0].dot) return false;
-  step(tokens.length * n.length);
-  let row = new Array(n.length + 1).fill(false);
-  row[0] = true;
-  for (const t of tokens) {
-    const next = new Array(n.length + 1).fill(false);
-    for (let j = 0; j <= n.length; j += 1) {
-      if (t.star) next[j] = row[j] || (j > 0 && next[j - 1]);
-      else if (j > 0 && row[j - 1] && (t.any || t.lit === n[j - 1])) next[j] = true;
-    }
-    row = next;
-    if (!row.some(Boolean)) return false;
-  }
-  return row[n.length];
+  return partsMatch(tokens, n);
 }
 
 function componentCouldBe(component, name) {
@@ -391,13 +417,6 @@ const SHELL_PROGRAMS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'pws
 
 /* ------------------------------------------------------------------ resolution */
 
-function danglingTarget(p) {
-  try {
-    if (!fs.lstatSync(p).isSymbolicLink()) return null;
-    return path.resolve(path.dirname(p), fs.readlinkSync(p));
-  } catch { return null; }
-}
-
 /**
  * The path a write to `abs` really lands on, or null past MAX_REALPATH distinct lookups: an
  * unresolved target counts as protected rather than letting the next one through unread.
@@ -405,31 +424,9 @@ function danglingTarget(p) {
 function realResolve(abs, state) {
   if (state.real.has(abs)) return state.real.get(abs);
   if (state.real.size >= state.maxReal) return null;
-  const out = realLookup(abs);
+  const out = toPosix(realPlace(abs, state.seen) ?? abs);
   state.real.set(abs, out);
   return out;
-}
-
-function realLookup(abs) {
-  let cur = path.resolve(abs);
-  const tail = [];
-  let hops = 0;
-  for (;;) {
-    step(cur.length + tail.length);
-    try {
-      const real = fs.realpathSync.native(cur);
-      return toPosix(path.join(real, ...tail));
-    } catch {
-      // A dangling symlink (`x.json -> .emberdoor/approvals.json` before the file exists) still
-      // says where a write lands: follow it.
-      const link = danglingTarget(cur);
-      if (link && hops < 40) { hops += 1; cur = link; continue; }
-      const parent = path.dirname(cur);
-      if (parent === cur) return abs;
-      tail.unshift(path.basename(cur));
-      cur = parent;
-    }
-  }
 }
 
 function realIsSwitchboard(abs, state) {
@@ -762,6 +759,7 @@ function readingWritesSwitchboard(text, cwd, reading, { depth, from }) {
     hardLinked: new Map(),
     cdMentionedEmberdoor: false,
     real: new Map(),
+    seen: newPlaces(),
     maxReal: MAX_REALPATH,
     mentionsSwitchboard: namesSwitchboard(text) || segments.some((ws) => ws.some(namesSwitchboard)),
     startsName: startsSwitchboardName(text) || segments.some((ws) => ws.some(startsSwitchboardName)),

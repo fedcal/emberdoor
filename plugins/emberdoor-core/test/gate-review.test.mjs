@@ -21,6 +21,8 @@ import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ensureDirs, DEFAULT_PROTECTED_PATHS, gatePolicy } from '../lib/emberdoor.mjs';
+import { MAX_STEPS } from '../lib/judge-budget.mjs';
+import { askWithWork } from './shell-gate-fixture.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOOKS = path.join(HERE, '..', 'hooks');
@@ -160,9 +162,8 @@ describe('finding 2: the gates cannot be talked or written off by the model', ()
 /* ------------------------------------------------------------------ finding 3 */
 
 describe('finding 3: every rule is linear, long input fails closed, a crash blocks', () => {
-  // Wall time includes spawning node (~300-600 ms on shared CI runners). A quadratic scan of 99 kB
-  // takes many seconds, so 3 s still catches it while staying far under the 15 s hook timeout.
-  const BUDGET_MS = 3000;
+  // Steps, not time: they are the same on every machine, and past MAX_STEPS a command is refused
+  // (lib/judge-budget.mjs). test/judge-budget.test.mjs keeps the clock.
   const fill = (unit) => unit.repeat(Math.floor(99_000 / unit.length));
   const FAMILIES = {
     Bash: { 'curl pipes': 'curl |', 'rm tokens': 'rm ', 'rm -r tokens': 'rm -r ', 'git globals': 'git -C x ', quotes: '"a" \'b\' ', separators: 'a;' },
@@ -173,13 +174,10 @@ describe('finding 3: every rule is linear, long input fails closed, a crash bloc
   };
   for (const [tool, families] of Object.entries(FAMILIES)) {
     for (const [family, unit] of Object.entries(families)) {
-      test(`${tool}: 99 kB of ${family} is judged in under ${BUDGET_MS} ms`, () => {
-        const root = project();
-        const t = process.hrtime.bigint();
-        const r = run(hook('guard-bash.mjs'), { tool_name: tool, tool_input: { command: fill(unit) } }, root);
-        const ms = Number(process.hrtime.bigint() - t) / 1e6;
-        assert.ok(r.status === 0 || r.status === 2, `crashed: ${r.stderr}`);
-        assert.ok(ms < BUDGET_MS, `${tool} ${family}: ${ms.toFixed(0)} ms`);
+      test(`${tool}: 99 kB of ${family} is judged with less than half the steps there are`, async () => {
+        const { said, steps } = await askWithWork(fill(unit), { tool });
+        assert.ok(said === '' || /gate `(?:curl-pipe-shell|rm-recursive-force)`/.test(said), said);
+        assert.ok(steps > 0 && steps < MAX_STEPS / 2, `${tool} ${family}: ${steps} steps`);
       });
     }
   }
