@@ -43,9 +43,17 @@ describe('an answer', () => {
     }
   });
 
+  test('a yes is refused as long as one point is not a yes, and says which', async () => {
+    const [no, notTried] = [{ condition: 'C1', answer: 'no' }, { condition: 'C2', answer: 'not-tried' }];
+    for (const [points, reason, named] of [[[no, POINTS[1]], 'point-no', ['C1']], [[POINTS[0], notTried], 'point-not-tried', ['C2']], [[no, notTried], 'point-no', ['C1']], [[no, { condition: 'C2', answer: 'no' }], 'point-no', ['C1', 'C2']]]) {
+      const one = world();
+      assert.deepEqual([await one.answer({ points }), one.dialogs, one.records], [{ outcome: 'refused', reason, points: named }, [], []]);
+    }
+  });
+
   test('the dialog names each point that is not a yes, also when there are two hundred', async () => {
     const one = world();
-    await one.answer({ points: [POINTS[0], { condition: 'C2', answer: 'no' }], reason: ' The  old time stays. ' });
+    await one.answer({ answer: 'no', points: [POINTS[0], { condition: 'C2', answer: 'no' }], reason: ' The  old time stays. ' });
     assert.deepEqual(said(one).filter(([key]) => /points|no$|reason/.test(key)), [['trial.points', { yes: 1, no: 1, notTried: 0 }], ['trial.no.points', { points: 'C2' }], ['withdraw.reason', { reason: 'The old time stays.' }]]);
     assert.equal(JSON.parse(one.records[0].text).reason, 'The old time stays.');
     const conditions = Array.from({ length: 200 }, (_, i) => `C${i + 1}`);
@@ -120,9 +128,9 @@ describe('an answer', () => {
 
   test('the dialog has its words in both languages', async () => {
     const one = world(trialOf({ ownWork: true }));
-    await one.answer({ points: [{ condition: 'C1', answer: 'no' }, { condition: 'C2', answer: 'not-tried' }], reason: 'x' });
-    await one.answer({ answer: 'no' });
-    one.trial = trialOf({ files: [{ name: '1.json', text: one.records[0].text }] });
+    await one.answer({ answer: 'no', points: [{ condition: 'C1', answer: 'no' }, { condition: 'C2', answer: 'not-tried' }], reason: 'x' });
+    await one.answer();
+    one.trial = trialOf({ files: [{ name: '1.json', text: one.records[1].text }] });
     await one.answer({ answer: 'withdrawn', reason: 'x' });
     assert.equal(one.dialogs.length, 3);
     for (const { title, button, lines } of one.dialogs) for (const [key, values] of [title, button, ...lines]) for (const language of ['en', 'it']) {

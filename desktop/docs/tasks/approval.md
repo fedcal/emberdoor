@@ -65,7 +65,8 @@ that the others do not see it. While the rules cannot be read either, `of` gives
 `withdrawn`, and what comes back is as above, without `waits`: a withdrawal that did not arrive has not happened. There is no page yet.
 
 - It is one new file, `decisions/<release>/<n>.json` on the branch of the delivery record, never beside the code. The app adds that one file after the last commit of the record and does nothing else there (`isOneAnswer`). The commit names nobody, as every other one of the record.
-- **An empty point is never a yes.** `points` has one entry for each condition, in their order, or nothing is written (`point-empty`). The dialog names every point that is a `no` or was not tried, also when the answer is a yes.
+- **An empty point is never a yes.** `points` has one entry for each condition, in their order, or nothing is written (`point-empty`).
+- **A yes needs a yes to every point**, as E-25 is drawn. Otherwise it is refused before the dialog, as `point-no` or `point-not-tried`, with their names in `points`. The dialog of a no names each point that is not a yes.
 - A yes needs somebody whom the delivery file lists for the place of the trial. A no counts from anybody. Who wrote the change may say yes, and `ownWork` says so.
 - **What is on trial comes from the port `trialNow(folder, task)`, and nobody gives it yet.** D3 does, in `main/wiring.mjs`: `{ release, version, commit, place, conditions, approvers, ownWork, tip, files }`. Until then every answer is `trial-not-read`.
 - With more than about ten points the second dialog has no room for the whole file, and says how many lines it leaves out. The first one has said each point by then: how many are a yes, and the names of all the others. The page of the trial has to show them too.

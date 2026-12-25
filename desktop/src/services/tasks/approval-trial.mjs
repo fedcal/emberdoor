@@ -7,7 +7,8 @@
  * approvers, ownWork, tip, files }`. `version` is the number of the try, `approvers` who may answer in that `place`, `tip` where the record is
  * on the platform and `files` the answers for this release, `{ name, text }`. As long as one of them is not known nothing is written.
  *
- * An empty point is never a yes: there is one for each condition, or no answer. Who wrote the change may say yes, and it is marked. A no counts from anybody.
+ * An empty point is never a yes: there is one for each condition, or no answer. A yes is for a version of which every point is a yes, as the page of
+ * the trial is drawn (E-25): otherwise it is refused with `points`, the names of those that are a no, or that nobody tried. Who wrote the change may say yes, and it is marked. A no counts from anybody.
  */
 import { CommandError } from '../../core/command-error.mjs';
 import { RECORD_BRANCH } from '../../core/tasks/github-write-paths.mjs';
@@ -28,6 +29,14 @@ const isKnown = (trial) => Boolean(trial) && [trial.release, trial.place].every(
 
 const isWhole = (points, conditions) => Array.isArray(points) && points.length === conditions.length && conditions.every((condition, i) => points[i]?.condition === condition && POINTS.includes(points[i].answer));
 
+const namesOf = (points, answer) => points.filter((one) => one.answer === answer).map(({ condition }) => condition);
+/** Why these points are no yes, or null. */
+function whyNoYes(points) {
+  const [no, notTried] = [namesOf(points, 'no'), namesOf(points, 'not-tried')];
+  if (no.length > 0) return { reason: 'point-no', points: no };
+  return notTried.length > 0 ? { reason: 'point-not-tried', points: notTried } : null;
+}
+
 /** The last answer of this person about this very version, or null. */
 const ownLast = ({ files, commit, release }, me) => files.map(({ name, text }) => ({ number: Number(NUMBERED.exec(name)?.[1]), text })).filter(({ number, text }) => number > 0 && typeof text === 'string')
   .toSorted((one, other) => one.number - other.number).map(({ text }) => approvalIn(text, { now: Infinity }))
@@ -46,8 +55,7 @@ function whyNot({ trial, me }, { release, version, commit, answer, points }) {
 
 /** Every point that is not a yes by its name, in as many lines as it takes. */
 function linesOfPoints(points) {
-  const named = (answer) => points.filter((one) => one.answer === answer).map(({ condition }) => condition);
-  const [no, notTried] = [named('no'), named('not-tried')];
+  const [no, notTried] = [namesOf(points, 'no'), namesOf(points, 'not-tried')];
   const listed = (key, names) => Array.from({ length: Math.ceil(names.length / IN_LINE) }, (_, i) => say(key, { points: names.slice(i * IN_LINE, (i + 1) * IN_LINE).join(', ') }));
   return [say('trial.points', { yes: points.length - no.length - notTried.length, no: no.length, notTried: notTried.length }), ...listed('trial.no.points', no), ...listed('trial.not-tried', notTried)];
 }
@@ -73,6 +81,8 @@ export function createTrialAnswer({ trialNow, askToConfirm, now, looking }, put)
     const before = await situation(folder, task);
     const stop = whyNot(before, seen);
     if (stop) return refused(stop);
+    const open = seen.answer === 'yes' ? whyNoYes(seen.points) : null;
+    if (open) return { ...refused(open.reason), points: open.points };
     if (!await askToConfirm(dialogOf(before, { ...seen, reason }))) return { outcome: 'cancelled' };
     const { trial, me } = await situation(folder, task);
     const since = whyNot({ trial, me }, seen);
