@@ -18,6 +18,7 @@ supersedes the old one.
 | [0007](0007-version-roll-over-and-phase-names.md) | Roll version numbers over after patch 10 and stop using them to mark phases | accepted | 2026-12-08 | — (ADR-0001, in part) |
 | [0009](0009-record-and-check-delivery-on-the-users-platforms.md) | Let the user's platforms run the delivery; Emberdoor keeps one record and refuses untested promotions | proposed | 2026-12-24 | — |
 | [0012](0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
+| [0013](0013-merge-to-a-development-branch-then-try.md) | Merge to a development branch, then try, then release; approvals are given in the app | proposed | 2026-12-25 | — (ADR-0009, in part) |
 
 ## Status values
 

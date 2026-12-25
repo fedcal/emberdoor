@@ -7,7 +7,7 @@
 - **Deciders:** maintainer (not yet decided; the constraints below were accepted on 2026-12-24, the architecture was not)
 - **Decision class:** one-way door (the tenant file, the layout of the record and the state names become things users' repositories contain)
 - **Supersedes:** —
-- **Superseded by:** —
+- **Superseded by:** ADR-0013, in part, once that record is accepted: the order of merge and trial, the single long-lived branch, and what the app may write. The rest stands
 - **Review by:** the end of the closing trial (M163 by script, M164 with real accounts), before the first release of the cycle
 - **Building before the decision:** on 2026-12-24 the maintainer said "develop everything, at the end we do the tests" (relayed by the coordinator, who read it as leave to build on this record now). That is not an acceptance: the status stays `proposed`, the formats can change, and they are frozen only at the first release, after the trial (`ROADMAP.md` D132, Q192)
 
