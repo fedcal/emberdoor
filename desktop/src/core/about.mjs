@@ -7,6 +7,7 @@ const PAGES = Object.freeze({
   source: () => PRODUCT.source,
   documentation: (language) => `${PRODUCT.documentation}${language}/`,
   problem: () => `${PRODUCT.source}/issues/new/choose`,
+  privacy: (language) => `${PRODUCT.documentation}${language}/project/app-privacy/`,
 });
 export const PAGE_IDS = Object.freeze(Object.keys(PAGES));
 const END_OF_INSIDE = '\n## What builds and tests it';
