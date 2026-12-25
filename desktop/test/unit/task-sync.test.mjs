@@ -1,6 +1,7 @@
 /** Reading one task again, choosing, and sending (slice W4), over the real store, history and writes, with stand-ins of the platform. */
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { isGithubChange } from '../../src/core/tasks/github-write-paths.mjs';
 import { written } from '../../src/core/tasks/merge-fields.mjs';
 import { changesOf } from '../../src/parts/taskSync/changes.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
@@ -251,7 +252,7 @@ describe('sending', () => {
 
 test('each field goes with the change of its kind, from the value that was read to that of the person', () => {
   const start = taskFrom({ title: 'A', state: 'open', assignees: ['1'], labels: ['a'], priority: 'High' });
-  const of = (task) => changesOf(task).map(({ change, values }) => [change.kind, change.with, values]);
+  const of = (task) => changesOf(task).map(({ change, values }) => { assert.ok(isGithubChange(change), `the service would refuse ${change.kind}`); return [change.kind, change.with, values]; });
   const all = [['title', 'B'], ['labels', ['a', 'b']], ['assignees', []], ['state', 'closed:not_planned'], ['priority', 'Low']].reduce((task, [name, value]) => written(task, name, value), start);
   assert.deepEqual(of(all), [
     ['fields', { title: { from: 'A', to: 'B' }, labels: { from: ['a'], to: ['a', 'b'] } }, { title: 'B', labels: ['a', 'b'] }],
@@ -261,5 +262,6 @@ test('each field goes with the change of its kind, from the value that was read 
   const board = { ...taskFrom({ state: 'Todo' }), source: { ...start.source, projectItem: 'PVTI_1' } };
   assert.deepEqual(of(written(board, 'state', 'Done')), [['state', { item: 'PVTI_1', from: 'Todo', to: 'Done' }, { state: 'Done' }]]);
   assert.deepEqual(of(written(taskFrom({ state: 'closed:completed' }), 'state', 'open')), [['state', { item: null, from: 'closed', to: 'open' }, { state: 'open' }]]);
+  assert.deepEqual(of(written(taskFrom({ state: 'closed:completed' }), 'state', 'closed:not_planned')), [], 'only the reason is another one: no change carries it');
   assert.deepEqual(changesOf(start), []);
 });

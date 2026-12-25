@@ -10,7 +10,7 @@ function Waiting({ change: { name, mine, read, seen }, reason }) {
   const id = `sync-waiting-${name}`;
   return (
     <Stack space="close">
-      <Line title={field(name)} end={<Badge tone={reason ? 'neutral' : 'warning'}>{say('waiting.mark')}</Badge>} />
+      <Line title={field(name)} end={<Row><Badge tone={reason ? 'neutral' : 'warning'}>{say('waiting.mark')}</Badge></Row>} />
       <Value id={id} name={name} value={mine} what={field(name)} />
       <Words quiet small>{say('conflict.theirs')}</Words>
       <Value id={`${id}-there`} name={name} value={read} what={`${field(name)}, ${say('conflict.theirs')}`} />
@@ -67,7 +67,7 @@ function Outcome({ call: { what, outcome, reason, detail, readBack, candidates }
   const mark = outcome === 'unknown' ? <Sign sign="not-known">{say('outcome.unknown')}</Sign> : <Badge tone={TONES[outcome]}>{say(`outcome.${outcome}`)}</Badge>;
   return (
     <Stack space="close">
-      <Line title={say(`call.${what}`)} under={why({ reason, detail }) || undefined} end={mark} />
+      <Line title={say(`call.${what}`)} under={why({ reason, detail }) || undefined} end={<Row>{mark}</Row>} />
       {typeof readBack === 'string' && outcome !== 'done' && <Words>{say('read-back', { value: visibleText(readBack) || say('nothing') })}</Words>}
       {candidates?.length > 0 && <Words>{say('candidates', { numbers: candidates.map((one) => visibleLine(one)).join(', ') })}</Words>}
     </Stack>

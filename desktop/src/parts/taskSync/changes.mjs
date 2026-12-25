@@ -15,7 +15,9 @@ function moveOf({ read, mine }, item) {
   return to === 'closed' && REASONS.includes(reason) ? { kind: 'close', with: { reason } } : { kind: 'state', with: { item, from, to } };
 }
 
-export const canBeSent = ({ source: { provider } }, name) => provider === 'github' && Object.hasOwn(KIND, name);
+/** Another reason for an issue that is closed already: the service would answer that it is closed, and write nothing. */
+const isOnlyReason = ({ source: { projectItem }, fields }, name) => name === 'state' && projectItem === null && [fields.state.read, fields.state.mine].every((value) => value?.split(':')[0] === 'closed');
+export const canBeSent = (task, name) => task.source.provider === 'github' && Object.hasOwn(KIND, name) && !isOnlyReason(task, name);
 
 /** `[{ change, values }]`: `values` are those of the person, by the name of the field, as they are now. */
 export function changesOf(task) {
