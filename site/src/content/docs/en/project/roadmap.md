@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-123 of 1170 exit-criteria boxes are ticked (11%).
+133 of 1170 exit-criteria boxes are ticked (11%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -42,7 +42,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.8 Phase 6: Stabilisation | 0 | 5 | 0% | 0 / 5 |
 | 5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0) | 1 | 9 | 11% | — |
 | 5.10 1.0.0: Declare stability | 0 | 6 | 0% | — |
-| 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 8 | 93 | 9% | 8 / 88 |
+| 5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth) | 18 | 93 | 19% | 18 / 88 |
 | 5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110) | 27 | 193 | 14% | 27 / 193 |
 | 5.15 Revision 2g milestones: the firm layer and the departments (M111–M134) | 2 | 138 | 1% | 2 / 138 |
 | 5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136) | 0 | 10 | 0% | 0 / 10 |
@@ -57,7 +57,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 0 | 14 | 0% | 0 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 0 | 47 | 0% | 0 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 0 | 61 | 0% | 0 / 61 |
-| **All of section 5** | **123** | **1170** | **11%** | **117 / 1113** |
+| **All of section 5** | **133** | **1170** | **11%** | **127 / 1113** |
 
 ## Being worked on now
 

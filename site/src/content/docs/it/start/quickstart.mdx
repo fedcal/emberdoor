@@ -44,8 +44,8 @@ di test, per esempio `npm test`.
 
    {/* gen:firstgate */}
    ```text
-   Emberdoor gate `verify-before-claiming`: this turn states the work is complete or passing, but no test, build or lint command completed successfully in it.
-   Run the project verification command and report its real output — including failures — or restate the claim as unverified.
+   Emberdoor gate `verify-before-claiming`: the message says "All tests pass", and no test, build or lint command this gate knows ended without an error in this turn.
+   Run the project verification command and report its real output, including failures. If a check did run, name it and what it printed; if none did, write "Not verified:" followed by what was not run and why.
    ```
    {/* /gen:firstgate */}
 
@@ -276,14 +276,14 @@ Linux. L'obiettivo del progetto per tutto quel percorso è cinque minuti; non es
      facts, retrieved on demand     ~61 tokens across 1 facts [estimated]
      runbooks, retrieved on demand  ~0 tokens [estimated]
      blackboard artifacts           ~0 tokens (never loaded wholesale) [estimated]
-     plugin surface (upper bound)    ~26423 tokens — 82 agent and 134 skill descriptions across all 30 plugins in the tree [estimated]
+     plugin surface (upper bound)    ~28213 tokens — 82 agent and 134 skill descriptions across all 30 plugins in the tree [estimated]
                                     no settings file names an enabled plugin, so this is a ceiling, not a measurement
 
      eager loading would cost       ~61 tokens per session [estimated]
      index-first costs              ~78 tokens per session [estimated]
      saving                         ~0 tokens per session (-28%) [estimated]
 
-     The saving above is about memory only. Emberdoor would add at most ~26423 tokens [estimated]
+     The saving above is about memory only. Emberdoor would add at most ~28213 tokens [estimated]
      of plugin surface to every session; disable the verticals you are not using.
 
    Estimates use ~4 characters per token. For billed usage see /cost and /usage.
@@ -331,7 +331,7 @@ Linux. L'obiettivo del progetto per tutto quel percorso è cinque minuti; non es
      ok   0 runbooks, all mutating ones document rollback
      ok   no expired gate overrides still in the file
      ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-     ok   hook integrity: match (emberdoor-core: 104 files, 20 entries)
+     ok   hook integrity: match (emberdoor-core: 106 files, 20 entries)
      ok   MCP server "emberdoor" answers: 9 tools
             memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
      ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
