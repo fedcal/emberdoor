@@ -114,9 +114,14 @@ It is not judged when the command string does not say what is written:
 - **A child process.** `npm install`, `make`, a script, an interpreter running a file
   (`node scripts/gen-workflows.js`), a container. No hook sees what they write.
 - **Another program's inline code**, such as `python3 -c`, `node -e`, `awk`, `find -exec`,
-  `xargs` or `eval`.
+  `xargs` or `eval`. For the files of the state folder that are always asked, `find` and `xargs` are
+  read: see the [protected-path gate](/en/reference/gates/protected-path/).
 - **A target or content held in a variable or produced by a command**, such as `> "$OUT"` or
   `echo "$CONTENT" > file`.
+- **An unknown word without quotes**, such as `rm docs/$X.md`. The shell can split it into several words, and
+  any of them may be another path. The gate reads it as one word.
+- **A folder that is known only when the command runs**, after a change of directory. What follows it is judged
+  from the project root.
 - **Files that are not named**: a recursive copy, an archive, a patch, a rename of a directory.
 - **PowerShell** forms other than the write cmdlets and redirections, such as
   `[IO.File]::WriteAllText(…)` or `Invoke-WebRequest -OutFile`.

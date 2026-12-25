@@ -85,12 +85,11 @@ Fifteen plugins is a modest but real standing cost — install narrowly once you
 A profile picks the plugin set, the permission rules and the enforcement level together. There are
 five, described in [Profiles](/en/start/profiles/).
 
-Run it from the root of your repository, from the copy of the marketplace that Claude Code keeps. The
-copy inside an installed plugin has no `profiles/` folder and answers `No profiles directory found`.
+Run it from the root of your repository. The profiles ship inside `emberdoor-core`. The command below
+uses the copy of the marketplace that Claude Code keeps, because its path has no version in it.
 If you added the marketplace when the project was called Foundry, the folder is
-`marketplaces/foundry/`. The command still writes `@emberdoor` names, which do not match your
-installed `@foundry` plugins (tried on 2026-12-24). Install and enable each plugin it names under
-`@foundry`.
+`marketplaces/foundry/`, and the command writes each plugin id under both names: see
+[Profiles](/en/start/profiles/).
 
 ```bash
 node ~/.claude/plugins/marketplaces/emberdoor/plugins/emberdoor-core/bin/emberdoor.mjs profile angular-spring-enterprise
@@ -240,7 +239,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" doctor
   ok   0 runbooks, all mutating ones document rollback
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
-  ok   hook integrity: match (emberdoor-core: 62 files, 18 entries)
+  ok   hook integrity: match (emberdoor-core: 99 files, 20 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -270,7 +269,7 @@ active/expired split at a glance.
 | ` FAIL  every decision and risk records its reasoning` | A `decision` or `risk` fact has no `**Why:**` line | Rewrite the fact through `memory_write`; the check is a literal search for `**Why:**` |
 | ` FAIL  no expired gate overrides still in the file` | `.emberdoor/overrides.json` still lists an entry whose `expires` has passed | Delete the entry. See [Gates](/en/concepts/gates/) |
 | ` FAIL  every blackboard artifact validates against its contract` | An artifact under `.emberdoor/blackboard/` does not satisfy its schema | Run `emberdoor validate <schema-id> <file>` to see the violations line by line |
-| `No profiles directory found next to this installation.` | None of the four places `emberdoor profile` searches exists: `$EMBERDOOR_PROFILES_DIR`, the plugin's `profiles/`, the checkout's `profiles/`, `./profiles` | Set `EMBERDOOR_PROFILES_DIR`, run from a checkout, or create `./profiles/` in a project that has not run `emberdoor init`. See [Profiles](/en/start/profiles/#write-your-own) |
+| `No profiles directory found next to this installation.` | Up to 0.3.5 an installation from the marketplace did not contain the profiles; since 0.3.6 the plugin's copy is incomplete, or `EMBERDOOR_PROFILES_DIR` names a missing directory | Update or reinstall `emberdoor-core`, or correct the variable. See [Profiles](/en/start/profiles/#write-your-own) |
 
 ## Next
 

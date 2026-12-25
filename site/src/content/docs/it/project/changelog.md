@@ -167,12 +167,27 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   `.mcp.json` or the project's `config.json` it stops before the first write, names the file and exits 2; in
   marketplace mode also for `.claude/settings.local.json`. `emberdoor profile` stops for `config.json` and
   `settings.local.json` too, with exit 1 (#381).
+- `emberdoor profile` and the `scale` setting work from a marketplace installation. The profiles and
+  `scales.json` are in `plugins/emberdoor-core/profiles/`, the only place Emberdoor ships them from (#382).
+- The hook integrity check of `emberdoor doctor` also covers `profiles/scales.json` and
+  `data/outward-tools.json`, the two data files the connector gate reads.
 - The `emberdoor-init` skill no longer writes plugin ids by hand: they come from `emberdoor profile`.
 - `emberdoor repair` and `emberdoor uninstall` work on a project set up in local mode also when they run from
   a plugin installed from the marketplace; they refused every recorded file. They use only the plugins of
   the same marketplace and version, and say so when one is not installed (#384).
 - `emberdoor packs list` says why there is no pack, and which plugin to enable or install. It printed
   nothing (#385).
+- The install record lists a server of ours under the name it has in `.mcp.json`, and `emberdoor uninstall`
+  removes that one only. `emberdoor migrate` keeps the record in the same way.
+- In local mode the installer names each settings file that limits one of our skills under its former name,
+  and the entry to add under the present one. It does not change that file for you.
+- `fanout --dry-run` prints each command quoted for sh, bash and zsh, so that a pasted line gives `claude`
+  the same arguments as a real run, and says that the quoting is not for PowerShell or cmd.exe.
+- On Windows the search for a program knows a project by its state folder under either name.
+- Hooks now end in one common way, after their whole answer is written.
+- The shell gate judges more writes and deletions, and asks where it cannot tell which file is meant.
+- For the tenant file `delivery.json` the shell gate asks, also where the command works on many files.
+- The shell gate has one budget for each command, and says how to split a command that is too large to judge.
 - gdUnit4 exits 0 when it finds no tests; its words for that are now read as no test run.
 - `.tsv`, `.jsonl`, `.ndjson`, `.parquet`, `.bak`, `.orig` files and issue templates were taken for code.
 - **A test run moved to the background passed for a finished one** (W-91). A result with `backgroundTaskId`, a
@@ -194,7 +209,6 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - "The handler did not run on retry" no longer waives a claim: the statement must be about the checks.
 - `sed -i '' … README.md` and a one-liner that only prints were taken for edits of code.
 - A claim and a long message no longer take quadratic time; every claim match in the message is read.
-
 
 ## [0.3.5] — 2026-12-24
 

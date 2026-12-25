@@ -156,17 +156,15 @@ I profili sono file JSON in una directory `profiles/`. `emberdoor profile` usa l
 esiste (`profilesDir()` in `bin/emberdoor.mjs`):
 
 1. `$EMBERDOOR_PROFILES_DIR`, se impostata. Fissa la directory.
-2. `profiles/` dentro il plugin.
-3. `profiles/` nella radice di un checkout di Emberdoor.
-4. `./profiles` nel progetto corrente.
+2. `profiles/` dentro il plugin `emberdoor-core`. È presente in ogni installazione.
+3. `./profiles` nel progetto corrente.
 
-In un progetto che ha già una directory `.emberdoor/` le opzioni 1 e 4 sono ignorate e il comando
+In un progetto che ha già una directory `.emberdoor/` le opzioni 1 e 3 sono ignorate e il comando
 stampa `EMBERDOOR_PROFILES_DIR is ignored in an initialised project; using the profiles shipped with
 Emberdoor.` In un progetto inizializzato nessun chiamante decide che cosa sia un profilo. Applica un
-profilo personalizzato prima di `emberdoor init`, oppure aggiungilo a `profiles/` del plugin o di un
-checkout. Se nessuna directory esiste il comando stampa `No profiles directory found next to this
-installation.`, esce con `1`, e la correzione è impostare `EMBERDOOR_PROFILES_DIR` o creare
-`./profiles/` in un progetto che non ha eseguito `emberdoor init`.
+profilo personalizzato prima di `emberdoor init`, con `EMBERDOOR_PROFILES_DIR`. Se nessuna directory
+esiste il comando stampa `No profiles directory found next to this installation.` ed esce con `1`: la
+copia del plugin è incompleta, quindi reinstalla `emberdoor-core`.
 
 Crea `profiles/data-platform.json`:
 
