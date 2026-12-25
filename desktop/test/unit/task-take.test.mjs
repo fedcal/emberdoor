@@ -69,6 +69,7 @@ describe('what taking a task changes', () => {
   });
 });
 
+const PROJECT = { seen: () => '/work/orders', folder: () => '/work/orders' };
 function app({ tasks = [task()], fresh, card, limit = null, results = {}, prepared = {}, me = ME, refuses = false, disk = false } = {}) {
   const records = new Map(tasks.map((one) => [one.id, structuredClone(one)]));
   const log = { prepared: [], sent: [], history: [], told: [] };
@@ -81,9 +82,9 @@ function app({ tasks = [task()], fresh, card, limit = null, results = {}, prepar
     },
     send: async (id) => { log.sent.push(id); return results[id] ?? { outcome: 'done', writeId: `w-${id}` }; },
     look: async (writeId) => ({ outcome: 'done', writeId }),
-  }; const given = {
-    project: { seen: () => '/work/orders', folder: () => '/work/orders' },
-    tell: (name) => log.told.push(name),
+  };
+  const given = {
+    project: PROJECT, tell: (name) => log.told.push(name),
     tasks: {
       writes,
       history: { add: async (id, entry) => log.history.push([id, entry]) },
