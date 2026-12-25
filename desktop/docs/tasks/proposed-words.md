@@ -2,7 +2,7 @@
 
 **Every sentence here is proposed.** The parts of the tasks say it, and no approved drawing has it. A sentence leaves this list when the maintainer approves it, and the words of the part follow what they decide.
 
-**911 sentences**, under 920 keys: a text that two keys share is one row. State of the parts: the commit that last changed this file, 25 December 2026.
+**973 sentences**, under 982 keys: a text that two keys share is one row. State of the parts: the commit that last changed this file, 25 December 2026.
 
 | Screen | Sentences | Of these, the idea has a yes |
 |---|---|---|
@@ -13,7 +13,7 @@
 | E-05, creating a task (also from E-01) | 86 |  |
 | E-07, dividing a task | 13 |  |
 | E-08, the page of a task | 82 | 17 |
-| E-09, taking a task | 29 |  |
+| E-09, taking a task | 32 |  |
 | E-10, the two sides of a task | 58 |  |
 | No drawing: why a write did not happen, or did not come out as sent, added after the approval (E-05, E-09, E-10, E-13, E-16) | 6 |  |
 | The line that says a change, with other names than in the approved dialogs (E-05, E-09, E-10, E-13, E-16) | 45 |  |
@@ -22,12 +22,14 @@
 | E-17, the approval lapsed | 6 |  |
 | E-18, the documents | 85 |  |
 | E-21, the result | 29 |  |
+| E-30, what happens by itself | 26 |  |
+| E-46 and E-47, who approves | 29 |  |
 | E-31, the workspace | 40 |  |
 | E-32, a worker | 20 |  |
 | E-33, the handoffs | 44 |  |
 | E-37, the engine | 55 | 55 |
-| Lines of the history of the app (no screen of the parts; near E-38) | 49 |  |
-| **All** | **911** | **82** |
+| Lines of the history of the app (no screen of the parts; near E-38) | 53 |  |
+| **All** | **973** | **82** |
 
 **Approved on 25 December 2026, and no longer here:** the dialogs of the system and the sentences of the states that have no drawing at all. They are in [approved-words.json](approved-words.json), by key, and a test (`words.test.mjs`) fails when one of them changes in the app and not there: ask the maintainer first, then change both. The line that says a change is one form with many names (state, title, labels): the names that the approved dialogs show are approved, the others are below, and the form for something left empty was never shown. The dialog for the key of Jira is in neither: it follows its own drawing (E-48), approved on the same day.
 
@@ -43,7 +45,7 @@ How it was made, and what it cannot say:
 
 - The Italian texts of the parts behind the two switches were compared, by the words they share, with the approved drawings: E-01 to E-39, the pages for writing an analysis by hand (E-40 to E-45) and for what happens by itself (E-30, E-46, E-47). The drawings of the other pages of the app were compared too. A text that shares about half its words with a drawing, or less, counts as missing. Those between that and nearly equal were read by eye.
 - **The drawings are only in Italian**, so no English text has an approved drawing. The English is here only for the sentences whose Italian is missing too.
-- A text counts as a sentence when it ends like one or has more than five words, with 24 shorter ones that state something. **415 short labels and buttons** that have no near equal in a drawing are not listed.
+- A text counts as a sentence when it ends like one or has more than five words, with 24 shorter ones that state something. **419 short labels and buttons** that have no near equal in a drawing are not listed.
 - A sentence can be missing here when a drawing uses nearly the same words for something else.
 - The screen comes from the part and the key. Nobody opened the app to see where each one appears.
 
@@ -359,7 +361,7 @@ How it was made, and what it cannot say:
 |---|---|---|---|
 | `error.take-not-kept` | It could not be written on this computer. What was written on the platform before that is still there. Read the task again. | Non si è potuto scrivere su questo computer. Quello che era già stato scritto sulla piattaforma è ancora là. Rileggi l’attività. |  |
 | `taskTake.as` | It is written as {account}. Whoever follows the task may get a notice. | Viene scritto come {account}. Chi segue l'attività può ricevere un avviso. |  |
-| `taskTake.yes.see` | The system asks you before each thing is written. | Il sistema ti chiede conferma prima di scrivere ogni cosa. |  |
+| `taskTake.yes.see` | The system asks you before each thing is written, unless the group lets it go by itself and you agreed once. | Il sistema ti chiede conferma prima di scrivere ogni cosa, a meno che il gruppo la lasci andare da sola e tu abbia già detto sì una volta. |  |
 | `taskTake.open` | Your tasks in progress: {count} | I tuoi lavori in corso: {count} |  |
 | `taskTake.open.unknown` | How many tasks you have in progress is not known. | Non si sa quanti lavori hai in corso. |  |
 | `taskTake.limit.unknown` | The limit of the group could not be read. | Non è stato possibile leggere il limite del gruppo. |  |
@@ -380,6 +382,9 @@ How it was made, and what it cannot say:
 | `taskTake.half.unknown` | Half done. Written: {done}. Not known whether written: {left}. | Riuscita a metà. Scritto: {done}. Non si sa se è stato scritto: {left}. |  |
 | `taskTake.moved` | The card was moved since the tasks were read: it was in {from}, and now it is in {to}. | La scheda è stata spostata da quando le attività sono state lette: era in {from}, ora è in {to}. |  |
 | `taskTake.moved.state` | The state changed since the tasks were read: it was {from}, and now it is {to}. | Lo stato è cambiato da quando le attività sono state lette: era {from}, e adesso è {to}. |  |
+| `taskTake.said.alone` | The task is yours. It was written without asking, as the rules of the group say. | L’attività è tua. È stata scritta senza chiedere, come dicono le regole del gruppo. |  |
+| `taskTake.said.half-alone` | One thing was written without asking, as the rules of the group say. For the other one, look at the panel. | Una cosa è stata scritta senza chiedere, come dicono le regole del gruppo. Per l’altra guarda il riquadro. |  |
+| `taskTake.said.by-rule` | It was written without asking, as the rules of the group say. | È stato scritto senza chiedere, come dicono le regole del gruppo. |  |
 | `taskTake.said.holder` | The state was written, but who has the task changed at that moment. Now it is with: {who}. Talk to them before you begin. | Lo stato è stato scritto, ma in quel momento è cambiato chi segue l’attività. Adesso è di: {who}. Parlane prima di cominciare. |  |
 | `taskTake.said.nobody` | The state was written, but at that moment somebody took you off the task. Now nobody has it. | Lo stato è stato scritto, ma in quel momento qualcuno ti ha tolto l’attività. Adesso non la segue nessuno. |  |
 | `taskTake.said.holder-unread` | The state was written. Whether the task is still yours could not be read again. | Lo stato è stato scritto. Non è stato possibile rileggere se l’attività è ancora tua. |  |
@@ -830,6 +835,71 @@ How it was made, and what it cannot say:
 | `result.team.unread` | The file of the team could not be read: whether somebody stood in is not known. | Il file della squadra non si legge: se qualcuno ha sostituito non è noto. |  |
 | `result.unreadable` | The branch could not be read. Nothing is said of the conditions. | Non sono riuscito a leggere il ramo. Delle condizioni non dico nulla. |  |
 
+## E-30, what happens by itself
+
+| Key | English | Italian | Answer |
+|---|---|---|---|
+| `taskRules.failed` | The page was not read | La pagina non è stata letta |  |
+| `taskRules.you.no-group` | It always asks, until the group chooses. | Chiede sempre, finché il gruppo non sceglie. |  |
+| `taskRules.you.as-careful` | As the group: there is nothing more careful than that. | Come il gruppo: più prudente di così non c’è. |  |
+| `taskRules.waits` | In the file the choice has changed already, but not on the main branch: until then the one of before counts. | Nel file la scelta è già cambiata, ma sul ramo principale no: fino ad allora vale quella di prima. |  |
+| `taskRules.not-yet` | In this version the app does nothing by itself at this step, whatever is chosen. | In questa versione a questo passo l’app non fa nulla da sola, qualunque sia la scelta. |  |
+| `taskRules.what.taking` | Only for a task that nobody has, and only to give it to you. The card moves to “In analysis” only from a state matched to “to do” and nothing else, when you are the only one on it. In every other case, and on Jira, it asks. | Solo per un’attività che non ha nessuno, e solo per darla a te. La scheda passa a «In analisi» solo da uno stato abbinato a «da fare» e a nient’altro, quando ci sei solo tu. In ogni altro caso, e su Jira, chiede. |  |
+| `taskRules.what.analysisReady` | About the state “Analysis to read”. | Riguarda lo stato «Analisi da leggere». |  |
+| `taskRules.what.merged` | About the state “Merged”. | Riguarda lo stato «Unita». |  |
+| `taskRules.what.done` | About the state “Done” and closing the task. | Riguarda lo stato «Fatta» e la chiusura dell’attività. |  |
+| `taskRules.stopped` | “{rule}” stopped for {key}, {when}. | «{rule}» si è fermata per {key}, {when}. |  |
+| `taskRules.stopped.refused` | GitHub refused it. Nobody tried again. For {key} it asks every time now; for the other tasks the choice holds. | GitHub ha detto di no. Nessuno ha riprovato. Per {key} adesso chiede sempre; per le altre attività vale ancora la scelta. |  |
+| `taskRules.stopped.unknown` | GitHub did not answer, and it is not known whether it changed. Nobody tried again. For {key} it asks every time now; for the other tasks the choice holds. | GitHub non ha risposto, e non si sa se è cambiato. Nessuno ha riprovato. Per {key} adesso chiede sempre; per le altre attività vale ancora la scelta. |  |
+| `taskRules.stopped.unheard` | How it ended is not known. Nobody tried again. For {key} it asks every time now; for the other tasks the choice holds. | Come è finita non si sa. Nessuno ha riprovato. Per {key} adesso chiede sempre; per le altre attività vale ancora la scelta. |  |
+| `taskRules.stopped.not-done` | It did not go through. Nobody tried again. For {key} it asks every time now; for the other tasks the choice holds. | Non è andata a buon fine. Nessuno ha riprovato. Per {key} adesso chiede sempre; per le altre attività vale ancora la scelta. |  |
+| `taskRules.unread.say` | What tasks.json says on the main branch is not known. Until it is read, it asks every time. An old copy does not count. | Non si sa che cosa dice tasks.json sul ramo principale. Finché non viene letto, chiede sempre. Una copia vecchia non vale. |  |
+| `taskRules.unread.damaged` | The tasks.json of the main branch cannot be read as it is. Until it is put right, it asks every time. | Il tasks.json del ramo principale non si legge così com’è. Finché non è sistemato, chiede sempre. |  |
+| `taskRules.file` | The file is tasks.json, in the folder of the project that keeps its state. | Il file è tasks.json, nella cartella del progetto che ne tiene lo stato. |  |
+| `taskRules.local` | The file is in your folder, and not on the main branch yet. Until it is there, the app always asks. | Il file è nella tua cartella, e sul ramo principale non c’è ancora. Finché non ci arriva, l’app chiede sempre. |  |
+| `taskRules.nobody` | The file names nobody who approves an analysis. | Il file non nomina nessuno che approvi un’analisi. |  |
+| `taskRules.mine.unread` | Your own choices could not be read from this computer, so it asks every time. | Le tue scelte non si leggono da questo computer, quindi chiede sempre. |  |
+| `taskRules.written` | Written in tasks.json, on this computer. Nothing was sent. It counts once the change is on the main branch. | Scritto in tasks.json, su questo computer. Non è partito nulla. Vale quando la modifica è sul ramo principale. |  |
+| `taskRules.see.changed` | Choices of the group that changed: {count}. They are written in a file of the project. | Scelte del gruppo cambiate: {count}. Si scrivono in un file del progetto. |  |
+| `taskRules.two.alone` | The first time it asks all the same. Later, when the rule allows it, it does it, tells you, and you find it in the history. | La prima volta chiede lo stesso. Poi, quando la regola lo permette, lo fa, ti avvisa, e lo trovi nella storia. |  |
+| `taskRules.said.written` | Written in your folder. It counts once it is on the main branch. | Scritto nella tua cartella. Vale quando è sul ramo principale. |  |
+| `taskRules.said.nothing` | The file already says this. | Il file dice già questo. |  |
+| `taskRules.said.refused` | Nothing was written: the file changed, or cannot be written as it is. | Non è stato scritto niente: il file è cambiato, o non si può scrivere così com’è. |  |
+
+## E-46 and E-47, who approves
+
+| Key | English | Italian | Answer |
+|---|---|---|---|
+| `confirm.taskApprovers.nobody` | Approve the analyses: nobody. | Approva le analisi: nessuno. |  |
+| `taskApprovers.reading` | Reading who may write in the repository | Leggo chi può scrivere nel repository |  |
+| `taskApprovers.none` | No repository on GitHub is named | Nessun repository di GitHub è indicato |  |
+| `taskApprovers.none.say` | The people are those who may write in the repository, and the delivery file names none. | Le persone sono quelle che possono scrivere nel repository, e il file di consegna non ne nomina nessuno. |  |
+| `taskApprovers.failed` | The page was not read | La pagina non è stata letta |  |
+| `taskApprovers.unreadable` | The file of the group cannot be read | Il file del gruppo non si legge |  |
+| `taskApprovers.unreadable.say` | It is {folder}/tasks.json. Put it right by hand; nothing is written over it. | È {folder}/tasks.json. Sistemalo a mano; non ci viene scritto sopra. |  |
+| `taskApprovers.group.say` | The list is of who may write in the repository, as GitHub answers now. | L’elenco è di chi può scrivere nel repository, come risponde GitHub adesso. |  |
+| `taskApprovers.group.file` | Ticked as the file in your folder says. | Segnati come dice il file nella tua cartella. |  |
+| `taskApprovers.group.part` | GitHub has more people than are listed here. | GitHub ha più persone di quelle elencate qui. |  |
+| `taskApprovers.group.others` | The file also names accounts of another platform: {count}. They stay as they are. | Il file nomina anche account di un’altra piattaforma: {count}. Restano come sono. |  |
+| `taskApprovers.unknown` | Who may write in the repository is not known | Chi può scrivere nel repository non è noto |  |
+| `taskApprovers.unknown.say` | Without the list nobody can be ticked, and nothing is written. | Senza l’elenco non si segna nessuno, e non viene scritto nulla. |  |
+| `taskApprovers.behind` | The main branch has a file that your folder does not have. Bring your folder up to date first, or the other rules of the group would be lost. | Il ramo principale ha un file che la tua cartella non ha. Prima aggiorna la cartella, o le altre regole del gruppo andrebbero perse. |  |
+| `taskApprovers.main.unknown` | The main branch could not be read, so what counts there is not known. | Il ramo principale non è stato letto, quindi non si sa che cosa vale là. |  |
+| `taskApprovers.unlisted.say` | In the file, and not among those who may write now. | È nel file, e adesso non è tra chi può scrivere. |  |
+| `taskApprovers.trial.from` | It is read from delivery.json, with the environments. It is not changed here. | Si legge da delivery.json, insieme agli ambienti. Qui non si cambia. |  |
+| `taskApprovers.trial.unknown` | The delivery file could not be read, so who says yes to a trial is not known. | Il file di consegna non si legge, quindi non si sa chi dice sì a una prova. |  |
+| `taskApprovers.written` | Written {folder}/tasks.json, on this computer. Nothing was sent. | Scritto {folder}/tasks.json, su questo computer. Non è partito nulla. |  |
+| `taskApprovers.left.say` | Until then nobody can approve with it: only the file on the main branch counts. | Fino ad allora con questo file non approva nessuno: conta solo il file sul ramo principale. |  |
+| `taskApprovers.look.there` | On the main branch the file is there, as it was written. | Sul ramo principale il file c’è, come è stato scritto. |  |
+| `taskApprovers.look.different` | On the main branch there is a file that says something else. | Sul ramo principale c’è un file che dice altro. |  |
+| `taskApprovers.look.absent` | On the main branch the file is not there yet. | Sul ramo principale il file non c’è ancora. |  |
+| `taskApprovers.look.unknown` | The main branch could not be read. | Il ramo principale non è stato letto. |  |
+| `taskApprovers.refused.kept` | The app did not write over it. Your ticks are still here. | L’app non ci ha scritto sopra. I segni che hai messo sono ancora qui. |  |
+| `taskApprovers.refused.again` | Read that file, keeping my ticks | Leggi quel file, tenendo i miei segni |  |
+| `taskApprovers.said.nothing` | The file already says this. | Il file dice già questo. |  |
+| `taskApprovers.said.refused` | Nothing was written: the file cannot be written as it is. | Non è stato scritto niente: il file non si può scrivere così com’è. |  |
+| `taskApprovers.said.stale` | The page is out of date. Read it again. | La pagina è vecchia. Rileggila. |  |
+
 ## E-31, the workspace
 
 | Key | English | Italian | Answer |
@@ -1055,6 +1125,10 @@ How it was made, and what it cannot say:
 | `log.taskRules.choose` | Changed for this person what happens by itself | Cambiato per questa persona che cosa succede da solo |  |
 | `log.taskRules.preview` | Showed what would be written in the rules of the group | Mostrato che cosa si scriverebbe nelle regole del gruppo |  |
 | `log.taskRules.save` | Saved the rules of the group in a file of the project | Salvate le regole del gruppo in un file del progetto |  |
+| `log.taskApprovers.read` | Read who may write in the repository on GitHub | Letto chi può scrivere nel repository su GitHub |  |
+| `log.taskApprovers.preview` | Showed the file of who approves | Mostrato il file di chi approva |  |
+| `log.taskApprovers.save` | Saved who approves in a file of the project | Salvato chi approva in un file del progetto |  |
+| `log.taskApprovers.look` | Looked for the file of who approves on the main branch | Cercato il file di chi approva sul ramo principale |  |
 | `log.jira.read` | Looked at the name of the key for Jira | Guardato il nome della chiave per Jira |  |
 | `log.jira.save` | Kept the name of a key for Jira | Tenuto il nome di una chiave per Jira |  |
 | `log.result.read` | Read the result of a task | Letto il risultato di un'attività |  |
